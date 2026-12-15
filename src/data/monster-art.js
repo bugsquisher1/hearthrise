@@ -222,8 +222,9 @@ export const HEAD_ART_AHEAD = Object.freeze([
   'kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster',
   /* Sallow Moss's six (b52efeb), staged with the ground */
   'marsh_light', 'turf_imp', 'moss_hag', 'bog_soldier', 'peat_brute', 'old_sallow',
-  /* the Cobalt Delvings' five drawn heads (efe6c99), staged with the ground */
-  'kobold_lamper', 'blue_cap', 'cobalt_beetle', 'vein_creeper', 'gaffer_nibb']);
+  /* the Cobalt Delvings' five drawn heads (efe6c99) and the Delver's, the sewer kobold's head re-poured grey-blue
+     (delvings-kobold-delver-2026-12-15.mjs), staged with the ground */
+  'kobold_lamper', 'blue_cap', 'cobalt_beetle', 'vein_creeper', 'gaffer_nibb', 'kobold_delver']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

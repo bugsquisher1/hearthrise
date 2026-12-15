@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "cd-props-a": {
+   "slots_n": 15,
+   "job": "13db5cef-59ee-4cce-9240-4524931ca5d4",
+   "object": "dade085c-7565-49d0-a37c-8e8c7d8468e9",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "cd_pit_prop",
+    "cd_ore_tub",
+    "cd_pick_rack",
+    "cd_lamp_hook",
+    "cd_blue_caps"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2990,
+   "balance_after_submit": 2990,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "cd-props-b": {
+   "slots_n": 15,
+   "job": "a925007a-f7f2-43d6-a807-d827263c4c6f",
+   "object": "aae42be7-a08d-412c-bdb7-48db82a338f9",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "cd_rail_end",
+    "cd_powder_keg",
+    "cd_ore_sacks",
+    "cd_rope_ladder",
+    "cd_spill_decal"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2970,
+   "balance_after_submit": 2970,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2960
+}

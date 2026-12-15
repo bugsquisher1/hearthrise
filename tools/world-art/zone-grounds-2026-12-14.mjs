@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -35,6 +35,13 @@
 //     '.' ':'            G  sphagnum (moss_a lower, 6f30dec2), its rust TURNED toward olive (turnHue MOSS_TURN) so the bog reads as moss
 //     '~'                W  black bog water (moss_water-sphagnum lower, 39fb4c4c): the Ford's river is the drowned ground
 //     '#'                P  cut peat (moss_a upper), a raised bank as the Fell's rock: the turf cut down to the moss
+//   COBALT DELVINGS (set delving, the delving family: lane/art-gen-2026-12-14 3df0f4b, cobalt_delvings/tiles; the chained sets' floor is the
+//   base floor's own pixels, so the pairs run on without a seam)
+//     '.'                G  blue-grey mine grit (delving_a lower, c3e52b95): the workings' floor, walked
+//     ':'                G  the grit too: the plank walk (plank-floor lower, 55d13f51) read as brickwork over a whole pocket, so it waits
+//                           for the Delvings' own map, where it can be a narrow tram line
+//     '~'                O  the cobalt ore spill (delving_a upper, b3f1f963): what the Ford drew as river is the spill under the face
+//     '#'                C  the crag's cracked blue-grey rock (crag-floor lower, 914eae50), a raised mass as the Fell's rock
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -56,6 +63,7 @@ import ROOST from '../../src/data/grounds/wyvern_roost/map.js';
 import TANYARDS from '../../src/data/grounds/the_tanyards/map.js';
 import KILNS from '../../src/data/grounds/lime_kilns/map.js';
 import MOSS from '../../src/data/grounds/sallow_moss/map.js';
+import DELVE from '../../src/data/grounds/cobalt_delvings/map.js';
 import { nearest } from './lock.mjs';
 import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -159,6 +167,19 @@ export const ZONE_GROUNDS = Object.freeze({
     pairs: [{ a: 'W', b: 'G', style: 'bank', sweep: 8, warp: 7 }, { a: 'W', b: 'P', style: 'bank', sweep: 8, warp: 7 },
       { a: 'G', b: 'P', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 10, drop: 4 }],
     tilesets: ['6f30dec2-34df-4f9b-bc48-dc2354d57a0e', '39fb4c4c-b881-4462-9c35-07622ec3de03'],
+  }),
+  cobalt_delvings: Object.freeze({
+    set: 'delving', id: 'cobalt_delvings_ground', map: DELVE, seed: 136,
+    legend: { '.': 'G', ':': 'G', '~': 'O', '#': 'C' },
+    fills: () => ({ G: rd(`${G14}/cobalt_delvings/tiles/d5798fb5-5c54-42f3-b722-4514a425f7b4/wang_0000.png`),
+      O: rd(`${G14}/cobalt_delvings/tiles/d5798fb5-5c54-42f3-b722-4514a425f7b4/wang_1111.png`),
+      K: rd(`${G14}/cobalt_delvings/tiles/56c7c824-65cc-4824-b878-900eb21e5c42/wang_0000.png`),
+      C: rd(`${G14}/cobalt_delvings/tiles/b86e671b-ef6e-4f91-aa75-ddb725b568cb/wang_0000.png`) }),
+    mats: { O: { z: 0 }, G: { z: 1 }, K: { z: 1 }, C: { z: 2 } },
+    pairs: [{ a: 'O', b: 'G', style: 'bank', sweep: 8, warp: 7 }, { a: 'O', b: 'K', style: 'bank', sweep: 8, warp: 7 }, { a: 'O', b: 'C', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'G', b: 'K', style: 'ragged', sweep: 6, warp: 6 }, { a: 'G', b: 'C', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'K', b: 'C', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['d5798fb5-5c54-42f3-b722-4514a425f7b4', '56c7c824-65cc-4824-b878-900eb21e5c42', 'b86e671b-ef6e-4f91-aa75-ddb725b568cb'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

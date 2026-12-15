@@ -34,7 +34,7 @@ export default definePack({
   sql: null,
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 8 Delvers, 5 Beetles, 4 Blue Caps, 4 Lampers, 2 Creepers, Nibb */
   hunt: {
-    region: 'morrow_hills',
+    region: 'morrow_hills', standingFor: 'last_ember',   // the Last Ember's (Venn wants the seams for the people who dig them); its First Flame partner is the Charwood (designed 2026-12-15, NG-1.7)
     name: 'Cobalt Delvings', theme: 'Kobolds took the cobalt mines back, and blue fungus grows on the old mine timbers.',
     band: [136, 150],   // 148 -> 150 (bands BD-7, 2026-12-15): the Roost now tops at 141, so the Delvings hand the cobalt tier to wolfram; at 150 the strong four wears wolfram
     spawns: [{ monster: A, w: 8, rarity: 'common' }, { monster: F, w: 5, rarity: 'common' }, { monster: B, w: 4, rarity: 'common' }, { monster: C, w: 4, rarity: 'uncommon' },

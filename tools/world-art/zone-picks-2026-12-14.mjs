@@ -95,6 +95,20 @@ export const ZONE_BODIES = Object.freeze([
     ['peat_brute', 'brute', 'e693663d-3fc4-4397-a747-89bd7bea5e9c'], ['old_sallow', 'brute', 'c9212f5d-dc0a-429c-a24d-b7fc778b7d3f']]
     .map(([id, cls, object]) => ({ set: 'mossfolk', id, cls, ramps: '', object, name: 'SM ' + id.replace(/_/g, ' '), all: `${G14}/sallow_moss-final/${id}`,
       ...(id === 'marsh_light' ? { hover: 8, flight: true, ramps: 'stone,mithril,bone,iron' } : id === 'moss_hag' ? { holdLegs: true, idleKeep: { se: [1, 3, 4, 5, 7, 8] } } : id === 'turf_imp' ? { holdLegs: true } : {}) })),
+  /* COBALT DELVINGS (lane/art-gen-2026-12-14 3df0f4b, 377 gens): five bodies drawn whole and read on the lane (every idle [box] and alive,
+     every walk [box] and [frames]; the Blue Cap's swing script-laid on all eight facings and its north-west fall the north-east's mirror;
+     Nibb's north-west and the Creeper's north-east walks steadied). Classes by the stills: the Lamper 34-36 px, character as the shipped
+     kobold; the Blue Cap 26-28 and the Cobalt Beetle 25-29, vermin; the Vein Creeper 48-52 and Gaffer Nibb 46-48, brute. Every pick came
+     wholly on the palette, so each names its ramps (each over 1% of its stills); Nibb's south-east and the Lamper's south-west breaths step a foot and the Beetle's legs
+     shuffle, so their idles hold the still's legs. The Kobold Delver is a re-pour of hunt/kobold_tosher
+     (delvings-kobold-delver-2026-12-15.mjs), not a row here. Set `delvefolk`, staged with the ground. */
+  ...[['kobold_lamper', 'character', '57e0ac81-b8ab-4ee6-953a-ac566420f06d', 'shadow,earth,iron,stone,bronze,steel,skin'],
+    ['blue_cap', 'vermin', '3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3', 'frost,mithril,shadow,bone,stone,steel,iron'],
+    ['cobalt_beetle', 'vermin', '3a9aa674-bdd4-4260-9b9b-adbfe15203ff', 'water,stone,shadow,frost,mithril,iron'],
+    ['vein_creeper', 'brute', 'c18eed02-5c6c-4fdf-857e-181e5e6494b7', 'shadow,stone,bone,steel,earth,iron,mithril,bronze,water'],
+    ['gaffer_nibb', 'brute', 'f963ac01-4da8-4f30-ba34-b3c8fe184b98', 'shadow,stone,iron,earth,steel,bone,bronze']]
+    .map(([id, cls, object, ramps]) => ({ set: 'delvefolk', id, cls, ramps, object, name: 'CD ' + id.replace(/_/g, ' '), all: `${G14}/cobalt_delvings-final/${id}`,
+      ...(id === 'gaffer_nibb' || id === 'kobold_lamper' || id === 'cobalt_beetle' ? { holdLegs: true } : {}) })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

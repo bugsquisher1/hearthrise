@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -101,6 +101,22 @@ export const ZONE_PROPS = Object.freeze({
     sm_turf_spade: ['sallow_moss/picks/props/sm_turf_spade.png', 'fixture', 'wood'],
     sm_drowned_stone: ['sallow_moss/picks/pieces/sm_drowned_stone.png', 'building', 'stone', [4, 2]],
     sm_turf_stacks: ['sallow_moss/picks/pieces/sm_turf_stacks.png', 'stall', 'earth', [4, 2]],
+  }),
+  /* COBALT DELVINGS (lane/art-gen-2026-12-14 3df0f4b): ten props and its two pieces, the ore tram (a stall-like run of tubs on rails) and
+     Nibb's kobold shrine (a building) */
+  delving: Object.freeze({
+    cd_spill_decal: ['cobalt_delvings/picks/props/cd_spill_decal.png', 'decal', 'stone'],
+    cd_rope_ladder: ['cobalt_delvings/picks/props/cd_rope_ladder.png', 'decal', 'wood'],
+    cd_ore_sacks: ['cobalt_delvings/picks/props/cd_ore_sacks.png', 'wreck', 'cloth'],
+    cd_ore_tub: ['cobalt_delvings/picks/props/cd_ore_tub.png', 'wreck', 'wood'],
+    cd_rail_end: ['cobalt_delvings/picks/props/cd_rail_end.png', 'wreck', 'iron'],
+    cd_blue_caps: ['cobalt_delvings/picks/props/cd_blue_caps.png', 'fixture', 'leaf'],
+    cd_lamp_hook: ['cobalt_delvings/picks/props/cd_lamp_hook.png', 'fixture', 'iron'],
+    cd_pick_rack: ['cobalt_delvings/picks/props/cd_pick_rack.png', 'fixture', 'wood'],
+    cd_pit_prop: ['cobalt_delvings/picks/props/cd_pit_prop.png', 'fixture', 'wood'],
+    cd_powder_keg: ['cobalt_delvings/picks/props/cd_powder_keg.png', 'fixture', 'wood'],
+    cd_kobold_shrine: ['cobalt_delvings/picks/pieces/cd_kobold_shrine.png', 'building', 'stone', [4, 2]],
+    cd_ore_tram: ['cobalt_delvings/picks/pieces/cd_ore_tram.png', 'stall', 'iron', [4, 2]],
   }),
 });
 

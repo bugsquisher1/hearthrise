@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-tally-echo-guard6",
+ "why": "Burnmaster's Tally: Weakened read -1.0 pace steps, Silenced -0.2, a Fireball echo about 3 a 100% (280% read +8.3 on 24 seeds, but a reaction's pm stops at 1000, talents.js). Reshaped: a Fireball on a Chilled monster hits again for 100%, and the party takes 10% less for 6 s (Guarded)",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 }]",
+   "to": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 }, { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'guarded', ms: 6000 }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

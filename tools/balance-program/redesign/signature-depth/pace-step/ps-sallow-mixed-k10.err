@@ -19,3 +19,7 @@ V1: 24 seed jobs (1 cells x 24 seeds x 8 h) on 4 workers; sallow_moss, Levels 12
 [18/24] base:steady#18 58 s, 315 s elapsed
 [19/24] base:steady#17 59 s, 316 s elapsed
 [20/24] base:steady#19 60 s, 320 s elapsed
+[21/24] base:steady#20 54 s, 367 s elapsed
+[22/24] base:steady#22 55 s, 370 s elapsed
+[23/24] base:steady#21 56 s, 371 s elapsed
+[24/24] base:steady#23 55 s, 374 s elapsed

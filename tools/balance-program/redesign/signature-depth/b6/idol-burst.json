@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-idol-burst",
+ "why": "Kobold Idol as built read -1.6 pace steps (under): Turning Cut already runs as often as its lane lets it, so a shorter cooldown buys nothing. Reshaped: a Flame Strike kill bursts: 30% of the fallen's max health on every engaged monster within 2 tiles",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'kill', of: 'flame_strike', do: 'reset', move: 'turning_cut', ms: 3000 }]",
+   "to": "reacts: [{ on: 'kill', of: 'flame_strike', do: 'burst', pm: 300, r: 2 }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

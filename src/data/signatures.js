@@ -125,6 +125,12 @@
 //   #42 Night Carter's Boots    windup at an ally under half -> Blunted on its caster: that blow at half
 //   #25 The Cold Candle         saves Frost Lance's rune only (`saves.of`)
 // #29 is read as built (Gash on the bar); #38 keeps its boss row, dark, until its ground rule is ruled (two ground shapes read under).
+// BATCH 6 (the zones thread, 2026-12-15; 15 "Batch 6, the last-pool grounds"), one a staged ground, no drop row until it opens:
+//   #49 Flesher's Strop         hit (of Precision Shot) -> echo 70%
+//   #50 Burnmaster's Tally      hit (of Fireball, on a Chilled monster) -> TALLY_HEADER
+//   #51 Sallow's Wreath         cast (of Green Sickness) -> heal the party 3.5% of max health
+//   #52 Kobold Idol             cast (of Flame Strike) -> Emboldened on the party, 4 s
+//   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
 //
 // `home` is where it drops, as 24-content-pipeline.md section 4's contract reads it (tests/content-coherence.mjs CC-6): { kind, id } with
 // kind 'monster' (MONSTERS), 'ground' (HUNT_GROUNDS: the Flooded Wing) or 'chest' (a Hearth Chest key: the Tower's Bronze lock); `move` the
@@ -354,29 +360,29 @@ export const SIGNATURES = Object.freeze({
   /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
-    tip: 'Precision Shot: its target loses 25% armor for 6 s',
-    reacts: [{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }] }),
+    tip: 'Precision Shot: hits again for 70%',
+    reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }] }),
   /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
      chilled monster cracks it */
   burnmasters_tally: sig({ id: 'burnmasters_tally', n: 50, name: 'Burnmaster\'s Tally', slot: 'necklace', move: 'fireball',
     home: { kind: 'monster', id: 'the_burnmaster' }, best: { seat: 'mage', ground: 'lime_kilns' },
-    tip: 'Fireball on a Chilled monster: it deals 8% less damage for 8 s',
-    reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'status', status: 'weakened' }] }),
+    tip: 'Fireball on a Chilled monster: hits again for 100%',
+    reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 }] }),
   /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
-    tip: 'Green Sickness: every hero of your party heals 2% of max health',
-    reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 20 }] }),
+    tip: 'Green Sickness: every hero of your party heals 3.5% of max health',
+    reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }] }),
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
-    tip: 'Flame Strike on a kill: takes 3 s off Turning Cut\'s cooldown',
-    reacts: [{ on: 'kill', of: 'flame_strike', do: 'reset', move: 'turning_cut', ms: 3000 }] }),
+    tip: 'Flame Strike: your party deals 10% more damage for 4 s',
+    reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',
     home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },
-    tip: 'When a pack turns on your party: every monster in it deals 8% less damage for 8 s',
-    reacts: [{ on: 'pull', do: 'status', status: 'weakened' }] }),
+    tip: 'When a pack turns on your party: a shield of 10% of your max health for each monster in it, at most 50%',
+    reacts: [{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`

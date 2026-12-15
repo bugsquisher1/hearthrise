@@ -41,3 +41,9 @@ cell ox-mixed       ox_road 120 $X
 cell bone-mixed     catacomb_bone_wing 175 $X
 cell flood-axes     catacomb_flooded_wing 160 $A
 cell hask-mixed     hasks_ford 52 $X
+# the last-pool grounds (the zones thread, 2026-12-15): each at its refLevel
+cell tanyards-mixed the_tanyards 100 $X
+cell kilns-mixed    lime_kilns 108 $X
+cell sallow-mixed   sallow_moss 123 $X
+cell delvings-mixed cobalt_delvings 142 $X
+cell gallows-mixed  gallowgate 162 $X

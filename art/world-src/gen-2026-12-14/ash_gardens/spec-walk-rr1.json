@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "ash_sower-walk-r1-east": {
+   "path": "/objects/f9140ccf-c80a-43cc-bf9c-331181fff76e/animations",
+   "max": 8,
+   "out": "ash_sower/walk-r1/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash sower walks forward slowly with small short steps, the feet staying close together under the body, never a wide step, one hand at the seed bag, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|charwood|the_icehouse|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|charwood|the_icehouse|ash_gardens|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -58,6 +58,12 @@
 //     ':'                S  the ochre sawdust path (sawdust-mud lower, 2ac11031): the Ford's paved row, the one warm path
 //     '~'                P  dusk-blue pond ice scored in a saw grid (icehouse_a upper, 33321899): what the Ford drew as river is the cutting ponds
 //     '#'                W  trodden snow drifts (snow-mud lower, 695e92e8), a raised mass as the Fell's rock
+//   THE ASH GARDENS (set gardens, the gardens family: lane/art-gen-2026-12-14 28fef99, ash_gardens/tiles; growth and wall chained on the gravel)
+//     '.'                G  the warm grey gravel walk (ash_gardens_a lower, 20392699): the garden paths, walked
+//     ':'                B  the pale ash beds (ash_gardens_a upper, 07baf075): the Ford's paved row is the middle beds, walked
+//     '~'                W  the old garden wall footing (wall-gravel lower, 38bb6243): what the Ford drew as river is the long garden wall
+//     '#'                T  dense grey-green thorn growth (growth-gravel lower, 8db5a31a), a raised mass as the Fell's rock: the beds gone wild
+//                          (the wall as the mass read as a dungeon's brick field the size of the map)
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -83,6 +89,7 @@ import DELVE from '../../src/data/grounds/cobalt_delvings/map.js';
 import GALLOWS from '../../src/data/grounds/gallowgate/map.js';
 import CHARWOOD from '../../src/data/grounds/charwood/map.js';
 import ICEHOUSE from '../../src/data/grounds/the_icehouse/map.js';
+import ASHGARDENS from '../../src/data/grounds/ash_gardens/map.js';
 import { nearest } from './lock.mjs';
 import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -238,6 +245,19 @@ export const ZONE_GROUNDS = Object.freeze({
       { a: 'M', b: 'S', style: 'ragged', sweep: 6, warp: 6 }, { a: 'M', b: 'W', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
       { a: 'S', b: 'W', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
     tilesets: ['8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8', 'babfbe66-46a9-4d1e-9426-31e08f532846', '18b02ae6-f6e7-4774-a492-551f08c2b1c3'],
+  }),
+  ash_gardens: Object.freeze({
+    set: 'gardens', id: 'ash_gardens_ground', map: ASHGARDENS, seed: 90,
+    legend: { '.': 'G', ':': 'B', '~': 'W', '#': 'T' },
+    fills: () => ({ G: rd(`${G14}/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e/wang_0000.png`),
+      B: rd(`${G14}/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e/wang_1111.png`),
+      T: rd(`${G14}/ash_gardens/tiles/09880361-b5a4-430c-81d6-1a1991f74c9d/wang_0000.png`),
+      W: rd(`${G14}/ash_gardens/tiles/abea304a-06b7-48e4-98de-0ef150a03f79/wang_0000.png`) }),
+    mats: { W: { z: 0 }, G: { z: 1 }, B: { z: 1 }, T: { z: 2 } },
+    pairs: [{ a: 'W', b: 'G', style: 'bank', sweep: 6, warp: 5 }, { a: 'W', b: 'B', style: 'bank', sweep: 6, warp: 5 }, { a: 'W', b: 'T', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'G', b: 'B', style: 'ragged', sweep: 6, warp: 6 }, { a: 'G', b: 'T', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'B', b: 'T', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['7a9940ff-5a11-4fcb-9532-e6be417b936e', '09880361-b5a4-430c-81d6-1a1991f74c9d', 'abea304a-06b7-48e4-98de-0ef150a03f79'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

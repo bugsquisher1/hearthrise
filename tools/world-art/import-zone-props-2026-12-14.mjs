@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving|gallows|char]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving|gallows|char|icehouse|gardens]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -165,6 +165,22 @@ export const ZONE_PROPS = Object.freeze({
     ih_pike_in_ice: ['the_icehouse/picks/props/ih_pike_in_ice.png', 'fixture', 'iron'],
     ih_ice_house: ['the_icehouse/picks/pieces/ih_ice_house.png', 'building', 'stone', [4, 2]],
     ih_ice_plough: ['the_icehouse/picks/pieces/ih_ice_plough.png', 'building', 'iron', [4, 2]],
+  }),
+  /* THE ASH GARDENS (lane/art-gen-2026-12-14 28fef99): ten props and its two pieces, the great ash heap (ladder and sieves) and the sowing
+     chapel with the roots pouring out of its door, both buildings */
+  gardens: Object.freeze({
+    ag_ash_spill: ['ash_gardens/picks/props/ag_ash_spill.png', 'decal', 'stone'],
+    ag_stepping_stones: ['ash_gardens/picks/props/ag_stepping_stones.png', 'decal', 'stone'],
+    ag_broken_urn: ['ash_gardens/picks/props/ag_broken_urn.png', 'wreck', 'stone'],
+    ag_seed_sacks: ['ash_gardens/picks/props/ag_seed_sacks.png', 'wreck', 'cloth'],
+    ag_thorn_clump: ['ash_gardens/picks/props/ag_thorn_clump.png', 'wreck', 'leaf'],
+    ag_ash_basket: ['ash_gardens/picks/props/ag_ash_basket.png', 'fixture', 'wood'],
+    ag_cold_frame: ['ash_gardens/picks/props/ag_cold_frame.png', 'fixture', 'wood'],
+    ag_rake_and_hoe: ['ash_gardens/picks/props/ag_rake_and_hoe.png', 'fixture', 'wood'],
+    ag_trellis: ['ash_gardens/picks/props/ag_trellis.png', 'fixture', 'wood'],
+    ag_watering_can: ['ash_gardens/picks/props/ag_watering_can.png', 'fixture', 'iron'],
+    ag_ash_heap: ['ash_gardens/picks/pieces/ag_ash_heap.png', 'building', 'stone', [4, 2]],
+    ag_sowing_chapel: ['ash_gardens/picks/pieces/ag_sowing_chapel.png', 'building', 'stone', [4, 2]],
   }),
 });
 

@@ -1,0 +1,34 @@
+{
+  "id": "ag_ash_heap",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "ag_ash_heap.png",
+  "frame": [
+    112,
+    88
+  ],
+  "anchor_px": [
+    56,
+    87
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "image": "gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap"
+  },
+  "notes": "A ground prop (art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap.png, import-list.json), the ground's signature piece, solid on its footprint, cut to its opaque box by tools/world-art/import-zone-props-2026-12-14.mjs; pixels unscaled."
+}

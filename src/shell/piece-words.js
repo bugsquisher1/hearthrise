@@ -14,7 +14,8 @@
 //                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
-//                         or the section's newest finds of its open hunt), each once (`told` by id)
+//                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
+//                         hero (its `given`, 1250-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
@@ -72,8 +73,15 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   const fresh = sec.pieces.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
     && Number.isFinite(nowMs) && Number.isFinite(p.atMs) && nowMs - p.atMs <= PIECE_NEWS_MS);
   const all = new Map([...foundNowOf(cs), ...fresh].map((p) => [p.id, p]));
-  return [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
+  const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
     id: 'piece:' + p.id, kind: 'rare', session: p.session, item: p.base, piece: p,
     text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
     hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs }));
+  /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
+  const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
+    && !told('gift:' + p.id)).map((p) => ({
+    id: 'gift:' + p.id, kind: 'rare', session: null, item: p.base, piece: p,
+    text: t('item.piece_given_by', { standing: standingWord(p), by: p.given.by, hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
+    hero: who, place: '', at: p.given.atMs }));
+  return [...found, ...gifts];
 }

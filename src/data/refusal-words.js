@@ -331,6 +331,15 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_escrowed: 'Listed for sale',
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
+  /* Give a Rare to a friend who was in the hunt (1250-piece-give.sql: hr_piece_give) */
+  not_giftable: 'Only a Rare or Very Rare can be given',
+  piece_given: 'Already given once',
+  not_shared: 'Not in that hunt',
+  give_expired: 'Too late, 48 hours passed',
+  not_friend: 'Not on your friends list',
+  piece_twin: 'Already has a piece from that kill',
+  give_day_cap: 'No gifts left today',
+  receive_day_cap: 'They have had 3 gifts today',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
   signature: 'A Signature cannot be carried over',
   no_trait: 'No Trait to carry over',
@@ -719,6 +728,11 @@ export const REFUSAL_WORDS = Object.freeze({
   invite_expired: 'Invite expired',
   invite_gone: 'Invite gone',
   no_invite: 'Invite gone',
+  /* What followed a Leave (1250-leave-then.sql): the server dropped the Join or the Invite it was to send once the heroes were home. */
+  bad_leave: 'Pick who comes home again',
+  plan_expired: 'Took too long to come home, nothing sent',
+  plan_replaced: 'Replaced by a newer press',
+  moved_on: 'Sent out again, nothing sent',
   already_hunting: 'Party already hunting',
   away: 'Player away',
   /* the Shop's refusal of a row it does not sell (hr-accrue catalogue.js offerRefusal); the party finder's use went with it (FB-12) */

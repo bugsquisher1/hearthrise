@@ -84,6 +84,9 @@ declare
     'hunt_bag_pending',
     /* a piece put on in a hunt, waiting for its horizon (1175-hunt-equip.sql): a wiped hero's pending pieces go with its bag */
     'hunt_equip_pending',
+    /* a Join or an Invite pressed from a hunt, waiting for its heroes to come home (1250-leave-then.sql): keys on player_state, a wiped
+       hero's plan goes with its hunts */
+    'hunt_leave_plans',
     'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
@@ -139,6 +142,9 @@ declare
     'company_flame', 'hero_temper', 'hero_worn_imbue', 'hero_pity',
     /* the account's Trait and Signature pieces (1071-trait-pieces.sql): found by heroes the wipe clears; a wiped account starts with none */
     'trait_pieces',
+    /* who may be given each Rare and the gives made (1250-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
+       their finders, so they go in the same TRUNCATE */
+    'trait_piece_seats', 'trait_piece_gifts',
     /* each hunt's frozen flame luck and the Remains its settles burned (1074-inner-flame-luck.sql): a hunt of heroes the wipe clears;
        hunt_flame keys on hunt_sessions, so it goes in the same TRUNCATE */
     'hunt_flame',

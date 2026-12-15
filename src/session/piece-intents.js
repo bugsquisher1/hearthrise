@@ -8,6 +8,9 @@
 // Taking a piece off is the equip intent (`{ <slot>: null }`, actions.js wear): the server frees the piece and puts nothing in the bag.
 //   wearPiece(account, cs, piece, equipSlot)   hr_piece_wear (equipSlot null: the base's only slot; a ring names which)
 //   sellPiece(account, cs, piece)              hr_piece_sell at piece.sell
+//   givePiece(account, cs, piece, to)          hr_piece_give (1250-piece-give.sql) to `to`, one of the heroes the section names under the
+//                                              piece's `give` ({ user, slot }); the server re-proves the seat, the friendship, the 48 h, once ever
+//                                              and the day's three, and the answer is the giver's envelope
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
@@ -41,4 +44,10 @@ export function wearPiece(account, cs, piece, equipSlot) {
 export function sellPiece(account, cs, piece) {
   if (!piece || !ID.test(String(piece.id)) || !Number.isSafeInteger(piece.sell) || piece.sell < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return ask(account, cs, 'piece_sell', (server) => server.rpc('hr_piece_sell', { p_slot: cs.slot, p_piece: piece.id, p_gold: piece.sell, p_idem: newIdem() }));
+}
+
+/** Give one free Rare to a friend's hero that sat in the hunt it dropped in (one the section's `give` names). */
+export function givePiece(account, cs, piece, to) {
+  if (!piece || !ID.test(String(piece.id)) || !to || !ID.test(String(to.user)) || !Number.isInteger(to.slot) || to.slot < 0 || to.slot > 5) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return ask(account, cs, 'piece_give', (server) => server.rpc('hr_piece_give', { p_slot: cs.slot, p_piece: piece.id, p_to_user: to.user, p_to_slot: to.slot, p_idem: newIdem() }));
 }

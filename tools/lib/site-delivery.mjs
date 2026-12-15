@@ -93,6 +93,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/temper-pane.js': 'src/shell/windows/temper-door.js imports the Temper section by URL the first time the Services tab is drawn while the server sends temper_steps (lane/boot-path-cut)',
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/slot-doors.js imports the Imbue block by URL the first time a slot line opens on an imbuable slot while the server sends imbues (lane/boot-path-cut)',
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/slot-doors.js imports the Carry over panel by URL the first time a slot line shows a free Trait piece (lane/boot-path-cut)',
+  'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/slot-doors.js imports a Rare\'s Give press by URL the first time a slot line shows a piece the server says may be given (lane/k9778z-give, 1250-piece-give.sql)',
   'src/shell/windows/character/talents.js': 'src/shell/windows/character/talents-door.js imports the Talents tab\'s card by URL the first time the tab is shown (lane/boot-path-cut)',
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/data/item-descriptions.js':'src/shell/item-flavour-door.js imports the items\' flavour lines by URL once the town is idle, or for the first card that wants one (lane/boot-path-cut-2)',

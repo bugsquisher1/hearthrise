@@ -336,6 +336,10 @@ export const REASONS = Object.freeze({
   ],
   /* lane/imbue-live: an imbuement row's Imbue (hr_imbue_apply): off mid-hunt, on a bare slot, under its band (the server's `wearable`) or short of
      the fee, and the need line under its name says which */
+  /* a Rare's Give (1250-piece-give.sql, inventory/piece-give.js): off while an answer is out, or once the day's gives are spent */
+  'src/shell/windows/inventory/piece-give.js': [
+    { cond: 'sc.pending || !!w.off', words: 'text(b, w.text);', where: 'a Rare\'s Give: the press itself reads why ("No gifts left today", giveWords), and data-off-why says it on a press' },
+  ],
   'src/shell/windows/inventory/imbue-line.js': [
     { cond: 'sc.pending || !!r.why', words: "text(li.querySelector('.hw-fit-need'), r.why)", where: 'an imbuement row\'s need line ("Leave the hunt to imbue", "Wear a piece here first", "Requires Level 60", "Not enough gold"), and data-off-why says it on a press' },
   ],

@@ -42,8 +42,9 @@ export function scratchOf(cs) {
   if (!s) {
     s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
-      /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it */
-      sellPiece: null }, { confirm: null, planCopy: null, sellPiece: null, bundleArm: null });
+      /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
+         Give has asked once (piece-give.js giveKey): the next press gives it */
+      sellPiece: null, givePiece: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, bundleArm: null });
     SCRATCH.set(cs, s);
   }
   return s;

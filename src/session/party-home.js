@@ -2,23 +2,27 @@
 // src/session/party-home.js — THE LEADER BRINGS THE WHOLE PARTY HOME IN ONE PRESS (newcomer audit 2026-12-11 #3: a leader of four own heroes
 //   pressed Leave on four tabs to change the party's ground or Risk).
 //
-// No new server verb. A Leave ends only its own hero (combat-sim.js LEAVES_ALONE), so the press sends the verb each hero's own Leave sends
+// Bringing the party home is no new server verb. A Leave ends only its own hero (combat-sim.js LEAVES_ALONE), so the press sends the verb each hero's own Leave sends
 // (hr_hunt_leave, CharacterSession.leaveHunt) for every one of this account's heroes seated in the party and out hunting, then reads them
 // again until the server says each one is home. Home is only ever what the envelope says. A seat another account holds cannot be left from
 // here (the server takes a Leave from the hero's own player only): `partyOutOf` names it, and the press stays off while it hunts.
 //   partyOutOf(account, cs)            { own: [sessions out hunting], others: [names of other accounts' seats hunting], risk } or null
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
 //   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
-//   homeThenJoin(account, cs, inv, o)  those Leaves, the reads, then ONE join (party-intents.js joinWith)
-//   homeThenInvite(cs, send, o)        an invite the server refused `hunt_open`: the hero's Leave, the reads, then the invite again
+//   homeThenJoin(account, cs, inv, o)  ONE intent (party-intents.js leaveThenJoin, 1250-leave-then.sql): the server sends those heroes
+//                                      home and joins once they are, page open or closed; the page only reads how it ended (planEnd)
+//   homeThenInvite(account, cs, target, o)  an Invite pressed on a hero out hunting: ONE intent (leaveThenInvite), the server brings it
+//                                      home first only when the invite needs it; in town, the plain invite
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, bringable, bringOrder } from './party-sections.js';
-import { partyPeersOf, joinWith } from './party-intents.js';
+import { partyPeersOf, joinWith, invitePlayer, leaveThenJoin, leaveThenInvite } from './party-intents.js';
+import { ownPlanOf } from './leave-then-sections.js';
 import { huntOf } from './hunt-sections.js';
 import { dangerOf } from './danger-sections.js';
 import { nameOf } from './item-sections.js';
 
 const out = (h) => { const x = huntOf(h); return !!x && !x.ended; };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * WHO IS OUT in `cs`'s party, by the server's sections: this account's heroes seated in it with a hunt open (`own`), and the names of the
@@ -85,32 +89,55 @@ export function joinHomeOf(account, cs) {
 }
 
 /**
- * JOIN FROM A HUNT IN ONE PRESS: the heroes joinHomeOf names leave their hunt (each Leave lands at the server's settle, so a death seen
- * coming is never dodged), the reads wait until the server says they are home, then ONE join (party-intents.js joinWith: the mate that
- * came home is first in its join order, so it is the one asked for). A refused Leave, or a hunt still open after the reads, answers with the server's word and joins nothing.
+ * JOIN FROM A HUNT IN ONE PRESS: ONE intent (party-intents.js leaveThenJoin, 1250-leave-then.sql). The heroes joinHomeOf names leave their
+ * hunt (each Leave lands at the server's settle, so a death seen coming is never dodged) and the SERVER answers the invite once they are
+ * home, asking for the mate that came home first (it is first in the join order), whether or not this page stays open. The page then only
+ * reads how it ended (planEnd). A hero in town joins at once (joinWith). A refusal at the press names the hero.
  * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
  */
 export async function homeThenJoin(account, cs, invite, o = {}) {
   const home = joinHomeOf(account, cs);
-  if (home.length) {
-    const r = await leaveAll(home, o);
-    if (!r.ok) return Object.assign(r, { name: nameOf(cs) });
-  }
-  return joinWith(account, cs, invite);
+  if (!home.length) return joinWith(account, cs, invite);
+  const r = await leaveThenJoin(account, cs, invite, home.filter((h) => h !== cs).map((h) => h.slot));
+  if (!r.ok) return Object.assign(r, { name: r.name || nameOf(cs) });
+  return r.pending ? planEnd(account, cs, home, o) : r;
 }
 
 /**
  * INVITE A FRIEND FROM A HUNT IN ONE PRESS (blind playthrough 2026-12-13: a new hero's Invite read "Leave your hunt to invite", then Leave hunt,
- * Social, Friends, Invite again). `send` is the invite as its press sends it. Only when the server refuses it `hunt_open` and this hero is
- * the one out hunting does the hero leave (its own Leave, landing at the server's settle), the reads wait until the server says it is home,
- * and the same invite goes once more; its answer then carries `cameHome`. Any other answer is returned as it is.
+ * Social, Friends, Invite again). `target`: { id, slot } or { name }, as the menu holds it. A hero in town sends the plain invite. A hero out
+ * hunting sends ONE intent (party-intents.js leaveThenInvite, 1250-leave-then.sql): the server brings it home first only when the invite needs
+ * it (no party yet: the first invite makes the party, in town) and invites once it is, page open or closed; its answer then carries `cameHome`.
  * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
  */
-export async function homeThenInvite(cs, send, o = {}) {
-  const first = await send();
-  if (!first || first.ok || first.error !== 'hunt_open' || !out(cs)) return first;
-  const left = await leaveAll([cs], o);
-  if (!left.ok) return Object.assign({}, first, { error: left.error });
-  const again = await send();
-  return again && again.ok ? Object.assign(again, { cameHome: true }) : again;
+export async function homeThenInvite(account, cs, target, o = {}) {
+  const t = target && typeof target === 'object' ? target : {};
+  if (!out(cs)) return UUID.test(String(t.id)) ? invitePlayer(account, cs, t.id, Number.isInteger(t.slot) ? t.slot : null) : cs.inviteByName(t.name);
+  const r = await leaveThenInvite(account, cs, t);
+  return r.ok && r.pending ? planEnd(account, cs, [cs], o) : r;
+}
+
+/**
+ * HOW THE SERVER'S PLAN ENDED, FOR THE PRESS'S OWN WORDS. DISPLAY ONLY: the server finishes the plan whether or not this page stays open, so
+ * nothing here decides or sends. The heroes it brought home are read again (`o.pause` between reads, at most `o.tries`) until the asking
+ * hero's plan (its envelope's `leave_then`) has left `waiting`: done answers what the server's door answered (`cameHome`, who joined or who
+ * was invited); dropped answers its refusal. Still waiting when the reads run out (or a server with no section): `pending`, and the plan
+ * reads on the hero's next envelope. On done every open hero of the account is read once, so the company left behind shows as it is.
+ */
+async function planEnd(account, cs, heroes, o) {
+  const pause = typeof o.pause === 'function' ? o.pause : () => new Promise((res) => setTimeout(res, 2000));
+  const tries = Number.isInteger(o.tries) && o.tries > 0 ? o.tries : 45;
+  for (let i = 0; ; i++) {
+    const p = ownPlanOf(cs);
+    if (p && p.state === 'done') {
+      const all = typeof account.characters === 'function' ? account.characters() : heroes;
+      await Promise.all(all.filter((h) => h && h.status !== 'closed' && typeof h.load === 'function' && !heroes.includes(h)).map((h) => h.load()));
+      const res = p.result || {};
+      return { ok: true, cameHome: true, joined: res.joined || [], passed: res.passed || [], ...(res.invited ? { invited: res.invited } : {}) };
+    }
+    if (p && p.state === 'dropped') return { ok: false, error: p.why || 'refused', cameHome: true, name: nameOf(cs) };
+    if (!p || i >= tries) return { ok: true, pending: true };
+    await pause();
+    await Promise.all(heroes.filter((h) => h && h.status !== 'closed' && typeof h.load === 'function').map((h) => h.load()));
+  }
 }

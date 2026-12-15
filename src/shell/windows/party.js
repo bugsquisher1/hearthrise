@@ -136,11 +136,12 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
     const yes = action === 'accept';
     /* Join brings this account's share of the four in one press (1238-party-join-with.sql, party-intents.js joinWith); Decline is the hero's own no */
     const id = el.getAttribute('data-invite');
-    /* ...from a hunt too: the heroes that come home for it leave first (party-home.js homeThenJoin), the press saying so while they do */
+    /* ...from a hunt too: ONE intent, the heroes that come home for it leave and the server joins once they are home, page open or closed
+       (party-home.js homeThenJoin); the press says so while they walk, and still says so if the page stops reading before they are home */
     const send = yes ? () => homeThenJoin(ctx.account, cs, id) : () => cs.answerInvite(id, false);
     const pending = !yes ? 'Declining…' : joinHomeOf(ctx.account, cs).length ? t('party.join_coming_home') : 'Joining…';
     runIntent(sc, repaint, () => send().then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), pending,
-      (r) => (yes ? joinedWords(r) : 'Invite declined'));
+      (r) => (!yes ? 'Invite declined' : r.pending ? t('party.join_coming_home') : joinedWords(r)));
     return true;
   }
   return actRoster(ctx, action, repaint, sc, el);

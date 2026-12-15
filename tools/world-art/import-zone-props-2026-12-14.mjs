@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -49,6 +49,23 @@ export const ZONE_PROPS = Object.freeze({
     salt_gull_post: ['salt-final/props/gull_post.png', 'fixture', 'wood'],
     salt_lectern: ['salt-final/props/chapel_lectern.png', 'fixture', 'wood'],
   }),
+  /* THE TANYARDS (lane/art-gen-2026-12-14 dc33893, the_tanyards/import-list.json; classes by the cut box): the hide stack, casks, tubs,
+     pots, barrow, beam and rack wrecks (28-38 px, resting on their touch points); the bark, horns and wet skins decals. The two signature pieces are
+     the lane's pick 0 of each (the drying frames with four hides, the bark mill with its sweep), class building on a 4x2 footprint */
+  tanyards: Object.freeze({
+    ty_wet_skins: ['the_tanyards/picks/props/ty_wet_skins.png', 'decal', 'cloth'],
+    ty_bark_heap: ['the_tanyards/picks/props/ty_bark_heap.png', 'decal', 'wood'],
+    ty_horn_pile: ['the_tanyards/picks/props/ty_horn_pile.png', 'decal', 'bone'],
+    ty_hide_stack: ['the_tanyards/picks/props/ty_hide_stack.png', 'wreck', 'cloth'],
+    ty_tallow_cask: ['the_tanyards/picks/props/ty_tallow_cask.png', 'wreck', 'wood'],
+    ty_glue_pot: ['the_tanyards/picks/props/ty_glue_pot.png', 'wreck', 'iron'],
+    ty_dye_tub: ['the_tanyards/picks/props/ty_dye_tub.png', 'wreck', 'wood'],
+    ty_lime_barrow: ['the_tanyards/picks/props/ty_lime_barrow.png', 'wreck', 'wood'],
+    ty_fleshing_beam: ['the_tanyards/picks/props/ty_fleshing_beam.png', 'wreck', 'wood'],
+    ty_scraper_rack: ['the_tanyards/picks/props/ty_scraper_rack.png', 'wreck', 'wood'],
+    ty_drying_frames: ['the_tanyards/picks/pieces/ty_drying_frames.png', 'building', 'wood', [4, 2]],
+    ty_bark_mill: ['the_tanyards/picks/pieces/ty_bark_mill.png', 'building', 'stone', [4, 2]],
+  }),
 });
 
 /** The pick's opaque box as a padded-even frame, or null when blank. */
@@ -69,17 +86,17 @@ export function importZoneProps(only) {
     if (only && only !== set) continue;
     const dir = join(ROOT, ART_DIR, set);
     mkdirSync(dir, { recursive: true });
-    for (const [id, [pick, klass, material]] of Object.entries(ids)) {
+    for (const [id, [pick, klass, material, footprint]] of Object.entries(ids)) {
       const img = cut(decodePNG(readFileSync(join(ROOT, SRC, pick))));
       if (!img) throw new Error(id + ': ' + pick + ' is blank');
       writeFileSync(join(dir, id + '.png'), encodePNG(img));
       const standing = klass !== 'decal';
       const sc = {
         id, class: klass, style: 's1', material: importMaterial(img, material), source: id + '.png',
-        frame: [img.width, img.height], anchor_px: [img.width / 2, img.height - 1], footprint: [1, 1],
+        frame: [img.width, img.height], anchor_px: [img.width / 2, img.height - 1], footprint: footprint || [1, 1],
         anims: [{ name: 'idle', fps: 0, loop: false, dirs: { s: 1 } }],
-        pixellab: { tool: 'create_1_direction_object', image: 'gen-2026-12-14/' + pick.replace(/.png$/, '') },
-        notes: 'A ground prop (art/world-src/gen-2026-12-14/' + pick + ', import-list.json), ' + (standing ? 'standing, solid on its one tile' : 'flat, a decal, never solid') +
+        pixellab: { tool: klass === 'building' ? 'generate-image-v2' : 'create_1_direction_object', image: 'gen-2026-12-14/' + pick.replace(/.png$/, '') },
+        notes: 'A ground prop (art/world-src/gen-2026-12-14/' + pick + ', import-list.json), ' + (klass === 'building' ? 'the ground\'s signature piece, solid on its footprint' : standing ? 'standing, solid on its one tile' : 'flat, a decal, never solid') +
           ', cut to its opaque box by tools/world-art/import-zone-props-2026-12-14.mjs; pixels unscaled.',
       };
       writeFileSync(join(dir, id + '.json'), JSON.stringify(sc, null, 2) + '\n');

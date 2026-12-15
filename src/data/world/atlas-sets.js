@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'roostfolk', 'tanfolk', 'fell', 'saltings', 'roost']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'roostfolk', 'tanfolk', 'fell', 'saltings', 'roost', 'tanyards']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -31,7 +31,8 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    morrowfolk: nothing places them until the grounds ship. */
 
 /* `tanfolk` (the zones thread, 2026-12-15): the Tanyards' five (lane/art-gen-2026-12-14 dc33893; import-zones-2026-12-14.mjs, the Pit Rat a
-   re-pour of hunt/rat by tanyards-pit-rat-2026-12-15.mjs). Staged like morrowfolk: nothing places them until the ground ships. */
+   re-pour of hunt/rat by tanyards-pit-rat-2026-12-15.mjs). Staged like morrowfolk: nothing places them until the ground ships. `tanyards`: its
+   painted floor (zone-grounds-2026-12-14.mjs), props and two signature pieces (import-zone-props-2026-12-14.mjs), placed by its map row. */
 
 /* `roostfolk` (the zones thread, 2026-12-15, import-zones-2026-12-14.mjs): the Wyvern Roost's five wyverns (lane/art-gen-2026-12-05 d3-b50).
    Staged like morrowfolk: nothing places them until the Roost's map names them. `roost`: its painted floor (zone-grounds-2026-12-14.mjs),

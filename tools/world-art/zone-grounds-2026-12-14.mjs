@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -22,6 +22,10 @@
 //     ':' the pan walk   P  the bleached plank walk (crust-plank-dim2 upper, 4bc6117b, r2): the boardwalk over the pans' middle
 //     '~'                B  standing brine (crust-brine2-dim2 upper), its bank wet
 //     '#'                M  the salt marsh's black mud (crust-mud2-dim2 upper, ebbd297f)
+//   THE TANYARDS (set tanyards, the tan family: lane/art-gen-2026-12-14 dc33893, the_tanyards/tiles, each fill a tileset's whole tile)
+//     '.' ':'            C  wet cobble (tanyard_a lower, 7d0bb45c): the yard, walked
+//     '~'                L  tan liquor (tanyard_liquor-cobble lower, 6bc8e1a2): what the Ford drew as river is the run of tanning pits
+//     '#'                M  trodden mud (tanyard_a upper), a raised bank as the Fell's rock: the yard is cut down into the mud
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -40,6 +44,7 @@ import { G14 } from './zone-picks-2026-12-14.mjs';
 import FELL from '../../src/data/grounds/hobbs_fell/map.js';
 import SALT from '../../src/data/grounds/the_saltings/map.js';
 import ROOST from '../../src/data/grounds/wyvern_roost/map.js';
+import TANYARDS from '../../src/data/grounds/the_tanyards/map.js';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const T = 32;
@@ -88,6 +93,16 @@ export const ZONE_GROUNDS = Object.freeze({
       { a: 'C', b: 'M', style: 'ragged', sweep: 12, warp: 10, scale: 26, mid: 3 }, { a: 'C', b: 'P', style: 'ragged', sweep: 4, warp: 4 },
       { a: 'M', b: 'P', style: 'ragged', sweep: 4, warp: 4 }, { a: 'B', b: 'P', style: 'bank', sweep: 6, warp: 5 }],
     tilesets: ['f809fce7-da15-4d7d-9d1f-7bcccbbcc056', 'ebbd297f-f2a2-4f53-9087-955e7c691b99', '4bc6117b-a1f8-4159-b2af-5206c58d7463'],
+  }),
+  the_tanyards: Object.freeze({
+    set: 'tanyards', id: 'the_tanyards_ground', map: TANYARDS, seed: 95,
+    legend: { '.': 'C', ':': 'C', '~': 'L', '#': 'M' },
+    fills: () => ({ C: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_0000.png`), M: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`),
+      L: rd(`${G14}/the_tanyards/tiles/6bc8e1a2-c915-4496-878d-67d1d1fb168a/wang_0000.png`) }),
+    mats: { L: { z: 0 }, C: { z: 1 }, M: { z: 2 } },
+    pairs: [{ a: 'L', b: 'C', style: 'bank', sweep: 6, warp: 5 }, { a: 'L', b: 'M', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'C', b: 'M', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 10, drop: 4 }],
+    tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '6bc8e1a2-c915-4496-878d-67d1d1fb168a'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

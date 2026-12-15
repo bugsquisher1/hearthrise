@@ -1346,13 +1346,18 @@ end $function$;
 -- restated bodies keep theirs: hr_market_cancel and hr_market_mine hr_engine's, hr_market_place, hr_market_expire and market_sales_prune
 -- the owner's). ⚠ IF A CLIENT COULD CALL hr_market_piece_buy IT COULD NAME ANY BUYER: the identity seam answers a non-engine caller as
 -- auth.uid(), and no client role is granted it.
+revoke all on function public.hr_market_piece_list(uuid, integer, uuid, uuid, bigint) from public, anon, authenticated, service_role;
+revoke all on function public.hr_market_piece_buy(uuid, integer, uuid, uuid, bigint) from public, anon, authenticated, service_role;
+revoke all on function public.hr_market_pieces(uuid, integer, text, text, text, integer) from public, anon, authenticated, service_role;
+revoke all on function public.hr_market_piece_band(text, integer, jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.hr_market_piece_listing_immutable() from public, anon, authenticated, service_role;
 do $mig$
 declare v_fn text;
 begin
+  -- the two server roles a replay may lack (this file must stand alone): nothing of theirs, then the engine's three doors
   foreach v_fn in array array['public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', 'public.hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)',
                               'public.hr_market_pieces(uuid,integer,text,text,text,integer)', 'public.hr_market_piece_band(text,integer,jsonb)',
                               'public.hr_market_piece_listing_immutable()'] loop
-    execute format('revoke all on function %s from public, anon, authenticated, service_role', v_fn);
     if exists (select 1 from pg_roles where rolname = 'hr_tick') then execute format('revoke all on function %s from hr_tick', v_fn); end if;
     if exists (select 1 from pg_roles where rolname = 'hr_engine') then execute format('revoke all on function %s from hr_engine', v_fn); end if;
   end loop;

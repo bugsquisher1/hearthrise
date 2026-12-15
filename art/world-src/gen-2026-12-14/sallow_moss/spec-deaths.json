@@ -1,0 +1,821 @@
+{
+ "conc": 8,
+ "jobs": {
+  "marsh_light-death-south": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-south-west": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-west": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-north-west": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-north": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-north-east": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-east": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "marsh_light-death-south-east": {
+   "path": "/objects/8d1c07e2-6030-46a7-ab09-fd6e80da7913/animations",
+   "max": 4,
+   "out": "marsh_light/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the marsh light staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/marsh_light/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-south": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-south-west": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-west": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-north-west": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-north": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-north-east": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-east": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "turf_imp-death-south-east": {
+   "path": "/objects/593a4ffe-303f-4157-a4a6-7e54846b98df/animations",
+   "max": 4,
+   "out": "turf_imp/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the turf imp staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/turf_imp/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-south": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-south-west": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-west": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-north-west": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-north": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-north-east": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-east": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "moss_hag-death-south-east": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 4,
+   "out": "moss_hag/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/moss_hag/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-south": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-south-west": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-west": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-north-west": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-north": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-north-east": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-east": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "bog_soldier-death-south-east": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 4,
+   "out": "bog_soldier/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/bog_soldier/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-south": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-south-west": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-west": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-north-west": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-north": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-north-east": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-east": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "peat_brute-death-south-east": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 4,
+   "out": "peat_brute/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/peat_brute/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-south": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-south-west": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-west": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-north-west": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-north": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-north-east": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-east": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  },
+  "old_sallow-death-south-east": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 4,
+   "out": "old_sallow/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "sallow_moss/old_sallow/dead/0.png"
+    }
+   }
+  }
+ }
+}

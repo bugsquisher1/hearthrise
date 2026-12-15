@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -81,6 +81,26 @@ export const ZONE_PROPS = Object.freeze({
     lk_slaked_tub: ['lime_kilns/picks/props/lk_slaked_tub.png', 'wreck', 'wood'],
     lk_draw_kiln: ['lime_kilns/picks/pieces/lk_draw_kiln.png', 'building', 'stone', [4, 2]],
     lk_chalk_crane: ['lime_kilns/picks/pieces/lk_chalk_crane.png', 'building', 'wood', [4, 2]],
+  }),
+  /* SALLOW MOSS (lane/art-gen-2026-12-14 88b4d50): the cotton tufts and the dumped dead's leavings (helmet, boots, pike, red cloth) decals; the
+     bog oak, cart, cutting steps, barrow, basket and myrtle wrecks (31-41 px); the rushlight post and the upright spade fixtures; the drowned
+     stone (pick 0, building) and the turf stacks (pick 0, a long low rank 49 px tall: stall) its signature pieces */
+  moss: Object.freeze({
+    sm_cotton_tufts: ['sallow_moss/picks/props/sm_cotton_tufts.png', 'decal', 'leaf'],
+    sm_sunk_helmet: ['sallow_moss/picks/props/sm_sunk_helmet.png', 'decal', 'iron'],
+    sm_sunk_boots: ['sallow_moss/picks/props/sm_sunk_boots.png', 'decal', 'cloth'],
+    sm_broken_pike: ['sallow_moss/picks/props/sm_broken_pike.png', 'decal', 'wood'],
+    sm_red_cloth: ['sallow_moss/picks/props/sm_red_cloth.png', 'decal', 'cloth'],
+    sm_bog_oak: ['sallow_moss/picks/props/sm_bog_oak.png', 'wreck', 'wood'],
+    sm_cutters_cart: ['sallow_moss/picks/props/sm_cutters_cart.png', 'wreck', 'wood'],
+    sm_cutting_steps: ['sallow_moss/picks/props/sm_cutting_steps.png', 'wreck', 'earth'],
+    sm_peat_barrow: ['sallow_moss/picks/props/sm_peat_barrow.png', 'wreck', 'wood'],
+    sm_willow_basket: ['sallow_moss/picks/props/sm_willow_basket.png', 'wreck', 'wood'],
+    sm_bog_myrtle: ['sallow_moss/picks/props/sm_bog_myrtle.png', 'wreck', 'leaf'],
+    sm_rushlight_post: ['sallow_moss/picks/props/sm_rushlight_post.png', 'fixture', 'wood'],
+    sm_turf_spade: ['sallow_moss/picks/props/sm_turf_spade.png', 'fixture', 'wood'],
+    sm_drowned_stone: ['sallow_moss/picks/pieces/sm_drowned_stone.png', 'building', 'stone', [4, 2]],
+    sm_turf_stacks: ['sallow_moss/picks/pieces/sm_turf_stacks.png', 'stall', 'earth', [4, 2]],
   }),
 });
 

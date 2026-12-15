@@ -1,0 +1,41 @@
+{
+ "ground": "sallow_moss",
+ "brief": "art/briefs/ground-sallow_moss.txt (806f87f18e)",
+ "balance_before": 3773,
+ "balance_after": 3341,
+ "generations_by_kind": {
+  "bodies": 36,
+  "clips": 222,
+  "deaths": 48,
+  "tiles": 60,
+  "pieces": 20,
+  "re-rolls": 7,
+  "icons": 20,
+  "props": 20
+ },
+ "total": 433,
+ "repour_saved": "none named",
+ "tilesets": {
+  "tiles-a": "6f30dec2-34df-4f9b-bc48-dc2354d57a0e",
+  "tiles-water-sphagnum": "39fb4c4c-b881-4462-9c35-07622ec3de03",
+  "tiles-cotton-sphagnum": "221cead2-8ac3-44b2-aa78-7690a6fb3925",
+  "tiles-water-peat": "00fee00f-705e-42ee-9239-aaf3494a95c7"
+ },
+ "objects": {
+  "turf_imp": "593a4ffe-303f-4157-a4a6-7e54846b98df",
+  "bog_soldier": "aeee8e77-ac1c-4ce8-aa01-66cca1a0c434",
+  "marsh_light": "8d1c07e2-6030-46a7-ab09-fd6e80da7913",
+  "moss_hag": "43b478c0-0176-4135-9bd8-13eeb23bf169",
+  "peat_brute": "e693663d-3fc4-4397-a747-89bd7bea5e9c",
+  "old_sallow": "c9212f5d-dc0a-429c-a24d-b7fc778b7d3f"
+ },
+ "extra_props": "sm_sunk_helmet, sm_broken_pike, sm_red_cloth (the brief: show the dumped dead without bones), inside the same 20 gens",
+ "weak": [
+  "cotton-grass tiles read as pale gravel, not tufts",
+  "the sphagnum reads all rust-orange, little olive",
+  "marsh_light attack and death are script-laid (lunge and flare; shrink and dim); its north uses the south clips",
+  "old_sallow attack east is a mirror of the new west",
+  "moss_hag attack reads more as a spade thrust than a cast",
+  "no matte versions of the pieces"
+ ]
+}

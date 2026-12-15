@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -31,6 +31,10 @@
 //     '~'                A  ash (kiln_a upper): what the Ford drew as river is the kilns' ash beds
 //     '#'                S  the chalk scarp's cracked slabs (kiln_scarp-rubble lower, 9d58075b), a raised mass as the Fell's rock (the
 //                           blocks fill is left out: its repeat shows as a checker)
+//   SALLOW MOSS (set moss, the moss family: lane/art-gen-2026-12-14 88b4d50, sallow_moss/tiles)
+//     '.' ':'            G  sphagnum (moss_a lower, 6f30dec2), its rust TURNED toward olive (turnHue MOSS_TURN) so the bog reads as moss
+//     '~'                W  black bog water (moss_water-sphagnum lower, 39fb4c4c): the Ford's river is the drowned ground
+//     '#'                P  cut peat (moss_a upper), a raised bank as the Fell's rock: the turf cut down to the moss
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -51,6 +55,9 @@ import SALT from '../../src/data/grounds/the_saltings/map.js';
 import ROOST from '../../src/data/grounds/wyvern_roost/map.js';
 import TANYARDS from '../../src/data/grounds/the_tanyards/map.js';
 import KILNS from '../../src/data/grounds/lime_kilns/map.js';
+import MOSS from '../../src/data/grounds/sallow_moss/map.js';
+import { nearest } from './lock.mjs';
+import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const T = 32;
@@ -77,6 +84,29 @@ export function remap(img, table) {
   }
   return out;
 }
+
+/** `img` with every colour's hue turned `deg` degrees (saturation and value kept), snapped to the palette: Sallow Moss's sphagnum came out rust
+    orange, so it is turned toward olive, palette to palette. */
+export function turnHue(img, deg) {
+  const PAL = PALETTE.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  const out = { width: img.width, height: img.height, data: Uint8Array.from(img.data) }, memo = new Map();
+  const turn = ([r, g, b]) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = d === 0 ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = ((h * 60 + deg) % 360 + 360) % 360;
+    const c = d, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = mn;
+    const [a, bb, cc] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return PAL[nearest(Math.round(a + m), Math.round(bb + m), Math.round(cc + m))];
+  };
+  for (let i = 0; i < out.data.length; i += 4) {
+    if (out.data[i + 3] === 0) continue;
+    const k = (out.data[i] << 16) | (out.data[i + 1] << 8) | out.data[i + 2];
+    if (!memo.has(k)) memo.set(k, turn([out.data[i], out.data[i + 1], out.data[i + 2]]));
+    [out.data[i], out.data[i + 1], out.data[i + 2]] = memo.get(k);
+  }
+  return out;
+}
+export const MOSS_TURN = 18;
 
 export const ZONE_GROUNDS = Object.freeze({
   hobbs_fell: Object.freeze({
@@ -119,6 +149,16 @@ export const ZONE_GROUNDS = Object.freeze({
     pairs: [{ a: 'A', b: 'R', style: 'bank', sweep: 8, warp: 7 }, { a: 'A', b: 'S', style: 'bank', sweep: 8, warp: 7 },
       { a: 'R', b: 'S', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
     tilesets: ['c3c7bc5a-703f-4ff6-9d35-df11be57e78a', '9d58075b-95d3-44c9-baa3-63042dc8bbd8'],
+  }),
+  sallow_moss: Object.freeze({
+    set: 'moss', id: 'sallow_moss_ground', map: MOSS, seed: 118,
+    legend: { '.': 'G', ':': 'G', '~': 'W', '#': 'P' },
+    fills: () => ({ G: turnHue(rd(`${G14}/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e/wang_0000.png`), MOSS_TURN),
+      P: rd(`${G14}/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e/wang_1111.png`), W: rd(`${G14}/sallow_moss/tiles/39fb4c4c-b881-4462-9c35-07622ec3de03/wang_0000.png`) }),
+    mats: { W: { z: 0 }, G: { z: 1 }, P: { z: 2 } },
+    pairs: [{ a: 'W', b: 'G', style: 'bank', sweep: 8, warp: 7 }, { a: 'W', b: 'P', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'G', b: 'P', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 10, drop: 4 }],
+    tilesets: ['6f30dec2-34df-4f9b-bc48-dc2354d57a0e', '39fb4c4c-b881-4462-9c35-07622ec3de03'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

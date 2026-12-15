@@ -86,6 +86,15 @@ export const ZONE_BODIES = Object.freeze([
     ['the_burnmaster', 'brute', '49592a7c-7768-4944-be94-5b290852fe5f']]
     .map(([id, cls, object]) => ({ set: 'kilnfolk', id, cls, ramps: '', object, name: 'LK ' + id.replace(/_/g, ' '), all: `${G14}/lime_kilns-final/${id}`,
       ...(id === 'kiln_mote' ? { hover: 6, flight: true } : id === 'quicklime_wight' ? { ramps: 'stone,shadow,bone,iron,earth' } : {}) })),
+  /* SALLOW MOSS (lane/art-gen-2026-12-14 88b4d50, 433 gens): six bodies drawn whole and read on the lane (every idle and walk box-checked
+     there; the marsh light's swing and falls scripted, its north the south's clips; Old Sallow's east swing the west's mirror). Classes by the
+     stills: the Bog Soldier 40-52, the Hag 46-49, the Peat Brute 44-52 and Old Sallow brute; the Turf Imp 31-33 vermin; the marsh light a
+     15 px wisp on the palette (its four ramps), a flier hovering 8 with a flight idle; the Hag's north-east breath shifts a foot, so her idles hold the still's legs (and her south-east keeps the raw frames whose box holds, idleKeep); the Imp's south breath hops, so it holds its legs too. Set `mossfolk`, staged with the ground. */
+  ...[['turf_imp', 'vermin', '593a4ffe-303f-4157-a4a6-7e54846b98df'], ['bog_soldier', 'brute', 'aeee8e77-ac1c-4ce8-aa01-66cca1a0c434'],
+    ['marsh_light', 'flier', '8d1c07e2-6030-46a7-ab09-fd6e80da7913'], ['moss_hag', 'brute', '43b478c0-0176-4135-9bd8-13eeb23bf169'],
+    ['peat_brute', 'brute', 'e693663d-3fc4-4397-a747-89bd7bea5e9c'], ['old_sallow', 'brute', 'c9212f5d-dc0a-429c-a24d-b7fc778b7d3f']]
+    .map(([id, cls, object]) => ({ set: 'mossfolk', id, cls, ramps: '', object, name: 'SM ' + id.replace(/_/g, ' '), all: `${G14}/sallow_moss-final/${id}`,
+      ...(id === 'marsh_light' ? { hover: 8, flight: true, ramps: 'stone,mithril,bone,iron' } : id === 'moss_hag' ? { holdLegs: true, idleKeep: { se: [1, 3, 4, 5, 7, 8] } } : id === 'turf_imp' ? { holdLegs: true } : {}) })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

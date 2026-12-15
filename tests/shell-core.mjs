@@ -1724,6 +1724,51 @@ async function runTests(mods) {
       } finally { Date.now = real; }
     });
 
+    /* R3s THE HERO ON SCREEN IS ON THE CARD (live playthrough 2026-12-15 #5: after an hour with the tab hidden the card listed Sol, Kett and Cade
+       and 29,501 gp, never Wrennick, the hero being viewed, who earned 11,966 gp in the same hunt). A hidden page still asks for the viewed hero
+       until it goes away (AccountSession awayAfterMs), and that read was judged as the return: seconds away, nothing to say, the return used up,
+       so the catch-up after the hour renewed the stamp unjudged. A read while the page is hidden is no return; the first after it is shown is. */
+    t('R3s a page hidden an hour tells every hero, the one on screen too, though it still read that hero while hidden', () => {
+      const NAMES = ['Wrennick', 'Sol', 'Kett', 'Cade'], NOW = T0 + 2 * H;
+      const party = NAMES.map((name, slot) => {
+        const env = { name, level: { xp: XP57 + 100, level: 57, into: 0, need: 1 },
+          hunt: { session_id: 's-w', hunt_id: 'wickstead', ended: false, session: {}, hero: {}, pose: { units: [] } },
+          hunt_analyzer: { hero: { kills: 100, coins: 5000, waste: 200 } } };
+        return Object.assign(heroOf(env, { s: 's-w', at: NOW - 2 * MIN, xp: XP57, lv: 57, h: 'wickstead', gold: 4000, sp: 100, kills: 80 }, NOW), { slot });
+      });
+      const centre = AL.createAlertCenter({ viewed: 0, character: (s) => party[s], characters: () => party, subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
+      const card = () => centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot).map((a) => [a.facts.name, a.facts.gold]);
+      const real = Date.now;
+      try {
+        eq(card(), [], 'CONTROL: two minutes in view is no absence');
+        /* the tab is hidden: every stamp is written now */
+        Date.now = () => real() + 2 * MIN;
+        centre.leaving({ hidden: true });
+        ok(party.every((cs) => cs.record.residue.awaySeen.at === NOW), 'CONTROL: the stamps are the leave: ' + JSON.stringify(party.map((cs) => cs.record.residue.awaySeen)));
+        /* ...and the hero on screen is read once more before the page goes away (a frame, a poll): seconds, no card */
+        party[0].serverNow = () => NOW + 5000;
+        party[0].env = Object.assign({}, party[0].env, { hunt_analyzer: { hero: { kills: 101, coins: 5010, waste: 200 } } });
+        for (const fn of party[0].subs) fn(party[0], 'changed');
+        eq(card(), [], 'CONTROL: no card while hidden');
+        /* an hour later the page is shown and each hero's catch-up comes */
+        Date.now = () => real() + 62 * MIN;
+        if (typeof centre.shown === 'function') centre.shown();
+        party.forEach((cs, slot) => {
+          cs.serverNow = () => NOW + H;
+          cs.env = Object.assign({}, cs.env, { level: { xp: XP57 + 20000, level: 57, into: 0, need: 1 },
+            hunt_analyzer: { hero: { kills: 400 + slot, coins: 15000 + 1000 * slot, waste: 1200 } } });
+          for (const fn of cs.subs) fn(cs, 'changed');
+        });
+        const told = card();
+        eq(told.map((r) => r[0]), NAMES, 'every hero is on the card, the one on screen first: ' + JSON.stringify(told));
+        eq(told[0][1], 15000 - 5000 - (1200 - 200), 'the hero on screen is told from the leave, two server answers');
+        ok(party[0].record.residue.awaySeen.o === 1 && party[0].record.residue.awaySeen.at === NOW, 'its stamp was judged, not renewed: ' + JSON.stringify(party[0].record.residue.awaySeen));
+        /* the page tells the centre it is shown (src/app/boot.js), or no read after a hide would ever be judged */
+        ok(readFileSync(new URL('../src/app/boot.js', import.meta.url), 'utf8').includes("doc.addEventListener('visibilitychange', () => { if (alerts && !doc.hidden) alerts.shown(); });"),
+          'src/app/boot.js no longer tells the alert centre the page is shown');
+      } finally { Date.now = real; centre.destroy(); }
+    });
+
     /* R7 (audit 2026-11-18 A17): a fuel run watched to its end said what it burned. The runs retired with the old Inner Flame skill
        (lane/cloud-retire-flame-skill, 2026-12-05): a pointer the server still names from before says nothing, running or ended. */
     t('R7 a retired fuel run\'s pointer, watched to its end, raises no town line', () => {

@@ -26,5 +26,41 @@
  "tanyard_flesher/attack/south": {
   "strip": "gold",
   "lay": "the blade flashed gold on the down-scrape; recoloured to steel by script"
+ },
+ "tanyard_flesher/idle/north": {
+  "from": "tanyard_flesher/idle-r3/north",
+  "cap": true,
+  "lay": "re-rolled for anim-audit [box]; a glint lifted over the head cleared by script",
+  "calm": true
+ },
+ "tanyard_flesher/idle/north-east": {
+  "from": "tanyard_flesher/idle-r3/north-east",
+  "lay": "re-rolled for anim-audit [box]; loose glint pixels off the body dropped",
+  "calm": true
+ },
+ "hide_slinger/idle/east": {
+  "from": "hide_slinger/idle-r2/east",
+  "lay": "re-rolled for anim-audit [box]",
+  "calm": true
+ },
+ "mother_brannock/idle/south": {
+  "from": "mother_brannock/idle-r2/south",
+  "lay": "re-rolled for anim-audit [box]"
+ },
+ "mother_brannock/idle/north": {
+  "from": "mother_brannock/idle-r2/north",
+  "lay": "re-rolled for anim-audit [box]"
+ },
+ "yard_bull/attack/east": {
+  "from": "yard_bull/attack-r3/east",
+  "lay": "re-rolled: a lowered-horn lunge and toss in place of the head dip"
+ },
+ "yard_bull/attack/west": {
+  "mirror": "yard_bull/attack-r3/east",
+  "lay": "script-laid: mirror of the new east charge (the west roll turned to the viewer)"
+ },
+ "hide_slinger/attack/east": {
+  "from": "hide_slinger/attack-r2/east",
+  "lay": "re-rolled without the yellow sparkle (0 sparkle pixels by script)"
  }
 }

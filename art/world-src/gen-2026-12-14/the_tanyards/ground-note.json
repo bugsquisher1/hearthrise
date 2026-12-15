@@ -30,10 +30,15 @@
  },
  "incident": "hide_slinger clips and deaths (45 gens) were drawn on the rejected first body: the spec was built while a backgrounded note rename was still running. Kept in hide_slinger-rejected/clips, re-run on the r2 body.",
  "weak": [
-  "yard_bull attack: the side-facing charge barely moves; reads as a head dip",
-  "hide_slinger attack east: a small yellow sparkle in 3 frames",
   "flesher_blade icon: second handle does not read",
   "ty_drying_frames: four hides, the brief asks five",
   "no matte versions of the pieces were made"
- ]
+ ],
+ "followup_2026_12_15": {
+  "ask": "designer: 5 idles failing anim-audit [box], bull east/west charge, slinger east sparkle",
+  "gens": 12,
+  "balance_after": 4124,
+  "result": "5 idles pass [box] on every frame (box-check.mjs, the audit rule); flesher N/NE and slinger E laid as calm loops of the re-roll frames; bull east re-rolled, west laid as its mirror (the west roll turned to the viewer); slinger east re-rolled, 0 sparkle px",
+  "weak": "flesher idle north: a 2-px pale glint on the cap in one frame"
+ }
 }

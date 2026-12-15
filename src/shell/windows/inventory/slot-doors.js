@@ -98,5 +98,6 @@ export function patchGive(li, p, st, ctx, left) {
 
 /** A Give press (piece-give.js actGive); a press exists only once the module has come and drawn it. */
 export function actGive(st, el, repaint, send) {
-  return give.body ? give.body.actGive(st, el, repaint, send) : true;
+  if (give.body) return give.body.actGive(st, el, repaint, send);
+  return true;
 }

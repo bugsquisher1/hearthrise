@@ -89,7 +89,10 @@ export function partyResultHtml() {
     + '<th scope="col" class="is-num">' + t('summary.party_col_xp') + '</th><th scope="col" class="is-num">' + t('summary.party_col_gold') + '</th></tr></thead><tbody></tbody></table></section>';
 }
 
-const levelWords = (r) => (r.lvFrom === null ? '–' : r.lvTo !== null && r.lvTo !== r.lvFrom ? r.lvFrom + ' → ' + r.lvTo : String(r.lvFrom));
+/** A row's Level cell: "5 → 6", "6", or a dash only when no Level is known. A hero whose start stamp was never taken (one not on screen
+    as its hunt began, or a first hunt: summary-model.js levelLine gives no `from`) reads its Level now (critic 1 F23, 2026-12-13: the first
+    party table read "–" in every Level cell). Pure. */
+export const levelWords = (r) => (r.lvFrom === null ? (r.lvTo === null ? '–' : String(r.lvTo)) : r.lvTo !== null && r.lvTo !== r.lvFrom ? r.lvFrom + ' → ' + r.lvTo : String(r.lvFrom));
 /* a run's spot in words: its floor (room), "Climbing" ("Descending") while its run goes on, a dash when no section says */
 const spotWords = (r, head) => (r.spot === 'on' ? t(head === t('summary.party_col_room') ? 'summary.party_descending' : 'summary.party_climbing')
   : r.spot === null ? '–' : whole(r.spot));

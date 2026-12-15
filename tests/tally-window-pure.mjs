@@ -43,6 +43,8 @@
 //   TW-15 SHE GIVES IT ONCE: her answer's rows carry pick.kind (tally-intents.js boardRow) and sharedPieces reads that; the marks,
 //         the reset, no line without a tally
 //   TW-17 THE CREATURE'S HEAD: a creature in the head set has a face, one the set lacks none
+//   TW-21 CRITIC 1 F8 and F21: a day whose pay is used up says "paid after reset" (the header's clock) on the Take rows, a done entry and the
+//         HUD; a task far above the hero's Level says so on its row
 //   TW-7  FAIL SAFE: with no tally section nothing is read and she says nothing
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
@@ -224,6 +226,21 @@ async function pure(base) {
     if (rats !== 'Level 1 · 10 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
   }
 
+  { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as
+    // her header's "resets in 2 h" does (never "tomorrow" beside it); F21, a task far above the hero's Level (the Hunts list's rule) says so
+    const capped = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { paid_today: 3 }) }));
+    const open = M.TS.tallyOf(characterOf({ tally: clone(TALLY) }));
+    const row = { task: 'cellar_giant_rats', bandMin: 1 };
+    const take = [M.TW.rowLevelParts(row, { capped: M.TW.cappedOf(capped) }).join(' · '), M.TW.rowLevelParts(row, { capped: M.TW.cappedOf(open) }).join(' · ')];
+    if (take[0] !== 'Level 1 · 10 m hunt · Paid after reset' || take[1] !== 'Level 1 · 10 m hunt') fails.push('TW-21 a capped day\'s Take row reads ' + JSON.stringify(take));
+    const done = capped.held.find((h) => h.done);
+    const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
+    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
+    const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
+    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85 · 10 m hunt · Far above level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
+  }
+
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)
     const f = M.TW.faceOf;
     if (f('gray_wolf')?.src !== 'assets/icons-bundle/pixel/heads/gray_wolf.png' || f('farmhand') === null || f('not_a_creature') !== null || f(undefined) !== null) fails.push('TW-17 faceOf reads ' + JSON.stringify([f('gray_wolf'), f('not_a_creature')]));
@@ -266,5 +283,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/tally-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-17, TW-7)' })
+  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-17, TW-7)' })
   .then((code) => process.exit(code));

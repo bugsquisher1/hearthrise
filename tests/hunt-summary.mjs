@@ -37,7 +37,7 @@
 //       them, each with its real count and value: Equip names the plan's picks; Sell names every stack the LOOT PLAN marks
 //       Sell (never a locked stack, the kit or a stack with no bid, one sale's worth of lines); Deposit names the plan's
 //       Deposit stacks with their worth; Bless names the tiers not on, only while the purse covers the next; a step with
-//       nothing to do is not listed, and nothing to do at all lists nothing
+//       nothing to do is not listed, and nothing to do at all lists nothing; a FREE Blessing is said on one card a day (critic 1 F20)
 //   T2  ONE GOLD PRESS: the first open step is the card's gold press, else Hunt again
 //   T3  DONE STAYS: a step pressed on this card that now has nothing left reads Done with the title it was pressed with; one
 //       with something left is open again
@@ -741,6 +741,14 @@ async function runTests(M) {
     eq(steps({ blessings: dear, purse: null }).steps.length, 4, 'a purse not read yet is not a refusal');
     /* after a hunt whose death costs nothing (the Tower: QA gate 2026-11-17, the climb's card upsold Bless I/II/III) there is no Bless step */
     eq(steps({ free: true }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'no Bless step after a free-death mode');
+    /* critic 1 F20 (2026-12-13): a FREE Blessing is said on one card a day, not on all 15; a press on that card keeps its row, a priced one is
+       still offered on every card. blessDay: the first card a hero shows on a UTC day takes it, any other card that day is quiet */
+    eq(steps({ blessQuiet: true }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'a free Blessing already said today is not a step');
+    eq(steps({ blessQuiet: true, did: new Map([['bless', 'Bless I, II and III']]) }).steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'pressed on this card, its row stays');
+    eq(steps({ blessQuiet: true, blessings: dear, purse: 900 }).steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'a priced Blessing is offered on every card');
+    const memo = new WeakMap(), hero = {}, D1 = Date.parse('2026-12-13T09:00:00Z'), D2 = Date.parse('2026-12-14T09:00:00Z');
+    eq([TN.blessDay(memo, hero, 'a', D1), TN.blessDay(memo, hero, 'a', D1 + 60000), TN.blessDay(memo, hero, 'b', D1 + 3600000), TN.blessDay(memo, hero, 'b', D2), TN.blessDay(memo, {}, 'c', D2)],
+      [true, true, false, true, true], 'the first card of a day says it on every repaint, a later card that day does not, the next day does, another hero has its own');
     /* nothing to do at all: no steps, Hunt again is the press (no plan, and no junk: the Rat Tail and the Sticky Core, a part no imbuement
        names, lane/tp-im-steps, are the bag's junk, T7) */
     const none = steps({ plan: { ops: {}, picks: [], choices: [] }, bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'sticky_core'), rules: { locked: new Set(), loot: {} }, blessings: { tiers: dear.tiers.map((x) => ({ ...x, held: true })), freeUntil: null } });

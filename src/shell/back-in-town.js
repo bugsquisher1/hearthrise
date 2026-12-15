@@ -46,7 +46,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { THE_PATH } from '../data/the-path.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
-import { huntOf, sessionModeOfHunt, huntBestsOf } from '../session/hunt-sections.js';
+import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
@@ -172,8 +172,10 @@ export function townSteps(o) {
   const purse = o && Number.isFinite(o.purse) ? o.purse : null;
   const can = missing.length > 0 && (purse === null || purse >= missing[0].price);
   /* ...never after a hunt whose mode takes nothing for a death (`free`: the Tower), where a Blessing has nothing to cut (QA gate 2026-11-17) */
-  const offer = can && !(o && o.free);
   const cost = missing.reduce((n, x) => n + x.price, 0);
+  /* ...and a FREE one is said on one card a day, not on every card (critic 1 F20, 2026-12-13: "Not blessed · Free until Level 30 · Bless" sat on
+     all 15 return cards): `blessQuiet` is townStepsOf's blessDay; a press on this card keeps its row (did) */
+  const offer = can && !(o && o.free) && !(cost === 0 && o && o.blessQuiet && !(o.did && o.did.has('bless')));
   /* WHAT A BLESSING DOES, one line (retention dive R6: "Bless I, II and III. Free until Level 30" and nothing said what one is): the cut a death
      takes with every tier on (the server's top tier's permille, each tier's row counts the ones under it), and that a death uses them up */
   const top = b && b.tiers.length ? b.tiers[b.tiers.length - 1].permille : null;
@@ -226,13 +228,26 @@ export function townSteps(o) {
 }
 
 /** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch). */
-export function townStepsOf(cs, did, sold) {
+export function townStepsOf(cs, did, sold, card) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h),
+  const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
+}
+
+/* THE CARD A HERO'S FREE BLESSING IS SAID ON TODAY (critic 1 F20): hero -> { day, card }, this page's memory (display only; a reload says it once more). */
+const BLESS_DAY = new WeakMap();
+/** May card `card` say a free Blessing? The first card a hero shows on a UTC day (the server's day) takes it, and keeps it on every repaint;
+    any other card that day is quiet. `memo` is a WeakMap of hero -> { day, card }. Pure but for `memo`. */
+export function blessDay(memo, cs, card, nowMs) {
+  const day = Number.isFinite(nowMs) ? new Date(nowMs).toISOString().slice(0, 10) : '';
+  const had = memo.get(cs);
+  if (had && had.day === day) return had.card === card;
+  memo.set(cs, { day, card });
+  return true;
 }
 
 /**

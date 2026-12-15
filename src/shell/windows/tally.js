@@ -20,7 +20,7 @@
 // the server's day_ends_at and clock; nothing can spend it (§6). Every control is off while an
 // intent is in flight; the window changes only from the re-read envelope and her next answer.
 // ════════════════════════════════════════════════════════════════════════
-import { tallyOf, pickWords, countsWords } from '../../session/tally-sections.js';
+import { tallyOf, pickWords, countsWords, resetWords } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
@@ -37,6 +37,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { targetOf, patchParts } from '../goto.js';
+import { FAR_UNDER_LEVELS } from '../hunt-list.js';
+import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
 
 const SCRATCH = new WeakMap();
@@ -51,7 +53,6 @@ const scratchOf = (cs) => {
 export const MARKS = 10;
 /** How long a pay she made stays "just paid" on her line (display only). */
 export const PAID_FRESH_MS = 3600000;
-const HOUR_MS = 3600000;
 const lower = (s) => s.toLowerCase();
 const weightWord = (w) => t('tally.weight_' + w);
 const slotWord = (s) => (TALLY_RULES.slotOrder.includes(s) ? t('tally.slot_' + s) : s);
@@ -79,14 +80,24 @@ export function sharedPieces(board) {
     beside 200 wolves read as random sizes), alone, from the quickest way to fight to the slowest, and in a four (tally-tasks.js soloPm, fourPm; QA pass 12).
     As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
     goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
-export function rowLevelParts(r) {
+export function rowLevelParts(r, o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
   const time = both ? t('tally.board_times', { solo: row.soloPm.map((x) => x / 1000).join('–'), four: row.fourPm / 1000 })
     : row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
-  return [lvl, time].filter(Boolean);
+  return [lvl, time, farAbove(r, o.level) ? t('tally.board_far') : '', o.capped ? t('tally.board_after_reset') : ''].filter(Boolean);
 }
+
+/** A task FAR above the hero's Level, by the server's Level and the row's floor (the Hunts list's own rule, hunt-list.js FAR_UNDER_LEVELS).
+    The server takes it (hr_tally_blocker has no Level rule) and any hero may walk into any ground (Tyler 2026-11-04), so the row says so
+    and its Take asks once (critic 1 F21, 2026-12-13: a live Take on Level 85 tasks for a Level 7 hero). False when either is unknown. Pure. */
+export function farAbove(r, level) {
+  return Number.isInteger(level) && Number.isInteger(r.bandMin) && r.bandMin - level >= FAR_UNDER_LEVELS;
+}
+
+/** Her day's pay is used up: a task done now is paid after the reset (the server's paid_today and per_day). Pure. */
+export const cappedOf = (tally) => !!tally && tally.paidToday >= tally.perDay;
 
 /** The once note under her board, naming the pieces two tasks share (R-28: "Shared piece" named none). '' when none. Pure. */
 export function onceWords(shared) {
@@ -99,13 +110,8 @@ export function cutMarks(kills, target, done) {
   return done ? MARKS : Math.max(0, Math.min(MARKS, Math.floor((kills / target) * MARKS)));
 }
 
-/** "6 h" or "20 m" until the server's day ends, or '' once it has (the next envelope brings the new day). Pure. */
-export function resetWords(dayEndsAt, nowMs) {
-  const end = dayEndsAt ? Date.parse(dayEndsAt) : NaN;
-  if (!Number.isFinite(end) || !Number.isFinite(nowMs) || end <= nowMs) return '';
-  const left = end - nowMs;
-  return left >= HOUR_MS ? Math.ceil(left / HOUR_MS) + ' h' : Math.max(1, Math.ceil(left / 60000)) + ' m';
-}
+/* "6 h" or "20 m" until the server's day ends (src/session/tally-sections.js, where the HUD reads it too) */
+export { resetWords };
 
 /** The weight that suits the hero, and why, from the server's worn set and role: { weight, words }, or null when it has said neither.
     Her window asks for it ONCE on a first visit (hr_tally_set), so the board she shows is the server's answer in that weight. Pure. */
@@ -149,7 +155,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
 
 /** The skeleton (built once per opening): her board is asked for afresh. */
 export function renderTally(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; }
   return '<div class="hw-tally">'
     + '<header class="ht-say"><b class="ht-who"></b><span class="ht-day"><span class="ht-day-paid"></span>' + sepHtml('ht-day-sep', true) + '<span class="ht-day-new"></span></span><p class="ht-voice"></p></header>'
     /* A PRESS'S ANSWER STANDS OVER THE TALLIES IT CHANGED (QA pass 9: "Taken: Giant Rats" stuck to the foot over her board's rows): in the
@@ -217,7 +223,7 @@ function patchEntry(li, h, st) {
   const offer = st.board.find((r) => r.task === h.task) || null;
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);
   patchFace(li, h.monster, st);
-  const next = !h.done ? '' : tally.paidToday >= tally.perDay ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
+  const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
   text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
   const here = st.hunting && st.huntId === h.hunt;
   patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
@@ -234,7 +240,7 @@ function patchEntry(li, h, st) {
 function patchRow(li, r, st) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
-  const lvl = rowLevelParts(r);
+  const lvl = rowLevelParts(r, { level: st.level, capped: cappedOf(st.tally) });
   patchParts(li.querySelector('.ht-row-lvl'), withSeps(lvl));
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */
@@ -243,7 +249,7 @@ function patchRow(li, r, st) {
   text(li.querySelector('.ht-pay b'), gold(r.gold));
   text(li.querySelector('.ht-pay-name'), pick ? pieceName(pick) : '');
   const btn = li.querySelector('.ht-take');
-  text(btn, t('controls.take'));
+  text(btn, t(st.sc.farAsk === r.task && farAbove(r, st.level) ? 'controls.take_anyway' : 'controls.take'));
   const tally = st.tally;
   const full = !!tally && tally.held.length >= tally.heldMax;
   prop(btn, 'disabled', r.held || full || st.sc.pending || st.hunting || !tally || (!tally.weight && !st.suggest));
@@ -299,7 +305,8 @@ renderTally.patch = function patchTally(body, ctx) {
   const board = sc.board ? sc.board.board : [];
   const suggest = tally && !tally.weight ? suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role) : null;
   const nowMs = serverNowOf(cs) ?? Date.now();
-  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest };
+  const lv = levelOf(cs);
+  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest, level: lv ? lv.level : null };
   cls(root, 'is-pending', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   /* HER LINE: who she is, the day's count with its reset, and what she says about where you stand. */
@@ -403,6 +410,11 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'take') {
+    /* a task far above the hero's Level asks once: the first press says so and arms Take anyway (critic 1 F21) */
+    const offer = sc.board ? sc.board.board.find((r) => r.task === task) : null;
+    const lv = levelOf(cs);
+    if (offer && farAbove(offer, lv ? lv.level : null) && sc.farAsk !== task) { sc.farAsk = task; sc.msg = t('tally.far_ask'); repaint(); return true; }
+    sc.farAsk = null;
     const row = tallyTask(task);
     const first = tally.weight ? null : suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role);
     const counts = countsWords(task, huntName(row ? row.hunt : null));

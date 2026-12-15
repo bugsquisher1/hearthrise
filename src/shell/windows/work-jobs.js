@@ -263,13 +263,15 @@ export const leftWords = (ms) => (ms < 60000 ? Math.max(1, Math.ceil(ms / 1000))
 
 /** THE RUNNING JOB'S LINE (audit 2026-12-07 part 2: "Collect in 0 m" stood, then Collect did nothing): Collect is on only when the SERVER
     says the job is done (the section's `due`, read again past the end by town-poll.js settleDoneJob). This screen's clock only words the
-    wait: the time left, then "finishing" until the server's read lands. `why` is what an off Collect says when pressed. Pure. */
+    wait: the time left, then "finishing" until the server's read lands. `why` is what an off Collect says when pressed. `shown`: Collect
+    stands only from the job's end (critic 2026-12-13 C1-F25: a grey Collect stood 7 h beside "Collect in 7 h" and read as live); before
+    it the line's own "Collect in" says when. Pure. */
 export function jobLineOf(job, now) {
-  if (!job) return { words: '', collect: false, why: null };
-  if (job.due) return { words: t('work.job_due', { name: job.name }), collect: true, why: null };
+  if (!job) return { words: '', collect: false, why: null, shown: false };
+  if (job.due) return { words: t('work.job_due', { name: job.name }), collect: true, why: null, shown: true };
   const left = job.endsAt - now;
-  if (left > 0) return { words: t('work.job_now', { name: job.name, left: keep(leftWords(left)) }), collect: false, why: t('work.job_wait_left', { left: leftWords(left) }) };
-  return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server') };
+  if (left > 0) return { words: t('work.job_now', { name: job.name, left: keep(leftWords(left)) }), collect: false, why: t('work.job_wait_left', { left: leftWords(left) }), shown: false };
+  return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server'), shown: true };
 }
 
 /** THE LAST JOB'S LINE: what it made, its XP, why it made fewer, then what it took and handed back by place (1190); '' while a job runs.
@@ -395,6 +397,7 @@ export function patchJobsPane(root, ctx, sc) {
   cls(line, 'is-idle', !job && !list0.last);
   for (const b of line.querySelectorAll('button')) prop(b, 'hidden', !job);
   const collect = line.querySelector('[data-hs-act="tjob-collect"]');
+  prop(collect, 'hidden', !jl.shown);
   prop(collect, 'disabled', !done || sc.pending);
   attr(collect, 'data-off-why', done ? null : jl.why);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);

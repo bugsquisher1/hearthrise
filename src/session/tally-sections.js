@@ -93,15 +93,28 @@ export function pickWords(pick, nameOf) {
   return pick.qty + ' ' + nameOf(pick.item, pick.qty);
 }
 
+const HOUR_MS = 3600000;
+/** "6 h" or "20 m" until the server's day ends, or '' once it has (the next envelope brings the new day). Display only. Pure. */
+export function resetWords(dayEndsAt, nowMs) {
+  const end = dayEndsAt ? Date.parse(dayEndsAt) : NaN;
+  if (!Number.isFinite(end) || !Number.isFinite(nowMs) || end <= nowMs) return '';
+  const left = end - nowMs;
+  return left >= HOUR_MS ? Math.ceil(left / HOUR_MS) + ' h' : Math.max(1, Math.ceil(left / 60000)) + ' m';
+}
+
 /**
  * Why a DONE task is not paid yet, in the words the board and the HUD use.
  * @param {object} t        tallyOf()
  * @param {object} h        a held row with done = true
  * @param {boolean} hunting the hero's hunt section says it is hunting
+ * @param {number} [nowMs]  the server clock: a day's pay used up names the reset her header counts down to (critic 1 F8: "tomorrow" beside "resets in 2 h")
  */
-export function waitWords(t, h, hunting) {
+export function waitWords(t, h, hunting, nowMs) {
   if (!h || !h.done) return '';
-  if (t.paidToday >= t.perDay) return 'Done. Tamsin pays for ' + t.perDay + ' tasks a day, so this one\'s paid tomorrow.';
+  if (t.paidToday >= t.perDay) {
+    const left = resetWords(t.dayEndsAt, nowMs);
+    return 'Done. Tamsin pays for ' + t.perDay + ' tasks a day, so this one\'s paid ' + (left ? 'after the reset in ' + left : 'tomorrow') + '.';
+  }
   if (h.wait === 'bag_full') return 'Done. Make room in your bag for what Tamsin gives you.';
   return hunting ? 'Done. Tamsin pays when you are back in town.' : 'Done. Visit Tamsin to be paid.';
 }

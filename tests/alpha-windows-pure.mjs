@@ -1150,7 +1150,9 @@ async function itemTruthRules(base) {
     const st = (cat, pieces, query = '') => ({ loaded: true, items: [{ id: 'bones', qty: 3 }], prefs: { cat }, sc: { query }, cs: csWith(pieces) });
     const said = [noneWords(st('rare', [PIECE])), noneWords(st('rare', [])), noneWords(st('gear', [PIECE])), noneWords(st('rare', [PIECE], 'bone')),
       noneWords(st('rare', [{ ...PIECE, worn: { slot: 0, equip_slot: 'earrings' } }])), noneWords({ ...st('rare', [PIECE]), items: [] })];
-    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches', 'No matches', 'Rare pieces: 1, shown below'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
+    /* ...and a search that finds nothing under its pick names the picks it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
+    said.push(noneWords(st('gear', [], 'bone')), noneWords(st('gear', [], 'rook')));
+    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches · Found in Materials', 'No matches', 'Rare pieces: 1, shown below', 'No matches · Found in Materials', 'No matches'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
   }
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));

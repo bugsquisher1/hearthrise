@@ -5162,6 +5162,18 @@ jobs:
           node tests/keep-going.mjs
           node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
           node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
+      # tests/market-pieces-db.mjs
+      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1269)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-db.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
+      # tests/market-pieces-edge.mjs
+      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1269)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-edge.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-3 ── SPLIT OUT OF db-replay-2 2026-09-26 (CI-SPLIT-2, see the

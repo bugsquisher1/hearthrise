@@ -205,9 +205,10 @@ const MUTATIONS = {
         + 'create table if not exists public.hr_client_write_baseline (',
   },
   detector_still_narrow: {
-    /* the detector's last restatement: link 26, 1129-gm-wall-shared.sql (tools/derive-grant-hygiene.mjs, base 1032's link 25). Planted in
-       1032 it was replayed over by link 26 and its verdict was vacuous (run 47398510074's CONTROL). */
-    migration: '1129-gm-wall-shared.sql',
+    /* the detector's last restatement: link 27, 1269-market-pieces.sql (tools/derive-grant-hygiene.mjs, base 1129's link 26). Planted in
+       1032 it was replayed over by link 26 and its verdict was vacuous (run 47398510074's CONTROL); planted in 1129 it is replayed over by
+       link 27 the same way (lane/market-pieces moved it). */
+    migration: '1269-market-pieces.sql',
     why: 'C3 — check (4) goes back to TRUNCATE/REFERENCES/TRIGGER only, so a client write grant on '
        + 'a table with RLS on and no write policy is invisible again',
     /* Anchored on the BASELINE JOINS inside the LIVE detector body (the last
@@ -230,10 +231,8 @@ const MUTATIONS = {
         + '                        where bl.table_name = c.relname and bl.grantee = gg)',
        '             ]::text[])\n'
         + '       and false'],
-      /* the file's own §4 pins its detector image, which would refuse the plant before U14 reads it: that one term blinded (not a
-         function body, so the live-body control skips it), so the catch is this guard's arm, never the file's pin */
-      ["\n     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '1d7b551f96f62932740fcefbfe73c866' then\n",
-       ' then\n'],
+      /* (1129's §4 pinned its own detector image, so its plant blinded that term; 1269's §12 pins no detector image, so the plant needs
+         nothing more: the catch is this guard's arm, never the file's self-check) */
     ],
   },
   // ── THE RECEIPT IS THE SERVER'S (Security C4) ──────────────────────────

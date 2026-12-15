@@ -1196,10 +1196,13 @@ async function main() {
       const W = withDb(await world(db), db);
       n += report(await runArms(W, Object.keys(ARMS)), Object.keys(ARMS), '');
     } finally { await db.close().catch(() => {}); }
-    /* THE CHAIN END: every file, then 1129 once more (its §4 again on its own image). */
+    /* 1129 ONCE MORE, at its own place (the chain through it): its §0 takes its own image and its §4 runs again. Past it, a later link
+       of the detector (1269-market-pieces.sql, link 27) restates hr_assert_grant_hygiene, and 1129's §0 rightly refuses that image. */
+    const own = await bootReplay({ upTo: END_FILE });
+    try { await own.db.exec(endSrc); } finally { await own.db.close().catch(() => {}); }
+    /* THE CHAIN END: every file. */
     const end = await bootReplay({});
     try {
-      await end.db.exec(endSrc);
       const W = withDb(await endWorld(end.db), end.db);
       n += report(await runArms(W, Object.keys(END_ARMS), END_ARMS), Object.keys(END_ARMS), 'chain end: ');
     } finally { await end.db.close().catch(() => {}); }

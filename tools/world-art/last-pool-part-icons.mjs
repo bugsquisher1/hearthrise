@@ -24,13 +24,7 @@ const DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
 
 /* id -> [the shipped icon its shape is, the ramp its colour is] */
 const ROWS = Object.freeze({
-  /* Gallowgate */
-  oilskin_scarf: ['sweeps_coat_bundle', 'eelskin'],      // a body taker's oilskin scarf
-  gibbet_feather: ['crow_quill', 'wolfram'],         // a gibbet crow's feather
-  crossbow_bolt_bundle: ['iron_bolts', 'wolfram'],   // the resurrection woman's bolts
-  ox_yoke_pin: ['barrow_nail', 'rowan'],             // the gravedigger ox's yoke pin
-  crales_noose: ['snare_wire', 'juniper'],           // Hangman Crale's noose
-  crales_drop: ['drovers_crossbow', 'wolfram'],      // Crale's Drop, his named ranged piece
+  /* empty: every last-pool ground's parts and named pieces have their own art now (Gallowgate's the last, b1f45ba, 2026-12-15) */
 });
 /** id -> () => the icon. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, [src, ramp]]) => {

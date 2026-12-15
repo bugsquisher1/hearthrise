@@ -120,6 +120,8 @@ export const HEADS = Object.freeze([
   ...['marsh_light', 'turf_imp', 'moss_hag', 'bog_soldier', 'peat_brute', 'old_sallow'].map((id) => [id, `${G14}/sallow_moss/picks/icons/${id}.png`]),
   /* the Cobalt Delvings' five drawn heads (efe6c99); the Delver's is a re-pour of the Tosher's, with its body */
   ...['kobold_lamper', 'blue_cap', 'cobalt_beetle', 'vein_creeper', 'gaffer_nibb'].map((id) => [id, `${G14}/cobalt_delvings/picks/icons/${id}.png`]),
+  /* Gallowgate's four drawn heads (b1f45ba; the ox drawn new, black in harness); the Gibbet Crow's is a re-pour of the Carrion Crow's, with its body */
+  ...['body_taker', 'resurrection_woman', 'gravedigger_ox', 'hangman_crale'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
@@ -133,6 +135,8 @@ export const ICONS = Object.freeze([
   ...['wisp_glass', 'peat_brick', 'soldiers_badge', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton', 'sallows_lantern'].map((id) => [id, `${G14}/sallow_moss/picks/icons/${id}.png`]),
   /* the Cobalt Delvings' seven (efe6c99; Nibb's Pickblade a straight notched blade with blue rivets) */
   ...['candle_cap', 'lamp_oil_flask', 'spore_sac', 'prop_root', 'nibbs_ore', 'beetle_shell', 'nibbs_pickblade'].map((id) => [id, `${G14}/cobalt_delvings/picks/icons/${id}.png`]),
+  /* Gallowgate's six (b1f45ba; Crale's Drop a black-wood crossbow with an iron stirrup and a knot on the string) */
+  ...['oilskin_scarf', 'crossbow_bolt_bundle', 'gibbet_feather', 'ox_yoke_pin', 'crales_noose', 'crales_drop'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

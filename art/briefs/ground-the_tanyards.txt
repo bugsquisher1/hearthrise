@@ -1,0 +1,33 @@
+ART LIST: THE TANYARDS (the_tanyards, Levels 92-101). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
+pack lands; ids below are the pack's. Budget about 400-460 generations.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view (docs/ART_DIRECTION.md).
+  ONE SAMPLE A KIND, read at x2 on its ground, before any batch (CLAUDE.md §10).
+
+  WHAT IT IS. The tanners' village on the river below Krell's Hold, Levels 92-101, the first step past Krell before the Morrow Hills
+  (Carter's Rest 110). The tanners cured hides and boiled glue for Krell's company; with Krell gone they hold the river crossing and skin
+  whatever comes through. Emberforged ground (item Level 100), the BOW seat's ground: people and beasts. It must read as its own place from
+  one screenshot: square stone soaking pits of coloured liquor (oak-bark brown, lime white, a rust red dye vat), drying frames hung with
+  hides, wet cobbles, the river's dark edge. Warm browns and a dirty white; never bright. No bones in the paint.
+  TILES (3-4 pro tilesets in a new family `tanyard` in the barrow_march kit; PLEASE CHAIN every pair on one base tile id so the floor
+  paints from the pairs; the Fell's and the Saltings' pairs were not chained): wet cobble (the base), trodden mud, tan-liquor pit (a
+  square stone-lined pit of brown liquor: water-like, blocks), lime slurry (white, the lime pits). Dim enough that a body reads 3:1.
+  SIGNATURE PIECES (2): ty_drying_frames (a long timber frame hung with five stretched hides, front-on) and ty_bark_mill (a horse-gin
+  bark mill: a millstone on its edge on a round stone bed, a wooden sweep arm). Front-on like the shipped buildings.
+  PROPS (10, sample of 5 first): ty_hide_stack, ty_fleshing_beam (a curved beam on legs, a hide over it), ty_bark_heap, ty_glue_pot (a
+  kettle on a tripod), ty_dye_tub (a half barrel of red dye), ty_lime_barrow, ty_horn_pile (cow horns, the comb-maker's), ty_scraper_rack,
+  ty_tallow_cask, ty_wet_skins (a heap on the ground, decal-flat).
+  BODIES:
+    tanyard_flesher   character class, 38-40 px. A tanner in a long stained leather apron and clogs, sleeves rolled, a two-handled
+                      curved fleshing knife. The common body. body_character, all clips. Attack: a two-handed downward scrape.
+    hide_slinger      character class, 36-40 px. A lean young tanner with a sling and a pouch of lime balls. Shooter: attack a full
+                      overhead sling cast (no projectile sprite).
+    bark_mastiff      hound class, 38-44 px. A heavy short-haired yard dog, cropped ears, a thick leather collar studded with tacks.
+                      body_object. Attack: a lunge and bite.
+    yard_bull         beast class, 44-48 px wide. A huge dun bull with a ring through its nose and a broken tether rope, scarred
+                      flanks. Slow. Attack: a head-down charge and toss.
+    mother_brannock   character class 40 px (the boss reads by her kit, not her size): the tanyard's head, gray hair tied back, a
+                      tanned-hide cloak, a recurve bow of horn and sinew (Brannock's Hornbow). Attack: draw and loose.
+  HEADS (5) and PART ICONS (7, one icons call): flesher_blade (curved two-handled knife), lime_ball (a white chalky ball), tack_collar
+    (studded leather collar), nose_ring (a heavy iron bull ring), brannocks_tallow (a dipped tallow candle bundle), oak_bark (a curled
+    strip of bark), brannocks_hornbow (the named bow: horn and sinew, recurved, dark red wrap at the grip).
+  REJECT ON SIGHT: anything reading as a farm (Wickstead) or an inn (Carter's Rest); skulls; bright greens; smooth or blurred pixels.

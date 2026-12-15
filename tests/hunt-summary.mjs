@@ -1618,7 +1618,8 @@ const MUTANTS = [
   /* one sale's worth of lines: sellPlan stops at SELL_LINES_MAX (audit F18 moved the cap there, where every bulk sale reads it) */
   { test: 'T1', file: 'src/shell/bag-model.js', from: "    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n", to: '' },
   { test: 'T1', file: TOWN, from: "const can = missing.length > 0 && (purse === null || purse >= missing[0].price);", to: "const can = missing.length > 0;" },
-  { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free);', to: 'const offer = can;' },
+  { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free) && ', to: 'const offer = can && ' },
+  { test: 'T1', file: TOWN, from: '&& !(cost === 0 && o && o.blessQuiet && ', to: '&& !(o && o.blessQuiet && ' },
   { test: 'T1', file: TOWN, from: "if (step.count > 0) out.push(Object.assign(step, { done: false }));", to: "if (step.count >= 0) out.push(Object.assign(step, { done: false }));" },
   { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out[0];" },
   { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out.find((s) => !s.done && s.id !== 'ground');" },

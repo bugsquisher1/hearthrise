@@ -243,7 +243,7 @@ const MUTANTS = [
   ['a closed store shows its prices (WS-3)', 'src/shell/windows/wardrobe.js', '  const offer = c && c.open ? c.store.get(id) || null : null;', '  const offer = c ? c.store.get(id) || null : null;'],
   ['Keep sends a price of its own (WS-4)', 'src/session/crown-intents.js', 'p_price_seen: offer.crowns,', 'p_price_seen: 1,'],
   ['a short balance can press Keep (WS-4)', 'src/shell/windows/wardrobe.js', "  const keepWhy = !shown ? null : c.balance === null ? t('shop.wd_loading') : short ? t('shop.wd_short', { crowns: whole(short) }) : spent ? t('shop.wd_day') : null;", "  const keepWhy = !shown ? null : spent ? t('shop.wd_day') : null;"],
-  ['Equip stays on in flight (WS-2)', 'src/shell/windows/wardrobe.js', "  prop(eq, 'disabled', sc.pending || !(f.canEquip || f.worn));", "  prop(eq, 'disabled', !(f.canEquip || f.worn));"],
+  ['Equip stays on in flight (WS-2)', 'src/shell/windows/wardrobe.js', "  prop(eq, 'disabled', sc.pending || (!f.canEquip && !f.worn));", "  prop(eq, 'disabled', !f.canEquip && !f.worn);"],
   ['a kept look offers Keep again (WS-4)', 'src/shell/windows/wardrobe.js', '  const shown = !!offer && !kept;', '  const shown = !!offer;'],
   ['the crowns section reads the switch as open (WS-3)', 'src/session/crowns-sections.js', '    open: c.open === true,', '    open: true,'],
 ];

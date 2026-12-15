@@ -178,7 +178,7 @@ export function patchWardrobe(root, ctx, sc, repaint) {
   /* ONE press: Equip, or Take off on the look the hero has on */
   const eq = root.querySelector('[data-hs-act="wd-equip"]');
   text(eq, f.worn ? t('shop.wd_take_off') : t('controls.equip'));
-  prop(eq, 'disabled', sc.pending || !(f.canEquip || f.worn));
+  prop(eq, 'disabled', sc.pending || (!f.canEquip && !f.worn));
   attr(eq, 'data-off-why', f.canEquip || f.worn ? null : f.why);
   /* KEEP, only while the store is open: its Crowns on the button, the balance under it; off with its why */
   const kb = root.querySelector('[data-hs-act="wd-keep"]');

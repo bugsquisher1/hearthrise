@@ -559,6 +559,8 @@ const VARIANTS6 = [
   ["#50 the same, Guarded 10 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-guard10-24'],
   ["#50 the same, Guarded 15 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-guard15-24'],
   ["#50 the Tally: Fireball on a Chilled target hits again for 100%, the party Emboldened 6 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-embolden-24'],
+  ["#50 the Tally: Fireball on a Chilled target heals the party 4%, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-heal40-24'],
+  ["#50 the same, 6%, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-heal60-24'],
   ["#50 the Tally: Fireball on a Chilled target Silences it", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-silence'],
   ["#49 the Strop: Precision Shot, the party Emboldened (+10% dealt, 6 s)", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-embolden'],
   ["#51 the Wreath at 35 a mille", 'pace-step/ps-sallow-mixed-plain', 'b6w-sallow-wreath-pm35'],

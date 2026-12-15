@@ -816,7 +816,7 @@ One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow
 - The Strop's echo filtered on Armor Break never fired, because the four lays none.
 - The Strop's party Emboldened read +15.5, over.
 - Armor Break plus a 50% echo read +14.6, over.
-- The Tally's Silence read -0.2. Its 100% echo plus a party Guarded read +3.6 at 6 s, +6.2 at 10 s and +3.5 at 15 s, and plus a party Emboldened +2.7 (all 24 seeds). Its noise is about 3 pace steps from shape to shape.
+- The Tally's Silence read -0.2. Its 100% echo plus a party Guarded read +3.6 at 6 s, +6.2 at 10 s and +3.5 at 15 s, and plus a party Emboldened +2.7 (all 24 seeds). Its noise is about 3 pace steps from shape to shape. A party heal on a Chilled Fireball read +4.6 at 4% and +4.2 at 6%, so healing is already full on this cell.
 - A 280% echo read +8.3, but a reaction's pm stops at 1000 (`talents.js`).
 - The Idol's casting of Turning Cut read 0.
 - The Idol's burst read +1.6, and its party Guarded +4.7.

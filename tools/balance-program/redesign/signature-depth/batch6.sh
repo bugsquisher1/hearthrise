@@ -63,3 +63,5 @@ SEEDS=24 run b6w-kilns-tally-echo-guard6-24  lime_kilns 108 $X --signatures -,-,
 SEEDS=24 run b6w-kilns-tally-echo-guard10-24 lime_kilns 108 $X --signatures -,-,burnmasters_tally,- --candidate "$HERE/b6/tally-echo-guard10.json"
 SEEDS=24 run b6w-kilns-tally-echo-embolden-24 lime_kilns 108 $X --signatures -,-,burnmasters_tally,- --candidate "$HERE/b6/tally-echo-embolden.json"
 SEEDS=24 run b6w-kilns-tally-echo-guard15-24 lime_kilns 108 $X --signatures -,-,burnmasters_tally,- --candidate "$HERE/b6/tally-echo-guard15.json"
+SEEDS=24 run b6w-kilns-tally-heal40-24 lime_kilns 108 $X --signatures -,-,burnmasters_tally,- --candidate "$HERE/b6/tally-heal40.json"
+SEEDS=24 run b6w-kilns-tally-heal60-24 lime_kilns 108 $X --signatures -,-,burnmasters_tally,- --candidate "$HERE/b6/tally-heal60.json"

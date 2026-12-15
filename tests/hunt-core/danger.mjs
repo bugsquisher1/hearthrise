@@ -483,12 +483,13 @@ const CASES = {
       if (M.danger.levelShareXp(L, ref + PAY.gapMax + 9, g) !== M.danger.levelShareXp(L, ref + PAY.gapMax, g)) return 'depth pays past the gap ceiling';
       if (!(M.danger.levelShareXp(L, ref - 40, g) < M.danger.levelShareXp(L, ref, g))) return 'a shallower hold pays as much a kill';
     }
-    /* (lane/r10) a ground's own kill rate: at its reference a Steady four killing its refKillsHead a head earns the table, never under the scale's */
+    /* (lane/r10) a ground's own kill rate: at its reference a Steady four killing its refKillsHead a head earns the table, never under the scale's.
+       The reference is the pay's (danger.js payRefOf: a start ground's opening step + PAY.openGap, early-pace EP-6; else refStep) */
     for (const [id, row] of Object.entries(DANGER_GROUNDS)) {
       const kills = Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead, L = row.refLevel;
       if (kills < PAY.refKillsHead) return id + ' splits the table over ' + kills + ' kills a head, under the scale\'s ' + PAY.refKillsHead;
       const toNext = M.xp.charXpForLevel(L + 1) - M.xp.charXpForLevel(L);
-      const rate = M.danger.levelShareXp(L, row.refStep, { id }) * kills * M.danger.hoursForLevel(L) / toNext;
+      const rate = M.danger.levelShareXp(L, M.dangerData.payRefOf(row), { id }) * kills * M.danger.hoursForLevel(L) / toNext;
       if (Math.abs(rate - 1) > 1e-9) return id + ' at its reference pays ' + rate + 'x the table at its own kill rate';
     }
     /* lane/econ-levers + lane/ledger-l10 (19 L10, V13): an HOUR a step deeper pays the wage's one coin ratio more coin. A pull's coin over
@@ -526,7 +527,8 @@ const CASES = {
     const xpOf = (gap) => Math.max(PAY.floor, Math.pow(1 + PAY.payStepXp, gap)), coinOf = (gap) => Math.max(PAY.coinFloor, Math.pow(gap >= 0 ? COIN : BELOW, gap));
     let outgrown = 0;
     for (const [id, row] of Object.entries(DANGER_GROUNDS)) {
-      const g = M.grounds.HUNT_GROUNDS[id], gid = { id }, cap = Math.min(PAY.gapMax, row.topStep - row.refStep);
+      /* the gap is read from the pay's reference (danger.js payRefOf: the start ground pays from its opening step, early-pace EP-6) */
+      const g = M.grounds.HUNT_GROUNDS[id], gid = { id }, ref = M.dangerData.payRefOf(row), cap = Math.min(PAY.gapMax, row.topStep - ref);
       const share = (L) => D.levelShareAt(L, D.refKillsOf(gid));
       if (!(row.entryLevel <= row.refLevel)) return 'CONTROL: ' + id + ' is entered past its reference Level';
       /* THE FADE PAST THE BAND (lane/ladder-10-30, 12-targets C-11): topLevel is the hunt's band top; a row's fadeSteps are whole steps a Level, PAY.levelSteps where unset */
@@ -538,9 +540,9 @@ const CASES = {
       for (const L of [1, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {
         if (L < 1) continue;
         const shift = L < row.entryLevel ? 0 : PAY.levelSteps * (row.refLevel - L) - fade(L);
-        for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 60]) {
+        for (const s of [0, row.floorStep, ref - 11, ref, ref + 7, row.refStep, row.topStep, row.topStep + 60]) {
           if (s < 0) continue;
-          const gap = Math.min(cap, s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
+          const gap = Math.min(cap, s - ref + shift), what = id + ' step ' + s + ' at Level ' + L;
           const xp = D.levelShareXp(L, s, gid) / share(L);
           if (Math.abs(xp / xpOf(gap) - 1) > 1e-9) return what + ' pays x' + xp + ' of its Level share, the gap ' + gap + ' says ' + xpOf(gap);
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
@@ -745,12 +747,13 @@ const CASES = {
       const n0 = g.route.reduce((a, p) => a + g.pockets[p].spawns.length, 0) / g.route.length;
       const want = Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead / (Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead) : 1;
       if (want !== 1) kept++;
-      for (const s of [0, row.floorStep, row.refStep, row.topStep]) {
+      const ref = M.dangerData.payRefOf(row); /* the pay's reference (the start ground's opening step + PAY.openGap, early-pace EP-6) */
+      for (const s of [0, row.floorStep, ref, row.refStep, row.topStep]) {
         /* (under the ground's floor, the floor's pull: the case underfloor) */
         const pull = Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * Math.pow(1 + DANGER.pullStep, Math.max(s, row.floorStep)))));
         /* at the ground's own coin level (lane/scale-early-grounds: DANGER_GROUNDS coinPm, danger.js coinLevelOf), else PAY.coinPm */
         /* the coin ratio at the gap: the wage's at and over the reference, PAY.coinBelow under it to PAY.coinFloor (lane/a29-econ) */
-        const gap = Math.min(PAY.gapMax, row.topStep - row.refStep, s - row.refStep);
+        const gap = Math.min(PAY.gapMax, row.topStep - ref, s - ref);
         const ratio = gap >= 0 ? M.danger.gapPayRatio(gap, COIN) : Math.max(PAY.coinFloor, Math.pow((1 + PAY.coinBelow) * (1 + DANGER.powerStep), gap));
         const base = (n0 / pull) * ratio * (Number.isInteger(row.coinPm) ? row.coinPm : PAY.coinPm);
         for (const h of [1, 4]) {
@@ -759,7 +762,7 @@ const CASES = {
         }
         /* its drop table at the reference step, for a lone hero and a four: the table as written, x the same ratio */
         for (const h of [1, 4]) {
-          const dropAt = M.danger.dangerDial(g, row.refStep, h).dropPm / 1000;
+          const dropAt = M.danger.dangerDial(g, ref, h).dropPm / 1000;
           if (Math.abs(dropAt - want) > 1e-9) return gid + ' at its reference step (' + h + ' heroes) drops x' + dropAt + ' of its table, its rows are kept at x' + want;
         }
       }
@@ -805,18 +808,19 @@ const CASES = {
       const d = (s) => M.danger.dangerDial(g, s);
       /* (a ground whose rows were written at another kill rate drops that ratio more of them at every step: the case rowskept) */
       const kept = Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead / (Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead) : 1;
-      if (Math.abs(d(row.refStep).dropPm / kept - 1000) > 1e-9) return gid + ': the reference step drops ' + d(row.refStep).dropPm + ' permille of the table, not the table x' + kept;
+      const ref = M.dangerData.payRefOf(row); /* the pay's reference (the start ground's opening step + PAY.openGap, early-pace EP-6) */
+      if (Math.abs(d(ref).dropPm / kept - 1000) > 1e-9) return gid + ': the reference step drops ' + d(ref).dropPm + ' permille of the table, not the table x' + kept;
       /* an hour's loot: dropPm x the pull's size (a pull's length grows by the step's health, paid back in the ratio) */
       const hour = (s) => d(s).dropPm * d(s).pull[0];
       const want = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep);
-      for (let s = row.refStep; s < row.topStep; s++) {
+      for (let s = ref; s < row.topStep; s++) {
         const got = hour(s + 1) / hour(s);
         if (Math.abs(got - want) > 1e-9) return gid + ': step ' + s + ' to ' + (s + 1) + ': a pull\'s loot grew x' + got + ', not x' + want;
       }
       /* under the reference, an hour's loot is the depth ratio exactly, floored, whatever the pull's size */
-      for (let s = row.floorStep; s < row.refStep; s++) {
+      for (let s = row.floorStep; s < ref; s++) {
         if (d(s + 1).pull[0] !== d(s).pull[0]) sizes++;
-        const r = hour(s) / hour(row.refStep), want2 = Math.max(PAY.floor, 1 / Math.pow(want, row.refStep - s));
+        const r = hour(s) / hour(ref), want2 = Math.max(PAY.floor, 1 / Math.pow(want, ref - s));
         if (Math.abs(r / want2 - 1) > 1e-6) return gid + ': step ' + s + ' under the reference drops x' + r + ' of the reference pull\'s loot, want x' + want2;
       }
     }
@@ -1136,7 +1140,7 @@ const MUTANTS = [
   { name: 'the dial goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  const s = stepOn(ground, step);', '  const s = clampStep(step);']] },
   { name: 'the top holds a ground off the scale', case: 'top', edits: [['src/core/hunt/danger.js', 'row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax', 'row && Number.isInteger(row.topStep) ? row.topStep : 710']] },
   { name: 'a start past the top opens past it', case: 'top', edits: [['src/core/combat-sim.js', '          if (plan) openDanger(world, plan.risk, tier.step);', '          if (plan) openDanger(world, plan.risk, plan.step);']] },
-  { name: 'pay grows past the top', case: 'top', edits: [['src/data/danger.js', "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710,", "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 660,"],
+  { name: 'pay grows past the top', case: 'top', edits: [['src/data/danger.js', "muster_barrows: ground({ refStep: 650, floorStep: 595, topStep: 735,", "muster_barrows: ground({ refStep: 650, floorStep: 595, topStep: 685,"],
     ['src/core/hunt/danger.js', 'Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, ', 'Math.min(PAY.gapMax, ']] },
   { name: 'every ground splits the table over the scale\'s kill rate', case: 'pay', edits: [['src/core/hunt/danger.js', 'return row && Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead;', 'return row ? PAY.refKillsHead : PAY.refKillsHead;']] },
   /* (lane/refhero-recut, 2026-11-27) a ladder piece's item Level rides its step since 8.3 (items.js ITEM_LEVELS), so the stamp is the one

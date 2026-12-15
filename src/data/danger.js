@@ -271,7 +271,7 @@ export const DANGER_GROUNDS = Object.freeze({
      40; now 1.12x at 40 and 1.16x at 43 (XP 1.10x and 1.09x), ground-pay.js re-measured.
      ON THE TANK FOUR (12-targets 35): its monsters keep the anchor they were fitted at (formulaStep 590, as Muster's), so the cut reads refStep from
      the tank four's hold, as every other ground's: kept at 590, the pay's reference would sit 70 steps under the four that sets it */
-  hasks_ford: ground({ refStep: 660, floorStep: 620, topStep: 705, refKillsHead: 110, refHeld: 665, coinPm: 9800, rowsKillsHead: 235, formulaStep: 590, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
+  hasks_ford: ground({ refStep: 660, floorStep: 620, topStep: 705, refKillsHead: 110, refHeld: 665, coinPm: 8900, rowsKillsHead: 235, formulaStep: 590, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
   catacomb_bone_wing: ground({ refStep: 530, floorStep: 435, topStep: 585, refKillsHead: 140, coinPm: 6000, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'

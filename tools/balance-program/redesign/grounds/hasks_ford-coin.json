@@ -11,7 +11,7 @@
  "hours": 3,
  "start": 640,
  "refStep": 660,
- "played": 7500,
+ "played": 9800,
  "personalLoot": true,
  "wage": 15476,
  "cells": {
@@ -29,10 +29,10 @@
    },
    "gold": {
     "coinPerHeroH": {
-     "mean": 11107
+     "mean": 15834
     },
     "incomePerHeroH": {
-     "mean": 12064
+     "mean": 16874
     },
     "storePerHeroH": {
      "mean": 3461

@@ -18,7 +18,7 @@
 // Exit: 0 green · 1 a red arm or a missed mutant.
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
-import { DANGER, DANGER_GROUNDS, PAY } from '../src/data/danger.js';
+import { DANGER, DANGER_GROUNDS, PAY, payRefOf } from '../src/data/danger.js';
 import { WAGE } from '../src/data/wage.js';
 import { coinDepthRatio as coinRatioOn } from '../src/core/hunt/danger.js';
 /* the engine's ratio by ground id (the engine reads a ground object) */
@@ -29,14 +29,15 @@ export function ruleBreaks(ratio = coinDepthRatio, pay = PAY) {
   const out = [];
   const wageStep = (1 + WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
   for (const g of Object.keys(DANGER_GROUNDS)) {
-    const row = DANGER_GROUNDS[g];
-    for (const step of [row.refStep, Math.min(row.topStep, row.refStep + 30)]) {
-      const gap = Math.min(PAY.gapMax, row.topStep - row.refStep, step - row.refStep);
+    /* the reference is the pay's (danger.js payRefOf: the start ground pays from its opening step + PAY.openGap, early-pace EP-6) */
+    const row = DANGER_GROUNDS[g], ref = payRefOf(row);
+    for (const step of [ref, Math.min(row.topStep, ref + 30)]) {
+      const gap = Math.min(PAY.gapMax, row.topStep - ref, step - ref);
       const want = Math.pow(1 + wageStep, gap), got = ratio(g, step);
       if (!(Math.abs(got - want) <= 0.02 * want)) out.push(`${g} step ${step}: coin ratio ${got.toFixed(4)}, the wage's is ${want.toFixed(4)}`);
     }
     for (const below of [10, 40, 200]) {
-      const step = Math.max(0, row.refStep - below), gap = step - row.refStep;
+      const step = Math.max(0, ref - below), gap = step - ref;
       if (gap >= 0) continue;
       const wageRatio = Math.max(pay.floor, Math.pow(1 + wageStep, gap)), got = ratio(g, step);
       if (!(got < wageRatio || got <= pay.coinFloor + 1e-9)) out.push(`${g} step ${step}: coin ratio ${got.toFixed(4)} is not under the wage's ${wageRatio.toFixed(4)}`);
@@ -56,9 +57,9 @@ async function main() {
   /* THE MUTANTS: each must turn PP-3 red. */
   if (rule.length) { console.log('party-pay --mutate: the shipped rule is red, nothing to prove (' + rule.join('; ') + ')'); process.exit(1); }
   const cases = [
-    ['a coin ratio over the reference moved (PP-3)', () => ruleBreaks((g, s) => coinDepthRatio(g, s) * (s >= DANGER_GROUNDS[g].refStep ? 1.05 : 1)).length > 0],
-    ['under the reference the wage\'s ratio again (PP-3)', () => ruleBreaks((g, s) => { const gap = s - DANGER_GROUNDS[g].refStep; return gap >= 0 ? coinDepthRatio(g, s) : Math.max(PAY.floor, Math.pow((1 + WAGE.payStepCoin) * (1 + DANGER.powerStep), gap)); }).length > 0],
-    ['a coin ratio under coinFloor (PP-3)', () => ruleBreaks((g, s) => (s < DANGER_GROUNDS[g].refStep - 100 ? PAY.coinFloor / 2 : coinDepthRatio(g, s))).length > 0],
+    ['a coin ratio over the reference moved (PP-3)', () => ruleBreaks((g, s) => coinDepthRatio(g, s) * (s >= payRefOf(DANGER_GROUNDS[g]) ? 1.05 : 1)).length > 0],
+    ['under the reference the wage\'s ratio again (PP-3)', () => ruleBreaks((g, s) => { const gap = s - payRefOf(DANGER_GROUNDS[g]); return gap >= 0 ? coinDepthRatio(g, s) : Math.max(PAY.floor, Math.pow((1 + WAGE.payStepCoin) * (1 + DANGER.powerStep), gap)); }).length > 0],
+    ['a coin ratio under coinFloor (PP-3)', () => ruleBreaks((g, s) => (s < payRefOf(DANGER_GROUNDS[g]) - 100 ? PAY.coinFloor / 2 : coinDepthRatio(g, s))).length > 0],
   ];
   let escaped = 0;
   for (const [name, run] of cases) {

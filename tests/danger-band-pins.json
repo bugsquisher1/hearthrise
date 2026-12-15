@@ -6,6 +6,7 @@
    "refStep": 650,
    "floorStep": 595,
    "topStep": 735,
+   "refKillsHead": 110,
    "refHeld": 645,
    "coinPm": 9900,
    "company": [
@@ -33,8 +34,9 @@
    "refStep": 660,
    "floorStep": 620,
    "topStep": 705,
+   "refKillsHead": 110,
    "refHeld": 665,
-   "coinPm": 9800,
+   "coinPm": 8900,
    "company": [
     "tank",
     "bow",
@@ -144,6 +146,7 @@
    "refStep": 160,
    "floorStep": 105,
    "topStep": 215,
+   "refKillsHead": 100,
    "coinPm": 52600,
    "company": [
     "tank",
@@ -170,6 +173,7 @@
    "refStep": 110,
    "floorStep": 40,
    "topStep": 165,
+   "refKillsHead": 110,
    "refHeld": 105,
    "coinPm": 16300,
    "company": [
@@ -223,6 +227,7 @@
    "refStep": 140,
    "floorStep": 95,
    "topStep": 170,
+   "refKillsHead": 105,
    "refHeld": 135,
    "coinPm": 8300,
    "company": [
@@ -250,6 +255,7 @@
    "refStep": 100,
    "floorStep": 45,
    "topStep": 140,
+   "refKillsHead": 115,
    "refHeld": 95,
    "coinPm": 4300,
    "company": [
@@ -303,6 +309,7 @@
    "refStep": 120,
    "floorStep": 70,
    "topStep": 190,
+   "refKillsHead": 115,
    "refHeld": 125,
    "coinPm": 22600,
    "company": [
@@ -330,6 +337,7 @@
    "refStep": 210,
    "floorStep": 65,
    "topStep": 255,
+   "refKillsHead": 115,
    "refHeld": 205,
    "coinPm": 5600,
    "company": [
@@ -357,6 +365,7 @@
    "refStep": 120,
    "floorStep": 15,
    "topStep": 205,
+   "refKillsHead": 105,
    "coinPm": 4200,
    "company": [
     "tank",
@@ -383,6 +392,7 @@
    "refStep": 50,
    "floorStep": 30,
    "topStep": 85,
+   "refKillsHead": 100,
    "refHeld": 55,
    "coinPm": 7500,
    "company": [
@@ -438,6 +448,7 @@
    "refStep": 180,
    "floorStep": 130,
    "topStep": 240,
+   "refKillsHead": 115,
    "coinPm": 13900,
    "company": [
     "tank",
@@ -464,6 +475,7 @@
    "refStep": 720,
    "floorStep": 660,
    "topStep": 760,
+   "refKillsHead": 120,
    "refHeld": 715,
    "coinPm": 22500,
    "company": [
@@ -491,6 +503,7 @@
    "refStep": 130,
    "floorStep": 80,
    "topStep": 190,
+   "refKillsHead": 115,
    "refHeld": 135,
    "coinPm": 6200,
    "company": [

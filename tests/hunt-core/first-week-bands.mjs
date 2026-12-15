@@ -336,9 +336,9 @@ const mutants = [
   { name: 'the Glade\'s monsters are cut for a Level 80 company: a fresh hero at its floor goes under', case: 'glade-harder', expect: 'glade floor',
     edits: [['src/data/danger.js', "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23,", "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 80,"]] },
   { name: 'the Glade\'s band has no top: a hero who outgrows it climbs on', case: 'glade-harder', expect: 'a mage at the band',
-    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
+    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 110, floorStep: 40, topStep: 165,", "mosslight_glade: ground({ refStep: 110, floorStep: 40, topStep: 400,"]] },
   { name: 'a step deeper pays nothing more: pressing earns what holding the floor does', case: 'glade-harder', expect: 'pressing deeper',
-    edits: [['src/data/danger.js', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007,', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0,']] },
+    edits: [['src/data/danger.js', 'PAY = Object.freeze({ refKillsHead: 90, payStepXp: 0.007,', 'PAY = Object.freeze({ refKillsHead: 90, payStepXp: 0,']] },
   { name: 'armor reads the hero\'s Level again: a swing ten Levels under lands no harder than at the floor', case: 'risk-ladder',
     edits: [['src/core/hunt/damage.js', "mitigationOf(target.armour, isMonster(source) ? levelAtTier(monsterLevelOf(rowOf(inst, source.kind)), inst.tier) : 1)", 'mitigationOf(target.armour, target.heroLv || 1)']] },
   /* RE-AIMED (12-targets 8.4): at defB 2 the Studded Boots (3) still stop more, so only the 5% leather bar caught it; at 3 the two are one boot, the defect its name says */

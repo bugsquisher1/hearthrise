@@ -11,7 +11,7 @@
 --   apply tool; never begin/commit here. Ends with its §4 self-check. EDGE: none (no engine module reads a look or a Crown).
 --   CLIENT: none has to land first (a client that does not read `crowns` ignores it; the Shop tab lane builds the reader, the buy press
 --   and the Wardrobe shelves on this contract).
--- ON THE PRE-EA SECURITY LIST (S-113, docs/design/redesign/13-security-list.md): REAL MONEY, the first Crowns surface.
+-- ON THE PRE-EA SECURITY LIST (S-115, docs/design/redesign/13-security-list.md): REAL MONEY, the first Crowns surface.
 --
 -- ── WHAT THIS FILE IS, AND WHAT IT IS NOT ─────────────────────────────────────
 --   IT IS the book every Crown will move through and the one verb that spends from it. IT IS CLOSED: the server switch `crowns`
@@ -391,7 +391,7 @@ begin
 end $mig$;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_crown_store_buy', 'p_slot integer, p_item text, p_price_seen bigint, p_idem uuid', 'authenticated',
-   'added 1263-crowns-book.sql (lane/crowns-book): REAL MONEY (the Crowns store, 10-premium section 4) - spends the account''s Crowns on one store item (a wardrobe look the account keeps) at the server''s price; refuses crowns_closed while the switch is off, owned, quote_changed, short_crowns, crowns_daily_cap; credits nothing; pre-EA Security list S-113')
+   'added 1263-crowns-book.sql (lane/crowns-book): REAL MONEY (the Crowns store, 10-premium section 4) - spends the account''s Crowns on one store item (a wardrobe look the account keeps) at the server''s price; refuses crowns_closed while the switch is off, owned, quote_changed, short_crowns, crowns_daily_cap; credits nothing; pre-EA Security list S-115')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 insert into public.hr_state_sections (key, fn, note) values
   ('crowns', 'hr_crowns_view', '1263-crowns-book.sql: the account''s Crowns book and store, the same on every hero (open, balance, version, owned [looks], store [{item, kind, look, crowns}], per_day, today)')

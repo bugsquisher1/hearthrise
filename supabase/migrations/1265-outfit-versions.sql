@@ -20,7 +20,7 @@
 --
 -- ── NOT A MONEY SURFACE ─────────────────────────────────────────────────────
 --   hr_outfit_set is the free cosmetic verb: it moves no gold, Crown, item, XP or rank, and this change only adds a refusal. So no row on
---   docs/design/redesign/13-security-list.md (the Crowns buy, S-113, is unchanged: an account keeps a look for every hero whatever its role).
+--   docs/design/redesign/13-security-list.md (the Crowns buy, S-115, is unchanged: an account keeps a look for every hero whatever its role).
 --
 -- ── COST ────────────────────────────────────────────────────────────────────
 --   One hr_role_view a press of a versioned look (primary-key probes: the worn weapon, its catalogue row, the action set), none for a base

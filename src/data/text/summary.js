@@ -33,6 +33,10 @@ export const SUMMARY_TEXT = Object.freeze({
   bless: 'Bless',
   /* Equip: what Equip upgrades would put on (src/shell/upgrade-plan.js), its words under the count. */
   equip_n: { one: 'Equip 1 better piece', other: 'Equip {count} better pieces' },
+  /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
+  choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
+  choose_words: '{slot}: {names}',
+  choose: 'Choose',
   /* Sell: every stack the loot plan marks Sell, and the junk no plan holds (balance program L03), at the shop's bids. All junk, it says so. */
   sell_n: { one: 'Sell 1 stack for {total}', other: 'Sell {count} stacks for {total}' },
   sell_junk: 'Sell junk for {total}',

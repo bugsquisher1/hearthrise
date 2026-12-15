@@ -14,6 +14,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { goldOf } from '../../../session/item-sections.js';
+import { withNeed } from '../../gear-gate.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { marketPieceList } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
@@ -76,7 +77,7 @@ function patchSheet(pane, v, p) {
   const suit = pieceSuits(heroesOf(ctx, cs), p, cs);
   const lines = pieceLines(p, suit ? suit.name : '');
   text(sheet.querySelector('.hw-mk-name'), pieceTitle(p));
-  text(sheet.querySelector('.hw-mk-kind'), lines.traits);
+  text(sheet.querySelector('.hw-mk-kind'), withNeed(cs, p.base, lines.traits));
   text(sheet.querySelector('.hw-mk-found'), lines.found);
   text(sheet.querySelector('[data-f="shop"]'), p.sell === null ? t('bag.piece_store_none') : goldWords(p.sell));
   const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined;
@@ -179,7 +180,8 @@ export function actSellPieces(o, action, ev, el) {
     repaint();
     return true;
   }
-  if (action === 'mp-ask' && ev.type === 'input') { f.pask = el.value.slice(0, 12); repaint(); return false; }
+  /* a new price is a new question: the last press's answer was about the old one */
+  if (action === 'mp-ask' && ev.type === 'input') { f.pask = el.value.slice(0, 12); f.msg = ''; sc.msg = ''; repaint(); return false; }
   if (ev.type !== 'click') return false;
   if (action === 'mp-chip') {
     const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;

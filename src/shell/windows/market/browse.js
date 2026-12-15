@@ -30,7 +30,7 @@ import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey } from './state.js';
-import { raresHtml, patchRares, actRares, RARES_KIND } from './rares.js';
+import { raresHtml, raresFindHtml, patchRares, actRares, RARES_KIND } from './rares.js';
 import { pieceTitle } from '../../market-news.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
@@ -43,7 +43,7 @@ export function browseHtml(ctx) {
   const g = ctx.glyphs;
   return '<section class="hw-pane hw-mk-browse" data-pane="browse">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>' + kindPickHtml('mk-cat', RARES)
-    + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="mk-sort">' + MARKET_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
+    + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="mk-sort">' + MARKET_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label>' + raresFindHtml() + '</div>'
     + kindRowHtml('mk-cat', RARES)
     + '<div class="hw-mk-invite"><h3 class="hw-hd-name hw-mk-invite-h"></h3><p class="hw-mk-invite-p"></p>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mk-to-sell">' + t('controls.list_item') + '</button>'

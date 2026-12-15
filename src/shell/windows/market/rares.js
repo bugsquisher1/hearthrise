@@ -14,6 +14,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { goldOf } from '../../../session/item-sections.js';
+import { withNeed } from '../../gear-gate.js';
 import { marketPieceBuy } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { refusalText } from '../../intent-words.js';
@@ -31,11 +32,16 @@ export const RARES_KIND = 'pieces';
 
 const options = (list) => list.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
 
+/** The Rares view's two filters, in Browse's find row beside the kinds (one row on a phone's sheet: the search gives way). */
+export function raresFindHtml() {
+  return '<span class="hw-mk-rfind" hidden>'
+    + '<select class="hh-select" data-hs-act="mr-slot" aria-label="' + esc(t('shop.piece_all_slots')) + '">' + options(slotPicks()) + '</select>'
+    + '<select class="hh-select" data-hs-act="mr-rarity" aria-label="' + esc(t('shop.piece_all_rarities')) + '">' + options(rarityPicks()) + '</select></span>';
+}
+
 /** The Rares view's skeleton (inside Browse's pane). */
 export function raresHtml() {
-  return '<section class="hw-mk-rares" hidden><div class="hw-mk-rfind">'
-    + '<select class="hh-select" data-hs-act="mr-slot" aria-label="' + esc(t('shop.piece_all_slots')) + '">' + options(slotPicks()) + '</select>'
-    + '<select class="hh-select" data-hs-act="mr-rarity" aria-label="' + esc(t('shop.piece_all_rarities')) + '">' + options(rarityPicks()) + '</select></div>'
+  return '<section class="hw-mk-rares" hidden>'
     + '<ul class="hw-ledger hw-mk-rlist" aria-label="' + esc(t('bag.piece_strip')) + '"></ul><p class="hh-empty hw-mk-rnone"></p>'
     + '<button type="button" class="hh-tool hw-mk-rmore" data-hs-act="mr-more" hidden>' + esc(t('shop.rares_more')) + '</button></section>';
 }
@@ -51,6 +57,12 @@ function rowLi(ctx, l) {
 
 const heroesOf = (ctx, cs) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]);
 
+/** The row's question once its Buy is pressed: "Buy Rare Steel Helm for 30,000 gold? Left after: 30,000 gold". Pure. */
+export function askWords(l, purse) {
+  return purse === null || purse === undefined ? t('shop.piece_buy_ask', { name: pieceTitle(l.piece), price: goldWords(l.ask) })
+    : t('shop.piece_buy_ask_left', { name: pieceTitle(l.piece), price: goldWords(l.ask), left: goldWords(purse - l.ask) });
+}
+
 /** What one row's Buy says and whether it may be pressed: { label, off, why }. `held` the gesture of a lost answer on it, `asking` its
     Buy asked, `purse` the account's gold (null: unread). Pure. */
 export function buyWords(l, o) {
@@ -63,12 +75,15 @@ export function buyWords(l, o) {
 export function patchRares(v, pane, on) {
   const { cs, sc, ctx } = v;
   const box = pane.querySelector('.hw-mk-rares');
+  const find = pane.querySelector('.hw-mk-rfind');
   prop(box, 'hidden', !on);
+  prop(find, 'hidden', !on);
+  cls(pane, 'is-rares', on);
   if (!on) return;
   const f = sc.rares;
   if (f.rows === null) readRares(ctx, cs, sc);
-  prop(box.querySelector('[data-hs-act="mr-slot"]'), 'value', f.slot);
-  prop(box.querySelector('[data-hs-act="mr-rarity"]'), 'value', f.rarity);
+  prop(find.querySelector('[data-hs-act="mr-slot"]'), 'value', f.slot);
+  prop(find.querySelector('[data-hs-act="mr-rarity"]'), 'value', f.rarity);
   const list = f.rows || [];
   /* an asked Buy stands only while its row does, at the price it asked at */
   if (sc.rareAsk && !list.some((l) => pieceAskStep(sc.rareAsk, l) === 'go')) sc.rareAsk = null;
@@ -80,17 +95,21 @@ export function patchRares(v, pane, on) {
       const suit = l.mine ? null : pieceSuits(heroes, l.piece, cs);
       const lines = pieceLines(l.piece, suit ? suit.name : '');
       text(li.querySelector('b'), pieceTitle(l.piece));
-      text(li.querySelector('.hw-mk-rtraits'), lines.traits);
-      text(li.querySelector('.hw-mk-rfound'), lines.found);
+      /* ...and what the viewed hero still needs to wear its base (gear-gate.js, the stacks' rows' own) */
+      text(li.querySelector('.hw-mk-rtraits'), withNeed(cs, l.piece.base, lines.traits));
       text(li.querySelector('.hw-mk-rask'), goldWords(l.ask));
       text(li.querySelector('.hw-mk-rleft'), pieceLeftWords(l, now));
       const held = !!(sc.gesture && sc.gesture.kind === 'pbuy' && sc.gesture.listing === l.id);
       const asking = !held && pieceAskStep(sc.rareAsk, l) === 'go';
+      /* THE ASK IS DRAWN ON ITS ROW (Browse's own Buy asks the same way): the question and what it leaves, in place of where it was found */
+      text(li.querySelector('.hw-mk-rfound'), asking ? askWords(l, purse) : lines.found);
       const w = buyWords(l, { held, asking, purse });
       const buy = li.querySelector('[data-hs-act="mr-buy"]');
       prop(buy, 'hidden', l.mine);
       text(buy, w.label);
       cls(buy, 'is-primary', asking);
+      /* asked, the press says the price itself: the price column gives it its room */
+      cls(li, 'is-asking', asking || held);
       prop(buy, 'disabled', v.off || w.off || (sc.pending && !held));
       attr(buy, 'data-off-why', v.offWhy || w.why);
       prop(li.querySelector('.hw-mk-yours'), 'hidden', !l.mine);
@@ -151,9 +170,7 @@ export function actRares(o, action, ev, el) {
     const held = sc.gesture && sc.gesture.kind === 'pbuy' && sc.gesture.listing === l.id;
     if (!held && pieceAskStep(sc.rareAsk, l) === 'ask') {
       sc.rareAsk = { listing: l.id, ask: l.ask };
-      const purse = goldOf(cs);
-      sc.msg = purse === null ? t('shop.piece_buy_ask', { name: pieceTitle(l.piece), price: goldWords(l.ask) })
-        : t('shop.piece_buy_ask_left', { name: pieceTitle(l.piece), price: goldWords(l.ask), left: goldWords(purse - l.ask) });
+      sc.msg = '';
       repaint();
       return true;
     }

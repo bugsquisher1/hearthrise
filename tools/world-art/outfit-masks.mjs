@@ -94,7 +94,7 @@ const R = (name) => BASE_REGIONS.indexOf(name);
                         min (pixels), above / below (its centre at least / under this many rows over the anchor),
                         split (a piece spanning two bands by more than this many rows is split at its links) } */
 const OUTLINE = (v) => ['outline', { v: [0, v] }];
-export const OUTFIT_MASKS = Object.freeze({
+export const OUTFIT_MASKS = ({
   knight: {
     materials: [OUTLINE(0.14), ['plume', { h: [335, 15], s: [0.45, 1] }], ['blue', { h: [195, 235], s: [0.3, 1] }],
       ['gold', { h: [22, 50], s: [0.4, 1] }], ['steel', { s: [0, 0.3] }]],
@@ -170,10 +170,32 @@ export const OUTFIT_MASKS = Object.freeze({
   },
 });
 
-/* ── HELD: no mask ships. The druid needs a hand touch-up (not available in this lane) before it can; the sixteen wardrobe looks keep their drawn colors by design. ──── */
-const WARDROBE_HELD = 'a wardrobe look keeps its drawn colors (lane/wardrobe-art 2026-12-14): the shop\'s fixed art, its hero set a plain one (atlas-sets.js PLAIN_HERO_SETS), so no mask is drawn';
+/* THE WARDROBE LOOKS' DYES (lane/wardrobe-dyes 2026-12-15): nine of the sixteen shop looks take the hero's dyes. Their sheets are painted, so a region is
+   named by COLOUR RULES (`colours`: skin kept out first, then the first rule whose [hue from, to, sat lo, hi, value lo, hi] holds a pixel), the rules the art lane
+   read off each look's palette (art/world-src/gen-2026-12-14/looks16-masks.mjs, b5596be). Armor and the main cloth sit on body, a second cloth on legs (a rule that keys under 1% of a look's frames, the Bargeman's trim and the
+   Grave-Knight's gold, is left out: it would blink). A pass closes the rule's specks (an unkeyed cloth pixel with three neighbours in one region joins it; a keyed pixel with no neighbour in its
+   region goes), and the look's WEAPON KEY is cut out last (weapon-masks.mjs): a dye never reaches the weapon, which stays the weapon's. The other seven looks
+   (hold_captain, copper_delver, glade_staghunter, slake_corsair, harvest_reeve, bellstone_champion, roost_drakehide) keep their drawn colors. */
+const hueN = (vmin, vmax) => [0, 360, 0, 0.18, vmin, vmax];
+const hueH = (a, b, smin = 0.3, vmin = 0.2) => [a, b, smin, 1, vmin, 1];
+const WARDROBE_DYED = Object.freeze({
+  grave_warden: { colours: { skin: true, rules: [['legs', hueN(0.13, 0.5)], ['body', hueH(12, 40, 0.35, 0.2)]] } },
+  bargeman_oilskins: { colours: { skin: true, rules: [['legs', hueH(24, 60, 0.35, 0.22)]] } },
+  pine_feller: { colours: { skin: true, rules: [['legs', hueN(0.45, 1)], ['body', hueH(12, 45, 0.35, 0.2)]] } },
+  salt_boiler_garb: { colours: { skin: true, rules: [['legs', hueN(0.4, 1)], ['body', hueH(12, 40, 0.35, 0.2)]] } },
+  bellstone_quarryman: { colours: { skin: true, rules: [['legs', [345, 12, 0.45, 1, 0.2, 1]], ['body', hueH(12, 40, 0.35, 0.2)]] } },
+  pyre_stoker: { colours: { skin: true, rules: [['legs', hueN(0.13, 0.45)], ['body', hueH(12, 32, 0.35, 0.2)]] } },
+  muster_warlord: { colours: { skin: true, rules: [['body', hueN(0.3, 1)], ['legs', hueH(10, 40, 0.3)]] } },
+  barrow_graveknight: { colours: { skin: false, rules: [['body', hueN(0.3, 1)]] } },
+  hearth_flamewarden: { colours: { skin: true, rules: [['legs', [345, 12, 0.5, 1, 0.3, 1]], ['body', hueH(32, 55, 0.4, 0.4)]] } },
+});
+Object.assign(OUTFIT_MASKS, WARDROBE_DYED);
+Object.freeze(OUTFIT_MASKS);
+
+/* ── HELD: no mask ships. The druid needs a hand touch-up (not available in this lane) before it can; seven of the sixteen wardrobe looks keep their drawn colors (the other nine are dyed, WARDROBE_DYED). ──── */
+const WARDROBE_HELD = 'a wardrobe look whose colour areas are not clean keeps its drawn colors (lane/wardrobe-dyes 2026-12-15): no mask is drawn';
 export const HELD = Object.freeze({
-  ...Object.fromEntries(WARDROBE_LOOKS.map((l) => [l.id.slice('outfit_'.length), WARDROBE_HELD])),
+  ...Object.fromEntries(WARDROBE_LOOKS.map((l) => l.id.slice('outfit_'.length)).filter((k) => !OUTFIT_MASKS[k]).map((k) => [k, WARDROBE_HELD])),
   druid: 'the leafy staff is the robe\'s own greens and crosses the body: its leaves merge into the hood in the west walk and '
     + 'blink beside the hood in the south-west and north-east walks. Touch-up: paint the hood and robe keys by hand over the '
     + 'scripted ones on those three walks (18 frames), leaving the staff and its leaves out.',
@@ -263,6 +285,7 @@ function cutTool(mat, cut, W, H, tl) {
  * @param {{anchor: number[], dir: string}} at  the sprite's anchor and this frame's facing
  */
 export function maskFrame(img, spec, at) {
+  if (spec.colours) return colourRegions(img, spec.colours);
   const W = img.width, H = img.height, P = W * H;
   const mat = new Array(P).fill(null);
   for (let p = 0; p < P; p++) if (img.data[p * 4 + 3] >= ALPHA_CUT) mat[p] = materialOf(spec.materials, img.data[p * 4], img.data[p * 4 + 1], img.data[p * 4 + 2]);
@@ -324,6 +347,33 @@ function splitPiece(c, W, tol, bandOf, onto, region) {
   }
 }
 
+/* ── 3b. REGION BY COLOUR RULES (the wardrobe looks) ───────────────────────────────────────────────── */
+const SKIN = (h, s, v) => h >= 8 && h <= 32 && s >= 0.2 && s <= 0.55 && v >= 0.62;
+const inHue = (h, a, b) => (a <= b ? h >= a && h <= b : h >= a || h <= b);
+/** One frame's regions by colour rules (`colours`: { skin, rules }): an Int8Array, per pixel a BASE_REGIONS index or -1, specks closed. PURE. */
+export function colourRegions(img, colours) {
+  const W = img.width, H = img.height, P = W * H, region = new Int8Array(P).fill(-1), cloth = new Uint8Array(P);
+  for (let p = 0; p < P; p++) {
+    if (img.data[p * 4 + 3] < ALPHA_CUT) continue;
+    const [h, s, v] = hsv(img.data[p * 4], img.data[p * 4 + 1], img.data[p * 4 + 2]);
+    if (v < 0.12 || (colours.skin && SKIN(h, s, v))) continue;
+    cloth[p] = 1;
+    for (const [name, [h0, h1, s0, s1, v0, v1]] of colours.rules) if (inHue(h, h0, h1) && s >= s0 && s <= s1 && v >= v0 && v <= v1) { region[p] = R(name); break; }
+  }
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : region[y * W + x]);
+  const next = region.slice();
+  for (let p = 0; p < P; p++) {
+    const x = p % W, y = (p / W) | 0;
+    if (region[p] < 0) {
+      if (!cloth[p]) continue;
+      const n = new Map();
+      for (const [dx, dy] of N4) { const r = at(x + dx, y + dy); if (r >= 0) n.set(r, (n.get(r) || 0) + 1); }
+      for (const [r, c] of n) if (c >= 3) next[p] = r;
+    } else if (!N8.some(([dx, dy]) => at(x + dx, y + dy) === region[p])) next[p] = -1;
+  }
+  return next;
+}
+
 /* ── THE SHEETS ──────────────────────────────────────────────────────────────────────────────────── */
 /** The (anim, facing, frame) of each frame cell of a sidecar's sheet, in build.mjs framesOf order. */
 export function cellsOf(sc, [fw, fh]) {
@@ -341,12 +391,15 @@ const sidecarOf = (root, set, sprite) => JSON.parse(readFileSync(join(root, dirO
 const FRAME = [64, 64];
 
 /** One outfit's mask sheet, the same size and layout as its source sheet. PURE over its inputs. */
-export function maskSheet(sheet, sc, spec) {
+export function maskSheet(sheet, sc, spec, outfit) {
   const out = createImage(sheet.width, sheet.height);
   for (const cell of cellsOf(sc, FRAME)) {
-    const region = maskFrame(crop(sheet, cell.x, cell.y, FRAME[0], FRAME[1]), spec, { anchor: sc.anchor_px, dir: cell.dir });
+    const frame = crop(sheet, cell.x, cell.y, FRAME[0], FRAME[1]);
+    const region = maskFrame(frame, spec, { anchor: sc.anchor_px, dir: cell.dir });
+    /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region */
+    const weapon = spec.colours && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
     for (let p = 0; p < region.length; p++) {
-      if (region[p] < 0) continue;
+      if (region[p] < 0 || (weapon && weapon[p])) continue;
       const i = ((cell.y + ((p / FRAME[0]) | 0)) * sheet.width + cell.x + (p % FRAME[0])) * 4;
       out.data.set(MASK_COLOURS[region[p]], i);
       out.data[i + 3] = 255;
@@ -381,7 +434,7 @@ export function buildMasks(root = ROOT) {
   };
   const dyes = Object.entries(OUTFIT_MASKS).map(([outfit, spec]) => {
     const { sprite, base, sc, sheet } = side(outfit, true);
-    const image = maskSheet(sheet, sc, spec);
+    const image = maskSheet(sheet, sc, spec, outfit);
     const id = sprite + '_mask';
     const sidecar = { id, class: sc.class, mask_of: sprite, source: id + '.png', anchor_px: sc.anchor_px, footprint: sc.footprint, anims: sc.anims,
       notes: 'Region mask of ' + sprite + ' (dyes): each pixel a dye recolours keyed by region, src/data/outfits.js MASK_COLOURS in BASE_REGIONS order. '

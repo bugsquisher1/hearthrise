@@ -23,6 +23,8 @@
 //   OM-6 armed     every outfit is armed (its <sprite>_weapon, the weapon the hero holds painted WEAPON_KEY, in the weapon set of its
 //                  hero set: atlas-hunt-weapons) or unarmed with a reason (weapon-masks.mjs NO_WEAPON), never both; the weapon sheets
 //                  follow OM-2 (aligned), OM-3 (the one key colour) and OM-4 (a fresh run), and keep a weapon in some frame
+//   OM-7 apart     no wardrobe look's mask pixel sits on a pixel of its weapon key, in any frame: a dye never reaches the weapon the hero holds
+//                  (the colour-ruled masks cut the key out, lane/wardrobe-dyes 2026-12-15)
 //   OM-5 on need   every hero set (src/data/world/atlas-sets.js HERO_SETS) has its MASK_SETS row unless it is a PLAIN_HERO_SETS set (drawn colors, no dye), every row masks a hero
 //                  set, and no mask set is in a list the world loads at first open (ATLAS_SETS, LOADED_SETS, GRID_SETS):
 //                  the game's first load does not grow
@@ -195,6 +197,21 @@ function repeat(t) {
   return out;
 }
 
+/* OM-7: a wardrobe look's dye never reaches its weapon: frame by frame no mask pixel is on a pixel of the outfit's weapon key (the shipped
+   sorcerer's and witch's older hand-tuned masks touch theirs in some frames and are not held to it) */
+function apart(t) {
+  const out = [];
+  for (const p of t.pairs.filter((q) => q.base.startsWith('wardrobe'))) for (const id of Object.keys(p.maskAtlas.manifest.sprites)) {
+    const sprite = id.replace(/_mask$/, ''), w = t.wpairs.find((q) => q.maskAtlas.manifest.sprites[sprite + '_weapon']);
+    if (!w) continue;
+    const mf = spriteFromAtlas(p.maskAtlas.manifest, p.maskAtlas.image, id).frames, wf = spriteFromAtlas(w.maskAtlas.manifest, w.maskAtlas.image, sprite + '_weapon').frames;
+    let bad = 0, first = null;
+    mf.forEach((f, k) => { const g = wf[k]; if (!g) return; for (let i = 3; i < f.img.data.length; i += 4) if (f.img.data[i] && g.img.data[i]) { bad++; first = first || `${f.anim} ${f.dir} ${f.i}`; break; } });
+    if (bad) out.push(`OM-7 ${id} keys the weapon in ${bad} frame(s), the first ${first}`);
+  }
+  return out;
+}
+
 function onNeed(t) {
   const out = [];
   const rows = Object.entries(t.sets.masks);
@@ -211,7 +228,7 @@ function onNeed(t) {
   return out;
 }
 
-export const RULES = [cover, armed, align, keys, repeat, onNeed];
+export const RULES = [cover, armed, align, keys, repeat, apart, onNeed];
 export const findings = (t) => RULES.flatMap((r) => r(t));
 
 /* ── --selftest ────────────────────────────────────────────────────────────────────────────────────── */
@@ -271,6 +288,13 @@ export const SELFTEST_MUTANTS = [
   ['the weapon set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.wpairs[0].set]) } })],
   ['the mask set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.pairs[0].set]) } })],
   ['the mask set unregistered', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: {} } })],
+  ['a region key painted on the weapon the hero holds', 'OM-7', (t) => {
+    const pi = t.pairs.findIndex((p) => p.base === 'wardrobe2'), p = t.pairs[pi], id = Object.keys(p.maskAtlas.manifest.sprites)[0], sprite = id.replace(/_mask$/, '');
+    const w = t.wpairs.find((q) => q.maskAtlas.manifest.sprites[sprite + '_weapon']), wf = spriteFromAtlas(w.maskAtlas.manifest, w.maskAtlas.image, sprite + '_weapon').frames;
+    const at = wf.findIndex((f) => f.img.data.some((v, k) => k % 4 === 3 && v)), g = wf[at], i = g.img.data.findIndex((v, k) => k % 4 === 3 && v) / 4;
+    const [x0, y0] = p.maskAtlas.manifest.sprites[id].anims[g.anim].dirs[g.dir][g.i], [fw] = p.maskAtlas.manifest.sprites[id].frame;
+    return withMaskImage(t, (img) => { img.data.set([255, 0, 0, 255], ((y0 + ((i / fw) | 0)) * img.width + x0 + (i % fw)) * 4); }, pi);
+  }],
   ['a plain hero set that has a mask row', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, plain: t.sets.plain.concat(['factionwear']) } })],
   ['a hero set with no mask set', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: Object.fromEntries(Object.entries(t.sets.masks).filter(([, b]) => b !== 'factionwear')) } })],
 ];

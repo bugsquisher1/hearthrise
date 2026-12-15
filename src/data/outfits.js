@@ -44,9 +44,9 @@ const row = (label, premium, parts, plain, bundle, pieces, shop, swing) => Objec
   label, premium, regions: Object.freeze(Object.keys(parts)), parts: Object.freeze(parts), plain: plain || null, bundle: bundle || null,
   pieces: pieces ? Object.freeze([...pieces]) : null, shop: shop || null, swing: swing || null,
 });
-/* a wardrobe look (lane/wardrobe-art 2026-12-14): a shop look, premium, its drawn colors kept (no regions); `shop` is its shelf ('place': the places' own
+/* a wardrobe look (lane/wardrobe-art 2026-12-14): a shop look, premium; nine take the hero's dyes in the regions named (lane/wardrobe-dyes 2026-12-15), the rest keep their drawn colors (no regions); `shop` is its shelf ('place': the places' own
    clothes, 'show': a showpiece) and `swing` the weapon class its attack follows (the glossary word) */
-const look = (label, shop, swing) => row(label, true, {}, 'Drawn colors', null, null, shop, swing);
+const look = (label, shop, swing, parts = {}) => row(label, true, parts, Object.keys(parts).length ? null : 'Drawn colors', null, null, shop, swing);
 
 const ROWS = Object.freeze({
   knight: row('Plate Harness', false, { head: 'Plume', body: 'Waist cloth' }),
@@ -64,22 +64,22 @@ const ROWS = Object.freeze({
      tabard and trim, the Emberkeeper's crimson cloth (the steel, the charcoal plate, the neck cloth, the flame and the lit eyes stay as drawn) */
   flamebearer: row('Flamebearer', false, { body: 'Tabard' }, null, null, ['flamebearer']),
   emberkeeper: row('Emberkeeper', false, { body: 'Cloth' }, null, null, ['emberkeeper']),
-  grave_warden: look('Grave Warden', 'place', 'staff'),
+  grave_warden: look('Grave Warden', 'place', 'staff', { body: 'Apron', legs: 'Cloak' }),
   copper_delver: look('Copper Delver', 'place', 'axe'),
   harvest_reeve: look('Harvest Reeve', 'place', 'axe'),
-  bargeman_oilskins: look('Bargeman’s Oilskins', 'place', 'staff'),
-  pine_feller: look('Pine Feller', 'place', 'axe'),
-  salt_boiler_garb: look('Salt Boiler', 'place', 'staff'),
-  bellstone_quarryman: look('Bellstone Quarryman', 'place', 'mace'),
-  pyre_stoker: look('Pyre Stoker', 'place', 'staff'),
+  bargeman_oilskins: look('Bargeman’s Oilskins', 'place', 'staff', { legs: 'Oilskin' }),
+  pine_feller: look('Pine Feller', 'place', 'axe', { body: 'Vest', legs: 'Wraps' }),
+  salt_boiler_garb: look('Salt Boiler', 'place', 'staff', { body: 'Apron', legs: 'Shirt' }),
+  bellstone_quarryman: look('Bellstone Quarryman', 'place', 'mace', { body: 'Leathers', legs: 'Vest' }),
+  pyre_stoker: look('Pyre Stoker', 'place', 'staff', { body: 'Apron', legs: 'Hood' }),
   roost_drakehide: look('Roost Drakehide', 'show', 'sword'),
   bellstone_champion: look('Bellstone Champion', 'show', 'sword'),
-  muster_warlord: look('Muster Warlord', 'show', 'axe'),
+  muster_warlord: look('Muster Warlord', 'show', 'axe', { body: 'Armor', legs: 'Leather' }),
   glade_staghunter: look('Glade Stag-Hunter', 'show', 'bow'),
   hold_captain: look('Hold Captain', 'show', 'sword'),
-  barrow_graveknight: look('Barrow Grave-Knight', 'show', 'sword'),
+  barrow_graveknight: look('Barrow Grave-Knight', 'show', 'sword', { body: 'Armor' }),
   slake_corsair: look('Slake Corsair', 'show', 'sword'),
-  hearth_flamewarden: look('Hearth Flamewarden', 'show', 'staff'),
+  hearth_flamewarden: look('Hearth Flamewarden', 'show', 'staff', { body: 'Robe', legs: 'Stripes' }),
 });
 /* every row with its weapon versions (null: every role's) */
 export const OUTFIT_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) =>
@@ -227,7 +227,7 @@ export function validate() {
     if ((r.shop === null) !== (r.swing === null)) out.push(id + ': a wardrobe look has a shelf and a swing, or neither');
     if (r.shop !== null && !WARDROBE_SHOPS.includes(r.shop)) out.push(id + ': its shelf ' + r.shop + ' is not one of ' + WARDROBE_SHOPS.join(', '));
     if (r.swing !== null && !WARDROBE_SWINGS.includes(r.swing)) out.push(id + ': its swing ' + r.swing + ' is not one of ' + WARDROBE_SWINGS.join(', '));
-    if (r.shop !== null && (!r.premium || r.regions.length || r.bundle || r.pieces)) out.push(id + ': a wardrobe look is premium with no regions, bundle or pieces (it keeps its drawn colors)');
+    if (r.shop !== null && (!r.premium || r.bundle || r.pieces)) out.push(id + ': a wardrobe look is premium with no bundle or pieces');
     if (r.pieces !== null) out.push(...piecesProblems(id, r.pieces));
     if (r.versions !== null) {
       const ks = Object.keys(r.versions);

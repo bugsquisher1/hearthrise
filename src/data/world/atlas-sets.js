@@ -18,8 +18,8 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    hero in view wears one of its looks. */
 
 /* `wardrobe`, `wardrobe2`, `wardrobe3`, `wardrobe4` (lane/wardrobe-art 2026-12-14): the shop's sixteen wardrobe looks, four to a set (a hero set holds at most five
-   outfits of 196 frames in ATLAS_MAX). Worn sets like `factionwear`: fetched only when a hero in view wears one. They keep their drawn colors, so
-   they are PLAIN hero sets (PLAIN_HERO_SETS below): no dye masks, and a weapon key each (`wardrobe-weapons` and its three siblings). */
+   outfits of 196 frames in ATLAS_MAX). Worn sets like `factionwear`: fetched only when a hero in view wears one. Nine of the sixteen take the hero's dyes (lane/wardrobe-dyes
+   2026-12-15): each set has its mask set (`wardrobe-masks` and its three siblings) and a weapon key set (`wardrobe-weapons` and its three siblings). */
 
 /* `farheroes` (2026-12-05, brief 40): the four outfits that fight from range (outfit_ranger, outfit_sorcerer, outfit_witch, outfit_druid), a
    hero set of their own since every outfit took a drawn swing and fall and nine no longer fit ATLAS_MAX. Not a worn set: a starting hero
@@ -66,7 +66,7 @@ export const LOADED_SETS = Object.freeze(ATLAS_SETS.concat(...Object.values(GRID
    pane's first open: the dye code loads one on first need (src/world/atlas.js loadAtlasSet). Its sprite
    `<id>_mask` is sprite <id>'s frames keyed by region (src/data/outfits.js MASK_COLOURS), built unpalette-locked by
    tools/world-art/build.mjs, written by tools/world-art/outfit-masks.mjs and held to <id> by tests/outfit-masks.mjs. */
-export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'farheroes-masks': 'farheroes', 'factionwear-masks': 'factionwear' });
+export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'farheroes-masks': 'farheroes', 'factionwear-masks': 'factionwear', 'wardrobe-masks': 'wardrobe', 'wardrobe2-masks': 'wardrobe2', 'wardrobe3-masks': 'wardrobe3', 'wardrobe4-masks': 'wardrobe4' });
 
 /* THE WEAPON-KEY SETS (lane/glow-weapon-masks 2026-11-30): set -> the hero set whose weapons it keys. Its sprite `<id>_weapon` is sprite <id>'s frames
    with the weapon the hero holds painted src/data/outfits.js WEAPON_KEY, written by tools/world-art/outfit-masks.mjs (authored in weapon-masks.mjs)
@@ -82,10 +82,10 @@ export const KEY_SETS = Object.freeze({ ...MASK_SETS, ...WEAPON_SETS });
    (heroSetsFor). Each has its mask set above (the dyes); the World finds a hero's set from its sprite id (src/world/scene-sets.js).
    tests/world-assets.mjs holds every OUTFITS sprite to one of these. */
 export const HERO_SETS = Object.freeze(['heroes', 'farheroes', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4']);
-/* The hero sets with NO dye masks (no MASK_SETS row): every outfit in one keeps its drawn colors (outfit-masks.mjs HELD, OUTFIT_ROWS with no regions),
+/* The hero sets with NO dye masks (no MASK_SETS row): every outfit in one keeps its drawn colors (outfit-masks.mjs HELD, OUTFIT_ROWS with no regions). None now: each wardrobe set holds a dyed look,
    so there is nothing to key. The dye code loads no mask set for their looks (maskSetsFor) and tests/world-assets.mjs [hero-set] and
    tests/outfit-masks.mjs OM-5 ask a mask set of every other hero set. */
-export const PLAIN_HERO_SETS = Object.freeze(['wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4']);
+export const PLAIN_HERO_SETS = Object.freeze([]);
 /* The sprites of a hero set that is neither `heroes` nor worn, held to its built manifest by tests/world-assets.mjs (hero-set). */
 export const FAR_HEROES = Object.freeze(['outfit_ranger', 'outfit_sorcerer', 'outfit_witch', 'outfit_druid']);
 

@@ -1,0 +1,20 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, warm timber browns and rope tan and dark iron with red and bone cloth accents so it reads on pale grey stone dust, transparent background, nothing else appears in the frame",
+ "groups": {
+  "bc-sample": {
+   "styles": [
+    "../../../art/world/warren/cw_tool_rack.png",
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "bc_block_stack": "three squared cut grey stone blocks stacked, a brown timber wedge under the top one and a tan rope tied round it",
+    "bc_split_block": "one big squared grey stone block half split along a line of drilled holes, dark iron wedges in the crack, a brown wooden mallet leaning against it",
+    "bc_arms_crate": "an open brown wooden crate full of swords and hatchets in yellow straw packing, a red painted brand on its side",
+    "bc_chip_heap": "a small low spill of pale stone chips and dust lying flat on the ground, a few darker chips, flat with no height",
+    "bc_dropped_shield": "a round wooden shield banded with dark iron lying face up flat on the ground, a red and bone painted face, a small steel cap helmet beside it"
+   }
+  }
+ }
+}

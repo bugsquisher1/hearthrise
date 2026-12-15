@@ -99,6 +99,17 @@ export function check(o) {
   const two = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: steps }]);
   const fold = two.steps.find((s) => s.id === 'spare');
   if (!fold || fold.count !== 2 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 2 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
+  /* THE TIES ARE ON THE CARD (blind replay 2026-12-15: "Equip 1 better piece" beside an empty helmet slot and five pieces in the bag): a slot Equip
+     upgrades leaves to the player is a Choose row naming the pieces, opening the bag, never the gold press; the company folds it by hero */
+  const tie = { ops: {}, picks: [], choices: [{ slot: 'helmet', ids: ['bronze_helm', 'bronze_helm_reinforced'] }, { slot: 'boots', ids: ['bronze_boots', 'leather_boots'] }] };
+  const tied = o.town({ plan: tie, bag, rules, bids, blessings: null, purse: 0, did: new Map(), spare });
+  const ch = tied.steps.find((s) => s.id === 'choose');
+  if (!ch || ch.count !== 2 || ch.title !== 'Choose 2 pieces' || !/^Helmet: Bronze Helm or Reinforced Bronze Helm · /.test(ch.words) || (ch.place || {}).kind !== 'bag' || tied.primary === 'choose') {
+    out.push('GC-5 the tied slots read ' + JSON.stringify(ch && [ch.count, ch.title, ch.words, ch.place, tied.primary]));
+  }
+  if (steps.steps.some((s) => s.id === 'choose')) out.push('GC-5 (CONTROL) a plan with no tie has a Choose row');
+  const crew = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: tied }]).steps.find((s) => s.id === 'choose');
+  if (!crew || crew.count !== 2 || !/^Mirela: /.test(crew.words)) out.push('GC-5 another hero\'s tied slots are not on the company card: ' + JSON.stringify(crew && [crew.count, crew.words]));
   const words = [o.words({ verdict: 'upgrade', name: 'Mirela' }), o.words({ verdict: 'later', name: 'Hollis' }),
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
   const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren · +1 Absorb armor, -1 Melee accuracy'];
@@ -119,6 +130,7 @@ const MUTANTS = [
   ['GC-5', 'no spare row', (o) => { o.town = (x) => townSteps({ ...x, spare: null }); }],
   ['GC-5', 'the spare row names the Sell row\'s stack too', (o) => { o.town = (x) => { const r = townSteps({ ...x, spare: null }); return { ...r, steps: [...r.steps, { id: 'spare', count: x.spare.lines.length, lines: x.spare.lines, title: 'Sell 2 spare pieces for 28 gp', done: false }] }; }; }],
   ['GC-5', 'the company leaves the spare row to the viewed hero', (o) => { o.company = (list) => companyTown(list.map((h, i) => (i ? { ...h, town: { ...h.town, steps: h.town.steps.filter((s) => s.id !== 'spare') } } : h))); }],
+  ['GC-5', 'the tied slots stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'choose') }; }; }],
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],
 ];
 

@@ -10,6 +10,9 @@
 /* the Traits' seats through the hunt view's name resolver, the one view door to the Trait rows (tests/gear-steps.mjs GS-6) */
 import { traitSeat } from '../render/source-names.js';
 import { roleOf, nameOf } from '../session/item-sections.js';
+import { ITEMS } from '../data/items.js';
+import { ARMOUR_WEIGHT } from '../data/core-model.js';
+import { WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
 
 /** The seats a piece's Traits are sized on, in the piece's order, once each. Pure. */
 export function pieceSeats(p) {
@@ -23,13 +26,18 @@ export function pieceSeats(p) {
 
 /**
  * WHO A FREE RARE SUITS among `heroes` (the account's open heroes, in slot order), read for the hero `viewed`:
- * { cs, name, mine } (`mine`: it is the viewed hero), or null when none plays a seat its Traits are sized on. The viewed hero wins a tie,
+ * { cs, name, mine } (`mine`: it is the viewed hero), or null when none plays a seat its Traits are sized on in the armor weight of its base. The viewed hero wins a tie,
  * so a piece that suits it never points away. Pure over the sections.
  */
 export function pieceSuits(heroes, p, viewed) {
   const seats = pieceSeats(p);
   if (!seats.length) return null;
-  const fit = (Array.isArray(heroes) ? heroes : []).filter((h) => h && seats.includes((roleOf(h) || {}).id));
+  /* ...in the armor weight of its base (hunt-roles.js WEIGHT_FOR_ROLE); a weapon or a jewel has none */
+  const it = ITEMS[p.base], weight = (it && ARMOUR_WEIGHT[it.armourClass]) || null;
+  const fit = (Array.isArray(heroes) ? heroes : []).filter((h) => {
+    const role = h ? (roleOf(h) || {}).id : null;
+    return !!role && seats.includes(role) && (!weight || WEIGHT_FOR_ROLE[role] === weight);
+  });
   const cs = fit.includes(viewed) ? viewed : fit[0];
   return cs ? { cs, name: nameOf(cs) || '', mine: cs === viewed } : null;
 }

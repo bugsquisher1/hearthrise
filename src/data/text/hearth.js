@@ -37,4 +37,8 @@ export const HEARTH_TEXT = Object.freeze({
   stoke_note: 'Burns spare Remains while you hunt. Remains a craft needs are kept.',
   stoke_setting: 'Setting…',
   stoke_set: 'Auto-burn: {rule}',
+  /* the stoke rule's "Sell the rest" (1250-flame-sell-rest.sql): the Remains the fire does not take are sold while you hunt */
+  sell_rest: 'Sell the rest',
+  sell_rest_on: 'Sell the rest: On',
+  sell_rest_off: 'Sell the rest: Off',
 });

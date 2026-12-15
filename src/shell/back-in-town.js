@@ -54,6 +54,7 @@ import { recruitsOf } from '../session/recruit-sections.js';
 import { nextGroundFrom, adviceOf } from './hunt-list.js';
 import { itemName } from './widgets/bits.js';
 import { gold, listWords } from '../render/format.js';
+import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { t } from '../render/player-text.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
@@ -127,6 +128,13 @@ export function townSteps(o) {
   const picks = plan && Array.isArray(plan.picks) ? plan.picks : [];
   add({ id: 'equip', count: picks.length, title: t('summary.equip_n', { count: picks.length }), words: picks.length ? upgradeWords(plan) : '',
     verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {} });
+  /* choose: the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`); opens the bag, never the gold press */
+  const ties = (plan && plan.choices) || [];
+  if (ties.length) {
+    out.push({ id: 'choose', count: ties.length, done: false, title: t('summary.choose_n', { count: ties.length }),
+      words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
+      verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
+  }
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the
      House's next step names, `needs`), at the shop's bids (a stack with no bid is not sold: nothing could show what it brings), one sale's worth
      of lines. No junk is named before the server's plans are read: a locked stack is the plan section's to say. */
@@ -210,7 +218,7 @@ export function townSteps(o) {
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
   const buy = o && o.buy;
   if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');
+  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
   /* A GROUND OUTGROWN (`outgrown`: the hunt ended at its endsAtLevel, src/data/hunt-grounds.js) has no Hunt again (the server refuses it), so
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */

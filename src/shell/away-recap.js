@@ -191,7 +191,7 @@ function awayStampOf(cs, h) {
   /* `lv`: the Level the server said with that XP. The return compares it with the Level the server says then; a Level
      worked out here from the stamped XP would be this build's curve (character-sections.js levelOf). `sl` likewise for skill `k`. */
   return { s: h.sessionId, at: Math.floor(now), xp: lv.xp, lv: lv.level, ...(h.huntId ? { h: h.huntId } : {}), ...(gold !== null ? { gold } : {}),
-    ...(gold !== null && sp !== null ? { sp } : {}), ...(kills !== null ? { kills } : {}), ...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {}), ...(fl ? { n: fl.units } : {}), ...(sk ? { k, sx: sk.xp, sl: sk.level } : {}) };
+    ...(gold !== null && sp !== null ? { sp } : {}), ...(kills !== null ? { kills } : {}), ...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {}), ...(fl ? { n: fl.units, sg: fl.soldGold } : {}), ...(sk ? { k, sx: sk.xp, sl: sk.level } : {}) };
 }
 
 /** The gold the purse kept over the absence: { gold, looted, paid, yard }, each two server answers, or null when the stamp kept no store spend

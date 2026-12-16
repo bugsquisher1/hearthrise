@@ -2335,7 +2335,7 @@ revoke execute on function public.hr_assert_grant_hygiene(boolean)
 -- (f) THE READS: the browse row is the piece as a buyer needs it and nothing of its seller; mine lists the account's pieces and its History
 --     carries each piece; a bad cursor is bad_request.
 -- (g) THE BODIES AND THE GRANTS: the verbs are the engine's alone; the band, the trigger function and both tables no client's; RLS on, no
---     policy; the gates and the wall armed; the detector strict and quiet; no probe row leaked; the switches and the market's config as
+--     policy; the gates and the wall armed; the stacks' sweep still try-locks, skips and lets the delete arbitrate; the detector strict and quiet; no probe row leaked; the switches and the market's config as
 --     they were.
 do $$
 declare
@@ -2569,6 +2569,15 @@ begin
      or position('market_piece_sales' in (select prosrc from pg_proc where oid = 'public.market_sales_prune(interval)'::regprocedure)) = 0
      or position('market_piece' in (select prosrc from pg_proc where oid = 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)'::regprocedure)) > 0 then
     raise exception 'VERIFY(g): a restated body does not read the pieces, or the stack buy does'; end if;
+  -- the stacks' sweep keeps the shape 2027-01-12-market-account.sql §9 (c) refused to install without: try, skip, delete arbitrates
+  declare v_txt text := (select prosrc from pg_proc where oid = 'public.hr_market_expire(integer,uuid)'::regprocedure); p_try int; p_skip int; p_del int;
+  begin
+    p_try  := strpos(v_txt, 'if not pg_try_advisory_xact_lock(hashtextextended(''hr:depot:'' || v_c.user_id::text, 0)) then continue; end if;');
+    p_skip := strpos(v_txt, 'perform 1 from public.market_listings where id = v_c.id for update skip locked;');
+    p_del  := strpos(v_txt, 'delete from public.market_listings where id = v_c.id returning * into v_row;');
+    if not (p_try > 0 and p_skip > p_try and p_del > p_skip) or v_txt ~ 'pg_advisory_xact_lock\(' then
+      raise exception 'VERIFY(g): hr_market_expire must TRY the Storage lock, skip a locked row and let the delete arbitrate (% % %)', p_try, p_skip, p_del; end if;
+  end;
   perform public.hr_assert_grant_hygiene(true);
   if exists (select 1 from public.player_state where user_id in (v_s, v_b, v_c)) or exists (select 1 from public.trait_pieces where user_id in (v_s, v_b, v_c))
      or exists (select 1 from public.market_piece_listings where user_id in (v_s, v_b, v_c))

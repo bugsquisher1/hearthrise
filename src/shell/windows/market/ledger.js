@@ -37,7 +37,7 @@ function heroName(ctx, slot) {
   return c ? nameOf(c) : null;
 }
 
-/* A single piece's name with its Traits: "Rare Iron Helm · Worrier II" */
+/* A single piece's name with each Trait and its rank */
 const pieceLine = (p) => { const tr = traitWords(p); return pieceTitle(p) + (tr ? ' · ' + tr : ''); };
 
 /** My listings' row for one of this account's piece listings: "1,200 gold · 6 days left · listed by Wenna". Pure. */

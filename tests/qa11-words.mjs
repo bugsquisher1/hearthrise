@@ -96,7 +96,9 @@ async function pure(base) {
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */
     const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
-    if (counts.join() !== '20,12,24') fails.push('QW-TALLY the three counts read ' + counts);
+    /* 17, 11, 21 since the bands were cut on the tank four (lane/depth-recut, 12-targets 35): a lone hero opens at the re-cut floor, and the
+       count is the dial that keeps each inside its hours (tests/tally-hours.mjs, tests/tally-ladder.mjs); the gold below never moves with it */
+    if (counts.join() !== '17,11,21') fails.push('QW-TALLY the three counts read ' + counts);
     const gold = [tl1.thicket_gray_wolves.gold, tl1.wickstead_turncoats.gold, tl1.glade_poachers.gold];
     if (gold.join() !== '3800,4700,4900') fails.push('QW-TALLY her gold moved with the counts: ' + gold);
     for (const t of TALLY_TASKS.filter((x) => x.soloPm)) if (t.soloPm[1] > 2500 || t.fourPm > 1000) fails.push('QW-TALLY ' + t.id + ' takes ' + t.soloPm[1] / 1000 + ' h alone, ' + t.fourPm / 1000 + ' h in a four');
@@ -205,7 +207,7 @@ const MUTANTS = [
   ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
   ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
   ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
-  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20, hoursPm: 800, party: false, soloPm: [500, 1000]", "label: 'Gray Wolves', count: 200, hoursPm: 800, party: false, soloPm: [6000, 7000]"],
+  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 17, hoursPm: 800, party: false, soloPm: [500, 1000]", "label: 'Gray Wolves', count: 200, hoursPm: 800, party: false, soloPm: [6000, 7000]"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],

@@ -78,7 +78,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    helmet). 1193 is applied history. No task, piece, material or gold moves. ORDER: after 1232. */
 /* 1248-gear-cuts-tally-catalogue is APPLIED history (v0.3.11); 1254-new-grounds-tally-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut
    40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1247). */
-export const OUT_FILE = '1254-new-grounds-tally-catalogue.generated.sql';
+/* 1254-new-grounds-tally-catalogue is APPLIED history (v0.3.12); 1273-depth-recut-tally-catalogue (lane/depth-recut, 2026-12-16; 12-targets 35): a lone
+   hero opens at the bands cut on the tank four, so five counts are the dial that keeps her tasks inside their hours (src/data/tally-tasks.js
+   BOARD_HOURS note): the rats 28, the pups 9, the wolves 17, the Turncoats 11, the Poachers 21. No gold, piece or material moves. */
+export const OUT_FILE = '1273-depth-recut-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

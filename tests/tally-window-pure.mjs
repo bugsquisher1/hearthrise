@@ -100,7 +100,8 @@ function cssWords(base) {
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
-    HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js') };
+    HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
+    TT: await imp('src/data/tally-tasks.js') };
 }
 /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
 const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
@@ -196,7 +197,9 @@ async function pure(base) {
     if (!rel || rel.length !== 1 || rel[0].task !== 'cellar_giant_rats') fails.push('TW-14 [released] her answer reads ' + JSON.stringify(rel));
     const empty = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent: [] }) }));
     const said = M.TW.keeperSay(empty, false, false, false, rel);
-    if (said !== 'You\'ve outgrown Mill Cellar, so I took 30 Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
+    /* the row's own count (30 until lane/depth-recut set it 28): her words name the task she took off */
+    const rats = M.TT.TALLY_TASKS.find((t) => t.id === 'cellar_giant_rats').count;
+    if (said !== 'You\'ve outgrown Mill Cellar, so I took ' + rats + ' Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
     for (const [kills, line] of [[112, '112 down, 88 to go. Every one counts, even while you\'re away.'],
       [0, '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.']]) {
       const busy = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [wolves(kills)], paid_today: 0 }) }));

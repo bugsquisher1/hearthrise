@@ -680,7 +680,9 @@ const cases = {
     const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves';
     const rats = M.tally.tallyTask(RATS);
     /* the count the designer measured inside the first hunt (24 to 29 rats at hunt minute 5 to 6); the gold is the scale-ground rule (lane/prices-wage-hours: 350 per mille of the task's wage hours), so it is read from the data, only required to be paid */
-    if (rats.count !== 30 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, the Cellar ends at Level 5 after about 59 kills, so 30 rats (lane/levers-1208, was 15 at 29 kills; audit 2026-11-29b B-02, tests/tally-first-task-fits.mjs)';
+    /* 28 since lane/depth-recut (12-targets 35): the Cellar's top 225 lets a first hero climb past 170, so 30 took 10.3 to 14.6 min against her
+       board's 10 (tests/tally-hours.mjs TH-4); 28 lands at 9.6 to 13.6 */
+    if (rats.count !== 28 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, the Cellar ends at Level 5 after about 59 kills, so 28 rats (lane/depth-recut; 30 since lane/levers-1208, was 15 at 29 kills; audit 2026-11-29b B-02, tests/tally-first-task-fits.mjs)';
     /* "she pays you gold and a helmet": her Cellar pieces are a helmet in every weight, each worn at Level 1 */
     const cellar = Object.values(M.grounds.HUNT_GROUNDS).find((g) => g.hunt === rats.hunt);
     const kinds = new Set(cellar.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster)));
@@ -1121,14 +1123,15 @@ const cases = {
     const bless = (bold.find((s) => s.id === 'bless') || {}).card;
     if (!bless || bless.text !== 'Shop → Services → Bless' || bless.title !== 'Bless before Bold') return 'the Blessing card on Bold reads ' + JSON.stringify(bless && [bless.title, bless.text]);
     const tam = said('tamsins_task');
-    const wolves = M.tally.tallyTask('thicket_gray_wolves').count;   // her row's (TL-1: an evening's goal, 12-targets 17)
-    if (wolves !== 20 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolf Pups' || tam.text !== 'Tamsin\'s tally (Q) → Take 10 Gray Wolf Pups') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
+    /* her rows' counts (TL-1: an evening's goal, 12-targets 17; 17 wolves and 9 pups since lane/depth-recut, the counts the dial of her hours) */
+    const wolves = M.tally.tallyTask('thicket_gray_wolves').count, pups = M.tally.tallyTask('thicket_gray_whelps').count;
+    if (wolves !== 17 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolf Pups' || tam.text !== 'Tamsin\'s tally (Q) → Take ' + pups + ' Gray Wolf Pups') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
     /* THE THICKET'S LADDER IN ORDER (the Pups came first, 2026-12-09): each rung paid, her card names the next one to take, and the last one paid ends it */
     {
       const P = 'thicket_gray_whelps', W = 'thicket_gray_wolves', B = 'thicket_briarcoats', R = 'cellar_giant_rats';
       const at = steps.find((s) => s.id === 'tamsin_pays').facts, row = M.tut.HUNT_TUTORIAL.find((s) => s.id === 'tamsin_pays');
       const card = (paid) => M.tut.cardFor(row, { ...at, huntId: null, tally: tallyFact([], [R, ...paid]) }).text;
-      const want = [[[P], 'Take 20 Gray Wolves'], [[P, W], 'Take 12 Briarcoat Wolves']];
+      const want = [[[P], 'Take ' + wolves + ' Gray Wolves'], [[P, W], 'Take ' + M.tally.tallyTask(B).count + ' Briarcoat Wolves']];
       for (const [paid, words] of want) {
         if (card(paid) !== 'Tamsin\'s tally (Q) → ' + words) return 'with ' + paid.join('+') + ' paid her card reads ' + JSON.stringify(card(paid));
         const up = M.tut.currentCard({ ...at, huntId: 'meadowbrook_thicket', tally: tallyFact([], [R, ...paid]) });
@@ -2517,9 +2520,9 @@ const mutants = [
   { name: 'an open task\'s card reads the board\'s count, not the count it was taken at (TL-1)', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[r.id]?.target || r.count', 'r.count']] },
   { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
-    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20,", "label: 'Gray Wolves', count: 200,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 17,", "label: 'Gray Wolves', count: 200,"]] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
-    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 30,", "label: 'Giant Rats', count: 120,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 28,", "label: 'Giant Rats', count: 120,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id }", 'when: [IN_TOWN], ring: { task: RATS.id }']] },
   { name: 'the count done says nothing (Tamsin owes you never shows)', case: 'tamsin-first',

@@ -1145,7 +1145,12 @@
         "why": "fix2's JSDoc typedef for Trait movesTo in src/data/traits.js (types only, the engine reads the data file)"
       },
       {
-        "bytes": 3849521,
+        "bytes": 3851561,
+        "on": "2026-12-15",
+        "why": "market.js, request.js, intents.js, index.ts: the three single-piece Weighhouse verbs (market_piece_list, market_piece_buy, market_pieces; lane/market-pieces, 1271-market-pieces.sql) and their readMarket fields"
+      },
+      {
+        "bytes": 3856567,
         "on": "2026-12-16",
         "why": "hr-accrue: ten grounds' bands carry the depth four's middle, top and fades (src/data/danger.js; 12-targets 35, lane/v0313-depth)"
       }

@@ -465,6 +465,8 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   if (action === 'wear-piece-on' && sc.slot) { wearPieceOn(st, repaint, el.getAttribute('data-piece')); return true; }
   if (action === 'sell-piece' && sc.slot) { sellPieceAt(st, repaint, el.getAttribute('data-piece')); return true; }
   if (action === 'give-piece' && sc.slot) return actGive(st, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
+  /* List on market: the Weighhouse's Sell, on this piece (market-door.js; the server lists it, or says why not) */
+  if (action === 'market-piece' && sc.slot) { if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces'); return true; }
   if (action === 'imbue' && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
   if (action.startsWith('carry-') && sc.slot) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
@@ -476,7 +478,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'give-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
+const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;

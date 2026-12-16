@@ -104,6 +104,7 @@ export const CONTROLS_TEXT = Object.freeze({
   decline: 'Decline',
   refresh: 'Refresh',
   list: 'List',
+  try_again: 'Try again',
   list_item: 'List an item',
   list_on_market: 'List on market',
   list_again: 'List again',

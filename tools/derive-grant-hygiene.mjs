@@ -456,6 +456,14 @@ export const LINKS = [
     target: '1129-gm-wall-shared.sql',
     patchIds: ['gm_door_decl', 'gm_door_check', 'gm_door_report', 'gm_door_strict'],
   },
+  /* Link 27 (lane/market-pieces, 2026-12-15; S-118) — ONE INSERTION, NO REMOVAL. 1271-market-pieces.sql puts single pieces on the
+     Weighhouse: three engine doors (list, buy, browse) at the HEAD of c_engine_allow. Its declared-removals list in
+     tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 26's TARGET. It is the new last toucher. */
+  {
+    base: '1129-gm-wall-shared.sql',
+    target: '1271-market-pieces.sql',
+    patchIds: ['market_pieces'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -575,6 +583,37 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 27 — SINGLE PIECES ON THE MARKET (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'market_pieces',
+    name: 'the c_engine_allow array head (link 27, single pieces on the Market)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-15 — MARKET-PIECES (1271-market-pieces.sql) ────────
+    -- At the HEAD, an INSERTION: it removes nothing, so link 27's declared
+    -- removals are EMPTY. Each claim re-derived (S-118):
+    --
+    -- SELF-VALIDATING: the caller names a slot, a key, a PIECE id and an ASK.
+    -- The piece must be a free Rare, Very Rare or Signature row of the caller's
+    -- OWN account (trait_pieces, locked FOR UPDATE), not worn, not escrowed. The
+    -- floor is the store's bid and the ceiling the config's multiple of the
+    -- generated book value, both read under the lock; the fee, the TTL and the
+    -- list caps are server config, read under the account's Storage lock. The
+    -- piece's own row is escrowed in place, never copied.
+    'hr_market_piece_list(uuid,integer,uuid,uuid,bigint)',
+    -- SELF-VALIDATING, a cross-account transfer: a listing id and a MAX price.
+    -- The price comes off the LOCKED listing; the same account is refused; both
+    -- purses lock in user order, LAST; the per-account spend and proceeds caps
+    -- are read under those locks; conserved (buyer -ask, seller +ask-cut, cut
+    -- burned) and journalled both sides. The piece's row moves to the buyer
+    -- unworn and unescrowed. NO NEW TARGET: p_user and p_slot are the hr_apply
+    -- pair; the seller is read off the locked row, never named by the caller.
+    'hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)',
+    -- read-only in value (it spends a read counter): open piece listings by
+    -- slot and rarity, cheapest first, <= 50 a call, no account id or name.
+    'hr_market_pieces(uuid,integer,text,text,text,integer)',
+`,
+    where: 'after',
   },
   /* ── LINK 25, FIFTH PATCH — A REFUSED PRESS'S DECISION (an insertion at the head of c_engine_allow) ── */
   {

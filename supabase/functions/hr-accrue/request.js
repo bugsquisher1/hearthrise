@@ -150,6 +150,10 @@ export const VERBS = Object.freeze(
        verbs stay separate for the dispatch-table reason — a body field that changes WHAT the verb
        does is a typo away from a different intent. */
     'market_list', 'market_cancel', 'market_buy', 'market_browse', 'market_item', 'market_mine',
+    /* SINGLE PIECES ON THE WEIGHHOUSE (lane/market-pieces; 1271-market-pieces.sql). A piece is one server row, so its list,
+       buy and browse are their own verbs over their own `market` fields (piece, ask, max, slot, rarity); cancel and mine
+       are the six's. */
+    'market_piece_list', 'market_piece_buy', 'market_pieces',
     /* THE GAME MASTER'S STOP (2027-03-13-gm-tools.sql; ./gm-stop.js). The gate refuses everyone but a row only a migration writes. */
     'gm_stop',
     /* "WEAR UPGRADES" AT THE COMPANY'S START (lane/c-company, ./company-wear.js). The wire carries `slots` (the account's own heroes
@@ -261,8 +265,14 @@ export const INTENT_KEYS = Object.freeze(
 
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
 export const MARKET_KEYS = Object.freeze(
-  ['source', 'deliver', 'item', 'qty', 'ask_each', 'max_each', 'listing', 'items', 'after', 'limit'],
+  ['source', 'deliver', 'item', 'qty', 'ask_each', 'max_each', 'listing', 'items', 'after', 'limit',
+    /* the piece verbs' (1271-market-pieces.sql) */
+    'piece', 'ask', 'max', 'slot', 'rarity'],
 );
+/** The rarities a piece listing has (market_piece_listings.rarity's CHECK). */
+export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
+/** A piece's equip slot, as market_piece_listings.piece_slot's CHECK reads it. */
+export const PIECE_SLOT_RE = /^[a-z0-9_]{1,32}$/;
 /** The largest count a market call may name: hr_market_config's own ceiling on max_qty
     (constraint hr_market_config_max_qty_ceiling, 2026-08-17-market-v2.sql). The operator's
     max_qty (default 1,000,000) is checked by the RPC, which answers bad_qty {max} BY NAME. */
@@ -385,6 +395,11 @@ export function readGmStop(body) {
 function readWhole(v, max) {
   return typeof v === 'number' && Number.isSafeInteger(v) && v >= 1 && v <= max ? v : null;
 }
+/** A canonical lowercase uuid (any case accepted, braces and bare hex refused), or null. */
+function readUuid(v) {
+  const s = typeof v === 'string' && v.length === 36 ? v.toLowerCase() : null;
+  return s !== null && UUID_RE.test(s) ? s : null;
+}
 
 /**
  * THE MARKET'S WHOLE CALLER-SUPPLIED SURFACE: `market: { ... }` (market lane 2).
@@ -403,6 +418,8 @@ function readWhole(v, max) {
  *   qty      whole, 1..MAX_MARKET_QTY        ask_each / max_each  whole, 1..MAX_MARKET_PRICE
  *   items    0..MAX_MARKET_ITEMS catalogue-shaped ids (a browse's search page)
  *   after    a catalogue-shaped id (the browse's keyset)    limit  whole, 1..MAX_MARKET_ITEMS
+ *   piece    a canonical lowercase uuid      ask / max  whole, 1..MAX_MARKET_PRICE (the piece verbs)
+ *   slot     an equip slot (PIECE_SLOT_RE)   rarity  one of PIECE_RARITIES
  *
  * @returns a null-prototype object, or `null` when `market` is absent or not a plain object.
  */
@@ -421,10 +438,12 @@ export function readMarket(body) {
   if (own('ask_each')) out.ask_each = readWhole(m.ask_each, MAX_MARKET_PRICE);
   if (own('max_each')) out.max_each = readWhole(m.max_each, MAX_MARKET_PRICE);
   if (own('limit')) out.limit = readWhole(m.limit, MAX_MARKET_ITEMS);
-  if (own('listing')) {
-    const s = typeof m.listing === 'string' && m.listing.length === 36 ? m.listing.toLowerCase() : null;
-    out.listing = s !== null && UUID_RE.test(s) ? s : null;
-  }
+  if (own('listing')) out.listing = readUuid(m.listing);
+  if (own('piece')) out.piece = readUuid(m.piece);
+  if (own('ask')) out.ask = readWhole(m.ask, MAX_MARKET_PRICE);
+  if (own('max')) out.max = readWhole(m.max, MAX_MARKET_PRICE);
+  if (own('slot')) out.slot = (typeof m.slot === 'string' && PIECE_SLOT_RE.test(m.slot)) ? m.slot : null;
+  if (own('rarity')) out.rarity = PIECE_RARITIES.includes(m.rarity) ? m.rarity : null;
   if (own('items')) {
     const a = m.items;
     out.items = (Array.isArray(a) && a.length <= MAX_MARKET_ITEMS

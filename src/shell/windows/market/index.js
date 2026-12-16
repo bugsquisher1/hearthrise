@@ -5,8 +5,9 @@
 // "Market", key M, a window on desktop and the same component as a slide-out sheet on a
 // phone (src/styles/market.css). Five tabs, for every hero, hunting or not (the market
 // moves account goods):
-//   Browse       one row per ITEM beside its page (browse.js): asks by price, last sales, Buy
-//   Sell         the bag or Storage beside the sheet that lists a stack (sell.js)
+//   Browse       one row per ITEM beside its page (browse.js): asks by price, last sales, Buy; its Rares kind is
+//                the single pieces, one row a listing, cheapest first (rares.js, 1271-market-pieces.sql)
+//   Sell         the bag or Storage beside the sheet that lists a stack (sell.js); Rares, one piece at a time (sell-pieces.js)
 //   Trade        offers between players: a listing only the named player sees and takes (offers.js, 1092-market-reserved.sql)
 //   My listings  each listing with Cancel; History 30 days of the account's trades (ledger.js)
 // Anonymous: no seller or buyer name reaches this window; the server's reads hold listing
@@ -19,7 +20,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { lockedWords } from '../../market-words.js';
 import { hideTip } from '../item-tip.js';
-import { marketScratch, rereadAll, readTab, readItem, patchReads, endWaits, formOff } from './state.js';
+import { marketScratch, rereadAll, readTab, readItem, patchReads, endWaits, formOff, stackPick } from './state.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
@@ -85,7 +86,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
     repaint();
     readTab(ctx, cs, sc);
     /* One page is held at a time (Browse's pick or Sell's): a tab shows its own again. */
-    const id = sc.tab === 'sell' ? sc.sell.pick : sc.tab === 'browse' ? sc.pick : null;
+    const id = sc.tab === 'sell' ? stackPick(sc) : sc.tab === 'browse' ? sc.pick : null;
     if (id && (!sc.page || sc.page.id !== id)) readItem(ctx, cs, sc, id);
     return true;
   }

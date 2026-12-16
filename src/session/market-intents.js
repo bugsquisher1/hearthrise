@@ -9,6 +9,11 @@
 //   marketBrowse(cs, { items, after, limit })                          a read: items for sale, or the named ones
 //   marketItem(cs, item)                                               a read: one item's asks, line and last sales
 //   marketMine(cs)                                                     a read: own listings, history, today's caps
+// A Rare, Very Rare or Signature is ONE server row, listed and bought as itself (1271-market-pieces.sql):
+//   marketPieceList(account, cs, { piece, ask, key })                  one free piece of the account at the seller's ask
+//   marketPieceBuy(account, cs, { listing, max, key })                 one piece listing; `max` the ask shown (it can only refuse)
+//   marketPieces(cs, { slot, rarity, after, limit })                   a read: the open piece listings, cheapest first, a page
+// (a piece listing is taken back by marketCancel; marketMine answers it in `pieces`)
 // The server prices, caps, escrows and journals everything (hr-accrue market.js
 // -> 2027-01-12-market-account.sql); `askEach` is the seller's own price for their
 // own goods and `maxEach` the most the buyer agreed to pay (it can only refuse).
@@ -93,4 +98,26 @@ export function marketItem(cs, item) {
 export function marketMine(cs) {
   if (!usable(cs)) return refuse();
   return cs.edgeIntent('market_mine', {}, true);
+}
+
+/** List one free piece of the account (its server id) at `ask` gold: the seller's own price, which the server bounds by its band. */
+export function marketPieceList(account, cs, o) {
+  if (!usable(cs) || !o) return refuse();
+  const key = o.key || marketKey();
+  return written(account, cs, () => cs.edgeIntent('market_piece_list', { market: { piece: o.piece, ask: o.ask } }, false, key));
+}
+
+/** Buy one piece listing of another account; `max` is the ask the row showed: the server charges the locked listing and refuses above it. */
+export function marketPieceBuy(account, cs, o) {
+  if (!usable(cs) || !o) return refuse();
+  const key = o.key || marketKey();
+  return written(account, cs, () => cs.edgeIntent('market_piece_buy', { market: { listing: o.listing, max: o.max } }, false, key));
+}
+
+/** The open piece listings, cheapest first: one equip slot and one rarity when named, the page after the cursor `after`. */
+export function marketPieces(cs, o) {
+  if (!usable(cs)) return refuse();
+  const m = {};
+  for (const k of ['slot', 'rarity', 'after', 'limit']) if (o && o[k] !== undefined && o[k] !== null) m[k] = o[k];
+  return cs.edgeIntent('market_pieces', { market: m }, true);
 }

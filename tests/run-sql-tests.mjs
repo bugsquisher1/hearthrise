@@ -711,6 +711,9 @@ const ALSO_LINTED = [
   /* THE GM WALL ON SHARED NUMBERS (lane/sec-fix-e, 2026-12-04; Security review part E): link 26 of HR_GRANT_HYGIENE_CHAIN, the fold,
      the weekly actives and the GM door restated owner-only, and the count view's revokes are linted here. */
   '1129-gm-wall-shared.sql',
+  /* SINGLE PIECES ON THE MARKET (lane/market-pieces, 2026-12-15; S-118): link 27 of HR_GRANT_HYGIENE_CHAIN, the two piece tables and
+     their five functions (three engine doors, the band, the restated cancel/expire/mine/place/prune bodies) are linted here. */
+  '1271-market-pieces.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1112,8 +1115,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   '1032-approved-cuts.sql',
   // link 26 (lane/sec-fix-e, Security review part E-4) — check (10), gm_door_dead_names: every name on the Game Master's door list is a
   // live client verb, STRICT. FOUR insertions (declaration, check, report key, strict term), the shape of link 15, so its
-  // declared-removals list stays EMPTY. Its base is link 25's TARGET. It is the new last toucher.
+  // declared-removals list stays EMPTY. Its base is link 25's TARGET.
   '1129-gm-wall-shared.sql',
+  // link 27 (lane/market-pieces, S-118) — single pieces on the Market: three engine entries (list, buy, browse) INSERTED at the head
+  // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET. It is the new last toucher.
+  '1271-market-pieces.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

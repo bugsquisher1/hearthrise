@@ -25,7 +25,9 @@
 // goods, which the server bounds between the shop's bid and its ceiling (the
 // buyer is charged the server's listing row, never a number from a body;
 // market_buy's `max_each` can only refuse; `shown`, the gold shown, too). edgeBody refuses an unknown verb or
-// field rather than drop it, so a typo is loud, never silent.
+// field rather than drop it, so a typo is loud, never silent. The piece verbs (1271-market-pieces.sql) are the market's
+// too: market_piece_list's `ask` is the same seller's price for their own piece (bounded by the server's band), market_piece_buy's
+// `max` can only refuse (the buyer pays the locked listing's ask).
 // tests/client-intent-surface.mjs pins this table and MARKET_FIELDS (IS-5): a
 // new verb or field is a reviewed edit there as well as here.
 // ════════════════════════════════════════════════════════════════════════
@@ -50,6 +52,10 @@ export const EDGE_INTENTS = Object.freeze({
   market_browse: Object.freeze(['market']),
   market_item: Object.freeze(['market']),
   market_mine: Object.freeze([]),
+  /* Single pieces (hr-accrue market.js, 1271-market-pieces.sql): a Rare, Very Rare or Signature listed, bought and browsed as itself. */
+  market_piece_list: Object.freeze(['market']),
+  market_piece_buy: Object.freeze(['market']),
+  market_pieces: Object.freeze(['market']),
   /* The Game Master's stop (hr-accrue gm-stop.js): which hero, and why. The server refuses it to everyone without the server-written row. */
   gm_stop: Object.freeze(['gm']),
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out, by slot; the server picks every piece. */
@@ -63,8 +69,13 @@ export const MARKET_FIELDS = Object.freeze({
   market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver']),
   market_browse: Object.freeze(['items', 'after', 'limit']),
   market_item: Object.freeze(['item']),
+  market_piece_list: Object.freeze(['piece', 'ask']),
+  market_piece_buy: Object.freeze(['listing', 'max']),
+  market_pieces: Object.freeze(['slot', 'rarity', 'after', 'limit']),
 });
-const MARKET_OPTIONAL = Object.freeze({ market_browse: true });
+const MARKET_OPTIONAL = Object.freeze({ market_browse: true, market_pieces: true });
+/* The rarities a piece listing has (hr-accrue request.js PIECE_RARITIES, market_piece_listings.rarity's CHECK). */
+export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
 
 /* The engine's own bounds (request.js MAX_SELL_LINES, MAX_QTY, CATALOGUE_ID_RE, OFFER shape). */
 export const EDGE_LIMITS = Object.freeze({ sellLines: 64, qty: 1000, marketQty: 100000000, marketPrice: 1000000000, marketItems: 50, shown: 1000000000000 });
@@ -87,6 +98,12 @@ const MARKET_SUB = Object.freeze({
   limit: (v) => whole(v, EDGE_LIMITS.marketItems),
   listing: (v) => typeof v === 'string' && UUID.test(v),
   items: (v) => Array.isArray(v) && v.length <= EDGE_LIMITS.marketItems && v.every((x) => typeof x === 'string' && ID.test(x)),
+  /* the piece verbs' (request.js readMarket): the piece's id, the seller's ask and the buyer's ceiling, the browse's slot and rarity */
+  piece: (v) => typeof v === 'string' && UUID.test(v),
+  ask: (v) => whole(v, EDGE_LIMITS.marketPrice),
+  max: (v) => whole(v, EDGE_LIMITS.marketPrice),
+  slot: (v) => typeof v === 'string' && SLOT.test(v),
+  rarity: (v) => PIECE_RARITIES.includes(v),
 });
 
 const FIELD = Object.freeze({

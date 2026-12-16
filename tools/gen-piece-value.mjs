@@ -10,6 +10,9 @@
 //   hr_piece_value_hours   every rarity the drop table authors hours for: hours_pm
 //   hr_piece_store_bid(rarity, item_level, top_rank)   internal: the twin of piece-value.js pieceStoreBid, pinned in the self-check at
 //                          every rarity x every rank x item Levels across the wage's range against the JS
+//   hr_piece_book(rarity, item_level, top_rank)        internal: the twin of piece-value.js pieceValue (V, the piece's book value), pinned
+//                          at the same points. The Weighhouse's piece ceiling reads it (1271-market-pieces.sql: max(ceiling_min,
+//                          ceiling_mult x V), the stacks' rule on a piece's book; lane/market-pieces 2026-12-15)
 //
 // THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; new rows are a new sequence file (OUT_NAME).
 //
@@ -29,8 +32,13 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* lane loot-choices (2026-12-12): the Rare's drop hours fell 40 to 15 and its price reads its valueHours, 40 (src/data/drop-hours.js), so
-   every row 1072 holds is what this writes: no new file */
-export const OUT_NAME = '1072-piece-verbs-catalogue.generated.sql';
+   every row 1072 holds is what this writes: no new file.
+   lane/market-pieces (2026-12-15): the piece's book value V joins the twin (hr_piece_book, the market's ceiling), a new function, so a new
+   file. The rows are 1072's, re-issued whole. */
+export const OUT_NAME = '1270-market-pieces-piece-value-catalogue.generated.sql';
+/* hr_piece_store_bid's first home, named inside its body: the store's price is the same text it has been since 1072, so the money body this
+   file re-issues stays byte-identical (live-hash-drift reads no move) */
+const BID_HOME = '1072-piece-verbs-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most pieces one account may sell the store in a UTC day. An honest company
    of four finds about two a day at the drop table's rates (a Rare every 40 hunted hours a hero); twenty lets a week away sell in one
@@ -76,11 +84,14 @@ export function rowsOf({ gs, dh, pv, pp }) {
     for (let rank = 1; rank <= ranks; rank++) {
       let prevIl = -1;
       for (const il of PIN_LEVELS) {
-        const bid = pv.pieceStoreBid({ rarity, il, traits: rarity === 'signature' ? [] : [{ id: 'pin', rank }] });
+        const piece = { rarity, il, traits: rarity === 'signature' ? [] : [{ id: 'pin', rank }] };
+        const bid = pv.pieceStoreBid(piece);
+        const book = pv.pieceValue(piece);
         if (!Number.isSafeInteger(bid) || bid < 0) throw new Error('gen-piece-value: the JS bid for ' + rarity + ' rank ' + rank + ' at ' + il + ' is ' + bid);
+        if (!Number.isSafeInteger(book) || book < bid) throw new Error('gen-piece-value: the JS book value for ' + rarity + ' rank ' + rank + ' at ' + il + ' is ' + book + ', under its bid ' + bid);
         if (bid < prevIl) throw new Error('gen-piece-value: the bid for ' + rarity + ' rank ' + rank + ' falls as the item Level climbs to ' + il);
         prevIl = bid;
-        pins.push({ rarity, il, rank: rarity === 'signature' ? 1 : rank, bid });
+        pins.push({ rarity, il, rank: rarity === 'signature' ? 1 : rank, bid, book });
       }
       const at60 = pv.pieceStoreBid({ rarity, il: 60, traits: [{ id: 'pin', rank }] });
       if (rarity !== 'signature' && at60 < prevRank) throw new Error('gen-piece-value: the bid for ' + rarity + ' falls as the rank climbs to ' + rank);
@@ -104,12 +115,16 @@ export function buildSql(r) {
 -- WHAT (lane/t1b-piece-verbs, backend-architect, 2026-11-26; 13-market.md 3.2, 20-v030-the-roads.md 1.2): the numbers 1072-piece-verbs.sql
 -- prices a sale with, so none is typed twice: hr_piece_value_rules (one row: share_pm ${r.share}, rank_value_pm ${r.rankValue}, floor_share_pm ${r.floorShare},
 -- sell_day ${r.sellDay}), hr_piece_value_hours (${r.hours.length} rarities), rewritten whole; hr_piece_store_bid(rarity, item_level, top_rank), internal
--- (no client grant), the twin of piece-value.js pieceStoreBid, the piece's own floor share (12-targets 8.7), pinned at ${r.pins.length} points (§3).
--- ORDER: 1072 in its name, before 1072-piece-verbs.sql (its reader). Idempotent: the tables are made if missing and their rows rewritten
--- whole, the function restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
--- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; one internal function revoked from every
--- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price of S-26 (a sale that mints gold).
--- REVERSIBLE: drop the function and the two tables (after 1072-piece-verbs.sql's readers are gone).
+-- (no client grant), the twin of piece-value.js pieceStoreBid, the piece's own floor share (12-targets 8.7), and hr_piece_book(rarity,
+-- item_level, top_rank), internal, the twin of piece-value.js pieceValue (V, the book value the Weighhouse's piece ceiling reads,
+-- 1271-market-pieces.sql), both pinned at ${r.pins.length} points (§3).
+-- ORDER: the sequence in its name, before its readers (1072-piece-verbs.sql's sale, 1271-market-pieces.sql's market). Idempotent: the
+-- tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is byte-identical. hr_piece_store_bid's
+-- text is 1072's (its comment names that first home). No begin/commit (CLAUDE.md §2).
+-- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
+-- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price of S-26 (a sale that mints gold) and of S-118 (the market's
+-- piece band).
+-- REVERSIBLE: drop hr_piece_book (after 1271-market-pieces.sql's readers are gone); the rest is 1072's.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -155,7 +170,7 @@ create or replace function public.hr_piece_store_bid(p_rarity text, p_item_level
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_piece_value_rules%rowtype; v_h bigint; v_v numeric;
 begin
-  -- PIECE-VALUE (${OUT_NAME}; src/core/piece-value.js pieceStoreBid): floor(floor_share x V / 1000), V = floor(share x hours x
+  -- PIECE-VALUE (${BID_HOME}; src/core/piece-value.js pieceStoreBid): floor(floor_share x V / 1000), V = floor(share x hours x
   -- (1000 + rank_value x (top - 1)) x wage(item Level) / 10^9), floor_share the piece's own. null for a rarity with no hours.
   select * into r from public.hr_piece_value_rules where id;
   select h.hours_pm into v_h from public.hr_piece_value_hours h where h.rarity = p_rarity;
@@ -166,6 +181,21 @@ begin
 end $fn$;
 revoke execute on function public.hr_piece_store_bid(text, int, int) from public, anon, authenticated, service_role;
 
+-- ── §2c THE BOOK VALUE (internal): V of a piece, the twin of piece-value.js pieceValue; the Weighhouse's piece ceiling reads it ──
+create or replace function public.hr_piece_book(p_rarity text, p_item_level int, p_top_rank int)
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare r public.hr_piece_value_rules%rowtype; v_h bigint;
+begin
+  -- PIECE-BOOK (${OUT_NAME}; src/core/piece-value.js pieceValue): V = floor(share x hours x (1000 + rank_value x (top - 1)) x
+  -- wage(item Level) / 10^9), the piece's book value (13-market 3.2). null for a rarity with no hours.
+  select * into r from public.hr_piece_value_rules where id;
+  select h.hours_pm into v_h from public.hr_piece_value_hours h where h.rarity = p_rarity;
+  if r.id is null or v_h is null then return null; end if;
+  return div(r.share_pm::numeric * v_h * (1000 + r.rank_value_pm::numeric * (greatest(coalesce(p_top_rank, 1), 1) - 1))
+             * public.hr_wage(case when p_item_level is null then 1 else p_item_level end), 1000000000)::bigint;
+end $fn$;
+revoke execute on function public.hr_piece_book(text, int, int) from public, anon, authenticated, service_role;
+
 -- ── §3 SELF-CHECK (CLAUDE.md §4) ─────────────────────────────────────────────
 do $mig$
 declare v_r record;
@@ -174,16 +204,21 @@ begin
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
               where has_table_privilege(g.r, 'public.hr_piece_value_rules', 'select') or has_table_privilege(g.r, 'public.hr_piece_value_hours', 'select')
-                 or has_function_privilege(g.r, 'public.hr_piece_store_bid(text,integer,integer)', 'execute')) then
+                 or has_function_privilege(g.r, 'public.hr_piece_store_bid(text,integer,integer)', 'execute')
+                 or has_function_privilege(g.r, 'public.hr_piece_book(text,integer,integer)', 'execute')) then
     raise exception 'VERIFY(b): a client role reads the piece price'; end if;
   for v_r in select * from (values
-    ${chunk(r.pins.map((p) => `(${q(p.rarity)}, ${p.il}, ${p.rank}, ${p.bid}::bigint)`), 4)}) p(rarity, il, rank, bid) loop
+    ${chunk(r.pins.map((p) => `(${q(p.rarity)}, ${p.il}, ${p.rank}, ${p.bid}::bigint, ${p.book}::bigint)`), 4)}) p(rarity, il, rank, bid, book) loop
     if public.hr_piece_store_bid(v_r.rarity, v_r.il, v_r.rank) is distinct from v_r.bid then
       raise exception 'VERIFY(c): a % rank % at item Level % sells for % in SQL, % in the core', v_r.rarity, v_r.rank, v_r.il,
         public.hr_piece_store_bid(v_r.rarity, v_r.il, v_r.rank), v_r.bid; end if;
+    if public.hr_piece_book(v_r.rarity, v_r.il, v_r.rank) is distinct from v_r.book then
+      raise exception 'VERIFY(d): a % rank % at item Level % is worth % in SQL, % in the core', v_r.rarity, v_r.rank, v_r.il,
+        public.hr_piece_book(v_r.rarity, v_r.il, v_r.rank), v_r.book; end if;
   end loop;
-  if public.hr_piece_store_bid('plain', 60, 1) is not null then raise exception 'VERIFY(c): the store prices a rarity with no hours'; end if;
-  raise notice 'gen-piece-value: % rarities, the twin pinned at % points; all green', ${r.hours.length}, ${r.pins.length};
+  if public.hr_piece_store_bid('plain', 60, 1) is not null or public.hr_piece_book('plain', 60, 1) is not null then
+    raise exception 'VERIFY(c): the store prices a rarity with no hours'; end if;
+  raise notice 'gen-piece-value: % rarities, the bid and the book pinned at % points; all green', ${r.hours.length}, ${r.pins.length};
 end $mig$;
 `;
 }
@@ -209,14 +244,20 @@ async function selftest() {
   tryRows('a bid that falls as the item Level climbs', () => ({ pv: { ...base.pv, pieceStoreBid: (p) => (p.il === 4000 ? 1 : base.pv.pieceStoreBid(p)) } }));
   tryRows('a bid that falls as the rank climbs', () => ({ pv: { ...base.pv, pieceStoreBid: (p) => (p.il === 60 && p.traits[0] && p.traits[0].rank === 3 ? 0 : base.pv.pieceStoreBid(p)) } }));
   tryRows('a bid that is not a whole number', () => ({ pv: { ...base.pv, pieceStoreBid: (p) => base.pv.pieceStoreBid(p) + 0.5 } }));
+  tryRows('a book value under the bid', () => ({ pv: { ...base.pv, pieceValue: (p) => base.pv.pieceStoreBid(p) - 1 } }));
   /* the twin is pinned at every rarity the table prices, where the rank and the item Level both move the price */
   { const r = rowsOf(base); if (!r.hours.every((h) => r.pins.some((p) => p.rarity === h.rarity)) || !r.pins.some((p) => p.rank === 3)) bites.push('the twin is not pinned at every rarity and rank'); }
   /* the twin prices with the piece's own floor share (12-targets 8.7), never the stack floor of the trades catalogue */
   { const sql = buildSql(rowsOf(base)); if (/hr_trade_levers/.test(sql) || !/div\(r\.floor_share_pm::numeric \* v_v, 1000\)/.test(sql)) bites.push('the twin does not price with the piece floor share'); }
+  /* the book is V itself (no floor share), pinned beside the bid, and the store's body still names its first home (byte-identical) */
+  { const sql = buildSql(rowsOf(base));
+    if (!/create or replace function public\.hr_piece_book\(/.test(sql) || /hr_piece_book[\s\S]{0,900}floor_share_pm[\s\S]{0,80}end \$fn\$;\nrevoke execute on function public\.hr_piece_book/.test(sql)
+        || !/VERIFY\(d\)/.test(sql)) bites.push('the book value is not the pinned V twin');
+    if (!sql.includes('-- PIECE-VALUE (' + BID_HOME + ';')) bites.push('the store\'s price no longer names its first home: its body moves'); }
   /* the core and the data agree on the floor share (the pins carry it to SQL) */
   if (base.pv.PIECE_PM.floorShare !== P.floorSharePm) bites.push('the core prices with floor share ' + base.pv.PIECE_PM.floorShare + ', the data says ' + P.floorSharePm);
   if (bites.length) { console.error('gen-piece-value --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-piece-value --selftest: 9 refusals bite, the twin pinned at every rarity and rank, the piece floor share in the core and the twin');
+  console.log('gen-piece-value --selftest: 10 refusals bite, the twin pinned at every rarity and rank, the piece floor share in the core and the twin, the book value pinned beside it');
 }
 
 if (isMain(import.meta.url)) {

@@ -21,7 +21,8 @@ import { ITEMS } from '../data/items.js';
 import { whole } from '../render/format.js';
 import { kindOf } from './bag-model.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { int, count, whenMs, isObj } from './market-news.js';
+import { int, count, whenMs, isObj, pieceTitle } from './market-news.js';
+import { traitWords } from './piece-words.js';
 import { t } from '../render/player-text.js';
 
 /** n gold, as the design words it. */
@@ -220,9 +221,24 @@ export function listingWords(l, now) {
   return l.for ? t('shop.offer_listing', { name: l.for, rest }) : rest;
 }
 
+/* A single piece's History line (1271-market-pieces.sql): its name and Traits, its one price, back to the account's Rares. */
+function pieceHistory(h) {
+  const tr = traitWords(h.piece);
+  const name = pieceTitle(h.piece) + (tr ? ' · ' + tr : '');
+  const lines = {
+    sold: () => t('shop.hist_piece_sold', { name, price: goldWords(h.each || 0), got: goldWords(h.gold) }),
+    bought: () => t('shop.hist_piece_bought', { name, price: goldWords(Math.abs(h.gold)) }),
+    listed: () => t('shop.hist_piece_listed', { name, price: whole(h.each || 0), fee: goldWords(Math.abs(h.gold)) }),
+    cancelled: () => t('shop.hist_piece_cancelled', { name }),
+    returned: () => t('shop.hist_piece_returned', { name }),
+  };
+  return Object.prototype.hasOwnProperty.call(lines, h.what) ? lines[h.what]() : name;
+}
+
 /** History's line for one row, in the design's words. */
 export function historyWords(h, now) {
   const when = ageWords(h.at, now);
+  if (h.piece) return { line: pieceHistory(h), when };
   const n = whole(h.qty) + ' ' + itemNameFor(h.item, h.qty);
   const lines = {
     sold: 'Sold ' + n + ' for ' + goldWords((h.each || 0) * h.qty) + '. Received: ' + goldWords(h.gold),

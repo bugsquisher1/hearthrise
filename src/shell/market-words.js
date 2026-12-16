@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { whole, listWords } from '../render/format.js';
 import { depotOf } from '../session/item-sections.js';
+import { t } from '../render/player-text.js';
 
 /** Why the Weighhouse won't list a stack, by the server's `why` (hr_market_items: its one listable rule). The sentence is the rule, never a guess. */
 const NO_BUYER = 'not bought by the shop, own use only';
@@ -36,7 +37,10 @@ export function keptWords(kept) {
 }
 
 /* the market's engine verbs and the Trade tab's two writes (src/session/offer-intents.js names them on a refusal) */
-const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'market_browse', 'market_item', 'market_mine', 'offer_send', 'offer_decline']);
+const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'market_browse', 'market_item', 'market_mine', 'offer_send', 'offer_decline',
+  'market_piece_list', 'market_piece_buy', 'market_pieces']);
+/* a single piece is one, so its numbers are the price, never a price each (1271-market-pieces.sql) */
+const each = (r) => (r && r.verb === 'market_piece_list' ? '' : ' each');
 
 /** Who the Weighhouse trades with, in the server's numbers: a refusal's, or the rules row's in the window. */
 export const lockedWords = (minLevel, minSkill) => 'Requires Level ' + whole(minLevel) + ' or a bench skill at ' + whole(minSkill);
@@ -50,20 +54,22 @@ function resetWords() {
 
 const WORDS = Object.freeze({
   insufficient_item: () => 'Not enough left',
-  price_below_shop: (f) => (f.floor === undefined ? 'Below the shop price'
-    : 'Below the shop price: ' + whole(f.floor) + ' each'),
-  price_above_cap: (f) => 'Above the highest price' + (f.ceiling === undefined ? '' : ': ' + whole(f.ceiling) + ' each'),
+  price_below_shop: (f, cs, r) => (f.floor === undefined ? 'Below the shop price'
+    : 'Below the shop price: ' + whole(f.floor) + each(r)),
+  price_above_cap: (f, cs, r) => 'Above the highest price' + (f.ceiling === undefined ? '' : ': ' + whole(f.ceiling) + each(r)),
   storage_no_room: (f, cs) => {
     const d = cs ? depotOf(cs) : null;
     return 'Storage full for unsold items, build ' + (d && d.next ? 'the ' + d.next.name : 'another chest');
   },
   too_many_listings: (f) => 'Max listings: ' + whole(f.limit),
   list_daily_cap: (f) => 'Daily limit: ' + whole(f.limit) + ' listings, resets at ' + resetWords(),
-  insufficient_gold: (f, cs, r) => (r.verb === 'market_list' ? 'Listing fee: ' + whole(f.need) + ' gold'
+  insufficient_gold: (f, cs, r) => (r.verb === 'market_list' || r.verb === 'market_piece_list' ? 'Listing fee: ' + whole(f.need) + ' gold'
     : 'Need ' + whole(f.need) + ' gold, have ' + whole(f.have)),
   not_enough: (f) => (f.available === undefined ? 'There aren\'t that many left at that price.'
     : 'Only ' + whole(f.available) + (f.available === 1 ? ' is' : ' are') + ' left at that price.'),
   bag_full: (f, cs) => 'Bag full, send it to storage',
+  /* a piece's buy: the listing's price moved past the one shown (its locked ask, the server's) */
+  price_above_max: (f) => (f.ask === undefined ? null : t('shop.piece_price_moved', { price: whole(f.ask) })),
   market_locked: (f) => (f.min_level === undefined || f.min_skill_level === undefined ? null : lockedWords(f.min_level, f.min_skill_level)),
 });
 

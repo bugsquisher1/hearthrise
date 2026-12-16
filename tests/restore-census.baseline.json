@@ -750,6 +750,7 @@
   "hunt_sessions",
   "hunt_sessions",
   "market_listings",
+  "market_piece_listings",
   "party",
   "party",
   "party_hunt_roster_log",
@@ -2714,6 +2715,18 @@
    "class": "restore_only",
    "wiped_at_cutover": true,
    "note": "PLAYER VALUE — the ESCROW. 2027-01-12-market-account.sql re-keys it on the ACCOUNT (user_id; the listing hero as provenance): a row IS the account's goods, debited out of a hero's bag or the account's Storage to create it, and only a cancel, a buy or the expiry sweep (into Storage) ever moves them again. No client role can read it. Losing it destroys listed goods with no second copy anywhere, so it is on player_value_tables. EA WIPE (threat model #12): wiped in the SAME step as player_inventory, account_bank and account_wallet, with the hr-market-expire job paused first, or pre-wipe goods come back through a cancel or an expiry after it: 2027-02-20-market-wipe.sql is that step's market half (STAGED, excluded, tests/market-wipe.mjs).",
+   "replay": 0
+  },
+  "market_piece_listings": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE (1269-market-pieces.sql, S-117): a single Rare, Very Rare or Signature on the Weighhouse, one row a listing (the piece's id, unique; the ACCOUNT; the listing hero as provenance; the piece's slot and rarity; the ask; the fee burned; the expiry). The piece itself stays on its trait_pieces row, held (escrow = 'market'), so unlike market_listings this row is never the only copy of the goods: restoring trait_pieces WITHOUT it leaves every listed piece held with nothing to cancel, buy or expire it, and restoring it without trait_pieces cascades it away, so a restore carries both together. Written only by hr_market_piece_list / hr_market_piece_buy / hr_market_cancel / hr_market_expire; no client role can read it. On the character wipe's c_wipe with trait_pieces (the same TRUNCATE).",
+   "replay": 0
+  },
+  "market_piece_sales": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "1269-market-pieces.sql: one receipt a piece sold on the Weighhouse (the listing, the piece id, seller and buyer account and hero, the piece's class, gross, cut, net, the same-network flag) and the ONLY place both accounts of a piece sale are named (no client role can read it; Security follows the value here, as for market_sales). Pruned at 180 days by hr-market-sales-prune. The comparables seam for a later price guide. Wiped with the pieces.",
    "replay": 0
   },
   "market_sales": {

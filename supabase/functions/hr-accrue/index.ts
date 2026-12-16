@@ -94,6 +94,7 @@ import { runEquip } from './equip.js';
 import { runEat } from './eat.js';
 import {
   runMarketList, runMarketCancel, runMarketBuy, runMarketBrowse, runMarketItem, runMarketMine,
+  runMarketPieceList, runMarketPieceBuy, runMarketPieces,
 } from './market.js';
 import { runGmStop } from './gm-stop.js';
 import { withCors } from './cors.js';
@@ -617,6 +618,19 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     }
     if (intent.verb === 'market_mine') {
       const out = await runMarketMine({ exec, user, slot });
+      return await reply(out.body, out.status);
+    }
+    /* SINGLE PIECES (lane/market-pieces; 1269-market-pieces.sql): the same literal hand-over, the `market` object only. */
+    if (intent.verb === 'market_piece_list') {
+      const out = await runMarketPieceList({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_piece_buy') {
+      const out = await runMarketPieceBuy({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_pieces') {
+      const out = await runMarketPieces({ exec, user, slot, market: intent.market });
       return await reply(out.body, out.status);
     }
 

@@ -35,6 +35,18 @@ const MARKET_WORDS = Object.freeze({
   not_yours: 'Another player\'s listing',
 });
 
+/* A single piece on the Weighhouse (1269-market-pieces.sql): the stacks' words, and the piece verbs' own. A piece's numbers are
+   src/shell/market-words.js's. */
+const PIECE_MARKET_WORDS = Object.freeze({
+  ...MARKET_WORDS,
+  unknown_piece: 'Piece gone',
+  piece_worn: 'Worn, take it off first',
+  piece_escrowed: 'Already listed',
+  piece_twin: 'This hero has a piece from that kill, buy with another hero',
+  not_tradeable: 'Can\'t be sold to players',
+  pieces_dark: 'Not open yet',
+});
+
 /* The Talents verbs' own lines (src/session/talent-intents.js, each verb its askVia name) */
 const TALENT_WORDS = Object.freeze({
   not_offered: 'Not offered here',
@@ -49,6 +61,9 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   market_browse: MARKET_WORDS,
   market_item: MARKET_WORDS,
   market_mine: MARKET_WORDS,
+  market_piece_list: PIECE_MARKET_WORDS,
+  market_piece_buy: PIECE_MARKET_WORDS,
+  market_pieces: PIECE_MARKET_WORDS,
   offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),   // 1091: an offer between players is a listing
   offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),
   equip: Object.freeze({ hunt_open: 'Leave the hunt to change gear' }),

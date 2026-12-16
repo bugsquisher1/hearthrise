@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/market-pieces, backend-architect, 2026-12-15). Re-issues the piece price catalogue (tools/gen-piece-value.mjs) with hr_piece_book, the generated twin of src/core/piece-value.js pieceValue (V of a piece, 13-market 3.2): the market's piece ceiling reads it (1269-market-pieces.sql). hr_piece_store_bid's body is unchanged (its comment names its first home). Apply before 1269-market-pieces.sql. On the pre-EA Security list as S-117's price. EDGE: none for this file (no engine or edge code reads hr_piece_book; 1269-market-pieces.sql carries the market edge order). EDGE-ORDER: either"
+}

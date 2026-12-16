@@ -105,6 +105,25 @@
 .hw-mk-book { overflow: auto; }
 .hw-mk-book .hw-line-name b { white-space: normal; font-weight: 500; }
 
+/* BROWSE'S RARES (rares.js): two filters, then one ruled ledger line a piece for sale, its price and its press at the right. A
+   piece reads whole (its name, Traits and where it was found wrap; the price never does). */
+.hw-mk .hw-sort[hidden] { display: none; }
+.hw-mk-rares { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hw-mk-rares[hidden] { display: none; }
+.hw-mk-rfind { flex: none; display: flex; gap: 6px; }
+.hw-mk-rfind[hidden] { display: none; }
+.hw-mk-rlist { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 0 10px; background: var(--fill-1); border: 2px solid var(--steel-edge); }
+.hw-mk-rlist:empty { display: none; }
+.hw-mk-rrow:first-child { border-top: 0; }
+.hw-mk-rrow .hw-line-name b, .hw-mk-rrow .hw-line-name small { white-space: normal; line-height: 1.25; }
+.hw-mk-rprice { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: lining-nums tabular-nums; }
+.hw-mk-rask { color: var(--gold-2); white-space: nowrap; }
+.hw-mk-rleft { font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
+.hw-mk-racts { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 112px; }
+.hw-mk-racts [hidden], .hw-mk-rmore[hidden] { display: none; }
+.hw-mk-rmore { flex: none; align-self: center; margin-top: 8px; }
+.hw-mk-rrow.is-asking .hw-mk-rprice { display: none; }
+
 /* THE SHEET ON A PHONE: the list first; a pick opens its page in the list's place, with the way back on top. */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hw-mk-greet > span { display: none; }
@@ -160,5 +179,16 @@
   .hw-mk .is-paged .hw-mk-page:not([hidden]) { display: block; flex: 1 1 auto; overflow: auto; }
   .hw-mk .hh-seg, .hw-mk .hh-select, .hw-mk .hh-num, .hw-mk .hh-tool { min-height: 40px; }
   .hw-mk-invite { padding: 12px 14px; }
+  /* RARES ON A PHONE: the search gives the find row to the two filters (a search leaves Rares anyway), and a row keeps its
+     price and its press at the right, the name's lines wrapping beside them */
+  .hw-mk-browse.is-rares .hw-search { display: none; }
+  .hw-mk-rfind { flex: 1 1 auto; min-width: 0; }
+  .hw-mk-rfind .hh-select { flex: 1 1 0; min-width: 0; }
+  .hw-mk-rrow { gap: 6px; }
+  .hw-mk-rrow .hw-line-name b { white-space: nowrap; }
+  /* asked, the press says the price on a line of its own under the row */
+  .hw-mk-rrow.is-asking { flex-wrap: wrap; }
+  .hw-mk-rrow.is-asking .hw-mk-racts { flex: 1 0 100%; padding-bottom: 4px; }
+  .hw-mk-racts { min-width: 0; }
   .hw-mk-facts { margin-bottom: 6px; }
 }

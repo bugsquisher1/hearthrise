@@ -5162,6 +5162,18 @@ jobs:
           node tests/keep-going.mjs
           node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
           node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
+      # tests/market-pieces-db.mjs
+      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1269)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-db.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
+      # tests/market-pieces-edge.mjs
+      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1269)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-edge.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-3 ── SPLIT OUT OF db-replay-2 2026-09-26 (CI-SPLIT-2, see the
@@ -6116,6 +6128,12 @@ jobs:
         run: |
           node tests/lost-answers.mjs
           node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate
+      # tests/market-pieces-client.mjs
+      - name: Rares on the Weighhouse in the browser - ids and the seller's price only, the server's band on the sheet, rows ask once, refusals name their number
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-client.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-client.mjs --mutate
       # tests/market-read-wait.mjs
       - name: A refused market read waits instead of asking again on every repaint
         if: ${{ !cancelled() }}
@@ -7207,6 +7225,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/hero-colors-world.mjs
+      # tests/market-pieces-window.mjs
+      - name: Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-window.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # pg17: THE RACES PGLITE CANNOT RUN (lane/a-guard-proofs-2, 2026-11-14). PGlite is one backend, so a chain replay there

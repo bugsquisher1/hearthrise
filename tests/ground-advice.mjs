@@ -39,6 +39,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { GROUND_PAY } from '../src/data/ground-pay.js';
 import { payPm, estimate } from '../src/core/gold-estimate.js';
 import { recommendation, huntRows, bestPaid, NEXT_BAND_PM, MOVE_ON_PM } from '../src/shell/hunt-list.js';
@@ -130,6 +131,9 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
   const held4 = (g, L) => { const e = pay(g, { level: L, size: 4, role: null, own: 0, open: 4000 }); return e ? (e.xp + e.net) / 2 : null; };
   for (const [g, row] of Object.entries(DANGER_GROUNDS)) {
     if (!Number.isInteger(row.fadeSteps) || !(g in GROUND_PAY)) continue;
+    /* a hunt that ends itself inside its band (hunt-grounds.js endsAtLevel: the Mill Cellar's at 5, under its top 8) has no hour past the band: the end
+       sends the hero on, so no four is told anything there (its fade, lane/depth-recut, holds only the pay bound, hunt-core/danger.mjs level) */
+    if (Number.isInteger((HUNT_GROUNDS[g] || {}).endsAtLevel) && HUNT_GROUNDS[g].endsAtLevel <= row.topLevel) continue;
     const ups = Object.keys(GROUND_PAY).filter((n) => DANGER_GROUNDS[n] && DANGER_GROUNDS[n].gearLevel > row.gearLevel && HUNT_INDEX[n]);
     for (let L = row.topLevel + 1; L <= row.topLevel + 40; L++) {
       const fit = ups.filter((n) => HUNT_INDEX[n].band[0] <= L && L <= HUNT_INDEX[n].band[1]);

@@ -53,7 +53,7 @@ async function pure(base) {
   }
   { // PW-GIVES
     is('PW-GIVES', W.premiumGives(), ['Hunting day: 12 h (free: 10 h)', 'Town work: 10 h a day (free: 8 h)', 'First Talent reset each day: free', 'Hunt report: every figure',
-      'Outfits: Quarry Brute, Hedge Witch and Dawnward', 'Wardrobe: 16 Shop looks to wear'], 'what Premium gives');
+      'Outfits: Quarry Brute, Hedge Witch and Dawnward', 'Wardrobe: 21 Shop looks to wear'], 'what Premium gives');
   }
   return fails;
 }

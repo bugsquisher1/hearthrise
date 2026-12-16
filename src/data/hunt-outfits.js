@@ -95,9 +95,6 @@ export const OUTFIT_VERSIONS = Object.freeze({
   frost_reaver: allWeapons('frost_reaver'),
 });
 
-/** Every sprite id a hero may be drawn with: each outfit's own, then the weapon versions that are sprites of their own. */
-export const OUTFIT_SPRITES = Object.freeze([...new Set(Object.values(OUTFITS).concat(Object.values(OUTFIT_VERSIONS).flatMap((v) => Object.values(v))))]);
-
 /** Does outfit `outfit` have a version for role `role`? An outfit with no versions is every role's. Pure. */
 export function hasVersion(outfit, role) {
   const vs = OUTFIT_VERSIONS[outfit];

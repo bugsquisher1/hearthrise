@@ -9,5 +9,6 @@
  "carrier_strap": ["ag-parts", "c03", "pass", "worn leather strap with an iron buckle", "part"],
  "marls_thorn_crown": ["ag-parts", "c04", "pass", "ring of woven grey thorny stems", "part"],
  "marls_billhooks": ["ag-parts", "c05", "pass", "two crossed curved grey billhooks, green-stained handles", "part"],
- "sowers_apron": ["ag-parts", "c06", "pass", "grey gardener's apron with deep pockets", "part"]
+ "sowers_apron": ["ag-parts", "c06", "pass", "grey gardener's apron with deep pockets", "part"],
+ "ash_carrier": ["ag-heads-carrier", "c01", "pass", "grey tusked ogre, heavy brow, wicker basket of ash behind the head, brown leather apron", "head"]
 }

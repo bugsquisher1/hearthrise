@@ -1,0 +1,15 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ag-heads-carrier": {
+   "description": "a monster head portrait icon for the bestiary, the head and shoulders only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, greys and dull grey-green, never vivid green, no skulls, nothing else appears in the frame",
+   "styles": [
+    "ash_gardens/picks/icons/ash_sower.png",
+    "ash_gardens/carrier-head-ref.png"
+   ],
+   "items": {
+    "ash_carrier": "a big grey-skinned ogre face, heavy brow, the rim of a wicker basket heaped with grey ash showing over one shoulder, a brown leather apron strap"
+   }
+  }
+ }
+}

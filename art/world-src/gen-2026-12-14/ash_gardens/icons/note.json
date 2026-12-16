@@ -46,7 +46,25 @@
    "usd": 0,
    "status": "completed",
    "usage": 10
+  },
+  "ag-heads-carrier": {
+   "slots_n": 64,
+   "job": "60acf7b5-ac74-4184-93e1-5530fc960400",
+   "object": "2e0e531c-6f05-4501-b1e5-5afc68ed89e7",
+   "styles": [
+    "ash_gardens/picks/icons/ash_sower.png",
+    "ash_gardens/carrier-head-ref.png"
+   ],
+   "ids": [
+    "ash_carrier"
+   ],
+   "slots": "slot i = ids[i % 1] for i < 64, rest from the description",
+   "balance_before": 1362,
+   "balance_after_submit": 1362,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
   }
  },
- "balance_after_all": 1709
+ "balance_after_all": 1352
 }

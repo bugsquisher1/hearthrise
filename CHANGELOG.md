@@ -5,6 +5,14 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.14 — 2026-12-16 (Rares for Sale)
+
+**Rares on the Market.** You can now sell a single Rare, Very Rare or Signature at the Weighhouse. Press List on market on the piece in your bag, or open Sell and pick Rares, then set your price. It can't be less than the shop pays or more than 2,000,000 gold.
+
+**Buying one.** Browse has a Rares tab with filters for slot and rarity, cheapest first. Each row shows the Traits and ranks, the item Level, where it was found and which of your heroes it suits. Buy asks once before it spends your gold.
+
+**Fees.** A listing costs 1% of your price, kept if it doesn't sell, and the Market takes 4% of a sale. It stays up for 7 days. A piece you cancel or don't sell goes back to your Rares. Worn pieces have to come off before you can list them.
+
 ## v0.3.13 — 2026-12-16 (Any Weapon)
 
 **Five new looks for every weapon.** The Wardrobe adds Barrow King, Bellfounder, Pyre-Sworn, Mosslight Stalker and Frost Reaver. Each one is drawn for every weapon, so any Premium hero can wear it, and each takes your hero's dyes.

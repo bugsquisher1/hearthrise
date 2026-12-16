@@ -45,7 +45,7 @@
 -- trait_pieces.escrow = 'market' while listed (1071's reserved column; the trait_pieces_escrow_unworn check holds). Every piece verb
 --   already refuses a held piece: wear (hr_apply's equip op), the store sale, carry-over, the give (piece_escrowed).
 -- hr_market_piece_band(rarity, item_level, traits) -> (floor_ask, ceiling_ask)   owner-only: the store's price for the piece
---   (hr_piece_store_bid, hr_piece_sell's own) to least(1e9, greatest(ceiling_min, ceiling_mult x V)), V = hr_piece_book (the piece's book
+--   (hr_piece_store_bid, hr_piece_sell's own) to least(1e9, the day's caps, greatest(ceiling_min, ceiling_mult x V)), V = hr_piece_book (the piece's book
 --   value, 13-market 3.2): the stacks' rule on a piece. null where the catalogue prices none.
 -- hr_market_piece_list(p_user, p_slot, p_intent_id, p_piece, p_ask) -> envelope || { listed: { listing_id, piece, ask, fee, expires_at } }
 -- hr_market_piece_buy(p_user, p_slot, p_intent_id, p_listing_id, p_max) -> envelope || { bought: { listing_id, piece, ask, gold_gross, cut } }
@@ -280,17 +280,20 @@ create or replace trigger hr_gm_wall before insert on public.market_piece_sales
 -- ── §2 THE BAND: what the server lets a piece be listed at ───────────────────
 create or replace function public.hr_market_piece_band(p_rarity text, p_item_level int, p_traits jsonb, out floor_ask bigint, out ceiling_ask bigint)
 language plpgsql stable set search_path = public, pg_catalog as $fn$
-declare v_top int; v_book bigint; v_min bigint; v_mult int;
+declare v_top int; v_book bigint; v_min bigint; v_mult int; v_day bigint;
 begin
   -- MARKET-PIECES (1271-market-pieces.sql): the floor is what the store pays for this piece (hr_piece_store_bid, hr_piece_sell's own price),
   -- the ceiling the stacks' rule on the piece's book value: least(1e9, greatest(ceiling_min, ceiling_mult x V)), V = hr_piece_book
-  -- (13-market 3.2). Both from the server's catalogue; null (not tradeable) where it prices none. The rank is the piece's highest Trait's.
+  -- (13-market 3.2), and never over what one account may spend or receive in a day (S-118 C-1): a piece is bought whole, so a dearer one
+  -- could never sell and its fee would burn. Both from the server's catalogue; null (not tradeable) where it prices none. The rank is the
+  -- piece's highest Trait's.
   v_top := (select coalesce(max((t.value->>'rank')::int), 1) from jsonb_array_elements(coalesce(p_traits, '[]'::jsonb)) t);
   floor_ask := public.hr_piece_store_bid(p_rarity, p_item_level, v_top);
   v_book := public.hr_piece_book(p_rarity, p_item_level, v_top);
-  select c.ceiling_min, c.ceiling_mult into v_min, v_mult from public.hr_market_config c;
+  select c.ceiling_min, c.ceiling_mult, least(c.max_spend_per_day, c.max_proceeds_per_day, c.max_gross)
+    into v_min, v_mult, v_day from public.hr_market_config c;
   if floor_ask is null or v_book is null or v_min is null then floor_ask := null; ceiling_ask := null; return; end if;
-  ceiling_ask := least(1000000000::numeric, greatest(v_min::numeric, v_book::numeric * v_mult))::bigint;
+  ceiling_ask := least(1000000000::numeric, v_day::numeric, greatest(v_min::numeric, v_book::numeric * v_mult))::bigint;
 end $fn$;
 revoke execute on function public.hr_market_piece_band(text, int, jsonb) from public, anon, authenticated, service_role;
 
@@ -685,9 +688,9 @@ begin
        case when v_net <> 0 then v_spurse end,
        jsonb_build_object('listing', p_listing_id, 'each', v_row.ask, 'qty', 1, 'cut', v_cut, 'transfer', true, 'piece', v_was));
     -- (13) THE LISTING IS CONSUMED and THE PIECE MOVES: both rows held since (1) and (4). The row itself changes owner: found by the buying
-    --      hero (as the give names the receiving hero), free, unworn. Temper and imbuements stay on the seller's heroes' slots.
+    --      hero (as the give names the receiving hero), free, unworn, the seller's hunt session off it (S-118 C-3). Temper and imbuements stay on the seller's heroes' slots.
     delete from public.market_piece_listings where id = p_listing_id;
-    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot where id = v_p.id;
+    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot, session_id = null where id = v_p.id;
     -- (14) THE RECEIPT: the ONLY place both accounts are named (no client grant); the buyer's eligibility and the wall fire on it.
     insert into public.market_piece_sales
       (listing_id, piece_id, seller_user_id, seller_slot, buyer_user_id, buyer_slot, base, piece_slot, rarity, item_level, top_rank,
@@ -2379,7 +2382,7 @@ begin
     -- (a) the band
     select b.floor_ask, b.ceiling_ask into v_floor, v_ceil from public.hr_market_piece_band('rare', 60, '[{"id": "first_rank", "rank": 1}]'::jsonb) b;
     if v_floor is distinct from public.hr_piece_store_bid('rare', 60, 1)
-       or v_ceil is distinct from least(1000000000::bigint, greatest((v_cfg->>'ceiling_min')::bigint, public.hr_piece_book('rare', 60, 1) * (v_cfg->>'ceiling_mult')::bigint))
+       or v_ceil is distinct from least(1000000000::bigint, (v_cfg->>'max_spend_per_day')::bigint, (v_cfg->>'max_proceeds_per_day')::bigint, (v_cfg->>'max_gross')::bigint, greatest((v_cfg->>'ceiling_min')::bigint, public.hr_piece_book('rare', 60, 1) * (v_cfg->>'ceiling_mult')::bigint))
        or not (v_floor > 0 and v_floor < v_ceil) then
       raise exception 'VERIFY(a): the Rare''s band reads % .. % (store % book %)', v_floor, v_ceil, public.hr_piece_store_bid('rare', 60, 1), public.hr_piece_book('rare', 60, 1); end if;
 

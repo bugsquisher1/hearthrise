@@ -10,7 +10,7 @@
 // accounts: S sells (heroes 0, 1), B buys (heroes 0, 1), D is a second buyer, C is under the market's Level. The pieces are planted as the
 // land writes them (tests/trait-pieces-db.mjs proves the land). Every expectation is read off the server's own catalogue or the JS twin
 // (src/core/piece-value.js), never typed.
-//   MP-1  THE BAND: the floor is the store's price for the piece, the ceiling least(1e9, greatest(ceiling_min, ceiling_mult x V)), V the
+//   MP-1  THE BAND: the floor is the store's price for the piece, the ceiling least(1e9, the day's caps, greatest(ceiling_min, ceiling_mult x V)), V the
 //         piece's book value: the server's band equals the JS twin's for a Rare, a Very Rare (top rank 2) and a Signature.
 //   MP-2  THE LIST'S REFUSALS, each moving nothing: a worn piece, another account's, under the floor, over the ceiling, the market switched
 //         off, the pieces dark, an account under the market's Level; no client role can reach a verb.
@@ -30,6 +30,9 @@
 //   MP-10 THE LOCK ORDER, read off the replayed bodies (PGlite is one backend, so a race cannot be staged here; the double-buy above is
 //         the arbiter's answer to the second press): list hero -> Storage lock -> piece -> listing -> purse; buy hero -> listing -> piece
 //         -> seats -> both purses in user order; cancel listing -> piece.
+//   MP-11 THE GATES SECURITY PLANTED PAST THIS FILE (S-118 C-1, C-2): an ask at the day's cap lists and sells; the seller's proceeds cap, a
+//         hero holding a piece of the same kill (piece_twin), the new-listings-a-day cap and the Game Master's wall on both sides each
+//         refuse and move nothing; a sale between accounts on one network is stamped same_network, and one that is not, is not.
 //
 // mutant-anchors: supabase/migrations/1271-market-pieces.sql
 // ci-step: db-replay-14 | Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1271)
@@ -130,11 +133,17 @@ export async function fixture(db) {
     late: await plant(UID.S, 0, 'rare', R1),
     bs: await plant(UID.B, 0, 'rare', R1),
     cs: await plant(UID.C, 0, 'rare', R1),
+    top: await plant(UID.S, 0, 'rare', R1),
+    twin: await plant(UID.S, 0, 'rare', R1, null, 901),
+    dTwin: await plant(UID.D, 0, 'rare', R1, null, 901),
+    spare: await plant(UID.S, 0, 'rare', R1),
   };
   await db.query("update public.trait_pieces set worn_slot = 0, worn_equip_slot = 'body', worn_at = now() where id = $1", [P.worn]);
   /* a give seat on the cheap Rare (1267): D may be handed it until it is sold */
   await db.query("insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level) values ($1, $2, $3, 0, now() + interval '1 day', $4, 60)",
     [P.cheap, UID.S, UID.D, base]);
+  /* the hunt session the cheap Rare dropped in: the seller's, so it must not cross */
+  await db.query('update public.trait_pieces set session_id = $2 where id = $1', [P.cheap, idem()]);
   const cfg = await one(db, 'select to_jsonb(c) from public.hr_market_config c');
   return { P, base, cfg, R1 };
 }
@@ -143,7 +152,7 @@ export async function fixture(db) {
 export function jsBand(cfg, rarity, traits) {
   const p = { rarity, il: 60, traits };
   const floor = PV.pieceStoreBid(p);
-  const ceil = Math.min(1e9, Math.max(Number(cfg.ceiling_min), PV.pieceValue(p) * Number(cfg.ceiling_mult)));
+  const ceil = Math.min(1e9, Number(cfg.max_spend_per_day), Number(cfg.max_proceeds_per_day), Number(cfg.max_gross), Math.max(Number(cfg.ceiling_min), PV.pieceValue(p) * Number(cfg.ceiling_mult)));
   return { floor, ceil };
 }
 export const feeOf = (cfg, ask) => Math.max(Number(cfg.list_fee_min), Math.ceil(ask * Number(cfg.list_fee_bp) / 10000));
@@ -294,6 +303,7 @@ async function tradeCase(boot) {
   if (await purse(db, UID.S) !== s1 + ASK.cheap - CUT) bad(`MP-6 the seller got ${await purse(db, UID.S) - s1}, want ${ASK.cheap - CUT} (the cut ${CUT} burned)`);
   const moved = await pieceRow(db, P.cheap);
   if (!same(moved, { user: UID.B, found: 1, escrow: null, worn: null })) bad('MP-6 the piece reads ' + JSON.stringify(moved) + ', want the buyer\'s hero 1, free and unworn');
+  if (await one(db, 'select session_id from public.trait_pieces where id = $1', [P.cheap]) !== null) bad('MP-6 the bought piece carries the seller\'s hunt session');
   if (await one(db, 'select count(*)::int from public.trait_piece_seats where piece_id = $1', [P.cheap]) !== 0) bad('MP-6 the sold piece keeps its give seats');
   if (await one(db, 'select count(*)::int from public.market_piece_listings where id = $1', [L.cheap]) !== 0) bad('MP-6 the sold listing is still open');
   const rc = (await db.query('select seller_user_id, buyer_user_id, buyer_slot, gold_gross::text g, tax::text t, gold_net::text n, rarity, top_rank from public.market_piece_sales where listing_id = $1', [L.cheap])).rows;
@@ -359,6 +369,53 @@ async function tradeCase(boot) {
   if (!pc || pc.error !== 'too_many_listings') bad('MP-9 the pieces\' list does not count the open listings: ' + short(pc));
   await db.query('update public.hr_market_config set max_listings = $1', [cfg.max_listings]);
 
+  /* MP-11 THE GATES SECURITY PLANTED PAST THIS FILE */
+  await fresh(db);
+  const want11 = async (label, press, code) => {
+    const at = await snapshot(db);
+    const got = await press();
+    if (!got || got.ok !== false || got.error !== code) bad(`MP-11 ${label}: want ${code}, got ${short(got)}`);
+    else if (!same(at, await snapshot(db))) bad(`MP-11 ${label}: the refusal moved something`);
+  };
+  const setCfg = (col, v) => db.query(`update public.hr_market_config set ${col} = $1`, [v]);
+  const sumOf = (u, like, sign) => one(db, `select coalesce(sum(${sign} gold), 0)::text from public.player_ledger where user_id = $1 and kind = 'trade' and intent like $2`, [u, like]);
+  /* piece_twin: D's hero 0 holds a piece of the kill this one dropped from */
+  const tw = await list(db, UID.S, 0, P.twin, F);
+  if (!tw || tw.ok !== true) { bad('MP-11 the twin list refused ' + short(tw)); return problems; }
+  await want11('a hero holding a piece of the same kill', () => buy(db, UID.D, 0, tw.listed.listing_id, F), 'piece_twin');
+  /* the seller's proceeds: one gold short of what this sale would bring the day to */
+  const net = ASK.dear - cutOf(cfg, ASK.dear);
+  await setCfg('max_proceeds_per_day', Number(await sumOf(UID.S, 'market_sold:%', '')) + net - 1);
+  await want11('over the seller\'s proceeds cap', () => buy(db, UID.D, 0, L.dear, ASK.dear), 'market_proceeds_daily_cap');
+  await setCfg('max_proceeds_per_day', cfg.max_proceeds_per_day);
+  /* the new listings of the day */
+  const today = await one(db, "select count(*)::int from public.player_ledger where user_id = $1 and kind = 'trade' and gold <> 0 and intent like 'market_list:%'", [UID.S]);
+  await setCfg('max_lists_per_day', today);
+  await want11('over the day\'s new listings', () => list(db, UID.S, 0, P.spare, F), 'list_daily_cap');
+  await setCfg('max_lists_per_day', cfg.max_lists_per_day);
+  /* the Game Master's wall, on each side (the table's own rule, an empty account only, is set aside in this database: these accounts have heroes to trade with) */
+  await db.query('alter table public.hr_gm_accounts disable trigger user');
+  const wall = (u) => db.query("insert into public.hr_gm_accounts (user_id, note) values ($1, 'market-pieces-db')", [u]);
+  const unwall = (u) => db.query('delete from public.hr_gm_accounts where user_id = $1', [u]);
+  await wall(UID.S);
+  await want11('a walled account lists', () => list(db, UID.S, 0, P.spare, F), 'gm_walled');
+  await want11('a walled account\'s listing sells', () => buy(db, UID.D, 0, L.dear, ASK.dear), 'gm_walled');
+  await unwall(UID.S);
+  await wall(UID.D);
+  await want11('a walled account buys', () => buy(db, UID.D, 0, L.dear, ASK.dear), 'gm_walled');
+  await unwall(UID.D);
+  /* the stamp: off one network first (the MP-6 sale), then on one */
+  const stamp = (id) => one(db, 'select same_network from public.market_piece_sales where listing_id = $1', [id]);
+  if (await stamp(L.cheap) !== false) bad('MP-11 a sale between two networks is stamped same_network');
+  const capAsk = band.rare.ceil;
+  await db.query('select public.hr_purse_move($1::uuid, $2::bigint, 0)', [UID.D, capAsk]);
+  await db.query("insert into public.account_play_net (user_id, net) values ($1, sha256('\\x0a'::bytea)), ($2, sha256('\\x0a'::bytea)) on conflict (user_id) do update set net = excluded.net", [UID.S, UID.D]);
+  const tp = await list(db, UID.S, 0, P.top, capAsk);
+  if (!tp || tp.ok !== true) { bad('MP-11 an ask at the day\'s cap refused ' + short(tp)); return problems; }
+  const tb = await buy(db, UID.D, 0, tp.listed.listing_id, capAsk);
+  if (!tb || tb.ok !== true) bad('MP-11 a piece at the day\'s cap does not sell: ' + short(tb));
+  else if (await stamp(tp.listed.listing_id) !== true) bad('MP-11 a sale on one network is not stamped same_network');
+
   /* MP-10 THE LOCK ORDER, read off the replayed bodies */
   const src = async (sig) => (await one(db, 'select prosrc from pg_proc where oid = $1::regprocedure', [sig])).replace(/\r/g, '');
   const inOrder = (label, body, marks) => {
@@ -386,15 +443,16 @@ async function tradeCase(boot) {
 const LIST = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)';
 const BUY = 'public.hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)';
 const BROWSE = 'public.hr_market_pieces(uuid,integer,text,text,text,integer)';
+const BAND = 'public.hr_market_piece_band(text,integer,jsonb)';
 const CANCEL = 'public.hr_market_cancel(uuid,integer,uuid,uuid)';
 const EXPIRE = 'public.hr_market_expire(integer,uuid)';
 const PLACE = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)';
 const MUTANTS = [
   { name: 'the buyer pays their max', fn: BUY, find: '    v_gross := v_row.ask;\n', repl: '    v_gross := p_max;\n', want: /^MP-6 the (buyer paid|answer)/ },
   { name: 'the seller keeps the cut', fn: BUY, find: '    v_spurse := public.hr_purse_move(v_row.user_id, v_net, 0);', repl: '    v_spurse := public.hr_purse_move(v_row.user_id, v_gross, 0);', want: /^MP-6 the seller got/ },
-  { name: 'the piece stays the seller\'s', fn: BUY, find: '    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot where id = v_p.id;',
+  { name: 'the piece stays the seller\'s', fn: BUY, find: '    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot, session_id = null where id = v_p.id;',
     repl: '    update public.trait_pieces set escrow = null where id = v_p.id;', want: /^MP-6 the piece reads/ },
-  { name: 'the bought piece stays held', fn: BUY, find: '    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot where id = v_p.id;',
+  { name: 'the bought piece stays held', fn: BUY, find: '    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot, session_id = null where id = v_p.id;',
     repl: '    update public.trait_pieces set user_id = v_uid, found_slot = v_slot where id = v_p.id;', want: /^MP-6 the piece reads/ },
   { name: 'a sold piece keeps its seats', fn: BUY, find: '    delete from public.trait_piece_seats where user_id = v_row.user_id and piece_id = v_p.id;\n', repl: '', want: /^MP-6 the sold piece keeps its give seats/ },
   { name: 'the list holds nothing', fn: LIST, find: "    update public.trait_pieces set escrow = 'market' where id = v_p.id;\n", repl: '', want: /^MP-3 the listed piece is not held/ },
@@ -404,6 +462,14 @@ const MUTANTS = [
   { name: 'the list takes another account\'s piece', fn: LIST, find: 'from public.trait_pieces where id = p_piece and user_id = v_uid for update', repl: 'from public.trait_pieces where id = p_piece for update', want: /^MP-2 another account's piece/ },
   { name: 'the list has no floor', fn: LIST, find: '    if p_ask < v_floor then', repl: '    if false then', want: /^MP-2 an ask under the floor/ },
   { name: 'the list has no ceiling', fn: LIST, find: '    if p_ask > v_ceil then', repl: '    if false then', want: /^MP-2 an ask over the ceiling/ },
+  { name: 'the ceiling forgets the day\'s caps', fn: BAND, find: 'least(1000000000::numeric, v_day::numeric, greatest(', repl: 'least(1000000000::numeric, greatest(', want: /^MP-1 the rare band/ },
+  { name: 'the bought piece keeps the seller\'s session', fn: BUY, find: ', session_id = null where id = v_p.id', repl: ' where id = v_p.id', want: /^MP-6 the bought piece carries the seller's hunt session/ },
+  { name: 'the buy has no proceeds cap', fn: BUY, find: '    if v_recv + v_net > v_cfg.max_proceeds_per_day then', repl: '    if false then', want: /^MP-11 over the seller's proceeds cap/ },
+  { name: 'a listing has no wall', also: 'drop trigger hr_gm_wall on public.market_piece_listings', want: /^MP-11 a walled account lists/ },
+  { name: 'a sale has no wall', also: 'drop trigger hr_gm_wall on public.market_piece_sales', want: /^MP-11 a walled account('s listing sells| buys)/ },
+  { name: 'the receipt forgets the network', fn: BUY, find: 'public.hr_market_same_network(v_row.user_id, v_uid)', repl: 'false', want: /^MP-11 a sale on one network/ },
+  { name: 'the list has no day\'s cap', fn: LIST, find: '    if v_today >= v_cfg.max_lists_per_day then', repl: '    if false then', want: /^MP-11 over the day's new listings/ },
+  { name: 'a hero buys its own kill\'s twin', fn: BUY, find: '                  and q.at_ms = v_p.at_ms and q.kill_unit = v_p.kill_unit) then', repl: '                  and false) then', want: /^MP-11 a hero holding a piece of the same kill/ },
   { name: 'the list ignores the switch', fn: LIST, find: "  if not v_cfg.enabled then return jsonb_build_object('ok', false, 'error', 'market_closed'); end if;\n", repl: '', want: /^MP-2 the market closed/ },
   { name: 'a fresh account lists', also: 'drop trigger trg_market_piece_listing_gate on public.market_piece_listings', want: /^MP-2 an account under the market's Level/ },
   /* the receipt's own check (market_piece_sales_two) refuses a same-account sale outright, so the mutant drops it with both guards */

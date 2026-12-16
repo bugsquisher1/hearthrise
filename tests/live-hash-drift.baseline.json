@@ -17,7 +17,7 @@
   "the change was intended. Never edit a hash by hand to make a build green —",
   "a red hash is the check working."
  ],
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "project": "nezapsylztqbbwuwembx",
  "postgres": {
   "production": "17.x",
@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-15",
- "replay_ms": 2636,
+ "replay_ms": 2583,
  "counts": {
-  "tracked_names": 1328,
-  "entries": 1125
+  "tracked_names": 1334,
+  "entries": 1131
  },
  "functions": [
   {
@@ -1471,6 +1471,7 @@
     "1004-tick-pack-heroes.sql",
     "1032-approved-cuts.sql",
     "1129-gm-wall-shared.sql",
+    "1271-market-pieces.sql",
     "2026-08-11-grant-hygiene.sql",
     "2026-08-16-client-write-grant-sweep-5.sql",
     "2026-08-16-client-write-grant-sweep.sql",
@@ -1503,11 +1504,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4eeff8cf29b4bc211064ca5e400eea96",
-    "norm_len": 55798,
+    "md5": "0c2109febb1e3e2a4bde0cf9ca1b0e3d",
+    "norm_len": 57349,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1004-tick-pack-heroes.sql, 1032-approved-cuts.sql, 1129-gm-wall-shared.sql, 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1271-market-pieces.sql."
   },
   {
    "sig": "hr_backfill_lifetime_facts(p_user uuid)",
@@ -15377,10 +15379,12 @@
    "sig": "hr_market_cancel(p_user uuid, p_slot integer, p_intent_id uuid, p_listing_id uuid)",
    "name": "hr_market_cancel",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1271-market-pieces.sql",
     "2026-08-17-market-v2.sql",
     "2026-09-28-settle-before-mutate.sql",
     "2027-01-12-market-account.sql"
@@ -15392,11 +15396,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "27d781e2afca47e8a44958ce531ace93",
-    "norm_len": 7293,
+    "md5": "d19ef298952b027563e93421bae02e4c",
+    "norm_len": 9388,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1271-market-pieces.sql."
   },
   {
    "sig": "hr_market_eligible(p_user uuid)",
@@ -15428,10 +15433,12 @@
    "sig": "hr_market_expire(p_limit integer, p_only uuid)",
    "name": "hr_market_expire",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1271-market-pieces.sql",
     "2026-08-17-market-v2.sql",
     "2027-01-12-market-account.sql"
    ],
@@ -15442,11 +15449,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8de35150a39b26ff7c3a57c09fc197b6",
-    "norm_len": 1992,
+    "md5": "3da708a970bf97aaa871b2d9b3b28d7b",
+    "norm_len": 4293,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1271-market-pieces.sql."
   },
   {
    "sig": "hr_market_item(p_user uuid, p_slot integer, p_item_id text)",
@@ -15586,6 +15594,7 @@
    ],
    "touched_by": [
     "1092-market-reserved.sql",
+    "1271-market-pieces.sql",
     "2027-01-12-market-account.sql",
     "2027-02-13-market-eligibility.sql"
    ],
@@ -15596,11 +15605,107 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1cc304d809aa7d5e85bd0df69ad61a79",
-    "norm_len": 3077,
+    "md5": "40f4014b1cadf0731c74b129d3ec90f9",
+    "norm_len": 4137,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1092-market-reserved.sql, 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1271-market-pieces.sql."
+  },
+  {
+   "sig": "hr_market_piece_band(p_rarity text, p_item_level integer, p_traits jsonb, OUT floor_ask bigint, OUT ceiling_ask bigint)",
+   "name": "hr_market_piece_band",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1271-market-pieces.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "113bb70cb8fa364a46433eba2bdc61b3",
+    "norm_len": 1567,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1271-market-pieces.sql."
+  },
+  {
+   "sig": "hr_market_piece_buy(p_user uuid, p_slot integer, p_intent_id uuid, p_listing_id uuid, p_max bigint)",
+   "name": "hr_market_piece_buy",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1271-market-pieces.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "f3e297220c18179b2c9952ca41902d11",
+    "norm_len": 15379,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1271-market-pieces.sql."
+  },
+  {
+   "sig": "hr_market_piece_list(p_user uuid, p_slot integer, p_intent_id uuid, p_piece uuid, p_ask bigint)",
+   "name": "hr_market_piece_list",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1271-market-pieces.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "92c5f5f02002b2a23a548fb034851b3d",
+    "norm_len": 11404,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1271-market-pieces.sql."
+  },
+  {
+   "sig": "hr_market_piece_listing_immutable()",
+   "name": "hr_market_piece_listing_immutable",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1271-market-pieces.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "f4c9130ed99e1fe7a759326ccdd4d878",
+    "norm_len": 976,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1271-market-pieces.sql."
+  },
+  {
+   "sig": "hr_market_pieces(p_user uuid, p_slot integer, p_piece_slot text, p_rarity text, p_after text, p_limit integer)",
+   "name": "hr_market_pieces",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1271-market-pieces.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "365ea9e765e13424824b74d54ca8c70e",
+    "norm_len": 3274,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1271-market-pieces.sql."
   },
   {
    "sig": "hr_market_place(p_uid uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_source text, p_item_id text, p_qty bigint, p_ask_each bigint, p_for uuid)",
@@ -15611,7 +15716,8 @@
    ],
    "touched_by": [
     "1092-market-reserved.sql",
-    "1123-market-key-first.sql"
+    "1123-market-key-first.sql",
+    "1271-market-pieces.sql"
    ],
    "live": {
     "md5": "c7b9d761ca4800b7c8a2a89b84cf28c9",
@@ -15620,11 +15726,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c7b9d761ca4800b7c8a2a89b84cf28c9",
-    "norm_len": 13405,
+    "md5": "edb2fc588a89faedcc6b6901b7950d56",
+    "norm_len": 13613,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1092-market-reserved.sql, 1123-market-key-first.sql, 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1271-market-pieces.sql."
   },
   {
    "sig": "hr_market_read_gate(p_user uuid, p_slot integer, p_verb text)",
@@ -17665,6 +17772,25 @@
    "agree": true
   },
   {
+   "sig": "hr_piece_book(p_rarity text, p_item_level integer, p_top_rank integer)",
+   "name": "hr_piece_book",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1270-market-pieces-piece-value-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "ae32e0e7859b58732c7564a0daf53697",
+    "norm_len": 973,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1270-market-pieces-piece-value-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1270-market-pieces-piece-value-catalogue.generated.sql."
+  },
+  {
    "sig": "hr_piece_depth_of(p_hunt text, p_step integer)",
    "name": "hr_piece_depth_of",
    "tracked_by": [
@@ -17788,10 +17914,12 @@
    "sig": "hr_piece_store_bid(p_rarity text, p_item_level integer, p_top_rank integer)",
    "name": "hr_piece_store_bid",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1072-piece-verbs-catalogue.generated.sql"
+    "1072-piece-verbs-catalogue.generated.sql",
+    "1270-market-pieces-piece-value-catalogue.generated.sql"
    ],
    "live": {
     "md5": "cd89721eb9405382c7d1dfc5a1077bcc",
@@ -27054,9 +27182,11 @@
    "sig": "market_sales_prune(p_older interval)",
    "name": "market_sales_prune",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1271-market-pieces.sql",
     "2026-08-17-market-v2.sql"
    ],
    "live": {
@@ -27066,11 +27196,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "470eaffa1b779523b18a7a6769bf3a7b",
-    "norm_len": 396,
+    "md5": "20edfe8a283fb7fae0dd3a6f205875b4",
+    "norm_len": 684,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.14 release by 1271-market-pieces.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1271-market-pieces.sql."
   },
   {
    "sig": "rls_auto_enable()",

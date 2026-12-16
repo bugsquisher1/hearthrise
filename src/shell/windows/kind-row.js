@@ -10,10 +10,12 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 
 /** The phone's select; its act is the row's with "-pick" (a change). `extra`: [id, label] kinds a window adds after the bag's (the
-    Market's Rares). */
+    Market's Rares).
+    @param {string} act @param {readonly any[]} [extra] */
 export const kindPickHtml = (act, extra = []) => '<select class="hh-select hw-catpick" data-hs-act="' + act + '-pick" aria-label="' + t('controls.show') + '">'
   + BAG_CATS.concat(extra).map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select>';
-/** The desktop's row; a press is act `act`. */
+/** The desktop's row; a press is act `act`.
+    @param {string} act @param {readonly any[]} [extra] */
 export const kindRowHtml = (act, extra = []) => '<div class="hw-cats" role="group" aria-label="' + t('controls.show') + '">'
   + BAG_CATS.concat(extra).map(([id, l]) => '<button type="button" class="hw-cat" data-hs-act="' + act + '" data-cat="' + id + '" aria-pressed="false">' + esc(l) + '</button>').join('') + '</div>';
 /** Both as the pick stands (null: none, a search is on). */

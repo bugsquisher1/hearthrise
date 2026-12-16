@@ -38,6 +38,8 @@
 //   CI-SHAPE-11 every apt-get update/install and `playwright install` a composite
 //               action (.github/actions/*/action.yml) runs has a `timeout` (run
 //               42758317717: an install step sat silent 43 min, past its job's limit)
+//   CI-SHAPE-17 an action that fetches through apt drops packages.microsoft.com before its first
+//               fetch (nightly 49672520214: its 403 failed apt-get update; nothing here needs it)
 //   CI-SHAPE-12 jobs are listed by timeout-minutes (each job's full sweep x2), never rising, so GitHub,
 //               which starts queued jobs in file order, starts the long ones first; a job others
 //               `needs` stands first (lane/ci-speed, 2026-11-18)
@@ -330,6 +332,17 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
         + 'the job silent until its timeout-minutes (run 42758317717: 43 min, no test run). Run it under '
         + '`timeout <seconds>`, and say what happens when the deadline passes.');
     }
+  }
+
+  // CI-SHAPE-17 — apt-get update fails whole when one source is refused, so a source nothing here uses goes first.
+  for (const a of actions) {
+    const runs = actionRunLines(a.text);
+    const first = runs.find(({ cmd }) => NET_FETCH.test(cmd.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""')));
+    if (!first) continue;
+    const drop = runs.find(({ cmd }) => /^sudo find \/etc\/apt\/sources\.list\.d .*packages\\\.microsoft\\\.com.* -delete\b/.test(cmd));
+    if (drop && drop.line < first.line) continue;
+    fail('CI-SHAPE-17', `${a.path}:${first.line} reads apt with packages.microsoft.com still a source: "${first.cmd}". Its 403 `
+      + 'fails the whole index refresh (nightly 49672520214). Delete that source before the first fetch.');
   }
 
   // CI-SHAPE-14 — a sharded proof runs every shard once. The family is the command with its --shard=K/N taken out.
@@ -642,6 +655,9 @@ async function selftest() {
     })],
     ['the browser install without its deadline', 'CI-SHAPE-11', () => ({
       workflowText, baseline, listText, actions: inAction(/\btimeout\s+(?:-k\s+\d+\s+)?\d+\s+(npx playwright install\b)/, '$1'),
+    })],
+    ['the Microsoft apt source left in place (nightly 49672520214)', 'CI-SHAPE-17', () => ({
+      workflowText, baseline, listText, actions: inAction(/^ *sudo find \/etc\/apt\/sources\.list\.d .*-delete.*$/m, ''),
     })],
     ['a long job appended at the end of the file (the last wave sets the tail)', 'CI-SHAPE-12', () => {
       // Structural: the LAST job's budget raised past the job above it.

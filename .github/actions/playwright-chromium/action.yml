@@ -114,6 +114,9 @@ runs:
           fi
         }
         ensure_archive
+        # NO MICROSOFT SOURCE (nightly 49672520214, 2026-12-15): packages.microsoft.com answered 403, so apt-get update exited 100 on both tries.
+        # Nothing installed here comes from it. After ensure_archive, which reads apt's whole index list to judge the archive.
+        sudo find /etc/apt/sources.list.d -type f -exec grep -qs 'packages\.microsoft\.com' {} \; -delete || echo "::warning::the Microsoft apt source was not removed"
         pick_mirror
         cached=("$HOME"/.cache/hr-pw-apt-debs/*.deb)
         seed=()

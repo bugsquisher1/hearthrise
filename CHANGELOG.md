@@ -5,6 +5,16 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.15 — 2026-12-16 (True Depths)
+
+**Depth means something again.** A party of tank, bow, mage and healer could reach Depth 20 in its first sitting on a new ground. Depths are now measured against that party, so a fresh one starts around the middle and Depth 20 takes your best gear at the ground's top Level.
+
+**What changes for you.** Your hero hunts as deep as before and the pay at a given step stays the same, but the Depth number you see will be lower on most party grounds. Monsters past the old limits now pay for how deep you are, so a strong party earns more than it could before.
+
+**Rares by depth.** Rare odds and Trait ranks follow the new Depths. A party that was reading Depth 14 to 20 found Rares faster than intended. It now finds them at the normal pace, and rank III Traits need your best gear.
+
+**Outgrown grounds.** Pay on the Thicket, Wickstead and a few others drops off a little differently once you're past their Levels, so the next ground is still the better choice.
+
 ## v0.3.14 — 2026-12-16 (Rares for Sale)
 
 **Rares on the Market.** You can now sell a single Rare, Very Rare or Signature at the Weighhouse. Press List on market on the piece in your bag, or open Sell and pick Rares, then set your price. It can't be less than the shop pays or more than 2,000,000 gold.

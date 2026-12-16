@@ -456,12 +456,12 @@ export const LINKS = [
     target: '1129-gm-wall-shared.sql',
     patchIds: ['gm_door_decl', 'gm_door_check', 'gm_door_report', 'gm_door_strict'],
   },
-  /* Link 27 (lane/market-pieces, 2026-12-15; S-117) — ONE INSERTION, NO REMOVAL. 1269-market-pieces.sql puts single pieces on the
+  /* Link 27 (lane/market-pieces, 2026-12-15; S-118) — ONE INSERTION, NO REMOVAL. 1271-market-pieces.sql puts single pieces on the
      Weighhouse: three engine doors (list, buy, browse) at the HEAD of c_engine_allow. Its declared-removals list in
      tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 26's TARGET. It is the new last toucher. */
   {
     base: '1129-gm-wall-shared.sql',
-    target: '1269-market-pieces.sql',
+    target: '1271-market-pieces.sql',
     patchIds: ['market_pieces'],
   },
 ];
@@ -589,9 +589,9 @@ export const PATCHES = [
     id: 'market_pieces',
     name: 'the c_engine_allow array head (link 27, single pieces on the Market)',
     find: '  c_engine_allow constant text[] := array[\n',
-    add: `    -- ── ADDED 2026-12-15 — MARKET-PIECES (1269-market-pieces.sql) ────────
+    add: `    -- ── ADDED 2026-12-15 — MARKET-PIECES (1271-market-pieces.sql) ────────
     -- At the HEAD, an INSERTION: it removes nothing, so link 27's declared
-    -- removals are EMPTY. Each claim re-derived (S-117):
+    -- removals are EMPTY. Each claim re-derived (S-118):
     --
     -- SELF-VALIDATING: the caller names a slot, a key, a PIECE id and an ASK.
     -- The piece must be a free Rare, Very Rare or Signature row of the caller's

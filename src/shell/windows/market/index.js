@@ -6,7 +6,7 @@
 // phone (src/styles/market.css). Five tabs, for every hero, hunting or not (the market
 // moves account goods):
 //   Browse       one row per ITEM beside its page (browse.js): asks by price, last sales, Buy; its Rares kind is
-//                the single pieces, one row a listing, cheapest first (rares.js, 1269-market-pieces.sql)
+//                the single pieces, one row a listing, cheapest first (rares.js, 1271-market-pieces.sql)
 //   Sell         the bag or Storage beside the sheet that lists a stack (sell.js); Rares, one piece at a time (sell-pieces.js)
 //   Trade        offers between players: a listing only the named player sees and takes (offers.js, 1092-market-reserved.sql)
 //   My listings  each listing with Cancel; History 30 days of the account's trades (ledger.js)

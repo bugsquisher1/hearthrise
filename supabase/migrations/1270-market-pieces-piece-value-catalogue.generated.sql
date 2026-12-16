@@ -9,14 +9,14 @@
 -- sell_day 20), hr_piece_value_hours (3 rarities), rewritten whole; hr_piece_store_bid(rarity, item_level, top_rank), internal
 -- (no client grant), the twin of piece-value.js pieceStoreBid, the piece's own floor share (12-targets 8.7), and hr_piece_book(rarity,
 -- item_level, top_rank), internal, the twin of piece-value.js pieceValue (V, the book value the Weighhouse's piece ceiling reads,
--- 1269-market-pieces.sql), both pinned at 91 points (§3).
--- ORDER: the sequence in its name, before its readers (1072-piece-verbs.sql's sale, 1269-market-pieces.sql's market). Idempotent: the
+-- 1271-market-pieces.sql), both pinned at 91 points (§3).
+-- ORDER: the sequence in its name, before its readers (1072-piece-verbs.sql's sale, 1271-market-pieces.sql's market). Idempotent: the
 -- tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is byte-identical. hr_piece_store_bid's
 -- text is 1072's (its comment names that first home). No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
--- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price of S-26 (a sale that mints gold) and of S-117 (the market's
+-- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price of S-26 (a sale that mints gold) and of S-118 (the market's
 -- piece band).
--- REVERSIBLE: drop hr_piece_book (after 1269-market-pieces.sql's readers are gone); the rest is 1072's.
+-- REVERSIBLE: drop hr_piece_book (after 1271-market-pieces.sql's readers are gone); the rest is 1072's.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -46,8 +46,8 @@ begin
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_piece_value_rules is '1269-market-pieces-piece-value-catalogue.generated.sql: V of a Trait piece (13-market 3.2) and the store''s day fuse on piece sales. Generated; no client read.';
-comment on table public.hr_piece_value_hours is '1269-market-pieces-piece-value-catalogue.generated.sql: each piece rarity''s "one in about N hunted hours" (drop-hours.js), milli-hours. Generated; no client read.';
+comment on table public.hr_piece_value_rules is '1270-market-pieces-piece-value-catalogue.generated.sql: V of a Trait piece (13-market 3.2) and the store''s day fuse on piece sales. Generated; no client read.';
+comment on table public.hr_piece_value_hours is '1270-market-pieces-piece-value-catalogue.generated.sql: each piece rarity''s "one in about N hunted hours" (drop-hours.js), milli-hours. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
 delete from public.hr_piece_value_hours where rarity not in ('rare', 'signature', 'very_rare');
@@ -78,7 +78,7 @@ create or replace function public.hr_piece_book(p_rarity text, p_item_level int,
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_piece_value_rules%rowtype; v_h bigint;
 begin
-  -- PIECE-BOOK (1269-market-pieces-piece-value-catalogue.generated.sql; src/core/piece-value.js pieceValue): V = floor(share x hours x (1000 + rank_value x (top - 1)) x
+  -- PIECE-BOOK (1270-market-pieces-piece-value-catalogue.generated.sql; src/core/piece-value.js pieceValue): V = floor(share x hours x (1000 + rank_value x (top - 1)) x
   -- wage(item Level) / 10^9), the piece's book value (13-market 3.2). null for a rarity with no hours.
   select * into r from public.hr_piece_value_rules where id;
   select h.hours_pm into v_h from public.hr_piece_value_hours h where h.rarity = p_rarity;

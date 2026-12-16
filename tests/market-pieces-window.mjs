@@ -3,7 +3,7 @@
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
 // tests/market-pieces-window.mjs — A RARE ON THE WEIGHHOUSE, PLAYED IN THE PAGE: LISTED FROM THE BAG, FOUND FROM ANOTHER ACCOUNT, BOUGHT AFTER ONE
-// ASK, NAMED IN MY LISTINGS AND HISTORY (lane/market-pieces-client, 2026-12-15; 13-market.md 2.3, 1269-market-pieces.sql).
+// ASK, NAMED IN MY LISTINGS AND HISTORY (lane/market-pieces-client, 2026-12-15; 13-market.md 2.3, 1271-market-pieces.sql).
 //
 //   node tests/market-pieces-window.mjs                 the rules
 //   node tests/market-pieces-window.mjs --mutate        every planted defect must turn a NAMED rule red

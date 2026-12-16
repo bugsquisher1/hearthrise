@@ -25,7 +25,7 @@
 // goods, which the server bounds between the shop's bid and its ceiling (the
 // buyer is charged the server's listing row, never a number from a body;
 // market_buy's `max_each` can only refuse; `shown`, the gold shown, too). edgeBody refuses an unknown verb or
-// field rather than drop it, so a typo is loud, never silent. The piece verbs (1269-market-pieces.sql) are the market's
+// field rather than drop it, so a typo is loud, never silent. The piece verbs (1271-market-pieces.sql) are the market's
 // too: market_piece_list's `ask` is the same seller's price for their own piece (bounded by the server's band), market_piece_buy's
 // `max` can only refuse (the buyer pays the locked listing's ask).
 // tests/client-intent-surface.mjs pins this table and MARKET_FIELDS (IS-5): a
@@ -52,7 +52,7 @@ export const EDGE_INTENTS = Object.freeze({
   market_browse: Object.freeze(['market']),
   market_item: Object.freeze(['market']),
   market_mine: Object.freeze([]),
-  /* Single pieces (hr-accrue market.js, 1269-market-pieces.sql): a Rare, Very Rare or Signature listed, bought and browsed as itself. */
+  /* Single pieces (hr-accrue market.js, 1271-market-pieces.sql): a Rare, Very Rare or Signature listed, bought and browsed as itself. */
   market_piece_list: Object.freeze(['market']),
   market_piece_buy: Object.freeze(['market']),
   market_pieces: Object.freeze(['market']),

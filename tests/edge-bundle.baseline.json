@@ -1147,7 +1147,7 @@
       {
         "bytes": 3851561,
         "on": "2026-12-15",
-        "why": "market.js, request.js, intents.js, index.ts: the three single-piece Weighhouse verbs (market_piece_list, market_piece_buy, market_pieces; lane/market-pieces, 1269-market-pieces.sql) and their readMarket fields"
+        "why": "market.js, request.js, intents.js, index.ts: the three single-piece Weighhouse verbs (market_piece_list, market_piece_buy, market_pieces; lane/market-pieces, 1271-market-pieces.sql) and their readMarket fields"
       }
     ]
   }

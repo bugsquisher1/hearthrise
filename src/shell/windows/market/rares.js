@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/market/rares.js — BROWSE'S RARES: ONE ROW A PIECE FOR SALE, CHEAPEST FIRST (lane/market-pieces-client, 2026-12-15;
-// 13-market.md 2.3, 1269-market-pieces.sql hr_market_pieces).
+// 13-market.md 2.3, 1271-market-pieces.sql hr_market_pieces).
 //
 // The Rares kind of Browse. A Rare, Very Rare or Signature is one piece, so it has no page of asks: each row is one listing, read whole
 // from the server's row (its base's icon in its rarity's frame, its name, Traits and ranks, item Level, where it was found, the price and

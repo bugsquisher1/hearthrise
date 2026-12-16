@@ -20,7 +20,7 @@ function countsOf(o) {
 
 /* The whole numbers a market refusal states (2027-01-12-market-account.sql's taxonomy), one level down or on the answer:
    src/shell/market-words.js says them; a setup past its count (hr_setup_locked) and a title short of kills state theirs the same way. Null when it stated none. */
-/* `ask`: a piece listing's locked ask, on its buy's price_above_max (1269-market-pieces.sql) */
+/* `ask`: a piece listing's locked ask, on its buy's price_above_max (1271-market-pieces.sql) */
 const FIGURES = Object.freeze(['floor', 'ceiling', 'limit', 'used', 'cap', 'available', 'ask_each', 'ask', 'have', 'need', 'min_level', 'min_skill_level', 'slots', 'price', 'per_day']);
 function figuresOf(b, d) {
   const out = {};

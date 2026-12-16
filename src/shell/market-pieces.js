@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/market-pieces.js — A SINGLE PIECE ON THE WEIGHHOUSE, AS THE WINDOW SAYS IT (lane/market-pieces-client, 2026-12-15;
-// 13-market.md 2.3, supabase/migrations/1269-market-pieces.sql).
+// 13-market.md 2.3, supabase/migrations/1271-market-pieces.sql).
 //
 // PURE (no DOM). A Rare, Very Rare or Signature is ONE server row, listed and bought as itself: the market's piece reads hand it back as
 // { base, slot, rarity, il, traits: [{ id, rank }], signature, ground, depth }, the shape src/shell/piece-words.js and item-standing.js

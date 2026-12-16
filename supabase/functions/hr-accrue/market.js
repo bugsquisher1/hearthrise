@@ -11,7 +11,7 @@
 //   market_item    { market: { item } }                                         -> hr_market_item
 //   market_mine    {}                                                           -> hr_market_mine
 //
-// SINGLE PIECES (lane/market-pieces, 1269-market-pieces.sql; read its header: the contract, the refusal
+// SINGLE PIECES (lane/market-pieces, 1271-market-pieces.sql; read its header: the contract, the refusal
 // taxonomy, the lock order). A Rare, Very Rare or Signature is ONE server row, listed as itself:
 //   market_piece_list  { market: { piece, ask } }                                -> hr_market_piece_list
 //   market_piece_buy   { market: { listing, max } }                              -> hr_market_piece_buy
@@ -104,7 +104,7 @@ const ITEM_SQL = `
   select public.hr_market_item($1::uuid, $2::int, $3::text) as res`;
 const MINE_SQL = `
   select public.hr_market_mine($1::uuid, $2::int) as res`;
-/* THE PIECE STATEMENTS (1269-market-pieces.sql): the bind order IS that file's signature order. */
+/* THE PIECE STATEMENTS (1271-market-pieces.sql): the bind order IS that file's signature order. */
 const PIECE_LIST_SQL = `
   select public.hr_market_piece_list($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint) as res`;
 const PIECE_BUY_SQL = `

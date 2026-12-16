@@ -1197,7 +1197,7 @@ async function main() {
       n += report(await runArms(W, Object.keys(ARMS)), Object.keys(ARMS), '');
     } finally { await db.close().catch(() => {}); }
     /* 1129 ONCE MORE, at its own place (the chain through it): its §0 takes its own image and its §4 runs again. Past it, a later link
-       of the detector (1269-market-pieces.sql, link 27) restates hr_assert_grant_hygiene, and 1129's §0 rightly refuses that image. */
+       of the detector (1271-market-pieces.sql, link 27) restates hr_assert_grant_hygiene, and 1129's §0 rightly refuses that image. */
     const own = await bootReplay({ upTo: END_FILE });
     try { await own.db.exec(endSrc); } finally { await own.db.close().catch(() => {}); }
     /* THE CHAIN END: every file. */

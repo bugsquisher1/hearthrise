@@ -5163,13 +5163,13 @@ jobs:
           node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
           node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
       # tests/market-pieces-db.mjs
-      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1269)
+      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1271)
         if: ${{ !cancelled() }}
         run: |
           node tests/market-pieces-db.mjs
           node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
       # tests/market-pieces-edge.mjs
-      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1269)
+      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1271)
         if: ${{ !cancelled() }}
         run: |
           node tests/market-pieces-edge.mjs

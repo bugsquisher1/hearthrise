@@ -158,7 +158,7 @@ export function readMine(ctx, cs, sc) {
     takeRules(sc, r.body.rules, cs);
     sc.locked = r.body.locked === true;
     sc.mine = { listings: (Array.isArray(r.body.listings) ? r.body.listings : []).map(listingOf).filter(Boolean),
-      /* the account's own piece listings (1269-market-pieces.sql), beside the stacks */
+      /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
       pieces: (Array.isArray(r.body.pieces) ? r.body.pieces : []).map(minePieceOf).filter(Boolean),
       history: (Array.isArray(r.body.history) ? r.body.history : []).map(historyRowOf).filter(Boolean),
       today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {} };

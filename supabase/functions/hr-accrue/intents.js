@@ -585,7 +585,7 @@ export const INTENT_REGISTRY = Object.freeze({
   market_browse: Object.freeze({ bucket: 'market_read', needsKey: false, collectsFirst: false }),
   market_item: Object.freeze({ bucket: 'market_read', needsKey: false, collectsFirst: false }),
   market_mine: Object.freeze({ bucket: 'market_read', needsKey: false, collectsFirst: false }),
-  /* SINGLE PIECES (lane/market-pieces, 1269-market-pieces.sql): the writes spend the market writes' `shop` bucket and carry a
+  /* SINGLE PIECES (lane/market-pieces, 1271-market-pieces.sql): the writes spend the market writes' `shop` bucket and carry a
      key; NONE settles (a piece is the account's, never an engine input while it is free: a worn piece is refused), so
      collectsFirst is false and market.js gates them with the boolean alone. The browse is a read on its own RPC gate. */
   market_piece_list: Object.freeze({ bucket: 'shop', needsKey: true, collectsFirst: false }),

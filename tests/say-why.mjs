@@ -308,7 +308,7 @@ export const REASONS = Object.freeze({
     { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
     { cond: 'v.off || !!g', words: "No answer, safe to press again", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
-  /* Single pieces on the Weighhouse (1269-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
+  /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
   'src/shell/windows/market/sell-pieces.js': [
     { cond: 'v.off || !!g', words: "t('shop.offer_lost')", where: 'a Rare\'s price and chips: while a lost answer is out they hold the price that was sent, and the window\'s line says to press again' },
     { cond: 'v.off || (!g && !!s.why)', words: "text(foot.querySelector('.hw-mk-why'), s.why || f.msg);", where: 'List a Rare: its own line says the reason (set a price, under the store\'s price, over the highest price the server said, short of the fee), and data-off-why says it on a press' },

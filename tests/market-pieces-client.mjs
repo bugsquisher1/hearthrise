@@ -3,7 +3,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/market-pieces-client.mjs — A SINGLE PIECE ON THE WEIGHHOUSE, THE BROWSER'S WORDS AND SUMS: THE THREE VERBS SEND ONLY IDS AND THE
 // SELLER'S OWN PRICE, THE SELL SHEET READS THE SERVER'S FLOOR AND CEILING, A ROW SAYS WHAT IT IS AND ASKS ONCE, EVERY REFUSAL NAMES ITS
-// NUMBER (lane/market-pieces-client, 2026-12-15; 13-market.md 2.3, 1269-market-pieces.sql).
+// NUMBER (lane/market-pieces-client, 2026-12-15; 13-market.md 2.3, 1271-market-pieces.sql).
 //
 //   node tests/market-pieces-client.mjs            the rules
 //   node tests/market-pieces-client.mjs --mutate   every planted defect must turn a rule RED

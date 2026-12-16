@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// tests/market-pieces-db.mjs — A RARE, VERY RARE OR SIGNATURE TRADES ON THE WEIGHHOUSE AS ITSELF, ON THE SERVER'S WORD (1269-market-pieces.sql,
-// lane/market-pieces, backend-architect, 2026-12-15; 13-market.md 2.3, the designer's rulings; 13-security-list.md S-117; CLAUDE.md §1, §6).
+// tests/market-pieces-db.mjs — A RARE, VERY RARE OR SIGNATURE TRADES ON THE WEIGHHOUSE AS ITSELF, ON THE SERVER'S WORD (1271-market-pieces.sql,
+// lane/market-pieces, backend-architect, 2026-12-15; 13-market.md 2.3, the designer's rulings; 13-security-list.md S-118; CLAUDE.md §1, §6).
 //
 //   node tests/market-pieces-db.mjs            the guard
 //   node tests/market-pieces-db.mjs --mutate   the proof: each planted SQL defect turns its leg red (--mutant=<part of a name> for one)
@@ -31,8 +31,8 @@
 //         the arbiter's answer to the second press): list hero -> Storage lock -> piece -> listing -> purse; buy hero -> listing -> piece
 //         -> seats -> both purses in user order; cancel listing -> piece.
 //
-// mutant-anchors: supabase/migrations/1269-market-pieces.sql
-// ci-step: db-replay-14 | Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1269)
+// mutant-anchors: supabase/migrations/1271-market-pieces.sql
+// ci-step: db-replay-14 | Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1271)
 // ci-run: node tests/market-pieces-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

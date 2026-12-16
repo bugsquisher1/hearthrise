@@ -52,7 +52,7 @@ export function patchLedger(v) {
   const now = Date.now();
   const mine = sc.mine;
   if (sc.tab === 'mine') {
-    /* the stacks and the single pieces (1269-market-pieces.sql) in one book, the newest first (a later end is a later listing) */
+    /* the stacks and the single pieces (1271-market-pieces.sql) in one book, the newest first (a later end is a later listing) */
     const list = mine ? mine.listings.concat(mine.pieces.map((p) => Object.assign({ isPiece: true }, p))).sort((a, b) => (b.expiresAt || 0) - (a.expiresAt || 0)) : [];
     rows(root.querySelector('.hw-mk-mine'), list, {
       key: (l) => l.id,

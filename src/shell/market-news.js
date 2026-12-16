@@ -5,7 +5,7 @@
 // an offer, as its arrival line says it (offer-watch.js). The window reads them too. Everything else it means is ./market-model.js,
 // loaded with it on its first open.
 //   historyRowOf(raw) · offersOf(raw) · noticesSince(history, seenAt) · noticeLines(rows, away)
-//   pieceFactsOf(raw) · pieceTitle(p)   a single piece a market row names (1269-market-pieces.sql), and its name with its rarity
+//   pieceFactsOf(raw) · pieceTitle(p)   a single piece a market row names (1271-market-pieces.sql), and its name with its rarity
 // ════════════════════════════════════════════════════════════════════════
 import { whole } from '../render/format.js';
 import { itemNameFor } from './widgets/bits.js';
@@ -22,7 +22,7 @@ const NAME = /^[a-z0-9_]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 
-/** A single piece a market read names (1269-market-pieces.sql: a browse row's, one's own listing's, a History row's), or null: a base and a
+/** A single piece a market read names (1271-market-pieces.sql: a browse row's, one's own listing's, a History row's), or null: a base and a
     rarity the server holds, its Traits whole. Its `id` only where the read is the account's own (a buyer never reads one). The shape
     piece-words.js and item-standing.js read. */
 export function pieceFactsOf(r) {

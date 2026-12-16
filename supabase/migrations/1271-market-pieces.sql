@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1269-market-pieces.sql — A RARE, VERY RARE OR SIGNATURE TRADES ON THE WEIGHHOUSE AS ITSELF: LISTED AS A SELL
+-- supabase/migrations/1271-market-pieces.sql — A RARE, VERY RARE OR SIGNATURE TRADES ON THE WEIGHHOUSE AS ITSELF: LISTED AS A SELL
 --   LISTING OF COUNT ONE THAT NAMES THE PIECE, THE PIECE HELD ON ITS OWN ROW, BOUGHT AT THE LOCKED PRICE, EVERY GATE AND CAP THE STACKS
---   HAVE (lane/market-pieces, backend-architect, 2026-12-15; 13-market.md 2.3 and 3, the designer's rulings; 13-security-list.md S-117).
+--   HAVE (lane/market-pieces, backend-architect, 2026-12-15; 13-market.md 2.3 and 3, the designer's rulings; 13-security-list.md S-118).
 --
--- STATUS: supabase/migration-notes/1269-market-pieces.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 1269-market-pieces-piece-value-catalogue.generated.sql (the piece's book
+-- STATUS: supabase/migration-notes/1271-market-pieces.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 1270-market-pieces-piece-value-catalogue.generated.sql (the piece's book
 --   value it prices the ceiling with; name order puts it first). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §12 self-check.
 --
@@ -110,7 +110,7 @@
 --   version (a piece is the account's, not a bag's), so none releases its key: every decision is final. Key names: list
 --   market_list:piece:<piece>:<ask>; buy market_buy:<listing>:1:<max>:piece; cancel market_cancel:<listing> (unchanged).
 --
--- ── EXPLOIT SURFACE DELTA (ON THE PRE-EA SECURITY LIST: 13-security-list.md S-117) ──
+-- ── EXPLOIT SURFACE DELTA (ON THE PRE-EA SECURITY LIST: 13-security-list.md S-118) ──
 --   Three engine-only verbs (c_engine_allow link 27, derived) and no client RPC, no client grant, no policy. What crosses to another
 --   player and why each is bounded: THE PIECE (the seller's own, free, escrowed on its row under its lock; the buyer gets that row, never
 --   a copy); THE PRICE (the seller's ask for their own piece, inside the band the server reads from its catalogue under the lock; the buyer
@@ -149,7 +149,7 @@ begin
      or to_regclass('public.player_ledger') is null or to_regclass('public.hr_piece_value_hours') is null then
     raise exception 'PRECONDITION: the account market (2027-01-12), the pieces (1071), the give (1267) or the piece price (1072) is missing'; end if;
   if to_regprocedure('public.hr_piece_store_bid(text,integer,integer)') is null or to_regprocedure('public.hr_piece_book(text,integer,integer)') is null then
-    raise exception 'PRECONDITION: the piece price and book value (1269-market-pieces-piece-value-catalogue.generated.sql) first'; end if;
+    raise exception 'PRECONDITION: the piece price and book value (1270-market-pieces-piece-value-catalogue.generated.sql) first'; end if;
   if to_regprocedure('public.hr_purse_move(uuid,bigint,bigint)') is null or to_regprocedure('public.hr_purse_lock(uuid)') is null
      or to_regprocedure('public.hr_purse_of(uuid)') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null
      or to_regprocedure('public.hr_admitted(uuid)') is null or to_regprocedure('public.hr_flag_on(text)') is null
@@ -174,7 +174,7 @@ begin
   ) t(sig, pre, src) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(v_r.sig));
     if v_src is null then raise exception 'PIN: % is missing', v_r.sig; end if;
-    if md5(v_src) is distinct from v_r.pre and position('MARKET-PIECES (1269-market-pieces.sql)' in v_src) = 0 then
+    if md5(v_src) is distinct from v_r.pre and position('MARKET-PIECES (1271-market-pieces.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither %''s image (%) nor this file''s own (md5 %): another file moved it; re-derive and re-pin',
         v_r.sig, v_r.src, left(v_r.pre, 8), md5(v_src); end if;
   end loop;
@@ -199,7 +199,7 @@ create index if not exists market_piece_listings_price_idx   on public.market_pi
 create index if not exists market_piece_listings_account_idx on public.market_piece_listings (user_id, posted_at);
 create index if not exists market_piece_listings_expiry_idx  on public.market_piece_listings (expires_at);
 comment on table public.market_piece_listings is
-  '1269-market-pieces.sql: a single piece on the Weighhouse, a sell listing of count one that names the piece (13-market 2.3). The piece is held '
+  '1271-market-pieces.sql: a single piece on the Weighhouse, a sell listing of count one that names the piece (13-market 2.3). The piece is held '
   'on its own row (trait_pieces.escrow = ''market''). Written ONLY by hr_market_piece_list / hr_market_piece_buy / hr_market_cancel / '
   'hr_market_expire; no client role can read it.';
 
@@ -230,7 +230,7 @@ create index if not exists market_piece_sales_buyer_idx   on public.market_piece
 create index if not exists market_piece_sales_class_idx   on public.market_piece_sales (piece_slot, rarity, at desc);
 create index if not exists market_piece_sales_at_idx      on public.market_piece_sales (at);
 comment on table public.market_piece_sales is
-  '1269-market-pieces.sql: one row a piece sold on the Weighhouse, the piece''s class, the gross, the cut and the net, and the same-network '
+  '1271-market-pieces.sql: one row a piece sold on the Weighhouse, the piece''s class, the gross, the cut and the net, and the same-network '
   'flag. The ONLY place both accounts are named. Written ONLY by hr_market_piece_buy; pruned at 180 days (market_sales_prune). No client role.';
 
 do $mig$
@@ -250,7 +250,7 @@ end $mig$;
 create or replace function public.hr_market_piece_listing_immutable()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- MARKET-PIECES (1269-market-pieces.sql): the buy, the routing reads and the History trust every column but the expiry.
+  -- MARKET-PIECES (1271-market-pieces.sql): the buy, the routing reads and the History trust every column but the expiry.
   if new.id is distinct from old.id or new.piece_id is distinct from old.piece_id or new.user_id is distinct from old.user_id
      or new.slot is distinct from old.slot or new.piece_slot is distinct from old.piece_slot or new.rarity is distinct from old.rarity
      or new.ask is distinct from old.ask or new.fee is distinct from old.fee or new.posted_at is distinct from old.posted_at then
@@ -282,7 +282,7 @@ create or replace function public.hr_market_piece_band(p_rarity text, p_item_lev
 language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_top int; v_book bigint; v_min bigint; v_mult int;
 begin
-  -- MARKET-PIECES (1269-market-pieces.sql): the floor is what the store pays for this piece (hr_piece_store_bid, hr_piece_sell's own price),
+  -- MARKET-PIECES (1271-market-pieces.sql): the floor is what the store pays for this piece (hr_piece_store_bid, hr_piece_sell's own price),
   -- the ceiling the stacks' rule on the piece's book value: least(1e9, greatest(ceiling_min, ceiling_mult x V)), V = hr_piece_book
   -- (13-market 3.2). Both from the server's catalogue; null (not tradeable) where it prices none. The rank is the piece's highest Trait's.
   v_top := (select coalesce(max((t.value->>'rank')::int), 1) from jsonb_array_elements(coalesce(p_traits, '[]'::jsonb)) t);
@@ -315,7 +315,7 @@ declare
   v_out  jsonb;
   v_msg text; v_det text; v_sqlstate text;
 begin
-  -- MARKET-PIECES (1269-market-pieces.sql): one free Rare, Very Rare or Signature of the account goes on the Weighhouse at its owner's
+  -- MARKET-PIECES (1271-market-pieces.sql): one free Rare, Very Rare or Signature of the account goes on the Weighhouse at its owner's
   -- ask, held on its own row; the stacks' fee, caps, gates and journal.
   -- (0) THE IDENTITY SEAM (hr_market_buy's): the engine names its verified subject; any other caller is auth.uid() and nobody else.
   v_role := coalesce(nullif(current_setting('role', true), 'none'), session_user);
@@ -498,7 +498,7 @@ declare
   v_out   jsonb;
   v_msg text; v_det text; v_sqlstate text;
 begin
-  -- MARKET-PIECES (1269-market-pieces.sql): one listed piece of ANOTHER account, at the LOCKED listing's ask (p_max only refuses). The
+  -- MARKET-PIECES (1271-market-pieces.sql): one listed piece of ANOTHER account, at the LOCKED listing's ask (p_max only refuses). The
   -- piece's row moves to the buyer, unworn and free; the seller is paid now, less the cut; the stacks' caps, gates and journal.
   v_role := coalesce(nullif(current_setting('role', true), 'none'), session_user);
   if v_role = 'hr_engine' then
@@ -729,7 +729,7 @@ declare
   v_g jsonb; v_uid uuid; v_lim int := least(50, greatest(1, coalesce(p_limit, 50)));
   v_after_ask bigint; v_after_id uuid; v_rows jsonb; v_n int; v_next text;
 begin
-  -- MARKET-PIECES (1269-market-pieces.sql): the open piece listings, cheapest first (then by listing id), filtered by the piece's equip slot
+  -- MARKET-PIECES (1271-market-pieces.sql): the open piece listings, cheapest first (then by listing id), filtered by the piece's equip slot
   -- and rarity, a page at a time. Each row is the piece as a buyer needs it and nothing of its seller: no account, hero, name or piece id.
   v_g := public.hr_market_read_gate(p_user, p_slot, 'market_pieces');
   if v_g is not null then return v_g; end if;
@@ -895,7 +895,7 @@ begin
     end if;
     -- (b) THE PER-ACCOUNT CAPS, read under the Storage lock (every list of this account
     --     inserts under it), so four heroes listing at once see one count.
-    --     MARKET-PIECES (1269-market-pieces.sql): open listings are ONE count across the stacks and the pieces (both lists take this lock).
+    --     MARKET-PIECES (1271-market-pieces.sql): open listings are ONE count across the stacks and the pieces (both lists take this lock).
     select count(*) into v_open from (
       select 1 from public.market_listings where user_id = v_uid
       union all
@@ -1025,7 +1025,7 @@ declare
   v_owner uuid;
   v_ver  bigint;
   v_row  public.market_listings%rowtype;
-  v_piece boolean := false;                        -- MARKET-PIECES (1269-market-pieces.sql): a piece listing id
+  v_piece boolean := false;                        -- MARKET-PIECES (1271-market-pieces.sql): a piece listing id
   v_prow public.market_piece_listings%rowtype;
   v_p    public.trait_pieces%rowtype;
   v_prev jsonb; v_prev_intent text; v_prev_slot int;
@@ -1080,7 +1080,7 @@ begin
 
   -- ROUTING READ, unlocked (the owner column is immutable): fail fast and confirm the owner.
   select l.user_id into v_owner from public.market_listings l where l.id = p_listing_id;
-  -- MARKET-PIECES (1269-market-pieces.sql): a listing id the stacks do not hold may be a piece listing's; the same owner rule, the same answers.
+  -- MARKET-PIECES (1271-market-pieces.sql): a listing id the stacks do not hold may be a piece listing's; the same owner rule, the same answers.
   if v_owner is null then
     select l.user_id into v_owner from public.market_piece_listings l where l.id = p_listing_id;
     v_piece := v_owner is not null;
@@ -1116,7 +1116,7 @@ begin
 
   begin
     if v_piece then
-    -- MARKET-PIECES (1269-market-pieces.sql): THE PIECE BRANCH. The delete is the arbiter (a buy, the sweep or a racing cancel answers
+    -- MARKET-PIECES (1271-market-pieces.sql): THE PIECE BRANCH. The delete is the arbiter (a buy, the sweep or a racing cancel answers
     -- here with zero rows); the piece comes back FREE to the account's pieces, never to Storage. Lock order: the hero and the
     -- Storage lock above, the listing row (its delete), then the piece row, the buy's order.
     delete from public.market_piece_listings where id = p_listing_id and user_id = v_uid returning * into v_prow;
@@ -1190,7 +1190,7 @@ AS $function$
 declare
   v_lim int := greatest(1, least(200, coalesce(p_limit, 200)));
   v_c record; v_row public.market_listings%rowtype; v_n int := 0;
-  v_prow public.market_piece_listings%rowtype; v_p public.trait_pieces%rowtype;   -- MARKET-PIECES (1269-market-pieces.sql)
+  v_prow public.market_piece_listings%rowtype; v_p public.trait_pieces%rowtype;   -- MARKET-PIECES (1271-market-pieces.sql)
 begin
   for v_c in
     select q.id, q.user_id, q.why from (
@@ -1222,7 +1222,7 @@ begin
       raise warning 'hr_market_expire: listing % not returned this sweep (%: %)', v_c.id, sqlstate, sqlerrm;
     end;
   end loop;
-  -- MARKET-PIECES (1269-market-pieces.sql): the piece listings past their time, or whose rarity the catalogue no longer prices (the band
+  -- MARKET-PIECES (1271-market-pieces.sql): the piece listings past their time, or whose rarity the catalogue no longer prices (the band
   -- would answer no floor): each piece comes back FREE to its account. The listing row, then the piece row, each skip-locked: the sweep
   -- never waits on a buy or a cancel holding either, and the next run takes what this one passed over.
   for v_c in
@@ -1270,7 +1270,7 @@ CREATE OR REPLACE FUNCTION public.hr_market_mine(p_user uuid, p_slot integer)
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
 declare v_g jsonb; v_uid uuid; v_list jsonb; v_hist jsonb; v_day0 timestamptz := public.hr_utc_day_start(now()); v_today jsonb;
-  v_pieces jsonb;   -- MARKET-PIECES (1269-market-pieces.sql)
+  v_pieces jsonb;   -- MARKET-PIECES (1271-market-pieces.sql)
 begin
   v_g := public.hr_market_read_gate(p_user, p_slot, 'market_mine');
   if v_g is not null then return v_g; end if;
@@ -1285,7 +1285,7 @@ begin
                   order by l.posted_at desc), '[]'::jsonb)
     into v_list
     from (select * from public.market_listings where user_id = v_uid order by posted_at desc limit 100) l;
-  -- MARKET-PIECES (1269-market-pieces.sql): the account's own piece listings, beside the stacks, each with its piece (it is the account's
+  -- MARKET-PIECES (1271-market-pieces.sql): the account's own piece listings, beside the stacks, each with its piece (it is the account's
   -- own: its id is shown here and nowhere a buyer reads).
   select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'ask', l.ask, 'fee', l.fee, 'listed_by', l.slot,
                   'posted_at', l.posted_at, 'expires_at', l.expires_at,
@@ -1303,14 +1303,14 @@ begin
                   'each', coalesce(h.meta->'each', h.meta->'ask_each'), 'fee', h.meta->'fee', 'cut', h.meta->'cut',
                   'deliver', h.meta->'deliver', 'source', h.meta->'source', 'reason', h.meta->'reason',
                   'reserved', h.meta->'reserved',   -- MARKET-RESERVED (1091)
-                  'piece', h.meta->'piece') order by h.at desc), '[]'::jsonb)   -- MARKET-PIECES (1269-market-pieces.sql): the piece a row moved, or null
+                  'piece', h.meta->'piece') order by h.at desc), '[]'::jsonb)   -- MARKET-PIECES (1271-market-pieces.sql): the piece a row moved, or null
     into v_hist
     from (select at, slot, intent, item_id, qty, gold, meta from public.player_ledger
            where user_id = v_uid and kind = 'trade' and at >= now() - interval '30 days' and intent like 'market\_%'
            order by at desc limit 200) h;
   select jsonb_build_object(
            'open', (select count(*) from public.market_listings where user_id = v_uid)
-                   + (select count(*) from public.market_piece_listings where user_id = v_uid),   -- MARKET-PIECES (1269-market-pieces.sql)
+                   + (select count(*) from public.market_piece_listings where user_id = v_uid),   -- MARKET-PIECES (1271-market-pieces.sql)
            'listed', (select count(*) from public.player_ledger where user_id = v_uid and gold <> 0 and at >= v_day0
                         and kind = 'trade' and intent like 'market\_list:%'),
            'spent', (select coalesce(sum(-gold), 0) from public.player_ledger where user_id = v_uid and gold <> 0 and at >= v_day0
@@ -1335,7 +1335,7 @@ begin
   delete from public.market_sales
    where at < now() - greatest(interval '31 days', coalesce(p_older, interval '180 days'));
   get diagnostics v_n = row_count;
-  -- MARKET-PIECES (1269-market-pieces.sql): the piece receipts on the same days (the cron hr-market-sales-prune).
+  -- MARKET-PIECES (1271-market-pieces.sql): the piece receipts on the same days (the cron hr-market-sales-prune).
   delete from public.market_piece_sales
    where at < now() - greatest(interval '31 days', coalesce(p_older, interval '180 days'));
   get diagnostics v_m = row_count;
@@ -1416,9 +1416,9 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
-    -- ── ADDED 2026-12-15 — MARKET-PIECES (1269-market-pieces.sql) ────────
+    -- ── ADDED 2026-12-15 — MARKET-PIECES (1271-market-pieces.sql) ────────
     -- At the HEAD, an INSERTION: it removes nothing, so link 27's declared
-    -- removals are EMPTY. Each claim re-derived (S-117):
+    -- removals are EMPTY. Each claim re-derived (S-118):
     --
     -- SELF-VALIDATING: the caller names a slot, a key, a PIECE id and an ASK.
     -- The piece must be a free Rare, Very Rare or Signature row of the caller's

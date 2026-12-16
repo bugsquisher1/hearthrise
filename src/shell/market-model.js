@@ -221,7 +221,7 @@ export function listingWords(l, now) {
   return l.for ? t('shop.offer_listing', { name: l.for, rest }) : rest;
 }
 
-/* A single piece's History line (1269-market-pieces.sql): its name and Traits, its one price, back to the account's Rares. */
+/* A single piece's History line (1271-market-pieces.sql): its name and Traits, its one price, back to the account's Rares. */
 function pieceHistory(h) {
   const tr = traitWords(h.piece);
   const name = pieceTitle(h.piece) + (tr ? ' · ' + tr : '');

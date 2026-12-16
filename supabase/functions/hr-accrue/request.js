@@ -150,7 +150,7 @@ export const VERBS = Object.freeze(
        verbs stay separate for the dispatch-table reason — a body field that changes WHAT the verb
        does is a typo away from a different intent. */
     'market_list', 'market_cancel', 'market_buy', 'market_browse', 'market_item', 'market_mine',
-    /* SINGLE PIECES ON THE WEIGHHOUSE (lane/market-pieces; 1269-market-pieces.sql). A piece is one server row, so its list,
+    /* SINGLE PIECES ON THE WEIGHHOUSE (lane/market-pieces; 1271-market-pieces.sql). A piece is one server row, so its list,
        buy and browse are their own verbs over their own `market` fields (piece, ask, max, slot, rarity); cancel and mine
        are the six's. */
     'market_piece_list', 'market_piece_buy', 'market_pieces',
@@ -266,7 +266,7 @@ export const INTENT_KEYS = Object.freeze(
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
 export const MARKET_KEYS = Object.freeze(
   ['source', 'deliver', 'item', 'qty', 'ask_each', 'max_each', 'listing', 'items', 'after', 'limit',
-    /* the piece verbs' (1269-market-pieces.sql) */
+    /* the piece verbs' (1271-market-pieces.sql) */
     'piece', 'ask', 'max', 'slot', 'rarity'],
 );
 /** The rarities a piece listing has (market_piece_listings.rarity's CHECK). */

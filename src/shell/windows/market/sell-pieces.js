@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/market/sell-pieces.js — SELL A RARE: ONE PIECE OF THE ACCOUNT, PRICED IN THE OPEN (lane/market-pieces-client, 2026-12-15;
-// 13-market.md 2.3, 1269-market-pieces.sql).
+// 13-market.md 2.3, 1271-market-pieces.sql).
 //
 // Sell's third source, Rares: the account's free Rare, Very Rare and Signature pieces (the server's `pieces` section, the bag's Rares strip),
 // each one listing of one. A worn or listed piece is not offered; the line over the list counts them. The sheet beside it is the stacks'

@@ -318,7 +318,7 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   market_browse: ['market'],
   market_item: ['market'],
   market_mine: [],
-  /* single pieces (1269-market-pieces.sql; hr-accrue market.js): a Rare listed, bought and browsed as itself, the market window's
+  /* single pieces (1271-market-pieces.sql; hr-accrue market.js): a Rare listed, bought and browsed as itself, the market window's
      Sell (Rares) and Browse (Rares) through market-intents.js */
   market_piece_list: ['market'],
   market_piece_buy: ['market'],
@@ -343,7 +343,7 @@ export const CLIENT_MARKET_FIELDS = Object.freeze({
 /* THE ONE PRICE A CLIENT MAY SEND: the seller's own ask for their own goods. hr_market_list bounds it between
    the shop's bid and the ceiling; the buyer is charged the server’s listing row, and market_buy carries no
    ask (its max_each can only refuse). Any other value-named subfield is IS-5 red. A single piece's list
-   (1269-market-pieces.sql) is the same price for one piece, bounded by the piece's band; its buy's `max` only refuses. */
+   (1271-market-pieces.sql) is the same price for one piece, bounded by the piece's band; its buy's `max` only refuses. */
 export const CLIENT_PRICE_DECLARATIONS = Object.freeze({ market_list: ['ask_each'], market_piece_list: ['ask'] });
 const EDGE = 'src/session/edge-intents.js';
 const VALUE_FIELD = /price|gold|cost|total|amount|ask/i;

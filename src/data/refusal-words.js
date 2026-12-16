@@ -35,7 +35,7 @@ const MARKET_WORDS = Object.freeze({
   not_yours: 'Another player\'s listing',
 });
 
-/* A single piece on the Weighhouse (1269-market-pieces.sql): the stacks' words, and the piece verbs' own. A piece's numbers are
+/* A single piece on the Weighhouse (1271-market-pieces.sql): the stacks' words, and the piece verbs' own. A piece's numbers are
    src/shell/market-words.js's. */
 const PIECE_MARKET_WORDS = Object.freeze({
   ...MARKET_WORDS,

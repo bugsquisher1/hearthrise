@@ -11,7 +11,7 @@
 //   hr_piece_store_bid(rarity, item_level, top_rank)   internal: the twin of piece-value.js pieceStoreBid, pinned in the self-check at
 //                          every rarity x every rank x item Levels across the wage's range against the JS
 //   hr_piece_book(rarity, item_level, top_rank)        internal: the twin of piece-value.js pieceValue (V, the piece's book value), pinned
-//                          at the same points. The Weighhouse's piece ceiling reads it (1269-market-pieces.sql: max(ceiling_min,
+//                          at the same points. The Weighhouse's piece ceiling reads it (1271-market-pieces.sql: max(ceiling_min,
 //                          ceiling_mult x V), the stacks' rule on a piece's book; lane/market-pieces 2026-12-15)
 //
 // THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; new rows are a new sequence file (OUT_NAME).
@@ -35,7 +35,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    every row 1072 holds is what this writes: no new file.
    lane/market-pieces (2026-12-15): the piece's book value V joins the twin (hr_piece_book, the market's ceiling), a new function, so a new
    file. The rows are 1072's, re-issued whole. */
-export const OUT_NAME = '1269-market-pieces-piece-value-catalogue.generated.sql';
+export const OUT_NAME = '1270-market-pieces-piece-value-catalogue.generated.sql';
 /* hr_piece_store_bid's first home, named inside its body: the store's price is the same text it has been since 1072, so the money body this
    file re-issues stays byte-identical (live-hash-drift reads no move) */
 const BID_HOME = '1072-piece-verbs-catalogue.generated.sql';
@@ -117,14 +117,14 @@ export function buildSql(r) {
 -- sell_day ${r.sellDay}), hr_piece_value_hours (${r.hours.length} rarities), rewritten whole; hr_piece_store_bid(rarity, item_level, top_rank), internal
 -- (no client grant), the twin of piece-value.js pieceStoreBid, the piece's own floor share (12-targets 8.7), and hr_piece_book(rarity,
 -- item_level, top_rank), internal, the twin of piece-value.js pieceValue (V, the book value the Weighhouse's piece ceiling reads,
--- 1269-market-pieces.sql), both pinned at ${r.pins.length} points (§3).
--- ORDER: the sequence in its name, before its readers (1072-piece-verbs.sql's sale, 1269-market-pieces.sql's market). Idempotent: the
+-- 1271-market-pieces.sql), both pinned at ${r.pins.length} points (§3).
+-- ORDER: the sequence in its name, before its readers (1072-piece-verbs.sql's sale, 1271-market-pieces.sql's market). Idempotent: the
 -- tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is byte-identical. hr_piece_store_bid's
 -- text is 1072's (its comment names that first home). No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
--- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price of S-26 (a sale that mints gold) and of S-117 (the market's
+-- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price of S-26 (a sale that mints gold) and of S-118 (the market's
 -- piece band).
--- REVERSIBLE: drop hr_piece_book (after 1269-market-pieces.sql's readers are gone); the rest is 1072's.
+-- REVERSIBLE: drop hr_piece_book (after 1271-market-pieces.sql's readers are gone); the rest is 1072's.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

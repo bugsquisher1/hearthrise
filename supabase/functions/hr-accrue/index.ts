@@ -620,7 +620,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
       const out = await runMarketMine({ exec, user, slot });
       return await reply(out.body, out.status);
     }
-    /* SINGLE PIECES (lane/market-pieces; 1269-market-pieces.sql): the same literal hand-over, the `market` object only. */
+    /* SINGLE PIECES (lane/market-pieces; 1271-market-pieces.sql): the same literal hand-over, the `market` object only. */
     if (intent.verb === 'market_piece_list') {
       const out = await runMarketPieceList({ exec, user, slot, intentId: intent.intentId, market: intent.market });
       return await reply(out.body, out.status);

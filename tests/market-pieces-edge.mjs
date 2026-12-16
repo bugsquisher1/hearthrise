@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/market-pieces-edge.mjs — A SINGLE PIECE ON THE WEIGHHOUSE THROUGH THE EDGE (hr-accrue market.js + 1269-market-pieces.sql,
+// tests/market-pieces-edge.mjs — A SINGLE PIECE ON THE WEIGHHOUSE THROUGH THE EDGE (hr-accrue market.js + 1271-market-pieces.sql,
 // lane/market-pieces, backend-architect, 2026-12-15; the transport half of tests/market-pieces-db.mjs).
 //
 //   node tests/market-pieces-edge.mjs            the guard
@@ -21,7 +21,7 @@
 //   PE-5 index.ts dispatches the three verbs with a literal argument list (no spread of the intent).
 //
 // mutant-anchors: supabase/functions/hr-accrue/market.js supabase/functions/hr-accrue/request.js supabase/functions/hr-accrue/index.ts
-// ci-step: db-replay-14 | Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1269)
+// ci-step: db-replay-14 | Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1271)
 // ci-run: node tests/market-pieces-edge.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
 import { readFile, writeFile, mkdtemp, cp } from 'node:fs/promises';
@@ -33,7 +33,7 @@ import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { plantEdgeDir } from './_fuel-runs.mjs';
 import { UID, fixture, jsBand, cutOf } from './market-pieces-db.mjs';
 
-const MIG = 'supabase/migrations/1269-market-pieces.sql';
+const MIG = 'supabase/migrations/1271-market-pieces.sql';
 const idem = () => crypto.randomUUID();
 const short = (v) => JSON.stringify(v).slice(0, 220);
 

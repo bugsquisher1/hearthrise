@@ -9,7 +9,7 @@
 //   marketBrowse(cs, { items, after, limit })                          a read: items for sale, or the named ones
 //   marketItem(cs, item)                                               a read: one item's asks, line and last sales
 //   marketMine(cs)                                                     a read: own listings, history, today's caps
-// A Rare, Very Rare or Signature is ONE server row, listed and bought as itself (1269-market-pieces.sql):
+// A Rare, Very Rare or Signature is ONE server row, listed and bought as itself (1271-market-pieces.sql):
 //   marketPieceList(account, cs, { piece, ask, key })                  one free piece of the account at the seller's ask
 //   marketPieceBuy(account, cs, { listing, max, key })                 one piece listing; `max` the ask shown (it can only refuse)
 //   marketPieces(cs, { slot, rarity, after, limit })                   a read: the open piece listings, cheapest first, a page

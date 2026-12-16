@@ -145,7 +145,7 @@ declare
     /* who may be given each Rare and the gives made (1267-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
        their finders, so they go in the same TRUNCATE */
     'trait_piece_seats', 'trait_piece_gifts',
-    /* a piece on the Weighhouse and its receipts (1269-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
+    /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */
     'market_piece_listings', 'market_piece_sales',

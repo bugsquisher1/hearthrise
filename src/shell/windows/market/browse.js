@@ -387,7 +387,7 @@ export function actBrowse(o, action, ev, el) {
 /** Take one listing back: its own key until a definite answer. Shared with My listings. */
 export async function cancelListing(o, listing) {
   const { ctx, cs, sc, repaint } = o;
-  /* a single piece goes back to the account's Rares, named as its listing named it (1269-market-pieces.sql: cancelled.to 'pieces') */
+  /* a single piece goes back to the account's Rares, named as its listing named it (1271-market-pieces.sql: cancelled.to 'pieces') */
   const piece = ((sc.mine && sc.mine.pieces.find((x) => x.id === listing)) || (sc.rares.rows || []).find((x) => x.id === listing) || {}).piece || null;
   sc.pending = true;
   sc.msg = 'Taking it back…';

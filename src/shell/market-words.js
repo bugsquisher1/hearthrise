@@ -39,7 +39,7 @@ export function keptWords(kept) {
 /* the market's engine verbs and the Trade tab's two writes (src/session/offer-intents.js names them on a refusal) */
 const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'market_browse', 'market_item', 'market_mine', 'offer_send', 'offer_decline',
   'market_piece_list', 'market_piece_buy', 'market_pieces']);
-/* a single piece is one, so its numbers are the price, never a price each (1269-market-pieces.sql) */
+/* a single piece is one, so its numbers are the price, never a price each (1271-market-pieces.sql) */
 const each = (r) => (r && r.verb === 'market_piece_list' ? '' : ' each');
 
 /** Who the Weighhouse trades with, in the server's numbers: a refusal's, or the rules row's in the window. */

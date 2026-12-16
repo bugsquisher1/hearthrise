@@ -5,6 +5,16 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.13 — 2026-12-16 (Any Weapon)
+
+**Five new looks for every weapon.** The Wardrobe adds Barrow King, Bellfounder, Pyre-Sworn, Mosslight Stalker and Frost Reaver. Each one is drawn for every weapon, so any Premium hero can wear it, and each takes your hero's dyes.
+
+**A clearer Wardrobe.** Looks your hero's weapon can't wear now sit on their own shelf, Other weapons. The look you have on says Wearing, with a Take off button beside it.
+
+**Upgrades that tie.** When two or more weapons are equally good upgrades, the game now says there is an upgrade and lets you pick one. It used to say there was no clear upgrade.
+
+**Clearer returns.** The return card has a Compare row for pieces that are as good as what you wear. The away card now counts the hero you were watching when you left.
+
 ## v0.3.12 — 2026-12-15 (Hand Over)
 
 **Give a Rare to a friend.** A Rare or Very Rare can go to a friend's hero who was in the hunt when it dropped. Each piece can be given once, within 48 hours, and only if it hasn't been carried over onto another piece since. You can receive three a day.

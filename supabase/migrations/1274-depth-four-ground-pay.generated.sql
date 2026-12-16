@@ -16,7 +16,7 @@
 --                                                      the Level XP and the gold before supplies an hour a head, two figures, null on a
 --                                                      bar of its own nobody could be sure of. null with no hero or no ground
 --   hr_gold_estimate(hunt, risk, level)                DROPPED (1060's; nothing reads it)
--- READERS: the client's src/session/gold-estimate-sections.js (the Hunts window, Next ground, Needs you, the coach). Nothing that moves value.
+-- READERS: the client's src/session/gold-estimate-sections.js (the Hunts window, Next ground, Needs you, the coach), and hr_keep_going_ground (1219), which picks the next ground of a hunt with Keep going on. Nothing that moves value.
 -- ORDER: its sequence name (1119 first, this forward file after 1189 and every Cellar lever), after 1060-gold-estimate-catalogue.generated.sql (the section it restates), 1061 (floor_step, hr_danger_hours_for), 1105 and
 -- 1117-boss-room-risk.sql (hr_danger_freeze's start rule, executed here). Idempotent: functions restated, a second apply is byte-identical. No begin/commit.
 -- EDGE: none. CLIENT: rides this release; before it applies the section has no `xp`, so the window draws no line and recommends nothing.

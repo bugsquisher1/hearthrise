@@ -1143,6 +1143,11 @@
         "bytes": 3844515,
         "on": "2026-12-15",
         "why": "fix2's JSDoc typedef for Trait movesTo in src/data/traits.js (types only, the engine reads the data file)"
+      },
+      {
+        "bytes": 3849521,
+        "on": "2026-12-16",
+        "why": "hr-accrue: ten grounds' bands carry the depth four's middle, top and fades (src/data/danger.js; 12-targets 35, lane/v0313-depth)"
       }
     ]
   }

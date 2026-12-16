@@ -272,7 +272,7 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
 ok(B.refHeldOf('nowhere') === null, 'BD-8 a ground off the scale has a reference hold');
 
 /* BD-9 */
-const ARRIVE_MAX = 6; /* the brief's "about 6"; 12-targets 3.1 wants a company that topped the last ground at depth 1 to 3, read in own steps */
+const ARRIVE_MAX = 5; /* the brief's "about 6", cut to 5 with the depth four (S-119 C-3: at 6 a Muster floor of 450 passed); 12-targets 3.1 wants a company that topped the last ground at depth 1 to 3, read in own steps */
 const PINS = JSON.parse(readFileSync(join(ROOT, 'tests', 'danger-band-pins.json'), 'utf8')).grounds;
 const report = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 const heldIn = (rel, cell = 'base:steady') => { const r = report(rel); const c = r.cells[cell]; return c && c.held ? c.held.mean : NaN; };

@@ -293,7 +293,9 @@ export const DANGER_GROUNDS = Object.freeze({
      must still read Wickstead within TIE_PM of the Sewer, so the road takes it on to the Glade, tests/hunt-floor-warning.mjs G8 QA pass 12);
      at 47 / 32 / 47 the table read 1.08, 1.08 and 1.10 (tests/ground-advice.mjs GA-STEP holds 1.10) */
   wickstead: ground({ refStep: 120, floorStep: 70, topStep: 190, refKillsHead: 115, refHeld: 125, coinPm: 22600, fadeSteps: 36, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 50, floorStep: 30, topStep: 85, refKillsHead: 100, refHeld: 55, coinPm: 7500, fadeSteps: 55, topLevel: 19, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
+  /* refKillsHead 105 by hand, not the measured 100 (lane/depth-recut, 2026-12-15; 12-targets 35): from its held start the tank four at Level 12 holds 66,
+     over its band cell's 55, and level-curve C7 read 1.20x the hours table (band 1.2; seeds 1.20 / 1.24 / 1.16); at 105, 1.14x. The band is as cut */
+  millrace_sewer: ground({ refStep: 50, floorStep: 30, topStep: 85, refKillsHead: 105, refHeld: 55, coinPm: 7500, fadeSteps: 55, topLevel: 19, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;

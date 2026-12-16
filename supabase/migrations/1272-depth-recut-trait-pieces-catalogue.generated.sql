@@ -172,7 +172,7 @@ insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_ra
   ('krells_hold', 3, 80, 622607, 23348),
   ('meadowbrook_thicket', 1, 0, 531611, 19936),
   ('mill_cellar', 1, 0, 184292, 6911),
-  ('millrace_sewer', 1, 0, 531611, 19936),
+  ('millrace_sewer', 1, 0, 506296, 18987),
   ('mosslight_glade', 1, 20, 509406, 19103),
   ('muster_barrows', 2, 60, 509406, 19103),
   ('pyre_field', 2, 80, 487258, 18273),

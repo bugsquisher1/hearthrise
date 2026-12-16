@@ -701,34 +701,34 @@ export const MONSTERS = {
   drain_rat: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'swarm',
     hp: 45, atk: 6, aim: 11, evasion: 10, def: 0, xp: 78, gp: [6, 17], formula: true, speed: 3400,
-    drops: [{ id: 'rat_tail', everyHours: 0.02993, ch: 1, band: 'common' }, { id: 'bones', everyHours: 0.07685, ch: 0.416, band: 'common' }, { id: 'rat_incisor', everyHours: 0.3366, ch: 0.0951, band: 'uncommon' },
-      { id: 'bronze_platelegs', everyHours: 0.8989, ch: 0.0356, band: 'scarce' }, { id: 'leather_pants', everyHours: 0.8989, ch: 0.0356, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 0.8989, ch: 0.0356, band: 'scarce' }] },
+    drops: [{ id: 'rat_tail', everyHours: 0.02993, ch: 1, band: 'common' }, { id: 'bones', everyHours: 0.07685, ch: 0.397, band: 'common' }, { id: 'rat_incisor', everyHours: 0.3366, ch: 0.0905, band: 'uncommon' },
+      { id: 'bronze_platelegs', everyHours: 0.8989, ch: 0.0339, band: 'scarce' }, { id: 'leather_pants', everyHours: 0.8989, ch: 0.0339, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 0.8989, ch: 0.0339, band: 'scarce' }] },
   sump_slime: { name: 'Sump Slime', icon: '🟢', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): the sump shrugs off half of every element. */
     elements: { ember: 50, frost: 50, poison: 50 },
     role: 'brute',
     hp: 56, atk: 6, aim: 9, evasion: 15, def: 2, xp: 107, gp: [7, 22], formula: true, speed: 2400,
-    drops: [{ id: 'slime_gel', everyHours: 0.05263, ch: 1, band: 'common' }, { id: 'lamp_jelly', everyHours: 0.143, ch: 0.42, band: 'common' }, { id: 'sump_membrane', everyHours: 0.625, ch: 0.096, band: 'uncommon' },
-      { id: 'bronze_platebody', everyHours: 1, ch: 0.06, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.06, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.06, band: 'scarce' }] },
+    drops: [{ id: 'slime_gel', everyHours: 0.05263, ch: 1, band: 'common' }, { id: 'lamp_jelly', everyHours: 0.143, ch: 0.4, band: 'common' }, { id: 'sump_membrane', everyHours: 0.625, ch: 0.0914, band: 'uncommon' },
+      { id: 'bronze_platebody', everyHours: 1, ch: 0.0571, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.0571, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.0571, band: 'scarce' }] },
   culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'stalker',
     hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400,
-    drops: [{ id: 'bat_wing', everyHours: 0.04998, ch: 0.8, band: 'common' }, { id: 'bones', everyHours: 0.07004, ch: 0.571, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0914, band: 'uncommon' },
-      { id: 'bronze_helm', everyHours: 0.8747, ch: 0.0457, band: 'scarce' }, { id: 'leather_helmet', everyHours: 0.8747, ch: 0.0457, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 0.8747, ch: 0.0457, band: 'scarce' }] },
+    drops: [{ id: 'bat_wing', everyHours: 0.04998, ch: 0.762, band: 'common' }, { id: 'bones', everyHours: 0.07004, ch: 0.544, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0871, band: 'uncommon' },
+      { id: 'bronze_helm', everyHours: 0.8747, ch: 0.0436, band: 'scarce' }, { id: 'leather_helmet', everyHours: 0.8747, ch: 0.0436, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 0.8747, ch: 0.0436, band: 'scarce' }] },
   cistern_spider: { name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): venomous, so poison is only a quarter off, not the vermin half. */
     elements: { frost: -15, poison: 25 },
     role: 'brute',
     hp: 120, atk: 7, aim: 15, evasion: 20, def: 6, xp: 317, gp: [16, 46], formula: true, speed: 3600,
-    drops: [{ id: 'silk_thread', everyHours: 0.2919, ch: 0.411, band: 'common' }, { id: 'dry_husk', everyHours: 0.1752, ch: 0.685, band: 'common' }, { id: 'cistern_venom_gland', everyHours: 0.875, ch: 0.137, band: 'uncommon' }] },
+    drops: [{ id: 'silk_thread', everyHours: 0.2919, ch: 0.392, band: 'common' }, { id: 'dry_husk', everyHours: 0.1752, ch: 0.652, band: 'common' }, { id: 'cistern_venom_gland', everyHours: 0.875, ch: 0.131, band: 'uncommon' }] },
   kobold_tosher: { name: 'Sewer Kobold', icon: '🦎', tier: 1, level: 13, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'shooter',
     hp: 70, atk: 7, aim: 13, evasion: 12, def: 1, xp: 135, gp: [9, 27], formula: true, speed: 3200,
     /* its spell: a fistful of outfall muck thrown at its target's tile, which a ranged hero steps off (lane/d-spell-tuning) */
     spells: ['muck_fling'],
     /* junk: the Bone Chips it sifts out of the outfalls (the reachable source of Iron Fitting's chips, and a Hearth fuel) */
-    drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'bone_chips', everyHours: 0.1, ch: 0.6, band: 'common' }, { id: 'kobold_scale', everyHours: 0.625, ch: 0.096, band: 'uncommon' },
-      { id: 'bronze_boots', everyHours: 1, ch: 0.06, band: 'scarce' }, { id: 'leather_boots', everyHours: 1, ch: 0.06, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 1, ch: 0.06, band: 'scarce' }] },
+    drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'bone_chips', everyHours: 0.1, ch: 0.571, band: 'common' }, { id: 'kobold_scale', everyHours: 0.625, ch: 0.0914, band: 'uncommon' },
+      { id: 'bronze_boots', everyHours: 1, ch: 0.0571, band: 'scarce' }, { id: 'leather_boots', everyHours: 1, ch: 0.0571, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 1, ch: 0.0571, band: 'scarce' }] },
   rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, boss: true,
     /* one override (element): fire glances off the knot; frost is the exam's answer. */
     elements: { ember: 25, frost: -15, poison: 50 },
@@ -736,7 +736,7 @@ export const MONSTERS = {
     hp: 612, atk: 6, aim: 25, evasion: 22, def: 8, xp: 1844, gp: [79, 239], formula: true, speed: 2800,
     /* his spells (monster-spells.js): the Tail Lash his tank stands in, and the Squeal the whole party takes */
     spells: ['tail_lash', 'squeal'],
-    drops: [{ id: 'rat_tail', ch: 1, band: 'common' }, { id: 'bones', ch: 1, band: 'common' }, { id: 'knotted_tails', everyHours: 2.67, ch: 0.18, band: 'uncommon' }, { id: 'crown_shard', everyHours: 28.6, ch: 0.0168, band: 'rare' }, { id: 'kingsgrate', everyHours: 25, ch: 0.0192, band: 'rare' }, { id: 'rat_kings_knot', everyHours: 28.6, ch: 0.0168, band: 'rare' }, { id: 'rat_kings_crown', everyHours: 270, ch: 0.00178, band: 'trophy' }] },
+    drops: [{ id: 'rat_tail', ch: 1, band: 'common' }, { id: 'bones', ch: 1, band: 'common' }, { id: 'knotted_tails', everyHours: 2.67, ch: 0.171, band: 'uncommon' }, { id: 'crown_shard', everyHours: 28.6, ch: 0.016, band: 'rare' }, { id: 'kingsgrate', everyHours: 25, ch: 0.0183, band: 'rare' }, { id: 'rat_kings_knot', everyHours: 28.6, ch: 0.016, band: 'rare' }, { id: 'rat_kings_crown', everyHours: 270, ch: 0.00169, band: 'trophy' }] },
 
   /* ══ Meadowbrook Thicket: the gray wolves (one family, five roles; a solo ground).
      Names, roles and economy: the src/data/hunt-grounds.js header. THE LOOT BANDS' SAMPLE (designer 2026-10-23): one

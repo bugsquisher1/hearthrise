@@ -392,7 +392,7 @@
    "refStep": 50,
    "floorStep": 30,
    "topStep": 85,
-   "refKillsHead": 100,
+   "refKillsHead": 105,
    "refHeld": 55,
    "coinPm": 7500,
    "company": [
@@ -414,7 +414,8 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-top.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-floor.json"
    ],
-   "coinEvidence": "tools/balance-program/redesign/grounds/millrace_sewer-coin.json"
+   "coinEvidence": "tools/balance-program/redesign/grounds/millrace_sewer-coin.json",
+   "hand": "lane/depth-recut 2026-12-15 (12-targets 35): the band (floor, ref, top, refHeld) and coinPm cut on the tank four as measured; refKillsHead 105, not the measured 100: level-curve C7 read the tank four at Level 12, from its held start, 1.20x the hours table (band 1.2), 1.14x at 105"
   },
   "wyvern_roost": {
    "refStep": 120,

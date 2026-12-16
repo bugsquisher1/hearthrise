@@ -13,7 +13,10 @@ export const SHOP_TEXT = Object.freeze({
   wd_tab: 'Wardrobe',
   wd_place: 'Place looks',
   wd_show: 'Showpieces',
-  wd_worn: 'Worn',
+  wd_other: 'Other weapons',
+  wd_for: 'For: {weapon} heroes',
+  wd_for_only: '{weapon} heroes only',
+  wd_worn: 'Wearing',
   wd_premium: 'Premium',
   wd_kept: 'Kept',
   wd_needs_premium: 'Needs Premium',
@@ -32,6 +35,7 @@ export const SHOP_TEXT = Object.freeze({
   wd_preview: 'Look preview',
   wd_saving: 'Saving…',
   wd_saved: 'Saved.',
+  wd_take_off: 'Take off',
   wd_keeping: 'Keeping…',
   /* a Works gift the server had already taken, asked about again (its totals are not kept) */
   works_gave: 'Gave {gold}',
@@ -92,12 +96,13 @@ export const SHOP_TEXT = Object.freeze({
   sell_junk: 'Sell all junk',
   sell_junk_for: 'Sell all junk for {total}',
   junk_keeps_it: 'Kept by Sell all junk',
-  /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. An armor weight
-     picked at Tamsin's settles a tie between weights, so only that tie says so (a Keen ring against a Surge ring is not one). */
   /* A perk a piece adds that its name does not say (a jewelry row's name says its own). */
   upgrade_adds_perk: 'adds {perk}',
+  /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. Pieces that
+     each beat what the slot wears are an upgrade the player picks (v0.3.12 playthrough: a Level 40 hero in the Practice Sword read "No clear
+     upgrade" over a Steel Sword and a True Steel Sword); only a trade with the worn piece (a bane or a resistance it would lose) is no clear upgrade. */
+  upgrade_pick: 'Upgrade, pick one on the doll: {ties}',
   upgrade_tie: 'No clear upgrade: {ties}',
-  upgrade_tie_weights: 'No clear upgrade: {ties}',
   /* One tie's words when a plain stronger weapon in the bag would lose the worn one's bane (designer 2026-11-11): `more` is item.bane_more's line, the tooltip's. */
   upgrade_tie_bane: '{plain} hits harder, {bane} does {more}',
   /* The same for a worn piece's resistance (src/shell/upgrade-plan.js, lane/a-next-steps): a plain piece that adds a number would lose it where a monster in range

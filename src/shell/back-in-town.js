@@ -7,6 +7,9 @@
 // summary (windows/hunt-summary.js) shows these steps under the hunt's numbers,
 // each ONE press with its real count and value, in the order a player does them:
 //   equip     what Equip upgrades would put on (upgrade-plan.js): ONE `equip`
+//   side      THE SIDEGRADES IN THE BAG (loot-for.js sidegradesOf; live playthrough v0.3.12: the card read all Done while "Sidegrade for X" sat in
+//             the bag): a cut that trades with the worn piece, the player's call, so like the Choose row its press opens the bag and it is never
+//             the gold press; it leaves when the server's bag, worn set or lock no longer holds the choice
 //   sell      every stack the LOOT PLAN marks Sell (Dispatch loot's own rule) AND the junk no plan
 //             holds (balance program L03, 2026-11-20: "Sell junk for N gp" on the end card; the
 //             junk is the Shop's own "Sell all junk" set, bag-model.js lootToSell, never a second
@@ -39,7 +42,7 @@
 import { sellPlan, sellQty, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
 import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
-import { spareOf } from './loot-for.js';
+import { spareOf, sidegradesOf } from './loot-for.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -101,7 +104,8 @@ function crewOf(cs) {
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
- *           spare?: {lines:{item:string,qty:number}[]}|null }} o
+ *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
+ *        side: the bag's sidegrades for this hero (loot-for.js sidegradesOf), each with its trade;
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
  *        card, each with its title as it was pressed (a done row keeps saying what it did: "Sell 17 stacks for 5,407 gp · Done"); buy: next-buy.js nextBuy's answer;
@@ -137,6 +141,14 @@ export function townSteps(o) {
     out.push({ id: 'choose', count: ties.length, done: false, title: t('summary.choose_n', { count: ties.length }),
       words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
       verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
+  }
+  /* side: the bag's sidegrades, like Choose: opens the bag, never the gold press (spliced in after it is picked) */
+  const side = (o && Array.isArray(o.side) ? o.side : []).filter((x) => x && x.id);
+  const sideAt = out.length;
+  let sideRow = null;
+  if (side.length) {
+    sideRow = { id: 'side', count: side.length, done: false, title: t('summary.side_n', { count: side.length }),
+      words: side.slice(0, 2).map((x) => x.words).join(' · '), verb: t('summary.choose'), icon: side[0].id, place: { kind: 'bag' } };
   }
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the
      House's next step names, `needs`), at the shop's bids (a stack with no bid is not sold: nothing could show what it brings), one sale's worth
@@ -224,6 +236,7 @@ export function townSteps(o) {
   const buy = o && o.buy;
   if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
   const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
+  if (sideRow) out.splice(sideAt, 0, sideRow);
   /* A GROUND OUTGROWN (`outgrown`: the hunt ended at its endsAtLevel, src/data/hunt-grounds.js) has no Hunt again (the server refuses it), so
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */
@@ -241,8 +254,9 @@ export function townStepsOf(cs, did, sold, card) {
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
+  const tied = new Set(((plan && plan.choices) || []).flatMap((c) => c.ids || []));
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, side: sidegradesOf(cs, bag || [], rules, tied), blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 

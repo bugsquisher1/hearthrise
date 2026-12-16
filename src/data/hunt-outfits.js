@@ -42,6 +42,12 @@ export const OUTFITS = Object.freeze({
   barrow_graveknight: 'outfit_barrow_graveknight',
   slake_corsair: 'outfit_slake_corsair',
   hearth_flamewarden: 'outfit_hearth_flamewarden',
+  /* the five all-weapon looks (2026-12-15): the sprite here is the sword-and-shield version; the others are OUTFIT_VERSIONS'; hero sets `wardrobe5`..`wardrobe9` */
+  barrow_king: 'outfit_barrow_king',
+  bellfounder: 'outfit_bellfounder',
+  pyre_sworn: 'outfit_pyre_sworn',
+  mosslight_stalker: 'outfit_mosslight_stalker',
+  frost_reaver: 'outfit_frost_reaver',
 });
 
 /* role (src/data/hunt-roles.js) → the outfit it wears when the server names none. */
@@ -58,10 +64,12 @@ export const ROLE_OUTFIT = Object.freeze({
    from the worn weapon) has a version; with another weapon the hero draws its role's default outfit (never a wrong weapon) and the look stays
    saved. An outfit with NO entry here is every role's (the base outfits: any hero may wear any outfit, Tyler 10-15/10-16). A new version is a
    new sprite and one more pair here; src/data/outfits.js rows carry these as `versions`, tools/gen-outfits.mjs gives the server the roles
-   (hr_outfits.roles), and hr_outfit_set refuses `no_version` (1265-outfit-versions.sql). Today each look has the one version it was drawn
+   (hr_outfits.roles), and hr_outfit_set refuses `no_version` (1265-outfit-versions.sql). The sixteen looks of 2026-12-14 have the one version each was drawn
    with, mapped by its swing: sword (and the sword-and-shield) the tank, the two-handed sword, the axe and the hammer melee damage, the bow
    the ranger, the staff the mage and the healer. */
 const drawn = (id, ...roles) => Object.freeze(Object.fromEntries(roles.map((r) => [r, OUTFITS[id]])));
+/* a look drawn in all four weapon types (tools/world-art/skin-looks.mjs): sword and shield, two-hander, bow, staff */
+const allWeapons = (id) => Object.freeze({ tank: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff' });
 export const OUTFIT_VERSIONS = Object.freeze({
   grave_warden: drawn('grave_warden', 'mage', 'healer'),
   copper_delver: drawn('copper_delver', 'melee_dps'),
@@ -80,7 +88,15 @@ export const OUTFIT_VERSIONS = Object.freeze({
   barrow_graveknight: drawn('barrow_graveknight', 'tank'),
   slake_corsair: drawn('slake_corsair', 'tank'),
   hearth_flamewarden: drawn('hearth_flamewarden', 'mage', 'healer'),
+  barrow_king: allWeapons('barrow_king'),
+  bellfounder: allWeapons('bellfounder'),
+  pyre_sworn: allWeapons('pyre_sworn'),
+  mosslight_stalker: allWeapons('mosslight_stalker'),
+  frost_reaver: allWeapons('frost_reaver'),
 });
+
+/** Every sprite id a hero may be drawn with: each outfit's own, then the weapon versions that are sprites of their own. */
+export const OUTFIT_SPRITES = Object.freeze([...new Set(Object.values(OUTFITS).concat(Object.values(OUTFIT_VERSIONS).flatMap((v) => Object.values(v))))]);
 
 /** Does outfit `outfit` have a version for role `role`? An outfit with no versions is every role's. Pure. */
 export function hasVersion(outfit, role) {

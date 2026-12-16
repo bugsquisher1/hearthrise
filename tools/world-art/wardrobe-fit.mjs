@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG } from './png.mjs';
 import { FIGURE, FIGURE_WIDE } from '../../src/render/outfit-sprite.js';
 import { WARDROBE_SETS } from './wardrobe-looks.mjs';
+import { SKIN_SETS } from './skin-looks.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -38,7 +39,7 @@ export function fitIdle(sheet, sc) {
 if (isMain(import.meta.url)) {
   const check = process.argv.includes('--check');
   let bad = 0;
-  for (const set of WARDROBE_SETS) for (const f of readdirSync(join(ROOT, 'art/world', set)).filter((f) => f.endsWith('.json'))) {
+  for (const set of WARDROBE_SETS.concat(SKIN_SETS)) for (const f of readdirSync(join(ROOT, 'art/world', set)).filter((f) => f.endsWith('.json'))) {
     const sc = JSON.parse(readFileSync(join(ROOT, 'art/world', set, f), 'utf8'));
     if (FIGURE_WIDE.includes(sc.id)) continue;
     const file = join(ROOT, 'art/world', set, sc.source), sheet = decodePNG(readFileSync(file));

@@ -264,6 +264,8 @@ export function createAlertCenter(account, opts) {
   const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
+  /* hidden (leaving hidden, until shown): nothing judged, no stamp renewed; the viewed hero streams on awayAfterMs and was judged early (live v0.3.12) */
+  let hiddenPage = false;
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
   const wasSaved = (cs, id) => { const stored = residueOf(cs).seen; return Array.isArray(stored) && stored.includes(id); };
@@ -450,7 +452,7 @@ export function createAlertCenter(account, opts) {
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
     const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
-    const judged = returning.has(cs.slot);
+    const judged = returning.has(cs.slot) && !hiddenPage;
     const away = judged ? awayRecapOf(cs) : null;
     if (away) { now.push(away); markBack(cs, away.session, away.at); } else if (judged) backWithNoStamp(cs);
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
@@ -477,7 +479,7 @@ export function createAlertCenter(account, opts) {
     } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
-    if (!returning.has(cs.slot) && !idle && stampAway(cs) === true) stampAll(cs);
+    if (!returning.has(cs.slot) && !idle && !hiddenPage && stampAway(cs) === true) stampAll(cs);
     /* A NEW HUNT RETIRES THE LAST ONE'S LINES (Brannoc 10-22: "has ended · Start again" stayed up into the next
        hunt): once the server says another session is open, an ended, death or low line of an older one goes. */
     const h = huntOf(cs);
@@ -584,11 +586,14 @@ export function createAlertCenter(account, opts) {
         closed summary, a moved window) go now, every hero stamped first, in ONE put that outlives the page (residue-put.js). `hidden`: only hidden. */
     leaving({ hidden = false } = {}) {
       noteLeft(hidden ? 'hidden' : 'closed');
+      if (hidden) hiddenPage = true;
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
       if (!idle) for (const cs of account.characters()) stampAway(cs, true);   // looked away first: the absence began then
       for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
       for (const cs of account.characters()) returning.add(cs.slot);
     },
+    /** The page is shown again (boot.js): each hero's next read judges its return. */
+    shown() { hiddenPage = false; },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
   };
 }

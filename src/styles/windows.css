@@ -76,6 +76,7 @@
 .hw-wd-state { margin: 0; }
 .hw-wd-state.is-off { color: var(--ink-2); }
 .hw-wd-do { display: flex; flex-wrap: wrap; gap: 6px; }
+.hw-wd [hidden] { display: none; }
 .hw-wd-keep { display: none; }
 .hw-wd-keep.is-on { display: inline-flex; }
 .hw-wd-crowns { margin: 0; }

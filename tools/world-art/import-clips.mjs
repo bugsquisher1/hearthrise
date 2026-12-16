@@ -43,6 +43,7 @@ import { CATACOMB_CLIPS } from './catacomb-clips.mjs';
 import { BELLSTONE_CLIPS } from './bellstone-clips.mjs';
 import { withFacings9 } from './clip-facings-2026-12-09.mjs';
 import { WARDROBE_CLIPS } from './wardrobe-looks.mjs';
+import { SKIN_CLIPS } from './skin-looks.mjs';
 import { zoneClips } from './zone-picks-2026-12-14.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
@@ -215,7 +216,7 @@ function run(argv) {
   const check = argv.includes('--check');
   const only = argv.includes('--id') ? argv[argv.indexOf('--id') + 1] : null;
   let stale = 0, done = 0;
-  for (const row of withFacings9(HUNT_CLIPS.concat(WARDROBE_CLIPS, BARROW_CLIPS, CATACOMB_CLIPS, zoneClips(), BELLSTONE_CLIPS))) {
+  for (const row of withFacings9(HUNT_CLIPS.concat(WARDROBE_CLIPS, SKIN_CLIPS, BARROW_CLIPS, CATACOMB_CLIPS, zoneClips(), BELLSTONE_CLIPS))) {
     if (only && row.id !== only) continue;
     const dir = join(ROOT, ART_DIR, row.set), jp = join(dir, row.id + '.json');
     const sc0 = JSON.parse(readFileSync(jp, 'utf8'));

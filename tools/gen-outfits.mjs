@@ -43,12 +43,13 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* THE FORWARD FILE (lane/wardrobe-dyes 2026-12-15): 1266 carries every row again with the nine dyed looks' regions; 1264 (the roles) stays as staged history.
+/* THE FORWARD FILE (art thread 2026-12-15): 1269 carries every row again with the five all-weapon looks (a version for every role); 1266 stays as applied history.
+   (lane/wardrobe-dyes 2026-12-15): 1266 carried every row again with the nine dyed looks' regions; 1264 (the roles) stays as staged history.
    (lane/wardrobe-shop 2026-12-14): 1262-wardrobe-looks-outfits-catalogue.generated.sql (the sixteen wardrobe looks) stays as
    staged history; this one carries every row again WITH ITS ROLES (hr_outfits.roles: the weapon roles a look has a version for, null = every
    role's; src/data/hunt-outfits.js OUTFIT_VERSIONS) and applies after it (its §0 still refuses before 2027-05-19-faction-outfit-path.sql:
    under the reader before that file, every hero would own every faction look). hr_outfit_set reads the roles (1265-outfit-versions.sql). */
-export const OUT_FILE = '1266-wardrobe-dyes-outfits-catalogue.generated.sql';
+export const OUT_FILE = '1269-all-weapon-looks-outfits-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /** The dye colours from the token sheet, index by index. */

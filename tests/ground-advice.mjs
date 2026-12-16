@@ -63,7 +63,9 @@ export const CELLS = Object.freeze([
   ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 10, s, 'given', floorOf('wickstead')]),
   ['GA-NEW', 'mosslight_glade', 20, 'mage', 'given', floorOf('mosslight_glade')],
   ['GA-BACK', 'wickstead', 20, 'four', 'given', holdOf('wickstead', 20)],
-  ['GA-BACK', 'meadowbrook_thicket', 10, 'four', 'given', holdOf('meadowbrook_thicket', 10)],
+  /* the Thicket at its top Level (lane/depth-recut, 12-targets 35): on the bands cut on the tank four its floor sits near a Level 10 four's hold (floor
+     105, hold 157: the first hour within 0.12 of the hold's, so 'told its first hour' was missed); a Level 15 four holds 186 and its hold pays 1.28x the floor's gold */
+  ['GA-BACK', 'meadowbrook_thicket', 15, 'four', 'given', holdOf('meadowbrook_thicket', 15)],
   ['GA-OWN', 'wickstead', 20, 'four', 'own', holdOf('wickstead', 20)],
 ]);
 const keyOf = ([, g, L, shape, bar, start]) => [g, L, shape, bar, start].join(' ');

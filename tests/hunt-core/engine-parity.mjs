@@ -352,6 +352,12 @@ const SEED = '-4611686018427387904';
    timeline moved at settle 10 (kills 254 as pinned); the other four held whole. Cause, proved on this tree with src/data/gear-cuts.js cutOfDrop
    answering the base alone (every pin held, exit 0): a plain piece now lands as itself or one of its cuts, chosen by where its own die fell
    (rng.land, the same one draw), so a drop's id in the timeline moves and no die does. */
+/* RE-PINNED 2026-12-16 (lane/depth-recut, 12-targets 35: the bands cut on the tank four), DATA ONLY, every kill count held (254 / 537 / 148 /
+   111 / 188). warrens-4's tally from settle 1 and timeline from settle 10, glade-4's, glade-1-kite's and sewer-2's tally from settle 1, and
+   muster-steps-4's timeline and tally from settle 1 and world from settle 4. Causes, each laid alone into the lane's base (26e595485f): its
+   src/data/monsters.js (each drop chance re-derived from its hours on its ground's own kill rate, gen-drop-hours) moves warrens-4's timeline;
+   its src/data/danger.js (Muster re-cut 595 / 650 / 735, refKillsHead 110) moves muster-steps-4's world. Proof: this tree with the base's
+   danger.js, monsters.js and the ten re-derived ground packs laid back holds every old pin (exit 0, 14 mutants caught). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

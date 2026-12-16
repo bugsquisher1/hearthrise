@@ -22,7 +22,8 @@
 //   SD-4  BOTH DOORS, ON THE REAL SETTLE (CLAUDE.md §4): a Muster four on Steady finds the same Signatures for the same heroes in 10-minute
 //         windows (the browser closed) and 20-second ones (the hunt viewed); every one is a Muster home's (#5, #6, #36, #38), of the monster
 //         its kill was, its depth the server's reading of its step, its base and item Level its row's, one a kill a hero; every other output
-//         (items, XP, gold, world) is the hunt's without the roll; Hask's Ford finds only the Ford's; a ground with no home finds none
+//         (items, XP, gold, world) is the hunt's without the roll, and the finds are the same with every drop row emptied (each hero's own
+//         stream, never the kill's); Hask's Ford finds only the Ford's; a ground with no home finds none
 //   SD-5  THE HALL: Lord Krell's kill rolls the Hall Fire Wand for each hero whose daily prize it is, alone, at step 0, depth 1, never for a
 //         hero who took the day's, and the same in 30-second and 60-second windows; the hall's adds roll nothing
 //   SD-6  LIVE AND GATED: only the roller, its two engine readers and the two edge files name `signatureDrops`; the edge hands a roll only on
@@ -90,7 +91,7 @@ async function hunt(M, huntId, L, step, o = {}) {
   const r = P.run(huntId, L, FOUR, { spanMs: o.spanMs || 900000, windowMs: o.windowMs || 600000, secret: SECRET,
     options: () => ({ risk: 'steady', danger: step }),
     equipment: (role, i, lv) => ({ ...P.kitFor(lv, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
-    bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),
+    bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}), ...(o.monsters ? { monsters: o.monsters } : {}),
     ...(sg ? { signatureDrops: sg } : {}), ...(tr ? { traitDrops: tr } : {}) });
   return { r, found: sg ? sg.found : [], traits: tr ? tr.found : [] };
 }
@@ -230,7 +231,9 @@ const cases = {
     return null;
   },
   'SD-4': async (M) => {
-    const step = 570;
+    /* inside the band, deeper than its floor, so a piece's depth is read (lane/depth-recut: 570 read depth 6 on the 520..710 band; on the
+       tank four's 595..735 it is under the floor, depth 1, and "the piece forgets its depth" went free; 625 reads depth 6 again) */
+    const step = 625;
     const closed = await hunt(M, 'muster_barrows', 60, step, { windowMs: 600000 });
     const viewed = await hunt(M, 'muster_barrows', 60, step, { windowMs: 20000 });
     const none = await hunt(M, 'muster_barrows', 60, step, { roll: false });
@@ -259,6 +262,14 @@ const cases = {
     /* the roll moves nothing else in the hunt */
     const rest = (x) => JSON.stringify({ items: x.r.items, xp: x.r.heroXp, members: x.r.members, kills: x.r.killsBy });
     if (rest(closed) !== rest(none)) return 'the Signature roll moved the hunt itself (a draw off its own streams, or a write it should not make)';
+    /* and it draws on each hero's own stream, never the kill's: the same hunt with the kill's stream drawn differently (every row's drops
+       emptied, so the drops draw nothing and the fight is the same) finds the same Signatures. The check above sees a draw off the kill's
+       stream only when a later kill shares its swing, which a step's luck decides (lane/depth-recut: caught at 570, free at 625) */
+    const P0 = await M.play();
+    const bare = Object.fromEntries(Object.entries(P0.MONSTERS).map(([id, m]) => [id, { ...m, drops: [] }]));
+    const dry = await hunt(M, 'muster_barrows', 60, step, { windowMs: 600000, monsters: bare });
+    if (JSON.stringify(dry.r.killsBy) !== JSON.stringify(closed.r.killsBy)) return 'CONTROL: emptying the drops moved the fight (' + JSON.stringify(dry.r.killsBy) + ')';
+    if (canon(dry.found) !== canon(closed.found)) return 'the Signatures moved with the kill\'s drop draws: a hero rolled on the kill\'s r stream, not its own';
     /* the Ford finds only the Ford's */
     const ford = await hunt(M, 'hasks_ford', 52, 560, { hours: 0.03 });
     const fordHomes = new Set(THE_23.hasks_ford.map((n) => sigOfN(M, n).id));

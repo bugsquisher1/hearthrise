@@ -86,11 +86,12 @@ if (process.argv.includes('--mutate')) {
   ['tests/sustain.mjs', 'CONTROL: the clean plant', []],
   ['tests/bands.mjs', 'the reading\'s middle is the pay anchor, not the reference hold', [['src/core/bands.js', 'm = g ? refHeldOf(groundId) : null;', 'm = g ? g.refStep : null;']]],
   ['tests/bands.mjs', 'refHeldOf ignores the row\'s refHeld', [['src/core/bands.js', 'return g.refHeld === undefined ? g.refStep : g.refHeld;', 'return g.refStep;']]],
-  /* the re-cut Muster (floor 565, its arriving four held 587.4 at depth 4): a floor 115 steps back reads that four 7 deep, past ARRIVE_MAX */
-  ['tests/bands.mjs', 'Muster\'s floor cut two tiers back', [['src/data/danger.js', 'refStep: 610, floorStep: 520, topStep: 710, refHeld: 605,', 'refStep: 610, floorStep: 450, topStep: 710, refHeld: 605,']]],
+  /* the re-cut Muster (floor 565, its arriving four held 587.4 at depth 4): a floor 115 steps back reads that four 7 deep, past ARRIVE_MAX;
+     on the tank four (lane/depth-recut, 12-targets 35: floor 595, its floor four held 606.6 at depth 3) a floor 115 back reads it 8 deep */
+  ['tests/bands.mjs', 'Muster\'s floor cut two tiers back', [['src/data/danger.js', 'refStep: 650, floorStep: 595, topStep: 735, refKillsHead: 110, refHeld: 645,', 'refStep: 650, floorStep: 480, topStep: 735, refKillsHead: 110, refHeld: 645,']]],
   /* the Sewer's reference four holds 65 on its 60 (lane/front-seat: a hold of 64.x cuts refStep 60; lane/refhero-recut: the Mill Cellar's
-     four now holds its own refStep, so it carries none) */
-  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500,', 'refStep: 60, floorStep: 0, topStep: 135, coinPm: 7500,']]],
+     four now holds its own refStep, so it carries none; lane/depth-recut: the tank four holds 54.7 on its 50, refHeld 55) */
+  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 50, floorStep: 30, topStep: 85, refKillsHead: 105, refHeld: 55, coinPm: 7500,', 'refStep: 50, floorStep: 30, topStep: 85, refKillsHead: 105, coinPm: 7500,']]],
   /* (lane/scale-grounds-2) 27 K-6: the strong company leaves in its own base, so the Glade's top (Level 31 in iron) falls under the Warrens' floor */
   ['tests/bands.mjs', 'the strong company never wears the tier ahead (the handover)', [['src/data/bands.js', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 0 });']]],
   /* (lane/monster-roles-ford-wings) a middle at the pay's grain, not its hold's: after the scale-grounds re-cut the Flooded Wing holds on its
@@ -98,8 +99,8 @@ if (process.argv.includes('--mutate')) {
      (lane/refhero-recut) on the clock's REF_HERO the Bone Wing holds its refStep and the Flooded Wing carries one again (475 for a hold of 474;
      lane/front-seat: 475 for a hold of 476.7 on refStep 480; lane/designer-bd9: 476.2, its top 500 measured free; lane/movement-dials re-cut
      the Flooded Wing to hold on its anchor (refStep 470, no refHeld) and Carter's Rest to carry one (155 on refStep 160), so the plant drops
-     Carter's Rest's: lane/release-batch-1206) */
-  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100,', 'topStep: 205, refKillsHead: 140, coinPm: 2100,']]],
+     Carter's Rest's: lane/release-batch-1206; on the tank four Carter's Rest holds 205.3 on refStep 210, refHeld 205: lane/depth-recut) */
+  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 255, refKillsHead: 115, refHeld: 205, coinPm: 5600,', 'topStep: 255, refKillsHead: 115, coinPm: 5600,']]],
   ['tests/bands.mjs', 'depth floors, not half up', [['src/core/bands.js', '(DEPTHS - 1) + span * den) / (2 * span * den));', '(DEPTHS - 1)) / (2 * span * den));']]],
   ['tests/bands.mjs', 'the top wears the base', [['src/core/bands.js', 'Math.min(g.gearLevel + T * BAND_ABS.topTiersAhead, wearableTierLevel(top))', 'g.gearLevel']]],
   /* lane/scale-early-grounds: the strong four wears what its top Level can wear, at the Level its hunt still plays */

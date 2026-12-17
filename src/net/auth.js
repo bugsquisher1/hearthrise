@@ -74,7 +74,7 @@
 
 import { SESSION_CONFIG } from '../session/config.js';
 import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
-import { say } from '../data/lang.js';
+import { say, pageLang } from '../data/lang.js';
 
 /** A token closer than this to its expiry is refreshed before it is sent. */
 export const TOKEN_MARGIN_MS = 60000;
@@ -166,6 +166,10 @@ const copyFor = (error, says, other) => { const key = authErrorCopy(error); retu
  * @param {object} [o.store]     the store supabase-js keeps the session in (default: config authStore's)
  * @param {object} [o.lock]      supabase-js's lock (src/net/auth-lock.js), told of a forced refresh
  */
+/* THE EMAILS SPEAK THE PLAYER'S LANGUAGE: the auth server's letters (confirm, reset) read the account's user_metadata.language
+   (tools/lang/mail.mjs). Only a language that is not English is written, so an English account's metadata stays as it was. */
+const mailWord = () => (pageLang() === 'en' ? null : pageLang());
+
 export function createAuth(o) {
   const cfg = o.config || SESSION_CONFIG;
   const auth = o.client.auth;
@@ -304,7 +308,7 @@ export function createAuth(o) {
       if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
-        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo } });
+        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, ...(mailWord() && { data: { language: mailWord() } }) } });
         /* A session in the answer means the auth server confirms no email: the player is signed in, so no "check your email"
            (playtest 2026-12-01). No session: the link is on its way. */
         if (!error && data && data.session) {
@@ -350,6 +354,16 @@ export function createAuth(o) {
         await refresh();
         return { ok: true, message: AUTH_COPY.passwordSet };
       } catch (err) { return fail(AUTH_COPY.network); }
+    },
+
+    /** The language the account's letters come in, as it was last told: 'pt-BR', or null for none told. */
+    mailLanguage: () => (session && session.user && session.user.user_metadata && session.user.user_metadata.language) || null,
+
+    /** Tell the auth server the language this page is read in, when the account's letters would come in another one. Never throws. */
+    async tellMailLanguage() {
+      const user = session && session.user, want = mailWord();
+      if (!user || this.mailLanguage() === want) return false;
+      try { return !(await auth.updateUser({ data: { language: want } })).error; } catch (e) { return false; }   // the next sign-in asks again
     },
 
     /** Forget the session everywhere on this device. Resolves after the copies are gone. */

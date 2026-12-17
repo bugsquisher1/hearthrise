@@ -375,7 +375,7 @@ function createAuthShim({ db, issuer }) {
   const byEmail = new Map(), refresh = new Map();
   let nextIp = 10;
   const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
-    created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [{ id: u.id, provider: 'email' }] });
+    created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
   async function session(u) {
     const now = Math.floor(Date.now() / 1000), exp = now + 3600;
     const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID() });
@@ -394,7 +394,7 @@ function createAuthShim({ db, issuer }) {
       const had = byEmail.get(email);
       /* an email that already has an account answers like a new one (GoTrue with confirmation on) */
       if (had) return { status: 200, body: { ...userJson(had), id: randomUUID(), identities: [] } };
-      const u = { id: randomUUID(), email, password: String(body.password), at: new Date().toISOString(), ip: '198.51.100.' + (nextIp++ % 250) };
+      const u = { id: randomUUID(), email, password: String(body.password), at: new Date().toISOString(), ip: '198.51.100.' + (nextIp++ % 250), meta: body.data || {} };
       const ev = { user: { id: u.id, email, user_metadata: {}, app_metadata: {} }, metadata: { ip_address: u.ip } };
       const hook = (await db.query('select public.hr_signup_gate($1::jsonb) as r', [JSON.stringify(ev)])).rows[0].r;
       if (hook && hook.error) return refuse(hook.error.http_code || 400, 'hook_refused', hook.error.message || 'refused');
@@ -671,6 +671,7 @@ export async function openWorld(o = {}) {
       const u = sub && auth.shim.userOfToken(sub);
       if (!u) return send(res, 401, { code: 401, error_code: 'bad_jwt', msg: 'invalid JWT' });
       if (req.method === 'PUT' && body.password) u.password = String(body.password);
+      if (req.method === 'PUT' && body.data) u.meta = { ...u.meta, ...body.data };
       return send(res, 200, auth.shim.userJson(u));
     }
     return send(res, 404, { code: 404, error_code: 'not_found', msg: 'not in the local auth shim: ' + p });

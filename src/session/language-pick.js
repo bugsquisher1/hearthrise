@@ -43,8 +43,8 @@ export function followLanguage(win) {
       telling = false;
       return;
     }
-    page.keep(step.keep, step.at);
-    if (!step.reload) return;
+    const kept = page.keep(step.keep, step.at);
+    if (!step.reload || !kept) return;
     leaving = true;
     /* the press itself is on its way to the account first; the device holds it either way */
     const sent = Promise.all(Array.from(heroes, (cs) => Promise.resolve(cs.flushResidue()).catch(() => false)));

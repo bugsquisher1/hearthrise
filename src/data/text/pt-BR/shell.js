@@ -51,7 +51,7 @@ export const SHELL = {
   magic_accuracy: 'Precisão mágica',
   magic_damage: 'Dano mágico',
   critical_chance: 'Chance de crítico',
-  armor: 'armadura {w}',
+  armor: '{w} da armadura',
   a_shield_tank: 'um tanque com escudo',
   a_melee_hero: 'um herói de Corpo a Corpo',
   a_ranger: 'um Arqueiro',

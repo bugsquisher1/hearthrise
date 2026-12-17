@@ -22,8 +22,10 @@
   win.HearthriseLanguage = {
     code: code,
     at: saved ? Number(saved[2]) : 0,             // when it was picked, 0 for none
-    /* keep a pick on this device; the page that shows it is the next one loaded */
-    keep: function (to, at) { this.at = at || Date.now(); if (store) store.set(KEY, to + '@' + this.at); },
+    /* keep a pick on this device; the page that shows it is the next one loaded. False where the browser keeps nothing: no reload would show it */
+    keep: function (to, at) { this.at = at || Date.now(); return !!store && store.set(KEY, to + '@' + this.at) !== false; },
+    /* the account just signed in reads `to`: a device nobody picked on takes it (older than any pick a hero holds). True: reload */
+    follow: function (to) { return !this.at && (to === PT || to === 'en') && to !== code && this.keep(to, 1); },
     /* one of the platform scripts' own sentences */
     say: function (english, portuguese) { return code === PT ? portuguese : english; },
   };
@@ -52,7 +54,6 @@
     if (!b) return;
     var to = b.getAttribute('data-lang');
     if (to === code || (to !== PT && to !== 'en')) return;
-    win.HearthriseLanguage.keep(to);
-    win.location.reload();
+    if (win.HearthriseLanguage.keep(to)) win.location.reload();
   });
 })(window);

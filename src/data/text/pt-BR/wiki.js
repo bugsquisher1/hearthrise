@@ -15,7 +15,7 @@ export const WIKI = {
   see: 'Mais em {section}',
   none: 'Nada encontrado para “{query}”',
   loading: 'Carregando o Livro…',
-  trained_by: 'Treinada por',
+  trained_by: 'Como treinar',
   good_for: 'Serve para',
   top_level: 'Nível mais alto',
   no_cap: 'Sem limite',

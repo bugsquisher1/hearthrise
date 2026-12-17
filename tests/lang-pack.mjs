@@ -23,7 +23,7 @@
 //   LP-11 THE LEGAL PAGES: legal/pt-BR/* have the English pages' sections, bullets, quotes, links, dates and numbers, say they are a
 //         translation, name the recording switch by its Portuguese label, and the reader may fetch each (src/session/server.js LEGAL_PATHS).
 // Exit: 0 green · 1 a rule red · 2 harness error.
-// ci-step: Presentation floor - the game reads in Portuguese, whole
+// ci-step: client-guards | Language pack - the game reads in Portuguese, whole
 // ci-run: node tests/lang-pack.mjs && node tests/lang-pack.mjs --selftest
 // mutant-anchors: none — every mutant edits an in-memory copy of the pack or the texts
 // ════════════════════════════════════════════════════════════════════════

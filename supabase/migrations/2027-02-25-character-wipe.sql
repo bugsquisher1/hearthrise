@@ -28,7 +28,8 @@
 --     beta_signup_log (the signup record), hr_lb_hidden (who the boards leave out), hr_tick_config and hr_tick_shard_cursor (their
 --     cursors nulled), hr_name_holds (owner cleared: a name a moderator pulled stays pulled; every other name is free again),
 --     hr_gm_accounts and hr_gm_log (the Game Master and his journal; his walled heroes follow the wipe like anyone's), hr_bans and hr_chat_mutes
---     (a character wipe doesn't forgive a ban), the friend link's two tables (the friend graph), Global's batch cursor, and the Great
+--     (a character wipe doesn't forgive a ban), the friend link's two tables (the friend graph), the three Steam sign-in tables (an
+--     account's way in), Global's batch cursor, and the Great
 --     Hearth's fire row (its fuel and boss marks reset to an unlit count: they were earned by heroes the wipe clears) and its lit windows.
 --   MUST ALREADY BE EMPTY (c_market): market_listings is the escrow, so its own file empties it first; this file refuses otherwise.
 --   NAMES NO PLAYER (c_no_player): catalogues, config, baselines, operator logs. Counted before and after.
@@ -180,6 +181,9 @@ declare
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
     'account_crowns', 'crowns_journal', 'account_looks',
+    /* signing in with Steam (1275-steam-sign-in.sql): which Steam account signs in as which account, its append-only record and the
+       door's counter. The account stays, so its way in does: a Steam-only account has no other */
+    'steam_links', 'steam_sign_ins', 'steam_door_rate',
     /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
     'hr_hearth_fire', 'hr_hearthrise_lit'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];

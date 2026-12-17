@@ -60,18 +60,24 @@ export async function openSteamDoor(o) {
   let unlinked = false;
   const goOn = on.signedIn;
 
-  async function press(op, button, line) {
-    button.disabled = true;
-    line.textContent = '';
+  /* The card's own message line (sign-in.js): one place for every word about a sign-in. */
+  const say = (form, text) => { const m = form.querySelector('.auth-message'); m.textContent = text; m.classList.remove('is-good'); };
+  const clear = (form) => { for (const el of form.querySelectorAll('[data-steam]')) el.remove(); };
+  const button = (words, op) => '<button type="button" class="hh-tool auth-submit" data-steam="' + op + '">' + esc(words) + '</button>';
+  const lead = (words) => '<p class="auth-lead" data-steam>' + esc(words) + '</p>';
+
+  async function press(op, form, b) {
+    b.disabled = true;
+    say(form, '');
     const r = await withTicket(op);
     if (r.ok === true && typeof r.access_token === 'string' && typeof r.refresh_token === 'string') {
       const set = await client.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token }).catch(() => null);
       if (set && !set.error) { await auth.refresh(); if (auth.userId()) { goOn(); return; } }
     }
-    button.disabled = false;
+    b.disabled = false;
     unlinked = r.error === 'unlinked';
     if (unlinked) draw('sign-in');
-    else line.textContent = says(r.error);
+    else say(form, says(r.error));
   }
 
   /* Signed in by email with a Steam account waiting: linked before the game opens, and a refusal is read before it does. */
@@ -81,26 +87,21 @@ export async function openSteamDoor(o) {
     unlinked = false;
     const form = box.querySelector('form[data-auth="sign-in"]');
     if (r.ok === true || !form) { goOn(); return; }
-    const steam = form.querySelector('[data-steam]');
-    if (steam) steam.remove();
-    form.insertAdjacentHTML('beforeend', '<div data-steam><p class="auth-lead" role="status">' + esc(says(r.error)) + '</p>'
-      + '<button type="button" class="hh-tool auth-submit">' + esc(COPY.goOn) + '</button></div>');
-    form.querySelector('[data-steam] button').addEventListener('click', goOn);
+    clear(form);
+    say(form, says(r.error));
+    form.querySelector('.auth-submit').insertAdjacentHTML('afterend', button(COPY.goOn, 'go-on'));
+    form.querySelector('[data-steam="go-on"]').addEventListener('click', goOn);
   };
 
   function draw(mode) {
     const form = mode === 'sign-in' && box.querySelector('form[data-auth="sign-in"]');
     if (!form) return;
-    const had = form.querySelector('[data-steam]');
-    if (had) had.remove();
+    clear(form);
     const op = unlinked ? 'create' : 'sign-in';
-    form.querySelector('.auth-submit').insertAdjacentHTML('afterend', '<div data-steam>'
-      + (unlinked ? '<p class="auth-lead">' + esc(COPY.unlinked) + '</p>' : '')
-      + '<button type="button" class="hh-tool auth-submit" data-steam-op="' + op + '">' + esc(unlinked ? COPY.create : COPY.go) + '</button>'
-      + (unlinked ? '<p class="auth-lead">' + esc(COPY.agree) + '</p>' : '')
-      + '<p class="auth-lead" role="status" aria-live="polite" data-steam-line></p></div>');
-    const button = form.querySelector('[data-steam-op]'), line = form.querySelector('[data-steam-line]');
-    button.addEventListener('click', () => press(op, button, line));
+    form.querySelector('.auth-submit').insertAdjacentHTML('afterend',
+      unlinked ? lead(COPY.unlinked) + button(COPY.create, op) + lead(COPY.agree) : button(COPY.go, op));
+    const b = form.querySelector('[data-steam="' + op + '"]');
+    b.addEventListener('click', () => press(op, form, b));
   }
 
   on.drawn = draw;

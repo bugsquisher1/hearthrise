@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-15",
+ "generated": "2026-12-17",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -777,6 +777,7 @@
   "player_titles",
   "player_training_gear",
   "player_workers",
+  "steam_links",
   "tower_progress",
   "tower_runs",
   "town_works_gifts",
@@ -862,7 +863,8 @@
   "hr_hearth_fire_day": "A day's count toward the shared fire's cap per account. No value: the fire is everyone's weekend bonus, and a lost row only lets an account add to it again that day.",
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
   "hr_frame_memo": "Push bookkeeping, not progress: per hero topic, the version and section hashes of the last frame pushed (1076-frame-delta.sql), so the next frame carries only what moved. Losing every row makes each open hero's next frame whole, once; nothing a player owns or sees changes.",
-  "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again."
+  "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again.",
+  "steam_sign_ins": "The append-only record of Steam sign-ins (1275-steam-sign-in.sql): who came in as whom, kept 180 days for Security. Nothing a player owns is in it, and a player loses nothing with it; the way in itself is steam_links, which is on player_value_tables."
  },
  "tables": {
   "account_bank": {
@@ -1553,7 +1555,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 9,
+   "replay": 10,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",
@@ -1581,7 +1583,7 @@
     ],
     "_source": "measured on production (read-only) by the restore drill, tools/restore-drill.local.mjs; tests/restore-census.mjs --live-sql then --live-compare is the re-measurement."
    },
-   "note": "THE SERVER FEATURE SWITCHES (2027-03-21-feature-switches.sql): one row per switch, its scope (off, accounts, testers = hr_access_allowlist, everyone) and the accounts it names. Each feature seeds its own row OFF with on conflict do nothing (scaled_hunts, 2027-03-21-scaled-hunts.sql; event_xp_bonus and event_open_halls, 2027-03-22-live-events.sql), and the Coordinator moves it by a migration, so a rebuild restores each switch as the last file in the chain left it (training_gear on for everyone, 2027-04-30-training-gear-arm.sql; burning_tower on for everyone, 2027-05-03-tower-arm.sql; event_xp_bonus and event_open_halls on for everyone, 2027-05-14-arm-switches.sql; scaled_hunts on for everyone, 2027-05-18-arm-scaled-hunts.sql (staged and held); crowns, the Crowns store's door, off, 1263-crowns-book.sql; the rest off; the replay harness then turns the event switches off for its guards, tests/schema-replay.mjs quietCalendar) and silently closes what live had opened by any other means: re-apply the flips from the apply order after a restore. No client or service_role privilege, no policy; the owner is the only writer. Coming back empty is the SAFE direction (a missing row is off).",
+   "note": "THE SERVER FEATURE SWITCHES (2027-03-21-feature-switches.sql): one row per switch, its scope (off, accounts, testers = hr_access_allowlist, everyone) and the accounts it names. Each feature seeds its own row OFF with on conflict do nothing (scaled_hunts, 2027-03-21-scaled-hunts.sql; event_xp_bonus and event_open_halls, 2027-03-22-live-events.sql), and the Coordinator moves it by a migration, so a rebuild restores each switch as the last file in the chain left it (training_gear on for everyone, 2027-04-30-training-gear-arm.sql; burning_tower on for everyone, 2027-05-03-tower-arm.sql; event_xp_bonus and event_open_halls on for everyone, 2027-05-14-arm-switches.sql; scaled_hunts on for everyone, 2027-05-18-arm-scaled-hunts.sql (staged and held); crowns, the Crowns store's door, off, 1263-crowns-book.sql; steam_sign_in, signing in with Steam, off, 1275-steam-sign-in.sql; the rest off; the replay harness then turns the event switches off for its guards, tests/schema-replay.mjs quietCalendar) and silently closes what live had opened by any other means: re-apply the flips from the apply order after a restore. No client or service_role privilege, no policy; the owner is the only writer. Coming back empty is the SAFE direction (a missing row is off).",
    "expected_after": {
     "2027-05-14-arm-switches.sql": "event_xp_bonus and event_open_halls move to everyone (accounts emptied). Re-measure live_value with node tests/restore-census.mjs --live-sql + --live-compare after the apply; the census does not read this field, it is a note for the operator who does.",
     "2027-05-18-arm-scaled-hunts.sql": "scaled_hunts moves to everyone (accounts emptied), once it is released from its hold (loot scales, 2027-05-17-scaled-best.sql applied). Re-measure live_value the same way after the apply."
@@ -2896,6 +2898,23 @@
    "class": "operational",
    "wiped_at_cutover": true,
    "note": "2026-10-25-social.sql, ships EMPTY. When an account last had the game open (server clock) and on which character: stamped by hr_social_state's 30 s poll (floor 20 s), read only to answer a FRIEND's online state; a sign-out moves the account's stamp back to the edge of the online window and keeps the row (hr_presence_leave, 2027-03-26-signout-presence.sql). Regenerated within one poll of the player coming back; an empty table reads everyone as offline for at most 30 seconds."
+  },
+  "steam_door_rate": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "How often the Steam sign-in door was knocked on this minute, by salted network hash and in all (1275-steam-sign-in.sql hr_steam_door). Rows over an hour old are swept; losing them restarts one minute's count."
+  },
+  "steam_links": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Which Steam account signs in as which Hearthrise account (1275-steam-sign-in.sql, S-121), one to one both ways. An account made with Steam has no email and no password, so this row is its ONLY way in: lose it and everything the player owns is there and unreachable, and signing in with Steam would make a second account. Written only by hr_steam_sign_in, never by a client. Only a backup has the rows.",
+   "replay": 0
+  },
+  "steam_sign_ins": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Every decision on a Steam ticket (1275-steam-sign-in.sql), append-only for 180 days: the ticket's SHA-256 (unique, so a ticket works once), the Steam account, the account, the salted network hash. No player value. A restore without it loses the record of who came in as whom, and a ticket spent in the minute before it could be used once more.",
+   "replay": 0
   },
   "tower_progress": {
    "class": "restore_only",

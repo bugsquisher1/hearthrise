@@ -44,7 +44,7 @@ const userOf = (id) => ({ id, aud: 'authenticated', role: 'authenticated', email
 const EMAIL_TOKEN = jwt(UID, 'email'), STEAM_TOKEN = jwt(STEAM_UID, 'steam');
 const OPEN = { ok: true };
 const SESSION = { ok: true, access_token: STEAM_TOKEN, refresh_token: 'rt-steam', expires_in: 3600 };
-const CARD = 'form[data-auth="sign-in"]', BUTTON = '[data-steam-op]';
+const CARD = 'form[data-auth="sign-in"]', BUTTON = 'button[data-steam]';
 
 /** A page over `port`: `steam` is the function's answer by op (a value, a function of the body, or 'down'); `bridge` the shell's. */
 async function world(browser, port, { bridge, steam, hash = '' } = {}) {
@@ -81,9 +81,9 @@ async function world(browser, port, { bridge, steam, hash = '' } = {}) {
   const until = async (fn, ms = 20000) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise((k) => setTimeout(k, 60))) { try { if (await fn()) return true; } catch (e) { /* drawn again */ } } return false; };
   w.until = until;
   w.card = () => page.evaluate(() => { const m = document.querySelector('main.auth'); return m ? m.innerHTML : null; });
-  w.words = () => page.evaluate(() => { const s = document.querySelector('[data-steam]'); return s ? s.innerText : ''; });
+  w.words = () => page.evaluate(() => { const s = document.querySelector('main.auth form'); return s ? s.innerText : ''; });
   w.drawn = () => until(() => page.evaluate((c) => !!document.querySelector(c), CARD));
-  w.button = (op) => until(() => page.evaluate(([b, o]) => { const el = document.querySelector(b); return !!el && !el.disabled && el.dataset.steamOp === o; }, [BUTTON, op]));
+  w.button = (op) => until(() => page.evaluate(([b, o]) => { const el = document.querySelector(b); return !!el && !el.disabled && el.dataset.steam === o; }, [BUTTON, op]));
   w.press = () => page.click(BUTTON, { timeout: 20000 });
   w.email = async () => { await page.fill('input[name="email"]', 'qa@example.test'); await page.fill('input[name="password"]', 'Lantern-Road-44'); await page.click(CARD + ' button[type="submit"]', { timeout: 20000 }); };
   w.asked = (n) => until(() => w.asks.length >= n);
@@ -175,7 +175,7 @@ const ARMS = {
         if (!(await w.until(async () => (await w.words()).includes(STEAM_SAYS.steam_taken)))) no('a refused link was not said');
         await w.page.waitForTimeout(500);
         if (w.boots.length) no('the game opened over the refusal');
-        await w.page.click('[data-steam] button', { timeout: 20000 });
+        await w.page.click('[data-steam="go-on"]', { timeout: 20000 });
       }
       if (!(await w.booted(EMAIL_TOKEN))) no(what + ': the game did not open');
       if (w.order.indexOf('link') > w.order.indexOf('boot')) no(what + ': the game opened before the link was answered');
@@ -213,7 +213,7 @@ const ARMS = {
       if (await w.page.evaluate(() => !!document.querySelector('[data-steam]'))) no('the ' + to + ' screen has a Steam button');
       await w.page.click('[data-auth-go="sign-in"]', { timeout: 20000 });
       if (!(await w.button('sign-in'))) no('the button is gone after ' + to);
-      if ((await w.page.evaluate(() => document.querySelectorAll('[data-steam]').length)) !== 1) no('two Steam buttons after ' + to);
+      if ((await w.page.evaluate(() => document.querySelectorAll('button[data-steam]').length)) !== 1) no('two Steam buttons after ' + to);
     }
     await w.close();
     const r = await open({ bridge: { available: true }, steam: { status: OPEN },
@@ -233,13 +233,13 @@ const MUTANTS = [
   ['SC-DARK', 'the question carries a ticket', DOOR, "ask({ op: 'status' })", "withTicket('status')"],
   ['SC-STEAM', 'the client says who it is', DOOR, 'return ask({ op, ticket }, token);', 'return ask({ op, ticket, name: o.steam.personaName }, token);'],
   ['SC-STEAM', 'the session is not taken', DOOR, 'await auth.refresh(); if (auth.userId()) { goOn(); return; }', 'return;'],
-  ['SC-NEW', 'an unknown Steam account makes an account by itself', DOOR, "if (unlinked) draw('sign-in');", "if (unlinked) { press('create', button, line); return; }"],
+  ['SC-NEW', 'an unknown Steam account makes an account by itself', DOOR, "if (unlinked) draw('sign-in');", "if (unlinked) { press('create', form, b); return; }"],
   ['SC-NEW', 'one ticket for both presses', DOOR, 'let ticket;\n    try { ticket = await o.steam.ticket(); }', 'let ticket = o.kept;\n    try { ticket = o.kept = o.kept || await o.steam.ticket(); }'],
   ['SC-LINK', 'an email sign-in forgets the Steam account', DOOR, 'if (!unlinked) { goOn(); return; }', 'goOn(); return;'],
   ['SC-LINK', 'a refused link is not said', DOOR, 'if (r.ok === true || !form) { goOn(); return; }', 'goOn(); return;'],
   ['SC-LINK', 'the link goes without the session', DOOR, "withTicket('link', auth.token())", "withTicket('link')"],
-  ['SC-SAYS', 'the server\'s text is shown', DOOR, 'else line.textContent = says(r.error);', 'else line.textContent = r.message || says(r.error);'],
-  ['SC-SAYS', 'the button stays shut', DOOR, 'button.disabled = false;', ''],
+  ['SC-SAYS', 'the server\'s text is shown', DOOR, 'else say(form, says(r.error));', 'else say(form, r.message || says(r.error));'],
+  ['SC-SAYS', 'the button stays shut', DOOR, 'b.disabled = false;', ''],
   ['SC-SAYS', 'no ticket asks anyway', DOOR, "catch (e) { return { ok: false, error: 'refused' }; }", "catch (e) { ticket = ''; }"],
   ['SC-SCREENS', 'every screen has the button', DOOR, "const form = mode === 'sign-in' && box.querySelector('form[data-auth=\"sign-in\"]');", "const form = box.querySelector('form[data-auth]');"],
   ['SC-SCREENS', 'the button is lost on the way back', DOOR, 'on.drawn = draw;', ''],

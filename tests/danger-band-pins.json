@@ -493,12 +493,12 @@
    "hand": "the designer 2026-12-15, kept 2026-12-17 (lane/v0316-grounds): refKillsHead 126 by hand, not the measured (PAY) 120: at 120 level-curve C7 reads the Kilns 1.24x the hours table at 112, over the 1.2 band. Floor, reference, top, refHeld and coin stand as measured on the depth four (2026-12-17)"
   },
   "sallow_moss": {
-   "refStep": 150,
+   "refStep": 140,
    "floorStep": 65,
-   "topStep": 235,
-   "refHeld": 175,
+   "topStep": 240,
+   "refHeld": 170,
    "coinPm": 4000,
-   "print": "683067592eb11416",
+   "print": "380986fc515b40c3",
    "verdict": "OPEN",
    "levels": {
     "entry": 118,
@@ -520,8 +520,8 @@
    "topStep": 270,
    "refHeld": 190,
    "coinPm": 3300,
-   "print": "024df6cd1fbcae3f",
-   "verdict": "OPEN",
+   "print": "e69dd6b3674a5857",
+   "verdict": "STAGED",
    "levels": {
     "entry": 136,
     "top": 150,
@@ -560,13 +560,13 @@
    ]
   },
   "charwood": {
-   "refStep": 80,
-   "floorStep": 10,
-   "topStep": 200,
+   "refStep": 70,
+   "floorStep": 15,
+   "topStep": 190,
    "refKillsHead": 125,
-   "refHeld": 125,
+   "refHeld": 100,
    "coinPm": 2400,
-   "print": "ed7f9333df96f2ae",
+   "print": "0a9e4932fc942e96",
    "verdict": "OPEN",
    "levels": {
     "entry": 136,

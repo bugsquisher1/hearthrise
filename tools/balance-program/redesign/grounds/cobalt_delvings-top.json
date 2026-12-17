@@ -95,13 +95,13 @@
    "xpPerHeroH": 1056570,
    "gold": {
     "coinPerHeroH": {
-     "mean": 19463,
-     "sd": 383,
+     "mean": 19456,
+     "sd": 376,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 28232,
-     "sd": 676,
+     "mean": 28011,
+     "sd": 657,
      "n": 4
     },
     "storePerHeroH": {
@@ -110,13 +110,13 @@
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 124,
-     "sd": 2,
+     "mean": 298,
+     "sd": 3,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 1396,
-     "sd": 26,
+     "mean": 1059,
+     "sd": 38,
      "n": 4
     },
     "scarcePerHeroH": {
@@ -125,8 +125,8 @@
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 7249,
-     "sd": 332,
+     "mean": 7198,
+     "sd": 273,
      "n": 4
     }
    },
@@ -197,7 +197,7 @@
      "landedPct": 60.55,
      "dmgPerSwing": 95.55,
      "swingsPerH": 2286.5,
-     "takenPerH": 218465.25,
+     "takenPerH": 218465,
      "healOutPerH": 0,
      "castsPerH": {
       "turning_cut": 324,
@@ -246,7 +246,7 @@
      "landedPct": 80.35,
      "dmgPerSwing": 53.8,
      "swingsPerH": 502.75,
-     "takenPerH": 27045.75,
+     "takenPerH": 27046,
      "healOutPerH": 0,
      "castsPerH": {
       "fireball": 326.2,
@@ -269,9 +269,9 @@
      "style": "healer",
      "dps": 36.08,
      "landedPct": 85.75,
-     "dmgPerSwing": 70.71,
+     "dmgPerSwing": 70.72,
      "swingsPerH": 802,
-     "takenPerH": 56712.75,
+     "takenPerH": 56713.5,
      "healOutPerH": 373823,
      "castsPerH": {
       "green_sickness": 310.5,
@@ -343,7 +343,7 @@
    }
   }
  },
- "wallS": 47,
+ "wallS": 131,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

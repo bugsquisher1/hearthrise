@@ -9,7 +9,7 @@
 -- hr_piece_depths (380), hr_piece_bases (417), hr_piece_signatures (51), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 447 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
--- ORDER: 1297 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
+-- ORDER: 1300 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
 -- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the bounds of N-13 (what a found piece may be).
@@ -193,7 +193,7 @@ insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_ra
   ('coppercap_warrens', 1, 40, 466955, 17511),
   ('gallowgate', 3, 160, 300912, 11285),
   ('hasks_ford', 2, 40, 377029, 14139),
-  ('krells_hold', 3, 80, 466955, 17511),
+  ('krells_hold', 3, 80, 444720, 16677),
   ('lime_kilns', 3, 100, 421913, 15822),
   ('meadowbrook_thicket', 1, 0, 425289, 15949),
   ('mill_cellar', 1, 0, 184292, 6911),

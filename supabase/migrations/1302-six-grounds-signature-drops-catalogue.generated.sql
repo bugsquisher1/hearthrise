@@ -8,7 +8,7 @@
 -- WHAT (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): the numbers 1157-signature-drops.sql re-proves a found Signature
 -- against: hr_signature_drops (25 rows: 24 on a scale ground's kills, 1 with a keyed hall's daily prize), rewritten whole. A Hearth
 -- Chest's Signature is not here: its lock's are 1161-chest-signatures-catalogue.generated.sql's.
--- ORDER: 1299 in its name, after the ground packs and the trait-pieces catalogue it is checked against; 1157-signature-drops.sql reads it. Idempotent: the table is made if missing and its rows
+-- ORDER: 1302 in its name, after the ground packs and the trait-pieces catalogue it is checked against; 1157-signature-drops.sql reads it. Idempotent: the table is made if missing and its rows
 -- rewritten whole, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA
 -- SECURITY LIST as the bounds of S-41 (what a found Signature may be, 13-security-list.md).

@@ -14,7 +14,7 @@
 --                      fraction of a half or more; pinned at 1152 prices (every row at 24 steps, §3).
 -- READERS: 1062-store-step.sql (hr_store_step, the member read, the settle's bill and its gold_out proof, the call series' plan, the
 -- settings view's store list). The client reads only the settings view.
--- ORDER: 1294 in its name. A FORWARD FILE carrying 1061-store-step-catalogue.generated.sql whole: after 1055 (hr_danger_grounds, whose rows §3
+-- ORDER: 1297 in its name. A FORWARD FILE carrying 1061-store-step-catalogue.generated.sql whole: after 1055 (hr_danger_grounds, whose rows §3
 -- matches), 1058's catalogues (hr_wage), 1062-store-step.sql and 1069-gear-phase-b-hunt-sessions-catalogue.generated.sql (the
 -- hr_hunt_basic_supplies §3 matches, without the cut's barbed arrows). Idempotent: the tables are made if missing and their rows rewritten whole, the function restated, so a
 -- second apply is byte-identical. No begin/commit (CLAUDE.md §2).

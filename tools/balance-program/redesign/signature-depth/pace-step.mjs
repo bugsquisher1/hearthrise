@@ -47,12 +47,6 @@ export const PACE_STEP = Object.freeze({
   catacomb_bone_wing: [0.453, 0.015, 'bone-mixed'],
   /* (the axes four, the one a Signature is read on here; its held move is small against its spread, se 0.087) */
   catacomb_flooded_wing: [0.874, 0.087, 'flood-axes'],
-  /* the last-pool grounds (the zones thread, 2026-12-15, on their measured bands and pay rows) */
-  the_tanyards: [0.355, 0.004, 'tanyards-mixed'],
-  lime_kilns: [0.393, 0.003, 'kilns-mixed'],
-  sallow_moss: [0.384, 0.004, 'sallow-mixed'],
-  cobalt_delvings: [0.383, 0.005, 'delvings-mixed'],
-  gallowgate: [0.367, 0.005, 'gallows-mixed'],
 });
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -110,12 +104,6 @@ export const CELLS = [
   ['bone-mixed', 'catacomb_bone_wing', 4, 'hammer, bow, mage, healer'],
   ['flood-axes', 'catacomb_flooded_wing', 4, 'axes, bow, mage, healer'],
   ['hask-mixed', 'hasks_ford', 4, 'hammer, bow, mage, healer'],
-  /* the last-pool grounds (the zones thread, 2026-12-15): staged, played on their own packs */
-  ['tanyards-mixed', 'the_tanyards', 4, 'hammer, bow, mage, healer'],
-  ['kilns-mixed', 'lime_kilns', 4, 'hammer, bow, mage, healer'],
-  ['sallow-mixed', 'sallow_moss', 4, 'hammer, bow, mage, healer'],
-  ['delvings-mixed', 'cobalt_delvings', 4, 'hammer, bow, mage, healer'],
-  ['gallows-mixed', 'gallowgate', 4, 'hammer, bow, mage, healer'],
 ];
 const ARMS = ['k10', 'k20'];
 /** Each cell's readings: its plain four, each lever arm's fit, and the pooled fit over both (the cell's value). */

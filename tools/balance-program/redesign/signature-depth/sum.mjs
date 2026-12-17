@@ -12,8 +12,6 @@
 //   node tools/balance-program/redesign/signature-depth/sum.mjs --batch 5  batch 5 (batch5.sh, lane/designer-sig-batch5): the out-of-band
 //                                                                           rows reshaped, and the Cloak on rule F's Bold measure; and batch
 //                                                                           5's own rows (lane/signatures-batch-5, b5s-*) first
-//   node tools/balance-program/redesign/signature-depth/sum.mjs --batch 6  batch 6 (batch6.sh, the zones thread): the five last-pool grounds'
-//                                                                           Signatures on their own grounds
 //
 // For each Signature: its four with none against the same four wearing it, on the same seeds. The held step's paired delta (mean and its
 // standard error over the seeds), and Level XP, coin and kills a hero-hour as a share of the plain four's. Batch 2 reads each row on its
@@ -530,66 +528,6 @@ if (BATCH === '5') {
   for (const [name, a, b, c] of BOLD5) {
     const r = cellOf(a) && cellOf(b) && cellOf(c) ? boldOf(a, b, c) : null;
     console.log('| ' + [name, r ? r.kept.join(', ') : 'owed', r ? 'plain ' + r.vs : '', r && r.q ? show(r.q, true) : 'owed', r ? r.deaths : '', r && r.q ? sizeOf(r.q) : ''].join(' | ') + ' |');
-  }
-  process.exit(0);
-}
-
-/* BATCH 6 (the zones thread, 2026-12-15, batch6.sh): the five last-pool grounds' Signatures, each on its own ground's reference cell
-   (staged grounds: no second ground is read; each is its ground's one Signature). The mixed four's plain is pace-step.mjs's own 24-seed
-   plain (pace-step/ps-<cell>-plain), whose first 12 seeds pair with a row's 12; the sword and tank fours' plains are batch6.sh's. */
-const ROWS6 = [
-  ["#49 Flesher's Strop (ranger): Precision Shot breaks armor", 'the Tanyards, the hammer four', 'pace-step/ps-tanyards-mixed-plain', 'b6-tanyards-strop'],
-  ["#50 Burnmaster's Tally (mage): Fireball on a Chilled target Weakens it", 'Lime Kilns, the hammer four', 'pace-step/ps-kilns-mixed-plain', 'b6-kilns-tally'],
-  ["#51 Sallow's Wreath (healer): Green Sickness heals the party 20 a mille", 'Sallow Moss, the hammer four', 'pace-step/ps-sallow-mixed-plain', 'b6-sallow-wreath'],
-  ['#52 Kobold Idol (sword): a Flame Strike kill, Turning Cut 3 s sooner', 'Cobalt Delvings, the sword four', 'b6-delvings-sword', 'b6-delvings-idol'],
-  ['#53 Grave Lantern (tank): a pull Weakens the pack', 'Gallowgate, the tank four', 'b6-gallows-tank', 'b6-gallows-lantern'],
-];
-/* the under rows' shapes tried (b6w-*, each a candidate under b6/ on the same dice): [label, plain, worn] */
-const VARIANTS6 = [
-  ["#49 the Strop: Precision Shot on an armor-broken target hits again for 60%", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-echo600'],
-  ["#49 the same, for 100%", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-echo1000'],
-  ["#49 the Strop: Precision Shot breaks armor and hits again for 50%", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-break-echo500'],
-  ["#49 the Strop: Precision Shot breaks armor and hits again for 30%", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-break-echo300'],
-  ["#49 the Strop: Precision Shot hits again for 70%", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-echo700'],
-  ["#50 the Tally: Fireball on a Chilled target hits again for 50%", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo500'],
-  ["#50 the same, for 90%", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo900'],
-  ["#50 the Tally: Fireball on a Chilled target hits again for 160%", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo1600'],
-  ["#50 the Tally: Fireball on a Chilled target hits again for 280%, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo2800-24'],
-  ["#50 the Tally: Fireball on a Chilled target hits again for 100%, the party Guarded 6 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-guard6-24'],
-  ["#50 the same, Guarded 10 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-guard10-24'],
-  ["#50 the same, Guarded 15 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-guard15-24'],
-  ["#50 the Tally: Fireball on a Chilled target hits again for 100%, the party Emboldened 6 s, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-echo-embolden-24'],
-  ["#50 the Tally: Fireball on a Chilled target heals the party 4%, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-heal40-24'],
-  ["#50 the same, 6%, 24 seeds", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-heal60-24'],
-  ["#50 the Tally: Fireball on a Chilled target Silences it", 'pace-step/ps-kilns-mixed-plain', 'b6w-kilns-tally-silence'],
-  ["#49 the Strop: Precision Shot, the party Emboldened (+10% dealt, 6 s)", 'pace-step/ps-tanyards-mixed-plain', 'b6w-tanyards-strop-embolden'],
-  ["#51 the Wreath at 35 a mille", 'pace-step/ps-sallow-mixed-plain', 'b6w-sallow-wreath-pm35'],
-  ['#52 the Idol: a Flame Strike kill casts Turning Cut at once', 'b6-delvings-sword', 'b6w-delvings-idol-cast'],
-  ['#52 the Idol: a Flame Strike kill bursts, 30% of the fallen\'s max health within 2 tiles', 'b6-delvings-sword', 'b6w-delvings-idol-burst'],
-  ['#52 the Idol: Flame Strike, the party Guarded (10% less taken, 4 s)', 'b6-delvings-sword', 'b6w-delvings-idol-guard'],
-  ['#52 the Idol: Flame Strike, the party Emboldened (+10% dealt, 6 s)', 'b6-delvings-sword', 'b6w-delvings-idol-embolden'],
-  ['#52 the Idol: Flame Strike, the party Emboldened at 85% strength (+8.5% dealt, 6 s), 24 seeds', 'b6-delvings-sword24', 'b6w-delvings-idol-embolden-pw850'],
-  ['#52 the Idol: Flame Strike, the party Emboldened for 4 s, 24 seeds', 'b6-delvings-sword24', 'b6w-delvings-idol-embolden-4s-24'],
-  ['#53 the Lantern: a pull shields the tank 4% a monster, at most 20%', 'b6-gallows-tank', 'b6w-gallows-lantern-shield40'],
-  ['#53 the same, 7% a monster, at most 35%', 'b6-gallows-tank', 'b6w-gallows-lantern-shield70'],
-  ['#53 the Lantern: a pull, the party Guarded (10% less taken) 8 s', 'b6-gallows-tank', 'b6w-gallows-lantern-guard8'],
-  ['#53 the same, 15 s', 'b6-gallows-tank', 'b6w-gallows-lantern-guard15'],
-  ['#53 the Lantern: a pull shields the tank 10% a monster, at most 50%', 'b6-gallows-tank', 'b6w-gallows-lantern-shield100'],
-  ['#53 the same, 24 seeds', 'b6-gallows-tank24', 'b6w-gallows-lantern-shield100-24'],
-];
-if (BATCH === '6') {
-  console.log('| Signature | Cell | Held delta (se, seeds) | Pace steps (se) | Size bar (10 +- 3, se <= 3) | Level XP/h | Kills/h |');
-  console.log('|---|---|---|---|---|---|---|');
-  for (const [name, g, a, b] of ROWS6) {
-    const p = cellOf(a), s = cellOf(b);
-    if (!p || !s) { console.log('| ' + [name, g, 'owed', '', '', '', ''].join(' | ') + ' |'); continue; }
-    const h = heldOf(p, s), q = paceOf(p, s);
-    console.log('| ' + [name, g, show(h, true), show(q), sizeOf(q), pct(s.xpPerHeroH, p.xpPerHeroH), pct(s.killsPerH, p.killsPerH)].join(' | ') + ' |');
-  }
-  console.log('\n| Shape tried | Held delta (se, seeds) | Pace steps (se) | Size bar | Level XP/h | Kills/h |\n|---|---|---|---|---|---|');
-  for (const [name, a, b] of VARIANTS6) {
-    const p = cellOf(a), s = cellOf(b), q = p && s ? paceOf(p, s) : null;
-    console.log('| ' + [name, p && s ? show(heldOf(p, s), true) : 'owed', q ? show(q) : 'owed', q ? sizeOf(q) : '', p && s ? pct(s.xpPerHeroH, p.xpPerHeroH) : '', p && s ? pct(s.killsPerH, p.killsPerH) : ''].join(' | ') + ' |');
   }
   process.exit(0);
 }

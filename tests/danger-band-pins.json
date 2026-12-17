@@ -235,7 +235,7 @@
    ]
   },
   "krells_hold": {
-   "refStep": 50,
+   "refStep": 40,
    "floorStep": 0,
    "topStep": 160,
    "refHeld": 100,
@@ -245,8 +245,8 @@
    "verdict": "OPEN",
    "levels": {
     "entry": 85,
-    "top": 94,
-    "mid": 90
+    "top": 110,
+    "mid": 97
    },
    "measured": "2026-12-15",
    "evidence": [

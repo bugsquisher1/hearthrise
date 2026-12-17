@@ -15,5 +15,5 @@ export default Object.freeze([
   /* Coldwell's corner: the ones who came to stop the work */
   { ids: ['bone_pile', 'hf_soaked_boots', 'ih_rope_coil'], box: [6, 4, 20, 11], where: 'floor', clusters: 1, per: [2, 3], spread: 2, gap: 4, seed: 6 },
   /* the ground: meltwater along the drifts */
-  { ids: ['square_decal_puddle_a', 'square_decal_puddle_b', 'hf_mud_boots'], where: 'edge', clusters: 4, per: [1, 2], spread: 2, gap: 8, seed: 7 },
+  { ids: ['square_decal_puddle_a', 'square_decal_puddle_b', 'hf_soaked_boots'], where: 'edge', clusters: 4, per: [1, 2], spread: 2, gap: 8, seed: 7 },
 ]);

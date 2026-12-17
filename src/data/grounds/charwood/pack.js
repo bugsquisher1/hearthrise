@@ -79,7 +79,7 @@ export default definePack({
       name: 'Dead Collier', icon: '🧟', tier: 6, level: 138, cls: 'undead', family: 'Undead', speed: 4000,
       /* the stalker the hammer breaks: one of Gault's dead charcoal burners, soot-black, with a long rake. He goes round to the back row */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.0917, ch: 0.3, band: 'common' }, { id: 'collier_rake_tine', everyHours: 0.25, ch: 0.11, band: 'uncommon' },
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.0917, ch: 0.299, band: 'common' }, { id: 'collier_rake_tine', everyHours: 0.25, ch: 0.11, band: 'uncommon' },
         { id: 'colliers_hood', everyHours: 22, ch: 0.00125, band: 'rare' }],
       hp: 198, atk: 130, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
     reek: {

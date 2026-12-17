@@ -112,6 +112,10 @@ export const LITTER_TURN = Object.freeze({ '#2a1c14': '#4a2e18', '#3d2a1d': '#4a
 /* The Icehouse's frozen mud: its iron clods to the shadow ramp's brown-black beside them (one step darker, earth under the frost), so the ice
    bodies read 3:1 off it ([ring]) without being lifted until their folds are gone. */
 export const MUD_DIM = Object.freeze({ '#2c2e33': '#2f2723', '#0b0a0c': '#0b0a0c', '#1a2c44': '#1a2c44', '#3a4652': '#3a4652', '#8a9aa8': '#8a9aa8' });
+/* The Lime Kilns' scarp slabs: their palest chalk locks to the bone ramp, which no shade reaches, so one bright lump stood in every tile and the
+   scarp read as rows of boulders. It takes the slab's own grey. */
+export const SLAB_DIM = Object.freeze({ '#c1bbaa': '#a7a095', '#bcb2a3': '#bcb2a3', '#a7a095': '#a7a095', '#918c85': '#918c85', '#767470': '#767470',
+  '#626160': '#626160', '#545251': '#545251' });
 /** `img` with each colour of `table` swapped (alpha kept); a colour the table does not name is refused, so a re-rolled fill is read again. */
 export function remap(img, table) {
   const out = { width: img.width, height: img.height, data: Uint8Array.from(img.data) };
@@ -185,7 +189,7 @@ export const ZONE_GROUNDS = Object.freeze({
     set: 'kilns', id: 'lime_kilns_ground', map: KILNS, seed: 104, extra: true, shade: 3,
     legend: { '.': 'R', ':': 'R', '~': 'A', '#': 'S' },
     fills: () => ({ R: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_0000.png`), A: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_1111.png`),
-      S: rd(`${G14}/lime_kilns/tiles/9d58075b-95d3-44c9-baa3-63042dc8bbd8/wang_0000.png`) }),
+      S: remap(rd(`${G14}/lime_kilns/tiles/9d58075b-95d3-44c9-baa3-63042dc8bbd8/wang_0000.png`), SLAB_DIM) }),
     mats: { A: { z: 0 }, R: { z: 1 }, S: { z: 2 } },
     pairs: [{ a: 'A', b: 'R', style: 'bank', sweep: 8, warp: 7 }, { a: 'A', b: 'S', style: 'bank', sweep: 8, warp: 7 },
       { a: 'R', b: 'S', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],

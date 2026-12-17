@@ -76,25 +76,25 @@ export default definePack({
       name: 'Cobalt Beetle', icon: '🪲', tier: 6, level: 137, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm the hammer breaks: a beetle as long as a man's arm with a shell of blue ore. It eats the seams, and the kobolds follow it */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.167, ch: 0.3, band: 'common' }, { id: 'beetle_shell', everyHours: 0.417, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.167, ch: 0.266, band: 'common' }, { id: 'beetle_shell', everyHours: 0.417, ch: 0.107, band: 'uncommon' }],
       hp: 197, atk: 129, aim: 129, evasion: 48, def: 5, xp: 2024, gp: [29, 87], formula: true },
     blue_cap: {
       name: 'Blue Cap', icon: '🍄', tier: 6, level: 138, cls: 'plant', family: 'Plant', speed: 4400,
       /* the swarm that runs: a glowing blue toadstool on root legs, spores at its gills */
       role: 'stalker',
-      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.3, band: 'common' }, { id: 'spore_sac', everyHours: 0.333, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.301, band: 'common' }, { id: 'spore_sac', everyHours: 0.333, ch: 0.12, band: 'uncommon' }],
       hp: 198, atk: 130, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
     kobold_lamper: {
       name: 'Kobold Lamper', icon: '🏮', tier: 6, level: 140, cls: 'humanoid', family: 'Humanoid', speed: 3400,
       /* the glass: a kobold with a hooded lamp on a pole, throwing burning oil. Goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'coal', everyHours: 0.133, ch: 0.3, band: 'common' }, { id: 'lamp_oil_flask', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'coal', everyHours: 0.133, ch: 0.301, band: 'common' }, { id: 'lamp_oil_flask', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
       hp: 189, atk: 171, aim: 178, evasion: 48, def: 6, xp: 2351, gp: [28, 83], formula: true },
     vein_creeper: {
       name: 'Vein Creeper', icon: '🌿', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: pale roots and blue fungus grown round a mine prop, dragging it. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.3, band: 'common' }, { id: 'prop_root', everyHours: 1.11, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.449, band: 'common' }, { id: 'prop_root', everyHours: 1.11, ch: 0.18, band: 'uncommon' }],
       hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     gaffer_nibb: {
       name: 'Gaffer Nibb', icon: '🪓', tier: 6, level: 147, cls: 'humanoid', family: 'Humanoid', speed: 3000,

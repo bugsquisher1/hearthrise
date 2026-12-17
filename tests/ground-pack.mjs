@@ -199,7 +199,7 @@ function gp8() {
    so is a named line the rehearsal no longer meets (the lane that opens the ground did its world move, or the data moved: take the entry
    out), and an entry for a pack no longer staged.
    bellstone_cut (staged in v0.3.12, lane/v0312-grounds-design; OPENED lane/levels-19-31 2026-12-17, its move made by
-   1277-bellstone-flame-temper-catalogue, so its entry is out): the Cut (Level 24) drops the four Remains the Ford burns at its band, 40,
+   1332-bellstone-flame-temper-catalogue, so its entry is out): the Cut (Level 24) drops the four Remains the Ford burns at its band, 40,
    and a Remains burns at the lowest entry Level of the grounds that drop it (src/data/inner-flame.js FLAME_FUEL; tests/flame-rules.mjs
    FR-4), so the Cut's opening moves all four 40 -> 24 in hr_flame_fuel: a new whole gen-flame-temper file before the Cut opens, not a pack. */
 const fuelMove = (item, from, to) => "hr_flame_fuel row '" + item + "' moves: '" + item + "', " + from + " -> '" + item + "', " + to;

@@ -36,8 +36,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    1256-new-grounds-ground-pay (lane/v0312-grounds, 2026-12-14): the Ford re-cut 40-52 and the measured pay rows of Bellstone Cut, Hobb's Fell and the Saltings, on the
    fade (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1249). */
 /* 1274-depth-four-ground-pay is APPLIED history; 1286-two-grounds-ground-pay (v0.3.17, 2026-12-17): the Icehouse and the Ash Gardens open. */
-/* 1286-two-grounds-ground-pay is APPLIED history once v0.3.17 lands; 1282-bellstone-ground-pay (lane/levels-19-31, 2026-12-17): Bellstone Cut opens. */
-export const OUT_NAME = '1282-bellstone-ground-pay.generated.sql';
+/* 1286-two-grounds-ground-pay is APPLIED history once v0.3.17 lands; 1337-bellstone-ground-pay (lane/levels-19-31, 2026-12-17): Bellstone Cut opens. */
+export const OUT_NAME = '1337-bellstone-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

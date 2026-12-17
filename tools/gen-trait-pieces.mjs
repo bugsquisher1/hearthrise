@@ -52,8 +52,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1223-loot-choices-trait-pieces-catalogue is APPLIED history; 1259-new-grounds-trait-pieces-catalogue (lane/v0312-grounds, 2026-12-14): the Trait homes Bellstone
    Cut, Hobb's Fell and the Saltings take (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1250 and 1252, one file). */
 /* 1273-depth-four-trait-pieces-catalogue is APPLIED history; 1284-two-grounds-trait-pieces-catalogue (v0.3.17, 2026-12-17): the Icehouse and the Ash Gardens open. */
-/* 1284-two-grounds-trait-pieces-catalogue is APPLIED history once v0.3.17 lands; 1280-bellstone-trait-pieces-catalogue (lane/levels-19-31, 2026-12-17): Bellstone Cut opens. */
-export const OUT_NAME = '1280-bellstone-trait-pieces-catalogue.generated.sql';
+/* 1284-two-grounds-trait-pieces-catalogue is APPLIED history once v0.3.17 lands; 1335-bellstone-trait-pieces-catalogue (lane/levels-19-31, 2026-12-17): Bellstone Cut opens. */
+export const OUT_NAME = '1335-bellstone-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

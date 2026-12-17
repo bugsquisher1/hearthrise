@@ -35,7 +35,7 @@ create table if not exists public.hr_hall_works (
 );
 alter table public.hr_hall_works enable row level security;
 revoke all on public.hr_hall_works from public, anon, authenticated, service_role;
-comment on table public.hr_hall_works is '1275-works-drawn-hall-works-catalogue.generated.sql: the hall''s works, one row a work by ordinal (src/data/hall-works.js HALL_WORKS.rows), its price in milli-hours of the wage at the top hero''s Level (tools/gen-hall-works.mjs).';
+comment on table public.hr_hall_works is '1330-works-drawn-hall-works-catalogue.generated.sql: the hall''s works, one row a work by ordinal (src/data/hall-works.js HALL_WORKS.rows), its price in milli-hours of the wage at the top hero''s Level (tools/gen-hall-works.mjs).';
 delete from public.hr_hall_works;
 insert into public.hr_hall_works (ordinal, hours_pm) values
   (0, 40000),
@@ -54,7 +54,7 @@ create or replace function public.hr_hall_work_price(p_ordinal int, p_level int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_h bigint;
 begin
-  -- HALL-WORKS (1275-works-drawn-hall-works-catalogue.generated.sql; src/data/wage.js wagePrice): work p_ordinal's hours_pm milli-hours of the wage at Level p_level, rounded
+  -- HALL-WORKS (1330-works-drawn-hall-works-catalogue.generated.sql; src/data/wage.js wagePrice): work p_ordinal's hours_pm milli-hours of the wage at Level p_level, rounded
   -- up to the gold. hr_wage holds the step to 1 .. the scale's last step, as wageStep does. No such work: null.
   select h.hours_pm into v_h from public.hr_hall_works h where h.ordinal = p_ordinal;
   if v_h is null then return null; end if;

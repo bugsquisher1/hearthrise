@@ -52,8 +52,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1226-wickstead-from-ten-danger-catalogue is APPLIED history; 1251-new-grounds-danger-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged rows
    of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1244). */
 /* 1272-depth-four-danger-catalogue is APPLIED history; 1280-two-grounds-danger-catalogue (v0.3.17, 2026-12-17): the Icehouse and the Ash Gardens open. */
-/* 1280-two-grounds-danger-catalogue is APPLIED history once v0.3.17 lands; 1278-bellstone-danger-catalogue (lane/levels-19-31, 2026-12-17): Bellstone Cut opens. */
-export const OUT_NAME = '1278-bellstone-danger-catalogue.generated.sql';
+/* 1280-two-grounds-danger-catalogue is APPLIED history once v0.3.17 lands; 1333-bellstone-danger-catalogue (lane/levels-19-31, 2026-12-17): Bellstone Cut opens. */
+export const OUT_NAME = '1333-bellstone-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

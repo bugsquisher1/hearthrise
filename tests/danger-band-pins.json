@@ -451,7 +451,7 @@
    "refHeld": 205,
    "coinPm": 10500,
    "print": "d6398b24b201ab41",
-   "verdict": "REVIEW",
+   "verdict": "OPEN",
    "levels": {
     "entry": 45,
     "top": 54,
@@ -469,12 +469,12 @@
   "ash_gardens": {
    "refStep": 80,
    "floorStep": 35,
-   "topStep": 130,
+   "topStep": 135,
    "refKillsHead": 140,
    "refHeld": 110,
    "coinPm": 3300,
    "print": "37808d4a94a06fa7",
-   "verdict": "REVIEW",
+   "verdict": "OPEN",
    "levels": {
     "entry": 90,
     "top": 99,

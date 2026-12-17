@@ -9,7 +9,7 @@ pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as
   base:steady       0.8882x  sd 0.0209  n 4  window 8 h  seeds 0.9103 0.9015 0.8676 0.8733
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L45  coin 11723 +- 779  income 12162 +- 791  store 2392  kit share 0.2 (meal 200, drink 1588, charge 605, shot 0)  loot by band: common 51, uncommon 182, scarce 119, other 88  n 4
+  base:steady       L45  coin 11722 +- 784  income 12322 +- 794  store 2392  kit share 0.19 (meal 200, drink 1588, charge 605, shot 0)  loot by band: common 195, uncommon 177, scarce 111, other 117  n 4
 
 power moves (paired seeds): the held step at the changed power minus at base
 
@@ -28,4 +28,4 @@ held as absolute steps (src/core/bands.js: a Level of reference strength) and su
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
   base:steady       abs 41.4 (depth 3)  free 114  spell 835  food 51  taken 22.27 pm/s
 
-wall 39 s
+wall 40 s

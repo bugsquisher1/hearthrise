@@ -56,6 +56,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
+const { feedersOf } = await imp('tools/lib/danger-band.mjs');
 const { BAND_ABS } = await imp('src/data/bands.js');
 const CM = await imp('src/data/core-model.js');
 const XP = await imp('src/core/xp.js');

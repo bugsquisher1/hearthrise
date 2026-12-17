@@ -7,7 +7,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.18 — 2026-12-17 (Your Account)
 
-**Download or delete your account.** Settings, then Account, now has both. Deleting waits 7 days, and signing in again during that time lets you keep everything.
+**Download or delete your account.** Settings, then Account, now has both. Bring every hero home from hunting before you ask to delete. Deleting waits 7 days, and signing in again during that time lets you keep everything.
 
 **Report a player.** Pick Report from a player's name or from a chat line, choose a reason, and block them in the same step if you like. The player you report is never told.
 

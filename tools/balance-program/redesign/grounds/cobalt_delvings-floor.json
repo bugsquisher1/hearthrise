@@ -55,20 +55,20 @@
    "start": 0,
    "seedsRead": 4,
    "payX": {
-    "mean": 0.8518,
-    "sd": 0.0256,
+    "mean": 0.8636,
+    "sd": 0.0241,
     "n": 4,
     "perSeed": [
-     0.817,
-     0.8745,
-     0.867,
-     0.8487
+     0.8327,
+     0.888,
+     0.876,
+     0.8576
     ],
     "exact": [
-     0.81697,
-     0.87453,
-     0.86701,
-     0.84868
+     0.83266,
+     0.88801,
+     0.87603,
+     0.85757
     ],
     "fromH": 4,
     "windowH": 8
@@ -92,16 +92,16 @@
    "reachH": 0.8,
    "pullsPerH": 64.7,
    "killsPerH": 499,
-   "xpPerHeroH": 628001,
+   "xpPerHeroH": 638758,
    "gold": {
     "coinPerHeroH": {
-     "mean": 7255,
-     "sd": 339,
+     "mean": 10289,
+     "sd": 529,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 11512,
-     "sd": 437,
+     "mean": 14576,
+     "sd": 661,
      "n": 4
     },
     "storePerHeroH": {
@@ -110,13 +110,13 @@
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 101,
+     "mean": 111,
      "sd": 1,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 665,
-     "sd": 13,
+     "mean": 674,
+     "sd": 12,
      "n": 4
     },
     "scarcePerHeroH": {
@@ -125,8 +125,8 @@
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 3491,
-     "sd": 132,
+     "mean": 3502,
+     "sd": 151,
      "n": 4
     }
    },
@@ -333,8 +333,8 @@
     }
    },
    "abs": {
-    "level": 133.9,
-    "depth": 11
+    "level": 126.4,
+    "depth": 2
    },
    "sustain": {
     "freePm": 143,
@@ -344,7 +344,7 @@
    }
   }
  },
- "wallS": 114,
+ "wallS": 44,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

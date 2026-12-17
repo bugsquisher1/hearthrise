@@ -100,8 +100,8 @@
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 12109,
-     "sd": 785,
+     "mean": 12162,
+     "sd": 791,
      "n": 4
     },
     "storePerHeroH": {
@@ -120,13 +120,13 @@
      "n": 4
     },
     "scarcePerHeroH": {
-     "mean": 92,
-     "sd": 10,
+     "mean": 119,
+     "sd": 9,
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 62,
-     "sd": 8,
+     "mean": 88,
+     "sd": 10,
      "n": 4
     }
    },
@@ -322,8 +322,8 @@
     }
    },
    "abs": {
-    "level": 41.6,
-    "depth": 4
+    "level": 41.4,
+    "depth": 3
    },
    "sustain": {
     "freePm": 114,
@@ -333,7 +333,7 @@
    }
   }
  },
- "wallS": 40,
+ "wallS": 39,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

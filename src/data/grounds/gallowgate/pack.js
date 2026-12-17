@@ -70,33 +70,33 @@ export default definePack({
       name: 'Body-Taker', icon: '⚰️', tier: 9, level: 157, cls: 'human', family: 'Human', speed: 3400,
       /* the common majority: a gaunt man in a long oilskin coat, a scarf over his face and a short spade */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.559, band: 'common' }, { id: 'oilskin_scarf', everyHours: 0.2, ch: 0.0839, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.539, band: 'common' }, { id: 'oilskin_scarf', everyHours: 0.2, ch: 0.0808, band: 'uncommon' }],
       hp: 225, atk: 60, aim: 143, evasion: 52, def: 6, xp: 2442, gp: [33, 99], formula: true },
     gibbet_crow: {
       name: 'Gibbet Crow', icon: '🐦‍⬛', tier: 9, level: 159, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm that runs: the big black crows that sit on the gibbets and go for the eyes. The hammer's half of the ground */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.769, band: 'common' }, { id: 'gibbet_feather', everyHours: 0.25, ch: 0.123, band: 'uncommon' }],
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.741, band: 'common' }, { id: 'gibbet_feather', everyHours: 0.25, ch: 0.119, band: 'uncommon' }],
       hp: 228, atk: 60, aim: 144, evasion: 52, def: 6, xp: 2487, gp: [34, 100], formula: true },
     resurrection_woman: {
       name: 'Resurrection Woman', icon: '🏹', tier: 9, level: 161, cls: 'human', family: 'Human', speed: 3400,
       /* the glass: a lookout with a crossbow, on the wall over the graves. Goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.462, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0923, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.444, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0889, band: 'uncommon' }],
       hp: 216, atk: 79, aim: 198, evasion: 52, def: 6, xp: 2841, gp: [32, 95], formula: true },
     gravedigger_ox: {
       name: 'Gravedigger Ox', icon: '🐂', tier: 9, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a great black ox that pulls the body carts. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.5, ch: 0.246, band: 'uncommon' }],
+      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.5, ch: 0.237, band: 'uncommon' }],
       hp: 350, atk: 58, aim: 125, evasion: 79, def: 39, xp: 4241, gp: [51, 155], formula: true },
     hangman_crale: {
       name: 'Hangman Crale', icon: '🪢', tier: 9, level: 168, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the last hangman of Havora, in a black leather hood, a coil of rope on his shoulder.
          His people rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'crales_noose', everyHours: 2, ch: 0.185, band: 'uncommon' },
-        { id: 'crales_drop', everyHours: 15, ch: 0.0246, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'crales_noose', everyHours: 2, ch: 0.178, band: 'uncommon' },
+        { id: 'crales_drop', everyHours: 15, ch: 0.0237, band: 'rare' }],
       hp: 481, atk: 75, aim: 170, evasion: 90, def: 54, xp: 6168, gp: [71, 212], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

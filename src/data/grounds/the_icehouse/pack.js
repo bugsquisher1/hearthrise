@@ -73,7 +73,7 @@ export default definePack({
       /* the common majority: a cut block of river ice walking on stubby legs, straw stuck to it. Slow and many. The boots */
       role: 'swarm',
       drops: [{ id: 'ice_shard', everyHours: 0.2, ch: 0.0952, band: 'uncommon' },
-        { id: 'steel_boots', everyHours: 1.5, ch: 0.00716, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.5, ch: 0.00716, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.5, ch: 0.00716, band: 'scarce' }],
+        { id: 'steel_boots', everyHours: 1.5, ch: 0.0127, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.5, ch: 0.0127, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.5, ch: 0.0127, band: 'scarce' }],
       hp: 67, atk: 28, aim: 57, evasion: 19, def: 2, xp: 441, gp: [10, 29], formula: true },
     ice_cutter: {
       name: 'Ice Cutter', icon: '🪚', tier: 4, level: 47, cls: 'undead', family: 'Undead', speed: 4000,
@@ -82,7 +82,7 @@ export default definePack({
       role: 'stalker',
       drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.833, band: 'common' }, { id: 'cutters_tongs', everyHours: 0.25, ch: 0.133, band: 'uncommon' },
         { id: 'steel_helm', everyHours: 1.5, ch: 0.0222, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.5, ch: 0.0222, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.5, ch: 0.0222, band: 'scarce' },
-        { id: 'cutters_mitts', everyHours: 15, ch: 0.00123, band: 'rare' }],
+        { id: 'cutters_mitts', everyHours: 15, ch: 0.00222, band: 'rare' }],
       hp: 70, atk: 29, aim: 59, evasion: 20, def: 2, xp: 469, gp: [10, 31], formula: true },
     sleet_sprite: {
       name: 'Sleet Sprite', icon: '❄️', tier: 4, level: 49, cls: 'elemental', family: 'Elemental', speed: 3400,
@@ -97,7 +97,7 @@ export default definePack({
          warhammer that breaks him out */
       role: 'brute',
       drops: [{ id: 'bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'pikemans_tabard', everyHours: 0.5, ch: 0.133, band: 'uncommon' },
-        { id: 'steel_warhammer', everyHours: 1, ch: 0.017, band: 'scarce' }],
+        { id: 'steel_warhammer', everyHours: 1, ch: 0.0667, band: 'scarce' }],
       hp: 114, atk: 29, aim: 52, evasion: 33, def: 12, xp: 868, gp: [17, 50], formula: true },
     coldwell: {
       name: 'Coldwell', icon: '📓', tier: 4, level: 57, cls: 'undead', family: 'Undead', speed: 3000,
@@ -106,7 +106,7 @@ export default definePack({
          and, rarely, his daybook */
       role: 'caster',
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coldwell_key', everyHours: 2, ch: 0.2, band: 'uncommon' },
-        { id: 'coldwells_daybook', everyHours: 15, ch: 0.0037, band: 'rare' }],
+        { id: 'coldwells_daybook', everyHours: 15, ch: 0.0267, band: 'rare' }],
       hp: 168, atk: 40, aim: 75, evasion: 39, def: 18, xp: 1398, gp: [25, 74], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

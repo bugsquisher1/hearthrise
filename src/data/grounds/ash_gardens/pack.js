@@ -77,9 +77,9 @@ export default definePack({
       name: 'Seed Spitter', icon: '🌰', tier: 5, level: 92, cls: 'plant', family: 'Plant', speed: 2800,
       /* the glass: a fat grey-green gourd plant that spits hard seeds from the beds. The swords and the helmets */
       role: 'shooter',
-      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'spitter_seed', everyHours: 0.4, ch: 0.122, band: 'uncommon' },
+      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'spitter_seed', everyHours: 0.4, ch: 0.122, band: 'uncommon' },
         { id: 'rune_sword', everyHours: 1, ch: 0.049, band: 'scarce' },
-        { id: 'rune_helm', everyHours: 1.5, ch: 0.045, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.5, ch: 0.045, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.5, ch: 0.045, band: 'scarce' }],
+        { id: 'rune_helm', everyHours: 1.5, ch: 0.0327, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.5, ch: 0.0327, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.5, ch: 0.0327, band: 'scarce' }],
       hp: 125, atk: 86, aim: 126, evasion: 34, def: 4, xp: 1315, gp: [18, 56], formula: true },
     ash_sower: {
       name: 'Ash Sower', icon: '🧑‍🌾', tier: 5, level: 94, cls: 'human', family: 'Human', speed: 3200,
@@ -87,16 +87,16 @@ export default definePack({
          and the beds wake (the caster's Hex, its wind-up). The bodies, and his apron */
       role: 'caster',
       drops: [{ id: 'bones', everyHours: 0.05, ch: 0.571, band: 'common' }, { id: 'sowers_bag', everyHours: 0.25, ch: 0.114, band: 'uncommon' },
-        { id: 'rune_platebody', everyHours: 1.5, ch: 0.0118, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 1.5, ch: 0.0118, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 1.5, ch: 0.0118, band: 'scarce' },
-        { id: 'sowers_apron', everyHours: 15, ch: 0.00078, band: 'rare' }],
+        { id: 'rune_platebody', everyHours: 1.5, ch: 0.019, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 1.5, ch: 0.019, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 1.5, ch: 0.019, band: 'scarce' },
+        { id: 'sowers_apron', everyHours: 15, ch: 0.0019, band: 'rare' }],
       hp: 128, atk: 88, aim: 129, evasion: 34, def: 4, xp: 1358, gp: [19, 56], formula: true },
     ash_carrier: {
       name: 'Ash Carrier', icon: '🧺', tier: 5, level: 96, cls: 'humanoid', family: 'Humanoid', speed: 2400,
       /* the tank: one of the Fell's hill ogres with a wicker ash basket on his back, grey to the elbows. Slow and heavy. The hatchets and the boots */
       role: 'brute',
       drops: [{ id: 'big_bones', everyHours: 0.06, ch: 0.816, band: 'common' }, { id: 'carrier_strap', everyHours: 0.5, ch: 0.098, band: 'uncommon' },
-        { id: 'rune_hatchets', everyHours: 1, ch: 0.0196, band: 'scarce' },
-        { id: 'rune_boots', everyHours: 1.5, ch: 0.0196, band: 'scarce' }, { id: 'wyvernhide_boots', everyHours: 1.5, ch: 0.0196, band: 'scarce' }, { id: 'sorcerer_boots', everyHours: 1.5, ch: 0.0196, band: 'scarce' }],
+        { id: 'rune_hatchets', everyHours: 1, ch: 0.049, band: 'scarce' },
+        { id: 'rune_boots', everyHours: 1.5, ch: 0.0327, band: 'scarce' }, { id: 'wyvernhide_boots', everyHours: 1.5, ch: 0.0327, band: 'scarce' }, { id: 'sorcerer_boots', everyHours: 1.5, ch: 0.0327, band: 'scarce' }],
       hp: 209, atk: 65, aim: 82, evasion: 51, def: 23, xp: 2049, gp: [31, 92], formula: true },
     sister_marl: {
       name: 'Sister Marl', icon: '🥀', tier: 5, level: 102, cls: 'plant', family: 'Plant', speed: 3000,
@@ -104,8 +104,8 @@ export default definePack({
          THE WARDER (monster-roles.js; the scale only): the growth around her rallies to her (the role's mend on her own pack). Kill her first.
          Her crown and, rarely, her billhooks */
       role: 'warder',
-      drops: [{ id: 'pithwood', ch: 1, band: 'common' }, { id: 'marls_thorn_crown', everyHours: 2, ch: 0.15, band: 'uncommon' },
-        { id: 'marls_billhooks', everyHours: 15, ch: 0.0039, band: 'rare' }],
+      drops: [{ id: 'pithwood', ch: 1, band: 'common' }, { id: 'marls_thorn_crown', everyHours: 2, ch: 0.171, band: 'uncommon' },
+        { id: 'marls_billhooks', everyHours: 15, ch: 0.0229, band: 'rare' }],
       hp: 295, atk: 86, aim: 114, evasion: 61, def: 33, xp: 3098, gp: [43, 130], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

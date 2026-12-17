@@ -3,29 +3,29 @@ V1 on the_icehouse (4 seeds x 12 h, held step read from hour 4; step 0 = the gro
 levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady       208.2 +- 5.6     -0.5  70.7  96.5    8.9    0.6     2.1     53.7      0     0  0 (0/0/0)                       8  {"hold":2001,"climb":551,"fall":21}
+base:steady       209.8 +- 5        4.2  56.2  90.4    8.8    0.6     2.2     53.5      0     0  0 (0/0/0)                       8  {"hold":1996,"climb":549,"fall":20}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady       1.0648x  sd 0.0213  n 4  window 8 h  seeds 1.036 1.066 1.0872 1.0702
+  base:steady       1.0726x  sd 0.0215  n 4  window 8 h  seeds 1.0787 1.0407 1.0864 1.0846
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L54  coin 17998 +- 519  income 18556 +- 513  store 5062  kit share 0.27 (meal 153, drink 2942, charge 1104, shot 863)  loot by band: common 62, uncommon 270, scarce 135, other 91  n 4
+  base:steady       L54  coin 18075 +- 459  income 18722 +- 477  store 5070  kit share 0.27 (meal 159, drink 2943, charge 1105, shot 863)  loot by band: common 62, uncommon 275, scarce 176, other 134  n 4
 
 power moves (paired seeds): the held step at the changed power minus at base
 
 the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.585  bow 0.217  mage 0.057  healer 0.141
+  base:steady       hammer 0.587  bow 0.216  mage 0.058  healer 0.139
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 17.34 land 56.78% hit 41.34 (3453.75/h) | bow dps 20.29 land 73.35% hit 24.31 (2177.25/h) | mage dps 28.07 land 71.65% hit 25.32 (549/h) | healer dps 13.26 land 74.65% hit 33.81 (1017.5/h)
-                    ice_block(swarm) 192.2/h 30.4 s 568 | sleet_sprite(shooter) 66.4/h 36 s 549 | ice_cutter(stalker) 106.2/h 49.5 s 361 | frozen_pikeman(brute) 53.1/h 31.3 s 830 | coldwell(caster) 6.7/h 43.3 s 2400
-                    broke off by: fall:coldwell@2 9, fall:sleet_sprite@2 6, fall:ice_block@0 3, fall:frozen_pikeman@0 2, fall:ice_block@3 1
+  base:steady       hammer dps 17.33 land 56.7% hit 41.43 (3461.75/h) | bow dps 20.3 land 73.3% hit 24.37 (2170/h) | mage dps 28.1 land 71.55% hit 25.37 (562/h) | healer dps 13.28 land 74.78% hit 33.82 (1004.75/h)
+                    ice_block(swarm) 191.6/h 30.5 s 572 | sleet_sprite(shooter) 66.2/h 36.4 s 555 | ice_cutter(stalker) 105.9/h 49.8 s 364 | frozen_pikeman(brute) 52.9/h 31.4 s 829 | coldwell(caster) 6.6/h 43.1 s 2394
+                    broke off by: fall:coldwell@2 10, fall:sleet_sprite@2 5, fall:ice_block@0 3, fall:ice_block@3 1, fall:frozen_pikeman@0 1
 
 what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
-  base:steady       hammer dealt {"swarm":430,"stalker":221,"brute":186,"shooter":149,"caster":15} taken {"none":1000} | bow dealt {"stalker":398,"swarm":322,"shooter":142,"brute":118,"caster":20} taken {"none":1000} | mage dealt {"swarm":343,"stalker":292,"shooter":243,"brute":102,"caster":20} taken {"none":1000} | healer dealt {"swarm":389,"stalker":255,"shooter":181,"brute":159,"caster":16} taken {"none":1000}
+  base:steady       hammer dealt {"swarm":430,"stalker":220,"brute":186,"shooter":148,"caster":16} taken {"none":1000} | bow dealt {"stalker":399,"swarm":323,"shooter":141,"brute":118,"caster":20} taken {"none":1000} | mage dealt {"swarm":342,"stalker":291,"shooter":244,"brute":102,"caster":20} taken {"none":1000} | healer dealt {"swarm":389,"stalker":255,"shooter":180,"brute":159,"caster":16} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 43.4 (depth 20)  free 93  spell 871  food 37  taken 23.29 pm/s
+  base:steady       abs 42.6 (depth 12)  free 93  spell 869  food 38  taken 23.34 pm/s
 
-wall 44 s
+wall 43 s

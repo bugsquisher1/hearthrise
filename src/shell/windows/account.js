@@ -6,7 +6,7 @@
 //   Delete account  what goes, what stays nameless, what happens now and the way back, then the typed word and the password. The
 //                   password is the auth server's to check (src/session/account-privacy.js): a session left open on a shared
 //                   computer can't delete the account. The press stays off until both fields are filled, and off while the server
-//                   answers. A retry of the same press keeps its key; new words make a new one. On the server's yes the
+//                   answers. A press with no answer keeps its key for the retry; the server's own no starts a new one. On the server's yes the
 //                   AccountSession moves every screen to the way back (src/app/account-leaving.js), so this window has no more to say.
 // Built once; patched in place. Holds no state beyond its fields and two data-state attributes. Every word: src/data/text/account.js.
 // ════════════════════════════════════════════════════════════════════════
@@ -54,7 +54,7 @@ export function renderAccount() {
     + '<label class="ac-field"><span>' + esc(t('account.password_label')) + '</span>'
     + '<input name="ac-password" type="password" data-hs-act="type" autocomplete="current-password"></label>'
     + '<p class="ac-said" data-said="delete" role="status" aria-live="polite"></p>'
-    + '<div class="ac-foot"><button type="button" class="hw-primary" data-hs-act="delete" disabled>' + esc(t('account.delete')) + '</button></div>'
+    + '<div class="ac-foot"><button type="button" class="hh-tool is-primary" data-hs-act="delete" disabled>' + esc(t('account.delete')) + '</button></div>'
     + '</section></div>';
 }
 
@@ -117,7 +117,9 @@ async function ask(ctx, body) {
   let r;
   try { r = await requestDeletion(ctx.account, pass.value, word.value, key); } catch (e) { r = { ok: false, code: 'network' }; }
   if (r.ok) return;   // every screen is giving way to the way back
-  prop(pass, 'value', '');
+  /* The server's own no is final (it journals only a yes), so the next press is a new one, with the password typed again. No answer
+     may have been a yes: the retry keeps the key and the password, and the server answers it as the first. */
+  if (r.code !== 'network') { attr(root, 'data-idem', null); prop(pass, 'value', ''); }
   attr(root, 'data-del', 'edit');
   text(root.querySelector('[data-said="delete"]'), refusalWords(r.code));
   if (root.isConnected) renderAccount.patch(body, ctx);
@@ -127,8 +129,8 @@ renderAccount.act = function actAccount(ctx, body, action, ev) {
   const root = body.querySelector('.ac');
   if (!root) return;
   if (action === 'type' && ev.type === 'input') {
-    /* New words are a new press: a fresh key, and the last refusal's line goes. */
-    if (root.getAttribute('data-del') !== 'asking') { attr(root, 'data-idem', null); text(root.querySelector('[data-said="delete"]'), ''); }
+    /* the last refusal's line goes as the player types */
+    if (root.getAttribute('data-del') !== 'asking') text(root.querySelector('[data-said="delete"]'), '');
   } else if (action === 'delete' && ev.type === 'click') {
     ask(ctx, body);
     return;

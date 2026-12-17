@@ -812,7 +812,7 @@
   "rebuild no longer creates them, so there is nothing left to restore."
  ],
  "player_value_exempt": {
-  "beta_signup_log": "Append-only signup audit: outcome, normalised code, ip, email domain. Enforced append-only like player_ledger. It carries no player VALUE — a lost row costs a player nothing — but it is the abuse-forensics record behind the invite gate, so losing it costs the ability to answer 'who burned this code and from where'. Diagnostic, not restorative.",
+  "beta_signup_log": "Append-only signup audit: outcome, normalised code, salted network hash, email domain. Enforced append-only like player_ledger. It carries no player VALUE — a lost row costs a player nothing — but it is the abuse-forensics record behind the invite gate, so losing it costs the ability to answer 'who burned this code and from where'. Diagnostic, not restorative.",
   "bug_reports": "51 rows of player-submitted support history with screenshots. Real diagnostic value, zero player value: nothing a player earned is in here, and a lost report costs a triage thread rather than progression.",
   "clan_bans": "Clan moderation state — who a clan has barred. Officer-recreatable in one action, and empty in production. Losing it un-bans someone, which is a moderation redo rather than a value loss.",
   "clan_invites": "Transient outstanding clan invitations, empty in production. Re-issuable by any officer in one click; a lost invite costs a click.",
@@ -958,7 +958,7 @@
   "beta_signup_log": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "Append-only signup audit (63 rows): outcome, normalised code, user_id where an account actually resulted, ip, email domain. Enforced append-only by trigger — UPDATE and TRUNCATE always refused, DELETE only for aged rows — so it is the forensic record behind the invite gate and its throttle. No player value; losing it costs the ability to answer 'who burned this code, from where, how fast' after an abuse report. restore_only rather than operational because a security audit trail a rebuild silently empties is not observability, it is evidence."
+   "note": "Append-only signup audit (63 rows): outcome, normalised code, user_id where an account actually resulted, the salted network hash (net; 1275-signup-log-net.sql, the raw ip column kept NULL by a CHECK), email domain. Enforced append-only by trigger — UPDATE and TRUNCATE always refused but the purge's anonymizing shapes, DELETE only past 90 days (hr-signup-log-prune) — so it is the forensic record behind the invite gate and its throttle. No player value; losing it costs the ability to answer 'who burned this code, from where, how fast' after an abuse report. restore_only rather than operational because a security audit trail a rebuild silently empties is not observability, it is evidence."
   },
   "bug_reports": {
    "class": "restore_only",

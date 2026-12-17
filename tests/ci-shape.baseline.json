@@ -737,6 +737,8 @@
     "node tools/mutant-gate.mjs node tests/observability.mjs --mutate": "in-page-21",
     "node tests/report-problem.mjs": "in-page-21",
     "node tools/mutant-gate.mjs node tests/report-problem.mjs --mutate": "in-page-21",
+    "node tests/account-privacy-client.mjs": "in-page-21",
+    "node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate": "in-page-21",
     "node tools/gen-town-stations.mjs --check": "in-page-24",
     "node tools/mutant-gate.mjs node tools/gen-town-stations.mjs --selftest": "in-page-24",
     "node tests/town-stands.mjs": "in-page-24",

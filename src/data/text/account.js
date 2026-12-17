@@ -26,7 +26,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* @sentence: what goes, said before anything happens. */
   what: 'This deletes your whole account, not one hero. Every hero goes, with their levels, gear and bags, and so do your Storage, gold, Crowns, house, farm, names, friends and chat lines.',
   /* @sentence: what stays, so nobody is surprised. */
-  kept: 'Some records stay with no name on them, such as trades other players made with you and purchase records the law asks us to keep.',
+  kept: 'Some records stay with no name on them, such as trades other players made with you and records of real-money purchases.',
   /* @sentence: what happens the moment they confirm. */
   now: 'Your account stops playing as soon as you confirm. Your heroes leave their hunts and parties, and your Market listings come back to Storage.',
   /* @sentence: the way back, and when it closes. {days} the server's grace. */
@@ -35,15 +35,15 @@ export const ACCOUNT_TEXT = Object.freeze({
   password_label: 'Password',
   delete: 'Delete my account',
   deleting: 'Deleting…',
-  /* A refused request, by the code src/session/account-privacy.js answers. Each says nothing was deleted. */
+  /* A refused request, by the code src/session/account-privacy.js answers. Each of the server's says nothing was deleted. */
   refused_word: 'Type {word} to confirm',
   /* @sentence: a refusal must say that nothing was deleted. */
   refused_password: 'Wrong password. Nothing was deleted.',
   /* @sentence: a refusal must say that nothing was deleted, and what to do. */
   refused_stale_signin: 'Your sign-in could not be confirmed, so nothing was deleted. Enter your password again.',
   refused_rate_limited: 'Too many tries, wait a minute',
-  /* @sentence: a refusal must say that nothing was deleted. */
-  refused_network: 'The server did not answer, so nothing was deleted.',
+  /* No answer may still have been a yes: the press again asks the same request. */
+  refused_network: 'No answer from the server, press again',
   refused_gm_account: 'A Game Master account is removed by the team',
   /* @sentence: a refusal must say that nothing was deleted. */
   refused_other: 'That did not go through, so nothing was deleted.',

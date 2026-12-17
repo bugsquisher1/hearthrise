@@ -65,14 +65,18 @@ const RULES = '      purge:  fk (its foreign key removes it) | delete (no key: t
   + '              | stand_in (the row stays under a random id) | array_remove (a uuid[] list) | none (it names no account)\n'
   + '      export: own (the player\'s own rows) | no (about them but someone else\'s: a report about them, a whisper to them)\n'
   + '              | withheld (theirs but kept out, say why: an internal security field)';
+/* Column names that hold a person. Anything else with no foreign key to auth.users is suggested as no account id at all. */
+const PERSON = /user|owner|_by$|^by_|actor|member|player|account|leader|reporter|target|reported|about|^from|from_|^to_|_to$|seller|buyer|author|founder|sender|recipient|friend|blocked|invite|creator|holder|subject|accused|maker|giver|winner|lead/;
+
 export function rowToAdd(u) {
   const fk = String(u.fk || '');
-  const rowId = u.col === 'id' && !fk;
+  /* a uuid with no tie to auth.users and no name of a person (a row, a line, a key): not an account id */
+  const rowId = !fk && !PERSON.test(u.col);
   const purge = rowId ? 'none' : /\s[cn](,|$)/.test(fk) ? 'fk' : u.is_array ? 'array_remove' : 'delete';
   const other = rowId || /target|reported|about|^to_|_to$|blocked|subject|accused/.test(u.col);
   return `AP-CLASS public.${u.tbl}.${u.col} (${u.is_array ? 'uuid[]' : 'uuid'}${fk ? ', references ' + fk.replace(/ ([a-z])(,|$)/g, (_, k, e) => ' on delete ' + ({ c: 'cascade', n: 'set null', a: 'no action', r: 'restrict', d: 'set default' }[k] || k) + e) : ''}) `
     + 'is not in hr_account_data_map, so account deletion stops and data export leaves the table out. In the migration that adds it:\n'
-    + `    insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values ('${u.tbl}', '${u.col}', '${purge}', '${other ? 'no' : 'own'}', '{}', '{}', '${rowId ? 'A row id. Names no account.' : '<what it is and what deletion does to it>'}')\n`
+    + `    insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values ('${u.tbl}', '${u.col}', '${purge}', '${other ? 'no' : 'own'}', '{}', '{}', '${rowId ? (u.col === 'id' ? 'A row id. Names no account.' : 'Not an account id: <what it names>.') : '<what it is and what deletion does to it>'}')\n`
     + '      on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;\n'
     + RULES + '\n'
     + '      redact: columns of the player\'s own row to leave out of their export (a moderator\'s note, a device id)';
@@ -89,14 +93,15 @@ const ARMS = {
     const bad = [];
     await inTx(db, async () => {
       await db.query(`create table public.ap_reports_probe (id uuid primary key default gen_random_uuid(),
-        reporter_id uuid not null references auth.users (id) on delete cascade, target_id uuid not null, body text)`);
+        reporter_id uuid not null references auth.users (id) on delete cascade, target_id uuid not null, line_id uuid, body text)`);
       const got = await unclassified(db);
       const want = [
         `values ('ap_reports_probe', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.')`,
+        `values ('ap_reports_probe', 'line_id', 'none', 'no', '{}', '{}', 'Not an account id: `,
         `values ('ap_reports_probe', 'reporter_id', 'fk', 'own', '{}', '{}', `,
         `values ('ap_reports_probe', 'target_id', 'delete', 'no', '{}', '{}', `,
       ];
-      if (got.length !== 3 || want.some((w, i) => !got[i] || !got[i].includes(w)) || got.some((g) => !g.includes('on conflict (tbl, col) do update'))) {
+      if (got.length !== 4 || want.some((w, i) => !got[i] || !got[i].includes(w)) || got.some((g) => !g.includes('on conflict (tbl, col) do update'))) {
         bad.push('AP-TEETH a planted reports table was not named with its rows to add: ' + JSON.stringify(got).slice(0, 400));
       }
       await db.query('savepoint p');

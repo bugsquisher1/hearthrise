@@ -26,7 +26,7 @@
 //   moduleGraph    the static and dynamic imports of any set of served modules, read by esbuild's own parser (minified
 //                  or not, comments never count): tools/build-site.mjs SITE-10 walks it.
 //
-// TARGET: the source needs nothing past ES2020 but import attributes (src/world/atlas.js: `{ with: { type: 'json' } }`),
+// TARGET: the source needs nothing past ES2020 but import attributes (`{ with: { type: 'json' } }`; none today),
 // which an es2020 target DROPS without a word (measured 2026-11-19). So SUPPORTED keeps them, and every module is minified
 // twice, at TARGET and at esnext: a module whose two differ uses syntax the target lowers or drops, and the build is red
 // with its name (build-site SITE-11) instead of serving it changed.

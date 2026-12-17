@@ -333,7 +333,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       /* audit 2026-12-17 launch #14: sign-up is open, so the front page never says it is closed or coming */
       if (/coming soon|have an invite|opening date|\$\d/i.test(n.text)) fails.push('N-1 the front page says something untrue (coming soon, invites, a date or a price): ' + JSON.stringify(n.text.slice(0, 200)));
       const fp = await page.evaluate(() => ({ shot: (() => { const i = document.querySelector('img.front-shot'); return !!i && i.complete && i.naturalWidth > 0; })(),
-        legal: ['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md'].every((h) => !!document.querySelector('a[href="' + h + '"]')) }));
+        legal: ['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md'].every((h) => !!document.querySelector('a[href^="' + h + '"]')) }));
       if (!fp.shot) fails.push('N-1 the front page\'s screenshot of the game did not load');
       if (!fp.legal) fails.push('N-1 the front page has no Privacy Policy or Terms link');
       const nf = await page.request.get(base + '/404.html');
@@ -748,7 +748,14 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000);
         const onSignIn = await page.evaluate(() => [...document.querySelectorAll('.auth-legal [data-auth-legal]')].map((b) => b.getAttribute('data-auth-legal')).join());
-        if (onSignIn !== 'privacy,terms') fails.push('B-20 ' + tag + 'the sign-in screen does not offer the Privacy Policy and the Terms: ' + JSON.stringify(onSignIn));
+        if (onSignIn !== 'privacy,terms,credits') fails.push('B-20 ' + tag + 'the sign-in screen does not offer the Privacy Policy, the Terms and Credits: ' + JSON.stringify(onSignIn));
+        /* Credits (audit 2026-12-17 launch #9): the icons' authors under CC BY 3.0, loaded when opened */
+        else {
+          await page.click('[data-auth-legal="credits"]');
+          if (!(await wait(page, () => { const c = document.querySelector('.auth-doc-body [data-credits]'); return !!c && /Lorc/.test(c.innerText) && /CC BY 3\.0/.test(c.innerText); }, null, 15000)))
+            fails.push('B-20 ' + tag + 'Credits did not open from the sign-in screen with the icons\' authors and license');
+          await page.keyboard.press('Escape');
+        }
         await page.click('[data-auth-go="create"]');
         const sheet = await page.evaluate(() => {
           const l = document.querySelector('.auth-legal');
@@ -1565,12 +1572,12 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       });
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-      const keep = (how, uid) => {
+      const keep = ([how, uid]) => {
         localStorage.setItem('hr-auth', JSON.stringify({ access_token: 'jwt-old', refresh_token: 'r-old', expires_at: Math.floor(Date.now() / 1000) - 60,
           user: { id: uid, email: 'qa@example.test' } }));
         sessionStorage.setItem('qa-auth', how);
       };
-      await page.evaluate(keep, 'down', UID);
+      await page.evaluate(keep, ['down', UID]);
       await page.reload({ waitUntil: 'load' });
       const held = await wait(page, () => document.querySelector('[data-reconnecting]'));
       if (!held) fails.push('B-25 an expired login with the auth server down did not show Reconnecting: ' + (await page.evaluate(() => document.body.innerText.slice(0, 160))));
@@ -1579,7 +1586,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.evaluate(() => { window.__authDown = false; sessionStorage.removeItem('qa-auth'); window.dispatchEvent(new Event('online')); });
       if (held && !(await wait(page, () => document.querySelector('[data-app="play"]') && !document.querySelector('[data-reconnecting]'))))
         fails.push('B-25 the network came back and the page did not go on to the characters with no password');
-      await page.evaluate(keep, 'down', UID);
+      await page.evaluate(keep, ['down', UID]);
       await page.reload({ waitUntil: 'load' });
       await wait(page, () => document.querySelector('[data-reconnecting]'));
       await page.evaluate(() => { window.__authDown = false; window.__authRefuse = true; sessionStorage.setItem('qa-auth', 'refuse'); window.dispatchEvent(new Event('online')); });
@@ -1785,6 +1792,8 @@ const MUTANTS = [
   ['the away stamp is written every minute again (B-17)', 'src/shell/away-recap.js', 'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60000;'],
   ['the town\'s sheets wait for Play again', 'src/app/boot.js', "    import('../world/prewarm.js", "    Promise.resolve({ prewarmTown() {} }, '../world/prewarm.js"],
   ["a signed-out account's prewarm runs on (B-15)", 'src/world/prewarm.js', 'live: () => !run.stopped && alive() };', 'live: () => !run.stopped };'],
+  ['a kept login the auth server cannot renew shows the sign-in form (B-25)', 'src/app/boot.js', '    else if (auth.unreachable()) showReconnecting(true);\n', ''],
+  ['Reconnecting never goes on when the network is back (B-25)', 'src/app/boot.js', '    if (auth.userId()) { startAccount(true); return true; }\n', ''],
   ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) return ready;', '  let ready = null;'],
   ['the World downloads every sheet on Play', 'src/world/world-boot.js', '    const sets = await setsOf(id);\n    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);',
     '    await setsOf(id);\n    await sheets.ensure(Array.from(new Set(Object.keys(book.sprites).map((sid) => book.frame(sid).set))));'],

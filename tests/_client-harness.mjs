@@ -99,7 +99,13 @@ export const SDK_STUB = `(function () {
         getSession: function () {
           if (window.__authDown) return Promise.resolve({ data: { session: null }, error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' } });
           if (window.__authRefuse) { st.removeItem(sk); return Promise.resolve({ data: { session: null }, error: { name: 'AuthApiError', status: 400, message: 'Invalid Refresh Token' } }); }
-          return Promise.resolve({ data: { session: read() } });
+          /* a stored login past its expiry is renewed, as supabase-js does with its refresh token when the auth server answers */
+          var cur = read();
+          if (cur && cur.expires_at && cur.expires_at * 1000 < Date.now()) {
+            cur = Object.assign({}, cur, { access_token: 'jwt-renewed', expires_at: Math.floor(Date.now() / 1000) + 3600 });
+            st.setItem(sk, JSON.stringify(cur)); fire('TOKEN_REFRESHED', cur);
+          }
+          return Promise.resolve({ data: { session: cur } });
         },
         signInWithPassword: function (c) {
           var s = { access_token: 'jwt-' + c.email, user: { id: UID, email: c.email } };

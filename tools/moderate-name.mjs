@@ -12,7 +12,7 @@
 // by service_role; the management endpoint runs as the database owner, which is
 // the only way in. It is never run automatically.
 //
-// WHAT IT DOES (1275-mod-force-rename-heroes.sql): each hero's name becomes an
+// WHAT IT DOES (1325-mod-force-rename-heroes.sql): each hero's name becomes an
 // Adventurer-NNNN placeholder, which is what every other player reads from then
 // on (chat, whispers, friends, clan, party, Inspect, the boards); the account's
 // display name too when every hero is named, or when it is the same name. Each

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/account-privacy.js — DELETING AN ACCOUNT, THE WAY BACK, AND A COPY OF ITS DATA: THREE ASKS.
 //
-// The server decides everything (supabase/migrations/1276-account-privacy.sql): who (its auth.uid(), so no id is sent), when (its
+// The server decides everything (supabase/migrations/1322-account-privacy.sql): who (its auth.uid(), so no id is sent), when (its
 // clock: the date comes back in the answer), whether the sign-in is fresh (the token's own signed `amr`) and what a copy holds.
 //   requestDeletion   the password is the auth server's to check: a real sign-in, which refreshes the token the request then carries.
 //                     A wrong one asks nothing of the game's server. Then one hr_account_delete_request. A yes reads the door again (the

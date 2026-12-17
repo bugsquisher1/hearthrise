@@ -676,7 +676,7 @@ platform role and the platform restores its own.
 | `rolconnlimit` | `-1` | **20** |
 | `rolbypassrls` / `rolsuper` / `rolcreaterole` / `rolcreatedb` / `rolreplication` | all false | all false |
 | `rolvaliduntil` | null | null |
-| `rolconfig` | null | `statement_timeout=15s`, `lock_timeout=5s`, `idle_in_transaction_session_timeout=15s` (1277-engine-login-timeouts.sql) |
+| `rolconfig` | null | `statement_timeout=15s`, `lock_timeout=5s`, `idle_in_transaction_session_timeout=15s` (1320-engine-login-timeouts.sql) |
 | Member of | — | **`hr_engine`** |
 | Members | `hr_engine_login`, `postgres` | `postgres` |
 | **Password (`pg_authid`)** | **NONE — `rolpassword is null`** ✅ | **SCRAM-SHA-256** ✅ |
@@ -730,7 +730,7 @@ select rolname, rolcanlogin, rolinherit, rolconnlimit,
   from pg_authid where rolname = 'hr_engine_login';
 --   expect  hr_engine_login | t | f | 20 | t | SCRAM-SHA-256$
 
--- Verify the TIMEOUTS survived (1277-engine-login-timeouts.sql; they are the LOGIN role's: SET ROLE applies no setting).
+-- Verify the TIMEOUTS survived (1320-engine-login-timeouts.sql; they are the LOGIN role's: SET ROLE applies no setting).
 select x from pg_db_role_setting s join pg_roles r on r.oid = s.setrole, unnest(s.setconfig) x
  where r.rolname = 'hr_engine_login' and s.setdatabase = 0 order by x;
 --   expect  idle_in_transaction_session_timeout=15s · lock_timeout=5s · statement_timeout=15s
@@ -838,7 +838,7 @@ end $$;
 grant hr_engine to hr_engine_login;
 grant usage on schema public to hr_engine;
 
--- The login role's bounds (1277-engine-login-timeouts.sql): above the worst settle, below the 30 s settle lease.
+-- The login role's bounds (1320-engine-login-timeouts.sql): above the worst settle, below the 30 s settle lease.
 alter role hr_engine_login set statement_timeout = '15s';
 alter role hr_engine_login set lock_timeout = '5s';
 alter role hr_engine_login set idle_in_transaction_session_timeout = '15s';

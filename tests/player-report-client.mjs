@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/player-report-client.mjs — THE CLIENT HALF OF REPORTING A PLAYER (server: supabase/migrations/1276-player-reports.sql).
+// tests/player-report-client.mjs — THE CLIENT HALF OF REPORTING A PLAYER (server: supabase/migrations/1326-player-reports.sql).
 //
 //   node tests/player-report-client.mjs            the rules
 //   node tests/player-report-client.mjs --mutate   every planted defect must turn a rule RED
@@ -8,7 +8,7 @@
 // mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-body.js
 //
 // Node, no browser: a fake server link records every RPC.
-//   PRC-1  the reasons the window lists are the server's own list, in both places 1276 names them
+//   PRC-1  the reasons the window lists are the server's own list, in both places 1326 names them
 //   PRC-2  the player menu offers Report on another player's name only: never on this account, a name with no account, or a
 //          Game Master; pressing it keeps who and which line for the window and sends nothing
 //   PRC-3  a chat name carries its server line (id and chat or whisper) into the menu's target; a line this page made carries none
@@ -86,7 +86,7 @@ async function rules(base) {
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(id + ': threw ' + (e && e.message)); } };
 
   await t('PRC-1', () => {
-    const sql = readFileSync(join(base, 'supabase', 'migrations', '1276-player-reports.sql'), 'utf8');
+    const sql = readFileSync(join(base, 'supabase', 'migrations', '1326-player-reports.sql'), 'utf8');
     const ids = RR.REPORT_REASONS.map((r) => r.id);
     /* every list in the file that names a reason: the table's check and the verb's own */
     const lists = [...sql.matchAll(/\(([^()]*'harassment'[^()]*)\)/g)].map((m) => [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1])).filter((l) => l[0] === 'harassment' && l.length > 2);
@@ -184,7 +184,7 @@ if (argv.includes('--mutate')) {
     try {
       cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
       mkdirSync(join(dir, 'supabase', 'migrations'), { recursive: true });
-      cpSync(join(ROOT, 'supabase', 'migrations', '1276-player-reports.sql'), join(dir, 'supabase', 'migrations', '1276-player-reports.sql'));
+      cpSync(join(ROOT, 'supabase', 'migrations', '1326-player-reports.sql'), join(dir, 'supabase', 'migrations', '1326-player-reports.sql'));
       const p = join(dir, file);
       const src = readFileSync(p, 'utf8').replace(/\r/g, '');
       if (src.split(from).length !== 2) { console.log(`  STALE   ${id}: the anchor is not in ${file} exactly once`); slipped++; continue; }

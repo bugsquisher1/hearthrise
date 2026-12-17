@@ -56,7 +56,7 @@ const ASK_BUILDER = 'exportfunctionaskBody(slot,huntOpen,wholeAt,confirm){constb
 /* The client's whole RPC surface, each with what it is for. */
 export const CLIENT_RPCS = Object.freeze({
   hr_load: 'the full read of one character (CharacterSession.load)',
-  /* YOUR ACCOUNT (1276-account-privacy.sql; src/session/account-privacy.js): each keyed on auth.uid(), no account, date or value sent. */
+  /* YOUR ACCOUNT (1322-account-privacy.sql; src/session/account-privacy.js): each keyed on auth.uid(), no account, date or value sent. */
   hr_account_delete_request: 'ask to delete the caller\'s own account: the typed word and a key; the server reads a fresh password sign-in off the token and sets the date',
   hr_account_keep: 'cancel the caller\'s own waiting deletion: a key only',
   hr_account_export: 'the caller\'s own data as the server builds it: no argument',
@@ -72,7 +72,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_grant_gold: 'gold to the caller\'s own walled account, clamped; the slot and a reason, never an account',
   hr_gm_grant_item: 'an item to the caller\'s own walled account, clamped; the slot and a reason, never an account',
   hr_gm_grant_level: 'a Level to the caller\'s own walled account, raise-only; the slot and a reason, never an account',
-  /* 1276-player-reports.sql: the reports list, Close with a note, and the forced rename (1275) through the GM's door, each journalled. */
+  /* 1326-player-reports.sql: the reports list, Close with a note, and the forced rename (1275) through the GM's door, each journalled. */
   hr_gm_reports: 'the reports players filed, open ones or all, with the line the server copied',
   hr_gm_report_close: 'close a report with a note; refused on a report the GM is part of',
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
@@ -214,7 +214,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',
-  /* 1275-mod-force-rename-heroes.sql: a hero a Game Master took the name back from names itself again, free; any other named hero is refused. */
+  /* 1325-mod-force-rename-heroes.sql: a hero a Game Master took the name back from names itself again, free; any other named hero is refused. */
   hr_character_name_set: 'the free name of a hero on a moderator’s placeholder: a slot, a name and a key; the server refuses a named hero already_named (name-intents.js nameHero)',
   /* The Farm window (P1 2026-10-22; 2026-11-26-farm-window.sql): a slot, a plot index, a crop id or the expected tier; never a price or a time. */
   hr_farm_plant: 'plant one own seed of a crop in an empty plot; level, plot tier and the plot cap are the server’s (farm-intents.js plantCrop)',

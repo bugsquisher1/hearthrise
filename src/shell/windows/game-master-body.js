@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/game-master-body.js — THE GAME MASTER WINDOW (2027-03-13-gm-tools.sql).
 //
-// Plain and small on purpose, the first version: the reports players filed (1276-player-reports.sql: the line the server copied, its
+// Plain and small on purpose, the first version: the reports players filed (1326-player-reports.sql: the line the server copied, its
 // context, Open hero to mute, ban or rename from it, Close with a note), who's playing, one hero and what can be done to it, one line to
 // everyone, and what this account's own walled hero may be given. A report this account is part of offers nothing (the server refuses
 // it too). Every number and name is the server's answer; a press is one ask, and its buttons stay off

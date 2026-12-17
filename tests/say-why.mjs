@@ -481,7 +481,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report.js': [
     { cond: "!box.value.trim() || !ctx.account", words: 'placeholder', where: 'the empty box asks for words' },
   ],
-  /* Report a player (1276-player-reports.sql) */
+  /* Report a player (1326-player-reports.sql) */
   'src/shell/windows/report-player.js': [
     { cond: "!r || !f.reason", words: "'Pick a reason'", where: 'Send report: the line beside it says Pick a reason until one is picked; with nobody named the window says how to pick one (Right-click a player)' },
     { cond: "f.state === 'sending' || f.state === 'sent'", words: "'Report sent'", where: 'the reasons once sent: the line beside Send says Report sent (Sending… while the press is out)' },

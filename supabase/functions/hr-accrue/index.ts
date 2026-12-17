@@ -1286,7 +1286,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     /* ONE LOG LINE, scrubbed (./edge-log.js unexpectedLine; engine audit finding 8): the verb, the error's name and code,
        a trimmed message. Never the user, never the exception text in the answer. */
     console.error(unexpectedLine('player', intent.verb, e));
-    /* A TRANSIENT DATABASE ERROR (a statement, lock or idle timeout, 1277-engine-login-timeouts.sql, or a lost connection)
+    /* A TRANSIENT DATABASE ERROR (a statement, lock or idle timeout, 1320-engine-login-timeouts.sql, or a lost connection)
        rolled its statement back whole: nothing landed. 503 with no `code`, so the client reads it as lost and asks again
        with the same key (src/session/server.js lostAnswer): a clean retry, and told apart from a bug's 500. */
     if (dbRetryCode(e)) return json({ ok: false, error: 'db_busy' }, 503);

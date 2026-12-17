@@ -24,7 +24,7 @@
 //               of characters playing (the poll stamps this account's open ones)
 //   inspect(t)  hr_inspect for a target; the answer is `inspected` until the next
 //   reporting   the player (and chat line) the menu's Report names, for the report window
-//               (src/social/player-report.js; 1276-player-reports.sql)
+//               (src/social/player-report.js; 1326-player-reports.sql)
 //   menuProviders()  this system's right-click entries (src/data/social-menu.js
 //               rows), for the shell's one context menu
 //   want(tab)   ask the chat window to show a tab (a new whisper)

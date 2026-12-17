@@ -10,11 +10,11 @@
 //   node tests/account-privacy.mjs --arm=<id>   one arm
 //   node tests/account-privacy.mjs --mutate     every planted defect must be CAUGHT by the arm named for it
 //
-// mutant-anchors: supabase/migrations/1276-account-privacy.sql
+// mutant-anchors: supabase/migrations/1322-account-privacy.sql
 //
-// Ships with supabase/migrations/1275-signup-log-net.sql, 1276-account-privacy.sql, 1277-anon-listing-reads.sql (lane/privacy-deletion;
+// Ships with supabase/migrations/1321-signup-log-net.sql, 1322-account-privacy.sql, 1323-anon-listing-reads.sql (lane/privacy-deletion;
 // docs/design/redesign/13-security-list.md S-123).
-// 1276's §12 probes request, Cancel, the doors, export, purge, clan handover, the kept journals and the carried ban once, at apply.
+// 1322's §12 probes request, Cancel, the doors, export, purge, clan handover, the kept journals and the carried ban once, at apply.
 // This adds what a §12 cannot:
 //   AP-CLASS   at the chain's end hr_account_unmapped() is empty: every uuid column of every public table is in hr_account_data_map.
 //              A failure names the column and prints the exact row to add (the moderation lane's reports table is the first customer).
@@ -41,9 +41,9 @@
 //   AP-DUE     the purge's setting alone opens no journal: naming an account that is not leaving, or not yet due, moves no ledger,
 //              Game Master, chat or sign-up row; the same update passes once its deletion is due (the shape is right).
 //              The chat re-stamp arm moves a line's name alone, so an audience change cannot ride along outside a purge.
-//   AP-NET     a sign-up stores the salted network hash and never the address (1275); the brake is keyed on the hash.
+//   AP-NET     a sign-up stores the salted network hash and never the address (1321); the brake is keyed on the hash.
 //   AP-ANON    a signed-out visitor holds no SELECT, on a table or on one of its columns, on any table or view with an account
-//              column (1277): a column grant like profiles' is planted and 1277 must take it. The leaderboard and the invite
+//              column (1323): a column grant like profiles' is planted and 1323 must take it. The leaderboard and the invite
 //              check, the two things the sign-in page reads, still answer.
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -503,15 +503,15 @@ const ARMS = {
        order by 1`;
     const open = await q(db, OPEN);
     if (open.length) bad.push('AP-ANON a signed-out visitor can read account columns of: ' + open.map((r) => r.relname).join(', '));
-    /* production's shape: anon holds SELECT on three COLUMNS of profiles, no table grant. 1277 must take it, and say so itself. */
+    /* production's shape: anon holds SELECT on three COLUMNS of profiles, no table grant. 1323 must take it, and say so itself. */
     await inTx(db, async () => {
       await db.query('grant select (id, display_name, clan_id) on public.profiles to anon');
       if (await one(db, `select has_table_privilege('anon', 'public.profiles', 'select')`) || !await one(db, `select has_any_column_privilege('anon', 'public.profiles', 'select')`)) {
         throw new Error('HARNESS: the planted column grant is not a column grant');
       }
-      try { await db.exec(anonSql()); } catch (e) { bad.push('AP-ANON 1277 refused on a column grant: ' + String(e.message).slice(0, 200)); return; }
+      try { await db.exec(anonSql()); } catch (e) { bad.push('AP-ANON 1323 refused on a column grant: ' + String(e.message).slice(0, 200)); return; }
       const still = await q(db, OPEN);
-      if (still.length) bad.push('AP-ANON a column grant survived 1277: anon still reads ' + still.map((r) => r.relname).join(', '));
+      if (still.length) bad.push('AP-ANON a column grant survived 1323: anon still reads ' + still.map((r) => r.relname).join(', '));
     });
     await inTx(db, async () => {
       await db.query('set local role anon');
@@ -522,11 +522,11 @@ const ARMS = {
   },
 };
 
-/* 1277 as written (--mutate swaps in a planted copy). */
+/* 1323 as written (--mutate swaps in a planted copy). */
 let ANON_SQL = null;
-const anonSql = () => ANON_SQL ?? readFileSync(join(ROOT, 'supabase', 'migrations', '1277-anon-listing-reads.sql'), 'utf8');
+const anonSql = () => ANON_SQL ?? readFileSync(join(ROOT, 'supabase', 'migrations', '1323-anon-listing-reads.sql'), 'utf8');
 
-/* ── --mutate: each defect planted at the chain's end (a body, a map row, a job or 1277's text), its arm must name it ─────────── */
+/* ── --mutate: each defect planted at the chain's end (a body, a map row, a job or 1323's text), its arm must name it ─────────── */
 const MUTANTS = [
   { name: 'party_kept', arm: 'AP-WORLD', want: /did not go on with the other two|still hunting/, fn: 'public.hr_account_quiet(uuid,boolean)',
     find: 'from public.hunt_party_members m where m.user_id = p_user order by m.party_id, m.seat loop', replace: 'from public.hunt_party_members m where false order by m.party_id, m.seat loop' },
@@ -568,7 +568,7 @@ const MUTANTS = [
     replace: '  insert into public.hr_ban_marks (mark, banned_at) select v_d.ban_mark, now() where v_d.ban_mark is not null on conflict do nothing;\n  -- THE BAN STAYS WITH THE EMAIL, before the email goes' },
   { name: 'request_mark_dropped', arm: 'AP-BAN', want: /the email it had at the request was not marked/, fn: 'public.hr_account_purge(uuid)',
     find: 'unnest(array[v_mark, v_d.ban_mark])', replace: 'unnest(array[v_mark])' },
-  { name: 'column_grant_missed', arm: 'AP-ANON', want: /a column grant survived 1277/,
+  { name: 'column_grant_missed', arm: 'AP-ANON', want: /a column grant survived 1323/,
     file: (t) => t.split('has_any_column_privilege').join('has_table_privilege').replace(/    for k in select a\.attname[\s\S]*?end loop;\n/, '') },
   { name: 'column_unjudged', arm: 'AP-CLASS', want: /chat_messages\.from_id .*is not in hr_account_data_map/,
     sql: "delete from public.hr_account_data_map where tbl = 'chat_messages' and col = 'from_id'",
@@ -585,7 +585,7 @@ async function mutate(db) {
     } else if (m.file) {
       const t = anonSql().split('\r').join('');
       ANON_SQL = m.file(t);
-      if (ANON_SQL === t || ANON_SQL.includes('revoke select (%I)')) { console.error(`HARNESS: ${m.name} planted nothing in 1277`); process.exit(2); }
+      if (ANON_SQL === t || ANON_SQL.includes('revoke select (%I)')) { console.error(`HARNESS: ${m.name} planted nothing in 1323`); process.exit(2); }
     } else await db.exec(m.sql);
     let got;
     try { got = await ARMS[m.arm](db); } catch (e) { got = [m.arm + ' raised: ' + e.message]; }

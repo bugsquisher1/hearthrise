@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/social/report-target.js — WHO A REPORT NAMES AND WHICH LINE (1276-player-reports.sql). Pure, no imports.
+// src/social/report-target.js — WHO A REPORT NAMES AND WHICH LINE (1326-player-reports.sql). Pure, no imports.
 //
 // The player menu's Report keeps this draft on the social session for the report window. It sits apart from
 // src/social/player-report.js (the send, loaded with the window on its first open) so the menu adds nothing to the boot path.

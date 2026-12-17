@@ -199,7 +199,7 @@ function startApp(win) {
     obs.screen('closed');
     root.className = 'app is-auth';
     const a = account;
-    /* set to be deleted (1276-account-privacy.sql): the way back, the date the server's */
+    /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
     if (a.server.leaving() !== null && G) G.renderAccountLeaving(root, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
     else if (a.server.banned()) renderBannedNotice(root, { discord: DISCORD });
     else renderClosedNotice(root, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });

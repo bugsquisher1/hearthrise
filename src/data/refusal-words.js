@@ -323,7 +323,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
   }),
-  /* Report a player (1276-player-reports.sql): every refusal about the other player is one answer, said one way. */
+  /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports, try again in a minute' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
   friend_link: Object.freeze({
@@ -401,7 +401,7 @@ export const REFUSAL_WORDS = Object.freeze({
   target_is_gm: 'Game Master account',
   already_there: 'Already at or past that Level',
   day_limit: 'Daily limit reached',
-  /* Reports and the forced rename (1276-player-reports.sql, 1275-mod-force-rename-heroes.sql). */
+  /* Reports and the forced rename (1326-player-reports.sql, 1325-mod-force-rename-heroes.sql). */
   bad_reason: 'Pick a reason first',
   bad_note: 'Note too long',
   no_report: 'Report gone',

@@ -186,7 +186,7 @@ export const SHELL_WINDOWS = Object.freeze([
      time, every place and number the server's (src/data/honor-roll.js names the boards). */
   Object.freeze({ id: 'honor', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, object: 'book' }),
   Object.freeze({ id: 'inspect', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, object: 'doll', launcher: false }),
-  /* REPORT A PLAYER (1276-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */
+  /* REPORT A PLAYER (1326-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */
   Object.freeze({ id: 'report-player', label: 'Report player', key: null, noShortcut: true, launcher: false, glyph: 'uiWarn', width: 360, object: 'plain' }),
   /* THE BOOK (the wiki, work ledger item 9, Tyler: public formulas; and the Chronicle, Tyler 2026-11-16 "Yeah build the chronicle"): the story
      so far as this hero has lived it, then skills, grounds and formulas generated from the data rows and the engine's own functions
@@ -198,7 +198,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'report', label: 'Report a problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
   /* Who made the icons, fonts and libraries (src/data/credits.js; the icons' CC BY 3.0 asks for it). Settings, Help opens it: no key, no icon. */
   Object.freeze({ id: 'credits', label: 'Credits', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 460, object: 'plain' }),
-  /* YOUR ACCOUNT (1276-account-privacy.sql): a copy of your data, and Delete account. Reached only from Settings, Account, as its page. */
+  /* YOUR ACCOUNT (1322-account-privacy.sql): a copy of your data, and Delete account. Reached only from Settings, Account, as its page. */
   Object.freeze({ id: 'account', label: 'Your account', key: null, noShortcut: true, launcher: false, glyph: 'uiSettings', width: 460, object: 'plain',
     pageOf: Object.freeze(['settings']) }),
   /* SHARE PLAN (lane/wn-sh SH, 20-v030 band 5): this hero's plan and Roads build as a code, and a friend's code read into this hero's own

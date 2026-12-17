@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/name-intents.js — A NAME A GAME MASTER TOOK BACK, CHOSEN AGAIN (1275-mod-force-rename-heroes.sql).
+// src/session/name-intents.js — A NAME A GAME MASTER TOOK BACK, CHOSEN AGAIN (1325-mod-force-rename-heroes.sql).
 //
 // ONE intent naming this hero's slot, the cleaned name and a fresh key: hr_character_name_set. The server names only a hero on a
 // moderator's placeholder (the `rename` section says `moderated`), free; any other named hero is refused already_named, and the name

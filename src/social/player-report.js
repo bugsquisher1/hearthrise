@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/social/player-report.js — REPORTING ANOTHER PLAYER, THE ACCOUNT'S SIDE (1276-player-reports.sql; no UI).
+// src/social/player-report.js — REPORTING ANOTHER PLAYER, THE ACCOUNT'S SIDE (1326-player-reports.sql; no UI).
 //
 // The player menu's Report (SocialSession.menuProviders, src/social/report-target.js) keeps WHO and WHICH LINE as the draft the
 // report window reads (src/shell/windows/report-player.js). One press there sends ONE intent: hr_report_player with the reporter's

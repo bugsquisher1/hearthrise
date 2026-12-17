@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1277-engine-login-timeouts.sql — THE ENGINE'S LOGIN ROLE GETS STATEMENT, LOCK AND IDLE TIMEOUTS
+-- supabase/migrations/1320-engine-login-timeouts.sql — THE ENGINE'S LOGIN ROLE GETS STATEMENT, LOCK AND IDLE TIMEOUTS
 --   (lane/hunt-recovery, systems-engineer, 2026-12-17; engine audit 2026-12-17 finding 5).
 --
--- STATUS: supabase/migration-notes/1277-engine-login-timeouts.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1320-engine-login-timeouts.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §2 self-check.
 --
@@ -76,7 +76,7 @@ begin
   foreach v_kv in array c_want loop
     v_ms := extract(epoch from split_part(v_kv, '=', 2)::interval) * 1000;
     if not (v_ms > c_floor_ms and v_ms < c_lease_ms) then
-      raise exception '1277 §2(a): % is not inside (% ms, % ms)', v_kv, c_floor_ms, c_lease_ms; end if;
+      raise exception '1320 §2(a): % is not inside (% ms, % ms)', v_kv, c_floor_ms, c_lease_ms; end if;
   end loop;
 
   -- (b) the login role carries exactly them, role-wide, with no per-database override for this database.
@@ -87,13 +87,13 @@ begin
       from pg_db_role_setting s join pg_roles r on r.oid = s.setrole
      where r.rolname = 'hr_engine_login' and s.setdatabase = 0;
     if v_have is distinct from c_want then
-      raise exception '1277 §2(b): hr_engine_login carries % (want %)', v_have, c_want; end if;
+      raise exception '1320 §2(b): hr_engine_login carries % (want %)', v_have, c_want; end if;
     if exists (select 1 from pg_db_role_setting s join pg_roles r on r.oid = s.setrole
                  join pg_database d on d.oid = s.setdatabase
                 where r.rolname = 'hr_engine_login' and d.datname = current_database()
                   and exists (select 1 from unnest(s.setconfig) x
                                where x ~ '^(statement_timeout|lock_timeout|idle_in_transaction_session_timeout)=')) then
-      raise exception '1277 §2(b): a per-database setting for hr_engine_login overrides the role-wide bounds'; end if;
+      raise exception '1320 §2(b): a per-database setting for hr_engine_login overrides the role-wide bounds'; end if;
   end if;
 
   -- (c) the capability role carries none: SET ROLE never applies it, so a bound there would only look like one.
@@ -101,7 +101,7 @@ begin
               where r.rolname = 'hr_engine'
                 and exists (select 1 from unnest(s.setconfig) x
                              where x ~ '^(statement_timeout|lock_timeout|idle_in_transaction_session_timeout)=')) then
-    raise exception '1277 §2(c): hr_engine carries a timeout; it is the LOGIN role''s (SET ROLE applies no setting)'; end if;
+    raise exception '1320 §2(c): hr_engine carries a timeout; it is the LOGIN role''s (SET ROLE applies no setting)'; end if;
 
   -- (d) `set local role hr_engine`, as every engine transaction opens, keeps the session's bound (here set as a login
   --     would have it). Probed in a subtransaction that is rolled back, so neither the role nor the value outlives it.
@@ -110,14 +110,14 @@ begin
       perform set_config('statement_timeout', '15s', true);
       execute 'set local role hr_engine';
       v_seen := current_setting('statement_timeout') || '|' || current_user;
-      raise exception using errcode = 'P1277', message = '1277 probe';
-    exception when sqlstate 'P1277' then
+      raise exception using errcode = 'P1320', message = '1320 probe';
+    exception when sqlstate 'P1320' then
       null;
     end;
     if v_seen is distinct from '15s|hr_engine' then
-      raise exception '1277 §2(d): under set local role hr_engine the session read % (want 15s|hr_engine)', v_seen; end if;
+      raise exception '1320 §2(d): under set local role hr_engine the session read % (want 15s|hr_engine)', v_seen; end if;
     if current_user = 'hr_engine' then
-      raise exception '1277 §2(d): the probe''s role outlived it'; end if;
+      raise exception '1320 §2(d): the probe''s role outlived it'; end if;
   end if;
 
   raise notice '1277-engine-login-timeouts: self-check ok (hr_engine_login %)',

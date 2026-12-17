@@ -219,7 +219,7 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
   bind: Object.freeze({ store: 'switch', field: REPLAY.field, sw: REPLAY }),
 })];
 
-/* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1276-account-privacy.sql). Both open the one window. ── */
+/* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1322-account-privacy.sql). Both open the one window. ── */
 const ACCOUNT_ROWS = [row({
   id: 'account.data', category: 'account', label: 'Download my data',
   help: 'Everything the game keeps about your account, as a file',

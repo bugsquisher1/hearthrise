@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1275-signup-log-net.sql — THE SIGN-UP LOG STOPS KEEPING RAW NETWORK ADDRESSES: A NEW ROW HOLDS THE SALTED
+-- supabase/migrations/1321-signup-log-net.sql — THE SIGN-UP LOG STOPS KEEPING RAW NETWORK ADDRESSES: A NEW ROW HOLDS THE SALTED
 --   NETWORK HASH THE PLAY CAP ALREADY USES, THE SIGN-UP BRAKES KEY ON IT, AND A ROW GOES AFTER 90 DAYS
 --   (lane/privacy-deletion, backend-architect, 2026-12-17; audit 2026-12-17 findings-db 4, legal/PRIVACY_POLICY.md section 2).
 --
--- STATUS: supabase/migration-notes/1275-signup-log-net.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1321-signup-log-net.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 2027-01-19-play-cap.sql (hr_play_net_hash and its 'play_net'
 --   salt) and 2026-08-23-open-beta.sql (the two bodies restated here). Applied as ONE transaction by the apply tool; never
 --   begin/commit here. Ends with its §4 self-check. EDGE: none. CLIENT: none.
@@ -18,7 +18,7 @@
 -- beta_signup_log.net  NEW bytea(32): hr_signup_net(address) = hr_play_net_hash (2027-01-19-play-cap.sql: an IPv4 address, an IPv6
 --   /64, salted with the server-only 'play_net' secret), or for text that is not an address, the same salt over the text under its
 --   own label. A row never holds `ip` again: CHECK beta_signup_log_no_raw_ip (ip is null), NOT VALID so the rows already there are
---   left alone here (1278-signup-log-scrub.sql replaces them and validates the check, after Tyler's yes: it cannot be undone).
+--   left alone here (1324-signup-log-scrub.sql replaces them and validates the check, after Tyler's yes: it cannot be undone).
 --   The raw-address index goes; beta_signup_log_net_idx (net, at) serves the same look-up by network.
 -- THE BRAKES (hr_signup_gate, restated): the codeless-signup account brake (10 a day) and the failed-code brake (30 an hour) are keyed
 --   on md5(label || hex(net)) instead of md5(label || address). Same limits, same windows, same buckets; one network per IPv4
@@ -28,8 +28,8 @@
 --   older ones, 5,000 a run, daily (cron hr-signup-log-prune). Was: DELETE allowed past 180 days, and nothing ever deleted.
 -- THE TRIGGER (hr_beta_signup_log_immutable, restated): still refuses every UPDATE and TRUNCATE except one shape, under a
 --   transaction-local setting that no client can set (PostgREST runs one statement and exposes no set_config):
---     hr.signup_log_scrub = 'on'       a raw address becomes its hash; nothing else moves (1278-signup-log-scrub.sql)
---   1276-account-privacy.sql restates it with a second shape, an account's purge, which also asks that the deletion be due.
+--     hr.signup_log_scrub = 'on'       a raw address becomes its hash; nothing else moves (1324-signup-log-scrub.sql)
+--   1322-account-privacy.sql restates it with a second shape, an account's purge, which also asks that the deletion be due.
 --
 -- ── WHAT STILL READS THE COLUMN ─────────────────────────────────────────────
 -- No function, view or policy reads beta_signup_log.ip (the chain end, searched by body); the brakes read hr_rate_counters, not this
@@ -58,7 +58,7 @@ begin
   ) p(sig, pre) loop
     select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure(r.sig);
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) <> r.pre and position('SIGNUP-NET (1275-signup-log-net.sql)' in v_src) = 0 then
+    if md5(v_src) <> r.pre and position('SIGNUP-NET (1321-signup-log-net.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither its pre-image (%) nor this file''s (md5 %): another file moved it; re-derive', r.sig, left(r.pre, 8), md5(v_src);
     end if;
   end loop;
@@ -71,7 +71,7 @@ begin
   if not exists (select 1 from pg_constraint where conrelid = 'public.beta_signup_log'::regclass and conname = 'beta_signup_log_net_len') then
     alter table public.beta_signup_log add constraint beta_signup_log_net_len check (net is null or octet_length(net) = 32);
   end if;
-  -- NOT VALID: enforced on every row written from now on; the rows already there are 1278-signup-log-scrub.sql's to change.
+  -- NOT VALID: enforced on every row written from now on; the rows already there are 1324-signup-log-scrub.sql's to change.
   if not exists (select 1 from pg_constraint where conrelid = 'public.beta_signup_log'::regclass and conname = 'beta_signup_log_no_raw_ip') then
     alter table public.beta_signup_log add constraint beta_signup_log_no_raw_ip check (ip is null) not valid;
   end if;
@@ -79,15 +79,15 @@ end $mig$;
 drop index if exists public.beta_signup_log_ip_idx;
 create index if not exists beta_signup_log_net_idx on public.beta_signup_log (net, at desc) where net is not null;
 comment on column public.beta_signup_log.net is
-  '1275-signup-log-net.sql: the caller''s network as hr_signup_net hashes it (salted; an IPv4 address or an IPv6 /64). Never an address.';
+  '1321-signup-log-net.sql: the caller''s network as hr_signup_net hashes it (salted; an IPv4 address or an IPv6 /64). Never an address.';
 comment on column public.beta_signup_log.ip is
-  '1275-signup-log-net.sql: retired. No row written since holds one (CHECK beta_signup_log_no_raw_ip); 1278-signup-log-scrub.sql replaces the old ones.';
+  '1321-signup-log-net.sql: retired. No row written since holds one (CHECK beta_signup_log_no_raw_ip); 1324-signup-log-scrub.sql replaces the old ones.';
 
 -- ── §2 THE HASH AND THE RETENTION, EACH IN ONE PLACE ────────────────────────
 create or replace function public.hr_signup_net(p_ip text)
 returns bytea language plpgsql stable security definer
 set search_path = public, pg_catalog as $function$
--- SIGNUP-NET (1275-signup-log-net.sql). The network a sign-up came from, as the play cap counts one (hr_play_net_hash: salted,
+-- SIGNUP-NET (1321-signup-log-net.sql). The network a sign-up came from, as the play cap counts one (hr_play_net_hash: salted,
 -- IPv6 by its /64). Text that is not an address (the auth server sends one; this is the belt) is hashed under the same salt with
 -- its own label, so it still keys its own brake and still names no address. NULL for no text, or no salt.
 declare v bytea; v_salt bytea; v_raw text;
@@ -103,7 +103,7 @@ end $function$;
 
 create or replace function public.hr_signup_log_keep()
 returns interval language sql immutable set search_path = public, pg_catalog as $$
-  -- SIGNUP-NET (1275-signup-log-net.sql): how long a sign-up log row stays. The trigger and the prune both read this.
+  -- SIGNUP-NET (1321-signup-log-net.sql): how long a sign-up log row stays. The trigger and the prune both read this.
   select interval '90 days'
 $$;
 
@@ -141,7 +141,7 @@ declare
 begin
   v_code  := public.hr_beta_code_norm(event #>> '{user,user_metadata,invite_code}');
   v_ip    := nullif(btrim(coalesce(event #>> '{metadata,ip_address}', '')), '');
-  -- SIGNUP-NET (1275-signup-log-net.sql): the address is hashed here and never written; the brakes key on the hash.
+  -- SIGNUP-NET (1321-signup-log-net.sql): the address is hashed here and never written; the brakes key on the hash.
   v_net   := public.hr_signup_net(v_ip);
   v_email := lower(nullif(btrim(coalesce(event #>> '{user,email}', '')), ''));
   v_domain := nullif(split_part(coalesce(v_email, ''), '@', 2), '');
@@ -231,8 +231,8 @@ create or replace function public.hr_beta_signup_log_immutable()
 returns trigger language plpgsql set search_path = public, pg_catalog as $$
 begin
   if tg_op = 'UPDATE' then
-    -- SIGNUP-NET (1275-signup-log-net.sql): one shape is admitted, under its own transaction-local setting.
-    -- (a) THE SCRUB (1278-signup-log-scrub.sql): a raw address becomes its network hash. Nothing else moves.
+    -- SIGNUP-NET (1321-signup-log-net.sql): one shape is admitted, under its own transaction-local setting.
+    -- (a) THE SCRUB (1324-signup-log-scrub.sql): a raw address becomes its network hash. Nothing else moves.
     if coalesce(current_setting('hr.signup_log_scrub', true), '') = 'on'
        and old.ip is not null and new.ip is null and new.net is not null
        and new.net = coalesce(old.net, public.hr_signup_net(old.ip))
@@ -254,7 +254,7 @@ end $$;
 -- ── §4 THE PRUNE ────────────────────────────────────────────────────────────
 create or replace function public.hr_signup_log_prune(p_limit int default 5000)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $$
--- SIGNUP-NET (1275-signup-log-net.sql): rows past hr_signup_log_keep() go, oldest first, at most p_limit (1 to 50,000) a run.
+-- SIGNUP-NET (1321-signup-log-net.sql): rows past hr_signup_log_keep() go, oldest first, at most p_limit (1 to 50,000) a run.
 declare v_n int;
 begin
   delete from public.beta_signup_log l
@@ -285,7 +285,7 @@ end $mig$;
 do $chk$
 declare
   c_ip  constant text := '198.51.100.75';
-  c_ev  jsonb := jsonb_build_object('user', jsonb_build_object('email', 'probe@example.org', 'user_metadata', jsonb_build_object('invite_code', 'NO-SUCH-1275')),
+  c_ev  jsonb := jsonb_build_object('user', jsonb_build_object('email', 'probe@example.org', 'user_metadata', jsonb_build_object('invite_code', 'NO-SUCH-1321')),
                                     'metadata', jsonb_build_object('ip_address', c_ip));
   v jsonb; v_net bytea; v_ok boolean; v_n bigint; v_id bigint; v_old bigint; r record;
 begin

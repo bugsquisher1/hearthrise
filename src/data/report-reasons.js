@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/report-reasons.js — WHY A PLAYER REPORTS ANOTHER (1276-player-reports.sql).
+// src/data/report-reasons.js — WHY A PLAYER REPORTS ANOTHER (1326-player-reports.sql).
 //
 // The report window (src/shell/windows/report-player.js) lists these in order; the server takes only these ids (hr_report_player's
 // reason check, tests/player-report-client.mjs holds the two lists equal). The Game Master's list reads the same labels.

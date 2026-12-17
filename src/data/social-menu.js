@@ -30,7 +30,7 @@ export const MENU_ENTRIES = Object.freeze([
   Object.freeze({ id: 'trade', label: 'Trade', provider: 'trade', targets: Object.freeze(['player']), hidden: true }),
   Object.freeze({ id: 'block', label: 'Block', provider: 'blocks', targets: Object.freeze(['player']), ask: 'Block {name}?' }),
   Object.freeze({ id: 'unblock', label: 'Unblock', provider: 'blocks', targets: Object.freeze(['player']) }),
-  /* 1276-player-reports.sql: opens the report window on this player, and on the chat line it was pressed on (whispers too). */
+  /* 1326-player-reports.sql: opens the report window on this player, and on the chat line it was pressed on (whispers too). */
   Object.freeze({ id: 'report', label: 'Report', provider: 'reports', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'look', label: 'Look', provider: 'look', targets: Object.freeze(['monster']) }),
 ].map((r, i) => Object.freeze(Object.assign({ order: i }, r))));

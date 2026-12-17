@@ -18,7 +18,7 @@
 export const PASSWORD_MIN_LENGTH = 10;
 
 /** How long a player has to change their mind after asking to delete their account: public.hr_account_grace()
-    (1276-account-privacy.sql), which decides. tests/account-privacy.mjs fails if the two ever differ. */
+    (1322-account-privacy.sql), which decides. tests/account-privacy.mjs fails if the two ever differ. */
 export const ACCOUNT_GRACE_DAYS = 7;
 
 /** The word a player types to confirm a deletion. hr_account_delete_request refuses anything else (bad_confirm). */

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/player-reports.mjs — REPORT A PLAYER, AND THE GAME MASTER'S REPORTS LIST
-// (supabase/migrations/1276-player-reports.sql; audit 2026-12-17 launch item 5).
+// (supabase/migrations/1326-player-reports.sql; audit 2026-12-17 launch item 5).
 //
 //   node tests/player-reports.mjs            the guard, on the replayed chain
 //   node tests/player-reports.mjs --before   the same arms on the chain WITHOUT the file: must be RED (the regression proof)
 //   node tools/mutant-gate.mjs node tests/player-reports.mjs --mutate   every planted defect must turn an arm red
 //
-// mutant-anchors: supabase/migrations/1276-player-reports.sql
+// mutant-anchors: supabase/migrations/1326-player-reports.sql
 //
 // Real accounts on the replayed chain, lines written through the player doors (hr_chat_send, hr_whisper_send), then:
 //   RP-COPY     A reports B's Global line: the answer is {ok:true} and nothing else; the row holds the line as the SERVER stored it and
@@ -23,7 +23,7 @@
 //   RP-PRUNE    a long-closed report goes, an open one stays
 //   RP-GRANT    the table has no client grant; the prune is the owner's
 //
-// ci-step: db-replay-17 | Player reports - the server's own line, one answer, capped, alerted, and the Game Master's list (1276)
+// ci-step: db-replay-17 | Player reports - the server's own line, one answer, capped, alerted, and the Game Master's list (1326)
 // ci-run: node tests/player-reports.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-reports.mjs --mutate
 //
@@ -31,7 +31,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, chainFiles, closeReplays } from './schema-replay.mjs';
 
-const FILE = '1276-player-reports.sql';
+const FILE = '1326-player-reports.sql';
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const BEFORE = process.argv.includes('--before');
 

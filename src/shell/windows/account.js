@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/account.js — YOUR ACCOUNT: A COPY OF YOUR DATA, AND DELETING THE ACCOUNT (supabase/migrations/1276-account-privacy.sql).
+// src/shell/windows/account.js — YOUR ACCOUNT: A COPY OF YOUR DATA, AND DELETING THE ACCOUNT (supabase/migrations/1322-account-privacy.sql).
 //
 // Reached from Settings, Account (both rows open it, as a page of Settings). One component: a window on desktop, a sheet on a phone.
 //   Your data       one hr_account_export, and the server's JSON saved as a file. Three a day, the server's count.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/account-privacy-client.mjs — SETTINGS, ACCOUNT: A COPY OF YOUR DATA, DELETE ACCOUNT, AND THE WAY BACK (the client half of
-// supabase/migrations/1276-account-privacy.sql; the server half is tests/account-privacy.mjs).
+// supabase/migrations/1322-account-privacy.sql; the server half is tests/account-privacy.mjs).
 //
 //   node tests/account-privacy-client.mjs                 the checks
 //   node tests/account-privacy-client.mjs --shots <dir>   the checks, and a picture of each screen (desktop and 922x423) in <dir>
@@ -48,7 +48,7 @@ const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeo
 const shot = async (pg, name) => { if (SHOTS) await pg.screenshot({ path: join(SHOTS, name + '.png') }); };
 
 /* play.html at `viewport`, signed in and in town. The stub answers the three account verbs from `io` and records each ask; once
-   io.leaving is set, every other Data-API call gets the door's 403 hr_account_leaving, as 1276's hr_access_check answers it. */
+   io.leaving is set, every other Data-API call gets the door's 403 hr_account_leaving, as 1322's hr_access_check answers it. */
 async function openGame(browser, port, viewport, io, fails) {
   const ctx = await browser.newContext({ viewport, acceptDownloads: true });
   const pg = await ctx.newPage();

@@ -79,7 +79,7 @@ declare
     'hero_party_follow', 'hero_tally_asks',
     'hr_character_sheets', 'hr_combat_xp_credit_log', 'hr_discord_gift_claims', 'hr_import_marker', 'hr_kill_credit_log',
     'hr_rate_counters', 'hr_rejections', 'hr_return_anchor',
-    /* the data download's per-day count (1276-account-privacy.sql): a rate counter like the others */
+    /* the data download's per-day count (1322-account-privacy.sql): a rate counter like the others */
     'hr_account_export_log',
     'hr_tick_enrolment', 'hr_tick_horizon_log', 'hr_tick_ownership', 'hr_tick_probe', 'hr_tick_shadow', 'hr_world_notices',
     /* a carry waiting for its horizon (1129-carry-horizon.sql, Security C-1): a wiped hero's pending carries go with its bag */
@@ -173,10 +173,10 @@ declare
     'beta_invites', 'beta_signup_log', 'bug_reports', 'chat_blocks', 'friend_links', 'friend_requests', 'profiles', 'hr_access_allowlist',
     'hr_lb_hidden', 'hr_name_holds', 'hr_tick_config', 'hr_tick_shard_cursor', 'hr_account_deletions',
     'hr_gm_accounts', 'hr_gm_log', 'hr_bans', 'hr_chat_mutes',
-    /* account deletion (1276-account-privacy.sql): the record that a deletion was done, under a stand-in only, and the ban marks a
+    /* account deletion (1322-account-privacy.sql): the record that a deletion was done, under a stand-in only, and the ban marks a
        deleted banned account leaves (a character wipe forgives no ban) */
     'hr_account_deletion_log', 'hr_ban_marks',
-    /* player reports (1276-player-reports.sql): moderation about accounts, not progress; kept by their own retention */
+    /* player reports (1326-player-reports.sql): moderation about accounts, not progress; kept by their own retention */
     'hr_player_reports',
     /* the server feature switches (2027-03-21-feature-switches.sql): config naming tester accounts, which outlive a character wipe */
     'hr_feature_switches',
@@ -191,7 +191,7 @@ declare
     'hr_hearth_fire', 'hr_hearthrise_lit'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];
   c_no_player constant text[] := array[
-    /* where each account id lives (1276-account-privacy.sql): table and column names, no person */
+    /* where each account id lives (1322-account-privacy.sql): table and column names, no person */
     'hr_account_data_map',
     'hr_activities', 'hr_bench_tax_rates', 'hr_blessing_rule', 'hr_blessing_tiers', 'hr_bounty_board_monsters', 'hr_bounty_monsters',
     'hr_castle_buildings', 'hr_castle_items', 'hr_castle_tiers', 'hr_catalogue_meta', 'hr_character_sheet_engine', 'hr_chat_config',

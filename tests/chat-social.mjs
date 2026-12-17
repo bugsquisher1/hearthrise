@@ -389,7 +389,7 @@ async function pureRules(M) {
       { trade: { trade: { when: () => true, run: () => ({}) } } });   // even a provider that says yes cannot list a hidden row
     const ids = (t) => M.menu.entriesFor(t, provs).map((e) => e.id).join(',');
     const other = ids({ kind: 'player', id: OTHER, name: 'Bramble', slot: 0 });
-    /* Report (1276-player-reports.sql) on another player's name, blocked or not; never on yourself */
+    /* Report (1326-player-reports.sql) on another player's name, blocked or not; never on yourself */
     if (other !== 'inspect,message,friend-add,block,report') fail('MN-1 a player gets ' + other);
     const me = ids({ kind: 'player', id: UID, name: 'Me', slot: 0 });
     if (me !== 'inspect') fail('MN-1 yourself gets ' + me);

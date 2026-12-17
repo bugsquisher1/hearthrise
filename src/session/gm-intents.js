@@ -9,7 +9,7 @@
 //   gmMute / gmUnmute / gmBan / gmUnban       one account
 //   gmSay(account, body)                      one line to everyone
 //   gmGrantGold / gmGrantItem / gmGrantLevel  the hero this session views: the server takes no account from the client
-//   gmReports(account, open)                  the reports players filed, open ones or all (1276-player-reports.sql)
+//   gmReports(account, open)                  the reports players filed, open ones or all (1326-player-reports.sql)
 //   gmReportClose(account, id, note)          Close a report with a note
 //   gmRename(account, target, slot, reason)   take a hero's name back (1275 hr_mod_force_rename, through the GM's door)
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.

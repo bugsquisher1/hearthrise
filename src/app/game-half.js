@@ -25,7 +25,7 @@ export { FRAME_EVENT } from '../session/character-session.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';
 export { renderHeroCreate } from './hero-create.js';
-/* an account set to be deleted signs in to its way back (1276-account-privacy.sql): the screen and its one ask */
+/* an account set to be deleted signs in to its way back (1322-account-privacy.sql): the screen and its one ask */
 export { renderAccountLeaving } from './account-leaving.js';
 export { keepAccount } from '../session/account-privacy.js';
 export { firstHuntWithin } from './first-hunt.js';

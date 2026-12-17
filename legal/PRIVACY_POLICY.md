@@ -40,7 +40,7 @@ If you are in the European Economic Area, we are the data controller for the inf
 
 **Sign-up attempts.** When someone creates an account, the server logs the attempt to stop mass sign-ups: the time, whether it went through, the invite code if one was used, the part of the email address after the @, and the same kind of salted hash of the network address, never the address itself. These rows are deleted after 90 days.
 
-<!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1275-signup-log-net.sql (beta_signup_log.net through hr_signup_net, the no-raw-address CHECK, hr-signup-log-prune at 90 days). True in production once 1275 is applied; rows written before it held the raw address until 1278-signup-log-scrub.sql replaces them with the hash (held for Tyler). -->
+<!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1321-signup-log-net.sql (beta_signup_log.net through hr_signup_net, the no-raw-address CHECK, hr-signup-log-prune at 90 days). True in production once 1321 is applied; rows written before it held the raw address until 1324-signup-log-scrub.sql replaces them with the hash (held for Tyler). -->
 
 <!-- Verified: supabase/migrations/2027-01-19-play-cap.sql (hr_play_net_hash, account_play_net, hero_play_net; both tables delete with the account), 2027-01-21-market-same-network.sql. The "briefly, before you sign in" sentence is from 2026-08-13-anon-rate-gate.sql (the key is an md5-derived uuid); how long the rate log is kept was not checked. -->
 
@@ -161,7 +161,7 @@ If you ask, we will also delete the session recordings we can find under your ac
 
 Two things are not removed by the deletion itself. Your account ID can stay inside other players' own records, such as a trade in their money ledger, until those records are deleted on their own schedule. A profile picture uploaded during the early test is not deleted with the account. Ask a moderator and we will delete it.
 
-<!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1276-account-privacy.sql (hr_account_data_map classifies every account column; hr_account_delete_request with a fresh password sign-in and the typed word; 7-day hr_account_grace; hr_account_keep; hr_account_purge run by pg_cron; the kept tables are the map's stand_in rows; hr_ban_marks for a banned account; hr_account_export, 3 a day). True in production once 1276 is applied. -->
+<!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1322-account-privacy.sql (hr_account_data_map classifies every account column; hr_account_delete_request with a fresh password sign-in and the typed word; 7-day hr_account_grace; hr_account_keep; hr_account_purge run by pg_cron; the kept tables are the map's stand_in rows; hr_ban_marks for a banned account; hr_account_export, 3 a day). True in production once 1322 is applied. -->
 
 California residents: we do not sell or share your personal information as those terms are used in California law.
 

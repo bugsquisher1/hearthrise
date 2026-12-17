@@ -21,7 +21,7 @@
 //   RC-5  the free path is no rename: hr_character_name_set is sent only by
 //         src/session/name-intents.js nameHero, and only the Characters window's
 //         branch for a hero the server says `moderated` calls it
-//   RC-6  a name a Game Master took back (1275-mod-force-rename-heroes.sql): renameOf
+//   RC-6  a name a Game Master took back (1325-mod-force-rename-heroes.sql): renameOf
 //         reads {moderated, price 0, available} only in that exact shape, and
 //         nameHero sends ONE hr_character_name_set (slot, cleaned name, fresh key),
 //         nothing for a bad name, then re-reads the hero

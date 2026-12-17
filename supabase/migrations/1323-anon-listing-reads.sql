@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1277-anon-listing-reads.sql — A SIGNED-OUT VISITOR CAN NO LONGER LIST PLAYERS, CLANS OR CHAT LINES
+-- supabase/migrations/1323-anon-listing-reads.sql — A SIGNED-OUT VISITOR CAN NO LONGER LIST PLAYERS, CLANS OR CHAT LINES
 --   (lane/privacy-deletion, backend-architect, 2026-12-17; audit 2026-12-17 findings-db 8).
 --
--- STATUS: supabase/migration-notes/1277-anon-listing-reads.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1323-anon-listing-reads.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Grants only; no body moves. Applied as ONE transaction by the apply
 --   tool; never begin/commit here. Ends with its §2 self-check. EDGE: none. CLIENT: none (it reads no table directly).
 --

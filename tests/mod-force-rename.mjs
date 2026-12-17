@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/mod-force-rename.mjs — A FORCED RENAME CHANGES THE NAME ANOTHER PLAYER SEES
-// (supabase/migrations/1275-mod-force-rename-heroes.sql; audit 2026-12-17 db item 1).
+// (supabase/migrations/1325-mod-force-rename-heroes.sql; audit 2026-12-17 db item 1).
 //
 //   node tests/mod-force-rename.mjs            the guard, on the replayed chain
 //   node tests/mod-force-rename.mjs --before   the same arms on the chain WITHOUT the file: must be RED (the regression proof)
 //   node tools/mutant-gate.mjs node tests/mod-force-rename.mjs --mutate   every planted defect must turn an arm red
 //
-// mutant-anchors: supabase/migrations/1275-mod-force-rename-heroes.sql
+// mutant-anchors: supabase/migrations/1325-mod-force-rename-heroes.sql
 //
 // Real accounts on the replayed chain, through the player doors (hr_chat_send, hr_whisper_send, hr_hunt_enter), then the
 // moderator's call as the owner, then everything read AS ANOTHER PLAYER (B) through the RPCs B's client calls:
@@ -20,7 +20,7 @@
 //              it, the account's flagged display name follows; a named hero's free name is still already_named
 //   FR-GRANT   the moderator's verb is owner-only
 //
-// ci-step: db-replay-17 | Forced rename - the name another player sees, held, journalled, idempotent, renamed free (1275)
+// ci-step: db-replay-17 | Forced rename - the name another player sees, held, journalled, idempotent, renamed free (1325)
 // ci-run: node tests/mod-force-rename.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/mod-force-rename.mjs --mutate
 //
@@ -28,7 +28,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, chainFiles, closeReplays } from './schema-replay.mjs';
 
-const FILE = '1275-mod-force-rename-heroes.sql';
+const FILE = '1325-mod-force-rename-heroes.sql';
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const BEFORE = process.argv.includes('--before');
 

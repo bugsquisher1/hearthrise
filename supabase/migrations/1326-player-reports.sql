@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1276-player-reports.sql — REPORT A PLAYER, AND THE GAME MASTER'S REPORTS LIST.
+-- supabase/migrations/1326-player-reports.sql — REPORT A PLAYER, AND THE GAME MASTER'S REPORTS LIST.
 --
--- STATUS: supabase/migration-notes/1276-player-reports.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1326-player-reports.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -23,7 +23,7 @@
 --   hr_gm_reports(p_open)                      the list with its context (verb `reports`, a read like `online`): open ones OLDEST first,
 --                                              100 at a time, so a flood never pushes a waiting report out of reach; all, newest first
 --   hr_gm_report_close(p_report, p_note, p_idem)  Close with a note (verb `report_close`)
---   hr_gm_rename(p_target, p_slot, p_reason, p_idem)  the forced rename (1275 hr_mod_force_rename) for one hero or the account (verb
+--   hr_gm_rename(p_target, p_slot, p_reason, p_idem)  the forced rename (1325 hr_mod_force_rename) for one hero or the account (verb
 --                                              `rename`), bound to 50 a GM a UTC day like ban, mute and stop, and counted in the hour's burst alert; mute and ban stay
 --                                              hr_gm_mute / hr_gm_ban, reached from a report in the window.
 -- THE CONFLICT RULE: a Game Master never decides a report it is part of. A walled account can't file one or be reported (above), and
@@ -37,13 +37,13 @@ begin
   if to_regprocedure('public.hr_gm_open(uuid,text,uuid,integer,text,uuid)') is null
      or to_regprocedure('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)') is null
      or to_regprocedure('public.hr_gm_reason(text)') is null or to_regprocedure('public.hr_gm_walled(uuid)') is null then
-    raise exception '1276: the Game Master tools (2027-03-13-gm-tools.sql) are not here'; end if;
+    raise exception '1326: the Game Master tools (2027-03-13-gm-tools.sql) are not here'; end if;
   if to_regprocedure('public.hr_mod_force_rename(uuid,text,integer)') is null then
-    raise exception '1276: run 1275-mod-force-rename-heroes.sql first'; end if;
+    raise exception '1326: run 1325-mod-force-rename-heroes.sql first'; end if;
   if to_regclass('public.chat_messages') is null or to_regclass('public.chat_whispers') is null or to_regclass('public.clan_members') is null
      or to_regclass('public.maintenance_alerts') is null or to_regprocedure('public.hr_chat_history_floor()') is null
      or to_regprocedure('public.hr_utc_day_start(timestamp with time zone)') is null or to_regprocedure('public.hr_social_name(uuid)') is null then
-    raise exception '1276: chat, clans, the alert table or a helper is missing'; end if;
+    raise exception '1326: chat, clans, the alert table or a helper is missing'; end if;
 end $pre$;
 
 -- ── §1 THE TABLE: server-only ──
@@ -73,7 +73,7 @@ create unique index if not exists hr_player_reports_once on public.hr_player_rep
 create index if not exists hr_player_reports_day on public.hr_player_reports (reporter, at desc);
 create index if not exists hr_player_reports_queue on public.hr_player_reports (status, at desc);
 create index if not exists hr_player_reports_target on public.hr_player_reports (target_user);
-comment on table public.hr_player_reports is '1276-player-reports.sql: player reports. Written only by hr_report_player (the line copied from the server''s own chat rows) and hr_gm_report_close; read only by hr_gm_reports. RLS on, no policy, no grant. Kept 90 days after closing, 180 at most (hr-player-reports-prune).';
+comment on table public.hr_player_reports is '1326-player-reports.sql: player reports. Written only by hr_report_player (the line copied from the server''s own chat rows) and hr_gm_report_close; read only by hr_gm_reports. RLS on, no policy, no grant. Kept 90 days after closing, 180 at most (hr-player-reports-prune).';
 alter table public.hr_player_reports enable row level security;
 do $mig$
 declare r text;
@@ -293,7 +293,7 @@ end $fn$;
 do $mig$
 begin
   if to_regprocedure('cron.schedule(text,text,text)') is null or to_regprocedure('public.hr_cron_ensure(text,text,text)') is null then
-    raise notice '1276 §4: pg_cron absent here; hr-player-reports-prune is not scheduled'; return; end if;
+    raise notice '1326 §4: pg_cron absent here; hr-player-reports-prune is not scheduled'; return; end if;
   perform public.hr_cron_ensure('hr-player-reports-prune', '55 4 * * *', 'select public.hr_player_reports_prune()');
 end $mig$;
 
@@ -314,23 +314,23 @@ begin
   grant execute on function public.hr_gm_report_close(bigint, text, uuid) to authenticated;
   grant execute on function public.hr_gm_rename(uuid, integer, text, uuid) to authenticated;
 end $grants$;
-comment on function public.hr_report_player(integer, uuid, integer, text, text, uuid, text, uuid) is '1276-player-reports.sql: report another player''s hero or line. The server copies the line and its context from its own rows; the answer is {ok:true} or a refusal naming nobody. Ten an account a UTC day.';
-comment on function public.hr_gm_rename(uuid, integer, text, uuid) is '1276-player-reports.sql: the forced rename (hr_mod_force_rename) as a Game Master verb, journalled, 50 a GM a UTC day.';
+comment on function public.hr_report_player(integer, uuid, integer, text, text, uuid, text, uuid) is '1326-player-reports.sql: report another player''s hero or line. The server copies the line and its context from its own rows; the answer is {ok:true} or a refusal naming nobody. Ten an account a UTC day.';
+comment on function public.hr_gm_rename(uuid, integer, text, uuid) is '1326-player-reports.sql: the forced rename (hr_mod_force_rename) as a Game Master verb, journalled, 50 a GM a UTC day.';
 
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_report_player', 'hr_gm_reports', 'hr_gm_report_close', 'hr_gm_rename');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_report_player', 'p_slot integer, p_target uuid, p_target_slot integer, p_reason text, p_line_kind text, p_line uuid, p_note text, p_idem uuid', 'authenticated',
-   'added 1276-player-reports.sql: reports another player; the line is copied server-side from rows the reporter could read; answers ok or a refusal naming nobody; 10 a day'),
-  ('hr_gm_reports', 'p_open boolean', 'authenticated', 'added 1276-player-reports.sql: the reports list; refuses anyone but a walled GM account; journalled'),
-  ('hr_gm_report_close', 'p_report bigint, p_note text, p_idem uuid', 'authenticated', 'added 1276-player-reports.sql: closes a report with a note; refuses anyone but a walled GM account and a report it is part of; journalled'),
-  ('hr_gm_rename', 'p_target uuid, p_slot integer, p_reason text, p_idem uuid', 'authenticated', 'added 1276-player-reports.sql: the forced rename of one hero or an account; refuses anyone but a walled GM account; journalled; 50 a day');
+   'added 1326-player-reports.sql: reports another player; the line is copied server-side from rows the reporter could read; answers ok or a refusal naming nobody; 10 a day'),
+  ('hr_gm_reports', 'p_open boolean', 'authenticated', 'added 1326-player-reports.sql: the reports list; refuses anyone but a walled GM account; journalled'),
+  ('hr_gm_report_close', 'p_report bigint, p_note text, p_idem uuid', 'authenticated', 'added 1326-player-reports.sql: closes a report with a note; refuses anyone but a walled GM account and a report it is part of; journalled'),
+  ('hr_gm_rename', 'p_target uuid, p_slot integer, p_reason text, p_idem uuid', 'authenticated', 'added 1326-player-reports.sql: the forced rename of one hero or an account; refuses anyone but a walled GM account; journalled; 50 a day');
 
 insert into public.hr_gm_wall_allow (rpc, why) values
   ('hr_gm_reports', 'the powers'), ('hr_gm_report_close', 'the powers'), ('hr_gm_rename', 'the powers')
 on conflict (rpc) do update set why = excluded.why;
 delete from public.hr_gm_wall_allow where rpc = 'hr_report_player';
 
--- An account deletion's map of every uuid column (lane/privacy-deletion, 1276-account-privacy.sql: "a new table with a uuid column adds
+-- An account deletion's map of every uuid column (lane/privacy-deletion, 1322-account-privacy.sql: "a new table with a uuid column adds
 -- its rows here in its own migration"), when that map is on this chain. Both sides of a report go with their accounts by the foreign key;
 -- a report holds another player's words, so it is never exported. On a chain without the map this changes nothing.
 do $map$
@@ -341,7 +341,8 @@ begin
       ('hr_player_reports', 'reporter', 'fk', 'withheld', '{}', '{}', 'Reports they filed. Go with the account by its foreign key. Moderation records holding another player''s words, never exported.'),
       ('hr_player_reports', 'target_user', 'fk', 'withheld', '{}', '{}', 'Reports about them. Go with the account by its foreign key. Moderation records, never exported.'),
       ('hr_player_reports', 'closed_by', 'fk', 'no', '{}', '{}', 'The Game Master who closed a report. The foreign key clears it.'),
-      ('hr_player_reports', 'line_id', 'none', 'no', '{}', '{}', 'A chat line or whisper id. Names no account.')
+      ('hr_player_reports', 'line_id', 'none', 'no', '{}', '{}', 'A chat line or whisper id. Names no account.'),
+      ('hr_player_reports', 'idem', 'none', 'no', '{}', '{}', 'A row id. Names no account.')
     on conflict (tbl, col) do nothing
   $q$;
 end $map$;
@@ -400,9 +401,9 @@ begin
   begin
     insert into auth.users (id) values (c_a), (c_b), (c_c), (c_gm) on conflict (id) do nothing;
     insert into public.profiles (id) values (c_a), (c_b), (c_c) on conflict do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_a, '1276 §6 probe'), (c_b, '1276 §6 probe'), (c_c, '1276 §6 probe'), (c_gm, '1276 §6 probe')
+    insert into public.hr_access_allowlist (user_id, note) values (c_a, '1326 §6 probe'), (c_b, '1326 §6 probe'), (c_c, '1326 §6 probe'), (c_gm, '1326 §6 probe')
       on conflict (user_id) do nothing;
-    insert into public.hr_gm_accounts (user_id, note) values (c_gm, '1276 §6 probe');
+    insert into public.hr_gm_accounts (user_id, note) values (c_gm, '1326 §6 probe');
     perform set_config('request.jwt.claim.sub', c_a::text, true);
     v := public.hr_create_hero(0, v_na, c_dye, gen_random_uuid(), 'club');
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(b): A''s hero answered %', v; end if;
@@ -513,7 +514,7 @@ begin
     perform public.hr_player_reports_prune();
     if exists (select 1 from public.hr_player_reports where id = v_rid) or not exists (select 1 from public.hr_player_reports where id = v_old) then
       raise exception 'VERIFY(g): the prune took the wrong rows'; end if;
-    raise exception using errcode = 'HRM76', message = '1276 §6 complete - rolling back';
+    raise exception using errcode = 'HRM76', message = '1326 §6 complete - rolling back';
   exception when sqlstate 'HRM76' then
     null;
   end;

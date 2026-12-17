@@ -47,7 +47,7 @@ import { JOB_OPEN_CODE } from './refusal.js';
 
 export const CLOSED_CODE = 'hr_closed';
 export const BANNED_CODE = 'hr_banned';
-/* An account set to be deleted (1276-account-privacy.sql): refused everything but its Cancel, its request and its data. Its `details` is the date. */
+/* An account set to be deleted (1322-account-privacy.sql): refused everything but its Cancel, its request and its data. Its `details` is the date. */
 export const LEAVING_CODE = 'hr_account_leaving';
 export const CLOSED_STATUS = 403;
 

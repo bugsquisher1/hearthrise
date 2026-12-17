@@ -17,7 +17,7 @@
 // typed, then confirmed with the price in words; one press sends ONE
 // hr_hero_rename carrying the quoted price (CharacterSession.renameHero), which
 // the server refuses rather than charge another sum. Refusals in plain words.
-// A NAME A GAME MASTER TOOK BACK (the `rename` section says `moderated`, 1275-mod-force-rename-heroes.sql): the panel opens on that hero by
+// A NAME A GAME MASTER TOOK BACK (the `rename` section says `moderated`, 1325-mod-force-rename-heroes.sql): the panel opens on that hero by
 // itself, says why, and one press sends the free name (name-intents.js nameHero); no price, no confirm step. Closing it keeps it shut for
 // this page; the alert line (town-news.js renameNewsOf) opens it again.
 // Built once, patched in place.

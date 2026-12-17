@@ -100,7 +100,7 @@
 .gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
 .gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
 .gm-none.is-on, .gm-rnone.is-on { display: block; }
-/* A report's line and its context (1276-player-reports.sql): the reported line in gold, the reported player's others in ink. */
+/* A report's line and its context (1326-player-reports.sql): the reported line in gold, the reported player's others in ink. */
 .gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
 .gm-lines .is-subject { color: var(--ink); }
 .gm-lines .is-reported { color: var(--gold-2); }

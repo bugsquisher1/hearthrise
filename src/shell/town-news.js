@@ -9,7 +9,7 @@
 //   titleNewsOf(cs, told)    the titles the server says this hero has earned and not claimed (`titles`: its kills reached, not held),
 //                            those not told yet: one line for all of them, each title's id beside it, so each is told once.
 //   renameNewsOf(cs, told)   a Game Master took this hero's name back (the `rename` section says `moderated`,
-//                            1275-mod-force-rename-heroes.sql): one waiting line, Choose a name, told once a placeholder.
+//                            1325-mod-force-rename-heroes.sql): one waiting line, Choose a name, told once a placeholder.
 // Pure readers of the envelope: nothing here gates, prices or spends.
 // ════════════════════════════════════════════════════════════════════════
 import { titlesOf } from '../session/character-sections.js';

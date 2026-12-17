@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/app/account-leaving.js — THE ONE SCREEN OF AN ACCOUNT SET TO BE DELETED: KEEP IT, OR SIGN OUT.
 //
-// While a deletion waits (supabase/migrations/1276-account-privacy.sql) the server refuses this account everything but keeping it, its
+// While a deletion waits (supabase/migrations/1322-account-privacy.sql) the server refuses this account everything but keeping it, its
 // request and its data (403 hr_account_leaving), so a sign-in lands here, and so does the request's own yes. The date is the server's.
 // Keep my account is ONE intent, the press off until it answers. On the yes the page reloads and signs back in from the stored session,
 // no second sign-in. Once its 7 days have passed and the purge has begun, the server refuses Keep (purge_started): the card says so

@@ -2,12 +2,12 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/engine-db-bounds.mjs — THE ENGINE'S DATABASE LOGIN IS BOUNDED, A TIMEOUT IS A CLEAN RETRY, AND AN UNEXPECTED ERROR
 // LEAVES ONE SCRUBBED LOG LINE (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 5 and 8;
-// supabase/migrations/1277-engine-login-timeouts.sql, hr-accrue index.ts `db_busy`, hr-accrue edge-log.js unexpectedLine).
+// supabase/migrations/1320-engine-login-timeouts.sql, hr-accrue index.ts `db_busy`, hr-accrue edge-log.js unexpectedLine).
 //
 //   node tests/engine-db-bounds.mjs            the guard
 //   node tests/engine-db-bounds.mjs --mutate   every planted defect must go RED
 //
-// mutant-anchors: supabase/migrations/1277-engine-login-timeouts.sql supabase/functions/hr-accrue/edge-log.js supabase/functions/hr-accrue/index.ts
+// mutant-anchors: supabase/migrations/1320-engine-login-timeouts.sql supabase/functions/hr-accrue/edge-log.js supabase/functions/hr-accrue/index.ts
 //
 // ci-step: db-replay-14 | Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
 // ci-run: node tests/engine-db-bounds.mjs
@@ -16,7 +16,7 @@
 // On the real replayed chain (PGlite, the edge as hr_engine), with the shipped edge copied to a temp dir so a mutant edits the copy:
 //
 //   BOUNDS  ★ the engine's LOGIN role (hr_engine_login, made here as production has it: the chain never creates it) carries
-//             statement 15 s, lock 5 s and idle in transaction 15 s after 1277 runs, each above the worst settle (1.6 s) and below
+//             statement 15 s, lock 5 s and idle in transaction 15 s after 1320 runs, each above the worst settle (1.6 s) and below
 //             the 30 s lease; `set local role hr_engine`, as every engine transaction opens, keeps the session's bound
 //   RETRY   ★ each timeout's SQLSTATE (57014, 55P03, 25P03), thrown by a party's commit on the tick, is a clean retry: answered
 //             `db_retry:<code>`, the other member skipped, never counted against the hunt (no hunt_instance_faults row); the
@@ -26,7 +26,7 @@
 //
 // PGlite cannot log in as a second role, so a login's settings cannot be read from a new backend here: BOUNDS reads them where
 // PostgreSQL keeps them (pg_db_role_setting) and probes SET ROLE on this session. Through the pooler they apply at each new
-// server connection (1277's header); that half is the Coordinator's to see after the apply.
+// server connection (1320's header); that half is the Coordinator's to see after the apply.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -38,7 +38,7 @@ import { isMain } from './_is-main.mjs';
 const { ROOT, STRONG, loadEdge, pinDice, hunter, one, q, inTx, makeExec, groundsOf } = HARNESS;
 const MUTATE = process.argv.includes('--mutate');
 const FN = join('supabase', 'functions', 'hr-accrue');
-const MIG = join('supabase', 'migrations', '1277-engine-login-timeouts.sql');
+const MIG = join('supabase', 'migrations', '1320-engine-login-timeouts.sql');
 const WANT = ['idle_in_transaction_session_timeout=15s', 'lock_timeout=5s', 'statement_timeout=15s'];
 
 const fakeClock = (per) => { let t = 0; return () => (t += per); };
@@ -60,7 +60,7 @@ const ARMS = {
       end $r$; grant hr_engine to hr_engine_login;`);
     await db.query('savepoint bounds');
     try { await db.exec(readFileSync(join(M.root, MIG), 'utf8').replace(/\r\n/g, '\n')); } catch (e) {
-      problems.push(`1277 with the login role present: ${String(e.message).split('\n')[0]}`);
+      problems.push(`1320 with the login role present: ${String(e.message).split('\n')[0]}`);
       await db.query('rollback to savepoint bounds');
     }
     const have = (await q(db, `select x from pg_db_role_setting s join pg_roles r on r.oid = s.setrole, unnest(s.setconfig) x
@@ -137,7 +137,7 @@ const ARMS = {
   },
 };
 
-/* the shipped edge, src/core and src/data copied with 1277, and the mutant's own text */
+/* the shipped edge, src/core and src/data copied with 1320, and the mutant's own text */
 function copiedRoot(mutant) {
   const dir = mkdtempSync(join(tmpdir(), 'hr-edb-'));
   for (const d of ['src/core', 'src/data', FN]) cpSync(join(ROOT, d), join(dir, d), { recursive: true });

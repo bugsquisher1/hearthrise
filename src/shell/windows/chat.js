@@ -101,7 +101,7 @@ function linkPieceOf(el) {
   try { const piece = JSON.parse(raw); return piece && typeof piece === 'object' ? { piece } : {}; } catch { return {}; }
 }
 
-/* The server's line a name was pressed on, for the menu's Report (1276-player-reports.sql): its id and whether it is a whisper. A line
+/* The server's line a name was pressed on, for the menu's Report (1326-player-reports.sql): its id and whether it is a whisper. A line
    this page made itself carries no server id, and none. */
 const LINE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fromId

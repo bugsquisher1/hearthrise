@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1275-mod-force-rename-heroes.sql — A FORCED RENAME CHANGES THE NAME OTHER PLAYERS SEE
+-- supabase/migrations/1325-mod-force-rename-heroes.sql — A FORCED RENAME CHANGES THE NAME OTHER PLAYERS SEE
 -- (lane/moderation-reports, backend-architect, 2026-12-17; audit 2026-12-17 db item 1).
 --
 -- Since 2026-10-25 a hero's name is its character_names row (hr_character_name), and every surface another player reads derives it
@@ -32,7 +32,7 @@
 -- hr_character_name_set takes them, so a forced rename and the player's own free name never wait on each other in a circle.
 -- Stored chat names (chat_messages.from_name, chat_whispers.*_name) are append-only and never shown: every read derives the name live.
 --
--- STATUS: supabase/migration-notes/1275-mod-force-rename-heroes.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1325-mod-force-rename-heroes.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check. A second apply is byte-identical.
 -- No client grant moves (hr_character_name_set stays the authenticated door it was). EDGE: none.
@@ -47,10 +47,10 @@ begin
      or to_regprocedure('public.hr_validate_display_name(text)') is null or to_regprocedure('public.hr_name_held_by_other(uuid,integer,text)') is null then
     raise exception 'PRECONDITION: the character names, the name holds, hr_hunt_lock, the boards'' refresh or the name rules are absent'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_character_name_set(integer,text,uuid)');
-  if v_md5 is distinct from 'ce0156796ba67ad2d5df35e7760079fd' and v_md5 is distinct from '5664de7b1bdc61ed607ef3bb68fe1ba4' then
+  if v_md5 is distinct from 'ce0156796ba67ad2d5df35e7760079fd' and v_md5 is distinct from '044ea16f0d6a6054979c27c70744aba6' then
     raise exception 'PIN: hr_character_name_set is neither 2026-12-04-hero-rename.sql''s image nor this file''s - md5 %', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hero_rename_quote(uuid,integer)');
-  if v_md5 is distinct from '96a877ac7850cc75200a39dbac142bf7' and v_md5 is distinct from '2c1c9b4dc68f83dcd4395d40dc895edb' then
+  if v_md5 is distinct from '96a877ac7850cc75200a39dbac142bf7' and v_md5 is distinct from '6c23e749caea68a97f5e2cb43eda399d' then
     raise exception 'PIN: hr_hero_rename_quote is neither 2026-12-04-hero-rename.sql''s image nor this file''s - md5 %', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_mod_force_rename(uuid,text)');
   if v_md5 is not null and v_md5 is distinct from 'd50e4fdf7fe7ee5a42595747efe283cf' then
@@ -193,7 +193,7 @@ begin
   v_n := (select count(*) from public.player_ledger l
            where l.user_id = p_user and l.slot = p_slot and l.kind = 'shop' and l.intent like 'hero\_rename:%'
              and l.at >= public.hr_utc_day_start(now()))::int;
-  -- MODERATED (1275-mod-force-rename-heroes.sql): a Game Master took this name back; the next one is free (hr_character_name_set).
+  -- MODERATED (1325-mod-force-rename-heroes.sql): a Game Master took this name back; the next one is free (hr_character_name_set).
   if exists (select 1 from public.character_names n where n.user_id = p_user and n.slot = p_slot and public.hr_name_moderated(n.name)) then
     return jsonb_build_object('moderated', true, 'price', 0, 'level', v_lv, 'per_day', r.per_day, 'today', v_n, 'available', true, 'why', null);
   end if;
@@ -208,7 +208,7 @@ create or replace function public.hr_character_name_set(p_slot int, p_name text,
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $function$
 -- FIRST-NAME-ONLY (2026-12-04-hero-rename.sql): an unnamed character claims its first name here,
 -- free. A named one is refused already_named; a change of name is hr_hero_rename, paid in gold.
--- MODERATED (1275-mod-force-rename-heroes.sql): a hero on a Game Master's placeholder names itself here too, free, once.
+-- MODERATED (1325-mod-force-rename-heroes.sql): a hero on a Game Master's placeholder names itself here too, free, once.
 declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_ok jsonb; v_name text; v_canon text; v_cur text; v_had boolean;
   v_prof public.profiles%rowtype;
@@ -281,7 +281,7 @@ begin
   grant execute on function public.hr_character_name_set(integer, text, uuid) to authenticated;
 end $grants$;
 comment on function public.hr_mod_force_rename(uuid, text, integer) is
-  '1275-mod-force-rename-heroes.sql: a moderator takes back one hero''s name (slot) or every hero''s (null), and the account''s display '
+  '1325-mod-force-rename-heroes.sql: a moderator takes back one hero''s name (slot) or every hero''s (null), and the account''s display '
   'name where it shows. Placeholders, holds, one ledger row, the boards refreshed. Idempotent. Owner-only (tools/moderate-name.mjs).';
 
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──
@@ -328,7 +328,7 @@ begin
   begin
     insert into auth.users (id) values (c_a), (c_b) on conflict (id) do nothing;
     insert into public.profiles (id) values (c_a), (c_b) on conflict do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_a, '1275 §6 probe'), (c_b, '1275 §6 probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_a, '1325 §6 probe'), (c_b, '1325 §6 probe') on conflict (user_id) do nothing;
     perform set_config('request.jwt.claim.sub', c_a::text, true);
     v := public.hr_create_hero(0, v_n0, c_dye, gen_random_uuid(), 'club');
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(b): A''s first hero answered %', v; end if;
@@ -404,7 +404,7 @@ begin
        or (select count(*) from public.player_ledger where user_id = c_a and kind = 'moderation_rename') <> 2
        or public.hr_character_name(c_b, 0) <> v_nb then
       raise exception 'VERIFY(f): every hero answered %', v; end if;
-    raise exception using errcode = 'HRM75', message = '1275 §6 complete - rolling back';
+    raise exception using errcode = 'HRM75', message = '1325 §6 complete - rolling back';
   exception when sqlstate 'HRM75' then
     null;
   end;

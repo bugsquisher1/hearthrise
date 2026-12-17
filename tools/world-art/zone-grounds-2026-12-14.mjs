@@ -69,6 +69,8 @@
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
 //     '#' and '~'        R  the crag's cracked grey slabs (roost-grass2 lower, 033b6df1), a raised mass as the Fell's rock: what
 //                           Wickstead drew as thicket and brook is the crag and its ravine; the plank and ford rows are grass saddles
+//   Those two are `fresh`: no detail decal is drawn in their fills, so the detail slots (j >= VARIETY.micro) would all be the plain tile,
+//   30% of the walk (tests/ground-dressing.mjs DR-1); they draw two more shifted copies instead, and half the plain cells a third (reseam paints the plain fill beside every border too).
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -107,6 +109,9 @@ export const SAWDUST_DIM = Object.freeze({
 });
 /* The Charwood's leaf litter off the earth ramp it shared with the ember crust beside it: the two blocked floors now read apart. */
 export const LITTER_TURN = Object.freeze({ '#2a1c14': '#4a2e18', '#3d2a1d': '#4a2e18', '#553a26': '#4a5a2a', '#6e4c30': '#7a4f26', '#7a4f26': '#7a4f26' });
+/* The Icehouse's frozen mud: its iron clods to the shadow ramp's brown-black beside them (one step darker, earth under the frost), so the ice
+   bodies read 3:1 off it ([ring]) without being lifted until their folds are gone. */
+export const MUD_DIM = Object.freeze({ '#2c2e33': '#2f2723', '#0b0a0c': '#0b0a0c', '#1a2c44': '#1a2c44', '#3a4652': '#3a4652', '#8a9aa8': '#8a9aa8' });
 /** `img` with each colour of `table` swapped (alpha kept); a colour the table does not name is refused, so a re-rolled fill is read again. */
 export function remap(img, table) {
   const out = { width: img.width, height: img.height, data: Uint8Array.from(img.data) };
@@ -236,9 +241,9 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['69ad0e95-1948-4d44-892f-53ccb58f5127', '8c4a7375-f427-45f9-88dc-6e2bef3b1cf0', '9910ea52-b129-4625-bc41-cc4b4dbf0717'],
   }),
   the_icehouse: Object.freeze({
-    set: 'icehouse', id: 'the_icehouse_ground', map: ICEHOUSE, seed: 45,
+    set: 'icehouse', id: 'the_icehouse_ground', map: ICEHOUSE, seed: 45, fresh: true,
     legend: { '.': 'M', ':': 'S', '~': 'P', '#': 'W' },
-    fills: () => ({ M: rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_0000.png`),
+    fills: () => ({ M: remap(rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_0000.png`), MUD_DIM),
       P: rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_1111.png`),
       S: rd(`${G14}/the_icehouse/tiles/babfbe66-46a9-4d1e-9426-31e08f532846/wang_0000.png`),
       W: rd(`${G14}/the_icehouse/tiles/18b02ae6-f6e7-4774-a492-551f08c2b1c3/wang_0000.png`) }),
@@ -249,7 +254,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8', 'babfbe66-46a9-4d1e-9426-31e08f532846', '18b02ae6-f6e7-4774-a492-551f08c2b1c3'],
   }),
   ash_gardens: Object.freeze({
-    set: 'gardens', id: 'ash_gardens_ground', map: ASHGARDENS, seed: 90,
+    set: 'gardens', id: 'ash_gardens_ground', map: ASHGARDENS, seed: 90, fresh: true,
     legend: { '.': 'G', ':': 'B', '~': 'W', '#': 'T' },
     fills: () => ({ G: rd(`${G14}/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e/wang_0000.png`),
       B: rd(`${G14}/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e/wang_1111.png`),
@@ -284,11 +289,14 @@ export function paintZone(key) {
      at most 25%). Two more shifted tiles of the same fill join them, and a cell's own hash picks one of
      the five shifted ones: the seams lay the plain tile beside every border, so the plain one is drawn there already */
   const ex = g.extra ? Object.fromEntries(Object.entries(fills).map(([ch, f]) => [ch, varietyTiles(f, { seed: g.seed + 1000 + ch.charCodeAt(0), shift: true }).slice(1, 3)])) : null;
+  /* fresh: the detail slots and half the plain cells take micro tiles of a second seed, so the plain tile never leads */
+  const more = g.fresh ? Object.fromEntries(Object.entries(fills).map(([ch, f]) => [ch, varietyTiles(f, { seed: g.seed + 500 + ch.charCodeAt(0), shift: true })])) : null;
   const img = createImage(w * T, h * T);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const ch = rows[y][x], v = vs[ch];
     const sd = g.seed + ch.charCodeAt(0), i = ex ? 1 + ((vhash(x, y, sd + 977) >>> 7) % (VARIETY.sub - 1)) : varietyIndex(0, x, y, sd);
-    blit(img, ex && i >= VARIETY.micro ? ex[ch][i - VARIETY.micro] : v[i % v.length], 0, 0, T, T, x * T, y * T);
+    const u = i % v.length, second = !more ? 0 : u >= VARIETY.micro ? u - VARIETY.micro + 1 : u === 0 && vhash(x, y, g.seed + 909) % 2 ? 3 : 0;
+    blit(img, second ? more[ch][second] : ex && i >= VARIETY.micro ? ex[ch][i - VARIETY.micro] : v[u], 0, 0, T, T, x * T, y * T);
   }
   const out = reseam(img, { rows, fills, mats: g.mats, pairs: g.pairs, seed: g.seed }).img;
   const dir = join(ROOT, ART_DIR, g.set);

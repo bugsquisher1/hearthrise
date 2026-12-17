@@ -5,7 +5,7 @@
     "node tools/release-proven.mjs": "release-proven",
     "node tests/lineup-v4.mjs --keep-world": "client-guards-6",
     "node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world": "client-guards-6",
-    "node tools/mutant-gate.mjs node tests/leaderboard-server-source.mjs --mutate": "db-replay-12",
+    "node tools/mutant-gate.mjs node tests/leaderboard-server-source.mjs --mutate": "db-replay-18",
     "node tools/mutant-gate.mjs node tests/live-settlement.mjs --mutate": "db-replay-12",
     "node tests/gold-intents.mjs": "db-replay-12",
     "node tools/mutant-gate.mjs node tests/gold-intents.mjs --selftest": "db-replay-12",

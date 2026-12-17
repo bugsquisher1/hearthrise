@@ -39,8 +39,7 @@ export async function openSteamDoor(o) {
   const send = o.fetch || ((url, init) => fetch(url, init));
 
   async function ask(body, token) {
-    const headers = { 'content-type': 'application/json', apikey: SUPABASE_CONFIG.publishableKey };
-    if (token) headers.authorization = 'Bearer ' + token;
+    const headers = { 'content-type': 'application/json', apikey: SUPABASE_CONFIG.publishableKey, ...(token ? { authorization: 'Bearer ' + token } : {}) };
     try {
       const res = await send(SUPABASE_CONFIG.url + '/functions/v1/steam-sign-in?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion,
         { method: 'POST', headers, body: JSON.stringify(body) });

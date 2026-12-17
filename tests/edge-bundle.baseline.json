@@ -1154,6 +1154,13 @@
         "on": "2026-12-16",
         "why": "hr-accrue: ten grounds' bands carry the depth four's middle, top and fades (src/data/danger.js; 12-targets 35, lane/v0313-depth)"
       }
+    ],
+    "steam-sign-in": [
+      {
+        "bytes": 18168,
+        "on": "2026-12-17",
+        "why": "lane/steam-1217: the new function steam-sign-in, its first ceiling (sign in with Steam: door.js, steam-web.js, session.js, index.ts and the App ID file)"
+      }
     ]
   }
 }

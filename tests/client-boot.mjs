@@ -1679,7 +1679,7 @@ const MUTANTS = [
   ['Enter town comes back live under a slow town', 'src/app/hero-create.js', "    hold(t('heroes.entering'));\n", ''],
   ['a lost answer\'s retry gets a new key', 'src/app/hero-create.js', "    if (!tried || tried.name !== name || tried.set !== picked) tried =", '    tried ='],
   ['a first hero comes with a way picked for the player (GR-24)', 'src/app/hero-create.js', '  let picked = null;\n', "  let picked = 'tank';\n"],
-  ['no Hearth behind the sign-in (B-23)', 'src/app/boot.js', "renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });\n    raiseBackdrop(root, win);", "renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });"],
+  ['no Hearth behind the sign-in (B-23)', 'src/app/boot.js', "openSteamDoor({ box, on, steam, auth, client })).catch(() => {});\n    raiseBackdrop(root, win);", 'openSteamDoor({ box, on, steam, auth, client })).catch(() => {});'],
   ['the Hearth is asked for before the crest is in (B-23)', 'src/app/auth-backdrop.js', '  if (!crest || crest.complete) after();\n', '  ask();\n  if (!crest || crest.complete) after();\n'],
   ['the Hearth picture is let go after its load (B-23, a GC between load and draw asks again)', 'src/app/auth-backdrop.js', '      held = img;\n', ''],
   ['the Hearth is drawn at a fraction of a device px (B-23)', 'src/styles/app.css', 'calc(1024 * var(--art-px)) calc(640 * var(--art-px))', '2048px 1280px'],

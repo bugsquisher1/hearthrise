@@ -251,14 +251,14 @@ begin
   return jsonb_build_object('ok', true, 'user_id', v_user, 'created', v_created, 'token', v_token);
 end $fn$;
 
+revoke all on function public.hr_steam_sign_ins_frozen() from public, anon, authenticated, service_role, hr_engine;
+revoke all on function public.hr_steam_door(text) from public, anon, authenticated, service_role, hr_engine;
+revoke all on function public.hr_steam_sign_in(text, text, text, text, uuid, boolean) from public, anon, authenticated, service_role, hr_engine;
 do $mig$
-declare v_sig text;
 begin
-  foreach v_sig in array array['public.hr_steam_sign_ins_frozen()', 'public.hr_steam_door(text)',
-                               'public.hr_steam_sign_in(text,text,text,text,uuid,boolean)'] loop
-    execute format('revoke all on function %s from public, anon, authenticated, service_role, hr_engine', v_sig);
-    if exists (select 1 from pg_roles where rolname = 'hr_tick') then execute format('revoke all on function %s from hr_tick', v_sig); end if;
-  end loop;
+  if exists (select 1 from pg_roles where rolname = 'hr_tick') then
+    revoke all on function public.hr_steam_sign_ins_frozen(), public.hr_steam_door(text),
+      public.hr_steam_sign_in(text, text, text, text, uuid, boolean) from hr_tick; end if;
 end $mig$;
 grant execute on function public.hr_steam_door(text) to hr_engine;
 grant execute on function public.hr_steam_sign_in(text, text, text, text, uuid, boolean) to hr_engine;

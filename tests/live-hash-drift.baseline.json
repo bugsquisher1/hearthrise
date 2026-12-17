@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-17",
- "replay_ms": 8112,
+ "replay_ms": 14868,
  "counts": {
-  "tracked_names": 1363,
-  "entries": 1160
+  "tracked_names": 1364,
+  "entries": 1161
  },
  "functions": [
   {
@@ -1353,8 +1353,8 @@
    ],
    "live": null,
    "replay": {
-    "md5": "7ce835659f7d8b6be4d705842ac3e9a1",
-    "norm_len": 5226,
+    "md5": "e0adea954ff16bf8563f3b9fd24d2bc9",
+    "norm_len": 5510,
     "source": "computed-from-replay"
    },
    "agree": false,
@@ -16424,7 +16424,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a NEW signature with p_slot (one hero or the account); the two-argument form is dropped by the same file. Not live before the apply."
+   "why": "STAGED for the v0.3.18 release by 2026-10-11-name-moderation.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_mod_placeholder(p_seed text)",
@@ -18197,6 +18197,7 @@
    ],
    "touched_by": [
     "1183-play-cap-account.sql",
+    "1322-account-privacy.sql",
     "2026-12-07-party-finder.sql",
     "2027-01-19-play-cap.sql"
    ],
@@ -18207,11 +18208,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3421d9eccf1efec9d069260f12f6540d",
-    "norm_len": 1980,
+    "md5": "219abc6079206591ce6a1cdf61e76fe3",
+    "norm_len": 2211,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a seat whose account the door refuses (set to be deleted, banned) answers away, so a partner's Start leaves it in town. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_party_seat_role(p_party uuid, p_user uuid, p_slot integer)",
@@ -20048,6 +20050,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_seat_admitted(p_user uuid)",
+   "name": "hr_seat_admitted",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "9e20f307c4b748d8f9df1f6545518014",
+    "norm_len": 218,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_seed(p_user uuid, p_slot integer, p_label text)",

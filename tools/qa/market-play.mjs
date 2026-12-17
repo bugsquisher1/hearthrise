@@ -12,10 +12,10 @@
 //   a fresh account is locked and told why, and the empty market reads as an invitation
 //   list from the bag -> browse from the other account -> buy into Storage -> seller paid
 //   no seller or buyer name anywhere in the buyer's window or its answers
-//   a buy whose answer is lost: the next press resends the SAME key and buys once (review change 4)
+//   a buy whose answer is lost: the session resends the SAME key and buys once (review change 4)
 //   a price under the shop's bid is off with its reason; the one-press chips are not market-steerable
 //   cancel: back in Storage. Expiry: back in Storage, and said. A reload brings every number back
-//   the sale notice on return ("While you were away...")
+//   the sale notice on return ("While away...")
 // Screens are shot at desktop and at 922x423 (--shots). A manual tool, as local-world is: a
 // machine's first run replays the whole chain. mutant-anchors: none - it plays, and plants nothing
 // ════════════════════════════════════════════════════════════════════════
@@ -41,11 +41,21 @@ const tab = async (p, id) => { await p.page.click(WIN + ' .hw-tab[data-tab="' + 
 const winText = (p) => p.page.evaluate((w) => document.querySelector(w)?.innerText || '', WIN);
 const waitWin = (p, re, timeout = 60000) => p.page.waitForFunction(([w, s]) => new RegExp(s).test(document.querySelector(w)?.innerText || ''), [WIN, re.source], { timeout }).then(() => true, () => false);
 
+/* The Path keeps the Market (and its key) from an account under Level 10 (src/session/path-sections.js); this walk reads the locked window too, so the
+   account holds Settings' Show every window, as a player's press leaves it (src/session/player-switch.js: the newest pick of the open heroes). */
+async function showEveryWindow(world, p) {
+  await world.db.query(`update public.player_state set client_state = coalesce(client_state, '{}'::jsonb) || jsonb_build_object('showEveryWindow', jsonb_build_object('on', true, 'at', $2::bigint))
+    where user_id = (select id from auth.users where email = $1)`, [p.email, Date.now()]);
+  await p.reload();
+}
+
 /* A real hunt: walk in, wait, walk out with what dropped. */
 async function hunt(world, p, minutes) {
   await p.enterHunt('mill_cellar');
   await world.skip(minutes);
-  await p.page.click('[data-hs-act="leave"]');
+  /* the Cellar ends by itself at its exit Level (hunt-grounds.js endsAtLevel): its summary then comes by itself */
+  const open = (await world.db.query(`select 1 from public.hunt_sessions where ended_at is null and user_id = (select id from auth.users where email = $1)`, [p.email])).rows.length;
+  if (open) await p.page.click('[data-hs-act="leave"]');
   await p.page.waitForFunction(() => !!document.querySelector('.hsum-card .hsum-title'), null, { timeout: 90000 });
   const close = await p.page.$('[data-hs-close="hunt-summary"]');
   if (close) await close.click();
@@ -67,9 +77,10 @@ async function main() {
 
     const seller = await world.play({ account: 'seller', viewport: { width: 1440, height: 900 }, shots: shots && join(shots, 'desktop') });
     await seller.createHero('Marlow');
+    await showEveryWindow(world, seller);
     await openMarket(seller);
-    step('a fresh account is told why it can\'t trade', await waitWin(seller, /heroes of Level 10, or with a bench skill at 30/), await winText(seller));
-    step('the empty market reads as an invitation', await waitWin(seller, /Nothing is for sale yet/), await winText(seller));
+    step('a fresh account is told why it can\'t trade', await waitWin(seller, /Requires Level 10 or a bench skill at 30 · Browse is open/), await winText(seller));
+    step('the empty market reads as an invitation', await waitWin(seller, /The scales are empty/), await winText(seller));
     await seller.shot('empty-and-locked');
 
     /* The Level is a config number: this world sets it low so a short hunt reaches it; the rule itself is proved in market-v2. */
@@ -95,7 +106,7 @@ async function main() {
     await seller.page.click(WIN + ' .hw-mk-sell .hw-mk-row[data-item="' + item + '"]');
     await seller.page.waitForFunction((w) => /Listing fee/.test(document.querySelector(w + ' .hw-mk-terms')?.textContent || ''), WIN, { timeout: 60000 });
     const facts = await seller.page.evaluate((w) => document.querySelector(w + ' .hw-mk-sell').innerText, WIN);
-    step('the fee and the cut stand before the press', /Listing fee: [\d,]+ gold now .*The Weighhouse keeps 4% of each sale: you get [\d,]+.* Listed for 7 days/s.test(facts), facts);
+    step('the fee and the cut stand before the press', /Listing fee: [\d,]+ gold, kept if unsold\s+Cut: 4% per sale[\s\S]*Listed: 7 days, unsold back to storage/.test(facts), facts);
     step('the shop price and the market price stand beside it', /The shop pays/.test(facts) && /Lowest now/.test(facts), facts);
     await seller.shot('sell-sheet');
     const floor = Number((await one('select floor_each::text f from public.hr_market_items where item_id = $1', [item])).f);
@@ -103,7 +114,7 @@ async function main() {
     step('no one-press chip reads market history (review change 5)', !chips.some((c) => /Lowest|Last sold/.test(c)), chips.join('|'));
     if (floor > 1) {
       await seller.page.fill(WIN + ' [data-hs-act="ms-ask"]', '1');
-      step('under the shop\'s bid the press is off and says why', await waitWin(seller, /The shop pays [\d,]+ for one, and nothing lists below that/), await winText(seller));
+      step('under the shop\'s bid the press is off and says why', await waitWin(seller, /Minimum price: [\d,]+ each/), await winText(seller));
       step('the press is off', await seller.page.$eval(WIN + ' [data-hs-act="ms-list"]', (b) => b.disabled), 'on');
     }
     /* Three lots of one each: one to sell (through a lost answer), one to cancel, one to expire. */
@@ -134,23 +145,24 @@ async function main() {
     await seller.reload();
     await openMarket(seller);
     await tab(seller, 'mine');
-    step('reload: My listings comes back from the server', await waitWin(seller, /1 of 1 left · [\d,]+ each · \d+ days left/), await winText(seller));
+    step('reload: My listings comes back from the server', await waitWin(seller, /1 of 1 left, [\d,]+ each, \d+ days left/), await winText(seller));
     await seller.shot('my-listings');
 
     const buyer = await world.play({ account: 'buyer', viewport: { width: 1440, height: 900 }, shots: shots && join(shots, 'buyer') });
     await buyer.createHero('Tessaly');
+    await showEveryWindow(world, buyer);
     await hunt(world, buyer, 10);
     await openMarket(buyer);
     const row = WIN + ' .hw-mk-browse .hw-mk-row[data-item="' + item + '"]';
     await buyer.page.waitForSelector(row);
     const line = await buyer.page.$eval(row, (li) => li.innerText);
-    step('browse: one row for the item, lowest ask, how many', new RegExp('from ' + ask.toLocaleString('en-US') + ' each · 3 for sale').test(line), line);
+    step('browse: one row for the item, lowest ask, how many', new RegExp('From ' + ask.toLocaleString('en-US') + ' each, 3 for sale').test(line), line);
     /* A search covers what is not listed too, and says so; a category shows what is for sale. */
     await buyer.page.fill(WIN + ' .hw-mk-browse .hw-q', 'coal');
     const coal = WIN + ' .hw-mk-browse .hw-mk-row[data-item="coal"]';
     await buyer.page.waitForSelector(coal, { timeout: 60000 });
     const coalLine = await buyer.page.$eval(coal, (li) => li.innerText);
-    step('search: an item nobody lists reads honestly', /No one is selling this/.test(coalLine), coalLine);
+    step('search: an item nobody lists reads honestly', /No sellers/.test(coalLine), coalLine);
     await buyer.page.fill(WIN + ' .hw-mk-browse .hw-q', '');
     await buyer.page.click(WIN + ' .hw-mk-browse .hw-cat[data-cat="gear"]');
     await buyer.page.waitForFunction((r) => !document.querySelector(r), row, { timeout: 30000 });
@@ -161,11 +173,11 @@ async function main() {
     await buyer.page.waitForFunction((w) => /Buy 1 for/.test(document.querySelector(w + ' [data-hs-act="mk-buy"]')?.textContent || ''), WIN, { timeout: 60000 });
     const page = await winText(buyer);
     step('the item page groups the asks by price', /For sale/.test(page) && new RegExp(ask.toLocaleString('en-US') + ' each').test(page), page);
-    step('the buy says what it leaves and where it goes', /You'll have [\d,]+ gold left/.test(page) && /Goes to:/.test(page), page);
+    step('the buy says what it leaves and where it goes', /Left after: [\d,]+ gold/.test(page) && /Goes to:/.test(page), page);
     await buyer.shot('item-page');
     step('anonymous: the seller\'s hero is nowhere in the window', !/Marlow/.test(page), page);
 
-    /* THE LOST ANSWER: the server does the work, the browser never hears. The press after that must buy nothing new. */
+    /* THE LOST ANSWER: the server does the work, the browser never hears. The session asks again with the same key (press-keys.js) and buys nothing new. */
     const purse = async (u) => Number((await one('select gold::text g from public.account_wallet where user_id = $1', [u])).g);
     const buyerId = (await one('select user_id from public.player_state where user_id <> $1', [sellerId])).user_id;
     const [pb0, ps0] = [await purse(buyerId), await purse(sellerId)];
@@ -179,13 +191,10 @@ async function main() {
       return route.continue();
     });
     await buyer.page.click(WIN + ' [data-hs-act="mk-buy"]');
-    step('a lost answer says so and offers the same press', await waitWin(buyer, /No answer from the Weighhouse\. Press again: it won't buy twice/), await winText(buyer));
-    const once = await one('select count(*)::int n from public.market_sales');
-    step('the server did the work', once.n === 1, once.n);
-    await buyer.page.waitForFunction((w) => { const b = document.querySelector(w + ' [data-hs-act="mk-buy"]'); return b && !b.disabled && /Try again/.test(b.textContent); }, WIN);
+    step('the first press asks and buys nothing', await waitWin(buyer, /Confirm: 1 for/) && keys.length === 0, keys.length);
     await buyer.page.click(WIN + ' [data-hs-act="mk-buy"]');
-    step('the second press answers', await waitWin(buyer, /Bought 1 /), await winText(buyer));
-    step('both presses sent ONE key', keys.length >= 2 && new Set(keys).size === 1, JSON.stringify(keys));
+    step('a lost answer is asked about again by itself, and lands', await waitWin(buyer, /Bought 1 /), await winText(buyer));
+    step('every ask sent ONE key', keys.length >= 2 && new Set(keys).size === 1, JSON.stringify(keys));
     const sales = await q('select qty::int qty, gold_gross::int gross, tax::int tax, gold_net::int net from public.market_sales');
     step('one sale, not two', sales.length === 1 && sales[0].qty === 1 && sales[0].gross === ask, JSON.stringify(sales));
     step('the buyer paid once', (await purse(buyerId)) === pb0 - ask, JSON.stringify({ pb0, now: await purse(buyerId), ask }));
@@ -200,19 +209,19 @@ async function main() {
 
     /* The seller comes back: the notice, then the book. */
     await seller.reload();
-    const told = await seller.page.waitForFunction(() => /While you were away the Weighhouse sold 1 lot for [\d,]+ gold\. You received [\d,]+ gold/.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    const told = await seller.page.waitForFunction(() => /While away, the Weighhouse sold 1 lot for [\d,]+ gold\. Received: [\d,]+ gold/.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
     step('the seller hears on return', told, (await seller.text()).slice(0, 400));
     await seller.shot('notice');
     await openMarket(seller);
     await tab(seller, 'history');
-    step('history: sold, what was received', await waitWin(seller, /Sold 1 .* for [\d,]+ gold\. You received [\d,]+ gold\./), await winText(seller));
+    step('history: sold, what was received', await waitWin(seller, /Sold 1 .* for [\d,]+ gold\. Received: [\d,]+ gold/), await winText(seller));
     step('anonymous: the buyer\'s hero is nowhere in the seller\'s book', !/Tessaly/.test(await winText(seller)), await winText(seller));
     await tab(seller, 'mine');
     await seller.page.waitForSelector(WIN + ' .hw-mk-mine [data-hs-act="mk-cancel"]');
 
     const bank0 = Number((await one('select coalesce(sum(qty), 0)::text q from public.account_bank where user_id = $1 and item_id = $2', [sellerId, item])).q);
     await seller.page.click(WIN + ' .hw-mk-mine [data-hs-act="mk-cancel"]');
-    step('cancel says where it went', await waitWin(seller, /Canceled\. 1 .* is back in your storage/), await winText(seller));
+    step('cancel says where it went', await waitWin(seller, /Canceled, 1 .* back in storage/), await winText(seller));
     const bank1 = Number((await one('select coalesce(sum(qty), 0)::text q from public.account_bank where user_id = $1 and item_id = $2', [sellerId, item])).q);
     step('cancel: the unit is in the seller\'s Storage', bank1 === bank0 + 1, JSON.stringify({ bank0, bank1 }));
 
@@ -222,16 +231,16 @@ async function main() {
     const bank2 = Number((await one('select coalesce(sum(qty), 0)::text q from public.account_bank where user_id = $1 and item_id = $2', [sellerId, item])).q);
     step('expiry: back in Storage', Number(swept.n) === 1 && bank2 === bank1 + 1 && (await one('select count(*)::int n from public.market_listings')).n === 0, JSON.stringify({ swept, bank1, bank2 }));
     await seller.reload();
-    const back = await seller.page.waitForFunction(() => /didn't sell and is back in your storage/.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    const back = await seller.page.waitForFunction(() => /unsold, back in storage/.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
     step('the seller hears the return', back, (await seller.text()).slice(0, 400));
     await openMarket(seller);
     await tab(seller, 'history');
-    step('history: the return, with List again', await waitWin(seller, /didn't sell and went back to your storage/) && !!(await seller.page.$(WIN + ' [data-hs-act="mk-list-again"]')), await winText(seller));
+    step('history: the return, with List again', await waitWin(seller, /unsold, returned to storage/) && !!(await seller.page.$(WIN + ' [data-hs-act="mk-list-again"]')), await winText(seller));
     await seller.shot('history-seller');
     await seller.page.click(WIN + ' [data-hs-act="mk-list-again"]');
     await seller.page.waitForSelector(WIN + ' .hw-mk-sheet.is-on');
     const again = await seller.page.$eval(WIN + ' .hw-mk-sell', (el) => el.innerText);
-    step('List again opens the sheet on Storage', /in your storage/.test(again), again);
+    step('List again opens the sheet on Storage', /in storage/.test(again), again);
     await seller.page.waitForFunction((w) => { const b = document.querySelector(w + ' [data-hs-act="ms-list"]'); return b && !b.disabled; }, WIN, { timeout: 60000 });
     await seller.page.click(WIN + ' [data-hs-act="ms-list"]');
     step('list from Storage', await waitWin(seller, /Listed 1 /), await winText(seller));
@@ -239,7 +248,7 @@ async function main() {
     /* The phone: the same component as a sheet, 922x423. */
     await seller.page.click(WIN + ' .hw-tab[data-tab="browse"]').catch(() => {});
     const phone = await world.play({ account: 'buyer', viewport: { width: 922, height: 423 }, touch: true, shots: shots && join(shots, 'phone') });
-    await phone.page.waitForSelector('.hs-launchers').catch(() => {});
+    await phone.page.waitForSelector('.hs-launchers, [data-app="play"]').catch(() => {});
     if (await phone.page.$('[data-app="play"]')) await phone.page.click('[data-app="play"]').catch(() => {});
     await phone.page.waitForSelector(rowIcon('market'));
     await openMarket(phone);
@@ -276,9 +285,16 @@ async function main() {
       await phone.shot('sell-sheet');
       const reachList = await phone.page.$eval(WIN + ' [data-hs-act="ms-list"]', (b) => { const r = b.getBoundingClientRect(); return r.bottom <= window.innerHeight && r.top >= 0; });
       step('on the phone List is on screen without scrolling', reachList, 'off screen');
+      /* a price under the shop's is warned about where the press is read, never behind the pinned row (QA 2026-12-17) */
+      await phone.page.fill(WIN + ' [data-hs-act="ms-ask"]', '1');
+      const warn = await phone.page.evaluate((w) => { const pane = document.querySelector(w + ' .hw-mk-sell'), e = pane.querySelector('.hw-mk-sellfoot .hw-mk-warn'), y = pane.querySelector('.hw-mk-sellfoot .hw-mk-why');
+        const on = e.textContent ? e : y, r = on.getBoundingClientRect(), bar = pane.querySelector('.hw-mk-sellfoot .hw-mk-do').getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + 4, (r.top + r.bottom) / 2);
+        return { text: on.textContent, seen: top === on, bottom: Math.round(r.bottom), bar: Math.round(bar.top) }; }, WIN);
+      step('on the phone the price warning is on top, not under the List row', /Below shop price|Minimum price/.test(warn.text) && warn.seen, JSON.stringify(warn));
       const box = await phone.page.$eval(WIN, (w) => { const r = w.getBoundingClientRect(); return { w: r.width, h: r.height, over: w.scrollWidth > w.clientWidth + 1 }; });
       step('the phone sheet does not overflow sideways', box.over === false, JSON.stringify(box));
-      await phone.page.click(WIN + ' .hw-mk-sell [data-hs-act="ms-back"]');
+      await phone.page.click(WIN + ' [data-hs-act="ms-back"]');
     }
     await past('Sell');
     await tab(phone, 'mine');

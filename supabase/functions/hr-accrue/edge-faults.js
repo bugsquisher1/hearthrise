@@ -3,7 +3,8 @@
 //
 // THE THREE KINDS OF DATABASE ERROR a settle can meet (postgres.js puts the SQLSTATE on `e.code`):
 //   retry  the statement was cut short and its transaction rolled back, nothing of it landed, and the same statement can land
-//          a moment later: a timeout (57014 statement, 55P03 lock, 25P03 idle in transaction), a deadlock or serialization
+//          a moment later: a timeout (57014 statement, 55P03 lock, 25P03 idle in transaction: the engine login role's bounds,
+//          1277-engine-login-timeouts.sql), a deadlock or serialization
 //          (40xxx), a connection (08xxx, postgres.js CONNECTION_*, a socket's E* code), the server short of resources (53xxx)
 //          or going down (57Pxx). A clean retry: never counted against the hunt.
 //   skew   class 42 (a function, column, table or grant the edge expects and the database lacks): the edge and the chain are of

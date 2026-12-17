@@ -15,13 +15,16 @@
 -- hr_gm_wall_allow).
 -- THE TABLE: hr_player_reports, server-only (RLS on, no policy, no grant). Kept 90 days after a report is closed, 180 days at most
 -- (hr-player-reports-prune, daily). Account deletion takes a reporter's and a subject's rows with it (on delete cascade).
+-- OTHER PLAYERS' WORDS: the copied context can hold up to six lines by players who are neither side. They are moderation evidence and are
+-- kept for the report's own retention even when one of those players deletes the account (a stated exception; no id is stored with them).
 -- THE ALERT: one maintenance_alerts row an hour at most ("A player report is waiting in the Game Master window."), no name, no chat
 -- text, no count; the relay (2027-02-22-alert-relay.sql) posts it with its own hourly bound.
 -- THE GAME MASTER'S SIDE, each through hr_gm_open / hr_gm_close, so every call is journalled in hr_gm_log:
---   hr_gm_reports(p_open)                      the list with its context (verb `reports`, a read like `online`)
+--   hr_gm_reports(p_open)                      the list with its context (verb `reports`, a read like `online`): open ones OLDEST first,
+--                                              100 at a time, so a flood never pushes a waiting report out of reach; all, newest first
 --   hr_gm_report_close(p_report, p_note, p_idem)  Close with a note (verb `report_close`)
 --   hr_gm_rename(p_target, p_slot, p_reason, p_idem)  the forced rename (1275 hr_mod_force_rename) for one hero or the account (verb
---                                              `rename`), bound to 50 a GM a UTC day like ban, mute and stop; mute and ban stay
+--                                              `rename`), bound to 50 a GM a UTC day like ban, mute and stop, and counted in the hour's burst alert; mute and ban stay
 --                                              hr_gm_mute / hr_gm_ban, reached from a report in the window.
 -- THE CONFLICT RULE: a Game Master never decides a report it is part of. A walled account can't file one or be reported (above), and
 -- hr_gm_report_close refuses `own_report` where the GM is the reporter or the subject. A GM's own separate PLAYER account is not
@@ -130,6 +133,7 @@ begin
             or (m.channel like 'clan:%' and exists (select 1 from public.clan_members cm where cm.user_id = v_uid and 'clan:' || cm.clan_id::text = m.channel)));
     if not found then return c_none; end if;
     v_slot := v_m.from_slot;
+    if v_slot not between 0 and 5 then return c_none; end if;
     select jsonb_build_object('kind', 'chat', 'channel', split_part(v_m.channel, ':', 1), 'lines', coalesce(jsonb_agg(x.j order by x.created_at, x.id), '[]'::jsonb))
       into v_ev from (
         select c.created_at, c.id, jsonb_build_object('at', c.created_at, 'name', public.hr_character_name(c.from_id, c.from_slot::int), 'body', c.body,
@@ -146,6 +150,7 @@ begin
     select w.* into v_w from public.chat_whispers w where w.id = p_line and w.from_id = p_target and w.to_id = v_uid and w.created_at >= v_floor;
     if not found then return c_none; end if;
     v_slot := v_w.from_slot;
+    if v_slot not between 0 and 5 then return c_none; end if;
     select jsonb_build_object('kind', 'whisper', 'lines', coalesce(jsonb_agg(x.j order by x.created_at, x.id), '[]'::jsonb))
       into v_ev from (
         select c.created_at, c.id, jsonb_build_object('at', c.created_at, 'name', public.hr_character_name(c.from_id, c.from_slot::int), 'body', c.body,
@@ -187,7 +192,8 @@ begin
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then
     return public.hr_gm_close(v_uid, 'reports', null, null, null, null, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
   select count(*) into v_open from public.hr_player_reports r where r.status = 'open';
-  select coalesce(jsonb_agg(x.j order by x.at desc, x.id desc), '[]'::jsonb) into v_rows from (
+  -- Open reports oldest first (Security F1): the newest can't hide one that waits. With the closed ones too, newest first.
+  select coalesce(jsonb_agg(x.j order by case when p_open then x.id end, x.id desc), '[]'::jsonb) into v_rows from (
     select r.at, r.id, jsonb_build_object(
              'id', r.id, 'at', r.at, 'reason', r.reason, 'note', r.note, 'kind', coalesce(r.line_kind, 'player'),
              'target', r.target_user, 'slot', r.target_slot,
@@ -198,7 +204,7 @@ begin
              'own', r.reporter = v_uid or r.target_user = v_uid) as j
       from public.hr_player_reports r
      where p_open is not true or r.status = 'open'
-     order by r.at desc, r.id desc limit 100) x;
+     order by case when p_open then r.id end, r.id desc limit 100) x;
   return public.hr_gm_close(v_uid, 'reports', null, null, null, null, jsonb_build_object('ok', true, 'open', v_open, 'reports', v_rows));
 end $fn$;
 
@@ -230,6 +236,7 @@ create or replace function public.hr_gm_rename(p_target uuid, p_slot int, p_reas
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
   c_rename_day constant int := 50;
+  c_burst      constant int := 20;
   v_uid uuid := auth.uid(); v_no jsonb; v_reason text := public.hr_gm_reason(p_reason); v_n int; v jsonb;
 begin
   v_no := public.hr_gm_open(v_uid, 'rename', p_target, p_slot, p_reason, p_idem);
@@ -254,6 +261,16 @@ begin
             jsonb_build_object('actor', v_uid, 'verb', 'rename', 'per_day', c_rename_day))
     on conflict (ref) do nothing;
     return public.hr_gm_close(v_uid, 'rename', p_target, p_slot, v_reason, p_idem, jsonb_build_object('ok', false, 'error', 'day_limit', 'per_day', c_rename_day));
+  end if;
+  -- THE HOUR'S BURST, as hr_gm_open pages for the other verbs (the same alert row, one a GM an hour): paged, never refused.
+  select count(*) into v_n from public.hr_gm_log l
+   where l.actor = v_uid and l.verb in ('ban', 'mute', 'stop', 'unban', 'unmute', 'rename') and l.outcome = 'ok' and l.at > now() - interval '1 hour';
+  if v_n >= c_burst then
+    insert into public.maintenance_alerts (source, ref, severity, message, detail)
+    values ('gm', 'gm-burst:' || v_uid::text || ':' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24'), 'critical',
+            format('A Game Master account acted on players %s times in an hour (renames counted). If that was not you, sign the GM account out everywhere and change its password.', v_n + 1),
+            jsonb_build_object('actor', v_uid, 'verb', 'rename', 'hour_acts', v_n + 1))
+    on conflict (ref) do nothing;
   end if;
   v := public.hr_mod_force_rename(p_target, v_reason, p_slot);
   return public.hr_gm_close(v_uid, 'rename', p_target, p_slot, v_reason, p_idem,

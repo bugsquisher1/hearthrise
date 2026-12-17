@@ -67,6 +67,9 @@ const MUTANTS = {
   table_grant: { why: 'a signed-in player may read the reports',
     find: "-- ── §2 THE PLAYER'S VERB ──",
     repl: "grant select on public.hr_player_reports to authenticated;\n-- ── §2 THE PLAYER'S VERB ──" },
+  flood_hides: { why: 'the open list is newest first: a flood hides the report that waits (Security F1)',
+    find: '     order by case when p_open then r.id end, r.id desc limit 100) x;', repl: '     order by r.id desc limit 100) x;' },
+  rename_silent: { why: 'a burst of renames pages nobody (Security F5)', find: '  if v_n >= c_burst then', repl: '  if false then' },
   keep_forever: { why: 'the prune keeps every closed report',
     find: "   where (r.status = 'closed' and r.closed_at < now() - interval '90 days') or r.at < now() - interval '180 days';",
     repl: "   where r.at < now() - interval '180 days';" },
@@ -206,6 +209,12 @@ async function run({ patches, upTo } = {}) {
     const listed = (v && v.reports || []).find((x) => String(x.id) === String(r1.id));
     ok(v && v.ok === true && listed && listed.name === b0 && listed.by === a0 && listed.reason === 'harassment' && (listed.lines || []).some((l) => l.reported && l.body === 'the reported line, word for word'),
       `RP-GM: the list answered ${js(listed || v)}`);
+    // RP-FLOOD: 120 newer open reports never push a waiting one out of the open list (rolled back by hand)
+    await q("insert into public.hr_player_reports (reporter, reporter_slot, target_user, reason, idem) select $1, 0, $2, 'spam', gen_random_uuid() from generate_series(1, 120)", [C, A]);
+    v = await call(GM, 'hr_gm_reports', 'true');
+    ok(v && v.ok === true && v.reports.length === 100 && v.open >= 121 && v.reports.some((x) => String(x.id) === String(r1.id)),
+      `RP-FLOOD: with 120 newer reports the open list (${v && v.reports && v.reports.length} of ${v && v.open}) no longer carries the waiting one`);
+    await q('delete from public.hr_player_reports where reporter = $1 and target_user = $2', [C, A]);
     v = await call(GM, 'hr_report_player', "0,$1::uuid,0,'other',null,null,null,gen_random_uuid()", [B]);
     ok(v && v.thrown && /hr_gm_walled/.test(v.thrown), `RP-GM: the Game Master filed a report: ${js(v)}`);
     v = await call(GM, 'hr_gm_report_close', '$1::bigint,$2,gen_random_uuid()', [r1.id, '']);
@@ -226,6 +235,12 @@ async function run({ patches, upTo } = {}) {
     const seen = ((await call(C, 'hr_chat_recent', '0')).lines || []).find((l) => l.from_id === B);
     ok(v && v.ok === true && seen && /^Adventurer-[0-9]+$/.test(seen.from_name), `RP-GM: the rename answered ${js(v)}, C reads ${seen && seen.from_name}`);
     ok((await log('rename')).some((l) => l.target_user === B && l.target_slot === 0), 'RP-GM: the rename was not journalled');
+    // RP-BURST: after 20 renames in an hour the next one pages once and still lands
+    const pages = async () => (await q("select 1 from public.maintenance_alerts where ref like 'gm-burst:' || $1::text || ':%'", [GM])).length;
+    ok((await pages()) === 0, 'RP-BURST: one rename paged');
+    await q("insert into public.hr_gm_log (actor, verb, outcome) select $1::uuid, 'rename', 'ok' from generate_series(1, 20)", [GM]);
+    const burst = await call(GM, 'hr_gm_rename', "$1::uuid,0,'offensive name, again',gen_random_uuid()", [A]);
+    ok(burst && burst.ok === true && (await pages()) === 1, `RP-BURST: the rename past 20 in an hour answered ${js(burst)} and paged ${await pages()} time(s)`);
     const again = await call(GM, 'hr_gm_rename', "$1::uuid,0,'offensive name, from a report',$2::uuid", [B, rk]);
     const ledger = await one("select count(*)::int n from public.player_ledger where user_id = $1 and kind = 'moderation_rename'", [B]);
     ok(js(again) === js(v) && ledger.n === 1, `RP-GM: the same key renamed again (${js(again)}, ${ledger.n} rows)`);
@@ -269,7 +284,7 @@ async function main() {
   }
   const p = await run({ upTo });
   if (p.length) { console.log(`player-reports${BEFORE ? ' --before' : ''}: RED\n  ` + p.join('\n  ')); return 1; }
-  console.log('player-reports: RP-COPY RP-QUIET RP-ONCE RP-CAP RP-ALERT RP-GM RP-PRUNE RP-GRANT green (the server\'s own line, one answer for the rest, capped, alerted with no name, listed, closed, renamed, journalled)');
+  console.log('player-reports: RP-COPY RP-QUIET RP-ONCE RP-CAP RP-ALERT RP-GM RP-FLOOD RP-BURST RP-PRUNE RP-GRANT green (the server\'s own line, one answer for the rest, capped, alerted with no name, listed, closed, renamed, journalled)');
   return 0;
 }
 

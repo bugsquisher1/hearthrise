@@ -946,7 +946,7 @@ const MUTANTS = [
   { arm: 'FUSE', name: '[tick-span] the body starts settles past its spent budget', file: join(FN, 'tick.js'),
     from: '      if (engine.spentMs >= engine.limitMs) {', to: '      if (false) {' },
   { arm: 'FUSE', name: '[tick-span] the engine run is not charged to the budget', file: join(FN, 'hunt-settle.js'),
-    from: '    budget.spentMs += p.engineMs;\n', to: '' },
+    from: '      budget.spentMs += ms;\n', to: '' },
   { arm: 'LADDER', name: '[tick-span] a degrade step runs the engine past the budget', file: join(FN, 'hunt-settle.js'),
     from: '    if (degraded > 0 && budgetSpent(budget)) return pending;\n', to: '' },
   { arm: 'LADDER', name: '[tick-span] a retry runs the engine past the budget', file: join(FN, 'hunt-settle.js'),

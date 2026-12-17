@@ -51,7 +51,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Traits re-homed, gear-steps.js rankFrom) and the Rare's hours 40 to 15, so the pity steps follow. */
 /* 1223-loot-choices-trait-pieces-catalogue is APPLIED history; 1259-new-grounds-trait-pieces-catalogue (lane/v0312-grounds, 2026-12-14): the Trait homes Bellstone
    Cut, Hobb's Fell and the Saltings take (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1250 and 1252, one file). */
-/* 1281-two-grounds-trait-pieces-catalogue is APPLIED history; 1297-six-grounds-trait-pieces-catalogue (v0.3.18, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
+/* 1284-two-grounds-trait-pieces-catalogue is APPLIED history; 1297-six-grounds-trait-pieces-catalogue (v0.3.18, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 export const OUT_NAME = '1297-six-grounds-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;

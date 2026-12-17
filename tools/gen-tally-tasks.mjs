@@ -79,7 +79,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1248-gear-cuts-tally-catalogue is APPLIED history (v0.3.11); 1254-new-grounds-tally-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut
    40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1247). */
 /* THE FIRST TASK FITS ITS HUNT AGAIN (lane/newcomer-1217, 2026-12-17): Tamsin's Giant Rats 30 -> 18. 1254 is applied history. No gold, piece or material moves. */
-export const OUT_FILE = '1284-first-rats-fit-tally-catalogue.generated.sql';
+export const OUT_FILE = '1277-first-rats-fit-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

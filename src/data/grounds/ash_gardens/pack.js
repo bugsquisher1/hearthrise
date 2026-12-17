@@ -30,7 +30,7 @@ const A = 'ash_briar', S = 'seed_spitter', W = 'ash_sower', C = 'ash_carrier', M
 export default definePack({
   id: 'ash_gardens',
   status: "open",
-  sql: "1276-pack-ash_gardens.generated.sql",
+  sql: "1279-pack-ash_gardens.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Briars, 4 Spitters, 6 Sowers, 4 Carriers, Sister Marl */
   hunt: {
     region: 'barrow_march',
@@ -136,10 +136,10 @@ export default definePack({
     briar_hook: 'A red hooked thorn off an Ash Briar. It still catches on your sleeve',
     spitter_seed: 'A hard grey-green seed. A Seed Spitter can put one through a shield',
     sowers_bag: 'A small cloth bag of pyre ash. The sowers scatter it on the beds',
-    carrier_strap: 'A leather strap off an ogre\'s ash basket, grey with ash',
+    carrier_strap: 'A leather strap off an ogre\'s ash basket, gray with ash',
     marls_thorn_crown: 'A crown of thorns that grew on Sister Marl\'s head',
     marls_billhooks: 'Sister Marl\'s two billhooks. They grew into her hands, and she cut the briars back with them for years',
-    sowers_apron: 'A gardener\'s grey apron with deep pockets full of seed. It smells of smoke',
+    sowers_apron: 'A gardener\'s gray apron with deep pockets full of seed. It smells of smoke',
   },
   /* THE BAG (supplies.js BAG_GUIDE_BY_HUNT's shape): the Saltings' tier-4 bag, the rune ground before it */
   bagGuide: { tier: 4,

@@ -38,7 +38,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    matches the two, so the cut's terms are written after 1069, never back at 1061 (which replays before it). */
 /* 1081-bench-cut-store-terms-catalogue is APPLIED history; 1255-new-grounds-store-terms-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged
    items of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1248 and 1252, one file). */
-/* 1278-two-grounds-store-terms-catalogue is APPLIED history; 1294-six-grounds-store-terms-catalogue (v0.3.18, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
+/* 1281-two-grounds-store-terms-catalogue is APPLIED history; 1294-six-grounds-store-terms-catalogue (v0.3.18, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 export const OUT_NAME = '1294-six-grounds-store-terms-catalogue.generated.sql';
 export const CARRIES = '1061-store-step-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

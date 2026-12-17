@@ -52,9 +52,9 @@ begin
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_carry_terms is '1282-two-grounds-carry-over-catalogue.generated.sql: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account. Generated; no client read.';
-comment on table public.hr_carry_slots is '1282-two-grounds-carry-over-catalogue.generated.sql: the equip slots a Trait slot fits (gear-steps.js traitSlots). Generated; no client read.';
-comment on table public.hr_carry_parts is '1282-two-grounds-carry-over-catalogue.generated.sql: the rare parts of each ground a Trait calls home, any mix of which pays its carry. Generated; no client read.';
+comment on table public.hr_carry_terms is '1285-two-grounds-carry-over-catalogue.generated.sql: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account. Generated; no client read.';
+comment on table public.hr_carry_slots is '1285-two-grounds-carry-over-catalogue.generated.sql: the equip slots a Trait slot fits (gear-steps.js traitSlots). Generated; no client read.';
+comment on table public.hr_carry_parts is '1285-two-grounds-carry-over-catalogue.generated.sql: the rare parts of each ground a Trait calls home, any mix of which pays its carry. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
 insert into public.hr_carry_terms (id, tier_steps, tier_min, day_max) values (true, 20, 0, 60)
@@ -119,7 +119,7 @@ create or replace function public.hr_carry_need(p_traits jsonb)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v jsonb := '{}'::jsonb; t jsonb; v_base int; v_ranks int; v_src text; v_rank int;
 begin
-  -- CARRY-OVER (1282-two-grounds-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): parts_base + rank rare parts of each Trait's home ground, summed
+  -- CARRY-OVER (1285-two-grounds-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): parts_base + rank rare parts of each Trait's home ground, summed
   -- by ground. null for a list that is not one: an unknown Trait, a rank outside 1..the ranks, no Trait at all.
   select c.parts_base, array_length(c.trait_steps, 1) into v_base, v_ranks from public.hr_carry_rules c where c.id = 1;
   if v_base is null or jsonb_typeof(p_traits) is distinct from 'array' or jsonb_array_length(p_traits) = 0 then return null; end if;
@@ -138,7 +138,7 @@ create or replace function public.hr_carry_steps(p_traits jsonb)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v int := 0; t jsonb; v_steps int[]; v_rank int;
 begin
-  -- CARRY-OVER (1282-two-grounds-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `steps`): the sum of each Trait's traitSteps at its rank, the steps the fee
+  -- CARRY-OVER (1285-two-grounds-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `steps`): the sum of each Trait's traitSteps at its rank, the steps the fee
   -- (hr_carry_fee) prices. null for a list hr_carry_need refuses.
   if public.hr_carry_need(p_traits) is null then return null; end if;
   select c.trait_steps into v_steps from public.hr_carry_rules c where c.id = 1;

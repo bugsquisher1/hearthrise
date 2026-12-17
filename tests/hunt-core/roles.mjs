@@ -446,8 +446,10 @@ const cases = {
     for (const [w, o, role] of want) if (f(w, o) !== role) return w + ' with ' + o + ' plays ' + f(w, o) + ', want ' + role;
     if (R.wornRoleKey({ weapon: 'iron_sword', shield: 'ironbound_shield' }, I) !== 'shield' || R.wornRoleKey({ weapon: 'iron_sword' }, I) !== 'sword') return 'the worn set\'s key does not read the shield slot';
     const ranged = Object.keys(I).filter((id) => I[id].slot === 'weapon' && I[id].weaponType === 'ranged');
-    const oneHandBow = ranged.filter((id) => !/crossbow/.test(id) && I[id].twoHanded !== true);
-    const twoHandXbow = ranged.filter((id) => /crossbow/.test(id) && I[id].twoHanded === true);
+    /* a named crossbow whose id does not say so (its pack row does): Crale's Drop, Gallowgate */
+    const NAMED = ['crales_drop'], xbow = (id) => /crossbow/.test(id) || NAMED.includes(id);
+    const oneHandBow = ranged.filter((id) => !xbow(id) && I[id].twoHanded !== true);
+    const twoHandXbow = ranged.filter((id) => xbow(id) && I[id].twoHanded === true);
     if (oneHandBow.length || twoHandXbow.length || !ranged.some((id) => /crossbow/.test(id))) return 'a bow is one-handed (' + oneHandBow + ') or a crossbow two-handed (' + twoHandXbow + ')';
     const tank = M.hs.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: [] });
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });

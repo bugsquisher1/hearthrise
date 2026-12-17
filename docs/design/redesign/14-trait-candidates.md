@@ -301,7 +301,7 @@ Best for: Tank
 ## Belt
 
 **50. Drowned Oath** · Sallow Moss
-+1.5 / 2.5 / 3.5% damage while a party member is below 50% health
++1.5 / 2.5 / 3.5% damage while 1+ party member is below 50% health
 Best for: Melee
 
 ## Body

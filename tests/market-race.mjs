@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/market-race.mjs — THE WEIGHHOUSE PRESSED BY TWO AT ONCE, ON REAL BACKENDS: THE RACES PGLITE CAN'T RUN
-//   (Security S-120, lane/sec-market-1217, 2026-12-17; S-118 C-5: until this file the market's concurrency was read, never run).
+//   (Security S-124, lane/sec-market-1217, 2026-12-17; S-118 C-5: until this file the market's concurrency was read, never run).
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/market-race.mjs [--mutate] [--only=R1,R6]
 //

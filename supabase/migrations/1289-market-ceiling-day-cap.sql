@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1284-market-ceiling-day-cap.sql — NO STACK LISTS AT A PRICE NOBODY MAY PAY IN A DAY
---   (lane/sec-market-1217, security-engineer, 2026-12-17; 13-security-list.md S-120; the stacks' half of S-118 C-1).
+-- supabase/migrations/1289-market-ceiling-day-cap.sql — NO STACK LISTS AT A PRICE NOBODY MAY PAY IN A DAY
+--   (lane/sec-market-1217, security-engineer, 2026-12-17; 13-security-list.md S-124; the stacks' half of S-118 C-1).
 --
--- STATUS: supabase/migration-notes/1284-market-ceiling-day-cap.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1289-market-ceiling-day-cap.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 1032-approved-cuts.sql (the view's last body) and 1271-market-pieces.sql.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check. A second apply is byte-identical.
 --
@@ -19,7 +19,7 @@
 --   (the Sell tab's highest price), hr_market_browse, hr_market_item, and hr_market_buy (which reads only listable).
 -- An open listing already over the cap keeps its price (the row is immutable) and comes home at its expiry; nothing of a player's is touched.
 -- CONCURRENCY: a view; nothing locks, nothing is written. COST: three more columns of the one config row the view already joins.
--- EXPLOIT SURFACE (ON THE EA SECURITY LIST: S-120): the ceiling only falls. No grant, no verb, no price a client sends is trusted more.
+-- EXPLOIT SURFACE (ON THE EA SECURITY LIST: S-124): the ceiling only falls. No grant, no verb, no price a client sends is trusted more.
 -- EDGE: none. CLIENT: none (the Sell tab prints the server's ceiling).
 -- ════════════════════════════════════════════════════════════════════════
 

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/hunt-recovery, systems-engineer, 2026-12-17). A hunt whose engine throws or is refused before a commit no longer freezes: hr_hunt_engine_fault (hr_engine only) counts it on its own fuse (20 reports 25 s apart and 15 min with no commit), restarts the world first, then ends the hunt from its last commit (forfeit, server; a pending Leave ends left at the blow); held, never counted, when 3+ instances and 10% of open hunts fail at once. Detector link 28. EDGE: hr-accrue redeploys with it (hunt-settle.js, tick.js); either order is safe. ORDER: the sequence in its name."
+}

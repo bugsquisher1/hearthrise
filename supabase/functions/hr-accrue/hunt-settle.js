@@ -66,6 +66,7 @@ import { seederFor } from './hunt-seed.js';
 import { trainingStopMs } from '../../../src/core/hunt/training.js';
 import { sessionModeOf } from '../../../src/data/session-modes.js';
 import { towerOf, towerMonsters, towerRoom } from '../../../src/core/hunt/tower.js';
+import { dbCodeOf, dbRetryCode, dbSkewCode, scrubText } from './edge-faults.js';
 
 /* A DEPLOY IN FLIGHT (2026-12-11-hunt-deploy-no-forfeit.sql). The read carries the server catalogue's
    world shape (hr_hunt_instance_read instance.world_shape = hr_hunt_world_shape { v, s }). When it is not
@@ -478,7 +479,10 @@ const refusal = (status, error, extra) => ({ status, body: { ok: false, error, .
 export async function settleHunt(o) {
   const mode = o.mode === 'settle' ? 'settle' : 'tick';
   const budget = o.budget && typeof o.budget === 'object' ? o.budget : engineBudget();
-  const first = await settleRetried(o, mode, budget);
+  const first = await reportFault(o.exec, mode, await settleRetried(o, mode, budget));
+  /* A FAILED SETTLE ON THE PLAYER DOOR answers as it always did, from index.ts (a 500, or db_busy on a transient error),
+     once the report above has counted it: the viewed poll counts like the tick, never faster (one count per 25 s). */
+  if (mode === 'settle' && first.error) throw first.error;
   /* THE TICK SETTLES ONE SLICE AN INSTANCE A FIRE (tick.js `covered`, fair across a body); the next fire takes the next. */
   if (mode !== 'settle' || first.outcome !== 'paid') return first;
   /* THE PLAYER DOOR CATCHES UP (lane/c-tick-span). After a tick outage the hunt can be minutes behind, and every
@@ -490,7 +494,7 @@ export async function settleHunt(o) {
   const slices = [first];
   while (slices.length < HUNT_PLAYER_SLICES_MAX && !slices[slices.length - 1].ended
          && slices[slices.length - 1].behindMs > 0 && !budgetSpent(budget)) {
-    const v = await settleRetried({ ...o, bucket: null, watch: false }, mode, budget);
+    const v = await reportFault(o.exec, mode, await settleRetried({ ...o, bucket: null, watch: false }, mode, budget));
     if (v.outcome !== 'paid') break;
     slices.push(v);
   }
@@ -536,6 +540,72 @@ async function caughtUp(slices, o) {
 async function settleOnce(o, mode, budget) {
   const plan = await readHuntSettle(o, mode);
   if (plan.answer) return plan.answer;
+  try {
+    return await settlePlan(o, mode, budget, plan);
+  } catch (e) {
+    return faultOf(e, plan);
+  }
+}
+
+/* ── A SETTLE THAT RAN AND COULD NOT COMMIT (lane/hunt-recovery; engine audit 2026-12-17 findings 1 and 2) ────────────────
+   The engine threw on every window the ladder and the budget allowed, the commit failed with a database error, or the engine
+   refused its window past the ladder. Nothing was written. The answer names the instance's members (`faultCovers`: tick.js
+   runs none of them again this fire) and, for a defect, the committed point the failed read saw (`fault`): reportFault
+   counts it in the database (1275-hunt-engine-fault.sql), whose fuse restarts the world and then ends the hunt from its last
+   commit, and holds while many instances fail at once. A transient database error (a timeout, a lock wait, a lost
+   connection: a clean retry) and deploy skew (class 42) are never counted: the next fire tries again. */
+function faultOf(e, plan) {
+  const retry = dbRetryCode(e);
+  const skew = retry ? null : dbSkewCode(e);
+  const state = dbCodeOf(e);
+  const reason = retry ? 'db_retry:' + retry
+    : skew ? 'db_skew:' + skew
+      : 'error:' + scrubText(e && typeof e === 'object' && 'message' in e ? e.message : e).slice(0, 64);
+  const v = { outcome: 'refused', reason, ...refusal(retry ? 503 : 500, retry ? 'db_busy' : 'hunt_fault'), error: e };
+  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(v, plan, state ? 'db:' + state : 'throw');
+}
+const coversOf = (plan) => (plan.members || []).map((m) => String(m.user).toLowerCase() + ':' + Number(m.slot));
+/* An answer that is a fault to count: the instance and the committed point its read saw. */
+function faultMark(v, plan, code) {
+  const inst = plan.inst;
+  return { ...v, faultCovers: coversOf(plan), fault: { code: String(code).toLowerCase().replace(/[^a-z0-9_:]/g, '_').slice(0, 48),
+    instance: String(inst.id), settledToMs: Number(inst.settled_to_ms), worldSwing: Number(inst.world_swing) || 0 } };
+}
+
+/* THE REPORT (1275-hunt-engine-fault.sql hr_hunt_engine_fault), one statement, after a fault only. Its answer rides on the
+   outcome (`faultReport`); a seat it ended marks the outcome ended. A database before 1275 answers 42883: held, as the
+   report itself would be. A report that fails changes nothing: the next failed settle reports again. */
+const HUNT_FAULT_SQL = 'select public.hr_hunt_engine_fault($1::uuid, $2::bigint, $3::bigint, $4::text, $5::text) as r';
+async function reportFault(exec, mode, v) {
+  if (!v || !v.fault) return v;
+  const f = v.fault;
+  let a = null;
+  try {
+    const [row] = await exec(HUNT_FAULT_SQL, [f.instance, Math.ceil(f.settledToMs), Math.floor(f.worldSwing), f.code, mode]);
+    a = row && row.r && typeof row.r === 'object' ? row.r : null;
+  } catch (e) {
+    a = { ok: false, error: 'report_failed', code: dbCodeOf(e) };
+  }
+  const ended = a && (a.action === 'ended' || a.action === 'left' || Number(a.left) > 0) ? 'server' : null;
+  return { ...v, faultReport: a, ...(ended ? { ended } : {}) };
+}
+
+/* A throwing engine run carries the time it ran (proposeHuntSettle), so its budget is charged like any other run. */
+function withEngineMs(e, ms) {
+  const err = e instanceof Error ? e : new Error(String(e));
+  try { err.engineMs = ms; } catch { /* a frozen error object: charged as 0 */ }
+  return err;
+}
+const engineMsOf = (e) => (e && Number.isFinite(e.engineMs) ? Math.max(0, e.engineMs) : 0);
+function timedEngine(tick, t0, run) {
+  try {
+    return run();
+  } catch (e) {
+    throw withEngineMs(e, Math.max(0, tick() - t0));
+  }
+}
+
+async function settlePlan(o, mode, budget, plan) {
   const { user, slot } = o;
   const { envOf, fromMs } = plan;
   /* the peers' keys at this window's start, before the engine runs (huntPeerKeys): only an answer that judges a prediction carries them */
@@ -559,16 +629,33 @@ async function settleOnce(o, mode, budget) {
        checks the body's shared budget; a player door's is fresh); a halved window is another engine run, so a spent
        budget answers the refusal it would have escaped. Nothing is written; the next fire tries the instance again. */
     if (degraded > 0 && budgetSpent(budget)) return pending;
-    const p = await proposeHuntSettle(plan, toMs, degraded, budget.clock);
-    budget.spentMs += p.engineMs;
-    budget.runs += 1;
-    budget.maxRunMs = Math.max(budget.maxRunMs, p.engineMs);
+    let p = null;
+    let thrown = null;
+    try {
+      p = await proposeHuntSettle(plan, toMs, degraded, budget.clock);
+    } catch (e) {
+      thrown = e;
+    } finally {
+      /* EVERY ENGINE RUN IS CHARGED, a throwing one too (engine audit finding 2: a throw skipped the charge, so a poisoned
+         party ran its engine once a member, uncharged, beside its body's other hunts under the edge's 2 s). */
+      const ms = p ? p.engineMs : engineMsOf(thrown);
+      budget.spentMs += ms;
+      budget.runs += 1;
+      budget.maxRunMs = Math.max(budget.maxRunMs, ms);
+    }
+    if (!p) {
+      /* THE ENGINE THREW: ask for less, like a refusal, so the part of the window before the fault commits (a death the
+         browser foresaw among it). Past the ladder or the budget the throw is the answer: settleOnce makes it a fault. */
+      if (shorter('engine_fault', null) || budgetSpent(budget)) throw thrown;
+      continue;
+    }
     if (!p.out.accrued && p.out.refused) {
       /* THE ENGINE REFUSED THE WINDOW (accrual.js HUNT_REFUSE): nothing was
-         proposed and nothing is committed. */
+         proposed and nothing is committed. Past the whole ladder it refuses every window it can ask for: a fault to count
+         (faultMark). A budget that stopped the ladder is not a verdict (the loop's head answers that refusal unmarked). */
       const err = String(p.out.reason);
       const stop = shorter(err, { detail: { world_bytes: p.out.worldBytes, world_max_bytes: p.out.worldMaxBytes } });
-      if (stop) return stop;
+      if (stop) return faultMark(stop, plan, 'refused:' + err);
       continue;
     }
     if (!p.out.accrued) {
@@ -584,8 +671,16 @@ async function settleOnce(o, mode, budget) {
     /* A player door's slice the span cap cut short is not its answer (the catch-up takes the next): it builds no
        envelope (settle-cost's rule); the answer reads the caller's once, after the last (caughtUp). */
     const projected = o.project === true && !(mode === 'settle' && plan.toMs < plan.endMs);
-    const res = await commitHuntSettle(o.exec, { ...p.commit, project: projected ? { user, slot } : null,
-      watch: mode === 'settle' && o.live === true ? { user, slot } : null });
+    let res;
+    try {
+      res = await commitHuntSettle(o.exec, { ...p.commit, project: projected ? { user, slot } : null,
+        watch: mode === 'settle' && o.live === true ? { user, slot } : null });
+    } catch (e) {
+      /* THE COMMIT FAILED (its statement rolled back whole). A transient error or deploy skew stops here (faultOf: a clean
+         retry, never counted); a defect asks for less like a refusal, and past the ladder or the budget it is the answer. */
+      if (dbRetryCode(e) || dbSkewCode(e) || shorter('commit_fault', null) || budgetSpent(budget)) throw e;
+      continue;
+    }
     if (res && res.ok === true) {
       const own = (res.members || []).find((x) => String(x.user) === String(user) && Number(x.slot) === Number(slot)) || {};
       const ended = own.hunt_settle && own.hunt_settle.ended ? String(own.hunt_settle.ended) : null;
@@ -747,7 +842,8 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
   const sigs = signatureDropsOf(inst);
   /* THE INNER FLAME (1074-inner-flame-luck.sql): the note of the window's Remains, handed only when the server's read says the fire is lit */
   const flame = flameDropsOf(inst);
-  const out = accrueHunt({
+  /* a run that throws carries the time it ran (withEngineMs): settlePlan charges it like any other */
+  const out = timedEngine(tick, t0, () => accrueHunt({
     instance: { id: String(inst.id), nextSwingAtMs: Number(inst.next_swing_at_ms), world: inst.world || null,
       worldSwing: Number(inst.world_swing) || 0 },
     window: { fromMs, toMs }, secret: String(inst.secret || ''),
@@ -763,7 +859,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
     /* PERSONAL LOOT (1076-personal-loot.sql): the instance's own rule, frozen by the server when its hunt began (hunt_instances.personal_loot
        through the read); each hero that took part in a kill rolls its own drops (src/core/hunt-rewards.js payPersonal). Never a client value */
     ...(inst.personal_loot === true ? { personalLoot: true } : {}),
-  });
+  }));
   const engineMs = Math.max(0, tick() - t0);
   if (!out.accrued) return { out, commit: null, engineMs };
   const payload = [];

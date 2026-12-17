@@ -53,6 +53,7 @@ import { startObservability, track, trackOnce, useHeroReaders } from '../net/obs
 import { GAME_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
 import { startDiagnostics } from '../net/diagnostics.js';
+import { steamShell } from '../net/steam.js';
 import { mountPressAck } from '../shell/press-ack.js';
 import { mountOffWhy } from '../shell/off-why.js';
 import { mountLauncherNames } from '../shell/launcher-names.js';
@@ -113,6 +114,9 @@ function startApp(win) {
      telemetry only, nothing sent off hearthrise.net. */
   const diag = startDiagnostics(win);
   const obs = startObservability(win);
+  /* The desktop shell (desktop/, Steam): reported once, telemetry only; sign-in is still the form (src/net/steam.js). */
+  const steam = steamShell(win);
+  if (steam) trackOnce('desktop_shell', { steam: steam.available }, 'desktop_shell');
   const doc = win.document;
   const root = doc.getElementById('app');
   /* A touch-only screen of any size has no keys and no hover (app.css, shell.css :root.is-touch; a media query for it

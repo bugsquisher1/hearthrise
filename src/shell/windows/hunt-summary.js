@@ -47,6 +47,7 @@ import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { skillWord } from '../training-words.js';
 import { trainingOf as trainedBy } from '../../data/training.js';

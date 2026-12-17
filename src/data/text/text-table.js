@@ -39,7 +39,6 @@ import { SUMMARY_TEXT } from './summary.js';
 import { WINDOWS_TEXT } from './windows.js';
 import { WORK_TEXT } from './work.js';
 import { TRAINING_TEXT } from './training.js';
-import { TOWER_TEXT } from './tower.js';
 import { TOWN_TEXT } from './town.js';
 
 export const TEXT = Object.freeze({
@@ -69,7 +68,6 @@ export const TEXT = Object.freeze({
   shop: SHOP_TEXT,
   slots: SLOTS_TEXT,
   summary: SUMMARY_TEXT,
-  tower: TOWER_TEXT,
   training: TRAINING_TEXT,
   windows: WINDOWS_TEXT,
   work: WORK_TEXT,

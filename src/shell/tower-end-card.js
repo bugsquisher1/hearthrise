@@ -14,6 +14,7 @@ import { nameOf } from '../session/item-sections.js';
 import { rows, text, prop, cls, attr, element } from '../render/paint.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import '../data/text/late/tower.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { stageHtml, stageModel, patchStage, metalWord, scrollToFloor } from './tower-stage.js';
 

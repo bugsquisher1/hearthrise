@@ -18,6 +18,8 @@
 // src/world/view-sheets.js stops waiting on it long before this gives up).
 // ════════════════════════════════════════════════════════════════════════
 
+import { siteJson } from '../utils/site-file.js';
+
 const HELD = new Map();   // absolute URL -> Promise<ImageBitmap|HTMLImageElement>
 export const LOAD_WAIT_MS = 15000;
 export const LOAD_TRIES = 3;
@@ -83,7 +85,7 @@ const JSONS = new Map();
  */
 export function heldJson(url) {
   if (!JSONS.has(url)) {
-    const asked = fetch(url).then((r) => { if (!r.ok) throw Object.assign(new Error(r.status + ' ' + url), { status: r.status }); return r.json(); });
+    const asked = siteJson(url);
     JSONS.set(url, asked);
     asked.catch(() => JSONS.delete(url));
   }

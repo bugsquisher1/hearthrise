@@ -18,6 +18,7 @@ import { OUTFITS } from '../data/hunt-outfits.js';
 import { keyForLanding, nextKeyLanding } from '../session/tower-sections.js';
 import { rows, text, cls, attr, prop, style, element } from '../render/paint.js';
 import { t, hasText } from '../render/player-text.js';
+import '../data/text/late/tower.js';
 import { whole } from '../render/format.js';
 import { paintFace } from './hero-face.js';
 

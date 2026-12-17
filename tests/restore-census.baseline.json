@@ -560,6 +560,7 @@
   "expected": [
    "hr-account-purge | 1-59/10 * * * * | select public.hr_account_purge_run()",
    "hr-account-purge-arm | */10 * * * * | select public.hr_account_purge_arm()",
+   "hr-account-sweep | 2-59/10 * * * * | select public.hr_account_sweep_run()",
    "hr-alert-relay | * * * * * | select hr_ops.alert_run()",
    "hr-chat-global | 5 seconds | select public.hr_chat_global_flush()",
    "hr-combat-xp-credit-prune | 33 4 * * * | select public.hr_combat_xp_credit_prune(interval '1 day')",

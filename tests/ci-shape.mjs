@@ -59,6 +59,11 @@
 //               508,000 with 208 KB of step prose, most of it the story of the guard its run: line names; that prose lives in
 //               the guard's own header (under "CI notes, moved from .github/workflows/smoke.yml"), a note on no one step in its
 //               job's comment, and the file went to about 324,000 bytes (lane/workflow-room, 2026-12-03)
+//   CI-SHAPE-18 THE GATE (lane/release-safety, 2026-12-17): the job `gate` stands last, needs every other job and nothing else
+//               (one line, which --write writes), runs on always() with every step on always(), and runs
+//               `node tools/release-proven.mjs --gate` with NEEDS = toJSON(needs); and every other job carries an if: the gate
+//               knows (tools/lib/release-proof.mjs JOB_IFS). A ruleset on main can require that one check, so a job it does
+//               not need is a result nobody reads, and a step on !cancelled() turns a cancelled run into a skipped, green check
 //
 // ── THE REGISTER ────────────────────────────────────────────────────────────
 // tests/ci-shape.baseline.json maps every guard command to the job that owns
@@ -99,6 +104,66 @@ import { spawnSync } from 'node:child_process';
 import { ROOT, WORKFLOW, parseWorkflow, flatSteps, buildPlan, SKIP } from './run-ci-local.mjs';
 import { isGated, isProofCommand, GATE_PREFIX } from '../tools/lib/guard-deps.mjs';
 import { readHeaders, generate, regionSteps, headerSteps, REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
+import { GATE_JOB, JOB_IFS, jobIfs, jobClass } from '../tools/lib/release-proof.mjs';
+
+/* CI-SHAPE-18's words: the gate's own if:, its verdict command and the env line that hands it every result. */
+const GATE_RUN = 'node tools/release-proven.mjs --gate';
+const GATE_ENV = 'NEEDS: ${{ toJSON(needs) }}';
+
+/** The gate job's lines (LF text in), from its `  gate:` line to the next job or the end: { start, lines }, or null. Pure. */
+export function gateBlock(lfText) {
+  const ls = lfText.split('\n');
+  const jobsAt = ls.indexOf('jobs:');
+  const start = ls.findIndex((l, i) => i > jobsAt && l === `  ${GATE_JOB}:`);
+  if (jobsAt < 0 || start < 0) return null;
+  let end = start + 1;
+  while (end < ls.length && !/^ {0,2}[A-Za-z0-9_-]+:\s*$/.test(ls[end]) && !/^\S/.test(ls[end])) end++;
+  return { start, lines: ls.slice(start, end) };
+}
+
+/** smoke.yml with the gate's needs: line written to every other job, in file order (LF text in and out). Pure. */
+export function writeGateNeeds(lfText) {
+  const g = gateBlock(lfText);
+  if (!g) return lfText;
+  const names = parseWorkflow(lfText).map((j) => j.name).filter((n) => n !== GATE_JOB);
+  const ls = lfText.split('\n');
+  const line = `    needs: [${names.join(', ')}]`;
+  const at = g.lines.findIndex((l) => /^ {4}needs:/.test(l));
+  if (at >= 0) ls[g.start + at] = line; else ls.splice(g.start + 1, 0, line);
+  return ls.join('\n');
+}
+
+/** CI-SHAPE-18's problems, as sentences. Pure: the workflow's LF text and its parsed jobs in. */
+export function gateProblems(lfText, jobs) {
+  const out = [];
+  const gate = jobs.find((j) => j.name === GATE_JOB);
+  if (!gate) return [`no job "${GATE_JOB}": nothing turns this run's results into the one check a ruleset on main can require`];
+  if (jobs[jobs.length - 1].name !== GATE_JOB) out.push(`job "${GATE_JOB}" is not the last job: it stands last, where a job added below it is seen to be missing from its needs`);
+  const others = jobs.map((j) => j.name).filter((n) => n !== GATE_JOB);
+  const needs = gate.needs || [];
+  const missing = others.filter((n) => !needs.includes(n));
+  const extra = needs.filter((n) => !others.includes(n));
+  const twice = needs.filter((n, i) => needs.indexOf(n) !== i);
+  if (missing.length) out.push(`the gate does not need ${missing.join(', ')}: a red there would leave the gate green. Run --write`);
+  if (extra.length) out.push(`the gate needs ${extra.join(', ')}, which smoke.yml does not run (GitHub refuses the file). Run --write`);
+  if (twice.length) out.push(`the gate needs ${[...new Set(twice)].join(', ')} twice. Run --write`);
+  const g = gateBlock(lfText);
+  const lines = g ? g.lines : [];
+  if (lines.filter((l) => l === `    if: ${JOB_IFS.gate}`).length !== 1) out.push(`the gate's own if: is not "${JOB_IFS.gate}": on a failed or cancelled run it would be skipped, and a skipped required check passes`);
+  const steps = [];
+  for (const l of lines) { if (/^ {6}- /.test(l)) steps.push([l]); else if (steps.length && /^ {8,}\S/.test(l)) steps[steps.length - 1].push(l); }
+  if (!steps.length) out.push('the gate has no steps');
+  steps.forEach((st, i) => {
+    if (!st.includes(`        if: ${JOB_IFS.gate}`)) out.push(`gate step ${i + 1} (${st[0].trim()}) does not run on ${JOB_IFS.gate}: on a cancelled run it is skipped, and a job of skipped steps ends green`);
+  });
+  const verdict = steps.find((st) => st.includes(`        run: ${GATE_RUN}`));
+  if (!verdict) out.push(`no gate step runs "${GATE_RUN}"`);
+  else if (!verdict.includes(`          ${GATE_ENV}`)) out.push(`the gate's verdict step does not set "${GATE_ENV}": it would judge nothing`);
+  for (const [job, cond] of jobIfs(lfText)) {
+    if (job !== GATE_JOB && !jobClass(cond, job)) out.push(`job "${job}" carries an if: the gate cannot judge (${cond ?? 'none'}): give it one of tools/lib/release-proof.mjs JOB_IFS, or teach the gate its class`);
+  }
+  return out;
+}
 
 const BASELINE_PATH = join(ROOT, 'tests', 'ci-shape.baseline.json');
 /** A mutant shard on a command line (` --shard=K/N`, CI-SHAPE-14). */
@@ -239,10 +304,11 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
   // CI-SHAPE-12 — longest first. GitHub starts queued jobs roughly in file order, so a long job left for the
   // last wave sets the run's tail (lane/ci-speed, 2026-11-18). timeout-minutes is each job's measured full
   // sweep x2, so the file lists jobs by it, never rising; a job other jobs `needs` stands first, whatever its budget.
-  const needed = new Set(jobs.flatMap((j) => j.needs || []));
+  /* the gate needs every job and stands last (CI-SHAPE-18): its needs make no job "needed", and it is no part of the order */
+  const needed = new Set(jobs.filter((j) => j.name !== GATE_JOB).flatMap((j) => j.needs || []));
   let prev = null;
   for (const j of jobs) {
-    if (needed.has(j.name) || !Number.isFinite(j.timeoutMinutes)) continue;
+    if (j.name === GATE_JOB || needed.has(j.name) || !Number.isFinite(j.timeoutMinutes)) continue;
     if (prev && j.timeoutMinutes > prev.timeoutMinutes) {
       fail('CI-SHAPE-12', `job "${j.name}" (timeout-minutes ${j.timeoutMinutes}) is listed after "${prev.name}" `
         + `(${prev.timeoutMinutes}). Jobs go longest first: GitHub starts them in file order, and a long job in the last `
@@ -250,6 +316,9 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
     }
     prev = j;
   }
+
+  // CI-SHAPE-18 — the one check: last, needing every job, always(), judging every if:.
+  for (const m of gateProblems(workflowText.split('\r\n').join('\n'), jobs)) fail('CI-SHAPE-18', `${m}.`);
 
   const cmds = guardCommands(jobs);
 
@@ -430,7 +499,9 @@ async function runReport({ write }) {
     const gen = generate(workflowText, headers.steps);
     const bad = [...headers.errors.map((e) => `${e.file}:${e.line} ${e.message}`), ...gen.problems.map((p) => p.message)];
     if (bad.length) { for (const m of bad) console.error(`ci-shape --write: ${m}`); return 1; }
-    const text = workflowText.includes('\r\n') ? gen.text.split('\n').join('\r\n') : gen.text;
+    /* then the gate's needs: every other job, in file order (CI-SHAPE-18) */
+    const lf = writeGateNeeds(gen.text.split('\r\n').join('\n'));
+    const text = workflowText.includes('\r\n') ? lf.split('\n').join('\r\n') : lf;
     if (text !== workflowText) { await writeFile(WORKFLOW, text); workflowText = text; }
     console.log(`ci-shape: ${headers.steps.length} self-registered step(s) written from guard headers -> .github/workflows/smoke.yml`);
   }
@@ -668,6 +739,7 @@ async function selftest() {
       ls[to] = '    timeout-minutes: 999';
       return { workflowText: ls.join('\n'), baseline, listText };
     }],
+    ...gateArms(),
     ['a sharded proof with one shard cut another way (its last shard never runs)', 'CI-SHAPE-14', () => {
       // Structural: the matrix's first sharded proof, its K/N rewritten K/(N+1) in the workflow, so shard N+1 is never run.
       const c = guardCommands(jobs).find((x) => SHARD_FLAG.test(x.cmd));
@@ -714,6 +786,37 @@ async function selftest() {
       return withHeaders({ ...headers, errors: [...headers.errors, ...h.errors] });
     }],
   );
+
+  /* CI-SHAPE-18: the gate planted wrong, one way at a time (the workflow's own gate block, edited) */
+  function gateArms() {
+    const g = gateBlock(workflowText);
+    if (!g) throw harness('--selftest: smoke.yml has no gate job to plant against');
+    const at = (pred, what) => { const i = lines.findIndex((l, k) => k >= g.start && pred(l)); if (i < 0) throw harness(`--selftest: the gate has no ${what}`); return i; };
+    const edit = (fn) => { const ls = [...lines]; fn(ls); const wf = ls.join('\n'); return { workflowText: wf, baseline, listText: listOf(wf) }; };
+    const needsAt = at((l) => /^ {4}needs:/.test(l), 'needs: line');
+    return [
+      ['no gate job at all (nothing a ruleset can require)', 'CI-SHAPE-18', () => edit((ls) => ls.splice(g.start, g.lines.length))],
+      ['the gate moved above the last job', 'CI-SHAPE-18', () => edit((ls) => {
+        const block = ls.splice(g.start, g.lines.length);
+        const edge = ls.indexOf('  edge:');
+        if (edge < 0) throw harness('--selftest: no edge job');
+        ls.splice(edge, 0, ...block, '');
+      })],
+      ['the gate not needing one job (a red there leaves the gate green)', 'CI-SHAPE-18', () => edit((ls) => { ls[needsAt] = ls[needsAt].replace(/, edge\]$/, ']'); if (ls[needsAt] === lines[needsAt]) throw harness('--selftest: the gate\'s needs do not end with edge'); })],
+      ['the gate needing a job smoke.yml does not run', 'CI-SHAPE-18', () => edit((ls) => { ls[needsAt] = ls[needsAt].replace(/\]$/, ', no-such-job]'); })],
+      ['the gate on !cancelled() (a cancelled run skips it, and a skipped required check passes)', 'CI-SHAPE-18', () => edit((ls) => { ls[at((l) => l === `    if: ${JOB_IFS.gate}`, 'own if:')] = '    if: ${{ !cancelled() }}'; })],
+      ['the verdict step on !cancelled()', 'CI-SHAPE-18', () => edit((ls) => { const r = at((l) => l === `        run: ${GATE_RUN}`, 'verdict run:'); const i = ls.findLastIndex((l, k) => k < r && l === `        if: ${JOB_IFS.gate}`); ls[i] = '        if: ${{ !cancelled() }}'; })],
+      ['the checkout step with no if: (skipped on a cancelled run)', 'CI-SHAPE-18', () => edit((ls) => { ls.splice(at((l) => l === `        if: ${JOB_IFS.gate}`, 'step if:'), 1); })],
+      ['the verdict command changed', 'CI-SHAPE-18', () => edit((ls) => { ls[at((l) => l === `        run: ${GATE_RUN}`, 'verdict run:')] = '        run: node tools/release-proven.mjs'; })],
+      ['the verdict step handed no results', 'CI-SHAPE-18', () => edit((ls) => { ls.splice(at((l) => l === `          ${GATE_ENV}`, 'NEEDS env'), 1); })],
+      ['a job with an if: the gate cannot judge', 'CI-SHAPE-18', () => edit((ls) => {
+        const edge = ls.indexOf('  edge:');
+        const i = ls.findIndex((l, k) => k > edge && /^ {4}if:/.test(l));
+        if (edge < 0 || i < 0) throw harness('--selftest: the edge job has no if:');
+        ls[i] = "    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}";
+      })],
+    ];
+  }
 
   const controls = [
     ['NEGATIVE CONTROL: a comment added inside a job', () => ({

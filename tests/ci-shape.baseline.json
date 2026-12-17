@@ -1178,6 +1178,7 @@
     "node tests/pg-net-queue-unreachable.mjs": "edge",
     "node tools/mutant-gate.mjs node tests/pg-net-queue-unreachable.mjs --selftest": "edge",
     "node tests/settle-carry-defer.mjs": "edge",
-    "node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate": "edge"
+    "node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate": "edge",
+    "node tools/release-proven.mjs --gate": "gate"
   }
 }

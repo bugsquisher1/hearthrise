@@ -16,15 +16,12 @@ on:
   push:
     # main deploys (Pages); release/** and next are GATE-ONLY branches — the same
     # six-job matrix runs there so a release never waits on a developer machine.
+    # EVERY PUSH STARTS A RUN (lane/release-safety, 2026-12-17). paths-ignore read
+    # 300 files of a push and started NO run past that, silently: v0.3.9 and
+    # v0.3.10 went live with no release run at all. A prose-only push (docs/**, a
+    # .md the site does not serve) over a proven commit is now skipped inside the
+    # run by release-proven, so it is green in about a minute and still has a gate.
     branches: [main, 'release/**', next]
-    # DOCS-ONLY COMMITS DO NOT GATE CODE. The ledger and the audit
-    # reports are updated many times a day; each one was starting a full
-    # ~40-minute run, which queues behind the real ones and delays the
-    # signal that actually matters. A release commit always touches
-    # src/ (the cache-buster bump), so it is never skipped by this.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -259,14 +256,16 @@ jobs:
   # fix-forward waited behind it. On a push to main this job asks GitHub for a smoke run of this very commit
   # that was a push to a release/** branch of this repository and ended in success (tools/release-proven.mjs,
   # the rule tools/mutant-gate.mjs already used to skip main's proofs). Found: every job below is skipped and
-  # the run is green in about a minute. Not found, a read that fails, or any other event or branch: proven is
-  # never set to true and every job runs exactly as before. The nightly sweep (schedule) and every dispatch
-  # always run in full. Every job `needs` this one, so it stays first; on every event but a push to main it
-  # is skipped at once and costs nothing.
+  # the run is green in about a minute. On any push, prose alone over such a commit is skipped the same way
+  # (what paths-ignore did). Not found, or a read that fails: proven is never true and every job runs.
+  # RELEASES GO FIRST (lane/release-safety, 2026-12-17, audit finding 8): the nightly, a dispatch off release/**
+  # and a main push its release has not proved yet wait HERE, before their jobs take the runners, while a
+  # release run is in flight; at most 120 min (WAIT_MAX_MS), then they run in full. The timeout sits above that.
+  # Every job `needs` this one, so it stays first; on a pull request it is skipped at once.
   release-proven:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 130
     outputs:
       proven: ${{ steps.look.outputs.proven }}
 
@@ -7377,3 +7376,32 @@ jobs:
         run: |
           node tests/settle-carry-defer.mjs
           node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate
+
+  # ── gate ── ONE CHECK FOR THE WHOLE RUN (lane/release-safety, 2026-12-17, audit finding 1). A ruleset on main can require
+  # one status check, and this matrix reports one per job. This job needs every other job (tests/ci-shape.mjs --write writes
+  # the list; CI-SHAPE-18 holds it, and holds this job last) and runs whatever they ended with: always(), and every step
+  # always(), so a failed or cancelled run is a RED gate, never a skipped one (GitHub counts a skipped required check as
+  # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
+  # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
+  gate:
+    needs: [release-proven, client-guards-6, db-replay-12, artisan-selftest, in-page-2, db-replay-8, economy-selftests, in-page-3, in-page-25, in-page-10, economy-selftests-5, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, in-page-19, in-page-11, client-guards-2, in-page-46, economy-selftests-3, db-replay-10, in-page-9, in-page-8, client-guards-5, in-page-6, db-replay-2, in-page-7, in-page-41, in-page-42, in-page-43, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, client-guards-4, in-page-40, in-page-39, in-page-23, db-replay-6, economy-selftests-4, economy-selftests-2, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-45, db-replay-16, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, in-page-13, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-24, in-page-54, pg17-lt, in-page-57, db-replay-14, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, client-guards, client-guards-3, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ always() }}
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: ${{ always() }}
+        with:
+          node-version: '20'
+
+      - name: Every job ended as smoke.yml says it must
+        if: ${{ always() }}
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/release-proven.mjs --gate

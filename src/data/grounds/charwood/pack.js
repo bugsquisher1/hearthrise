@@ -65,42 +65,45 @@ export default definePack({
     densityMax: [8, 8, 8, 8],
   },
   /* THE BODIES. Levels: the common body at the floor (136), the others +2, +4, +6 and +11, the Delvings' ladder. On the Danger scale the
-     stat lines below are the formula's reference rows; what a four meets is the formula at its step. */
+     stat lines below are the formula's reference rows; what a four meets is the formula at its step. An Elemental states its own element
+     profile (monster-classes.js: elementPerMonster): soot will not burn twice and smoke cannot be poisoned, and frost settles both. */
   monsters: {
     soot_devil: {
-      name: 'Soot Devil', icon: '🌪️', tier: 8, level: 136, cls: 'elemental', family: 'Elemental', speed: 4400,
+      name: 'Soot Devil', icon: '🌪️', tier: 6, level: 136, cls: 'elemental', family: 'Elemental', speed: 4400,
+      elements: { ember: 50, frost: -15 },
       /* the common majority: a whirl of soot and sparks off the mounds, a dust devil, grey-black, not a flame */
       role: 'swarm',
-      drops: [{ id: 'soot_knot', everyHours: 0.2, ch: 0.101, band: 'uncommon' }],
-      hp: 195, atk: 52, aim: 128, evasion: 47, def: 5, xp: 1998, gp: [29, 86], formula: true },
+      drops: [{ id: 'coal', everyHours: 0.0673, ch: 0.3, band: 'common' }, { id: 'soot_knot', everyHours: 0.2, ch: 0.101, band: 'uncommon' }],
+      hp: 195, atk: 128, aim: 128, evasion: 47, def: 5, xp: 1998, gp: [29, 86], formula: true },
     dead_collier: {
-      name: 'Dead Collier', icon: '🧟', tier: 8, level: 138, cls: 'undead', family: 'Undead', speed: 4000,
+      name: 'Dead Collier', icon: '🧟', tier: 6, level: 138, cls: 'undead', family: 'Undead', speed: 4000,
       /* the stalker the hammer breaks: one of Gault's dead charcoal burners, soot-black, with a long rake. He goes round to the back row */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'collier_rake_tine', everyHours: 0.25, ch: 0.11, band: 'uncommon' },
-        { id: 'colliers_hood', everyHours: 15, ch: 0.00183, band: 'rare' }],
-      hp: 198, atk: 53, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.0917, ch: 0.3, band: 'common' }, { id: 'collier_rake_tine', everyHours: 0.25, ch: 0.11, band: 'uncommon' },
+        { id: 'colliers_hood', everyHours: 22, ch: 0.00125, band: 'rare' }],
+      hp: 198, atk: 130, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
     reek: {
-      name: 'Reek', icon: '💨', tier: 8, level: 140, cls: 'elemental', family: 'Elemental', speed: 3400,
+      name: 'Reek', icon: '💨', tier: 6, level: 140, cls: 'elemental', family: 'Elemental', speed: 3400,
+      elements: { poison: 50, frost: -15 },
       /* the glass: a hunched shape of thick smoke with two red glints, throwing hot cinders from behind the oaks */
       role: 'shooter',
-      drops: [{ id: 'reek_jar', everyHours: 0.4, ch: 0.137, band: 'uncommon' }],
-      hp: 189, atk: 69, aim: 178, evasion: 48, def: 6, xp: 2351, gp: [28, 83], formula: true },
+      drops: [{ id: 'magic_essence', everyHours: 0.183, ch: 0.3, band: 'common' }, { id: 'reek_jar', everyHours: 0.4, ch: 0.137, band: 'uncommon' }],
+      hp: 189, atk: 171, aim: 178, evasion: 48, def: 6, xp: 2351, gp: [28, 83], formula: true },
     char_oak: {
-      name: 'Char Oak', icon: '🌳', tier: 8, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
+      name: 'Char Oak', icon: '🌳', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: a burned oak walking, split with orange cracks. Slow and thick, weak to the sword */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'char_oak_knot', everyHours: 0.5, ch: 0.11, band: 'uncommon' }],
-      hp: 306, atk: 51, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
+      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.183, ch: 0.3, band: 'common' }, { id: 'char_oak_knot', everyHours: 0.5, ch: 0.11, band: 'uncommon' }],
+      hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     smolder: {
-      name: 'Smolder', icon: '🔥', tier: 8, level: 147, cls: 'demon', family: 'Demon', speed: 3000, boss: true,
+      name: 'Smolder', icon: '🔥', tier: 6, level: 147, cls: 'demon', family: 'Demon', speed: 3000, boss: true,
       /* THE BOSS: the demon in the great charcoal mound, a hunched giant of charcoal and turf with a smoking vent on his back, no horns.
          HIS TWO LINES (src/core/hunt/boss-phases.js): at half his health he calls a wave of Soot Devils out of the clamp (the pocket's
          `adds`), and under a quarter he hits 15% harder (Captain Hask's lines). No guard: the four must reach him through the wave */
       role: 'brute',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'smolder_coal', everyHours: 2, ch: 0.192, band: 'uncommon' },
-        { id: 'smolders_poker', everyHours: 15, ch: 0.0256, band: 'rare' }],
-      hp: 1318, atk: 73, aim: 154, evasion: 83, def: 47, xp: 16718, gp: [194, 581], formula: true,
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.768, ch: 0.5, band: 'common' }, { id: 'smolder_coal', everyHours: 3.2, ch: 0.12, band: 'uncommon' },
+        { id: 'smolders_poker', everyHours: 60, ch: 0.0064, band: 'rare' }],
+      hp: 1318, atk: 178, aim: 154, evasion: 83, def: 47, xp: 16718, gp: [194, 581], formula: true,
       phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1150 } },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
@@ -142,7 +145,9 @@ export default definePack({
     ranged: { heal: { id: 'cooked_lobster', qty: 75 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 10 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_ice_rune', qty: 650 } } },
   /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* valueToday is COMPUTED the Saltings' way, not a pre-conversion pin: the reference hour's expected coin (15,436 g/h) and commons (1,442) plus the
+     gear-faucet's half of the coin, the most the hour's worn gear may sell for */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank'], full: true }, valueToday: 24596 },
   map,
 });

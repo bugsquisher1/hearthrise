@@ -70,35 +70,39 @@ export default definePack({
       name: 'Lime Burner', icon: '🧑‍🚒', tier: 6, level: 106, cls: 'undead', family: 'Undead', speed: 4400,
       /* the swarm that runs: a dead burner bleached white by the lime, with his long iron rake. The hammer's half of the ground */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'burners_rake_tine', everyHours: 0.2, ch: 0.159, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.106, ch: 0.3, band: 'common' }, { id: 'burners_rake_tine', everyHours: 0.265, ch: 0.12, band: 'uncommon' },
+        { id: 'ember_platelegs', everyHours: 0.65, ch: 0.0489, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.65, ch: 0.0489, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.65, ch: 0.0489, band: 'scarce' }],
       hp: 153, atk: 103, aim: 104, evasion: 39, def: 4, xp: 1419, gp: [22, 68], formula: true },
     kiln_mote: {
       name: 'Kiln Mote', icon: '🔥', tier: 6, level: 104, cls: 'elemental', family: 'Elemental', speed: 3400,
       elements: { ember: 50, frost: -15 },
       /* the common majority: a lump of living slag that rolls out of the kiln mouths and flares. Frost cracks it */
       role: 'swarm',
-      drops: [{ id: 'coal', everyHours: 0.04, ch: 0.433, band: 'common' }, { id: 'slag_core', everyHours: 0.25, ch: 0.0693, band: 'uncommon' }],
+      drops: [{ id: 'coal', everyHours: 0.04, ch: 0.433, band: 'common' }, { id: 'slag_core', everyHours: 0.25, ch: 0.0693, band: 'uncommon' },
+        { id: 'ember_boots', everyHours: 1.5, ch: 0.0115, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.5, ch: 0.0115, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.5, ch: 0.0115, band: 'scarce' }],
       hp: 150, atk: 101, aim: 102, evasion: 38, def: 4, xp: 1381, gp: [22, 66], formula: true },
     quicklime_wight: {
       name: 'Quicklime Wight', icon: '💀', tier: 6, level: 108, cls: 'undead', family: 'Undead', speed: 3400,
       /* the glass: a dead man in a lime-stained shroud who throws handfuls of quicklime. It burns */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.476, band: 'common' }, { id: 'lime_shroud', everyHours: 0.4, ch: 0.0952, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.476, band: 'common' }, { id: 'grave_dust', everyHours: 0.127, ch: 0.3, band: 'common' }, { id: 'lime_shroud', everyHours: 0.4, ch: 0.0952, band: 'uncommon' },
+        { id: 'ember_helm', everyHours: 2.4, ch: 0.0159, band: 'scarce' }, { id: 'dragonhide_helmet', everyHours: 2.4, ch: 0.0159, band: 'scarce' }, { id: 'archmage_helmet', everyHours: 2.4, ch: 0.0159, band: 'scarce' }],
       hp: 146, atk: 135, aim: 144, evasion: 40, def: 4, xp: 1637, gp: [21, 65], formula: true },
     chalk_golem: {
       name: 'Chalk Golem', icon: '🗿', tier: 6, level: 110, cls: 'elemental', family: 'Elemental', speed: 2400,
       elements: { frost: 50, ember: -15 },
       /* the tank: a man-shape of stacked chalk blocks with a kiln mouth burning in its chest. Slow and thick, cold chalk outside; fire breaks it */
       role: 'brute',
-      drops: [{ id: 'coal', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'chalk_heart', everyHours: 0.5, ch: 0.254, band: 'uncommon' }],
+      drops: [{ id: 'coal', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'chalk_heart', everyHours: 1.06, ch: 0.12, band: 'uncommon' },
+        { id: 'ember_platebody', everyHours: 4, ch: 0.0318, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.0318, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.0318, band: 'scarce' }],
       hp: 238, atk: 100, aim: 91, evasion: 62, def: 26, xp: 2464, gp: [35, 105], formula: true },
     the_burnmaster: {
       name: 'The Burnmaster', icon: '🔨', tier: 6, level: 115, cls: 'undead', family: 'Undead', speed: 3000,
       /* the warder and the rare carrier: the kilns' old master, half lime and half cinder, a firing door chained to his arm. His burners
          rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'kiln_door_hinge', everyHours: 2, ch: 0.19, band: 'uncommon' },
-        { id: 'burnmasters_maul', everyHours: 15, ch: 0.0254, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.76, ch: 0.5, band: 'common' }, { id: 'kiln_door_hinge', everyHours: 3.17, ch: 0.12, band: 'uncommon' },
+        { id: 'burnmasters_maul', everyHours: 80, ch: 0.00475, band: 'rare' }],
       hp: 332, atk: 130, aim: 126, evasion: 71, def: 37, xp: 3658, gp: [49, 146], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
@@ -111,11 +115,11 @@ export default definePack({
   },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value 2 gold a Level of its dropper, raw) */
   items: {
-    burners_rake_tine: { n: 'Burner\'s Rake Tine', icon: '🪮', v: 202, raw: true, part: true },
-    slag_core: { n: 'Slag Core', icon: '🟠', v: 206, raw: true, part: true },
-    lime_shroud: { n: 'Lime Shroud', icon: '🧻', v: 210, raw: true, part: true },
-    chalk_heart: { n: 'Chalk Heart', icon: '🧱', v: 214, raw: true, part: true },
-    kiln_door_hinge: { n: 'Kiln Door Hinge', icon: '🔩', v: 224, raw: true, part: true },
+    burners_rake_tine: { n: 'Burner\'s Rake Tine', icon: '🪮', v: 212, raw: true, part: true },
+    slag_core: { n: 'Slag Core', icon: '🟠', v: 208, raw: true, part: true },
+    lime_shroud: { n: 'Lime Shroud', icon: '🧻', v: 216, raw: true, part: true },
+    chalk_heart: { n: 'Chalk Heart', icon: '🧱', v: 220, raw: true, part: true },
+    kiln_door_hinge: { n: 'Kiln Door Hinge', icon: '🔩', v: 230, raw: true, part: true },
     /* THE BURNMASTER'S MAUL (the designer, 2026-12-15): a named Emberforged warhammer with Bane: Humanoid (+40%, core-model.js
        MAX_BANE_MULT), the hammer's answer at Carter's Rest, where the trolls are Humanoid and a plain hammer has no mark. Its stats are
        the warhammer's at Emberforged (tools/gen-gear.mjs); never a Trait base (a named piece) */
@@ -136,7 +140,9 @@ export default definePack({
     ranged: { heal: { id: 'cooked_lobster', qty: 80 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 100 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_ice_rune', qty: 650 } } },
   /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* valueToday is COMPUTED the Saltings' way, not a pre-conversion pin: the reference hour's expected coin (11,615 g/h) and commons (1,326) plus the
+     gear-faucet's half of the coin, the most the hour's worn gear may sell for */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank'], full: true }, valueToday: 18749 },
   map,
 });

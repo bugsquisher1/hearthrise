@@ -67,37 +67,37 @@ export default definePack({
      are the formula's reference rows; what a four meets is the formula at its step. The wolfram base drops on the ground's own rows. */
   monsters: {
     body_taker: {
-      name: 'Body-Taker', icon: '⚰️', tier: 9, level: 157, cls: 'human', family: 'Human', speed: 3400,
+      name: 'Body-Taker', icon: '⚰️', tier: 6, level: 157, cls: 'human', family: 'Human', speed: 3400,
       /* the common majority: a gaunt man in a long oilskin coat, a scarf over his face and a short spade */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.539, band: 'common' }, { id: 'oilskin_scarf', everyHours: 0.2, ch: 0.0808, band: 'uncommon' }],
-      hp: 225, atk: 60, aim: 143, evasion: 52, def: 6, xp: 2442, gp: [33, 99], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.539, band: 'common' }, { id: 'grave_dust', everyHours: 0.0539, ch: 0.3, band: 'common' }, { id: 'oilskin_scarf', everyHours: 0.2, ch: 0.0808, band: 'uncommon' }],
+      hp: 225, atk: 146, aim: 143, evasion: 52, def: 6, xp: 2442, gp: [33, 99], formula: true },
     gibbet_crow: {
-      name: 'Gibbet Crow', icon: '🐦‍⬛', tier: 9, level: 159, cls: 'vermin', family: 'Vermin', speed: 4400,
+      name: 'Gibbet Crow', icon: '🐦‍⬛', tier: 6, level: 159, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm that runs: the big black crows that sit on the gibbets and go for the eyes. The hammer's half of the ground */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.741, band: 'common' }, { id: 'gibbet_feather', everyHours: 0.25, ch: 0.119, band: 'uncommon' }],
-      hp: 228, atk: 60, aim: 144, evasion: 52, def: 6, xp: 2487, gp: [34, 100], formula: true },
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.741, band: 'common' }, { id: 'grave_dust', everyHours: 0.0988, ch: 0.3, band: 'common' }, { id: 'gibbet_feather', everyHours: 0.25, ch: 0.119, band: 'uncommon' }],
+      hp: 228, atk: 148, aim: 144, evasion: 52, def: 6, xp: 2487, gp: [34, 100], formula: true },
     resurrection_woman: {
-      name: 'Resurrection Woman', icon: '🏹', tier: 9, level: 161, cls: 'human', family: 'Human', speed: 3400,
+      name: 'Resurrection Woman', icon: '🏹', tier: 6, level: 161, cls: 'human', family: 'Human', speed: 3400,
       /* the glass: a lookout with a crossbow, on the wall over the graves. Goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.444, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0889, band: 'uncommon' }],
-      hp: 216, atk: 79, aim: 198, evasion: 52, def: 6, xp: 2841, gp: [32, 95], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.444, band: 'common' }, { id: 'gold_ore', everyHours: 0.118, ch: 0.3, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0889, band: 'uncommon' }],
+      hp: 216, atk: 194, aim: 198, evasion: 52, def: 6, xp: 2841, gp: [32, 95], formula: true },
     gravedigger_ox: {
-      name: 'Gravedigger Ox', icon: '🐂', tier: 9, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
+      name: 'Gravedigger Ox', icon: '🐂', tier: 6, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a great black ox that pulls the body carts. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.5, ch: 0.237, band: 'uncommon' }],
-      hp: 350, atk: 58, aim: 125, evasion: 79, def: 39, xp: 4241, gp: [51, 155], formula: true },
+      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.395, ch: 0.3, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.987, ch: 0.12, band: 'uncommon' }],
+      hp: 350, atk: 142, aim: 125, evasion: 79, def: 39, xp: 4241, gp: [51, 155], formula: true },
     hangman_crale: {
-      name: 'Hangman Crale', icon: '🪢', tier: 9, level: 168, cls: 'human', family: 'Human', speed: 3000,
+      name: 'Hangman Crale', icon: '🪢', tier: 6, level: 168, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the last hangman of Havora, in a black leather hood, a coil of rope on his shoulder.
          His people rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'crales_noose', everyHours: 2, ch: 0.178, band: 'uncommon' },
-        { id: 'crales_drop', everyHours: 15, ch: 0.0237, band: 'rare' }],
-      hp: 481, atk: 75, aim: 170, evasion: 90, def: 54, xp: 6168, gp: [71, 212], formula: true },
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.712, ch: 0.5, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.12, band: 'uncommon' },
+        { id: 'crales_drop', everyHours: 70, ch: 0.00509, band: 'rare' }],
+      hp: 481, atk: 183, aim: 170, evasion: 90, def: 54, xp: 6168, gp: [71, 212], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   roster: {
@@ -134,7 +134,9 @@ export default definePack({
     ranged: { heal: { id: 'cooked_lobster', qty: 75 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 10 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
   /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* valueToday is COMPUTED the Saltings' way, not a pre-conversion pin: the reference hour's expected coin (16,518 g/h) and commons (2,401) plus the
+     gear-faucet's half of the coin, the most the hour's worn gear may sell for */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank'], full: true }, valueToday: 27178 },
   map,
 });

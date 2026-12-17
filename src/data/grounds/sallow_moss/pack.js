@@ -69,46 +69,46 @@ export default definePack({
      elementPerMonster), so the two are opposed. The Dawnsteel base drops on the ground's own rows. */
   monsters: {
     turf_imp: {
-      name: 'Turf Imp', icon: '👺', tier: 7, level: 118, cls: 'demon', family: 'Demon', speed: 3400,
+      name: 'Turf Imp', icon: '👺', tier: 6, level: 118, cls: 'demon', family: 'Demon', speed: 3400,
       /* the common majority: a squat demon made of a peat brick, moss on its back and two ember eyes */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.833, band: 'common' }, { id: 'peat_brick', everyHours: 0.2, ch: 0.125, band: 'uncommon' }],
-      hp: 170, atk: 46, aim: 114, evasion: 43, def: 5, xp: 1646, gp: [25, 75], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.833, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.3, band: 'common' }, { id: 'peat_brick', everyHours: 0.2, ch: 0.125, band: 'uncommon' }],
+      hp: 170, atk: 113, aim: 114, evasion: 43, def: 5, xp: 1646, gp: [25, 75], formula: true },
     bog_soldier: {
-      name: 'Bog Soldier', icon: '🪖', tier: 7, level: 119, cls: 'undead', family: 'Undead', speed: 3400,
+      name: 'Bog Soldier', icon: '🪖', tier: 6, level: 119, cls: 'undead', family: 'Undead', speed: 3400,
       /* the swarm the hammer breaks: one of Krell's soldiers, dumped in the swamp after the Hold fell, black with bog water and still in
          his rusted helmet. The undead half of the ground */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'soldiers_badge', everyHours: 0.25, ch: 0.2, band: 'uncommon' }],
-      hp: 172, atk: 46, aim: 114, evasion: 44, def: 5, xp: 1671, gp: [25, 76], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.167, ch: 0.3, band: 'common' }, { id: 'soldiers_badge', everyHours: 0.417, ch: 0.12, band: 'uncommon' }],
+      hp: 172, atk: 114, aim: 114, evasion: 44, def: 5, xp: 1671, gp: [25, 76], formula: true },
     marsh_light: {
-      name: 'Marsh Light', icon: '✨', tier: 7, level: 120, cls: 'elemental', family: 'Elemental', speed: 4400,
+      name: 'Marsh Light', icon: '✨', tier: 6, level: 120, cls: 'elemental', family: 'Elemental', speed: 4400,
       elements: { frost: 50, ember: -15 },
       /* the swarm that runs: a floating cold flame that leads cutters off the track. Fire breaks it */
       role: 'stalker',
-      drops: [{ id: 'magic_essence', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'wisp_glass', everyHours: 0.25, ch: 0.16, band: 'uncommon' }],
-      hp: 173, atk: 47, aim: 115, evasion: 44, def: 5, xp: 1686, gp: [25, 77], formula: true },
+      drops: [{ id: 'magic_essence', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'wisp_glass', everyHours: 0.333, ch: 0.12, band: 'uncommon' }],
+      hp: 173, atk: 115, aim: 115, evasion: 44, def: 5, xp: 1686, gp: [25, 77], formula: true },
     moss_hag: {
-      name: 'Moss Hag', icon: '🧙', tier: 7, level: 122, cls: 'demon', family: 'Demon', speed: 3400,
+      name: 'Moss Hag', icon: '🧙', tier: 6, level: 122, cls: 'demon', family: 'Demon', speed: 3400,
       /* the glass: a bent demon of wet moss and cotton grass, a cutting spade for a staff. She casts from the stacks */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'hag_spade_head', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
-      hp: 165, atk: 61, aim: 159, evasion: 44, def: 5, xp: 1943, gp: [24, 73], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.3, band: 'common' }, { id: 'hag_spade_head', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
+      hp: 165, atk: 151, aim: 159, evasion: 44, def: 5, xp: 1943, gp: [24, 73], formula: true },
     peat_brute: {
-      name: 'Peat Brute', icon: '🟫', tier: 7, level: 124, cls: 'elemental', family: 'Elemental', speed: 2400,
+      name: 'Peat Brute', icon: '🟫', tier: 6, level: 124, cls: 'elemental', family: 'Elemental', speed: 2400,
       elements: { ember: 50, frost: -15 },
       /* the tank: a great slab of wet peat walking, bog oak roots for arms. Fire won't take; frost cracks it */
       role: 'brute',
-      drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'bog_oak_root', everyHours: 0.5, ch: 0.267, band: 'uncommon' }],
-      hp: 268, atk: 45, aim: 101, evasion: 67, def: 30, xp: 2911, gp: [39, 119], formula: true },
+      drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'bog_oak_root', everyHours: 1.11, ch: 0.12, band: 'uncommon' }],
+      hp: 268, atk: 111, aim: 101, evasion: 67, def: 30, xp: 2911, gp: [39, 119], formula: true },
     old_sallow: {
-      name: 'Old Sallow', icon: '🦌', tier: 7, level: 129, cls: 'demon', family: 'Demon', speed: 3000,
+      name: 'Old Sallow', icon: '🦌', tier: 6, level: 129, cls: 'demon', family: 'Demon', speed: 3000,
       /* the warder and the rare carrier: the bog's master, black peat and red moss with antlers of bog oak, a marsh light caught in a
          lantern at his belt. The moss rallies to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'sallows_cotton', everyHours: 2, ch: 0.2, band: 'uncommon' },
-        { id: 'sallows_lantern', everyHours: 15, ch: 0.0267, band: 'rare' }],
-      hp: 371, atk: 59, aim: 139, evasion: 77, def: 41, xp: 4280, gp: [55, 163], formula: true },
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.8, ch: 0.5, band: 'common' }, { id: 'sallows_cotton', everyHours: 3.33, ch: 0.12, band: 'uncommon' },
+        { id: 'sallows_lantern', everyHours: 84, ch: 0.00476, band: 'rare' }],
+      hp: 371, atk: 144, aim: 139, evasion: 77, def: 41, xp: 4280, gp: [55, 163], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   roster: {
@@ -148,7 +148,9 @@ export default definePack({
     ranged: { heal: { id: 'cooked_lobster', qty: 15 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 10 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
   /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* valueToday is COMPUTED the Saltings' way, not a pre-conversion pin: the reference hour's expected coin (12,801 g/h) and commons (1,973) plus the
+     gear-faucet's half of the coin, the most the hour's worn gear may sell for */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank'], full: true }, valueToday: 21175 },
   map,
 });

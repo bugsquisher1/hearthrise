@@ -67,43 +67,43 @@ export default definePack({
      are the formula's reference rows; what a four meets is the formula at its step. The cobalt base drops on the ground's own rows. */
   monsters: {
     kobold_delver: {
-      name: 'Kobold Delver', icon: '⛏️', tier: 8, level: 136, cls: 'humanoid', family: 'Humanoid', speed: 3400,
+      name: 'Kobold Delver', icon: '⛏️', tier: 6, level: 136, cls: 'humanoid', family: 'Humanoid', speed: 3400,
       /* the common majority: a blue-gray kobold miner with a candle stub on his cap and a short pick */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.833, band: 'common' }, { id: 'candle_cap', everyHours: 0.2, ch: 0.125, band: 'uncommon' }],
-      hp: 195, atk: 52, aim: 128, evasion: 47, def: 5, xp: 1998, gp: [29, 86], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.833, band: 'common' }, { id: 'iron_ore', everyHours: 0.0833, ch: 0.3, band: 'common' }, { id: 'candle_cap', everyHours: 0.2, ch: 0.125, band: 'uncommon' }],
+      hp: 195, atk: 128, aim: 128, evasion: 47, def: 5, xp: 1998, gp: [29, 86], formula: true },
     cobalt_beetle: {
-      name: 'Cobalt Beetle', icon: '🪲', tier: 8, level: 137, cls: 'vermin', family: 'Vermin', speed: 4400,
+      name: 'Cobalt Beetle', icon: '🪲', tier: 6, level: 137, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm the hammer breaks: a beetle as long as a man's arm with a shell of blue ore. It eats the seams, and the kobolds follow it */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'beetle_shell', everyHours: 0.25, ch: 0.2, band: 'uncommon' }],
-      hp: 197, atk: 53, aim: 129, evasion: 48, def: 5, xp: 2024, gp: [29, 87], formula: true },
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.167, ch: 0.3, band: 'common' }, { id: 'beetle_shell', everyHours: 0.417, ch: 0.12, band: 'uncommon' }],
+      hp: 197, atk: 129, aim: 129, evasion: 48, def: 5, xp: 2024, gp: [29, 87], formula: true },
     blue_cap: {
-      name: 'Blue Cap', icon: '🍄', tier: 8, level: 138, cls: 'plant', family: 'Plant', speed: 4400,
+      name: 'Blue Cap', icon: '🍄', tier: 6, level: 138, cls: 'plant', family: 'Plant', speed: 4400,
       /* the swarm that runs: a glowing blue toadstool on root legs, spores at its gills */
       role: 'stalker',
-      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'spore_sac', everyHours: 0.25, ch: 0.16, band: 'uncommon' }],
-      hp: 198, atk: 53, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
+      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.3, band: 'common' }, { id: 'spore_sac', everyHours: 0.333, ch: 0.12, band: 'uncommon' }],
+      hp: 198, atk: 130, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
     kobold_lamper: {
-      name: 'Kobold Lamper', icon: '🏮', tier: 8, level: 140, cls: 'humanoid', family: 'Humanoid', speed: 3400,
+      name: 'Kobold Lamper', icon: '🏮', tier: 6, level: 140, cls: 'humanoid', family: 'Humanoid', speed: 3400,
       /* the glass: a kobold with a hooded lamp on a pole, throwing burning oil. Goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'lamp_oil_flask', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
-      hp: 189, atk: 69, aim: 178, evasion: 48, def: 6, xp: 2351, gp: [28, 83], formula: true },
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'coal', everyHours: 0.133, ch: 0.3, band: 'common' }, { id: 'lamp_oil_flask', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
+      hp: 189, atk: 171, aim: 178, evasion: 48, def: 6, xp: 2351, gp: [28, 83], formula: true },
     vein_creeper: {
-      name: 'Vein Creeper', icon: '🌿', tier: 8, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
+      name: 'Vein Creeper', icon: '🌿', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: pale roots and blue fungus grown round a mine prop, dragging it. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'prop_root', everyHours: 0.5, ch: 0.267, band: 'uncommon' }],
-      hp: 306, atk: 51, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
+      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.3, band: 'common' }, { id: 'prop_root', everyHours: 1.11, ch: 0.12, band: 'uncommon' }],
+      hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     gaffer_nibb: {
-      name: 'Gaffer Nibb', icon: '🪓', tier: 8, level: 147, cls: 'humanoid', family: 'Humanoid', speed: 3000,
+      name: 'Gaffer Nibb', icon: '🪓', tier: 6, level: 147, cls: 'humanoid', family: 'Humanoid', speed: 3000,
       /* the warder and the rare carrier: the old kobold foreman, as big as a man, in a cobalt-studded helmet. His crew
          rallies to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'nibbs_ore', everyHours: 2, ch: 0.2, band: 'uncommon' },
-        { id: 'nibbs_pickblade', everyHours: 15, ch: 0.0267, band: 'rare' }],
-      hp: 422, atk: 66, aim: 154, evasion: 83, def: 47, xp: 5130, gp: [62, 186], formula: true },
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_ore', everyHours: 0.8, ch: 0.5, band: 'common' }, { id: 'nibbs_ore', everyHours: 3.33, ch: 0.12, band: 'uncommon' },
+        { id: 'nibbs_pickblade', everyHours: 96, ch: 0.00417, band: 'rare' }],
+      hp: 422, atk: 162, aim: 154, evasion: 83, def: 47, xp: 5130, gp: [62, 186], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   roster: {
@@ -143,7 +143,9 @@ export default definePack({
     ranged: { heal: { id: 'cooked_lobster', qty: 75 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 10 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_ice_rune', qty: 650 } } },
   /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* valueToday is COMPUTED the Saltings' way, not a pre-conversion pin: the reference hour's expected coin (17,001 g/h) and commons (2,191) plus the
+     gear-faucet's half of the coin, the most the hour's worn gear may sell for */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank'], full: true }, valueToday: 27693 },
   map,
 });

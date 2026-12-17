@@ -88,15 +88,15 @@ export default definePack({
       name: 'Gravedigger Ox', icon: '🐂', tier: 6, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a great black ox that pulls the body carts. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.395, ch: 0.312, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.987, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.395, ch: 0.312, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.987, ch: 0.125, band: 'uncommon' }],
       hp: 350, atk: 142, aim: 125, evasion: 79, def: 39, xp: 4241, gp: [51, 155], formula: true },
     hangman_crale: {
       name: 'Hangman Crale', icon: '🪢', tier: 6, level: 168, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the last hangman of Havora, in a black leather hood, a coil of rope on his shoulder.
          His people rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.712, ch: 0.5, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.12, band: 'uncommon' },
-        { id: 'crales_drop', everyHours: 70, ch: 0.00509, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.712, ch: 0.519, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.124, band: 'uncommon' },
+        { id: 'crales_drop', everyHours: 70, ch: 0.00527, band: 'rare' }],
       hp: 481, atk: 183, aim: 170, evasion: 90, def: 54, xp: 6168, gp: [71, 212], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

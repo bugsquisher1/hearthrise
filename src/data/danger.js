@@ -366,7 +366,10 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE ICEHOUSE (the designer, 2026-12-15): the third steel ground, 45-54, between Hask's Ford and the Slake. Band, kill rate and coin
      level by tools/new-ground.mjs on the Steady four */
   the_icehouse: ground({ refStep: 160, floorStep: 125, topStep: 255, refHeld: 205, coinPm: 8500, fadeSteps: 20, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),
-  krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refHeld: 100, coinPm: 3600, fadeSteps: 3, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
+  /* refKillsHead 126 (the six grounds' opening, 2026-12-17): the Tanyards (95) put ember gear in reach of Krell's Level 97 four, which then held 61, not 45,
+     and earned 1.23x the hours table (1.08x before; C7's band is 1.2, 12 seeds). At 126: 1.16x at 97, 1.04x at 107, and 1.08x the Saltings' XP at 88
+     (6 seeds x 2 h). coinPm 3600 -> 3780 with rowsKillsHead 120 keeps a kill's coin and the rows' chances; a kill's drops pay 120/126 */
+  krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refKillsHead: 126, refHeld: 100, coinPm: 3780, rowsKillsHead: 120, fadeSteps: 3, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE ASH GARDENS (the designer, 2026-12-15): the rune ground at 90-99, beside Krell's Hold. Band, kill rate and coin level by
      tools/new-ground.mjs on the Steady four */
   ash_gardens: ground({ refStep: 80, floorStep: 35, topStep: 135, refKillsHead: 140, refHeld: 110, coinPm: 3300, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),

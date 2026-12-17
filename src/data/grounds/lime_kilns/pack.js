@@ -70,8 +70,8 @@ export default definePack({
       name: 'Lime Burner', icon: '🧑‍🚒', tier: 6, level: 106, cls: 'undead', family: 'Undead', speed: 4400,
       /* the swarm that runs: a dead burner bleached white by the lime, with his long iron rake. The hammer's half of the ground */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.106, ch: 0.3, band: 'common' }, { id: 'burners_rake_tine', everyHours: 0.265, ch: 0.12, band: 'uncommon' },
-        { id: 'ember_platelegs', everyHours: 0.65, ch: 0.0489, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.65, ch: 0.0489, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.65, ch: 0.0489, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.106, ch: 0.299, band: 'common' }, { id: 'burners_rake_tine', everyHours: 0.265, ch: 0.12, band: 'uncommon' },
+        { id: 'ember_platelegs', everyHours: 0.65, ch: 0.0488, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.65, ch: 0.0488, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.65, ch: 0.0488, band: 'scarce' }],
       hp: 153, atk: 103, aim: 104, evasion: 39, def: 4, xp: 1419, gp: [22, 68], formula: true },
     kiln_mote: {
       name: 'Kiln Mote', icon: '🔥', tier: 6, level: 104, cls: 'elemental', family: 'Elemental', speed: 3400,
@@ -94,15 +94,15 @@ export default definePack({
       /* the tank: a man-shape of stacked chalk blocks with a kiln mouth burning in its chest. Slow and thick, cold chalk outside; fire breaks it */
       role: 'brute',
       drops: [{ id: 'coal', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'chalk_heart', everyHours: 1.06, ch: 0.12, band: 'uncommon' },
-        { id: 'ember_platebody', everyHours: 4, ch: 0.0318, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.0318, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.0318, band: 'scarce' }],
+        { id: 'ember_platebody', everyHours: 4, ch: 0.0317, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.0317, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.0317, band: 'scarce' }],
       hp: 238, atk: 100, aim: 91, evasion: 62, def: 26, xp: 2464, gp: [35, 105], formula: true },
     the_burnmaster: {
       name: 'The Burnmaster', icon: '🔨', tier: 6, level: 115, cls: 'undead', family: 'Undead', speed: 3000,
       /* the warder and the rare carrier: the kilns' old master, half lime and half cinder, a firing door chained to his arm. His burners
          rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.76, ch: 0.5, band: 'common' }, { id: 'kiln_door_hinge', everyHours: 3.17, ch: 0.12, band: 'uncommon' },
-        { id: 'burnmasters_maul', everyHours: 80, ch: 0.00475, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.76, ch: 0.501, band: 'common' }, { id: 'kiln_door_hinge', everyHours: 3.17, ch: 0.12, band: 'uncommon' },
+        { id: 'burnmasters_maul', everyHours: 80, ch: 0.00476, band: 'rare' }],
       hp: 332, atk: 130, aim: 126, evasion: 71, def: 37, xp: 3658, gp: [49, 146], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

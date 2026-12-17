@@ -238,9 +238,11 @@
    "refStep": 40,
    "floorStep": 0,
    "topStep": 160,
+   "refKillsHead": 126,
    "refHeld": 100,
-   "coinPm": 3600,
+   "coinPm": 3780,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "hand": "the six grounds' opening 2026-12-17: the Tanyards put ember gear in reach at 97, and C7 read Krell's Hold 1.23x the hours table (1.08x before; 12 seeds). refKillsHead 120 -> 126 puts it at 1.16x at 97 and 1.04x at 107 (6 seeds x 2 h); coinPm 3600 -> 3780 with rowsKillsHead 120 keeps a kill's coin. The band steps stand as measured",
    "print": "693ccf7e0438cc65",
    "verdict": "OPEN",
    "levels": {

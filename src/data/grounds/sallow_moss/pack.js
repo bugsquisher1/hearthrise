@@ -79,7 +79,7 @@ export default definePack({
       /* the swarm the hammer breaks: one of Krell's soldiers, dumped in the swamp after the Hold fell, black with bog water and still in
          his rusted helmet. The undead half of the ground */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.167, ch: 0.3, band: 'common' }, { id: 'soldiers_badge', everyHours: 0.417, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.167, ch: 0.299, band: 'common' }, { id: 'soldiers_badge', everyHours: 0.417, ch: 0.12, band: 'uncommon' }],
       hp: 172, atk: 114, aim: 114, evasion: 44, def: 5, xp: 1671, gp: [25, 76], formula: true },
     marsh_light: {
       name: 'Marsh Light', icon: '✨', tier: 6, level: 120, cls: 'elemental', family: 'Elemental', speed: 4400,
@@ -92,7 +92,7 @@ export default definePack({
       name: 'Moss Hag', icon: '🧙', tier: 6, level: 122, cls: 'demon', family: 'Demon', speed: 3400,
       /* the glass: a bent demon of wet moss and cotton grass, a cutting spade for a staff. She casts from the stacks */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.3, band: 'common' }, { id: 'hag_spade_head', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.301, band: 'common' }, { id: 'hag_spade_head', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
       hp: 165, atk: 151, aim: 159, evasion: 44, def: 5, xp: 1943, gp: [24, 73], formula: true },
     peat_brute: {
       name: 'Peat Brute', icon: '🟫', tier: 6, level: 124, cls: 'elemental', family: 'Elemental', speed: 2400,

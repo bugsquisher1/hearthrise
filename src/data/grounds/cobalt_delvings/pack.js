@@ -94,7 +94,7 @@ export default definePack({
       name: 'Vein Creeper', icon: '🌿', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: pale roots and blue fungus grown round a mine prop, dragging it. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.449, band: 'common' }, { id: 'prop_root', everyHours: 1.11, ch: 0.18, band: 'uncommon' }],
+      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.449, band: 'common' }, { id: 'prop_root', everyHours: 1.67, ch: 0.12, band: 'uncommon' }],
       hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     gaffer_nibb: {
       name: 'Gaffer Nibb', icon: '🪓', tier: 6, level: 147, cls: 'humanoid', family: 'Humanoid', speed: 3000,

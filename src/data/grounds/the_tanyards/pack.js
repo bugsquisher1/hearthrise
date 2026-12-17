@@ -94,15 +94,15 @@ export default definePack({
       name: 'Yard Bull', icon: '🐂', tier: 6, level: 101, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a huge dun bull with a ring through its nose and a broken tether. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.41, ch: 0.3, band: 'common' }, { id: 'nose_ring', everyHours: 1.03, ch: 0.12, band: 'uncommon' },
-        { id: 'ember_platebody', everyHours: 4, ch: 0.0307, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.0307, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.0307, band: 'scarce' }],
+      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.41, ch: 0.3, band: 'common' }, { id: 'nose_ring', everyHours: 1.03, ch: 0.119, band: 'uncommon' },
+        { id: 'ember_platebody', everyHours: 4, ch: 0.0308, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.0308, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.0308, band: 'scarce' }],
       hp: 219, atk: 93, aim: 84, evasion: 54, def: 24, xp: 2191, gp: [32, 97], formula: true },
     mother_brannock: {
       name: 'Mother Brannock', icon: '🏹', tier: 6, level: 106, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the head of the tanyard, with a bow of horn and sinew. Her people rally to her. Kill her first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.74, ch: 0.5, band: 'common' }, { id: 'brannocks_tallow', everyHours: 3.08, ch: 0.12, band: 'uncommon' },
-        { id: 'brannocks_hornbow', everyHours: 80, ch: 0.00463, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.74, ch: 0.499, band: 'common' }, { id: 'brannocks_tallow', everyHours: 3.08, ch: 0.12, band: 'uncommon' },
+        { id: 'brannocks_hornbow', everyHours: 80, ch: 0.00462, band: 'rare' }],
       hp: 306, atk: 121, aim: 118, evasion: 65, def: 34, xp: 3264, gp: [45, 135], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

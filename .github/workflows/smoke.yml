@@ -7297,6 +7297,12 @@ jobs:
         run: |
           node tests/hunt-restock-race.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
+      # tests/market-race.mjs
+      - name: Market races - two buyers, a cancel, the sweep, a give, the day caps at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-race.mjs
+          node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
       # tests/tally-party-race.mjs
       - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
         if: ${{ !cancelled() }}

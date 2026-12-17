@@ -1163,6 +1163,8 @@
     "node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate": "pg17",
     "node tests/hunt-restock-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate": "pg17",
+    "node tests/market-race.mjs": "pg17",
+    "node tools/mutant-gate.mjs node tests/market-race.mjs --mutate": "pg17",
     "node tests/tally-party-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate": "pg17",
     "node tests/time-offer-race.mjs": "pg17",

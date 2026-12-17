@@ -717,6 +717,9 @@ const ALSO_LINTED = [
   /* A HUNT'S ENGINE FAULT IS COUNTED (lane/hunt-recovery, 2026-12-17; engine audit finding 1): link 28 of HR_GRANT_HYGIENE_CHAIN, the
      fault table and its engine report (hr_engine only): their revokes are linted here. */
   '1275-hunt-engine-fault.sql',
+  /* THE TICK'S ALARMS SEE HUNTS (lane/hunt-recovery, 2026-12-17; engine audit findings 3 and 4): the tick summary, harvest and watch
+     restated owner-only: their revokes are linted here. */
+  '1276-tick-alarms-see-hunts.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────

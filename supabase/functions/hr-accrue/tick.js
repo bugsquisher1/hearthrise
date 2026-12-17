@@ -1232,6 +1232,13 @@ export async function runTick(opts) {
       hunts[k] += 1;
       if (v.ended) hunts.ended += 1;
       if (v.reason) hunts.reasons[v.reason] = (hunts.reasons[v.reason] || 0) + 1;
+      /* THE REFUSALS ALONE, by reason (1276-tick-alarms-see-hunts.sql hr_tick_edge_summary's top reason): `reasons` also counts
+         the by-design `nothing` answers, which are not a refusal to page on. Present only on a body that refused one. */
+      if (k === 'refused') {
+        hunts.refusals = hunts.refusals || Object.create(null);
+        const r = String(v.reason || 'refused');
+        hunts.refusals[r] = (hunts.refusals[r] || 0) + 1;
+      }
     }
     /* What the body's engine runs measured: the operator's read of how near a body runs to the edge's CPU limit. */
     if (engine.runs) { hunts.engine_ms = Math.round(engine.spentMs); hunts.engine_max_ms = Math.round(engine.maxRunMs); }

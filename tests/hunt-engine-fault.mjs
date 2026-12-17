@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/hunt-engine-fault.mjs — A HUNT WHOSE ENGINE FAILS IS COUNTED, RESTARTED, THEN ENDED FROM ITS LAST SAVE, NEVER FROZEN
 // (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1 and 2; supabase/migrations/1275-hunt-engine-fault.sql,
-// hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted`, edge-faults.js).
+// hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted` / `hunts.refusals` (1276-tick-alarms-see-hunts.sql), edge-faults.js).
 //
 //   node tests/hunt-engine-fault.mjs            the guard
 //   node tests/hunt-engine-fault.mjs --mutate   every planted defect must go RED (edge text and the report's SQL)
@@ -20,7 +20,8 @@
 //
 //   CHARGE  ★ a PARTY OF FOUR whose engine throws, in one tick body beside a solo neighbour: its first selector runs the degrade
 //             ladder (1 + 3 runs), every run CHARGED to the body's budget (finding 2), then answers ONE refusal; the other three
-//             are `nothing` instance_faulted (not run again); the neighbour settles; the report counted the instance once (n 1)
+//             are `nothing` instance_faulted (not run again); the neighbour settles; hunts.refusals names the error (the tick's
+//             alarm reads it); the report counted the instance once (n 1)
 //   HALVE   ★ an engine that throws only past 40 s of window: the ladder halves the 2-min window to 30 s and it COMMITS (the
 //             part before the fault lands, a foreseen death among it); nothing is counted
 //   NEVER   ★ BROWSER CLOSED, a party of four, a throw that never clears: 20 counts in under 15 min do nothing; past 15 min the
@@ -105,6 +106,7 @@ const ARMS = {
       if (r.engine_ms !== (runs + 1) * 100 || r.engine_max_ms !== 100) {
         problems.push(`the body charged engine_ms ${r.engine_ms} (max ${r.engine_max_ms}); want ${(runs + 1) * 100}: the party's ${runs} throwing runs and the neighbour's one, each 100 ms`);
       }
+      if (!r.refusals || r.refusals['error:' + FAULT_MSG] !== 1 || Object.keys(r.refusals).length !== 1) problems.push(`hunts.refusals is ${JSON.stringify(r.refusals)}; want { "error:${FAULT_MSG}": 1 } (the skipped members and the neighbour are no refusal)`);
       const f = await faultRow(db, h.inst);
       if (!f || f.n !== 1 || f.code !== 'throw') problems.push(`the party's fault row is ${JSON.stringify(f)}; want n 1, code throw (the tick door reported it)`);
       if (await faultRow(db, nb.inst)) problems.push('the neighbour, which settled, has a fault row');
@@ -322,6 +324,7 @@ const MUTANTS = [
   { arm: 'CHARGE', name: 'a throwing engine run is not charged to the budget (finding 2)', file: HS, from: '      budget.spentMs += ms;\n', to: '' },
   { arm: 'CHARGE', name: 'a faulted party\'s other members run again in the same body', file: TK,
     from: '      if (Array.isArray(v.faultCovers)) for (const c of v.faultCovers) faulted.add(c);\n', to: '' },
+  { arm: 'CHARGE', name: 'the tick answer carries no refusals by reason (the alarm reads hunts.refusals)', file: TK, from: "      if (k === 'refused') {", to: '      if (false) {' },
   { arm: 'NEVER', name: 'THE BUG: a failed settle is never reported (the hunt freezes)', file: HS, from: '  if (!v || !v.fault) return v;\n', to: '  return v;\n' },
   { arm: 'HALVE', name: 'a throw is answered at once, never laddered (the part before the fault is lost)', file: HS,
     from: "      if (shorter('engine_fault', null) || budgetSpent(budget)) throw thrown;", to: '      throw thrown;' },

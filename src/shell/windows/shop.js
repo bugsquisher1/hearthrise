@@ -48,7 +48,7 @@ import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds,
 import { spareOf as spareGear } from '../loot-for.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
-import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
+import { runIntent, offerNeedWords, storeWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
 import { gearLockWhy, rowNeed, withNeed } from '../gear-gate.js';
@@ -97,8 +97,8 @@ export function buyFacts(o, n, purse) {
     town good what the store's day still pays for (sellPlan): a bigger stack's press says how many, so its price adds up. */
 export function sellFacts(r, locked, shop) {
   if (locked) return { words: 'Locked', off: true, why: null };
-  const one = sellPlan([r], [r.id], saleTerms(null, shop)), take = one.lines.length ? one.lines[0].qty : 0;
-  if (!take) return { words: t('shop.store_spent'), off: true, why: t('shop.store_spent') };
+  const one = sellPlan([r], [r.id], saleTerms(null, shop)), take = one.lines.length ? one.lines[0].qty : 0, day = storeWords(shop && shop.store);
+  if (!take) return { words: day, off: true, why: day };
   return { words: 'Sell ' + (take < r.qty ? whole(take) + ' ' : '') + 'for ' + gold(one.total), off: false, why: null };
 }
 /* A piece of gear is bought one or two at a time (two rings); tools by the stack. */
@@ -315,7 +315,7 @@ function patchSell(root, st, ctx) {
   } else if (sc.confirm && !sc.confirm.piece) {
     const p = sc.confirm;
     text(cf.querySelector('.hw-confirm-q'), p.lines.length === 1 ? 'Sell ' + itemName(p.lines[0].item) + ' ×' + whole(p.lines[0].qty) + '?' : 'Sell ' + p.lines.length + ' stacks?');
-    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : '', p.short.length ? t('shop.store_spent') : ''].filter(Boolean).join(' '));
+    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : '', p.short.length ? storeWords(st.shop && st.shop.store) : ''].filter(Boolean).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, 'Sell for ' + gold(p.total));
     prop(yes, 'disabled', sc.pending);

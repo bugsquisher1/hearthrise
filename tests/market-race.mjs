@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/market-race.mjs — THE WEIGHHOUSE PRESSED BY TWO AT ONCE, ON REAL BACKENDS: THE RACES PGLITE CAN'T RUN
+// tests/market-race.mjs — THE WEIGHHOUSE AND THE STORE'S DAY PRESSED BY TWO AT ONCE, ON REAL BACKENDS: THE RACES PGLITE CAN'T RUN
 //   (Security S-124, lane/sec-market-1217, 2026-12-17; S-118 C-5: until this file the market's concurrency was read, never run).
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/market-race.mjs [--mutate] [--only=R1,R6]
@@ -20,11 +20,17 @@
 //   R8   two heroes of one seller list at once at its open-listings cap: one lands, the other is refused whole
 //   R9   one key pressed twice at once: one sale, whatever the second is told, and the key asked again reads the first decision
 //   R10  two accounts buy from each other at once: both land, no deadlock. R11 the seller's hero held by a long settle stalls no buyer
+// THE STORE'S DAY FOR TOWN GOODS (1288-store-day-budget.sql, N-17), the edge's own sale (vendor-sell.js) as `hr_engine`:
+//   R12  two heroes of one account each sell the whole day at once: one lands, the other is refused whole and told nothing is left
+//   R13  the gate alone: two sales journalled at once by writers that hold no purse. One lands
+//   R14  one hero's sale lands while another's Dispatch loot waits with the whole day planned: the goods stay, and it is told what is left
 // THE ACCIDENTAL SERIALIZER. Every market press of an account upserts its 'market' rate bucket and holds that row to commit, so two heroes of
 //   one account already queue there. The contract is the purse locks (R7) and the account's Storage lock (R8): their controls take the
-//   bucket out and must stay green, and the mutants take it out with the lock they remove.
+//   bucket out and must stay green, and the mutants take it out with the lock they remove. A sale queues the same way on 'apply' (R12).
 // mutant-anchors: supabase/migrations/1271-market-pieces.sql supabase/migrations/1267-piece-give.sql supabase/migrations/1092-market-reserved.sql supabase/migrations/1123-market-key-first.sql
-// ci-step: pg17 | Market races - two buyers, a cancel, the sweep, a give, the day caps at once (PostgreSQL 17)
+// mutant-anchors: supabase/migrations/1079-one-town-work-cut.sql supabase/migrations/1288-store-day-budget.sql
+// mutant-lists: CONTROLS
+// ci-step: pg17 | Market and store races - two buyers, a cancel, the sweep, a give, the day caps and the store's day at once (PostgreSQL 17)
 // ci-run: node tests/market-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
 // Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster.
@@ -32,6 +38,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bootPg, attachPg } from '../tools/pg-replay.mjs';
 import { fixture, UID } from './market-pieces-db.mjs';
+import { runVendorSellMany } from '../supabase/functions/hr-accrue/vendor-sell.js';
 
 const MUTATE = process.argv.includes('--mutate');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
@@ -41,39 +48,55 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (x) => JSON.stringify(x, (k, v) => (typeof v === 'bigint' ? String(v) : v));
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 
-/* ── THE PLANTS: [function, [[find, replacement], ...]] on the live bodies, every anchor found exactly once ── */
+/* ── THE PLANTS: { fn, edits: [[find, replacement], ...] } on the live bodies, every anchor found exactly once ── */
 const PIECE_BUY = 'public.hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)';
 const PIECE_LIST = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)';
 const STACK_BUY = 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)';
 const BUCKET = ["if not public.hr_rate_ok(v_uid, 'market', c_rate, interval '1 minute') then", 'if false then'];
-const PURSES = '    perform public.hr_purse_lock(least(v_uid, v_row.user_id));\n    perform public.hr_purse_lock(greatest(v_uid, v_row.user_id));\n';
-const AFTER_CAPS = '    v_bpurse := public.hr_purse_move(v_uid, -v_gross, 0);\n';
-const STORAGE_LOCK = "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));\n";
-const CONTROLS = {
-  purses_alone_hold_the_spend_cap: { race: 'R7', why: 'with no rate bucket in the way, the purse locks alone hold a buyer to its day', plant: [PIECE_BUY, [BUCKET]] },
-  storage_lock_alone_holds_the_list_cap: { race: 'R8', why: 'with no rate bucket in the way, the account\'s Storage lock alone holds its open listings', plant: [PIECE_LIST, [BUCKET]] },
+const APPLY = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
+const STORE_GATE = 'public.hr_ledger_store_budget()';
+const APPLY_BUCKET = ["if not public.hr_rate_ok(v_uid, 'apply', 240, interval '1 minute') then", 'if false then'];
+/* (a table: tests/mutant-anchors.mjs reads no one-line constant with a semicolon in it) */
+const SQL = {
+  purses: '    perform public.hr_purse_lock(least(v_uid, v_row.user_id));\n    perform public.hr_purse_lock(greatest(v_uid, v_row.user_id));\n',
+  after_caps: '    v_bpurse := public.hr_purse_move(v_uid, -v_gross, 0);\n',
+  storage_lock: "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));\n",
+  sale_pays: 'v_new_gold := public.hr_purse_move(v_uid, v_n);',
+  gate_lock: '  perform public.hr_purse_lock(new.user_id);\n',
+  gate_read: '  v_used := public.hr_store_budget_used(new.user_id);\n',
 };
+const CONTROLS = {
+  purses_alone_hold_the_spend_cap: { race: 'R7', why: 'with no rate bucket in the way, the purse locks alone hold a buyer to its day', plant: [{ fn: PIECE_BUY, edits: [BUCKET] }] },
+  storage_lock_alone_holds_the_list_cap: { race: 'R8', why: 'with no rate bucket in the way, the account\'s Storage lock alone holds its open listings', plant: [{ fn: PIECE_LIST, edits: [BUCKET] }] },
+  purse_alone_holds_the_store_day: { race: 'R12', why: 'with no rate bucket in the way, the purse alone holds two heroes to one day of the store', plant: [{ fn: APPLY, edits: [APPLY_BUCKET] }] },
+};
+/* the day read as the sale begins, before the purse it waits on: what the gate then judges by */
+const DAY_READ_FIRST = [{ fn: APPLY, edits: [APPLY_BUCKET, [SQL.sale_pays, "perform set_config('hr.race_day', public.hr_store_budget_used(v_uid)::text, true); " + SQL.sale_pays]] },
+  { fn: STORE_GATE, edits: [[SQL.gate_read, "  v_used := current_setting('hr.race_day')::bigint;\n"]] }];
 const MUTANTS = {
   stack_listing_unlocked: { race: 'R2', why: 'the stack\'s listing read without its row lock: both buyers take the whole stack',
-    plant: [STACK_BUY, [['select * into v_row from public.market_listings where id = p_listing_id for update;', 'select * into v_row from public.market_listings where id = p_listing_id;']]] },
+    plant: [{ fn: STACK_BUY, edits: [['select * into v_row from public.market_listings where id = p_listing_id for update;', 'select * into v_row from public.market_listings where id = p_listing_id;']] }] },
   proceeds_read_before_purses: { race: 'R6', why: 'the day caps read before the purses are locked: two buyers pass the seller\'s cap together',
-    plant: [PIECE_BUY, [[PURSES, ''], [AFTER_CAPS, PURSES + AFTER_CAPS]]] },
+    plant: [{ fn: PIECE_BUY, edits: [[SQL.purses, ''], [SQL.after_caps, SQL.purses + SQL.after_caps]] }] },
   spend_read_before_purses: { race: 'R7', why: 'the same with no bucket in the way: one buyer\'s two heroes pass its spend cap together',
-    plant: [PIECE_BUY, [BUCKET, [PURSES, ''], [AFTER_CAPS, PURSES + AFTER_CAPS]]] },
+    plant: [{ fn: PIECE_BUY, edits: [BUCKET, [SQL.purses, ''], [SQL.after_caps, SQL.purses + SQL.after_caps]] }] },
   list_without_storage_lock: { race: 'R8', why: 'no bucket and no Storage lock: both heroes count the open listings before either lands',
-    plant: [PIECE_LIST, [BUCKET, [STORAGE_LOCK, '']]] },
+    plant: [{ fn: PIECE_LIST, edits: [BUCKET, [SQL.storage_lock, '']] }] },
   give_piece_unlocked: { race: 'R5lg', why: 'the give reads the piece without its row lock: a piece is given away after it was listed',
-    plant: ['public.hr_piece_give(integer,uuid,uuid,integer,uuid)', [['where id = p_piece and user_id = v_uid for update;', 'where id = p_piece and user_id = v_uid;']]] },
+    plant: [{ fn: 'public.hr_piece_give(integer,uuid,uuid,integer,uuid)', edits: [['where id = p_piece and user_id = v_uid for update;', 'where id = p_piece and user_id = v_uid;']] }] },
   own_purse_first: { race: 'R10', why: 'each buyer locks its own purse first: two accounts buying from each other wait in a ring',
-    plant: [PIECE_BUY, [[PURSES, '    perform public.hr_purse_lock(v_uid);\n    perform public.hr_purse_lock(v_row.user_id);\n']]] },
+    plant: [{ fn: PIECE_BUY, edits: [[SQL.purses, '    perform public.hr_purse_lock(v_uid);\n    perform public.hr_purse_lock(v_row.user_id);\n']] }] },
   sweep_waits: { race: 'R4', why: 'the sweep waits on a listing a buy holds instead of passing it over',
-    plant: ['public.hr_market_expire(integer,uuid)', [['select * into v_prow from public.market_piece_listings where id = v_c.id for update skip locked;', 'select * into v_prow from public.market_piece_listings where id = v_c.id for update;']]] },
+    plant: [{ fn: 'public.hr_market_expire(integer,uuid)', edits: [['select * into v_prow from public.market_piece_listings where id = v_c.id for update skip locked;', 'select * into v_prow from public.market_piece_listings where id = v_c.id for update;']] }] },
+  store_day_read_before_the_purse: { race: 'R12', why: 'the day read before the purse is held: two heroes of one account both sell the whole day', plant: DAY_READ_FIRST },
+  gate_reads_the_day_before_its_lock: { race: 'R13', why: 'the gate reads the day, then takes its own lock: both rows pass on the same day',
+    plant: [{ fn: STORE_GATE, edits: [[SQL.gate_lock, ''], [SQL.gate_read, SQL.gate_read + SQL.gate_lock]] }] },
+  dispatch_judged_by_the_day_it_planned: { race: 'R14', why: 'the same at Dispatch loot: it sells the whole day it planned on top of the other hero\'s sale', plant: DAY_READ_FIRST },
 };
 
 async function world(m) {
   const { db, name } = await bootPg({ log: (s) => console.log(s) });
-  if (m) {
-    const [fn, edits] = m.plant;
+  for (const { fn, edits } of m ? m.plant : []) {
     let body = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [fn])).rows[0].d).split(String.fromCharCode(13)).join('');
     for (const [find, repl] of edits) {
       if (body.split(find).length !== 2) throw harness('mutant anchor not found once in ' + fn + ': ' + find.slice(0, 90));
@@ -97,14 +120,15 @@ async function world(m) {
 }
 
 /* One press in its own transaction, in the role it arrives in: uid null = the edge's hr_engine, its subject an argument. */
-async function press(c, uid, sql, params) {
+const press = async (c, uid, sql, params) => Object.values((await inTx(c, uid, sql, params))[0])[0];
+async function inTx(c, uid, sql, params) {
   await c.exec('begin');
   try {
     if (uid) await c.query("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)", [uid, JSON.stringify({ sub: uid, role: 'authenticated' })]);
     await c.exec('set local role ' + (uid ? 'authenticated' : 'hr_engine'));
-    const r = Object.values((await c.query(sql, params)).rows[0])[0];
+    const { rows } = await c.query(sql, params);
     await c.exec('commit');
-    return r;
+    return rows;
   } catch (e) { await c.exec('rollback').catch(() => {}); throw e; }
 }
 const list = (c, u, slot, piece, ask, key = idem()) => press(c, null, 'select public.hr_market_piece_list($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint)', [u, slot, key, piece, String(ask)]);
@@ -114,6 +138,8 @@ const stackBuy = (c, u, listing, qty, max) => press(c, null, "select public.hr_m
 const give = (c, piece) => press(c, S, 'select public.hr_piece_give(1, $1::uuid, $2::uuid, 0, $3::uuid)', [piece, D, idem()]);
 const sell = (c, piece, gold) => press(c, S, 'select public.hr_piece_sell(1, $1::uuid, $2::bigint, $3::uuid)', [piece, String(gold), idem()]);
 const wear = (c, piece) => press(c, S, "select public.hr_piece_wear(1, $1::uuid, 'body', $2::uuid)", [piece, idem()]);
+/* a sale to the store as the edge makes it: its own statements, a transaction each */
+const toStore = async (c, slot, lines) => (await runVendorSellMany({ exec: (text, params) => inTx(c, null, text, params), user: S, slot, intentId: idem(), lines })).body;
 const said = (r) => (r && r.threw ? 'threw ' + r.threw : r && r.ok === true ? 'ok' + (r.replayed ? ' replayed' : '') : r && r.error);
 
 async function listed(w, u, piece, slot = 0) {
@@ -182,6 +208,21 @@ function judge(out, what, got, open, want, b0, b1, gold, after = {}) {
   for (const [k, v] of Object.entries(after)) if (js(b1[k]) !== js(v)) out.push(what + ': ' + k + ' reads ' + js(b1[k]) + ', wanted ' + js(v));
   return out;
 }
+
+/* THE STORE'S DAY in both of S's bags: lines of two goods a town job makes, worth exactly what the store pays for them in a day */
+async function storeDay(w) {
+  const limit = Number(await w.one('select public.hr_store_budget_of($1::uuid)', [S]));
+  const goods = (await w.db.query('select distinct r.face as item, v.unit::int as unit from public.hr_trade_recipes r join public.hr_hunt_vendor_value v on v.item_id = r.face where v.unit > 0 order by 2 desc, 1')).rows;
+  const dear = goods.find((g) => /_bar$/.test(g.item)), one = goods.find((g) => g.unit === 1);
+  if (!dear || !one || !(limit > 1000 && limit % dear.unit && limit / dear.unit < 1000)) throw harness('no two lines make a day of ' + limit + ' from ' + js([dear, one]));
+  for (const slot of [0, 1]) for (const g of [dear, one]) await carry(w, slot, g.item, 1000);
+  return { limit, one: one.item, lines: [{ item: dear.item, qty: Math.floor(limit / dear.unit) }, { item: one.item, qty: limit % dear.unit }] };
+}
+const carry = (w, slot, item, qty) => w.db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, $4)
+  on conflict (user_id, slot, item_id) do update set qty = excluded.qty`, [S, slot, item, qty]);
+const carried = (w, slot, items) => w.one('select jsonb_agg(qty order by item_id) from public.player_inventory where user_id = $1 and slot = $2 and item_id = any($3::text[])', [S, slot, items]);
+/* what the journal says S sold the store, and how much of it counts against the day */
+const sold = (w) => w.one("select jsonb_build_array(count(*), sum(gold), sum((meta ->> 'town_gold')::bigint)) from public.player_ledger where user_id = $1 and intent like 'vendor\\_sell%'", [S]);
 
 /* R5's two pulls on one piece: the list by hero 0, the other verb by hero 1 of the same account, in the order named. */
 const PULLS = {
@@ -294,8 +335,40 @@ const RACES = {
     if (open) out.push('R11: the buy waited on the seller\'s hero');
     return out;
   },
+  R12: async (w) => {
+    const { limit, lines } = await storeDay(w); const items = lines.map((l) => l.item); const b0 = await books(w); const bag = await carried(w, 1, items);
+    const { r, open } = await race(w, [[PURSE, [S]]], [[w.X, (c) => toStore(c, 0, lines)], [w.Y, (c) => toStore(c, 1, lines)]]);
+    const out = judge([], 'R12', r, open, ['ok', 'store_budget'], b0, await books(w), { S: limit });
+    if (js(await sold(w)) !== js([1, limit, limit])) out.push('R12: the journal holds ' + js(await sold(w)) + ', wanted one sale of ' + limit);
+    if (!r[1].detail || r[1].detail.left !== 0 || js(await carried(w, 1, items)) !== js(bag)) out.push('R12: the refused hero was told ' + js(r[1].detail) + ' and holds ' + js(await carried(w, 1, items)) + ' of ' + js(bag));
+    return out;
+  },
+  R13: async (w) => {
+    const limit = Number(await w.one('select public.hr_store_budget_of($1::uuid)', [S]));
+    const row = (slot) => (c) => press2(c, `insert into public.player_ledger (user_id, slot, kind, intent, gold, meta)
+      values ('${S}', ${slot}, 'shop', 'vendor_sell_many:1:race', ${limit}, '{"lines": {}}') returning '{"ok": true}'::jsonb`);
+    const { r, open } = await race(w, [[PURSE, [S]]], [[w.X, row(0)], [w.Y, row(1)]]);
+    const out = judge([], 'R13', r, open, ['ok', 'threw store_budget'], {}, {}, null);
+    if (js(await sold(w)) !== js([1, limit, limit])) out.push('R13: the journal holds ' + js(await sold(w)) + ', wanted one sale of ' + limit);
+    return out;
+  },
+  R14: async (w) => {
+    const { limit, one, lines } = await storeDay(w); const items = lines.map((l) => l.item); const part = 700;
+    await carry(w, 1, 'rat_tail', 3);
+    for (const [item, rule] of [...items.map((i) => [i, 'sell']), ['rat_tail', 'deposit']]) {
+      const p = await press(w.X, S, 'select public.hr_loot_rule_set(1, $1, $2, $3::uuid)', [item, rule, idem()]);
+      if (!p || p.ok !== true) throw harness('the plan for ' + item + ' answered ' + js(p));
+    }
+    const b0 = await books(w); const bag = await carried(w, 1, items);
+    const { r, open } = await race(w, [[PURSE, [S]]], [[w.X, (c) => toStore(c, 0, [{ item: one, qty: part }])], [w.Y, (c) => press(c, S, 'select public.hr_loot_dispatch(1, $1::uuid)', [idem()])]]);
+    const out = judge([], 'R14', r, open, ['ok', 'ok'], b0, await books(w), { S: part }); const d = r[1];
+    const told = d.ok === true ? [d.stored.stacks, d.sold.stacks, d.sell_refused, d.store_left] : d;
+    if (js(told) !== js([1, 0, 'store_budget', limit - part])) out.push('R14: Dispatch answered ' + js(told) + ', wanted ' + js([1, 0, 'store_budget', limit - part]));
+    if (js(await carried(w, 1, items)) !== js(bag)) out.push('R14: the refused goods read ' + js(await carried(w, 1, items)) + ' of ' + js(bag));
+    return out;
+  },
 };
-/* the sweep runs as the cron's own role (the owner), in its own transaction */
+/* as the owner, in its own transaction: the cron's sweep, a journal row written bare */
 async function press2(c, sql) {
   await c.exec('begin');
   try { const r = Object.values((await c.query(sql)).rows[0])[0]; await c.exec('commit'); return r; } catch (e) { await c.exec('rollback').catch(() => {}); throw e; }

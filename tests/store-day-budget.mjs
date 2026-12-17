@@ -10,7 +10,7 @@
 // ci-run: node tests/store-day-budget.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate
 //
-// mutant-anchors: src/shell/bag-model.js src/shell/back-in-town.js src/shell/intent-words.js
+// mutant-anchors: src/shell/bag-model.js src/shell/back-in-town.js src/shell/intent-words.js src/shell/loot-dispatch.js src/session/refusal.js
 //   (the client mutants plant into a temp copy of src and the edge, tests/_pure-guard.mjs planted; every SQL mutant is planted in the live
 //   function read from the replayed chain, pg_get_functiondef, and put back after its arm)
 // mutant-writes-tree: no — the client mutants go to a temp copy, the SQL ones to the booted replay
@@ -26,17 +26,20 @@
 //   SD-SECTION   the shop section states the day while the bag holds a town good and after the account sold one, and nothing otherwise
 //   SD-CLIENT    the client's own plan (item-sections.js shopOf, bag-model.js sellPlan) of a bag worth more than the day sells in one press up to it
 //                and is never refused; the end card's Sell says to the gold what its press pays (back-in-town.js townSteps, company-chores.js sellOut)
-//                over several sales; a plan another hero's sale outran is asked again (saleMoved), and the refusal it would meet says what is left
+//                over several sales, and the day's line beside it; a plan another hero's sale outran is asked again (saleMoved), and the refusal it
+//                would meet says what is left
 //   SD-DISPATCH  A REAL HUNT on a ground that drops town goods, its meals a town good too, the day all but spent: Dispatch sells exactly the units the
 //                hunt landed, and of the rest (ore held before it, meals carried out and home) only what the day has left; pressed again it sells none
+//   SD-TOLD      the line under Dispatch loot (the real client around the real verb) names the gold the store still pays: a dear stack it would not
+//                take with some left, the day spent, and another hero's sale landing between Dispatch's read of the day and its sale, beside a
+//                stored stack and alone
 //   SD-ROADS     nothing else moves a good into a hunt's loot or pays the store's price: the live bodies that write the tally's loot and its
 //                dispatched, that open a hunt's journal scope and that read the store's bid are the named ones, and the hourly fold keeps every sale
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
-// TRUE CONCURRENCY: PGlite is one backend. Two heroes selling the whole day at the same instant are judged one after the other because hr_apply moves
-// the gold first (hr_purse_move: the account's wallet row, locked and held to commit) and journals the sale after it, and the gate reads the day in a
-// later statement than its own hr_purse_lock, so the second reads the first's row. That is read in the bodies, not raced here.
+// TRUE CONCURRENCY: PGlite is one backend, so two heroes selling the day at the same instant are raced on a real PostgreSQL 17 instead
+// (tests/market-race.mjs R12 to R14, in GitHub's pg17 job). Here a sale that lands in between is planted inside the one press (SD-TOLD).
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -121,6 +124,21 @@ async function spend(cx, uid, slot, gold) {
   const r = await sellMany(cx, uid, slot, lines);
   if (r.ok !== true) throw new Error('harness: the day would not sell: ' + told(r));
   await put(cx.db, uid, slot, Object.fromEntries(lines.map((l) => [l.item, had[l.item] || 0]).filter(([, n]) => n > 0)));
+}
+/* Dispatch loot as its button sends it (the real client, the real verb): the server's answer, and the line the window then shows. */
+async function dispatch(cx, uid) {
+  const { runDispatch } = await mod(cx.base, 'src/shell/loot-dispatch.js'), sc = { pending: false, msg: '' };
+  let body = null;
+  await fresh(cx.db, uid);
+  const rpc = async (name, a) => ({ ok: true, status: 200, body: (body = await tryIt(cx.db, () => asAuth(cx.db, uid, 'select public.' + name + '($1, $2::uuid)', [a.p_slot, a.p_idem]))) });
+  await runDispatch({ server: { rpc } }, { slot: 0, status: 'open', load: async () => {}, read: () => undefined }, sc, () => {});
+  return { ...body, said: sc.msg };
+}
+async function planAs(db, uid, rules) {
+  for (const [i, rule] of Object.entries(rules)) {
+    const r = await asAuth(db, uid, 'select public.hr_loot_rule_set(0, $1, $2, $3::uuid)', [i, rule, idem()]);
+    if (!r || r.ok !== true) throw new Error('harness: no ' + rule + ' plan for ' + i + ': ' + JSON.stringify(r));
+  }
 }
 /* A hero as the client's readers see it. */
 const reader = (env) => ({ slot: env.state ? env.state.slot : 0, read: (k) => env[k], serverNow: () => Date.parse(env.now) });
@@ -239,6 +257,7 @@ const ARMS = {
     const sellAll = { locked: new Set(), loot: Object.fromEntries(ids.map((id) => [id, 'sell'])) };
     const step = async () => { const w = await view(); return BT.townSteps({ bag: w.items, rules: sellAll, bids: w.shop.bids, store: w.shop.store }).steps.find((s) => s.id === 'sell') || null; };
     const s0 = await step();
+    if (!s0.words.endsWith(' · Town goods limit: ' + limit.toLocaleString('en-US') + ' gp left today')) p.push(`the end card's Sell leaves town goods in the bag and reads ${JSON.stringify(s0.words)}`);
     let presses = 0, lines = s0.lines;
     const r = await CC.sellOut(async (ls) => { presses++; const a = await sellMany(cx, A, 0, ls); const s = await step(); lines = s ? s.lines : []; return a.ok === true ? { ok: true, paid: a.receipt.gold } : { ok: false, error: a.error }; }, () => lines, s0.lines);
     if (!r.ok || r.paid !== s0.gold || s0.storeGold !== await usedOf(db, A) || presses !== 3) p.push(`the end card says ${s0.gold} gold (${s0.storeGold} of the day), its press paid ${r.paid} in ${presses} sale(s)${r.ok ? '' : ', then ' + r.error}`);
@@ -247,7 +266,7 @@ const ARMS = {
     const asWords = (status, body) => IW.refusalText(RF.refusalOf({ ok: false, status, body }), null);
     const left = asWords(409, { ok: false, verb: 'vendor_sell_many', error: 'store_budget', stage: 'apply', detail: { ok: false, error: 'store_budget', limit, used: limit - 700, left: 700, add: 900 } });
     const none = asWords(409, { ok: false, verb: 'vendor_sell_many', error: 'store_budget', stage: 'apply', detail: { ok: false, error: 'store_budget', limit, used: limit, left: 0, add: 900 } });
-    if (!/\b700\b/.test(left) || !/no more today/.test(none) || left === none) p.push(`the refusals read ${JSON.stringify([left, none])}`);
+    if (left !== 'Town goods limit: 700 gp left today' || none !== 'Town goods limit reached today') p.push(`the refusals read ${JSON.stringify([left, none])}`);
     return p;
   },
 
@@ -257,10 +276,7 @@ const ARMS = {
     const h = await H.hunter(db, M, { level: 45, gold: 0, minutesAgo: 25, realGround: true, hunt: 'coppercap_warrens', inv: { [MEAL]: 60, ...HELD }, bag: [{ item: MEAL, qty: 50 }],
       beforeEnter: async () => {
         await fresh(db, A);
-        for (const i of planned) {
-          const r = await asAuth(db, A, "select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [i, idem()]);
-          if (!r || r.ok !== true) throw new Error('harness: no Sell plan for ' + i + ': ' + JSON.stringify(r));
-        }
+        await planAs(db, A, Object.fromEntries(planned.map((i) => [i, 'sell'])));
         limit = await limitOf(db, A);
         await spend(cx, A, 0, limit - 3);   // three gold of the day are left
       } });
@@ -284,15 +300,50 @@ const ARMS = {
     }
     const landed = planned.reduce((n, i) => n + Math.min(home[i] || 0, Math.floor(loot[i] || 0)), 0);
     if (!(landed > 0) || (home[MEAL] || 0) < 10 || loot[MEAL] || left === 3) return [`harness: the hunt landed ${JSON.stringify(loot)} and came home with ${JSON.stringify(home)}`];
-    const press = async () => { await fresh(db, A); return tryIt(db, () => asAuth(db, A, 'select public.hr_loot_dispatch(0, $1::uuid)', [idem()])); };
-    const g0 = await purse(db, A), u0 = await usedOf(db, A), r = await press();
+    const g0 = await purse(db, A), u0 = await usedOf(db, A), r = await dispatch(cx, A);
     const canon = (o) => JSON.stringify(Object.entries(o || {}).map(([k, n]) => [k, Number(n)]).sort());
-    if (!r || r.ok !== true || canon(r.sold.items) !== canon(want) || await purse(db, A) !== g0 + gold || r.kept.store !== cut.length) {
-      p.push(`Dispatch with 3 gold of the day left sold ${r && r.sold ? canon(r.sold.items) : JSON.stringify(r)} for ${await purse(db, A) - g0}, want ${canon(want)} for ${gold} (the hunt landed ${canon(loot)}, the bag held ${canon(home)})`);
+    if (!r || r.ok !== true || canon(r.sold.items) !== canon(want) || await purse(db, A) !== g0 + gold || r.kept.store !== cut.length || r.store_left !== left) {
+      p.push(`Dispatch with 3 gold of the day left sold ${r && r.sold ? canon(r.sold.items) : JSON.stringify(r)} for ${await purse(db, A) - g0}, want ${canon(want)} for ${gold} (the hunt landed ${canon(loot)}, the bag held ${canon(home)}), and says ${r && r.store_left} is left of ${left}`);
     }
     if (await usedOf(db, A) !== u0 + 3 - left) p.push(`the press took ${await usedOf(db, A) - u0} of the day, want ${3 - left} (a hunt's own loot is outside it)`);
-    const b1 = canon(await bag(db, A, 0)), again = await press();
+    const b1 = canon(await bag(db, A, 0)), again = await dispatch(cx, A);
     if (!again || again.error !== 'store_budget' || again.left !== left || canon(await bag(db, A, 0)) !== b1) p.push(`pressed again it answered ${JSON.stringify(again).slice(0, 300)}`);
+    return p;
+  },
+
+  'SD-TOLD': async (cx) => {
+    const p = [], { db, M } = cx, g = await probeGoods(db), second = [g.one.id, g.dear.id].sort()[1];
+    await H.character(db, M, A, { inv: { [g.dear.id]: 1, [g.junk.id]: 4 }, gold: 0 });
+    await secondHero(db, A, {});
+    await planAs(db, A, { [g.one.id]: 'sell', [g.dear.id]: 'sell', [g.junk.id]: 'deposit' });
+    const limit = await limitOf(db, A), short = g.dear.unit - 1;
+    /* one press, undone after it: what the server answered, the line the window shows, and the goods and the gold where they were */
+    const tell = async (when, want) => {
+      await db.query('savepoint sd_told');
+      const b0 = await bag(db, A, 0), g0 = await purse(db, A), r = await dispatch(cx, A), b1 = await bag(db, A, 0), ok = r.ok === true;
+      const still = [g.one.id, g.dear.id].every((i) => b0[i] === b1[i]) && await purse(db, A) === g0;
+      const got = [ok ? r.stored.stacks : 0, ok ? r.sell_refused : r.error, ok ? r.store_left : r.left, r.said];
+      if (!still || JSON.stringify(got) !== JSON.stringify(want)) p.push(`${when} Dispatch answered ${JSON.stringify(got)}${still ? '' : ', and the goods or the gold moved'}, want ${JSON.stringify(want)}`);
+      await db.query('rollback to savepoint sd_told');
+    };
+    /* THE SALE IN BETWEEN: Dispatch reads the day at its first town good and each good's hunt loot before it, so a sale planted in the second one's loot
+       read lands after the day was read and before the press sells: 900 gold planned on a whole day, 700 of it left when they sell */
+    await db.query('savepoint sd_between');
+    await put(db, A, 0, { [g.one.id]: 900 });
+    await db.exec(`create or replace function public.hr_hunt_loot_unsold(p_user uuid, p_slot int, p_item text) returns bigint language plpgsql volatile security definer set search_path = public, pg_catalog as $between$
+      begin
+        if p_item = '${second}' then insert into public.player_ledger (user_id, slot, kind, intent, gold, meta) values (p_user, 1, 'shop', 'vendor_sell_many:1:between', ${limit - 700}, '{"lines": {}}'); end if;
+        return 0;
+      end $between$`);
+    await tell('with another hero\'s sale in between, a stack stored,', [1, 'store_budget', 700, 'Stored 1 stack. Nothing sold. Town goods limit: 700 gp left today.']);
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [A, g.junk.id]);
+    await tell('with another hero\'s sale in between, nothing stored,', [0, 'store_budget', 700, 'Town goods limit: 700 gp left today']);
+    await db.query('rollback to savepoint sd_between');
+    /* a bar dearer than what is left, then the day spent */
+    await spend(cx, A, 1, limit - short);
+    await tell('with less left than a bar costs', [1, null, short, `Stored 1 stack. Town goods limit: ${short} gp left today.`]);
+    await spend(cx, A, 1, short);
+    await tell('with the day spent', [1, null, 0, 'Stored 1 stack. Town goods limit reached today.']);
     return p;
   },
 
@@ -331,6 +382,8 @@ const SQL_MUTANTS = [
   { arm: 'SD-DISPATCH', name: 'a hunt\'s own loot counts against the day', fn: DISPATCH, find: 'v_own := least(v_q, public.hr_hunt_loot_unsold(v_uid, p_slot, v_row.item_id));', repl: 'v_own := 0;' },
   { arm: 'SD-DISPATCH', name: 'loot Dispatch sold is loot again', fn: DISPATCH, find: 'perform public.hr_hunt_loot_book(v_uid, p_slot, v_hunted);', repl: 'null;' },
   { arm: 'SD-DISPATCH', name: 'the stacks the day cut are not said', fn: DISPATCH, find: 'if v_cut then v_short := v_short + 1; elsif', repl: 'if v_cut then null; elsif' },
+  { arm: 'SD-TOLD', name: 'Dispatch never sends what is left', fn: DISPATCH, find: "'store_left', case when v_short > 0 or v_refused = 'store_budget'", repl: "'store_left', case when false" },
+  { arm: 'SD-TOLD', name: 'what is left is the plan\'s, not the day\'s', fn: DISPATCH, find: 'then greatest(0, public.hr_store_budget_of(v_uid) - public.hr_store_budget_used(v_uid)) end,', repl: 'then v_left end,' },
   { arm: 'SD-ROADS', name: 'a new body writes a hunt\'s loot', ...road("update public.hunt_session_tally set loot = '{}'::jsonb;") },
   { arm: 'SD-ROADS', name: 'a new body opens a tally with loot in it', ...road("insert into public.hunt_session_tally (session_id, user_id, slot, loot) values (null, null, 0, '{}');") },
   { arm: 'SD-ROADS', name: 'a new body journals as a hunt', ...road("perform set_config('hr.hunt_session', 'x', true);") },
@@ -343,7 +396,11 @@ const CLIENT_MUTANTS = [
   ['SD-CLIENT', 'each stack is cut on the whole day', 'src/shell/bag-model.js', 'Math.floor((store.left - town) / bid)', 'Math.floor(store.left / bid)'],
   ['SD-CLIENT', 'a question past the day still stands', 'src/shell/bag-model.js', '(!!store && plan.town > store.left) || ', ''],
   ['SD-CLIENT', 'the end card says every thousand at its price', 'src/shell/back-in-town.js', 'store: lessSpent(terms.store, paid.town) });', 'store: terms.store });'],
-  ['SD-CLIENT', 'the refusal never says what is left', 'src/shell/intent-words.js', "if (r && r.error === 'store_budget' && r.figures && r.figures.limit > r.figures.used)", 'if (false)'],
+  ['SD-CLIENT', 'the refusal never says what is left', 'src/shell/intent-words.js', "if (r && r.error === 'store_budget') return", 'if (false) return'],
+  ['SD-CLIENT', 'the refusal\'s reader drops what is left', 'src/session/refusal.js', "'limit', 'used', 'left', 'cap',", "'limit', 'used', 'cap',"],
+  ['SD-CLIENT', 'the end card never says why goods stay', 'src/shell/back-in-town.js', "const day = lines.length && pays.cut ? storeWords(store) : '';", "const day = '';"],
+  ['SD-TOLD', 'Dispatch says the limit is reached with gold left', 'src/shell/loot-dispatch.js', 'const day = { left: num(a.store_left) },', 'const day = { left: 0 },'],
+  ['SD-TOLD', 'Dispatch is silent on a stack the day cut', 'src/shell/loot-dispatch.js', '  if (num(kept.store) && !beaten) said.push(storeWords(day));\n', ''],
 ];
 
 async function runArms(cx, only) {

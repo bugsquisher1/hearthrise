@@ -82,7 +82,8 @@ function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
   const solo = open.length === 1;
   const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
-    : open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)).join(NBSP + '· ');
+    : open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP))
+      .concat(open.map((p) => p.step.day).find(Boolean) || []).join(NBSP + '· ');
   const title = id === 'equip' ? t('summary.equip_n', { count })
     : id === 'choose' ? t('summary.choose_n', { count })
     : id === 'side' ? t('summary.side_n', { count })

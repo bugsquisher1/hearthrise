@@ -34,7 +34,8 @@
 --    On the row that journals the sale because every door's sale is one row there: vendor_sell and vendor_sell_many (the edge) and Dispatch, and
 --    any door to come that files a store sale. hr_apply is not restated; its protected block turns the refusal into its answer.
 -- §5 hr_loot_dispatch RESTATED WHOLE (2027-01-23): a Sell plan's town good sells its hunted units whole and its other units up to the gold left;
---    the answer's kept gains `store` (stacks the store did not take whole). Nothing else moves.
+--    the answer's kept gains `store` (stacks the store did not take whole), and beside it `store_left`: the gold the store still pays for town goods
+--    today, read after the sale, when it cut a stack or refused the sale (null otherwise). Nothing else moves.
 -- §6 hr_shop_view RESTATED WHOLE (1089): the `shop` section gains `store` { limit, left, goods: [item] }, so a Sell button never promises more than
 --    this file pays: while the bag holds a town good the store bids on (`goods`), and once the account sold any today (so a hero's sale tells its
 --    other heroes' windows what is left; `goods` may be empty). Absent otherwise. offers and bids are unchanged.
@@ -43,7 +44,7 @@
 --   store_budget { limit, used, left, add }     hr_apply's answer to a sale past the budget (the edge: 409 with the envelope). The WHOLE sale is
 --                                               refused: it named exact lines, and the player confirmed their total
 --   store_budget { limit, left, stacks }        hr_loot_dispatch, when nothing else moved (claims no key)
---   sell_refused: 'store_budget'                hr_loot_dispatch beside what it stored: another hero's sale took the budget between its read and its sale
+--   sell_refused: 'store_budget', store_left    hr_loot_dispatch beside what it stored: another hero's sale took the budget between its read and its sale
 --
 -- ── LOCK ORDER (unchanged) ──────────────────────────────────────────────────
 --   the hero, the account's Storage key, the hero's bag rows, then inside hr_apply the rate bucket and the purse LAST. The gate reads the day
@@ -354,6 +355,8 @@ begin
                   'why', case when v_unpl_n > 0 then 'storage_full' end,
                   'cap', public.hr_storage_room_cap(v_uid), 'used', public.hr_storage_room_used(v_uid)),
     'kept', jsonb_build_object('locked', v_locked, 'kit', v_kit, 'later', v_later, 'store', v_short),
+    'store_left', case when v_short > 0 or v_refused = 'store_budget'
+                       then greatest(0, public.hr_store_budget_of(v_uid) - public.hr_store_budget_used(v_uid)) end,
     'sell_refused', v_refused);
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, c_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
@@ -513,6 +516,7 @@ begin
     v_purse := public.hr_purse_lock(c_a);
     v := public.hr_loot_dispatch(1, gen_random_uuid());
     if coalesce(v->>'ok', '') <> 'true' or (v->'sold'->'items'->>v_good)::bigint is distinct from 3::bigint or (v->'kept'->>'store')::int is distinct from 1
+       or (v->>'store_left')::bigint is distinct from v_limit - v_full * v_unit
        or public.hr_purse_lock(c_a) <> v_purse + 3 * v_unit or public.hr_store_budget_used(c_a) <> v_full * v_unit
        or public.hr_hunt_loot_unsold(c_a, 1, v_good) <> 0
        or (select dispatched from public.hunt_session_tally where session_id = v_sid) is distinct from jsonb_build_object(v_good, 3) then

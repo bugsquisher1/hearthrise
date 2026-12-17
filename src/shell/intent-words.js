@@ -115,6 +115,10 @@ export function offerNeedWords(needs) {
   return t('shop.offer_locked');
 }
 
+/** What the store still buys of town goods today (1288-store-day-budget.sql), from `{ left }` as the server states it (shopOf's `store`, a refusal's figures,
+ *  Dispatch's answer): the gold left, or that its day is spent. Every place a sale is cut or refused says this one line. Pure. */
+export const storeWords = (day) => (day && day.left > 0 ? t('shop.store_left', { gold: gold(day.left) }) : t('shop.store_spent'));
+
 const NO_ANSWER = new Set(['network', 'unanswered', 'held']);
 /** Did the server's answer not come? What the press did is then unknown, so no line may say it did not happen. Pure. */
 export const noAnswer = (r) => !!r && NO_ANSWER.has(r.error);
@@ -166,8 +170,8 @@ export function refusalText(r, cs) {
   /* A Shop offer the server holds shut (1089-shop-seed-gate.sql), in its row's own label; one it does not list at all. */
   if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');
   if (r && r.error === 'offer_not_served') return t('shop.offer_not_served');
-  /* A sale past the store's day for town goods while some of it is left (another hero sold since this one was shown): the server's number. */
-  if (r && r.error === 'store_budget' && r.figures && r.figures.limit > r.figures.used) return t('shop.store_left', { gold: gold(r.figures.limit - r.figures.used) });
+  /* A sale past the store's day for town goods (another hero sold since this one was shown). */
+  if (r && r.error === 'store_budget') return storeWords(r.figures);
   const waits = seatsWhy(r);
   if (waits) return 'Nobody went in. ' + waits + '.';
   /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */

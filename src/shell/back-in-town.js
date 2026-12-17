@@ -42,6 +42,7 @@
 import { sellPlan, saleTerms, sellQty, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
 import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
+import { storeWords } from './intent-words.js';
 import { spareOf, sidegradesOf } from './loot-for.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
@@ -75,9 +76,9 @@ function planned(bag, rules, rule) {
   return bag.filter((r) => rules.loot[r.id] === rule && !rules.locked.has(r.id) && !(rule === 'sell' && isStartKit(r.id)));
 }
 /* WHAT ONE SELL PRESS PAYS (company-chores.js sellOut), `town` the town goods' part of it: sale after sale of the stacks `first` named, each
-   planned on the bag and the store's day the last one left, SALES_PER_PRESS at most. */
+   planned on the bag and the store's day the last one left, SALES_PER_PRESS at most. `cut`: the day leaves some of a stack unsold. */
 function pressPays(bag, first, terms) {
-  const named = first.lines.map((l) => l.item), paid = { gold: 0, town: 0 };
+  const named = first.lines.map((l) => l.item), paid = { gold: 0, town: 0, cut: first.short.length > 0 };
   let items = bag, sale = first;
   for (let i = 0; i < SALES_PER_PRESS && sale.lines.length; i++) {
     const sold = new Map(sale.lines.map((l) => [l.item, l.qty]));
@@ -85,6 +86,7 @@ function pressPays(bag, first, terms) {
     paid.town += sale.town;
     items = items.map((r) => ({ id: r.id, qty: r.qty - (sold.get(r.id) || 0) })).filter((r) => r.qty > 0);
     sale = sellPlan(items, named, { ...terms, store: lessSpent(terms.store, paid.town) });
+    paid.cut = paid.cut || sale.short.length > 0;
   }
   return paid;
 }
@@ -116,7 +118,7 @@ function crewOf(cs) {
 /**
  * The Back in town steps from the server's sections, and which press is the gold one.
  * @param {{ plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
- *           store?: {limit:number, left:number, goods:Set<string>}|null,
+ *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
@@ -124,6 +126,7 @@ function crewOf(cs) {
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
  *        side: the bag's sidegrades for this hero (loot-for.js sidegradesOf), each with its trade;
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
+ *        spent: what the Sells of the company's heroes before this one take from the store's day, which is the account's;
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids, store: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
  *        card, each with its title as it was pressed (a done row keeps saying what it did: "Sell 17 stacks for 5,407 gp · Done"); buy: next-buy.js nextBuy's answer;
  *        needs: what the House's next steps name (bag-model.js upgradeNeeds), which no junk sale takes; sold: the junk this card's sale took with no plan;
@@ -173,7 +176,7 @@ export function townSteps(o) {
   const bag = (o && o.bag) || [], rules = (o && o.rules) || null, bids = (o && o.bids) || null, store = (o && o.store) || null;
   const marked = new Set(planned(bag, rules, 'sell').map((r) => r.id));
   const junk = new Set(rules ? lootToSell(bag, (o && o.needs) || null).filter((id) => !rules.loot[id] && !isStartKit(id)) : []);
-  const terms = saleTerms(rules, { bids, store });
+  const terms = saleTerms(rules, { bids, store: lessSpent(store, o && o.spent) });
   const sale = sellPlan(bag, bag.filter((r) => marked.has(r.id) || junk.has(r.id)).map((r) => r.id), terms);
   const lines = sale.lines;   // one sale's worth: sellPlan stops at SELL_LINES_MAX
   /* ...and the press sells on until these stacks are gone (company-chores.js sellOut), so the title says what they all bring */
@@ -181,9 +184,11 @@ export function townSteps(o) {
   const pays = pressPays(bag, sale, terms), total = pays.gold;
   const allJunk = lines.length > 0 && lines.every((l) => kindOf(l.item) === 'junk');
   const allMarked = lines.every((l) => marked.has(l.item));
+  /* town goods the store's day leaves in the bag: the gold it has left, as the server says it */
+  const day = lines.length && pays.cut ? storeWords(store) : '';
   add({ id: 'sell', count: lines.length, title: allJunk ? t('summary.sell_junk', { total: gold(total) }) : t('summary.sell_n', { count: lines.length, total: gold(total) }),
-    words: !lines.length ? '' : allMarked ? t('summary.sell_words', { names: names(lines.map((l) => l.item)) }) : names(lines.map((l) => l.item)),
-    verb: t('controls.sell'), icon: lines.length ? lines[0].item : null, lines, gold: pays.gold, storeGold: pays.town, junk: allJunk,
+    words: !lines.length ? '' : [allMarked ? t('summary.sell_words', { names: names(lines.map((l) => l.item)) }) : names(lines.map((l) => l.item)), day].filter(Boolean).join(' · '),
+    verb: t('controls.sell'), icon: lines.length ? lines[0].item : null, lines, gold: pays.gold, storeGold: pays.town, day, junk: allJunk,
     /* the junk this sale takes that no plan holds yet: what "Always sell these" offers once it is sold */
     fresh: lines.filter((l) => !marked.has(l.item)).map((l) => l.item) });
   /* spare: SELL SPARE GEAR (loot-for.js spareOf, the Shop's own button): outgrown pieces no use is read for, never a stack the Sell row
@@ -266,8 +271,7 @@ export function townSteps(o) {
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
-/** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch),
-    `spent`: what the Sells of the company's heroes before this one take from the store's day, which is the account's. */
+/** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps'. */
 export function townStepsOf(cs, did, sold, card, spent) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
@@ -275,7 +279,7 @@ export function townStepsOf(cs, did, sold, card, spent) {
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const tied = new Set(((plan && plan.choices) || []).flatMap((c) => c.ids || []));
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: lessSpent(shop ? shop.store : null, spent), spare: rules ? spareOf(cs, bag || [], rules, shop) : null, side: sidegradesOf(cs, bag || [], rules, tied), blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, side: sidegradesOf(cs, bag || [], rules, tied), blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 

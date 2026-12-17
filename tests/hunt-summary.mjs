@@ -1473,12 +1473,14 @@ async function runTests(M) {
     const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
     ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, s,'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
-       the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. */
-    const ore = new Map([['iron_ore', 2], ['rat_tail', 1]]), left = (spent) => ({ limit: 900, left: 250 - spent, goods: new Set(['iron_ore']) });
+       the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
+       the server's own number (the day before any of these presses). */
+    const ore = new Map([['iron_ore', 2], ['rat_tail', 1]]), store = { limit: 900, left: 250, goods: new Set(['iron_ore']) };
     const oreBag = [{ id: 'iron_ore', qty: 60 }, { id: 'rat_tail', qty: 5 }], sellOre = { locked: new Set(), loot: { iron_ore: 'sell' } };
     const day = row(CC.companyRows([0, 1, 2].map((slot) => ({ slot, read: () => undefined })),
-      (h, spent) => jsteps({ bag: oreBag, rules: sellOre, bids: ore, store: left(spent) })), 'sell');
-    eq([day.gold, day.per.map((p) => p.step.lines.map((l) => l.qty))], [265, [[60, 5], [60, 5], [5, 5]]], 'three heroes\' ore on one day of the store');
+      (h, spent) => jsteps({ bag: oreBag, rules: sellOre, bids: ore, store, spent })), 'sell');
+    eq([day.gold, day.per.map((p) => p.step.lines.map((l) => l.qty)), day.per.map((p) => !!p.step.day), day.words.split('· ').pop()],
+      [265, [[60, 5], [60, 5], [5, 5]], [false, false, true], 'Town goods limit: 250 gp left today'], 'three heroes\' ore on one day of the store');
   });
 
   /* R1 A RARE FOUND IS TOLD (QA pass 18 P2-5: a Trait piece sat as one icon in a "Rares" strip of the bag, its effect only in a title): the card names
@@ -1539,6 +1541,8 @@ const MUTANTS = [
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
   { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
   { test: 'T10', file: 'src/shell/company-chores.js', from: "    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;\n", to: '' },
+  { test: 'T10', file: TOWN, from: 'store: lessSpent(store, o && o.spent) });', to: 'store });' },
+  { test: 'T10', file: CHORES, from: '.concat(open.map((p) => p.step.day).find(Boolean) || [])', to: '' },
   { test: 'T10', file: CHORES, from: ' && !(huntOf(o) && !huntOf(o).ended)', to: '' },
   { test: 'T10', file: CHORES, from: 'worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);', to: 'worth = Number(open[0].step.gold) || 0;' },
   { test: 'T10', file: CHORES, from: '  const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);', to: '  const per = s.per.slice(0, 1).map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);' },
@@ -1546,7 +1550,7 @@ const MUTANTS = [
   /* ...and each hero's count said bare again, or every count in one unit (qa-late-1211 c) */
   { test: 'T10', file: 'src/data/text/summary.js', from: "  crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },", to: "  crew_stacks: '{name} {n}'," },
   { test: 'T10', file: CHORES, from: "{ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks',", to: "{ equip: 'summary.crew_stacks', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks'," },
-  { test: 'T10', file: CHORES, from: 'n: whole(p.step.count) }).replace(/ /g, NBSP)).join(', to: 'n: whole(p.step.count) })).join(' },
+  { test: 'T10', file: CHORES, from: 'n: whole(p.step.count) }).replace(/ /g, NBSP))', to: 'n: whole(p.step.count) }))' },
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
   { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },

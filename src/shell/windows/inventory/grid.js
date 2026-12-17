@@ -277,7 +277,7 @@ export function patchTools(root, st, ctx) {
   const cf = root.querySelector('.hw-confirm');
   cls(cf, 'is-on', !!sc.confirm);
   if (sc.confirm) {
-    const words = confirmWords(sc.confirm);
+    const words = confirmWords(st, sc.confirm);
     text(cf.querySelector('.hw-confirm-q'), words[0]);
     text(cf.querySelector('.hw-confirm-note'), words.slice(1).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');

@@ -32,7 +32,7 @@
 //   SH-6  A SELL NEVER PROMISES MORE THAN THE STORE'S DAY PAYS (N-17, 1288-store-day-budget.sql; the server's half is tests/store-day-budget.mjs):
 //         a town good's press names the count and gold the day still buys ("Sell 16 for 96 gp" of 40) and is off with its why once it buys not one;
 //         a good no town job makes sells whole; the question is that same count, and a day another hero spent meanwhile drops it unsent; the
-//         bag's question and its menu's Sell now say the same
+//         bag's question and its menu's Sell now say the same. The why names the gold left while there is some: a dear stack is cut first
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -132,18 +132,18 @@ async function pure(base) {
     const bids = { iron_bar: 6, copper_ore: 1, rat_tail: 1 }, inventory = { iron_bar: 40, copper_ore: 1200, rat_tail: 3 };
     const at = (left) => ({ read: (k) => (k === 'now' ? '2026-12-17T10:00:00.000Z' : k === 'shop' ? { offers: [], bids, store: { limit: 12931, left, goods: ['copper_ore', 'iron_bar'] } } : undefined) });
     const says = (left) => { const shop = shopOf(at(left)); return Object.entries(inventory).map(([id, qty]) => { const f = sellFacts({ id, qty }, false, shop); return [f.words, f.off, f.why]; }); };
-    const spent = 'The store buys no more today', got = [says(100), says(5), says(0)];
+    const limit = (n) => (n ? 'Town goods limit: ' + n + ' gp left today' : 'Town goods limit reached today'), got = [says(100), says(5), says(0)];
     const want = [[['Sell 16 for 96 gp', false, null], ['Sell 100 for 100 gp', false, null], ['Sell for 3 gp', false, null]],
-      [[spent, true, spent], ['Sell 5 for 5 gp', false, null], ['Sell for 3 gp', false, null]],
-      [[spent, true, spent], [spent, true, spent], ['Sell for 3 gp', false, null]]];
+      [[limit(5), true, limit(5)], ['Sell 5 for 5 gp', false, null], ['Sell for 3 gp', false, null]],
+      [[limit(0), true, limit(0)], [limit(0), true, limit(0)], ['Sell for 3 gp', false, null]]];
     if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('SH-6 with 100, 5 and 0 gold of the day left the Sells read ' + JSON.stringify(got));
     const lock = sellFacts({ id: 'iron_bar', qty: 40 }, true, shopOf(at(0)));
     if (lock.words !== 'Locked' || lock.off !== true) fails.push('SH-6 a locked stack reads ' + JSON.stringify(lock));
     /* the bag's own question, and its menu's Sell now */
     const bag = (left) => ({ cs: at(left), items: Object.entries(inventory).map(([id, qty]) => ({ id, qty })), shop: shopOf(at(left)), rules: { locked: new Set(), loot: {} }, eq: {}, bar: null, sc: { sel: new Set(), pending: false } });
-    const ask = (left, ids) => confirmWords(confirmFor(bag(left), ids, 'Sell')), menu = (left) => /data-hs-act="m-sell" disabled>[^<]*<\/button><small[^>]*>([^<]*)</.exec(menuHtml({}, bag(left), 'iron_bar'));
-    const asks = [ask(100, ['iron_bar']), ask(0, ['iron_bar']), ask(0, ['iron_bar', 'rat_tail']), menu(100), (menu(0) || [])[1]];
-    if (JSON.stringify(asks) !== JSON.stringify([['Sell Iron Bar ×16?', spent], [spent], ['Sell Rat Tail ×3?', spent], null, spent])) fails.push('SH-6 the bag asks and its menu says ' + JSON.stringify(asks));
+    const ask = (left, ids) => confirmWords(bag(left), confirmFor(bag(left), ids, 'Sell')), menu = (left) => /data-hs-act="m-sell" disabled>[^<]*<\/button><small[^>]*>([^<]*)</.exec(menuHtml({}, bag(left), 'iron_bar'));
+    const asks = [ask(100, ['iron_bar']), ask(5, ['iron_bar']), ask(0, ['iron_bar']), ask(5, ['iron_bar', 'rat_tail']), menu(100), (menu(5) || [])[1], (menu(0) || [])[1]];
+    if (JSON.stringify(asks) !== JSON.stringify([['Sell Iron Bar ×16?', limit(100)], [limit(5)], [limit(0)], ['Sell Rat Tail ×3?', limit(5)], null, limit(5), limit(0)])) fails.push('SH-6 the bag asks and its menu says ' + JSON.stringify(asks));
     const sent = [];
     let left = 100;
     const cs = { read: (k) => (k === 'inventory' ? inventory : at(left).read(k)), edgeIntent: (verb, f) => { sent.push([verb, f.lines]); return Promise.resolve({ ok: true, receipt: {} }); } };
@@ -189,11 +189,12 @@ const MUTANTS = [
   ['a double-click buys twice', 'src/shell/windows/shop.js', " && el.getAttribute('data-offer') !== sc.buying) sc.nextBuy", ') sc.nextBuy'],
   /* SH-6 */
   ['a Sell names the whole stack past the day', 'src/shell/windows/shop.js', 'const one = sellPlan([r], [r.id], saleTerms(null, shop)),', 'const one = sellPlan([r], [r.id], { ...saleTerms(null, shop), store: null }),'],
-  ['a spent day leaves the Sell on', 'src/shell/windows/shop.js', "  if (!take) return { words: t('shop.store_spent'), off: true, why: t('shop.store_spent') };\n", ''],
+  ['a spent day leaves the Sell on', 'src/shell/windows/shop.js', '  if (!take) return { words: day, off: true, why: day };\n', ''],
+  ['the line says the limit is reached with gold left', 'src/shell/intent-words.js', "(day && day.left > 0 ? t('shop.store_left', { gold: gold(day.left) }) : t('shop.store_spent'))", "t('shop.store_spent')"],
   ['the question asks the whole stack', 'src/shell/windows/shop.js', "sellPlan(items, [el.getAttribute('data-item')], saleTerms(rules, shop))", "sellPlan(items, [el.getAttribute('data-item')], { ...saleTerms(rules, shop), store: null })"],
   ['the yes sends a question the day no longer holds', 'src/shell/windows/shop.js', "saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, shop ? shop.store : null)", "saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, null)"],
-  ['the bag\'s question hides what the day cut', 'src/shell/windows/inventory/state.js', "  if (!c.empty && p.short.length) lines.push(t('shop.store_spent'));\n", ''],
-  ['the bag\'s menu leaves Sell now on', 'src/shell/windows/inventory/menu.js', "storeSpent(st.shop, id) ? t('shop.store_spent') : ''", "''"],
+  ['the bag\'s question hides what the day cut', 'src/shell/windows/inventory/state.js', "  if (!c.empty && p.short.length) lines.push(storeWords(day));\n", ''],
+  ['the bag\'s menu leaves Sell now on', 'src/shell/windows/inventory/menu.js', "storeSpent(st.shop, id) ? storeWords(st.shop.store) : ''", "''"],
   ['the reader drops the store\'s day', 'src/session/item-sections.js', 'return { offers, bids, store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };', 'return { offers, bids, store: null };'],
   /* SH-4 */
   ['offer_locked reads the fallback', 'src/shell/intent-words.js', "  if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');\n", ''],

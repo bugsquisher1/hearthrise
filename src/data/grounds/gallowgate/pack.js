@@ -30,8 +30,8 @@ const A = 'body_taker', B = 'gibbet_crow', C = 'resurrection_woman', D = 'graved
 
 export default definePack({
   id: 'gallowgate',
-  status: 'staged',
-  sql: null,
+  status: "open",
+  sql: "1292-pack-gallowgate.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Body-takers, 5 Crows, 4 Resurrection Women, 2 Oxen, Crale */
   hunt: {
     region: 'greenhaven',

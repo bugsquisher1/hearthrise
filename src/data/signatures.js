@@ -355,8 +355,7 @@ export const SIGNATURES = Object.freeze({
     tip: 'Gash hits 3 or more: your next Rend deals 40% more damage',
     reacts: [{ on: 'cast', of: 'gash', min: 3, do: 'boon', to: 'self', status: 'whetted' }] }),
   /* THE LAST-POOL GROUNDS' FIVE (the designer, 2026-12-15; one a ground, coordinator OK 2026-12-15): each on an engine piece already built,
-     in a pairing no other Signature has, sized on its own ground (signature-depth/batch6.sh, 15 "Batch 6"). All five grounds are staged, so
-     none has a SIGNATURE_DROPS row yet: the opening adds it (bases named on each row's comment, the ground's tier) */
+     in a pairing no other Signature has, sized on its own ground (signature-depth/batch6.sh, 15 "Batch 6"). They drop since v0.3.18 opened their grounds (SIGNATURE_DROPS) */
   /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
@@ -426,6 +425,12 @@ export const SIGNATURE_DROPS = Object.freeze({
   gatekeepers_plate: drop('krells_hold', 'rune_platebody'),
   pyre_priests_hood: drop('krells_hold', 'sorcerer_helmet'),
   hall_fire_wand: drop('krells_hold_hall', 'yew_wand'),
+  /* the last-pool grounds (v0.3.18, 2026-12-17), each off the one it hunts */
+  fleshers_strop: drop('the_tanyards', 'dragonhide_belt'),
+  burnmasters_tally: drop('lime_kilns', 'ember_necklace'),
+  sallows_wreath: drop('sallow_moss', 'duskweave_helmet'),
+  kobold_idol: drop('cobalt_delvings', 'cobalt_necklace'),
+  grave_lantern: drop('gallowgate', 'wolfram_shield'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

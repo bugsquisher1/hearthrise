@@ -538,12 +538,12 @@
   },
   "gallowgate": {
    "refStep": 130,
-   "floorStep": 50,
+   "floorStep": 40,
    "topStep": 205,
-   "refKillsHead": 135,
-   "refHeld": 150,
+   "refKillsHead": 130,
+   "refHeld": 145,
    "coinPm": 2900,
-   "print": "a585c8e02d492dce",
+   "print": "0b190d10bcfde1c0",
    "verdict": "OPEN",
    "levels": {
     "entry": 157,

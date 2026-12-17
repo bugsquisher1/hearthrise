@@ -143,7 +143,7 @@ export const REGION_KITS = Object.freeze({
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),
       /* STAGED (src/data/grounds/bellstone_cut): the treadwheel crane over the pit and the Banded Company's weapon wagon */
       bellstone_cut: Object.freeze({ family: 'cut', signature: ids('bc_treadwheel bc_weapon_wagon') }),
-      /* STAGED (src/data/grounds/gallowgate): the gibbet row on its mound and the body cart */
+      /* the gibbet row on its mound and the body cart */
       gallowgate: Object.freeze({ family: 'gallows', signature: ids('gg_gibbet_row gg_body_cart') }),
     }),
     /* the vault kit's four props any later ground under Havora may place (the candle niche and the iron sconce on a wall face, the stone bier,
@@ -322,9 +322,9 @@ export const REGION_KITS = Object.freeze({
       hobbs_fell: Object.freeze({ family: 'fell', signature: ids('fell_sawpit fell_log_flume') }),
       /* STAGED (src/data/grounds/the_saltings): the boiling shed over the pan walk and the brine well */
       the_saltings: Object.freeze({ family: 'salt', signature: ids('salt_boiling_shed salt_brine_well') }),
-      /* STAGED (src/data/grounds/the_tanyards): the hide drying frames and the bark mill, on open cobble of the yard */
+      /* the hide drying frames and the bark mill, on open cobble of the yard */
       the_tanyards: Object.freeze({ family: 'tan', signature: ids('ty_drying_frames ty_bark_mill') }),
-      /* STAGED (src/data/grounds/lime_kilns): the draw kiln and the chalk crane in the burners' yard */
+      /* the draw kiln and the chalk crane in the burners' yard */
       lime_kilns: Object.freeze({ family: 'kiln', signature: ids('lk_draw_kiln lk_chalk_crane') }),
       /* STAGED (src/data/grounds/the_icehouse): the stone ice house and the ice plough on its scored pond */
       the_icehouse: Object.freeze({ family: 'icehouse', signature: ids('ih_ice_house ih_ice_plough') }),
@@ -423,11 +423,11 @@ export const REGION_KITS = Object.freeze({
       ox_road: Object.freeze({ family: 'morrow', signature: ids('mh_ore_wagon_tipped mh_vigil_brazier') }),
       /* STAGED (src/data/grounds/wyvern_roost): the nest ledge on the east shelf (d3-b50 roost-ledge pick 0) */
       wyvern_roost: Object.freeze({ family: 'roost', signature: ids('wr_ledge_nest') }),
-      /* STAGED (src/data/grounds/sallow_moss): the turf stacks and the drowned stone */
+      /* the turf stacks and the drowned stone */
       sallow_moss: Object.freeze({ family: 'moss', signature: ids('sm_turf_stacks sm_drowned_stone') }),
-      /* STAGED (src/data/grounds/cobalt_delvings): the ore tram on the Tram Line and Nibb's shrine */
+      /* the ore tram on the Tram Line and Nibb's shrine */
       cobalt_delvings: Object.freeze({ family: 'delving', signature: ids('cd_ore_tram cd_kobold_shrine') }),
-      /* STAGED (src/data/grounds/charwood): the great clamp and the cordwood stack */
+      /* the great clamp and the cordwood stack */
       charwood: Object.freeze({ family: 'char', signature: ids('cw_great_clamp cw_cord_stack') }),
     }),
     pending: ids(''),

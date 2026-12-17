@@ -15,5 +15,5 @@ export default Object.freeze([
   /* Sister Marl's bed: the priests' censer, dropped where she took them */
   { ids: ['pf_dropped_censer', 'bone_pile', 'ag_stepping_stones'], box: [6, 4, 20, 11], where: 'floor', clusters: 1, per: [2, 3], spread: 2, gap: 4, seed: 6 },
   /* the ground: dead leaves and moss under the growth */
-  { ids: ['square_decal_leaves_a', 'square_decal_leaves_b', 'square_decal_moss_a'], where: 'edge', clusters: 4, per: [1, 2], spread: 2, gap: 8, seed: 7 },
+  { ids: ['square_decal_leaves_a', 'square_decal_moss_a', 'square_decal_moss_b'], where: 'edge', clusters: 4, per: [1, 2], spread: 2, gap: 8, seed: 7 },
 ]);

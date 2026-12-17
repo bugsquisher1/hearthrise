@@ -61,6 +61,9 @@ export const SAWDUST_DIM = Object.freeze({
   '#dcae86': '#a88457', '#cfa25c': '#c49a5c', '#ffd36a': '#c49a5c', '#e6dcbc': '#c49a5c', '#c49a5c': '#8a6440', '#a88457': '#6e4c30',
   '#8a6440': '#6e4c30', '#a8743a': '#8a6440', '#7a4f26': '#553a26',
 });
+/* The Icehouse's frozen mud: its iron clods to the shadow ramp's brown-black beside them (one step darker, earth under the frost), so the ice
+   bodies read 3:1 off it ([ring]) without being lifted until their folds are gone. */
+export const MUD_DIM = Object.freeze({ '#2c2e33': '#2f2723', '#0b0a0c': '#0b0a0c', '#1a2c44': '#1a2c44', '#3a4652': '#3a4652', '#8a9aa8': '#8a9aa8' });
 /** `img` with each colour of `table` swapped (alpha kept); a colour the table does not name is refused, so a re-rolled fill is read again. */
 export function remap(img, table) {
   const out = { width: img.width, height: img.height, data: Uint8Array.from(img.data) };
@@ -100,7 +103,7 @@ export const ZONE_GROUNDS = Object.freeze({
   the_icehouse: Object.freeze({
     set: 'icehouse', id: 'the_icehouse_ground', map: ICEHOUSE, seed: 45, fresh: true,
     legend: { '.': 'M', ':': 'S', '~': 'P', '#': 'W' },
-    fills: () => ({ M: rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_0000.png`),
+    fills: () => ({ M: remap(rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_0000.png`), MUD_DIM),
       P: rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_1111.png`),
       S: rd(`${G14}/the_icehouse/tiles/babfbe66-46a9-4d1e-9426-31e08f532846/wang_0000.png`),
       W: rd(`${G14}/the_icehouse/tiles/18b02ae6-f6e7-4774-a492-551f08c2b1c3/wang_0000.png`) }),

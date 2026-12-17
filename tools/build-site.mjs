@@ -55,6 +55,8 @@
 //   SITE-12 EVERY RUNTIME LOAD IS WRITTEN WHOLE: no module builds an address from a name, `new URL(rel, import.meta.url)`. SITE-11 reads
 //           only a written path, so from 12-09 to 12-17 seven windows behind such a helper (src/shell/renderers.js `at(rel)`) were served
 //           beside the bundle: the first open of the Shop fetched 387 files (599 KB gzip) and ran a second copy of the game's modules.
+//   SITE-13 THE TAB ICON IS SMALL: a page's `rel=icon` file is at most ICON_MAX_BYTES. A browser asks for it on every cold load, beside the
+//           town's sheets, and draws it 16 to 32 px wide; it was the 512 px mark (280 KB) until 12-17.
 //
 // THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
 // ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
@@ -118,7 +120,8 @@ export const PUBLISH = Object.freeze([
   'src/**/*.js', 'src/**/*.css',                             // every module and stylesheet
   'assets/brand/hearthrise-crest.png',                       // the loading shell, the sign-in screens, the notice
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
-  'assets/brand/hearthrise-mark.png',                        // the tab icon
+  'assets/brand/hearthrise-icon.png',                        // the tab icon (64 px; SITE-13)
+  'assets/brand/hearthrise-mark.png',                        // the same mark at 512 px: no page of ours asks for it, an outside link may
   'assets/brand/og-image.png',                               // the link preview
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)
@@ -212,6 +215,7 @@ const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 const URL_RE = /\bnew URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
 const BLIND_RE = /\bnew URL\(\s*(?!['"])([^,()]+?)\s*,\s*import\.meta\.url\s*\)/g;   // SITE-12: an address no reader here can follow
+const ICON_MAX_BYTES = 16 * 1024;   // SITE-13: a 64 px icon is about 8 KB
 const SCANNED = new Map();   // file + source -> what it names (a planted edit rescans one file, not five hundred)
 
 function scanJs(file, src, tops) {
@@ -259,6 +263,10 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
     const html = site.read(page).replace(/<!--[\s\S]*?-->/g, '');
     for (const m of html.matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/g)) { const p = local(m[1], ''); if (p) need('SITE-1', 'tag', p, page); }
     for (const m of html.matchAll(/\bcontent\s*=\s*"https?:\/\/([^/"]+)\/([^"]+)"/g)) if (hosts.includes(m[1])) need('SITE-1', 'tag', local(m[2], ''), page);
+    for (const m of html.matchAll(/<link\b[^>]*\brel\s*=\s*"[^"]*\bicon\b[^"]*"[^>]*>/g)) {
+      const icon = local((/\bhref\s*=\s*"([^"]*)"/.exec(m[0]) || [])[1], ''), n = icon ? site.files.get(icon) : 0;
+      if (n > ICON_MAX_BYTES) problems.push('SITE-13 ' + page + ' takes ' + icon + ' for its tab icon: ' + Math.round(n / 1024) + ' KB on every cold load, over ' + ICON_MAX_BYTES / 1024 + ' KB (node tools/brand-process.mjs --icon draws the small one).');
+    }
   }
   for (const file of all.filter((f) => f.endsWith('.css'))) {
     const css = site.read(file).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -747,6 +755,7 @@ async function selftest() {
     ['a quoted ?v= pin in the source (b511: a cache lock no release moves)', grown(host, "\nexport const PIN = BASE + '?v=88';\n"), facts, undefined, 'SITE-9', "'?v=88'"],
     ['build-info names two releases (cache is not version)', served('src/build-info.js', (t) => t.replace(/(cache:\s*')[^']*'/, "$10.0.1'")), facts, undefined, 'SITE-9', 'says cache'],
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
+    ['the tab icon is the 512 px mark again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/hearthrise-mark.png')), facts, undefined, 'SITE-13', 'hearthrise-mark.png'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],
     ['CONTROL a comment that names the new file', grown(host, "\n// the horn is '" + HORN + "'\n/* under `assets/sfx/` */\n", withHorn), facts, undefined, null],

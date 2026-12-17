@@ -26,7 +26,11 @@
  *     (recover the true colour of each partially-covered edge pixel) so the
  *     scrollwork keeps its antialiasing instead of gaining a brown fringe.
  *
- * 2 · MARK (the same crest, square-padded) — favicon + PWA icon.
+ * 2 · MARK (the same crest, square-padded) — the 512 px original of the icons, and the PWA's.
+ *     ICON, the mark at 64 px: what a browser tab asks for on every cold load (play.html, index.html `rel=icon`).
+ *     Drawn from the committed mark, so it needs no source folder: `node tools/brand-process.mjs --icon` writes it alone.
+ *     The tab asked for the 512 px mark itself until lane/town-perf-1217: 280 KB, the largest single file of a cold load
+ *     after the town's two largest sheets, for a picture 16 to 32 px wide (tools/build-site.mjs SITE-13 holds its size).
  *
  * 3 · WORDMARK (SVG → SVG)
  *     Three edits, all structural, none redrawn:
@@ -67,7 +71,8 @@ import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = process.argv[2] || path.join(ROOT, 'assets', 'art-pilot', 'brand-src');
+const ICON_ONLY = process.argv[2] === '--icon';
+const SRC = (!ICON_ONLY && process.argv[2]) || path.join(ROOT, 'assets', 'art-pilot', 'brand-src');
 const OUT = path.join(ROOT, 'assets', 'brand');
 
 const SOURCES = {
@@ -92,6 +97,7 @@ const SUN_CUT = 480;
    apple-touch-icon is consumed at 180x3 = 540. That one stays big on purpose. */
 const CREST_PX  = 384;   // long edge of the transparent crest
 const MARK_PX   = 512;   // square favicon / PWA icon
+const ICON_PX   = 64;    // the browser tab's icon (32 CSS px on a 2x screen)
 const SPLASH_Q  = 0.86;
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -107,6 +113,30 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
 await page.goto('about:blank');
 
 const report = [];
+
+/* ── 2b · the tab icon, from the mark in `assets/brand/` ─────────────────── */
+async function tabIcon() {
+  const url = await page.evaluate(async ({ dataUrl, px }) => {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    /* halved step by step: one 8x drawImage samples a fraction of the pixels and the thin gilt lines break up */
+    let from = img, w = img.naturalWidth;
+    for (;;) {
+      const to = Math.max(px, w >> 1);
+      const c = document.createElement('canvas'); c.width = c.height = to;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+      x.drawImage(from, 0, 0, to, to);
+      if (to === px) return c.toDataURL('image/png');
+      from = c; w = to;
+    }
+  }, { dataUrl: b64(path.join(OUT, 'hearthrise-mark.png')), px: ICON_PX });
+  report.push(['hearthrise-icon.png', `${ICON_PX}x${ICON_PX}`, writeDataUrl(path.join(OUT, 'hearthrise-icon.png'), url), 'the browser tab']);
+}
+if (ICON_ONLY) {
+  await tabIcon();
+  await browser.close();
+  console.log(`assets/brand/hearthrise-icon.png  ${report[0][2]} B`);
+  process.exit(0);
+}
 
 /* ── 1 + 2 · crest + mark ────────────────────────────────────────────────── */
 const crest = await page.evaluate(async ({ dataUrl, KEY_LO, KEY_HI, CREST_PX, MARK_PX }) => {
@@ -174,7 +204,8 @@ report.push(['hearthrise-crest.png', `${crest.crestW}x${crest.crestH}`,
   writeDataUrl(path.join(OUT, 'hearthrise-crest.png'), crest.crest),
   `matte rgb(${crest.matte}) · content bbox ${crest.bbox.join(',')} · ${crest.opaquePct}% opaque`]);
 report.push(['hearthrise-mark.png', `${MARK_PX}x${MARK_PX}`,
-  writeDataUrl(path.join(OUT, 'hearthrise-mark.png'), crest.mark), 'square-padded, favicon + PWA']);
+  writeDataUrl(path.join(OUT, 'hearthrise-mark.png'), crest.mark), 'square-padded, the icons\' original + PWA']);
+await tabIcon();
 
 /* ── 3 · wordmark ────────────────────────────────────────────────────────── */
 const rawWord = fs.readFileSync(src('word'), 'utf8');

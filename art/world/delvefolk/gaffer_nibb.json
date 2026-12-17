@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "native",
   "source": "gaffer_nibb.png",
+  "rim": {
+    "steps": 3,
+    "into": {
+      "shadow": [
+        "stone",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

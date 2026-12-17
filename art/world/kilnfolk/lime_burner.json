@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "unit",
   "source": "lime_burner.png",
+  "rim": {
+    "steps": 5,
+    "into": {
+      "shadow": [
+        "stone",
+        6
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

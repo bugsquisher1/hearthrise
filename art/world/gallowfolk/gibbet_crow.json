@@ -4,6 +4,11 @@
   "style": "s1",
   "material": "unit",
   "source": "gibbet_crow.png",
+  "restyle": {
+    "step": {
+      "stone": 2
+    }
+  },
   "anchor_px": [
     24,
     44

@@ -4,6 +4,7 @@
   "style": "s1",
   "material": "native",
   "source": "marsh_light.png",
+  "lift": 2,
   "anchor_px": [
     24,
     44

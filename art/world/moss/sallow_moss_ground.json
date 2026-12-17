@@ -6,6 +6,7 @@
   "style": "s1",
   "material": "native",
   "source": "sallow_moss_ground.png",
+  "shade": 3,
   "lower": "painted",
   "upper": "painted",
   "cycle": [

@@ -6,6 +6,7 @@
   "style": "s1",
   "material": "native",
   "source": "cobalt_delvings_ground.png",
+  "shade": 1,
   "lower": "painted",
   "upper": "painted",
   "cycle": [

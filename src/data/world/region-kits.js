@@ -100,6 +100,7 @@ export const REGION_KITS = Object.freeze({
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
       herbs_hanging cw_copper_vein_spent
+      mu_dug_earth mu_torn_shroud mu_coffin_lid mu_left_shovel
       square_decal_chips_a square_decal_chips_b square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b
       square_decal_puddle_a square_decal_puddle_b square_decal_soot square_decal_tuft_a square_decal_tuft_b
       sw_bone_pile sw_broken_grate sw_cracked_wall sw_drowned_cart sw_fallen_sign sw_ladder_broken sw_rat_trap sw_rotten_barrel sw_rubble
@@ -276,6 +277,7 @@ export const REGION_KITS = Object.freeze({
       mr_drowned_pikes mr_eel_trap mr_green_harness mr_greened_shield mr_mooring_post mr_silt_ripples mr_silt_ripples_b mr_silt_stain mr_silt_stain_small
       mr_stake_net_post mr_rope_coil mr_drowned_cart
       corner_rubble cracked_flagstone exposed_dirt pebbles cw_puddle cw_rubble cw_ore_stain mb_fern mb_leaf_litter
+      square_decal_chips_a square_decal_chips_b square_decal_soot
       square_decal_leaves_a square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b square_decal_tuft_a square_decal_tuft_b
       hf_arrow_cart_side hf_barrel_raft hf_broken_cart hf_cart_axle hf_cart_wheel hf_dropped_goods hf_hask_campfire hf_looted_trunk hf_spilled_crates
       hf_sunk_cart hf_toll_chest
@@ -404,7 +406,9 @@ export const REGION_KITS = Object.freeze({
       sm_cotton_tufts sm_sunk_helmet sm_sunk_boots sm_broken_pike sm_red_cloth sm_bog_oak sm_cutters_cart sm_cutting_steps sm_peat_barrow sm_willow_basket
       sm_bog_myrtle sm_rushlight_post sm_turf_spade
       cd_spill_decal cd_rope_ladder cd_ore_sacks cd_ore_tub cd_rail_end cd_blue_caps cd_lamp_hook cd_pick_rack cd_pit_prop cd_powder_keg
-      cw_ash_drift cw_burned_log cw_ash_sieve cw_coal_sacks cw_turf_pile cw_small_clamp cw_black_stump cw_coal_tin cw_collier_hut cw_collier_rake`),
+      cw_ash_drift cw_burned_log cw_ash_sieve cw_coal_sacks cw_turf_pile cw_small_clamp cw_black_stump cw_coal_tin cw_collier_hut cw_collier_rake
+      bones skull coins_scattered bone_pile pebbles mushrooms alder mb_stepping_stones cw_rubble cw_candle_stubs cw_snapped_pick pf_ash_mound pf_ember_pile pf_charred_beam
+      square_decal_soot square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b`),
     /* sm_*: Sallow Moss's props (import-zone-props-2026-12-14.mjs, set moss). cd_*: Cobalt Delvings' props (the same tool, set delving). wr_*: the Wyvern Roost's props (tools/world-art/import-roost-2026-12-15.mjs); pine (art/world/common): the Roost's crag pines */
     /* the Wyvern Roost's five (roostfolk, 2026-12-15), staged with the Roost */
     units: ids(`troll_picker slate_thrower troll_brewer stable_troll the_landlord coal_runner dead_teamster drover wagonmaster yoke_ox brood_wyvern bull_wyvern crag_wyvern ledge_wyvern wyvern_fledgling

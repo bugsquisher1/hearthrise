@@ -4,6 +4,7 @@
   "style": "s1",
   "material": "native",
   "source": "blue_cap.png",
+  "lift": 1,
   "anchor_px": [
     24,
     40

@@ -4,6 +4,20 @@
   "style": "s1",
   "material": "unit",
   "source": "old_sallow.png",
+  "lift": 1,
+  "rim": {
+    "steps": 2,
+    "into": {
+      "shadow": [
+        "stone",
+        1
+      ],
+      "blood": [
+        "torch",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

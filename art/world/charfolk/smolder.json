@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "native",
   "source": "smolder.png",
+  "rim": {
+    "steps": 2,
+    "into": {
+      "shadow": [
+        "stone",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

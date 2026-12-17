@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "unit",
   "source": "the_burnmaster.png",
+  "rim": {
+    "steps": 4,
+    "into": {
+      "shadow": [
+        "stone",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

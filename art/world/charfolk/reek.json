@@ -4,6 +4,7 @@
   "style": "s1",
   "material": "native",
   "source": "reek.png",
+  "lift": 1,
   "anchor_px": [
     32,
     58

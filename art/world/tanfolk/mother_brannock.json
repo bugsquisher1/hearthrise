@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "unit",
   "source": "mother_brannock.png",
+  "rim": {
+    "steps": 3,
+    "into": {
+      "shadow": [
+        "earth",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

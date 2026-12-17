@@ -4,6 +4,16 @@
   "style": "s1",
   "material": "native",
   "source": "cobalt_beetle.png",
+  "lift": 1,
+  "rim": {
+    "steps": 2,
+    "into": {
+      "shadow": [
+        "stone",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     24,
     40

@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "unit",
   "source": "pit_rat.png",
+  "rim": {
+    "steps": 3,
+    "into": {
+      "shadow": [
+        "earth",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     24,
     40

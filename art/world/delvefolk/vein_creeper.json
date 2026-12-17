@@ -4,6 +4,16 @@
   "style": "s1",
   "material": "native",
   "source": "vein_creeper.png",
+  "lift": 1,
+  "rim": {
+    "steps": 1,
+    "into": {
+      "shadow": [
+        "stone",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

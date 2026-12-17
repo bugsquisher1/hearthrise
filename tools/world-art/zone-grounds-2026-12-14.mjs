@@ -105,6 +105,8 @@ export const SAWDUST_DIM = Object.freeze({
   '#dcae86': '#a88457', '#cfa25c': '#c49a5c', '#ffd36a': '#c49a5c', '#e6dcbc': '#c49a5c', '#c49a5c': '#8a6440', '#a88457': '#6e4c30',
   '#8a6440': '#6e4c30', '#a8743a': '#8a6440', '#7a4f26': '#553a26',
 });
+/* The Charwood's leaf litter off the earth ramp it shared with the ember crust beside it: the two blocked floors now read apart. */
+export const LITTER_TURN = Object.freeze({ '#2a1c14': '#4a2e18', '#3d2a1d': '#4a2e18', '#553a26': '#4a5a2a', '#6e4c30': '#7a4f26', '#7a4f26': '#7a4f26' });
 /** `img` with each colour of `table` swapped (alpha kept); a colour the table does not name is refused, so a re-rolled fill is read again. */
 export function remap(img, table) {
   const out = { width: img.width, height: img.height, data: Uint8Array.from(img.data) };
@@ -165,7 +167,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['f809fce7-da15-4d7d-9d1f-7bcccbbcc056', 'ebbd297f-f2a2-4f53-9087-955e7c691b99', '4bc6117b-a1f8-4159-b2af-5206c58d7463'],
   }),
   the_tanyards: Object.freeze({
-    set: 'tanyards', id: 'the_tanyards_ground', map: TANYARDS, seed: 95, extra: true,
+    set: 'tanyards', id: 'the_tanyards_ground', map: TANYARDS, seed: 95, extra: true, shade: 1,
     legend: { '.': 'C', ':': 'C', '~': 'L', '#': 'M' },
     fills: () => ({ C: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_0000.png`), M: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`),
       L: rd(`${G14}/the_tanyards/tiles/6bc8e1a2-c915-4496-878d-67d1d1fb168a/wang_0000.png`) }),
@@ -175,7 +177,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '6bc8e1a2-c915-4496-878d-67d1d1fb168a'],
   }),
   lime_kilns: Object.freeze({
-    set: 'kilns', id: 'lime_kilns_ground', map: KILNS, seed: 104, extra: true,
+    set: 'kilns', id: 'lime_kilns_ground', map: KILNS, seed: 104, extra: true, shade: 3,
     legend: { '.': 'R', ':': 'R', '~': 'A', '#': 'S' },
     fills: () => ({ R: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_0000.png`), A: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_1111.png`),
       S: rd(`${G14}/lime_kilns/tiles/9d58075b-95d3-44c9-baa3-63042dc8bbd8/wang_0000.png`) }),
@@ -185,7 +187,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['c3c7bc5a-703f-4ff6-9d35-df11be57e78a', '9d58075b-95d3-44c9-baa3-63042dc8bbd8'],
   }),
   sallow_moss: Object.freeze({
-    set: 'moss', id: 'sallow_moss_ground', map: MOSS, seed: 118, extra: true,
+    set: 'moss', id: 'sallow_moss_ground', map: MOSS, seed: 118, extra: true, shade: 3,
     legend: { '.': 'G', ':': 'G', '~': 'W', '#': 'P' },
     fills: () => ({ G: turnHue(rd(`${G14}/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e/wang_0000.png`), MOSS_TURN),
       P: rd(`${G14}/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e/wang_1111.png`), W: rd(`${G14}/sallow_moss/tiles/39fb4c4c-b881-4462-9c35-07622ec3de03/wang_0000.png`) }),
@@ -195,7 +197,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['6f30dec2-34df-4f9b-bc48-dc2354d57a0e', '39fb4c4c-b881-4462-9c35-07622ec3de03'],
   }),
   cobalt_delvings: Object.freeze({
-    set: 'delving', id: 'cobalt_delvings_ground', map: DELVE, seed: 136, extra: true,
+    set: 'delving', id: 'cobalt_delvings_ground', map: DELVE, seed: 136, extra: true, shade: 1,
     legend: { '.': 'G', ':': 'G', '~': 'O', '#': 'C' },
     fills: () => ({ G: rd(`${G14}/cobalt_delvings/tiles/d5798fb5-5c54-42f3-b722-4514a425f7b4/wang_0000.png`),
       O: rd(`${G14}/cobalt_delvings/tiles/d5798fb5-5c54-42f3-b722-4514a425f7b4/wang_1111.png`),
@@ -226,7 +228,7 @@ export const ZONE_GROUNDS = Object.freeze({
     fills: () => ({ C: rd(`${G14}/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127/wang_0000.png`),
       A: rd(`${G14}/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127/wang_1111.png`),
       T: rd(`${G14}/charwood/tiles/8c4a7375-f427-45f9-88dc-6e2bef3b1cf0/wang_0000.png`),
-      L: rd(`${G14}/charwood/tiles/9910ea52-b129-4625-bc41-cc4b4dbf0717/wang_0000.png`) }),
+      L: remap(rd(`${G14}/charwood/tiles/9910ea52-b129-4625-bc41-cc4b4dbf0717/wang_0000.png`), LITTER_TURN) }),
     mats: { L: { z: 0 }, C: { z: 1 }, A: { z: 1 }, T: { z: 2 } },
     pairs: [{ a: 'L', b: 'C', style: 'ragged', sweep: 8, warp: 7 }, { a: 'L', b: 'A', style: 'ragged', sweep: 6, warp: 6 }, { a: 'L', b: 'T', style: 'bank', sweep: 8, warp: 7 },
       { a: 'C', b: 'A', style: 'ragged', sweep: 6, warp: 6 }, { a: 'C', b: 'T', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
@@ -294,7 +296,7 @@ export function paintZone(key) {
   writeFileSync(join(dir, g.id + '.png'), encodePNG(out));
   const cells = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push([x, y]);
-  const sc = { id: g.id, class: 'terrain', kind: 'fill', painted: true, style: 's1', material: 'native', source: g.id + '.png', lower: 'painted', upper: 'painted',
+  const sc = { id: g.id, class: 'terrain', kind: 'fill', painted: true, style: 's1', material: 'native', source: g.id + '.png', ...(g.shade ? { shade: g.shade } : {}), lower: 'painted', upper: 'painted',
     cycle: [w, h], tiles: { 1111: cells }, pixellab: { tool: 'create-tileset (pro), fills painted by cell, borders by seams.mjs', tileset: g.tilesets.join(',') },
     notes: 'Painted from src/data/grounds/' + key + '/map.js rows by tools/world-art/zone-grounds-2026-12-14.mjs: each cell a variety tile of its material\'s fill (' +
       Object.keys(fills).join(', ') + '), each border redrawn from the two fills\' own pixels (seams.mjs); pixels unscaled, nothing drawn.' };

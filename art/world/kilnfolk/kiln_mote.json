@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "unit",
   "source": "kiln_mote.png",
+  "rim": {
+    "steps": 1,
+    "into": {
+      "shadow": [
+        "stone",
+        7
+      ]
+    }
+  },
   "anchor_px": [
     24,
     44

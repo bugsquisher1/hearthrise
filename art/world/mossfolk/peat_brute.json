@@ -4,6 +4,16 @@
   "style": "s1",
   "material": "unit",
   "source": "peat_brute.png",
+  "lift": 1,
+  "rim": {
+    "steps": 1,
+    "into": {
+      "shadow": [
+        "earth",
+        5
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

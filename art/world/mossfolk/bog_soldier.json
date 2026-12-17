@@ -4,6 +4,16 @@
   "style": "s1",
   "material": "unit",
   "source": "bog_soldier.png",
+  "lift": 1,
+  "rim": {
+    "steps": 2,
+    "into": {
+      "shadow": [
+        "stone",
+        4
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

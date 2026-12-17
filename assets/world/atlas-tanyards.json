@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-tanyards.png",
   "size": [1024,760],
-  "pixels": "df9b7f403ab37c0256e2cc96fa5ef0580b28cb6bf7090d6014dc993ea9684849",
+  "pixels": "9946164eb88fc1a964d7c15b760a9fa0086e307ebdde9ae0363d9cdf66c3143c",
   "sprites": {
     "ty_bark_heap": {
       "class": "decal",

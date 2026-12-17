@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "unit",
   "source": "hide_slinger.png",
+  "rim": {
+    "steps": 3,
+    "into": {
+      "shadow": [
+        "earth",
+        1
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

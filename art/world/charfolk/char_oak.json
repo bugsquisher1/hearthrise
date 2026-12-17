@@ -4,6 +4,15 @@
   "style": "s1",
   "material": "native",
   "source": "char_oak.png",
+  "rim": {
+    "steps": 2,
+    "into": {
+      "shadow": [
+        "stone",
+        5
+      ]
+    }
+  },
   "anchor_px": [
     32,
     58

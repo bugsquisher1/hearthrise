@@ -29,6 +29,8 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
+import { say } from '../data/lang.js';
+import { HERO_LINES, TOWN_LINES, noticeLine } from '../data/server-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -137,7 +139,8 @@ export function lineOf(row, o = {}) {
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
     return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null,
-      slot: int(row.from_slot, 0, 32), parts: [{ text: name + ' ' }, ...partsOf(body, true)], toId: null, toName: null, system: true };
+      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]
+        : partsOf(noticeLine(TOWN_LINES, name + ' ' + body), true), toId: null, toName: null, system: true };
   }
   return {
     id: row.id,
@@ -147,7 +150,7 @@ export function lineOf(row, o = {}) {
     fromId,
     name,
     /* the title the hero wore when it spoke: a catalogue's words (hr_title_of), stamped by the server */
-    title: !whisper && typeof row.from_title === 'string' && TITLE.test(row.from_title) ? row.from_title : null,
+    title: !whisper && typeof row.from_title === 'string' && TITLE.test(row.from_title) ? say(row.from_title) : null,
     /* a paid Town Crier line: the server's flag, drawn with its gold bar */
     crier: !whisper && row.crier === true,
     level: int(row.from_level, 0, 10000),

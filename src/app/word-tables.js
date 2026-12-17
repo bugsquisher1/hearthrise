@@ -90,6 +90,7 @@ import * as data_recruits from '../data/recruits.js';
 import * as data_refusal_words from '../data/refusal-words.js';
 import * as data_rule_subjects from '../data/rule-subjects.js';
 import * as data_runes from '../data/runes.js';
+import * as data_server_words from '../data/server-words.js';
 import * as data_settings from '../data/settings.js';
 import * as data_shell_windows from '../data/shell-windows.js';
 import * as data_shields from '../data/shields.js';
@@ -227,6 +228,7 @@ export const WORD_TABLES = [
   data_refusal_words,
   data_rule_subjects,
   data_runes,
+  data_server_words,
   data_settings,
   data_shell_windows,
   data_shields,

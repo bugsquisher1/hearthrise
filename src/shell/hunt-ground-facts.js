@@ -183,7 +183,7 @@ const isRare = isRareRow;
 export { isRareItem, isRareOnly };
 const nameOf = (id) => (ITEMS[id] && ITEMS[id].n) || id;
 const WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
-const SLOT_WORDS = Object.freeze({ helmet: 'helmets', body: 'bodies', pants: 'legs', boots: 'boots' });
+const SLOT_WORDS = Object.freeze({ helmet: t('hunting.slot_helmets'), body: t('hunting.slot_bodies'), pants: t('hunting.slot_legs'), boots: t('hunting.slot_boots') });
 
 /** The armour weight an equipment map (slot -> item id) wears most among helmet, body, legs and boots; the heavier on a tie; null for none. */
 export { wornWeightOf };

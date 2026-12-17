@@ -185,7 +185,7 @@ export function patchDoll(root, st, ctx) {
     attr(b, 'aria-busy', busy ? 'true' : null);
     /* a piece or a named piece (a Tower weapon: item-standing.js) says its step after its name */
     const step = piece ? standingWord(piece) : id ? standingWord(id) : '';
-    attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) : id ? itemName(id) : 'empty') + (step ? ', ' + step : '')
+    attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) : id ? itemName(id) : t('satchel.slot_empty')) + (step ? ', ' + step : '')
       + (coming ? '. ' + t('bag.hunt_going_on', { item: itemName(coming) }) : ''));
     attr(b, 'title', coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : SLOT_LABEL.get(s));
   }

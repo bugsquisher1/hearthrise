@@ -28,6 +28,7 @@ import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
 import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
+import { say } from '../../data/lang.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -819,7 +820,7 @@ export function createCanvasBackend(o) {
       host = el;
       canvas = doc.createElement('canvas');
       canvas.className = 'world-canvas';
-      canvas.setAttribute('aria-label', 'The world');
+      canvas.setAttribute('aria-label', say('The world'));
       host.appendChild(canvas);
       ctx = canvas.getContext('2d', OPAQUE);
       /* a canvas given back is blank; the names' letters change shape when the web font lands */

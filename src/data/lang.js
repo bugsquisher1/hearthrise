@@ -6,6 +6,7 @@
 //   rows   { 'surface.key': row }  a text-table row (src/data/text/*), read by t() (src/data/player-text.js)
 //   src    { 'English': 'Português' }  a sentence a data row holds, found by its English words. A number in it is written "#", so a
 //          tuned number never loses its translation ("Heals # health" → "Cura # de vida"); "#2" names the second one when the order moves
+//   art    { 'a name': 'o' | 'a' | 'os' | 'as' }  the article a place or a boss takes, so "em {ground}" reads "no Porão do Moinho"
 //
 //   setLang(code, pack)   the language, and its first pack        addPack(pack)   more of it (src/data/text/pt-BR/)
 //   say(english, vars)    one sentence or its plural forms, filled (the sign-in half and data functions, which never load the text table)
@@ -22,6 +23,8 @@ export const LANGUAGES = Object.freeze([Object.freeze({ value: 'en', label: 'Eng
 let lang = 'en';
 let rows = null;    // id → row
 let src = null;     // normalized English → text
+let art = {};       // a name in the language → its article
+let many = null;    // (name) → the name of more than one
 let standing = false;   // the data tables are made and in the language (below); until then a reader of a row or a number answers in English
 let hook = null;    // a test's ear: (kind, english) => replacement | undefined
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -38,7 +41,7 @@ export const whenLocale = () => (LANG() === 'en' ? undefined : lang);
 /** A short number with a decimal as the player reads it ("2.5" → "2,5"). A long one goes through render/format.js whole(). */
 export const dec = (v) => (LANG() === 'en' ? String(v) : String(v).replace('.', ','));
 export function setLang(code, pack) { lang = code; rows = {}; src = {}; if (pack) addPack(pack); }
-export function addPack(pack) { if (!rows) { rows = {}; src = {}; } Object.assign(rows, pack.rows); Object.assign(src, pack.src); }
+export function addPack(pack) { if (!rows) { rows = {}; src = {}; } Object.assign(rows, pack.rows); Object.assign(src, pack.src); Object.assign(art, pack.art); if (pack.many) many = pack.many; }
 /** For the tests: hear every sentence asked for, and answer for it. */
 export function listen(fn) { hook = fn; if (!rows) { rows = {}; src = {}; } }
 
@@ -68,12 +71,29 @@ function find(s) {
 /** The plural form of `row` for `n`: one for 1, the other for the rest, 0 included ("0 abates", as Brazilians write it, where Intl says "0 abate"). */
 export const formOf = (row, n) => (n === 1 && own(row, 'one') ? row.one : row.other);
 
+/** The name of more than one in the player's language; null where English's own rule answers (src/data/plurals.js manyName). */
+export const manyIn = (name) => (many && standing ? many(name) : null);
+
 /** A name or a search as it is compared: lower case, no accents, so "pocao" finds "Poção". */
 export const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** A placeholder's value as it is written: a bare number takes the language's decimal sign. */
 export const wordOf = (v) => (typeof v === 'number' ? dec(v) : String(v));
-const fill = (s, vars) => (vars && s.indexOf('{') >= 0 ? s.replace(/\{([a-z][A-Za-z0-9_]*)\}/g, (_, k) => (own(vars, k) && vars[k] !== undefined && vars[k] !== null ? wordOf(vars[k]) : '')) : s);
+/** A placeholder in a sentence, with the short word before it (`prep`): "em {ground}". */
+export const SLOT = /(^|[\s(])(em|de|a|por|para) \{([a-z][A-Za-z0-9_]*)\}|\{([a-z][A-Za-z0-9_]*)\}/gi;
+const JOINED = { em: { o: 'no', a: 'na', os: 'nos', as: 'nas' }, de: { o: 'do', a: 'da', os: 'dos', as: 'das' }, a: { o: 'ao', a: 'à', os: 'aos', as: 'às' },
+  por: { o: 'pelo', a: 'pela', os: 'pelos', as: 'pelas' }, para: { o: 'para o', a: 'para a', os: 'para os', as: 'para as' } };
+/** The value in its place: "em" + "O Esgoto" → "no Esgoto" (a name `art` holds); any other word stands as it is. */
+export function slotWord(lead, prep, word) {
+  if (!prep) return word;
+  const to = own(art, word) && JOINED[prep.toLowerCase()];
+  if (!to) return lead + prep + ' ' + word;
+  const bare = word.toLowerCase().startsWith(art[word] + ' ') ? word.slice(art[word].length + 1) : word;
+  const w = to[art[word]];
+  return lead + (prep[0] === prep[0].toLowerCase() ? w : w[0].toUpperCase() + w.slice(1)) + ' ' + bare;
+}
+/** The {placeholders} of `s` filled from `vars`. */
+export const fill = (s, vars) => (vars && s.indexOf('{') >= 0 ? s.replace(SLOT, (_, lead, prep, k1, k2) => { const k = k1 || k2; return slotWord(lead, prep, own(vars, k) && vars[k] !== undefined && vars[k] !== null ? wordOf(vars[k]) : ''); }) : s);
 
 /** The sentence `en` (or its { one, other } forms, picked by vars.count) in the player's language, its {placeholders} filled. */
 export function say(en, vars) {

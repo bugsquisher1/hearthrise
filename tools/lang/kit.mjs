@@ -64,13 +64,27 @@ export async function dataWords(root, files) {
 }
 
 const LIT = /'((?:[^'\\\n]|\\.)*)'/.source;
-const SAY = new RegExp('\\bsay\\(\\s*(?:' + LIT + '|\\{\\s*one:\\s*' + LIT + ',\\s*other:\\s*' + LIT + ')', 'g');
+const SAY = /\bsay\(/g;
 const unq = (s) => Function('return \'' + s + '\'')();
+/* say()'s first argument: up to its comma or its closing parenthesis, strings skipped. */
+function firstArg(src, i) {
+  for (let j = i, deep = 0; j < src.length; j++) {
+    const c = src[j];
+    if (c === '\'' || c === '"' || c === '`') { for (j++; src[j] !== c && j < src.length; j++) if (src[j] === '\\') j++; }
+    else if ('([{'.includes(c)) deep++;
+    else if (')]}'.includes(c)) { if (deep-- === 0) return src.slice(i, j); }
+    else if (c === ',' && deep === 0) return src.slice(i, j);
+  }
+  return '';
+}
+const COMPARED = new RegExp('[!=]==\\s*' + LIT, 'g');
 export function sayTexts(root, files) {
   const out = new Map();
   for (const f of files) {
     const src = strip(readFileSync(join(root, f), 'utf8')).noC;
-    for (const m of src.matchAll(SAY)) for (const s of m.slice(1)) if (s !== undefined && s !== '') { const en = unq(s); if (!out.has(en)) out.set(en, f); }
+    for (const m of src.matchAll(SAY)) {
+      for (const s of firstArg(src, m.index + m[0].length).replace(COMPARED, '').matchAll(new RegExp(LIT, 'g'))) { const en = unq(s[1]); if (en && !/^[a-z_]+\.[a-z0-9_]+$/.test(en) && !out.has(en)) out.set(en, f); }
+    }
   }
   return out;
 }

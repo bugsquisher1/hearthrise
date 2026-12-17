@@ -16,6 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { HONOR_TOP, honorBoard } from '../data/honor-roll.js';
+import { shownName } from '../data/server-words.js';
 
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const NAME_MAX = 40;
@@ -26,7 +27,7 @@ function rowOf(r) {
   const rank = count(r.rank), place = count(r.place), level = count(r.level), score = count(r.score);
   if (!rank || !place || level === null || score === null || typeof r.name !== 'string' || !r.name) return null;
   const mine = r.mine === true && Number.isInteger(r.slot) && r.slot >= 0 && r.slot <= 5;
-  return Object.freeze({ rank, place, name: r.name.slice(0, NAME_MAX), level, score, mine, slot: mine ? r.slot : null });
+  return Object.freeze({ rank, place, name: shownName(r.name).slice(0, NAME_MAX), level, score, mine, slot: mine ? r.slot : null });
 }
 const rowsOf = (a) => Object.freeze((Array.isArray(a) ? a : []).map(rowOf).filter(Boolean).sort((x, y) => x.rank - y.rank));
 

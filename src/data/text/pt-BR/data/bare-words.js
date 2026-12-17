@@ -1,5 +1,9 @@
 // src/data/text/pt-BR/data/bare-words.js — sentences the game's data holds (the word tables a module keeps to itself, loc()), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const BARE_WORDS = {
+  'is': 'é',
+  'Medium': 'Média',
+  'Light': 'Leve',
+  'mana': 'mana',
   'Studded': 'Couro Cravejado',
   'Boarhide': 'Couro de Javali',
   'Snakeskin': 'Pele de Cobra',

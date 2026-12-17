@@ -135,8 +135,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, 'powders') : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, 'rounds') : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, t('town.noun_powders')) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, t('town.noun_rounds')) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */

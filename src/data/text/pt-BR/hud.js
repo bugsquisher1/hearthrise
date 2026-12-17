@@ -88,7 +88,7 @@ export const HUD = {
   tally_not_here_row: 'não é aqui',
   tally_counts_in: 'Só conta em {ground}',
   top_aria: 'Caçada',
-  top_hunt_word: 'Caçada',
+  top_hunt_word: 'Ver',
   top_clock: 'Tempo nesta caçada',
   top_details_aria: 'Detalhes da caçada',
   top_details_word: 'detalhes',

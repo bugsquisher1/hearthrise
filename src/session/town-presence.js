@@ -51,6 +51,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_PRESENCE, TOWN_DIRS } from '../data/town-presence.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
+import { say } from '../data/lang.js';
 import { TownHere } from './town-here.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -76,7 +77,7 @@ export function walkerOf(w) {
     id: w.id.toLowerCase(), slot: Number.isInteger(w.slot) ? w.slot : null, name: w.name.slice(0, 24),
     level: Number.isInteger(w.level) && w.level >= 0 ? w.level : null,
     role: typeof w.role === 'string' && ROLE.test(w.role) ? w.role : null,
-    title: typeof w.title === 'string' && TITLE.test(w.title) ? w.title : null,
+    title: typeof w.title === 'string' && TITLE.test(w.title) ? say(w.title) : null,
     colors: colorsOf(w.colors),
     /* the same four as the look's key: dye indices only (src/world/hero-dye.js draws them from the token sheet), null when none */
     dye: dyeKeyOf(w.colors),

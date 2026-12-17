@@ -8,6 +8,8 @@
 // row item.one_<id>); the data layer's own sentences (src/data/hunt-tutorial.js) call this. PURE ESM. Data and one pure reader.
 // ════════════════════════════════════════════════════════════════════════
 
+import { manyIn } from './lang.js';
+
 /* THE WORDS THAT NEVER TAKE AN S: what a player counts by the stack (ore, fish, meat, cloth, drinks, herbs). Every other last word does, so a new
    item reads right with no row here unless it is one of these. */
 const MASS = new Set(['Chitin', 'Choirbone', 'Cider', 'Coal', 'Cordial', 'Dust', 'Emberfruit', 'Essence', 'Fleece', 'Food', 'Frostfin', 'Fur', 'Gel', 'Gilding',
@@ -17,6 +19,8 @@ const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', 
 
 /** The name of more than one. Pure. */
 export function manyName(name) {
+  const other = manyIn(name);
+  if (other !== null) return other;
   const m = /^(.* )?([A-Za-z'-]+)$/.exec(String(name));
   if (!m || MASS.has(m[2]) || /s$/.test(m[2])) return name;
   const w = m[2];

@@ -208,4 +208,5 @@ export const PREP_TEXT = Object.freeze({
   gold_only: 'Gold: {gold} gp',
   gold_spend_now: 'Gold: {gold} gp, about {hours} h at {spend} gp/h on this hunt',
   gold_spend_last: 'Gold: {gold} gp, about {hours} h at {spend} gp/h last hunt',
+  ready_word: 'ready',
 });

@@ -149,4 +149,5 @@ export const PREP = {
   gold_only: 'Ouro: {gold} gp',
   gold_spend_now: 'Ouro: {gold} gp, cerca de {hours} h a {spend} gp/h nesta caçada',
   gold_spend_last: 'Ouro: {gold} gp, cerca de {hours} h a {spend} gp/h na última caçada',
+  ready_word: 'tudo pronto',
 };

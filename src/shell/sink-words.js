@@ -9,7 +9,7 @@ import { TOWN_WORKS } from '../data/town-works.js';
 import { t } from '../render/player-text.js';
 
 const num = (v) => Number.isInteger(v);
-const SHOW_NOUN = Object.freeze({ town_powder: 'powders', town_round: 'rounds' });
+const SHOW_NOUN = Object.freeze({ town_powder: t('town.noun_powders'), town_round: t('town.noun_rounds') });
 
 /**
  * The sentence for a refused sink, or null when it isn't one or has nothing of its own to say.

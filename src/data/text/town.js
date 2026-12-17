@@ -133,4 +133,6 @@ export const TOWN_TEXT = Object.freeze({
   booked: 'Booked: {label}',
   given: 'Given: {gold}',
   tied: 'tied',
+  noun_powders: 'powders',
+  noun_rounds: 'rounds',
 });

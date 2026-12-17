@@ -22,7 +22,7 @@ import { FIRE_WORDS } from '../data/hearthrise.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { localWhen, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { joinWords } from '../data/lang.js';
+import { joinWords, dec } from '../data/lang.js';
 
 const MIN_MS = 60000;
 const DAY_MS = 86400000;
@@ -35,7 +35,7 @@ const minsLeft = (e, now) => String(Math.max(1, Math.ceil((e.endsMs - now) / MIN
 /* An event's words filled: {pct} the server's dial, {start} and {end} its window in the player's clock (long form, the day named against
    `ref`), {mins} the minutes left on the server's clock. */
 function fill(line, x) {
-  const vars = { pct: String(pctOf(x.e.pm)), start: localWhen(x.e.startsMs, x.ref, true), end: localWhen(x.e.endsMs, x.ref, true),
+  const vars = { pct: dec(pctOf(x.e.pm)), start: localWhen(x.e.startsMs, x.ref, true), end: localWhen(x.e.endsMs, x.ref, true),
     mins: x.now === null ? '' : minsLeft(x.e, x.now) };
   return String(line || '').replace(/\{(pct|start|end|mins)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 }
@@ -145,7 +145,7 @@ export function fireLines(cs) {
   if (!f) return null;
   const now = clockOf(cs);
   const ref = now === null ? Date.now() : now;
-  const pct = (pm) => String(pctOf(pm));
+  const pct = (pm) => dec(pctOf(pm));
   const lit = f.lit && (now === null || (now >= f.lit.startsMs && now < f.lit.endsMs)) ? f.lit : null;
   const fillOf = (line, vars) => String(line).replace(/\{(marks|start|pct|need|end)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
   return {

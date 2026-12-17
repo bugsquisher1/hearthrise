@@ -132,4 +132,6 @@ export const TOWN = {
   booked: 'Reservado: {label}',
   given: 'Doado: {gold}',
   tied: 'empate',
+  noun_powders: 'pós',
+  noun_rounds: 'rodadas',
 };

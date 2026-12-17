@@ -116,7 +116,7 @@ export const SHELL = {
   party_full: 'Grupo cheio',
   invite_sent_to: 'Convite enviado para {name}.',
   left_the_party: '{name} saiu do grupo.',
-  this_heros_1_setup_slot_is_full: 'O único espaço de montagem deste herói está cheio.',
+  this_heros_1_setup_slot_is_full: 'Este herói só tem 1 espaço de montagem, e ele está cheio.',
   this_heros_setup_slots_are_full: 'Os {vcount} espaços de montagem deste herói estão cheios.',
   delete_one_to_save_a_new_setup: '{held} Exclua uma para salvar uma nova.',
   a_rare_find: 'Um achado raro',

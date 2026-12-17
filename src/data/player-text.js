@@ -17,7 +17,7 @@
 // layer, a breach in tests/layering.baseline.json. src/render/player-text.js re-exports it for the views.
 // ════════════════════════════════════════════════════════════════════════
 import { TEXT } from './text/text-table.js';
-import { rowIn, formOf, wordOf } from './lang.js';
+import { rowIn, formOf, wordOf, SLOT, slotWord } from './lang.js';
 
 const STRICT = typeof document === 'undefined';
 const told = new Set();
@@ -50,9 +50,9 @@ export function t(id, vars) {
     s = formOf(row, n);
   }
   if (s.indexOf('{') < 0) return s;
-  return s.replace(/\{([a-z][A-Za-z0-9_]*)\}/g, (_, k) => {
-    const v = own(vars, k) ? vars[k] : undefined;
-    if (v === undefined || v === null) { slip(id + ' has no value for {' + k + '}'); return ''; }
-    return wordOf(v);
+  return s.replace(SLOT, (_, lead, prep, k1, k2) => {
+    const k = k1 || k2, v = own(vars, k) ? vars[k] : undefined;
+    if (v === undefined || v === null) { slip(id + ' has no value for {' + k + '}'); return slotWord(lead, prep, ''); }
+    return slotWord(lead, prep, wordOf(v));
   });
 }

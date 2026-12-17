@@ -184,7 +184,6 @@ export const BAR = {
   effect_drink: 'Metade agora, o resto em {secs} s · Recarga: {lane} s',
   cond_who_target: 'meu alvo',
   cond_who_ally: 'o aliado que eu curaria',
-  cond_is_not: 'não é',
   cond_tip_lt: '{label} abaixo de {value}{unit}',
   cond_tip_lte: '{label} até {value}{unit}',
   cond_tip_gt: '{label} acima de {value}{unit}',
@@ -198,4 +197,5 @@ export const BAR = {
   cond_who_self: 'eu',
   cond_i_have: 'tenho',
   cond_i_lack: 'não tenho',
+  cond_is_not: 'não {is}',
 };

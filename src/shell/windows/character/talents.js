@@ -24,6 +24,7 @@ import { rows, text, prop, attr, cls, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import { dec } from '../../../data/lang.js';
 
 /* the tab's name and whether it is offered are its door's (./talents-door.js): this card loads the first time the tab is shown */
 
@@ -111,7 +112,7 @@ export function patchTalents(body, ctx, sc) {
 }
 
 /* a signed number as the totals read it: +1, −0.6 (a true minus sign) */
-const signed = (v) => (v > 0 ? '+' : '−') + String(Math.abs(v));
+const signed = (v) => (v > 0 ? '+' : '−') + dec(Math.abs(v));
 const pctOf = (pm) => signed(Math.round(pm) / 10);
 const secOf = (ms) => signed(Math.round(ms / 100) / 10);
 /* a move's sum, its parts in one line ("Reach +1 · Damage −0.6%") */

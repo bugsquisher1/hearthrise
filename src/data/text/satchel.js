@@ -94,4 +94,5 @@ export const SATCHEL_TEXT = Object.freeze({
   stacks_have_no_shop_price_and_stays: Object.freeze({ one: '{unpriced} stack has no shop price and stays.', other: '{unpriced} stacks have no shop price and stays.' }),
   role_is: 'Role: {role}',
   worth_is: 'Worth: {gold}',
+  slot_empty: 'empty',
 });

@@ -71,4 +71,8 @@ export const HUNTING = {
   no_carried: 'não leva {item}',
   loaded_tag: '(carregada)',
   and_word: 'e',
+  slot_boots: 'botas',
+  slot_helmets: 'elmos',
+  slot_bodies: 'peitorais',
+  slot_legs: 'perneiras',
 };

@@ -23,6 +23,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { DOLL } from './doll.js';
 import { t } from '../../../render/player-text.js';
+import { dec } from '../../../data/lang.js';
 
 const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('satchel.melee_damage')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
 const SLOT_LABEL = new Map(DOLL.map(([s, l]) => [s, l]));
@@ -60,7 +61,7 @@ function roleWords(cs, eq) {
 function buffWords(b) {
   const d = BUFFS_DEF[b.type];
   const label = d ? d.label : b.type.replace(/_/g, ' ');
-  const amount = d && d.isPercent ? '+' + b.magnitude + '%' : '+' + b.magnitude;
+  const amount = d && d.isPercent ? '+' + dec(b.magnitude) + '%' : '+' + dec(b.magnitude);
   return [label, t('satchel.left', { amount, msLeft: timeLeft(b.msLeft) })];
 }
 

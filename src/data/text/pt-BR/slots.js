@@ -15,5 +15,5 @@ export const SLOTS = {
   play_up_to: 'Heróis ao mesmo tempo: até {most}',
   play_recruit: 'Heróis: {have} de {most} · Recrute mais no Nível {level}',
   play_recruit_now: 'Heróis: {have} de {most} · Recrute mais em Todos os personagens',
-  play_to_make: { one: 'Heróis ao mesmo tempo: até {most} · falta criar {count}', other: 'Heróis ao mesmo tempo: até {most} · faltam criar {count}' },
+  play_to_make: { one: 'Heróis ao mesmo tempo: até {most} · mais {count} para criar', other: 'Heróis ao mesmo tempo: até {most} · mais {count} para criar' },
 };

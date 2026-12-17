@@ -31,6 +31,7 @@ import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
+import { dec } from '../../data/lang.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
@@ -84,7 +85,7 @@ function lootLines(cs, st) {
 }
 
 /** A share of one roll as the page says it: "2.9", "3", "6.7" (one decimal, no trailing zero). */
-const pctWords = (ch) => String(Math.round(ch * 1000) / 10);
+const pctWords = (ch) => dec(Math.round(ch * 1000) / 10);
 /**
  * THE PRIZE TABLE of `hall`, one label a piece, in the rows' order: the numbers the server rolls (drops.js prizeSlices over the boss's own
  * rows, the data the engine is built from), never a number typed here. `first`: the server says this hero's first win is ahead, so each

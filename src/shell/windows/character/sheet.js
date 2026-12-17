@@ -116,14 +116,14 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   combatLedger.patch(root, ctx);
   /* The engine's numbers, only while its sheet is fresh. */
   line(root, '[data-combat="damage"]', c && c.damage ? c.damage.min + '–' + c.damage.max : null);
-  line(root, '[data-combat="accuracy"]', c && c.accuracyPct !== null ? c.accuracyPct + '%' : null);
-  line(root, '[data-combat="crit"]', c && c.critPct !== null ? c.critPct + '%' : null);
+  line(root, '[data-combat="accuracy"]', c && c.accuracyPct !== null ? dec(c.accuracyPct) + '%' : null);
+  line(root, '[data-combat="crit"]', c && c.critPct !== null ? dec(c.critPct) + '%' : null);
   line(root, '[data-combat="defence"]', c && c.defence !== null ? whole(c.defence) : null);
   /* The armour's mitigation (ruling K7), the engine's numbers against a monster of this Level (the line's tooltip says so). */
-  line(root, '[data-combat="dodge"]', c && c.dodgePct !== null ? c.dodgePct + '%' : null);
-  line(root, '[data-combat="absorb"]', c && c.absorbPct !== null ? c.absorbPct + '%' : null);
+  line(root, '[data-combat="dodge"]', c && c.dodgePct !== null ? dec(c.dodgePct) + '%' : null);
+  line(root, '[data-combat="absorb"]', c && c.absorbPct !== null ? dec(c.absorbPct) + '%' : null);
   line(root, '[data-combat="ward"]', c && c.ward !== null ? whole(c.ward) : null);
-  line(root, '[data-combat="steady"]', c && c.steadyPct ? c.steadyPct + '%' : null);
+  line(root, '[data-combat="steady"]', c && c.steadyPct ? dec(c.steadyPct) + '%' : null);
   const wait = root.querySelector('.hw-cs-wait');
   /* an ask that never settled says so, with Retry (QA pass 8: it sat on Loading for good) */
   text(wait.querySelector('.hw-cs-wait-t'), !sh ? '' : c ? '' : failed ? t('heroes.sheet_failed') : t('heroes.sheet_loading'));

@@ -552,4 +552,9 @@ export const MORE_WORDS = {
   'None worn': 'Nenhuma em uso',
   'Next at level {level}: {list}': 'A seguir, no nível {level}: {list}',
   'GM': 'MJ',
+  'Creating an account means agreeing to the {x} and the {x2}.': 'Ao criar uma conta, você aceita os {x} e a {x2}.',
+  '{list} or {last}': '{list} ou {last}',
+  '{list} and {last}': '{list} e {last}',
+  '{list} or {n} more': '{list} ou mais {n}',
+  'The world': 'O mundo',
 };

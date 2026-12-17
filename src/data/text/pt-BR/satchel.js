@@ -93,4 +93,5 @@ export const SATCHEL = {
   stacks_have_no_shop_price_and_stays: { one: '{unpriced} pilha não tem preço na loja e fica.', other: '{unpriced} pilhas não têm preço na loja e ficam.' },
   role_is: 'Função: {role}',
   worth_is: 'Valor: {gold}',
+  slot_empty: 'vazio',
 };

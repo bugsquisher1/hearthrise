@@ -27,6 +27,7 @@
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
 //   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
+//   play({ locale: 'pt-BR' }) is a browser set to that language: the page opens in it (src/platform/language.js).
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });
 //   await world.days(1);  world.now();                   // a day skip (0 < n <= 31, fractions too); the server's clock, ms (tests/day-skip-world.mjs)
 //   await p.shot('after');  p.text();  p.errors;  p.offsite;  p.page /* raw Playwright */;  await p.reload();  await world.close();
@@ -873,14 +874,14 @@ function scaledBrowserOf(scale, viewport) {
   return driver.scaled.get(key);
 }
 
-async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1 } = {}) {
+async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US' } = {}) {
   if (!/^[a-z0-9_-]{1,40}$/i.test(String(account || ''))) throw new Error('local-world: play({ account }) wants a plain name');
   /* scale: the display's devicePixelRatio (Windows laptops run 125-150 %: viewport 1536x864 at scale 1.25 is a 1920x1080
      panel); a touch screen keeps the emulation, which its viewport and touch need */
   const dpr = Number(scale) > 0 ? Number(scale) : 1;
   const real = dpr !== 1 && !touch;
   const browser = real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
-  const ctx = await browser.newContext(real ? { viewport: null } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch });
+  const ctx = await browser.newContext(real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
   driver.contexts.add(ctx);
   const errors = [], offsite = [];
   const local = new URL(world.origin).host;
@@ -901,7 +902,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     await page.fill('input[name=password]', PASSWORD);
     await page.fill('input[name=confirm]', PASSWORD);
     await page.click('.auth-submit');
-    await page.waitForFunction(() => /Check your email/.test(document.querySelector('.auth-message')?.textContent || ''));
+    await page.waitForFunction(() => /Check your email|seu e-mail/.test(document.querySelector('.auth-message')?.textContent || ''));
     await page.click('[data-auth-go="sign-in"]');
     known.add(email);
   }

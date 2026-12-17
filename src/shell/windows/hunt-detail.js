@@ -185,7 +185,7 @@ function patchHow(how, m) {
   const lv = Number.isInteger(m.level) ? t('hunting.level', { level: m.level }) : '';
   text(how.querySelector('.hw-hd-mon-lv'), lv);
   prop(how.querySelector('.hh-sep'), 'hidden', !lv);
-  text(how.querySelector('.hw-hd-mon-band'), m.boss ? 'boss' : m.band);
+  text(how.querySelector('.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)));
 }
 /* The area casters, one note under the line (lane/d-area-playtest): the page warns before the hunt does, and no card grows (AW-25c, AW-93). */
 const castsWords = (residents) => residents.filter((m) => m.casts && m.casts.length).map((m) => t('hunts.casts', { name: m.name, spells: listWords(m.casts) })).join(' · ');

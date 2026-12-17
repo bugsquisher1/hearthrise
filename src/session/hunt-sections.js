@@ -26,6 +26,8 @@ import { sessionModeOf } from '../data/session-modes.js';
 import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
 import { t } from '../data/player-text.js';
+import { say } from '../data/lang.js';
+import { presetName } from '../data/server-words.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -57,7 +59,7 @@ const POSE_UNITS_MAX = Math.max(...Object.values(HUNT_GROUNDS).map((g) => 2 * g.
 function unitsOf(pose) {
   const out = new Map();
   for (const u of isObj(pose) ? list(pose.units, (x) => x, POSE_UNITS_MAX) : []) {
-    if (isObj(u) && int(u.u) !== null) out.set(u.u, { kind: str(u.kind), side: u.side === 'hero' ? 'hero' : 'monster', boss: bool(u.boss), name: str(u.name),
+    if (isObj(u) && int(u.u) !== null) out.set(u.u, { kind: str(u.kind), side: u.side === 'hero' ? 'hero' : 'monster', boss: bool(u.boss), name: u.side !== 'hero' && str(u.name) ? say(u.name) : str(u.name),
       hp: num(u.hp), hpMax: num(u.hp_max), alive: u.alive !== false });
   }
   return out;
@@ -219,7 +221,7 @@ export function settingsView(s) {
        never the role (a sword alone and a club are both Melee, on their own lists). */
     role: str(s.role),
     discipline: str(s.discipline),
-    presets: list(s.presets, (p) => (isObj(p) && int(p.preset) !== null && str(p.name) ? { preset: p.preset, name: p.name } : null), 8),
+    presets: list(s.presets, (p) => (isObj(p) && int(p.preset) !== null && str(p.name) ? { preset: p.preset, name: presetName(p.name) } : null), 8),
     targetMode: str(s.target_mode), stance: str(s.stance), distance: int(s.distance),
     chase: typeof s.chase === 'boolean' ? s.chase : null,
     /* (the old eat-at / drink-at percentages are retired, Tyler 2026-10-23: a slot's own conditions decide) */

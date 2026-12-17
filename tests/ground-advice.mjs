@@ -21,6 +21,10 @@
 //             tier past it (before, the Thicket paid a Level 110 four most)
 //   GA-STEP   THE NEXT GROUND IS A STEP UP (lane/ladder-10-30, 12-targets C-11 at the same Level): past the band of a ground that fades (DANGER_GROUNDS fadeSteps), the
 //             starter four back at its hold is told MOVE_ON_PM of that ground's hour or more by the next tier's ground whose band holds it, at every Level it does
+//   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-124 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
+//             hammer was told 1776 permille net of the wage, a four 701 a head): on SOLO_HELD, at every Level of its band, on both bars, from the hold, each
+//             lone role and the pair is told at most SOLO_MAX_PM net and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
+//             held to it yet (the Icehouse reads 1.7x to 2.0x in ground-pay.js; the Sewer, the Thicket and the Cellar up to 1.6x)
 //   GA-ONE    one table, one reader: nothing under src/ but src/core/gold-estimate.js reads ground-pay.js (the client is sent its own numbers), and every screen
 //             that names a ground reads hunt-list.js adviceOf or advisedHunt
 //
@@ -48,6 +52,7 @@ import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.m
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
 export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110, ROAD_OFF = 0.7;
+export const SOLO_HELD = Object.freeze(['bellstone_cut']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
 const SIZE = { four: 4, pair: 2 };
@@ -140,6 +145,22 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
     }
   }
   if (stepped < 20) red.push('GA-STEP CONTROL: ' + stepped + ' Levels judged');
+  /* GA-SOLO: every lone role and the pair against the four, at its hold, on both bars, Level by Level through the band */
+  let lone = 0;
+  for (const g of SOLO_HELD) {
+    const [lo, hi] = HUNT_INDEX[g].band;
+    for (let L = lo; L <= hi; L++) for (const own of [false, true]) {
+      const four = pay(g, { level: L, size: 4, role: null, own: own ? 4 : 0, open: 4000 });
+      for (const [shape, size] of [['pair', 2], ['melee_dps', 1], ['ranger', 1], ['mage', 1], ['healer', 1], ['tank', 1]]) {
+        const e = pay(g, { level: L, size, role: size > 1 ? null : shape, own: own ? size : 0, open: 4000 }), bar = own ? 'own' : 'given';
+        if (!e || !four) { red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told nothing`); continue; }
+        lone++;
+        if (e.net > SOLO_MAX_PM) red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told ${e.net} net, over ${SOLO_MAX_PM}`);
+        else if (e.net * 1000 > SOLO_X_PM * four.net) red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told ${e.net} net, a four ${four.net} a head`);
+      }
+    }
+  }
+  if (lone < 60 * SOLO_HELD.length) red.push('GA-SOLO CONTROL: ' + lone + ' cells judged');
   for (const [f, s] of Object.entries(files)) {
     if (f !== 'src/core/gold-estimate.js' && /from '[^']*data\/ground-pay\.js|from '\.\/ground-pay\.js/.test(s)) red.push('GA-ONE ' + f + ' reads the table itself');
     if (/\b(nextStepUp|partyGroundFor|goldEstimateOf|aloneGoldPm)\b/.test(s)) red.push('GA-ONE ' + f + ' names a retired advice');
@@ -185,6 +206,9 @@ export function mutants(w, files) {
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
     ['a Level 20 is sent back to the Cellar (every played ground now pays a Level 20 four within PICK_OFF, 582-632, so a played one is no plant)', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mill_cellar' : advise(L, held)), w, files]],
     ['an outgrown ground keeps its band top\'s pay past it (no fade, lane/ladder-10-30)', 'GA-STEP', [(h, c) => (Number.isInteger((DANGER_GROUNDS[h] || {}).fadeSteps) && c.level > DANGER_GROUNDS[h].topLevel ? payPm(h, { ...c, level: DANGER_GROUNDS[h].topLevel }) : payPm(h, c)), advise, w, files]],
+    /* S-124 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
+    ['a lone hammer farms Bellstone Cut (S-124 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
+    ['a pair on Bellstone Cut is paid 1.5 of the four\'s head', 'GA-SOLO', [(h, c) => { const p = payPm(h, c); if (!p || h !== 'bellstone_cut' || c.size !== 2) return p; const f = payPm(h, { ...c, size: 4, own: c.own ? 4 : 0 }); return { ...p, net: Math.round(f.net * 1.5) }; }, advise, w, files]],
     ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],
     ['the client loads the table again', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/hunt-list.js': files['src/shell/hunt-list.js'] + "\nimport { GROUND_PAY } from '../data/ground-pay.js';" }]],

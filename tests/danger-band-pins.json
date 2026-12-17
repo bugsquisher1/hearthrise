@@ -376,9 +376,9 @@
   "bellstone_cut": {
    "refStep": 150,
    "floorStep": 110,
-   "topStep": 245,
+   "topStep": 185,
    "refKillsHead": 130,
-   "refHeld": 195,
+   "refHeld": 165,
    "coinPm": 12500,
    "print": "dd36421399087c38",
    "verdict": "OPEN",
@@ -395,7 +395,7 @@
     "tools/balance-program/redesign/grounds/bellstone_cut-held.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-deep.json"
    ],
-   "hand": "the designer 2026-12-17 (lane/levels-19-31): coinPm 12500, up from the 2026-12-13 hand pin of 11300 when the Glade went 7900 to 9300, so the Cut still pays more than the Glade at 24. Was: the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 200 -> 245, refHeld undefined -> 195; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand"
+   "hand": "the designer 2026-12-17 (lane/levels-19-31, Security S-124 C-1): topStep 245 -> 185 and refHeld 195 -> 165, so a lone hero no longer holds the top and farms the Cut (a lone hammer read 2.3x the four a head at 24; at 185 at most 1.2x on 6 seeds); coinPm stays 12500 so the four at 24 still out-earns the Glade. Was: the designer 2026-12-17 (lane/levels-19-31): coinPm 12500, up from the 2026-12-13 hand pin of 11300 when the Glade went 7900 to 9300, so the Cut still pays more than the Glade at 24. Was: the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 200 -> 245, refHeld undefined -> 195; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand"
   },
   "hobbs_fell": {
    "refStep": 670,

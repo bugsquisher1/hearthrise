@@ -117,9 +117,11 @@ const FAR_WORDS = t('hunts.far_above_level');
    any ground can lose from FAR_UNDER_LEVELS. tests/far-ground.mjs plays cells of it. A ground with no row can lose (nothing measured promises pay).
    Hask's Ford measured again on its 40-52 re-cut (lane/v0312-grounds, 2026-12-14, the same 280 cells from its floor 555): Steady every cell lost
    from 23 under (at 20 a veteran's hammer made 301), Careful never every cell, Careful some from 11 (10 under: 0 of 10 lost). The Icehouse (45, 220 cells) and the Ash Gardens (90, 260) measured as they
-   open (2026-12-17, tools/balance-program/redesign/far-gold-lines.mjs): at 13 under some Steady cells still paid, at 16 none did. */
+   open (2026-12-17, tools/balance-program/redesign/far-gold-lines.mjs): at 13 under some Steady cells still paid, at 16 none did. Bellstone Cut (24, 140 cells from its floor 110, topStep 185, lane/levels-19-31
+   2026-12-17): Steady every cell lost from 23 under, Careful never every cell, Careful some from 13 (11 under: 0 of 10 lost). */
 export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 13], coppercap_warrens: [16, 27, 10], hasks_ford: [23, 0, 11], the_slake: [20, 30, 10],
-  muster_barrows: [30, 0, 10], pyre_field: [20, 30, 10], krells_hold: [25, 35, 10], the_icehouse: [16, 0, 10], ash_gardens: [16, 35, 10] });
+  muster_barrows: [30, 0, 10], pyre_field: [20, 30, 10], krells_hold: [25, 35, 10], the_icehouse: [16, 0, 10], ash_gardens: [16, 35, 10],
+  bellstone_cut: [23, 0, 13] });
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';
 /** The line on what a ground above the hero means on its Risk: the risk and the loot on Bold (and unread), the kills on Careful and Steady

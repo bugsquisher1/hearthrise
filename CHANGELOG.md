@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.16 — 2026-12-17 (First Steps)
+
+**Tamsin's first task can be finished.** She asked for 30 Giant Rats, but the Mill Cellar ends at Level 5 after about 28, so most new heroes lost the gold and the helmet. She now asks for 18, for the same reward. If you already hold the task, it keeps its old count.
+
+**Task count on the hunt bar.** It now rises with your kills. It used to stand still for up to two minutes.
+
+**Your bag shows on the doll again.** Pick a slot and the plain gear in your bag that fits it is listed with Equip. That list had gone missing for everyone.
+
+**Fewer false starts.** After you recruit a party, the first tip points you to the Sewer. Heroes with no loot plan no longer show a Copy loot plan button.
+
+**Grounds open at the right zoom.** Entering a hunting ground or the Tower no longer starts far out and then jumps closer.
+
+**Stuck hunts.** If a hunt ever fails on our side, the server now restarts it. If it still can't go on, it ends from its last save so your heroes are free again.
+
 ## v0.3.15 — 2026-12-16 (True Depths)
 
 **Depth means something again.** A party of tank, bow, mage and healer could reach Depth 20 in its first sitting on a new ground. Depths are now measured against that party, so a fresh one starts around the middle and Depth 20 takes your best gear at the ground's top Level.

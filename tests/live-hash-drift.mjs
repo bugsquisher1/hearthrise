@@ -920,8 +920,13 @@ export async function sweep(sources, patches, plant = {}) {
          matched it, so those pins were not reads at all — not even a harness error. */
       const oidReads = [...sql.matchAll(/\bprosrc\b[\s\S]{0,240}?from\s+pg_proc(?:\s+[a-z]+)?\s+where\s+(?:[a-z]+\.)?oid\s*=\s*(to_regprocedure\(\s*'([^']+)'\s*\)|to_regprocedure\(\s*([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\s*\)|([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\s*::\s*regprocedure|'([^']+)'\s*::\s*regprocedure|[a-z_][a-z0-9_]*)/gi)];
       let prosrcHits = 0;
+      let ownReads = 0;
       for (const r of oidReads) {
         if (r[5]) {
+          /* AN OPS BODY'S OWN SELF-CHECK (1276-tick-alarms-see-hunts.sql): hr_ops is not a schema this file tracks, and a read of a body
+             the SAME file wrote whole above it pins nobody else's. An hr_ops body the file did not write first is still refused. */
+          const own = /^hr_ops\.([a-z_][a-z0-9_]*)\(/.exec(r[5]);
+          if (own && new RegExp(`create\\s+or\\s+replace\\s+function\\s+hr_ops\\.${own[1]}\\s*\\(`, 'i').test(sql.slice(0, r.index))) { ownReads += 1; continue; }
           if (SIGLIT.test(r[5])) { const n = r[5].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(r[5]), r.index); prosrcHits += 1; }
           else shapeless.push(`${f}: reads prosrc from pg_proc where oid = '${r[5]}'::regprocedure, not a public.name(args) signature`);
           continue;
@@ -954,7 +959,7 @@ export async function sweep(sources, patches, plant = {}) {
           if (SIGLIT.test(m[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1]), m.index); prosrcHits += 1; }
         }
       }
-      if (oidReads.length && !prosrcHits) shapeless.push(`${f}: reads prosrc from pg_proc by oid but no to_regprocedure assignment resolves the signature`);
+      if (oidReads.length > ownReads && !prosrcHits) shapeless.push(`${f}: reads prosrc from pg_proc by oid but no to_regprocedure assignment resolves the signature`);
       if (!sql.includes('pg_get_functiondef')) continue;
       // fall through: the file may ALSO carry pg_get_functiondef readers below;
       // the raise-string-only case is satisfied by the prosrc hits just noted.
@@ -1928,6 +1933,24 @@ async function selftest() {
     else {
       console.error(`  ✗  ${id} — expected ${c.name} tracked by rule ${c.rule}; got ${JSON.stringify(e ? [...e.rules] : null)}\n     ${c.what}`);
       process.exitCode = 1; bad += 1;
+    }
+  }
+
+  /* AN OPS BODY'S OWN SELF-CHECK (1276): read when the file wrote that body above the read, refused in every other order. */
+  {
+    const mk = 'create or replace function hr_ops.hr_sel_ops(p numeric) returns int language sql as $b$ select 1 $b$;\n';
+    const rd = "do $m$ declare v text; begin v := (select prosrc from pg_proc where oid = 'hr_ops.hr_sel_ops(numeric)'::regprocedure); end $m$;\n";
+    const pub = rd.replace('hr_ops.hr_sel_ops(numeric)', 'public.hr_sel_pinned(text)');
+    const tried = async (sql) => { try { return { t: await sweep(new Map([['9999-99-99-ops.sql', sql]])) }; } catch (e) { return { e: String(e && e.message || e) }; } };
+    const arms = {
+      ops_self_check_is_read: !(await tried(mk + rd)).e,
+      ops_pin_of_another_body: /hr_ops\.hr_sel_ops/.test((await tried(rd)).e || ''),
+      ops_read_before_the_body: /hr_ops\.hr_sel_ops/.test((await tried(rd + mk)).e || ''),
+      ops_check_hides_no_pin: !!((await tried(mk + rd + pub)).t || new Map()).get('hr_sel_pinned'),
+    };
+    for (const [id, ok] of Object.entries(arms)) {
+      if (ok) console.log(`  ok  ${id.padEnd(26)} an ops body's own self-check, and nothing more`);
+      else { console.error(`  ✗  ${id} — the ops self-check rule is wrong (too narrow, or it swallows a pin)`); process.exitCode = 1; bad += 1; }
     }
   }
 

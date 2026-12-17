@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1285-sample-reads-once.sql — THE MINUTE'S CAPACITY SAMPLE READS THE STATEMENT COUNTERS ONCE, WITHOUT THEIR
+-- supabase/migrations/1287-sample-reads-once.sql — THE MINUTE'S CAPACITY SAMPLE READS THE STATEMENT COUNTERS ONCE, WITHOUT THEIR
 --   TEXT (lane/town-perf-1217, 2026-12-17).
 --
--- STATUS: supabase/migration-notes/1285-sample-reads-once.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1287-sample-reads-once.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). It RESTATES one body whole, hr_ops.capacity_sample (1077-tick-dials.sql's
 --   image, PINNED in §0), and adds one column. 1275-1284 are taken on pushed branches; nothing in them touches this body.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -70,7 +70,7 @@ begin
   select * into v_prev from hr_ops.capacity_samples order by at desc, id desc limit 1;
   v_secs := extract(epoch from now() - v_prev.at);
 
-  -- db (1285-sample-reads-once.sql): ONE pass over the counters without their text (pg_stat_statements(false)); it answers the sum and
+  -- db (1287-sample-reads-once.sql): ONE pass over the counters without their text (pg_stat_statements(false)); it answers the sum and
   -- the party read together. The extension may be absent (a replay) or unreadable; either is null, never a failed sample.
   -- SETTLE-READ: every statement that calls the party read (hunt-settle.js HUNT_READ_SQL, either spelling), cumulative. Their
   -- query ids are kept on the sample that read the text and used for ten minutes. The text is read again at once when hunts are
@@ -194,9 +194,9 @@ begin
       -- ── r1. An hour back, so the first sample finds no ids of its own making on a second apply.
       update hr_ops.capacity_samples set settle_read_ids = null where settle_read_ids is not null;
       execute c_old into v_was;
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r2 from hr_ops.capacity_samples order by id desc limit 1;
       execute c_old into v_now;
       if r.settle_read_ids is null or not (r.settle_read_ids @> v_was.ids and v_now.ids @> r.settle_read_ids) then
@@ -228,7 +228,7 @@ begin
       end $f$;
 
       -- ── k1
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
       select array_agg(x order by x) into v_ids from unnest(r.settle_read_ids) x;
       select texts into v_n from extensions.sc1285_reads;
@@ -239,7 +239,7 @@ begin
       -- ── k2
       update hr_ops.capacity_samples set at = at - interval '60 seconds';
       update extensions.sc1285_rows set calls = calls + 10, ms = ms + 60 where queryid = 11;
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
       select texts into v_n from extensions.sc1285_reads;
       if r.settle_read_ids is not null or r.settle_read_calls is distinct from 160 or r.settle_read_ms is distinct from 6.0
@@ -248,7 +248,7 @@ begin
 
       -- ── k3
       update hr_ops.capacity_samples set at = at - interval '60 seconds';
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
       select texts into v_n from extensions.sc1285_reads;
       if r.settle_read_calls is distinct from 160 or r.settle_read_ms is not null or v_n <> 1 then
@@ -263,7 +263,7 @@ begin
         values (v_u, 0, v_hunt, now() - interval '3 minutes', now() - interval '3 minutes', now() - interval '1 minute', now() - interval '1 minute', v_i);
       update hr_ops.capacity_samples set at = at - interval '60 seconds';
       insert into extensions.sc1285_rows values (14, 'select public.hr_hunt_instance_read($1::uuid, $2::int, $3)', 5, 40);
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
       select array_agg(x order by x) into v_ids from unnest(r.settle_read_ids) x;
       select texts into v_n from extensions.sc1285_reads;
@@ -273,7 +273,7 @@ begin
       -- ── k5 (the known ids moved, so only their age can ask for the text)
       update hr_ops.capacity_samples set at = at - interval '10 minutes';
       update extensions.sc1285_rows set calls = calls + 1, ms = ms + 4 where queryid = 14;
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
       select texts into v_n from extensions.sc1285_reads;
       if r.settle_read_ids is null or r.settle_read_calls is distinct from 166 or v_n <> 3 then
@@ -281,7 +281,7 @@ begin
 
       -- ── k6
       alter function extensions.pg_stat_statements(boolean) rename to sc1285_gone;
-      perform hr_ops.capacity_sample('selfcheck-1285-', interval '1 hour');
+      perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r2 from hr_ops.capacity_samples order by id desc limit 1;
       if r2.id <= r.id or r2.stmt_ms_total is not null or r2.settle_read_calls is not null or r2.tick_pct is null then
         raise exception 'k6: without the extension the sample is % (sum %, calls %)', r2.id, r2.stmt_ms_total, r2.settle_read_calls; end if;

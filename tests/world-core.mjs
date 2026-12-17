@@ -95,6 +95,7 @@ async function load(base) {
   await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
   const townMaps = await imp('src/data/world/maps/town.js');
   const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
+  const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -102,7 +103,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, townMaps,
+    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, townMaps, atlasM,
     canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -749,6 +750,15 @@ async function check(M) {
     ok('W5', whole.every((l) => l.length > 0) && list.every(([cx, cy], i) => b.get(cx, cy).log.join('|') === whole[i]),
       'a chunk baked in slices paints different calls from one baked in one go');
     ok('W5', calls > list.length && worst <= (8 + list.length) * 16, 'the chunks were baked in ' + calls + ' call(s), up to ' + worst + ' paint calls in one: a bake is one long task');
+    /* W7f: a sheet that failed and landed later (atlas.js landed) bakes again every kept chunk drawn from it, and only those */
+    const before = a.stale(), bin32 = one.cells.get(2 * 65536 + 3), drawnFrom = bin32 && bin32.sets.length ? one.names[bin32.sets[0]] : 'none';   // chunk (3, 2) of `list`
+    a.refill('no-such-sheet');
+    const noneStale = a.stale();
+    a.refill(drawnFrom);
+    const nowStale = a.stale(), bakedAgain = canvases.length;
+    list.forEach(([cx, cy]) => a.get(cx, cy));
+    ok('W7f', !before && !noneStale && nowStale && canvases.length > bakedAgain && !a.stale(),
+      'a late sheet must bake its chunks again (stale before ' + before + ', after another sheet ' + noneStale + ', after its own ' + nowStale + ', baked again ' + (canvases.length - bakedAgain) + ')');
     /* the canvas: a new map's first view is baked by ready(), a slice a frame, never inside the frame that draws it */
     let onResize = null;
     const win = { innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1, performance: { now: () => clock++ }, addEventListener(type, fn) { if (type === 'resize') onResize = fn; }, removeEventListener() {},
@@ -887,6 +897,70 @@ async function check(M) {
     heldImage(doc, 'assets/world/w7-stalls-always.png').catch(() => {});
     ok('W7', all === LOAD_TRIES && typeof failed === 'string' && imgs.length === all + 1,
       'a sheet that stalls every try must fail after ' + LOAD_TRIES + ' (' + all + ' request(s), failed: ' + failed + ') and be asked afresh by the next ask (' + (imgs.length - all) + ' new)');
+  });
+
+  /* W7f ONE FAILED REQUEST IS NOT FOR THE PAGE'S LIFE (audit 2026-12-17 client #2: a short drop left the World's boxes until a reload). A sheet
+        request that errors is asked again after ERROR_WAIT_MS (a 404 that always errors fails after LOAD_TRIES, never a loop); a scene's sheet
+        that failed is forgotten, asked again on its backoff and by retry() (the network back), and says it landed so the pane paints it;
+        a set that fails for good is asked only SHEET_RETRY_MS.length more times; the ground baked from it is baked again (refill). */
+  await famAsync('W7f', async () => {
+    let t = 0;
+    const timers = [];
+    const win = { performance: { now: () => t }, setTimeout: (fn, ms) => timers.push({ at: t + (ms || 0), fn }), clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = null; } };
+    const settle = async () => { for (let i = 0; i < 6; i++) await new Promise((k) => setTimeout(k, 0)); };
+    const run = async (to) => { for (;;) { const due = timers.filter((x) => x.fn && x.at <= to).sort((a, b) => a.at - b.at)[0]; if (!due) break; t = due.at; const f = due.fn; due.fn = null; f(); await settle(); } t = to; };
+    const imgs = [];
+    const doc = { baseURI: 'http://world-core.test/', defaultView: win, createElement: () => { const i = { onload: null, onerror: null, src: '' }; imgs.push(i); return i; } };
+    const { heldImage, ERROR_WAIT_MS, LOAD_TRIES } = M.imagesM;
+    let got = null;
+    heldImage(doc, 'assets/world/w7f-drops-once.png').then((v) => { got = v; }, () => { got = 'failed'; });
+    imgs[0].onerror();
+    await run(ERROR_WAIT_MS);
+    if (imgs[1]) imgs[1].onload();
+    await settle();
+    ok('W7f', imgs.length === 2 && got === imgs[1], 'a sheet request that errors once must be asked again and answer (' + imgs.length + ' request(s), got ' + (got === imgs[1] ? 'the retry' : String(got)) + ')');
+    imgs.length = 0; timers.length = 0; t = 0;
+    let gone = null;
+    heldImage(doc, 'assets/world/w7f-404.png').then(() => { gone = false; }, (e) => { gone = e.message; });
+    for (let k = 0; k < 10 && imgs.length && imgs[imgs.length - 1].onerror; k++) { const i = imgs[imgs.length - 1]; const f = i.onerror; i.onerror = null; f(); await run(t + ERROR_WAIT_MS * LOAD_TRIES); }
+    ok('W7f', imgs.length === LOAD_TRIES && typeof gone === 'string', 'a 404 must fail after ' + LOAD_TRIES + ' requests (' + imgs.length + ', failed: ' + gone + ')');
+    /* the scene's sets: a fetch that fails for a manifest-free sheet URL is the image's own failure */
+    imgs.length = 0; timers.length = 0; t = 0;
+    const { createSceneImages, SHEET_RETRY_MS } = M.atlasM;
+    /* a manifest the line lost is asked again, then answers */
+    const asked = [];
+    let manifestDown = 1;
+    const getJson = (u) => { asked.push(u); return manifestDown-- > 0 ? Promise.reject(new Error('offline')) : Promise.resolve({ sheets: {} }); };
+    let man = null;
+    M.atlasM.loadAtlasManifest({ doc, version: '0.0.0', getJson }, 'w7f-set').then((m) => { man = m; }, () => { man = 'failed'; });
+    await settle(); await run(t + 5000);
+    ok('W7f', man && man !== 'failed' && man.sheets && asked.length === 2, 'a manifest that fails once must be asked again and answer (' + asked.length + ' ask(s): ' + asked.join(' ') + ', got ' + (man === 'failed' ? 'failed' : typeof man) + ')');
+    t = 0; timers.length = 0;
+    const landed = [];
+    let failNext = true;
+    const fail = async () => { for (let g = 0; g < 50; g++) { await settle(); const i = imgs.find((x) => x.onerror && x.src); if (!i) { await run(t + ERROR_WAIT_MS * LOAD_TRIES); if (!imgs.some((x) => x.onerror && x.src)) break; continue; } const f = failNext ? i.onerror : i.onload; i.onerror = i.onload = null; f(); } };
+    const sheets = createSceneImages({ doc, version: '0.0.0', landed: (s) => landed.push(s) });
+    const first = sheets.ensure(['common']);
+    await fail();
+    const firstOk = await first;
+    const askedFirst = imgs.length;
+    ok('W7f', firstOk === false && sheets.ready(['common']) && askedFirst === LOAD_TRIES, 'a failed sheet must settle as failed after ' + LOAD_TRIES + ' requests (' + askedFirst + ', ok ' + firstOk + ')');
+    failNext = false;
+    await run(t + SHEET_RETRY_MS[0]);
+    await fail();
+    ok('W7f', !!sheets.images.common && landed.join() === 'common', 'a failed sheet must be asked again on its backoff and say it landed (' + (imgs.length - askedFirst) + ' new request(s), landed: ' + landed.join() + ')');
+    /* for good: asked SHEET_RETRY_MS.length more times, then only by retry() */
+    imgs.length = 0; timers.length = 0; t = 0; failNext = true;
+    const dead = createSceneImages({ doc, version: '0.0.0', landed: () => {} });
+    dead.ensure(['havora']);
+    await fail();
+    for (const ms of SHEET_RETRY_MS) { await run(t + ms); await fail(); }
+    const spent = imgs.length;
+    await run(t + 10 * 60000); await fail();
+    const quiet = imgs.length === spent;
+    dead.retry(); await fail();
+    ok('W7f', spent === LOAD_TRIES * (1 + SHEET_RETRY_MS.length) && quiet && imgs.length === spent + LOAD_TRIES,
+      'a sheet that fails for good must be asked ' + (1 + SHEET_RETRY_MS.length) + ' times then rest, and retry() must ask it again (' + spent + ' request(s), quiet after: ' + quiet + ', retry asked ' + (imgs.length - spent) + ')');
   });
 
   /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new

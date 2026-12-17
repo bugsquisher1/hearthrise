@@ -58,6 +58,7 @@ import { createPartyFollow, followInto } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
+import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
 import { runAction } from './steer-local.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
@@ -170,7 +171,13 @@ export async function bootWorld(panel, opts) {
   for (const [set, m] of Object.entries(await loadManifests(art))) book.add(set, m);
   /* A sprite no loaded atlas carries compiles as a one-tile stub, never a crash. */
   const tables = baseTables(book);
-  const sheets = createSceneImages({ doc, version: BUILD.cache });
+  /* A SHEET THAT FAILED IS ASKED AGAIN (atlas.js, audit 2026-12-17 client #2): backed off, and at once when the network is back; one that
+     lands late is painted over its stubs (backend.landed, set once the backend exists) */
+  let onLanded = null;
+  const sheets = createSceneImages({ doc, version: BUILD.cache, landed: (set) => { if (onLanded) onLanded(set); } });
+  const askAgain = () => sheets.retry();
+  const offNet = connection.subscribe((s) => { if (s === 'ok') askAgain(); });
+  win.addEventListener('online', askAgain);
   /* A WORN SET (worn-sets.js: the faction looks) comes with the first hero in view who wears one, never with a scene; landing, it wakes
      the pane (wakeWorn, set once the loop's state exists: the first scene can wait on your own look before it does) */
   const worn = createWornSets({ book, sheets, manifest: (set) => loadAtlasManifest({ doc, version: BUILD.cache }, set), wake: () => { if (wakeWorn) wakeWorn(); } });
@@ -180,6 +187,7 @@ export async function bootWorld(panel, opts) {
     glow: createGlowDoor({ doc, version: BUILD.cache }) }); // WEAPON GLOWS (GL-3): drawn for every hero whose shown tier the server sent; the glow's code loads on the first one in view
   const devGlow = devGlowOf(win.location.search, win.location.hostname); // the GL-1 sample's flag, ?glow=<tier> on a local host only, stands in for your hero's own when the server says none
   tokensChanged = () => backend.invalidate();
+  onLanded = (set) => { if (gone) return; backend.landed(set); if (!running) sync(); };
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });
   const artOf = (id) => gridArt.art(ROW_OF[id].grid);
   const character = opts.character || null;
@@ -629,6 +637,9 @@ export async function bootWorld(panel, opts) {
     },
     destroy() {
       gone = true;
+      sheets.stop();
+      offNet();
+      win.removeEventListener('online', askAgain);
       if (tokenWatch) tokenWatch.disconnect();
       win.removeEventListener('resize', forgetTokens);
       if (raf) win.cancelAnimationFrame(raf);

@@ -19,7 +19,7 @@
 // into) and the two REST paths (/rest/v1/rpc/*, /functions/v1/hr-accrue).
 // Nothing reaches the network.
 //
-//   N-1  hearthrise.net/ (index.html) is the static notice: the Discord link, no app
+//   N-1  hearthrise.net/ (index.html) is the static front page: open beta, Play, a real screenshot, Discord and the legal links, no app
 //        script, one quiet way in that reaches the sign-in screen, and /prototypes/hunt-sim/ still serves
 //   B-16 a slow first visit paints a loading shell (crest, line, a bar that moves) before the page's modules run; the first
 //        screen takes over from it; a module that cannot load says so
@@ -112,6 +112,9 @@
 //        every call answers 401 and the refresh is refused -> the sign-in screen with
 //        "You were signed out. Sign in again.", no session copy left, and the dead
 //        session sends no more than a handful of calls
+//   B-25 A LOGIN THE AUTH SERVER CANNOT RENEW IS NOT A SIGN-OUT (audit 2026-12-17 client #1): an expired stored login with the auth
+//        server out of reach shows Reconnecting and never the sign-in form; the network back, it goes on to the characters with no
+//        password; a login the auth server refuses lands on sign-in with "You were signed out. Sign in again."
 // ════════════════════════════════════════════════════════════════════════
 // mutant-rule-functions: checks
 // mutant-runner-functions: main sweep bounded selftest
@@ -330,10 +333,19 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.goto(base + '/', { waitUntil: 'load' });
       const n = await page.evaluate(() => ({ link: !!document.querySelector('a[href="https://discord.gg/eJrUSUJM3M"]'),
         text: document.body.innerText, scripts: Array.from(document.scripts).map((s) => s.getAttribute('src')) }));
-      if (!n.link || !/Discord gets the [a-z ]*date first/i.test(n.text)) fails.push('N-1 the notice page lost its copy or Discord link');
+      if (!n.link || !/open beta/i.test(n.text) || !/Anyone can make an account/.test(n.text)) fails.push('N-1 the front page lost its copy or Discord link');
+      /* audit 2026-12-17 launch #14: sign-up is open, so the front page never says it is closed or coming */
+      if (/coming soon|have an invite|opening date|\$\d/i.test(n.text)) fails.push('N-1 the front page says something untrue (coming soon, invites, a date or a price): ' + JSON.stringify(n.text.slice(0, 200)));
+      const fp = await page.evaluate(() => ({ shot: (() => { const i = document.querySelector('img.front-shot'); return !!i && i.complete && i.naturalWidth > 0; })(),
+        legal: ['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md'].every((h) => !!document.querySelector('a[href^="' + h + '"]')) }));
+      if (!fp.shot) fails.push('N-1 the front page\'s screenshot of the game did not load');
+      if (!fp.legal) fails.push('N-1 the front page has no Privacy Policy or Terms link');
+      const nf = await page.request.get(base + '/404.html');
+      const nfText = nf.status() === 200 ? await nf.text() : '';
+      if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
       if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
-      if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone invited who typed the bare domain has no way in');
+      if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
       else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
       /* The client page itself answers; its boot is B-1's and B-16's rule, and how long 372 modules take on a busy disk is the machine's. */
       if (!(await wait(page, () => /\/play\.html$/.test(location.pathname) && document.querySelector('.boot-shell, form[data-auth="sign-in"]'), null, 30000))) fails.push('N-1 the way in does not reach the client page: ' + page.url());
@@ -757,7 +769,14 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000);
         const onSignIn = await page.evaluate(() => [...document.querySelectorAll('.auth-legal [data-auth-legal]')].map((b) => b.getAttribute('data-auth-legal')).join());
-        if (onSignIn !== 'privacy,terms') fails.push('B-20 ' + tag + 'the sign-in screen does not offer the Privacy Policy and the Terms: ' + JSON.stringify(onSignIn));
+        if (onSignIn !== 'privacy,terms,credits') fails.push('B-20 ' + tag + 'the sign-in screen does not offer the Privacy Policy, the Terms and Credits: ' + JSON.stringify(onSignIn));
+        /* Credits (audit 2026-12-17 launch #9): the icons' authors under CC BY 3.0, loaded when opened */
+        else {
+          await page.click('[data-auth-legal="credits"]');
+          if (!(await wait(page, () => { const c = document.querySelector('.auth-doc-body [data-credits]'); return !!c && /Lorc/.test(c.innerText) && /CC BY 3\.0/.test(c.innerText); }, null, 15000)))
+            fails.push('B-20 ' + tag + 'Credits did not open from the sign-in screen with the icons\' authors and license');
+          await page.keyboard.press('Escape');
+        }
         await page.click('[data-auth-go="create"]');
         const sheet = await page.evaluate(() => {
           const l = document.querySelector('.auth-legal');
@@ -1622,6 +1641,48 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await ctx.close();
     }
 
+    { // B-25 a kept login the auth server cannot renew shows Reconnecting, never the form, and goes on by itself; a refused one signs in
+      const { ctx, page } = await fresh({});
+      /* the stored login whole and expired (supabase-js must renew it), the auth server down from the page's first script */
+      await ctx.addInitScript(() => {
+        if (sessionStorage.getItem('qa-auth') === 'down') window.__authDown = true;
+        if (sessionStorage.getItem('qa-auth') === 'refuse') window.__authRefuse = true;
+      });
+      /* the team's notice of a planned update (status.json, src/app/site-notice.js) reads above the account screen, not under its backdrop */
+      await page.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ kind: 'deploy', from: new Date(Date.now() - 60000).toISOString(),
+        at: new Date(Date.now() + 15 * 60000).toISOString(), until: new Date(Date.now() + 45 * 60000).toISOString() }) }));
+      await page.goto(base + '/play.html', { waitUntil: 'load' });
+      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+      if (!(await wait(page, () => { const n = document.querySelector('[data-site-notice]'); if (!n) return false; const b = n.getBoundingClientRect();
+        /* the backdrop is the account screen's fixed ::before inside its own stacking context, and takes no pointer, so a hit test passes through it:
+           the notice must be positioned above it */
+        const s = getComputedStyle(n);
+        return b.height > 0 && b.top >= 0 && s.position !== 'static' && Number(s.zIndex) >= 1 && /^Update at /.test(n.innerText); }, null, 15000)))
+        fails.push('B-25 a planned update\'s notice is missing or hidden under the account screen');
+      await page.unroute('**/status.json*');
+      const keep = ([how, uid]) => {
+        localStorage.setItem('hr-auth', JSON.stringify({ access_token: 'jwt-old', refresh_token: 'r-old', expires_at: Math.floor(Date.now() / 1000) - 60,
+          user: { id: uid, email: 'qa@example.test' } }));
+        sessionStorage.setItem('qa-auth', how);
+      };
+      await page.evaluate(keep, ['down', UID]);
+      await page.reload({ waitUntil: 'load' });
+      const held = await wait(page, () => document.querySelector('[data-reconnecting]'));
+      if (!held) fails.push('B-25 an expired login with the auth server down did not show Reconnecting: ' + (await page.evaluate(() => document.body.innerText.slice(0, 160))));
+      if (await page.evaluate(() => !!document.querySelector('form[data-auth]'))) fails.push('B-25 the sign-in form was drawn over a login that was kept');
+      /* the network back: the browser says so and the auth server answers with the login */
+      await page.evaluate(() => { window.__authDown = false; sessionStorage.removeItem('qa-auth'); window.dispatchEvent(new Event('online')); });
+      if (held && !(await wait(page, () => document.querySelector('[data-app="play"]') && !document.querySelector('[data-reconnecting]'))))
+        fails.push('B-25 the network came back and the page did not go on to the characters with no password');
+      await page.evaluate(keep, ['down', UID]);
+      await page.reload({ waitUntil: 'load' });
+      await wait(page, () => document.querySelector('[data-reconnecting]'));
+      await page.evaluate(() => { window.__authDown = false; window.__authRefuse = true; sessionStorage.setItem('qa-auth', 'refuse'); window.dispatchEvent(new Event('online')); });
+      if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]') && /You were signed out\. Sign in again\./.test(document.body.innerText))))
+        fails.push('B-25 a login the auth server refused did not land on sign-in with its line');
+      await ctx.close();
+    }
+
     { // B-15 a session that ends while the town prewarm runs stops it: no sheet is asked for a dead account
       const { ctx, page } = await fresh({});
       let release = null, held = 0;
@@ -1805,7 +1866,8 @@ const MUTANTS = [
   ['the strip\'s line is under 12 px (B-9)', 'src/styles/app.css', "font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)", "font-family: var(--f-ui); font-size: 10px; line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)"],
   ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') sessionEnded();", "else if (ev === 'signed-out') sessionEnded();"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
-  ['the bare domain strands an invited player (N-1)', 'index.html', '<a class="notice-signin" href="play.html">Have an invite? Sign in</a>', ''],
+  ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html">Play</a>', ''],
+  ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
   ['the closed notice shows no account id (B-7)', 'src/app/closed-notice.js', "esc(o.id || '')", "''"],
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],
   ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
@@ -1821,6 +1883,9 @@ const MUTANTS = [
   ['the away stamp is written every minute again (B-17)', 'src/shell/away-recap.js', 'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60000;'],
   ['the town\'s sheets wait for Play again', 'src/app/boot.js', "    import('../world/prewarm.js", "    Promise.resolve({ prewarmTown() {} }, '../world/prewarm.js"],
   ["a signed-out account's prewarm runs on (B-15)", 'src/world/prewarm.js', 'live: () => !run.stopped && alive() };', 'live: () => !run.stopped };'],
+  ['a kept login the auth server cannot renew shows the sign-in form (B-25)', 'src/app/boot.js', '    else if (auth.unreachable()) showReconnecting(true);\n', ''],
+  ['the update notice sits under the account screen\'s backdrop (B-25)', 'src/styles/app.css', '  position: relative; z-index: 1;\n  flex: none; display: flex;', '  flex: none; display: flex;'],
+  ['Reconnecting never goes on when the network is back (B-25)', 'src/app/boot.js', '    if (auth.userId()) { startAccount(true); return true; }\n', ''],
   ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) return ready;', '  let ready = null;'],
   ['the World downloads every sheet on Play', 'src/world/world-boot.js', '    const sets = await setsOf(id);\n    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);',
     '    await setsOf(id);\n    await sheets.ensure(Array.from(new Set(Object.keys(book.sprites).map((sid) => book.frame(sid).set))));'],

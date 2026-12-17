@@ -175,6 +175,11 @@ export function createGroundChunks(o) {
       }
       return out;
     },
+    /** A sheet that had failed has landed since (src/world/atlas.js `landed`): every kept chunk drawn from it is baked again on its next frame. */
+    refill(set) {
+      const i = binned.names.indexOf(set);
+      if (i >= 0) for (const key of chunks.keys()) if (binOf(key).sets.includes(i)) holed.add(key);
+    },
     /** A chunk was baked with a hole and its sheet has landed since. */
     stale() { for (const k of holed) if (complete(k)) return true; return false; },
     /** Whether every [cx, cy] of `list` is baked whole. */

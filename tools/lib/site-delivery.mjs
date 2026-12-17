@@ -74,6 +74,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/house.js': 'src/shell/windows/house-door.js imports the House and its training dummy by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/settings.js': 'src/shell/windows/settings-door.js imports Settings by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/report.js': 'src/shell/windows/report-door.js imports Report a problem by URL on the window\'s first open (lane/boot-doors2)',
+  'src/shell/windows/credits.js': 'src/shell/windows/credits-door.js imports the Credits window by URL on its first open (lane/player-batch-1217)',
+  'src/render/credits.js': 'src/app/legal-reader.js imports the Credits page by URL when the sign-in screen opens it (lane/player-batch-1217)',
   'src/shell/windows/inspect.js': 'src/shell/windows/inspect-door.js imports Inspect by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/friends.js': 'src/shell/windows/friends-door.js imports Friends and the block list by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/training.js': 'src/shell/windows/training-door.js imports the Training yard by URL on the window\'s first open (lane/qa11-small)',

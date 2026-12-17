@@ -31,7 +31,7 @@ const B = 'ice_block', C = 'ice_cutter', S = 'sleet_sprite', F = 'frozen_pikeman
 export default definePack({
   id: 'the_icehouse',
   status: "open",
-  sql: "1275-pack-the_icehouse.generated.sql",
+  sql: "1278-pack-the_icehouse.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Ice Blocks, 6 Cutters, 4 Sprites, 3 Pikemen, Coldwell */
   hunt: {
     region: 'barrow_march',

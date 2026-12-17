@@ -196,7 +196,7 @@ async function pure(base) {
     if (!rel || rel.length !== 1 || rel[0].task !== 'cellar_giant_rats') fails.push('TW-14 [released] her answer reads ' + JSON.stringify(rel));
     const empty = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent: [] }) }));
     const said = M.TW.keeperSay(empty, false, false, false, rel);
-    if (said !== 'You\'ve outgrown Mill Cellar, so I took 30 Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
+    if (said !== 'You\'ve outgrown Mill Cellar, so I took 18 Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
     for (const [kills, line] of [[112, '112 down, 88 to go. Every one counts, even while you\'re away.'],
       [0, '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.']]) {
       const busy = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [wolves(kills)], paid_today: 0 }) }));
@@ -223,7 +223,7 @@ async function pure(base) {
     const once = M.TW.onceWords(new Set(['adept_helmet']));
     if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · ');
-    if (rats !== 'Level 1 · 10 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
+    if (rats !== 'Level 1 · 6 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
   }
 
   { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as
@@ -232,13 +232,13 @@ async function pure(base) {
     const open = M.TS.tallyOf(characterOf({ tally: clone(TALLY) }));
     const row = { task: 'cellar_giant_rats', bandMin: 1 };
     const take = [M.TW.rowLevelParts(row, { capped: M.TW.cappedOf(capped) }).join(' · '), M.TW.rowLevelParts(row, { capped: M.TW.cappedOf(open) }).join(' · ')];
-    if (take[0] !== 'Level 1 · 10 m hunt · Paid after reset' || take[1] !== 'Level 1 · 10 m hunt') fails.push('TW-21 a capped day\'s Take row reads ' + JSON.stringify(take));
+    if (take[0] !== 'Level 1 · 6 m hunt · Paid after reset' || take[1] !== 'Level 1 · 6 m hunt') fails.push('TW-21 a capped day\'s Take row reads ' + JSON.stringify(take));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
     if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
-    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85 · 10 m hunt · Far above level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
+    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85 · 6 m hunt · Far above level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)

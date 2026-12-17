@@ -123,7 +123,7 @@ function playedAt(ledger, base, t) {
   return { heroes, used, bought, supplied: (/** @type {any} */ hero, /** @type {(id: string) => (number | null)} */ price) => suppliedHero(hero, { used, bought }, price) };
 }
 
-/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, gold }. A kind's coin is its average roll times `coin`
+/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, kinds (by monster), gold }. A kind's coin is its average roll times `coin`
     (1 / the heroes there a kill, times each swing's coin multiple, the Danger scale's dial). No loot (../shell/hud-predict.js). Pure. */
 export function gainsFigures(g) {
   if (!g) return null;
@@ -133,7 +133,7 @@ export function gainsFigures(g) {
     const gp = (MONSTERS[kind] || {}).gp;
     if (Array.isArray(gp)) gold += x * (Number(gp[0]) + Number(gp[1])) / 2;
   }
-  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, gold: Math.floor(gold) };
+  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, kinds: g.kills || {}, gold: Math.floor(gold) };
   return Object.assign(f, { gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
 }
 

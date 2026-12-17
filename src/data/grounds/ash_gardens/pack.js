@@ -30,7 +30,7 @@ const A = 'ash_briar', S = 'seed_spitter', W = 'ash_sower', C = 'ash_carrier', M
 export default definePack({
   id: 'ash_gardens',
   status: "open",
-  sql: "1276-pack-ash_gardens.generated.sql",
+  sql: "1279-pack-ash_gardens.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Briars, 4 Spitters, 6 Sowers, 4 Carriers, Sister Marl */
   hunt: {
     region: 'barrow_march',

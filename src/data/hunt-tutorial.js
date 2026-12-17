@@ -299,7 +299,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('styles', 'Weapon sets the style',
     'Equip another weapon in town to switch style',
     'inventory', { kind: 'any', of: [READ, { kind: 'weapon_changed' }] },
-    { knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'kills', atLeast: 1 }] }),
+    { knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'kills', atLeast: 1 }, { kind: 'below_met', hunt: SEWER }] }),
   /* ── A. Before the first pull ───────────────────────────────────────── */
   /* Before the first hunt only: a hero who has hunted meets her at the Thicket's card (tamsins_task), as before. */
   step('tamsins_rats', t('coach.tamsins_rats_title'), t('coach.tamsins_rats', RATS_WORDS),
@@ -907,6 +907,7 @@ const FACTS = Object.freeze({
   /* ...on `hunt` when it names one (QA blind 12-11: "Back to your party: Hunts → The Sewer" while the party hunted Wickstead) */
   own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true && (!p.hunt || x.huntId === p.hunt))),
   partied: (p, f) => f.inParty === true || f.partied === true,
+  below_met: (p, f) => f.inParty !== true || f.charLevel < HUNT_INDEX[p.hunt].band[0] || reached(f, p.hunt), // no party waits on its first `hunt`: go_below stands before the weapon lesson
   /* in a party of 2+ now (the server's seats) */
   in_party: (p, f) => f.inParty === true,
   /* hunting `hunt` for at least `min` ms of the server's hunt time (the analyzer's session clock) */

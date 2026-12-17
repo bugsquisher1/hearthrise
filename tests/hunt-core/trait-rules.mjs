@@ -95,7 +95,8 @@ function scene(M, id) {
       party.forEach((u, i) => pctHp(u, i < want ? under - 10 : 100));
     },
     enemy_casting: (on) => {
-      const n = on ? c.value : 0;
+      /* `eq 0` (Clear Head) holds on a quiet pack and fails on one caster */
+      const n = c.op === 'eq' && c.value === 0 ? (on ? 0 : 1) : on ? c.value : 0;
       for (let i = 0; i < n; i++) s.extra.push(monU('barrow_pikeman', { cast: { kind: 'group', x: 0, y: 0 } }));
     },
     enemies_in_aoe: (on) => { s.tag = { ...s.tag, area: on ? c.value : c.value - 2 }; },
@@ -367,7 +368,7 @@ const cases = {
       const w = t.when, tip = String(t.tip);
       if (PCT.has(w.metric) && !tip.includes(' ' + w.value + '% ')) return id + '\'s tooltip "' + tip + '" never says ' + w.value + '%, the line its when reads';
       if (w.metric === 'allies_below' && w.value > 0 && !(tip.includes(w.value + '+ ') && tip.includes(String(w.subject).slice(6) + '% '))) return id + '\'s tooltip "' + tip + '" is not ' + w.value + '+ under ' + String(w.subject).slice(6) + '%';
-      if (w.metric === 'enemy_casting' && !tip.includes(w.value === 1 ? 'an enemy is casting' : w.value + '+ enemies are casting')) return id + '\'s tooltip "' + tip + '" does not say ' + w.value + ' casting';
+      if (w.metric === 'enemy_casting' && !tip.includes(w.op === 'eq' && w.value === 0 ? 'no monster is casting' : w.value === 1 ? 'an enemy is casting' : w.value + '+ enemies are casting')) return id + '\'s tooltip "' + tip + '" does not say ' + w.value + ' casting';
     }
     return null;
   },

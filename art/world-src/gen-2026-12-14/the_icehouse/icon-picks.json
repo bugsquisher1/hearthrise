@@ -1,0 +1,14 @@
+{
+ "ice_block": ["ih-heads", "c00", "pass", "cut block of murky ice with straw and a dark shape inside, no face", "head"],
+ "ice_cutter": ["ih-heads", "c01", "pass", "rimed workman, dark scarf over the face, wool cap", "head"],
+ "sleet_sprite": ["ih-heads", "c02", "pass", "packed grey snow head, icicle beard, dark eye holes (reads close to a ghost face at x1)", "head"],
+ "frozen_pikeman": ["ih-heads", "c03", "pass", "dead soldier's face frozen in an ice block, red collar, pike shaft", "head"],
+ "coldwell": ["ih-heads", "c04", "pass", "frost-white beard, rimed skin, dark fur collar", "head"],
+ "ice_shard": ["ih-parts", "c00", "pass", "pale blue wedge of ice", "part"],
+ "cutters_tongs": ["ih-parts", "c01", "pass", "iron ice tongs", "part"],
+ "sleet_ball": ["ih-parts", "c02", "pass", "packed ball of grey snow", "part"],
+ "pikemans_tabard": ["ih-parts", "c03", "pass", "frozen torn red tabard scrap", "part"],
+ "coldwell_key": ["ih-parts", "c04", "pass", "frosted iron ice-house key", "part"],
+ "coldwells_daybook": ["ih-parts", "c05", "pass", "black daybook with an iron chain and frosted clasp", "item"],
+ "cutters_mitts": ["ih-parts", "c06", "pass", "grey wool mitts with leather palms", "item"]
+}

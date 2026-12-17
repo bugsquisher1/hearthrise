@@ -5,6 +5,14 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.16 — 2026-12-17 (Ice and Ash)
+
+**The Icehouse, Levels 45 to 54.** Krell's men cut ice from the river where Hask's soldiers died, and now the ice gets up and walks. Fire works well on the ice monsters and frost barely marks them, so bring a mage. The steel set drops here, along with Coldwell's Daybook, a spellbook that hits the Undead harder, and Cutter's Mitts for rangers.
+
+**The Ash Gardens, Levels 90 to 99.** Krell's priests plant the Pyre Field's ashes in the walled gardens under his Hold, and whatever grows there grabs anyone who walks through. This one favors the sword. The rune set drops here, along with Marl's Billhooks, hatchets that hit Vermin harder, and Sower's Apron for healers.
+
+**Four new Traits.** Packed Ice and Clear Head roll at the Icehouse. Pruning Cut and Deep Roots roll at the Ash Gardens.
+
 ## v0.3.15 — 2026-12-16 (True Depths)
 
 **Depth means something again.** A party of tank, bow, mage and healer could reach Depth 20 in its first sitting on a new ground. Depths are now measured against that party, so a fresh one starts around the middle and Depth 20 takes your best gear at the ground's top Level.

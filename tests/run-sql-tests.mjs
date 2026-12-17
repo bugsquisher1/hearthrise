@@ -714,6 +714,12 @@ const ALSO_LINTED = [
   /* SINGLE PIECES ON THE MARKET (lane/market-pieces, 2026-12-15; S-118): link 27 of HR_GRANT_HYGIENE_CHAIN, the two piece tables and
      their five functions (three engine doors, the band, the restated cancel/expire/mine/place/prune bodies) are linted here. */
   '1271-market-pieces.sql',
+  /* A HUNT'S ENGINE FAULT IS COUNTED (lane/hunt-recovery, 2026-12-17; engine audit finding 1): link 28 of HR_GRANT_HYGIENE_CHAIN, the
+     fault table and its engine report (hr_engine only): their revokes are linted here. */
+  '1285-hunt-engine-fault.sql',
+  /* THE TICK'S ALARMS SEE HUNTS (lane/hunt-recovery, 2026-12-17; engine audit findings 3 and 4): the tick summary, harvest and watch
+     restated owner-only: their revokes are linted here. */
+  '1286-tick-alarms-see-hunts.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1118,8 +1124,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // declared-removals list stays EMPTY. Its base is link 25's TARGET.
   '1129-gm-wall-shared.sql',
   // link 27 (lane/market-pieces, S-118) — single pieces on the Market: three engine entries (list, buy, browse) INSERTED at the head
-  // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET. It is the new last toucher.
+  // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET.
   '1271-market-pieces.sql',
+  // link 28 (lane/hunt-recovery, engine audit finding 1) — the hunt engine fault report: one engine entry INSERTED at the head of
+  // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET. It is the new last toucher.
+  '1285-hunt-engine-fault.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

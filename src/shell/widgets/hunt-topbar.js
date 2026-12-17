@@ -28,6 +28,7 @@ import { levelOf } from '../../session/character-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
+import { huntGains } from '../hud-predict.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
@@ -155,13 +156,15 @@ export function depthMark(cs, hunt) {
   return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
 }
 
-/** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), the server's count (tally section); '' with none held here. Pure. */
+/** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
+    kills on screen since that save (hud-predict.js; it stood still 90 s beside a Kills line that rose), one short of done until the server says done. */
 export function taskLine(cs, hunt) {
   const tl = hunt ? tallyOf(cs) : null;
   const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
   const row = x ? tallyTask(x.task) : null;
   if (!x || !row) return '';
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: x.kills, of: x.target });
+  const since = x.done ? 0 : huntGains(cs)?.kinds[row.monster] || 0;
+  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: Math.max(x.kills, Math.min(x.target - 1, x.kills + since)), of: x.target });
 }
 
 /**

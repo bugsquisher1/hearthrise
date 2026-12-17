@@ -56,6 +56,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
+const { feedersOf } = await imp('tools/lib/danger-band.mjs');
 const { BAND_ABS } = await imp('src/data/bands.js');
 const CM = await imp('src/data/core-model.js');
 const XP = await imp('src/core/xp.js');
@@ -239,14 +240,22 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
 ok(B.depthAt('nowhere', 10) === null && B.absPmOf('nowhere', 10) === null && B.bandAbs('nowhere') === null, 'BD-6 a ground off the scale has a depth');
 
 /* BD-7 */
+/* WHO HANDS OVER (tools/lib/danger-band.mjs feedersOf, v0.3.16): a tier under, or the same tier and opening earlier; never a later or level one */
+{
+  const row = (gearLevel, entryLevel) => ({ gearLevel, entryLevel });
+  const rows = { start: row(0, 1), iron: row(T, 16), steel40: row(2 * T, 40), steel45: row(2 * T, 45), twin45: row(2 * T, 45), steel50: row(2 * T, 50), mith: row(3 * T, 55) };
+  const f = (id) => feedersOf(id, rows, T).join();
+  ok(f('iron') === '' && f('steel40') === 'iron' && f('steel45') === 'iron,steel40' && f('steel50') === 'iron,steel40,steel45,twin45' && f('mith') === 'steel40,steel45,twin45,steel50',
+    'BD-7 the grounds that hand over read ' + ['iron', 'steel40', 'steel45', 'steel50', 'mith'].map((k) => k + ': ' + f(k)).join(' | '));
+}
 /* ONE HANDOVER A GROUND (the designer, 2026-12-13, Bellstone Cut): a tier can hold two grounds on the ladder (the Glade 16 and the Cut 24 on
    iron), and a company leaves the tier from the one that tops it out, so the HIGHEST top one tier under must reach the floor. The Cut, inside
    iron at 24-35, hands over to the Warrens beside it; the Ford and the Slake are fed by the Glade's iron top as before */
 for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
-  const under = Object.keys(DANGER_GROUNDS).filter((pid) => DANGER_GROUNDS[pid].gearLevel === g.gearLevel - T && DANGER_GROUNDS[pid].gearLevel >= T);
+  const under = feedersOf(id, DANGER_GROUNDS, T);
   if (!under.length) continue;
   const pid = under.reduce((a, b) => (B.bandAbs(b).topPm > B.bandAbs(a).topPm ? b : a));
-  ok(B.bandAbs(pid).topPm >= B.bandAbs(id).floorPm, 'BD-7 ' + pid + ' (the highest top one tier under) tops out at ' + B.bandAbs(pid).topPm + ', under ' + id + '\'s floor ' + B.bandAbs(id).floorPm);
+  ok(B.bandAbs(pid).topPm >= B.bandAbs(id).floorPm, 'BD-7 ' + pid + ' (the highest top that hands over) tops out at ' + B.bandAbs(pid).topPm + ', under ' + id + '\'s floor ' + B.bandAbs(id).floorPm);
 }
 
 /* BD-8 */

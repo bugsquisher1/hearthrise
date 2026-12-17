@@ -464,6 +464,14 @@ export const LINKS = [
     target: '1271-market-pieces.sql',
     patchIds: ['market_pieces'],
   },
+  /* Link 28 (lane/hunt-recovery, 2026-12-17; engine audit finding 1) — ONE INSERTION, NO REMOVAL. 1285-hunt-engine-fault.sql gives
+     the engine its fault report (hr_hunt_engine_fault) at the HEAD of c_engine_allow. Its declared-removals list in
+     tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 27's TARGET. It is the new last toucher. */
+  {
+    base: '1271-market-pieces.sql',
+    target: '1285-hunt-engine-fault.sql',
+    patchIds: ['hunt_engine_fault'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -583,6 +591,27 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 28 — A HUNT'S ENGINE FAULT IS COUNTED (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'hunt_engine_fault',
+    name: 'the c_engine_allow array head (link 28, the hunt engine fault report)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-17 — HUNT-ENGINE-FAULT (1285-hunt-engine-fault.sql) ──
+    -- At the HEAD, an INSERTION: it removes nothing, so link 28's declared
+    -- removals are EMPTY. The claim:
+    --
+    -- SELF-VALIDATING, it moves no value: the caller names an instance, the
+    -- committed point its failed read saw (settled_to, world_swing), a short
+    -- code and its door. A report whose point is not the instance's own under
+    -- its lock is not counted; one count per 25 s per instance; held while many
+    -- instances fail at once. Only 20 counts over 15 min with no commit act,
+    -- and then the world restarts (world = null at the unmoved point) or the
+    -- hunt ends through hr_hunt_forfeit at its last commit (gold 0). No new
+    -- target: every seat it can end is one of the named instance's own.
+    'hr_hunt_engine_fault(uuid,bigint,bigint,text,text)',
+`,
+    where: 'after',
   },
   /* ── LINK 27 — SINGLE PIECES ON THE MARKET (an insertion at the head of c_engine_allow) ── */
   {

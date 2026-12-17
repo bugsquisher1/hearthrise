@@ -1,0 +1,27 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ag-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and shoulders only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, greys and dull grey-green, never vivid green, no skulls, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png", "../../../assets/icons-bundle/pixel/heads/yoke_ox.png"],
+   "items": {
+    "ash_briar": "the top of a thorn bush, grey stems, dull grey-green leaves and red hooked thorns, no face",
+    "seed_spitter": "the top of a fat dull grey-green gourd with a puckered mouth opening, no eyes",
+    "ash_sower": "a plain gardener with a grey smock collar, ash on his face, bare head, not a priest",
+    "sister_marl": "a pale woman's face set in twisted grey roots under a crown of thorns"
+   }
+  },
+  "ag-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "briar_hook": "a single red hooked thorn on a short grey stem",
+    "spitter_seed": "a hard dull green seed",
+    "sowers_bag": "a small cloth seed bag dusted with grey ash, tied at the neck",
+    "carrier_strap": "a worn leather basket strap with a buckle",
+    "marls_thorn_crown": "a crown of woven grey thorny stems",
+    "marls_billhooks": "a pair of curved grey iron billhooks with wooden handles, stained green",
+    "sowers_apron": "a grey gardener's apron with deep seed pockets"
+   }
+  }
+ }
+}

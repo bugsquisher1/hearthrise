@@ -6,7 +6,7 @@
 //   node tests/alert-relay.mjs            the guard (the replayed chain, stub Vault, pg_net and pg_cron)
 //   node tests/alert-relay.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql
+// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1286-tick-alarms-see-hunts.sql
 //
 // PGlite has neither Vault, pg_net nor pg_cron's run history, so the replay exercises the relay dry. Here the three are
 // stubbed with production's shape (read 2026-11-03): net.http_post records what would leave, Discord's answer is a row a
@@ -25,9 +25,12 @@
 //   WT-TICK      the tick silent, past its sustain, files one critical; the fire returning clears it and acks.
 //   WT-BROKEN    fires with no good outcome for 3 minutes file, after the sustain.
 //   WT-UNANSWER  posts with no tick answer file; the same posts answered do not.
-//   WT-REFUSE    refused with nothing settled files only after 30 minutes.
+//   WT-REFUSE    refused with nothing settled files only after 30 minutes; the hunts' answers count too (1286): a hunts-only
+//                refusal files, a town refusal while hunts settle does not.
 //   WT-STALL     a hunt past 240 s, sustained, files; an unwatched 100 s sawtooth never does.
-//   WT-FREEZE    2+ watched hunts past 32 s and 30 %+ of the watched files; one hidden tab among many does not.
+//   WT-FREEZE    2+ watched hunts past flush + poll + slack (121 s at 90 s) and 30 %+ of the watched files; a viewed hunt
+//                100 s behind (between two flushes, by design) does not, nor one hidden tab among many.
+//   WT-LAG-ONE   the watch's freeze line is hunt-lag's (tools/lib/hunt-lag.mjs POLL_S, STALL_SLACK_S) and config.js huntPollMs.
 //   WT-CRON      a job failing 3+ times and failing still files; one that recovered does not.
 //   WT-CONN      the 85 % seam fires (clamped: it can only fire sooner).
 //   SL-IDLE      no slot with nobody online is OK and idle; with someone online it alarms, sustained; hr_slot_health_alert files no false row.
@@ -41,18 +44,23 @@
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "Alert relay — the watch, the relay, the dead-man"):
 //  WHO HEARS IT (2027-02-22-alert-relay.sql): the watch files only what is broken, the relay posts new criticals
 //  (capped, deduped, the webhook in Vault and nowhere else), the dead-man pings only if both ran clean. Against stub
-//  Vault, pg_net and pg_cron run history. --mutate: 39.
+//  Vault, pg_net and pg_cron run history. --mutate: 43.
 // ═════════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { POLL_S, STALL_SLACK_S, lagVerdict } from '../tools/lib/hunt-lag.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const MIG = '2027-02-22-alert-relay.sql';
 const HOOK = 'https://discord.com/api/webhooks/1234567890/SECRETTOKEN_abc-123';
 const PING = 'https://hc-ping.com/01234567-89ab-cdef-0123-456789abcdef';
 const fileText = () => readFileSync(join(ROOT, 'supabase', 'migrations', MIG), 'utf8').replace(/\r\n/g, '\n');
+/* hr_ops.alert_watch is RESTATED by 1286-tick-alarms-see-hunts.sql (the hunts' answers, the freeze line from one source):
+   its live body is that file's, so the watch's mutants edit that text and a re-apply of MIG is followed by this one. */
+const WATCH_MIG = '1286-tick-alarms-see-hunts.sql';
+const watchText = () => readFileSync(join(ROOT, 'supabase', 'migrations', WATCH_MIG), 'utf8').replace(/\r\n/g, '\n');
 
 const STUBS = `
   create schema if not exists vault;
@@ -272,7 +280,19 @@ async function arms(db, src, group = null) {
   const early = (await filed('tick-refusing')).length;
   await age('tick-refusing', 31 * 60); await watch();
   const ref = await filed('tick-refusing');
-  arm('WT-REFUSE', early === 0 && ref.length === 1 && /fenced_cap/.test(ref[0].message), 'refused with nothing settled files after 30 minutes, not before', `at 29 min ${early}, at 31 min ${ref.length}`);
+  await reset();
+  const huntsOnly = { responses: 1, non_tick: 0, settled: 0, refused: 0, hunts_settled: 0, hunts_refused: 3, top_reason: 'error:engine' };
+  await fires([fire(5, 'posted', huntsOnly), fire(15, 'posted', huntsOnly), fire(25, 'posted', huntsOnly)]);
+  await watch(); await age('tick-refusing', 31 * 60); await watch();
+  const huntsRef = await filed('tick-refusing');
+  await reset();
+  const huntsSettle = { responses: 1, non_tick: 0, settled: 0, refused: 3, hunts_settled: 2, hunts_refused: 0, top_reason: 'fenced_cap' };
+  await fires([fire(5, 'posted', huntsSettle), fire(15, 'posted', huntsSettle), fire(25, 'posted', huntsSettle)]);
+  await watch(); await age('tick-refusing', 31 * 60); await watch();
+  const settling = (await filed('tick-refusing')).length;
+  arm('WT-REFUSE', early === 0 && ref.length === 1 && /fenced_cap/.test(ref[0].message) && huntsRef.length === 1 && /error:engine/.test(huntsRef[0].message) && settling === 0,
+    'refused with nothing settled files after 30 minutes, not before; a hunts-only refusal files; hunts settling keep it quiet',
+    `at 29 min ${early}, at 31 min ${ref.length}; hunts-only ${huntsRef.length}; town refused while hunts settle ${settling}`);
 
   const hunt = async (user, slot, lagS) => {
     const inst = (await q(`select gen_random_uuid() id`))[0].id;
@@ -298,18 +318,43 @@ async function arms(db, src, group = null) {
   arm('WT-STALL', saw === 0 && stallFirst === 0 && stall.length === 1 && /Hunts stopped settling/.test(stall[0].message),
     'a hunt past 240 s, sustained, files; a 100 s unwatched sawtooth never does', `sawtooth ${saw}, first look ${stallFirst}, sustained ${stall.length}`);
 
+  /* The freeze line is the flush (90 s here) + one poll + slack = 121 s: a viewed hunt's server row is written at the 90 s
+     flush, so 100 s behind is a healthy viewer between two flushes, not a frozen one. */
+  const freezeOf = async (lagS) => {
+    await reset(); await healthyTick();
+    await hunt(U1, 0, lagS); await viewing(U1, 0);
+    await hunt(U1, 1, lagS); await viewing(U1, 1);
+    for (let i = 2; i < 5; i++) await hunt(U2, i, 5);
+    await viewing(U2, 2); await viewing(U2, 3); await viewing(U2, 4);
+    await watch(); await age('hunts-freezing', 200); await watch();
+    return filed('hunts-freezing');
+  };
+  const freeze = await freezeOf(150);
+  const between = (await freezeOf(100)).length;
   await reset(); await healthyTick();
-  await hunt(U1, 0, 50); await viewing(U1, 0);
-  await hunt(U1, 1, 50); await viewing(U1, 1);
-  for (let i = 2; i < 5; i++) await hunt(U2, i, 5);
-  await viewing(U2, 2); await viewing(U2, 3); await viewing(U2, 4);
-  await watch(); await age('hunts-freezing', 200); await watch();
-  const freeze = await filed('hunts-freezing');
-  await reset(); await healthyTick();
-  await hunt(U1, 0, 50); await viewing(U1, 0);      // one viewer whose tab went hidden, among seven
+  await hunt(U1, 0, 150); await viewing(U1, 0);      // one viewer whose tab went hidden, among seven
   for (let i = 1; i < 7; i++) { await hunt(U2, i, 5); await viewing(U2, i); }
   await watch(); await age('hunts-freezing', 200); await watch();
-  arm('WT-FREEZE', freeze.length === 1 && (await filed('hunts-freezing')).length === 0, '2 of 5 watched hunts past 32 s file; 1 of 7 does not', `${freeze.length} filed; one of seven ${(await filed('hunts-freezing')).length}`);
+  const oneOfSeven = (await filed('hunts-freezing')).length;
+  arm('WT-FREEZE', freeze.length === 1 && between === 0 && oneOfSeven === 0,
+    '2 of 5 watched hunts past 121 s file; 2 of 5 at 100 s (between two flushes) do not; 1 of 7 does not',
+    `at 150 s ${freeze.length} filed; at 100 s ${between}; one of seven ${oneOfSeven}`);
+
+  /* ONE FREEZE LINE (engine audit finding 4): the watch pages on the line hunt-health prints, from the same two numbers. */
+  {
+    const liveWatch = await one(`select prosrc from pg_proc where oid = 'hr_ops.alert_watch(numeric)'::regprocedure`);
+    const num = (re) => { const m = re.exec(liveWatch || ''); return m ? Number(m[1]) : NaN; };
+    const cPoll = num(/c_poll\s+constant numeric := (\d+);/);
+    const cSlack = num(/c_stall_slack\s+constant numeric := (\d+);/);
+    const cfg = /huntPollMs:\s*(\d+)/.exec(readFileSync(join(ROOT, 'src', 'session', 'config.js'), 'utf8'));
+    const pollMs = cfg ? Number(cfg[1]) : NaN;
+    const formula = (liveWatch || '').includes('v_freeze := v_flush + c_poll + c_stall_slack;');
+    const line = 90 + cPoll + cSlack;
+    const verdicts = lagVerdict({ lagS: line, watched: true }).code === 'ok' && lagVerdict({ lagS: line + 1, watched: true }).code === 'FREEZING';
+    arm('WT-LAG-ONE', cPoll === POLL_S && cSlack === STALL_SLACK_S && pollMs === POLL_S * 1000 && formula && verdicts,
+      'the watch freezes past flush + c_poll + c_stall_slack, equal to hunt-lag POLL_S / STALL_SLACK_S and config.js huntPollMs',
+      `watch c_poll ${cPoll} c_stall_slack ${cSlack} formula ${formula}; hunt-lag ${POLL_S}/${STALL_SLACK_S} (verdicts at ${line} s ${verdicts}); huntPollMs ${pollMs}`);
+  }
 
   await reset(); await healthyTick();
   await db.exec(`insert into cron.job (jobname, schedule, command) values ('hr-probe-a', '* * * * *', 'select 1'), ('hr-probe-b', '* * * * *', 'select 1') on conflict do nothing`);
@@ -409,12 +454,12 @@ async function arms(db, src, group = null) {
       'det', (select md5(prosrc) from pg_proc where oid = 'public.hr_cron_health_ex(interval,numeric)'::regprocedure)) v`;
   const s0 = await one(SNAP);
   let again = null;
-  try { await db.exec(`begin;\n${src}\ncommit;`); } catch (e) { await db.exec('rollback').catch(() => {}); again = String(e.message).split('\n')[0]; }
+  try { await db.exec(`begin;\n${src}\ncommit;`); await db.exec(`begin;\n${watchText()}\ncommit;`); } catch (e) { await db.exec('rollback').catch(() => {}); again = String(e.message).split('\n')[0]; }
   const sAfter = await one(SNAP);
   const hist = await q(`select ref, acked_at from public.maintenance_alerts where ref like 'history:%' or ref = 'after:1' order by id`);
   const logged = await q(`select detail from public.maintenance_log where job = 'alert-triage' order by id desc limit 1`);
   let againLog = null;
-  try { await db.exec(`begin;\n${src}\ncommit;`); againLog = await n(`select count(*) from public.maintenance_log where job = 'alert-triage'`); } catch (e) { await db.exec('rollback').catch(() => {}); again = again || String(e.message).split('\n')[0]; }
+  try { await db.exec(`begin;\n${src}\ncommit;`); await db.exec(`begin;\n${watchText()}\ncommit;`); againLog = await n(`select count(*) from public.maintenance_log where job = 'alert-triage'`); } catch (e) { await db.exec('rollback').catch(() => {}); again = again || String(e.message).split('\n')[0]; }
   const logCount1 = againLog;
   arm('TR-ACK', again === null && hist.length === 3 && hist[0].acked_at !== null && hist[1].acked_at !== null && hist[2].acked_at === null && logged[0]?.detail?.acked === 2 && JSON.stringify(s0) === JSON.stringify(sAfter) && logCount1 >= 1,
     'what was open at the line is acked and logged, what came after is not, and a re-apply moves no job, body or ACL',
@@ -463,6 +508,10 @@ const MUTANTS = [
   { id: 'stall_at_sawtooth', arm: 'WT-STALL', why: 'the by-design 100 s sawtooth pages', edits: [['  c_worst      constant numeric := 240;', '  c_worst      constant numeric := 60;']] },
   { id: 'stall_blind', arm: 'WT-STALL', why: 'stopped hunts are not read', edits: [['  v_on := coalesce(v_worst, 0) > c_worst or v_stalled > greatest(1, 0.1 * v_open);', '  v_on := false;']] },
   { id: 'freeze_one_tab', arm: 'WT-FREEZE', why: 'one hidden tab pages', edits: [['  v_on := v_freezing >= 2 and v_freezing >= 0.3 * v_watched;', '  v_on := v_freezing >= 1;']] },
+  { id: 'refusal_hunts_blind', arm: 'WT-REFUSE', why: 'the hunts\' refusals are not read (finding 3): a hunt-only outage never pages', edits: [["coalesce(sum(coalesce((l.detail#>>'{edge,refused}')::bigint, 0) + coalesce((l.detail#>>'{edge,hunts_refused}')::bigint, 0))", "coalesce(sum(coalesce((l.detail#>>'{edge,refused}')::bigint, 0))"]] },
+  { id: 'settled_hunts_blind', arm: 'WT-REFUSE', why: 'hunts settling are not read: a town refusal pages while the world runs', edits: [["coalesce(sum(coalesce((l.detail#>>'{edge,settled}')::bigint, 0) + coalesce((l.detail#>>'{edge,hunts_settled}')::bigint, 0))", "coalesce(sum(coalesce((l.detail#>>'{edge,settled}')::bigint, 0))"]] },
+  { id: 'freeze_at_poll', arm: 'WT-FREEZE', why: 'the freeze line is 32 s again (finding 4): every viewer between two flushes pages', edits: [['  v_freeze := v_flush + c_poll + c_stall_slack;', '  v_freeze := 32;']] },
+  { id: 'poll_drift', arm: 'WT-LAG-ONE', why: 'the watch\'s poll is its own number, not hunt-lag\'s', edits: [['  c_poll       constant numeric := 16;', '  c_poll       constant numeric := 30;']] },
   { id: 'freeze_blind', arm: 'WT-FREEZE', why: 'freezing viewers are not read', edits: [['  v_on := v_freezing >= 2 and v_freezing >= 0.3 * v_watched;', '  v_on := false;']] },
   { id: 'cron_recovered_fires', arm: 'WT-CRON', why: 'a job that recovered still pages', edits: [["       where x.fails >= 3 and x.latest = 'failed'", '       where x.fails >= 3']] },
   { id: 'conn_unclamped', arm: 'WT-CONN', why: 'the seam can raise the fuse: an off switch', edits: [['  c_conn       constant numeric := least(0.85, greatest(0.000000001, coalesce(p_conn_crit, 0.85)));', '  c_conn       constant numeric := greatest(0.000000001, coalesce(p_conn_crit, 0.85));']] },
@@ -490,7 +539,7 @@ function functionsOf(text) {
    comes from the shared snapshot (the prefix ends just before a seeded file), so editing this file costs no 25-minute replay. */
 async function boot() {
   const { db } = await bootReplay({ seedBefore: new Map([[MIG, STUBS]]) });
-  return { db, src: fileText() };
+  return { db, src: fileText(), watch: watchText() };
 }
 
 async function main() {
@@ -508,15 +557,26 @@ async function main() {
   const clean = await arms(b.db, b.src);
   if (clean.size) { console.error(`alert-relay --mutate: HARNESS — the unmutated run is red: ${[...clean.keys()].join(', ')}`); process.exit(2); }
   const original = functionsOf(b.src);
+  const originalWatch = functionsOf(b.watch);
   const plant = process.env.HR_MUTANT_CONTROL ? false : true;
   let survived = 0;
   for (const mu of MUTANTS) {
+    /* An anchor in WATCH_MIG edits that text (its bodies are the live ones); anything else edits MIG's. */
     let text = b.src;
+    let wtext = b.watch;
     for (const [from, to] of mu.edits || []) {
+      if (wtext.split(from).length === 2) { wtext = wtext.split(from).join(to); continue; }
       if (text.split(from).length !== 2) { console.error(`alert-relay: HARNESS — mutant ${mu.id}: anchor not found once: ${from.slice(0, 70)}`); process.exit(2); }
       text = text.split(from).join(to);
     }
-    const changed = [...functionsOf(text)].filter(([name, stmt]) => original.get(name) !== stmt);
+    const fromSrc = [...functionsOf(text)].filter(([name, stmt]) => original.get(name) !== stmt);
+    /* Re-running MIG's copy of a body WATCH_MIG restates would plant (and then restore) the superseded body. */
+    const restated = fromSrc.find(([name]) => originalWatch.has(name));
+    if (restated) { console.error(`alert-relay: HARNESS — mutant ${mu.id} edits ${restated[0]} in ${MIG}, but ${WATCH_MIG} restates it: edit that text`); process.exit(2); }
+    const changed = [
+      ...fromSrc.map(([name, stmt]) => [name, stmt, original.get(name)]),
+      ...[...functionsOf(wtext)].filter(([name, stmt]) => originalWatch.get(name) !== stmt).map(([name, stmt]) => [name, stmt, originalWatch.get(name)]),
+    ];
     if (plant) {
       if (mu.sql) await b.db.exec(mu.sql);
       for (const [, stmt] of changed) await b.db.exec(stmt);
@@ -528,7 +588,7 @@ async function main() {
     if (!caught) survived++;
     if (plant) {
       if (mu.undo) await b.db.exec(mu.undo);
-      for (const [name] of changed) await b.db.exec(original.get(name));
+      for (const [, , was] of changed) await b.db.exec(was);
     }
   }
   console.log(survived ? `\nalert-relay --mutate: ${survived} survived` : `\nalert-relay --mutate: ${MUTANTS.length}/${MUTANTS.length} caught`);

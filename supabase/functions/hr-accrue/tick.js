@@ -82,6 +82,7 @@ import {
 } from './tick-artisan.js';
 /* HUNT SESSIONS (lane C2): the one settle, and the body's `hunts` selectors. */
 import { settleHunt, parseHunts, engineBudget, HUNT_ENGINE_BUDGET_MS } from './hunt-settle.js';
+import { dbRetryCode, scrubText } from './edge-faults.js';
 /* THE CHAIN CARRIER, ONE DEFINITION, SHARED WITH THE OFFLINE GUARDS
    (the offline guards import the same module — AWAY-12).
    `shadowStateOf` serialises the engine's own output state; `applyShadowState`
@@ -1189,14 +1190,24 @@ export async function runTick(opts) {
        instance whole); the first one's landed settle settles them all and says whom (hunt-settle.js `covers`). A later
        selector of any of them is not re-read: it is `nothing`, `instance_settled`. A backlog past the span cap is the
        next fire's slice, never a second slice in this body (its engine CPU is bounded by its instances, not their
-       party sizes). A refused or replayed settle covers nobody: the next member's selector tries the instance again. */
+       party sizes). A refused or replayed settle covers nobody: the next member's selector tries the instance again.
+       A FAILED one (hunt-settle.js faultOf: the engine threw, a commit failed, a database error) names its party
+       (`faultCovers`): none of them runs again this fire (`nothing`, `instance_faulted`), so a poisoned party costs its
+       body one charged settle, not one a member (engine audit finding 2). Its sessions keep their 30 s lease: the next
+       two fires run its neighbours without it. */
     const covered = new Set();
+    const faulted = new Set();
     const deferredIds = [];   // 1004-tick-pack-heroes.sql: their leases go back after the loop
     for (const sel of body.hunts) {
       if (now() >= huntDeadline) { hunts.deferred = (hunts.deferred || 0) + 1; deferredIds.push(sel.session); continue; }
       if (covered.has(sel.userId + ':' + sel.slot)) {
         hunts.nothing += 1;
         hunts.reasons.instance_settled = (hunts.reasons.instance_settled || 0) + 1;
+        continue;
+      }
+      if (faulted.has(sel.userId + ':' + sel.slot)) {
+        hunts.nothing += 1;
+        hunts.reasons.instance_faulted = (hunts.reasons.instance_faulted || 0) + 1;
         continue;
       }
       if (engine.spentMs >= engine.limitMs) {
@@ -1212,13 +1223,22 @@ export async function runTick(opts) {
         v = await settleHunt({ exec, user: sel.userId, slot: sel.slot, mode: 'tick', session: sel.session, grounds: opts.grounds,
           budget: engine, ...(Number.isFinite(opts.atMs) ? { atMs: opts.atMs } : {}) });
       } catch (e) {
-        v = { outcome: 'refused', reason: 'error:' + String((e && e.message) || e).slice(0, 64) };
+        /* the read itself failed (no instance in hand): the message scrubbed (edge-faults.js), the next fire tries again */
+        v = { outcome: 'refused', reason: (dbRetryCode(e) ? 'db_retry:' + dbRetryCode(e) : 'error:' + scrubText((e && e.message) || e)).slice(0, 70) };
       }
       if (Array.isArray(v.covers)) for (const c of v.covers) covered.add(c);
+      if (Array.isArray(v.faultCovers)) for (const c of v.faultCovers) faulted.add(c);
       const k = v.outcome === 'paid' ? 'settled' : (v.outcome in hunts ? v.outcome : 'refused');
       hunts[k] += 1;
       if (v.ended) hunts.ended += 1;
       if (v.reason) hunts.reasons[v.reason] = (hunts.reasons[v.reason] || 0) + 1;
+      /* THE REFUSALS ALONE, by reason (1286-tick-alarms-see-hunts.sql hr_tick_edge_summary's top reason): `reasons` also counts
+         the by-design `nothing` answers, which are not a refusal to page on. Present only on a body that refused one. */
+      if (k === 'refused') {
+        hunts.refusals = hunts.refusals || Object.create(null);
+        const r = String(v.reason || 'refused');
+        hunts.refusals[r] = (hunts.refusals[r] || 0) + 1;
+      }
     }
     /* What the body's engine runs measured: the operator's read of how near a body runs to the edge's CPU limit. */
     if (engine.runs) { hunts.engine_ms = Math.round(engine.spentMs); hunts.engine_max_ms = Math.round(engine.maxRunMs); }

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (ground pack ash_gardens, tools/pack.mjs ship): the pack's own rows, 53 in 14 tables, upserted on their keys; additive and commuting (tests/ground-pack.mjs). Order: this file, then the hr-accrue deploy, then the client."
+}

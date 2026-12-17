@@ -66,6 +66,7 @@ import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { trainingOf } from '../session/training-sections.js';
+import { hallWorksOf } from '../session/hall-works-sections.js';
 import { createHearthView } from './hearth-burn.js';
 import { townWorksSwap } from './town-works.js';
 import { farmCropProps } from './town-farm.js';
@@ -107,13 +108,13 @@ const standKeyOf = (town) => {
   return me ? me.station + ':' + me.stand + ':' + me.since : null;
 };
 
-/** The account's home: its `home` section, the chests of `depot` and the dummy of `training`, re-parsed only when an envelope replaces one. */
+/** The account's home: its `home` section, the chests of `depot`, the dummy of `training` and the works of `hall_works`, re-parsed only when an envelope replaces one. */
 function createHomeReader(character) {
   let raw = [], env = homeEnv(null);
   return function homeNow() {
     const read = (k) => (character && typeof character.read === 'function' ? character.read(k) : undefined);
-    const now = [read('home'), read('depot'), read('training')];
-    if (now.some((v, i) => v !== raw[i]) || raw.length === 0) { raw = now; env = homeEnv(homeOf(character), chestsOf(character), trainingOf(character)); }
+    const now = [read('home'), read('depot'), read('training'), read('hall_works')];
+    if (now.some((v, i) => v !== raw[i]) || raw.length === 0) { raw = now; env = homeEnv(homeOf(character), chestsOf(character), trainingOf(character), hallWorksOf(character)); }
     return env;
   };
 }

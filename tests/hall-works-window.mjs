@@ -14,7 +14,7 @@
 // as CharacterSession does: load(env) replaces it, resync() re-reads hr_load.
 //   HK-HIDE   no House deed (the Cottage): the section is hidden (the server's `open` false), whatever the purse (1219: the works open
 //             with the House, not a whole hall)
-//   HK-PLAY   the hall whole: the section shows the 20 works by name and the next one at the server's price, Buy on; the press sends ONE
+//   HK-PLAY   the hall whole: the section shows every work by name and the next one at the server's price, Buy on; the press sends ONE
 //             hr_hall_work_buy at that price, and the answer's envelope (rule 11) is what the section shows next: the work built, the
 //             next one priced, the purse down by exactly the price; a reload (hr_load) says the same
 //   HK-STALE  a press at the price the screen saw before the buy is refused by the server (work_out_of_order), said in the verb's words,
@@ -153,14 +153,14 @@ const ARMS = {
   'HK-OFF': async () => {
     const p = [];
     const names = workNames();
-    const w = { owned: 3, count: 20, open: true, missing: 0, perDay: 5, boughtToday: 0, available: true, why: null, next: { work: 3, price: 1000 }, last: null };
+    const w = { owned: 3, count: names.length, open: true, missing: 0, perDay: 5, boughtToday: 0, available: true, why: null, next: { work: 3, price: 1000 }, last: null };
     if (!worksView(w, names, 1000, false).canBuy) p.push('HK-OFF a purse that holds the price has Buy off');
     if (worksView(w, names, 1000, true).canBuy) p.push('HK-OFF Buy is on while a press is out');
     const short = worksView(w, names, 999, false);
     if (short.canBuy || !short.why) p.push('HK-OFF a purse one gold short has Buy on or no why');
     const cap = worksView({ ...w, available: false, why: 'work_daily_cap' }, names, 1e9, false);
     if (cap.canBuy || !/5/.test(cap.why)) p.push('HK-OFF the daily cap reads ' + JSON.stringify(cap.why));
-    const done = worksView({ ...w, owned: 20, available: false, why: 'works_complete', next: null }, names, 1e9, false);
+    const done = worksView({ ...w, owned: names.length, available: false, why: 'works_complete', next: null }, names, 1e9, false);
     if (done.canBuy || !done.lines.every((l) => l.state === 'built') || !done.next) p.push('HK-OFF every work built reads ' + JSON.stringify(done.next));
     if (worksView(w, null, 1e9, false).shown) p.push('HK-OFF the section shows before the names load');
     return p;

@@ -20,7 +20,8 @@
 //
 // ROOM_LAYOUTS[map].bought: what the account bought outside the rooms (QA pass 11 F7, 12-targets section 13): the deed's signpost on the lane,
 // its plate the deed's name; a stack of crates for each storage chest built, in the ladder's order; the house dummy once a skill of it is
-// unlocked. Each stands only on the server's word (home-scene.js boughtProps).
+// unlocked; and the hall's works (src/data/hall-works.js), one entry a work in its order, each with the pieces it stands in the yard. Each
+// stands only on the server's word (home-scene.js boughtProps). A work is sold only once it has its entry here (tests/world-town-home.mjs).
 //
 // trophyMounts: the wall tiles where claimed bestiary trophies hang, highest
 // stage first (HearthriseTrophies.wallRows), shown once the Trophy Room is
@@ -32,6 +33,7 @@ import { HOME_STRETCH, homeTile } from './home-stretch.js';
 
 const p = (id, x, y) => Object.freeze({ id, x, y });
 const room = (rungs) => Object.freeze({ rungs: Object.freeze(rungs.map((r) => Object.freeze(r))) });
+const work = (id, pieces) => Object.freeze({ id, pieces: Object.freeze(pieces) });
 
 export const HOUSE_TEMPLATES = Object.freeze([
   Object.freeze({ id: 'cottage', map: 'home_cottage', fromTier: 0 }),
@@ -55,7 +57,20 @@ export const roomWindowOf = (room) => (Object.hasOwn(ROOM_WINDOWS, room) ? ROOM_
 const COTTAGE_LAYOUTS = Object.freeze({
   home_cottage: Object.freeze({
     building: 'cottage',
-    bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
+    bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7),
+      /* the hall's works (src/data/hall-works.js HALL_WORKS.rows, the same order): work n stands once the server says n works are owned */
+      works: Object.freeze([
+        work('lamp_row', [p('lamppost', 5, 11), p('lamppost', 11, 11)]),
+        work('woodpile', [p('woodpile', 1, 3)]),
+        work('hall_well', [p('well', 1, 9)]),
+        work('hen_coop', [p('wk_hen_coop', 20, 4)]),
+        work('banner_poles', [p('ty_banner', 7, 11), p('ty_banner', 9, 11)]),
+        work('notice_board', [p('noticeboard', 13, 12)]),
+        work('scarecrow', [p('wk_scarecrow', 18, 5)]),
+        work('archery_butt', [p('ty_archery_butt', 21, 4)]),
+        work('gate_braziers', [p('hearth_brazier', 22, 11), p('hearth_brazier', 22, 13)]),
+        work('bread_oven', [p('havora_bread_oven', 2, 12)]),
+      ]) }),
     trophyMounts: Object.freeze([[5, 1], [6, 1], [4, 1], [3, 1], [11, 1], [12, 1]]),
     rooms: Object.freeze({
       kitchen: room([[p('hearth', 7, 2)], [p('bucket', 9, 2)], [p('herbs_hanging', 9, 1)], [p('counter', 5, 2)], [p('basket', 6, 3)]]),
@@ -75,7 +90,9 @@ const moved = (spec, q) => { const [x, y] = spec.tile(q.x, q.y); return p(q.id, 
 function stretchedLayout(spec, c) {
   return Object.freeze({
     building: spec.building || c.building,
-    bought: Object.freeze({ deed: moved(spec, c.bought.deed), chests: Object.freeze(c.bought.chests.map((q) => moved(spec, q))), dummy: moved(spec, c.bought.dummy) }),
+    bought: Object.freeze({ deed: moved(spec, c.bought.deed), chests: Object.freeze(c.bought.chests.map((q) => moved(spec, q))), dummy: moved(spec, c.bought.dummy),
+      /* the hall's works move with the stretch too, unless the home names its own cells for a work (spec.works: { workId: [[x, y], ...] }) */
+      works: Object.freeze(c.bought.works.map((w) => work(w.id, spec.works && spec.works[w.id] ? spec.works[w.id].map(([x, y], i) => p(w.pieces[i].id, x, y)) : w.pieces.map((q) => moved(spec, q))))) }),
     trophyMounts: Object.freeze(c.trophyMounts.map(([x, y]) => Object.freeze(spec.tile(x, y)))),
     rooms: Object.freeze(Object.fromEntries(Object.entries(c.rooms).map(([id, r]) => [id, room(r.rungs.map((rung) => rung.map((q) => moved(spec, q))))]))),
   });
@@ -95,9 +112,20 @@ const MANOR_YARD = Object.freeze({
   '15,10': [10, 20], '16,10': [11, 20], '17,10': [12, 20], '18,10': [13, 20], '19,10': [14, 20],
   '16,13': [29, 15], '17,13': [30, 15], '18,13': [31, 15], '17,12': [30, 14], '19,13': [28, 15],
 });
+/* THE HALL'S WORKS IN A PAINTED HOME (lane/levels-homes 2026-12-17): cells of their own, each piece in its work's order (house-layouts
+   COTTAGE_LAYOUTS works). The Manor: lamps by the hall's door, banners by the wing's, the braziers where the road leaves, the coop, butt and
+   oven on the lawns, the scarecrow in a garden bed. The Keep: the braziers on the bailey's walk to the gate (the gatehouse hides its own cells), the rest in the bailey. */
+const MANOR_WORKS = Object.freeze({
+  lamp_row: [[18, 16], [20, 16]], woodpile: [[11, 16]], hall_well: [[22, 19]], hen_coop: [[37, 18]], banner_poles: [[7, 16], [9, 16]],
+  notice_board: [[24, 21]], scarecrow: [[31, 11]], archery_butt: [[2, 17]], gate_braziers: [[38, 21], [36, 21]], bread_oven: [[4, 17]],
+});
+const KEEP_WORKS = Object.freeze({
+  lamp_row: [[21, 17], [23, 17]], woodpile: [[2, 8]], hall_well: [[12, 19]], hen_coop: [[38, 19]], banner_poles: [[9, 17], [11, 17]],
+  notice_board: [[25, 18]], scarecrow: [[42, 10]], archery_butt: [[41, 15]], gate_braziers: [[19, 19], [25, 19]], bread_oven: [[5, 20]],
+});
 const PAINTED_TILES = Object.freeze({
-  home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y + 2] : MANOR_YARD[x + ',' + y]) },
-  home_keep: { building: 'keep_wing', tile: (x, y) => (x < 14 ? [x + 2, y + 4] : [x + 17, y + 4]) },
+  home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y + 2] : MANOR_YARD[x + ',' + y]), works: MANOR_WORKS },
+  home_keep: { building: 'keep_wing', tile: (x, y) => (x < 14 ? [x + 2, y + 4] : [x + 17, y + 4]), works: KEEP_WORKS },
 });
 
 export const ROOM_LAYOUTS = Object.freeze(Object.assign({}, COTTAGE_LAYOUTS,

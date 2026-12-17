@@ -31,7 +31,7 @@ const TI = 'turf_imp', BS = 'bog_soldier', ML = 'marsh_light', MH = 'moss_hag', 
 export default definePack({
   id: 'sallow_moss',
   status: "open",
-  sql: "1289-pack-sallow_moss.generated.sql",
+  sql: "1292-pack-sallow_moss.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 8 Imps, 5 Bog Soldiers, 4 Lights, 4 Hags, 2 Brutes, Sallow */
   hunt: {
     region: 'morrow_hills', standingFor: 'first_flame',

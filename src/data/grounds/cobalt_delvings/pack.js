@@ -31,7 +31,7 @@ const A = 'kobold_delver', F = 'cobalt_beetle', B = 'blue_cap', C = 'kobold_lamp
 export default definePack({
   id: 'cobalt_delvings',
   status: "open",
-  sql: "1290-pack-cobalt_delvings.generated.sql",
+  sql: "1293-pack-cobalt_delvings.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 8 Delvers, 5 Beetles, 4 Blue Caps, 4 Lampers, 2 Creepers, Nibb */
   hunt: {
     region: 'morrow_hills', standingFor: 'last_ember',   // the Last Ember's (Venn wants the seams for the people who dig them); its First Flame partner is the Charwood (designed 2026-12-15, NG-1.7)

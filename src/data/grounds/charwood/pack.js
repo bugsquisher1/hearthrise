@@ -31,7 +31,7 @@ const S = 'soot_devil', C = 'dead_collier', R = 'reek', O = 'char_oak', B = 'smo
 export default definePack({
   id: 'charwood',
   status: "open",
-  sql: "1291-pack-charwood.generated.sql",
+  sql: "1294-pack-charwood.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 8 Soot Devils, 7 Colliers, 4 Reeks, 4 Char Oaks, Smolder */
   hunt: {
     region: 'morrow_hills', standingFor: 'first_flame',   // Holly carries the Hearth's fire north to put Gault's coal out; the Delvings are the Last Ember's

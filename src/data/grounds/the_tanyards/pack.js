@@ -32,7 +32,7 @@ const PR = 'pit_rat', FL = 'tanyard_flesher', SL = 'hide_slinger', BU = 'yard_bu
 export default definePack({
   id: 'the_tanyards',
   status: "open",
-  sql: "1287-pack-the_tanyards.generated.sql",
+  sql: "1290-pack-the_tanyards.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Pit Rats, 5 Fleshers, 4 Slingers, 2 Bulls, Brannock */
   hunt: {
     region: 'barrow_march',

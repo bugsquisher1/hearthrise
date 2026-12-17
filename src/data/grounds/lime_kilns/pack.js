@@ -30,7 +30,7 @@ const LB = 'lime_burner', KM = 'kiln_mote', QW = 'quicklime_wight', CG = 'chalk_
 export default definePack({
   id: 'lime_kilns',
   status: "open",
-  sql: "1288-pack-lime_kilns.generated.sql",
+  sql: "1291-pack-lime_kilns.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Motes, 5 Burners, 4 Wights, 2 Golems, the Burnmaster */
   hunt: {
     region: 'barrow_march',

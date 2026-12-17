@@ -118,11 +118,11 @@ alter table public.hr_trade_xp enable row level security;
 alter table public.hr_trade_recipes enable row level security;
 alter table public.hr_trade_ground_bands enable row level security;
 revoke all on public.hr_trade_levers, public.hr_trade_kinds, public.hr_trade_xp, public.hr_trade_recipes, public.hr_trade_ground_bands from public, anon, authenticated, service_role;
-comment on table public.hr_trade_levers is '1296-six-grounds-trade-formulas-catalogue.generated.sql: the trades'' levers as whole numbers (src/data/trades.js through tools/gen-trades.mjs).';
-comment on table public.hr_trade_kinds is '1296-six-grounds-trade-formulas-catalogue.generated.sql: one row a kind of good, its work and inputs derived by src/core/trades.js tradeCatalogue.';
-comment on table public.hr_trade_xp is '1296-six-grounds-trade-formulas-catalogue.generated.sql: the XP (seconds of work) to reach each trade Level (src/core/trades.js tradeXpTable).';
-comment on table public.hr_trade_recipes is '1296-six-grounds-trade-formulas-catalogue.generated.sql: the recipes a job may run (src/core/trades.js jobRecipes), inputs as whole goods a set.';
-comment on table public.hr_trade_ground_bands is '1296-six-grounds-trade-formulas-catalogue.generated.sql: each Danger scale ground''s band (src/data/danger.js DANGER_GROUNDS gearLevel / tierSteps).';
+comment on table public.hr_trade_levers is '1299-six-grounds-trade-formulas-catalogue.generated.sql: the trades'' levers as whole numbers (src/data/trades.js through tools/gen-trades.mjs).';
+comment on table public.hr_trade_kinds is '1299-six-grounds-trade-formulas-catalogue.generated.sql: one row a kind of good, its work and inputs derived by src/core/trades.js tradeCatalogue.';
+comment on table public.hr_trade_xp is '1299-six-grounds-trade-formulas-catalogue.generated.sql: the XP (seconds of work) to reach each trade Level (src/core/trades.js tradeXpTable).';
+comment on table public.hr_trade_recipes is '1299-six-grounds-trade-formulas-catalogue.generated.sql: the recipes a job may run (src/core/trades.js jobRecipes), inputs as whole goods a set.';
+comment on table public.hr_trade_ground_bands is '1299-six-grounds-trade-formulas-catalogue.generated.sql: each Danger scale ground''s band (src/data/danger.js DANGER_GROUNDS gearLevel / tierSteps).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 -- Upserted, never deleted and re-made: once the job slice points a row at a kind (a job, a stack), a catalogue change rewrites the kind
@@ -342,7 +342,7 @@ create or replace function public.hr_trade_yield_pm(p_level int, p_r int, p_mast
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_l int;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js yieldPm): permille, null when the Level is under the recipe's.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js yieldPm): permille, null when the Level is under the recipe's.
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
@@ -356,7 +356,7 @@ create or replace function public.hr_trade_fine_pm(p_level int, p_r int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_l int;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js finePm): the chance a made good rolls Fine once Master missed.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js finePm): the chance a made good rolls Fine once Master missed.
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
@@ -367,7 +367,7 @@ create or replace function public.hr_trade_master_pm(p_level int, p_r int, p_mas
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_l int;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js masterPm): only with the trade's Mastery.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js masterPm): only with the trade's Mastery.
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
@@ -379,7 +379,7 @@ create or replace function public.hr_trade_speed_pm(p_level int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js speedPm).
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js speedPm).
   select * into c from public.hr_trade_levers;
   return 1000 + ((c.speed_at99_pm - 1000) * least(c.max_level, greatest(1, coalesce(p_level, 1)))) / c.max_level;
 end $fn$;
@@ -388,7 +388,7 @@ create or replace function public.hr_trade_xp_pm(p_level int, p_r int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_d int;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js xpPm): full within the window, then falling in a straight line to the floor.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js xpPm): full within the window, then falling in a straight line to the floor.
   select * into c from public.hr_trade_levers;
   if p_r is null then return null; end if;
   v_d := least(c.max_level, greatest(1, coalesce(p_level, 1))) - p_r;
@@ -400,7 +400,7 @@ end $fn$;
 create or replace function public.hr_trade_level(p_xp bigint)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js tradeLevel): the highest Level whose XP the total reaches.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js tradeLevel): the highest Level whose XP the total reaches.
   return coalesce((select max(level) from public.hr_trade_xp where xp <= greatest(0, coalesce(p_xp, 0))), 1);
 end $fn$;
 
@@ -408,7 +408,7 @@ create or replace function public.hr_trade_value(p_kind text, p_band int, p_q in
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; v_q int; v_step int; v_life int;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js value; 13-market.md 3.2): V = work-hours x townWageShare x wage(item step) x life,
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js value; 13-market.md 3.2): V = work-hours x townWageShare x wage(item step) x life,
   -- one floor of an exact product. A good that rolls no quality is Plain; a 'life' good's quality is life, not step.
   select * into c from public.hr_trade_levers;
   select * into k from public.hr_trade_kinds where kind = p_kind;
@@ -423,7 +423,7 @@ create or replace function public.hr_trade_job_fee(p_kind text, p_band int, p_co
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_v bigint; v_final boolean;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js jobFee): jobFee x the Plain V of what the job asks to make, rounded up, burned. A finished
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js jobFee): jobFee x the Plain V of what the job asks to make, rounded up, burned. A finished
   -- good only: a refined good or a part pays none, so a chain pays the fee once, on its whole V.
   select * into c from public.hr_trade_levers;
   select final into v_final from public.hr_trade_kinds where kind = p_kind;
@@ -437,7 +437,7 @@ create or replace function public.hr_trade_store_step(p_hero_step int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js storeStep): the hero's band's step, one tier (store_lag) behind.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js storeStep): the hero's band's step, one tier (store_lag) behind.
   select * into c from public.hr_trade_levers;
   return greatest(0, (greatest(0, coalesce(p_hero_step, 0)) / c.tier_steps) * c.tier_steps - c.store_lag);
 end $fn$;
@@ -446,7 +446,7 @@ create or replace function public.hr_trade_store_ask(p_kind text, p_hero_step in
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js storeAsk; 09 2.5, 4.6): store_ceiling x the Plain V a tier behind, rounded up once.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js storeAsk; 09 2.5, 4.6): store_ceiling x the Plain V a tier behind, rounded up once.
   -- The store sells the meal and charge lines only; null for any other kind.
   select * into c from public.hr_trade_levers;
   select * into k from public.hr_trade_kinds where kind = p_kind and line in ('meal', 'charge');
@@ -459,7 +459,7 @@ create or replace function public.hr_trade_store_bid(p_kind text, p_band int, p_
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_v bigint;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js storeBid): floor_share x V, the floor (the account's day budget is store_budget_pm).
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js storeBid): floor_share x V, the floor (the account's day budget is store_budget_pm).
   select * into c from public.hr_trade_levers;
   v_v := public.hr_trade_value(p_kind, p_band, p_q);
   if v_v is null then return null; end if;
@@ -470,7 +470,7 @@ create or replace function public.hr_trade_behind_pm(p_steps int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_k int; v_b float8; v_out float8 := 1;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js behindPm): 1000 / (1 + power_step) ^ steps, the power walked by squaring with the
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js behindPm): 1000 / (1 + power_step) ^ steps, the power walked by squaring with the
   -- same multiplications in the same order as the JS, so float8 reaches the same last bit before the floor.
   select * into c from public.hr_trade_levers;
   v_k := greatest(0, coalesce(p_steps, 0));
@@ -487,7 +487,7 @@ create or replace function public.hr_trade_tool_speed_pm(p_tool_band int, p_job_
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js toolSpeedPm; 09 3.7): full at or above the job's band, the contest curve behind it.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js toolSpeedPm; 09 3.7): full at or above the job's band, the contest curve behind it.
   select * into c from public.hr_trade_levers;
   if p_tool_band >= p_job_band then return 1000; end if;
   return public.hr_trade_behind_pm((p_job_band - p_tool_band) * c.tier_steps);
@@ -497,7 +497,7 @@ create or replace function public.hr_trade_tool_life_ms(p_q int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js toolLifeMs): work-ms a tool lasts by quality; wear counts work, never the clock.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js toolLifeMs): work-ms a tool lasts by quality; wear counts work, never the clock.
   select * into c from public.hr_trade_levers;
   return (c.tool_ms * (1000 + c.tool_life_rung_pm * least(2, greatest(0, coalesce(p_q, 0)))) + 500) / 1000;
 end $fn$;
@@ -506,7 +506,7 @@ create or replace function public.hr_trade_tool_rent(p_kind text, p_hero_step in
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; v_den numeric;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js toolRentPerHour): the store's tool by the work-hour, a tier behind, at store_ceiling.
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js toolRentPerHour): the store's tool by the work-hour, a tier behind, at store_ceiling.
   select * into c from public.hr_trade_levers;
   select * into k from public.hr_trade_kinds where kind = p_kind and rolls = 'life';
   if not found then return null; end if;
@@ -521,7 +521,7 @@ returns jsonb language plpgsql stable set search_path = public, pg_catalog as $f
 declare c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; v_r int; v_y int; v_per numeric; v_unit numeric;
   v_att bigint; v_spent bigint;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js jobBound; 09 section 6): what a job may settle to, from the server's own clock. The
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js jobBound; 09 section 6): what a job may settle to, from the server's own clock. The
   -- attempts its time allows (and the count asked), the time they take, the most units and returned sets, and its XP exactly. A
   -- proposed settle that passes any of these is refused by the verb that reads this; null: the rung is not open to the kind or Level.
   select * into c from public.hr_trade_levers;
@@ -544,7 +544,7 @@ create or replace function public.hr_trade_band_rung(p_kind text, p_band int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_trade_levers%rowtype; v_opens int;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js bandRung; 09 4.9): band b opens at rung b + 1, every band past the ladder at its last
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js bandRung; 09 4.9): band b opens at rung b + 1, every band past the ladder at its last
   -- rung, never before the kind's own rung. Null for no such kind.
   select * into c from public.hr_trade_levers;
   select opens into v_opens from public.hr_trade_kinds where kind = p_kind;
@@ -557,7 +557,7 @@ returns float8 language plpgsql immutable set search_path = public, pg_catalog a
 declare
   m constant bigint := 4294967296; t bigint; x bigint; y bigint;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/rng.js mulberry32): the draw for the generator state p_a (already advanced by 0x6D2B79F5), in [0, 1).
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/rng.js mulberry32): the draw for the generator state p_a (already advanced by 0x6D2B79F5), in [0, 1).
   -- Every value is a uint32 held in a bigint, so XOR, OR and the shifts are the JS bits, and Math.imul is the low 32 bits of the product,
   -- taken in two 16-bit halves so no product passes 2^48. The division by 2^32 is exact in float8, as in JS.
   t := mod(greatest(0, coalesce(p_a, 0)), m);
@@ -575,7 +575,7 @@ declare
   c public.hr_trade_levers%rowtype; k public.hr_trade_kinds%rowtype; b jsonb; v_r int; v_y int; v_n bigint; v_i bigint;
   v_a bigint; v_fine float8 := 0; v_master float8 := 0; v_plain bigint := 0; v_fn bigint := 0; v_ms bigint := 0; v_ret bigint := 0;
 begin
-  -- TRADES (1296-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js settleJob, line for line; 09 section 6): THE CLOSED-FORM SETTLE on the job's seed, so the
+  -- TRADES (1299-six-grounds-trade-formulas-catalogue.generated.sql; src/core/trades.js settleJob, line for line; 09 section 6): THE CLOSED-FORM SETTLE on the job's seed, so the
   -- same seed always lands the same goods and a stop only ever cuts the same sequence shorter. The attempts, the time and the XP are the
   -- bound's (hr_trade_job_bound); the dice are mulberry32 from the seed, drawn in the JS order:
   --   gather  a unit with the yield's chance under 1000 (no draw at or over it), a second with (yield - 1000)'s over it

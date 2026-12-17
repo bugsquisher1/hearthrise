@@ -80,11 +80,11 @@ begin
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
   end loop;
 end $mig$;
-comment on table public.hr_piece_rules is '1297-six-grounds-trait-pieces-catalogue.generated.sql: the Trait roll''s rules (src/data/gear-steps.js through tools/gen-trait-pieces.mjs). One row.';
-comment on table public.hr_piece_traits is '1297-six-grounds-trait-pieces-catalogue.generated.sql: every Trait (src/data/traits.js): its slot, stacking key, home ground and scope.';
-comment on table public.hr_piece_grounds is '1297-six-grounds-trait-pieces-catalogue.generated.sql: every open ground of the Danger scale: the highest Trait rank it rolls, the item Level of its base, and the most one missed roll may add to a hero''s pity there (tools/gen-trait-pieces.mjs pityStep).';
-comment on table public.hr_piece_depths is '1297-six-grounds-trait-pieces-catalogue.generated.sql: the first step of each depth on a ground that rolls a rank (src/core/drop-rate.js depthOf).';
-comment on table public.hr_piece_bases is '1297-six-grounds-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
+comment on table public.hr_piece_rules is '1300-six-grounds-trait-pieces-catalogue.generated.sql: the Trait roll''s rules (src/data/gear-steps.js through tools/gen-trait-pieces.mjs). One row.';
+comment on table public.hr_piece_traits is '1300-six-grounds-trait-pieces-catalogue.generated.sql: every Trait (src/data/traits.js): its slot, stacking key, home ground and scope.';
+comment on table public.hr_piece_grounds is '1300-six-grounds-trait-pieces-catalogue.generated.sql: every open ground of the Danger scale: the highest Trait rank it rolls, the item Level of its base, and the most one missed roll may add to a hero''s pity there (tools/gen-trait-pieces.mjs pityStep).';
+comment on table public.hr_piece_depths is '1300-six-grounds-trait-pieces-catalogue.generated.sql: the first step of each depth on a ground that rolls a rank (src/core/drop-rate.js depthOf).';
+comment on table public.hr_piece_bases is '1300-six-grounds-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_piece_rules;
@@ -482,13 +482,13 @@ insert into public.hr_piece_signatures (signature_id, slot) values
 create or replace function public.hr_piece_depth_of(p_hunt text, p_step int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-PIECES (1297-six-grounds-trait-pieces-catalogue.generated.sql): src/core/drop-rate.js depthOf, the depth step p_step reads on p_hunt (null where it rolls no rank).
+  -- TRAIT-PIECES (1300-six-grounds-trait-pieces-catalogue.generated.sql): src/core/drop-rate.js depthOf, the depth step p_step reads on p_hunt (null where it rolls no rank).
   return (select max(d.depth) from public.hr_piece_depths d where d.hunt_id = p_hunt and d.step_from <= greatest(p_step, 0));
 end $fn$;
 create or replace function public.hr_piece_top_rank(p_hunt text, p_depth int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-PIECES (1297-six-grounds-trait-pieces-catalogue.generated.sql): the top rank open at depth p_depth on p_hunt (src/core/trait-roll.js rankRoll's ceiling: rankDepths, held to
+  -- TRAIT-PIECES (1300-six-grounds-trait-pieces-catalogue.generated.sql): the top rank open at depth p_depth on p_hunt (src/core/trait-roll.js rankRoll's ceiling: rankDepths, held to
   -- the ground's max_rank); 0 where none is.
   return (select coalesce(max(i), 0)::int from public.hr_piece_grounds g cross join public.hr_piece_rules r
            cross join lateral generate_subscripts(r.rank_depths, 1) i

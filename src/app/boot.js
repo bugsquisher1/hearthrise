@@ -69,7 +69,7 @@ import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { keepTrying } from '../net/retry.js';
 import { createSiteStatus, mountSiteNotice } from './site-notice.js';
-import { lostWords } from '../net/site-status.js';
+import { lostWords, SITE_WORDS } from '../net/site-status.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -85,7 +85,7 @@ const DISCORD = 'https://discord.gg/eJrUSUJM3M';
 
 /* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
 const RECONNECT_SHOW_MS = 4000;
-export const RECONNECT_COPY = Object.freeze({ title: 'Reconnecting', line: "Can't reach the server. Trying again…", signIn: 'Sign in again' });
+export const RECONNECT_COPY = Object.freeze({ title: SITE_WORDS.reconnecting, line: SITE_WORDS.retrying, signIn: SITE_WORDS.signInAgain });
 
 /* THE GAME HALF (src/app/game-half.js): the account, its heroes, the World pane and the shell, about 450 modules the
    sign-in screen never draws. This module's own imports are only what that screen needs, so the form shows after a few

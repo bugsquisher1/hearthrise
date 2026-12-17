@@ -17,13 +17,15 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { readLegal } from '../session/server.js';
+import { SITE_WORDS } from '../net/site-status.js';
 
 export const LEGAL_DOCS = Object.freeze({
   privacy: Object.freeze({ title: 'Privacy Policy', file: 'legal/PRIVACY_POLICY.md' }),
   terms: Object.freeze({ title: 'Terms of Service', file: 'legal/TERMS_OF_SERVICE.md' }),
-  credits: Object.freeze({ title: 'Credits', file: null }),
+  credits: Object.freeze({ title: SITE_WORDS.credits, file: null }),
 });
 
+const LOST = '<p>Page failed to load</p>';
 const CREDITS_URL = new URL('../render/credits.js', import.meta.url).href + new URL(import.meta.url).search;
 /** The Credits body: HTML, or null when its module did not come. */
 function readCredits() {
@@ -112,12 +114,12 @@ export function openLegal(box, which, opener) {
   close.focus();
   const win = doc.defaultView;
   if (!d.file) {
-    readCredits().then((html) => { if (host.isConnected) body.innerHTML = html === null ? '<p>Page failed to load</p>' : html; });
+    readCredits().then((html) => { if (host.isConnected) body.innerHTML = html === null ? LOST : html; });
     return host;
   }
   readLegal(d.file, win.location.href).then((text) => {
     if (!host.isConnected) return;
-    body.innerHTML = text === null ? '<p>Page failed to load</p>' : legalHtml(text, { dropTitle: true });
+    body.innerHTML = text === null ? LOST : legalHtml(text, { dropTitle: true });
   });
   return host;
 }

@@ -34,11 +34,14 @@
 --
 -- ── WHAT HAPPENS TO WHAT ────────────────────────────────────────────────────
 -- AT THE REQUEST (hr_account_quiet): the account stops playing; nothing is destroyed; Cancel undoes the waiting.
+--   every hero home  a hero out hunting with no Leave pressed refuses the request (hunt_open, the heroes named): the request is never a
+--                   way out of a hunt (lever horizon, Security 2026-12-17). A hero whose own Leave is pending may go on.
 --   the doors       hr_admitted is false from this commit: REST (the hook), the engine (hr_rate_gate), RLS and realtime.
---   parties         each hero leaves its party exactly as a kick removes it: a hunter of that party leaves at the live horizon, the
---                   seat goes now, the next seat leads, the others are told `left`; a lead pin on them is cleared; a party left
---                   with nobody to wait for closes. Nobody else's hunt ends.
---   open hunts      end through the player's own Leave (pending, never at once: a death already computed still lands).
+--   parties         each hero in town leaves its party exactly as its own Leave party does: the seat goes now, the next seat leads,
+--                   the others are told `left`; a party left with nobody to wait for closes. A seat whose hero is still walking home
+--                   (its Leave pending) waits, lead and all, for the next sweep after that hunt has closed. A lead pin on them is
+--                   cleared. Nobody else's hunt ends.
+--   open hunts      only the player's own Leave (pending, never at once: a death already computed still lands); the purge alone ends one.
 --   leave-then      their waiting plans are dropped; a training or keep-going the itinerary queued is waited.
 --   the Market      every stack and piece listing ends now and comes home through the expiry sweep's own path, journalled.
 --   town jobs       stop (hr_hunt_point); presence, town bodies, play-cap claims and network hashes go; boards hide them.
@@ -779,20 +782,27 @@ language sql stable set search_path = public, pg_catalog as $$
 $$;
 
 -- ── §7 THE ACCOUNT GOES QUIET: IDEMPOTENT, DESTROYS NOTHING; AT THE REQUEST, EVERY SWEEP, AND THE PURGE ─────
--- The caller holds hr:account:<uid>. p_final (the purge only): a hunt still open ends now at its last settled boundary.
+-- The caller holds hr:account:<uid>. It never ends a hunt and never acts inside one: a hero still hunting gets the player's own Leave
+-- and nothing else (lever horizon, Security 2026-12-17). p_final (the purge only, which has ended every hunt first): every seat goes.
 create or replace function public.hr_account_quiet(p_user uuid, p_final boolean)
 returns jsonb language plpgsql set search_path = public, pg_catalog as $$
 declare
-  v_m record; v_o record; v_s public.hunt_sessions%rowtype; v_h record;
-  v_parties int := 0; v_hunts int := 0; v_ended int := 0; v_listings int := 0; v_jobs int := 0; v_plans int := 0;
+  v_m record; v_o record; v_s public.hunt_sessions%rowtype; v_h record; v_p record;
+  v_parties int := 0; v_waits int := 0; v_hunts int := 0; v_listings int := 0; v_jobs int := 0; v_plans int := 0;
 begin
-  -- (1) PARTIES, AS A KICK REMOVES A HERO (hr_hunt_party_kick): the party row, then the hero. A hunter of that party leaves at the live
-  --     horizon exactly as its own Leave; the seat goes now; the next seat leads (hr_party_drop); the seats left are told; a party left
-  --     with nobody to wait for closes (hr_party_close_if_alone).
+  -- (1) PARTIES, AS THE PLAYER'S OWN LEAVE PARTY (hr_hunt_party_leave): the party row, then the hero. A seat whose hero is in town goes
+  --     now: the next seat leads (hr_party_drop), the seats left are told, a party left with nobody to wait for closes
+  --     (hr_party_close_if_alone). A seat whose hero still hunts in that party WAITS: its hero gets its own Leave (S-90's exit window)
+  --     and the seat, its lead and its hold stay as they are, because a settle reads them back to its window's start (who leads, who
+  --     holds, who was removed: hr_hunt_instance_read). The next sweep takes the seat once that hunt has closed, as the player's own
+  --     Leave party would. The purge takes every seat (p_final): it has ended every hunt of the account first.
   for v_m in select m.party_id, m.slot from public.hunt_party_members m where m.user_id = p_user order by m.party_id, m.seat loop
     perform 1 from public.hunt_parties where id = v_m.party_id for update;
     v_s := public.hr_hunt_lock(p_user, v_m.slot);
-    if v_s.id is not null and v_s.instance_id = v_m.party_id then perform public.hr_hunt_leave_pending(p_user, v_m.slot); end if;
+    if v_s.id is not null and v_s.instance_id = v_m.party_id then
+      perform public.hr_hunt_leave_pending(p_user, v_m.slot);
+      if not p_final then v_waits := v_waits + 1; continue; end if;
+    end if;
     perform public.hr_party_drop(v_m.party_id, p_user, v_m.slot);
     for v_o in select o.user_id, o.slot from public.hunt_party_members o where o.party_id = v_m.party_id order by o.seat loop
       perform public.hr_party_notice(v_o.user_id, v_o.slot, 'left', p_user, v_m.slot);
@@ -800,7 +810,10 @@ begin
     perform public.hr_party_close_if_alone(v_m.party_id);
     v_parties := v_parties + 1;
   end loop;
-  update public.hunt_parties set lead_pin_user = null, lead_pin_slot = null where lead_pin_user = p_user and closed_at is null;
+  -- A pinned lead names them: unpinned, party by party (keyed by its own id).
+  for v_p in select p.id from public.hunt_parties p where p.lead_pin_user = p_user and p.closed_at is null order by p.id loop
+    update public.hunt_parties set lead_pin_user = null, lead_pin_slot = null where id = v_p.id;
+  end loop;
   delete from public.hunt_party_invites where from_user = p_user or to_user = p_user;
 
   -- (2) HUNTS: the player's own Leave on every hero (pending, never at once). Idempotent.
@@ -814,13 +827,6 @@ begin
   update public.hunt_leave_plans set state = 'dropped', why = 'account_leaving', done_at = now()
    where user_id = p_user and state = 'waiting';
   get diagnostics v_plans = row_count;
-  -- THE PURGE ONLY: a seat still open ends at its instance's last settled boundary, unpaid past it and journalled (window_forfeit),
-  -- one seat at a time, so a partner's seat hunts on. The purge then clears a world nobody is left in.
-  if p_final then
-    for v_s in select h.* from public.hunt_sessions h where h.user_id = p_user and h.ended_at is null order by h.instance_id, h.slot loop
-      v_ended := v_ended + coalesce((public.hr_hunt_forfeit_seat(v_s.instance_id, v_s.id, 'account_purge', '{}'::jsonb, v_s.refusals)->>'sessions')::int, 0);
-    end loop;
-  end if;
 
   -- (3) THE MARKET: every stack and piece listing ends now and comes home through the expiry sweep's own path (journalled, the fee
   --     kept as on any expiry). A listing a buy holds this instant is skipped by the sweep and taken by the next one.
@@ -856,7 +862,7 @@ begin
     select p_user, null, 'leaving', 'Set to be deleted (1322-account-privacy.sql).'
      where not exists (select 1 from public.hr_lb_hidden h where h.user_id = p_user and h.slot is null);
 
-  return jsonb_build_object('parties', v_parties, 'hunts', v_hunts, 'ended', v_ended, 'listings', v_listings, 'jobs', v_jobs, 'plans', v_plans);
+  return jsonb_build_object('parties', v_parties, 'seats_waiting', v_waits, 'hunts', v_hunts, 'listings', v_listings, 'jobs', v_jobs, 'plans', v_plans);
 end $$;
 
 -- ── §8 THE TWO VERBS ────────────────────────────────────────────────────────
@@ -865,6 +871,7 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 declare
   c_verb constant text := 'account_delete';
   v_uid uuid := auth.uid(); v_r jsonb; v_d public.hr_account_deletions%rowtype; v_q jsonb;
+  v_h record; v_s public.hunt_sessions%rowtype; v_out int[] := '{}';
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_idem is null then return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
@@ -885,6 +892,21 @@ begin
   if public.hr_gm_walled(v_uid) then return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'gm_account')); end if;
   if p_confirm is distinct from 'DELETE' then return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'bad_confirm')); end if;
   if not public.hr_account_signin_fresh() then return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'stale_signin')); end if;
+  -- EVERY HERO HOME FIRST (lever horizon, Security 2026-12-17): a hero out hunting with no Leave pressed refuses the request, so it is
+  -- never a way out of a hunt. A settle plays its window from the window's start with what it reads then, and the browser holds the next
+  -- 32 s of seeds: a request that ended a hunt, passed a party's lead or dropped a seat inside one would move what that window reads.
+  -- The player's own Leave (4 to 6 s, S-90) is the way home; a hero whose Leave is already pending may go on. Each hero is locked as
+  -- its own Enter locks it (hr_hunt_lock), so a hunt cannot open behind this read; its parties first, as a kick and a party start
+  -- lock them (the party, then the hero).
+  perform 1 from public.hunt_parties p
+    where p.id in (select m.party_id from public.hunt_party_members m where m.user_id = v_uid) order by p.id for update;
+  for v_h in select ps.slot from public.player_state ps where ps.user_id = v_uid order by ps.slot loop
+    v_s := public.hr_hunt_lock(v_uid, v_h.slot);
+    if v_s.id is not null and v_s.leave_at is null then v_out := v_out || v_h.slot; end if;
+  end loop;
+  if cardinality(v_out) > 0 then
+    return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'hunt_open', 'slots', to_jsonb(v_out)));
+  end if;
   insert into public.hr_account_deletions (user_id, purge_at) values (v_uid, now() + public.hr_account_grace()) returning * into v_d;
   -- A BANNED ACCOUNT'S EMAIL MARK IS HELD ON THE REQUEST'S ROW, filed by the purge only if the ban still stands then (with the mark
   -- of the email it has then): Cancel removes it with the row, an unban leaves none.
@@ -992,6 +1014,7 @@ declare
   c_batch constant int := 5000;
   v_d public.hr_account_deletions%rowtype; r record; v_me record; v_c record; v_n bigint; v_rows jsonb := '{}'::jsonb;
   v_insts uuid[]; v_note text; v_bad text; v_heir uuid; v_seller uuid; v_sets text; v_email text; v_mark bytea; v_ledger bigint;
+  v_h record; v_s public.hunt_sessions%rowtype;
 begin
   if not pg_try_advisory_xact_lock(hashtextextended('hr:account:' || p_user::text, 0)) then return jsonb_build_object('status', 'busy'); end if;
   select * into v_d from public.hr_account_deletions where user_id = p_user and purge_at <= now() for update;
@@ -1017,7 +1040,16 @@ begin
     update public.hr_account_deletions set purge_started_at = now() where user_id = p_user;
   end if;
   if v_ledger >= c_batch then return jsonb_build_object('status', 'more', 'ledger', v_ledger); end if;
-  -- (2) THE FINAL STEP: less than a step of ledger is left.
+  -- (2) THE FINAL STEP: less than a step of ledger is left. Every hunt gets the player's own Leave, then a seat still open ends at its
+  -- instance's last settled boundary, unpaid past it and journalled (window_forfeit), one seat at a time, so a partner's seat hunts on
+  -- (a Leave pending makes it `left`, which runs no after-hunt plan). Only this job does that, never a player's press. Then the account
+  -- goes quiet for good: every party seat goes.
+  for v_h in select ps.slot from public.player_state ps where ps.user_id = p_user order by ps.slot loop
+    perform public.hr_hunt_leave_pending(p_user, v_h.slot);
+  end loop;
+  for v_s in select h.* from public.hunt_sessions h where h.user_id = p_user and h.ended_at is null order by h.instance_id, h.slot loop
+    perform public.hr_hunt_forfeit_seat(v_s.instance_id, v_s.id, 'account_purge', '{}'::jsonb, v_s.refusals);
+  end loop;
   perform public.hr_account_quiet(p_user, true);
 
   -- CLANS, as clan_leave does: the membership goes, a leader's role passes on, a clan with nobody left goes. Then a clan they founded

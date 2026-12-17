@@ -18,7 +18,8 @@
 //
 // ROOM_LAYOUTS[map].bought: what the account bought outside the rooms (QA pass 11 F7, 12-targets section 13): the deed's signpost on the lane,
 // its plate the deed's name; a stack of crates for each storage chest built, in the ladder's order; the house dummy once a skill of it is
-// unlocked. Each stands only on the server's word (home-scene.js boughtProps).
+// unlocked; and the hall's works (src/data/hall-works.js), one entry a work in its order, each with the pieces it stands in the yard. Each
+// stands only on the server's word (home-scene.js boughtProps). A work is sold only once it has its entry here (tests/world-town-home.mjs).
 //
 // trophyMounts: the wall tiles where claimed bestiary trophies hang, highest
 // stage first (HearthriseTrophies.wallRows), shown once the Trophy Room is
@@ -28,6 +29,7 @@
 
 const p = (id, x, y) => Object.freeze({ id, x, y });
 const room = (rungs) => Object.freeze({ rungs: Object.freeze(rungs.map((r) => Object.freeze(r))) });
+const work = (id, pieces) => Object.freeze({ id, pieces: Object.freeze(pieces) });
 
 export const HOUSE_TEMPLATES = Object.freeze([
   Object.freeze({ id: 'cottage', map: 'home_cottage', fromTier: 0 }),
@@ -47,7 +49,20 @@ export const roomWindowOf = (room) => (Object.hasOwn(ROOM_WINDOWS, room) ? ROOM_
 export const ROOM_LAYOUTS = Object.freeze({
   home_cottage: Object.freeze({
     building: 'cottage',
-    bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
+    bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7),
+      /* the hall's works (src/data/hall-works.js HALL_WORKS.rows, the same order): work n stands once the server says n works are owned */
+      works: Object.freeze([
+        work('lamp_row', [p('lamppost', 5, 11), p('lamppost', 11, 11)]),
+        work('woodpile', [p('woodpile', 1, 3)]),
+        work('hall_well', [p('well', 1, 9)]),
+        work('hen_coop', [p('wk_hen_coop', 20, 4)]),
+        work('banner_poles', [p('ty_banner', 7, 11), p('ty_banner', 9, 11)]),
+        work('notice_board', [p('noticeboard', 13, 12)]),
+        work('scarecrow', [p('wk_scarecrow', 18, 6)]),
+        work('archery_butt', [p('ty_archery_butt', 21, 4)]),
+        work('gate_braziers', [p('hearth_brazier', 21, 11), p('hearth_brazier', 21, 13)]),
+        work('bread_oven', [p('havora_bread_oven', 2, 13)]),
+      ]) }),
     trophyMounts: Object.freeze([[5, 1], [6, 1], [4, 1], [3, 1], [11, 1], [12, 1]]),
     rooms: Object.freeze({
       kitchen: room([[p('hearth', 7, 2)], [p('bucket', 9, 2)], [p('herbs_hanging', 9, 1)], [p('counter', 5, 2)], [p('basket', 6, 3)]]),

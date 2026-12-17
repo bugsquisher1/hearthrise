@@ -32,7 +32,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1098-hall-works-catalogue.generated.sql';
+/* 1098-hall-works-catalogue is APPLIED history; 1275-works-drawn-hall-works-catalogue (lane/levels-19-31, 2026-12-17): the works the home draws, 10 rows. */
+export const OUT_NAME = '1275-works-drawn-hall-works-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE DATA (the rows, so the count) and THE RULE'S JS TWIN (workHoursPm) */
 export const RULE_FILE = 'src/data/hall-works.js';

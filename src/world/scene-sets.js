@@ -16,7 +16,7 @@
 //            and everyone else's) but a worn set's (src/data/world/atlas-sets.js
 //            WORN_SETS: fetched when a hero in view wears one, src/world/worn-sets.js); on a hunt map every monster its grounds and
 //            hunts spawn and every hunt effect; at home
-//            every piece of furniture, its signposts and the trophy mounts; in
+//            every piece of furniture, its signposts, the trophy mounts and the hall's works; in
 //            the Common the sandbox's entry sign and its townsfolk (town/folk.js).
 // tests/world-core.mjs (family A) proves it covers what each shipped scene draws, and no more.
 // THE ORDER is the order to fetch them in (fetchOrder): the prewarm takes them one at a time, while a hero is picked (prewarm.js).
@@ -73,6 +73,8 @@ function actorIds(row) {
     for (const def of Object.values(layout.rooms)) for (const rung of def.rungs) for (const piece of rung) ids.add(piece.id);
     for (const sign of furnish(row.id, {}, null)) ids.add(sign.id);
     for (const id of Object.values(TROPHY_MOUNT_SPRITES)) ids.add(id);
+    /* the hall's works the account may own (house-layouts.js bought.works) */
+    if (layout.bought) for (const w of layout.bought.works || []) for (const piece of w.pieces) ids.add(piece.id);
   }
   if (SANDBOX.open && SANDBOX.entry.map === row.id) ids.add(SANDBOX.entry.sprite);
   for (const p of FOLK[row.id] || []) ids.add(p.body);

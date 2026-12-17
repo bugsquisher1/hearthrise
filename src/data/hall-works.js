@@ -2,13 +2,13 @@
 // src/data/hall-works.js — THE HALL'S WORKS AND THE WEAPON GLOW: TWO LOOKS GOLD BUYS, PRICED IN HOURS OF WAGE (data; game designer,
 //   2026-11-30, lane/sw1-works-glow; docs/design/redesign/12-targets.md section 9.5).
 //
-// NOTHING HERE GIVES POWER. Both rows buy a look the town and the hunt can see. Neither is rolled, neither trades.
+// NOTHING HERE GIVES POWER. Both rows buy a look: the works stand at your home, the glow shows in the hunt and in town. Neither is rolled, neither trades.
 //
-// HALL_WORKS. Once a company holds the House deed, its hall grows through works, in the order below (12-targets 9.5b: they opened on a whole
+// HALL_WORKS. Once a company holds the House deed, its home grows through works, in the order below (12-targets 9.5b: they opened on a whole
 //   hall until 2026-12-12, which asked Krell's Hold parts, so days 6 to 60 had no works; 1228-works-open-with-the-house.sql). Work n (from 0)
 //   costs firstPm x growth^n milli-hours of the wage at the company's top hero's Level (src/data/wage.js wagePrice), so the next work is
 //   always a few weeks of saving at any Level. Past the last row there is nothing left to buy. Each row: id, name (the House window and the
-//   return card: "Built the Gate Tower"), shows (what changes on the hall in town; the sprite brief for the art lane).
+//   return card: "Built the Hen Coop"), shows (what stands in the yard of your home once it is built; its pieces are house-layouts.js's).
 //
 // WEAPON_GLOW. A hero's weapon can glow. Bought once a hero, it shows on whatever weapon the hero wields, in the hunt view and in town, so an
 //   upgrade or a swap never asks for it again (the first principle). The gold tiers are bought in order, each priced at the hero's own
@@ -27,28 +27,22 @@ export const HALL_WORKS = Object.freeze({
   firstPm: 40000,
   /* each work costs this much more than the last */
   growth: 1.25,
-  /* the order a hall builds them in; each one a visible change to the hall in the shared town */
+  /* THE WORKS ON SALE, in the order a hall builds them. A work is sold only once it is DRAWN: each row has its pieces, in the same order, in
+     every home template's layout (src/data/world/house-layouts.js ROOM_LAYOUTS[map].bought.works; tests/world-town-home.mjs HW-DRAWN), and
+     the server's catalogue is these rows (tools/gen-hall-works.mjs), so a work with no art is never sold (audit 2026-12-17: the twenty
+     works were sold for a look no code drew). Every row stands in the yard of your home on art the world already has. A new work is a row
+     here, its pieces there and a regenerated catalogue. */
   rows: Object.freeze([
-    work('gate_arch', 'Gate Arch', 'a stone arch over the gate with the company name cut in it'),
-    work('lamp_row', 'Lamp Row', 'iron lamps along the path to the door, lit at night'),
-    work('training_ring', 'Training Ring', 'a fenced sand ring in the yard where idle heroes spar'),
-    work('hall_well', 'Hall Well', 'a stone well with a bucket and rope in the yard'),
-    work('banner_poles', 'Banner Poles', 'two tall poles beside the door flying the company banner'),
-    work('herb_beds', 'Herb Beds', 'raised beds of herbs along the south wall'),
-    work('stable', 'Stable', 'a timber lean-to on the east side with a horse at the rail'),
-    work('slate_roof', 'Slate Roof', 'the thatch replaced with gray slate'),
-    work('smokehouse', 'Smokehouse', 'a small shed behind the hall with smoke from its vent'),
-    work('bell_frame', 'Bell Frame', 'a bell on a timber frame that rings when a hero comes home'),
-    work('weather_vane', 'Weather Vane', 'an iron vane on the ridge cut in the company crest'),
-    work('paved_yard', 'Paved Yard', 'flagstones over the dirt yard'),
-    work('trophy_porch', 'Trophy Porch', 'a porch with the skull of the company\'s best kill over its door'),
-    work('dovecote', 'Dovecote', 'a dovecote on a post, with doves that circle the roof'),
-    work('forge_chimney', 'Forge Chimney', 'a tall brick chimney that throws sparks while the company works'),
-    work('garden_wall', 'Garden Wall', 'a low stone wall around the whole grounds'),
-    work('gate_tower', 'Gate Tower', 'a square stone tower beside the gate arch'),
-    work('long_wing', 'Long Wing', 'a second wing on the west side, its windows lit'),
-    work('hero_statue', 'Hero Statue', 'a stone statue of the top hero in its gear in the yard'),
-    work('clock_face', 'Clock Face', 'a clock set into the gate tower, its hands on the server time'),
+    work('lamp_row', 'Lamp Row', 'two iron lamps on the lane in front of the door'),
+    work('woodpile', 'Woodpile', 'split logs stacked against the west wall'),
+    work('hall_well', 'Hall Well', 'a stone well with a bucket and rope in the west yard'),
+    work('hen_coop', 'Hen Coop', 'a timber hen coop in the east yard'),
+    work('banner_poles', 'Banner Poles', 'two banner poles either side of the door'),
+    work('notice_board', 'Notice Board', 'a notice board on the lane for the company'),
+    work('scarecrow', 'Scarecrow', 'a scarecrow standing over the garden beds'),
+    work('archery_butt', 'Archery Butt', 'a straw target in the east yard for bow practice'),
+    work('gate_braziers', 'Gate Braziers', 'two iron braziers lit where the lane leaves for town'),
+    work('bread_oven', 'Bread Oven', 'a domed brick oven on the lane'),
   ]),
 });
 

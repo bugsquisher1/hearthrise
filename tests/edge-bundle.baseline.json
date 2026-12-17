@@ -1163,6 +1163,11 @@
         "bytes": 3866405,
         "on": "2026-12-17",
         "why": "hr-accrue +459 B: lane/hunt-recovery items 3-4 (tick.js answers hunts.refusals, the hunts' refusals by reason, which 1276 hr_tick_edge_summary reads for the top reason)"
+      },
+      {
+        "bytes": 3867796,
+        "on": "2026-12-17",
+        "why": "hr-accrue: a failing hunt is restarted, then ended (1275, Security S-121 GO: edge-faults.js, hunt-settle.js, tick.js)"
       }
     ]
   }

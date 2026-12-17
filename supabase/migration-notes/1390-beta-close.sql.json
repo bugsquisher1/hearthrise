@@ -1,0 +1,4 @@
+{
+  "excluded": true,
+  "note": "STAGED - step 0 of the beta's declared wipe (Tyler 2026-12-17, doors open 2026-12-19 18:00 UTC), run by tools/launch-wipe.local.mjs: closed_mode ON. Undo and the noon opening: 1135-open-signups.sql applied again. EXCLUDED: an operator step; a rebuilt game is open."
+}

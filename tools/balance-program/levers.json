@@ -17863,6 +17863,10 @@
    "why": "account rules (password length)"
   },
   {
+   "at": "src/data/report-reasons.js#*",
+   "why": "a player report's note length (moderation, no value)"
+  },
+  {
    "at": "src/data/hunt-tutorial.js#*",
    "why": "the tutorial's triggers"
   },

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/inspect-hero.mjs — INSPECT SHOWS ANOTHER PLAYER'S HERO, AND NOTHING THAT IS NOT ON THE LIST (Tyler 2026-12-17; 1284-inspect-hero.sql).
+// tests/inspect-hero.mjs — INSPECT SHOWS ANOTHER PLAYER'S HERO, AND NOTHING THAT IS NOT ON THE LIST (Tyler 2026-12-17; 1305-inspect-hero.sql).
 //
 //   node tests/inspect-hero.mjs            the guard (the real chain in PGlite, real client roles; the real client reader)
 //   node tests/inspect-hero.mjs --mutate   every planted defect must turn its rule red
@@ -15,8 +15,8 @@
 //        answer to an older press never replaces the newer hero's.
 // The press in town, the card and its Actions are tests/town-walk.mjs TW-35. The Leaderboards' names are tests/honor-window.mjs.
 //
-// mutant-anchors: supabase/migrations/1284-inspect-hero.sql src/social/inspect.js src/social/social-session.js
-// ci-step: db-replay-17 | Inspect a hero - only the listed fields, the worn pieces, who may look (1284)
+// mutant-anchors: supabase/migrations/1305-inspect-hero.sql src/social/inspect.js src/social/social-session.js
+// ci-step: db-replay-17 | Inspect a hero - only the listed fields, the worn pieces, who may look (1305)
 // ci-run: node tests/inspect-hero.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/inspect-hero.mjs --mutate
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
@@ -26,8 +26,8 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 
-const MIG = '1284-inspect-hero.sql';
-const A = '0000000a-0000-4000-a000-000000001284', B = '0000000b-0000-4000-a000-000000001284';
+const MIG = '1305-inspect-hero.sql';
+const A = '0000000a-0000-4000-a000-000000001305', B = '0000000b-0000-4000-a000-000000001305';
 const one = async (db, sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : null; };
 async function asClient(db, uid, sql, params) {
   await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [uid || '', uid ? JSON.stringify({ sub: uid, role: 'authenticated' }) : '']);

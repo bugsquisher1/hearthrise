@@ -2,7 +2,7 @@
 // src/social/inspect.js — ANOTHER PLAYER'S HERO AS IT STANDS, READ FROM THE SERVER.
 //
 // inspectOf(server, target, slot) asks hr_inspect for one character's equipped
-// items and how it looks (1284-inspect-hero.sql lists every field a stranger may
+// items and how it looks (1305-inspect-hero.sql lists every field a stranger may
 // see). The server answers the WORN items only, never a bag, a bank, gold or
 // the account's other heroes, and refuses across a block.
 // Read-only: nothing here is kept in any record.

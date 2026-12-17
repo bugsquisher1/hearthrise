@@ -7015,7 +7015,7 @@ jobs:
           node tests/hearth-storage.mjs
           node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate
       # tests/inspect-hero.mjs
-      - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1284)
+      - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1305)
         if: ${{ !cancelled() }}
         run: |
           node tests/inspect-hero.mjs

@@ -117,19 +117,10 @@
   /* A LOST STYLESHEET IS ASKED FOR AGAIN (QA 2026-12-17: windows.css never came, and every window stood unstyled until a reload by hand). The
      modules do not wait on it, so the first screen comes up without it; a sheet, unlike a module, loads on a second asking, so the page stays.
      The head's sheets hold this script back: each has landed or failed by now, and a failed one has no rule, or none that can be read.
-     The new link takes the old one's place, so the order of the sheets holds. */
-  var SHEET_PAUSES = [800, 2500, 8000, 20000];   // ms before each asking
-  function bare(link) { try { return !link.sheet || !link.sheet.cssRules.length; } catch (e) { return true; } }
-  function askAgain(link, turn) {
-    if (turn >= SHEET_PAUSES.length) return;
-    win.setTimeout(function () {
-      var next = doc.createElement('link');
-      next.rel = 'stylesheet';
-      next.href = link.href;
-      next.addEventListener('error', function () { askAgain(next, turn + 1); });
-      if (link.parentNode) link.parentNode.replaceChild(next, link);
-    }, SHEET_PAUSES[turn]);
-  }
-  var sheets = doc.querySelectorAll('link[rel="stylesheet"]');
-  for (var s = 0; s < sheets.length; s++) if (sheets[s].href.indexOf(win.location.origin) === 0 && bare(sheets[s])) askAgain(sheets[s], 0);
+     It is asked for on its own link, so the order of the sheets holds. */
+  /** @type {NodeListOf<HTMLLinkElement>} */ (/** @type {unknown} */ (doc.querySelectorAll('link[rel="stylesheet"]'))).forEach(function (link) {
+    function askAgain() { win.setTimeout(function () { link.replaceWith(link); }, 2500); }   // put back in its place, it is asked for anew
+    link.onerror = askAgain;
+    try { if (!link.sheet.cssRules.length) askAgain(); } catch (e) { askAgain(); }
+  });
 })(window);

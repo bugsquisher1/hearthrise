@@ -131,7 +131,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('mosslight_glade', 60, 0, 1062, 12062),
   ('muster_barrows', 610, 520, 1426, 9116),
   ('pyre_field', 50, 0, 1062, 6517),
-  ('the_icehouse', 170, 125, 1062, 14329),
+  ('the_icehouse', 160, 125, 1062, 15443),
   ('the_slake', 100, 45, 1062, 7612),
   ('wickstead', 80, 35, 1062, 23847);
 

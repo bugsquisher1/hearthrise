@@ -8,7 +8,7 @@
 -- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (44), hr_piece_fixed (31), hr_piece_grounds (13),
 -- hr_piece_depths (260), hr_piece_bases (255), hr_piece_signatures (46), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
--- at 304 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
+-- at 303 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
 -- ORDER: 1281 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
@@ -473,28 +473,28 @@ begin
   ('pyre_field', 70, 8, 2), ('pyre_field', 81, 9, 2), ('pyre_field', 92, 10, 2), ('pyre_field', 99, 11, 2),
   ('pyre_field', 104, 12, 2), ('pyre_field', 108, 13, 2), ('pyre_field', 113, 14, 2), ('pyre_field', 118, 15, 2),
   ('pyre_field', 123, 16, 2), ('pyre_field', 128, 17, 2), ('pyre_field', 133, 18, 2), ('pyre_field', 138, 19, 2),
-  ('pyre_field', 143, 20, 2), ('the_icehouse', 0, 1, 1), ('the_icehouse', 125, 1, 1), ('the_icehouse', 170, 7, 1),
+  ('pyre_field', 143, 20, 2), ('the_icehouse', 0, 1, 1), ('the_icehouse', 125, 1, 1), ('the_icehouse', 160, 6, 1),
   ('the_icehouse', 255, 20, 2), ('the_icehouse', 256, 20, 2), ('the_icehouse', 129, 2, 1), ('the_icehouse', 137, 3, 1),
-  ('the_icehouse', 144, 4, 1), ('the_icehouse', 152, 5, 1), ('the_icehouse', 160, 6, 1), ('the_icehouse', 167, 7, 1),
-  ('the_icehouse', 175, 8, 2), ('the_icehouse', 182, 9, 2), ('the_icehouse', 190, 10, 2), ('the_icehouse', 197, 11, 2),
-  ('the_icehouse', 205, 12, 2), ('the_icehouse', 211, 13, 2), ('the_icehouse', 217, 14, 2), ('the_icehouse', 223, 15, 2),
-  ('the_icehouse', 229, 16, 2), ('the_icehouse', 235, 17, 2), ('the_icehouse', 241, 18, 2), ('the_icehouse', 247, 19, 2),
-  ('the_icehouse', 253, 20, 2), ('the_slake', 0, 1, 1), ('the_slake', 45, 1, 1), ('the_slake', 100, 7, 1),
-  ('the_slake', 165, 20, 2), ('the_slake', 166, 20, 2), ('the_slake', 50, 2, 1), ('the_slake', 60, 3, 1),
-  ('the_slake', 69, 4, 1), ('the_slake', 79, 5, 1), ('the_slake', 88, 6, 1), ('the_slake', 98, 7, 1),
-  ('the_slake', 108, 8, 2), ('the_slake', 117, 9, 2), ('the_slake', 127, 10, 2), ('the_slake', 136, 11, 2),
-  ('the_slake', 139, 12, 2), ('the_slake', 142, 13, 2), ('the_slake', 145, 14, 2), ('the_slake', 148, 15, 2),
-  ('the_slake', 151, 16, 2), ('the_slake', 155, 17, 2), ('the_slake', 158, 18, 2), ('the_slake', 161, 19, 2),
-  ('the_slake', 164, 20, 2), ('wickstead', 0, 1, 1), ('wickstead', 35, 1, 1), ('wickstead', 80, 5, 1),
-  ('wickstead', 190, 20, 1), ('wickstead', 191, 20, 1), ('wickstead', 42, 2, 1), ('wickstead', 54, 3, 1),
-  ('wickstead', 67, 4, 1), ('wickstead', 92, 6, 1), ('wickstead', 105, 7, 1), ('wickstead', 118, 8, 1),
-  ('wickstead', 128, 9, 1), ('wickstead', 133, 10, 1), ('wickstead', 138, 11, 1), ('wickstead', 144, 12, 1),
-  ('wickstead', 149, 13, 1), ('wickstead', 155, 14, 1), ('wickstead', 160, 15, 1), ('wickstead', 166, 16, 1),
-  ('wickstead', 171, 17, 1), ('wickstead', 177, 18, 1), ('wickstead', 182, 19, 1), ('wickstead', 188, 20, 1)) p(hunt, step, depth, top) loop
+  ('the_icehouse', 144, 4, 1), ('the_icehouse', 152, 5, 1), ('the_icehouse', 167, 7, 1), ('the_icehouse', 175, 8, 2),
+  ('the_icehouse', 182, 9, 2), ('the_icehouse', 190, 10, 2), ('the_icehouse', 197, 11, 2), ('the_icehouse', 205, 12, 2),
+  ('the_icehouse', 211, 13, 2), ('the_icehouse', 217, 14, 2), ('the_icehouse', 223, 15, 2), ('the_icehouse', 229, 16, 2),
+  ('the_icehouse', 235, 17, 2), ('the_icehouse', 241, 18, 2), ('the_icehouse', 247, 19, 2), ('the_icehouse', 253, 20, 2),
+  ('the_slake', 0, 1, 1), ('the_slake', 45, 1, 1), ('the_slake', 100, 7, 1), ('the_slake', 165, 20, 2),
+  ('the_slake', 166, 20, 2), ('the_slake', 50, 2, 1), ('the_slake', 60, 3, 1), ('the_slake', 69, 4, 1),
+  ('the_slake', 79, 5, 1), ('the_slake', 88, 6, 1), ('the_slake', 98, 7, 1), ('the_slake', 108, 8, 2),
+  ('the_slake', 117, 9, 2), ('the_slake', 127, 10, 2), ('the_slake', 136, 11, 2), ('the_slake', 139, 12, 2),
+  ('the_slake', 142, 13, 2), ('the_slake', 145, 14, 2), ('the_slake', 148, 15, 2), ('the_slake', 151, 16, 2),
+  ('the_slake', 155, 17, 2), ('the_slake', 158, 18, 2), ('the_slake', 161, 19, 2), ('the_slake', 164, 20, 2),
+  ('wickstead', 0, 1, 1), ('wickstead', 35, 1, 1), ('wickstead', 80, 5, 1), ('wickstead', 190, 20, 1),
+  ('wickstead', 191, 20, 1), ('wickstead', 42, 2, 1), ('wickstead', 54, 3, 1), ('wickstead', 67, 4, 1),
+  ('wickstead', 92, 6, 1), ('wickstead', 105, 7, 1), ('wickstead', 118, 8, 1), ('wickstead', 128, 9, 1),
+  ('wickstead', 133, 10, 1), ('wickstead', 138, 11, 1), ('wickstead', 144, 12, 1), ('wickstead', 149, 13, 1),
+  ('wickstead', 155, 14, 1), ('wickstead', 160, 15, 1), ('wickstead', 166, 16, 1), ('wickstead', 171, 17, 1),
+  ('wickstead', 177, 18, 1), ('wickstead', 182, 19, 1), ('wickstead', 188, 20, 1)) p(hunt, step, depth, top) loop
     if public.hr_piece_depth_of(v_r.hunt, v_r.step) is distinct from v_r.depth then
       raise exception 'VERIFY(c): % step % reads depth % in SQL, % in the engine', v_r.hunt, v_r.step, public.hr_piece_depth_of(v_r.hunt, v_r.step), v_r.depth; end if;
     if public.hr_piece_top_rank(v_r.hunt, v_r.depth) is distinct from v_r.top then
       raise exception 'VERIFY(c): % depth % opens rank % in SQL, % in the engine', v_r.hunt, v_r.depth, public.hr_piece_top_rank(v_r.hunt, v_r.depth), v_r.top; end if;
   end loop;
-  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 44, 13, 255, 304;
+  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 44, 13, 255, 303;
 end $mig$;

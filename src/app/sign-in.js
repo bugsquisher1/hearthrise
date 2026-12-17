@@ -56,7 +56,7 @@ const SCREENS = Object.freeze({
  * @param {HTMLElement} box
  * @param {object} auth          createAuth(...)
  * @param {string} mode          'sign-in' | 'create' | 'forgot' | 'set-password'
- * @param {object} on            { signedIn(): void }
+ * @param {object} on            { signedIn(): void, drawn?(mode): void } (drawn: after every screen this draws, steam-door.js)
  * @param {string} [email]       what the last screen's email field held: Forgot your password after a wrong
  *                               password, or Back to sign in, never asks for it twice (door panel 2026-11-04)
  */
@@ -121,6 +121,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
   });
   /* the first field still empty: back from Create an account the email is kept, so the caret waits in Password (keys-2) */
   focusOffTouch(Array.from(form.querySelectorAll('input')).find((i) => !i.value) || form.querySelector('input'));
+  if (on.drawn) on.drawn(mode);
 }
 
 /**

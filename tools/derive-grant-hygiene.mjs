@@ -458,11 +458,19 @@ export const LINKS = [
   },
   /* Link 27 (lane/market-pieces, 2026-12-15; S-118) — ONE INSERTION, NO REMOVAL. 1271-market-pieces.sql puts single pieces on the
      Weighhouse: three engine doors (list, buy, browse) at the HEAD of c_engine_allow. Its declared-removals list in
-     tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 26's TARGET. It is the new last toucher. */
+     tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 26's TARGET. */
   {
     base: '1129-gm-wall-shared.sql',
     target: '1271-market-pieces.sql',
     patchIds: ['market_pieces'],
+  },
+  /* Link 28 (lane/steam-1217, 2026-12-17; S-121) — ONE INSERTION, NO REMOVAL. 1275-steam-sign-in.sql is signing in with Steam: two engine
+     doors (the rate and the decision) at the HEAD of c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is
+     EMPTY. Its base is link 27's TARGET. It is the new last toucher. */
+  {
+    base: '1271-market-pieces.sql',
+    target: '1275-steam-sign-in.sql',
+    patchIds: ['steam_sign_in'],
   },
 ];
 
@@ -583,6 +591,28 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 28 — SIGNING IN WITH STEAM (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'steam_sign_in',
+    name: 'the c_engine_allow array head (link 28, signing in with Steam)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-17 — STEAM-SIGN-IN (1275-steam-sign-in.sql) ────────
+    -- At the HEAD, an INSERTION: it removes nothing, so link 28's declared
+    -- removals are EMPTY. Each claim derived for S-121:
+    --
+    -- moves no value: it reads one switch and counts a knock by salted network
+    -- hash. The address is hashed, never kept.
+    'hr_steam_door(text)',
+    -- NOT self-validating, and the one entry here that can say who a caller IS:
+    -- p_steam is trusted as Steam's own answer and p_user (link only) as the
+    -- auth server's. While the switch is off it refuses everything and writes
+    -- nothing. Open, a compromised engine could sign in as any account that has
+    -- LINKED a Steam account, a Game Master's and a banned one excepted, and as
+    -- no account without a link. Every decision is journalled.
+    'hr_steam_sign_in(text,text,text,text,uuid,boolean)',
+`,
+    where: 'after',
   },
   /* ── LINK 27 — SINGLE PIECES ON THE MARKET (an insertion at the head of c_engine_allow) ── */
   {

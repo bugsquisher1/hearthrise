@@ -41,3 +41,12 @@ verify_jwt = true
 # an unauthenticated caller would be an anonymous relay into a private channel.
 [functions.bug-report-bridge]
 verify_jwt = true
+
+# ── steam-sign-in — signing in with Steam, from the desktop app ─────────────
+# The one function a player calls before they have a token. verify_jwt stays
+# true: the gateway admits a call carrying the publishable key as `apikey` with
+# no Authorization header (measured 2026-11-01, 2027-02-21-tick-gateway-apikey.sql)
+# and still refuses a bad token when there is one. What it does with the caller
+# is supabase/functions/steam-sign-in/door.js.
+[functions.steam-sign-in]
+verify_jwt = true

@@ -714,6 +714,9 @@ const ALSO_LINTED = [
   /* SINGLE PIECES ON THE MARKET (lane/market-pieces, 2026-12-15; S-118): link 27 of HR_GRANT_HYGIENE_CHAIN, the two piece tables and
      their five functions (three engine doors, the band, the restated cancel/expire/mine/place/prune bodies) are linted here. */
   '1271-market-pieces.sql',
+  /* SIGNING IN WITH STEAM (lane/steam-1217, 2026-12-17; S-121): link 28 of HR_GRANT_HYGIENE_CHAIN, the three sealed tables and the two
+     engine doors (the rate, the decision that can open a session) are linted here. */
+  '1275-steam-sign-in.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1118,8 +1121,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // declared-removals list stays EMPTY. Its base is link 25's TARGET.
   '1129-gm-wall-shared.sql',
   // link 27 (lane/market-pieces, S-118) — single pieces on the Market: three engine entries (list, buy, browse) INSERTED at the head
-  // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET. It is the new last toucher.
+  // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET.
   '1271-market-pieces.sql',
+  // link 28 (lane/steam-1217, S-121) — signing in with Steam: two engine entries (the rate, the decision) INSERTED at the head of
+  // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET. It is the new last toucher.
+  '1275-steam-sign-in.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

@@ -11,10 +11,12 @@
 //   SS-1 the window keeps contextIsolation:true, nodeIntegration:false, sandbox:true, webSecurity:true, and loads preload.cjs
 //   SS-2 the preload exposes ONE name (hrSteam) on the main world, only for the game origin, frozen, with no ipcRenderer handed over
 //   SS-3 one game origin: main.cjs and preload.cjs name the same one, and it is in hr-accrue's CORS allowlist (so the shell's hunt
-//        calls are admitted without a server change: supabase/functions/hr-accrue/cors.js)
+//        calls are admitted without a server change: supabase/functions/hr-accrue/cors.js) and the one origin steam-sign-in answers
 //   SS-4 the ticket handler answers only a frame on the game origin
 //   SS-5 src/net/steam.js steamShell: null outside the shell or on a malformed bridge, a frozen read of a good one (executed)
-//   SS-6 the Steam App ID is one constant (desktop/steam.cjs), the placeholder 480 named as such
+//   SS-6 the Steam App ID is written once, in src/data/steam-sign-in.js (the placeholder 480 named as such): the shell holds no id of
+//        its own and reads that file, checked out or packaged (the package carries it), the function's decision reads it too, and the
+//        shell asks for a ticket made out to the identity the server checks
 // ci-step: client-guards | Steam shell - desktop window locked, one bridge, game origin in the CORS allowlist
 // ci-run: node tests/steam-shell.mjs
 // ci-step: client-guards | Steam shell - mutation proof
@@ -28,7 +30,11 @@ const SOURCES = {
   main: read('desktop/main.cjs'),
   preload: read('desktop/preload.cjs'),
   steam: read('desktop/steam.cjs'),
+  pkg: read('desktop/package.json'),
+  facts: read('src/data/steam-sign-in.js'),
+  door: read('supabase/functions/steam-sign-in/door.js'),
 };
+const FACTS_FILE = 'steam-sign-in.js';
 
 const originOf = (src) => (src.match(/const GAME_ORIGIN = '([^']+)'/) || [])[1];
 
@@ -51,13 +57,21 @@ function check(src, shellFn, allowed) {
   const o = originOf(src.main);
   if (!o || o !== originOf(src.preload)) f.push('SS-3 main and preload name different origins: ' + o + ' / ' + originOf(src.preload));
   if (!allowed.includes(o)) f.push('SS-3 ' + o + ' is not in hr-accrue ALLOWED_ORIGINS');
+  const answers = (src.door.match(/export const ORIGIN = '([^']+)'/) || [])[1];
+  if (answers !== o) f.push('SS-3 steam-sign-in answers ' + answers + ', the shell plays on ' + o);
 
   const handler = src.main.slice(src.main.indexOf("ipcMain.handle('hr-steam:ticket'"));
   if (!/if \(!frame \|\| !isGameUrl\(frame\.url\)\) return/.test(handler.slice(0, 400))) f.push('SS-4 the ticket handler does not check the sender frame');
 
-  const ids = [...src.steam.matchAll(/\binit\(\s*(\d+)/g)];
-  if (ids.length) f.push('SS-6 a literal App ID is passed to init');
-  if (!/const PLACEHOLDER_APP_ID = 480;/.test(src.steam) || !/const APP_ID = /.test(src.steam)) f.push('SS-6 the App ID constant is gone');
+  const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const placeholder = (code(src.facts).match(/export const STEAM_PLACEHOLDER_APP_ID = (\d+);/) || [])[1];
+  const ids = code(src.facts).match(/export const STEAM_APP_ID = (\d+|STEAM_PLACEHOLDER_APP_ID);/g) || [];
+  if (placeholder !== '480' || ids.length !== 1) f.push('SS-6 src/data/' + FACTS_FILE + ' does not hold one App ID and the placeholder 480 by name');
+  for (const k of ['steam', 'main', 'door']) if (/\bAPP_ID\s*[:=]\s*\d|\binit\(\s*\d|\b480\b/.test(code(src[k]))) f.push('SS-6 ' + k + ' holds an App ID of its own');
+  if (!src.steam.includes("isPackaged ? require('./data/" + FACTS_FILE + "') : require('../src/data/" + FACTS_FILE + "')") || !/return facts\.STEAM_APP_ID;/.test(src.steam)) f.push('SS-6 the shell does not read src/data/' + FACTS_FILE);
+  if (!/getAuthTicketForWebApi\(facts\.STEAM_TICKET_IDENTITY,/.test(src.steam)) f.push('SS-6 the ticket is not made out to STEAM_TICKET_IDENTITY');
+  const files = JSON.parse(src.pkg).build.files;
+  if (!files.some((x) => x && x.from === '../src/data' && x.to === 'data' && (x.filter || []).includes(FACTS_FILE))) f.push('SS-6 the package does not carry data/' + FACTS_FILE);
 
   const ticket = () => Promise.resolve('ab12');
   const shapes = [
@@ -93,7 +107,13 @@ if (process.argv.includes('--selftest')) {
     ['SS-2 no origin gate', swap('preload', 'if (window.location.origin === GAME_ORIGIN) {', 'if (true) {')],
     ['SS-3 an origin the server refuses', swap('main', "const GAME_ORIGIN = 'https://hearthrise.net'", "const GAME_ORIGIN = 'app://hearthrise'")],
     ['SS-4 no frame check', swap('main', "if (!frame || !isGameUrl(frame.url)) return { ok: false, error: 'not-the-game' };", '')],
+    ['SS-3 the function answers another origin', swap('door', "export const ORIGIN = 'https://hearthrise.net'", "export const ORIGIN = 'https://play.hearthrise.net'")],
     ['SS-6 a literal App ID', swap('steam', 'steamworks.init(appId)', 'steamworks.init(480)')],
+    ['SS-6 the shell keeps its own App ID', swap('steam', 'return facts.STEAM_APP_ID;', 'return 1234560;')],
+    ['SS-6 a second App ID', swap('steam', 'const NAME_MAX = 64;', 'const NAME_MAX = 64;\nconst APP_ID = 1234560;')],
+    ['SS-6 the package leaves the file behind', swap('pkg', '"steam-sign-in.js"', '"another.js"')],
+    ['SS-6 a ticket for another identity', swap('steam', 'getAuthTicketForWebApi(facts.STEAM_TICKET_IDENTITY,', "getAuthTicketForWebApi('hearthrise',")],
+    ['SS-6 the placeholder loses its name', swap('facts', 'export const STEAM_APP_ID = STEAM_PLACEHOLDER_APP_ID;', 'export const STEAM_APP_ID = process.env.ID;')],
   ];
   let missed = 0;
   const clean = check(SOURCES, steamShell, ALLOWED_ORIGINS);

@@ -131,6 +131,8 @@ export const ON_NEED = Object.freeze({
   'src/shell/action-table.js': 'Configure action\'s rows table, loaded with it',
   'src/core/hunt/pull-cycle.js': 'the hunt\'s hardest blow, which Configure action\'s heal warning reads (the engine\'s too)',
   'src/core/hunt/roles.js': 'the pull cycle\'s roles, loaded with it (the engine\'s too)',
+  'src/app/steam-door.js': 'Sign in with Steam: src/app/game-half.js loads it only in the desktop app, with Steam running',
+  'src/data/steam-sign-in.js': 'its words, loaded with it (the App ID is the server\'s and the desktop app\'s)',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { observeSessions } from '../session/session-observers.js';
 import { attach as recordHunts } from '../hunt-view/summary-recorder.js';
+import { lateImport } from '../utils/late-import.js';
 
 /* Every hero the account opens is recorded for its hunt summary from its first envelope, so no hunt event is played unseen while
    the summary window's code waits for its first open (src/shell/renderers.js windowDoor). Registered here, before boot.js makes
@@ -43,3 +44,6 @@ export { coachFactsOf } from '../shell/launcher-coach.js';
 export { HERO_READERS } from '../net/hero-readers.js';
 /* the shell's sounds: only their door ships with the game half, the watch and the player load behind it (SITE-10) */
 export { mountSoundWatch } from '../shell/sound-door.js';
+/* Sign in with Steam: boot.js asks for it only in the desktop app, so its file comes by URL and no browser ever fetches it */
+const STEAM_DOOR = new URL('./steam-door.js', import.meta.url).href + new URL(import.meta.url).search;
+export const openSteamDoor = (o) => lateImport(STEAM_DOOR).then((m) => m.openSteamDoor(o));

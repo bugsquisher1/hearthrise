@@ -26,8 +26,8 @@
 //
 // 4. STEAM IS OPTIONAL (steam.cjs). Started before 'ready' so the overlay's Chromium switches land; when Steam is
 //    absent the bridge says available:false and sign-in is the browser form. The ticket request is answered only for a
-//    frame on the game origin. Signing in WITH the ticket is the next lane: its server contract is the header of
-//    src/platform/steam.js, and it needs the pre-EA Security review (CLAUDE.md §2) before it is built.
+//    frame on the game origin. Signing in with it is the server's (supabase/functions/steam-sign-in) and is switched off
+//    there until Security has read it; the card's half is src/app/steam-door.js.
 //
 // 5. --smoke (CI, this lane's proof): the same window, with the network outside the game origin refused (no telemetry,
 //    no Supabase call from a test run). Red on: a load failure, a game file the package lacks, a preload error, a

@@ -32,6 +32,13 @@
       "preload.cjs",
       "steam.cjs",
       "package.json",
+      {
+        "from": "../src/data",
+        "to": "data",
+        "filter": [
+          "steam-sign-in.js"
+        ]
+      },
       "!node_modules/steamworks.js/dist/linux64/**",
       "!node_modules/steamworks.js/dist/osx/**"
     ],

@@ -64,6 +64,38 @@ create table if not exists auth.users (
   id    uuid primary key,
   email text
 );
+-- WHAT STEAM SIGN-IN WRITES OF THE AUTH SERVER'S (1275-steam-sign-in.sql §0 refuses without them): the columns and the one-time-token
+-- table as GoTrue v2.199 holds them on production (read 2026-12-17). Nothing else on the chain reads them.
+alter table auth.users
+  add column if not exists email_confirmed_at     timestamptz,
+  add column if not exists banned_until           timestamptz,
+  add column if not exists confirmation_token     varchar(255),
+  add column if not exists recovery_token         varchar(255),
+  add column if not exists recovery_sent_at       timestamptz,
+  add column if not exists email_change_token_new varchar(255),
+  add column if not exists email_change           varchar(255),
+  add column if not exists raw_app_meta_data      jsonb,
+  add column if not exists raw_user_meta_data     jsonb,
+  add column if not exists created_at             timestamptz,
+  add column if not exists updated_at             timestamptz;
+do $$ begin
+  if to_regtype('auth.one_time_token_type') is null then
+    create type auth.one_time_token_type as enum ('confirmation_token', 'reauthentication_token', 'recovery_token', 'email_change_token_new',
+      'email_change_token_current', 'phone_change_token');
+  end if;
+end $$;
+create table if not exists auth.one_time_tokens (
+  id              uuid primary key,
+  user_id         uuid not null references auth.users (id) on delete cascade,
+  token_type      auth.one_time_token_type not null,
+  token_hash      text not null,
+  relates_to      text not null,
+  created_at      timestamp not null default now(),
+  updated_at      timestamp not null default now(),
+  expires_at      timestamptz,
+  link_token_hash text,
+  unique (user_id, token_type)
+);
 
 -- Supabase's auth.uid() is exactly this: the `sub` claim off the request JWT,
 -- surfaced as a GUC. `true` = missing_ok, so an unauthenticated call is NULL

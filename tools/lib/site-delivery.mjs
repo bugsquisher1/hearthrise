@@ -57,6 +57,7 @@ export const AS_IS = Object.freeze({
    follow that, so each is an entry of the bundle at its own path and shares the bundle's chunks (one instance of every
    module). build-site SITE-11 holds this list to the source's `new URL('….js', import.meta.url)` loads, with RUNTIME_FILES. */
 export const RUNTIME_MODULES = Object.freeze({
+  'src/app/steam-door.js': 'src/app/game-half.js imports Sign in with Steam by URL, only in the desktop app with Steam running (lane/steam-1217)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Roads map by URL on the Talents window\'s first open',
   'src/shell/windows/wiki-body.js': 'src/shell/windows/wiki.js imports the Book (the Chronicle and the wiki) by URL on the window\'s first open (lane/set-reds-1202)',

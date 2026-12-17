@@ -205,10 +205,10 @@ const MUTATIONS = {
         + 'create table if not exists public.hr_client_write_baseline (',
   },
   detector_still_narrow: {
-    /* the detector's last restatement: link 27, 1271-market-pieces.sql (tools/derive-grant-hygiene.mjs, base 1129's link 26). Planted in
+    /* the detector's last restatement: link 28, 1275-steam-sign-in.sql (tools/derive-grant-hygiene.mjs, base 1271's link 27). Planted in
        1032 it was replayed over by link 26 and its verdict was vacuous (run 47398510074's CONTROL); planted in 1129 it is replayed over by
-       link 27 the same way (lane/market-pieces moved it). */
-    migration: '1271-market-pieces.sql',
+       link 27 the same way, and in 1271 by link 28 (lane/steam-1217 moved it). */
+    migration: '1275-steam-sign-in.sql',
     why: 'C3 — check (4) goes back to TRUNCATE/REFERENCES/TRIGGER only, so a client write grant on '
        + 'a table with RLS on and no write policy is invisible again',
     /* Anchored on the BASELINE JOINS inside the LIVE detector body (the last

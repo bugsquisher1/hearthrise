@@ -4,27 +4,26 @@
 // checkout without the native binding), the platform unsupported, the Steam client closed, or the user not the owner
 // of APP_ID. In every one of those the game runs exactly as in a browser and the player signs in with the browser form.
 //
-// APP_ID is the ONE place the Steam app id lives. 480 is Spacewar, Valve's public test app, a placeholder until the
-// Steamworks partner account clears identity verification and Hearthrise has its own id. HR_STEAM_APP_ID overrides it
-// for a developer testing against another id; a packaged build reads only the constant.
+// THE APP ID AND THE TICKET'S IDENTITY live in src/data/steam-sign-in.js (one place, read by this shell and by the server;
+// the package carries the same file as data/steam-sign-in.js, package.json build.files). HR_STEAM_APP_ID overrides the id
+// for a developer testing against another one; a packaged build reads only the file.
 //
-// THE TICKET. getAuthTicket() asks Steam for a Web API auth ticket (ISteamUser::GetAuthTicketForWebApi) bound to
-// TICKET_IDENTITY, and answers it as lowercase hex. The ticket proves nothing on the client: only the server, calling
-// ISteamUserAuth/AuthenticateUserTicket with its publisher key and the same identity, learns whose it is (see the
-// contract in src/platform/steam.js). The live Ticket handle is kept until the next request, because dropping it cancels
-// the ticket on Steam's side before the server could check it.
+// THE TICKET. getAuthTicket() asks Steam for a Web API auth ticket (ISteamUser::GetAuthTicketForWebApi) made out to
+// STEAM_TICKET_IDENTITY, and answers it as lowercase hex. The ticket proves nothing on the client: only the server, calling
+// ISteamUserAuth/AuthenticateUserTicket with its publisher key and the same identity, learns whose it is
+// (supabase/functions/steam-sign-in). The live Ticket handle is kept for TICKET_LIFE_MS, because dropping it cancels the
+// ticket on Steam's side before the server could check it; then (or at the next request) it is cancelled, so a copied
+// ticket is worth nothing a minute later.
 'use strict';
 
-const PLACEHOLDER_APP_ID = 480;
-const APP_ID = PLACEHOLDER_APP_ID;
-const TICKET_IDENTITY = 'hearthrise-signin';   // the server passes the same string to AuthenticateUserTicket
 const TICKET_TIMEOUT_S = 10;
+const TICKET_LIFE_MS = 60000;
 const NAME_MAX = 64;
 
-/** The app id this run uses: the constant, or HR_STEAM_APP_ID in an unpackaged (dev) run. */
-function appIdFor(isPackaged, env) {
+/** The app id this run uses: the shared file's, or HR_STEAM_APP_ID in an unpackaged (dev) run. */
+function appIdFor(isPackaged, env, facts) {
   if (!isPackaged && env.HR_STEAM_APP_ID && /^\d{1,10}$/.test(env.HR_STEAM_APP_ID)) return Number(env.HR_STEAM_APP_ID);
-  return APP_ID;
+  return facts.STEAM_APP_ID;
 }
 
 /**
@@ -33,7 +32,8 @@ function appIdFor(isPackaged, env) {
  *             getAuthTicket: () => Promise<string> }}
  */
 function startSteam({ isPackaged, env = process.env, log = console }) {
-  const appId = appIdFor(isPackaged, env);
+  const facts = isPackaged ? require('./data/steam-sign-in.js') : require('../src/data/steam-sign-in.js');
+  const appId = appIdFor(isPackaged, env, facts);
   const absent = (reason) => ({
     available: false, appId, personaName: '', reason,
     getAuthTicket: () => Promise.reject(new Error('steam-unavailable')),
@@ -47,11 +47,17 @@ function startSteam({ isPackaged, env = process.env, log = console }) {
   try { personaName = String(client.localplayer.getName() || '').slice(0, NAME_MAX); } catch (e) { /* a nameless player is still a player */ }
   try { steamworks.electronEnableSteamOverlay(); } catch (e) { log.warn('[steam] overlay:', e && e.message); }
 
-  let held = null;   // the last ticket handle: alive until the next request, so the server can still verify it
+  let held = null;   // the last ticket handle: alive a minute, so the server can still verify it
+  const drop = (ticket) => {
+    if (!ticket || held !== ticket) return;
+    held = null;
+    try { ticket.cancel(); } catch (e) { /* already gone */ }
+  };
   async function getAuthTicket() {
-    const ticket = await client.auth.getAuthTicketForWebApi(TICKET_IDENTITY, TICKET_TIMEOUT_S);
-    if (held) { try { held.cancel(); } catch (e) { /* already gone */ } }
+    const ticket = await client.auth.getAuthTicketForWebApi(facts.STEAM_TICKET_IDENTITY, TICKET_TIMEOUT_S);
+    drop(held);
     held = ticket;
+    setTimeout(() => drop(ticket), TICKET_LIFE_MS).unref();
     return Buffer.from(ticket.getBytes()).toString('hex');
   }
   return { available: true, appId, personaName, reason: '', getAuthTicket };

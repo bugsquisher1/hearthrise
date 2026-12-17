@@ -114,7 +114,7 @@ function startApp(win) {
      telemetry only, nothing sent off hearthrise.net. */
   const diag = startDiagnostics(win);
   const obs = startObservability(win);
-  /* The desktop shell (desktop/, Steam): reported once, telemetry only; sign-in is still the form (src/net/steam.js). */
+  /* The desktop shell (desktop/, Steam): reported once, telemetry only (src/net/steam.js). */
   const steam = steamShell(win);
   if (steam) trackOnce('desktop_shell', { steam: steam.available }, 'desktop_shell');
   const doc = win.document;
@@ -175,7 +175,10 @@ function startApp(win) {
     const box = doc.createElement('main');
     box.className = 'auth';
     root.appendChild(box);
-    renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });
+    const on = { signedIn: () => startAccount(false) };
+    renderAuthScreen(box, auth, mode, on);
+    /* Only in the desktop app with Steam running (src/app/steam-door.js): a press on the card, if the server says Steam sign-in is open */
+    if (steam && steam.available && mode !== 'set-password') gameHalf.then(() => G.openSteamDoor({ box, on, steam, auth, client })).catch(() => {});
     raiseBackdrop(root, win);
   }
 

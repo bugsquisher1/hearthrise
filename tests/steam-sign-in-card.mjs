@@ -1,0 +1,288 @@
+#!/usr/bin/env node
+// ══════════════════════════════════════════════════════════════
+// tests/steam-sign-in-card.mjs — THE SIGN-IN CARD IS THE EMAIL FORM UNTIL THE SERVER SAYS STEAM IS OPEN, AND STEAM NEVER SIGNS IN BY A GUESS
+//   (src/app/steam-door.js, src/app/boot.js showAuth, src/net/steam.js; lane/steam-1217, 2026-12-17; S-121).
+//
+//   node tests/steam-sign-in-card.mjs            the guard (every arm)
+//   node tests/steam-sign-in-card.mjs --mutate   the proof: each planted break, served in place of the file, turns its arm red
+//
+// mutant-anchors: src/app/steam-door.js src/app/boot.js
+// mutant-writes-tree: no — a mutant is served in place of the file (tests/_client-harness.mjs serve), never written to the tree
+// ci-step: in-page-63 | Steam sign-in card - the email form is untouched while the server says off, and a Steam account never makes an account by itself
+// ci-run: node tests/steam-sign-in-card.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/steam-sign-in-card.mjs --mutate
+//
+// THE MEASURE: the real play.html and the REAL vendored supabase-js in Chromium, with the desktop shell's bridge (window.hrSteam) put there
+// as desktop/preload.cjs does, and the project's answers made here. No request leaves the PC.
+//   SC-BROWSER  no bridge, or Steam not running: steam-door.js is never fetched, the function never asked, and the email sign-in opens the game
+//   SC-DARK     the bridge there, the server saying off, not set up, missing (404), talking nonsense or unreachable: the card's HTML is the
+//               browser's to the letter, the one question carries no ticket and no session, and the email sign-in opens the game
+//   SC-STEAM    open: the press sends a ticket and nothing that says who the player is, and the answer's session opens the game
+//   SC-NEW      a Steam account nobody knows makes nothing by itself: the card says so, and only the second press, with a new ticket, makes one
+//   SC-LINK     or the player signs in by email there: linked with that session before the game opens; a refusal is read before it does
+//   SC-SAYS     a refusal is the client's own words for the code, never the server's text, and the button works again; no ticket, no question
+//   SC-SCREENS  only the sign-in screen has the button: create, forgot and a password-reset link have none, and it is back on the way back
+// Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
+//
+// WHAT IT CANNOT PROVE: the server's half (tests/steam-sign-in.mjs) and the shell's own ticket (`npm run smoke` in desktop/).
+// ══════════════════════════════════════════════════════════════
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { leaseBrowser } from './_chrome.mjs';
+import { ROOT, UID, serve } from './_client-harness.mjs';
+import { pinFonts } from './_test-fonts.mjs';
+import { isMain } from './_is-main.mjs';
+import { STEAM_SAYS } from '../src/data/steam-sign-in.js';
+
+const HOST = 'https://nezapsylztqbbwuwembx.supabase.co';
+const STEAM_UID = '99999999-2222-3333-4444-555555555555';
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const NOW = () => Math.floor(Date.now() / 1000);
+const jwt = (sub, how) => b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub, how, exp: NOW() + 3600, aud: 'authenticated', role: 'authenticated' }) + '.c2ln';
+const userOf = (id) => ({ id, aud: 'authenticated', role: 'authenticated', email: id === UID ? 'qa@example.test' : '', app_metadata: {}, user_metadata: {}, created_at: '2026-10-01T00:00:00Z' });
+const EMAIL_TOKEN = jwt(UID, 'email'), STEAM_TOKEN = jwt(STEAM_UID, 'steam');
+const OPEN = { ok: true };
+const SESSION = { ok: true, access_token: STEAM_TOKEN, refresh_token: 'rt-steam', expires_in: 3600 };
+const CARD = 'form[data-auth="sign-in"]', BUTTON = '[data-steam-op]';
+
+/** A page over `port`: `steam` is the function's answer by op (a value, a function of the body, or 'down'); `bridge` the shell's. */
+async function world(browser, port, { bridge, steam, hash = '' } = {}) {
+  const w = { asks: [], boots: [], files: [], errors: [], order: [] };
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
+  const page = w.page = await ctx.newPage();
+  page.on('pageerror', (e) => w.errors.push(e.message));
+  page.on('request', (r) => { if (/steam-door\.js/.test(r.url())) w.files.push(r.url()); });
+  if (bridge) await page.addInitScript((b) => {
+    let n = 0;
+    window.hrSteam = Object.freeze({ available: b.available, personaName: 'Ana', getAuthTicket: () => (b.noTicket ? Promise.reject(new Error('steam-not-running')) : Promise.resolve('ab12' + String(++n).padStart(4, '0'))) });
+  }, bridge);
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.route(HOST + '/**', async (r) => {
+    const req = r.request(), url = new URL(req.url());
+    const json = (status, body) => r.fulfill({ status, contentType: 'application/json', body: typeof body === 'string' ? body : JSON.stringify(body) }).catch(() => {});
+    const bearer = String(req.headers().authorization || '').replace(/^Bearer /, '');
+    if (url.pathname === '/functions/v1/steam-sign-in') {
+      const body = JSON.parse(req.postData() || '{}');
+      w.asks.push({ body, bearer, apikey: req.headers().apikey, region: url.searchParams.get('forceFunctionRegion') });
+      w.order.push(body.op);
+      let a = steam && steam[body.op] !== undefined ? steam[body.op] : { ok: false, error: 'off', message: STEAM_SAYS.off };
+      if (typeof a === 'function') a = a(body);
+      if (a === 'down') return r.abort().catch(() => {});
+      return a.raw !== undefined ? json(a.status || 200, a.raw) : json(a.ok ? 200 : 403, a);
+    }
+    if (url.pathname === '/auth/v1/user') return json(200, userOf(bearer === STEAM_TOKEN ? STEAM_UID : UID));
+    if (url.pathname === '/auth/v1/token') return json(200, { access_token: EMAIL_TOKEN, refresh_token: 'rt-email', token_type: 'bearer', expires_in: 3600, expires_at: NOW() + 3600, user: userOf(UID) });
+    if (url.pathname.endsWith('/rpc/hr_boot')) { w.boots.push(bearer); w.order.push('boot'); return json(500, { message: 'that is all this test needs' }); }
+    return json(200, { ok: true });
+  });
+  await pinFonts(page);
+  await page.goto('http://127.0.0.1:' + port + '/play.html' + hash, { waitUntil: 'load', timeout: 60000 });
+  const until = async (fn, ms = 20000) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise((k) => setTimeout(k, 60))) { try { if (await fn()) return true; } catch (e) { /* drawn again */ } } return false; };
+  w.until = until;
+  w.card = () => page.evaluate(() => { const m = document.querySelector('main.auth'); return m ? m.innerHTML : null; });
+  w.words = () => page.evaluate(() => { const s = document.querySelector('[data-steam]'); return s ? s.innerText : ''; });
+  w.drawn = () => until(() => page.evaluate((c) => !!document.querySelector(c), CARD));
+  w.button = (op) => until(() => page.evaluate(([b, o]) => { const el = document.querySelector(b); return !!el && !el.disabled && el.dataset.steamOp === o; }, [BUTTON, op]));
+  w.press = () => page.click(BUTTON, { timeout: 20000 });
+  w.email = async () => { await page.fill('input[name="email"]', 'qa@example.test'); await page.fill('input[name="password"]', 'Lantern-Road-44'); await page.click(CARD + ' button[type="submit"]', { timeout: 20000 }); };
+  w.asked = (n) => until(() => w.asks.length >= n);
+  w.booted = (token) => until(() => w.boots.includes(token));
+  w.close = () => ctx.close();
+  return w;
+}
+
+let browserCard = null;   // the card a browser draws, once a served tree (SC-DARK's measure)
+const settled = async (w) => { await w.until(() => w.page.evaluate(() => !document.querySelector('.boot-shell') && document.fonts.status === 'loaded')); return w.card(); };
+async function cardOfBrowser(open) {
+  if (browserCard) return browserCard;
+  const w = await open({});
+  if (!(await w.drawn())) throw new Error('HARNESS no sign-in card in a browser: ' + w.errors.join(' | '));
+  browserCard = await settled(w);
+  await w.close();
+  return browserCard;
+}
+
+const ARMS = {
+  async 'SC-BROWSER'(open, no) {
+    for (const [what, bridge] of [['a browser', undefined], ['Steam not running', { available: false }]]) {
+      const w = await open({ bridge, steam: { status: OPEN } });
+      if (!(await w.drawn())) no(what + ': no sign-in card');
+      await w.page.waitForTimeout(1500);   // the game half is in and a wrong ask would have gone
+      if (w.files.length || w.asks.length) no(what + ': fetched ' + w.files.length + ' Steam file(s) and asked the function ' + w.asks.length + ' time(s)');
+      await w.email();
+      if (!(await w.booted(EMAIL_TOKEN))) no(what + ': the email sign-in did not open the game');
+      if (w.errors.length) no(what + ': ' + w.errors[0]);
+      await w.close();
+    }
+  },
+  async 'SC-DARK'(open, no) {
+    const want = await cardOfBrowser(open);
+    const answers = [['off', { ok: false, error: 'off' }], ['not set up', { ok: false, error: 'not_configured' }], ['no such function', { raw: '{"code":"NOT_FOUND"}', status: 404 }],
+      ['nonsense', { raw: '<html>oops</html>' }], ['an answer that is only truthy', { raw: '{"ok":"yes"}' }], ['unreachable', 'down']];
+    for (const [what, status] of answers) {
+      const w = await open({ bridge: { available: true }, steam: { status } });
+      if (!(await w.asked(1))) no(what + ': the server was never asked');
+      await w.page.waitForTimeout(400);
+      const got = await settled(w);
+      if (got !== want) no(what + ': the card is not the browser\'s');
+      const a = w.asks[0] || {};
+      if (w.asks.length !== 1 || JSON.stringify(a.body) !== '{"op":"status"}' || a.bearer || !/^sb_publishable_/.test(a.apikey || '') || a.region !== 'us-west-2') no(what + ': asked ' + JSON.stringify(w.asks.map((x) => x.body)) + (a.bearer ? ' with a session' : ''));
+      await w.email();
+      if (!(await w.booted(EMAIL_TOKEN))) no(what + ': the email sign-in did not open the game');
+      if (w.asks.length !== 1) no(what + ': the email sign-in asked the Steam function');
+      if (w.errors.length) no(what + ': ' + w.errors[0]);
+      await w.close();
+    }
+  },
+  async 'SC-STEAM'(open, no) {
+    const w = await open({ bridge: { available: true }, steam: { status: OPEN, 'sign-in': SESSION } });
+    if (!(await w.button('sign-in'))) { no('no Steam button though the server says open'); return; }
+    if (!(await w.words()).includes('Sign in with Steam')) no('the button says ' + (await w.words()));
+    await w.press();
+    if (!(await w.booted(STEAM_TOKEN))) no('the game did not open on the session Steam\'s sign-in answered');
+    const a = w.asks[1] || { body: {} };
+    if (JSON.stringify(Object.keys(a.body).sort()) !== '["op","ticket"]' || a.body.op !== 'sign-in' || !/^[0-9a-f]+$/.test(a.body.ticket || '')) no('the press sent ' + JSON.stringify(a.body));
+    if (w.errors.length) no(w.errors[0]);
+    await w.close();
+  },
+  async 'SC-NEW'(open, no) {
+    const w = await open({ bridge: { available: true }, steam: { status: OPEN, 'sign-in': { ok: false, error: 'unlinked' }, create: { ...SESSION, created: true } } });
+    if (!(await w.button('sign-in'))) { no('no Steam button'); return; }
+    await w.press();
+    if (!(await w.button('create'))) no('an unknown Steam account was not offered a new account');
+    const words = await w.words();
+    for (const part of ['Already have one?', 'Create an account with Steam', 'Terms', 'Privacy Policy']) if (!words.includes(part)) no('the card does not say ' + part);
+    await w.page.waitForTimeout(600);
+    if (w.asks.some((a) => a.body.op === 'create') || w.boots.length) { no('an account was made without a press'); return; }
+    await w.press();
+    if (!(await w.booted(STEAM_TOKEN))) no('the new account did not open the game');
+    const t = w.asks.filter((a) => a.body.ticket).map((a) => a.body.ticket);
+    if (new Set(t).size !== 2) no('the two presses sent ' + JSON.stringify(t) + ': a ticket works once');
+    await w.close();
+  },
+  async 'SC-LINK'(open, no) {
+    for (const [what, link, refused] of [['linked', { ok: true, linked: true }, false], ['taken', { ok: false, error: 'steam_taken' }, true]]) {
+      const w = await open({ bridge: { available: true }, steam: { status: OPEN, 'sign-in': { ok: false, error: 'unlinked' }, link } });
+      if (!(await w.button('sign-in'))) { no('no Steam button'); return; }
+      await w.press();
+      if (!(await w.button('create'))) no('an unknown Steam account was not told so');
+      await w.email();
+      if (!(await w.until(() => w.asks.some((a) => a.body.op === 'link')))) { no(what + ': signing in by email did not link Steam'); await w.close(); continue; }
+      const a = w.asks.find((x) => x.body.op === 'link');
+      if (a.bearer !== EMAIL_TOKEN || !a.body.ticket) no(what + ': the link went without the player\'s own session or a ticket');
+      if (refused) {
+        if (!(await w.until(async () => (await w.words()).includes(STEAM_SAYS.steam_taken)))) no('a refused link was not said');
+        await w.page.waitForTimeout(500);
+        if (w.boots.length) no('the game opened over the refusal');
+        await w.page.click('[data-steam] button', { timeout: 20000 });
+      }
+      if (!(await w.booted(EMAIL_TOKEN))) no(what + ': the game did not open');
+      if (w.order.indexOf('link') > w.order.indexOf('boot')) no(what + ': the game opened before the link was answered');
+      await w.close();
+    }
+  },
+  async 'SC-SAYS'(open, no) {
+    let said = { ok: false, error: 'banned', message: '<b>raw</b> server words' };
+    const w = await open({ bridge: { available: true }, steam: { status: OPEN, 'sign-in': () => said } });
+    if (!(await w.button('sign-in'))) { no('no Steam button'); return; }
+    for (const [error, words] of [['banned', STEAM_SAYS.banned], ['steam_down', STEAM_SAYS.steam_down], ['a code from a newer server', STEAM_SAYS.failed]]) {
+      said = { ok: false, error, message: '<b>raw</b> server words' };
+      await w.press();
+      if (!(await w.until(async () => (await w.words()).includes(words)))) no(error + ' reads ' + JSON.stringify(await w.words()));
+      if (!(await w.button('sign-in'))) no(error + ': the button did not come back');
+    }
+    said = { ok: true, access_token: STEAM_TOKEN };   // half a session
+    await w.press();
+    if (!(await w.until(async () => (await w.words()).includes(STEAM_SAYS.failed)))) no('half a session reads ' + JSON.stringify(await w.words()));
+    if (w.boots.length) no('the game opened on a refusal');
+    await w.close();
+    const t = await open({ bridge: { available: true, noTicket: true }, steam: { status: OPEN, 'sign-in': SESSION } });
+    if (!(await t.button('sign-in'))) { no('no Steam button'); return; }
+    await t.press();
+    if (!(await t.until(async () => (await t.words()).includes(STEAM_SAYS.refused)))) no('no ticket reads ' + JSON.stringify(await t.words()));
+    if (t.asks.length !== 1) no('the server was asked without a ticket');
+    await t.close();
+  },
+  async 'SC-SCREENS'(open, no) {
+    const w = await open({ bridge: { available: true }, steam: { status: OPEN } });
+    if (!(await w.button('sign-in'))) { no('no Steam button'); return; }
+    for (const to of ['create', 'forgot']) {
+      await w.page.click('[data-auth-go="' + to + '"]', { timeout: 20000 });
+      if (!(await w.until(() => w.page.evaluate((m) => !!document.querySelector('form[data-auth="' + m + '"]'), to)))) no(to + ' did not open');
+      if (await w.page.evaluate(() => !!document.querySelector('[data-steam]'))) no('the ' + to + ' screen has a Steam button');
+      await w.page.click('[data-auth-go="sign-in"]', { timeout: 20000 });
+      if (!(await w.button('sign-in'))) no('the button is gone after ' + to);
+      if ((await w.page.evaluate(() => document.querySelectorAll('[data-steam]').length)) !== 1) no('two Steam buttons after ' + to);
+    }
+    await w.close();
+    const r = await open({ bridge: { available: true }, steam: { status: OPEN },
+      hash: '#access_token=' + EMAIL_TOKEN + '&refresh_token=rt-r&expires_in=3600&expires_at=' + (NOW() + 3600) + '&token_type=bearer&type=recovery' });
+    if (!(await r.until(() => r.page.evaluate(() => !!document.querySelector('form[data-auth="set-password"]'))))) no('a password-reset link did not open its screen');
+    await r.page.waitForTimeout(1000);
+    if (await r.page.evaluate(() => !!document.querySelector('[data-steam]'))) no('the password-reset screen has a Steam button');
+    await r.close();
+  },
+};
+
+const DOOR = 'src/app/steam-door.js';
+const MUTANTS = [
+  ['SC-BROWSER', 'every page loads the door', 'src/app/boot.js', "if (steam && steam.available && mode !== 'set-password') ", "if (mode !== 'set-password') "],
+  ['SC-DARK', 'the server is not asked if it is open', DOOR, "if ((await ask({ op: 'status' })).ok !== true) return false;", "await ask({ op: 'status' });"],
+  ['SC-DARK', 'any truthy answer is open', DOOR, "(await ask({ op: 'status' })).ok !== true", "!(await ask({ op: 'status' })).ok"],
+  ['SC-DARK', 'the question carries a ticket', DOOR, "ask({ op: 'status' })", "withTicket('status')"],
+  ['SC-STEAM', 'the client says who it is', DOOR, 'return ask({ op, ticket }, token);', 'return ask({ op, ticket, name: o.steam.personaName }, token);'],
+  ['SC-STEAM', 'the session is not taken', DOOR, 'await auth.refresh(); if (auth.userId()) { goOn(); return; }', 'return;'],
+  ['SC-NEW', 'an unknown Steam account makes an account by itself', DOOR, "if (unlinked) draw('sign-in');", "if (unlinked) { press('create', button, line); return; }"],
+  ['SC-NEW', 'one ticket for both presses', DOOR, 'let ticket;\n    try { ticket = await o.steam.ticket(); }', 'let ticket = o.kept;\n    try { ticket = o.kept = o.kept || await o.steam.ticket(); }'],
+  ['SC-LINK', 'an email sign-in forgets the Steam account', DOOR, 'if (!unlinked) { goOn(); return; }', 'goOn(); return;'],
+  ['SC-LINK', 'a refused link is not said', DOOR, 'if (r.ok === true || !form) { goOn(); return; }', 'goOn(); return;'],
+  ['SC-LINK', 'the link goes without the session', DOOR, "withTicket('link', auth.token())", "withTicket('link')"],
+  ['SC-SAYS', 'the server\'s text is shown', DOOR, 'else line.textContent = says(r.error);', 'else line.textContent = r.message || says(r.error);'],
+  ['SC-SAYS', 'the button stays shut', DOOR, 'button.disabled = false;', ''],
+  ['SC-SAYS', 'no ticket asks anyway', DOOR, "catch (e) { return { ok: false, error: 'refused' }; }", "catch (e) { ticket = ''; }"],
+  ['SC-SCREENS', 'every screen has the button', DOOR, "const form = mode === 'sign-in' && box.querySelector('form[data-auth=\"sign-in\"]');", "const form = box.querySelector('form[data-auth]');"],
+  ['SC-SCREENS', 'the button is lost on the way back', DOOR, 'on.drawn = draw;', ''],
+];
+
+async function run(browser, names, overrides) {
+  const { server, port } = await serve(overrides || {});
+  const reds = [], opened = [];
+  const open = async (o) => { const w = await world(browser, port, o); opened.push(w); return w; };
+  try {
+    for (const name of names) {
+      try { await ARMS[name](open, (m) => reds.push(name + ' ' + m)); }
+      catch (e) { if (/HARNESS/.test(e.message)) throw e; reds.push(name + ' ' + String(e.message).split('\n')[0]); }
+    }
+  } finally { for (const w of opened) await w.close().catch(() => {}); server.close(); }
+  return reds;
+}
+
+async function main() {
+  const browser = await leaseBrowser(chromium);
+  const names = Object.keys(ARMS), mutate = process.argv.includes('--mutate');
+  const clean = await run(browser, names);
+  for (const r of clean) console.error('FAIL ' + r);
+  if (!mutate) {
+    if (!clean.length) console.log('ok   steam-sign-in-card: ' + names.length + ' arms green (the real page and supabase-js; the project and the shell\'s bridge made here)');
+    return clean.length ? 1 : 0;
+  }
+  if (clean.length) { console.error('HARNESS the clean run is red'); return 2; }
+  let missed = names.filter((n) => !MUTANTS.some((m) => m[0] === n)).length;
+  if (missed) { console.error('HARNESS an arm has no mutant'); return 2; }
+  for (const [arm, what, file, from, to] of MUTANTS) {
+    const text = readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
+    if (text.split(from).length !== 2) { console.error('HARNESS ' + file + ' does not hold exactly one ' + JSON.stringify(from)); return 2; }
+    const reds = await run(browser, [arm], { [file]: text.replace(from, () => to) });
+    console.log((reds.length ? 'caught ' : 'MISSED ') + arm + ' ' + what + (reds.length ? '  -> ' + reds[0].slice(0, 140) : ''));
+    if (!reds.length) missed++;
+  }
+  console.log('steam-sign-in-card: ' + (MUTANTS.length - missed) + '/' + MUTANTS.length + ' mutants caught');
+  return missed ? 1 : 0;
+}
+
+if (isMain(import.meta.url)) {
+  let code;
+  try { code = await main(); } catch (e) { console.error('HARNESS ' + ((e && e.stack) || e)); code = 2; }
+  process.exit(code);
+}

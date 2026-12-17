@@ -38,7 +38,7 @@ export function summaryOf(cs, alerts) {
     doing,
     bagValue: worth && !hunting ? worth.total : null,
     ready: ready.ready,
-    readyLine: !cs.record ? t('shell.not_read_yet') : hunting ? t('heroes.ready_hunting') : ready.ready ? t('shell.ready_to_hunt') : 'Short: ' + ready.short.join(', '),
+    readyLine: !cs.record ? t('shell.not_read_yet') : hunting ? t('heroes.ready_hunting') : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
     party: partyMembershipOf(cs),
     alerts: alerts ? alerts.countFor(cs.slot) : 0,
   };

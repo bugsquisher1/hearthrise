@@ -46,6 +46,7 @@ import { storeUsePrice, CHARGE_SHEAF } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
+import { joinWords } from '../data/lang.js';
 
 /* How many of the bar's actions a setup line shows. */
 const SETUP_ICONS = 4;
@@ -170,7 +171,7 @@ function bareWords(kind, parts, carried) {
   /* NO UNEXPLAINED DEAD BUTTON (designer 2026-10-29, lane/a-starter-bars): a slot the player set to Carried runes only, with none left
      (no default bar: rule-subjects.js); this line says the fix before the hunt */
   const fixes = Array.from(new Map(parts.filter((p) => p.spell && p.fix).map((p) => [p.fix.name, p.fix])).values());
-  return t('hunting.will_not_fire', { x: spells.join(' and '), fixes: fixes.length ? t('hunting.pick_on_the_slot', { x: fixes.map((x) => t('hunting.gp', { name: x.name, x: useAt(x) })).join(' or ') }) : '' });
+  return t('hunting.will_not_fire', { x: joinWords(spells), fixes: fixes.length ? t('hunting.pick_on_the_slot', { x: joinWords(fixes.map((x) => t('hunting.gp', { name: x.name, x: useAt(x) })), 'or') }) : '' });
 }
 
 /* Every item the bar's slots name. */
@@ -184,7 +185,7 @@ function partWords(p) {
   /* none carried but some in the account's Storage (a job's goods land there: QA pass 7): said where it is, and Before you go offers Take */
   /* carried AND more in Storage (QA pass 8: 114 in the bag, 1,022 in Storage read as 114 then the store): both stacks named */
   const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name + (p.own.stored > 0 ? ' (' + t('prep.plus_storage', { n: whole(p.own.stored) }) + ')' : '') : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
-    : p.kind === 'rune' && p.store ? null : t('hunting.no', { name, x: p.kind === 'rune' ? ' carried' : ' left' })) : null;
+    : p.kind === 'rune' && p.store ? null : t(p.kind === 'rune' ? 'hunting.no_carried' : 'hunting.no_left', { item: name })) : null;
   const store = p.store ? t('hunting.gp_2', { name: p.store.name, store: useAt(p.store), each: p.store.each === 'each' ? '' : ' ' + p.store.each }) : null;
   return [own, store].filter(Boolean).join(t('hunting.then') + ' ');
 }
@@ -202,8 +203,7 @@ function liveRunes(live) {
     if (same) same.names.push(p.store.name);
     else spends.push({ price: p.store.price, to: p.store.to, names: [p.store.name] });
   }
-  const andWords = (n) => (n.length < 2 ? n[0] : t('hunting.and', { x: n.slice(0, -1).join(', '), n: n[n.length - 1] }));
-  return spends.map((x) => x.words || t('hunting.gp_3', { names: andWords(x.names), x: useAt(x), acast: A_CAST })).join('. ');
+  return spends.map((x) => x.words || t('hunting.gp_3', { names: joinWords(x.names), x: useAt(x), acast: A_CAST })).join('. ');
 }
 
 /* THE RUNES LINE: what casts (liveRunes), then the spells that will not fire and their fix. Nothing usable keeps the listed stocks (bareWords). */
@@ -267,12 +267,12 @@ function shotLine(s, cs, carried) {
     return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false };
   }
   const parts = (dry ? [dry] : [])
-    .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' (loaded)' : '')))
+    .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
     .concat(plan.store.map((st) => t('hunting.gp_4', { name: st.name, x: useAt({ price: st.price, to: dearest(s, st.id) }), x2: t('prep.per_shots', { n: CHARGE_SHEAF }) })));
   const idle = plan.own.length && !plan.own[0].free ? []
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
-  return { id: 'ammo', text: 'Ammo: ' + parts.join(t('hunting.then') + ' ') + (plan.own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
+  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.then') + ' ') + (plan.own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
     + (spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: plan.store.length > 0 };
 }
 

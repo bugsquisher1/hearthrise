@@ -28,6 +28,7 @@ import { callGateOf } from '../../session/gate-sections.js';
 import { holdAsks } from '../armed-ask.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { t } from '../../render/player-text.js';
+import { dec } from '../../data/lang.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
@@ -36,7 +37,7 @@ const QUOTE_STANDS_MS = 60000;
 const S = BOSS_CALL_WORDS.series;
 
 /* Milliseconds as minutes, the way a label says them: 2, 2.5, 10. */
-const minutesOf = (ms) => { const m = ms / 60000; return Number.isInteger(m) ? String(m) : (Math.round(m * 10) / 10).toFixed(1); };
+const minutesOf = (ms) => { const m = ms / 60000; return dec(Number.isInteger(m) ? m : (Math.round(m * 10) / 10).toFixed(1)); };
 
 /**
  * {Boss}, {boss} and {guard} (his adds shield him, or nothing) from the call; every number from `x`, the server's:

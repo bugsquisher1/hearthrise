@@ -22,13 +22,14 @@ import { itemName } from '../widgets/bits.js';
 import { runIntent } from '../intent-words.js';
 import { whereToGet } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
+import { dec } from '../../data/lang.js';
 
 /* A row's key: its kind (h a Hallmark, r a reforge) and its pair, so the one confirmation knows which verb it asks for. */
 /* (its gold too: an ask is of one price, armed-ask.js) */
 const keyOf = (kind) => (o) => kind + ':' + o.from + '>' + o.to + '@' + o.gold;
 const benchName = (skill) => (SKILLS_DEF[skill] ? SKILLS_DEF[skill].name : skill);
 const perkName = (p) => (JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p);
-const pctOf = (pm) => (Math.round(pm) / 10) + '%';
+const pctOf = (pm) => dec(Math.round(pm) / 10) + '%';
 
 /* The gem's line when the hero holds none: where it comes from, from the catalogue (item-lore.js whereToGet), so a new tier's gem says its own home. */
 const gemShort = (id) => t('jewel.gem_short', { gem: itemName(id), where: whereToGet(id) ? whereToGet(id) + ' · ' : '' });

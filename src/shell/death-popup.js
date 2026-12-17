@@ -33,6 +33,7 @@ import { deathXp, anySkill } from '../hunt-view/death-explain.js';
 import { monsterName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { fallHoldLeft } from '../session/fall-hold.js';
+import { joinWords } from '../data/lang.js';
 
 const seenOf = (cs) => {
   const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts;
@@ -135,8 +136,8 @@ const hasHealer = (cs) => ((partyOf(cs) || {}).members || []).some((m) => m.role
 const xpName = (k) => (k === 'level' ? t('shell.level') : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k);
 /* "1,200 Level XP, 40 Melee XP and 12 Defense XP", Level first. */
 const xpWords = (m) => {
-  const parts = Object.keys(m).sort((a, b) => (a === 'level' ? -1 : b === 'level' ? 1 : a < b ? -1 : 1)).map((k) => whole(m[k]) + ' ' + xpName(k) + ' XP');
-  return parts.length < 2 ? parts.join('') : t('shell.and', { x: parts.slice(0, -1).join(', '), parts: parts[parts.length - 1] });
+  const parts = Object.keys(m).sort((a, b) => (a === 'level' ? -1 : b === 'level' ? 1 : a < b ? -1 : 1)).map((k) => t('shell.n_skill_xp', { n: whole(m[k]), skill: xpName(k) }));
+  return joinWords(parts);
 };
 
 /* "Your Blessing kept 300 Level XP, and is now used up." / "Your 3 Blessings kept ..., and are now used up.", the count the server's

@@ -260,4 +260,5 @@ export const BAR_TEXT = Object.freeze({
   cond_tip_count_plus: '{label} {value}+',
   cond_tip_named: '{label}: {name}',
   cond_tip_named_not: '{label}: not {name}',
+  cond_is: 'is',
 });

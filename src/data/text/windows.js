@@ -26,4 +26,5 @@ export const WINDOWS_TEXT = Object.freeze({
   help_shop: 'Tools, gear and loot · Blessings under Services',
   help_skills: 'Start a job, see the trades',
   help_prep: 'Pick a setup · Press Use before a hunt',
+  key_to: 'to',
 });

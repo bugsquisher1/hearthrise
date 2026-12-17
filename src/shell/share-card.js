@@ -30,7 +30,7 @@ const STD_FRAMES = Object.freeze({
   very_rare: { src: 'assets/ui/std-frame-rare.png', slice: 3, ink: '--rar-rare' },
   signature: { src: 'assets/ui/std-frame-signature.png', slice: 4, ink: '--rar-unique' },
 });
-const MONTHS = Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+const MONTHS = t('share.months').split(' ');
 
 /** A find's date as the player's calendar reads it: '22 Oct 2026' (null when unknown). */
 export function cardDate(ms) {

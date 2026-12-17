@@ -60,6 +60,7 @@ import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { locale } from '../../data/lang.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
 
@@ -214,7 +215,7 @@ export function renderHuntSummary() {
 }
 
 const li = (doc, markup) => element(doc, markup);
-const dayTime = (at) => (at === null ? '' : new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
+const dayTime = (at) => (at === null ? '' : new Date(at).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
 
 function lines(host, doc, items) {
   rows(host, items.map((row, i) => ({ t: row, i })), {

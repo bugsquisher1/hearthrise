@@ -9,6 +9,7 @@
 import { whole, listWords } from '../render/format.js';
 import { depotOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
+import { whenLocale } from '../data/lang.js';
 
 /** Why the Weighhouse won't list a stack, by the server's `why` (hr_market_items: its one listable rule). The sentence is the rule, never a guess. */
 const NO_BUYER = t('market.not_bought_by_the_shop_own_use_only');
@@ -39,7 +40,7 @@ export function keptWords(kept) {
 const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'market_browse', 'market_item', 'market_mine', 'offer_send', 'offer_decline',
   'market_piece_list', 'market_piece_buy', 'market_pieces']);
 /* a single piece is one, so its numbers are the price, never a price each (1271-market-pieces.sql) */
-const each = (r) => (r && r.verb === 'market_piece_list' ? '' : ' each');
+const each = (r) => (r && r.verb === 'market_piece_list' ? '' : t('market.each_word'));
 
 /** Who the Weighhouse trades with, in the server's numbers: a refusal's, or the rules row's in the window. */
 export const lockedWords = (minLevel, minSkill) => t('market.requires_level_or_a_bench_skill_at', { minLevel: whole(minLevel), minSkill: whole(minSkill) });
@@ -48,7 +49,7 @@ export const lockedWords = (minLevel, minSkill) => t('market.requires_level_or_a
 function resetWords() {
   const now = new Date();
   const at = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  return at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return at.toLocaleTimeString(whenLocale(), { hour: 'numeric', minute: '2-digit' });
 }
 
 const WORDS = Object.freeze({

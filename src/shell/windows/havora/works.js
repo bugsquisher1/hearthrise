@@ -20,7 +20,8 @@ import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
-import { t as say } from '../../../render/player-text.js';
+import { t } from '../../../render/player-text.js';
+import { LANG } from '../../../data/lang.js';
 
 const ASK_MS = 15000;
 const RETRY_MS = 5000;
@@ -38,15 +39,15 @@ const rowOf = (w) => TOWN_WORKS[w ? w.project : FIRST] || TOWN_WORKS[FIRST];
 /** "1st", "2nd", "23rd". Pure. */
 export function placeWords(n) {
   const tens = n % 100, u = n % 10;
-  return whole(n) + (tens >= 11 && tens <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+  return whole(n) + (LANG() !== 'en' ? 'º' : tens >= 11 && tens <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
 }
 
 /** "Give 1,000 gp". Pure. */
-export function giveWords(amount) { return say('work.works_give', { gold: gold(amount) }); }
+export function giveWords(amount) { return t('work.works_give', { gold: gold(amount) }); }
 
 /** Why a gift button over today's room is off: "Max today: 2,000 gp" (or what the project still needs). Pure. */
 export function giftOffWords(w) {
-  return say(w.left < w.leftToday ? 'work.works_still_needs' : 'work.works_max_today', { gold: gold(w.maxGift) });
+  return t(w.left < w.leftToday ? 'work.works_still_needs' : 'work.works_max_today', { gold: gold(w.maxGift) });
 }
 
 /** The most one press can give: the server's room today, or the purse the envelope states when it holds less (null: not stated, the server's room). Pure. */
@@ -57,8 +58,8 @@ export function giftRoom(w, purse) {
 /** The button for all that can go today: "Give the 18,000 gp left today", what the project still needs when that's less, or "Give all 500 gp". Pure. */
 export function maxWords(w, purse = null) {
   const room = giftRoom(w, purse);
-  if (room < w.maxGift) return say('work.works_give_all', { gold: gold(room) });
-  return say(w.left < w.leftToday ? 'work.works_give_needed' : 'work.works_give_left_today', { gold: gold(w.maxGift) });
+  if (room < w.maxGift) return t('work.works_give_all', { gold: gold(room) });
+  return t(w.left < w.leftToday ? 'work.works_give_needed' : 'work.works_give_left_today', { gold: gold(w.maxGift) });
 }
 
 /** Does a gift of `amount` ask first: every gift does (live audit 2026-12-07: one press of "Give 1,000 gp" gave gold away). Pure. */
@@ -97,7 +98,7 @@ export function todayWords(w) {
 /** This account's place and total, from the server. Pure. */
 export function meWords(w) {
   if (!w.gold) return t('town.given_none_yet');
-  return w.place === null ? 'Given: ' + gold(w.gold) : t('town.rank_given', { place: placeWords(w.place), gold: gold(w.gold) });
+  return w.place === null ? t('town.given', { gold: gold(w.gold) }) : t('town.rank_given', { place: placeWords(w.place), gold: gold(w.gold) });
 }
 
 /** The tab as the Havora window lists it. */
@@ -168,7 +169,7 @@ export function patchWorks(pane, ctx) {
   }
   const typedGo = pane.querySelector('[data-hs-act="works-typed"]');
   prop(typedGo, 'disabled', off || poor);
-  text(typedGo, payWord(sc, 'works-typed', sc.given, say('work.works_typed')));
+  text(typedGo, payWord(sc, 'works-typed', sc.given, t('work.works_typed')));
   const max = pane.querySelector('.hv-works-max');
   prop(max, 'hidden', !w || w.maxGift === 0 || poor);
   text(max, w && w.maxGift && !poor ? payWord(sc, 'works-max', room, maxWords(w, purse)) : '');
@@ -203,7 +204,7 @@ export function patchWorks(pane, ctx) {
 /* The server's answer, in the giver's words. A gift that finishes it says so. */
 export function thanks(r, row) {
   const name = row.name;
-  if (r.total === null) return say('shop.works_gave', { gold: gold(r.amount) });   // a replayed gift's answer holds no totals
+  if (r.total === null) return t('shop.works_gave', { gold: gold(r.amount) });   // a replayed gift's answer holds no totals
   if (r.total !== null && r.total === r.goal) return t('town.gave_that_finished', { amount: gold(r.amount), x: name.replace(/^The /, 'the ') });
   return t('town.gave_stands_at_of', { amount: gold(r.amount), name, total: whole(r.total), goal: gold(r.goal) });
 }

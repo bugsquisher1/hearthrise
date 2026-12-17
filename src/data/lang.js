@@ -25,6 +25,10 @@ const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 export const LANG = () => lang;
 export const locale = () => (lang === 'en' ? 'en-US' : lang);
+/** What a clock or a date is written with: the device's own way in English (as it always was), else the language's. */
+export const whenLocale = () => (lang === 'en' ? undefined : lang);
+/** A short number with a decimal as the player reads it ("2.5" → "2,5"). A long one goes through render/format.js whole(). */
+export const dec = (v) => (lang === 'en' ? String(v) : String(v).replace('.', ','));
 export function setLang(code, pack) { lang = code; rows = {}; src = {}; if (pack) addPack(pack); }
 export function addPack(pack) { if (!rows) { rows = {}; src = {}; } Object.assign(rows, pack.rows); Object.assign(src, pack.src); }
 /** For the tests: hear every sentence asked for, and answer for it. */
@@ -61,7 +65,9 @@ export function formOf(row, n) {
   return own(row, form) ? row[form] : row.other;
 }
 
-const fill = (s, vars) => (vars && s.indexOf('{') >= 0 ? s.replace(/\{([a-z][A-Za-z0-9_]*)\}/g, (_, k) => (own(vars, k) && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : '')) : s);
+/** A placeholder's value as it is written: a bare number takes the language's decimal sign. */
+export const wordOf = (v) => (typeof v === 'number' ? dec(v) : String(v));
+const fill = (s, vars) => (vars && s.indexOf('{') >= 0 ? s.replace(/\{([a-z][A-Za-z0-9_]*)\}/g, (_, k) => (own(vars, k) && vars[k] !== undefined && vars[k] !== null ? wordOf(vars[k]) : '')) : s);
 
 /** The sentence `en` (or its { one, other } forms, picked by vars.count) in the player's language, its {placeholders} filled. */
 export function say(en, vars) {
@@ -71,6 +77,12 @@ export function say(en, vars) {
   }
   const s = src ? find(en) : undefined;
   return fill(s === undefined ? en : s, vars);
+}
+
+/** "A", "A and B", "A, B and C" (`conj` 'or': "A, B or C"). Pure. */
+export function joinWords(list, conj = 'and') {
+  if (list.length < 2) return list.join('');
+  return say(conj === 'or' ? '{list} or {last}' : '{list} and {last}', { list: list.slice(0, -1).join(', '), last: list[list.length - 1] });
 }
 
 /* An id, a class, a path: never a player's word. */

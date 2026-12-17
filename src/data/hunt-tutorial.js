@@ -97,6 +97,7 @@ import { manyName } from './plurals.js';
 import { DANGER_GROUNDS, DEPTHS } from './danger.js';
 import { BAR_TEXT } from './text/bar.js';
 import { t } from './player-text.js';
+import { locale } from './lang.js';
 
 /* The surfaces a card may point at: `window` the shell window (src/data/shell-windows.js) its controls live in (the
    card shows INSIDE it while it is open), `icon` its way starts at that window's icon, and what the coach rings
@@ -1380,7 +1381,7 @@ function readyWords(ready) {
    200,000 gp, the third from 750,000 gp and the fourth from 2,000,000 gp (the purse is the account's; the price is always the server's offer). */
 const SAVING_FROM = 0.5;
 const ORDINAL = Object.freeze(['', 'first', 'second', 'third', 'fourth', 'fifth']);
-const gp = (n) => n.toLocaleString('en-US') + ' gp';
+const gp = (n) => n.toLocaleString(locale()) + ' gp';
 /* The hero slot on offer at the server's price, with the purse beside it, or null. No offer while a slot stands empty: that hero is free (freeHeroLine). */
 function heroOffer(f) {
   const purse = Number.isSafeInteger(f.gold) ? f.gold : null;

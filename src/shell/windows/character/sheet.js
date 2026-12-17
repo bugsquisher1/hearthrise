@@ -25,6 +25,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { combatLedger } from '../skills.js';
 import { sheetXpLine } from '../../live-events-view.js';
+import { dec } from '../../../data/lang.js';
 
 /* [key, label] of each number line; a line shows only when its value exists. A value is a number and its unit, a genre stat
    line ("Hit chance 69%"); what it is measured against is its tooltip, so no value wraps (UI audit 2026-11-18 #8). */
@@ -49,7 +50,7 @@ const LEVEL_TIP = t('sheet.level_xp_monster_kills_only_each_level');
 
 const lineHtml = ([k, l], kind, tips) => '<div class="hw-cs-line" data-' + kind + '="' + k + '"'
   + (tips && tips[k] ? ' title="' + esc(tips[k]) + '"' : '') + '><dt>' + esc(l) + '</dt><dd></dd></div>';
-const signedPct = (f) => (f > 0 ? '+' : '') + (Math.round(f * 1000) / 10) + '%';
+const signedPct = (f) => (f > 0 ? '+' : '') + dec(Math.round(f * 1000) / 10) + '%';
 
 /** The Character tab's skeleton. */
 export function sheetHtml() {

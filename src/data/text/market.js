@@ -138,4 +138,7 @@ export const MARKET_TEXT = Object.freeze({
   taking_it_to_the_scales: 'Taking it to the scales…',
   fee: '. Fee: {fee}',
   listed_for_each: 'Listed {qty} {item} for {ask} each{fee}',
+  each_word: ' each',
+  net: 'Net: {net}',
+  max: 'Max: {n}',
 });

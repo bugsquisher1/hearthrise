@@ -113,7 +113,7 @@ export function bigPullParts(hunt, link) {
   const big = bigPullOf(hunt);
   if (!big.length) return [];
   /** @type {Array<string | { words: string, target: any }>} */ const out = [SUMMONS];
-  big.forEach((m, i) => out.push(t('hunting.the_2', { x: i ? (i === big.length - 1 ? ' and ' : ', ') : '' }) + ' ', { words: m.name, target: link ? link(m.id) : null }));
+  big.forEach((m, i) => out.push((i ? (i === big.length - 1 ? ' ' + t('hunting.and_word') + ' ' : ', ') : '') + t('hunting.the', { name: '' }), { words: m.name, target: link ? link(m.id) : null }));
   return out.concat(['.']);
 }
 

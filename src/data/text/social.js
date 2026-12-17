@@ -69,4 +69,5 @@ export const SOCIAL_TEXT = Object.freeze({
   declining: 'Declining…',
   joining: 'Joining…',
   invite_declined: 'Invite declined',
+  crier_again: 'Again: {line}',
 });

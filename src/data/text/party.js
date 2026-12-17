@@ -81,4 +81,5 @@ export const PARTY_TEXT = Object.freeze({
   invited_more: 'Leader: pick a hunt, then Enter with party · Invited: {names}',
   /* the Targeted tag's tooltip (targeting.js: no threat meter; shooters.js: a shooter aims at the farthest hero) */
   targeted_why: 'A monster is attacking this hero. It stays on them until they fall, someone hits it, or the tank uses Challenge. Shooters aim at the hero standing farthest away.',
+  you_tag: '(you)',
 });

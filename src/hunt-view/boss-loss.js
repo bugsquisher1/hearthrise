@@ -12,6 +12,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { BOSS_CALL_WORDS, isGuarded } from '../data/boss-calls.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { whole } from '../render/format.js';
+import { dec } from '../data/lang.js';
 
 const LOST = Object.freeze(['died', 'party_member_died', 'fell_back', 'boss_time']);
 /* Every ability that heals (abilities.js heals), and every one that hits a crowd (a shape that lands a blow: an area, a line, a ring). */
@@ -22,7 +23,7 @@ const sum = (fired, ids) => ids.reduce((n, id) => n + (Number.isInteger(fired[id
 const count = (line, n) => line.replace('{n}', String(n));
 
 /* Milliseconds as minutes, the way a label says them: 2, 2.5, 10. */
-const minutes = (ms) => { const m = ms / 60000; return Number.isInteger(m) ? String(m) : (Math.round(m * 10) / 10).toFixed(1); };
+const minutes = (ms) => { const m = ms / 60000; return dec(Number.isInteger(m) ? m : (Math.round(m * 10) / 10).toFixed(1)); };
 
 /**
  * A CALL OUT SERIES' LINE for the summary: the server's own count of fights and wins and what it charged (hr_hunt_view `call`, read by

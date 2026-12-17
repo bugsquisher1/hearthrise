@@ -55,7 +55,7 @@ renderMarket.patch = function patchMarket(body, ctx) {
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   const purse = goldOf(cs);
-  text(root.querySelector('.hw-mk-purse'), purse === null ? '' : 'Gold: ' + gold(purse));
+  text(root.querySelector('.hw-mk-purse'), purse === null ? '' : t('farm.purse', { gold: gold(purse) }));
   const why = blockWords(sc);
   const state = root.querySelector('.hw-mk-state');
   /* on Browse a closed Weighhouse is the page's own empty state (browse.js): the line would say it twice */

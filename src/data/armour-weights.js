@@ -18,6 +18,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { VITALS, ARMOUR_WEIGHT, ARMOUR_SLOTS } from './core-model.js';
 import { ITEMS } from './items.js';
+import { dec } from './lang.js';
 
 /* pool: the vital the weight raises ('hp' | 'mana' | null), fullPm: that raise for a full set, permille. */
 const WEIGHT_RULES = Object.freeze({
@@ -29,7 +30,7 @@ export const WEIGHT_ORDER = Object.freeze(['heavy', 'medium', 'light']);
 const POOL_WORDS = Object.freeze({ hp: 'max HP', mana: 'max mana' });
 
 /** "+4.6%" from a permille (one decimal, none when whole). */
-const pct = (pm) => '+' + (Math.round(pm) / 10) + '%';
+const pct = (pm) => '+' + dec(Math.round(pm) / 10) + '%';
 
 /** The weight of item `id` ('heavy' | 'medium' | 'light'), or null (not armor, or a shield or cape). */
 function weightOf(id) {

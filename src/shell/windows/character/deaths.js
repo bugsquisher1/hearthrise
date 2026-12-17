@@ -17,6 +17,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { monsterName } from '../../widgets/bits.js';
 import { deathXp, anySkill } from '../../../hunt-view/death-explain.js';
 import { t } from '../../../render/player-text.js';
+import { whenLocale } from '../../../data/lang.js';
 
 /** Where a death happened, by the place's own name: a called room, a hall and every other hunt no list shows among them (QA pass 11 B: "Died in
     millrace_sewer_called"). Pure. */
@@ -29,7 +30,7 @@ function whenWords(atMs, nowMs) {
   if (m < 60) return t('sheet.minutes_ago', { count: m, m });
   const h = Math.floor(m / 60);
   if (h < 24) return t('sheet.hours_ago', { count: h, h });
-  return new Date(atMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return new Date(atMs).toLocaleDateString(whenLocale(), { day: 'numeric', month: 'short' });
 }
 
 /** What a death cost, in the one unit every screen says (QA pass 11 F8: this tab's 281,201 was the Level XP and the skills' added up, beside 270,536
@@ -63,8 +64,8 @@ export function patchDeaths(body, ctx, sc) {
       text(li.querySelector('.hw-dl-when'), whenWords(r.atMs, now));
       text(li.querySelector('.hw-dl-xp'), lostWords(r));
       attr(li.querySelector('.hw-dl-head'), 'aria-expanded', String(open));
-      const lost = Object.entries(r.xpLost).map(([k, n]) => whole(n) + ' ' + (k === 'level' ? t('sheet.level') : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k) + ' XP');
-      text(li.querySelector('.hw-dl-more'), open ? (lost.length ? t('sheet.dying_cost', { x: lost.join(', ') }) : t('sheet.no_xp_lost')) + ' ' + new Date(r.atMs).toLocaleString() : '');
+      const lost = Object.entries(r.xpLost).map(([k, n]) => t('shell.n_skill_xp', { n: whole(n), skill: k === 'level' ? t('sheet.level') : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k }));
+      text(li.querySelector('.hw-dl-more'), open ? (lost.length ? t('sheet.dying_cost', { x: lost.join(', ') }) : t('sheet.no_xp_lost')) + ' ' + new Date(r.atMs).toLocaleString(whenLocale()) : '');
       cls(li, 'is-open', open);
     },
   });

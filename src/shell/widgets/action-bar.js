@@ -53,6 +53,7 @@ import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name
 import { renameActionSet } from '../../session/preset-intents.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
 import { t } from '../../render/player-text.js';
+import { dec } from '../../data/lang.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const SLOT_DRAG = 'application/x-hr-bar-slot';
@@ -97,7 +98,7 @@ function patchCooldown(li, s, casts, now) {
   cls(li, 'is-cooling', on);
   if (!on) return;
   li.querySelector('.hb-cd-ember').style.height = (Math.round((1 - left / r.cdMs) * 1000) / 10) + '%';
-  text(li.querySelector('.hb-cd-s'), left < 10000 ? (left / 1000).toFixed(1) : String(Math.ceil(left / 1000)));
+  text(li.querySelector('.hb-cd-s'), left < 10000 ? dec((left / 1000).toFixed(1)) : String(Math.ceil(left / 1000)));
 }
 
 function slotHtml(i) {

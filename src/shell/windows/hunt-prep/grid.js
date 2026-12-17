@@ -20,6 +20,7 @@ import { resetConfigureView } from '../configure-action-door.js';
 import { dropPlan, SLOTS } from '../../prep-draft.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
+import { joinWords } from '../../../data/lang.js';
 
 /* A pointer that moved this far from its press is a drag, not a press. */
 const DRAG_START_PX = 6;
@@ -45,7 +46,7 @@ const keyOf = (w) => (w && w.action ? w.action.type + ':' + w.action.id : '');
 function whenWords(w, words = conditionWords) {
   if (w.enabled === false) return t('prep.slot_off');
   const c = Array.isArray(w.conditions) ? w.conditions : [];
-  return c.length ? t('bar.setup_when', { conditions: c.map(words).join(' and ') }) : t('prep.slot_always');
+  return c.length ? t('bar.setup_when', { conditions: joinWords(c.map(words)) }) : t('prep.slot_always');
 }
 
 /** Patch the tiles from the copy; the counts are the server's (the view's slots, by action). */

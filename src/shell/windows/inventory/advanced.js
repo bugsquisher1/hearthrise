@@ -53,7 +53,7 @@ function roleWords(cs, eq) {
     id = me ? me.role : null;
   }
   const w = eq.weapon ? itemName(eq.weapon) : null;
-  if (id && HUNT_ROLES[id]) return 'Role: ' + HUNT_ROLES[id].label + (w ? t('satchel.from_the', { w }) : '');
+  if (id && HUNT_ROLES[id]) return t('satchel.role_is', { role: HUNT_ROLES[id].label }) + (w ? t('satchel.from_the', { w }) : '');
   return w ? t('satchel.role_none_yet_for_the', { w }) : t('satchel.role_none_no_weapon');
 }
 

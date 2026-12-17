@@ -200,7 +200,7 @@ export function refusalText(r, cs) {
     return t('shell.takes_has', { x: r.error === 'hallmark_level' ? t('shell.a_hallmark') : t('shell.a_reforge'), bench, need: r.figures.need, cs: (cs && nameOf(cs)) || t('shell.this_hero'), have: r.figures.have });
   }
   if (r && (r.error === 'hallmark_limit' || r.error === 'reforge_limit') && r.figures && Number.isInteger(r.figures.limit)) {
-    return t('shell.daily_limit_resets_at_midnight_utc', { limit: r.figures.limit, x: r.error === 'hallmark_limit' ? ' ' + t('shell.hallmarks') : ' reforges' });
+    return t('shell.daily_limit_resets_at_midnight_utc', { limit: r.figures.limit, x: ' ' + t(r.error === 'hallmark_limit' ? 'shell.hallmarks' : 'shell.reforges') });
   }
   /* A town action above the server's skill level, its refusal naming the skill and both levels. */
   if (r && r.error === 'level_too_low' && r.skill && Number.isInteger(r.skill.need)) return skillShortWords(r.skill.id, r.skill.need, r.skill.have, r.skill.doing);

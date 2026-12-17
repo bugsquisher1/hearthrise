@@ -97,7 +97,7 @@ export function carryWords(row) {
     `body` (its scratch `sc`: pending and the answer's line). */
 export function askCarry(ctx, body, sc, repaint, row, at) {
   const cs = ctx.character;
-  openFloatMenu(ctx.doc, amountHtml({ title: t('shell.carry_how_many_into_this_hunt', { item: itemNameFor(row.id, 2) }), verb: 'Carry', max: row.max, value: row.max, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: t('shell.carry_how_many_into_this_hunt', { item: itemNameFor(row.id, 2) }), verb: t('shell.carry'), max: row.max, value: row.max, act: 'amt-go' }), at, {
     label: t('shell.carry_how_many'),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');

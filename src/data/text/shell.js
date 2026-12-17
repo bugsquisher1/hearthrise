@@ -1,7 +1,6 @@
 // src/data/text/shell.js — PLAYER TEXT (lane/pt-br): whole sentences and their endings, read with t('shell.…').
 // PURE ESM. Data only. The Portuguese is src/data/text/pt-BR/shell.js.
 export const SHELL_TEXT = Object.freeze({
-  or: '{x} or {w}',
   h_min: '{m} h {m2} min',
   min: '{m} min',
   character: 'Character {slot}',
@@ -63,7 +62,6 @@ export const SHELL_TEXT = Object.freeze({
   sending: 'Sending…',
   failed_try_again: 'Failed, try again',
   level: 'Level',
-  and: '{x} and {parts}',
   leave_the_hunt_to_equip: 'Leave the hunt to equip',
   new_name: 'New name',
   requires: 'Requires {name} {need}{have}',
@@ -111,7 +109,7 @@ export const SHELL_TEXT = Object.freeze({
   locked_so_kept: '{locked} locked, so kept.',
   more_next_press: '{later} more next press.',
   dispatching_loot: 'Dispatching loot…',
-  a_tier: '{monster}, a tier {tier} {kind}{x}.',
+  a_tier: '{monster}, a tier {tier} {kind}.',
   weak_to: 'Weak to {weaponwords}.',
   party_full: 'Party full',
   joined_the_party: '{name} joined the party',
@@ -170,4 +168,16 @@ export const SHELL_TEXT = Object.freeze({
   minimize_2: 'Minimize',
   resize: 'Resize {label}',
   drag_to_resize: 'Drag to resize',
+  skill_xp: '{skill} XP',
+  n_skill_xp: '{n} {skill} XP',
+  n_xp: '{n} XP',
+  gold_word: 'gold',
+  carry: 'Carry',
+  reforges: 'reforges',
+  a_tier_boss: '{monster}, a tier {tier} {kind} boss.',
+  creature: 'creature',
+  each: 'each',
+  upgrade: 'Upgrade',
+  health_word: 'health',
+  mana_word: 'mana',
 });

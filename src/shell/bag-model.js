@@ -52,6 +52,7 @@ import { weightOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
+import { dec } from '../data/lang.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
    kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
@@ -414,8 +415,8 @@ const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
    monster page's own element names (src/data/text/monster.js), so fire is called the same thing on both. */
 const resistValue = (it, k) => (it && it.resistPm && Number.isFinite(it.resistPm[k]) ? it.resistPm[k] : 0);
 const resistLabel = (k) => t('item.resist_taken', { element: t('monster.el_' + k) });
-const pctWords = (v) => (Math.round(v * 1000) / 10) + '%';
-const cutWords = (v) => Math.abs(v) / 10 + '%';
+const pctWords = (v) => dec(Math.round(v * 1000) / 10) + '%';
+const cutWords = (v) => dec(Math.abs(v) / 10) + '%';
 
 /** A monster kind's name as the Bestiary says it: bane.js keys "extra_dimensional", the class table "extradimensional". */
 export function baneKindName(cls) {

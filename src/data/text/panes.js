@@ -113,4 +113,7 @@ export const PANES_TEXT = Object.freeze({
   xp_to: '{x} XP to {level}',
   loading_skills: 'Loading skills…',
   combat_skills: 'Combat skills',
+  leaving_tag: '(leaving)',
+  party_of: 'Party: {names}',
+  ledger: 'Ledger',
 });

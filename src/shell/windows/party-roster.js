@@ -156,7 +156,7 @@ export function patchRoster(root, ctx, sc, p) {
       /* a right-click (or a long press) on a seat opens the one player menu on that hero (P-10, audit 2026-11-29) */
       markPlayer(li, seatPlayer(people, m, r.selfSeat));
       patchRoleGlyph(li.querySelector('.hw-roleglyph'), m.role, ctx.glyphs);
-      text(li.querySelector('.hw-seat-name'), m.name + (m.seat === r.selfSeat ? ' (you)' : ''));
+      text(li.querySelector('.hw-seat-name'), m.name + (m.seat === r.selfSeat ? ' ' + t('party.you_tag') : ''));
       prop(li.querySelector('.hw-seat-lead'), 'hidden', m.seat !== r.leaderSeat);
       text(li.querySelector('small'), seatFacts(m));
       text(li.querySelector('.hw-seat-state'), seatWhere(m, seatOffline(people, ctx.account && ctx.account.social, m.seat)));

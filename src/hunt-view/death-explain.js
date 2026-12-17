@@ -31,6 +31,7 @@ import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { MONSTERS } from '../data/monsters.js';
+import { joinWords } from '../data/lang.js';
 
 /* the window's one home is src/data/hunt-tuning.js (the Balance Lab reads the same window) */
 export const EXPLAIN_WINDOW_MS = HUNT_TUNING.explainWindowMs;
@@ -98,7 +99,7 @@ function explainFall(events, fall, who, words) {
   const lastHeal = heals.length ? heals[heals.length - 1].atMs : null;
   if (lastHeal === null) parts.push(t('battle.no_heal_in_the_last_s', { explainwindowms: secs(EXPLAIN_WINDOW_MS) }));
   else if (to - lastHeal >= 3000) parts.push(t('battle.no_heal_for_s', { to: secs(to - lastHeal) }));
-  if (dry.length) parts.push(t('battle.ran_out_of', { x: dry.map((d) => spell(d.item)).filter((x, i, a) => a.indexOf(x) === i).join(' and ') }));
+  if (dry.length) parts.push(t('battle.ran_out_of', { x: joinWords(dry.map((d) => spell(d.item)).filter((x, i, a) => a.indexOf(x) === i)) }));
   else if (!ate.length && lastHeal === null) parts.push(t('battle.nothing_eaten_or_drunk'));
 
   const low = [];

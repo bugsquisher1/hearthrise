@@ -72,7 +72,7 @@ const countLine = (q, noun) => (q.perDay === null ? '' : t('town.today_resets_at
 function queueLine(sinks) {
   const m = sinks.mine;
   if (m && m.behind) return t('town.queued_after', { items: (ITEMS[m.behind] && ITEMS[m.behind].n) || t('town.named_fuel') });
-  if (m) return 'Booked: ' + SHOW_FLAMES[m.show].label;
+  if (m) return t('town.booked', { label: SHOW_FLAMES[m.show].label });
   const q = sinks.powder;
   return q.bookedS > 0 ? t('town.the_hearths_powders_are_booked_for', { count: Math.ceil(q.bookedS / 60), bookedS: whole(Math.ceil(q.bookedS / 60)) }) : '';
 }

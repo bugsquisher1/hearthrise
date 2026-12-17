@@ -211,7 +211,7 @@ tradeLedger.patch = function patchTradeLedger(body, ctx, nextLine = null) {
         const p = tradeProgress(r);
         cls(li, 'is-nobar', !p);
         if (p) patchSkillProgress(li, p, 0);
-        else text(li.querySelector('.hw-skill-xp'), whole(r.xp) + ' XP');
+        else text(li.querySelector('.hw-skill-xp'), t('shell.n_xp', { n: whole(r.xp) }));
         const u = nextLine ? nextLine(ctx.character, id, r.level) : tradeUnlockLine(id, r.level);
         const next = li.querySelector('.hw-skill-next');
         text(next.querySelector('.hw-skill-one'), u.one);

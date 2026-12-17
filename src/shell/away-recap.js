@@ -211,7 +211,7 @@ function trainOf(cs, was) {
   return { skill: was.k, from: was.sl, to: sk.level, xp: sk.xp - was.sx };
 }
 /* "Melee 28 to 34, +120,000 Melee XP" (the level only when it rose). */
-const trainWords = (tr) => (tr.to > tr.from ? [t('shell.to', { skill: skillWord(tr.skill), from: tr.from, to: tr.to })] : []).concat(signed(tr.xp, skillWord(tr.skill) + ' XP'));
+const trainWords = (tr) => (tr.to > tr.from ? [t('shell.to', { skill: skillWord(tr.skill), from: tr.from, to: tr.to })] : []).concat(signed(tr.xp, t('shell.skill_xp', { skill: skillWord(tr.skill) })));
 
 /**
  * THE YARD TOOK OVER (see the header): `h`, the session the server says now, is a training session it opened after the stamp's hunt
@@ -300,7 +300,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);
   /* ...and the yard that took over bills the same purse: its fee is in the Gold, or the card says more than the purse moved (C3) */
   const gold = goldOf(was, a, over ? yardPaidOf(cs, h) : 0);
-  if (gold) parts.push(signed(gold.gold, 'gold'));
+  if (gold) parts.push(signed(gold.gold, t('shell.gold_word')));
   const kills = a && a.hero && Number.isFinite(a.hero.kills) && Number.isSafeInteger(was.kills) ? Math.floor(a.hero.kills) - was.kills : null;
   if (kills !== null && kills > 0) parts.push(t('shell.kills', { kills: whole(kills) }));
   const train = over || yard ? trainOf(cs, was) : null;

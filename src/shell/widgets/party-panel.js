@@ -83,7 +83,7 @@ function patchMember(el, m, party, glyphs) {
   prop(lead, 'hidden', m.seat !== party.leaderSeat);
   text(el.querySelector('.hp-state'), seatWords(m, !!party.offline && party.offline(m.seat)));
   /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
-  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === 'Targeted' ? t('party.targeted_why') : null);
+  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === t('widgets.targeted') ? t('party.targeted_why') : null);
   text(el.querySelector('.hp-turn'), m.turn || '');
   cls(el.querySelector('.hp-turn'), 'is-holding', m.holdIn === 'every' || m.holdIn === 'now');
   cls(el, 'is-self', m.seat === party.selfSeat);

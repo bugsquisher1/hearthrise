@@ -22,6 +22,7 @@ import { FIRE_WORDS } from '../data/hearthrise.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { localWhen, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { joinWords } from '../data/lang.js';
 
 const MIN_MS = 60000;
 const DAY_MS = 86400000;
@@ -132,7 +133,7 @@ export function sheetXpLine(cs) {
     if (!x.e.scope.includes('world') && !grounds.length) continue;
     on.push({ name: x.w.name, words: fill(x.w.chip, x) + (grounds.length ? ' ' + t('events.sheet_where', { where: grounds.join(', ') }) : '') });
   }
-  return on.length ? { name: on.map((x) => x.name).join(' and '), words: on.map((x) => x.words).join(', ') } : null;
+  return on.length ? { name: joinWords(on.map((x) => x.name)), words: on.map((x) => x.words).join(', ') } : null;
 }
 
 /**

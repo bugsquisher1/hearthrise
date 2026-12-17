@@ -35,11 +35,13 @@ import { holdAsks } from '../armed-ask.js';
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 
+/* How a hall's tip opens when it names a party (its pack's `bars`, data). */
+const PARTY_TIP = t('hunts.hall_party_tip');
 /** The hall's tip lines, then the party it would take as the server's seats say, each role from that hero's own kit (QA pass 5: a ranger
     read as "a hammer"). Pure; exported for tests. */
 export function tipLines(hall, party) {
   /* the measured four is advice, never a reading of this party: "Party: ..." reads "Recommended: ..." */
-  const out = ((hall && hall.bars) || []).map((x) => (x.startsWith('Party: ') ? t('hunts.hall_recommended', { who: x.slice(7) }) : x));
+  const out = ((hall && hall.bars) || []).map((x) => (x.startsWith(PARTY_TIP) ? t('hunts.hall_recommended', { who: x.slice(PARTY_TIP.length) }) : x));
   const roles = party && party.seats.length > 1 ? party.seats.map((s) => (HUNT_ROLES[s.role] || {}).label).filter(Boolean) : [];
   return roles.length ? out.concat(t('hunts.hall_your_party', { roles: roles.join(', ') })) : out;
 }

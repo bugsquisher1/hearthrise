@@ -279,7 +279,7 @@ export function createHuntScene(o) {
         const mine = ev.by && v !== null && Number.isFinite(ev.by[v]) ? ev.by[v] : ev.amount;
         if (v !== null && Number.isFinite(mine) && read.shown('xp', false)) {
           const p = Number.isFinite(ev.x) && Number.isFinite(ev.y) ? { x: ev.x, y: ev.y } : fixed(v, start);
-          if (p) floats.push({ text: '+' + Math.round(mine) + ' XP', kind: 'xp', x: p.x, y: p.y, dx: 0, dy: BIG_DY, start, life: SCENE_TIMING.floatMs * 1.5, big: true });
+          if (p) floats.push({ text: '+' + t('shell.n_xp', { n: Math.round(mine) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: BIG_DY, start, life: SCENE_TIMING.floatMs * 1.5, big: true });
         }
         break;
       }

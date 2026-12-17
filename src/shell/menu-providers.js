@@ -22,7 +22,7 @@
 import { MONSTERS } from '../data/monsters.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
 import { refusalText } from './intent-words.js';
-import { t as say } from '../render/player-text.js';
+import { t } from '../render/player-text.js';
 import { monsterName } from './widgets/bits.js';
 import { partyMembershipOf, partyPeopleOf, friendRoomOf, bringable } from '../session/party-sections.js';
 import { inviteOwn, afterLeave } from '../session/party-intents.js';
@@ -35,8 +35,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function lookText(id) {
   const m = MONSTERS[id];
   if (!m) return null;
-  const kind = String(m.className || m.family || 'creature').toLowerCase();
-  let s = t('shell.a_tier', { monster: monsterName(id), tier: Number.isInteger(m.tier) ? m.tier : '?', kind, x: m.boss ? ' boss' : '' });
+  const kind = String(m.className || m.family || t('shell.creature')).toLowerCase();
+  let s = t(m.boss ? 'shell.a_tier_boss' : 'shell.a_tier', { monster: monsterName(id), tier: Number.isInteger(m.tier) ? m.tier : '?', kind });
   if (m.weaponWeak && WEAPON_WORDS[m.weaponWeak]) s += ' ' + t('shell.weak_to', { weaponwords: WEAPON_WORDS[m.weaponWeak].toLowerCase() });
   /* Never a weapon resistance: no engine code reads `weaponResist`, so a claim
      here would be false (tests/chat-social.mjs MN-2 holds this). */
@@ -94,7 +94,7 @@ function partyEntries(ctx, cs) {
           for (const p of partyPeopleOf(cs).values()) if (p.id === tg.id && (tg.slot === null || tg.slot === undefined || p.slot === tg.slot)) return false;
           return true;
         }
-        return !!tg.name && tg.name !== 'Adventurer' && typeof cs.inviteByName === 'function';
+        return !!tg.name && tg.name !== t('shell.adventurer') && typeof cs.inviteByName === 'function';
       },
       /* A full party shows the entry off, in words, unless this account has seats that step out for a friend (1238-party-join-with.sql):
          a company of four invites a friend, and makes room in town only. */
@@ -102,27 +102,27 @@ function partyEntries(ctx, cs) {
         const p = partyMembershipOf(cs);
         if (mine(tg) || !p || !p.full) return null;
         const room = friendRoomOf(account, cs);
-        return !room.steppable ? t('shell.party_full') : room.hunting ? say('party.invite_hunting') : null;
+        return !room.steppable ? t('shell.party_full') : room.hunting ? t('party.invite_hunting') : null;
       },
       run: async (tg) => {
         if (mine(tg)) {
           const r = await inviteOwn(account, cs, tg.slot);
-          return r.ok ? { done: r.pending ? say('party.joins_later', { name: tg.name }) : t('shell.joined_the_party', { name: tg.name }) } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
+          return r.ok ? { done: r.pending ? t('party.joins_later', { name: tg.name }) : t('shell.joined_the_party', { name: tg.name }) } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
         }
         /* from a hunt too: ONE intent, the server brings the hero home first when the invite needs it and then invites (party-home.js homeThenInvite) */
         const r = await homeThenInvite(account, cs, tg.id && UUID.test(tg.id) ? { id: tg.id, slot: Number.isInteger(tg.slot) ? tg.slot : null } : { name: tg.name });
         if (!r.ok) return { say: refusalText({ ...r, verb: 'party_invite' }) };
-        if (r.cameHome) return { done: say('party.invite_from_hunt', { name: tg.name }) };
-        if (r.pending) return { done: say('party.invite_coming_home', { name: tg.name }) };
+        if (r.cameHome) return { done: t('party.invite_from_hunt', { name: tg.name }) };
+        if (r.pending) return { done: t('party.invite_coming_home', { name: tg.name }) };
         const room = friendRoomOf(account, cs).names;
-        return { done: room.length ? say(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : t('shell.invite_sent_to', { name: tg.name }) };
+        return { done: room.length ? t(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : t('shell.invite_sent_to', { name: tg.name }) };
       },
     },
     'party-remove': {
       when: (tg) => seatOfTarget(tg) !== null,
       run: async (tg) => {
         const r = await afterLeave(account, cs, () => cs.kickSeat(seatOfTarget(tg)));
-        return r.ok ? { done: say('party.kicked', { name: tg.name }) } : { say: refusalText(r) };
+        return r.ok ? { done: t('party.kicked', { name: tg.name }) } : { say: refusalText(r) };
       },
     },
     'party-leave': {

@@ -16,4 +16,7 @@ export const LINK_TEXT = Object.freeze({
   done_make_room_in_your_bag_for_what: 'Done. Make room in your bag for what Tamsin gives you.',
   done_tamsin_pays_when_you_are_back_in: 'Done. Tamsin pays when you are back in town.',
   done_visit_tamsin_to_be_paid: 'Done. Visit Tamsin to be paid.',
+  an_item: 'an {item}',
+  a_item: 'a {item}',
+  tomorrow: 'tomorrow',
 });

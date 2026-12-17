@@ -45,7 +45,7 @@ export function helpLine(row, touch) {
     first " to " set apart as the key. The list wraps whole; the gap is the separator. Pure. */
 export function keysHtml(row, touch) {
   if (!row || !row.helpKeys || !row.helpKeys.length || touch) return '';
-  const hint = (h) => { const at = h.indexOf(' to '); return at < 0 ? esc(h) : '<kbd>' + esc(h.slice(0, at)) + '</kbd>' + esc(h.slice(at)); };
+  const hint = (h) => { const at = h.indexOf(' ' + t('windows.key_to') + ' '); return at < 0 ? esc(h) : '<kbd>' + esc(h.slice(0, at)) + '</kbd>' + esc(h.slice(at)); };
   return '<ul class="hs-help-keys">' + row.helpKeys.map((id) => '<li>' + hint(t(id)) + '</li>').join('') + '</ul>';
 }
 

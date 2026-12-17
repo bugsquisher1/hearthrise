@@ -93,6 +93,8 @@ export function playerTexts(src) {
     if (devOnly(src, at)) continue;
     const before = src.slice(Math.max(0, at - 60), at);
     if (/\b(import|from|require|querySelector(All)?|getElementById|classList\.\w+|addEventListener|setAttribute\(\s*$|dataset)\s*\(?\s*$/.test(before)) continue;
+    /* the door's own words, said by say('…') (src/data/lang.js): a whole sentence the language pack is held to by its English (tests/lang-pack.mjs) */
+    if (/(?:^|[^\w$.])say\(\s*$/.test(before)) continue;
     if (/\b(case|key|kind|type|id|code|intent|verb|reason|event|action)\s*[:=]=?=?\s*$/.test(before) && !/\s/.test(text)) continue;
     const parts = playerParts(text);
     if (parts.length) { const line = src.slice(0, at).split('\n').length; for (const p of parts) out.push({ text: p, line }); }

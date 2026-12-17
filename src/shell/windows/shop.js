@@ -323,7 +323,7 @@ renderShop.patch = function patchShop(body, ctx) {
   const root = body.querySelector('.hw-shop');
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);
-  text(root.querySelector('.hw-gold'), 'Gold: ' + gold(st.gold));
+  text(root.querySelector('.hw-gold'), t('farm.purse', { gold: gold(st.gold) }));
   text(root.querySelector('.hw-shop-note'), st.shop ? '' : t('town.loading_prices'));
   if (st.sc.tab === 'buy') patchBuy(root, st, ctx);
   else if (st.sc.tab === 'sell') patchSell(root, st, ctx);

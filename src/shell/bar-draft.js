@@ -231,7 +231,7 @@ export function valueName(m, id) {
 const EFFECT_WHO = Object.freeze({ target: 'bar.cond_who_target', ally: 'bar.cond_who_ally' });
 const whoOf = (subject) => (subject === 'self' ? 'I' : t(EFFECT_WHO[subject] || EFFECT_WHO.target));
 /* A yes/no test denied: its " is " read " is not " (every true/false `say` and `tip` holds " is "). */
-const denied = (s) => s.replace(' is ', ' ' + t('bar.cond_is_not') + ' ');
+const denied = (s) => s.replace(' ' + t('bar.cond_is') + ' ', ' ' + t('bar.cond_is_not') + ' ');
 
 /** One condition as a plain sentence, word for word what Configure action's picker reads (Tyler 2026-11-08, "at or above 2
     what?"): "my HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party

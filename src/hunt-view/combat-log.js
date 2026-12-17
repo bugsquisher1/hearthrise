@@ -146,7 +146,7 @@ export function lineOf(ev, n) {
     /* A skill level that unlocks a move (abilities.js unlock) says so: nothing else told a player Turning Cut was ready (lane/d-area-playtest). */
     case 'level': return line('xp', t('battle.reaches', { a, skillName: ev.skill === 'level' ? t('battle.level') + ' ' : t('battle.level_2', { skill: skillName(ev.skill) }) + ' ', level: ev.level, skill: unlockedBy(ev.skill, ev.level) }));
     case 'eat': case 'drink':
-      return line('supply', a + (ev.type === 'eat' ? ' eats ' : ' drinks ') + itemName(ev.item) + (ev.source === 'store' ? t('battle.bought_from_the_store') : ' ' + t('battle.from_the_bag')));
+      return line('supply', t(ev.type === 'eat' ? 'battle.eats' : 'battle.drinks', { who: a, item: itemName(ev.item) }) + (ev.source === 'store' ? t('battle.bought_from_the_store') : ' ' + t('battle.from_the_bag')));
     /* A boss crossed a line (boss-phases.js; a room's boss or a ground's): the bar and the world say so too. */
     case 'boss_phase': {
       const guarded = ev.phase === 'adds' && n.guarded(ev.u);

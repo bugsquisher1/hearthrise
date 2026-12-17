@@ -21,6 +21,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { LANG } from '../../data/lang.js';
 
 /** Asked again while the window stays open, and after a read that did not land (ms of the shell's clock). */
 const REASK_MS = 120000;
@@ -36,7 +37,7 @@ const scratchOf = (cs) => {
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
 function ordinal(n) {
   const tt = n % 100;
-  const sfx = tt >= 11 && tt <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th';
+  const sfx = LANG() !== 'en' ? 'º' : tt >= 11 && tt <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th';
   return whole(n) + sfx;
 }
 
@@ -52,7 +53,7 @@ function freshWords(atMs, nowMs) {
 
 /* The number on a line: "Level 8" with its XP under it, or "Total level 45". */
 const valueOf = (b, r) => (b.reads === 'gold' ? gold(r.score) : b.reads === 'total' ? t('town.total_level', { level: whole(r.level) }) : t('town.level', { level: whole(r.level) }));
-const xpOf = (b, r) => (b.reads === 'total' || b.reads === 'gold' ? '' : whole(r.score) + ' XP');
+const xpOf = (b, r) => (b.reads === 'total' || b.reads === 'gold' ? '' : t('shell.n_xp', { n: whole(r.score) }));
 /* A board of accounts: one row each, shown as its lead hero, whichever hero is on screen. */
 const ofAccounts = (b) => b.reads === 'gold';
 
@@ -100,7 +101,7 @@ function standing(b, roll, slot) {
   const me = (accounts ? roll.mine[0] : roll.mine.find((m) => m.slot === slot)) || null;
   if (!me) return { line: t('town.not_ranked_yet', { join: b.join }), next: '', near: [] };
   const shared = roll.top.concat(me.near).some((r) => r.place === me.place && r.rank !== me.rank);
-  const line = t('town.rank_of', { x: shared ? 'tied ' : '', place: ordinal(me.place), total: whole(roll.total), name: accounts ? t('town.led_by', { name: me.name }) : '' });
+  const line = t('town.rank_of', { x: shared ? t('town.tied') + ' ' : '', place: ordinal(me.place), total: whole(roll.total), name: accounts ? t('town.led_by', { name: me.name }) : '' });
   const up = me.near.filter((r) => r.place < me.place).sort((x, y) => y.rank - x.rank)[0];
   const gap = up ? up.score - me.score : 0;
   const next = !up ? '' : t('town.next_up_ahead', { name: up.name, gold: accounts ? t('town.s_account', { gap: gold(gap) }) : b.reads === 'total'

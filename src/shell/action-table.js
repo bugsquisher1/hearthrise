@@ -27,10 +27,11 @@ import { shortOf } from './item-lore.js';
 import { castOf } from './cast-facts.js';
 import { rowNeed } from './action-facts.js';
 import { t } from '../render/player-text.js';
+import { dec } from '../data/lang.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const secs = (ms) => (ms % 1000 ? (ms / 1000).toFixed(1) : String(ms / 1000));
-const fixed = (n) => (Math.round(n * 100) / 100).toFixed(2);
+const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
+const fixed = (n) => dec((Math.round(n * 100) / 100).toFixed(2));
 
 /** The column headers of a run (the sort column says "cheapest first"). */
 const cols = (...ids) => Object.freeze(ids.map((id) => (Array.isArray(id) ? t(id[0], id[1]) : id ? t(id) : '')));

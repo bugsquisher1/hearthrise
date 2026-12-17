@@ -85,7 +85,7 @@ function lastAsk(sc, id) {
    the same lot sold singly (the panel 2026-11-01: "you get 33 each" on 10 pelts that paid 336). */
 function payWords(rules, qty, ask) {
   const each = netEachOf(rules, ask);
-  if (qty === 1) return 'Net: ' + whole(each);
+  if (qty === 1) return t('market.net', { net: whole(each) });
   const lot = netLotOf(rules, qty, ask);
   return t('market.net_for_all', { lot: whole(lot), qty: whole(qty), whole: lot === each * qty ? '' : t('market.each_if_sold_singly', { each: whole(each) }) });
 }
@@ -149,7 +149,7 @@ function patchSheet(pane, v, have, source) {
   const locked = (bagRulesOf(cs) || { locked: new Set() }).locked.has(id);
   const why = s && !s.listable ? notListableWords(s.why)
     : locked ? t('market.item_locked')
-    : !qty ? t('market.set_a_quantity') : qty > have.qty ? 'Max: ' + whole(have.qty)
+    : !qty ? t('market.set_a_quantity') : qty > have.qty ? t('market.max', { n: whole(have.qty) })
     : !ask ? t('market.set_a_price')
     : s && s.floor !== null && ask < s.floor ? t('market.minimum_price_each', { floor: whole(s.floor), whole: rules ? t('market.ask_to_match_the_shop', { rules: whole(evenAskOf(rules, s.floor)) }) : '' })
     : s && s.ceiling !== null && ask > s.ceiling ? t('market.maximum_price_each', { ceiling: whole(s.ceiling) })

@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tallyTask } from '../data/tally-tasks.js';
 import { t } from '../data/player-text.js';
+import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -90,7 +91,7 @@ export function countsWords(task, where) {
 export function pickWords(pick, nameOf) {
   if (!pick || !pick.item) return '';
   const n = nameOf(pick.item);
-  if (pick.kind === 'piece' || pick.pick === 'piece') return /s$/i.test(n) ? n : (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n;
+  if (pick.kind === 'piece' || pick.pick === 'piece') return /s$/i.test(n) ? n : t(/^[aeiou]/i.test(n) ? 'link.an_item' : 'link.a_item', { item: n });
   return pick.qty + ' ' + nameOf(pick.item, pick.qty);
 }
 
@@ -100,7 +101,7 @@ export function resetWords(dayEndsAt, nowMs) {
   const end = dayEndsAt ? Date.parse(dayEndsAt) : NaN;
   if (!Number.isFinite(end) || !Number.isFinite(nowMs) || end <= nowMs) return '';
   const left = end - nowMs;
-  return left >= HOUR_MS ? Math.ceil(left / HOUR_MS) + ' h' : Math.max(1, Math.ceil(left / 60000)) + ' m';
+  return left >= HOUR_MS ? Math.ceil(left / HOUR_MS) + ' h' : say('{m} m', { m: Math.max(1, Math.ceil(left / 60000)) });
 }
 
 /**
@@ -114,7 +115,7 @@ export function waitWords(tt, h, hunting, nowMs) {
   if (!h || !h.done) return '';
   if (tt.paidToday >= tt.perDay) {
     const left = resetWords(tt.dayEndsAt, nowMs);
-    return t('link.done_tamsin_pays_for_tasks_a_day_so', { perDay: tt.perDay, left: left ? t('link.after_the_reset_in', { left }) : 'tomorrow' });
+    return t('link.done_tamsin_pays_for_tasks_a_day_so', { perDay: tt.perDay, left: left ? t('link.after_the_reset_in', { left }) : t('link.tomorrow') });
   }
   if (h.wait === 'bag_full') return t('link.done_make_room_in_your_bag_for_what');
   return hunting ? t('link.done_tamsin_pays_when_you_are_back_in') : t('link.done_visit_tamsin_to_be_paid');

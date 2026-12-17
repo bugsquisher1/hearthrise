@@ -42,7 +42,7 @@ const SKELETON = '<section class="gm-part"><h3 class="hs-sub">' + t('panes.whos_
   + '<p class="gm-said" role="status" aria-live="polite"></p>';
 
 const where = (h) => {
-  if (h.hunt) { const g = huntFor(h.hunt); return (g && g.name ? g.name : h.hunt) + (h.leaving ? ' (leaving)' : ''); }
+  if (h.hunt) { const g = huntFor(h.hunt); return (g && g.name ? g.name : h.hunt) + (h.leaving ? ' ' + t('panes.leaving_tag') : ''); }
   if (h.job) return (h.job === 'gather' ? t('panes.gathering') + ' ' : t('panes.crafting') + ' ') + String(h.job_id || '').replace(/_/g, ' ');
   return h.online ? t('panes.in_town') : t('panes.offline');
 };
@@ -56,10 +56,10 @@ function factsOf(h) {
 function moreOf(h) {
   const out = [];
   if (h.hunt) out.push(t('panes.on_this_hunt_s_behind_the_server_seat', { lags: LINE(h.hunt.lag_s), seat: LINE(h.hunt.seat) }));
-  if (h.party) out.push('Party: ' + h.party.map((m) => m.name).join(', '));
+  if (h.party) out.push(t('panes.party_of', { names: h.party.map((m) => m.name).join(', ') }));
   for (const s of h.hunts || []) out.push(t('panes.hunted_ended', { name: huntFor(s.id) ? huntFor(s.id).name : s.id, endreason: LINE(s.end_reason) }));
   for (const r of h.refusals || []) out.push(t('panes.refused_today_x', { intent: r.intent, code: r.code, n: r.n }));
-  for (const l of h.ledger || []) out.push('Ledger: ' + l.kind + ' ' + LINE(l.intent) + (l.gold ? ' ' + t('panes.gold_2', { gold: l.gold }) : '') + (l.item ? ' ' + l.item + ' x' + LINE(l.qty) : ''));
+  for (const l of h.ledger || []) out.push(t('panes.ledger') + ': ' + l.kind + ' ' + LINE(l.intent) + (l.gold ? ' ' + t('panes.gold_2', { gold: l.gold }) : '') + (l.item ? ' ' + l.item + ' x' + LINE(l.qty) : ''));
   return out;
 }
 

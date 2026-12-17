@@ -47,4 +47,6 @@ export const BATTLE_TEXT = Object.freeze({
   level_3: 'Level {lv}',
   min: '{math} min',
   hunt: 'Hunt',
+  eats: '{who} eats {item}',
+  drinks: '{who} drinks {item}',
 });

@@ -323,6 +323,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
   }),
+  /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
+  inspect: Object.freeze({ no_character: 'That hero is gone' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports, try again in a minute' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */

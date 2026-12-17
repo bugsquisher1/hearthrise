@@ -74,7 +74,7 @@ renderInspect.patch = function patchInspect(body, ctx) {
   const gear = ready ? v.gear.slice().sort((a, b) => placeOf(a) - placeOf(b)) : [];
   prop(body.querySelector('.hi-worn'), 'hidden', !gear.length);
   rows(body.querySelector('.hi-gear'), gear, { key: (g) => JSON.stringify(g), build: (g) => element(ctx.doc, gearHtml(ctx, g)), patch: () => {} });
-  const msg = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error) : !gear.length ? t('heroes.inspect_bare') : '';
+  const msg = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : !gear.length ? t('heroes.inspect_bare') : '';
   text(body.querySelector('.hi-msg'), msg);
   cls(body.querySelector('.hi-msg'), 'is-on', !!msg);
   const act = body.querySelector('.hi-act');

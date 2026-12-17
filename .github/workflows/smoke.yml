@@ -6044,6 +6044,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/coach-needs.mjs
+      # tests/credits.mjs
+      - name: Every shipped icon, font and library is credited (Credits page)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/credits.mjs
+          node tools/mutant-gate.mjs node tests/credits.mjs --selftest
       # tests/door-aware-waits.mjs
       - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
         if: ${{ !cancelled() }}

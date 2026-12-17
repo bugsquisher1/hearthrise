@@ -128,6 +128,7 @@ export const PUBLISH = Object.freeze([
   'assets/audio/sfx/*.mp3',                                  // the sound effects (src/data/sounds.js), fetched on the first gesture
   'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',         // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
   'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md',    // read by the sign-in screens
+  'legal/THIRD_PARTY_NOTICES.txt',                           // the bundled libraries' licences, linked from Credits (src/data/credits.js)
 ]);
 
 /* NAMED BY THE CODE, LEFT OUT ON PURPOSE: the painted item and monster sets (590 files, 22 MB). Their folders are

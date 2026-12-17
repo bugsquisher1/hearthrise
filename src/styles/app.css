@@ -575,3 +575,16 @@
   .new-version-reload { min-height: 28px; font-size: var(--t-micro); }
   .new-version-later { font-size: var(--t-micro); }
 }
+
+/* CREDITS (src/render/credits.js): one page in the sign-in reader (.auth-doc-body) and in its window. A plain list, name and note
+   on one line, no boxes (ART_DIRECTION §9: a border only where a box means something). */
+.credits { font-size: var(--t-small); line-height: 1.5; color: var(--ink); }
+.credits h2 { margin: 1em 0 .35em; font-family: var(--f-display); font-size: var(--t-body); font-weight: 700; letter-spacing: .06em; color: var(--gold-2); }
+.credits h2:first-child { margin-top: 0; }
+.credits p { margin: 0 0 .6em; }
+.credits a { color: var(--gold-2); }
+.credits-list { margin: 0 0 .6em; padding: 0; list-style: none; }
+.credits-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 3px 0; }
+.credits-name { font-weight: 700; color: var(--ink); }
+.credits-note { font-size: var(--t-micro); color: var(--ink-2); }
+.hs-win .credits { padding: 4px 2px; }

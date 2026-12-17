@@ -94,7 +94,13 @@ export const SDK_STUB = `(function () {
     }
     return {
       auth: {
-        getSession: function () { return Promise.resolve({ data: { session: read() } }); },
+        /* window.__authDown: the auth server out of reach (supabase-js keeps the stored login, answers a retryable error);
+           window.__authRefuse: it refuses the stored login (supabase-js forgets it) */
+        getSession: function () {
+          if (window.__authDown) return Promise.resolve({ data: { session: null }, error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' } });
+          if (window.__authRefuse) { st.removeItem(sk); return Promise.resolve({ data: { session: null }, error: { name: 'AuthApiError', status: 400, message: 'Invalid Refresh Token' } }); }
+          return Promise.resolve({ data: { session: read() } });
+        },
         signInWithPassword: function (c) {
           var s = { access_token: 'jwt-' + c.email, user: { id: UID, email: c.email } };
           st.setItem(sk, JSON.stringify(s)); localStorage.setItem('sb-stub-auth-token', '1'); fire('SIGNED_IN', s);

@@ -108,6 +108,9 @@
 //        every call answers 401 and the refresh is refused -> the sign-in screen with
 //        "You were signed out. Sign in again.", no session copy left, and the dead
 //        session sends no more than a handful of calls
+//   B-25 A LOGIN THE AUTH SERVER CANNOT RENEW IS NOT A SIGN-OUT (audit 2026-12-17 client #1): an expired stored login with the auth
+//        server out of reach shows Reconnecting and never the sign-in form; the network back, it goes on to the characters with no
+//        password; a login the auth server refuses lands on sign-in with "You were signed out. Sign in again."
 // ════════════════════════════════════════════════════════════════════════
 // mutant-rule-functions: checks
 // mutant-runner-functions: main sweep bounded selftest
@@ -1541,6 +1544,38 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (o.dead > 3) fails.push('B-10 the dead session sent ' + o.dead + ' calls: ' + JSON.stringify(o.deadNames || []));
       const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k === 'hr-auth' || k === 'hr-tab-id'));
       if (out && left.length) fails.push('B-10 session copies left after the session ended: ' + left.join(', '));
+      await ctx.close();
+    }
+
+    { // B-25 a kept login the auth server cannot renew shows Reconnecting, never the form, and goes on by itself; a refused one signs in
+      const { ctx, page } = await fresh({});
+      /* the stored login whole and expired (supabase-js must renew it), the auth server down from the page's first script */
+      await ctx.addInitScript(() => {
+        if (sessionStorage.getItem('qa-auth') === 'down') window.__authDown = true;
+        if (sessionStorage.getItem('qa-auth') === 'refuse') window.__authRefuse = true;
+      });
+      await page.goto(base + '/play.html', { waitUntil: 'load' });
+      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+      const keep = (how, uid) => {
+        localStorage.setItem('hr-auth', JSON.stringify({ access_token: 'jwt-old', refresh_token: 'r-old', expires_at: Math.floor(Date.now() / 1000) - 60,
+          user: { id: uid, email: 'qa@example.test' } }));
+        sessionStorage.setItem('qa-auth', how);
+      };
+      await page.evaluate(keep, 'down', UID);
+      await page.reload({ waitUntil: 'load' });
+      const held = await wait(page, () => document.querySelector('[data-reconnecting]'));
+      if (!held) fails.push('B-25 an expired login with the auth server down did not show Reconnecting: ' + (await page.evaluate(() => document.body.innerText.slice(0, 160))));
+      if (await page.evaluate(() => !!document.querySelector('form[data-auth]'))) fails.push('B-25 the sign-in form was drawn over a login that was kept');
+      /* the network back: the browser says so and the auth server answers with the login */
+      await page.evaluate(() => { window.__authDown = false; sessionStorage.removeItem('qa-auth'); window.dispatchEvent(new Event('online')); });
+      if (held && !(await wait(page, () => document.querySelector('[data-app="play"]') && !document.querySelector('[data-reconnecting]'))))
+        fails.push('B-25 the network came back and the page did not go on to the characters with no password');
+      await page.evaluate(keep, 'down', UID);
+      await page.reload({ waitUntil: 'load' });
+      await wait(page, () => document.querySelector('[data-reconnecting]'));
+      await page.evaluate(() => { window.__authDown = false; window.__authRefuse = true; sessionStorage.setItem('qa-auth', 'refuse'); window.dispatchEvent(new Event('online')); });
+      if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]') && /You were signed out\. Sign in again\./.test(document.body.innerText))))
+        fails.push('B-25 a login the auth server refused did not land on sign-in with its line');
       await ctx.close();
     }
 

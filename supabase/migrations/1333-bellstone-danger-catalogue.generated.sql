@@ -122,7 +122,7 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
   ('ash_gardens', 80, 35, 1062, 3882),
-  ('bellstone_cut', 150, 110, 1062, 18384),
+  ('bellstone_cut', 150, 110, 1062, 11732),
   ('coppercap_warrens', 80, 25, 1062, 7006),
   ('hasks_ford', 590, 555, 1426, 8770),
   ('krells_hold', 40, 0, 1062, 8264),

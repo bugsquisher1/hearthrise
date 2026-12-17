@@ -40,8 +40,8 @@ export function sellPiecesHtml() {
     + '<div class="hw-mk-field"><label for="hw-mk-pask">' + esc(t('shop.piece_price')) + '</label><span class="hw-mk-chips"><input id="hw-mk-pask" type="number" min="1" step="1" class="hh-num" data-hs-act="mp-ask">'
     + '<button type="button" class="hh-seg" data-hs-act="mp-chip" data-chip="match" hidden></button><button type="button" class="hh-seg" data-hs-act="mp-chip" data-chip="last" hidden></button></span></div>'
     + '</div></div>'
-    + '<div class="hw-mk-foot hw-mk-pfoot"><p class="hw-mk-terms"></p><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>'
-    + '<div class="hw-mk-do"><button type="button" class="hw-primary is-on" data-hs-act="mp-list"></button>'
+    + '<div class="hw-mk-foot hw-mk-pfoot"><p class="hw-mk-terms"></p>'
+    + '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><button type="button" class="hw-primary is-on" data-hs-act="mp-list"></button>'
     + '<button type="button" class="hh-tool hw-mk-forget" data-hs-act="mp-forget" hidden>' + esc(t('controls.cancel')) + '</button></div></div>'
     + '</section></div>';
 }

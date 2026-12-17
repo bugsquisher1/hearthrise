@@ -65,6 +65,7 @@
 .hw-mk-goes { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hw-mk-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .hw-mk-do .hw-primary { margin-left: auto; }
+.hw-mk-foot .hw-mk-do > p { flex: 1 1 100%; margin: 0; }
 .hw-mk-forget[hidden] { display: none; }
 .hw-mk-after, .hw-mk-warn { margin: 4px 0 0; font-size: var(--t-micro); }
 .hw-mk-after:empty, .hw-mk-warn:empty { display: none; }
@@ -164,6 +165,10 @@
   .hw-mk-foot > :empty { display: none; }
   .hw-mk-do { position: sticky; bottom: 0; z-index: 1; flex-wrap: nowrap; margin: 6px 0 0; padding: 6px 12px; background: var(--fill-1); border-top: 2px solid var(--steel-rule); }
   .hw-mk-do .hw-primary { flex: none; }
+  /* what is wrong with the price, beside List while it fits (else over it); the reason List is off outranks the warning */
+  .hw-mk-foot .hw-mk-do { flex-wrap: wrap; }
+  .hw-mk-foot .hw-mk-do > p { flex: 1 1 110px; }
+  .hw-mk-foot .hw-mk-do > :empty, .hw-mk-do > .hw-mk-warn:has(+ .hw-mk-why:not(:empty)) { display: none; }
   .hw-mk-goes { flex: 1 1 0; min-width: 0; }
   .hw-mk-goes > span { display: none; }
   .hw-mk-goes .hh-select { width: 100%; min-width: 0; }

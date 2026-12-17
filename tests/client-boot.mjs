@@ -391,6 +391,23 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         if (!hits) fails.push('B-19 [' + tag + '] CONTROL: the route never answered');
         await s.ctx.close();
       }
+      /* A stylesheet, lost twice (QA 2026-12-17: one lost windows.css and every window stood unstyled until a reload by hand): asked for again in
+         its own place, the page never reloaded. */
+      {
+        const s = await fresh();
+        const docs = docsOf(s.page);
+        let hits = 0;
+        await s.page.route(FAILS('src/styles/windows.css'), (r) => (++hits === 1 ? answer503(r) : hits === 2 ? r.abort('connectionreset') : r.fallback()));
+        await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
+        const order = () => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => { let n = 0; try { n = l.sheet.cssRules.length; } catch (e) { /* not landed */ } return (n ? '' : '!') + l.href.replace(/^.*\/|\?.*$/g, ''); });
+        const back = await until(s.page, () => Array.from(document.querySelectorAll('link[href*="styles/windows.css"]')).some((l) => { try { return l.sheet.cssRules.length > 0; } catch (e) { return false; } }));
+        const got = (await s.page.evaluate(order)).join(' ');
+        if (!back) fails.push('B-19 [a stylesheet] a lost windows.css never comes back: ' + got);
+        else if (!/hunt\.css windows\.css tower\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
+        if (docs.n !== 1) fails.push('B-19 [a stylesheet] the page reloaded under the player (' + docs.n + ' document loads)');
+        if (hits < 2) fails.push('B-19 [a stylesheet] CONTROL: the route answered ' + hits + ' time(s)');
+        await s.ctx.close();
+      }
       /* A preload nothing has imported yet, failing with the shell up (the entry held, so the link's own error is the only word of it):
          one of the sign-in screen's, the only preloads the page itself names (the game's are boot.js's to ask for). */
       {
@@ -1673,6 +1690,8 @@ const MUTANTS = [
   ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES } from './game-modules.js",
     "import './game-half.js';\nimport { GAME_MODULES } from './game-modules.js"],
   ['the World\'s module gets no second go (B-19)', 'src/app/world-pane.js', "reloading = typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad();", 'void win;'],
+  ['a lost stylesheet is never asked for again (B-19)', 'src/platform/load-shell.js', ' && bare(sheets[s])) askAgain(sheets[s], 0);', ' && bare(sheets[s])) continue;'],
+  ['a stylesheet lost twice stays lost (B-19)', 'src/platform/load-shell.js', "function () { askAgain(next, turn + 1); }", 'function () {}'],
   ['a script that fails before the store is up is lost (B-19)', 'src/platform/load-shell.js', "if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();", 'failedNow();'],
   ['the page paints no loading shell', 'play.html', '<p class="boot-shell-line">Loading Hearthrise…</p>', ''],
   ['a made hero\'s press asks the server again', 'src/app/hero-create.js', "    if (made) { enter(); return; }\n", ''],

@@ -2,7 +2,7 @@
 export const BAR = {
   col_gold: 'Ouro',
   verb_eat: 'Comer',
-  first_target_none: 'Nenhuma',
+  first_target_none: 'Nenhum',
   tab_spells: 'Feitiços',
   tab_food: 'Comida e bebida',
   tab_ammo: 'Munição',

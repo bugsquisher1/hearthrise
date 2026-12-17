@@ -55,7 +55,7 @@ export const BAG = {
   unequips_hands: 'Tira {item} (duas mãos) · Pressione Certeza? para equipar',
   bundle_busy: 'Abrindo o pacote…',
   bundle_used: 'Traje liberado: {outfit}',
-  store_search: 'Buscar itens',
+  store_search: 'Buscar',
   store_in_storage: 'No Depósito',
   store_in_bag: 'Na bolsa',
   store_bag_of: '{n} de {cap} pilhas',

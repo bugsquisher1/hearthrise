@@ -1,10 +1,10 @@
 // src/data/text/pt-BR/glow.js — src/data/text/glow.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const GLOW = {
   showing: 'Salvando…',
-  none: 'Nenhuma',
+  none: 'Nenhum',
   head: 'Brilho da Arma',
   lead: 'Só aparência · Aparece em qualquer arma',
-  owned: 'Comprado',
+  owned: 'Adquirido',
   worn: 'Equipado',
   next: 'Próximo · {name} · {price}',
   all: 'Você já tem todos os brilhos de ouro',

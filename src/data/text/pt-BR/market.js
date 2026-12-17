@@ -2,7 +2,7 @@
 export const MARKET = {
   hero: 'Herói',
   this_hero: 'Este herói',
-  search_items: 'Buscar itens',
+  search_items: 'Buscar',
   storage_empty: 'Depósito vazio',
   bag_empty: 'Bolsa vazia',
   name: 'Nome',

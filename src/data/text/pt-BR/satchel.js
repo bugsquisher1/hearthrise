@@ -4,7 +4,7 @@ export const SATCHEL = {
   loot_plan: 'Plano de espólios',
   locking: 'Trancando…',
   unlocking: 'Destrancando…',
-  search_items: 'Buscar itens',
+  search_items: 'Buscar',
   no_matches: 'Nada encontrado',
   bag_empty: 'Bolsa vazia',
   ammo: 'Munição',

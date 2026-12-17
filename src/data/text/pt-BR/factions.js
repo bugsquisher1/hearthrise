@@ -1,8 +1,8 @@
 // src/data/text/pt-BR/factions.js — src/data/text/factions.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const FACTIONS = {
   days: { one: '{count} dia', other: '{count} dias' },
-  addon_none: 'Nenhuma',
-  addon_flamebearer_light: 'Leve',
+  addon_none: 'Nenhum',
+  addon_flamebearer_light: 'Luz',
   close: 'Fechar',
   not_now: 'Agora não',
   press_back: 'Voltar',

@@ -36,7 +36,7 @@ export const SHELL = {
   kills: '{kills} abates',
   all: 'Tudo',
   drinks: 'Bebidas',
-  ammo_runes: 'Munição e runas',
+  ammo_runes: 'Munição',
   materials: 'Materiais',
   valuables: 'Valiosos',
   other: 'Outros',

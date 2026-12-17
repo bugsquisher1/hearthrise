@@ -4,7 +4,7 @@ export const SLOTS = {
   title: 'Personagens',
   signed_in: 'Conta: {email}.',
   unnamed: 'Herói sem nome',
-  empty: 'Espaço vazio',
+  empty: 'Vazio',
   name_hero: 'Dar nome ao herói',
   create_hero: 'Criar herói',
   loading: 'Carregando personagens…',

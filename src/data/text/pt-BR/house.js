@@ -4,7 +4,7 @@ export const HOUSE = {
   works_rule_on: 'Ligado',
   works_rule_off: 'Desligado',
   works_rule: 'Guardar para a próxima obra',
-  deed_yours: 'Comprado',
+  deed_yours: 'Comprada',
   works_next: 'Próximo · {name} · {price}',
   pay: 'Pagar {price}',
   buying: 'Comprando…',

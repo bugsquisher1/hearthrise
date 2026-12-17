@@ -179,7 +179,7 @@ const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !
 
 /* One part of a supply line: "20 Cooked Shrimp", "40 Cooked Shrimp in Storage", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp per 2 casts)". */
 function partWords(p) {
-  const name = p.own ? p.own.name || itemName(p.own.id) : '';
+  const name = p.own ? p.own.name || itemNameFor(p.own.id, p.own.n > 0 ? p.own.n : 1) : '';
   /* a rune a new hero never had is not "left": "no Fire runes of yours". With the store behind it the empty stock says
      nothing ("no Fire runes of yours, then Plain Fire Rune..." read like a robot, first-hour play 2026-10-31). */
   /* none carried but some in the account's Storage (a job's goods land there: QA pass 7): said where it is, and Before you go offers Take */

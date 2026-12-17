@@ -16,7 +16,7 @@ export const TALLY = {
   say_done_town: 'Já foram todos os {count}. Deixe eu buscar seu pagamento.',
   say_done_bag: 'Já foram todos os {count}, mas sua bolsa está cheia. Abra espaço e eu pago você.',
   say_paid: 'Aqui está, {gold} de ouro e {pick}. Quer mais uma?',
-  say_capped: 'Já foram {n} hoje, e eu só pago {n}. Traga {label} amanhã.',
+  say_capped: 'Já foram {n} hoje, e eu só pago {n}. Amanhã você recebe esta: {label}.',
   say_capped_none: 'Já foram {n} hoje, e eu só pago {n}. Volte amanhã.',
   say_released: 'Você já passou do nível de {ground}, então tirei {task} da sua contagem. Escolha uma que sirva para você agora.',
   count_1: 'uma',

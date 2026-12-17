@@ -42,16 +42,14 @@ const MANIFESTS = new Map();   // absolute URL -> Promise<object>: one read per 
 let manifestTries = 0;         // every retry's URL is new to the page's module map
 
 const MANIFESTS_FAILED = new Set();   // URLs whose first import failed: never asked under that URL again
-let importJson = null;
-/** Tests only: how a manifest's JSON module is imported. */
-export function setManifestImport(fn) { importJson = fn; }
-/** One set's manifest, read once per page; a failure is asked again MANIFEST_TRIES times, then dropped. @param {{doc: Document, version: string}} o */
+/** One set's manifest, read once per page; a failure is asked again MANIFEST_TRIES times, then dropped.
+ *  @param {{doc: Document, version: string, importJson?: (url: string) => Promise<{default: object}>}} o   importJson: a test's stand-in for import() */
 export function loadAtlasManifest(o, set) {
   const url = urlOf(o, atlasPaths(set).manifest);
   let p = MANIFESTS.get(url);
   if (p) return p;
   const win = o.doc.defaultView;
-  const ask = (again) => (importJson || ((u) => import(u, { with: { type: 'json' } })))(again ? url + '&try=' + (++manifestTries) : url);
+  const ask = (again) => (o.importJson || ((u) => import(u, { with: { type: 'json' } })))(again ? url + '&try=' + (++manifestTries) : url);
   const get = (n, again) => ask(again).then((mod) => mod.default)
     .catch((e) => (n < MANIFEST_TRIES && win ? new Promise((k) => win.setTimeout(k, MANIFEST_WAIT_MS * n)).then(() => get(n + 1, true)) : Promise.reject(e)));
   p = get(1, MANIFESTS_FAILED.has(url));

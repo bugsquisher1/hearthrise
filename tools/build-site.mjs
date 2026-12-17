@@ -116,6 +116,8 @@ export const PUBLISH = Object.freeze([
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-mark.png',                        // the tab icon
   'assets/brand/og-image.png',                               // the link preview
+  'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
+  'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)
   'assets/world/atlas-*.png', 'assets/world/atlas-*.json',   // the world atlases and their manifests
@@ -128,6 +130,7 @@ export const PUBLISH = Object.freeze([
   'assets/audio/sfx/*.mp3',                                  // the sound effects (src/data/sounds.js), fetched on the first gesture
   'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',         // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
   'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md',    // read by the sign-in screens
+  'legal/THIRD_PARTY_NOTICES.txt',                           // the bundled libraries' licences, linked from Credits (src/data/credits.js)
 ]);
 
 /* NAMED BY THE CODE, LEFT OUT ON PURPOSE: the painted item and monster sets (590 files, 22 MB). Their folders are

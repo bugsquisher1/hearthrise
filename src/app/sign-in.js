@@ -38,7 +38,7 @@ const legalLink = (which) => '<button type="button" class="auth-link" data-auth-
    says what pressing the button means; the sign-in just offers the pages, for everyone who joined before it did. */
 const LEGAL_LINE = Object.freeze({
   create: '<p class="auth-legal">Creating an account means agreeing to the ' + legalLink('terms') + ' and the ' + legalLink('privacy') + '.</p>',
-  'sign-in': '<p class="auth-legal is-links">' + legalLink('privacy') + legalLink('terms') + '</p>',
+  'sign-in': '<p class="auth-legal is-links">' + legalLink('privacy') + legalLink('terms') + legalLink('credits') + '</p>',
 });
 
 const SCREENS = Object.freeze({

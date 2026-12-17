@@ -13,6 +13,14 @@
 // its sprites draw as stubs — so a slow or broken asset never blanks the pane.
 // The one exception is the town's own sets, asked for once an account is known
 // (src/world/prewarm.js), so the first Play after a release does not wait for them.
+//
+// A FAILURE IS NOT FOR THE PAGE'S LIFE (audit 2026-12-17 client #2). A failed import() stays failed in the page's module map for its
+// URL (src/utils/late-import.js), so a manifest asked again is asked under a new one (`&try=N`: a JSON module has no imports of its
+// own, so a new URL is all it needs). Each is asked MANIFEST_TRIES times (backed off), and one that still fails is forgotten, so the
+// next ask (a pane mounted again) asks again. A scene's sheet that failed
+// is forgotten the same way: asked again after each of SHEET_RETRY_MS, and at once by retry() (src/world/world-boot.js calls it when
+// the network comes back); one that lands late says so (`landed`), and the pane paints it over its stubs. A real 404 is asked
+// SHEET_RETRY_MS.length more times, each LOAD_TRIES requests (src/render/images.js), then only by retry(): never a loop.
 // ════════════════════════════════════════════════════════════════════════
 import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
 import { atlasPaths, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
@@ -26,9 +34,29 @@ import { heldImage } from '../render/images.js';
    document: both are made absolute from the document so assets/ is the site's. */
 const urlOf = (o, path) => new URL(path + '?v=' + o.version, o.doc.baseURI).href;
 
-/** One set's manifest (a JSON module: fetched once per page). @param {{doc: Document, version: string}} o */
+export const MANIFEST_TRIES = 3;
+const MANIFEST_WAIT_MS = 1000;
+/** A scene sheet that failed is asked again after each of these (ms), then only by retry(). */
+export const SHEET_RETRY_MS = Object.freeze([5000, 20000, 60000]);
+const MANIFESTS = new Map();   // absolute URL -> Promise<object>: one read per page, a failed one dropped
+let manifestTries = 0;         // every retry's URL is new to the page's module map
+
+const MANIFESTS_FAILED = new Set();   // URLs whose first import failed: never asked under that URL again
+/** One set's manifest, read once per page; a failure is asked again MANIFEST_TRIES times, then dropped.
+ *  @param {{doc: Document, version: string, importJson?: (url: string) => Promise<{default: object}>}} o   importJson: a test's stand-in for import() */
 export function loadAtlasManifest(o, set) {
-  return import(urlOf(o, atlasPaths(set).manifest), { with: { type: 'json' } }).then((mod) => mod.default);
+  const url = urlOf(o, atlasPaths(set).manifest);
+  let p = MANIFESTS.get(url);
+  if (p) return p;
+  const win = o.doc.defaultView;
+  const ask = (again) => (o.importJson || ((u) => import(u, { with: { type: 'json' } })))(again ? url + '&try=' + (++manifestTries) : url);
+  const get = (n, again) => ask(again).then((mod) => mod.default)
+    .catch((e) => (n < MANIFEST_TRIES && win ? new Promise((k) => win.setTimeout(k, MANIFEST_WAIT_MS * n)).then(() => get(n + 1, true)) : Promise.reject(e)));
+  p = get(1, MANIFESTS_FAILED.has(url));
+  p.catch(() => MANIFESTS_FAILED.add(url));
+  p.catch(() => { if (MANIFESTS.get(url) === p) MANIFESTS.delete(url); });
+  MANIFESTS.set(url, p);
+  return p;
 }
 
 /** One sheet's image URL, keyed by the pixel hash its set's manifest names (art-budget.js sheetQuery), so a sheet is never read
@@ -72,17 +100,32 @@ export async function loadManifests(o) {
 /**
  * THE IMAGES ONE PANE DRAWS FROM, loaded set by set as its scenes need them.
  *   images        { set: image }: the object the backend reads; a set appears once decoded
- *   ready(sets)   every set has settled: loaded, or failed (a failed set draws stubs, as before)
- *   ensure(sets)  Promise<boolean>: resolves once ready(sets); true when every set loaded
- * @param {{doc: Document, version: string}} o
+ *   ready(sets)   every set has settled: loaded, or failed (a failed set draws stubs until it lands)
+ *   ensure(sets)  Promise<boolean>: resolves once ready(sets); true when every set loaded. A failed set is asked again.
+ *   retry()       ask every failed set again now (the network is back), its backoff started over
+ *   stop()        the pane is gone: nothing more is asked
+ * @param {{doc: Document, version: string, landed?: (set: string) => void}} o   landed: a set that had failed has arrived
  */
 export function createSceneImages(o) {
-  const images = {}, settled = new Set(), loading = new Map();
+  const images = {}, settled = new Set(), loading = new Map(), failed = new Map();   // failed: set -> retries spent
+  const win = o.doc.defaultView;
+  let gone = false;
   function load(set) {
     if (!loading.has(set)) {
-      loading.set(set, loadAtlasImage(o, set).then((img) => { images[set] = img; return true; },
-        (e) => { console.warn('[world] atlas "' + set + '" did not load; its sprites draw as stubs', e && e.message); return false; })
-        .then((ok) => { settled.add(set); return ok; }));
+      const p = loadAtlasImage(o, set).then((img) => {
+        images[set] = img;
+        const late = failed.delete(set);
+        if (late && !gone && o.landed) o.landed(set);
+        return true;
+      }, (e) => {
+        console.warn('[world] atlas "' + set + '" did not load; its sprites draw as stubs', e && e.message);
+        const spent = failed.get(set) || 0;
+        failed.set(set, spent + 1);
+        if (loading.get(set) === p) loading.delete(set);   // forgotten: the next ask asks again
+        if (win && spent < SHEET_RETRY_MS.length) win.setTimeout(() => { if (!gone && failed.has(set) && !loading.has(set)) load(set); }, SHEET_RETRY_MS[spent]);
+        return false;
+      }).then((ok) => { settled.add(set); return ok; });
+      loading.set(set, p);
     }
     return loading.get(set);
   }
@@ -90,6 +133,8 @@ export function createSceneImages(o) {
     images,
     ready: (sets) => sets.every((s) => settled.has(s)),
     ensure: (sets) => Promise.all(sets.map(load)).then((r) => r.every(Boolean)),
+    retry() { if (gone) return; for (const set of Array.from(failed.keys())) { failed.set(set, 0); if (!loading.has(set)) load(set); } },
+    stop() { gone = true; },
   };
 }
 

@@ -16,11 +16,15 @@
 // A LOAD THAT STALLS (neither loaded nor failed by LOAD_WAIT_MS: a request stuck on a bad line) is let go and asked
 // again, LOAD_TRIES in all, then fails like any failed load (report #81: a sheet that never came held the town's view;
 // src/world/view-sheets.js stops waiting on it long before this gives up).
+// A LOAD THAT FAILS (a dropped line, a 5xx) is asked again too, after ERROR_WAIT_MS, then ERROR_WAIT_MS times the try (audit
+// 2026-12-17 client #2: one failed request left the World's boxes until a reload). A real 404 fails the same LOAD_TRIES times and
+// stops: never a loop. What asks again later (the network back, a new scene) is src/world/atlas.js createSceneImages.
 // ════════════════════════════════════════════════════════════════════════
 
 const HELD = new Map();   // absolute URL -> Promise<ImageBitmap|HTMLImageElement>
 export const LOAD_WAIT_MS = 15000;
 export const LOAD_TRIES = 3;
+export const ERROR_WAIT_MS = 1500;
 
 /* decode() can stay pending for good in a page that is not rendering (a hidden tab, an occluded window, the Steam
    overlay; live v0.2.106: pending at 8 s after a 38 ms load, the World on "Still loading" for 60-100 s), so it
@@ -65,7 +69,12 @@ export function heldImage(doc, src) {
         if (!bitmap) { ok(img); return; }
         decodedOrLate(win, img).then(() => win.createImageBitmap(img)).then(ok, () => ok(img));
       };
-      img.onerror = () => { if (!live) return; live = false; if (win) win.clearTimeout(stall); fail('did not load'); };
+      img.onerror = () => {
+        if (!live) return;
+        live = false;
+        if (win) win.clearTimeout(stall);
+        if (win && n < LOAD_TRIES) win.setTimeout(() => attempt(n + 1), ERROR_WAIT_MS * n); else fail('did not load ' + n + ' times');
+      };
       img.src = url;
     }
     attempt(1);

@@ -196,6 +196,9 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'report', label: 'Report a problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
   /* Who made the icons, fonts and libraries (src/data/credits.js; the icons' CC BY 3.0 asks for it). Settings, Help opens it: no key, no icon. */
   Object.freeze({ id: 'credits', label: 'Credits', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 460, object: 'plain' }),
+  /* YOUR ACCOUNT (1276-account-privacy.sql): a copy of your data, and Delete account. Reached only from Settings, Account, as its page. */
+  Object.freeze({ id: 'account', label: 'Your account', key: null, noShortcut: true, launcher: false, glyph: 'uiSettings', width: 460, object: 'plain',
+    pageOf: Object.freeze(['settings']) }),
   /* SHARE PLAN (lane/wn-sh SH, 20-v030 band 5): this hero's plan and Roads build as a code, and a friend's code read into this hero's own
      plan editor (src/shell/windows/plan-share.js). No key: every letter is taken; the Menu is the way in. */
   Object.freeze({ id: 'plan-share', label: 'Share plan', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, object: 'ledger' }),

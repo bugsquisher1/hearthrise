@@ -30,6 +30,7 @@ import { renderAlerts } from './widgets/alerts.js';
 import { renderAway } from './windows/away.js';
 import { renderReport } from './windows/report-door.js';
 import { renderCredits } from './windows/credits-door.js';
+import { renderAccount } from './windows/account-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap.js';
 import { renderOnline } from './widgets/online.js';
@@ -105,6 +106,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   settings: renderSettings,
   report: renderReport,
   credits: renderCredits,
+  account: renderAccount,
   'plan-share': renderPlanShare,
   'game-master': renderGameMaster,
   monster: renderMonster,

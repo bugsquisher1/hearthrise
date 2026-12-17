@@ -46,6 +46,7 @@ import { SOCIAL_SETTINGS } from './social-settings.js';
 import { HELP_NOTES } from './how-to-play.js';
 import { PANEL_ALPHA } from './panel-alpha.js';
 import { REPLAY } from './privacy.js';
+import { ACCOUNT_GRACE_DAYS } from './account-rules.js';
 import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
@@ -66,7 +67,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('sound', 'Sound', 'Sound effects and their volume.'),
   cat('chat_social', 'Chat & Social', 'Chat filters, blocked players and friend requests.'),
   cat('controls', 'Controls', 'Keys.'),
-  cat('account', 'Account', 'Name, password and sign out'),
+  cat('account', 'Account', 'Your data, and deleting your account'),
   cat('help', 'Help', 'How Hearthrise works, and how to report a problem'),
 ]);
 
@@ -218,7 +219,18 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
   bind: Object.freeze({ store: 'switch', field: REPLAY.field, sw: REPLAY }),
 })];
 
-export const SETTINGS = Object.freeze([...LOOK_ROWS, ...PANEL_ROWS, LAYOUT_ROW, ...FLOAT_ROWS, ...FX_ROWS, ...SOUND_ROWS, ...HOTKEY_ROWS, ...SOCIAL_SETTINGS.map(row), ...HELP_ROWS]);
+/* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1276-account-privacy.sql). Both open the one window. ── */
+const ACCOUNT_ROWS = [row({
+  id: 'account.data', category: 'account', label: 'Download my data',
+  help: 'Everything the game keeps about your account, as a file',
+  type: 'action', open: 'account',
+}), row({
+  id: 'account.delete', category: 'account', label: 'Delete account',
+  help: 'Delete your account and every hero, with ' + ACCOUNT_GRACE_DAYS + ' days to change your mind',
+  type: 'action', open: 'account',
+})];
+
+export const SETTINGS = Object.freeze([...LOOK_ROWS, ...PANEL_ROWS, LAYOUT_ROW, ...FLOAT_ROWS, ...FX_ROWS, ...SOUND_ROWS, ...HOTKEY_ROWS, ...SOCIAL_SETTINGS.map(row), ...ACCOUNT_ROWS, ...HELP_ROWS]);
 
 /** Throws on the first broken row; the guard and the window both rely on it. */
 export function validateSettings(rows = SETTINGS, cats = SETTING_CATEGORIES) {

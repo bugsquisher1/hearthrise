@@ -56,6 +56,10 @@ const ASK_BUILDER = 'exportfunctionaskBody(slot,huntOpen,wholeAt,confirm){constb
 /* The client's whole RPC surface, each with what it is for. */
 export const CLIENT_RPCS = Object.freeze({
   hr_load: 'the full read of one character (CharacterSession.load)',
+  /* YOUR ACCOUNT (1276-account-privacy.sql; src/session/account-privacy.js): each keyed on auth.uid(), no account, date or value sent. */
+  hr_account_delete_request: 'ask to delete the caller\'s own account: the typed word and a key; the server reads a fresh password sign-in off the token and sets the date',
+  hr_account_keep: 'cancel the caller\'s own waiting deletion: a key only',
+  hr_account_export: 'the caller\'s own data as the server builds it: no argument',
   hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1183-boot-one-read.sql)',
   /* THE GAME MASTER (2027-03-13-gm-tools.sql; src/session/gm-intents.js, loaded only once the server says `gm`): each refuses everyone without the server-written row. */
   hr_gm_online: 'who is online or playing; names, ground or job, Level',

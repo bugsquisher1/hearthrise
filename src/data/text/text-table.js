@@ -8,6 +8,7 @@
 // tests/text-home.mjs keeps every call site honest and ratchets the text
 // still written in code down to none.
 // ════════════════════════════════════════════════════════════════════════
+import { ACCOUNT_TEXT } from './account.js';
 import { AWAY_TEXT } from './away.js';
 import { BAG_TEXT } from './bag.js';
 import { BAR_TEXT } from './bar.js';
@@ -50,6 +51,7 @@ import { TRAINING_TEXT } from './training.js';
 import { TOWER_TEXT } from './tower.js';
 
 export const TEXT = Object.freeze({
+  account: ACCOUNT_TEXT,
   away: AWAY_TEXT,
   bag: BAG_TEXT,
   bar: BAR_TEXT,

@@ -1206,6 +1206,21 @@
   .rp-text { height: 96px; min-height: 96px; }
 }
 
+/* ── Your account (src/shell/windows/account.js): a copy of your data, then Delete account, read top to bottom ── */
+.ac { display: flex; flex-direction: column; gap: 14px; }
+.ac-part { display: flex; flex-direction: column; gap: 6px; }
+.ac-delete { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.ac-lead { margin: 0; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.ac-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--ink-2); }
+.ac-field input { box-sizing: border-box; width: 100%; padding: 6px 8px; border: 0; border-radius: 0; font-family: var(--f-ui); font-size: var(--t-small);
+  background: var(--bg-0); box-shadow: var(--steel-well); }
+.ac-field input:focus { outline: 2px solid var(--gold); outline-offset: -1px; }
+.ac-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ac-said { margin: 0; font-size: var(--t-small); color: var(--ink-2); }
+.ac-said:empty { display: none; }
+.ac[data-data="done"] [data-said="data"] { color: var(--green); }
+.ac[data-data="failed"] [data-said="data"], .ac [data-said="delete"] { color: var(--red); }
+
 /* ── Share plan (src/shell/windows/plan-share.js): this hero's code to copy, a pasted code read into the plan editor ── */
 .hps { display: flex; flex-direction: column; gap: 6px; }
 /* a code is one line of text, so its box is as tall as the code it holds (field-sizing; rows="2" where a browser has none), never a web

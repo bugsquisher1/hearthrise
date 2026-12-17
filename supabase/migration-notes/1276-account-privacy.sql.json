@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/privacy-deletion, backend-architect, 2026-12-17). Account deletion (7-day grace, Cancel by signing in) and data export: NEW tables hr_account_data_map, hr_account_deletions, hr_account_deletion_log, hr_account_export_log, hr_ban_marks; NEW client verbs hr_account_delete_request, hr_account_keep, hr_account_export; NEW job hr-account-purge; RESTATED hr_admitted, hr_access_check and the append-only triggers it anonymises through. EA Security list: the one path that deletes from auth.users."
+}

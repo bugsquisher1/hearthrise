@@ -554,7 +554,9 @@
 .client-page.has-new-version, .client-page.has-site-notice { display: flex; flex-direction: column; height: 100vh; }
 .client-page.has-new-version .app, .client-page.has-site-notice .app { position: relative; flex: 1; min-height: 0; height: auto; }
 .client-page.has-new-version .app.is-auth, .client-page.has-site-notice .app.is-auth { overflow: auto; }
+/* positioned over the account screens' fixed backdrop (.app.is-auth::before, a stacking context of its own), which covered it */
 .new-version {
+  position: relative; z-index: 1;
   flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px;
   padding: 6px 12px;
   background: var(--bg-1); border-bottom: 1px solid var(--line-strong);

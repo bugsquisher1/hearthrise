@@ -1570,8 +1570,18 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         if (sessionStorage.getItem('qa-auth') === 'down') window.__authDown = true;
         if (sessionStorage.getItem('qa-auth') === 'refuse') window.__authRefuse = true;
       });
+      /* the team's notice of a planned update (status.json, src/app/site-notice.js) reads above the account screen, not under its backdrop */
+      await page.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ kind: 'deploy', from: new Date(Date.now() - 60000).toISOString(),
+        at: new Date(Date.now() + 15 * 60000).toISOString(), until: new Date(Date.now() + 45 * 60000).toISOString() }) }));
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+      if (!(await wait(page, () => { const n = document.querySelector('[data-site-notice]'); if (!n) return false; const b = n.getBoundingClientRect();
+        /* the backdrop is the account screen's fixed ::before inside its own stacking context, and takes no pointer, so a hit test passes through it:
+           the notice must be positioned above it */
+        const s = getComputedStyle(n);
+        return b.height > 0 && b.top >= 0 && s.position !== 'static' && Number(s.zIndex) >= 1 && /^Update at /.test(n.innerText); }, null, 15000)))
+        fails.push('B-25 a planned update\'s notice is missing or hidden under the account screen');
+      await page.unroute('**/status.json*');
       const keep = ([how, uid]) => {
         localStorage.setItem('hr-auth', JSON.stringify({ access_token: 'jwt-old', refresh_token: 'r-old', expires_at: Math.floor(Date.now() / 1000) - 60,
           user: { id: uid, email: 'qa@example.test' } }));
@@ -1793,6 +1803,7 @@ const MUTANTS = [
   ['the town\'s sheets wait for Play again', 'src/app/boot.js', "    import('../world/prewarm.js", "    Promise.resolve({ prewarmTown() {} }, '../world/prewarm.js"],
   ["a signed-out account's prewarm runs on (B-15)", 'src/world/prewarm.js', 'live: () => !run.stopped && alive() };', 'live: () => !run.stopped };'],
   ['a kept login the auth server cannot renew shows the sign-in form (B-25)', 'src/app/boot.js', '    else if (auth.unreachable()) showReconnecting(true);\n', ''],
+  ['the update notice sits under the account screen\'s backdrop (B-25)', 'src/styles/app.css', '  position: relative; z-index: 1;\n  flex: none; display: flex;', '  flex: none; display: flex;'],
   ['Reconnecting never goes on when the network is back (B-25)', 'src/app/boot.js', '    if (auth.userId()) { startAccount(true); return true; }\n', ''],
   ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) return ready;', '  let ready = null;'],
   ['the World downloads every sheet on Play', 'src/world/world-boot.js', '    const sets = await setsOf(id);\n    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);',

@@ -1769,3 +1769,33 @@ destructive, Tyler's explicit yes) is only for a file that wrote bad rows**, bec
 - **The edge order was not run live.** "The old edge is safe over this file" and "the new edge is safe without that
   one" come from each file's note, which no test executes.
 - **The flush kill switch (1052) and the journal kill switch (1047) are untested** (11-build-audit section 2).
+
+---
+
+## 16. Opening day — Saturday 2026-12-19, doors at 12:00 PM Central (18:00 UTC)
+
+The wipe is permanent. `wipe --go` runs only after Tyler's own yes to what the last rehearsal lists. Every command runs from
+the Coordinator's main checkout, at main's tip. Times are Central.
+
+| When | Do | Go on only if |
+|---|---|---|
+| Friday night | The last release is live. `node tools/launch-wipe.local.mjs rehearse`, then `check` | `rehearsal green`, and nothing on `unknown`. A release after this means rehearsing again: the copy must have production's schema |
+| Sat 10:30 | No more pushes to main, applies or engine deploys until 2:00 PM. `check` again | the only line left is `too early` |
+| 11:15 | `node tools/launch-wipe.local.mjs wipe --go`. It keeps a fresh copy first, then shuts the door, wipes, and puts the Market back on. The door stays shut | it ends without an error. A file that fails rolled back whole: fix the cause, run it again from the top |
+| 11:30 | On the allowlisted QA account: make a hero, hunt, loot, list one Market item. `node tools/hunt-health.local.mjs` | the hero starts from nothing and the hunt settles |
+| 12:00 | `node tools/launch-wipe.local.mjs open --go`, then a new account with no invite gets in | the front page lets it through |
+| 12:00 to 2:00 | `node tools/hunt-health.local.mjs --watch 30` | see the table below |
+
+Accounts on `hr_access_allowlist` can play between the wipe and noon. Only the QA account should.
+
+**If it goes wrong**
+
+| Sign | Do |
+|---|---|
+| The wipe cannot finish by 11:55 | Leave the door shut. The closed screen says "Opening any minute" for an hour after noon and checks by itself. Post the delay in Discord |
+| New accounts get no email | The confirmation mail is capped per hour for the whole project. Supabase, Authentication, Rate Limits, and the mail provider's own daily cap |
+| Hunts `FREEZING` or `STALLED`, connections near 90 | Shut the door to new arrivals (apply `1304-beta-close.sql`), and play is closed for everyone but the allowlist. Find the cause, then `open --go` |
+| About 500 open tabs | Realtime's concurrent limit. Live updates stop for the tabs over it. The limit is the plan's, in Supabase, Realtime settings |
+| A bad release | Section R, once `tools/rollback.local.mjs` is on main. Until then revert on main and push |
+| Server down | `node tools/site-status.mjs set outage --for 60` once that tool is on main (v0.3.18), commit `status.json`, push |
+| Heroes lost after the opening | §4. PITR is off: a restore goes back to the last daily backup, so up to a day is lost |

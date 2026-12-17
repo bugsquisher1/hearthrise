@@ -18,7 +18,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../tests/_is-main.mjs';
 import { readStatus, STATUS_FILE, STATUS_KINDS, STATUS_MAX_MS, STATUS_MESSAGE_MAX } from '../src/net/site-status.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,7 +63,7 @@ function arg(argv, name, dflt) {
   return i >= 0 && i + 1 < argv.length ? argv[i + 1] : dflt;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const [cmd, kind] = process.argv.slice(2);
   const argv = process.argv.slice(2);
   try {

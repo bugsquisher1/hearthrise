@@ -301,3 +301,25 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 5. The Fowling Bow comes out | `src/data/tower-weapons.js` fowling_bow, item Level 20, +1, File Breaker I (`traits.js` fixedOn). Its card: +1.5% area damage when hitting 3+ enemies (`gear-steps.js` shownPct rank I) | Yes |
 | 6. Wear it | Item Level 20 is worn from Level 10 (`gear-steps.js` wearAhead 10) | Yes |
 | 7. Shoot into a pack | Raking Shot (`abilities.js`, from Ranged 5, a 4-tile line) and Flame Volley (an area) are the bow's area moves. A hit on 3 or more monsters lands harder and names File Breaker: on Mosslight Glade at Level 23 it holds on 33% to 37% of the bow's blows (the Lab, 6 seeds) | Yes |
+
+## 8. The Icehouse's two named pieces, 2026-12-15
+
+Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project-files/new-ground/next-grounds-2026-12-15.md` section 2.
+
+**How it plays:** the Icehouse is the first ground where the mage leads, and its boss's rare is the game's first named spellbook. Coldwell's Daybook is a steel spellbook with Bane: Undead (section 2.5's grammar, a (c) row like Hobb's Crosscut), for the Slake next on the road, where the mage has no mark. Cutter's Mitts, the Ice Cutter's rare, are steel-tier leather gloves with the Cobalt Delvings' finishing rule fixed at rank I, a ranger's chase.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `coldwells_daybook` | Coldwell's Daybook | offhand, 40 | the Icehouse, Coldwell | (c) | Bane: Undead |
+| 2 | `cutters_mitts` | Cutter's Mitts | gloves, 40 | the Icehouse, Ice Cutter | (b) | Slate Hand I |
+
+## 9. The Ash Gardens' two named pieces, 2026-12-15
+
+Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project-files/new-ground/next-grounds-2026-12-15.md` section 3.
+
+**How it plays:** the Ash Gardens are the sword seat's rune ground. Marl's Billhooks, the boss's rare, are the game's first named hatchets, with Bane: Vermin (section 2.5's grammar, a (c) row) for the Tanyards' rats next on the road. Sower's Apron, the Ash Sower's rare, is a rune-tier cloth body that carries the Pyre Field's healing rule at rank II, a healer's chase.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `marls_billhooks` | Marl's Billhooks | weapon, 80 | the Ash Gardens, Sister Marl | (c) | Bane: Vermin |
+| 2 | `sowers_apron` | Sower's Apron | body, 80 | the Ash Gardens, Ash Sower | (b) | Pyre Tender II |

@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'icefolk', 'ashfolk', 'icehouse', 'gardens']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -35,6 +35,9 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    (the Ogre Bucker, the Ogre Hurler, Hobb, the Pitch Pine, the Camp Boar) and the Saltings' five (the Salt Boiler, Ancel, the Brine Spirit,
    the Pan Fire, the Pan Gull). `fell` and `saltings`: their painted floors and signature pieces (zone-grounds-2026-12-14.mjs). Staged like
    morrowfolk: nothing places them until the grounds ship. */
+
+/* `icefolk`, `icehouse`, `ashfolk`, `gardens` (the zones thread, 2026-12-15): the Icehouse's and the Ash Gardens' five bodies each (import-zones-2026-12-14.mjs) and
+   their painted floors, props and signature pieces (zone-grounds-2026-12-14.mjs, import-zone-props-2026-12-14.mjs), placed by their map rows. */
 
 /* `oxroadfolk` (lane/b-morrow-art 2026-11-19, batch 2): the Ox Road's five (the Dead Teamster, the Coal Runner, the Drover, the
    Wagonmaster, the Yoke Ox), their own set because morrowfolk's five trolls fill 2048x1348 of ATLAS_MAX and these five would take it past

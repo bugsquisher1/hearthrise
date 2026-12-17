@@ -694,10 +694,12 @@ async function checks(overrides, shots, opts) {
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
           'hasks_ford::Levels 40–52:far:Far above level::No record yet:Players: 1 to 4',
+          'the_icehouse::Levels 45–54:far:Far above level::No record yet:Players: 1 to 4',
           'the_slake::Levels 50–65:far:Far above level::No record yet:Players: 1 to 4',
           'muster_barrows::Levels 55–75:far:Far above level::No record yet:Players: 1 to 4',
           'pyre_field::Levels 70–90:far:Far above level::No record yet:Players: 1 to 4',
-          'krells_hold::Levels 85–110:far:Far above level::No record yet:Players: 1 to 4'];
+          'krells_hold::Levels 85–110:far:Far above level::No record yet:Players: 1 to 4',
+          'ash_gardens::Levels 90–99:far:Far above level::No record yet:Players: 1 to 4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25 A SPACE BETWEEN THE PARTS (lane a-first-board-copy, the class of "Paid today 0 of 3resets"): a reader gets the words apart, the
            eye a dot between them (format.js sepHtml), and the picked ground's page reads its band the same way */

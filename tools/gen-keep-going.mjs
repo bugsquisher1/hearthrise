@@ -33,7 +33,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
 /* 1221-keep-going-one-hunt-catalogue is APPLIED history; 1257-new-grounds-keep-going-catalogue (lane/v0312-grounds, 2026-12-14): Bellstone Cut and the Ford's re-cut
    (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1250). */
-export const OUT_NAME = '1257-new-grounds-keep-going-catalogue.generated.sql';
+/* 1257-new-grounds-keep-going-catalogue is APPLIED history; 1282-two-grounds-keep-going-catalogue (v0.3.17, 2026-12-17): the Icehouse and the Ash Gardens open. */
+export const OUT_NAME = '1282-two-grounds-keep-going-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const HUNT = /^[a-z0-9_]{1,64}$/;
 

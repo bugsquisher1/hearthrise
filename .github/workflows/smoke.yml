@@ -283,6 +283,32 @@ jobs:
         id: look
         run: node tools/release-proven.mjs
 
+  # client-guards-7: the live hunt scene alone, out of client-guards-5 (2026-12-17, v0.3.17): on a full sweep its planted defects were still running
+  # after 27.4 min when that job met its 48 (50102768812). Its whole time is not measured yet; 90 until a run says.
+  client-guards-7:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      - name: Hunt scene, live envelope
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-scene-live.mjs --node
+          node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate
+
   # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
   # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
   # 45923114056; its header's "about 20 s on 8 workers" was one ground). Here: setup 0.4 + the plain run 39.0 = 39.4 min;
@@ -322,7 +348,32 @@ jobs:
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
       # ── END SELF-REGISTERED GUARDS ──
 
-  # db-replay-12: the two proofs that PLANT INTO THE WORKING TREE (tests/mutation-safety.mjs restores and hash-verifies),
+  # db-replay-18: the leaderboard server source proof alone, out of db-replay-12 (2026-12-17, v0.3.16): each of its mutants replays the whole chain,
+  # so it grows with every migration. It took 39 of that job's 57 min, and the nightly 50026241751 was cancelled at the 65 limit. 40 min with setup; x2 = 80.
+  db-replay-18:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 80
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # Nine of these were planted in a body 2027-02-27-gold-given.sql restates, so they SLIPPED until 2026-11-13.
+      - name: Leaderboard server source — mutation proof (14 defects, planted in the file that owns each body)
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tests/leaderboard-server-source.mjs --mutate
+
+  # db-replay-12 (its leaderboard half is db-replay-18 since 2026-12-17): the two proofs that PLANT INTO THE WORKING TREE (tests/mutation-safety.mjs restores and hash-verifies),
   # so they share a job with nothing else that reads those files (2026-11-13, lane/a-audit-guards). Measured locally:
   # leaderboard-server-source --mutate 852 s (14 mutants, each a cold full-chain replay) + live-settlement --mutate 263 s
   # = 1115 s; x2 = 37.2 min + setup, budget 40. Plain runs of both are in run-smoke.mjs.
@@ -347,11 +398,6 @@ jobs:
 
       - name: Install node modules (no browser)
         run: npm install --no-audit --no-fund
-
-      # Nine of these were planted in a body 2027-02-27-gold-given.sql restates, so they SLIPPED until 2026-11-13.
-      - name: Leaderboard server source — mutation proof (14 defects, planted in the file that owns each body)
-        if: ${{ !cancelled() }}
-        run: node tools/mutant-gate.mjs node tests/leaderboard-server-source.mjs --mutate
 
       # The settle restatement and the attended top-up.
       - name: Live settlement — mutation proof
@@ -2452,12 +2498,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-scene.mjs --mutate
           node tests/hunt-clips.mjs
           node tools/mutant-gate.mjs node tests/hunt-clips.mjs --mutate
-
-      - name: Hunt scene, live envelope
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-scene-live.mjs --node
-          node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate
 
       - name: Client intent surface
         if: ${{ !cancelled() }}

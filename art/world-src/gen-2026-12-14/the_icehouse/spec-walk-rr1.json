@@ -1,0 +1,33 @@
+{
+ "conc": 2,
+ "jobs": {
+  "ice_cutter-walk-r1-north-east": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 8,
+   "out": "ice_cutter/walk-r1/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter walks forward slowly with small short steps, the feet staying close together under the body, never a wide step, the ice saw held low in one hand and the tongs in the other, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sleet_sprite-walk-r1-east": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 8,
+   "out": "sleet_sprite/walk-r1/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite walks forward slowly with small short steps, the feet staying close together under the body, never a wide step, hunched, the long arms hanging, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -1,0 +1,2834 @@
+{
+ "rows": [
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/ice_block.png",
+   "verdict": "pass",
+   "size": "30x29",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c00"
+   },
+   "reason": "cut block of murky ice with straw and a dark shape inside, no face"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/ice_cutter.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c01"
+   },
+   "reason": "rimed workman, dark scarf over the face, wool cap"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/sleet_sprite.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c02"
+   },
+   "reason": "packed grey snow head, icicle beard, dark eye holes (reads close to a ghost face at x1)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/frozen_pikeman.png",
+   "verdict": "pass",
+   "size": "29x32",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c03"
+   },
+   "reason": "dead soldier's face frozen in an ice block, red collar, pike shaft"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/coldwell.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c04"
+   },
+   "reason": "frost-white beard, rimed skin, dark fur collar"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_shard",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/ice_shard.png",
+   "verdict": "pass",
+   "size": "26x24",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c00"
+   },
+   "reason": "pale blue wedge of ice"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "cutters_tongs",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/cutters_tongs.png",
+   "verdict": "pass",
+   "size": "28x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c01"
+   },
+   "reason": "iron ice tongs"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_ball",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/sleet_ball.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c02"
+   },
+   "reason": "packed ball of grey snow"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "pikemans_tabard",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/pikemans_tabard.png",
+   "verdict": "pass",
+   "size": "22x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c03"
+   },
+   "reason": "frozen torn red tabard scrap"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell_key",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/coldwell_key.png",
+   "verdict": "pass",
+   "size": "26x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c04"
+   },
+   "reason": "frosted iron ice-house key"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwells_daybook",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/coldwells_daybook.png",
+   "verdict": "pass",
+   "size": "24x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c05"
+   },
+   "reason": "black daybook with an iron chain and frosted clasp"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "cutters_mitts",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/cutters_mitts.png",
+   "verdict": "pass",
+   "size": "28x27",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c06"
+   },
+   "reason": "grey wool mitts with leather palms"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "the_icehouse_a",
+   "clip": "tileset",
+   "family": "the_icehouse",
+   "tileset": "8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8.json",
+   "verdict": "pass",
+   "reason": "frozen mud (lower) / dusk-blue pond ice cut in a saw grid (upper): the base pair, second roll; mud re-ranked onto cold grey-blue frost (near-black, dusk blue, cool grey, a few pale rime specks; floor luminance 0.0263), the ice onto palette dusk blues, never white (0.0586); by the_icehouse/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "the_icehouse_sawdust-mud",
+   "clip": "tileset",
+   "family": "the_icehouse",
+   "tileset": "babfbe66-46a9-4d1e-9426-31e08f532846",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/tiles/babfbe66-46a9-4d1e-9426-31e08f532846.json",
+   "verdict": "pass",
+   "reason": "ochre sawdust (lower) / frozen mud (upper); sawdust re-ranked onto dim ochres (0.0512); base side re-textured from the base; the one warm path"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "the_icehouse_snow-mud",
+   "clip": "tileset",
+   "family": "the_icehouse",
+   "tileset": "18b02ae6-f6e7-4774-a492-551f08c2b1c3",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/tiles/18b02ae6-f6e7-4774-a492-551f08c2b1c3.json",
+   "verdict": "pass",
+   "reason": "snow (lower) / frozen mud (upper); snow re-ranked onto pale blue-greys with soft drifts and few dark specks (0.381) so it reads as snow, not gravel; base side re-textured from the base"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "the_icehouse_a_v1",
+   "clip": "tileset",
+   "tileset": "3e1ca667-553e-4427-86ec-d60ba1c254b7",
+   "verdict": "reject",
+   "reason": "the all-pond tile drew a blue pool inside mud, no saw lines"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_ice_house",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/pieces/ih_ice_house.png",
+   "candidate": "the_icehouse/ih_ice_house/1.png",
+   "verdict": "pass",
+   "reason": "round stone ice house, snow on a turf roof, icicles, plank door; front-on 128 canvas, palette-locked, no matte made",
+   "job": "844be054-66da-4889-8a77-4019a71d151b"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_ice_house_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/pieces/ih_ice_house_alt.png",
+   "candidate": "the_icehouse/ih_ice_house/2.png",
+   "verdict": "pass",
+   "reason": "the same house with a chimney pot, darker stone; front-on 128 canvas, palette-locked, no matte made",
+   "job": "844be054-66da-4889-8a77-4019a71d151b"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_ice_plough",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/pieces/ih_ice_plough.png",
+   "candidate": "the_icehouse/ih_ice_plough/0.png",
+   "verdict": "pass",
+   "reason": "ice plough with a cut block on a pond-ice slab with a cut channel; front-on 128 canvas, palette-locked, no matte made",
+   "job": "e823768d-5264-4d11-896b-7604ff9097fd"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_ice_plough_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/pieces/ih_ice_plough_alt.png",
+   "candidate": "the_icehouse/ih_ice_plough/2.png",
+   "verdict": "pass",
+   "reason": "the plough on runners with a cut block and loose ice; front-on 128 canvas, palette-locked, no matte made",
+   "job": "e823768d-5264-4d11-896b-7604ff9097fd"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_ice_blocks",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_ice_blocks.png",
+   "candidate": "ih-props-a/c00",
+   "verdict": "pass",
+   "reason": "corded stack of pale ice blocks; palette-locked",
+   "job": "048110d6-0366-4b88-a6b4-f5d310295960"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_ice_saw",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_ice_saw.png",
+   "candidate": "ih-props-a/c11",
+   "verdict": "pass",
+   "reason": "two-man ice saw; palette-locked",
+   "job": "048110d6-0366-4b88-a6b4-f5d310295960"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_tongs",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_tongs.png",
+   "candidate": "ih-props-a/c02",
+   "verdict": "pass",
+   "reason": "black iron ice tongs; palette-locked",
+   "job": "048110d6-0366-4b88-a6b4-f5d310295960"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_sawdust_heap",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_sawdust_heap.png",
+   "candidate": "ih-props-a/c08",
+   "verdict": "pass",
+   "reason": "ochre sawdust heap; palette-locked",
+   "job": "048110d6-0366-4b88-a6b4-f5d310295960"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_sledge",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_sledge.png",
+   "candidate": "ih-props-a/c04",
+   "verdict": "pass",
+   "reason": "low plank sledge on runners; palette-locked",
+   "job": "048110d6-0366-4b88-a6b4-f5d310295960"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_straw_bales",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_straw_bales.png",
+   "candidate": "ih-props-b/c00",
+   "verdict": "pass",
+   "reason": "two corded straw bales with icicles; palette-locked",
+   "job": "b50a6f9a-6771-42e5-b833-80cfc1991024"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_cut_hole",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_cut_hole.png",
+   "candidate": "ih-props-b/c01",
+   "verdict": "pass",
+   "reason": "square hole in the ice, dark water (c06/c11 over the 40x30 flat size); palette-locked",
+   "job": "b50a6f9a-6771-42e5-b833-80cfc1991024"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_frozen_barrel",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_frozen_barrel.png",
+   "candidate": "ih-props-b/c07",
+   "verdict": "pass",
+   "reason": "iced barrel; palette-locked",
+   "job": "b50a6f9a-6771-42e5-b833-80cfc1991024"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_rope_coil",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_rope_coil.png",
+   "candidate": "ih-props-b/c03",
+   "verdict": "pass",
+   "reason": "frozen rope coil; palette-locked",
+   "job": "b50a6f9a-6771-42e5-b833-80cfc1991024"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ih_pike_in_ice",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/props/ih_pike_in_ice.png",
+   "candidate": "ih-props-b/c09",
+   "verdict": "pass",
+   "reason": "pike frozen upright into a patch of ice, no bones; palette-locked",
+   "job": "b50a6f9a-6771-42e5-b833-80cfc1991024"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/south",
+   "from": "the_icehouse/ice_block/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/south-west",
+   "from": "the_icehouse/ice_block/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/west",
+   "from": "the_icehouse/ice_block/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/north-west",
+   "from": "the_icehouse/ice_block/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/north",
+   "from": "the_icehouse/ice_block/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/north-east",
+   "from": "the_icehouse/ice_block/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/east",
+   "from": "the_icehouse/ice_block/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/idle/south-east",
+   "from": "the_icehouse/ice_block/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/south",
+   "from": "the_icehouse/ice_block/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/south-west",
+   "from": "the_icehouse/ice_block/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/west",
+   "from": "the_icehouse/ice_block/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/north-west",
+   "from": "the_icehouse/ice_block/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/north",
+   "from": "the_icehouse/ice_block/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/north-east",
+   "from": "the_icehouse/ice_block/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/east",
+   "from": "the_icehouse/ice_block/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/walk/south-east",
+   "from": "the_icehouse/ice_block/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/south",
+   "from": "the_icehouse/ice_block/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/south-west",
+   "from": "the_icehouse/ice_block/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/west",
+   "from": "the_icehouse/ice_block/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/north-west",
+   "from": "the_icehouse/ice_block/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/north",
+   "from": "the_icehouse/ice_block/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/north-east",
+   "from": "the_icehouse/ice_block/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 1 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/east",
+   "from": "the_icehouse/ice_block/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/attack/south-east",
+   "from": "the_icehouse/ice_block/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/south",
+   "from": "the_icehouse/ice_block/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/south-west",
+   "from": "the_icehouse/ice_block/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/west",
+   "from": "the_icehouse/ice_block/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/north-west",
+   "from": "the_icehouse/ice_block/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/north",
+   "from": "the_icehouse/ice_block/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/north-east",
+   "from": "the_icehouse/ice_block/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/east",
+   "from": "the_icehouse/ice_block/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/hit/south-east",
+   "from": "the_icehouse/ice_block/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/south",
+   "from": "the_icehouse/ice_block/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/south-west",
+   "from": "the_icehouse/ice_block/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/west",
+   "from": "the_icehouse/ice_block/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/north-west",
+   "from": "the_icehouse/ice_block/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/north",
+   "from": "the_icehouse/ice_block/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/north-east",
+   "from": "the_icehouse/ice_block/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/east",
+   "from": "the_icehouse/ice_block/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_block/death/south-east",
+   "from": "the_icehouse/ice_block/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/south",
+   "from": "the_icehouse/ice_cutter/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); pale swoosh/breath wisps stripped; redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/south-west",
+   "from": "the_icehouse/ice_cutter/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1,2,5,6,7,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/west",
+   "from": "the_icehouse/ice_cutter/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/north-west",
+   "from": "the_icehouse/ice_cutter/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1,4,5,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/north",
+   "from": "the_icehouse/ice_cutter/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1,2,5,6,7,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/north-east",
+   "from": "the_icehouse/ice_cutter/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1,2,7,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/east",
+   "from": "the_icehouse/ice_cutter/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0,1,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/idle/south-east",
+   "from": "the_icehouse/ice_cutter/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; calm loop from raw frames 0; too still for the idle porter: a scripted breath (head and shoulders rise 1 px on frames 2-4)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/south",
+   "from": "the_icehouse/ice_cutter/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale swoosh/breath wisps stripped; redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/south-west",
+   "from": "the_icehouse/ice_cutter/walk/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/west",
+   "from": "the_icehouse/ice_cutter/walk/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/north-west",
+   "from": "the_icehouse/ice_cutter/walk/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/north",
+   "from": "the_icehouse/ice_cutter/walk/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/north-east",
+   "from": "the_icehouse/ice_cutter/walk/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/east",
+   "from": "the_icehouse/ice_cutter/walk/east",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "pale swoosh/breath wisps stripped; redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; stride: split frames 3 dropped, loop now 8 of 9 frames (raw 0,1,2,4,5,6,7,8)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/walk/south-east",
+   "from": "the_icehouse/ice_cutter/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/south",
+   "from": "the_icehouse/ice_cutter/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/south-west",
+   "from": "the_icehouse/ice_cutter/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/west",
+   "from": "the_icehouse/ice_cutter/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/north-west",
+   "from": "the_icehouse/ice_cutter/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; flash fix on 1 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/north",
+   "from": "the_icehouse/ice_cutter/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale swoosh/breath wisps stripped; redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/north-east",
+   "from": "the_icehouse/ice_cutter/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale swoosh/breath wisps stripped; redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/east",
+   "from": "the_icehouse/ice_cutter/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept; bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/attack/south-east",
+   "from": "the_icehouse/ice_cutter/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/south",
+   "from": "the_icehouse/ice_cutter/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/south-west",
+   "from": "the_icehouse/ice_cutter/hit/south-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "pale swoosh/breath wisps stripped; redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/west",
+   "from": "the_icehouse/ice_cutter/hit/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/north-west",
+   "from": "the_icehouse/ice_cutter/hit/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/north",
+   "from": "the_icehouse/ice_cutter/hit/north",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/north-east",
+   "from": "the_icehouse/ice_cutter/hit/north-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/east",
+   "from": "the_icehouse/ice_cutter/hit/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/hit/south-east",
+   "from": "the_icehouse/ice_cutter/hit/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/south",
+   "from": "the_icehouse/ice_cutter/death/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/south-west",
+   "from": "the_icehouse/ice_cutter/death/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/west",
+   "from": "the_icehouse/ice_cutter/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/north-west",
+   "from": "the_icehouse/ice_cutter/death/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/north",
+   "from": "the_icehouse/ice_cutter/death/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/north-east",
+   "from": "the_icehouse/ice_cutter/death/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/east",
+   "from": "the_icehouse/ice_cutter/death/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/ice_cutter/death/south-east",
+   "from": "the_icehouse/ice_cutter/death/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/south",
+   "from": "the_icehouse/sleet_sprite/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; calm loop from raw frames 0,1,2,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/south-west",
+   "from": "the_icehouse/sleet_sprite/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; calm loop from raw frames 0,1,2,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/west",
+   "from": "the_icehouse/sleet_sprite/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/north-west",
+   "from": "the_icehouse/sleet_sprite/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; calm loop from raw frames 0,1,2,3,5,6,7,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/north",
+   "from": "the_icehouse/sleet_sprite/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; calm loop from raw frames 0,1,2,3,4,7,8"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/north-east",
+   "from": "the_icehouse/sleet_sprite/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/east",
+   "from": "the_icehouse/sleet_sprite/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/idle/south-east",
+   "from": "the_icehouse/sleet_sprite/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/south",
+   "from": "the_icehouse/sleet_sprite/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/south-west",
+   "from": "the_icehouse/sleet_sprite/walk/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/west",
+   "from": "the_icehouse/sleet_sprite/walk/west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; stride: split frames 3 dropped, loop now 8 of 9 frames (raw 0,1,2,4,5,6,7,8)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/north-west",
+   "from": "the_icehouse/sleet_sprite/walk/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/north",
+   "from": "the_icehouse/sleet_sprite/walk/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/north-east",
+   "from": "the_icehouse/sleet_sprite/walk/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/east",
+   "from": "the_icehouse/sleet_sprite/walk/east",
+   "frames": 6,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; stride: split frames 3,4,8 dropped, loop now 6 of 9 frames (raw 0,1,2,5,6,7)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/walk/south-east",
+   "from": "the_icehouse/sleet_sprite/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/south",
+   "from": "the_icehouse/sleet_sprite/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/south-west",
+   "from": "the_icehouse/sleet_sprite/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; flash fix on 1 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/west",
+   "from": "the_icehouse/sleet_sprite/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/north-west",
+   "from": "the_icehouse/sleet_sprite/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/north",
+   "from": "the_icehouse/sleet_sprite/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift; flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/north-east",
+   "from": "the_icehouse/sleet_sprite/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/east",
+   "from": "the_icehouse/sleet_sprite/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/attack/south-east",
+   "from": "the_icehouse/sleet_sprite/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/south",
+   "from": "the_icehouse/sleet_sprite/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/south-west",
+   "from": "the_icehouse/sleet_sprite/hit/south-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/west",
+   "from": "the_icehouse/sleet_sprite/hit/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/north-west",
+   "from": "the_icehouse/sleet_sprite/hit/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/north",
+   "from": "the_icehouse/sleet_sprite/hit/north",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/north-east",
+   "from": "the_icehouse/sleet_sprite/hit/north-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/east",
+   "from": "the_icehouse/sleet_sprite/hit/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/hit/south-east",
+   "from": "the_icehouse/sleet_sprite/hit/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/south",
+   "from": "the_icehouse/sleet_sprite/death/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/south-west",
+   "from": "the_icehouse/sleet_sprite/death/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/west",
+   "from": "the_icehouse/sleet_sprite/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/north-west",
+   "from": "the_icehouse/sleet_sprite/death/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/north",
+   "from": "the_icehouse/sleet_sprite/death/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/north-east",
+   "from": "the_icehouse/sleet_sprite/death/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/east",
+   "from": "the_icehouse/sleet_sprite/death/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/sleet_sprite/death/south-east",
+   "from": "the_icehouse/sleet_sprite/death/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/south",
+   "from": "the_icehouse/frozen_pikeman/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/south-west",
+   "from": "the_icehouse/frozen_pikeman/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/west",
+   "from": "the_icehouse/frozen_pikeman/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/north-west",
+   "from": "the_icehouse/frozen_pikeman/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/north",
+   "from": "the_icehouse/frozen_pikeman/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/north-east",
+   "from": "the_icehouse/frozen_pikeman/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/east",
+   "from": "the_icehouse/frozen_pikeman/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/idle/south-east",
+   "from": "the_icehouse/frozen_pikeman/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/south",
+   "from": "the_icehouse/frozen_pikeman/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/south-west",
+   "from": "the_icehouse/frozen_pikeman/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/west",
+   "from": "the_icehouse/frozen_pikeman/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/north-west",
+   "from": "the_icehouse/frozen_pikeman/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/north",
+   "from": "the_icehouse/frozen_pikeman/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/north-east",
+   "from": "the_icehouse/frozen_pikeman/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/east",
+   "from": "the_icehouse/frozen_pikeman/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/walk/south-east",
+   "from": "the_icehouse/frozen_pikeman/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/south",
+   "from": "the_icehouse/frozen_pikeman/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/south-west",
+   "from": "the_icehouse/frozen_pikeman/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/west",
+   "from": "the_icehouse/frozen_pikeman/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/north-west",
+   "from": "the_icehouse/frozen_pikeman/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/north",
+   "from": "the_icehouse/frozen_pikeman/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/north-east",
+   "from": "the_icehouse/frozen_pikeman/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/east",
+   "from": "the_icehouse/frozen_pikeman/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/south-east",
+   "from": "the_icehouse/frozen_pikeman/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/south",
+   "from": "the_icehouse/frozen_pikeman/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/south-west",
+   "from": "the_icehouse/frozen_pikeman/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/west",
+   "from": "the_icehouse/frozen_pikeman/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/north-west",
+   "from": "the_icehouse/frozen_pikeman/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/north",
+   "from": "the_icehouse/frozen_pikeman/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/north-east",
+   "from": "the_icehouse/frozen_pikeman/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/east",
+   "from": "the_icehouse/frozen_pikeman/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/south-east",
+   "from": "the_icehouse/frozen_pikeman/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/south",
+   "from": "the_icehouse/frozen_pikeman/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/south-west",
+   "from": "the_icehouse/frozen_pikeman/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/west",
+   "from": "the_icehouse/frozen_pikeman/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/north-west",
+   "from": "the_icehouse/frozen_pikeman/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/north",
+   "from": "the_icehouse/frozen_pikeman/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/north-east",
+   "from": "the_icehouse/frozen_pikeman/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/east",
+   "from": "the_icehouse/frozen_pikeman/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/south-east",
+   "from": "the_icehouse/frozen_pikeman/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/south",
+   "from": "the_icehouse/coldwell/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/south-west",
+   "from": "the_icehouse/coldwell/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/west",
+   "from": "the_icehouse/coldwell/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/north-west",
+   "from": "the_icehouse/coldwell/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/north",
+   "from": "the_icehouse/coldwell/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/north-east",
+   "from": "the_icehouse/coldwell/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/east",
+   "from": "the_icehouse/coldwell/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/idle/south-east",
+   "from": "the_icehouse/coldwell/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/south",
+   "from": "the_icehouse/coldwell/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/south-west",
+   "from": "the_icehouse/coldwell/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/west",
+   "from": "the_icehouse/coldwell/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/north-west",
+   "from": "the_icehouse/coldwell/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/north",
+   "from": "the_icehouse/coldwell/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/north-east",
+   "from": "the_icehouse/coldwell/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/east",
+   "from": "the_icehouse/coldwell/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/walk/south-east",
+   "from": "the_icehouse/coldwell/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/south",
+   "from": "the_icehouse/coldwell/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/south-west",
+   "from": "the_icehouse/coldwell/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/west",
+   "from": "the_icehouse/coldwell/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/north-west",
+   "from": "the_icehouse/coldwell/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/north",
+   "from": "the_icehouse/coldwell/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/north-east",
+   "from": "the_icehouse/coldwell/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 2 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/east",
+   "from": "the_icehouse/coldwell/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/attack/south-east",
+   "from": "the_icehouse/coldwell/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 1 frame(s)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/south",
+   "from": "the_icehouse/coldwell/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/south-west",
+   "from": "the_icehouse/coldwell/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/west",
+   "from": "the_icehouse/coldwell/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/north-west",
+   "from": "the_icehouse/coldwell/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/north",
+   "from": "the_icehouse/coldwell/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/north-east",
+   "from": "the_icehouse/coldwell/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/east",
+   "from": "the_icehouse/coldwell/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/hit/south-east",
+   "from": "the_icehouse/coldwell/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/south",
+   "from": "the_icehouse/coldwell/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/south-west",
+   "from": "the_icehouse/coldwell/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/west",
+   "from": "the_icehouse/coldwell/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/north-west",
+   "from": "the_icehouse/coldwell/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/north",
+   "from": "the_icehouse/coldwell/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/north-east",
+   "from": "the_icehouse/coldwell/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/east",
+   "from": "the_icehouse/coldwell/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse-final/coldwell/death/south-east",
+   "from": "the_icehouse/coldwell/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter_v1",
+   "clip": "all",
+   "candidate": "the_icehouse/ice_cutter-v1",
+   "verdict": "reject",
+   "reason": "first ice cutter read as a dark soldier with a sword-like blade; redrawn with a big toothed two-man ice saw (designer fix pass); kept for reference"
+  }
+ ]
+}

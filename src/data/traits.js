@@ -47,7 +47,7 @@
 //            Trait away from the grounds players hunt. The lane that opens the ground moves the row (`source` becomes the `movesTo`, the
 //            field goes): tests/content-coherence.mjs CC-9 is red the day a `movesTo` names an open ground, and CC-1 judges each staged
 //            ground's pool and each home's pool as they will stand once the moves land
-//            BELLSTONE CUT (the designer, 2026-12-13, one-hunt-ladder.md section 4; moves when it opens): the new iron ground at 24-35
+//            BELLSTONE CUT (the designer, 2026-12-13, one-hunt-ladder.md section 4; MOVED 2026-12-17, lane/levels-19-31, the day it opened): the new iron ground at 24-35
 //            takes three of Muster Barrows' six, on the slots it drops: Last File (the shield; the deserters' last stand at the top of
 //            the cut), Banded Oath (a ring made with the Cut's parts; the company's ring) and Snuffed (a weapon; the pit's lamps went
 //            out when it flooded). Muster keeps File Breaker, Long Rite and Captain's Due, three seats
@@ -93,11 +93,11 @@ export const TRAITS = Object.freeze({
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',
     fixedOn: Object.freeze({ palisade_sword: 2, tollkeepers_sword: 2, bierguard_sword: 3, coalbearers_sword: 3,
       westwood_hatchets: 2, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),
-  snuffed: T({ n: 5, name: 'Snuffed', slot: 'weapon', raises: 'offense', key: 'chill', scope: 'party', source: 'muster_barrows', movesTo: 'bellstone_cut', seat: 'melee_dps',
+  snuffed: T({ n: 5, name: 'Snuffed', slot: 'weapon', raises: 'offense', key: 'chill', scope: 'party', source: 'bellstone_cut', seat: 'melee_dps',
     when: on('chill'), tip: 'Party: +{pct}% damage vs chilled targets',
     fixedOn: Object.freeze({ bonesetters_staff: 2, old_ash_rake: 2, mourners_staff: 3, first_keepers_staff: 3 }) }),
   /* shield */
-  last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'muster_barrows', movesTo: 'bellstone_cut', seat: 'tank',
+  last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'bellstone_cut', seat: 'tank',
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
   bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', movesTo: 'hobbs_fell', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
@@ -162,7 +162,7 @@ export const TRAITS = Object.freeze({
   early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'ox_road', movesTo: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
-  banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'muster_barrows', movesTo: 'bellstone_cut', seat: 'tank',
+  banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'bellstone_cut', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_50'), tip: 'Party: −{pct}% damage taken while 2+ party members are below 50% health' }),
   lookouts_promise: T({ n: 34, name: 'Lookout\'s Promise', slot: 'ring', raises: 'offense', key: 'cover', source: 'krells_hold', seat: 'ranger',
     when: W('ally_hp_pct', 'lt', 50, 'tank'), tip: '+{pct}% damage while your tank is below 50% health' }),

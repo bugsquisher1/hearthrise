@@ -32,7 +32,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    every cut at its base's item Level (a cut is its base's piece: Temper and carry read it the same) */
 /* 1246-gear-cuts-flame-temper-catalogue is APPLIED history (v0.3.11); 1253-new-grounds-flame-temper-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford
    re-cut 40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1246). */
-export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';
+export const OUT_NAME = '1277-bellstone-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

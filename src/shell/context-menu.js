@@ -187,8 +187,16 @@ export function mountContextMenu(ctx, roots, providers) {
   for (const r of roots) attach(r, fromDom);
   doc.addEventListener('click', onClickCapture, true);
 
+  /** Run one entry on a target with no menu (a plain press on a hero in town inspects it); false when the target does not get it. */
+  function run(id, target) {
+    const e = entriesFor(target, providers()).find((x) => x.id === id && !x.off && !x.ask);
+    if (e) e.run(target, ui);
+    return !!e;
+  }
+
   return {
     open,
+    run,
     attach,
     destroy() {
       alive = false;

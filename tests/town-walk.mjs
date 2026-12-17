@@ -13,6 +13,8 @@
 //       town nobody reads, one stamp per keepaliveMs (inside the 30 s its tile lasts), and a lost one is asked again one poll on.
 // TW-33 one keepalive an account: parked heroes opened apart fall into one beat, one call naming them all (1183-presence-batch.sql).
 // TW-34 behind a hidden page every hero is stamped at once, held (p_away), then one call a keepaliveAwayMs; shown, keepaliveMs again.
+// TW-35 [page] a plain press on another player's hero in town opens its Inspect, asked once for THAT hero (id and slot), and the viewed hero
+//       stays where it stands; a press on open ground still walks and asks nothing (Tyler 2026-12-17: people in town see what others wear).
 // mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
@@ -916,6 +918,10 @@ async function stub(page, s) {
     if (name === 'hr-accrue') return json({ accrued: false });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: ++s.cursor, area: AREA, gone: [], me: s.me,
       walkers: [{ id: ANDY, slot: 0, name: 'Andy', level: 9, role: 'healer', x: 13, y: 9, gx: 14, gy: 9, dir: 'w', age_ms: 400, station: 'green', work: false }] });
+    if (name === 'hr_inspect') return json({ ok: true, id: ANDY, name: 'Andy', slot: 0, level: 9, title: null, weapon: 'sword', role: null,
+      look: { outfit: 'ranger', role: 'healer', colors: { head: 3, body: 10, legs: 4, feet: 0 }, glow: null }, stats: { max_hp: 245, max_mana: 90 }, skills: { melee: 12, ranged: 3, magic: 1, defense: 9 },
+      gear: [{ slot: 'body', item: 'steel_platebody', piece: { rarity: 'rare', traits: [{ id: 'first_rank', rank: 2 }], signature: null, il: 30 } }, { slot: 'boots', item: 'steel_boots' }, { slot: 'helmet', item: 'steel_helm', temper: 2 },
+        { slot: 'weapon', item: 'steel_sword', temper: 3 }] });
     if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries(body.p_slots.map((slot) => [slot, s.me])), refused: {} });
     if (name === 'hr_town_move') return json({ ok: true, stamped: true });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
@@ -962,18 +968,38 @@ async function pageRules(overrides, shots) {
     const scan = await page.evaluate(() => {
       const cv = document.querySelector('.world-canvas');
       const r = cv.getBoundingClientRect();
-      const seen = {};
+      const seen = {}, at = {};
       for (let y = r.top + 4; y < r.bottom; y += 8) for (let x = r.left + 4; x < r.right; x += 8) {
         cv.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
         const m = document.querySelector('.hw-menu.is-on');
         if (!m) continue;
+        (at[m.querySelector('.hw-menu-title').textContent] ||= []).push([x, y]);
         seen[m.querySelector('.hw-menu-title').textContent] = Array.from(m.querySelectorAll('.hw-mi')).map((b) => b.textContent).join('|');
         document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       }
-      return seen;
+      return Object.assign(seen, { at });
     });
-    if (scan.Andy !== 'Inspect gear|Message|Add friend|Invite to party|Block') fail('TW-8 a right-click on Andy gave ' + JSON.stringify(scan));
+    if (scan.Andy !== 'Inspect|Message|Add friend|Invite to party|Block') fail('TW-8 a right-click on Andy gave ' + JSON.stringify(scan));
     if (scan.Tyler) fail('TW-8 the viewed hero opened a player menu on itself');
+    /* TW-35 */
+    {
+      const spots = (scan.at && scan.at.Andy) || [];
+      const [ax, ay] = spots[Math.floor(spots.length / 2)] || [1, 1];
+      const from = s.calls.length;
+      await page.mouse.move(ax, ay);
+      await page.waitForTimeout(150);
+      if (!await page.evaluate(() => document.querySelector('.world-stage').classList.contains('is-hot'))) fail('TW-35 the pointer over Andy shows no hand');
+      await page.mouse.click(ax, ay);
+      const shown = await wait(page, () => /Andy/.test((document.querySelector('[data-hs-win="inspect"] .hi-who') || {}).textContent || '') && !!document.querySelector('[data-hs-win="inspect"] .hi-item[data-item="steel_sword"]'), null, 4000);
+      if (!shown) fail('TW-35 a press on Andy did not open his Inspect');
+      if (shots) { await page.waitForTimeout(1200); await page.screenshot({ path: join(shots, 'town-inspect-1440x900.png') }); }
+      await page.waitForTimeout(1200);
+      const since = s.calls.slice(from);
+      const asked = since.filter((c) => c.name === 'hr_inspect').map((c) => c.body);
+      if (asked.length !== 1 || asked[0].p_target !== ANDY || asked[0].p_slot !== 0) fail('TW-35 the press asked ' + JSON.stringify(asked));
+      if (since.some((c) => c.name === 'hr_town_move' && (c.body.p_gx !== 4 || c.body.p_gy !== 11))) fail('TW-35 the press on Andy walked the hero too');
+      await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inspect"] .hs-win-x, [data-hs-win="inspect"] [data-hs-close]'); if (b) b.click(); });
+    }
     /* THE SERVER MOVES ITS STAND (it started smithing): the hero WALKS there from where it is, and publishes the walk */
     const mark = s.calls.length;
     s.me = ME(7, 9, { station: 'smithy_anvil', stand: 2, work: true, since_ms: 2 });
@@ -1199,13 +1225,15 @@ const PURE_MUTANTS = [
 ];
 const PAGE_MUTANTS = [
   ['the World never tells the presence it is in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);\n", ''],
-  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice });'],
+  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, personOf });'],
   ['a switch starts the hero at the map start', 'src/world/world-boot.js', "const at = held ? town.placeOn(map.id) : heroPosOn(G, map.id);", 'const at = heroPosOn(G, map.id);'],
   ['each pane mount makes a new display scratch', 'src/app/world-pane.js', '  const scratch = scratchOf(character);', "  const scratch = { choice: 'town' };"],
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],
   ['the World never walks the hero to its new stand', 'src/world/world-boot.js', '      if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }', '      if (k && k !== walkStand) { walkStand = k; }'],
   ['set down mid-walk, the hero stays where it was set down', 'src/world/world-boot.js',
     '      if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;\n', ''],
+  ['a press on another hero only walks', 'src/world/world-boot.js', "    if (who && emit('person', who)) return;\n", ''],
+  ['a press on another hero opens it and walks too', 'src/world/world-boot.js', "if (who && emit('person', who)) return;", "if (who) emit('person', who);"],
   ['the hero jumps to its new stand', 'src/world/walk-scene.js', '    goTo(to, now) { steer.walkTo(to, now, false); },', '    goTo(to, now) { steer.walkTo(to, now - 600000, false); },'],
 ];
 

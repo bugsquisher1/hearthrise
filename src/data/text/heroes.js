@@ -19,6 +19,16 @@ export const HEROES_TEXT = Object.freeze({
   title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Character {n}',
+  /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
+  inspect_none: 'Press another hero in town, or a name on the Leaderboards',
+  inspect_looking: 'Looking…',
+  inspect_bare: 'Nothing worn',
+  inspect_hp: 'Max health',
+  inspect_mana: 'Max mana',
+  inspect_worn: 'Worn',
+  inspect_temper: 'Temper {rank}',
+  inspect_actions: 'Actions',
+  inspect_actions_aria: 'Actions for {name}',
   /* The phone's routes. */
   icons_head: 'What the icons open',
   character_list: 'Character list',

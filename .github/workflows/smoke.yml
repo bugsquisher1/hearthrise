@@ -6988,6 +6988,12 @@ jobs:
         run: |
           node tests/hearth-storage.mjs
           node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate
+      # tests/inspect-hero.mjs
+      - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1284)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/inspect-hero.mjs
+          node tools/mutant-gate.mjs node tests/inspect-hero.mjs --mutate
       # tests/lost-answers-db.mjs
       - name: Lost answers on the replayed chain - the reply dropped after the real RPC or engine verb acted is one charge under one key
         if: ${{ !cancelled() }}

@@ -1360,7 +1360,9 @@
   padding: 4px 4px 4px 8px; border-top: 2px solid var(--steel-sep); }
 .hr-place { font-family: var(--f-label); font-weight: 700; color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hr-name { display: flex; flex-direction: column; min-width: 0; }
-.hr-name b { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-who { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.hr-who:hover b, .hr-who:focus-visible b { text-decoration: underline; }
+.hr-name b { display: block; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hr-name small:empty, .hr-val small:empty { display: none; }
 .hr-name small, .hr-val small { font-size: var(--t-micro); color: var(--ink-3); }
 .hr-val { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-variant-numeric: lining-nums tabular-nums; }

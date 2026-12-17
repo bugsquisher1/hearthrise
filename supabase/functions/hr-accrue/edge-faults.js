@@ -1,19 +1,14 @@
-// supabase/functions/hr-accrue/edge-faults.js — WHAT A FAILED STATEMENT MEANS, AND THE ONE LOG LINE AN UNEXPECTED ERROR WRITES
-// (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1, 2, 5 and 8).
+// supabase/functions/hr-accrue/edge-faults.js — WHAT A FAILED STATEMENT MEANS
+// (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1 and 2).
 //
 // THE THREE KINDS OF DATABASE ERROR a settle can meet (postgres.js puts the SQLSTATE on `e.code`):
 //   retry  the statement was cut short and its transaction rolled back, nothing of it landed, and the same statement can land
-//          a moment later: a timeout (57014 statement, 55P03 lock, 25P03 idle in transaction: the engine login role's bounds,
-//          1277-engine-login-timeouts.sql), a deadlock or serialization
+//          a moment later: a timeout (57014 statement, 55P03 lock, 25P03 idle in transaction), a deadlock or serialization
 //          (40xxx), a connection (08xxx, postgres.js CONNECTION_*, a socket's E* code), the server short of resources (53xxx)
 //          or going down (57Pxx). A clean retry: never counted against the hunt.
 //   skew   class 42 (a function, column, table or grant the edge expects and the database lacks): the edge and the chain are of
 //          two deploys. Held like 2026-12-11-hunt-deploy-no-forfeit.sql's shape gap: never counted.
 //   fault  anything else: a defect, counted against the instance (1275-hunt-engine-fault.sql).
-//
-// THE LOG LINE (finding 8): index.ts's two catches of an unexpected error write ONE line, `[hr-accrue] unexpected {json}`: the
-//   path, the verb, the error's name, its code and a trimmed message scrubbed of anything shaped like a connection string, a
-//   password, a token, an address, an email or an id. No user id is ever passed in.
 
 /* postgres.js's own connection codes and the runtime's socket errors */
 const NET_CODE = /^(CONNECT(ION)?_[A-Z_]{2,24}|E(CONNRESET|CONNREFUSED|CONNABORTED|TIMEDOUT|PIPE|HOSTUNREACH|NETUNREACH|AI_AGAIN))$/;
@@ -50,18 +45,4 @@ export function scrubText(s) {
     .replace(/(?=[A-Za-z0-9+/_-]*\d)[A-Za-z0-9+/_-]{32,}={0,2}/g, '<hex>')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-export const UNEXPECTED_TAG = '[hr-accrue] unexpected';
-
-/** The one structured line an unexpected error writes: { path, verb, name, code, msg }. */
-export function unexpectedLine(path, verb, e) {
-  const name = e && typeof e === 'object' && typeof e.name === 'string' && /^[A-Za-z]{1,40}$/.test(e.name) ? e.name : typeof e;
-  return UNEXPECTED_TAG + ' ' + JSON.stringify({
-    path: path === 'tick' ? 'tick' : 'player',
-    verb: typeof verb === 'string' && /^[a-z0-9_]{1,40}$/.test(verb) ? verb : null,
-    name,
-    code: dbCodeOf(e),
-    msg: scrubText(e && typeof e === 'object' && 'message' in e ? e.message : e).slice(0, 160),
-  });
 }

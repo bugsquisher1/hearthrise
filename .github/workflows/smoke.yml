@@ -5155,6 +5155,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/engine-db-bounds.mjs
+      - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/engine-db-bounds.mjs
+          node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
       # tests/hunt-engine-fault.mjs
       - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
         if: ${{ !cancelled() }}

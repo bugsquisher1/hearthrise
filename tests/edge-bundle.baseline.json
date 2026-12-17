@@ -1173,6 +1173,11 @@
         "bytes": 3868468,
         "on": "2026-12-17",
         "why": "hr-accrue +1,506 B: lane/hunt-recovery item 6 (edge-faults.js unexpectedLine, index.ts's two unexpected-error catches write one scrubbed structured log line)"
+      },
+      {
+        "bytes": 3868692,
+        "on": "2026-12-17",
+        "why": "hr-accrue +224 B: lane/hunt-recovery moves the log line to its own edge-log.js (a new module's header), so edge-faults.js stays as on the ride branch"
       }
     ]
   }

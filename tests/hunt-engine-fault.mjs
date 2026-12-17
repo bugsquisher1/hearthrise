@@ -2,13 +2,12 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/hunt-engine-fault.mjs — A HUNT WHOSE ENGINE FAILS IS COUNTED, RESTARTED, THEN ENDED FROM ITS LAST SAVE, NEVER FROZEN
 // (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1 and 2; supabase/migrations/1275-hunt-engine-fault.sql,
-// hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted` / `hunts.refusals` (1276-tick-alarms-see-hunts.sql), edge-faults.js;
-// finding 5: 1277-engine-login-timeouts.sql and index.ts `db_busy`; finding 8: edge-faults.js unexpectedLine).
+// hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted` / `hunts.refusals` (1276-tick-alarms-see-hunts.sql), edge-faults.js).
 //
 //   node tests/hunt-engine-fault.mjs            the guard
 //   node tests/hunt-engine-fault.mjs --mutate   every planted defect must go RED (edge text and the report's SQL)
 //
-// mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js supabase/migrations/1275-hunt-engine-fault.sql supabase/migrations/1277-engine-login-timeouts.sql
+// mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js supabase/migrations/1275-hunt-engine-fault.sql
 //
 // ci-step: db-replay-14 | Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
 // ci-run: node tests/hunt-engine-fault.mjs
@@ -38,14 +37,8 @@
 //             restarted or ended); the control, the others not failing, restarts
 //   RETRY   ★ a transient database error (57014, a statement timeout) is a clean retry: never counted, the party skipped this
 //             fire, the player door's error carries its code
-//   BOUNDS  ★ the engine's LOGIN role (hr_engine_login, made here as production has it) carries statement 15 s, lock 5 s and idle
-//             in transaction 15 s, each above the worst settle and below the 30 s lease; `set local role hr_engine` keeps them;
-//             each timeout's SQLSTATE (57014, 55P03, 25P03) is a clean retry on the tick (never counted) and the player door
-//             answers 503 `db_busy` with no code, which the client reads as lost and asks again with the same key
-//   LOG     ★ index.ts's one log line per unexpected error (edge-faults.js unexpectedLine, both catches) carries the path, verb,
-//             name, code and a trimmed message, and no connection string, password, token, id, email or address
 // ════════════════════════════════════════════════════════════════════════
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -58,7 +51,6 @@ const FN = join('supabase', 'functions', 'hr-accrue');
 const PLANT_FROM = 'export function accrueHunt(inp) {\n';
 const PLANT_TO = PLANT_FROM + "  { const f = globalThis.__HR_ENGINE_FAULT__; if (typeof f === 'function') f(inp); }\n";
 const FAULT_MSG = 'planted fault';
-const MIG_BOUNDS = join('supabase', 'migrations', '1277-engine-login-timeouts.sql');
 const idem = () => crypto.randomUUID();
 const fakeClock = (per) => { let t = 0; return () => (t += per); };
 const uidOf = (i) => '00000000-0000-4000-8000-0000fa17e0' + String(i).padStart(2, '0');
@@ -297,86 +289,6 @@ const ARMS = {
     return problems;
   }),
 
-  BOUNDS: async (db, M) => inTx(db, async () => {
-    const problems = [];
-    /* the replay has no login role (production made it by hand, docs/design/restore-runbook.md §6a): this transaction makes it
-       as production has it, then the file runs again (its §1 binds the role, its §2 self-check passes or raises) */
-    await db.exec(`do $r$ begin
-        if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login login noinherit connection limit 20; end if;
-      end $r$; grant hr_engine to hr_engine_login;`);
-    await db.query('savepoint bounds');
-    try { await db.exec(readFileSync(join(M.root, MIG_BOUNDS), 'utf8').replace(/\r\n/g, '\n')); } catch (e) {
-      problems.push(`1277 with the login role present: ${String(e.message).split('\n')[0]}`);
-      await db.query('rollback to savepoint bounds');
-    }
-    const have = (await q(db, `select x from pg_db_role_setting s join pg_roles r on r.oid = s.setrole, unnest(s.setconfig) x
-      where r.rolname = 'hr_engine_login' and s.setdatabase = 0 order by x`)).map((r) => r.x);
-    const want = ['idle_in_transaction_session_timeout=15s', 'lock_timeout=5s', 'statement_timeout=15s'];
-    if (JSON.stringify(have) !== JSON.stringify(want)) problems.push(`hr_engine_login carries ${JSON.stringify(have)}; want ${JSON.stringify(want)}`);
-    for (const kv of have) {
-      const m = /=(\d+)(ms|s|min)$/.exec(kv);
-      const ms = m ? Number(m[1]) * ({ ms: 1, s: 1000, min: 60000 })[m[2]] : NaN;
-      if (!(ms > 1600 && ms < 30000)) problems.push(`${kv} is not above the worst settle (1.6 s) and below the 30 s lease`);
-    }
-    /* SET ROLE changes privileges, never the session's settings: the login role's bound holds under every engine transaction */
-    await db.query('savepoint probe');
-    await db.query(`select set_config('statement_timeout', '15s', true)`);
-    await db.query('set local role hr_engine');
-    const seen = await one(db, `select current_setting('statement_timeout') || '|' || current_user`);
-    await db.query('rollback to savepoint probe');
-    if (seen !== '15s|hr_engine') problems.push(`under set local role hr_engine the session reads ${seen}; want 15s|hr_engine`);
-
-    /* each timeout, thrown by the commit, is a clean retry on the tick: never counted against the hunt */
-    const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }] });
-    const base = makeExec(db);
-    for (const code of ['57014', '55P03', '25P03']) {
-      await db.query('savepoint timeout');
-      const busy = async (text, params) => {
-        if (String(text).includes('hr_hunt_apply_instance(')) throw Object.assign(new Error('timeout'), { code });
-        return base(text, params);
-      };
-      const r = await tick(db, M, h.sids, { exec: busy });
-      if ((r.reasons || {})['db_retry:' + code] !== 1) problems.push(`a ${code} timeout answered ${JSON.stringify(r.reasons)}; want db_retry:${code}`);
-      if (await faultRow(db, h.inst)) problems.push(`a ${code} timeout was counted against the hunt`);
-      await db.query('rollback to savepoint timeout');
-    }
-
-    /* the player door: a transient error answers 503 db_busy with NO SQLSTATE, so the client asks again with the same key */
-    const idx = readFileSync(join(M.root, FN, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
-    const busyAt = idx.lastIndexOf("if (dbRetryCode(e)) return json({ ok: false, error: 'db_busy' }, 503);");
-    const errAt = idx.lastIndexOf("return json({ ok: false, error: 'server_error' }, 500);");
-    if (!(busyAt > 0 && busyAt < errAt && errAt - busyAt < 200) || !/import \{[^}]*\bdbRetryCode\b[^}]*\} from '\.\/edge-faults\.js';/.test(idx)) {
-      problems.push('index.ts no longer answers a transient database error 503 db_busy just before its 500 server_error');
-    }
-    const { lostAnswer } = await import(pathToFileURL(join(ROOT, 'src', 'session', 'server.js')).href);
-    if (lostAnswer({ status: 503, body: { ok: false, error: 'db_busy' } }) !== true
-        || lostAnswer({ status: 503, body: { ok: false, error: 'db_busy', code: '57014' } }) !== false) {
-      problems.push('the client no longer reads a code-less 503 as lost (a retry) and a SQLSTATE 5xx as final');
-    }
-    return problems;
-  }),
-
-  LOG: async (db, M) => {
-    const problems = [];
-    const e = Object.assign(new Error('connect to postgres://hr_engine_login.x:s3cret@aws-0.pooler.supabase.com:6543/postgres failed password=hunter2 for '
-      + '7b2c1f3e-1111-4222-8333-444455556666 a.player@example.com 10.1.2.3:5432 Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln '
-      + 'key 0123456789abcdef0123456789abcdef01 '.repeat(4)), { code: '08006' });
-    const line = M.EF.unexpectedLine('player', 'hunt_settle', e);
-    if (!line.startsWith(M.EF.UNEXPECTED_TAG + ' ')) return [`the line is not tagged: ${line.slice(0, 80)}`];
-    const o = JSON.parse(line.slice(M.EF.UNEXPECTED_TAG.length + 1));
-    if (o.path !== 'player' || o.verb !== 'hunt_settle' || o.name !== 'Error' || o.code !== '08006') problems.push(`the line's fields are ${JSON.stringify(o)}`);
-    if (!(o.msg.length > 0 && o.msg.length <= 160)) problems.push(`the message is ${o.msg.length} chars; want 1-160`);
-    for (const bad of ['s3cret', 'hunter2', 'postgres://', '7b2c1f3e', 'a.player@', '10.1.2.3', 'eyJhbGci', '0123456789abcdef0123']) {
-      if (line.includes(bad)) problems.push(`the log line carries "${bad}"`);
-    }
-    if (Object.keys(o).sort().join() !== 'code,msg,name,path,verb') problems.push(`the line carries ${Object.keys(o).join()}`);
-    const odd = JSON.parse(M.EF.unexpectedLine('tick', 'Not A Verb!', 'plain string').slice(M.EF.UNEXPECTED_TAG.length + 1));
-    if (odd.path !== 'tick' || odd.verb !== null || odd.name !== 'string' || odd.code !== null) problems.push(`an odd error logs as ${JSON.stringify(odd)}`);
-    const idx = readFileSync(join(M.root, FN, 'index.ts'), 'utf8');
-    if ((idx.match(/console\.error\(unexpectedLine\(/g) || []).length !== 2) problems.push('index.ts no longer logs both of its unexpected-error catches through unexpectedLine');
-    if (/console\.(log|error|warn)\((?!unexpectedLine\()[^)]*\be\b/.test(idx)) problems.push('index.ts logs a raw error beside the scrubbed line');
-    return problems;
-  },
 };
 
 /* the shipped edge, src/core and src/data copied, the engine's one test seam planted, and the mutant's own text */
@@ -390,8 +302,6 @@ function plantedRoot(mutant) {
     if (src.split(from).length !== 2) throw new Error(`anchor not found exactly once in ${file}: ${from.slice(0, 80)}`);
     writeFileSync(p, src.replace(from, () => to));
   };
-  mkdirSync(join(dir, 'supabase', 'migrations'), { recursive: true });
-  cpSync(join(ROOT, MIG_BOUNDS), join(dir, MIG_BOUNDS));
   edit(join(FN, 'accrue-hunt.js'), PLANT_FROM, PLANT_TO);
   if (mutant && mutant.file) edit(mutant.file, mutant.from, mutant.to);
   return dir;
@@ -400,7 +310,6 @@ function plantedRoot(mutant) {
 async function runArms(root, db, only) {
   const M = await loadEdge(root);
   M.EF = await import(pathToFileURL(join(root, FN, 'edge-faults.js')).href);
-  M.root = root;
   const out = {};
   for (const [name, arm] of Object.entries(ARMS)) {
     if (only && !only.includes(name)) continue;
@@ -421,17 +330,6 @@ const MUTANTS = [
     from: "      if (shorter('engine_fault', null) || budgetSpent(budget)) throw thrown;", to: '      throw thrown;' },
   { arm: 'RETRY', name: 'a transient database error is counted against the hunt', file: HS,
     from: '  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(', to: '  return false ? { ...v, faultCovers: coversOf(plan) } : faultMark(' },
-  { arm: 'BOUNDS', name: 'the login role gets no lock timeout (finding 5)', file: MIG_BOUNDS,
-    from: "    execute format('alter role hr_engine_login set lock_timeout = %L', c_lock);\n", to: '' },
-  { arm: 'BOUNDS', name: 'a lock timeout is counted against the hunt, not retried', file: join(FN, 'edge-faults.js'), from: " || c === '55P03'", to: '' },
-  { arm: 'BOUNDS', name: 'the player door answers a timeout 500 server_error (no db_busy)', file: join(FN, 'index.ts'),
-    from: "    if (dbRetryCode(e)) return json({ ok: false, error: 'db_busy' }, 503);\n", to: '' },
-  { arm: 'LOG', name: 'the log line keeps a password', file: join(FN, 'edge-faults.js'),
-    from: "    .replace(/\\b(password|passwd|pwd|secret|token|apikey|api_key|authorization)\\b\\s*[=:]\\s*[^\\s,;'\"]+/gi, '$1=<redacted>')\n", to: '' },
-  { arm: 'LOG', name: 'the log line keeps an address', file: join(FN, 'edge-faults.js'),
-    from: "    .replace(/\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b/g, '<ip>')\n", to: '' },
-  { arm: 'LOG', name: 'the tick path logs nothing (finding 8)', file: join(FN, 'index.ts'),
-    from: "      console.error(unexpectedLine('tick', 'tick', e));\n", to: '' },
 ];
 const FAULT_FN = 'public.hr_hunt_engine_fault(uuid,bigint,bigint,text,text)';
 const DB_MUTANTS = [

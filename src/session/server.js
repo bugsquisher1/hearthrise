@@ -8,6 +8,7 @@
 //                         the bridge names the reporter from the token, stores and rate-limits)
 //   intents               the account's asks in flight (src/session/intent-ledger.js):
 //                         its callers track each intent; the link only carries it
+// Beside it, askSteamDoor: the one call a player makes before they have a token (signing in with Steam, src/app/steam-door.js).
 // Every answer is { ok, status, body, closed } and never a throw: one that never
 // came (the network, a wait past ANSWER_MS, a body cut off) is { ok:false,
 // status:0, error:'network' }, and a call the browser could not send (offline) is
@@ -92,6 +93,23 @@ export async function readLegal(path, base, doFetch) {
   try {
     const res = await (doFetch || ((...a) => globalThis.fetch(...a)))(new URL(path, base).href, { cache: 'no-cache' });
     return res && res.ok ? await res.text() : null;
+  } catch (e) { return null; }
+}
+
+/**
+ * POST /functions/v1/steam-sign-in, with the player's token only when they have one to show. Its JSON answer, or null when none came.
+ * @param {object} body
+ * @param {string | null} [token]
+ */
+export async function askSteamDoor(body, token) {
+  try {
+    const res = await fetch(SUPABASE_CONFIG.url + '/functions/v1/steam-sign-in?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CONFIG.publishableKey, ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(ANSWER_MS),
+    });
+    return await res.json();
   } catch (e) { return null; }
 }
 

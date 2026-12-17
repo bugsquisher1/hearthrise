@@ -34,7 +34,8 @@
 //         the push channel;
 //   IS-4  non-vacuity: the client tree is read, and each allowed RPC is named;
 //   IS-6  the link reaches exactly the Edge Functions on CLIENT_FUNCTIONS (the
-//         engine, and the bug-report bridge that files a player's report).
+//         engine, the bug-report bridge that files a player's report, and
+//         the Steam sign-in).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -295,6 +296,7 @@ export const CLIENT_RPCS = Object.freeze({
 export const CLIENT_FUNCTIONS = Object.freeze({
   'hr-accrue': 'the engine: the character’s settle and its pinned item intents (accrue)',
   'bug-report-bridge': 'a player’s problem report; the bridge names the reporter from the token, stores and rate-limits it (report)',
+  'steam-sign-in': 'signing in with Steam, before there is a token: an op and a Steam ticket, never an id (askSteamDoor; supabase/functions/steam-sign-in/door.js)',
 });
 
 /* The engine's item intents the client may send, each with the ONLY fields it may carry. */

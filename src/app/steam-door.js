@@ -12,7 +12,7 @@
 // The client never says who it is: it carries the ticket, and the words it shows are its own for the server's code (STEAM_SAYS).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
+import { askSteamDoor } from '../session/server.js';
 import { STEAM_SAYS } from '../data/steam-sign-in.js';
 
 const COPY = Object.freeze({
@@ -31,22 +31,15 @@ const says = (error) => STEAM_SAYS[error] || STEAM_SAYS.failed;
  * @param {object} o.client       the supabase-js client
  * @param {object} o.auth         createAuth(...)
  * @param {{ signedIn(): void, drawn?: (mode: string) => void }} o.on   the screen's own hooks: `drawn` is called after every redraw
- * @param {typeof fetch} [o.fetch]
  * @returns {Promise<boolean>}    whether Steam sign-in is on the card
  */
 export async function openSteamDoor(o) {
   const { box, on, auth, client } = o;
-  const send = o.fetch || ((url, init) => fetch(url, init));
 
-  async function ask(body, token) {
-    const headers = { 'content-type': 'application/json', apikey: SUPABASE_CONFIG.publishableKey, ...(token ? { authorization: 'Bearer ' + token } : {}) };
-    try {
-      const res = await send(SUPABASE_CONFIG.url + '/functions/v1/steam-sign-in?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion,
-        { method: 'POST', headers, body: JSON.stringify(body) });
-      const r = await res.json();
-      return r && typeof r === 'object' ? r : { ok: false, error: 'failed' };
-    } catch (e) { return { ok: false, error: 'failed' }; }
-  }
+  const ask = async (body, token) => {
+    const r = await askSteamDoor(body, token);
+    return r && typeof r === 'object' ? r : { ok: false, error: 'failed' };
+  };
   /* one ticket a call: it works once */
   async function withTicket(op, token) {
     let ticket;

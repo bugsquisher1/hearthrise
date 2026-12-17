@@ -31,7 +31,7 @@
 //   P6 packed supplies .. M30 (a hunt's bag is unreachable from list and Storage)
 //   P7 per-account caps . M18 (open + new-a-day across heroes) and M14 (gold a day)
 //   #3 lock order ....... M27 (source order on every body; the §9 copy refuses too)
-//   S-120 the ceiling ... M23b (no unit lists over what one account may spend, receive or trade in a day: it could never sell)
+//   S-124 the ceiling ... M23b (no unit lists over what one account may spend, receive or trade in a day: it could never sell)
 //
 // ── WHAT THIS FILE DOES NOT PROVE ───────────────────────────────────────
 //   TRUE CONCURRENCY: PGlite is one backend. The locks are taken and contended by
@@ -44,7 +44,7 @@
 // A mutant the migration's own §9 refuses to install counts as CAUGHT (a broken
 // market that cannot be installed is the strongest outcome); every other mutant must
 // be caught by a leg here. A mutation nothing catches is SLIPPED and exits 1.
-// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1284-market-ceiling-day-cap.sql
+// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1289-market-ceiling-day-cap.sql
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';
@@ -57,7 +57,7 @@ import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
 const MIG = '2027-01-12-market-account.sql';
 const ELIGIBLE = '2027-02-13-market-eligibility.sql';
-const CEILING = '1284-market-ceiling-day-cap.sql';
+const CEILING = '1289-market-ceiling-day-cap.sql';
 
 /* ── THE MUTATION CATALOGUE ─────────────────────────────────────────────────
    Each plants a real defect in the migration's text. `pairs` when a rule is stated
@@ -216,7 +216,7 @@ const MUTATIONS = {
   },
   ceiling_past_day_cap: {
     file: CEILING,
-    why: 'S-120: the ceiling forgets the day\'s caps, so a unit nobody may buy in a day lists and burns its fee (the file\'s own check disarmed, so M23b judges)',
+    why: 'S-124: the ceiling forgets the day\'s caps, so a unit nobody may buy in a day lists and burns its fee (the file\'s own check disarmed, so M23b judges)',
     pairs: [
       ['         least(1000000000::bigint, c.max_spend_per_day, c.max_proceeds_per_day, c.max_gross,\n', '         least(1000000000::bigint,\n'],
       ['do $chk$\ndeclare\n  v_cols text;', 'create or replace function pg_temp.hr_ceiling_check_off() returns void language plpgsql as $chk$\ndeclare\n  v_cols text;'],
@@ -1153,7 +1153,7 @@ async function run(mutate) {
     } finally { await cfg('max_proceeds_per_day = 2000000'); }
   });
 
-  // ══ M23b · THE CEILING HOLDS TO THE DAY'S CAPS (S-120): what no account may buy in a day never lists, the cap itself sells ══
+  // ══ M23b · THE CEILING HOLDS TO THE DAY'S CAPS (S-124): what no account may buy in a day never lists, the cap itself sells ══
   /* LAST, as M14 is: it spends the buyer's whole day. */
   /* A mutant of an older file replays only up to that file, before this rule exists. */
   if (!mutate || MUTATIONS[mutate].file === CEILING) await leg(async () => {

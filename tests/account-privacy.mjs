@@ -31,7 +31,13 @@
 //   AP-STARVE  the job's queue always moves, run by the two cron jobs' own commands: six due accounts that always fail, ahead of a
 //              good one with a ledger longer than one step, take a turn each and the good one is purged on the seventh run; a run
 //              that is rolled back whole (the statement timeout) still leaves the next run on the next account; the sweep of leaving
-//              accounts takes a fixed number a run, the longest unswept first, so every one is reached.
+//              accounts is a job of its own and takes a fixed number a run, the longest unswept first, so every one is reached.
+//   AP-KEEP    a long ledger's first step moves only the leaver's own ledger rows (its clan, led with another member, is untouched
+//              until the final step) and marks the purge started, so Keep is refused purge_started from then on; a step that failed
+//              and rolled back leaves no mark, and Keep still works.
+//   AP-BAN     a banned account's request holds its email mark on its own row and files nothing: Keep takes it away, an unban
+//              before the purge leaves no mark, and a purge with the ban standing files the mark of the email at the request and
+//              the one it has at the purge.
 //   AP-DUE     the purge's setting alone opens no journal: naming an account that is not leaving, or not yet due, moves no ledger,
 //              Game Master, chat or sign-up row; the same update passes once its deletion is due (the shape is right).
 //              The chat re-stamp arm moves a line's name alone, so an audience change cannot ride along outside a purge.
@@ -267,8 +273,8 @@ const ARMS = {
 
   async 'AP-STARVE'(db) {
     const bad = [];
-    const jobs = Object.fromEntries((await q(db, `select jobname, schedule, command from cron.job where jobname in ('hr-account-purge-arm', 'hr-account-purge')`)).map((j) => [j.jobname, j]));
-    if (!jobs['hr-account-purge-arm'] || !jobs['hr-account-purge']) return ['AP-STARVE the purge is not two cron jobs (hr-account-purge-arm, then hr-account-purge): ' + Object.keys(jobs).join(', ')];
+    const jobs = Object.fromEntries((await q(db, `select jobname, schedule, command from cron.job where jobname in ('hr-account-purge-arm', 'hr-account-purge', 'hr-account-sweep')`)).map((j) => [j.jobname, j]));
+    if (!jobs['hr-account-purge-arm'] || !jobs['hr-account-purge'] || !jobs['hr-account-sweep']) return ['AP-STARVE the purge is not three cron jobs (hr-account-purge-arm, hr-account-purge, hr-account-sweep): ' + Object.keys(jobs).join(', ')];
     /* one tick of the schedule: each job's own command, each its own statement; `killed` rolls the work back whole */
     const tick = async (killed = false) => {
       await db.exec(jobs['hr-account-purge-arm'].command);
@@ -324,10 +330,100 @@ const ARMS = {
       await db.exec(jobs['hr-account-purge-arm'].command);
       const n1 = await one(db, 'select count(*)::int from public.hr_account_deletions where swept_at is not null');
       if (n1 !== sweep) bad.push(`AP-STARVE one run swept ${n1} of ${sweep + 5} leaving accounts (want ${sweep}: the sweep is bounded)`);
-      await db.exec(jobs['hr-account-purge'].command);
+      await db.exec(jobs['hr-account-sweep'].command);
       await db.exec(jobs['hr-account-purge-arm'].command);
       const never = await one(db, 'select count(*)::int from public.hr_account_deletions where swept_at is null');
       if (never !== 0) bad.push(`AP-STARVE after two runs ${never} leaving accounts were never swept (the longest unswept go first)`);
+    });
+    return bad;
+  },
+
+  async 'AP-KEEP'(db) {
+    const bad = [];
+    const batch = Number((/c_batch constant int := (\d+);/.exec(String(await one(db, `select prosrc from pg_proc where oid = 'public.hr_account_purge(uuid)'::regprocedure`))) || [])[1]);
+    if (!(batch > 0)) return ['AP-KEEP HARNESS: no c_batch in hr_account_purge'];
+    const K = '5a000000-0000-4000-8000-0000000000e1', M = '5a000000-0000-4000-8000-0000000000e2', L = '5a000000-0000-4000-8000-0000000000e3';
+    const CLAN = '5a000000-0000-4000-8000-0000000000ec';
+    const longLeaver = async (id) => {
+      await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `ap-keep-${id.slice(-2)}@invalid.test`]);
+      await db.query(`insert into public.hr_account_deletions (user_id, requested_at, purge_at) values ($1, now() - interval '8 days', now() - interval '1 second')`, [id]);
+      await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, gold, purse, gold_kind, meta)
+                      select $1, 0, 'admin', 'probe', null, null, null, '{}'::jsonb from generate_series(1, $2::int)`, [id, batch + 1]);
+    };
+    const keep = (id) => as(db, id, 'select public.hr_account_keep($1::uuid)', [idem()]);
+    const clan = () => q(db, 'select (select created_by from public.clans where id = $1) as founder, m.user_id, m.role from public.clan_members m where m.clan_id = $1 order by m.user_id', [CLAN]);
+
+    /* (1) THE FIRST STEP MOVES ONLY THE LEAVER'S LEDGER, AND FROM THEN ON KEEP IS REFUSED */
+    await inTx(db, async () => {
+      await longLeaver(K);
+      await db.query(`insert into auth.users (id, email) values ($1, 'ap-keep-m@invalid.test')`, [M]);
+      await db.query(`insert into public.clans (id, name, created_by) values ($1, 'Probehold Kesh', $2)`, [CLAN, K]);
+      await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader'), ($1, $3, 'member')`, [CLAN, K, M]);
+      const clan0 = JSON.stringify(await clan());
+      const first = await one(db, 'select public.hr_account_purge($1)', [K]);
+      if (!first || first.status !== 'more') { bad.push('AP-KEEP HARNESS-SHAPE a ledger longer than a step answered ' + JSON.stringify(first)); return; }
+      if (JSON.stringify(await clan()) !== clan0) bad.push('AP-KEEP a step that left ledger to move already touched the clan other players use: ' + JSON.stringify(await clan()));
+      if (!await one(db, 'select purge_started_at is not null from public.hr_account_deletions where user_id = $1', [K])) bad.push('AP-KEEP rows moved and the purge is not marked started');
+      const k = await keep(K);
+      if (!k || k.error !== 'purge_started') bad.push('AP-KEEP Keep after rows had moved answered ' + JSON.stringify(k) + ', want purge_started');
+      if (!await one(db, 'select count(*)::int from public.hr_account_deletions where user_id = $1', [K])) bad.push('AP-KEEP Keep after a partial purge took the account back with its rows under the stand-in');
+      const last = await one(db, 'select public.hr_account_purge($1)', [K]);
+      if (!last || last.status !== 'purged') bad.push('AP-KEEP the final step answered ' + JSON.stringify(last));
+      const after = await clan();
+      if (after.length !== 1 || after[0].user_id !== M || after[0].role !== 'leader' || after[0].founder !== M) bad.push('AP-KEEP the final step did not hand the clan on: ' + JSON.stringify(after));
+    });
+
+    /* (2) A STEP THAT FAILED AND ROLLED BACK DOES NOT BLOCK KEEP */
+    await inTx(db, async () => {
+      await longLeaver(L);
+      await db.exec(`create function public.ap_keep_fail() returns trigger language plpgsql as $f$ begin raise exception 'a planted failure'; end $f$;
+        create trigger ap_keep_fail after update on public.player_ledger for each row when (old.user_id = '${L}'::uuid) execute function public.ap_keep_fail();`);
+      await one(db, 'select public.hr_account_purge_arm()');
+      const run = await one(db, 'select public.hr_account_purge_run()');
+      if (!run || run.failed !== 1) { bad.push('AP-KEEP HARNESS-SHAPE the planted failure did not fail the step: ' + JSON.stringify(run)); return; }
+      if (await one(db, 'select purge_started_at is not null from public.hr_account_deletions where user_id = $1', [L])) bad.push('AP-KEEP a purge that failed and rolled back left the purge marked started');
+      await db.exec('drop trigger ap_keep_fail on public.player_ledger; drop function public.ap_keep_fail();');
+      const k = await keep(L);
+      if (!k || k.kept !== true) bad.push('AP-KEEP a purge that only failed blocked Keep: ' + JSON.stringify(k));
+    });
+    return bad;
+  },
+
+  async 'AP-BAN'(db) {
+    const bad = [];
+    const B = (n) => `5a000000-0000-4000-8000-0000000000f${n}`;
+    const marks = () => one(db, 'select count(*)::int from public.hr_ban_marks');
+    const banned = async (n, email) => {
+      await db.query('insert into auth.users (id, email) values ($1, $2)', [B(n), email]);
+      await db.query('insert into public.hr_bans (user_id) values ($1)', [B(n)]);
+      const r = await as(db, B(n), `select public.hr_account_delete_request('DELETE', $1::uuid)`, [idem()], true);
+      if (!r || r.ok !== true) throw new Error('HARNESS: a banned account\'s request answered ' + JSON.stringify(r));
+    };
+    const due = (n) => db.query(`update public.hr_account_deletions set requested_at = now() - interval '8 days', purge_at = now() - interval '1 second' where user_id = $1`, [B(n)]);
+    const purge = async (n) => { const r = await one(db, 'select public.hr_account_purge($1)', [B(n)]); if (!r || r.status !== 'purged') throw new Error('HARNESS: the purge answered ' + JSON.stringify(r)); };
+    const markOf = (email) => one(db, 'select count(*)::int from public.hr_ban_marks where mark = public.hr_ban_mark($1)', [email]);
+    await inTx(db, async () => {
+      const m0 = await marks();
+      /* (1) the request files nothing, holds the mark on its row; Keep takes it away */
+      await banned(1, 'ap-ban-one@invalid.test');
+      if (await marks() !== m0) bad.push('AP-BAN the request filed a ban mark before the purge');
+      if (!await one(db, 'select ban_mark is not null from public.hr_account_deletions where user_id = $1', [B(1)])) bad.push('AP-BAN the request did not hold the email\'s mark on its own row');
+      const k = await as(db, B(1), 'select public.hr_account_keep($1::uuid)', [idem()]);
+      if (!k || k.kept !== true) bad.push('AP-BAN HARNESS-SHAPE Keep answered ' + JSON.stringify(k));
+      if (await marks() !== m0 || await markOf('ap-ban-one@invalid.test')) bad.push('AP-BAN a kept account left a ban mark');
+      /* (2) unbanned before the purge: no mark */
+      await banned(2, 'ap-ban-two@invalid.test');
+      await db.query('delete from public.hr_bans where user_id = $1', [B(2)]);
+      await due(2);
+      await purge(2);
+      if (await marks() !== m0) bad.push('AP-BAN an account unbanned before its purge left a ban mark');
+      /* (3) still banned, its email changed in the seven days: both emails marked */
+      await banned(3, 'ap-ban-three@invalid.test');
+      await db.query(`update auth.users set email = 'ap-ban-three-new@invalid.test' where id = $1`, [B(3)]);
+      await due(3);
+      await purge(3);
+      if (!await markOf('ap-ban-three@invalid.test')) bad.push('AP-BAN the email it had at the request was not marked at the purge');
+      if (!await markOf('ap-ban-three-new@invalid.test')) bad.push('AP-BAN the email it had at the purge was not marked');
     });
     return bad;
   },
@@ -458,6 +554,20 @@ const MUTANTS = [
   { name: 'restamp_moves_more', arm: 'AP-DUE', want: /carrying an audience change passed/, fn: 'public.hr_chat_immutable()',
     find: "     and (to_jsonb(new) - 'from_name') = (to_jsonb(old) - 'from_name')\n",
     replace: "     and new.id = old.id and new.channel = old.channel and new.from_id is not distinct from old.from_id\n     and new.body = old.body and new.mentions is not distinct from old.mentions and new.created_at = old.created_at\n" },
+  { name: 'keep_after_partial', arm: 'AP-KEEP', want: /Keep after rows had moved answered/, fn: 'public.hr_account_keep(uuid)',
+    find: 'and d.purge_started_at is not null) then', replace: 'and false) then' },
+  { name: 'started_outside_step', arm: 'AP-KEEP', want: /failed and rolled back left the purge marked started|only failed blocked Keep/, fn: 'public.hr_account_purge_run()',
+    find: '  if found then\n    loop\n', replace: '  if found then\n    update public.hr_account_deletions set purge_started_at = coalesce(purge_started_at, now()) where user_id = r.user_id;\n    loop\n' },
+  { name: 'clan_before_ledger', arm: 'AP-KEEP', want: /already touched the clan/, fn: 'public.hr_account_purge(uuid)',
+    find: '  -- (1) THE LEDGER, IN BATCHES, BEFORE ANYTHING ELSE.', replace: '  update public.clan_members set role = \'member\' where user_id = p_user;\n  -- (1) THE LEDGER, IN BATCHES, BEFORE ANYTHING ELSE.' },
+  { name: 'mark_at_request', arm: 'AP-BAN', want: /the request filed a ban mark/, fn: 'public.hr_account_delete_request(text,uuid)',
+    find: '    update public.hr_account_deletions set ban_mark = public.hr_ban_mark((select u.email from auth.users u where u.id = v_uid))\n     where user_id = v_uid;\n',
+    replace: '    insert into public.hr_ban_marks (mark, banned_at) values (public.hr_ban_mark((select u.email from auth.users u where u.id = v_uid)), now()) on conflict do nothing;\n' },
+  { name: 'mark_after_unban', arm: 'AP-BAN', want: /unbanned before its purge left a ban mark/, fn: 'public.hr_account_purge(uuid)',
+    find: '  -- THE BAN STAYS WITH THE EMAIL, before the email goes',
+    replace: '  insert into public.hr_ban_marks (mark, banned_at) select v_d.ban_mark, now() where v_d.ban_mark is not null on conflict do nothing;\n  -- THE BAN STAYS WITH THE EMAIL, before the email goes' },
+  { name: 'request_mark_dropped', arm: 'AP-BAN', want: /the email it had at the request was not marked/, fn: 'public.hr_account_purge(uuid)',
+    find: 'unnest(array[v_mark, v_d.ban_mark])', replace: 'unnest(array[v_mark])' },
   { name: 'column_grant_missed', arm: 'AP-ANON', want: /a column grant survived 1277/,
     file: (t) => t.split('has_any_column_privilege').join('has_table_privilege').replace(/    for k in select a\.attname[\s\S]*?end loop;\n/, '') },
   { name: 'column_unjudged', arm: 'AP-CLASS', want: /chat_messages\.from_id .*is not in hr_account_data_map/,

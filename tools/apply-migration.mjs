@@ -122,7 +122,12 @@ async function restore() {
   const cmp = compareFunctions(fns, now);
   console.log(`${basename(path)}: saved before ${snap.file} at ${snap.at}`);
   console.log(`  bodies to put back: ${fns.length} (${cmp.changed.length} changed since, ${cmp.gone.length} dropped since, ${fns.length - cmp.changed.length - cmp.gone.length} as saved already)`);
-  if (cmp.added.length) console.log(`  left in place (new in ${snap.file}; drop by hand only if nothing uses it): ${cmp.added.join(', ')}`);
+  /* a new overload of a name that comes back: a call that fits both is "not unique" after the restore, so it is said apart */
+  const saved = new Set(fns.map((f) => `${f.schema}.${f.name}`));
+  const overloads = cmp.added.filter((s) => saved.has(s.slice(0, s.indexOf('('))));
+  const fresh = cmp.added.filter((s) => !overloads.includes(s));
+  if (fresh.length) console.log(`  left in place (new in ${snap.file}; drop by hand only if nothing uses it): ${fresh.join(', ')}`);
+  if (overloads.length) console.log(`  NEW OVERLOAD left beside a restored body (a call that fits both fails as "not unique": drop it by hand after the restore): ${overloads.join(', ')}`);
   for (const k of snap.notRolledBack || []) console.log(`  NOT rolled back (${k.kind}): ${k.objects.slice(0, 8).join(', ')}${k.objects.length > 8 ? ` +${k.objects.length - 8}` : ''}`);
   if (!argv.includes('--go')) { console.log('Dry run. Add --go to restore these bodies (one transaction; it refuses whole unless every saved md5 comes back).'); return; }
   if (!fns.length) { console.log('Nothing saved to put back.'); return; }

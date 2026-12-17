@@ -86,7 +86,8 @@ back-compat (CLAUDE.md §1), so an old client on a new server, or the reverse, m
 **What none of this puts back.** Tables, columns, indexes, constraints, triggers, policies, types, views, table grants,
 sequences and cron jobs the release made or changed; every row it wrote, changed or deleted (a dropped column's data is
 gone, only §4's backup has it); a function the release created new (left in place and named, since a trigger or policy
-may use it). The dry run of `functions` lists these per file from the snapshot's `notRolledBack`. A restore that cannot
+may use it). A new overload of a restored name stays beside it, and a call that fits both then fails as "not unique": the
+dry run names it NEW OVERLOAD, drop it by hand. The dry run of `functions` lists all of these per file. A restore that cannot
 re-create a body (a policy or trigger depends on a signature the release changed) refuses whole and restores nothing.
 
 **After a rollback.** main's tip is still the bad release, so the next push to main deploys it again: fix forward on

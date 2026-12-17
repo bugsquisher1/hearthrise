@@ -55,7 +55,7 @@ export default definePack({
       /* P3 the Body Carts: the oxen pull the carts to the shaft */
       box([22, 3, 38, 15], [29, 9], [D, A], [A, B, D, C, A, B]),
       /* P4 the Gibbet Mound: the resurrection women on the mound */
-      box([40, 3, 57, 11], [48, 7], [C, C], [A, B, A, A, C, B]),
+      box([40, 3, 57, 11], [48, 7], [C, C], [A, A, B, A, C, B]),
       /* P5 the Hangman's Crossroads: Crale, under the last gibbet */
       box([6, 4, 20, 11], [15, 8], [E, A, C], [A, B, A, B, C]),
     ],

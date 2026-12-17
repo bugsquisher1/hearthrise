@@ -58,7 +58,7 @@ export default definePack({
       /* P4 the Great Clamp: the reeks stand in its smoke */
       box([40, 3, 57, 11], [48, 7], [R, S], [C, O, S, R, C, S]),
       /* P5 Smolder's Pit: the demon in the mound, who calls the devils out of it */
-      { ...box([6, 4, 20, 11], [15, 8], [B, C, S], [R, S, C, O, S]), adds: addRows([S, 13, 6], [S, 17, 6], [S, 13, 10]) },
+      { ...box([6, 4, 20, 11], [15, 8], [B, C, S], [S, R, C, S, O]), adds: addRows([S, 13, 6], [S, 17, 6], [S, 13, 10]) },
     ],
     route: [0, 1, 2, 3, 4, 5],
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',

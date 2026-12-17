@@ -31,7 +31,7 @@ const B = 'ice_block', C = 'ice_cutter', S = 'sleet_sprite', F = 'frozen_pikeman
 export default definePack({
   id: 'the_icehouse',
   status: "open",
-  sql: "1275-pack-the_icehouse.generated.sql",
+  sql: "1278-pack-the_icehouse.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Ice Blocks, 6 Cutters, 4 Sprites, 3 Pikemen, Coldwell */
   hunt: {
     region: 'barrow_march',
@@ -140,7 +140,7 @@ export default definePack({
   itemText: {
     ice_shard: 'A clear wedge of river ice. It doesn\'t melt in your hand',
     cutters_tongs: 'An ice cutter\'s iron tongs, frozen half shut',
-    sleet_ball: 'A packed ball of grey snow. It\'s always cold',
+    sleet_ball: 'A packed ball of gray snow. It\'s always cold',
     pikemans_tabard: 'A scrap of red tabard cut out of the ice. Hask\'s mark is still on it',
     coldwell_key: 'The iron key to Krell\'s ice house, white with frost',
     coldwells_daybook: 'Coldwell\'s daybook, chained shut. He wrote down every block his men cut, and every man the ice took',

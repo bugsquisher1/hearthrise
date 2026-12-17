@@ -291,7 +291,7 @@ ARMS['NY-BLESS'] = async (X) => {
    Ford's is the Slake since it joined the scale, lane/scale-grounds-2); one step under the top is no row; a ground the server never named held is none. */
 ARMS['NY-TOP'] = async (X) => {
   const out = [];
-  const FORD = 'hasks_ford', SLAKE = 'the_slake', KRELL = 'krells_hold';
+  const FORD = 'hasks_ford', SLAKE = 'the_slake', LAST = 'ash_gardens';
   const { DANGER_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/danger.js')).href);
   const top = DANGER_GROUNDS[FORD].topStep;
   /* the server's pays (the `gold_estimate` section): what the advice reads, and nothing else */
@@ -316,11 +316,11 @@ ARMS['NY-TOP'] = async (X) => {
   if (seated({ [SEWER]: 700, wickstead: 690 }) || seated({ [SEWER]: 700, wickstead: 765 })) out.push('a company of the Sewer was sent to the same pay or less: ' + JSON.stringify(seated({ [SEWER]: 700, wickstead: 765 })));
   if (!seated({ [SEWER]: 700, wickstead: 775 }) || seated({ [SEWER]: 700, wickstead: 775 }).hunt !== 'wickstead') out.push('a company that earns 1.1 of the Sewer in Wickstead reads ' + JSON.stringify(seated({ [SEWER]: 700, wickstead: 775 })));
   if (seated(null) || seated({})) out.push('a company the server sent no pay is told ' + JSON.stringify(seated(null) || seated({})));
-  /* Krell's Hold's top: the next grounds up the scale (Carter's Rest, the Catacomb wings) are staged, so the end of the open road */
-  const mTop = DANGER_GROUNDS[KRELL].topStep;
-  const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [KRELL]: mTop },
-    playing: { hunt: KRELL, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
-  if (!mt || mt.text !== 'Tess: Max depth reached' || mt.label !== '' || mt.hunt !== null) out.push('Krell\'s Hold held at its top reads ' + JSON.stringify(mt));
+  /* the Ash Gardens' top (90-99; Krell's Hold's 85-110 until v0.3.16): the next grounds up the scale (Carter's Rest, the Catacomb wings) are staged, so the end of the open road */
+  const mTop = DANGER_GROUNDS[LAST].topStep;
+  const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [LAST]: mTop },
+    playing: { hunt: LAST, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
+  if (!mt || mt.text !== 'Tess: Max depth reached' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
   const none = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: {}, playing: null } })], plan: null, wearOn: true });
   if (none.some((r) => r.kind === 'outgrown')) out.push('a hero with nothing held was told it outgrew a ground');
   return out;

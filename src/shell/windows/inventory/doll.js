@@ -132,7 +132,7 @@ export function slotLineHtml() {
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml()
-    + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p></div>';
+    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p></div>';
 }
 
 /** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"
@@ -226,7 +226,8 @@ export function patchSlotLine(root, st, ctx) {
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
   const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
-  rows(line.querySelector('.hw-fits'), fits, {
+  /* its own name: the Imbue block's and the Rares' lists stand over it and are .hw-fits too (first session 2026-12-17: no slot listed the bag's pieces) */
+  rows(line.querySelector('.hw-bag-fits'), fits, {
     key: (f) => f.id,
     build: (f) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(f.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, f.id) + '</span>'
       + '<span class="hw-fit-name"><b>' + esc(nameWithTraits(f.id)) + '</b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'

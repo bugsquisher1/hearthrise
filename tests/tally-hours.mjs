@@ -85,7 +85,8 @@ export function mutants(w) {
     ['200 wolves', ['TH-1', 'TH-2', 'TH-3'], judge(w, rows('thicket_gray_wolves', { count: 200 }))],
     ['a shield that kills a third as fast', ['TH-1', 'TH-3'], judge(plant((m) => { m[T + ':slow'] /= 3; }))],
     ['a four that kills as one hero does', ['TH-2'], judge(plant((m) => { m[T + ':four'] = m[T + ':quick']; }))],
-    ['QA pass 13: the first task says its gold\'s hours', ['TH-4'], judge(w, rows(FIRST, { timePm: undefined }))],
+    /* its gold's hours (90, 5.4 min) are inside the 18 rats' own 5.4 to 7.5 min since v0.3.16, so the plant is the old 30 rats' time */
+    ['the first task says the time of the 30 rats it was', ['TH-4'], judge(w, rows(FIRST, { timePm: 167 }))],
     ['a cell was never played', ['TH-1'], judge(plant((m) => { delete m[T + ':slow']; }))],
   ];
 }

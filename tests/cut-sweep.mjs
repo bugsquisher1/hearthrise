@@ -49,6 +49,7 @@
 // which is exactly what a cut leaves behind.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict, cleanControl } from './_mutant-verdict.mjs';
 import { bootReplay, chainFiles } from './schema-replay.mjs';
@@ -74,7 +75,27 @@ async function blocksOf() {
     return text.slice(a, z + 'end $$;'.length);
   };
   const order = text.indexOf(PENDING_HEAD) < text.indexOf(HELD_HEAD) ? ['pending', 'held'] : ['held', 'pending'];
-  return { file: name, pending: cut(PENDING_HEAD), held: cut(HELD_HEAD), verify: cut(VERIFY_HEAD), order };
+  /* the files after it that add item rows (a ground pack, tools/pack.mjs), for chainEndVerify */
+  const all = await chainFiles();
+  const later = all.slice(all.findIndex(([n]) => n === name) + 1).map(([, p]) => readFileSync(p, 'utf8')).filter((t) => /insert into public\.hr_items\b/.test(t));
+  return { file: name, pending: cut(PENDING_HEAD), held: cut(HELD_HEAD), verify: cut(VERIFY_HEAD), order, later };
+}
+
+/* THE VERIFY AT THE CHAIN END. The block pins the exact item list ITS file landed, and a ground pack after that file adds items, so at the
+   chain end its digest is re-pinned to the list there. Only ADDED items are allowed, each named by a later file that inserts item rows: a
+   kept item gone, or an item no file adds, is refused here. Every predicate stays the block's own text. */
+async function chainEndVerify(db, B) {
+  const list = /c_keep[^;]*?:=\s*([\s\S]*?);/.exec(B.pending);
+  const kept = new Set(list ? [...list[1].matchAll(/[a-z0-9_]+/g)].map((m) => m[0]) : []);
+  const now = (await db.query('select item_id from public.hr_items order by item_id collate "C"')).rows.map((r) => r.item_id);
+  const digest = (a) => createHash('md5').update([...a].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).join(',')).digest('hex');
+  const pin = /expected digest ([0-9a-f]{32})/.exec(B.verify);
+  if (!pin) throw harness('the verify names no digest');
+  const before = now.filter((id) => kept.has(id)), added = now.filter((id) => !kept.has(id));
+  if (digest(before) !== pin[1]) throw harness('the chain end lost an item ' + B.file + ' kept, or its kept list was not read (' + before.length + ' ids)');
+  const loose = added.filter((id) => !B.later.some((t) => t.includes("'" + id + "'")));
+  if (loose.length) throw harness('items at the chain end that no later file adds: ' + js(loose));
+  return { ...B, verify: B.verify.split(pin[1]).join(digest(now)) };
 }
 
 /* ── the probe hero and its helpers, inside the arm's transaction ── */
@@ -451,7 +472,7 @@ async function play(db, name, B, { reg = REG, sql = null } = {}) {
 
 async function main() {
   let db, B;
-  try { ({ db } = await bootReplay()); B = await blocksOf(); }
+  try { ({ db } = await bootReplay()); B = await chainEndVerify(db, await blocksOf()); }
   catch (e) { console.error('cut-sweep: HARNESS ' + String(e.message).split('\n')[0]); process.exit(2); }
   try {
     if (!process.argv.includes('--mutate')) {

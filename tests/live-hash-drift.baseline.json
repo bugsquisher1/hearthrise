@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-17",
- "replay_ms": 13347,
+ "replay_ms": 4774,
  "counts": {
-  "tracked_names": 1334,
-  "entries": 1131
+  "tracked_names": 1335,
+  "entries": 1132
  },
  "functions": [
   {
@@ -1472,6 +1472,7 @@
     "1032-approved-cuts.sql",
     "1129-gm-wall-shared.sql",
     "1271-market-pieces.sql",
+    "1275-hunt-engine-fault.sql",
     "2026-08-11-grant-hygiene.sql",
     "2026-08-16-client-write-grant-sweep-5.sql",
     "2026-08-16-client-write-grant-sweep.sql",
@@ -1498,14 +1499,14 @@
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
-    "md5": "0c2109febb1e3e2a4bde0cf9ca1b0e3d",
-    "norm_len": 57349,
+    "md5": "d3f8565f6c157aafd49e4a48d8cacf09",
+    "norm_len": 58176,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0c2109febb1e3e2a4bde0cf9ca1b0e3d",
-    "norm_len": 57349,
+    "md5": "d3f8565f6c157aafd49e4a48d8cacf09",
+    "norm_len": 58176,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -2920,21 +2921,20 @@
    "touched_by": [
     "1143-carry-over-catalogue.generated.sql",
     "1230-loot-choices-carry-over-catalogue.generated.sql",
-    "1282-two-grounds-carry-over-catalogue.generated.sql"
+    "1285-two-grounds-carry-over-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "faaa594256a0dc30051637ecc3f81a6d",
-    "norm_len": 1274,
+    "md5": "fe6428fe6a2a3eca08901b23afe8e556",
+    "norm_len": 1273,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3264e324ec62a99ab53e5dce47bff3d3",
+    "md5": "fe6428fe6a2a3eca08901b23afe8e556",
     "norm_len": 1273,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -3182,21 +3182,20 @@
    "touched_by": [
     "1143-carry-over-catalogue.generated.sql",
     "1230-loot-choices-carry-over-catalogue.generated.sql",
-    "1282-two-grounds-carry-over-catalogue.generated.sql"
+    "1285-two-grounds-carry-over-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "5698e6ad69d16d6e2de216cdfd17116e",
-    "norm_len": 767,
+    "md5": "8cc41d27e38d2529628913cc3a980256",
+    "norm_len": 766,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f7ab36076905732ef9cd6975d22958e1",
+    "md5": "8cc41d27e38d2529628913cc3a980256",
     "norm_len": 766,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -5510,21 +5509,20 @@
     "1226-wickstead-from-ten-danger-catalogue.generated.sql",
     "1251-new-grounds-danger-catalogue.generated.sql",
     "1272-depth-four-danger-catalogue.generated.sql",
-    "1277-two-grounds-danger-catalogue.generated.sql"
+    "1280-two-grounds-danger-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "de5c8672375bc83c5950504afc8249fc",
-    "norm_len": 1050,
+    "md5": "38d95f733534caf7ecfbd0a27ee144fe",
+    "norm_len": 1051,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "53ed382327e4a2c39f6e94d75361a56d",
+    "md5": "38d95f733534caf7ecfbd0a27ee144fe",
     "norm_len": 1051,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -5543,21 +5541,20 @@
     "1226-wickstead-from-ten-danger-catalogue.generated.sql",
     "1251-new-grounds-danger-catalogue.generated.sql",
     "1272-depth-four-danger-catalogue.generated.sql",
-    "1277-two-grounds-danger-catalogue.generated.sql"
+    "1280-two-grounds-danger-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "b5efac925adee31944e3b0df5aea4611",
-    "norm_len": 754,
+    "md5": "a7ea2fba7dee348ffe7a9fa649fcbf13",
+    "norm_len": 755,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "00af0e6fcaed030b19e507f375494f55",
+    "md5": "a7ea2fba7dee348ffe7a9fa649fcbf13",
     "norm_len": 755,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",
@@ -8576,21 +8573,20 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1283-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql"
    ],
    "live": {
-    "md5": "26a0a11a937e7467c9c5ce17bab2ced0",
-    "norm_len": 3074,
+    "md5": "cef193dc63be031f6497a98afb16133b",
+    "norm_len": 3075,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "757bfd7d1e3668f8911c7d274df6e5c6",
+    "md5": "cef193dc63be031f6497a98afb16133b",
     "norm_len": 3075,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -8681,21 +8677,20 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1283-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql"
    ],
    "live": {
-    "md5": "4f0f2efc39689078a132f2fd595b90b3",
-    "norm_len": 2795,
+    "md5": "923741413e105956a27984502f8e2bc0",
+    "norm_len": 2796,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6251b1988b0378154dc22e9dccce8fd3",
+    "md5": "923741413e105956a27984502f8e2bc0",
     "norm_len": 2796,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -8713,21 +8708,20 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1283-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql"
    ],
    "live": {
-    "md5": "50dfc28ed152164e10e1917bdffae929",
-    "norm_len": 32564,
+    "md5": "e4e5b7c8840a7d0b501f121d84214e64",
+    "norm_len": 37516,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "029bc8c10989135ba1b5a7a89ed927f6",
+    "md5": "e4e5b7c8840a7d0b501f121d84214e64",
     "norm_len": 37516,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -10861,6 +10855,28 @@
    "replay": {
     "md5": "46aa94b5e2738b86e1b37d3ca0c56ad5",
     "norm_len": 765,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_hunt_engine_fault(p_instance uuid, p_settled_to_ms bigint, p_world_swing bigint, p_code text, p_door text)",
+   "name": "hr_hunt_engine_fault",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1275-hunt-engine-fault.sql"
+   ],
+   "live": {
+    "md5": "cca258805e7954fe610f422eaf65a477",
+    "norm_len": 8246,
+    "measured": "2026-12-17",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "cca258805e7954fe610f422eaf65a477",
+    "norm_len": 8246,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -17847,21 +17863,20 @@
     "1223-loot-choices-trait-pieces-catalogue.generated.sql",
     "1259-new-grounds-trait-pieces-catalogue.generated.sql",
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
-    "1281-two-grounds-trait-pieces-catalogue.generated.sql"
+    "1284-two-grounds-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "f3a0be5ca22c0c3a82c81753e5a39c93",
-    "norm_len": 494,
+    "md5": "1cc730e619576b785b3e3f80b6de4944",
+    "norm_len": 495,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "fd2d20dc0669426fdeef482646279be8",
+    "md5": "1cc730e619576b785b3e3f80b6de4944",
     "norm_len": 495,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -17993,21 +18008,20 @@
     "1223-loot-choices-trait-pieces-catalogue.generated.sql",
     "1259-new-grounds-trait-pieces-catalogue.generated.sql",
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
-    "1281-two-grounds-trait-pieces-catalogue.generated.sql"
+    "1284-two-grounds-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "4af6ccbea8d2f32f96d67aa95af8fc75",
-    "norm_len": 690,
+    "md5": "00a5e91e22dc72662d7c6bb295a50239",
+    "norm_len": 691,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "49e5a0b6348e55b14b4fb4f11f67d6e0",
+    "md5": "00a5e91e22dc72662d7c6bb295a50239",
     "norm_len": 691,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
@@ -19393,7 +19407,7 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1283-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -20936,21 +20950,20 @@
     "1061-store-step-catalogue.generated.sql",
     "1081-bench-cut-store-terms-catalogue.generated.sql",
     "1255-new-grounds-store-terms-catalogue.generated.sql",
-    "1278-two-grounds-store-terms-catalogue.generated.sql"
+    "1281-two-grounds-store-terms-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "d2f1c54fba3ebe04b0c5964dc5ec5b7b",
+    "md5": "3d43124b428f5be309c48fc0effc2684",
     "norm_len": 1118,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ce650408a5e6def0c4941050e242676b",
+    "md5": "3d43124b428f5be309c48fc0effc2684",
     "norm_len": 1118,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_store_step(p_instance uuid, p_user uuid, p_slot integer)",
@@ -24823,21 +24836,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "19e6c6dabaf5bfca41a10ed912bf3f1a",
+    "md5": "4c633263d68f223523f5fef772038731",
     "norm_len": 742,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9b0972c561726893947c9e60a5acfd1f",
+    "md5": "4c633263d68f223523f5fef772038731",
     "norm_len": 742,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -24849,21 +24861,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "5099dd8cae195a91e00fc342aac7b628",
+    "md5": "340daadd25954de54f70103a63345220",
     "norm_len": 819,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "95f85a65dcc4a0e0e8afa2b15f782d74",
+    "md5": "340daadd25954de54f70103a63345220",
     "norm_len": 819,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -24875,21 +24886,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "5020cf9fce3503ee18646bcac6ae3c94",
+    "md5": "74802d188eb5b33755124b7f37e752c0",
     "norm_len": 656,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "68b60acda0a8f549bd83afc5c1627d3a",
+    "md5": "74802d188eb5b33755124b7f37e752c0",
     "norm_len": 656,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
@@ -24901,21 +24911,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "196edb792f302aefcca54f3b94356fa2",
+    "md5": "dacfda7a3941cd1ce8284c36ab42df01",
     "norm_len": 1963,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "27ef09ec3a8cf2c12e99c5995ab2ddd2",
+    "md5": "dacfda7a3941cd1ce8284c36ab42df01",
     "norm_len": 1963,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_busy()",
@@ -25020,21 +25029,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "5baa0d73a3949b93a4b08ff28eb60d05",
+    "md5": "5851187d2d90166a9943c97ec03f4afb",
     "norm_len": 900,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "56067b48304642e43d0afa93002059b5",
+    "md5": "5851187d2d90166a9943c97ec03f4afb",
     "norm_len": 900,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -25247,21 +25255,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "dfc17fe167870ec4dcd367d77029ee40",
+    "md5": "df0736385a22db161d381ad8a28b7e6e",
     "norm_len": 433,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "95a5532ca05fa08f4a78f5099c5f4404",
+    "md5": "df0736385a22db161d381ad8a28b7e6e",
     "norm_len": 433,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -25295,21 +25302,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "9fe7d9b3ade16e7dd0ee6d2a6c7dedb1",
+    "md5": "e0d048fbc40540542aed8008af9425ec",
     "norm_len": 679,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9db20ff93475aee8e10f2ec97b15c17b",
+    "md5": "e0d048fbc40540542aed8008af9425ec",
     "norm_len": 679,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_mulberry(p_a bigint)",
@@ -25321,21 +25327,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "080358ea76287e3083002a7e043e9017",
+    "md5": "47e0a90f6ae82f849893a46878e433d3",
     "norm_len": 988,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c9756f4323ab265887f27d9971cca95d",
+    "md5": "47e0a90f6ae82f849893a46878e433d3",
     "norm_len": 988,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -25393,21 +25398,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "b40c7b8a5674a8210a43f1fe3e285852",
+    "md5": "400fbd7fa408576df5c5d61a1e4938b5",
     "norm_len": 3484,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ec0922ca29b8013ca84f600497244e16",
+    "md5": "400fbd7fa408576df5c5d61a1e4938b5",
     "norm_len": 3484,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_speed_pm(p_level integer)",
@@ -25419,21 +25423,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "e99b6abf7c51e557e0347de25c2b85af",
+    "md5": "41f5d583a27015736f456a2e418923ec",
     "norm_len": 482,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "63a85dd54d2399fd37bbe1c9de0c12a2",
+    "md5": "41f5d583a27015736f456a2e418923ec",
     "norm_len": 482,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -25445,21 +25448,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "20a03c3f36ca898ba456482382c95e87",
+    "md5": "a7fda0cd87ba2df0af0bb110cccb6ff7",
     "norm_len": 889,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f453648fe903e0755b3871bb82bff0c4",
+    "md5": "a7fda0cd87ba2df0af0bb110cccb6ff7",
     "norm_len": 889,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -25471,21 +25473,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "f0bf03fa8ac3ba1ec1a6d2bf0129158f",
+    "md5": "55bc2dcba1854a08606c1a3fb7155b84",
     "norm_len": 614,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "47e8f0a2f2ed90ca223cddc34f332fd2",
+    "md5": "55bc2dcba1854a08606c1a3fb7155b84",
     "norm_len": 614,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -25497,21 +25498,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a1e413d686b16b186c594a7dd60aa74c",
+    "md5": "286e5300013c99fb2b60d79698e479eb",
     "norm_len": 536,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "321a9386ad0a45d84eedf5aa134a1290",
+    "md5": "286e5300013c99fb2b60d79698e479eb",
     "norm_len": 536,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -25523,21 +25523,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a634467dacda561be10f8774b99edaf4",
+    "md5": "13ff4e2799d2f63a951d2b436fbcc043",
     "norm_len": 546,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e9011095860f711e1ccf376427c20df9",
+    "md5": "13ff4e2799d2f63a951d2b436fbcc043",
     "norm_len": 546,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -25549,21 +25548,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "46ab7584c5797cc2f47e73b8bb488811",
+    "md5": "9a4c26c55f14b7f1e16e67cdac8d7eec",
     "norm_len": 849,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ec94313784888fc5010dde4b8ee2a3bd",
+    "md5": "9a4c26c55f14b7f1e16e67cdac8d7eec",
     "norm_len": 849,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -25575,21 +25573,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "5c6f142438f53cd657255342986e1903",
+    "md5": "22c32f14fe0d9194a549b223f7989b4e",
     "norm_len": 605,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1385857192ef1a699edbd63b5b0ccbb5",
+    "md5": "22c32f14fe0d9194a549b223f7989b4e",
     "norm_len": 605,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -25601,21 +25598,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "8fb43fc723366bb43b2bf3acf782b26e",
+    "md5": "f8c0669b27d6904d782b093ad61714d4",
     "norm_len": 1111,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "970edf8993ba957441e8fab6b288cc22",
+    "md5": "f8c0669b27d6904d782b093ad61714d4",
     "norm_len": 1111,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -25649,21 +25645,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "9d7f05492d92b77960f8c15e377c4faa",
+    "md5": "9dd648baa73fe880001a344bb9f0ea72",
     "norm_len": 751,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a78ea3fe9473bac88917633dba54df30",
+    "md5": "9dd648baa73fe880001a344bb9f0ea72",
     "norm_len": 751,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -25675,21 +25670,20 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1280-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "657acf94623c0b6a016bf5866480cd78",
+    "md5": "e470db3d9bd4508dbbbc866a33a5b919",
     "norm_len": 1058,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "94ed39f15af926e9f7811c1f7d3cb04f",
+    "md5": "e470db3d9bd4508dbbbc866a33a5b919",
     "norm_len": 1058,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "Staged by 1277 to 1283 (v0.3.16, the Icehouse and the Ash Gardens): the same generated body restated whole; --codediff and the security review of 2026-12-17 read only the restating file's name in its comments, the two grounds' rows and the self-check counts. Live still runs the v0.3.15 body until those files are applied."
+   "agree": true
   },
   {
    "sig": "hr_training_fee(p_level integer)",

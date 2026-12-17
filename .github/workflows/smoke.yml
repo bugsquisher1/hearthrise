@@ -283,6 +283,32 @@ jobs:
         id: look
         run: node tools/release-proven.mjs
 
+  # client-guards-7: the live hunt scene alone, out of client-guards-5 (2026-12-17, v0.3.17): on a full sweep its planted defects were still running
+  # after 27.4 min when that job met its 48 (50102768812). Its whole time is not measured yet; 90 until a run says.
+  client-guards-7:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      - name: Hunt scene, live envelope
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-scene-live.mjs --node
+          node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate
+
   # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
   # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
   # 45923114056; its header's "about 20 s on 8 workers" was one ground). Here: setup 0.4 + the plain run 39.0 = 39.4 min;
@@ -2472,12 +2498,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-scene.mjs --mutate
           node tests/hunt-clips.mjs
           node tools/mutant-gate.mjs node tests/hunt-clips.mjs --mutate
-
-      - name: Hunt scene, live envelope
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-scene-live.mjs --node
-          node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate
 
       - name: Client intent surface
         if: ${{ !cancelled() }}
@@ -5175,6 +5195,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-engine-fault.mjs
+      - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-engine-fault.mjs
+          node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
       # tests/keep-going.mjs
       - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
         if: ${{ !cancelled() }}

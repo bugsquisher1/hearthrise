@@ -4,7 +4,7 @@
 // (audit 2026-11-29b B-02: Tamsin's first task asked 25 Giant Rats, the Cellar ended `outgrown` at Level 5 with 22, then refused re-entry).
 //
 //   node tests/tally-first-task-fits.mjs            the guard
-//   node tests/tally-first-task-fits.mjs --mutate   a planted count of 40 must turn it red
+//   node tests/tally-first-task-fits.mjs --mutate   a planted count of 40, and a quicker Level 5, must each turn it red
 //
 // ci-step: client-guards | A tally task fits the kills its ground gives before it ends itself
 // ci-run: node tests/tally-first-task-fits.mjs
@@ -13,7 +13,8 @@
 //
 //   TF-1  every task on a ground with an exit (hunt-grounds.js endsAtLevel) asks at most 90% of its monster's spawn-slot share of
 //         the kills a fresh hero makes to the exit. The kills are MEASURED (KILLS_TO_EXIT, a fresh hero on the replayed chain through
-//         tools/qa/local-world.mjs, Steady, 2026-11-29: 29 kills to Level 5); a ground with an exit and no measurement is red.
+//         tools/qa/local-world.mjs, Steady); a ground with an exit and no measurement is red.
+//   TF-2  the measurement is the game's: the Level XP of the exit and the ground's monster health are the ones it was played at
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -22,12 +23,18 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* re-measured 2026-12-08 (lane/levers-1208: the Cellar's monsters at hpPm 400, its kill rate 340): 59 kills to Level 5 in about 14 min (was 29) */
-const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 59 });
+/* re-measured 2026-12-17 (lane/newcomer-1217, the replayed chain and shipped engine): 37 kills, 28 of them rats, for each of the six start sets, in 7 to 11 min. It
+   was 59 until LEVEL_HOURS.firstS went 36 -> 20 and nothing here noticed, so TF-2 holds the Level XP those kills were measured at. */
+const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 37 });
+const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 400 } });
 const MARGIN = 0.9;
 
-export function check(tasks, grounds) {
+export function check(tasks, grounds, now) {
   const bad = [];
+  for (const [id, was] of Object.entries(MEASURED_AT)) {
+    const at = { exitXp: now.charXpForLevel(grounds[id].endsAtLevel), hpPm: now.DANGER_GROUNDS[id].hpPm };
+    if (JSON.stringify(at) !== JSON.stringify(was)) bad.push('TF-2 ' + id + '\'s kills to its exit were measured at ' + JSON.stringify(was) + ', the game is at ' + JSON.stringify(at) + ': measure KILLS_TO_EXIT again');
+  }
   for (const t of tasks) {
     const g = grounds[t.hunt];
     if (!g || g.endsAtLevel === undefined) continue;
@@ -44,14 +51,17 @@ export function check(tasks, grounds) {
 async function main() {
   const { TALLY_TASKS } = await import(pathToFileURL(join(ROOT, 'src/data/tally-tasks.js')).href);
   const { HUNT_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).href);
+  const now = { charXpForLevel: (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel, DANGER_GROUNDS: (await import(pathToFileURL(join(ROOT, 'src/data/danger.js')).href)).DANGER_GROUNDS };
   if (!TALLY_TASKS.some((t) => HUNT_GROUNDS[t.hunt] && HUNT_GROUNDS[t.hunt].endsAtLevel !== undefined)) { console.error('HARNESS: no tally task on a ground with an exit'); process.exit(2); }
   if (process.argv.includes('--mutate')) {
     const planted = TALLY_TASKS.map((t) => (t.id === 'cellar_giant_rats' ? { ...t, count: 40 } : t));
-    const hit = check(planted, HUNT_GROUNDS).length > 0;
-    console.log((hit ? '  caught ' : '  ESCAPED') + ' the Cellar task at 40 rats (more than the 59 kills to the exit hold)');
-    process.exit(hit ? 0 : 1);
+    const hit = check(planted, HUNT_GROUNDS, now).some((x) => x.startsWith('TF-1'));
+    const quick = check(TALLY_TASKS, HUNT_GROUNDS, { ...now, charXpForLevel: (n) => Math.floor(now.charXpForLevel(n) * 0.6) }).some((x) => x.startsWith('TF-2'));
+    console.log((hit ? '  caught ' : '  ESCAPED') + ' the Cellar task at 40 rats (more than the kills to the exit hold)');
+    console.log((quick ? '  caught ' : '  ESCAPED') + ' the first Levels cost 40% less and the kills are not measured again');
+    process.exit(hit && quick ? 0 : 1);
   }
-  const bad = check(TALLY_TASKS, HUNT_GROUNDS);
+  const bad = check(TALLY_TASKS, HUNT_GROUNDS, now);
   for (const b of bad) console.log('FAIL  ' + b);
   console.log(bad.length ? 'tally-first-task-fits: ' + bad.length + ' FAILED' : 'tally-first-task-fits: green');
   process.exit(bad.length ? 1 : 0);

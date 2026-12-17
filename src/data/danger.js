@@ -314,7 +314,10 @@ export const DANGER_GROUNDS = Object.freeze({
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
      the C-target cells in grounds/c-targets). The Glade's fresh four holds step 8, so its floor is the scale's first step */
-  mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 140, refHeld: 105, coinPm: 7900, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
+  /* coinPm 7900 -> 9300 (the designer, lane/levels-19-31 2026-12-17; audit 2026-12-17 finding 2): measured on ground-pay.mjs (given bar, mid kit)
+     the four back at its hold made 521 permille net at 19 where Wickstead's band top made 640, so moving on cut a company's gold by a fifth.
+     x1.18 meets it. The XP drop (911 against 1310) is Wickstead's own outlier: every other iron and steel ground holds near 900 */
+  mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 140, refHeld: 105, coinPm: 9300, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
   /* BELLSTONE CUT (the designer, 2026-12-13; one-hunt-ladder.md section 4): the second iron ground, 24-35, between the Glade and the Warrens.
      Iron (item Level 20, ladder tier 2) as the Glade: steel at 24 could not be worn until 30. Band, kill rate and coin level by
      tools/new-ground.mjs on the Steady four */
@@ -322,7 +325,12 @@ export const DANGER_GROUNDS = Object.freeze({
      8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold. x1.83 puts its coin at 1.1x the Glade's at the same Levels.
      fadeSteps 14 (after lane/ladder-10-30's fade): at PAY.levelSteps the Warrens paid the four only 1.02x the Cut's XP from 35 to 43; at 14 one Level past
      (36) reads about 1.15x XP and 1.4x gold, 38 1.32x and 1.76x (C7 four, 3 seeds x 3 h). Inside 24-35 nothing moves */
-  bellstone_cut: ground({ refStep: 150, floorStep: 110, topStep: 245, refKillsHead: 130, refHeld: 195, coinPm: 11300, fadeSteps: 14, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
+  /* fadeSteps 14 -> 60 (the designer, lane/levels-19-31 2026-12-17, the day it opened): measured on ground-pay.mjs (given bar, 3 seeds) the four
+     back at its hold past 35 still read 896, 811 and 725 at 36-38 against the Warrens' 740, so a four that had outgrown the Cut was told to stay
+     (tests/ground-advice.mjs GA-STEP). 48 read 685 at 36, 1.08x, under GA-STEP's 1.10. Inside 24-35 nothing moves.
+     coinPm 11300 -> 12500 the same day: the Glade's coin went 7900 -> 9300 (above), and at 24 the Cut then paid the four 620 permille net to the
+     Glade's 648, so moving on was a cut again. x1.11 keeps the 2026-12-13 reading (the Cut's coin over the Glade's at the same Levels) */
+  bellstone_cut: ground({ refStep: 150, floorStep: 110, topStep: 245, refKillsHead: 130, refHeld: 195, coinPm: 12500, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
   /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-70, between the Muster Barrows and the Pyre Field. Mithril (item
      Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on
      the Steady four */

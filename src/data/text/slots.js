@@ -16,6 +16,11 @@ export const SLOTS_TEXT = Object.freeze({
   name_hero: 'Name hero',
   create_hero: 'Create hero',
   loading: 'Loading characters…',
+  /* the beta's doors while they are shut for the wipe (src/app/closed-notice.js). {time} the opening, in the player's zone */
+  doors_soon: 'Doors open at {time}',
+  doors_late: 'Opening any minute',
+  doors_ready: 'Your account is ready',
+  doors_shut: 'Not open yet',
   /* a read the server did not answer, or not yet */
   no_answer: 'No answer from the server. Trying again…',
   still_loading: 'Still loading. The server is slow to answer…',

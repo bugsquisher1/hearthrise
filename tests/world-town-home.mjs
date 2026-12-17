@@ -294,16 +294,20 @@ function check(M) {
       ok('F', drawn.join() === rowsW.map((w) => w.id).join(), 'HW-DRAWN ' + t.map + ' draws the works ' + drawn.join() + ', the server sells ' + rowsW.map((w) => w.id).join());
       for (const w of own.works || []) ok('F', w.pieces.length > 0 && w.pieces.every((p) => M.book.sprites[p.id]), 'HW-DRAWN ' + t.map + ': work ' + w.id + ' has no piece, or a piece with no art (' + w.pieces.map((p) => p.id).join() + ')');
     }
-    const worksAt = (owned) => {
+    const worksAt = (owned, map = 'home_cottage') => {
       const sec = { owned, count: rowsW.length, open: true, missing: 0, level: 20, per_day: 5, bought_today: 0, available: owned < rowsW.length, why: owned < rowsW.length ? null : 'works_complete',
         next: owned < rowsW.length ? { work: owned, price: 1000 } : null, last: null, rule: null };
       const e = M.home.homeEnv(null, null, null, M.worksSec.hallWorksOf({ read: (k) => (k === 'hall_works' ? sec : undefined) }));
-      return M.home.boughtProps('home_cottage', e.bought).filter((p) => p.ref && p.ref.room === 'works');
+      return M.home.boughtProps(map, e.bought).filter((p) => p.ref && p.ref.room === 'works');
     };
-    const pieces = (n) => M.layouts.ROOM_LAYOUTS.home_cottage.bought.works.slice(0, n).flatMap((w) => w.pieces).map((p) => p.id + '@' + p.x + ',' + p.y).join();
-    const stood = (n) => worksAt(n).map((p) => p.id + '@' + p.x + ',' + p.y).join();
-    ok('F', stood(0) === '' && stood(1) === pieces(1) && stood(3) === pieces(3) && stood(rowsW.length) === pieces(rowsW.length) && stood(rowsW.length + 5) === pieces(rowsW.length),
-      'HW-DRAWN the home stands exactly the owned works: 0 ' + stood(0) + ' | 1 ' + stood(1) + ' | 3 ' + stood(3));
+    /* every home template, the Manor's and the Keep's own cells too (lane/levels-homes): a bigger home never drops a bought work */
+    for (const t of M.layouts.HOUSE_TEMPLATES) {
+      const pieces = (n) => M.layouts.ROOM_LAYOUTS[t.map].bought.works.slice(0, n).flatMap((w) => w.pieces).map((p) => p.id + '@' + p.x + ',' + p.y).join();
+      const stood = (n) => worksAt(n, t.map).map((p) => p.id + '@' + p.x + ',' + p.y).join();
+      ok('F', stood(0) === '' && stood(1) === pieces(1) && stood(3) === pieces(3) && stood(rowsW.length) === pieces(rowsW.length) && stood(rowsW.length + 5) === pieces(rowsW.length)
+        && worksAt(rowsW.length, t.map).length === rowsW.reduce((n, w) => n + M.layouts.ROOM_LAYOUTS.home_cottage.bought.works.find((x) => x.id === w.id).pieces.length, 0),
+        'HW-DRAWN ' + t.map + ' stands exactly the owned works: 0 ' + stood(0) + ' | 1 ' + stood(1) + ' | 3 ' + stood(3) + ' | all ' + worksAt(rowsW.length, t.map).length);
+    }
     ok('F', M.home.boughtProps('home_cottage', M.home.homeEnv(null).bought).every((p) => !p.ref || p.ref.room !== 'works'), 'HW-DRAWN no hall_works section stands no work');
     ok('F', /read\('hall_works'\)/.test(M.bootSrc) && /hallWorksOf\(character\)/.test(M.bootSrc), 'HW-DRAWN world-boot reads the hall_works section into the home (its envelope replaces the works)');
     ok('F', worksAt(2).every((p) => M.layouts.roomWindowOf(p.ref.room) === 'house'), 'HW-DRAWN a work\'s piece opens the House');

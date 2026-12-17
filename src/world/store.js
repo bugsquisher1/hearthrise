@@ -13,10 +13,10 @@
 // players there); a reload forgets it, which is correct for a view. tests/world-no-authority.mjs fails the build
 // on any other write to G.
 // ════════════════════════════════════════════════════════════════════════
-import { SCENE_MAPS } from '../data/world/maps/index.js';
+import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { SANDBOX } from '../data/world/sandbox.js';
 import { sceneFor } from './core/scene-route.js';
-import { HUNT_MAP_INDEX } from './hunt-maps.js';
+import { huntIndex } from './hunt-door.js';
 
 /** The display scratch, created on first use. The world's only write to G. */
 export function worldOf(G) {
@@ -52,8 +52,9 @@ export function activityOf(G) {
   return G && G.activeMonster ? { kind: 'combat', id: String(G._huntId || G.activeMonster) } : null;
 }
 
-/** The scene to show now: { map, kind }. `homeMap` is the template the property rung picks. */
+/** The scene to show now: { map, kind }. `homeMap` is the template the property rung picks. A fight's ground is known once the hunting
+    grounds are in (hunt-door.js): the caller waits for them while the hero is in one (activityOf). */
 export function readScene(G, homeMap) {
   const maps = homeMap && homeMap !== SCENE_MAPS.home ? Object.assign({}, SCENE_MAPS, { home: homeMap }) : SCENE_MAPS;
-  return sceneFor(activityOf(G), worldOf(G).choice, HUNT_MAP_INDEX, maps);
+  return sceneFor(activityOf(G), worldOf(G).choice, huntIndex(), maps);
 }

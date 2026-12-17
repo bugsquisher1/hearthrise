@@ -18,6 +18,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { WORLD_MAPS, STAGED_MAPS } from '../data/world/maps/index.js';
 import { runRulesOf } from '../data/tower.js';
 import { huntMapIndex } from './core/scene-route.js';
+import { openHunts, huntOfMap } from './hunt-door.js';
 
 /** The staged maps a run ground is fought on, each listing its run grounds only. */
 const RUN_MAPS = Object.freeze(STAGED_MAPS.filter((m) => (m.hunts || []).some((h) => runRulesOf(h)))
@@ -28,9 +29,5 @@ export const DRAWN_MAPS = Object.freeze([...WORLD_MAPS, ...RUN_MAPS]);
 
 export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);
 
-/** The hunt a map renders first: { id, name, spawns } or null. */
-export function huntOfMap(map) {
-  const id = map && map.hunts && map.hunts[0];
-  const h = id && HUNT_INDEX[id];
-  return h ? { id, name: h.name || map.name, spawns: h.spawns || [] } : null;
-}
+/* THE DOOR (./hunt-door.js) fetches this file behind the town: what it brings is the World's from here on. */
+openHunts(DRAWN_MAPS, HUNT_MAP_INDEX, huntOfMap(WORLD_MAPS.find((m) => m.kind === 'hunt')));

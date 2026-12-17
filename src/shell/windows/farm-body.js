@@ -54,6 +54,7 @@ import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { runIntent, refusalText, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { t, hasText } from '../../render/player-text.js';
+import '../../data/text/late/farm.js';
 import { patchParts, targetOf } from '../goto.js';
 
 const SCRATCH = new WeakMap();

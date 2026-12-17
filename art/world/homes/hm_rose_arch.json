@@ -1,0 +1,35 @@
+{
+  "id": "hm_rose_arch",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "hm_rose_arch.png",
+  "frame": [
+    43,
+    40
+  ],
+  "anchor_px": [
+    21,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "593247ee-7373-43c1-9bcc-e7cd01525cff",
+    "name": "S1 hm_rose_arch (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 593247ee-7373-43c1-9bcc-e7cd01525cff (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

@@ -26,7 +26,7 @@
 //   moduleGraph    the static and dynamic imports of any set of served modules, read by esbuild's own parser (minified
 //                  or not, comments never count): tools/build-site.mjs SITE-10 walks it.
 //
-// TARGET: the source needs nothing past ES2020 but import attributes (src/world/atlas.js: `{ with: { type: 'json' } }`),
+// TARGET: the source needs nothing past ES2020 but import attributes (`{ with: { type: 'json' } }`; none today),
 // which an es2020 target DROPS without a word (measured 2026-11-19). So SUPPORTED keeps them, and every module is minified
 // twice, at TARGET and at esnext: a module whose two differ uses syntax the target lowers or drops, and the build is red
 // with its name (build-site SITE-11) instead of serving it changed.
@@ -74,6 +74,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/house.js': 'src/shell/windows/house-door.js imports the House and its training dummy by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/settings.js': 'src/shell/windows/settings-door.js imports Settings by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/report.js': 'src/shell/windows/report-door.js imports Report a problem by URL on the window\'s first open (lane/boot-doors2)',
+  'src/shell/windows/credits.js': 'src/shell/windows/credits-door.js imports the Credits window by URL on its first open (lane/player-batch-1217)',
+  'src/render/credits.js': 'src/app/legal-reader.js imports the Credits page by URL when the sign-in screen opens it (lane/player-batch-1217)',
   'src/shell/windows/inspect.js': 'src/shell/windows/inspect-door.js imports Inspect by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/friends.js': 'src/shell/windows/friends-door.js imports Friends and the block list by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/training.js': 'src/shell/windows/training-door.js imports the Training yard by URL on the window\'s first open (lane/qa11-small)',
@@ -90,6 +92,14 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/index.js imports the Titles tab by URL the first time it is shown (lane/sound-fit)',
   'src/shell/sound-watch.js': 'src/shell/sound-door.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
+  'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
+  'src/shell/windows/hunt-summary.js': 'src/shell/renderers.js imports the hunt summary by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/tally.js': 'src/shell/renderers.js imports Tamsin\'s Tally by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/storage.js': 'src/shell/renderers.js imports Storage by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/shop.js': 'src/shell/renderers.js imports the Shop by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/death.js': 'src/shell/renderers.js imports the death window by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/characters.js': 'src/shell/renderers.js imports Characters by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/hunt-prep.js': 'src/shell/renderers.js imports Hunt prep by URL on the window\'s first open (lane/town-perf-1217)',
   'src/shell/windows/temper-pane.js': 'src/shell/windows/temper-door.js imports the Temper section by URL the first time the Services tab is drawn while the server sends temper_steps (lane/boot-path-cut)',
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/slot-doors.js imports the Imbue block by URL the first time a slot line opens on an imbuable slot while the server sends imbues (lane/boot-path-cut)',
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/slot-doors.js imports the Carry over panel by URL the first time a slot line shows a free Trait piece (lane/boot-path-cut)',

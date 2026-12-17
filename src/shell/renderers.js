@@ -29,6 +29,7 @@ import { renderParty } from './windows/party.js';
 import { renderAlerts } from './widgets/alerts.js';
 import { renderAway } from './windows/away.js';
 import { renderReport } from './windows/report-door.js';
+import { renderCredits } from './windows/credits-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap.js';
 import { renderOnline } from './widgets/online.js';
@@ -57,18 +58,21 @@ import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
 /* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
 import '../core/hunt/tower.js';
+/* the grounds' walked grids and the hunting grounds' door, which the World, the prediction's engine and the hunt maps behind the town share */
+import '../core/hunt-ground.js';
+import '../world/hunt-door.js';
 
 /* Windows no first town screen shows: their code loads on first open (./window-door.js), off the town's boot path (tools/build-site.mjs
-   SITE-10, tests/boot-path-heavy.mjs). */
-const at = (rel) => new URL(rel, import.meta.url).href + new URL(import.meta.url).search;
-const renderHuntSummary = windowDoor('hunt-summary', at('./windows/hunt-summary.js'), (m) => m.renderHuntSummary);
-const renderTally = windowDoor('tally', at('./windows/tally.js'), (m) => m.renderTally);
-const renderStorage = windowDoor('storage', at('./windows/storage.js'), (m) => m.renderStorage);
-const renderShop = windowDoor('shop', at('./windows/shop.js'), (m) => m.renderShop);
-const renderDeath = windowDoor('death', at('./windows/death.js'), (m) => m.renderDeath);
-const renderCharacters = windowDoor('characters', at('./windows/characters.js'), (m) => m.renderCharacters);
-const renderHuntPrep = windowDoor('hunt-prep', at('./windows/hunt-prep.js'), (m) => m.renderHuntPrep);
-// DOORS
+   SITE-10, tests/boot-path-heavy.mjs). Each URL is written whole: the site build reads it to bundle the window with the game (RUNTIME_MODULES), and
+   one built by a helper was served beside the bundle, a second copy of the game's modules on the first open (build-site SITE-12). */
+const stamp = new URL(import.meta.url).search;
+const renderHuntSummary = windowDoor('hunt-summary', new URL('./windows/hunt-summary.js', import.meta.url).href + stamp, (m) => m.renderHuntSummary);
+const renderTally = windowDoor('tally', new URL('./windows/tally.js', import.meta.url).href + stamp, (m) => m.renderTally);
+const renderStorage = windowDoor('storage', new URL('./windows/storage.js', import.meta.url).href + stamp, (m) => m.renderStorage);
+const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.url).href + stamp, (m) => m.renderShop);
+const renderDeath = windowDoor('death', new URL('./windows/death.js', import.meta.url).href + stamp, (m) => m.renderDeath);
+const renderCharacters = windowDoor('characters', new URL('./windows/characters.js', import.meta.url).href + stamp, (m) => m.renderCharacters);
+const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
 
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,
@@ -103,6 +107,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   inspect: renderInspect,
   settings: renderSettings,
   report: renderReport,
+  credits: renderCredits,
   'plan-share': renderPlanShare,
   'game-master': renderGameMaster,
   monster: renderMonster,

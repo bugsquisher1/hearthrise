@@ -23,6 +23,7 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/farm.js';
 
 const cropName = (id) => (CROPS[id] && CROPS[id].name) || itemName(id);
 const plotList = (is) => listWords(is.map((i) => String(i + 1)), 8);

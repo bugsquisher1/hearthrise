@@ -201,9 +201,9 @@ export function rowWords(s, now) {
   return 'From ' + whole(s.lowest) + ' each, ' + whole(s.forSale) + ' for sale' + last;
 }
 
-/** "No one is selling this. Last sold 2 days ago for 12 each." */
+/** "No sellers · Last sold 2 days ago for 12 each": two labels, with the dot every label row uses between them (QA 2026-12-17). */
 export function noneWords(s, now) {
-  return 'No sellers' + (s.lastEach !== null ? ' Last sold ' + ageWords(s.lastAt, now) + ' for ' + whole(s.lastEach) + ' each.' : '');
+  return 'No sellers' + (s.lastEach !== null ? ' · Last sold ' + ageWords(s.lastAt, now) + ' for ' + whole(s.lastEach) + ' each' : '');
 }
 
 /** The Sell tab's line for one stack: what the shop pays and what the market says, side by side. A closed Weighhouse

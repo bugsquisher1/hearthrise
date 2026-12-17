@@ -6062,7 +6062,7 @@ jobs:
         run: |
           node tests/apt-mirror-pick.mjs
       # tests/boot-path-heavy.mjs
-      - name: Boot path - the hunt summary, the Tally and Storage load on their first open, never with the town
+      - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
         if: ${{ !cancelled() }}
         run: |
           node tests/boot-path-heavy.mjs
@@ -6090,6 +6090,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/coach-needs.mjs
+      # tests/credits.mjs
+      - name: Every shipped icon, font and library is credited (Credits page)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/credits.mjs
+          node tools/mutant-gate.mjs node tests/credits.mjs --selftest
       # tests/door-aware-waits.mjs
       - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
         if: ${{ !cancelled() }}
@@ -6132,6 +6138,18 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/home-tiers.mjs
+      - name: Home tiers - each property rung its own bigger home
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/home-tiers.mjs
+          node tools/mutant-gate.mjs node tests/home-tiers.mjs --selftest
+      # tests/hunt-door.mjs
+      - name: World - the hunting grounds load behind the town, and a lost file is asked for again
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-door.mjs
+          node tools/mutant-gate.mjs node tests/hunt-door.mjs --selftest
       # tests/hunt-event-names.mjs
       - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
         if: ${{ !cancelled() }}
@@ -6291,6 +6309,12 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/site-status.mjs
+      - name: The deploy and outage notice says what is true (status.json)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/site-status.mjs
+          node tools/mutant-gate.mjs node tests/site-status.mjs --mutate
       # tests/sound.mjs
       - name: Sound - effects for the big moments, only when switched on, heard and asked for
         if: ${{ !cancelled() }}

@@ -206,6 +206,11 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
   help: 'Report a problem to the team',
   type: 'action', open: 'report',
 }), row({
+  /* the icons' CC BY 3.0 credit, the fonts and the bundled libraries (src/data/credits.js) */
+  id: 'help.credits', category: 'help', label: 'Credits',
+  help: 'Who made the icons, fonts and libraries',
+  type: 'action', open: 'credits',
+}), row({
   /* THE SESSION-RECORDING SWITCH (src/data/privacy.js, src/session/replay-pref.js): the player's choice, kept for every hero. */
   id: 'help.replay', category: 'help', label: REPLAY.label,
   help: 'Screen recording for the team, typed text and chat hidden',

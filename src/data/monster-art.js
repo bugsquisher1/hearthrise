@@ -215,7 +215,10 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* Hobb's Fell's and the Saltings' ten (2026-12-14, tools/world-art/import-zones-2026-12-14.mjs) */
   'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'camp_boar', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull',
   /* Bellstone Cut's five (2026-12-15, tools/world-art/import-bellstone-2026-12-14.mjs) */
-  'banded_deserter', 'cut_jackdaw', 'turncoat_bowman', 'pit_drowned', 'sergeant_brill']);
+  'banded_deserter', 'cut_jackdaw', 'turncoat_bowman', 'pit_drowned', 'sergeant_brill',
+  /* the Icehouse's five (lane 10a3fc2) and the Ash Gardens' five (lane a34d18b, the Ash Carrier's f8d8980) */
+  'ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell',
+  'ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl', 'ash_carrier']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

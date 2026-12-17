@@ -1,0 +1,51 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-sawdust-mud": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "a path of scattered ochre sawdust and wood chips over frozen ground, dull ochre and tan, dim",
+    "upper_description": "frozen dark grey-brown mud with a thin white rime of frost in its cracks and hollows, very dark and dim, low contrast, winter dusk, no green",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "294471cb-53a1-4dd9-8d9f-41effbcdb688"
+   },
+   "out": "tiles/sawdust-mud"
+  },
+  "tiles-snow-mud": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "packed dirty snow drifts, grey-white snow trodden and grubby with grey streaks, dim dusk light, never bright white",
+    "upper_description": "frozen dark grey-brown mud with a thin white rime of frost in its cracks and hollows, very dark and dim, low contrast, winter dusk, no green",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "294471cb-53a1-4dd9-8d9f-41effbcdb688"
+   },
+   "out": "tiles/snow-mud"
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "ih_ice_house",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "ih_ice_house.png",
+  "frame": [
+    98,
+    104
+  ],
+  "anchor_px": [
+    49,
+    103
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "image": "gen-2026-12-14/the_icehouse/picks/pieces/ih_ice_house"
+  },
+  "notes": "A ground prop (art/world-src/gen-2026-12-14/the_icehouse/picks/pieces/ih_ice_house.png, import-list.json), the ground's signature piece, solid on its footprint, cut to its opaque box by tools/world-art/import-zone-props-2026-12-14.mjs; pixels unscaled."
+}

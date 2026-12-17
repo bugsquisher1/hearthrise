@@ -216,6 +216,22 @@ export const REGION_KITS = Object.freeze({
         tilesets: ids('f809fce7-da15-4d7d-9d1f-7bcccbbcc056 ebbd297f-f2a2-4f53-9087-955e7c691b99 4bc6117b-a1f8-4159-b2af-5206c58d7463'),
         maps: ids(''),
       }),
+      /* THE ICEHOUSE FAMILY (the Icehouse, lane/art-gen-2026-12-14 86baa15): frozen mud frosted cold grey-blue, dusk-blue pond ice in a saw
+         grid, the ochre sawdust path and trodden snow, the sawdust and snow sets chained on the mud; painted the same way */
+      icehouse: Object.freeze({
+        terrains: Object.freeze({ mud: '467c1874-d326-4495-8a81-a496591ff065', pond: '33321899-14cf-4644-acf5-eed3c96edc8d',
+          sawdust: '2ac11031-8992-4fa2-89a1-6feee516fa03', snow: '695e92e8-3aac-4341-9a55-2ec2b01b64f9' }),
+        tilesets: ids('8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8 babfbe66-46a9-4d1e-9426-31e08f532846 18b02ae6-f6e7-4774-a492-551f08c2b1c3'),
+        maps: ids(''),
+      }),
+      /* THE GARDENS FAMILY (the Ash Gardens, lane/art-gen-2026-12-14 28fef99): the warm grey gravel walk, the pale ash beds, the grey-green
+         thorn growth and the old garden wall footing, the growth and wall sets chained on the gravel; painted the same way */
+      gardens: Object.freeze({
+        terrains: Object.freeze({ gravel: '20392699-7941-43a8-9cf9-7a0486fb79f7', ash_bed: '07baf075-5389-4190-bded-6b30b1b47ed5',
+          growth: '8db5a31a-a822-42dc-a4ad-0d3e99791b6c', wall: '38bb6243-4448-48bd-b08b-8f56de2c7cab' }),
+        tilesets: ids('7a9940ff-5a11-4fcb-9532-e6be417b936e 09880361-b5a4-430c-81d6-1a1991f74c9d abea304a-06b7-48e4-98de-0ef150a03f79'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
@@ -248,15 +264,19 @@ export const REGION_KITS = Object.freeze({
       pf_ash_ring pf_spent_torch pf_scorched_shield pf_oil_jar pf_crawl_marks
       mu_grave_lantern mu_bone_scatter mu_torn_shroud mu_rusted_sword mu_dug_earth sl_eel_trap sl_sunk_oar sl_mud_prints sl_drowned_lamp sl_rotten_rope
       fell_log_single fell_stump fell_stump_old fell_wedge_maul fell_pitch_pot fell_salt_sacks fell_log_stack fell_wood_cart fell_bunk_tent pine
-      salt_pan_cracked salt_rake salt_brine_buckets salt_sacks salt_cone salt_cart salt_coal_barrow salt_drying_rack salt_gull_post salt_lectern`),
+      salt_pan_cracked salt_rake salt_brine_buckets salt_sacks salt_cone salt_cart salt_coal_barrow salt_drying_rack salt_gull_post salt_lectern
+      ih_cut_hole ih_rope_coil ih_ice_blocks ih_ice_saw ih_sawdust_heap ih_straw_bales ih_sledge ih_tongs ih_frozen_barrel ih_pike_in_ice
+      ag_ash_spill ag_stepping_stones ag_broken_urn ag_seed_sacks ag_thorn_clump ag_ash_basket ag_cold_frame ag_rake_and_hoe ag_trellis ag_watering_can`),
     /* fell_*, salt_*: Hobb's Fell's and the Saltings' props (tools/world-art/import-zone-props-2026-12-14.mjs); pine (art/world/common, style 1): the
        Fell is a pine slope, so the kit takes the Meadowbrook's pine for it, on the rock rim where no Greenhaven ground stands it */
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant
       charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell
-      ogre_bucker ogre_hurler foreman_hobb pitch_pine camp_boar salt_boiler pan_priest_ancel brine_spirit pan_fire pan_gull`),
+      ogre_bucker ogre_hurler foreman_hobb pitch_pine camp_boar salt_boiler pan_priest_ancel brine_spirit pan_fire pan_gull
+      ice_block ice_cutter sleet_sprite frozen_pikeman coldwell
+      ash_briar seed_spitter ash_sower sister_marl ash_carrier`),
     /* fellfolk, saltfolk: Hobb's Fell's and the Saltings' bodies (tools/world-art/import-zones-2026-12-14.mjs); fell, saltings: their painted floors and
        signature pieces (zone-grounds-2026-12-14.mjs). Staged with their grounds */
-    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings'),
+    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings icefolk icehouse ashfolk gardens'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
       muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
@@ -269,6 +289,10 @@ export const REGION_KITS = Object.freeze({
       hobbs_fell: Object.freeze({ family: 'fell', signature: ids('fell_sawpit fell_log_flume') }),
       /* STAGED (src/data/grounds/the_saltings): the boiling shed over the pan walk and the brine well */
       the_saltings: Object.freeze({ family: 'salt', signature: ids('salt_boiling_shed salt_brine_well') }),
+      /* STAGED (src/data/grounds/the_icehouse): the stone ice house and the ice plough on its scored pond */
+      the_icehouse: Object.freeze({ family: 'icehouse', signature: ids('ih_ice_house ih_ice_plough') }),
+      /* STAGED (src/data/grounds/ash_gardens): the great ash heap and the sowing chapel the roots pour out of */
+      ash_gardens: Object.freeze({ family: 'gardens', signature: ids('ag_ash_heap ag_sowing_chapel') }),
     }),
     /* art/briefs/gen-2026-11-07/: the Slake's two signature pieces (03, 04), its one new body (01), the three re-poured
        bodies (scripted from banded_pikeman, fordsunk and bannerman: new names, new pixels, no generation) and the river

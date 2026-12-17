@@ -1,0 +1,28 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ih-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and shoulders only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, dim winter colours, no glow, no skulls, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png", "../../../assets/icons-bundle/pixel/heads/yoke_ox.png"],
+   "items": {
+    "ice_block": "the top of a cut block of murky pale blue ice with straw stuck to it and a dark shape frozen inside, no face",
+    "ice_cutter": "a dead workman rimed with white frost, a frozen dark scarf over his nose and mouth, a grey wool cap",
+    "sleet_sprite": "a hunched head of packed grey snow with two dark eye holes and a beard of hanging icicles",
+    "frozen_pikeman": "the top of a block of murky blue-grey ice with a dead soldier's dark face and a red collar showing through, a pike shaft through the top",
+    "coldwell": "a dead old man with a frost-white beard and rimed white skin, a heavy dark brown fur collar"
+   }
+  },
+  "ih-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "ice_shard": "a clear pale blue wedge of ice, no glow",
+    "cutters_tongs": "a pair of iron ice tongs with curved points",
+    "sleet_ball": "a packed ball of dirty grey snow",
+    "pikemans_tabard": "a frozen torn scrap of red tabard cloth with frost on it",
+    "coldwell_key": "a large iron ice-house key with white frost on it",
+    "coldwells_daybook": "a black leather daybook with an iron chain and a frosted iron clasp",
+    "cutters_mitts": "a pair of thick grey wool mitts with brown leather palms"
+   }
+  }
+ }
+}

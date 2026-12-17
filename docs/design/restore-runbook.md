@@ -59,6 +59,48 @@ not before** (§8).
 
 ---
 
+## R. Roll back a bad release (not a lost database)
+
+**When.** A release is live and broke play, and a fix forward will take longer than players should wait. This is not a
+restore: no row comes back. For lost or damaged rows, §4 is the drill. (lane/release-safety, 2026-12-17.)
+
+**What is kept, by whom.** `tools/ship-release.local.mjs X.Y.Z --go` ships a green release in one order (applies, engine,
+main, site) and records it in `~/.hearthrise/rollback/ships/vX.Y.Z.json`. Underneath it, and also when run by hand:
+`tools/apply-migration.mjs` saves every function a file creates, replaces, alters or drops (definition, grants, owner,
+comment, every overload) to `~/.hearthrise/rollback/functions/` before it applies, and refuses to apply if it cannot;
+`tools/deploy-edge.local.mjs --deploy` keeps the live engine's pack in `~/.hearthrise/rollback/edge/<hash>/` before it
+deploys (rebuilt from `origin/main` and refused unless it hashes to what is live). These live on the Coordinator's PC only.
+
+**The commands.** From the Coordinator's main checkout (a lane worktree is refused, by the tool and by bash-guard). Each is
+a dry run until `--go`. Without `--ship` they read the newest ship record; without a record, name the target with `--to`.
+
+| Part | Dry run, then the same with `--go` | What it does |
+|---|---|---|
+| Client | `node tools/rollback.local.mjs client` | dispatches `pages.yml` with `deploy_sha` = main before the release; its proof job judges that commit, then waits for the site |
+| Engine | `node tools/rollback.local.mjs edge` | redeploys the kept pack of the engine live before (`deploy-edge --pack <hash> --deploy`), then checks the live hash |
+| Bodies | `node tools/rollback.local.mjs functions` | `apply-migration --restore <snapshot>` for each apply, newest first: one transaction each, refused whole unless every saved md5 reads back |
+
+Roll back only the part that broke, in the reverse of the ship: client, then engine, then bodies. There is no
+back-compat (CLAUDE.md §1), so an old client on a new server, or the reverse, may break too: play the pair before calling it done.
+
+**What none of this puts back.** Tables, columns, indexes, constraints, triggers, policies, types, views, table grants,
+sequences and cron jobs the release made or changed; every row it wrote, changed or deleted (a dropped column's data is
+gone, only §4's backup has it); a function the release created new (left in place and named, since a trigger or policy
+may use it). The dry run of `functions` lists these per file from the snapshot's `notRolledBack`. A restore that cannot
+re-create a body (a policy or trigger depends on a signature the release changed) refuses whole and restores nothing.
+
+**After a rollback.** main's tip is still the bad release, so the next push to main deploys it again: fix forward on
+`release/vX.Y.Z+1` (a revert is a fix). Flip nothing in the migration notes: the files stay applied, their bodies replaced.
+
+**Rehearsed, not executed.** `node tests/release-rollback.mjs` runs the same snapshot and restore on the replayed chain
+(CI, db-replay-9). 2026-12-17: the chain to 1268, then 1269-1274 applied and rolled back: 15 saved bodies back as they
+stood (body, grants, owner, comment), 6 new functions left in place, 40 s; and a planted file that changes a return type,
+drops a function and moves grants, owner and comment rolls back exactly. **No rollback has run against production.** The
+client part needs the `pages.yml` that carries `deploy_sha` on main, and a snapshot exists only for applies made after
+that `apply-migration.mjs` reached the Coordinator's checkout.
+
+---
+
 ## 1. What backups actually exist — MEASURED, not assumed ✅
 
 Measured 2026-08-15 via `GET /v1/projects/nezapsylztqbbwuwembx/database/backups`

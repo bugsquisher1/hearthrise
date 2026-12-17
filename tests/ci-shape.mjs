@@ -123,8 +123,22 @@ export function gateBlock(lfText) {
 
 /** smoke.yml with the gate's needs: line written to every other job, in file order (LF text in and out). Pure. */
 export function writeGateNeeds(lfText) {
-  const g = gateBlock(lfText);
+  let g = gateBlock(lfText);
   if (!g) return lfText;
+  /* The gate stands last. Two lanes that each add a job at the end of the file merge with one of those jobs below the gate:
+     move the gate, with the comment block right above it, back to the end (its block's trailing blanks and the next job's
+     comments stay with that job). */
+  const raw = lfText.split('\n');
+  if (raw.slice(g.start + g.lines.length).some((l) => /^ {2}[A-Za-z0-9_-]+:\s*$/.test(l))) {
+    let top = g.start;
+    while (top > 0 && /^ {2}#/.test(raw[top - 1])) top--;
+    let end = g.start + g.lines.length;
+    while (end > g.start + 1 && (raw[end - 1] === '' || /^ {2}#/.test(raw[end - 1]))) end--;
+    const rest = [...raw.slice(0, top), ...raw.slice(end)];
+    while (rest.length && rest[rest.length - 1] === '') rest.pop();
+    lfText = [...rest, '', ...raw.slice(top, end), ''].join('\n');
+    g = gateBlock(lfText);
+  }
   const names = parseWorkflow(lfText).map((j) => j.name).filter((n) => n !== GATE_JOB);
   const ls = lfText.split('\n');
   const line = `    needs: [${names.join(', ')}]`;
@@ -871,6 +885,19 @@ async function selftest() {
     } else {
       console.log(`  silent   ${label}`);
     }
+  }
+
+  /* --write repairs what a merge does to the gate: a job two lanes appended lands below it, and its needs miss that job */
+  {
+    const ls = workflowText.split('\n');
+    const merged = [...ls, '  # a job a merge appended below the gate', '  zz-merged:', '    runs-on: ubuntu-latest', '    needs: release-proven',
+      `    if: ${JOB_IFS.push}`, '    timeout-minutes: 5', '    steps:', '      - run: node tests/zz-merged.mjs', ''].join('\n');
+    const fixed = writeGateNeeds(merged);
+    const jobs = parseWorkflow(fixed);
+    const probs = gateProblems(fixed, jobs);
+    const moved = jobs[jobs.length - 1].name === GATE_JOB && fixed.includes('  # a job a merge appended below the gate\n  zz-merged:') && !probs.length && gateProblems(merged, parseWorkflow(merged)).length > 0;
+    console.log(`  ${moved ? 'ok      ' : 'FAILED  '} --write moves a gate a merge left above a job back to the end, needing that job${moved ? '' : ` (${probs.join('; ') || 'not moved'})`}`);
+    if (!moved) bad++;
   }
 
   console.log(`\n  ${bad ? `${bad} arm(s) FAILED` : `all ${arms.length} defects caught by their named `

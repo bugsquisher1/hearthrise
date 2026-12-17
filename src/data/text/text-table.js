@@ -11,6 +11,7 @@
 // through its door (./late/<surface>.js), and the few of its rows the town itself reads stand in ./town.js (tests/text-home.mjs TH-7).
 // The tests read the whole table, late surfaces and all, from tests/_text-table.mjs.
 // ════════════════════════════════════════════════════════════════════════
+import { ACCOUNT_TEXT } from './account.js';
 import { AWAY_TEXT } from './away.js';
 import { BAG_TEXT } from './bag.js';
 import { BAR_TEXT } from './bar.js';
@@ -26,6 +27,7 @@ import { HEROES_TEXT } from './heroes.js';
 import { HUD_TEXT } from './hud.js';
 import { HUNTS_TEXT } from './hunts.js';
 import { ITEM_TEXT } from './item.js';
+import { MODERATION_TEXT } from './moderation.js';
 import { MONSTER_TEXT } from './monster.js';
 import { LOG_TEXT } from './log.js';
 import { PARTY_TEXT } from './party.js';
@@ -43,6 +45,7 @@ import { TOWN_TEXT } from './town.js';
 
 export const TEXT = Object.freeze({
   ...TOWN_TEXT,
+  account: ACCOUNT_TEXT,
   away: AWAY_TEXT,
   bag: BAG_TEXT,
   bar: BAR_TEXT,
@@ -59,6 +62,7 @@ export const TEXT = Object.freeze({
   hunts: HUNTS_TEXT,
   item: ITEM_TEXT,
   log: LOG_TEXT,
+  moderation: MODERATION_TEXT,
   monster: MONSTER_TEXT,
   party: PARTY_TEXT,
   people: PEOPLE_TEXT,

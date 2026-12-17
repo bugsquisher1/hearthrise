@@ -16,16 +16,16 @@
 //   legalHtml(md, { dropTitle })    the pure Markdown reader (tested on its own)
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { AUTH_COPY } from '../net/auth.js';
 import { readLegal } from '../session/server.js';
-import { SITE_WORDS } from '../net/site-status.js';
 
 export const LEGAL_DOCS = Object.freeze({
   privacy: Object.freeze({ title: 'Privacy Policy', file: 'legal/PRIVACY_POLICY.md' }),
   terms: Object.freeze({ title: 'Terms of Service', file: 'legal/TERMS_OF_SERVICE.md' }),
-  credits: Object.freeze({ title: SITE_WORDS.credits, file: null }),
+  credits: Object.freeze({ title: AUTH_COPY.credits, file: null }),
 });
 
-const LOST = '<p>Page failed to load</p>';
+const FAILED_HTML = '<p>Page failed to load</p>';
 const CREDITS_URL = new URL('../render/credits.js', import.meta.url).href + new URL(import.meta.url).search;
 /** The Credits body: HTML, or null when its module did not come. */
 function readCredits() {
@@ -114,12 +114,12 @@ export function openLegal(box, which, opener) {
   close.focus();
   const win = doc.defaultView;
   if (!d.file) {
-    readCredits().then((html) => { if (host.isConnected) body.innerHTML = html === null ? LOST : html; });
+    readCredits().then((html) => { if (host.isConnected) body.innerHTML = html === null ? FAILED_HTML : html; });
     return host;
   }
   readLegal(d.file, win.location.href).then((text) => {
     if (!host.isConnected) return;
-    body.innerHTML = text === null ? LOST : legalHtml(text, { dropTitle: true });
+    body.innerHTML = text === null ? FAILED_HTML : legalHtml(text, { dropTitle: true });
   });
   return host;
 }

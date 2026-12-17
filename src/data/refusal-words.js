@@ -323,6 +323,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
   }),
+  /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
+  report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports, try again in a minute' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
   friend_link: Object.freeze({
     bad_code: 'Friend link not found',
@@ -399,6 +401,14 @@ export const REFUSAL_WORDS = Object.freeze({
   target_is_gm: 'Game Master account',
   already_there: 'Already at or past that Level',
   day_limit: 'Daily limit reached',
+  bad_reason: 'Pick a reason first',
+  bad_note: 'Note too long',
+  no_report: 'Report gone',
+  own_report: 'You are part of this report',
+  report_closed: 'Report already closed',
+  reason_required: 'Write a reason first',
+  no_user: 'No player by that name',
+  no_profile: 'No player by that name',
   /* The Weighhouse: market-words.js says these with the server's numbers. */
   market_closed: MARKET_WORDS.market_closed,
   market_locked: 'Requires a higher Level or bench skill',

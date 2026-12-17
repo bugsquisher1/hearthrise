@@ -19,6 +19,7 @@ import { renderChat } from './windows/chat.js';
 import { renderFriends } from './windows/friends-door.js';
 import { renderClan } from './windows/clan-door.js';
 import { renderInspect } from './windows/inspect-door.js';
+import { renderReportPlayer } from './windows/report-player-door.js';
 import { renderSettings } from './windows/settings-door.js';
 import { renderInventory } from './windows/inventory/index.js';
 import { renderWork } from './windows/work-door.js';
@@ -30,6 +31,7 @@ import { renderAlerts } from './widgets/alerts.js';
 import { renderAway } from './windows/away.js';
 import { renderReport } from './windows/report-door.js';
 import { renderCredits } from './windows/credits-door.js';
+import { renderAccount } from './windows/account-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap.js';
 import { renderOnline } from './widgets/online.js';
@@ -105,9 +107,11 @@ export const WINDOW_RENDERERS = Object.freeze({
   friends: renderFriends,
   clan: renderClan,
   inspect: renderInspect,
+  'report-player': renderReportPlayer,
   settings: renderSettings,
   report: renderReport,
   credits: renderCredits,
+  account: renderAccount,
   'plan-share': renderPlanShare,
   'game-master': renderGameMaster,
   monster: renderMonster,

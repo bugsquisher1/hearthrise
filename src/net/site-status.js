@@ -23,11 +23,6 @@ export const SITE_WORDS = Object.freeze({
   deploy: 'Updating the game. Back in a few minutes.',
   outage: 'The game server is down. We are working on it.',
   unreachable: "Can't reach the game server. Reconnecting…",
-  /* the sign-in stage's own (src/app/boot.js, src/app/legal-reader.js): the text table comes with the game half, after it */
-  reconnecting: 'Reconnecting',
-  retrying: "Can't reach the server. Trying again…",
-  signInAgain: 'Sign in again',
-  credits: 'Credits',
 });
 
 const ms = (v) => (typeof v === 'string' && v ? Date.parse(v) : NaN);

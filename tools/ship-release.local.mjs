@@ -1,0 +1,376 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/ship-release.local.mjs — SERVER AND CLIENT GO LIVE TOGETHER: THE RELEASE, AFTER ITS RUN IS GREEN, IN ONE COMMAND.
+//
+//   node tools/ship-release.local.mjs X.Y.Z                    dry run (the default): every precondition read, the plan printed, nothing changed
+//   node tools/ship-release.local.mjs X.Y.Z --go               the plan, in order, stopping at the first failure
+//   node tools/ship-release.local.mjs X.Y.Z --go --from <file> resume after a stop: the release's migrations before <file> are applied
+//   node tools/ship-release.local.mjs --selftest               the plan, the stop and the state words on a planted release
+//
+// ci-step: client-guards | Ship and rollback - the release stops at its first failure and says what production holds
+// ci-run: node tools/mutant-gate.mjs node tools/ship-release.local.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tools/rollback.local.mjs --selftest
+// mutant-anchors: none — the selftest takes plan rules out through SHIP_RULES and runs on planted facts and a stubbed world
+//
+// WHY (lane/release-safety, 2026-12-17, audit finding 4). A release moved production by hand, one tool at a time, in an order
+// held in a head: applies, the edge, a push, a wait. A green release run needed production to move first (fixed in
+// tests/edge-payload-scope.mjs: release/** reports an undeployed engine), and the gap between the server going new and the site
+// following was never measured. Run from the Coordinator's checkout of release/vX.Y.Z after that run is green, it does:
+//   1. PRECONDITIONS, all read-only: the version, the branch and a clean tree; origin holds this commit as release/vX.Y.Z and
+//      main under it; pages.yml would deploy it (tools/lib/release-proof.mjs deployVerdict, the rule the site's deploy uses);
+//      the migrations this release ADDS, in the generated apply order, each STAGED by its note; the token file; the live
+//      engine and the live site.
+//   2. THE PLAN, in order, each step through the tool that owns it:
+//        keep      node tools/deploy-edge.local.mjs --keep-live     the live engine's pack kept for a rollback (local)
+//        apply     node tools/apply-migration.mjs <file>            one per file, in order; each saves what it replaces first
+//        edge      node tools/deploy-edge.local.mjs --deploy        when the engine moved; it verifies the live hash itself
+//        hash      the live payload_sha256 read again               = node tools/pack-edge.mjs hr-accrue --hash
+//        push      git push origin HEAD:main                        only if main is still where the run saw it
+//        site      https://hearthrise.net/src/build-info.js          until it serves X.Y.Z, or pages.yml refuses
+//   3. THE GAP: seconds from the first change to production (an apply, else the edge) to the site serving the version.
+// It stops at the first failure and prints what production holds: each migration applied or not, the engine live, main and the
+// site, with the rollback and resume commands. Every step is recorded in ~/.hearthrise/rollback/ships/vX.Y.Z.json, which
+// tools/rollback.local.mjs reads (docs/design/restore-runbook.md, R). --go is refused inside .claude/worktrees: the Coordinator
+// ships (CLAUDE.md §3.1), and tools/hooks/bash-guard.mjs denies it to a lane as well.
+// After it: the note commit (node tools/migration-note.mjs applied <file> "<evidence>" per file, live-hash-drift --live --write)
+// goes through release/vX.Y.Z and main as every note commit does, and the release's Discord note.
+// ════════════════════════════════════════════════════════════════════════
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../tests/_is-main.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const REF = 'nezapsylztqbbwuwembx';
+const EDGE = `https://${REF}.supabase.co/functions/v1/hr-accrue`;
+const SITE = 'https://hearthrise.net/src/build-info.js';
+export const SITE_WAIT_MS = 20 * 60000;
+export const SITE_POLL_MS = 15000;
+export const rollbackDir = (env = process.env) => env.HR_ROLLBACK_DIR || join(homedir(), '.hearthrise', 'rollback');
+export const inWorktree = (cwd) => /[\\/]\.claude[\\/]worktrees[\\/]/.test(`${cwd}/`);
+
+/* ── PURE: WHAT MUST HOLD, AND THE PLAN ─────────────────────────────────── */
+/* Every rule of the checks and the plan, by name, so --selftest can take each out in turn. */
+export const SHIP_RULES = Object.freeze({
+  worktreeRefusesGo: true, version: true, branch: true, clean: true, onOrigin: true, mainUnder: true, proof: true,
+  stagedOnly: true, unknownRefuses: true, token: true, keepFirst: true, edgeBeforePush: true, mainStill: true, stopAtFirst: true,
+});
+
+/**
+ * What is wrong with shipping, from facts read (readFacts): [why]. facts: { ver, go, cwd, build, branch, dirty, head, releaseHead,
+ * mainSha, mainUnder, proof: { ok, why }, migrations: [{ file, state }], tokenFile, edge: { want, live } }. Pure.
+ */
+export function problems(f, k = {}) {
+  const K = { ...SHIP_RULES, ...k };
+  const out = [];
+  if (K.worktreeRefusesGo && f.go && inWorktree(f.cwd)) out.push('--go runs from the Coordinator\'s checkout, never a lane worktree (CLAUDE.md §3.1)');
+  if (K.version && f.build !== f.ver) out.push(`src/build-info.js says ${f.build || '?'}, not ${f.ver}`);
+  if (K.branch && f.branch !== `release/v${f.ver}`) out.push(`on ${f.branch || '?'}, not release/v${f.ver}`);
+  if (K.clean && f.dirty) out.push(`the tree has uncommitted changes (${f.dirty.split('\n').length} file(s)): ship a commit, not a tree`);
+  if (K.onOrigin && f.releaseHead !== f.head) out.push(`origin's release/v${f.ver} is ${String(f.releaseHead || 'missing').slice(0, 9)}, this checkout is ${String(f.head).slice(0, 9)}: push the branch and let its run judge it`);
+  if (K.mainUnder && !f.mainUnder) out.push(`origin's main ${String(f.mainSha || '?').slice(0, 9)} is not under this commit (git fetch origin main, then merge or rebase the release on it)`);
+  if (K.proof && !f.proof?.ok) out.push(`pages.yml would not deploy it: ${f.proof?.why || 'unread'}`);
+  for (const m of f.migrations || []) {
+    if (K.unknownRefuses && m.state === 'unknown') out.push(`${m.file} is added by this release but is in no apply order (node tools/new-migration.mjs names its place)`);
+    if (K.stagedOnly && m.state === 'other') out.push(`${m.file}'s note says neither STAGED nor APPLIED: read it before anything is applied`);
+  }
+  const db = (f.migrations || []).some((m) => m.state === 'STAGED');
+  const edge = f.edge?.want && f.edge.want !== f.edge.live;
+  if (K.token && (db || edge) && !f.tokenFile) out.push('~/.supabase-token is missing');
+  if (edge && !f.edge.live) out.push('the live engine did not answer its hash: it cannot be kept for a rollback');
+  return out;
+}
+
+/**
+ * The steps, in order: [{ id, kind, label, file? }]. kind is where it acts: local, db, edge, main, site. `from` skips the
+ * release's migrations before it (applied by a stopped run). Pure.
+ */
+export function plan(f, k = {}) {
+  const K = { ...SHIP_RULES, ...k };
+  const steps = [];
+  const edge = f.edge?.want && f.edge.want !== f.edge.live;
+  const keep = { id: 'keep', kind: 'local', label: `keep the live engine ${String(f.edge?.live).slice(0, 12)} for a rollback` };
+  if (edge && K.keepFirst) steps.push(keep);
+  let skipping = !!f.from;
+  for (const m of f.migrations || []) {
+    if (skipping && m.file === f.from) skipping = false;
+    if (m.state !== 'STAGED' || skipping) continue;
+    steps.push({ id: `apply:${m.file}`, kind: 'db', label: `apply ${m.file}`, file: m.file });
+  }
+  const tail = [];
+  if (edge) tail.push({ id: 'edge', kind: 'edge', label: `deploy the engine ${f.edge.want.slice(0, 12)} (live ${String(f.edge.live).slice(0, 12)})` },
+    { id: 'hash', kind: 'edge', label: 'read the live engine hash again' });
+  const push = [{ id: 'push', kind: 'main', label: `push ${String(f.head).slice(0, 9)} to main (now ${String(f.mainSha).slice(0, 9)})` },
+    { id: 'site', kind: 'site', label: `wait for the site to serve ${f.ver}` }];
+  steps.push(...(K.edgeBeforePush ? [...tail, ...push] : [...push, ...tail]));
+  if (edge && !K.keepFirst) steps.push(keep);
+  return steps;
+}
+export const PLAN_ORDER = ['local', 'db', 'edge', 'main', 'site'];
+
+/**
+ * What production holds after `results` ([{ id, ok, attempted?, out }] of the steps run, the last one the failure if any): lines.
+ * live: { edge, site } read after the stop. Pure.
+ */
+export function stateWords(f, steps, results, live = {}) {
+  const res = new Map(results.map((r) => [r.id, r]));
+  const lines = [];
+  const applies = steps.filter((s) => s.kind === 'db');
+  const done = applies.filter((s) => res.get(s.id)?.ok).map((s) => s.file);
+  const failed = applies.find((s) => res.has(s.id) && !res.get(s.id).ok);
+  const after = applies.filter((s) => !res.has(s.id)).map((s) => s.file);
+  const before = f.from ? (f.migrations || []).slice(0, (f.migrations || []).findIndex((m) => m.file === f.from)).filter((m) => m.state === 'STAGED').map((m) => m.file) : [];
+  if (before.length) lines.push(`database: applied before this run (--from): ${before.join(', ')}`);
+  if (applies.length || before.length) {
+    lines.push(`database: applied now: ${done.join(', ') || 'none'}`);
+    if (failed) lines.push(res.get(failed.id).attempted
+      ? `database: ${failed.file} FAILED as it applied. A file applies as one transaction, so it normally left nothing; confirm with node tools/apply-migration.mjs ${failed.file} --verify-only`
+      : `database: ${failed.file} NOT applied (it stopped before the apply: ${String(res.get(failed.id).out || '').trim().split('\n').pop()})`);
+    if (after.length) lines.push(`database: not applied: ${after.join(', ')}`);
+  } else lines.push('database: this release adds no migration to apply');
+  const edgeStep = steps.find((s) => s.id === 'edge');
+  if (!edgeStep) lines.push(`engine: unchanged, ${String(live.edge || f.edge?.live || '?').slice(0, 12)} live`);
+  else if (!res.has('edge')) lines.push(`engine: NOT deployed, ${String(live.edge || f.edge.live).slice(0, 12)} live (this release wants ${f.edge.want.slice(0, 12)})`);
+  else lines.push(`engine: ${res.get('edge').ok ? 'deployed' : 'deploy FAILED'}; live reports ${String(live.edge || '?').slice(0, 12)} (this release ${f.edge.want.slice(0, 12)}, before ${String(f.edge.live).slice(0, 12)})`);
+  if (!res.get('push')?.ok) lines.push(`main: NOT pushed (still ${String(f.mainSha).slice(0, 9)}); the site serves ${live.site || '?'}`);
+  else lines.push(`main: pushed ${String(f.head).slice(0, 9)}; the site serves ${live.site || '?'}${live.site === f.ver ? '' : ` (not ${f.ver} yet)`}`);
+  return lines;
+}
+
+/** Why the push must not go: main moved since the checks read it (the run judged a release over another main). null = push. Pure. */
+export function mainMoved(f, now, k = {}) {
+  if (!{ ...SHIP_RULES, ...k }.mainStill || now === f.mainSha) return null;
+  return `main moved to ${String(now || '?').slice(0, 9)} since the checks (was ${String(f.mainSha).slice(0, 9)}): merge it into the release and let its run judge it`;
+}
+
+/** Run the steps in order through io.step; stop at the first that fails. [{ id, ok, attempted, out, ms }]. */
+export async function runSteps(steps, io, k = {}) {
+  const K = { ...SHIP_RULES, ...k };
+  const results = [];
+  for (const s of steps) {
+    const t = io.now();
+    let r;
+    try { r = await io.step(s); } catch (e) { r = { ok: false, out: String(e?.message || e) }; }
+    results.push({ id: s.id, ok: !!r.ok, attempted: !!r.attempted, out: r.out || '', ms: io.now() - t, at: t });
+    io.record?.(results);
+    if (!r.ok && K.stopAtFirst) break;
+  }
+  return results;
+}
+
+/** Seconds from the first change to production to the site serving the version, or null. Pure. */
+export function gapSeconds(steps, results) {
+  const kinds = new Map(steps.map((s) => [s.id, s.kind]));
+  const first = results.find((r) => ['db', 'edge', 'main'].includes(kinds.get(r.id)));
+  const site = results.find((r) => r.id === 'site' && r.ok);
+  return first && site ? Math.round((site.at + site.ms - first.at) / 1000) : null;
+}
+
+/* ── IMPURE: READING THE WORLD, RUNNING THE TOOLS ───────────────────────── */
+const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim();
+const tryGit = (args) => { try { return git(args); } catch { return null; } };
+async function liveEdge() {
+  const key = (readFileSync(join(ROOT, 'src/net/supabase-bootstrap.js'), 'utf8').match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0] || '';
+  try { return (await (await fetch(EDGE, { headers: { Authorization: `Bearer ${key}`, apikey: key }, signal: AbortSignal.timeout(15000) })).json()).payload_sha256 || ''; } catch { return ''; }
+}
+async function liveSite() {
+  try { return ((await (await fetch(`${SITE}?n=${Date.now()}`, { signal: AbortSignal.timeout(15000) })).text()).match(/version:\s*'([^']+)'/) || [])[1] || '?'; } catch { return 'unreachable'; }
+}
+
+/** Every fact the checks and the plan need, read-only. */
+export async function readFacts(ver, { go = false, from = null } = {}) {
+  const f = { ver, go, from, cwd: process.cwd() };
+  f.build = (readFileSync(join(ROOT, 'src/build-info.js'), 'utf8').match(/version:\s*'([^']+)'/) || [])[1];
+  f.branch = tryGit(['rev-parse', '--abbrev-ref', 'HEAD']);
+  f.head = tryGit(['rev-parse', 'HEAD']);
+  f.dirty = tryGit(['status', '--porcelain', '--untracked-files=no']) || '';
+  const remote = tryGit(['ls-remote', 'origin', 'refs/heads/main', `refs/heads/release/v${ver}`]) || '';
+  const at = (ref) => (remote.split('\n').find((l) => l.endsWith(`\t${ref}`)) || '').split('\t')[0] || null;
+  f.mainSha = at('refs/heads/main');
+  f.releaseHead = at(`refs/heads/release/v${ver}`);
+  f.mainUnder = !!f.mainSha && spawnSync('git', ['merge-base', '--is-ancestor', f.mainSha, 'HEAD'], { cwd: ROOT }).status === 0;
+  const { deployVerdict, servedBy } = await import('./lib/release-proof.mjs');
+  const { githubGet, REPO } = await import('./lib/nightly-health.mjs');
+  const { PUBLISH } = await import('./build-site.mjs');
+  /* GitHub judges only a commit it holds: an unpushed one would read as "could not be read" */
+  f.proof = f.releaseHead !== f.head ? { ok: false, why: 'not judged: origin does not hold this commit as the release branch' } : deployVerdict({ env: { GITHUB_REF: 'refs/heads/main', GITHUB_SHA: f.head, GITHUB_EVENT_NAME: 'push', GITHUB_REPOSITORY: REPO }, get: githubGet, served: servedBy(PUBLISH), tries: 1 });
+  /* the migrations this release adds, in the generated apply order */
+  const { loadApplyOrder } = await import('./lib/apply-order.mjs');
+  const added = f.mainSha && f.mainUnder ? (tryGit(['diff', '--name-only', '--diff-filter=A', f.mainSha, 'HEAD', '--', 'supabase/migrations']) || '').split('\n').filter(Boolean).map((p) => p.split('/').pop()) : [];
+  const m = loadApplyOrder(ROOT);
+  const notes = { ...m._order_notes, ...m.excluded };
+  const order = m.order.filter((x) => added.includes(x));
+  f.migrations = [
+    ...order.map((file) => { const n = String(notes[file] || ''); return { file, state: /^\s*STAGED\b/i.test(n) ? 'STAGED' : /^\s*APPLIED\b/i.test(n) ? 'APPLIED' : 'other' }; }),
+    ...added.filter((x) => !m.order.includes(x)).map((file) => ({ file, state: m.excluded[file] !== undefined ? 'excluded' : 'unknown' })),
+  ];
+  f.tokenFile = existsSync(join(homedir(), '.supabase-token'));
+  const want = (execFileSync('node', ['tools/pack-edge.mjs', 'hr-accrue', '--hash'], { cwd: ROOT, encoding: 'utf8' }).match(/[0-9a-f]{64}/) || [])[0] || '';
+  f.edge = { want, live: await liveEdge() };
+  f.site = await liveSite();
+  return f;
+}
+
+const node = (args) => {
+  const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const out = `${r.stdout || ''}${r.stderr || ''}`;
+  process.stdout.write(out.split('\n').filter(Boolean).map((l) => `      ${l}`).join('\n') + (out.trim() ? '\n' : ''));
+  return { ok: r.status === 0, out };
+};
+
+function realIo(f, manifest) {
+  return {
+    now: () => Date.now(),
+    record: (results) => { manifest.steps = results; writeFileSync(manifest.path, `${JSON.stringify({ ...manifest, path: undefined }, null, 2)}\n`); },
+    async step(s) {
+      console.log(`  ${s.label}`);
+      if (s.id === 'keep') return node(['tools/deploy-edge.local.mjs', '--keep-live']);
+      if (s.kind === 'db') {
+        const r = node(['tools/apply-migration.mjs', s.file]);
+        const snap = (r.out.match(/^rollback snapshot: (.+?) \(/m) || [])[1];
+        if (snap) manifest.snapshots.push({ file: s.file, path: snap });
+        return { ...r, attempted: !!snap };
+      }
+      if (s.id === 'edge') { manifest.edge = { previous: f.edge.live, deployed: f.edge.want }; return node(['tools/deploy-edge.local.mjs', '--deploy']); }
+      if (s.id === 'hash') { const live = await liveEdge(); return { ok: live === f.edge.want, out: `live ${live.slice(0, 12) || '?'}, want ${f.edge.want.slice(0, 12)}` }; }
+      if (s.id === 'push') {
+        const now = (tryGit(['ls-remote', 'origin', 'refs/heads/main']) || '').split('\t')[0];
+        const moved = mainMoved(f, now);
+        if (moved) return { ok: false, out: moved };
+        manifest.client = { previous: f.mainSha, pushed: f.head };
+        const r = spawnSync('git', ['push', 'origin', 'HEAD:main'], { cwd: ROOT, encoding: 'utf8' });
+        return { ok: r.status === 0, out: `${r.stdout}${r.stderr}` };
+      }
+      if (s.id === 'site') {
+        const { githubGet } = await import('./lib/nightly-health.mjs');
+        const end = Date.now() + SITE_WAIT_MS;
+        while (Date.now() < end) {
+          const v = await liveSite();
+          if (v === f.ver) return { ok: true, out: `serving ${v}` };
+          try {
+            const runs = githubGet(`/actions/workflows/pages.yml/runs?head_sha=${f.head}&per_page=5`).workflow_runs || [];
+            const red = runs.find((r) => r.status === 'completed' && r.conclusion !== 'success');
+            if (red) return { ok: false, out: `pages.yml run ${red.id} ended ${red.conclusion} (its proof job's log says why): the site still serves ${v}` };
+          } catch { /* GitHub unread: keep waiting on the site itself */ }
+          await new Promise((r) => setTimeout(r, SITE_POLL_MS));
+        }
+        return { ok: false, out: `the site still serves ${await liveSite()} after ${SITE_WAIT_MS / 60000} min` };
+      }
+      return { ok: false, out: `no such step ${s.id}` };
+    },
+  };
+}
+
+async function main(argv) {
+  if (argv.includes('--selftest')) return selftest();
+  const ver = String(argv[0] || '').replace(/^v/, '');
+  if (!/^\d+\.\d+\.\d+$/.test(ver)) { console.error('usage: node tools/ship-release.local.mjs X.Y.Z [--go] [--from <file>] | --selftest'); return 2; }
+  const go = argv.includes('--go');
+  const from = argv.includes('--from') ? argv[argv.indexOf('--from') + 1] : null;
+  const f = await readFacts(ver, { go, from });
+  console.log(`ship v${ver}: ${String(f.head).slice(0, 9)} on ${f.branch}; main ${String(f.mainSha).slice(0, 9)}; site ${f.site}; engine live ${f.edge.live.slice(0, 12) || '?'}, this ${f.edge.want.slice(0, 12)}`);
+  console.log(`  proof: ${f.proof.why}`);
+  for (const m of f.migrations) console.log(`  migration ${m.file}: ${m.state}${m.state === 'excluded' ? ' (not applied: excluded from the chain)' : m.state === 'APPLIED' ? ' (its note says applied: skipped)' : ''}`);
+  if (from && !f.migrations.some((m) => m.file === from)) { console.error(`--from ${from} is not a migration this release adds`); return 2; }
+  const bad = problems(f);
+  const steps = plan(f);
+  console.log('plan:');
+  for (const [i, s] of steps.entries()) console.log(`  ${i + 1}. ${s.label}`);
+  if (bad.length) { console.log('NOT READY:'); for (const b of bad) console.log(`  ${b}`); return 1; }
+  if (!go) { console.log('Dry run: every precondition holds. Add --go to ship (from the Coordinator\'s checkout).'); return 0; }
+  const dir = join(rollbackDir(), 'ships');
+  mkdirSync(dir, { recursive: true });
+  const manifest = { path: join(dir, `v${ver}.json`), version: ver, head: f.head, mainBefore: f.mainSha, startedAt: new Date().toISOString(), snapshots: [], edge: null, client: null, steps: [] };
+  if (existsSync(manifest.path)) {
+    const old = JSON.parse(readFileSync(manifest.path, 'utf8'));
+    manifest.snapshots = old.snapshots || []; manifest.edge = old.edge || null; manifest.mainBefore = old.mainBefore || f.mainSha;
+  }
+  const results = await runSteps(steps, realIo(f, manifest));
+  const failed = results.find((r) => !r.ok);
+  const lines = stateWords(f, steps, results, { edge: await liveEdge(), site: await liveSite() });
+  console.log(failed ? `STOPPED at "${steps.find((s) => s.id === failed.id).label}": ${failed.out.trim().split('\n').pop()}` : `SHIPPED v${ver}.`);
+  console.log('production now:');
+  for (const l of lines) console.log(`  ${l}`);
+  const gap = gapSeconds(steps, results);
+  if (gap != null) console.log(`gap: ${gap} s from the first change to production to the site serving ${ver}`);
+  manifest.gapS = gap; manifest.finishedAt = new Date().toISOString();
+  writeFileSync(manifest.path, `${JSON.stringify({ ...manifest, path: undefined }, null, 2)}\n`);
+  if (failed) {
+    const next = steps[steps.findIndex((s) => s.id === failed.id)];
+    if (next.kind === 'db') console.log(`resume once it is fixed: node tools/ship-release.local.mjs ${ver} --go --from ${next.file}`);
+    console.log(`go back: node tools/rollback.local.mjs --ship v${ver} (each part dry-run first; docs/design/restore-runbook.md, R)`);
+    return 1;
+  }
+  console.log(`next: the note commit (node tools/migration-note.mjs applied <file> "<evidence>" for ${f.migrations.filter((m) => m.state === 'STAGED').map((m) => m.file).join(', ') || 'no file'}; live-hash-drift --live --write), then the Discord note`);
+  return 0;
+}
+
+/* ── SELFTEST: A PLANTED RELEASE ─────────────────────────────────────────── */
+const H = (c) => c.repeat(40);
+export function plantedFacts(o = {}) {
+  return { ver: '9.9.9', go: true, cwd: 'C:/main', build: '9.9.9', branch: 'release/v9.9.9', dirty: '', head: H('a'), releaseHead: H('a'), mainSha: H('b'), mainUnder: true,
+    proof: { ok: true, why: 'run 1 proved it' }, tokenFile: true, edge: { want: 'e'.repeat(64), live: 'd'.repeat(64) },
+    migrations: [{ file: '1300-one.sql', state: 'STAGED' }, { file: '1301-two.sql', state: 'STAGED' }, { file: '1302-done.sql', state: 'APPLIED' }, { file: '1303-three.sql', state: 'STAGED' }], ...o };
+}
+function stubIo(failAt, { attempted = true } = {}) {
+  let t = 1000;
+  const ran = [];
+  return { ran, now: () => (t += 10000), async step(s) { ran.push(s.id); return s.id === failAt ? { ok: false, attempted, out: 'planted failure' } : { ok: true, attempted: true, out: 'ok' }; } };
+}
+export async function shipChecks(k = {}) {
+  const fails = [];
+  const want = (c, m) => { if (!c) fails.push(m); };
+  const f = plantedFacts();
+  /* the checks */
+  want(problems(f, k).length === 0, 'a ready release is refused');
+  for (const [o, what] of [[{ cwd: 'R:/g/.claude/worktrees/lane', go: true }, 'worktree'], [{ build: '9.9.8' }, 'version'], [{ branch: 'next' }, 'branch'], [{ dirty: ' M x.js' }, 'dirty tree'],
+    [{ releaseHead: H('c') }, 'release not on origin'], [{ mainUnder: false }, 'main not under'], [{ proof: { ok: false, why: 'REFUSED: no green run' } }, 'unproven'],
+    [{ migrations: [{ file: '1300-x.sql', state: 'unknown' }] }, 'unknown migration'], [{ migrations: [{ file: '1300-x.sql', state: 'other' }] }, 'odd note'], [{ tokenFile: false }, 'no token']]) {
+    want(problems(plantedFacts(o), k).length > 0, `a release with ${what} is shipped`);
+  }
+  /* the plan */
+  const steps = plan(f, k);
+  const ids = steps.map((s) => s.id);
+  want(ids.join(',') === 'keep,apply:1300-one.sql,apply:1301-two.sql,apply:1303-three.sql,edge,hash,push,site', `the plan is ${ids.join(',')}`);
+  const kinds = steps.map((s) => PLAN_ORDER.indexOf(s.kind));
+  want(kinds.every((x, i) => i === 0 || x >= kinds[i - 1]), 'the plan pushes main before the server is live');
+  want(plan(plantedFacts({ from: '1301-two.sql' }), k).filter((s) => s.kind === 'db').map((s) => s.file).join(',') === '1301-two.sql,1303-three.sql', '--from does not resume at its file');
+  want(!plan(plantedFacts({ edge: { want: 'e'.repeat(64), live: 'e'.repeat(64) } }), k).some((s) => s.kind === 'edge' || s.id === 'keep'), 'an unchanged engine is deployed');
+  want(mainMoved(f, H('c'), k) && !mainMoved(f, f.mainSha, k), 'a push over a main that moved since the checks goes ahead');
+  /* the stop and the words */
+  const io = stubIo('apply:1301-two.sql');
+  const results = await runSteps(steps, io, k);
+  want(io.ran.join(',') === 'keep,apply:1300-one.sql,apply:1301-two.sql', `after a failed apply it ran ${io.ran.join(',')}`);
+  const words = stateWords(f, steps, results, { edge: 'd'.repeat(64), site: '9.9.8' }).join('\n');
+  want(/applied now: 1300-one\.sql\n/.test(words), 'the state hides what was applied');
+  want(/1301-two\.sql FAILED as it applied/.test(words), 'the state hides the failed apply');
+  want(/not applied: 1303-three\.sql/.test(words), 'the state hides what was not applied');
+  want(/engine: NOT deployed/.test(words) && /main: NOT pushed/.test(words), 'the state hides that the engine and main did not move');
+  const early = stateWords(f, steps, await runSteps(steps, stubIo('apply:1300-one.sql', { attempted: false }), k), {}).join('\n');
+  want(/1300-one\.sql NOT applied \(it stopped before the apply/.test(early), 'a failed snapshot reads as a failed apply');
+  const pushFail = stubIo('push');
+  const r2 = await runSteps(steps, pushFail, k);
+  const w2 = stateWords(f, steps, r2, { edge: 'e'.repeat(64), site: '9.9.8' }).join('\n');
+  want(!pushFail.ran.includes('site') && /engine: deployed/.test(w2) && /main: NOT pushed/.test(w2), 'a refused push reads as shipped');
+  const all = await runSteps(steps, stubIo('none'), k);
+  want(gapSeconds(steps, all) === 130, `the gap of a full ship reads ${gapSeconds(steps, all)} s, not the 130 s from the first apply starting to the site serving`);
+  return fails;
+}
+
+async function selftest() {
+  const clean = await shipChecks();
+  if (clean.length) { console.log(`ship-release --selftest: the clean rules fail:\n  ${clean.join('\n  ')}`); return 1; }
+  let missed = 0;
+  const flips = Object.keys(SHIP_RULES);
+  for (const rule of flips) {
+    const r = await shipChecks({ [rule]: false });
+    console.log(`  ${r.length ? 'CAUGHT' : 'MISSED'} ${rule} taken out${r.length ? ` (${r[0]})` : ''}`);
+    if (!r.length) missed++;
+  }
+  console.log(missed ? `ship-release --selftest: ${missed} rule(s) taken out and nothing went red` : `ship-release --selftest: the planted release is clean, ${flips.length}/${flips.length} rules each caught when taken out`);
+  return missed ? 1 : 0;
+}
+
+if (isMain(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

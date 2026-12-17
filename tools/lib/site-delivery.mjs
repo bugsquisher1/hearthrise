@@ -58,6 +58,7 @@ export const AS_IS = Object.freeze({
    module). build-site SITE-11 holds this list to the source's `new URL('….js', import.meta.url)` loads, with RUNTIME_FILES. */
 export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
+  'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Roads map by URL on the Talents window\'s first open',
   'src/shell/windows/wiki-body.js': 'src/shell/windows/wiki.js imports the Book (the Chronicle and the wiki) by URL on the window\'s first open (lane/set-reds-1202)',
   'src/shell/windows/farm-body.js': 'src/shell/windows/farm.js imports the Farm by URL on the window\'s first open (lane/set-reds-1202c)',
@@ -77,6 +78,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/credits.js': 'src/shell/windows/credits-door.js imports the Credits window by URL on its first open (lane/player-batch-1217)',
   'src/render/credits.js': 'src/app/legal-reader.js imports the Credits page by URL when the sign-in screen opens it (lane/player-batch-1217)',
   'src/shell/windows/inspect.js': 'src/shell/windows/inspect-door.js imports Inspect by URL on the window\'s first open (lane/boot-doors2)',
+  'src/shell/windows/report-player.js': 'src/shell/windows/report-player-door.js imports Report player by URL on the window\'s first open (1326-player-reports.sql)',
   'src/shell/windows/friends.js': 'src/shell/windows/friends-door.js imports Friends and the block list by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/training.js': 'src/shell/windows/training-door.js imports the Training yard by URL on the window\'s first open (lane/qa11-small)',
   'src/shell/windows/havora/index.js': 'src/shell/windows/havora-door.js imports the Havora window and its Works tab by URL on the window\'s first open (lane/qa11-small)',

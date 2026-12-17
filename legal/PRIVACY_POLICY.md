@@ -1,8 +1,8 @@
 # Privacy Policy — Hearthrise
 
-**Last updated:** November 4, 2026
+**Last updated:** December 17, 2026
 
-**In effect:** from November 4, 2026, for the invite-only test of Hearthrise on the web. A new date goes here when the Steam release opens.
+**In effect:** from November 4, 2026, for the open test of Hearthrise on the web. A new date goes here when the Steam release opens.
 
 > **Draft:** This page describes what Hearthrise does today, in plain words. It was written by the developer and has not been reviewed by a lawyer. A lawyer should read it before Steam Early Access.
 
@@ -18,7 +18,7 @@
 
 ## 1. Who we are
 
-Hearthrise is an invite-only test, made and run by its developer ("we", "us"). We will name the person or company responsible, with a postal address, on this page before Steam Early Access. <!-- OWNER: no legal name, address, mailbox or governing law yet (Tyler 2026-11-04). Fill these before Steam Early Access, with the lawyer. -->
+Hearthrise is in an open test, made and run by its developer ("we", "us"). We will name the person or company responsible, with a postal address, on this page before Steam Early Access. <!-- OWNER: no legal name, address, mailbox or governing law yet (Tyler 2026-11-04). Fill these before Steam Early Access, with the lawyer. -->
 
 Privacy questions: message a moderator in [our Discord server](https://discord.gg/eJrUSUJM3M).
 
@@ -37,6 +37,10 @@ If you are in the European Economic Area, we are the data controller for the inf
 **What other players can see.** Your character's name, level and equipment (when someone inspects you), where your character is in the shared world, whether you are online (your friends), the chat lines you post, and your place on the leaderboards. Whispers go only to the player you send them to, but they are stored where our team can technically reach them, and we may read them to look into abuse or cheating.
 
 **Your network address, in scrambled form.** Hearthrise limits how many heroes can play at once, per account and per network. To count that, the server keeps a salted SHA-256 hash of your IP address (of the network prefix, for IPv6), never the address itself. One value is kept for your account and one for each hero, and a new one replaces the old when you connect from somewhere else. The same value is used to keep trades between two accounts on one network out of the Market's price history. Before you sign in, the server also uses a scrambled form of your network address, briefly, to slow down automated abuse.
+
+**Sign-up attempts.** When someone creates an account, the server logs the attempt to stop mass sign-ups: the time, whether it went through, the invite code if one was used, the part of the email address after the @, and the same kind of salted hash of the network address, never the address itself. These rows are deleted after 90 days.
+
+<!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1321-signup-log-net.sql (beta_signup_log.net through hr_signup_net, the no-raw-address CHECK, hr-signup-log-prune at 90 days). True in production once 1321 is applied; rows written before it held the raw address until 1324-signup-log-scrub.sql replaces them with the hash (held for Tyler). -->
 
 <!-- Verified: supabase/migrations/2027-01-19-play-cap.sql (hr_play_net_hash, account_play_net, hero_play_net; both tables delete with the account), 2027-01-21-market-same-network.sql. The "briefly, before you sign in" sentence is from 2026-08-13-anon-rate-gate.sql (the key is an md5-derived uuid); how long the rate log is kept was not checked. -->
 
@@ -65,7 +69,7 @@ This is the one thing we collect that many people would not expect, so here it i
 
 **Where it goes and how long.** To PostHog, in the United States, tied to your account ID. We set PostHog to delete recordings after 30 days.
 
-**It is on by default.** Everyone invited to the test is recorded unless they turn it off. To turn it off, open Settings (press Escape), go to Help, and untick **Share session recordings to help fix bugs**. It stops at once, and nothing is recorded after that. The choice is saved with your characters, so it follows you to other devices. Recordings already made are deleted on the schedule above, or sooner if you ask us.
+**It is on by default.** Everyone in the test is recorded unless they turn it off. To turn it off, open Settings (press Escape), go to Help, and untick **Share session recordings to help fix bugs**. It stops at once, and nothing is recorded after that. The choice is saved with your characters, so it follows you to other devices. Recordings already made are deleted on the schedule above, or sooner if you ask us.
 
 **Turning off all analytics and error reports for one visit.** Add ?noanalytics=1 to the end of the game's web address, for example https://hearthrise.net/play.html?noanalytics=1. For that visit, nothing is sent to PostHog or Sentry. You need to do this each time you open the game.
 
@@ -83,19 +87,18 @@ We do not sell your information, we do not build advertising profiles, and we do
 
 ## 5. Who else handles your information
 
-These services work for us. Supabase, PostHog, Sentry, GitHub Pages and Google Fonts each see your IP address, as any website your browser connects to does.
+These services work for us. Supabase, PostHog, Sentry and GitHub Pages each see your IP address, as any website your browser connects to does. The game's fonts come from our own files, so no font service sees you.
 
 * **Supabase** runs our database, our sign-in and our live connection to the game. Everything in section 2 that is about your account and your game lives there.
 * **Resend** sends the confirmation and password-reset emails.
 * **PostHog** (United States) receives analytics events and session recordings.
 * **Sentry** (United States) receives error reports.
 * **GitHub Pages** serves the game's files to your browser.
-* **Google Fonts** supplies the game's letter shapes. Your browser asks Google for them when the page loads, so Google sees your IP address and your browser type.
 * **Discord** receives problem reports (in a channel for our team). Our community server is also on Discord, under Discord's own policies.
 
 We may share information if the law requires it, or to protect the safety of players or the public.
 
-<!-- Verified: play.html's Content Security Policy allows exactly Supabase, the Sentry and PostHog ingest hosts, Google Fonts, and our own files. GitHub Pages: the repo's CNAME and deploy. Not checked: which region Supabase runs in. LAWYER: a data-processing agreement with each service, and whether a Google Fonts request needs a notice (the fonts could be hosted by us instead). -->
+<!-- Verified: play.html's Content Security Policy allows exactly Supabase, the Sentry and PostHog ingest hosts, and our own files (font-src 'self': the fonts are self-hosted from assets/fonts through src/styles/tokens.css, checked 2026-12-17). GitHub Pages: the repo's CNAME and deploy. Not checked: which region Supabase runs in. LAWYER: a data-processing agreement with each service, and whether a Google Fonts request needs a notice (the fonts could be hosted by us instead). -->
 
 ## 6. Where information is processed
 
@@ -113,6 +116,8 @@ Our providers may process information in the United States and other countries. 
 * **Session recordings:** deleted after 30 days.
 * **Error reports and analytics events:** kept by Sentry and PostHog under the limits we set with them.
 * **Your network address in scrambled form:** as long as your account exists.
+* **Sign-up attempts:** 90 days.
+* **Records kept after an account is deleted:** see section 9. They carry no name, email or account ID.
 * **Emails you send us:** as long as needed to answer you.
 
 <!-- Verified in supabase/migrations: trim-chat-messages 60 days (2026-08-11-chat-name-authority.sql), trim-chat-whispers 30 days (2026-10-25-social.sql), SESSIONS_KEPT 20 (src/data/hunt-sessions.js), player_ledger 90 days then player_ledger_rollup per hero per month, never pruned (2026-08-11-player-state.sql), hr_rejections_prune 180 days. These are the repo's schedules; production was not read, and a schedule retuned by hand there would not show. NOT VERIFIED: Sentry's retention (set by its plan), PostHog analytics-event retention (the 30 days is the recording setting), Resend's own retention, Supabase's backups. If a number is unknown to Tyler, "as long as needed for the game" is the honest fallback. -->
@@ -135,11 +140,32 @@ Depending on where you live, you may have the right to:
 
 **To ask for any of this,** message a moderator on Discord. We may ask you to prove the account is yours. We will answer within 30 days.
 
-**Deleting your account.** There is no Delete account button yet. Until there is, ask us and we will delete your account by hand. That removes your sign-in and the characters, items, gold, friends, whispers and settings tied to it. Three things do not go with it automatically today: the money ledger and its monthly totals, problem reports you sent (they stay, but are no longer linked to your account), and chat lines, which disappear on the 60-day schedule above. If you ask, we will also delete the session recordings we can find under your account ID.
+**Getting a copy of your data.** In Settings, under Account, press **Download my data**. You get a file of what the game keeps about your account and heroes. Other players' private information stays out of it, such as whispers they sent you and anything said about you in a report, and so do our internal security checks. Very long histories are cut to their most recent entries, and the file says which ones were cut. You can download it up to 3 times a day.
+
+**Deleting your account.** In Settings, under Account, press **Delete account**, type DELETE and enter your password. Your account stops playing at once: your heroes leave their hunts and parties, and your Market listings come back to you. Nobody else loses anything: a party you were in carries on, and a clan you led passes to its next member. You then have 7 days to change your mind. Sign in and press **Keep my account**, and everything is as you left it. After 7 days the account is deleted for good. Once its 7 days have passed and its deletion has begun, it can no longer be kept. That removes your sign-in, email address, heroes, items, gold, unspent Crowns, house, farm, friends, whispers, the chat lines you wrote and your settings. Unspent Crowns are not refunded.
+
+Some records stay, with your name, email and account ID taken off and replaced by a random number that leads back to no one:
+
+* **The money ledger** and its monthly totals, because they are how we catch cheating and fix mistakes. The detailed rows are deleted on the 90-day schedule in section 7.
+* **Market sales**, because the other player's record of what they bought or sold must stay true. They are deleted after 180 days.
+* **Crowns purchases and spending**, because they are records of real-money purchases.
+* **Chest openings and standing with the game's factions**, which feed the game's own checks on fairness.
+* **Clan records** the clan still needs, such as votes and work orders you started and treasury withdrawals you made.
+* **Moderation records** about your account, with the moderator's written reason removed.
+* **Sign-up attempts**, until they are deleted at 90 days.
+* **Problem reports** you sent stay, no longer linked to your account.
+
+**If your account was banned,** you can still delete it, but a salted hash of your email address is kept so that the same email address is banned again if it signs up. If you changed your email address during the 7 days, both addresses are kept this way. Nothing is kept if you keep the account or the ban is lifted before it is deleted. The hash is not the address and cannot be turned back into it.
+
+If you ask, we will also delete the session recordings we can find under your account ID.
+
+Two things are not removed by the deletion itself. Your account ID can stay inside other players' own records, such as a trade in their money ledger, until those records are deleted on their own schedule. A profile picture uploaded during the early test is not deleted with the account. Ask a moderator and we will delete it.
+
+<!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1322-account-privacy.sql (hr_account_data_map classifies every account column; hr_account_delete_request with a fresh password sign-in and the typed word; 7-day hr_account_grace; hr_account_keep; hr_account_purge run by pg_cron; the kept tables are the map's stand_in rows; hr_ban_marks for a banned account; hr_account_export, 3 a day). True in production once 1322 is applied. -->
 
 California residents: we do not sell or share your personal information as those terms are used in California law.
 
-<!-- Verified: account deletion by hand removes player_state and the tables that reference auth.users with on delete cascade (whispers, friend requests and links, presence, network hashes, hero data). Not tied by a foreign key: player_ledger and player_ledger_rollup (no user reference) and bug_reports (on delete set null). Whether chat_messages is tied to the account was not checked, so the text says only that chat lines go within 60 days. DECISION FOR TYLER: should the delete-account lane also delete or anonymize the ledger rows? The text above says today's truth and must change if it does. -->
+<!-- Superseded 2026-12-17 by the note above (lane/privacy-deletion answers the ledger question: anonymized under a stand-in and kept). Earlier note: account deletion by hand removes player_state and the tables that reference auth.users with on delete cascade (whispers, friend requests and links, presence, network hashes, hero data). Not tied by a foreign key: player_ledger and player_ledger_rollup (no user reference) and bug_reports (on delete set null). Whether chat_messages is tied to the account was not checked, so the text says only that chat lines go within 60 days. DECISION FOR TYLER: should the delete-account lane also delete or anonymize the ledger rows? The text above says today's truth and must change if it does. -->
 
 ## 10. Children
 

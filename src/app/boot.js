@@ -69,7 +69,7 @@ import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { keepTrying } from '../net/retry.js';
 import { createSiteStatus, mountSiteNotice } from './site-notice.js';
-import { lostWords, SITE_WORDS } from '../net/site-status.js';
+import { lostWords } from '../net/site-status.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -85,7 +85,6 @@ const DISCORD = 'https://discord.gg/eJrUSUJM3M';
 
 /* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
 const RECONNECT_SHOW_MS = 4000;
-export const RECONNECT_COPY = Object.freeze({ title: SITE_WORDS.reconnecting, line: SITE_WORDS.retrying, signIn: SITE_WORDS.signInAgain });
 
 /* THE GAME HALF (src/app/game-half.js): the account, its heroes, the World pane and the shell, about 450 modules the
    sign-in screen never draws. This module's own imports are only what that screen needs, so the form shows after a few
@@ -199,7 +198,9 @@ function startApp(win) {
     obs.screen('closed');
     root.className = 'app is-auth';
     const a = account;
-    if (a.server.banned()) renderBannedNotice(root, { discord: DISCORD });
+    /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
+    if (a.server.leaving() !== null && G) G.renderAccountLeaving(root, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
+    else if (a.server.banned()) renderBannedNotice(root, { discord: DISCORD });
     else renderClosedNotice(root, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
     raiseBackdrop(root, win);
   }
@@ -210,10 +211,10 @@ function startApp(win) {
       clear();
       root.className = 'app is-auth';
       root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
-        + '<h1 class="auth-title">' + RECONNECT_COPY.title + '</h1>'
-        + '<p class="auth-lead" role="status" aria-live="polite" data-reconnect-line>' + RECONNECT_COPY.line + '</p>'
+        + '<h1 class="auth-title">' + AUTH_COPY.reconnecting + '</h1>'
+        + '<p class="auth-lead" role="status" aria-live="polite" data-reconnect-line>' + AUTH_COPY.reconnectLine + '</p>'
         + '<p class="auth-links"><a class="auth-link" href="' + DISCORD + '" rel="noopener">Join the Discord</a>'
-        + '<button type="button" class="auth-link" data-app="sign-in">' + RECONNECT_COPY.signIn + '</button></p></div></main>';
+        + '<button type="button" class="auth-link" data-app="sign-in">' + AUTH_COPY.signInAgain + '</button></p></div></main>';
       raiseBackdrop(root, win);
     }
     sayReconnect();
@@ -223,7 +224,7 @@ function startApp(win) {
   function sayReconnect() {
     site.get(false).then((st) => {
       const line = root.querySelector('[data-reconnect-line]');
-      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || RECONNECT_COPY.line;
+      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || AUTH_COPY.reconnectLine;
     }, () => {});
   }
 

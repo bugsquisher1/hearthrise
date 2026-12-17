@@ -35,9 +35,9 @@ import { ROOT } from './_client-harness.mjs';
 import { verdict, report, exitOf, harnessFail } from './_mutant-verdict.mjs';
 
 const SCRIPT = 'src/platform/https-upgrade.js';
-const TAG = /^<script\s+src="src\/platform\/https-upgrade\.js(?:\?v=\d[\d.]*)?"\s*><\/script>$/;   // bare in the source, stamped by the site build
-/* 404.html answers at any depth (/a/b/c), where a relative path finds nothing: it must name the file from the site's root */
-const TAG_404 = /^<script\s+src="\/src\/platform\/https-upgrade\.js(?:\?v=\d[\d.]*)?"\s*><\/script>$/;
+const TAG = /^<script\s+src="src\/platform\/https-upgrade\.js(?:\?v=\d[\d.]*)?"\s*><\/script>$/;
+/* 404.html is served at the missing path, however deep, so only a path from the root finds the script. */
+const TAG_404 = /^<script\s+src="\/src\/platform\/https-upgrade\.js(?:\?v=\d[\d.]*)?"\s*><\/script>$/;   // bare in the source, stamped by the site build
 
 /** The root pages as { name: text }. */
 function pages() {
@@ -119,7 +119,7 @@ function selftest() {
     ['the redirect is deferred', { 'play.html': play.replace(tagOf(play), tagOf(play).replace('<script ', '<script defer ')) }, src],
     ['the redirect is a module', { 'play.html': play.replace(tagOf(play), tagOf(play).replace('<script ', '<script type="module" ')) }, src],
     ['the notice page drops it', { 'index.html': p['index.html'].replace(tagOf(p['index.html']), '') }, src],
-    ['the 404 page loads it by a relative path, lost below the root', { '404.html': (p['404.html'] || '').replace('src="/src/platform/https-upgrade.js', 'src="src/platform/https-upgrade.js') }, src],
+    ['the 404 page asks for it beside the missing path', { '404.html': p['404.html'].replace('src="/src/platform', 'src="src/platform') }, src],
     ['a new root page has none', { 'extra.html': '<!doctype html><html><head><meta charset="utf-8"><script type="module" src="src/app/boot.js?v=1"></script></head><body></body></html>' }, src],
     ['the hash is lost', {}, src.replace(' + l.hash', '')],
     ['the query is lost', {}, src.replace(' + l.search', '')],

@@ -52,7 +52,7 @@ import { weightOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
-import { dec } from '../data/lang.js';
+import { dec, fold } from '../data/lang.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
    kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
@@ -215,7 +215,7 @@ export function markSeen(seen, items, ids) {
   return Object.fromEntries(keep);
 }
 
-const nameKey = (id) => itemName(id).toLowerCase();
+const nameKey = (id) => fold(itemName(id));
 
 /**
  * One view of the bag: category, search and sort.
@@ -224,7 +224,7 @@ const nameKey = (id) => itemName(id).toLowerCase();
  */
 export function view(items, o) {
   const cat = o.cat || 'all';
-  const q = String(o.query || '').trim().toLowerCase();
+  const q = fold(o.query).trim();
   const bids = o.bids || new Map();
   const seen = o.seen || {};
   const rows = items.filter((r) => (cat === 'all' || kindOf(r.id) === cat) && (!q || nameKey(r.id).includes(q) || kindOf(r.id).includes(q)));

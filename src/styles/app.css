@@ -67,6 +67,9 @@
 .auth-legal { max-width: 311px; margin: 8px 0 0; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); text-align: center; }
 .auth-legal:not(.is-links) .auth-link { display: inline; min-height: 0; padding: 0; font-size: inherit; }
 .auth-legal.is-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
+/* THE LANGUAGE SWITCH (AUTH_BRAND; src/platform/language.js hears it): each language by its own name, the one shown plain. */
+.auth-lang { display: flex; justify-content: center; gap: 0 16px; margin: 4px 0 0; }
+.auth-lang .auth-link[aria-pressed="true"] { color: var(--ink-2); cursor: default; text-decoration: none; }
 /* THE READER (src/app/legal-reader.js): the Privacy Policy or the Terms over the screen, the card's own frame and title band, the text scrolling inside it. */
 .auth-doc { position: fixed; inset: 0; z-index: 40; box-sizing: border-box; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg-0) 92%, transparent); }
 .auth-card.auth-doc-card { width: min(46rem, 100%); max-height: 100%; min-height: 0; }

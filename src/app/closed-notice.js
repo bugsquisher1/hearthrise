@@ -63,25 +63,25 @@ export function renderClosedNotice(root, o) {
   const card = root.querySelector('[data-closed-notice]');
   const line = card.querySelector('.auth-message');
   const check = card.querySelector('[data-closed="check"]');
-  const say = (words, good) => { line.classList.toggle('is-good', !!good); line.textContent = words; };
+  const tell = (words, good) => { line.classList.toggle('is-good', !!good); line.textContent = words; };
 
   card.addEventListener('click', async (e) => {
     const t = e.target.closest ? e.target.closest('[data-closed]') : null;
     if (!t) return;
     if (t.getAttribute('data-closed') === 'copy') {
       const how = await copyText(o.win, card.querySelector('.auth-id-value'), o.id);
-      if (card.isConnected) say(SAY[how], how === 'copied');
+      if (card.isConnected) tell(SAY[how], how === 'copied');
       return;
     }
     if (check.disabled) return;
     check.disabled = true;
     check.textContent = CHECK.busy;
-    say('');
+    tell('');
     const answer = await o.admission();
     if (!card.isConnected) return;   // signed out while it asked
     if (answer === 'in') { o.win.location.reload(); return; }
     check.disabled = false;
     check.textContent = CHECK.idle;
-    say(SAY[answer] || SAY.unanswered);
+    tell(SAY[answer] || SAY.unanswered);
   });
 }

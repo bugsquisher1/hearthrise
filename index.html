@@ -9,7 +9,7 @@
 <script src="src/platform/sw-killswitch.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="application-name" content="Hearthrise">
-<meta name="description" content="Hearthrise is a new game in development. Discord gets the opening date first.">
+<meta name="description" data-pt-content="Hearthrise é um jogo novo em desenvolvimento. O Discord fica sabendo da data de abertura primeiro." content="Hearthrise is a new game in development. Discord gets the opening date first.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hearthrise">
 <meta property="og:title" content="Hearthrise is coming soon">
@@ -18,18 +18,21 @@
 <meta property="og:image" content="https://hearthrise.net/assets/brand/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>Hearthrise is coming soon</title>
+<title data-pt="Hearthrise em breve">Hearthrise is coming soon</title>
 <link rel="icon" type="image/png" sizes="512x512" href="assets/brand/hearthrise-mark.png">
 <link rel="stylesheet" href="src/styles/tokens.css">
 <link rel="stylesheet" href="src/styles/notice.css">
+<script src="src/platform/storage.js"></script>
+<script src="src/platform/language.js"></script>
 </head>
 <body class="notice-page">
 <main class="notice">
   <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="Hearthrise" width="311" height="384">
-  <h1>Coming soon.</h1>
-  <p>A new game in development. Discord gets the opening date first.</p>
-  <a class="notice-discord" href="https://discord.gg/eJrUSUJM3M" rel="noopener">Join the Discord</a>
-  <a class="notice-signin" href="play.html">Have an invite? Sign in</a>
+  <h1 data-pt="Em breve.">Coming soon.</h1>
+  <p data-pt="Um jogo novo em desenvolvimento. O Discord fica sabendo da data de abertura primeiro.">A new game in development. Discord gets the opening date first.</p>
+  <a class="notice-discord" href="https://discord.gg/eJrUSUJM3M" rel="noopener" data-pt="Entrar no Discord">Join the Discord</a>
+  <a class="notice-signin" href="play.html" data-pt="Tem um convite? Entre aqui">Have an invite? Sign in</a>
+  <p class="notice-lang"><button type="button" lang="en" data-lang="en">English</button><button type="button" lang="pt-BR" data-lang="pt-BR">Português (Brasil)</button></p>
 </main>
 </body>
 </html>

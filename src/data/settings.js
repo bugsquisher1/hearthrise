@@ -52,6 +52,7 @@ import { FX_ALPHA } from './fx-alpha.js';
 import { SOUND_ON } from './sounds.js';
 import { SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
+import { LANGUAGES, LANGUAGE_PICK } from './lang.js';
 import { SHOW_EVERY_WINDOW } from './the-path.js';
 
 export const SETTING_TYPES = Object.freeze(['toggle', 'choice', 'slider', 'hotkey', 'action', 'note']);
@@ -91,6 +92,17 @@ const FLOAT_ROWS = FLOAT_TYPES.flatMap((f) => FLOAT_TARGETS.map((target) => row(
 
 /* ── Interface: the window opacity (Tyler 2026-10-24), a display preference kept in the character's residue ── */
 const LOOK_ROWS = [row({
+  /* THE LANGUAGE (Tyler 2026-12-17, src/data/lang.js): the player's, kept for every hero; a pick reloads the page in it (src/session/language-pick.js).
+     Its help says it in the other language too, so a player who landed in the wrong one finds the row. */
+  id: 'ui.language',
+  category: 'interface',
+  label: 'Language',
+  help: 'Idioma: Português (Brasil) or English',
+  type: 'choice',
+  default: 'en',
+  options: LANGUAGES,
+  bind: Object.freeze({ store: 'switch', field: LANGUAGE_PICK.field, sw: LANGUAGE_PICK }),
+}), row({
   /* SHOW TIPS (Tyler 2026-11-11, src/data/tips.js): the player's switch, kept for every hero; off hides the coach's cards and quiets the town criers */
   id: 'ui.tips',
   category: 'interface',
@@ -230,8 +242,9 @@ export function validateSettings(rows = SETTINGS, cats = SETTING_CATEGORIES) {
     if (r.scope === 'server' && r.bind && r.bind.store === 'residue') throw new Error(where + ': a server setting is never kept in residue');
     if (r.type === 'toggle' && typeof r.default !== 'boolean') throw new Error(where + ': a toggle defaults to a boolean');
     if (r.bind && r.bind.store === 'switch' && !(r.bind.sw && r.bind.sw.field === r.bind.field && (r.type === 'toggle' ? r.bind.sw.defaultOn === r.default
+      : r.type === 'choice' ? r.options.every((o) => r.bind.sw.values.includes(o.value))
       : r.type === 'slider' && r.bind.sw.initial === r.default && ['min', 'max', 'step'].every((k) => r.options && r.options[k] === r.bind.sw[k])))) {
-      throw new Error(where + ': a switch is a toggle or a slider with its data row\'s field, default and range');
+      throw new Error(where + ': a switch is a toggle, a slider or a choice with its data row\'s field, default and range');
     }
     if (r.type === 'choice' && !(Array.isArray(r.options) && r.options.some((o) => o.value === r.default))) throw new Error(where + ': a choice default must be one of its options');
     if (r.type === 'slider' && !(r.options && r.options.min < r.options.max && typeof r.default === 'number')) throw new Error(where + ': a slider needs min < max and a numeric default');

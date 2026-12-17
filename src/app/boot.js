@@ -61,7 +61,7 @@ import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
-import { say } from '../data/lang.js';
+import { say, pageLang } from '../data/lang.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -92,7 +92,9 @@ function loadGameHalf(doc) {
     link.href = path + stamp;
     doc.head.appendChild(link);
   }
-  return import('./game-half.js').then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
+  /* in another language the game's tables are read and put in it first (in-language.js), so every module of the game half finds its words */
+  const ready = pageLang() === 'en' ? Promise.resolve() : import(new URL('./in-language.js', import.meta.url).href);
+  return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
 }
 
 /** A private broadcast topic on the shared client: (topic, onMessage, onStatus) => leave. */

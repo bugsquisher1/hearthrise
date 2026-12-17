@@ -89,9 +89,12 @@
      Painted with this page's stylesheets; the bar is src/platform/load-shell.js; boot.js takes it away with the first screen. -->
 <div class="boot-shell" role="status" aria-live="polite">
   <img class="auth-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384" decoding="async" fetchpriority="high">
-  <p class="boot-shell-line">Loading Hearthrise…</p>
+  <p class="boot-shell-line" data-pt="Carregando Hearthrise…">Loading Hearthrise…</p>
   <div class="boot-shell-bar" aria-hidden="true"><i class="boot-shell-fill"></i></div>
 </div>
+<!-- the page's language (src/platform/language.js), before any module: the loading line above is its first word -->
+<script src="src/platform/storage.js"></script>
+<script src="src/platform/language.js" data-tables></script>
 <script src="src/platform/load-shell.js"></script>
 <div class="app" id="app"></div>
 <!-- A phone held upright (QA 2026-10-24): phones are landscape-only, so ONE card over everything asks to turn it.
@@ -99,12 +102,11 @@
 <div class="turn-phone" role="dialog" aria-modal="true" aria-labelledby="turn-phone-title">
   <img class="auth-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384" loading="lazy" decoding="async">
   <div class="auth-card turn-phone-card">
-    <h1 class="auth-title" id="turn-phone-title">Turn your phone sideways</h1>
-    <p class="auth-lead">Hearthrise plays in landscape. Hold your phone on its side to carry on.</p>
+    <h1 class="auth-title" id="turn-phone-title" data-pt="Vire o celular de lado">Turn your phone sideways</h1>
+    <p class="auth-lead" data-pt="Hearthrise é jogado na horizontal. Vire o celular de lado para continuar.">Hearthrise plays in landscape. Hold your phone on its side to carry on.</p>
   </div>
 </div>
 <script src="src/vendor/supabase-js-2.103.0.umd.js"></script>
-<script src="src/platform/storage.js"></script>
 <script type="module" src="src/app/boot.js"></script>
 </body>
 </html>

@@ -17,8 +17,8 @@ import { readLegal } from '../session/server.js';
 import { say } from '../data/lang.js';
 
 export const LEGAL_DOCS = Object.freeze({
-  privacy: Object.freeze({ title: say('Privacy Policy'), file: 'legal/PRIVACY_POLICY.md' }),
-  terms: Object.freeze({ title: say('Terms of Service'), file: 'legal/TERMS_OF_SERVICE.md' }),
+  privacy: Object.freeze({ title: say('Privacy Policy'), file: say('legal/PRIVACY_POLICY.md') }),
+  terms: Object.freeze({ title: say('Terms of Service'), file: say('legal/TERMS_OF_SERVICE.md') }),
 });
 
 /* Inline marks on text that is already escaped: **bold** and [words](https://… or mailto:…); no other link ever becomes one. */

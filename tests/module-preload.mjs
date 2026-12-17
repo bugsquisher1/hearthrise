@@ -68,6 +68,8 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
 export const BOOT_BUDGET = Object.freeze({ files: 45, bytes: 520 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
+  'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',
+  'src/app/word-tables.js': 'the list of those tables, loaded with it',
   'src/hunt-view/live-engine.js': 'the hunt prediction: src/session/live-link.js loads it when a viewed hero\'s hunt opens',
   'src/hunt-view/live-diff.js': 'what a diverged start point differs in: live-engine.js re-exports it, read only from a running prediction',
   'src/core/combat-sim.js': 'the instance engine, run in the browser only by the prediction',
@@ -139,6 +141,9 @@ const STATIC_RE = /^[ \t]*(?:import|export)\b[^;'"]*?\bfrom\s*['"](\.{1,2}\/[^'"
 const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose URL is not a literal
 const LATE = 'src/utils/late-import.js';
+/* The one built import() that needs no second ask: the tables in another language (src/app/in-language.js), which the game half waits for. Lost,
+   the game half is lost with it and the page itself reloads (boot.js gameFailed). Never in the list: an English page loads none of it. */
+const LANGUAGE_LOAD = Object.freeze(['src/app/boot.js', "import(new URL('./in-language.js', import.meta.url).href)"]);
 /* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
@@ -271,7 +276,7 @@ export function check(html, read, query, list, size, specRe = SPEC) {
   back.push(...Object.keys(ON_NEED).filter((f) => f.endsWith('.css') && sheets.has(f)));
   if (back.length) problems.push('MP-7 ' + back.join(', ') + ' now load(s) with the page, not on need (' + ON_NEED[back[0]] + '): import it by URL where it is needed, never statically or by a literal import()');
   const inside = boot.concat(game);
-  const built = inside.filter((f) => f !== LATE && (strip(read(f)).noC.match(BUILT_RE) || []).some((m) => !/type:\s*['"]json['"]/.test(m)));
+  const built = inside.filter((f) => f !== LATE && (strip(read(f)).noC.replace(f === LANGUAGE_LOAD[0] ? LANGUAGE_LOAD[1] : '', '').match(BUILT_RE) || []).some((m) => !/type:\s*['"]json['"]/.test(m)));
   if (built.length) problems.push('MP-8 ' + built.join(', ') + ' import()s a URL it built: a file lost once would stay lost until a reload. Load it with lateImport (' + LATE + ')');
   const spec = (src) => Array.from(src.matchAll(specRe), (m) => m[2].split('?')[0]);
   const unread = graphOf(entry, read).concat(Object.keys(ON_NEED).filter((f) => f.endsWith('.js'))).filter((f) => {
@@ -337,6 +342,7 @@ if (process.argv.includes('--selftest')) {
     ['a new dynamic import, not in the list', html, withBoot("\nconst late = () => import('./never-listed.js" + version + "');\n"), list, sizeOf, 'MP-5'],
     ['a reader that stops at the first level', html, (f) => (f === 'src/app/boot.js' ? readFile(f) : ''), list, sizeOf, 'MP-3'],
     ['a door that import()s its own URL again', html, (f) => (f === 'src/shell/windows/character/glow.js' ? readFile(f).replace('lateImport(BODY_URL)', 'import(BODY_URL)') : readFile(f)), list, sizeOf, 'MP-8'],
+    ['the sign-in half import()s another built URL', html, withBoot("\nimport(new URL('./never-listed.js', import.meta.url).href);\n"), list, sizeOf, 'MP-8'],
     ['late-import blind to a bare import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from)\s*(["'])(\.{1,2}\/[^"'\n]+)\1/g],
     ['late-import blind to a minified import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from|import)\s+(["'])(\.{1,2}\/[^"'\n]+)\1/g],
     ['a classic script added to the body, not preloaded', html.replace('<script type="module"', '<script src="src/platform/extra.js' + version + '"></script>\n<script type="module"'), readFile, list, sizeOf, 'MP-4'],

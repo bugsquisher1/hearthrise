@@ -44,6 +44,7 @@ export const LEVEL_REQ = 'level';
 import { withGearStats } from './gear-profiles.js';
 import { GEAR_STEPS, tierLevel } from './danger.js';
 import { wage } from './wage.js';
+import { loc } from './lang.js';
 
 /* ── The material ladder ───────────────────────────────────────────────
    tier   = the rung, 1 up (every ladder's ids are indexed by it, GEAR_LADDERS)
@@ -398,10 +399,11 @@ export const GEAR_LADDERS = Object.freeze([
   Object.freeze({ key: 'spellbook', ids: Object.freeze(SPELLBOOKS.ids.slice()) }),
 ]);
 
+/* Each armour line's first word a tier, as the rows are written (another language's first word may be "Leather" for every one). */
+const LINE_WORDS = loc(Object.fromEntries(ARMOUR_LINES.map((line) => [line.key,
+  MATERIAL_TIERS.map((mat, i) => (/** @type {any} */ (line).tierNames ? /** @type {any} */ (line).tierNames[i] : mat.name).split(' ')[0])])));
 /** An armour line's word at a tier, for a page that names a set: 'Iron', 'Studded', 'Adept' (null off the ladder). */
 export function armourLineWord(armourClass, tier) {
   const i = Math.floor(Number(tier)) - 1;
-  const line = ARMOUR_LINES.find((l) => l.key === armourClass);
-  if (!line || !(i >= 0 && i < MATERIAL_TIERS.length)) return null;
-  return (/** @type {any} */ (line).tierNames ? /** @type {any} */ (line).tierNames[i] : MATERIAL_TIERS[i].name).split(' ')[0];
+  return Object.prototype.hasOwnProperty.call(LINE_WORDS, armourClass) && LINE_WORDS[armourClass][i] || null;
 }

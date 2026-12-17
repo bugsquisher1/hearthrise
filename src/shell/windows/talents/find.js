@@ -14,6 +14,7 @@ import { TALENT_NODES, PICK_KINDS, COUNTRY_ROADS } from '../../../data/talents.j
 import { ABILITIES } from '../../../data/abilities.js';
 import { optionsOf } from '../../../core/talents.js';
 import { t } from '../../../render/player-text.js';
+import { fold } from '../../../data/lang.js';
 
 export const FIND_MAX = 8;
 
@@ -42,13 +43,13 @@ function indexOf() {
     out.push({ id: n.id, label: n.n, sub: whose(n) });
     if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') for (const o of optionsOf(n)) out.push({ id: n.id, label: o.n, sub: n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : n.n });
   }
-  INDEX = out.map((r) => ({ ...r, low: String(r.label).toLowerCase() }));
+  INDEX = out.map((r) => ({ ...r, low: fold(r.label) }));
   return INDEX;
 }
 
 /** The rows for the words `q`: a name that starts with them, then one with a word that does, then one that holds them; shorter first. */
 export function findTalents(q) {
-  const s = String(q || '').trim().toLowerCase();
+  const s = fold(q).trim();
   if (s.length < 2) return [];
   const scored = [];
   const seen = new Set();

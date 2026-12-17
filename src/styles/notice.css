@@ -57,3 +57,18 @@
 .notice-signin:focus-visible {
   color: var(--gold);
 }
+/* The language switch (src/platform/language.js): each language by its own name, the one shown plain. */
+.notice p.notice-lang { margin: 1.25rem 0 0; }
+.notice-lang button {
+  margin: 0 0.5rem;
+  padding: 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--t-micro);
+  color: var(--gold);
+  cursor: pointer;
+}
+.notice-lang button:hover,
+.notice-lang button:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.notice-lang button[aria-pressed="true"] { color: var(--ink-2); cursor: default; text-decoration: none; }

@@ -281,7 +281,7 @@ function shotLine(s, cs, carried) {
 export function noShotWords(cs) {
   const s = settingsOf(cs);
   const shot = s ? shotLine(s, cs, carriedOf(cs) || []) : null;
-  return shot && shot.short ? shot.text.replace(/^Ammo: /, '') : '';
+  return shot && shot.short ? shot.text.replace(t('hunting.ammo') + ': ', '') : '';
 }
 
 /* HELD TASKS THAT DO NOT COUNT HERE (the panel 2026-11-01: 11 h at 0/120 because the list had moved its pick): said, never

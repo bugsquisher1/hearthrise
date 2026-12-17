@@ -33,6 +33,7 @@ import { gold } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import { fold } from '../../../data/lang.js';
 
 /* The turn order of the rotate button: clockwise from facing the viewer. */
 const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
@@ -162,8 +163,8 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   }
   /* The grid: one card an outfit (./outfit-looks.js wardrobeIds), search and the owned filter; premium and not-owned marked. A find or
      an earning shows once the server says this hero owns it; a faction outfit shows locked, with its requirement, while the factions are on. */
-  const q = sc.query.trim().toLowerCase();
-  const ids = wardrobeIds(o, f).filter((id) => (!q || OUTFIT_ROWS[id].label.toLowerCase().includes(q)) && (!sc.ownedOnly || (o && o.owned.has(id))));
+  const q = fold(sc.query).trim();
+  const ids = wardrobeIds(o, f).filter((id) => (!q || fold(OUTFIT_ROWS[id].label).includes(q)) && (!sc.ownedOnly || (o && o.owned.has(id))));
   rows(root.querySelector('.hw-of-grid'), ids, {
     key: (id) => id,
     build: (id) => element(ctx.doc, '<li><button type="button" class="hw-of-card" data-hs-act="of-pick" data-outfit="' + esc(id) + '">'

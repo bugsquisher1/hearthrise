@@ -24,6 +24,7 @@ import { itemName, itemNameFor } from './widgets/bits.js';
 import { int, count, whenMs, isObj, pieceTitle } from './market-news.js';
 import { traitWords } from './piece-words.js';
 import { t } from '../render/player-text.js';
+import { fold } from '../data/lang.js';
 
 /** n gold, as the design words it. */
 export const goldWords = (n) => t('market.gold', { n: whole(n) });
@@ -138,9 +139,9 @@ function tradeableIds() {
 
 /** A search over the catalogue's names (listed or not), at most `max` ids: the names that start with it first. */
 export function searchIds(query, max) {
-  const q = String(query || '').trim().toLowerCase();
+  const q = fold(query).trim();
   if (q.length < 2) return [];
-  const hits = tradeableIds().map((id) => [id, itemName(id).toLowerCase()]).filter(([, n]) => n.includes(q));
+  const hits = tradeableIds().map((id) => [id, fold(itemName(id))]).filter(([, n]) => n.includes(q));
   hits.sort((a, b) => (b[1].startsWith(q) - a[1].startsWith(q)) || a[1].localeCompare(b[1]));
   return hits.slice(0, max).map(([id]) => id);
 }

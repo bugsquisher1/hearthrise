@@ -43,15 +43,18 @@
     } catch (e) { return null; }
   }
 
+  /* this file's own words, in the page's language (language.js) */
+  function words(english, portuguese) { return win.HearthriseLanguage ? win.HearthriseLanguage.say(english, portuguese) : english; }
+
   function sayFailed() {
-    if (line) line.textContent = 'Hearthrise could not finish loading. Check your connection and reload the page.';
+    if (line) line.textContent = words('Hearthrise could not finish loading. Check your connection and reload the page.', 'Hearthrise não terminou de carregar. Verifique sua conexão e recarregue a página.');
     if (shell.querySelector('.boot-shell-again')) return;
     var bar = shell.querySelector('.boot-shell-bar');
     if (bar) bar.hidden = true;   // nothing is on its way now
     var again = doc.createElement('button');
     again.type = 'button';
     again.className = 'boot-shell-again';
-    again.textContent = 'Reload';
+    again.textContent = words('Reload', 'Recarregar');
     /* With the worker in the way (sw.js) the press starts clean, in case a file it holds is the one that cannot load. */
     again.addEventListener('click', function () {
       var worker = win.navigator.serviceWorker && win.navigator.serviceWorker.controller;

@@ -18,7 +18,7 @@ import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { LEGAL_DOCS, openLegal } from './legal-reader.js';
 import { BUILD } from '../build-info.js';
-import { say } from '../data/lang.js';
+import { say, LANGUAGES, pageLang } from '../data/lang.js';
 
 const FIELD = {
   email: '<label class="auth-field"><span>' + say('Email') + '</span><input name="email" type="email" autocomplete="email" required></label>',
@@ -29,9 +29,11 @@ const FIELD = {
   confirm: '<label class="auth-field"><span>' + say('Type it again') + '</span><input name="confirm" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" required></label>',
 };
 
-/** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between). */
+/** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between), and under them the
+    language switch (its press is src/platform/language.js's: the pick kept, the page reloaded in it). */
 export const AUTH_BRAND = '<header class="auth-brand"><img class="auth-crest" src="assets/brand/hearthrise-crest.png?v=' + BUILD.cache + '" alt="" width="311" height="384">'
-  + '<p class="auth-name">Hearthrise</p></header>';
+  + '<p class="auth-name">Hearthrise</p>'
+  + '<p class="auth-lang">' + LANGUAGES.map((l) => '<button type="button" class="auth-link" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + l.label + '</button>').join('') + '</p></header>';
 
 /* The two pages a player can read from here (legal-reader.js), as presses. */
 const legalLink = (which) => '<button type="button" class="auth-link" data-auth-legal="' + which + '">' + esc(LEGAL_DOCS[which].title) + '</button>';
@@ -73,7 +75,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     + '</form>';
   const form = box.querySelector('form');
   const msg = form.querySelector('.auth-message');
-  const say = (text, good) => { msg.textContent = text || ''; msg.classList.toggle('is-good', !!good); };
+  const tell = (text, good) => { msg.textContent = text || ''; msg.classList.toggle('is-good', !!good); };
   const val = (n) => { const el = form.elements.namedItem(n); return el ? el.value : ''; };
   const emailField = form.elements.namedItem('email');
   if (emailField && email) emailField.value = email;
@@ -97,24 +99,24 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     const resend = e.target.closest('[data-auth-resend]');
     if (resend && !resend.disabled) {
       resend.disabled = true;
-      say('');
+      tell('');
       const r = await auth.resendConfirmation(val('email'));
       resend.disabled = false;
-      say(r.message, r.ok);
+      tell(r.message, r.ok);
     }
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('.auth-submit');
     btn.disabled = true;
-    say('');
+    tell('');
     let r;
     if (mode === 'create') r = await auth.signUp(val('email'), val('password'), val('confirm'));
     else if (mode === 'forgot') r = await auth.requestReset(val('email'));
     else if (mode === 'set-password') r = await auth.setNewPassword(val('password'), val('confirm'));
     else r = await auth.signIn(val('email'), val('password'));
     btn.disabled = false;
-    say(r.message, r.ok);
+    tell(r.message, r.ok);
     offerResend(!!r.unconfirmed);
     /* Sent: the fields and their button stand aside, or the message pushes the way back off a phone's screen (phone panel 2026-11-01). */
     form.classList.toggle('is-sent', !!r.ok && mode === 'create');

@@ -1153,6 +1153,31 @@
         "bytes": 3856567,
         "on": "2026-12-16",
         "why": "hr-accrue: ten grounds' bands carry the depth four's middle, top and fades (src/data/danger.js; 12-targets 35, lane/v0313-depth)"
+      },
+      {
+        "bytes": 3865946,
+        "on": "2026-12-17",
+        "why": "hr-accrue +9,379 B: lane/hunt-recovery items 1-2 (hunt-settle.js a failed settle is laddered, charged and reported to hr_hunt_engine_fault +6.1 KB; edge-faults.js the database error classes +2.3 KB; tick.js a faulted party skipped +1 KB)"
+      },
+      {
+        "bytes": 3866405,
+        "on": "2026-12-17",
+        "why": "hr-accrue +459 B: lane/hunt-recovery items 3-4 (tick.js answers hunts.refusals, the hunts' refusals by reason, which 1276 hr_tick_edge_summary reads for the top reason)"
+      },
+      {
+        "bytes": 3867796,
+        "on": "2026-12-17",
+        "why": "hr-accrue: a failing hunt is restarted, then ended (1275, Security S-121 GO: edge-faults.js, hunt-settle.js, tick.js)"
+      },
+      {
+        "bytes": 3892541,
+        "on": "2026-12-17",
+        "why": "v0.3.17: the Icehouse and the Ash Gardens open: two ground packs (ten monsters, fourteen items, two maps), four Traits and their danger and pay rows, all read by the settle"
+      },
+      {
+        "bytes": 3903769,
+        "on": "2026-12-17",
+        "why": "v0.3.17: the two grounds on v0.3.16's hunt-fault ladder (3,867,796 B merged in): the sum of both, nothing new read"
       }
     ]
   }

@@ -75,7 +75,7 @@ export const TALLY_RULES = Object.freeze({
      party     true: the ground is built for a party (the board says so)
      soloPm, fourPm  how long the count takes a lone hero, [the quickest way, the slowest], and a party of four, thousandths of an hour, what her
                board says (QA pass 12: "2 h" over 20 Turncoats, 3.5 h for a lone shield: the tank and the staff were never in it). MEASURED on the
-               real engine (timePm: her first task's one time, 8 to 12 minutes by the way it fights, 12-targets 22.9), tests/tally-hours.mjs plays three rows again (12-targets section 22: the ground's entry Level, its FLOOR kit, the start
+               real engine (timePm: her first task's one time, 4 to 7 minutes by the way it fights, 12-targets 22.9), tests/tally-hours.mjs plays three rows again (12-targets section 22: the ground's entry Level, its FLOOR kit, the start
                bar, Steady from Depth 1, 2 h x 2 seeds, all six ways, the starter four an hour), to the half hour, 6 minutes' grace. Display only
      piecesFrom (optional) a hunt id: her pieces on this task are that ground's Scarce set, not its own (the Glade: lane/b-rulings-1102)
      Her materials, once every Scarce piece of the ground is given, are src/data/tally-materials.js: the client never reads them */
@@ -98,12 +98,11 @@ export const TALLY_TASKS = Object.freeze([
      sends a hero out of at 16). Three fresh heroes had 24 to 29 rats at hunt minute 5 to 6 (rats are 61% of the Cellar's kills). 25 gp for 25 rats is
      the old 100 for 120 per rat, and her three pays a day cap it. Her Cellar piece is a helmet in every weight, worn at Level 1.
      THE COUNT FITS THE CELLAR'S EXIT (audit 2026-11-29b B-02, lane/b-tally-work): the Cellar ends itself at Level 5 and refuses re-entry, so a
-     count it cannot reach is a task no hero finishes. A fresh hero (local-world replay, Steady) reaches Level 5 in 29 kills, 22 of them rats.
-     15 leaves the rat share room to fall short (tests/tally-first-task-fits.mjs).
-     30 SINCE lane/levers-1208 (2026-12-08): the Cellar's rats die in about half the time, so a fresh hero makes 59 kills to Level 5 and 15
-     rats took 4 to 5.5 minutes. 30 lands at 8 to 11 minutes (tests/tally-hours.mjs TH-4, board 10) and fits the exit (at most 31). The gold stays the 90 hours-pm task's: same pay, a count
-     that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
-  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 30, hoursPm: 90, party: false, soloPm: null, timePm: 167 }),
+     count it cannot reach is a task no hero finishes (tests/tally-first-task-fits.mjs holds the measured kills to the exit).
+     18 SINCE lane/newcomer-1217 (2026-12-17): the first hour's quicker Levels (LEVEL_HOURS.firstS 36 -> 20) end the Cellar at 37 kills, 28 of them
+     rats, whichever of the six ways to fight, so the 30 set on 12-08 was never finished and its 420 gp and helmet were lost. 18 lands at about 4 to 7
+     minutes (tests/tally-hours.mjs TH-4). The gold stays the 90 hours-pm task's. */
+  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 18, hoursPm: 90, party: false, soloPm: null, timePm: 100 }),
   /* THE THICKET LADDER (designer 2026-12-09, lane/d-tally-pacing; live audit 12-07 P3: after the rats every task was 1.5 to 2.5 h alone). A new
      hero plays the Thicket from Level 5 to about 12 (tools/balance-sim/life.mjs --policy new, Steady: 8 h there), so her next three tasks stand
      on it, each a step longer than the last: the pups about a quarter hour, the wolves about an hour, the Briarcoats an hour and more. Played on

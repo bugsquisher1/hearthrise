@@ -292,9 +292,19 @@ async function armourWordRules(base) {
   return fails;
 }
 
+/* PURE: "Copy loot plan from" (plan-copy.js) offers a hero that holds a plan, or whose plan is not read yet, never one with none (first session
+   2026-12-17: three dead presses in a new party's bag). */
+async function planCopyRules(base) {
+  const { sourcesOf } = await import(pathToFileURL(join(base, 'src/shell/windows/inventory/plan-copy.js')).href);
+  const hero = (slot, rules) => ({ slot, read: (k) => (k === 'bag_rules' ? rules : null) });
+  const all = [hero(0, { loot: {} }), hero(1, { loot: {} }), hero(2, { loot: { rat_tail: 'sell' } }), hero(3, undefined)];
+  const got = sourcesOf({ characters: () => all }, all[0]).map((s) => s.slot + ':' + s.plans).join();
+  return got === '2:1,3:null' ? [] : ['AW-21 the loot plans offered to copy read ' + got + ', want 2:1,3:null'];
+}
+
 /* This family's pure rules: the plain run and a clean control of its pure mutants run them (a page mutant never does). */
 async function pure() {
-  return [await selectRules(ROOT), await armourWordRules(ROOT)].flat();
+  return [await selectRules(ROOT), await armourWordRules(ROOT), await planCopyRules(ROOT)].flat();
 }
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
@@ -794,6 +804,18 @@ async function checks(overrides, shots, opts) {
         /* Every step below presses or reads this line: when it is already wrong the catch is made, so stop here rather than click a line a mutant
            reshaped (nightly run 42678595702: a 6 s click timeout on a loaded runner read as HARNESS, not the catch it was). */
         if (!pre.on || pre.off || !/^Upgrade: Iron Helm \(\+\d+ Absorb armor\)/.test(pre.q) || /Steel|Mithril|Rune/.test(pre.q)) { fails.push('AW-21 the preview line is wrong before the press: ' + JSON.stringify(pre)); break aw21; }
+        /* THE DOLL LISTS WHAT FITS (first session 2026-12-17: "pick one on the doll", and a pressed slot showed its name alone, its pieces drawn into the
+           Imbue block's hidden list): the helmet slot lists the bag's Iron Helm, its press on and reachable, the line's own list in view. The slot closes again after. */
+        await page.click('.hw-slot[data-slot="helmet"]');
+        await page.waitForTimeout(400);
+        const fit = await page.evaluate(() => { const b = document.querySelector('.hw-slotline [data-hs-act="wear"][data-item="iron_helm"]'), list = document.querySelector('.hw-slotline .hw-fit [data-hs-act="wear"]');
+          const seen = (x) => { const q = x.getBoundingClientRect(); return q.height > 0 && x.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)); };
+          if (!b) return null;
+          const first = seen(list); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+          return { off: b.disabled, first, hit: r.height > 0 && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; });
+        await page.click('.hw-slot[data-slot="helmet"]');
+        await page.waitForTimeout(150);
+        if (!fit || fit.off || !fit.hit || !fit.first) fails.push('AW-21 the helmet slot does not offer the Iron Helm in the bag: ' + JSON.stringify(fit));
         /* A REQUIREMENT THE SERVER'S NUMBERS SAY IS UNMET (Tyler 2026-10-24, "Gear swapping isn't working": Fingerguns
            was offered Equip on a helm he could not wear, and the refusal said nothing on screen; gear is worn by Level
            since): the picked line's Equip is off and says why, and a press sends nothing. */
@@ -1047,6 +1069,8 @@ const MUTANTS = [
   ['Equip upgrades wears what the hero cannot use yet', 'src/core/upgrade-pick.js', '  return have !== null && have >= it.reqLv;', '  return true;'],
   ['AW-21 the tip\'s "vs" line and its list are two blocks again (a short screen\'s columns split them)', 'src/shell/windows/item-tip.js', "h += '<div class=\"hw-tip-vs\"><p class=\"hw-tip-cmp\">'", "h += '<p class=\"hw-tip-cmp\">'"],
   ['AW-34 an item tooltip outlives its window', 'src/shell/shell.js', '    hideTipIfGone(doc);\n', ''],
+  ['AW-21 a doll slot draws its pieces into the first list of its line', 'src/shell/windows/inventory/doll.js', "line.querySelector('.hw-bag-fits')", "line.querySelector('.hw-fits')"],
+  ['plan copy: a hero with no loot plan is offered', 'src/shell/windows/inventory/plan-copy.js', '\n    .filter((s) => s.plans !== 0)', ''],
   ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]) };\n', ''],
   /* AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunt locks every piece again; the bag offers a weapon of another type */
   ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', '  return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);', '  return false;'],
@@ -1070,6 +1094,7 @@ const GUARD = 'tests/alpha-windows-inventory.mjs';
 /* A mutant whose name starts so is judged by that pure rule function on a planted copy of src (tickerMutant), never the page. */
 const JUDGES = {
   'select:': (over) => tickerMutant(over, selectRules),
+  'plan copy:': (over) => tickerMutant(over, planCopyRules),
   'armor words:': (over) => tickerMutant(over, armourWordRules),
 };
 

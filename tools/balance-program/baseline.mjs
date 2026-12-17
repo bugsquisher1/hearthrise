@@ -398,7 +398,9 @@ async function selftest() {
     check('the scenario on this tree: ' + plan.cells.length + ' cells, live to Level ' + spec.liveTop + ', no staged ground among ' + spec.openGrounds.length + ' open ones, every cell on an open ground but the beyond block (' + stray.length + ' stray), the beyond block past the top only and never OPEN (' + plan.cells.filter((c) => c.block === 'beyond').length + ' cells), every job at its Level\'s hours, check C3 at 8 h',
       spec.openGrounds.length > 0 && spec.openGrounds.every((g) => !spec.stagedGrounds.includes(g)) && !stray.length && hoursOk && plan.cells.some((c) => c.block === 'beyond') && plan.cells.filter((c) => c.block === 'beyond').every((c) => c.L > spec.liveTop && c.stretch !== 'OPEN') && c3.length === 3 && c3.every((c) => c.hours === 8) && spec.levels.every((L) => L <= spec.liveTop) && spec.spine.every((L) => spec.levels.includes(L)), stray.slice(0, 3).map((c) => c.key + ' ' + c.ground).join('; '));
     /* a planted staged ground would be a stray (the bite: the check reads the plan, not the spec's word) */
-    const planted = { ...spec, openGrounds: spec.openGrounds.slice(1) };
+    /* the ground left out is one a Level block plays: the 'grounds' block is planned from openGrounds itself, so it drops the ground too, and an open ground between the plan's Levels (the Ash Gardens, 90-99) has no other cell */
+    const left = spec.openGrounds.find((g) => plan.cells.some((c) => c.block !== 'beyond' && c.block !== 'grounds' && c.ground === g));
+    const planted = { ...spec, openGrounds: spec.openGrounds.filter((g) => g !== left) };
     const stray2 = planHook(planted)(D, K, planMatrix(D, K, baselineRun(planted), {})).cells.filter(strayCell(planted));
     check('MUTANT a spec that leaves out one open ground: its cells read as strays (' + stray2.length + ')', stray2.length > 0);
     /* 5b. THE GAME'S OWN BLESSINGS: no baseline job carries the matrix's S-5 ladder (a proposal), so a death past Level 100 is cut by the tree's

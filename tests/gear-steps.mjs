@@ -78,6 +78,7 @@ const DOC_GROUNDS = Object.freeze({
   'Ox Road': 'ox_road', 'Wyvern Roost': 'wyvern_roost', 'Hask\'s Ford': 'hasks_ford', 'The Slake': 'the_slake', 'Bone Wing': 'catacomb_bone_wing', 'Flooded Wing': 'catacomb_flooded_wing',
   /* the early homes (lane loot-choices 2026-12-12): every ground rolls a Rare from Level 1 */
   'Mill Cellar': 'mill_cellar', 'Millrace Sewer': 'millrace_sewer', 'Meadowbrook Thicket': 'meadowbrook_thicket', 'Wickstead': 'wickstead',
+  'The Icehouse': 'the_icehouse', 'The Ash Gardens': 'ash_gardens',
   'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens',
 });
 const DOC_SLOTS = Object.freeze({ Weapon: 'weapon', Shield: 'shield', Body: 'body', Legs: 'pants', Helmet: 'helmet', Boots: 'boots',

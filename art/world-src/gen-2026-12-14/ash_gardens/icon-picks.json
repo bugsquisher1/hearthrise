@@ -1,0 +1,13 @@
+{
+ "ash_briar": ["ag-heads", "c04", "pass", "grey thorn bush top with red hooked thorns, no face", "head"],
+ "seed_spitter": ["ag-heads", "c00", "pass", "dull grey gourd with a puckered mouth, no eyes", "head"],
+ "ash_sower": ["ag-heads", "c10", "pass", "plain gardener, grey smock collar, ash-pale face, not a priest", "head"],
+ "sister_marl": ["ag-heads", "c03", "pass", "pale woman's face set in grey roots under a thorn crown", "head"],
+ "briar_hook": ["ag-parts", "c00", "pass", "red hooked thorn on a grey stem", "part"],
+ "spitter_seed": ["ag-parts", "c01", "pass", "round dull green seed (reads close to a cabbage)", "part"],
+ "sowers_bag": ["ag-parts", "c02", "pass", "small grey cloth seed bag tied at the neck", "part"],
+ "carrier_strap": ["ag-parts", "c03", "pass", "worn leather strap with an iron buckle", "part"],
+ "marls_thorn_crown": ["ag-parts", "c04", "pass", "ring of woven grey thorny stems", "part"],
+ "marls_billhooks": ["ag-parts", "c05", "pass", "two crossed curved grey billhooks, green-stained handles", "part"],
+ "sowers_apron": ["ag-parts", "c06", "pass", "grey gardener's apron with deep pockets", "part"]
+}

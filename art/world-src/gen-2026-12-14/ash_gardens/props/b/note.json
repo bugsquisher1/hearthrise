@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "ag-props-b": {
+   "slots_n": 15,
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "object": "3c8e21bf-d75f-480e-b124-a51ff65f2645",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "ag_broken_urn",
+    "ag_rake_and_hoe",
+    "ag_thorn_clump",
+    "ag_stepping_stones",
+    "ag_ash_spill"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1424,
+   "balance_after_submit": 1424,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1414
+}

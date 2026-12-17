@@ -12,7 +12,7 @@
 //
 // NEVER MERGED UPWARD (CLAUDE.md §6). Every figure is the LATEST SAVED figure plus what the prediction played AFTER that save's
 // point, recomputed from scratch on each read: a save that lands lower than the prediction ran (it ran ahead, or diverged) replaces
-// it, and nothing keeps the larger. NOTHING MAY SPEND IT: only the two HUD widgets read this module (tests/hunt-view-core.mjs HUD-3
+// it, and nothing keeps the larger. NOTHING MAY SPEND IT: only the HUD widgets read this module (tests/hunt-view-core.mjs HUD-3
 // confines it); no gate, intent or purchase does, and every one of those reads the saved envelope. SUPPLIES the same (QA pass 11 B): the food
 // socket, the bar's counts and the analyzer's supply lines are the saved counts less what the screen has played since (suppliesSince).
 // ════════════════════════════════════════════════════════════════════════

@@ -141,6 +141,9 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
+  /* the Icehouse's five and the Ash Gardens' five (the designer, 2026-12-15), the same promise */
+  'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
+  'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',

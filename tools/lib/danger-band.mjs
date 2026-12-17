@@ -37,6 +37,15 @@ import { createHash } from 'node:crypto';
 
 const round = (x, to) => Math.round(x / to) * to;
 
+
+/** THE GROUNDS THAT HAND OVER TO `id` (27 K-6; tests/bands.mjs BD-7 and tools/new-ground.mjs read this one list): the grounds one gear tier
+    under it, and the grounds of its OWN tier that open at an earlier Level. A tier can hold several grounds down the road (the Ford 40, the
+    Icehouse 45, the Slake 50 on steel): the company at 45 comes from the Ford in steel, so the Ford's top hands over as well as the iron
+    grounds'. A ground that opens at the same Level or later never counts, and neither does one of base tier 0 (29 7.5: out of the starting
+    kit the handover is Levels). Pure. rows = DANGER_GROUNDS' shape, tierSteps = GEAR_STEPS.tierSteps. */
+export const feedersOf = (id, rows, tierSteps) => Object.keys(rows).filter((k) => k !== id && rows[k].gearLevel >= tierSteps
+  && (rows[k].gearLevel === rows[id].gearLevel - tierSteps || (rows[k].gearLevel === rows[id].gearLevel && rows[k].entryLevel < rows[id].entryLevel)));
+
 /** The Steady cell of a v1-climb report (`--only base:steady`), or the first cell. */
 export function steadyCell(report) {
   if (!report || !report.cells) throw new Error('not a v1-climb report (no cells)');
@@ -126,7 +135,7 @@ export function bandFromReports({ ref, top, floor, held: heldReport = null, deep
    entry Level, top Level and tier in absolute steps; the three cells measure where its three companies hold on the ground's own rows (the
    bridge). `abs` (absent: the wave-1 cut alone, as R10's and band-floor's evidence was read):
      band       { floorPm, refPm, topPm } the formula's band (thousandths of a Level)
-     prevTopPm  the top of the scale ground one tier under this one (null: none), for 27 K-6's handover
+     prevTopPm  the highest top of the grounds that hand over to this one (feedersOf; null: none), for 27 K-6's handover
      refLevel   the row's refLevel (27 K-5): the MID cell must be measured there, or the bridge's reference point is another company
      sustain    src/data/sustain.js SUSTAIN: the reference company's sustain shares on Steady inside their bands (04 section 3)
    Each failure is a note (REVIEW), never a silent pass. */
@@ -135,7 +144,7 @@ function absoluteChecks(abs, R, notes, info) {
   if (!b) { notes.push('no absolute band (src/core/bands.js bandAbs: the row needs entryLevel, refLevel and gearLevel, its hunt a Level band)'); return; }
   info.push('absolute band (Levels of reference strength, src/core/bands.js): floor ' + L(b.floorPm) + ', reference ' + L(b.refPm) + ', top ' + L(b.topPm));
   if (!(b.floorPm < b.refPm && b.refPm < b.topPm)) notes.push('the absolute band is not floor < reference < top (' + L(b.floorPm) + ' / ' + L(b.refPm) + ' / ' + L(b.topPm) + ')');
-  if (Number.isFinite(abs.prevTopPm) && abs.prevTopPm < b.floorPm) notes.push('27 K-6: the ground a tier under tops out at ' + L(abs.prevTopPm) + ', under this floor ' + L(b.floorPm) + ': moving on would skip strength');
+  if (Number.isFinite(abs.prevTopPm) && abs.prevTopPm < b.floorPm) notes.push('27 K-6: the highest ground that hands over to this one tops out at ' + L(abs.prevTopPm) + ', under this floor ' + L(b.floorPm) + ': moving on would skip strength');
   if (Number.isInteger(abs.refLevel) && R.L !== abs.refLevel) notes.push('the MID cell was measured at Level ' + R.L + ', the row refLevel is ' + abs.refLevel + ' (27 K-5)');
   const S = abs.sustain, got = R.sustain;
   if (S && got) {

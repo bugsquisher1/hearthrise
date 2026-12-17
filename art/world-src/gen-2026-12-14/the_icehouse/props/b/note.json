@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "ih-props-b": {
+   "slots_n": 15,
+   "job": "b50a6f9a-6771-42e5-b833-80cfc1991024",
+   "object": "ce343ccc-3088-484b-84cb-95ffde377eee",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "ih_straw_bales",
+    "ih_cut_hole",
+    "ih_frozen_barrel",
+    "ih_rope_coil",
+    "ih_pike_in_ice"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1807,
+   "balance_after_submit": 1807,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1797
+}

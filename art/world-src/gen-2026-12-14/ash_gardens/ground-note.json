@@ -1,0 +1,62 @@
+{
+ "ground": "ash_gardens",
+ "brief": "art/briefs/ground-ash_gardens.txt (27f82087bd, unchanged)",
+ "balance_before": 1729,
+ "balance_after": 1413,
+ "generations_by_kind": {
+  "icons": 20,
+  "bodies": 24,
+  "boss re-roll": 6,
+  "clips": 148,
+  "deaths": 32,
+  "tiles": 45,
+  "pieces": 20,
+  "props": 20,
+  "re-rolls": 1
+ },
+ "total": 316,
+ "repour": [],
+ "tilesets": [
+  "7a9940ff-5a11-4fcb-9532-e6be417b936e",
+  "09880361-b5a4-430c-81d6-1a1991f74c9d",
+  "abea304a-06b7-48e4-98de-0ef150a03f79"
+ ],
+ "lineup_south_px": {
+  "seed_spitter": 32,
+  "ash_briar": 34,
+  "ash_sower": 38,
+  "sister_marl": 53,
+  "ash_carrier": "57 (basket; bucker 54)"
+ },
+ "checks": {
+  "idle_box_alive": "0 FAIL (8 calm lays)",
+  "walk_box": "0 FAIL except [frames] on 4 stride-cut loops (ash_sower E/SW/W, sister_marl SE)",
+  "stride": "0/32 fail, none exempt",
+  "palette": "picks and tiles 0 px off",
+  "contrast_x1": "min 0.035 (seed spitter on growth); gravel 0.12-0.17, ash bed 0.38-0.43, growth 0.035-0.087, wall 0.036-0.088; ash_gardens-contrast-x1-x3.png"
+ },
+ "values_up_front": "bright warm gravel (0.231) and pale ash beds (0.492) with the bodies dark (0.06-0.11); growth and wall set near-black (0.024/0.023) so the dark bodies keep 0.03+ there too",
+ "lays": "seed spitter grey-green tint (greygreen); spit stripped on 7 attack facings; sower cast flash/vivid green swoosh stripped (S, N, diagonals)",
+ "vs_charwood_lime_kilns": "ash_gardens-vs-charwood-lime_kilns-floor.png: bright warm gravel with pale ash beds, dark green thorn growth and dark stone wall footings, against the Charwood near-black char and the Lime Kilns pale stone; the gravel is the closest to the Lime Kilns (warm light grey), told apart by the green growth and the wall",
+ "weak": [
+  "the gravel walk is close in tone to the Lime Kilns floor",
+  "the ash beds have no stone edging (the pair draws a plain edge)",
+  "no red hooks came through in the thorn clump prop",
+  "four walk facings are short stride-cut loops",
+  "a faint spit line stays inside the spitter's mouth on its south attack",
+  "Marl is 53 px, 3 over the brute class and 1 under the carrier (designer: stays)"
+ ],
+ "ash_carrier_2026_12_15": {
+  "gens": 51,
+  "by_kind": {
+   "body": 6,
+   "clips": 37,
+   "deaths": 8,
+   "head": 0
+  },
+  "balance_after": 1362,
+  "body": "drawn from the shipped ogre_bucker as reference: grey ogre in a leather apron, a big wicker basket of grey ash on his back (seen from back and sides, rim over the shoulders from the front), ash-grey forearms, the axe; south 57 px (bucker 54, the basket adds 3)",
+  "head": "0-gen 2x face crop from the new south still (cap 60 left no room for a 10-gen drawn head)",
+  "checks": "idles 0 FAIL (3 calm), stride 0/40, box walks 0 FAIL"
+ }
+}

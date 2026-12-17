@@ -444,6 +444,52 @@
     "tools/balance-program/redesign/grounds/the_saltings-deep.json"
    ],
    "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 175 -> 195, refHeld 85 -> 135; the floor keeps its margin on the mixed four's band, so no opening step moves); the hand top 195 is kept where it is at or over the depth four's 195; the pay fields stand"
+  },
+  "the_icehouse": {
+   "refStep": 160,
+   "floorStep": 125,
+   "topStep": 255,
+   "refHeld": 205,
+   "coinPm": 8500,
+   "print": "5116e6ee52452d03",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 45,
+    "top": 54,
+    "mid": 50
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/the_icehouse-ref.json",
+    "tools/balance-program/redesign/grounds/the_icehouse-top.json",
+    "tools/balance-program/redesign/grounds/the_icehouse-floor.json",
+    "tools/balance-program/redesign/grounds/the_icehouse-held.json",
+    "tools/balance-program/redesign/grounds/the_icehouse-deep.json"
+   ],
+   "hand": "the security review of v0.3.16, 2026-12-17: coinPm 8500, not the measured 10500. Over a 2 h replay of the real settle (3 seeds) the reference four was paid 1.23x the wage at Level 50 at 10500 and a lone hammer 2.5x, the best gold hour on any open ground at any Level; the 12 h climb this pin is cut from reads 0.96 and hides it. At 8500 the four reads 1.00x and the hammer about 2.0x. The band's steps stand as measured"
+  },
+  "ash_gardens": {
+   "refStep": 80,
+   "floorStep": 35,
+   "topStep": 135,
+   "refKillsHead": 140,
+   "refHeld": 110,
+   "coinPm": 3300,
+   "print": "37808d4a94a06fa7",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 90,
+    "top": 99,
+    "mid": 95
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/ash_gardens-ref.json",
+    "tools/balance-program/redesign/grounds/ash_gardens-top.json",
+    "tools/balance-program/redesign/grounds/ash_gardens-floor.json",
+    "tools/balance-program/redesign/grounds/ash_gardens-held.json",
+    "tools/balance-program/redesign/grounds/ash_gardens-deep.json"
+   ]
   }
  }
 }

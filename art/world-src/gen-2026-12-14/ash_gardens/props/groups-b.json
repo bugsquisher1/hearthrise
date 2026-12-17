@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, greys, pale grey ash, old weathered stone, dull grey-green leaves and worn wood, never vivid green, no glow, no skulls, no bones, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ag-props-b": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "ag_broken_urn": "a broken stone garden urn with ash spilling out",
+    "ag_rake_and_hoe": "a garden rake and a hoe lying crossed on the ground, flat",
+    "ag_thorn_clump": "a clump of grey-green thorny growth with a few red hooked thorns",
+    "ag_stepping_stones": "three flat round grey stepping stones in a row, flat decal",
+    "ag_ash_spill": "a flat spill of pale grey ash on the ground, flat decal"
+   }
+  }
+ }
+}

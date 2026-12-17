@@ -29,7 +29,7 @@
 //         files with all of them folded: no row of a pack table moves. So a world move that folds the packs later re-states
 //         them, and packs commute. (GP-5 plants the BASE grounds only: an open pack has no base path to compare.)
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -45,8 +45,8 @@ const fail = [];
 const ok = (cond, msg) => { if (!cond) fail.push(msg); return !!cond; };
 
 /* a fresh process for each data read: a planted pack is new module text, and this process's module cache is the tree as it began */
-function childJson(code) {
-  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: ROOT, encoding: 'utf8' });
+function childJson(code, cwd = ROOT) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd, encoding: 'utf8' });
   if (r.status !== 0) throw new Error('child failed: ' + (r.stderr || r.stdout).slice(-1500));
   return JSON.parse(r.stdout.trim().split('\n').pop());
 }
@@ -126,8 +126,8 @@ function droppedAfter(file) {
   return out;
 }
 /* a covered generator's whole file name, read as text */
-function outOf(gen) {
-  const t = readFileSync(join(ROOT, 'tools', gen), 'utf8');
+function outOf(gen, from = ROOT) {
+  const t = readFileSync(join(from, 'tools', gen), 'utf8');
   const m = t.match(/OUT_(?:NAME|FILE) = '([^']+)'/) ||t.match(/'((?:\d{4}-\d{2}-\d{2}|\d{4,})-[a-z0-9_-]+-items-catalogue\.generated\.sql)'/);
   if (!m) throw new Error('ground-pack: no whole file name in tools/' + gen);
   return m[1];
@@ -198,22 +198,35 @@ function gp8() {
    the refusal's own words, so the rehearsal sets aside exactly these and still proves the pack's other rows. A move not named here is red;
    so is a named line the rehearsal no longer meets (the lane that opens the ground did its world move, or the data moved: take the entry
    out), and an entry for a pack no longer staged.
-   bellstone_cut (staged in v0.3.12, lane/v0312-grounds-design): the Cut (Level 24) drops the four Remains the Ford burns at its band, 40,
+   bellstone_cut (staged in v0.3.12, lane/v0312-grounds-design; OPENED lane/levels-19-31 2026-12-17, its move made by
+   1277-bellstone-flame-temper-catalogue, so its entry is out): the Cut (Level 24) drops the four Remains the Ford burns at its band, 40,
    and a Remains burns at the lowest entry Level of the grounds that drop it (src/data/inner-flame.js FLAME_FUEL; tests/flame-rules.mjs
    FR-4), so the Cut's opening moves all four 40 -> 24 in hr_flame_fuel: a new whole gen-flame-temper file before the Cut opens, not a pack. */
 const fuelMove = (item, from, to) => "hr_flame_fuel row '" + item + "' moves: '" + item + "', " + from + " -> '" + item + "', " + to;
-const WORLD_MOVES = Object.freeze({
-  bellstone_cut: Object.freeze(['big_bones', 'bone_chips', 'bones', 'grave_dust'].map((x) => fuelMove(x, 40, 24))),
-});
-function scratchTree() {
+const WORLD_MOVES = Object.freeze({});
+/* THE CUT AS IT STOOD STAGED (the --mutate fixture for the world-move proofs, lane/levels-19-31 2026-12-17): no staged pack owes a world
+   move today, so the proofs that WORLD_MOVES sets aside exactly what it names run on a scratch tree with Bellstone Cut put back as it was
+   before it opened (staged, no file, the whole flame-temper file 1253 that burns its four Remains at 40). Its control is green. */
+const CUT_MOVES = Object.freeze(['big_bones', 'bone_chips', 'bones', 'grave_dust'].map((x) => fuelMove(x, 40, 24)));
+function restagedCut() {
+  const base = scratchTree();
+  const pf = join(base, 'src', 'data', 'grounds', 'bellstone_cut', 'pack.js'), gf = join(base, 'tools', 'gen-flame-temper.mjs');
+  const pt = readFileSync(pf, 'utf8'), gt = readFileSync(gf, 'utf8');
+  const p2 = pt.replace(/^(\s*)status: ("|')open\2,$/m, "$1status: 'staged',").replace(/^(\s*)sql: ("|')[^"']*\2,$/m, '$1sql: null,');
+  const g2 = gt.replace(/^export const OUT_NAME = '[^']+';$/m, "export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';");
+  if (p2 === pt || g2 === gt) throw new Error('restagedCut: the fixture planted nothing');
+  writeFileSync(pf, p2); writeFileSync(gf, g2);
+  return base;
+}
+function scratchTree(from = ROOT) {
   const tmp = mkdtempSync(join(tmpdir(), 'hr-ship-'));
   for (const d of ['src', 'tools', 'tests', 'supabase/migrations', 'supabase/migration-notes', 'supabase/functions']) {
-    cpSync(join(ROOT, d), join(tmp, d), { recursive: true, filter: (p) => !/[\\/](vendor|balance-program|node_modules)([\\/]|$)/.test(p.slice(ROOT.length)) });
+    cpSync(join(from, d), join(tmp, d), { recursive: true, filter: (p) => !/[\\/](vendor|balance-program|node_modules)([\\/]|$)/.test(p.slice(from.length)) });
   }
-  cpSync(join(ROOT, 'package.json'), join(tmp, 'package.json'));
+  cpSync(join(from, 'package.json'), join(tmp, 'package.json'));
   return tmp;
 }
-async function gp9(plant = null, only = null, moves = WORLD_MOVES) {
+async function gp9(plant = null, only = null, moves = WORLD_MOVES, from = ROOT) {
   const want = childJson(`import { GROUND_PACKS } from './src/data/grounds/index.js'; import { FLAME_FUEL } from './src/data/inner-flame.js';
     import { TALLY_RULES } from './src/data/tally-tasks.js'; import { DANGER_GROUNDS } from './src/data/danger.js';
     const fuel = new Set(FLAME_FUEL.map((r) => r.item)), slots = new Set(TALLY_RULES.slotOrder);
@@ -222,14 +235,14 @@ async function gp9(plant = null, only = null, moves = WORLD_MOVES) {
       return { id: p.id, worn: items.filter(([, it]) => it && it.slot && it.slot !== 'ammo').map(([k]) => k).sort(),
         tally: items.filter(([, it]) => it && slots.has(it.slot)).map(([k]) => k).sort(),
         fuel: !Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, p.id) ? [] : [...new Set(Object.values(p.monsters || {}).flatMap((m) => (m.drops || []).map((d) => d.id)).filter((x) => fuel.has(x)))].sort() };
-    }).filter((p) => p.worn.length || p.fuel.length)));`);
+    }).filter((p) => p.worn.length || p.fuel.length)));`, from);
   ok(want.some((p) => p.worn.length) && want.some((p) => p.fuel.length), 'GP-9 CONTROL: no staged pack carries a worn piece and a Remains good to ship');
   /* the fuel 1069 already holds (a shipped pack burns it there): the pack adds no row for it */
-  const served = new Set(rowsOf(readFileSync(join(MIG, outOf('gen-flame-temper.mjs')), 'utf8')).filter((s) => s.table === 'hr_flame_fuel').flatMap((s) => s.rows.map((r) => r[0])));
+  const served = new Set(rowsOf(readFileSync(join(from, 'supabase', 'migrations', outOf('gen-flame-temper.mjs', from)), 'utf8')).filter((s) => s.table === 'hr_flame_fuel').flatMap((s) => s.rows.map((r) => r[0])));
   /* a world move named for a pack this run never rehearses as staged is a stale entry (its ground opened, or it ships nothing) */
   if (!only) for (const id of Object.keys(moves)) ok(want.some((p) => p.id === id), 'GP-9 WORLD_MOVES names ' + id + ', no staged pack with rows to ship: take the entry out');
   for (const p of want.filter((x) => !only || only.includes(x.id))) {
-    const tmp = scratchTree();
+    const tmp = scratchTree(from);
     try {
       let s = null;
       if (plant) plant(tmp);
@@ -513,10 +526,16 @@ async function mutate() {
   });
   /* GP-9's open items (WORLD_MOVES) set aside only what they name, line for line: the Cut's fuel move with no entry is the refusal again,
      an entry missing one of its four rows still refuses the fourth, and an entry naming a move the Cut does not make is stale */
-  const cut = WORLD_MOVES.bellstone_cut;
-  await bites('GP-9 a staged pack\'s world move no entry names', () => gp9(null, ['bellstone_cut'], {}));
-  await bites('GP-9 a world move entry one row short', () => gp9(null, ['bellstone_cut'], { bellstone_cut: cut.slice(1) }));
-  await bites('GP-9 a world move entry naming a move that never happens', () => gp9(null, ['bellstone_cut'], { bellstone_cut: [...cut, fuelMove('dragon_bones', 128, 24)] }));
+  const cut = CUT_MOVES, staged = restagedCut();
+  try {
+    const before = fail.length;
+    await gp9(null, ['bellstone_cut'], { bellstone_cut: cut }, staged);
+    if (fail.length > before) { console.error('  CONTROL: the re-staged Cut with its four moves named is red: ' + fail.slice(before).join(' | ')); results.push(['GP-9 CONTROL the re-staged Cut is green with its moves named', false]); }
+    fail.length = before;
+    await bites('GP-9 a staged pack\'s world move no entry names', () => gp9(null, ['bellstone_cut'], {}, staged));
+    await bites('GP-9 a world move entry one row short', () => gp9(null, ['bellstone_cut'], { bellstone_cut: cut.slice(1) }, staged));
+    await bites('GP-9 a world move entry naming a move that never happens', () => gp9(null, ['bellstone_cut'], { bellstone_cut: [...cut, fuelMove('dragon_bones', 128, 24)] }, staged));
+  } finally { rmSync(staged, { recursive: true, force: true }); }
   let miss = 0;
   for (const [name, caught] of results) { console.log('  ' + (caught ? 'ok  ' : 'MISS') + ' ' + name); if (!caught) miss++; }
   if (miss || fail.length) { for (const f of fail) console.error('✗ ' + f); console.error('ground-pack --mutate: ' + miss + ' mutant(s) not caught'); process.exit(1); }

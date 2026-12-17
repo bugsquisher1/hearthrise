@@ -375,7 +375,7 @@ export const DANGER_GROUNDS = Object.freeze({
   the_tanyards: ground({ refStep: 110, floorStep: 50, topStep: 210, refKillsHead: 130, refHeld: 145, coinPm: 4000, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
   /* THE LIME KILNS (the designer, 2026-12-15): the second Emberforged ground, 104-112, between the Tanyards and Carter's Rest. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
-  lime_kilns: ground({ refStep: 110, floorStep: 60, topStep: 225, refKillsHead: 126, refHeld: 130, coinPm: 4000, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
+  lime_kilns: ground({ refStep: 110, floorStep: 60, topStep: 225, refKillsHead: 126, refHeld: 130, coinPm: 3600, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */

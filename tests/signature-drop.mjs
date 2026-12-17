@@ -7,8 +7,8 @@
 //   node tests/signature-drop.mjs               the guard, then its planted mutants
 //   node tests/signature-drop.mjs --no-mutants  the guard alone
 //
-//   SD-1  THE 23: SIGNATURE_DROPS is exactly the 23 of 20 1.3 by number, each on the home 20 1.3 names (its ground, its monster, Captain
-//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 23 drop: 20 through the settle
+//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) by number, each on the home 20 1.3 names (its ground, its monster, Captain
+//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 28 drop: 25 through the settle
 //         (homesOn) and the Chest's three on their locks (src/core/chest-signatures.js chestHomes, the server's hr_chest_open), none
 //         both; #30, #39, #40 and every row homed on a staged ground have no drop row and roll nowhere (homesOn of every staged ground and
 //         every other open ground is empty, no lock prices them); every monster home is killed on its ground (a share of its kills) or
@@ -73,10 +73,13 @@ async function load(root) {
 }
 
 /* 20-v030-the-roads.md 1.3, by home: the ground (a hunt id) each number drops on, or its Hearth Chest lock */
-const THE_23 = Object.freeze({
+const THE_DROPS = Object.freeze({
   muster_barrows: [5, 6, 36, 38], hasks_ford: [1, 23, 27, 32], the_slake: [17, 20, 22, 34], pyre_field: [4, 9, 11, 24],
   krells_hold: [3, 35, 44], krells_hold_hall: [13], 'chest:bronze': [16], 'chest:gold': [19, 37],
+  /* the last-pool grounds (v0.3.18, 2026-12-17), one each */
+  the_tanyards: [49], lime_kilns: [50], sallow_moss: [51], cobalt_delvings: [52], gallowgate: [53],
 });
+const ALL_N = Object.values(THE_DROPS).flat().length, SETTLE_N = Object.entries(THE_DROPS).filter(([h]) => !h.startsWith('chest:')).flatMap(([, ns]) => ns).length;
 const OUT = Object.freeze([30, 39, 40]);
 const FOUR = ['tank', 'ranger', 'mage', 'healer'];
 const SECRET = '-4611686018427387904';
@@ -118,11 +121,11 @@ const cases = {
   'SD-1': async (M) => {
     if (M.SG.SIGNATURE_RULES.live !== true) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures drop in v0.3.0 (1158-arm-signatures.sql)';
     const SD = M.SG.SIGNATURE_DROPS;
-    const want = Object.values(THE_23).flat().sort((a, b) => a - b);
+    const want = Object.values(THE_DROPS).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);
-    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3';
+    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && own(SD, s.id)) return '#' + n + ' ' + s.id + ' has a drop row (out of v0.3.0)'; }
-    for (const [home, ns] of Object.entries(THE_23)) {
+    for (const [home, ns] of Object.entries(THE_DROPS)) {
       for (const n of ns) {
         const s = sigOfN(M, n), d = SD[s.id];
         if (home.startsWith('chest:')) {
@@ -149,19 +152,19 @@ const cases = {
     if (!boots || own(M.G.OPEN_GROUNDS, 'carters_rest')) return 'CONTROL: no staged Signature to plant';
     if (Object.keys(M.SR.homesOn('carters_rest', { night_carters_boots: { ground: 'carters_rest', base: 'steel_boots' } })).length) return 'a drop row on the staged Carter\'s Rest rolls';
     const rolling = [...Object.keys(M.G.OPEN_GROUNDS), ...Object.keys(M.G.OPEN_HALL_GROUNDS)].filter((g) => Object.keys(M.SR.homesOn(g)).length).sort();
-    if (JSON.stringify(rolling) !== JSON.stringify(['hasks_ford', 'krells_hold', 'krells_hold_hall', 'muster_barrows', 'pyre_field', 'the_slake'])) return 'Signatures roll on ' + rolling.join(', ');
+    if (JSON.stringify(rolling) !== JSON.stringify(Object.keys(THE_DROPS).filter((h) => !h.startsWith('chest:')).sort())) return 'Signatures roll on ' + rolling.join(', ');
     for (const g of ['carters_rest', 'ox_road', 'wyvern_roost', 'unmarked_catacombs']) if (own(M.G.OPEN_GROUNDS, g)) return g + ' is open: 20 1.3 stages it';
     const rolled = new Set([...Object.keys(M.G.OPEN_GROUNDS), ...Object.keys(M.G.OPEN_HALL_GROUNDS)].flatMap((g) => Object.values(M.SR.homesOn(g)).flat().map((h) => h.id)));
-    if (rolled.size !== 20) return rolled.size + ' Signatures roll through the settle, want 20 (the 23 less the Chest\'s three)';
+    if (rolled.size !== SETTLE_N) return rolled.size + ' Signatures roll through the settle, want ' + SETTLE_N + ' (all less the Chest\'s three)';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && rolled.has(s.id)) return '#' + n + ' rolls'; }
-    /* the Chest's three drop on their locks (the rule prices each), never also through the settle: 23 of 23 drop */
+    /* the Chest's three drop on their locks (the rule prices each), never also through the settle: every one drops */
     const homes = M.CHS.chestHomes();
     const atChest = Object.entries(homes).flatMap(([lock, xs]) => xs.map((h) => 'chest:' + lock + ':' + h.n)).sort();
-    const wantChest = Object.entries(THE_23).filter(([h]) => h.startsWith('chest:')).flatMap(([h, ns]) => ns.map((n) => h + ':' + n)).sort();
+    const wantChest = Object.entries(THE_DROPS).filter(([h]) => h.startsWith('chest:')).flatMap(([h, ns]) => ns.map((n) => h + ':' + n)).sort();
     if (JSON.stringify(atChest) !== JSON.stringify(wantChest)) return 'the Chest prices ' + JSON.stringify(atChest) + ', want ' + JSON.stringify(wantChest);
     const both = Object.values(homes).flat().filter((h) => rolled.has(h.id));
     if (both.length) return both[0].id + ' drops at the Chest and through the settle';
-    if (rolled.size + atChest.length !== 23) return (rolled.size + atChest.length) + ' of the 23 drop';
+    if (rolled.size + atChest.length !== ALL_N) return (rolled.size + atChest.length) + ' of the ' + ALL_N + ' drop';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && Object.values(homes).flat().some((h) => h.id === s.id)) return '#' + n + ' drops at the Chest'; }
     return null;
   },
@@ -190,7 +193,7 @@ const cases = {
       const fit = list.filter((x) => M.DR.kindOf(M.ITEMS[x]) === kind);
       if (fit.length !== 1 || fit[0] !== d.base) return id + ': the ' + seat + '\'s ' + kind + ' on ' + gid + ' at ' + gl + ' is ' + JSON.stringify(fit) + ', not ' + d.base;
     }
-    if (read !== 20) return 'CONTROL: ' + read + ' ground rows read';
+    if (read !== SETTLE_N) return 'CONTROL: ' + read + ' ground rows read';
     return null;
   },
   'SD-3': (M) => {
@@ -238,7 +241,7 @@ const cases = {
     if (new Set(closed.found.map((f) => f.key)).size < 2) return 'CONTROL: only one hero found any';
     const canon = (l) => JSON.stringify(l.map((f) => [f.key, f.signature, f.mon, f.kill, f.atMs, f.step, f.depth, f.base, f.iL]));
     if (canon(viewed.found) !== canon(closed.found)) return 'the Signatures moved with 20-second windows (the viewed door)';
-    const homes = new Set(THE_23.muster_barrows.map((n) => sigOfN(M, n).id));
+    const homes = new Set(THE_DROPS.muster_barrows.map((n) => sigOfN(M, n).id));
     const seen = new Set();
     for (const f of closed.found) {
       const s = M.SG.SIGNATURES[f.signature], d = M.SG.SIGNATURE_DROPS[f.signature];
@@ -261,7 +264,7 @@ const cases = {
     if (rest(closed) !== rest(none)) return 'the Signature roll moved the hunt itself (a draw off its own streams, or a write it should not make)';
     /* the Ford finds only the Ford's */
     const ford = await hunt(M, 'hasks_ford', 52, 560, { hours: 0.03 });
-    const fordHomes = new Set(THE_23.hasks_ford.map((n) => sigOfN(M, n).id));
+    const fordHomes = new Set(THE_DROPS.hasks_ford.map((n) => sigOfN(M, n).id));
     if (ford.found.length < 3) return 'CONTROL: the Ford found ' + ford.found.length;
     for (const f of ford.found) if (!fordHomes.has(f.signature) || f.ground !== 'hasks_ford') return 'Hask\'s Ford dropped ' + f.signature + ' (' + f.ground + ')';
     /* a ground with no home finds none */

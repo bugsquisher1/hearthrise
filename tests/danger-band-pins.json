@@ -473,7 +473,7 @@
    "floorStep": 60,
    "topStep": 225,
    "refHeld": 130,
-   "coinPm": 4000,
+   "coinPm": 3600,
    "print": "872107a5f6dbcac2",
    "verdict": "OPEN",
    "levels": {
@@ -490,7 +490,7 @@
     "tools/balance-program/redesign/grounds/lime_kilns-deep.json"
    ],
    "refKillsHead": 126,
-   "hand": "the designer 2026-12-15, kept 2026-12-17 (lane/v0316-grounds): refKillsHead 126 by hand, not the measured (PAY) 120: at 120 level-curve C7 reads the Kilns 1.24x the hours table at 112, over the 1.2 band. Floor, reference, top, refHeld and coin stand as measured on the depth four (2026-12-17)"
+   "hand": "the designer 2026-12-15, kept 2026-12-17 (lane/v0316-grounds): refKillsHead 126 by hand, not the measured (PAY) 120: at 120 level-curve C7 reads the Kilns 1.24x the hours table at 112, over the 1.2 band. Floor, reference, top, refHeld and coin stand as measured on the depth four (2026-12-17) And coinPm 3600, not the measured 4000 (v0.3.18, 2026-12-17): over a 2 h replay of the real settle (3 seeds) the reference four was paid 1.13x the wage at Level 104, 1.09x at 108 and 1.33x at 112, and a lone hammer 1.76x at 112; the 12 h climb hides it. src/data/ground-pay.js measures it at 3600."
   },
   "sallow_moss": {
    "refStep": 140,
@@ -520,7 +520,7 @@
    "topStep": 270,
    "refHeld": 190,
    "coinPm": 3300,
-   "print": "e69dd6b3674a5857",
+   "print": "66a9c6d7d5edafbf",
    "verdict": "STAGED",
    "levels": {
     "entry": 136,

@@ -333,8 +333,6 @@ export const FORMULA_EXCEPTIONS = Object.freeze({
   /* (Both rows' `baseAcc` exceptions, which restated the formula's to-hit for a lower attack, went with baseAcc: a row's aim never reads its attack, L15.) */
   rat_king: Object.freeze({ atk: "his Tail Lash, twice his blow, held at 35% of the floor hero's HP since the Sewer opens at 5: 64 of 190 at attack 6, where the formula's 8 lands 86" }),
   hasks_lookout: Object.freeze({ atk: "a blow of the Farmhands' share of a same-Level hero (0.187 since the 11-19 step, was 0.17), not the glass role's, so a lone hero at the floor on Normal is safe (close calls, not gold)" }),
-  /* THE VEIN CREEPER, A DANGER EXCEPTION (v0.3.18): the BIS four at the Delvings' top lost a hero to him on Steady, which may never happen (12-targets C-3). */
-  vein_creeper: Object.freeze({ atk: "a tenth under the brute's blow, so the Delvings' best four on Steady breaks off before he fells one" }),
 });
 
 /* combat.js monsterDamageScaleByTier, restated: the formula divides the blow by it (a test pins the two equal). */

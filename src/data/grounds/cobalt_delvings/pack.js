@@ -95,7 +95,7 @@ export default definePack({
       /* the tank: pale roots and blue fungus grown round a mine prop, dragging it. Slow and thick */
       role: 'brute',
       drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.3, band: 'common' }, { id: 'prop_root', everyHours: 1.11, ch: 0.12, band: 'uncommon' }],
-      hp: 306, atk: 113, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
+      hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     gaffer_nibb: {
       name: 'Gaffer Nibb', icon: '🪓', tier: 6, level: 147, cls: 'humanoid', family: 'Humanoid', speed: 3000,
       /* the warder and the rare carrier: the old kobold foreman, as big as a man, in a cobalt-studded helmet. His crew

@@ -125,8 +125,7 @@ renderHonor.patch = function patchHonor(body, ctx) {
   text(root.querySelector('.hr-title'), b.label);
   text(root.querySelector('.hr-why'), b.why);
   const n = roll ? roll.total : null;
-  const unit = ofAccounts(b) ? ['account', 'accounts'] : ['hero', 'heroes'];
-  text(root.querySelector('.hr-count'), !n ? '' : n === 1 ? t('town.t_1_on_this_board', { unit: unit[0] }) : t('town.on_this_board', { n: whole(n), unit: unit[1] }));   // an empty roll says so below
+  text(root.querySelector('.hr-count'), !n ? '' : t(ofAccounts(b) ? 'town.accounts_on_board' : 'town.heroes_on_board', { count: n, n: whole(n) }));   // an empty roll says so below
   text(root.querySelector('.hr-fresh'), roll ? freshWords(roll.refreshedAt, Date.now()) : '');
   lineRows(root.querySelector('.hr-roll:not(.hr-near)'), roll ? roll.top : [], st, ctx.doc);
   const empty = root.querySelector('.hr-empty');

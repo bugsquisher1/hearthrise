@@ -22,6 +22,8 @@
 //   LP-10 tools/lang/not-read.mjs: every rule still matches something.
 //   LP-11 THE LEGAL PAGES: legal/pt-BR/* have the English pages' sections, bullets, quotes, links, dates and numbers, say they are a
 //         translation, name the recording switch by its Portuguese label, and the reader may fetch each (src/session/server.js LEGAL_PATHS).
+//   LP-12 NO WORD PICKED IN CODE: no page module chooses an English singular or plural itself (n === 1 ? 'hero' : 'heroes', ['hero', 'heroes'],
+//         plural(n, 'time', 'times')); glossary.js keeps its forms, which only tests read. It is a { one, other } text row, so it has its Portuguese.
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language pack - the game reads in Portuguese, whole
 // ci-run: node tests/lang-pack.mjs && node tests/lang-pack.mjs --selftest
@@ -184,9 +186,17 @@ export function legalFaults(name, en, pt) {
   return out;
 }
 
+/** LP-12: the English words a module's code picks by a count. Pure. */
+const PICKED = [/=== 1 \? '([a-z]+)' : '\1(?:s|es)'/g, /\['([a-z]+)', '\1(?:s|es)'\]/g, /plural\([^;\n]*?'([a-z]+)', '\1(?:s|es)'\)/g];
+export function pickedWords(file, code) {
+  const bare = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
+  return PICKED.flatMap((re) => bare.match(re) || []).map((m) => 'LP-12 ' + file + ' picks an English word in code: ' + m);
+}
+
 async function gate() {
   const w = await world();
   const fails = faults(w);
+  for (const f of pageFiles(ROOT)) if (f.endsWith('.js') && !/^src\/(core|vendor)\/|^src\/data\/glossary\.js$/.test(f)) fails.push(...pickedWords(f, readFileSync(join(ROOT, f), 'utf8')));
   const tables = tablesText(tableFiles(w.data));
   if (readFileSync(join(ROOT, WORD_TABLES), 'utf8').replace(/\r\n/g, '\n') !== tables) fails.push('LP-7 ' + WORD_TABLES + ' is stale: node tests/lang-pack.mjs --write');
   const { ART, NO_ARTICLE } = await import(at('src/data/text/pt-BR/articles.js'));
@@ -265,8 +275,10 @@ if (process.argv.includes('--selftest')) {
   const legal = readFileSync(join(ROOT, 'legal/PRIVACY_POLICY.md'), 'utf8'), legalPt = readFileSync(join(ROOT, w.src['legal/PRIVACY_POLICY.md']), 'utf8');
   const red11 = legalFaults('p', legal, legalPt.replace('60 dias', '90 dias')).length > 0 && legalFaults('p', legal + '\n* One more thing\n', legalPt).length > 0 && !legalFaults('p', legal, legalPt).length;
   console.log((red11 ? '  ok   ' : '  RED  ') + 'a legal page changed in one language -> LP-11');
-  const green = oks.every(Boolean) && red9 && red11;
-  console.log(green ? '✓ lang-pack --selftest: ' + (oks.length + 2) + ' planted faults caught' : '✗ lang-pack --selftest');
+  const red12 = ["n === 1 ? 'hero' : 'heroes'", "const u = ['account', 'accounts']", "plural(r.n, 'time', 'times')"].every((c) => pickedWords('f', c).length === 1) && !pickedWords('f', "/* ['hero', 'heroes'] */ t('town.heroes_on_board', { count: n })").length;
+  console.log((red12 ? '  ok   ' : '  RED  ') + 'a singular and plural picked in code -> LP-12');
+  const green = oks.every(Boolean) && red9 && red11 && red12;
+  console.log(green ? '✓ lang-pack --selftest: ' + (oks.length + 3) + ' planted faults caught' : '✗ lang-pack --selftest');
   process.exit(green ? 0 : 1);
 }
 

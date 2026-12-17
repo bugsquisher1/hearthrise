@@ -83,8 +83,6 @@ export const TOWN = {
   s_account: ', da mesma conta, {gap}',
   levels: { one: ', {gap} nível', other: ', {gap} níveis' },
   xp: ', {gap} XP',
-  t_1_on_this_board: '1 {unit} neste quadro',
-  on_this_board: '{n} {unit} neste quadro',
   reading_the_board: 'Carregando o quadro…',
   account_standing: 'Posição da conta',
   hero_standing: 'Posição do herói',
@@ -135,4 +133,6 @@ export const TOWN = {
   tied: 'empate',
   noun_powders: 'pós',
   noun_rounds: 'rodadas',
+  heroes_on_board: { one: '{n} herói neste quadro', other: '{n} heróis neste quadro' },
+  accounts_on_board: { one: '{n} conta neste quadro', other: '{n} contas neste quadro' },
 };

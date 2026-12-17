@@ -84,7 +84,7 @@ export function abilityName(id) { return id === 'basic' ? t('widgets.basic_attac
 export function skillName(id) { return (SKILLS_DEF[id] && SKILLS_DEF[id].name) || (Object.hasOwn(TRADES, id) && TRADES[id].name) || spelled(id); }
 
 /** An element or damage type, as a word. */
-export function elementName(id) { return spelled(id); }
+export function elementName(id) { return hasText('monster.el_' + id) ? t('monster.el_' + id) : spelled(id); }
 
 /** True for a shop basic supply id (or one whose icon is drawn ahead of its row): its icon is under SUPPLY_DIR. */
 const hasSupplyArt = (id) => Boolean(BASIC_INDEX[id]) || SUPPLY_ART_AHEAD.includes(id);

@@ -31,6 +31,9 @@ import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { MONSTERS } from '../data/monsters.js';
+import { ITEMS } from '../data/items.js';
+import { DRINK_ITEMS } from '../data/drinks.js';
+import { sourceName } from '../render/source-names.js';
 import { joinWords } from '../data/lang.js';
 
 /* the window's one home is src/data/hunt-tuning.js (the Balance Lab reads the same window) */
@@ -53,11 +56,15 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const spell = (id) => String(id).replace(/_/g, ' ');
 
 const WHY_WORDS = Object.freeze({
-  mana: 'mana', supplies: 'supplies', cooldown: t('battle.its_cooldown'), range: 'range', target: t('battle.a_target'), level: t('battle.a_higher_skill_level_for_its_rune'),
+  mana: t('battle.why_mana'), supplies: t('battle.why_supplies'), cooldown: t('battle.its_cooldown'), range: t('battle.why_range'), target: t('battle.a_target'), level: t('battle.a_higher_skill_level_for_its_rune'),
+  /* the engine's own words for the same (src/core/hunt/abilities.js, damage.js) */
+  out_of_range: t('battle.why_range'), no_target: t('battle.a_target'), no_stock: t('battle.why_supplies'), no_ammo: t('battle.why_ammo'), no_rune: t('battle.why_runes'), runes_out: t('battle.why_runes'), gold_short: t('battle.why_gold'), none: '',
 });
-const whyWords = (why) => (typeof why === 'string' && why ? (WHY_WORDS[why] || spell(why).slice(0, 40)) : null);
+const whyWords = (why) => (typeof why === 'string' && why ? (WHY_WORDS[why] ?? spell(why).slice(0, 40)) : null);
 
-const ruleName = (ev) => (typeof ev.rule_label === 'string' && ev.rule_label ? ev.rule_label.slice(0, 48) : String(ev.rule).slice(0, 48));
+/* a rule's label is the id of what it casts or uses (src/core/hunt/conditions.js), so it reads by that thing's name */
+const thing = (id) => { const it = ITEMS[id] || DRINK_ITEMS[id]; return it && it.n ? it.n : id === 'basic' ? t('widgets.basic_attack') : sourceName(id); };
+const ruleName = (ev) => (typeof ev.rule_label === 'string' && ev.rule_label ? thing(ev.rule_label) : String(ev.rule)).slice(0, 48);
 
 /** The tail of an ability name / element for a damage line; '' when the event names neither. */
 const kindOf = (ev) => (typeof ev.element === 'string' && ev.element ? spell(ev.element) : 'physical');
@@ -99,7 +106,7 @@ function explainFall(events, fall, who, words) {
   const lastHeal = heals.length ? heals[heals.length - 1].atMs : null;
   if (lastHeal === null) parts.push(t('battle.no_heal_in_the_last_s', { explainwindowms: secs(EXPLAIN_WINDOW_MS) }));
   else if (to - lastHeal >= 3000) parts.push(t('battle.no_heal_for_s', { to: secs(to - lastHeal) }));
-  if (dry.length) parts.push(t('battle.ran_out_of', { x: joinWords(dry.map((d) => spell(d.item)).filter((x, i, a) => a.indexOf(x) === i)) }));
+  if (dry.length) parts.push(t('battle.ran_out_of', { x: joinWords(dry.map((d) => thing(d.item)).filter((x, i, a) => a.indexOf(x) === i)) }));
   else if (!ate.length && lastHeal === null) parts.push(t('battle.nothing_eaten_or_drunk'));
 
   const low = [];
@@ -119,7 +126,7 @@ function explainFall(events, fall, who, words) {
   const firedBy = new Map();
   for (const f of fired) firedBy.set(f.rule, (firedBy.get(f.rule) || { n: 0, label: ruleName(f) }));
   for (const f of fired) firedBy.get(f.rule).n++;
-  for (const [id, r] of firedBy) if (!seenRule.has(id)) rules.push(t('battle.rule_fired', { label: r.label, n: plural(r.n, 'time', 'times') }));
+  for (const [id, r] of firedBy) if (!seenRule.has(id)) rules.push(t('battle.rule_fired', { count: r.n, label: r.label, n: r.n }));
 
   const last = hits.length ? hits[hits.length - 1] : null;
   const killingBlow = last ? { by: last.an || t('battle.something'), amount: last.amount, ability: typeof last.ability === 'string' ? last.ability : null } : null;
@@ -133,7 +140,7 @@ function explainFall(events, fall, who, words) {
   /* a monster's spell names itself: "from Barn Spider’s Venom Spray" (src/data/monster-spells.js), a formula monster's its role's (Heavy Blow) */
   const cast = killingBlow && spellRow(killingBlow.ability);
   const said = cast || (killingBlow && roleSpellRow(killingBlow.ability));
-  if (killingBlow) lines.push(t('battle.was_from', { blow: words.blow, amount: killingBlow.amount, by: killingBlow.by, n: said ? '’s ' + said.n : '' }));
+  if (killingBlow) lines.push(t(said ? 'battle.was_from_spell' : 'battle.was_from', { blow: words.blow, amount: killingBlow.amount, by: killingBlow.by, spell: said ? said.n : '' }));
   else if (killer) lines.push(t('battle.came_from_a', { blow: words.blow, killer }));
 
   const byType = new Map();

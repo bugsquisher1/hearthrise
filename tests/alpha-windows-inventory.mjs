@@ -805,12 +805,17 @@ async function checks(overrides, shots, opts) {
            reshaped (nightly run 42678595702: a 6 s click timeout on a loaded runner read as HARNESS, not the catch it was). */
         if (!pre.on || pre.off || !/^Upgrade: Iron Helm \(\+\d+ Absorb armor\)/.test(pre.q) || /Steel|Mithril|Rune/.test(pre.q)) { fails.push('AW-21 the preview line is wrong before the press: ' + JSON.stringify(pre)); break aw21; }
         /* THE DOLL LISTS WHAT FITS (first session 2026-12-17: "pick one on the doll", and a pressed slot showed its name alone, its pieces drawn into the
-           Imbue block's hidden list): the helmet slot shows the bag's helm with a press, in view. */
+           Imbue block's hidden list): the helmet slot lists the bag's Iron Helm, its press on and reachable, the line's own list in view. The slot closes again after. */
         await page.click('.hw-slot[data-slot="helmet"]');
         await page.waitForTimeout(400);
-        const fit = await page.evaluate(() => { const b = document.querySelector('.hw-slotline [data-hs-act="wear"][data-item="iron_helm"]'), r = b && b.getBoundingClientRect();
-          return b ? { off: b.disabled, hit: r.height > 0 && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) } : null; });
-        if (!fit || fit.off || !fit.hit) fails.push('AW-21 the helmet slot does not offer the Iron Helm in the bag: ' + JSON.stringify(fit));
+        const fit = await page.evaluate(() => { const b = document.querySelector('.hw-slotline [data-hs-act="wear"][data-item="iron_helm"]'), list = document.querySelector('.hw-slotline .hw-fit [data-hs-act="wear"]');
+          const seen = (x) => { const q = x.getBoundingClientRect(); return q.height > 0 && x.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)); };
+          if (!b) return null;
+          const first = seen(list); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+          return { off: b.disabled, first, hit: r.height > 0 && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; });
+        await page.click('.hw-slot[data-slot="helmet"]');
+        await page.waitForTimeout(150);
+        if (!fit || fit.off || !fit.hit || !fit.first) fails.push('AW-21 the helmet slot does not offer the Iron Helm in the bag: ' + JSON.stringify(fit));
         /* A REQUIREMENT THE SERVER'S NUMBERS SAY IS UNMET (Tyler 2026-10-24, "Gear swapping isn't working": Fingerguns
            was offered Equip on a helm he could not wear, and the refusal said nothing on screen; gear is worn by Level
            since): the picked line's Equip is off and says why, and a press sends nothing. */

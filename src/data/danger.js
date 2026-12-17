@@ -330,16 +330,18 @@ export const DANGER_GROUNDS = Object.freeze({
      (tests/ground-advice.mjs GA-STEP). 48 read 685 at 36, 1.08x, under GA-STEP's 1.10. Inside 24-35 nothing moves.
      coinPm 11300 -> 12500 the same day: the Glade's coin went 7900 -> 9300 (above), and at 24 the Cut then paid the four 620 permille net to the
      Glade's 648, so moving on was a cut again. x1.11 keeps the 2026-12-13 reading (the Cut's coin over the Glade's at the same Levels) */
-  /* topStep 245 -> 185, refHeld 195 -> 165 (the designer, lane/levels-19-31 2026-12-17, Security S-124 C-1): A LONE HERO FARMED THE CUT. At
-     245 every lone role held the top while the four held 140 to 170, and at Level 24 a lone hammer was paid 1598 permille net of the wage
-     to the four's 703 a head (2.3x). Measured on ground-pay.mjs, one seed each: top 205 left it 1442 (1.9x), 190 read 766 (1.1x), 185
-     648 (1.1x), 200 1471 (2.0x). THE CLIFF is the pull: a lone hero's grows from 2 to 3 monsters at about step 197 (pullAt, rounding
-     2 x 1.00175^(step - formulaStep)) while a four's is held at DANGER.pullMax 8 from far under the band, so 185 keeps a margin under it.
-     WHAT GAVE: the depth four's measured hold (195, bellstone_cut-held.json) is over the new top, so refHeld 165 sits inside the band
-     but tests/bands.mjs BD-8 and BD-9 read it red (the sim reads no refHeld: 205/175 and 205/195 played the same). The engine's pull is
-     the real fix. Six seeds at coinPm 11500 put the four at 632 at 24, under the Glade, so the coin stays 12500. tests/ground-advice.mjs
-     GA-SOLO holds the limit */
-  bellstone_cut: ground({ refStep: 150, floorStep: 110, topStep: 185, refKillsHead: 130, refHeld: 165, coinPm: 12500, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
+  /* hpPm 1750, the band re-cut, topStep 175, refStep 110, coinPm 19000 (the designer, lane/levels-19-31 2026-12-17, Security S-124 C-1): A LONE HERO FARMED
+     THE CUT. At topStep 245 every lone role held the top while the four held 140 to 170: at Level 24 a lone hammer was paid 1598 permille
+     net of the wage to the four's 703 a head (2.3x). THE CAUSE is the pull: a lone hero's grows from 2 to 3 monsters at about step 197
+     (round(2 x 1.00175^(step - formulaStep))) while a four's is held at DANGER.pullMax 8, so a top past it pays a lone hero most (205 read
+     1442, 200 1471, 185 648, one seed each). formulaStep cannot part them: strength and pull both read step - formulaStep. The monsters'
+     health (hpPm, the Mill Cellar's dial) can: at 1750 the depth four holds 161.7 at Level 29 (tools/new-ground.mjs --write, 4 seeds x
+     12 h; refStep 150 -> 130, floorStep 110 -> 90, refHeld 195 -> 160, refKillsHead 130 -> the scale's 120, as measured), and the top
+     comes down by hand to 175 (measured 215, the BIS four's), under the 3-monster pull. refStep by hand 130 -> 110: the starter four holds
+     105 to 120 at 24 to 27, so at 130 its coin fell coinBelow a step under the reference while a lone hero sat over it, and the pair read
+     1.43x the four at 27 (2 seeds); at 110 it reads 1.23x. coinPm by hand: the measured coin level 26600 read the four's gold 1316 at
+     35 (limit 1150), so 19000. tests/ground-advice.mjs GA-SOLO holds the limit */
+  bellstone_cut: ground({ refStep: 110, floorStep: 90, topStep: 175, refHeld: 160, coinPm: 19000, hpPm: 1750, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
   /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-70, between the Muster Barrows and the Pyre Field. Mithril (item
      Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on
      the Steady four */

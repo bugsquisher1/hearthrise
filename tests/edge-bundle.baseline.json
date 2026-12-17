@@ -1183,6 +1183,11 @@
         "bytes": 3905998,
         "on": "2026-12-17",
         "why": "lane/levels-19-31 (S-124 C-3): Bellstone Cut opens (its pack, grid and map rows reach the settle), the ten drawn Hall Works, and the Cut and Glade dial and pay rows, +2229 B"
+      },
+      {
+        "bytes": 3906338,
+        "on": "2026-12-17",
+        "why": "lane/levels-19-31 (S-124 C-1 re-cut): the Cut's hpPm dial and re-measured band and pay rows reach the settle, +340 B"
       }
     ]
   }

@@ -1178,6 +1178,11 @@
         "bytes": 3903769,
         "on": "2026-12-17",
         "why": "v0.3.17: the two grounds on v0.3.16's hunt-fault ladder (3,867,796 B merged in): the sum of both, nothing new read"
+      },
+      {
+        "bytes": 3906054,
+        "on": "2026-12-17",
+        "why": "hr-accrue: one scrubbed log line for an unexpected error (edge-log.js) and a 503 db_busy for a transient database error (index.ts)"
       }
     ]
   }

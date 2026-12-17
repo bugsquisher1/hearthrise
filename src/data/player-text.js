@@ -23,6 +23,12 @@ const STRICT = typeof document === 'undefined';
 const told = new Set();
 const own = (o, k) => o !== null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
 
+/* THE LATE SURFACES (./text/late/<surface>.js): words only a window behind a door reads. Each joins when the first module that reads it
+   loads, so the town's load never carries them; the module names its late file in an import, so its words are there before it draws. */
+const LATE = new Map();
+/** A late surface's rows, from now on read as any row is. */
+export function addText(surface, rows) { LATE.set(surface, rows); }
+
 function slip(what) {
   if (STRICT) throw new Error('player-text: ' + what);
   if (!told.has(what)) { told.add(what); console.error('player-text: ' + what); }
@@ -31,8 +37,11 @@ function slip(what) {
 /** The row for 'surface.key' (a string or an object of plural forms), else undefined. */
 function rowOf(id) {
   const s = String(id), dot = s.indexOf('.');
-  const surface = dot > 0 && own(TEXT, s.slice(0, dot)) ? TEXT[s.slice(0, dot)] : null;
-  return surface && own(surface, s.slice(dot + 1)) ? surface[s.slice(dot + 1)] : undefined;
+  if (dot <= 0) return undefined;
+  const surface = s.slice(0, dot), key = s.slice(dot + 1);
+  if (own(TEXT, surface) && own(TEXT[surface], key)) return TEXT[surface][key];
+  const late = LATE.get(surface);
+  return late && own(late, key) ? late[key] : undefined;
 }
 
 /** Whether the table holds `id` (a lookup keyed by a server code asks first). */

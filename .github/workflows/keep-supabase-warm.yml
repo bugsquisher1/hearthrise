@@ -1,17 +1,17 @@
 # ============================================================
-# .github/workflows/keep-supabase-warm.yml
+# .github/workflows/keep-supabase-warm.yml — ONCE A DAY, THE DATABASE ANSWERS A READ, OR THIS GOES RED.
 #
-# Pings the Supabase REST endpoint once a day to prevent the free-tier
-# project from auto-pausing after 7 days of inactivity. Free GitHub
-# Actions runs even on private repos (2,000 free min/month — we use ~1).
+# A read through the REST API with the publishable key, so the project shows activity every day and a project that stopped
+# answering is a red run, not a silence. It reads the project URL and the publishable key from src/net/supabase-bootstrap.js
+# (the anon key the site ships, CLAUDE.md §2): no secret, nothing to configure.
 #
-# After the repo is on GitHub:
-#   1. Go to repo → Settings → Secrets → Actions
-#   2. Add secret SUPABASE_URL = https://nezapsylztqbbwuwembx.supabase.co
-#   3. Add secret SUPABASE_PUBLISHABLE_KEY = the project publishable key (never a legacy JWT)
-#   4. The job runs automatically every day at 11:00 UTC.
+# WHY IT CHANGED (lane/release-safety, 2026-12-17, audit finding 8). It read both from secrets that were never set, said
+# "skipping" and exited 0: four months of green runs that did nothing, and the view it pinged (lb_total_level) was dropped on
+# 2026-08-13, so it would have gone red the day the secrets were set. It now calls public.hr_chat_history_floor(), a stable read
+# of one config row that anon may run (2026-11-19-chat-stream-safe.sql), and fails on anything but 200.
+# tools/lib/nightly-health.mjs names a scheduled workflow that skips itself green, goes red or stops running, every session.
 #
-# To test it manually: Actions tab → Keep Supabase Warm → Run workflow.
+# To test it by hand: Actions tab → Keep Supabase Warm → Run workflow.
 # ============================================================
 name: Keep Supabase Warm
 
@@ -21,33 +21,35 @@ on:
     - cron: '0 11 * * *'
   workflow_dispatch: {}  # also runnable manually from the Actions UI
 
-# Least privilege: this job curls one URL. It needs no repository access at all,
-# and on a PUBLIC repo whose main branch IS the deployed site, a write-capable
-# token in a scheduled job is a standing liability for no benefit.
-permissions: {}
+# Least privilege: read one file of this repository, then call one URL. No write-capable token in a scheduled job.
+permissions:
+  contents: read
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Hit Supabase REST endpoint
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: src/net/supabase-bootstrap.js
+          sparse-checkout-cone-mode: false
+
+      - name: The database answers a read
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "Secrets not configured — skipping. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in repo Settings → Secrets."
-            exit 0
+          set -u
+          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" src/net/supabase-bootstrap.js | head -1)
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" src/net/supabase-bootstrap.js | head -1)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error title=No project to ping::src/net/supabase-bootstrap.js holds no project URL or publishable key"
+            exit 1
           fi
-          # Simple count query against a known view — keeps RLS happy and counts as activity
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            "$SUPABASE_URL/rest/v1/lb_total_level?select=id&limit=1")
-          echo "Ping status: $STATUS"
-          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
-            echo "✓ Supabase warm"
-            exit 0
-          else
-            echo "✗ Unexpected status $STATUS"
+          STATUS=$(curl -s -o answer.txt -w "%{http_code}" --max-time 30 -X POST \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' \
+            "$URL/rest/v1/rpc/hr_chat_history_floor")
+          echo "status $STATUS: $(head -c 120 answer.txt)"
+          if [ "$STATUS" != "200" ]; then
+            echo "::error title=Supabase did not answer::hr_chat_history_floor answered $STATUS"
             exit 1
           fi

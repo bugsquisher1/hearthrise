@@ -177,10 +177,10 @@ async function deployedPayloadGuard() {
     }
     const body = await res.json();
     if (body?.payload_sha256 !== hash && payloadMismatchIsReport()) {
-      /* THE BIG RELEASE (CLAUDE.md §3.3b): `next` stages the set whose edge deploys only at the release, so here the mismatch is
-         said, not failed; release/** and main still fail on it (tests/edge-payload-scope.mjs proves the scope). */
-      return { problems, note: `REPORTED on next, not a failure: the deployed hr-accrue reports payload ${String(body?.payload_sha256).slice(0, 16)}… `
-        + `and this tree packs to ${hash.slice(0, 16)}… (the edge deploys at the release; release/** and main fail on this)` };
+      /* `next` stages the set and release/** judges the code before tools/ship-release.local.mjs deploys its edge, so on those
+         two the mismatch is said, not failed; main still fails on it (tests/edge-payload-scope.mjs proves the scope). */
+      return { problems, note: `REPORTED on ${process.env.GITHUB_REF_NAME}, not a failure: the deployed hr-accrue reports payload ${String(body?.payload_sha256).slice(0, 16)}… `
+        + `and this tree packs to ${hash.slice(0, 16)}… (the edge deploys after the release run is green; main fails on this)` };
     }
     if (body?.payload_sha256 !== hash) {
       problems.push(

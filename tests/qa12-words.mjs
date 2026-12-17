@@ -118,7 +118,7 @@ const MUTANTS = [
   ['QV-DEATH Needs you drops the skills', 'src/shell/needs-you/death.js', 'deathXp(xp, anySkill(row.xpLost))', 'deathXp(xp, false)'],
   ['QV-DEATH the Blessing drops the skills', 'src/shell/death-popup.js', 'deathXp(row.saved.level, anySkill(row.saved))', 'deathXp(row.saved.level, false)'],
   ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('training.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
-  ['QV-CARRY two verbs', 'src/data/text/catacomb.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
+  ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
   ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'Boss room,", "call_only: 'Call him out, boss room,"],
   ['QV-SYSTEM a late line stands last', 'src/social/chat-store.js', 'while (at && list[at - 1].at > l.at) at--;', ''],

@@ -51,7 +51,6 @@ export const CATACOMB_TEXT = Object.freeze({
   off_wing: 'Pick a wing',
   off_pick: 'Pick a room',
   off_no_start: 'No start room available',
-  bad_room: 'Room not available',
 
   /* THE KEYS: each family's week (the server's family rows) and the Catacomb keys held, a press opens the chest on one. */
   keys_head: 'Keys',
@@ -83,19 +82,6 @@ export const CATACOMB_TEXT = Object.freeze({
   weight_light: 'Light',
   armor_found: '{slot}, {weight}',
 
-  /* THE HUNT BAR during a descent (display only: the live view's room and its clock, replaced by every server answer). */
-  bar_room: 'Room {room}',
-  bar_door: 'Room {room}, Keeper',
-
-  /* A FALL IN THE CATACOMBS (session-modes.js `catacomb`: no death loss): Keeper Dunn carries the hero up, it never "died". One verb on every screen. */
-  fell: '{name} was carried up',
-  end_carried: 'Carried up, no XP lost',
-  /* the same fall on its party's lines and panel (summary-model.js runFallWords) */
-  seat_carried: 'Carried up',
-  alert_carried: '{name}: carried up from the Catacombs · No XP lost',
-  /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
-  alert_home: 'Party came home · {member} carried up · No XP lost',
-  end_rooms: 'Rooms cleared: {rooms}',
   again_off: 'Start: Burning Tower → Catacombs',
   /* a descent's end card: its own door, the Tower window's Catacombs tab (src/shell/windows/hunt-summary.js) */
   descend_again: 'Descend again',

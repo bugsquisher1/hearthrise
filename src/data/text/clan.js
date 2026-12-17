@@ -68,9 +68,6 @@ export const CLAN_TEXT = Object.freeze({
   leave: 'Leave clan',
   leave_confirm: 'Leave for good',
   left: 'Left the clan',
-  /* the alerts (src/shell/social-watch.js, 1127-clan-nudge.sql) */
-  invite_alert: '{by} invited you to {name}',
-  removed_alert: 'Removed from {name} by {by}',
   loading: 'Loading the clan…',
   /* ── THE FRIEND LINK (GR-72), in the Friends window ── */
   link_head: 'Your friend link',
@@ -79,13 +76,6 @@ export const CLAN_TEXT = Object.freeze({
   link_copied: 'Link copied',
   link_wait: 'Getting your link…',
   link_none: 'No link available',
-  /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
-  strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
-  strip_none: 'No other party hunting {ground}',
-  /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */
-  strip_own: Object.freeze({ one: 'Your party is at {ground}', other: '{count} parties are at {ground}, yours included' }),
-  strip_party: '{name}, party of {size}',
-  strip_tag: '[{tag}] {name}, party of {size}',
   /* ── QUIET PRESENCE (MM-20), in the Friends window ── */
   quiet_label: 'Quiet presence',
   quiet_hint: 'Hide your heroes from public lists',

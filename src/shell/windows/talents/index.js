@@ -32,6 +32,7 @@ import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/talents.js';
 import { mapHtml, mapOf, paintMap, bindGestures, nodeAt, countryAt } from './map.js';
 import { cardHtml, patchCard } from './card.js';
 import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierIn, TIERS } from './camera.js';

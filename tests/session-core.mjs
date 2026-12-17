@@ -135,6 +135,8 @@
 //          still lasts is read at once; a stale one is still supabase-js's to refresh
 //   TOK-7  A THROWN ERROR IS NOT A REFUSAL (a lock that failed, say): the session stays and nobody hears 'expired';
 //          an auth error the server threw still ends it
+//   TOK-8  A LOGIN THE AUTH SERVER COULD NOT RENEW IS KEPT (audit 2026-12-17 client #1): an expired stored login and the network down
+//          at boot read as unreachable, not signed out (the boot shows Reconnecting); a login the auth server refused does not
 //   VIEW-1 the world view reads only the character's record and its own scratch
 //   LVL-0  outside src/core and its data no module takes a level curve from src/core/xp.js or reads level_xp
 //          (CURVE_USE, empty since lane/c-skills-from-server: an exception needs its why): the browser cannot work a
@@ -323,6 +325,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/tower-intents.js': { own: 1 },           // the Catacombs lane (its RE_READS list)
   'src/session/preset-read.js': { read: 1 },
   'src/session/honor-roll.js': { read: 1 },
+  /* 1325-mod-force-rename-heroes.sql: the free name of a hero on a moderator's placeholder, one askVia on the one rule */
+  'src/session/name-intents.js': { rule: 1 },
   'src/session/gm-intents.js': { account: 1 },
   'src/social/blocks.js': { account: 1 },
   'src/social/chat-store.js': { account: 2 },
@@ -332,10 +336,13 @@ const ASKVIA_SITES = Object.freeze({
      the one hero intent among them, founding a clan, re-reads the founding hero after every answer (clan-intents.js found). */
   'src/session/clan-intents.js': { account: 1 },
   'src/social/friend-link.js': { account: 1 },
+  /* 1326-player-reports.sql: a report is the account's ask (no hero changes) */
+  'src/social/player-report.js': { account: 1 },
 });
 /* [file, export, the RPC it sends, its arguments after (account, cs), or a function of the hero making them]: one row per distinct
    RPC of every `rule` site. */
 const ASKVIA_RULE_CALLS = Object.freeze([
+  ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
   ['src/session/boss-intents.js', 'callOut', 'hr_boss_call', ['rat_king', 1, 0]],
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
   ['src/session/carry-intents.js', 'carryIntoHunt', 'hr_hunt_restock', ['cooked_shrimp', 5]],
@@ -3108,6 +3115,30 @@ async function rules(M) {
     await refused.auth.refresh();
     await refused.auth.renewToken('A');
     return (refused.heard.join() === 'expired' && refused.auth.userId() === null) || 'an auth error the server threw did not end the session: ' + JSON.stringify(refused.heard);
+  });
+  await t('TOK-8', async () => {
+    /* supabase-js 2.103 over an expired stored login: the network down answers no session and a retryable error and keeps the login;
+       the auth server's refusal answers no session and forgets it (both measured on the vendored build, audit 2026-12-17 client #1) */
+    const rig = (answer) => {
+      const device = memStore();
+      device.set(CFG.SESSION_CONFIG.authKey, JSON.stringify(sess('A', T0 - 60e3)));
+      const client = { auth: { getSession: async () => answer(device), refreshSession: async () => ({ data: { session: null }, error: null }),
+        signOut: async () => {}, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } };
+      return AU.createAuth({ client, device, tab: memStore(), redirectTo: 'https://x/', now: () => T0 });
+    };
+    const down = rig(() => ({ data: { session: null }, error: Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 }) }));
+    await down.refresh();
+    if (down.userId() !== null || down.unreachable() !== true || down.hasStoredLogin() !== true)
+      return 'a kept login the auth server could not renew reads as signed out: ' + JSON.stringify([down.userId(), down.unreachable(), down.hasStoredLogin()]);
+    const thrown = rig(() => { throw new TypeError('Failed to fetch'); });
+    await thrown.refresh();
+    if (thrown.unreachable() !== true) return 'a fetch that threw over a kept login reads as signed out';
+    const refused = rig((device) => { device.remove(CFG.SESSION_CONFIG.authKey); return { data: { session: null }, error: Object.assign(new Error('Invalid Refresh Token'), { name: 'AuthApiError', status: 400 }) }; });
+    await refused.refresh();
+    if (refused.unreachable() !== false || refused.hasStoredLogin() !== false) return 'a login the auth server refused still reads as out of reach';
+    const fresh = rig(() => ({ data: { session: null }, error: null }));
+    await fresh.refresh();
+    return fresh.unreachable() === false || 'no session and no error read as out of reach';
   });
 
   /* ── THE LEVEL IS THE SERVER'S (lane/c-level-from-server) ─────────────────────────────────────────────────

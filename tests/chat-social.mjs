@@ -389,11 +389,12 @@ async function pureRules(M) {
       { trade: { trade: { when: () => true, run: () => ({}) } } });   // even a provider that says yes cannot list a hidden row
     const ids = (t) => M.menu.entriesFor(t, provs).map((e) => e.id).join(',');
     const other = ids({ kind: 'player', id: OTHER, name: 'Bramble', slot: 0 });
-    if (other !== 'inspect,message,friend-add,block') fail('MN-1 a player gets ' + other);
+    /* Report (1326-player-reports.sql) on another player's name, blocked or not; never on yourself */
+    if (other !== 'inspect,message,friend-add,block,report') fail('MN-1 a player gets ' + other);
     const me = ids({ kind: 'player', id: UID, name: 'Me', slot: 0 });
     if (me !== 'inspect') fail('MN-1 yourself gets ' + me);
     soc.blocks.apply([{ id: OTHER, name: 'Bramble' }]);
-    if (ids({ kind: 'player', id: OTHER, name: 'Bramble' }) !== 'inspect,unblock') fail('MN-1 a blocked player gets ' + ids({ kind: 'player', id: OTHER, name: 'Bramble' }));
+    if (ids({ kind: 'player', id: OTHER, name: 'Bramble' }) !== 'inspect,unblock,report') fail('MN-1 a blocked player gets ' + ids({ kind: 'player', id: OTHER, name: 'Bramble' }));
     const mon = ids({ kind: 'monster', id: Object.keys((await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href)).MONSTERS)[0] });
     if (mon !== 'look') fail('MN-1 a monster gets ' + mon);
     soc.destroy();
@@ -1699,7 +1700,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       });
       if (!scan) fails.push('CW-5 [' + tag + '] no world canvas');
       else {
-        if (scan.seen.Mira !== 'Inspect|Message|Add friend|Block') fails.push('CW-5 [' + tag + '] right-click on Mira gave ' + JSON.stringify(scan.seen));
+        if (scan.seen.Mira !== 'Inspect|Message|Add friend|Block|Report') fails.push('CW-5 [' + tag + '] right-click on Mira gave ' + JSON.stringify(scan.seen));
         const looks = Object.entries(scan.seen).filter(([, v]) => v === 'Look');
         if (!looks.length) fails.push('CW-5 [' + tag + '] no monster answered Look: ' + JSON.stringify(scan.seen));
         if (!scan.ground) fails.push('CW-5 [' + tag + '] every point opened a menu (the ground must open nothing)');
@@ -1760,7 +1761,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       else {
         await nameBox.click({ button: 'right' });
         const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? { items: Array.from(m.querySelectorAll('.hw-mi')).map((b) => b.textContent), top: m.parentElement === document.body } : null; });
-        if (!menu || menu.items.join('|') !== 'Inspect|Message|Add friend|Block' || !menu.top) fails.push('CW-4 [' + tag + '] the menu is ' + JSON.stringify(menu));
+        if (!menu || menu.items.join('|') !== 'Inspect|Message|Add friend|Block|Report' || !menu.top) fails.push('CW-4 [' + tag + '] the menu is ' + JSON.stringify(menu));
         if (shots) await page.screenshot({ path: join(shots, 'chat-menu-' + tag + '.png') });
         await page.evaluate(() => { window.__stage = 0; const st = document.querySelector('.world-stage'); if (st) st.addEventListener('click', () => { window.__stage++; }); });
         await page.click('.hw-menu.is-on .hw-mi >> text=Inspect');

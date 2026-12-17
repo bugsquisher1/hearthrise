@@ -701,6 +701,9 @@ function report(posture, rto, results, muts, x) {
   }
 }
 
+/* The launch wipe's rehearsal and its pre-wipe copy (tools/launch-wipe.local.mjs) take and load the same export. */
+export { liveSource, exportFrom, loadExport, restoreInto, kindRows };
+
 if (isMain(import.meta.url)) {
   main().catch((e) => {
     console.error(String(e.stack || e));

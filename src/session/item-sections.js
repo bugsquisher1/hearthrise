@@ -428,9 +428,13 @@ export function huntBlockOf(cs) {
 
 const RENAME_WHY = Object.freeze(['hunt_open', 'renamed_today']);
 
-/** `rename`: what changing this hero's name costs now and whether it may, or null (Rename stays off). */
+/** `rename`: what changing this hero's name costs now and whether it may, or null (Rename stays off). `moderated`: a Game Master took
+    the name back (1325-mod-force-rename-heroes.sql), so the next one is free (CharacterSession.nameHero), never the paid rename. */
 export function renameOf(cs) {
   const q = read(cs, 'rename');
+  if (isObj(q) && q.moderated === true && q.price === 0 && count(q.level) && q.available === true) {
+    return { price: 0, level: q.level, available: true, why: null, moderated: true };
+  }
   if (!isObj(q) || !count(q.price) || !count(q.level) || typeof q.available !== 'boolean') return null;
   return { price: q.price, level: q.level, available: q.available,
     why: q.available ? null : (RENAME_WHY.includes(q.why) ? q.why : 'unavailable') };

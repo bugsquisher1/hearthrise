@@ -58,7 +58,7 @@ import { CharacterSession } from './character-session.js';
 import { TownPresence } from './town-presence.js';
 import { ResiduePut } from './residue-put.js';
 import { TownHere } from './town-here.js';
-import { SCENE_MAPS } from '../data/world/maps/index.js';
+import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';

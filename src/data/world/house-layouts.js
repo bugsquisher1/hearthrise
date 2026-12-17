@@ -3,9 +3,11 @@
 //
 // HOUSE_TEMPLATES: which home map a property rung shows (the server's
 // `property:` rung, HearthriseProperty.serverPropertyTier). The last row whose
-// `fromTier` is at or below the rung wins; an unknown rung shows the first. The
-// cottage stands in for every rung until a farmstead or manor map is drawn —
-// adding one is a map file plus a row here.
+// `fromTier` is at or below the rung wins; an unknown rung shows the first.
+// Each rung past the cottage has its own home (lane/art-gen 2026-12-07, Tyler
+// "upgrade the visual of the house when people do upgrades"): the cottage grown
+// by ./home-stretch.js, bigger every rung, its layout the cottage's moved with
+// the stretch so every piece keeps its painted cell.
 //
 // ROOM_LAYOUTS[map].rooms[roomId]: the furniture each rung of a room adds
 // (`rungs[k]` is what rung k+1 adds; a room at rung r shows rungs 1..r). Rung 0
@@ -26,11 +28,17 @@
 // Display data only. Whole tiles, the map row's coordinates.
 // ════════════════════════════════════════════════════════════════════════
 
+import { HOME_STRETCH, homeTile } from './home-stretch.js';
+
 const p = (id, x, y) => Object.freeze({ id, x, y });
 const room = (rungs) => Object.freeze({ rungs: Object.freeze(rungs.map((r) => Object.freeze(r))) });
 
 export const HOUSE_TEMPLATES = Object.freeze([
   Object.freeze({ id: 'cottage', map: 'home_cottage', fromTier: 0 }),
+  Object.freeze({ id: 'homestead', map: 'home_homestead', fromTier: 1 }),
+  Object.freeze({ id: 'farmstead', map: 'home_farmstead', fromTier: 2 }),
+  Object.freeze({ id: 'manor', map: 'home_manor', fromTier: 3 }),
+  Object.freeze({ id: 'keep', map: 'home_keep', fromTier: 4 }),
 ]);
 
 export const TROPHY_MOUNT_SPRITES = Object.freeze({ 1: 'shield_wall', 2: 'banner', 3: 'swords_wall', 4: 'trophy_wolf' });
@@ -44,7 +52,7 @@ const BOUGHT_WINDOWS = Object.freeze({ chest: 'storage', dummy: 'training' });
 /** The shell window a room's piece or signpost opens. */
 export const roomWindowOf = (room) => (Object.hasOwn(ROOM_WINDOWS, room) ? ROOM_WINDOWS[room] : Object.hasOwn(BOUGHT_WINDOWS, room) ? BOUGHT_WINDOWS[room] : 'house');
 
-export const ROOM_LAYOUTS = Object.freeze({
+const COTTAGE_LAYOUTS = Object.freeze({
   home_cottage: Object.freeze({
     building: 'cottage',
     bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
@@ -52,12 +60,46 @@ export const ROOM_LAYOUTS = Object.freeze({
     rooms: Object.freeze({
       kitchen: room([[p('hearth', 7, 2)], [p('bucket', 9, 2)], [p('herbs_hanging', 9, 1)], [p('counter', 5, 2)], [p('basket', 6, 3)]]),
       library: room([[p('bookshelf', 11, 2)], [p('desk', 11, 4)], [p('chair_side', 10, 4)], [p('candelabra', 12, 3)], [p('bookshelf', 10, 2)]]),
-      trophy: room([[p('weapon_rack', 4, 2)], [p('armour_stand', 3, 6)], [p('display_case', 3, 7)], [p('dummy', 3, 8)], [p('swords_wall', 10, 1)]]),
+      trophy: room([[p('weapon_rack', 4, 2)], [p('armour_stand', 3, 6)], [p('display_case', 5, 6)], [p('dummy', 3, 8)], [p('swords_wall', 10, 1)]]),
       cellar: room([[p('barrels', 12, 8)], [p('apple_crate', 11, 8)], [p('flour_sack', 10, 8)], [p('sack_pile', 12, 7)], [p('sack_tall', 12, 6)]]),
-      garden: room([[p('flower_bed', 16, 6)], [p('flower_bed', 17, 6)], [p('hedge', 19, 6)], [p('barrel_planter', 20, 6)], [p('bush', 21, 6)]]),
-      forge: room([[p('forge', 16, 8)], [p('bellows', 17, 8)], [p('anvil', 18, 8)], [p('grindstone', 15, 8)], [p('barrel_stack', 19, 8)]]),
+      garden: room([[p('flower_bed', 17, 6)], [p('flower_bed', 18, 6)], [p('hedge', 19, 6)], [p('barrel_planter', 20, 6)], [p('bush', 21, 6)]]),
+      forge: room([[p('forge', 16, 8)], [p('bellows', 17, 8)], [p('anvil', 18, 8)], [p('grindstone', 20, 8)], [p('barrel_stack', 19, 8)]]),
       workshop: room([[p('workbench', 16, 10)], [p('crates', 17, 10)], [p('chopping_block', 18, 10)], [p('cabbage_crate', 19, 10)], [p('cart_wheel', 15, 10)]]),
       shrine: room([[p('altar', 17, 13)], [p('candelabra', 16, 13)], [p('candelabra', 18, 13)], [p('candle', 17, 12)], [p('statue', 19, 13)]]),
     }),
   }),
 });
+
+/* A bigger home's layout is the cottage's, every piece and mount moved with the stretch (./home-stretch.js homeTile). */
+const moved = (spec, q) => { const [x, y] = spec.tile(q.x, q.y); return p(q.id, x, y); };
+function stretchedLayout(spec, c) {
+  return Object.freeze({
+    building: spec.building || c.building,
+    bought: Object.freeze({ deed: moved(spec, c.bought.deed), chests: Object.freeze(c.bought.chests.map((q) => moved(spec, q))), dummy: moved(spec, c.bought.dummy) }),
+    trophyMounts: Object.freeze(c.trophyMounts.map(([x, y]) => Object.freeze(spec.tile(x, y)))),
+    rooms: Object.freeze(Object.fromEntries(Object.entries(c.rooms).map(([id, r]) => [id, room(r.rungs.map((rung) => rung.map((q) => moved(spec, q))))]))),
+  });
+}
+
+/* ...but the grindstone keeps beside the barrels: the yard grows between their two columns. */
+const stretchedTile = (spec, x, y) => { if (x !== 20 || y !== 8) return homeTile(spec, x, y); const [bx, by] = homeTile(spec, 19, 8); return [bx + 1, by]; };
+
+/* A PAINTED HOME (the Manor, the Keep: their own grounds) moves the cottage's layout by its own rule: the indoor rooms keep their tiles in
+   the home's first wing (laid out the cottage's size from the same corner), the yard's rooms move by the home's yard offset.
+   The Manor's yard is a garden of gravel walks, so its pieces take cells of their own: the Garden's in the garden's beds, the Forge and
+   the Workshop on the south lawn between the two door paths, the Shrine on the lawn before the rose arch. */
+const MANOR_YARD = Object.freeze({
+  '14,8': [27, 10], '21,7': [34, 13],
+  '17,6': [29, 8], '18,6': [30, 8], '19,6': [34, 8], '20,6': [31, 8], '21,6': [36, 8],
+  '16,8': [11, 18], '17,8': [12, 18], '18,8': [13, 18], '19,8': [14, 18], '20,8': [15, 18],
+  '15,10': [10, 20], '16,10': [11, 20], '17,10': [12, 20], '18,10': [13, 20], '19,10': [14, 20],
+  '16,13': [29, 15], '17,13': [30, 15], '18,13': [31, 15], '17,12': [30, 14], '19,13': [28, 15],
+});
+const PAINTED_TILES = Object.freeze({
+  home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y + 2] : MANOR_YARD[x + ',' + y]) },
+  home_keep: { building: 'keep_wing', tile: (x, y) => (x < 14 ? [x + 2, y + 4] : [x + 17, y + 4]) },
+});
+
+export const ROOM_LAYOUTS = Object.freeze(Object.assign({}, COTTAGE_LAYOUTS,
+  Object.fromEntries(HOME_STRETCH.map((spec) => ['home_' + spec.tier, stretchedLayout({ tile: (x, y) => stretchedTile(spec, x, y) }, COTTAGE_LAYOUTS.home_cottage)])),
+  Object.fromEntries(Object.entries(PAINTED_TILES).map(([map, spec]) => [map, stretchedLayout(spec, COTTAGE_LAYOUTS.home_cottage)]))));

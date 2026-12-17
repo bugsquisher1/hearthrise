@@ -26,6 +26,7 @@ import { text, prop, attr } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/talents.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 /** A spend problem's words, as the press's refusal says them (the Talents verb's own line first: a town pick's not_offered is not the shop's) */

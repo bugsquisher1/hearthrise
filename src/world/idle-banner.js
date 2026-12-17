@@ -8,16 +8,12 @@
 //     isn't in the World yet. The Mill Cellar is." while the yard stood in the town): the yard is in the World, so the line says
 //     where the hero trains and its button opens the Training window.
 // ════════════════════════════════════════════════════════════════════════
-import { WORLD_MAPS } from '../data/world/maps/index.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { trainingOf } from '../data/training.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { t } from '../render/player-text.js';
-import { huntOfMap } from './hunt-maps.js';
+import { openHunt } from './hunt-door.js';
 import { escapeHtml } from '../utils/dom.js';
-
-/** The hunt the World can show today — the first hunt map's — named from the data. */
-export const OPEN_HUNT = huntOfMap(WORLD_MAPS.find((m) => m.kind === 'hunt'));
 
 /* The line's gap above the HUD along the stage's foot. */
 const BANNER_GAP = 8;
@@ -46,7 +42,8 @@ const esc = escapeHtml;
  * @returns {string|null}
  */
 export function unmappedBanner(G, sc, monsterName) {
-  if (!G.activeMonster || sc.kind === 'hunt' || !OPEN_HUNT) return null;
+  const open = openHunt();   // the hunt the World can show: the first hunt map's
+  if (!G.activeMonster || sc.kind === 'hunt' || !open) return null;
   const train = G._huntId ? trainingOf(G._huntId) : null;
   if (train) {
     const o = { skill: (SKILLS_DEF[train.skill] && SKILLS_DEF[train.skill].name) || train.skill };
@@ -57,6 +54,6 @@ export function unmappedBanner(G, sc, monsterName) {
   }
   const hunt = G._huntId && HUNT_INDEX[G._huntId];
   const where = hunt ? hunt.name : 'Your fight with the ' + monsterName(G.activeMonster);
-  return '<p class="world-idle-line"><b>' + esc(where) + '</b> isn’t in the World yet. The ' + esc(OPEN_HUNT.name) + ' is.</p>'
-    + '<button type="button" class="world-idle-go" data-world-go="hunt">' + esc('Hunt in the ' + OPEN_HUNT.name) + '</button>';
+  return '<p class="world-idle-line"><b>' + esc(where) + '</b> isn’t in the World yet. The ' + esc(open.name) + ' is.</p>'
+    + '<button type="button" class="world-idle-go" data-world-go="hunt">' + esc('Hunt in the ' + open.name) + '</button>';
 }

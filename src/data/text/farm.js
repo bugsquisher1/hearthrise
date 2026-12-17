@@ -32,7 +32,6 @@ export const FARM_TEXT = Object.freeze({
   /* the land is the account's: a crop any hero planted is any hero's to harvest, into that hero's bag (tests/shared-farm.mjs F2; QA pass 14) */
   shared: 'Shared land: any hero can harvest any plot · One Farming Level for all heroes',
   plots_aria: 'Plots',
-  loading: 'Loading the farm…',
   open_shop: 'Open Shop',
   tier_head: 'Plot tier',
   purse: 'Gold: {gold}',

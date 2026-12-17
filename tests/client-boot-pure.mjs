@@ -39,6 +39,7 @@
 //   B-20 THE LEGAL PAGES: the reader draws only what its rules allow (every character escaped, https and mailto links, the
 //        owner's comments gone); the server link reads only the listed pages, with no request for any other path
 // ════════════════════════════════════════════════════════════════════════
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { withServerLevel } from './_server-level.mjs';
@@ -300,12 +301,22 @@ async function pure(base) {
     if (failed !== 'unanswered') fails.push('B-7 a failed check reads as ' + JSON.stringify(failed) + ' (a failed read is not a no)');
     if (yes !== 'in') fails.push('B-7 once admitted, Check again reads ' + JSON.stringify(yes));
   }
+
+  { // B-7d the beta's doors: the hour either side names itself, the rest of time is the plain notice, and the front page holds the same instant
+    const { DOORS_OPEN_AT, doorsAt } = await import(pathToFileURL(join(base, 'src/data/beta-doors.js')).href);
+    const at = Date.parse(DOORS_OPEN_AT), H = 3600e3;
+    const got = [at - H - 1, at - 1, at, at + H - 1, at + H].map(doorsAt).join();
+    if (got !== ',soon,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
+    if (!(await readFile(join(ROOT, 'index.html'), 'utf8')).includes('data-until="' + DOORS_OPEN_AT + '" hidden')) fails.push('B-7d the front page\'s day is not the doors\' instant, or its line is not hidden in the markup');
+  }
   return fails;
 }
 
 /* The mutants of tests/client-boot.mjs planted in modules a page only hosts, moved here (lane/c-rules-in-node 2026-11-20); the four
    on the hero-slot offer left with the offer (FB-5, 2026-11-21), two on the line that replaced it took their place. */
 const MUTANTS = [
+  ['the doors stay "soon" past the hour (B-7d)', 'src/data/beta-doors.js', "return now < AT ? 'soon' : 'late';", "return 'soon';"],
+  ['the doors open on another day than the front page says (B-7d)', 'src/data/beta-doors.js', "DOORS_OPEN_AT = '2026-12-19T18:00:00Z'", "DOORS_OPEN_AT = '2026-12-20T18:00:00Z'"],
   ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });", "  return t('slots.play_up_to', { most });"],
   ['the line counts a made hero as one to make (B-11)', 'src/app/slot-offer.js', '.filter((r) => r && !r.exists).length', '.length'],
   /* one hero first (Tyler RD-Q6 a): no empty slot beside a hero the press fills, the first one alone before any */

@@ -31,6 +31,7 @@
 //   P6 packed supplies .. M30 (a hunt's bag is unreachable from list and Storage)
 //   P7 per-account caps . M18 (open + new-a-day across heroes) and M14 (gold a day)
 //   #3 lock order ....... M27 (source order on every body; the §9 copy refuses too)
+//   S-120 the ceiling ... M23b (no unit lists over what one account may spend, receive or trade in a day: it could never sell)
 //
 // ── WHAT THIS FILE DOES NOT PROVE ───────────────────────────────────────
 //   TRUE CONCURRENCY: PGlite is one backend. The locks are taken and contended by
@@ -43,7 +44,7 @@
 // A mutant the migration's own §9 refuses to install counts as CAUGHT (a broken
 // market that cannot be installed is the strongest outcome); every other mutant must
 // be caught by a leg here. A mutation nothing catches is SLIPPED and exits 1.
-// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql
+// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1284-market-ceiling-day-cap.sql
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';
@@ -56,6 +57,7 @@ import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
 const MIG = '2027-01-12-market-account.sql';
 const ELIGIBLE = '2027-02-13-market-eligibility.sql';
+const CEILING = '1284-market-ceiling-day-cap.sql';
 
 /* ── THE MUTATION CATALOGUE ─────────────────────────────────────────────────
    Each plants a real defect in the migration's text. `pairs` when a rule is stated
@@ -211,6 +213,14 @@ const MUTATIONS = {
     why: 'threat model #3: the buy takes the seller\'s hero lock again (a buy can wait on a seller\'s hunt settle)',
     pairs: [['  select * into v_row from public.market_listings where id = p_listing_id for update;\n  if v_row.id is null then',
       '  select * into v_row from public.market_listings where id = p_listing_id for update;\n  perform public.hr_hunt_lock(v_row.user_id, v_row.slot);\n  if v_row.id is null then']],
+  },
+  ceiling_past_day_cap: {
+    file: CEILING,
+    why: 'S-120: the ceiling forgets the day\'s caps, so a unit nobody may buy in a day lists and burns its fee (the file\'s own check disarmed, so M23b judges)',
+    pairs: [
+      ['         least(1000000000::bigint, c.max_spend_per_day, c.max_proceeds_per_day, c.max_gross,\n', '         least(1000000000::bigint,\n'],
+      ['do $chk$\ndeclare\n  v_cols text;', 'create or replace function pg_temp.hr_ceiling_check_off() returns void language plpgsql as $chk$\ndeclare\n  v_cols text;'],
+    ],
   },
   expire_no_arbiter: {
     why: 'the sweep reads then deletes instead of letting the DELETE arbitrate: an expiry racing a cancel returns twice',
@@ -380,8 +390,9 @@ async function run(mutate) {
        HR_GRANT_HYGIENE_CHAIN) over a later link's, and its own self-check then reads every later engine grant as
        outside the allowlist (link 22, 2027-02-10-settle-reads.sql's hr_accrue_read: the raise this leg first hit).
        A mutated replay already stops at this file (LAST_PATCHED); the plain one boots a second database up to it, so
-       every later leg still runs on the true chain end. tests/buff-queue.mjs [14b]/[14c] made the same move. */
-    const own = (mutate || has('no-selfcheck')) ? db : (await bootReplay({ upTo: MIG })).db;
+       every later leg still runs on the true chain end. tests/buff-queue.mjs [14b]/[14c] made the same move. So does a mutant of a
+       LATER file: its replay runs past this one, and a red here would pass for a catch its own leg never made. */
+    const own = (mutate ? !MUTATIONS[mutate].file : has('no-selfcheck')) ? db : (await bootReplay({ upTo: MIG })).db;
     const q = async (sql, p) => (await own.query(sql, p)).rows;
     /* A body a LATER file restates (2027-01-21-market-same-network.sql: the two reads that look at
        market_sales) is that file's to keep byte-identical (tests/market-edge.mjs E10); re-applying this
@@ -1140,6 +1151,37 @@ async function run(mutate) {
       const b = await buy({ user: C, listing: l.listed.listing_id, qty: 1, max: ASK });
       ok(b && b.error === 'market_proceeds_daily_cap', `M14: the seller account (hero 0's listing, hero 1's sale) was paid past its cap: ${brief(b)}`);
     } finally { await cfg('max_proceeds_per_day = 2000000'); }
+  });
+
+  // ══ M23b · THE CEILING HOLDS TO THE DAY'S CAPS (S-120): what no account may buy in a day never lists, the cap itself sells ══
+  /* LAST, as M14 is: it spends the buyer's whole day. */
+  /* A mutant of an older file replays only up to that file, before this rule exists. */
+  if (!mutate || MUTATIONS[mutate].file === CEILING) await leg(async () => {
+    await stock();
+    const c = await one('select max_spend_per_day::text s, max_proceeds_per_day::text p, max_gross::text g, ceiling_mult::text m from public.hr_market_config');
+    const CAP = [c.s, c.p, c.g].map(BigInt).reduce((x, y) => (x < y ? x : y));
+    const dear = await one(`select item_id, book::text b from public.hr_market_items
+                             where listable and floor_each <= $1::bigint and book * $2::bigint > $1::bigint order by book desc, item_id limit 1`, [String(CAP), c.m]);
+    ok(dear, 'M23b: harness found no good whose book value reaches past the day caps');
+    await q('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 2) on conflict (user_id, item_id) do update set qty = 2', [A, dear.item_id]);
+    await q('update public.account_wallet set gold = $2, version = version + 1 where user_id = $1', [B, String(CAP)]);
+    const s0 = await snap(dear.item_id);
+    const over = await list({ user: A, source: 'storage', version: null, item: dear.item_id, qty: 1, ask: CAP + 1n });
+    ok(over && over.error === 'price_above_cap' && BigInt(over.detail.ceiling) === CAP, `M23b: ${dear.item_id} asked one gold over what an account may spend in a day answered ${brief(over)}`);
+    const s1 = await snap(dear.item_id);
+    ok(s1.purse[A] === s0.purse[A] && s1.store[A] === s0.store[A] && s1.escrow === s0.escrow, 'M23b: the refused list moved gold or goods');
+    const page = await itemPage(B, dear.item_id);
+    ok(page && page.ok === true && BigInt(page.item.ceiling) === CAP, `M23b: the item page names ${page && page.item && page.item.ceiling} as the highest price, the day's cap is ${CAP}`);
+    /* B has spent today already: the cap is what an account may spend in a whole day, so a fresh day's account buys it */
+    await cfg(`max_spend_per_day = ${CAP + BigInt((await one(`select coalesce(sum(-gold), 0)::text s from public.player_ledger where user_id = $1 and gold <> 0
+        and at >= public.hr_utc_day_start(now()) and kind = 'trade' and intent like 'market\\_buy:%'`, [B])).s)}, max_proceeds_per_day = ${CAP * 4n}`);
+    try {
+      const at = await list({ user: A, source: 'storage', version: null, item: dear.item_id, qty: 1, ask: CAP });
+      ok(at && at.ok === true, `M23b: the cap itself was refused ${brief(at)}`);
+      const sold = await buy({ user: B, listing: at.listed.listing_id, qty: 1, max: CAP });
+      ok(sold && sold.ok === true && BigInt(sold.bought.gold_gross) === CAP, `M23b: a unit at the day's cap does not sell: ${brief(sold)}`);
+      conserved(s0, await snap(dear.item_id), 'M23b');
+    } finally { await cfg(`max_spend_per_day = ${c.s}, max_proceeds_per_day = ${c.p}`); }
   });
 
   await db.close?.();

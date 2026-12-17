@@ -23,13 +23,13 @@ const NAMES = { homestead: 'Your Home', farmstead: 'Your Farmstead' };
 /* EXTRA per rung, in the stretched home's tiles [id, x, y]: each rung keeps the last rung's extras that still fit and adds its own. */
 export const EXTRA = Object.freeze({
   homestead: [
-    ['hm_stone_well', 27, 3], ...[24, 25, 26, 28, 29].map((x) => ['hm_picket_fence', x, 7]), ['hm_yard_gate', 27, 7], ['hm_rain_barrel', 18, 6], ['hm_herb_beds', 22, 4],
-    ['bookshelf', 8, 2], ['candelabra', 14, 7], ['barrel_planter', 22, 6], ['pine', 0, 3], ['pine', 1, 9], ['pine', 24, 6],
+    ['hm_stone_well', 27, 5], ...[24, 25, 26, 28, 29].map((x) => ['hm_picket_fence', x, 9]), ['hm_yard_gate', 27, 9], ['hm_rain_barrel', 18, 8], ['hm_herb_beds', 23, 5],
+    ['bookshelf', 8, 4], ['candelabra', 14, 9], ['barrel_planter', 22, 8], ['pine', 0, 5], ['pine', 1, 11], ['pine', 24, 8],
   ],
   farmstead: [
-    ['hm_chicken_coop', 32, 3], ['hm_hay_wagon', 34, 6], ['hm_woodshed', 34, 2], ['hm_scarecrow_garden', 27, 3], ['hm_milk_stand', 31, 6], ['hm_water_pump', 25, 6], ['hm_stone_well', 30, 4],
-    ['bookshelf', 9, 2], ['bookshelf', 11, 2], ['candelabra', 12, 8], ['rug', 9, 6], ['hay_bale', 30, 8], ['barrel_planter', 27, 8],
-    ['pine', 0, 3], ['pine', 1, 9], ['oak', 2, 14], ['pine', 28, 6],
+    ['hm_chicken_coop', 32, 5], ['hm_hay_wagon', 34, 8], ['hm_woodshed', 34, 4], ['hm_scarecrow_garden', 27, 5], ['hm_milk_stand', 31, 8], ['hm_water_pump', 25, 9], ['hm_stone_well', 30, 6],
+    ['bookshelf', 9, 4], ['bookshelf', 11, 4], ['candelabra', 12, 10], ['rug', 9, 8], ['hay_bale', 30, 10], ['barrel_planter', 27, 10],
+    ['pine', 0, 5], ['pine', 1, 11], ['oak', 2, 16], ['pine', 28, 8],
   ],
 });
 

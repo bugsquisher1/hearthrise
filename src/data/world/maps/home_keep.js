@@ -42,6 +42,7 @@ export default Object.freeze({
     '..............................................',
     '::::::::::::::::::::::::::::::::::::::::::::::',
     '::::::::::::::::::::::::::::::::::::::::::::::',
+    '::::::::::::::::::::::::::::::::::::::::::::::',
   ]),
   faces: Object.freeze([]),
   objects: Object.freeze([
@@ -70,5 +71,5 @@ export default Object.freeze({
   stations: Object.freeze({ idle: [9, 8] }),
   exits: Object.freeze([{ x: 45, y: 26, to: 'town_common' }]),
   start: Object.freeze([8, 11]),
-  maskHash: 'bceedcb5',
+  maskHash: 'eedda330',
 });

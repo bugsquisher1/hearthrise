@@ -19,7 +19,7 @@ export function wordTyped(typed) { return String(typed || '').trim().toUpperCase
 
 /* The server's refusals each screen names; any other is `other`. */
 const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account']);
-const KEEP_CODES = new Set(['account_gone', 'rate_limited']);
+const KEEP_CODES = new Set(['account_gone', 'rate_limited', 'purge_started']);
 const EXPORT_CODES = new Set(['export_limit', 'rate_limited']);
 
 const bodyOf = (ans) => (ans && ans.body && typeof ans.body === 'object' ? ans.body : {});

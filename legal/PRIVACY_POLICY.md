@@ -142,7 +142,7 @@ Depending on where you live, you may have the right to:
 
 **Getting a copy of your data.** In Settings, under Account, press **Download my data**. You get a file of what the game keeps about your account and heroes. Other players' private information stays out of it, such as whispers they sent you and anything said about you in a report, and so do our internal security checks. Very long histories are cut to their most recent entries, and the file says which ones were cut. You can download it up to 3 times a day.
 
-**Deleting your account.** In Settings, under Account, press **Delete account**, type DELETE and enter your password. Your account stops playing at once: your heroes leave their hunts and parties, and your Market listings come back to you. Nobody else loses anything: a party you were in carries on, and a clan you led passes to its next member. You then have 7 days to change your mind. Sign in and press **Keep my account**, and everything is as you left it. After 7 days the account is deleted for good. That removes your sign-in, email address, heroes, items, gold, unspent Crowns, house, farm, friends, whispers, the chat lines you wrote and your settings. Unspent Crowns are not refunded.
+**Deleting your account.** In Settings, under Account, press **Delete account**, type DELETE and enter your password. Your account stops playing at once: your heroes leave their hunts and parties, and your Market listings come back to you. Nobody else loses anything: a party you were in carries on, and a clan you led passes to its next member. You then have 7 days to change your mind. Sign in and press **Keep my account**, and everything is as you left it. After 7 days the account is deleted for good. Once its 7 days have passed and its deletion has begun, it can no longer be kept. That removes your sign-in, email address, heroes, items, gold, unspent Crowns, house, farm, friends, whispers, the chat lines you wrote and your settings. Unspent Crowns are not refunded.
 
 Some records stay, with your name, email and account ID taken off and replaced by a random number that leads back to no one:
 
@@ -155,7 +155,7 @@ Some records stay, with your name, email and account ID taken off and replaced b
 * **Sign-up attempts**, until they are deleted at 90 days.
 * **Problem reports** you sent stay, no longer linked to your account.
 
-**If your account was banned,** you can still delete it, but a salted hash of your email address is kept so that the same email address is banned again if it signs up. The hash is not the address and cannot be turned back into it.
+**If your account was banned,** you can still delete it, but a salted hash of your email address is kept so that the same email address is banned again if it signs up. If you changed your email address during the 7 days, both addresses are kept this way. Nothing is kept if you keep the account or the ban is lifted before it is deleted. The hash is not the address and cannot be turned back into it.
 
 If you ask, we will also delete the session recordings we can find under your account ID.
 

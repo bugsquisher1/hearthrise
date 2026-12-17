@@ -23,6 +23,7 @@
 //   APC-6  Keep my account asks hr_account_keep ONCE and the game comes back
 //   APC-7  nothing on the page threw
 //   APC-8  on the phone sheet (922x423) Delete my account can be reached
+//   APC-9  past its 7 days, with the purge begun, Keep is refused purge_started: the card says so in plain words and offers no Keep
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
@@ -79,6 +80,10 @@ async function openGame(browser, port, viewport, io, fails) {
   await pg.fill('input[name=email]', 'qa@example.test');
   await pg.fill('input[name=password]', 'not-a-real-password');
   await pg.click('.auth-submit');
+  if (io.leaving) {   /* an account already set to be deleted signs in to the way back */
+    if (!(await wait(pg, () => document.querySelector('[data-account-leaving]')))) { fails.push('APC-9 a leaving account\'s sign-in did not land on the way back'); return null; }
+    return { ctx, pg };
+  }
   if (!(await wait(pg, () => document.querySelector('[data-app="play"][data-slot="0"]')))) { fails.push('APC-1 sign-in did not reach the characters screen'); return null; }
   await pg.click('[data-app="play"][data-slot="0"]');
   if (!(await wait(pg, () => document.querySelector('.hs-launchers .hs-launch')))) { fails.push('APC-1 the launcher row did not come up'); return null; }
@@ -133,6 +138,26 @@ async function phoneChecks(browser, port, fails) {
   }
   if (io.asked.length) fails.push('APC-8 the phone pass asked the server ' + io.asked.map((a) => a.name).join() + ' without a press');
   if (io.errors.length) fails.push('APC-7 page errors (phone): ' + io.errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
+/* APC-9: the purge has begun. One press, the server's purge_started, then the words and no Keep. */
+async function startedChecks(browser, port, fails) {
+  const io = { answers: { hr_account_delete_request: [], hr_account_keep: [{ status: 200, body: { ok: false, error: 'purge_started' } }], hr_account_export: [] },
+    asked: [], errors: [], leaving: true };
+  const g = await openGame(browser, port, { width: 1280, height: 720 }, io, fails);
+  if (!g) return;
+  const { ctx, pg } = g;
+  await pg.click('[data-leaving="keep"]');
+  if (!(await wait(pg, () => /deletion has begun/.test(document.querySelector('[data-account-leaving] .auth-message').textContent)))) {
+    fails.push('APC-9 a Keep refused purge_started reads: "' + await pg.evaluate(() => document.querySelector('[data-account-leaving] .auth-message').textContent) + '"');
+  }
+  if (await pg.locator('[data-leaving="keep"]').isVisible()) fails.push('APC-9 Keep is still offered after the deletion has begun');
+  if (await pg.locator('[data-leaving="back"]').isVisible()) fails.push('APC-9 the card still says the account can be kept');
+  const keeps = io.asked.filter((a) => a.name === 'hr_account_keep');
+  if (keeps.length !== 1) fails.push('APC-9 hr_account_keep asked ' + keeps.length + ' time(s), want once');
+  await shot(pg, 'leaving-started-desktop');
+  if (io.errors.length) fails.push('APC-7 page errors (started): ' + io.errors.slice(0, 2).join(' | '));
   await ctx.close();
 }
 
@@ -235,6 +260,7 @@ async function checks(overrides) {
     await ctx.close();
 
     await phoneChecks(browser, port, fails);
+    await startedChecks(browser, port, fails);
   } finally {
     await browser.close();
     server.close();
@@ -252,6 +278,8 @@ const MUTANTS = [
   ['the leaving answer is not a closed door', 'src/session/server.js', '|| body.code === LEAVING_CODE);', ');'],
   ['the way back is the closed notice', 'src/app/boot.js', 'if (a.server.leaving() !== null && G)', 'if (false)'],
   ['Keep does not reload', 'src/app/account-leaving.js', '    if (r.ok) { o.win.location.reload(); return; }', '    if (r.ok) return;'],
+  ['a started deletion reads as try again', 'src/session/account-privacy.js', "const KEEP_CODES = new Set(['account_gone', 'rate_limited', 'purge_started']);", "const KEEP_CODES = new Set(['account_gone', 'rate_limited']);"],
+  ['a started deletion still offers Keep', 'src/app/account-leaving.js', "      for (const el of card.querySelectorAll('[data-leaving]')) el.hidden = true;\n", ''],
   ['the phone sheet cuts off the form', 'src/styles/windows.css', '.ac { display: flex; flex-direction: column; gap: 14px; }', '.ac { display: flex; flex-direction: column; gap: 14px; max-height: 200px; overflow: hidden; }'],
 ];
 

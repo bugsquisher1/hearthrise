@@ -121,7 +121,13 @@ const MANOR_WORKS = Object.freeze({
 });
 const KEEP_WORKS = Object.freeze({
   lamp_row: [[21, 17], [23, 17]], woodpile: [[2, 8]], hall_well: [[12, 19]], hen_coop: [[38, 19]], banner_poles: [[9, 17], [11, 17]],
-  notice_board: [[25, 18]], scarecrow: [[42, 10]], archery_butt: [[41, 15]], gate_braziers: [[19, 19], [25, 19]], bread_oven: [[5, 20]],
+  notice_board: [[14, 18]], scarecrow: [[42, 10]], archery_butt: [[41, 15]], gate_braziers: [[19, 19], [25, 19]], bread_oven: [[5, 20]],
+});
+/* ...and a grown home's own cells for the works the stretch would put by its own scenery: the Homestead's coop off its stone well, the
+   Farmstead's well out from behind the oak and its coop, scarecrow and butt in the open field, clear of the farm's own coop and scarecrow */
+const STRETCH_WORKS = Object.freeze({
+  homestead: Object.freeze({ hen_coop: [[24, 2]] }),
+  farmstead: Object.freeze({ hall_well: [[1, 9]], hen_coop: [[26, 11]], scarecrow: [[32, 11]], archery_butt: [[35, 11]] }),
 });
 const PAINTED_TILES = Object.freeze({
   home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y + 2] : MANOR_YARD[x + ',' + y]), works: MANOR_WORKS },
@@ -129,5 +135,5 @@ const PAINTED_TILES = Object.freeze({
 });
 
 export const ROOM_LAYOUTS = Object.freeze(Object.assign({}, COTTAGE_LAYOUTS,
-  Object.fromEntries(HOME_STRETCH.map((spec) => ['home_' + spec.tier, stretchedLayout({ tile: (x, y) => stretchedTile(spec, x, y) }, COTTAGE_LAYOUTS.home_cottage)])),
+  Object.fromEntries(HOME_STRETCH.map((spec) => ['home_' + spec.tier, stretchedLayout({ tile: (x, y) => stretchedTile(spec, x, y), works: STRETCH_WORKS[spec.tier] }, COTTAGE_LAYOUTS.home_cottage)])),
   Object.fromEntries(Object.entries(PAINTED_TILES).map(([map, spec]) => [map, stretchedLayout(spec, COTTAGE_LAYOUTS.home_cottage)]))));

@@ -586,8 +586,8 @@
 .credits h2:first-child { margin-top: 0; }
 .credits p { margin: 0 0 .6em; }
 .credits a { color: var(--gold-2); }
-.credits-list { margin: 0 0 .6em; padding: 0; list-style: none; }
-.credits-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 3px 0; }
+.credits ul.credits-list { margin: 0 0 .6em; padding: 0; list-style: none; }   /* over .auth-doc-body ul in the sign-in reader */
+.credits-list li { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 3px 0; }
 .credits-name { font-weight: 700; color: var(--ink); }
 .credits-note { font-size: var(--t-micro); color: var(--ink-2); }
 .hs-win .credits { padding: 4px 2px; }

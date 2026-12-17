@@ -79,6 +79,8 @@ import { engineInputsFromEnvelope } from './envelope.js';
    cheap "is a hunt open?" read the accrue path makes so the old combat pricing
    never runs for a hunter. */
 import { runHuntVerb, settleHunt, HUNT_OPEN_SQL } from './hunt-settle.js';
+import { dbRetryCode } from './edge-faults.js';
+import { unexpectedLine } from './edge-log.js';
 import { verifyJwt, bearerOf } from './jwt.js';
 import { parseIntent, readBodyBytes, bodyJson, MAX_INTENT_BYTES } from './request.js';
 import { frameSelfMarker } from './frame-self.js';
@@ -315,6 +317,8 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
       if (msg.startsWith('config:')) return json({ ok: false, error: 'engine_unconfigured' }, 503);
       /* Never the exception text: it is the only thing on this path that could
          carry a fragment of a connection string into a response body. */
+      /* ONE LOG LINE, scrubbed (./edge-log.js unexpectedLine; engine audit finding 8): the failure leaves a trace. */
+      console.error(unexpectedLine('tick', 'tick', e));
       return json({ ok: false, error: 'tick_failed' }, 500);
     }
   }
@@ -1279,6 +1283,13 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     // misconfigured engine that answers "server_error" is an outage nobody can
     // diagnose. Never echo the connection string.
     if (msg.startsWith('config:')) return json({ ok: false, error: 'engine_unconfigured' }, 503);
+    /* ONE LOG LINE, scrubbed (./edge-log.js unexpectedLine; engine audit finding 8): the verb, the error's name and code,
+       a trimmed message. Never the user, never the exception text in the answer. */
+    console.error(unexpectedLine('player', intent.verb, e));
+    /* A TRANSIENT DATABASE ERROR (a statement, lock or idle timeout, 1277-engine-login-timeouts.sql, or a lost connection)
+       rolled its statement back whole: nothing landed. 503 with no `code`, so the client reads it as lost and asks again
+       with the same key (src/session/server.js lostAnswer): a clean retry, and told apart from a bug's 500. */
+    if (dbRetryCode(e)) return json({ ok: false, error: 'db_busy' }, 503);
     return json({ ok: false, error: 'server_error' }, 500);
   }
 }));

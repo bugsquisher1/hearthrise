@@ -766,6 +766,8 @@
     "node tools/mutant-gate.mjs node tools/new-migration.mjs --selftest": "db-replay-14",
     "node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest": "db-replay-14",
     "node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest": "db-replay-14",
+    "node tests/engine-db-bounds.mjs": "db-replay-14",
+    "node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate": "db-replay-14",
     "node tests/hunt-engine-fault.mjs": "db-replay-14",
     "node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate": "db-replay-14",
     "node tests/keep-going.mjs": "db-replay-14",

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/hunt-recovery, systems-engineer, 2026-12-17). hr_engine_login (the edge's login role) gets statement_timeout 15s, lock_timeout 5s and idle_in_transaction_session_timeout 15s: above the worst settle (about 1.6 s), below the 30 s settle lease. A no-op where the role is absent (a repo rebuild). Takes effect on each NEW pooled backend. ORDER: the sequence in its name."
+}

@@ -7,10 +7,10 @@
 -- STATUS: supabase/migration-notes/1337-bellstone-ground-pay.generated.sql.json (STAGED until the Coordinator applies it).
 -- WHAT (lane/qa12-advice, designer, 2026-12-03; docs/design/redesign/12-targets.md 22.5, RC-1 to RC-4): the Hunts window's Level XP and gold an hour, and
 -- the number every recommendation picks by, for THIS company: its heroes, its lowest Level, the bar it plays, and the step the server would open its hunt at.
---   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (12 grounds x 7 shapes), flat: the floor Level, the floor step, then eight
+--   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (14 grounds x 7 shapes), flat: the floor Level, the floor step, then eight
 --                                                      numbers a measured Level; <shape> own: seven a Level, what a recorded player's bar adds
 --   hr_ground_pay(hunt, size, role, level, open, own)  internal, the twin of payPm and of estimate's pay: { xp, gold, net, sure, pay } permille of a reference hour, or
---                                                      null where nobody measured. Pinned at 425 values (§3)
+--                                                      null where nobody measured. Pinned at 497 values (§3)
 --   SECTION `gold_estimate` (hr_gold_estimate_view, RESTATED from 1060): { level, grounds: { <hunt>: { open, pay, xp, gold } } }: the step the hunt would
 --                                                      open at (hr_danger_freeze's own rule: the least over the seats), the pick's permille, and about
 --                                                      the Level XP and the gold before supplies an hour a head, two figures, null on a
@@ -49,6 +49,20 @@ begin
   -- GROUND PAY (1337-bellstone-ground-pay.generated.sql; src/data/ground-pay.js): [floor Level, floor step], then [Level, xp, gold, net from Depth 1, xp, gold, net from its own
   -- hold, the step that opens at] a measured Level; own: [Level, the six a recorded player''s bar adds] a Level. Permille of a reference hour (xp: the hours table's; gold: the wage's).
   return case p_hunt || ' ' || p_shape
+    when 'ash_gardens four' then '{90,35,90,980,790,480,1050,810,420,95,99,910,690,350,960,710,330,106,100,770,560,250,830,610,230,100,110,480,320,0,440,270,-120,115}'::int[]
+    when 'ash_gardens four own' then '{90,140,230,350,140,200,380,100,90,80,200,90,40,230,110,160,90,240,160,90,290}'::int[]
+    when 'ash_gardens pair' then '{90,35,90,700,590,520,780,620,520,115,99,640,500,430,730,550,450,115,100,560,410,340,630,490,390,115,110,370,250,200,330,190,120,115}'::int[]
+    when 'ash_gardens pair own' then '{90,160,110,80,160,140,120,110,50,40,10,60,70,50}'::int[]
+    when 'ash_gardens tank' then '{90,35,90,600,590,90,660,610,-10,115,99,540,510,60,620,550,-10,115,100,470,430,-20,530,490,-70,115,110,310,250,-190,280,210,-330,115}'::int[]
+    when 'ash_gardens tank own' then '{90,140,150,460,140,160,500,110,60,40,360,60,50,430}'::int[]
+    when 'ash_gardens melee_dps' then '{90,35,90,790,790,190,870,830,110,115,99,720,660,110,810,740,70,115,100,620,570,10,710,630,-40,115,110,390,300,-230,360,280,-350,115}'::int[]
+    when 'ash_gardens melee_dps own' then '{90,-180,-180,340,-260,-220,420,99,-180,-190,290,-270,-260,330,110,70,130,620,100,150,740}'::int[]
+    when 'ash_gardens ranger' then '{90,35,90,660,680,-80,740,680,-200,103,99,590,550,-150,650,570,-250,97,100,510,440,-220,560,500,-320,88,110,360,290,-480,310,230,-660,114}'::int[]
+    when 'ash_gardens ranger own' then '{90,-70,-110,160,-140,-110,280,99,-60,-90,120,-110,-110,220,110,120,130,490,160,190,670}'::int[]
+    when 'ash_gardens mage' then '{90,35,90,890,910,390,990,930,280,105,99,820,770,260,900,820,210,112,100,700,630,140,800,710,110,108,110,450,350,-190,410,300,-330,115}'::int[]
+    when 'ash_gardens mage own' then '{90,-130,-140,160,-230,-160,260,99,-140,-180,130,-220,-230,170,110,150,190,530,180,240,670}'::int[]
+    when 'ash_gardens healer' then '{90,35,90,660,650,600,710,650,580,115,99,600,550,500,670,600,530,115,100,530,470,420,580,520,460,115,110,350,290,240,300,240,180,115}'::int[]
+    when 'ash_gardens healer own' then '{90,30,10,-40,60,60,-10,110,0,-10,-70,10,-10,-80}'::int[]
     when 'bellstone_cut four' then '{24,110,24,850,790,640,890,860,700,125,27,830,750,600,870,830,680,116,32,900,830,700,900,870,740,156,35,960,890,740,1130,1150,940,216,36,660,550,390,750,760,560,225,38,470,340,190,390,310,110,223,110,550,300,210,470,270,170,225}'::int[]
     when 'bellstone_cut four own' then '{24,330,360,300,300,340,280,32,300,310,260,310,310,250,36,130,90,60,120,40,30,110,110,60,10,120,70,20}'::int[]
     when 'bellstone_cut pair' then '{24,110,24,870,840,740,1100,1110,960,209,32,860,790,720,1120,1090,980,217,35,830,740,660,1080,1030,920,217,36,560,450,380,710,690,580,217,38,440,320,250,370,270,170,210,110,520,280,270,440,250,230,225}'::int[]
@@ -189,6 +203,20 @@ begin
     when 'pyre_field mage own' then '{70,-10,-200,40,-110,-380,0,85,-70,-290,-50,-170,-490,-160,110,30,0,260,-80,-80,330}'::int[]
     when 'pyre_field healer' then '{70,0,70,740,840,790,820,830,730,123,90,580,610,550,700,650,550,123,91,570,570,510,690,710,610,123,110,470,460,410,570,500,440,125}'::int[]
     when 'pyre_field healer own' then '{70,40,80,-10,90,10,-80,110,40,10,-70,50,70,-30}'::int[]
+    when 'the_icehouse four' then '{45,125,45,900,820,640,940,900,700,172,50,940,870,690,1020,980,780,196,54,880,770,590,950,880,680,193,55,760,620,440,860,800,570,195,60,470,310,140,440,290,90,198,85,470,290,120,400,250,40,233,110,490,280,140,410,240,60,235}'::int[]
+    when 'the_icehouse four own' then '{45,210,220,210,230,230,220,54,200,190,170,240,230,220,60,80,50,30,90,40,20,110,80,40,10,80,50,40}'::int[]
+    when 'the_icehouse pair' then '{45,125,45,790,760,670,1080,1080,930,204,50,780,720,650,1110,1080,950,208,54,740,670,610,1030,970,860,208,55,650,540,480,920,880,760,206,60,410,270,220,460,320,210,208,110,460,260,230,430,250,210,224}'::int[]
+    when 'the_icehouse pair own' then '{45,220,200,140,340,330,300,54,200,180,110,360,370,320,60,90,70,0,160,120,70,110,70,40,0,90,50,10}'::int[]
+    when 'the_icehouse tank' then '{45,125,45,560,630,240,940,1110,570,196,50,580,640,310,1000,1180,750,200,54,540,570,250,950,1090,670,200,60,310,250,-50,420,340,-40,200,85,330,240,60,380,270,40,208,110,360,240,60,400,260,70,216}'::int[]
+    when 'the_icehouse tank own' then '{45,120,140,320,200,230,460,54,160,160,300,260,270,450,55,100,90,240,140,180,350,60,80,60,180,110,70,220,110,90,70,180,80,50,160}'::int[]
+    when 'the_icehouse melee_dps' then '{45,125,45,1080,1210,680,1600,1910,1260,218,50,1050,1220,760,1690,1920,1350,215,54,1020,1120,660,1670,1890,1330,234,55,890,950,510,1430,1610,1080,223,60,560,450,0,730,610,80,235,85,540,400,110,580,420,90,235,110,580,390,150,620,410,130,235}'::int[]
+    when 'the_icehouse melee_dps own' then '{45,-420,-550,-180,-940,-1250,-760,54,-410,-620,-290,-1050,-1390,-960,60,-80,-60,270,-240,-210,190,110,-50,-40,170,-100,-60,190}'::int[]
+    when 'the_icehouse ranger' then '{45,125,45,610,690,380,670,800,470,149,50,660,740,340,890,1040,590,169,54,650,700,310,860,980,550,169,55,680,690,270,1240,1380,820,213,60,380,330,-50,490,390,-60,184,110,490,330,-80,550,370,-100,231}'::int[]
+    when 'the_icehouse ranger own' then '{45,20,-80,-30,-40,-190,-120,50,-50,-200,-130,-280,-500,-380,54,-70,-240,-180,-280,-520,-410,55,-170,-300,-200,-740,-990,-740,60,70,50,110,-40,-10,120,110,20,10,160,-50,-30,180}'::int[]
+    when 'the_icehouse mage' then '{45,125,45,630,700,330,640,740,350,134,50,640,690,350,680,810,440,149,54,620,640,300,640,710,350,153,55,530,460,140,560,560,200,150,60,390,330,20,380,330,-10,153,85,420,300,80,450,330,30,169,110,480,330,60,540,350,30,224}'::int[]
+    when 'the_icehouse mage own' then '{45,110,-20,-60,90,-70,-80,54,70,-90,-100,40,-160,-150,60,160,120,90,180,130,120,110,130,80,110,70,60,140}'::int[]
+    when 'the_icehouse healer' then '{45,125,45,620,720,630,850,1190,1040,190,50,640,740,660,940,1320,1160,198,54,610,680,600,920,1260,1110,202,55,510,520,440,740,990,860,193,60,350,290,220,410,400,240,207,110,400,290,230,380,310,210,226}'::int[]
+    when 'the_icehouse healer own' then '{45,230,330,210,380,530,400,55,190,270,150,310,470,340,60,70,70,-50,120,130,50,110,50,40,-50,60,60,-30}'::int[]
     when 'the_slake four' then '{50,45,50,980,870,700,1040,1040,850,113,55,940,830,650,1030,880,670,115,60,890,740,550,970,730,510,130,70,830,630,470,950,690,480,119,85,720,460,280,820,530,300,145,110,610,310,150,600,260,70,145}'::int[]
     when 'the_slake four own' then '{50,200,280,280,220,100,110,55,160,200,200,180,230,250,65,150,130,120,140,310,320,66,150,110,110,150,200,220,85,120,80,70,120,60,80,110,120,80,80,120,50,80}'::int[]
     when 'the_slake pair' then '{50,45,50,790,710,650,1050,800,710,144,65,650,490,440,920,660,590,144,110,490,260,230,560,240,210,145}'::int[]
@@ -334,6 +362,42 @@ do $mig$
 declare v_r record; v_p int[]; v_f text; v_u constant uuid := '000000c0-0000-4000-a000-00000001f119'; v jsonb; v2 jsonb; v_g text; v_floor int; v_margin int; v_top int;
 begin
   for v_r in select * from (values
+    ('ash_gardens', 4, null, 89, 0, 0, null::int[]),
+    ('ash_gardens', 4, null, 90, 35, 0, '{980,790,480,1,732}'::int[]),
+    ('ash_gardens', 4, null, 100, 88, 0, '{818,600,234,1,528}'::int[]),
+    ('ash_gardens', 4, null, 110, 4000, 3, '{500,303,-12,1,244}'::int[]),
+    ('ash_gardens', 4, null, 111, 4000, 3, null::int[]),
+    ('ash_gardens', 2, null, 89, 0, 1, null::int[]),
+    ('ash_gardens', 2, null, 90, 35, 1, '{740,617,540,1,662}'::int[]),
+    ('ash_gardens', 2, null, 100, 108, 1, '{650,508,405,1,530}'::int[]),
+    ('ash_gardens', 2, null, 110, 4000, 1, '{345,207,132,1,238}'::int[]),
+    ('ash_gardens', 2, null, 111, 4000, 1, null::int[]),
+    ('ash_gardens', 3, null, 100, 108, 2, '{759,570,359,1,560}'::int[]),
+    ('ash_gardens', 1, 'tank', 89, 0, 0, null::int[]),
+    ('ash_gardens', 1, 'tank', 90, 35, 0, '{600,590,90,1,335}'::int[]),
+    ('ash_gardens', 1, 'tank', 100, 108, 0, '{524,484,-65,1,229}'::int[]),
+    ('ash_gardens', 1, 'tank', 110, 4000, 1, '{310,235,-115,1,97}'::int[]),
+    ('ash_gardens', 1, 'tank', 111, 4000, 1, null::int[]),
+    ('ash_gardens', 1, 'melee_dps', 89, 0, 0, null::int[]),
+    ('ash_gardens', 1, 'melee_dps', 90, 35, 0, '{790,790,190,1,490}'::int[]),
+    ('ash_gardens', 1, 'melee_dps', 100, 108, 0, '{702,624,-35,1,334}'::int[]),
+    ('ash_gardens', 1, 'melee_dps', 110, 4000, 1, '{410,355,20,0,215}'::int[]),
+    ('ash_gardens', 1, 'melee_dps', 111, 4000, 1, null::int[]),
+    ('ash_gardens', 1, 'ranger', 89, 0, 0, null::int[]),
+    ('ash_gardens', 1, 'ranger', 90, 35, 0, '{660,680,-80,1,280}'::int[]),
+    ('ash_gardens', 1, 'ranger', 100, 96, 0, '{560,500,-320,1,120}'::int[]),
+    ('ash_gardens', 1, 'ranger', 110, 4000, 1, '{390,325,-325,0,32}'::int[]),
+    ('ash_gardens', 1, 'ranger', 111, 4000, 1, null::int[]),
+    ('ash_gardens', 1, 'mage', 89, 0, 0, null::int[]),
+    ('ash_gardens', 1, 'mage', 90, 35, 0, '{890,910,390,1,637}'::int[]),
+    ('ash_gardens', 1, 'mage', 100, 98, 0, '{786,699,115,1,452}'::int[]),
+    ('ash_gardens', 1, 'mage', 110, 4000, 1, '{500,420,5,0,252}'::int[]),
+    ('ash_gardens', 1, 'mage', 111, 4000, 1, null::int[]),
+    ('ash_gardens', 1, 'healer', 89, 0, 0, null::int[]),
+    ('ash_gardens', 1, 'healer', 90, 35, 0, '{660,650,600,1,637}'::int[]),
+    ('ash_gardens', 1, 'healer', 100, 108, 0, '{575,515,456,1,517}'::int[]),
+    ('ash_gardens', 1, 'healer', 110, 4000, 1, '{305,235,140,1,222}'::int[]),
+    ('ash_gardens', 1, 'healer', 111, 4000, 1, null::int[]),
     ('bellstone_cut', 4, null, 23, 0, 0, null::int[]),
     ('bellstone_cut', 4, null, 24, 110, 0, '{850,790,640,1,770}'::int[]),
     ('bellstone_cut', 4, null, 67, 118, 0, '{497,322,194,1,311}'::int[]),
@@ -687,6 +751,42 @@ begin
     ('pyre_field', 1, 'healer', 90, 116, 0, '{693,647,550,1,623}'::int[]),
     ('pyre_field', 1, 'healer', 110, 4000, 1, '{595,535,425,1,510}'::int[]),
     ('pyre_field', 1, 'healer', 111, 4000, 1, null::int[]),
+    ('the_icehouse', 4, null, 44, 0, 0, null::int[]),
+    ('the_icehouse', 4, null, 45, 125, 0, '{900,820,640,1,795}'::int[]),
+    ('the_icehouse', 4, null, 77, 165, 0, '{447,283,98,1,253}'::int[]),
+    ('the_icehouse', 4, null, 110, 4000, 3, '{440,258,75,1,257}'::int[]),
+    ('the_icehouse', 4, null, 111, 4000, 3, null::int[]),
+    ('the_icehouse', 2, null, 44, 0, 1, null::int[]),
+    ('the_icehouse', 2, null, 45, 125, 1, '{845,810,705,1,930}'::int[]),
+    ('the_icehouse', 2, null, 77, 197, 1, '{476,313,223,1,351}'::int[]),
+    ('the_icehouse', 2, null, 110, 4000, 1, '{452,262,212,1,332}'::int[]),
+    ('the_icehouse', 2, null, 111, 4000, 1, null::int[]),
+    ('the_icehouse', 3, null, 77, 197, 2, '{471,303,154,1,309}'::int[]),
+    ('the_icehouse', 1, 'tank', 44, 0, 0, null::int[]),
+    ('the_icehouse', 1, 'tank', 45, 125, 0, '{560,630,240,1,577}'::int[]),
+    ('the_icehouse', 1, 'tank', 77, 189, 0, '{379,283,16,1,200}'::int[]),
+    ('the_icehouse', 1, 'tank', 110, 4000, 1, '{440,285,150,1,295}'::int[]),
+    ('the_icehouse', 1, 'tank', 111, 4000, 1, null::int[]),
+    ('the_icehouse', 1, 'melee_dps', 44, 0, 0, null::int[]),
+    ('the_icehouse', 1, 'melee_dps', 45, 125, 0, '{1080,1210,680,1,1155}'::int[]),
+    ('the_icehouse', 1, 'melee_dps', 77, 211, 0, '{610,466,83,1,351}'::int[]),
+    ('the_icehouse', 1, 'melee_dps', 110, 4000, 1, '{570,380,225,1,397}'::int[]),
+    ('the_icehouse', 1, 'melee_dps', 111, 4000, 1, null::int[]),
+    ('the_icehouse', 1, 'ranger', 44, 0, 0, null::int[]),
+    ('the_icehouse', 1, 'ranger', 45, 125, 0, '{610,690,380,1,532}'::int[]),
+    ('the_icehouse', 1, 'ranger', 77, 142, 0, '{438,342,-62,1,203}'::int[]),
+    ('the_icehouse', 1, 'ranger', 110, 4000, 1, '{525,355,-10,1,257}'::int[]),
+    ('the_icehouse', 1, 'ranger', 111, 4000, 1, null::int[]),
+    ('the_icehouse', 1, 'mage', 44, 0, 0, null::int[]),
+    ('the_icehouse', 1, 'mage', 45, 125, 0, '{630,700,330,1,487}'::int[]),
+    ('the_icehouse', 1, 'mage', 77, 127, 0, '{410,311,58,1,228}'::int[]),
+    ('the_icehouse', 1, 'mage', 110, 4000, 1, '{575,380,100,1,337}'::int[]),
+    ('the_icehouse', 1, 'mage', 111, 4000, 1, null::int[]),
+    ('the_icehouse', 1, 'healer', 44, 0, 0, null::int[]),
+    ('the_icehouse', 1, 'healer', 45, 125, 0, '{620,720,630,1,785}'::int[]),
+    ('the_icehouse', 1, 'healer', 77, 183, 0, '{388,342,227,1,311}'::int[]),
+    ('the_icehouse', 1, 'healer', 110, 4000, 1, '{410,340,195,1,302}'::int[]),
+    ('the_icehouse', 1, 'healer', 111, 4000, 1, null::int[]),
     ('the_slake', 4, null, 49, 0, 0, null::int[]),
     ('the_slake', 4, null, 50, 45, 0, '{980,870,700,1,892}'::int[]),
     ('the_slake', 4, null, 80, 106, 0, '{828,561,354,1,601}'::int[]),
@@ -763,7 +863,7 @@ begin
     if v_p is distinct from v_r.want then
       raise exception 'VERIFY(a): % for % (%) at Level % from step %, % own: % in SQL, % in src/core/gold-estimate.js', v_r.hunt, v_r.size, v_r.role, v_r.l, v_r.open, v_r.own, v_p, v_r.want; end if;
   end loop;
-  if public.hr_ground_pay('the_burning_tower', 4, null, 60, 0, 0) is not null or public.hr_ground_pay('bellstone_cut', 1, 'nobody', 24, 0, 0) is not null then
+  if public.hr_ground_pay('the_burning_tower', 4, null, 60, 0, 0) is not null or public.hr_ground_pay('ash_gardens', 1, 'nobody', 90, 0, 0) is not null then
     raise exception 'VERIFY(b): a pay off the scale or for no role'; end if;
   if public.hr_round_about(4886) <> 4900 or public.hr_round_about(640) <> 640 or public.hr_round_about(12345) <> 12000 or public.hr_round_about(99) <> 99 or public.hr_round_about(4850) <> 4900 then
     raise exception 'VERIFY(c): two figures read wrong'; end if;
@@ -802,5 +902,5 @@ begin
     if sqlerrm <> 'ROLLBACK_PROBE' then raise; end if;
   end;
   if exists (select 1 from auth.users where id = v_u) then raise exception 'VERIFY(i): the probe stayed'; end if;
-  raise notice 'gen-gold-estimate: % rows, % pins; all green', 84, 425;
+  raise notice 'gen-gold-estimate: % rows, % pins; all green', 98, 497;
 end $mig$;

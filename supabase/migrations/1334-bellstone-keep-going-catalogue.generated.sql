@@ -54,7 +54,7 @@ insert into public.hr_keep_going_rule (id, min_hunt_ms, tie_pm, move_on_pm, next
   (true, 600000, 50, 1100, 750, 600)
 on conflict (id) do update set min_hunt_ms = excluded.min_hunt_ms, tie_pm = excluded.tie_pm, move_on_pm = excluded.move_on_pm,
   next_band_pm = excluded.next_band_pm, near_level_s = excluded.near_level_s;
-delete from public.hr_road_grounds where hunt_id <> all (array['mill_cellar', 'meadowbrook_thicket', 'millrace_sewer', 'wickstead', 'mosslight_glade', 'bellstone_cut', 'coppercap_warrens', 'hasks_ford', 'the_slake', 'muster_barrows', 'pyre_field', 'krells_hold']::text[]);
+delete from public.hr_road_grounds where hunt_id <> all (array['mill_cellar', 'meadowbrook_thicket', 'millrace_sewer', 'wickstead', 'mosslight_glade', 'bellstone_cut', 'coppercap_warrens', 'hasks_ford', 'the_icehouse', 'the_slake', 'muster_barrows', 'pyre_field', 'krells_hold', 'ash_gardens']::text[]);
 insert into public.hr_road_grounds (hunt_id, ord, name, band_lo, band_hi, ends_at) values
   ('mill_cellar', 0, 'Mill Cellar', 1, 4, 5),
   ('meadowbrook_thicket', 1, 'Meadowbrook Thicket', 5, 15, null),
@@ -64,18 +64,20 @@ insert into public.hr_road_grounds (hunt_id, ord, name, band_lo, band_hi, ends_a
   ('bellstone_cut', 5, 'Bellstone Cut', 24, 35, null),
   ('coppercap_warrens', 6, 'Coppercap Warrens', 32, 50, null),
   ('hasks_ford', 7, 'Hask''s Ford', 40, 52, null),
-  ('the_slake', 8, 'The Slake', 50, 65, null),
-  ('muster_barrows', 9, 'The Muster Barrows', 55, 75, null),
-  ('pyre_field', 10, 'The Pyre Field', 70, 90, null),
-  ('krells_hold', 11, 'Krell''s Hold', 85, 110, null)
+  ('the_icehouse', 8, 'The Icehouse', 45, 54, null),
+  ('the_slake', 9, 'The Slake', 50, 65, null),
+  ('muster_barrows', 10, 'The Muster Barrows', 55, 75, null),
+  ('pyre_field', 11, 'The Pyre Field', 70, 90, null),
+  ('krells_hold', 12, 'Krell''s Hold', 85, 110, null),
+  ('ash_gardens', 13, 'The Ash Gardens', 90, 99, null)
 on conflict (hunt_id) do update set ord = excluded.ord, name = excluded.name, band_lo = excluded.band_lo, band_hi = excluded.band_hi,
   ends_at = excluded.ends_at;
 
 do $$
 declare t text; v_role text;
 begin
-  if (select count(*) from public.hr_keep_going_ends) <> 7 or (select count(*) from public.hr_road_grounds) <> 12 then
-    raise exception 'keep-going-catalogue: the rows are not the data''s (7 ends, 12 grounds)'; end if;
+  if (select count(*) from public.hr_keep_going_ends) <> 7 or (select count(*) from public.hr_road_grounds) <> 14 then
+    raise exception 'keep-going-catalogue: the rows are not the data''s (7 ends, 14 grounds)'; end if;
   if exists (select 1 from public.hr_keep_going_ends where reason in ('died', 'stamina', 'hours', 'gold_out', 'left', 'changed', 'server')) then
     raise exception 'keep-going-catalogue: an end it may never carry on after is listed'; end if;
   if exists (select 1 from public.hr_keep_going_ends e where not exists (select 1 from public.hr_hunt_end_reasons r where r.reason = e.reason and r.resumes)) then

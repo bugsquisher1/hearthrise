@@ -323,6 +323,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/tower-intents.js': { own: 1 },           // the Catacombs lane (its RE_READS list)
   'src/session/preset-read.js': { read: 1 },
   'src/session/honor-roll.js': { read: 1 },
+  /* 1275-mod-force-rename-heroes.sql: the free name of a hero on a moderator's placeholder, one askVia on the one rule */
+  'src/session/name-intents.js': { rule: 1 },
   'src/session/gm-intents.js': { account: 1 },
   'src/social/blocks.js': { account: 1 },
   'src/social/chat-store.js': { account: 2 },
@@ -336,6 +338,7 @@ const ASKVIA_SITES = Object.freeze({
 /* [file, export, the RPC it sends, its arguments after (account, cs), or a function of the hero making them]: one row per distinct
    RPC of every `rule` site. */
 const ASKVIA_RULE_CALLS = Object.freeze([
+  ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
   ['src/session/boss-intents.js', 'callOut', 'hr_boss_call', ['rat_king', 1, 0]],
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
   ['src/session/carry-intents.js', 'carryIntoHunt', 'hr_hunt_restock', ['cooked_shrimp', 5]],

@@ -690,10 +690,12 @@ export function junkFails({ trash = TRASH_PLANT || VENDOR_TRASH, desc = DESC_PLA
 }
 
 /* C19. What a player reads, comments blanked: no Hearthfind word while none can be found. */
+/* the Portuguese of the data modules' own rows (an item's name, its line): read where the English row is shown and nowhere else, so the row's rule is its rule */
+const PT_ROWS = 'src/data/text/pt-BR/data';
 function readTexts() {
   if (READ_PLANT) return READ_PLANT;
   const out = [];
-  const walk = (rel) => { for (const e of readdirSync(join(ROOT, rel), { withFileTypes: true })) { const r = rel + '/' + e.name; if (e.isDirectory()) walk(r); else if (/\.js$/.test(e.name)) out.push({ name: r, text: realRead(r) }); } };
+  const walk = (rel) => { for (const e of readdirSync(join(ROOT, rel), { withFileTypes: true })) { const r = rel + '/' + e.name; if (r === PT_ROWS) continue; if (e.isDirectory()) walk(r); else if (/\.js$/.test(e.name)) out.push({ name: r, text: realRead(r) }); } };
   for (const d of ['src/shell', 'src/session', 'src/data/text']) walk(d);
   for (const f of ['src/data/hunt-tutorial.js', 'src/data/the-path.js', 'src/data/how-to-play.js', 'src/data/titles.js']) out.push({ name: f, text: realRead(f) });
   return out;

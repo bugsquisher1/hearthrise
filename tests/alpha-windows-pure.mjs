@@ -43,6 +43,7 @@ import { ROOT } from './_client-harness.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { levelBlock } from './_server-level.mjs';
 import { FIXTURE, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
+import { manyName } from '../src/data/plurals.js';
 
 async function pure() {
   const fails = [];
@@ -581,7 +582,7 @@ async function planRules(base) {
     { mithril_arrows: 27300, coarse_whetstone: 26340, bronze_arrows: 2600, cooked_swordfish: 150, cooked_shrimp: 25 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }];
   const FREMULON_SAYS = 'Ammo: no Steel Arrows left, then Bronze Arrows, never runs out, 27,300 Mithril Arrows not on the bar';
   const want64 = [
-    ['Eddie food', 'food', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Food: 2,000 Swordfish Steak, then Salted Swordfish (' + gp('salted_swordfish') + ')'],
+    ['Eddie food', 'food', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Food: 2,000 Swordfish Steaks, then Salted Swordfish (' + gp('salted_swordfish') + ')'],
     ['Eddie drink', 'drink', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Drink: Thin Carrot Juice (' + gp('thin_carrot_juice') + ')'],
     ['Eddie ammo', 'ammo', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], undefined],
     ['Fremulon ammo', 'ammo', ['Fremulon', 'ranger', ...FREMULON], FREMULON_SAYS],
@@ -599,7 +600,7 @@ async function planRules(base) {
   /* every tier, every line: own stock counted, then its store row at the server's price */
   const KIND_64 = { heal: ['food', 'Food'], mana: ['drink', 'Drink'] };
   for (const b of BASIC_SUPPLIES) {
-    if (KIND_64[b.kind]) want64.push(['tier ' + b.partner, KIND_64[b.kind][0], ['A', 'melee_dps', [eat(b.partner), eat(b.id)], { [b.partner]: 7 }, { weapon: 'steel_hatchets' }], KIND_64[b.kind][1] + ': 7 ' + nameOfItem(b.partner) + ', then ' + b.n + ' (' + b.price.toLocaleString('en-US') + ' gp)']);
+    if (KIND_64[b.kind]) want64.push(['tier ' + b.partner, KIND_64[b.kind][0], ['A', 'melee_dps', [eat(b.partner), eat(b.id)], { [b.partner]: 7 }, { weapon: 'steel_hatchets' }], KIND_64[b.kind][1] + ': 7 ' + manyName(nameOfItem(b.partner)) + ', then ' + b.n + ' (' + b.price.toLocaleString('en-US') + ' gp)']);
     else if (!/_rune$/.test(b.id)) want64.push(['tier ' + b.partner, 'ammo', ['A', 'ranger', [shoot('loaded')], { [b.partner]: 7 }, { weapon: 'willow_longbow', ammo: b.partner }], 'Ammo: 7 ' + nameOfItem(b.partner) + ' (loaded), then ' + b.n + ' (' + b.price.toLocaleString('en-US') + ' gp per 2 shots)']);
     else {
       const spell = Object.values(SPELLS).find((a) => a.rune === b.partner);

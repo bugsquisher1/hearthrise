@@ -69,7 +69,8 @@ export function problems(d, gen = catacombArmorItems, files = srcTexts()) {
   const { rows, attrs, tiers, lean, items, now } = d;
   /* CA1 */
   /* catacomb-wings.js: the Catacombs' wings as scale grounds drop the pieces as their own rows (lane/r10-more-grounds, 12-targets 7) */
-  const SHIPPERS = /src[\\/]data[\\/](catacomb-armor|catacomb-wings|items|item-descriptions|chests)\.js$/;
+  /* word-tables.js and the Portuguese pack write the pieces' words in another language: neither makes a piece an item (lane/pt-br) */
+  const SHIPPERS = /src[\\/](data[\\/](catacomb-armor|catacomb-wings|items|item-descriptions|chests|text[\\/]pt-BR[\\/]pack)|app[\\/]word-tables)\.js$/;
   for (const [f, txt] of files) if (/from\s*['"][^'"]*catacomb-armor\.js/.test(txt) && !SHIPPERS.test(f)) out.push('CA1 ' + f + ' imports the armor outside the shipping files');
   const mine = new Set(rows.map((r) => r.id));
   const itemNames = new Set(Object.entries(items).filter(([id]) => !mine.has(id)).map(([, it]) => it && it.n).filter(Boolean));

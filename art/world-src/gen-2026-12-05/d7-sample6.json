@@ -1,0 +1,7 @@
+{ "description": "a single small yard prop for a top-down pixel art game, the garden and yard of a countryside home, high top-down view, single color black outline, light from the upper left, no painted shadow, warm muted wood, stone, grass and brick colours, transparent background, nothing else appears in the frame",
+  "groups": { "d7-yard-a": { "slots": 16, "styles": ["../../world/cottage/barrel_planter.png","../../world/cottage/dummy.png","../../world/cottage/flower_bed.png"], "items": {
+      "hm_picket_fence": "a short white wooden picket fence section",
+      "hm_yard_gate": "a small wooden garden gate between two posts",
+      "hm_stone_well": "a round stone well with a wooden roof and bucket",
+      "hm_rose_arch": "a wooden garden arch covered in red roses",
+      "hm_water_pump": "an iron hand water pump with a trough" } } } }

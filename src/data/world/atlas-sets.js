@@ -4,7 +4,7 @@
 // One row per atlas set built by tools/world-art/build.mjs. Each set is
 // assets/world/atlas-<set>.png + .json (paths: atlasPaths() in
 // src/data/world/art-budget.js, which also documents the manifest shape). The
-// renderer reads the manifest of every set listed here but the worn sets (FIRST_OPEN_SETS)
+// renderer reads the manifest of every set listed here but the worn and place sets (FIRST_OPEN_SETS)
 // on the World pane's first open, and a set's image when a scene that draws from it shows
 // (src/world/scene-sets.js); a worn set's manifest and image come only when a hero in view
 // wears one of its looks (WORN_SETS below). A sprite id that no loaded set carries is drawn
@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -58,8 +58,17 @@ export const WORN_SETS = Object.freeze({
   wardrobe9: Object.freeze(['outfit_frost_reaver', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_frost_reaver_staff']),
 });
 
-/** The base-grid sets whose manifests the World reads on its first open: every set but the worn ones. */
-export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s)));
+/* THE PLACE SETS (lane/bigger-homes 2026-12-17): a set only the maps it names draw from, so nothing of it is fetched until one of them is
+   entered: its manifest joins the book and its sheet loads with that scene (src/world/world-boot.js placeSets). `homes`: the painted
+   grounds and yard pieces of every home past the cottage. Its own set because the town draws from `cottage`, which every sign-in fetches. */
+export const PLACE_SETS = Object.freeze({
+  homes: Object.freeze(['home_homestead', 'home_farmstead', 'home_manor', 'home_keep']),
+});
+/** The place sets map `id` draws from (none for most maps). */
+export const placeSetsOf = (id) => Object.keys(PLACE_SETS).filter((s) => PLACE_SETS[s].includes(id));
+
+/** The base-grid sets whose manifests the World reads on its first open: every set but the worn and the place ones. */
+export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s) && !Object.hasOwn(PLACE_SETS, s)));
 
 const WORN_OF = Object.freeze(Object.fromEntries(Object.entries(WORN_SETS).flatMap(([set, ids]) => ids.map((id) => [id, set]))));
 /** The worn set sprite `id` is drawn from, or null: a sprite of a set every first open reads. */

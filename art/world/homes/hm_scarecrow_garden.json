@@ -1,0 +1,35 @@
+{
+  "id": "hm_scarecrow_garden",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "hm_scarecrow_garden.png",
+  "frame": [
+    43,
+    40
+  ],
+  "anchor_px": [
+    21,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "39916566-0eca-4cbc-9c92-3c4643cde5b6",
+    "name": "S1 hm_scarecrow_garden (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 39916566-0eca-4cbc-9c92-3c4643cde5b6 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

@@ -1,0 +1,94 @@
+{
+ "ice_cutter": {
+  "post": [
+   "frost1"
+  ],
+  "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
+ },
+ "sleet_sprite/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/south-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/south-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/walk/east": {
+  "stride": true
+ },
+ "sleet_sprite/walk/west": {
+  "stride": true
+ },
+ "sleet_sprite": {
+  "post": [
+   "sleet"
+  ],
+  "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+ },
+ "ice_cutter/idle/east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px); pale swoosh/breath wisps stripped",
+  "arc": true
+ },
+ "ice_cutter/idle/south-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/south-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/walk/east": {
+  "stride": true,
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ },
+ "ice_cutter/walk/south": {
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ },
+ "ice_cutter/attack/north": {
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ },
+ "ice_cutter/attack/north-east": {
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ },
+ "ice_cutter/hit/south-west": {
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ }
+}

@@ -827,7 +827,15 @@ const ARMS = {
     await db.query('update public.hero_tally_tasks set target = $3, kills = $3, done_at = now() where user_id = $1 and task_id = $2', [U, THICKET, row + 140]);
     const held = () => q(db, 'select task_id, kills, target, done_at from public.hero_tally_tasks where user_id = $1 order by place', [U]);
     const a = JSON.stringify(await held());
+    /* the catalogue file is re-run at its own place in the chain: gear a ground pack after it added (its slot and its tier row, both the pack's
+       own) steps aside for the run and comes back as it was, so the file's slot check reads the items it was written for */
+    const later = (await q(db, 'select distinct item_id from public.hr_tally_tiers order by 1')).map((r) => r.item_id).filter((id) => !sql.includes("'" + id + "'"));
+    for (const t of ['hr_item_slots', 'hr_tally_tiers']) {
+      await db.exec('create temp table tt13_' + t + ' on commit drop as select * from public.' + t + ' where false');
+      await db.query('with d as (delete from public.' + t + ' where item_id = any ($1) returning *) insert into tt13_' + t + ' select * from d', [later]);
+    }
     await db.exec(sql);
+    for (const t of ['hr_item_slots', 'hr_tally_tiers']) await db.exec('insert into public.' + t + ' select * from tt13_' + t);
     const b = JSON.stringify(await held());
     if (a !== b) problems.push('the catalogue moved what a hero holds: ' + a + ' -> ' + b);
     await db.query('savepoint tt13');

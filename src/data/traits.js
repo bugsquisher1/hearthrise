@@ -109,7 +109,8 @@ export const TRAITS = Object.freeze({
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'wickstead', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
-    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health' }),
+    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health',
+    fixedOn: Object.freeze({ sowers_apron: 2 }) }),
   /* legs */
   empty_wagon: T({ n: 12, name: 'Empty Wagon', slot: 'pants', raises: 'heal', key: 'dry_heal', source: 'wickstead', seat: 'healer',
     when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
@@ -135,7 +136,8 @@ export const TRAITS = Object.freeze({
   scorched_grip: T({ n: 21, name: 'Scorched Grip', slot: 'gloves', raises: 'offense', key: 'desperate', source: 'meadowbrook_thicket', seat: 'melee_dps',
     when: W('self_hp_pct', 'lt', 70), tip: '+{pct}% damage below 70% health' }),
   slate_hand: T({ n: 22, name: 'Slate Hand', slot: 'gloves', raises: 'offense', key: 'caster_hunt', source: 'carters_rest', seat: 'ranger',
-    when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting' }),
+    when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting',
+    fixedOn: Object.freeze({ cutters_mitts: 1 }) }),
   behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'mosslight_glade', seat: 'healer',
     when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% healing while you\'re below 50% health' }),
   /* belt */
@@ -180,6 +182,19 @@ export const TRAITS = Object.freeze({
     when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party is below 50% health' }),
   sour_vault: T({ n: 40, name: 'Sour Vault', slot: 'earrings', raises: 'defense', key: 'status_guard', source: 'catacomb_flooded_wing', seat: 'tank',
     when: on('sickness'), tip: '−{pct}% damage taken from poisoned enemies' }),
+  /* THE ICEHOUSE (the designer, 2026-12-15, next-grounds-2026-12-15.md section 2): the steel ground at 45-54 drops helmets and boots, so
+     its two are a tank's boots and a mage's helmet. Packed ice holds until it cracks; a clear head is one no monster is casting at */
+  packed_ice: T({ n: 41, name: 'Packed Ice', slot: 'boots', raises: 'defense', key: 'whole', source: 'the_icehouse', seat: 'tank',
+    when: W('self_hp_pct', 'gt', 90), tip: '−{pct}% damage taken while above 90% health' }),
+  clear_head: T({ n: 42, name: 'Clear Head', slot: 'helmet', raises: 'offense', key: 'clear', source: 'the_icehouse', seat: 'mage',
+    when: W('enemy_casting', 'eq', 0, 'self'), tip: '+{pct}% damage while no monster is casting at you' }),
+  /* THE ASH GARDENS (the designer, 2026-12-15, next-grounds-2026-12-15.md section 3): the rune ground at 90-99 drops bodies, legs, swords and
+     hatchets, so its two are a sword's weapon and a tank's legs. A pruning cut finishes what is already cut back; deep roots hold while the
+     party is hurt */
+  pruning_cut: T({ n: 43, name: 'Pruning Cut', slot: 'weapon', raises: 'offense', key: 'prune', source: 'ash_gardens', seat: 'melee_dps',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health' }),
+  deep_roots: T({ n: 44, name: 'Deep Roots', slot: 'pants', raises: 'defense', key: 'rooted', source: 'ash_gardens', seat: 'tank',
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while 1+ party member is below 70% health' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

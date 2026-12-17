@@ -1,0 +1,40 @@
+ART LIST: THE ASH GARDENS (ash_gardens, Levels 90-99). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when
+the pack lands; ids below are the pack's. Budget about 380-420 generations, re-rolls included.
+  REVISED 2026-12-15 after the outside review: growth is grey-green (never vivid), red hooks the one accent; the Sowers are lay
+  gardeners, not priests; Sister Marl is a plant boss, more root than woman.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
+  Design note: /mnt/project-files/new-ground/next-grounds-2026-12-15.md (section 3). Rules: ground-rules.md.
+  NO DOGS anywhere (the owner, 2026-12-15).
+
+  WHAT IT IS. The walled gardens under Krell's Hold, where his priests plant the Pyre Field's ashes. What grows there grabs anyone who
+  walks through. Rune ground (item Level 80), the SWORD seat's ground: ash-fed plants and the Fell's ogres who carry the ash, with
+  Krell's lay gardeners for the bow. The beds grow pyreweed, the herb the priests burn on the pyres.
+  ONE SCREENSHOT: the only grey-and-green ground. Raised beds of grey pyre ash edged with old stone, thick grey-green thorny growth bursting
+  out of them, crumbling garden walls, gravel walks. Bright (floor luminance about 0.24).
+  THE WALK (six pockets): the Ash Gate, the Briar Walk, the Seed Beds, the Ash Heap (ag_ash_heap), the Sowing Chapel (ag_sowing_chapel),
+    Marl's Bed.
+  TILES (3-4 pro tilesets, new family `ashgarden` in the barrow_march kit, ALL PAIRS CHAINED on one base tile):
+  gravel walk (the base, warm grey), ash bed (soft pale grey with grey-green shoots), thick growth (dense grey-green thorns and leaves; blocks),
+  garden wall footing (old stone edging; rise).
+  SIGNATURE PIECES (2, front-on): ag_ash_heap (a great heap of grey pyre ash, a ladder, two sieves on poles, green shoots on its slope)
+  and ag_sowing_chapel (a small stone garden chapel, door open, roots pouring out of the doorway and windows).
+  PROPS (10, sample of 5): ag_ash_basket, ag_seed_sacks, ag_watering_can, ag_cold_frame (a glass-topped seed box), ag_trellis (overgrown),
+  ag_broken_urn, ag_rake_and_hoe, ag_thorn_clump, ag_stepping_stones (decal-flat), ag_ash_spill (decal-flat).
+  BODIES:
+    ash_briar      vermin class, 30-36 px. A creeping thorn bush on root legs, grey stems, grey-green leaves, red hooked thorns (the family's one accent).
+                   Plant swarm. Attack: lashes forward.
+    seed_spitter   vermin class, 32-36 px. A fat grey-green gourd plant on a root clump, a puckered mouth at the top. Plant shooter.
+                   Attack: rears and spits (no projectile sprite).
+    ash_sower      character class, 38-40 px. A lay gardener (NOT a priest: no robe, no holy marks) in a grey smock and apron dusted with ash, a seed bag on the hip, scattering ash
+                   with one hand. Human caster, the bow's half (6 heads in 24). Attack: raises a hand and casts.
+    ash_carrier    at the shipped ogre_bucker's class and size. RE-POUR of Hobb's Fell's ogre_bucker: the same ogre, a wicker ash basket on his
+                   back, grey ash to the elbows. Humanoid brute. Attack: as the bucker's swing.
+    sister_marl    boss, brute class 48-50 px. The gardener who planted the first ashes, now more root than woman: a tall figure of
+                   grey roots and thorn with a woman's face and a scrap of smock left, a thorn crown, two long billhooks grown into her
+                   hands (Marl's Billhooks, the named hatchets). Plant warder. Picked out at x1 by height and the root mass.
+                   Attack: a crossing billhook swing.
+  HEADS (5) and ICONS (7): briar_hook (a red hooked thorn), spitter_seed (a hard green seed), sowers_bag (a small ash seed bag),
+    carrier_strap (a basket strap), marls_thorn_crown, marls_billhooks (named hatchets: a pair of curved billhooks, grey iron, green
+    stained), sowers_apron (named healer body piece: a grey gardener's apron with deep seed pockets).
+  REJECT ON SIGHT: any vivid or saturated green; the Mosslight Glade's moss greens; priests' robes; the Pyre Field's ash field (these are tended beds, with walls); Sallow Moss's
+    swamp; skulls; smooth or blurred pixels.

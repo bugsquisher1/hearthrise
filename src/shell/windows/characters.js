@@ -17,6 +17,9 @@
 // typed, then confirmed with the price in words; one press sends ONE
 // hr_hero_rename carrying the quoted price (CharacterSession.renameHero), which
 // the server refuses rather than charge another sum. Refusals in plain words.
+// A NAME A GAME MASTER TOOK BACK (the `rename` section says `moderated`, 1275-mod-force-rename-heroes.sql): the panel opens on that hero by
+// itself, says why, and one press sends the free name (name-intents.js nameHero); no price, no confirm step. Closing it keeps it shut for
+// this page; the alert line (town-news.js renameNewsOf) opens it again.
 // Built once, patched in place.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_KINDS } from '../../data/alerts.js';
@@ -27,6 +30,7 @@ import { PARTY } from '../../data/party.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { gold, whole, hoursMinutes } from '../../render/format.js';
 import { renameOf, goldOf } from '../../session/item-sections.js';
+import { nameHero } from '../../session/name-intents.js';
 import { gmOf } from '../../session/character-sections.js';
 import { runIntent } from '../intent-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -41,7 +45,7 @@ import { holdAsks } from '../armed-ask.js';
 
 /* The rename panel's scratch, per viewed character: which hero, the typed name, the confirm step. */
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('characters', { slot: null, typed: '', confirm: null, pending: false, msg: '', inviting: false, partyMsg: '' }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('characters', { slot: null, typed: '', confirm: null, pending: false, msg: '', inviting: false, partyMsg: '', shut: false }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
 const cleanName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
 /* Why a hero can't be renamed now, by the server's reason (else heroes.rename_cant). */
 const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', renamed_today: 'heroes.rename_today' });
@@ -161,6 +165,9 @@ const renameAsk = (name, typed, q) => t('heroes.confirm_q', { name, typed, price
 /** The rename panel: the chosen hero's quote, the account's gold, the typed name and the confirm step. */
 function patchRename(root, ctx, peers) {
   const sc = scratchOf(ctx.character);
+  /* a hero whose name a Game Master took back opens the panel by itself, until the player closes it */
+  const reset = sc.slot === null && !sc.shut && !sc.pending ? peers.find((cs) => renameOf(cs)?.moderated) : null;
+  if (reset) { sc.slot = reset.slot; sc.confirm = null; sc.msg = ''; }
   const target = sc.slot === null ? null : peers.find((cs) => cs.slot === sc.slot) || null;
   if (!target) { sc.slot = null; sc.confirm = null; }
   const panel = root.querySelector('.hw-rename');
@@ -168,6 +175,7 @@ function patchRename(root, ctx, peers) {
   if (!target) return;
   const name = summaryOf(target).name;
   const q = renameOf(target);
+  if (q && q.moderated) { patchFreeName(panel, sc, name); return; }
   const purse = goldOf(target);
   text(panel.querySelector('.hw-rename-head'), t('heroes.rename_head', { name }));
   const short = !!q && purse !== null && purse < q.price;
@@ -191,6 +199,21 @@ function patchRename(root, ctx, peers) {
     text(yes, t('heroes.pay', { price: gold(q.price) }));
   }
   prop(yes, 'disabled', sc.pending);
+  text(panel.querySelector('.hh-intent-msg'), sc.msg);
+  cls(panel, 'is-pending', sc.pending);
+}
+
+/** The panel for a name a Game Master took back: why, and one free press. */
+function patchFreeName(panel, sc, name) {
+  sc.confirm = null;
+  text(panel.querySelector('.hw-rename-head'), t('heroes.rename_free_head', { name }));
+  text(panel.querySelector('.hw-rename-quote'), t('heroes.rename_moderated'));
+  const ask = panel.querySelector('[data-hs-act="rename-ask"]');
+  text(ask, t('heroes.rename_free'));
+  prop(ask, 'disabled', sc.pending);
+  prop(panel.querySelector('.hw-rename-in'), 'disabled', sc.pending);
+  cls(panel.querySelector('.hw-confirm'), 'is-on', false);
+  cls(panel.querySelector('[data-hs-act="rename-yes"]'), 'is-on', false);
   text(panel.querySelector('.hh-intent-msg'), sc.msg);
   cls(panel, 'is-pending', sc.pending);
 }
@@ -243,7 +266,7 @@ renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {
     repaint();
     return true;
   }
-  if (action === 'rename-close') { if (!sc.pending) { sc.slot = null; sc.confirm = null; sc.msg = ''; repaint(); } return true; }
+  if (action === 'rename-close') { if (!sc.pending) { sc.slot = null; sc.confirm = null; sc.msg = ''; sc.shut = true; repaint(); } return true; }
   if (action === 'rename-no') { sc.confirm = null; repaint(); return true; }
   const target = sc.slot === null ? null : ctx.peers().find((cs) => cs.slot === sc.slot) || null;
   if (action === 'rename-ask' && target) {
@@ -252,6 +275,14 @@ renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {
     if (n === summaryOf(target).name) { sc.msg = t('heroes.name_same'); repaint(); return true; }
     const q = renameOf(target);
     if (!q || !q.available) { repaint(); return true; }
+    /* a name a Game Master took back: the free name, one press, no price to confirm */
+    if (q.moderated) {
+      runIntent(sc, repaint, () => nameHero(ctx.account, target, n), t('heroes.renaming'), () => {
+        body.querySelector('.hw-rename-in').value = '';
+        return t('heroes.renamed', { name: n });
+      }, target);
+      return true;
+    }
     sc.typed = n; sc.confirm = renameAsk(summaryOf(target).name, n, q); sc.msg = '';
     repaint();
     return true;

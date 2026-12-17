@@ -59,6 +59,11 @@ export const HEROES_TEXT = Object.freeze({
   name_same: 'Same name',
   renaming: 'Renaming…',
   renamed: 'Renamed to {name}',
+  /* A NAME A GAME MASTER TOOK BACK (1275-mod-force-rename-heroes.sql): the alert line, and the panel's free branch */
+  rename_needed: '{name} needs a new name · Name reset by a Game Master',
+  rename_free_head: 'Choose a new name for {name}',
+  rename_moderated: 'Name reset by a Game Master · New name free',
+  rename_free: 'Save name',
 
   /* Parties and alerts. */
   parties_head: 'Parties',

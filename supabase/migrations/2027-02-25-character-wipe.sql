@@ -176,6 +176,8 @@ declare
     /* account deletion (1276-account-privacy.sql): the record that a deletion was done, under a stand-in only, and the ban marks a
        deleted banned account leaves (a character wipe forgives no ban) */
     'hr_account_deletion_log', 'hr_ban_marks',
+    /* player reports (1276-player-reports.sql): moderation about accounts, not progress; kept by their own retention */
+    'hr_player_reports',
     /* the server feature switches (2027-03-21-feature-switches.sql): config naming tester accounts, which outlive a character wipe */
     'hr_feature_switches',
     /* the friend link (1044-friend-link.sql): an account's link and the link it arrived by, part of the friend graph, which stays */

@@ -19,6 +19,7 @@ import { renderChat } from './windows/chat.js';
 import { renderFriends } from './windows/friends-door.js';
 import { renderClan } from './windows/clan-door.js';
 import { renderInspect } from './windows/inspect-door.js';
+import { renderReportPlayer } from './windows/report-player-door.js';
 import { renderSettings } from './windows/settings-door.js';
 import { renderInventory } from './windows/inventory/index.js';
 import { renderWork } from './windows/work-door.js';
@@ -103,6 +104,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   friends: renderFriends,
   clan: renderClan,
   inspect: renderInspect,
+  'report-player': renderReportPlayer,
   settings: renderSettings,
   report: renderReport,
   credits: renderCredits,

@@ -6265,6 +6265,12 @@ jobs:
         run: |
           node tests/play-gate-words.mjs
           node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest
+      # tests/player-report-client.mjs
+      - name: Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/player-report-client.mjs
+          node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
       # tests/portrait-frame.mjs
       - name: Portrait frame - every creature portrait is its first idle frame facing front, standing, on its own sheet
         if: ${{ !cancelled() }}
@@ -7053,12 +7059,24 @@ jobs:
         run: |
           node tests/lost-answers-db.mjs
           node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
+      # tests/mod-force-rename.mjs
+      - name: Forced rename - the name another player sees, held, journalled, idempotent, renamed free (1275)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/mod-force-rename.mjs
+          node tools/mutant-gate.mjs node tests/mod-force-rename.mjs --mutate
       # tests/piece-give-db.mjs
       - name: Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1267)
         if: ${{ !cancelled() }}
         run: |
           node tests/piece-give-db.mjs
           node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate
+      # tests/player-reports.mjs
+      - name: Player reports - the server's own line, one answer, capped, alerted, and the Game Master's list (1276)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/player-reports.mjs
+          node tools/mutant-gate.mjs node tests/player-reports.mjs --mutate
       # tests/players-online-db.mjs
       - name: Players online - the accounts of the heroes counted, from the one row (1114, OP-1)
         if: ${{ !cancelled() }}

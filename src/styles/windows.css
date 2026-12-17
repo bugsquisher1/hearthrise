@@ -92,14 +92,20 @@
 .gm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 .gm-field { flex: 1 1 8em; min-width: 0; width: auto; box-sizing: border-box; }
 .gm-why, .gm-grant-why { display: block; width: 100%; margin: 4px 0; }
-.gm-list, .gm-more { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
+.gm-list, .gm-more, .gm-reports { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
 .gm-pick { width: 100%; text-align: left; }
-.gm-facts { margin: 4px 0; color: var(--ink); }
-.gm-more { color: var(--ink-2); font-size: var(--t-micro); }
+.gm-facts, .gm-rfacts { margin: 4px 0; color: var(--ink); }
+.gm-more, .gm-rnote { color: var(--ink-2); font-size: var(--t-micro); }
 .gm-confirm { margin-top: 6px; }
-.gm-ask { margin: 4px 0; color: var(--gold-2); }
+.gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
 .gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
-.gm-none.is-on { display: block; }
+.gm-none.is-on, .gm-rnone.is-on { display: block; }
+/* A report's line and its context (1276-player-reports.sql): the reported line in gold, the reported player's others in ink. */
+.gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
+.gm-lines .is-subject { color: var(--ink); }
+.gm-lines .is-reported { color: var(--gold-2); }
+.gm-pick.is-on { color: var(--gold-2); }
+.gm-rown:empty { display: none; }
 .hw-primary { display: none; white-space: nowrap; cursor: pointer; }
 .hw-primary.is-on { display: inline-block; }
 .hw-primary:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
@@ -1202,8 +1208,13 @@
 .rp-said { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink-2); }
 .rp[data-state="sent"] .rp-said { color: var(--green); }
 .rp[data-state="failed"] .rp-said { color: var(--red); }
+/* Report a player (src/shell/windows/report-player.js): the reasons in two columns, the rest as Report a problem. */
+.rpp-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.rpp-reasons[hidden], .rpp .rp-foot[hidden], .rpp-block[hidden], .rpp-note[hidden] { display: none; }
+.rpp-note { min-height: 64px; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .rp-text { height: 96px; min-height: 96px; }
+  .rpp-note { height: 48px; min-height: 48px; }
 }
 
 /* ── Your account (src/shell/windows/account.js): a copy of your data, then Delete account, read top to bottom ── */

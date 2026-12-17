@@ -374,11 +374,11 @@
    ]
   },
   "bellstone_cut": {
-   "refStep": 110,
-   "floorStep": 90,
-   "topStep": 175,
-   "refHeld": 160,
-   "coinPm": 19000,
+   "refStep": 85,
+   "floorStep": 80,
+   "topStep": 190,
+   "refHeld": 175,
+   "coinPm": 12000,
    "print": "dd36421399087c38",
    "verdict": "OPEN",
    "levels": {
@@ -394,7 +394,7 @@
     "tools/balance-program/redesign/grounds/bellstone_cut-held.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-deep.json"
    ],
-   "hand": "the designer 2026-12-17 (lane/levels-19-31, Security S-124 C-1): topStep 175 (measured 215), refStep 110 (measured 130: the starter four holds 105 to 120 at 24 to 27, so at 130 its coin fell under the reference while a lone hero sat over it, and the pair read 1.43x the four) and coinPm 19000 (measured 26600). A lone hero's pull grows from 2 to 3 monsters at about step 197 while a four's is held at pullMax 8, so a top past it lets a lone hero out-earn the four (at 245 a lone hammer read 2.3x the four a head at 24); the band was re-cut at hpPm 1750 so the depth four holds 161.7, and 175 keeps every lone role and pair at most 1.4x. At 26600 the four's gold read 1316 at 35, over the 1150 limit. Was: the designer 2026-12-17 coinPm 12500 when the Glade went 7900 to 9300; 2026-12-13 coinPm 11300; lane/v0313-depth 2026-12-15 the middle and top re-cut on the depth four"
+   "hand": "the designer 2026-12-17 (lane/levels-19-31, Security S-124 C-1 and the Level XP follow-up): hpPm 1450, so refHeld 175 is the depth four's measured hold; refStep 85 (measured 140), floorStep 80 (measured 100), topStep 190 (measured 225) and coinPm 12000 (measured 10100). At 1750 the four's Level XP read 670 of the hours table at 24 to the Glade's 915: the Cut's kills a head sit near 85 while a kill pays on 120, so a four was told to move to a ground that levelled it 27 percent slower. Weaker monsters and the reference at 85 put the four's hold over it from the floor: six seeds read 988 at 24, 973 at 27, 1093 at 32 against the Glade's 915, 900 and 1030 at 31. The floor sits under the reference, 80, as gen-danger needs (the arriving four reads depth 4). A lone hero's pull grows from 2 to 3 monsters at about step 197 while a four's is held at pullMax 8, so the top stays at 190 (at 245 a lone hammer read 2.3x the four a head at 24; at 190 every lone role and the pair read at most 1.18x). coinPm 12000 keeps the four's gold at 1046 at most (limit 1150) and its net at 24 at 746, over the Glade's 638. Was: hpPm 1750 refStep 110 floorStep 90 topStep 175 refHeld 160 coinPm 19000 (S-124 C-1); coinPm 12500 when the Glade went 7900 to 9300; 2026-12-13 coinPm 11300; lane/v0313-depth 2026-12-15 the middle and top re-cut on the depth four"
   },
   "hobbs_fell": {
    "refStep": 670,

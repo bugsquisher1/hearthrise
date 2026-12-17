@@ -31,13 +31,13 @@ const SRC = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd7');
    the steps down its brick face) laid on the wall row and the face row below it, as the cottage's own were inpainted. */
 export const HOME_PAINTED = Object.freeze([
   Object.freeze({ tier: 'manor', map: 'e62d3262-3e5e-4cd3-a6ca-2f417e5f72cc', size: [40, 22],
-    crops: [[0, 0, 'manor/q00.png'], [20, 0, 'manor/q20.png'], [0, 11, 'manor/q011.png'], [20, 11, 'manor/q2011.png']], doors: [[8, 13], [19, 13]] }),
+    crops: [[0, 0, 'manor/q00.png'], [20, 0, 'manor/q20.png'], [0, 11, 'manor/q011.png'], [20, 11, 'manor/q2011.png']], doors: [[8, 13], [19, 13]], edge: { top: 2, grass: [0, 0], foot: 1, dirt: [0, 21] } }),
   /* the Keep: a curtain wall two stones thick round a courtyard, the hall within it (a timber wing and a stone great hall); the gate
      through the curtain's south side is the Hold's gatehouse (kh_gatehouse, a placed sprite) */
   Object.freeze({ tier: 'keep', map: 'a5a814fd-ca06-4e45-85d4-58136e806950', size: [46, 28],
     crops: [[0, 0, 'keep/q00.png'], [23, 0, 'keep/q230.png'], [0, 15, 'keep/q015.png'], [23, 15, 'keep/q2315.png']], doors: [[10, 16], [22, 16]],
     /* the gate's three-cell passage: the courtyard's own grass cells laid through the curtain, so the open arch shows ground, not brick */
-    patches: [[21, 18, 3, 2, 21, 21], [21, 18, 3, 2, 21, 23]] }),
+    patches: [[21, 18, 3, 2, 21, 21], [21, 18, 3, 2, 21, 23]], edge: { top: 0, foot: 1, dirt: [0, 27] } }),
 ]);
 
 /** A painted home's ground: its renders stitched, the cottage's doorway laid on each door, its own cells laid on each patch [from x, y, w, h, to x, y]. */
@@ -47,16 +47,29 @@ export function paintGround(cottage, spec) {
   for (const [x, y] of spec.doors) blit(out, cottage, 8 * T, 10 * T, T, 2 * T, x * T, y * T);
   const own = createImage(out.width, out.height); own.data.set(out.data);
   for (const [sx, sy, pw, ph, dx, dy] of spec.patches || []) blit(out, own, sx * T, sy * T, pw * T, ph * T, dx * T, dy * T);
-  return { img: out, w, h };
+  /* open rows past its painted edges (`edge`: grass above, the road below), so the rows a taller window repeats hold no wall or verge */
+  const { top, foot, grass, dirt } = spec.edge, H = h + top + foot, all = createImage(w * T, H * T);
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < top; y++) blit(all, out, grass[0] * T, grass[1] * T, T, T, x * T, y * T);
+    for (let y = H - foot; y < H; y++) blit(all, out, dirt[0] * T, dirt[1] * T, T, T, x * T, y * T);
+  }
+  blit(all, out, 0, 0, w * T, h * T, 0, top * T);
+  return { img: all, w, h: H };
 }
+
+/* THE GROWN EDGES: row 0 carries the roof's outline and row 13 the verge's shadow, so their repeats past the cottage's own draw open
+   ground instead: grass where the house's columns are, the lane as it runs, the road below. */
+const HOUSE_COLS = [2, 13], GRASS = [0, 0], ROAD = [18, 12];
+const cellOf = (c, rows, cy) => (rows[cy] === 0 && rows[cy + 1] === 0 && c >= HOUSE_COLS[0] && c <= HOUSE_COLS[1] ? GRASS : rows[cy] === 13 && rows[cy - 1] === 13 ? ROAD : [c, rows[cy]]);
 
 /** The tier's ground: the cottage's cells laid out by the stretch. */
 export function growGround(src, spec) {
   const cols = stretchAxis(src.width / T, spec.cols), rows = stretchAxis(src.height / T, spec.rows);
   const out = createImage(cols.length * T, rows.length * T);
   for (let cy = 0; cy < rows.length; cy++) for (let cx = 0; cx < cols.length; cx++) {
+    const [fx, fy] = cellOf(cols[cx], rows, cy);
     for (let y = 0; y < T; y++) {
-      const s = ((rows[cy] * T + y) * src.width + cols[cx] * T) * 4, d = ((cy * T + y) * out.width + cx * T) * 4;
+      const s = ((fy * T + y) * src.width + fx * T) * 4, d = ((cy * T + y) * out.width + cx * T) * 4;
       out.data.set(src.data.subarray(s, s + T * 4), d);
     }
   }

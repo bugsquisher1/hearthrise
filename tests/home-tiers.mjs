@@ -18,6 +18,8 @@
 //   HT-3 each home has a room layout (ROOM_LAYOUTS) with every room the cottage has
 //   HT-5 the bigger homes' art is fetched only when one is entered: the World adds a map's place sets (atlas-sets.js PLACE_SETS) to the book
 //        before that map compiles (src/world/world-boot.js setsOf); who draws from which set is tests/world-core.mjs A4
+//   HT-6 a bigger home's house stands two rows clear of the map's top and bottom: a taller window repeats those rows (canvas-backend.js
+//        edgeFill), and a roof in them drew a second strip of roof over the grass
 //   HT-4 the painted grounds and the map rows are what their tools write (home-grounds.mjs / home-maps.mjs --check)
 // The layouts' lint (no overlap, nothing north of a south wall, every tile reachable) is tests/world-town-home.mjs F; the maps' own
 // lint is tests/world-core.mjs.
@@ -59,6 +61,7 @@ export function check(d) {
     if (!(house(b) > house(rows[0]))) bad.push('HT-2 ' + b.id + "'s buildings are no bigger than the cottage's");
   }
   for (const m of rows.slice(1)) if (!d.placeSetsOf(m.id).length) bad.push('HT-5 ' + m.id + ' draws from no place set: its art would be on every first open');
+  for (const m of rows.slice(1)) for (const b of m.buildings) if (b.rect[1] < 2 || b.rect[1] + b.rect[3] > m.rows.length - 2) bad.push('HT-6 ' + m.id + ': ' + b.id + ' stands in the edge rows a taller window repeats');
   const at = d.boot.indexOf(PLACED), makes = d.boot.indexOf('sceneSetsSliced(mapOf(id)');
   if (at < 0 || makes < 0 || at > makes) bad.push('HT-5 world-boot.js compiles a map before its place sets are in the book: a bigger home draws stub boxes');
   const rooms = Object.keys(d.layouts.home_cottage.rooms);
@@ -78,6 +81,7 @@ if (process.argv.includes('--selftest')) {
     ['HT-2', (x) => ({ ...x, maps: x.maps.map((m) => (m.id === 'home_keep' ? { ...m, rows: m.rows.slice(0, 5) } : m)) })],
     ['HT-2', (x) => ({ ...x, maps: x.maps.map((m) => (m.id === 'home_farmstead' ? { ...m, buildings: [{ ...m.buildings[0], rect: [1, 1, 3, 3] }] } : m)) })],
     ['HT-3', (x) => ({ ...x, layouts: { ...x.layouts, home_manor: undefined } })],
+    ['HT-6', (x) => ({ ...x, maps: x.maps.map((m) => (m.id === 'home_manor' ? { ...m, buildings: m.buildings.map((b) => ({ ...b, rect: [b.rect[0], 1, b.rect[2], b.rect[3]] })) } : m)) })],
     ['HT-5', (x) => ({ ...x, boot: x.boot.replace(PLACED, '') })],
     ['HT-5', (x) => ({ ...x, placeSetsOf: (id) => (id === 'home_keep' ? [] : x.placeSetsOf(id)) })],
     ['HT-3', (x) => ({ ...x, layouts: { ...x.layouts, home_keep: { ...x.layouts.home_keep, rooms: { kitchen: x.layouts.home_keep.rooms.kitchen } } } })],

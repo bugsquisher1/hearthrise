@@ -46,7 +46,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, wr
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, packPrint, rewriteRow, anchorOf, topFreeCandidate, applyOpening } from './lib/danger-band.mjs';
+import { bandFromReports, packPrint, rewriteRow, anchorOf, topFreeCandidate, applyOpening, feedersOf } from './lib/danger-band.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -128,10 +128,9 @@ if (arg('ref')) {
     ...(top >= RECRUITS.atLevel ? { held: run('held', mid, 'mid', DEPTH_FOUR), deep: run('deep', top, 'bis', DEPTH_FOUR) } : {}) };
 }
 
-/* the scale grounds one tier under this one (27 K-6: the highest top must reach this floor; tests/bands.mjs BD-7), by the rows' gear base, the
+/* the scale grounds that hand over to this one, a tier under it or earlier on its own tier (danger-band.mjs feedersOf; 27 K-6: the highest top must reach this floor; tests/bands.mjs BD-7), by the rows' gear base, the
    highest top read (a tier may hold two grounds: the Glade and Bellstone Cut on iron); a lower ground of base tier 0 is not judged (29 7.5: out of the starting kit the handover is Levels, lane/scale-grounds-2) */
-const prevTops = DANGER_GROUNDS[G] ? Object.keys(DANGER_GROUNDS).filter((k) => DANGER_GROUNDS[k].gearLevel === DANGER_GROUNDS[G].gearLevel - GEAR_STEPS.tierSteps
-  && DANGER_GROUNDS[k].gearLevel >= GEAR_STEPS.tierSteps && bandAbs(k)).map((k) => bandAbs(k).topPm) : [];
+const prevTops = DANGER_GROUNDS[G] ? feedersOf(G, DANGER_GROUNDS, GEAR_STEPS.tierSteps).filter((k) => bandAbs(k)).map((k) => bandAbs(k).topPm) : [];
 const abs = DANGER_GROUNDS[G] ? { band: bandAbs(G), prevTopPm: prevTops.length ? Math.max(...prevTops) : null, refLevel: DANGER_GROUNDS[G].refLevel, sustain: SUSTAIN } : null;
 /* a ground on the monster formula keeps its refStep (the monsters' and the pay's anchor, chosen by hand) and pins the MID four's hold as
    refHeld, the depth reading's middle point (tools/lib/danger-band.mjs, lane/depth-reading-fix) */

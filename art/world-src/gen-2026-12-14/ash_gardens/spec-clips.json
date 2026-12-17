@@ -1,0 +1,490 @@
+{
+ "conc": 2,
+ "jobs": {
+  "ash_briar-idle": {
+   "path": "/objects/83c7a2c1-c1b3-4ffd-9cbc-f6aa8b0c5b77/animations",
+   "max": 16,
+   "out": "ash_briar/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash briar stands in place, alert, feet planted, only breathing, crouched on its root legs the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_briar-walk": {
+   "path": "/objects/83c7a2c1-c1b3-4ffd-9cbc-f6aa8b0c5b77/animations",
+   "max": 16,
+   "out": "ash_briar/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash briar walks forward calmly with short natural steps, the feet staying under the body, crouched on its root legs, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_briar-attack": {
+   "path": "/objects/83c7a2c1-c1b3-4ffd-9cbc-f6aa8b0c5b77/animations",
+   "max": 16,
+   "out": "ash_briar/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash briar lashes its thorny stems forward and pulls them back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_briar-hit": {
+   "path": "/objects/83c7a2c1-c1b3-4ffd-9cbc-f6aa8b0c5b77/animations",
+   "max": 16,
+   "out": "ash_briar/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash briar leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "ash_briar-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "ash_briar/dead",
+   "body": {
+    "image": {
+     "$file": "ash_gardens/ash_briar/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same thorn bush has collapsed into a flat tangle of grey stems and leaves across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "seed_spitter-idle": {
+   "path": "/objects/065a33ea-670c-45c1-ac8d-00a85394553e/animations",
+   "max": 16,
+   "out": "seed_spitter/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the seed spitter stands in place, alert, feet planted, only breathing, sitting on its root clump the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "seed_spitter-walk": {
+   "path": "/objects/065a33ea-670c-45c1-ac8d-00a85394553e/animations",
+   "max": 16,
+   "out": "seed_spitter/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the seed spitter walks forward calmly with short natural steps, the feet staying under the body, sitting on its root clump, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "seed_spitter-attack": {
+   "path": "/objects/065a33ea-670c-45c1-ac8d-00a85394553e/animations",
+   "max": 16,
+   "out": "seed_spitter/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the seed spitter rears up tall and spits forward from its puckered mouth, then settles back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "seed_spitter-hit": {
+   "path": "/objects/065a33ea-670c-45c1-ac8d-00a85394553e/animations",
+   "max": 16,
+   "out": "seed_spitter/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the seed spitter leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "seed_spitter-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "seed_spitter/dead",
+   "body": {
+    "image": {
+     "$file": "ash_gardens/seed_spitter/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same gourd plant has split open and slumped flat across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "ash_sower-idle": {
+   "path": "/objects/f9140ccf-c80a-43cc-bf9c-331181fff76e/animations",
+   "max": 16,
+   "out": "ash_sower/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash sower stands in place, alert, feet planted, only breathing, one hand at the seed bag the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_sower-walk": {
+   "path": "/objects/f9140ccf-c80a-43cc-bf9c-331181fff76e/animations",
+   "max": 16,
+   "out": "ash_sower/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash sower walks forward calmly with short natural steps, the feet staying under the body, one hand at the seed bag, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_sower-attack": {
+   "path": "/objects/f9140ccf-c80a-43cc-bf9c-331181fff76e/animations",
+   "max": 16,
+   "out": "ash_sower/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash sower raises one open hand high and casts it forward, then lowers it, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_sower-hit": {
+   "path": "/objects/f9140ccf-c80a-43cc-bf9c-331181fff76e/animations",
+   "max": 16,
+   "out": "ash_sower/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash sower leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "ash_sower-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "ash_sower/dead",
+   "body": {
+    "image": {
+     "$file": "ash_gardens/ash_sower/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same gardener lies on his side across the bottom of the frame, the seed bag spilled beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "sister_marl-idle": {
+   "path": "/objects/56232ca5-7397-4233-a057-f772484855ef/animations",
+   "max": 16,
+   "out": "sister_marl/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Sister Marl stands in place, alert, feet planted, only breathing, the two billhooks held low at her sides the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sister_marl-walk": {
+   "path": "/objects/56232ca5-7397-4233-a057-f772484855ef/animations",
+   "max": 16,
+   "out": "sister_marl/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Sister Marl walks forward calmly with short natural steps, the feet staying under the body, the two billhooks held low at her sides, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sister_marl-attack": {
+   "path": "/objects/56232ca5-7397-4233-a057-f772484855ef/animations",
+   "max": 16,
+   "out": "sister_marl/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Sister Marl swings both billhooks across in front of her in a crossing cut, then draws them back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sister_marl-hit": {
+   "path": "/objects/56232ca5-7397-4233-a057-f772484855ef/animations",
+   "max": 16,
+   "out": "sister_marl/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Sister Marl leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "sister_marl-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sister_marl/dead",
+   "body": {
+    "image": {
+     "$file": "ash_gardens/sister_marl/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same root figure has collapsed into a heap of grey roots and thorns across the bottom of the frame, the billhooks beside it, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "ash_carrier-idle": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier stands in place, alert, feet planted, only breathing, the axe held low in one hand, the basket on his back the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-walk": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier walks forward calmly with short natural steps, the feet staying under the body, the axe held low in one hand, the basket on his back, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-attack": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier swings the heavy axe down in front of him in a big chop, then lifts it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-hit": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "ash_carrier/dead",
+   "body": {
+    "image": {
+     "$file": "ash_gardens/ash_carrier/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same ogre lies face down across the bottom of the frame, the wicker basket tipped over and grey ash spilled beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

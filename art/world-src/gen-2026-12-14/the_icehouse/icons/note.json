@@ -1,0 +1,53 @@
+{
+ "calls": {
+  "ih-heads": {
+   "slots_n": 64,
+   "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+   "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/yoke_ox.png"
+   ],
+   "ids": [
+    "ice_block",
+    "ice_cutter",
+    "sleet_sprite",
+    "frozen_pikeman",
+    "coldwell"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 2157,
+   "balance_after_submit": 2157,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ih-parts": {
+   "slots_n": 64,
+   "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+   "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "ice_shard",
+    "cutters_tongs",
+    "sleet_ball",
+    "pikemans_tabard",
+    "coldwell_key",
+    "coldwells_daybook",
+    "cutters_mitts"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 2157,
+   "balance_after_submit": 2157,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2137
+}

@@ -563,7 +563,7 @@ function faultOf(e, plan) {
       : 'error:' + scrubText(e && typeof e === 'object' && 'message' in e ? e.message : e).slice(0, 64);
   const v = { outcome: 'refused', reason, ...refusal(retry ? 503 : 500, retry ? 'db_busy' : 'hunt_fault'), error: e };
   /* the code names the defect, not only its kind, so the hold can tell one defect hitting many hunts (1275 §2 THE HOLD) */
-  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(v, plan, (state ? 'db:' + state : 'throw') + ':' + reason.slice(6).trim());
+  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(v, plan, (state ? 'db:' + state : 'throw') + ':' + reason.slice(6).replace(/\d+/g, 'n').trim());
 }
 const coversOf = (plan) => (plan.members || []).map((m) => String(m.user).toLowerCase() + ':' + Number(m.slot));
 /* An answer that is a fault to count: the instance and the committed point its read saw. */

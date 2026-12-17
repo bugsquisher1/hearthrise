@@ -44,7 +44,7 @@ begin
     raise exception 'PRECONDITION: hr_ops.capacity_samples lacks a column this file reads (1002, 1046)'; end if;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'hr_ops' and p.proname = 'capacity_sample';
-  if v_md5 is distinct from 'b0dc4820391387c415c8ca77ba74718e' and v_md5 is distinct from 'e88ff696d2ec1df6a0aec1ed72a2188d' then
+  if v_md5 is distinct from 'b0dc4820391387c415c8ca77ba74718e' and v_md5 is distinct from '019389958e1024a40ee3aa08353fa922' then
     raise exception 'PIN: hr_ops.capacity_sample is neither 1077-tick-dials.sql''s image nor this file''s own: md5 % - re-pin', v_md5; end if;
 end $mig$;
 
@@ -294,7 +294,7 @@ begin
   -- ── sp
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'hr_ops' and p.proname = 'capacity_sample';
-  if v_md5 is distinct from 'e88ff696d2ec1df6a0aec1ed72a2188d' then
+  if v_md5 is distinct from '019389958e1024a40ee3aa08353fa922' then
     raise exception 'sp: hr_ops.capacity_sample is not this file''s image: md5 % - re-pin §0 and this line', v_md5; end if;
   -- ── kg
   if exists (select 1 from (values ('anon'), ('authenticated'), ('service_role'), ('hr_engine'), ('hr_tick')) x(role)

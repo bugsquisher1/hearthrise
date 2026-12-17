@@ -202,7 +202,6 @@ function startApp(win) {
   function showReconnecting(retry) {
     if (!root.querySelector('[data-reconnecting]')) {
       clear();
-      obs.screen('reconnecting');
       root.className = 'app is-auth';
       root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
         + '<h1 class="auth-title">' + RECONNECT_COPY.title + '</h1>'

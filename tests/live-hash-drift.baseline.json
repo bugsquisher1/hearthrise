@@ -1499,8 +1499,8 @@
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
-    "md5": "0c2109febb1e3e2a4bde0cf9ca1b0e3d",
-    "norm_len": 57349,
+    "md5": "d3f8565f6c157aafd49e4a48d8cacf09",
+    "norm_len": 58176,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
@@ -1509,8 +1509,7 @@
     "norm_len": 58176,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.16 release by 1275-hunt-engine-fault.sql: the detector gains link 28 (hr_hunt_engine_fault on the engine allowlist) and nothing else. Live is the body before it; applied with the release."
+   "agree": true
   },
   {
    "sig": "hr_backfill_lifetime_facts(p_user uuid)",
@@ -10876,14 +10875,18 @@
    "touched_by": [
     "1275-hunt-engine-fault.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "cca258805e7954fe610f422eaf65a477",
+    "norm_len": 8246,
+    "measured": "2026-12-17",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "cca258805e7954fe610f422eaf65a477",
     "norm_len": 8246,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.16 release by 1275-hunt-engine-fault.sql, which creates it. Absent on production until the release applies it."
+   "agree": true
   },
   {
    "sig": "hr_hunt_enter(p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_idem uuid)",

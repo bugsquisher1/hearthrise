@@ -1,0 +1,15 @@
+{
+ "marsh_light": ["sm-heads", "c00", "pass", "cold flame with wispy tails; ice-cyan turned green-white by script", "head"],
+ "turf_imp": ["sm-heads", "c01", "pass", "peat-block head, red moss on top, ember eyes", "head"],
+ "moss_hag": ["sm-heads", "c02", "pass", "moss hag face, pale cotton-grass hair", "head"],
+ "bog_soldier": ["sm-heads", "c03", "pass", "drowned face under a dented rusted helmet, weed, red collar", "head"],
+ "peat_brute": ["sm-heads", "c04", "pass", "no-neck peat head, red moss on the shoulders", "head"],
+ "old_sallow": ["sm-heads", "c05", "pass", "gaunt black peat face, cold pale eyes, bog oak antlers", "head"],
+ "wisp_glass": ["sm-parts", "c00", "pass", "stoppered bottle of cold light; ice-cyan turned green-white by script", "part"],
+ "peat_brick": ["sm-parts", "c01", "pass", "cut peat brick with moss", "part"],
+ "soldiers_badge": ["sm-parts", "c02", "pass", "round tin badge stained with bog water; blue-grey turned green by script", "part"],
+ "hag_spade_head": ["sm-parts", "c03", "pass", "rusty peat-spade blade on a stub of handle", "part"],
+ "bog_oak_root": ["sm-parts", "c04", "pass", "twisted black root", "part"],
+ "sallows_cotton": ["sm-parts", "c05", "pass", "cotton-grass tuft tied with red thread", "part"],
+ "sallows_lantern": ["sm-parts", "c06", "pass", "bog oak staff, iron lantern with a cold green flame (the healer's staff)", "item"]
+}

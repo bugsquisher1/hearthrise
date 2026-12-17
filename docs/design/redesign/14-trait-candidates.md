@@ -238,6 +238,115 @@ Note: Needs Green Sickness in the party. It's the only Sickness left after the s
 
 ---
 
+## Weapon
+
+**41. Long Draw** · The Tanyards
++1.5 / 2.5 / 3.5% ranged damage vs targets above 70% health
+Best for: Ranger
+
+## Boots
+
+**42. Liquor Soak** · The Tanyards
+−1.5 / 2.5 / 3.5% damage taken while 2+ enemies are casting
+Best for: Tank
+
+## Gloves
+
+**43. Slaked Lime** · Lime Kilns
++1.5 / 2.5 / 3.5% spell damage vs targets weak to it
+Best for: Mage
+
+## Helmet
+
+**44. Kiln Watch** · Lime Kilns
++1.5 / 2.5 / 3.5% healing while the party is below 50% health
+Best for: Healer
+
+## Legs
+
+**45. Bog Footing** · Sallow Moss
+−1.5 / 2.5 / 3.5% damage taken below 50% health
+Best for: Tank
+
+## Belt
+
+**46. Drowned Oath** · Sallow Moss
++1.5 / 2.5 / 3.5% damage while a party member is below 50% health
+Best for: Melee
+
+## Body
+
+**47. Candle Stub** · Cobalt Delvings
++1.5 / 2.5 / 3.5% healing on targets below 30% health
+Best for: Healer
+
+## Gloves
+
+**48. Seam Sense** · Cobalt Delvings
++1.5 / 2.5 / 3.5% damage vs targets below 30% health
+Best for: Ranger
+
+## Shield
+
+**49. Hangman's Knot** · Gallowgate
+−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
+Best for: Tank
+
+## Body
+
+**50. Short Drop** · Gallowgate
++1.5 / 2.5 / 3.5% damage below 50% health
+Best for: Melee
+
+Added 2026-12-15 (the designer, the five grounds for the last art pool; the rules review found all 40 homed): ten new Traits, two on each
+new ground, on slots its tier base drops and on two seats. Staged with their grounds.
+
+## Weapon
+
+**51. Damped Down** · Charwood
++1.5 / 2.5 / 3.5% healing while 2+ enemies are casting
+Best for: Healer
+
+## Boots
+
+**52. Ash Walker** · Charwood
+−1.5 / 2.5 / 3.5% damage taken while your target is winding up
+Best for: Tank
+
+Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): the first two of six new Traits for the three grounds after
+the last pool, two a ground. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
+Charwood.
+
+## Boots
+
+**53. Packed Ice** · The Icehouse
+−1.5 / 2.5 / 3.5% damage taken while above 90% health
+Best for: Tank
+
+## Helmet
+
+**54. Clear Head** · The Icehouse
++1.5 / 2.5 / 3.5% damage while no monster is casting at you
+Best for: Mage
+
+Added 2026-12-15 (the designer, the Icehouse, next-grounds-2026-12-15.md section 2): the steel ground drops helmets and boots, so its two
+new Traits are a tank's boots and a mage's helmet. Staged with the Icehouse.
+
+## Weapon
+
+**55. Pruning Cut** · The Ash Gardens
++1.5 / 2.5 / 3.5% damage vs targets below 50% health
+Best for: Melee
+
+## Legs
+
+**56. Deep Roots** · The Ash Gardens
+−1.5 / 2.5 / 3.5% damage taken while 1+ party member is below 70% health
+Best for: Tank
+
+Added 2026-12-15 (the designer, the Ash Gardens, next-grounds-2026-12-15.md section 3): the rune ground drops bodies, legs, swords and
+hatchets, so its two new Traits are a sword's weapon and a tank's legs. Staged with the Ash Gardens.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

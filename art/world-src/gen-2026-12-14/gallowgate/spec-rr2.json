@@ -1,0 +1,47 @@
+{
+ "conc": 3,
+ "jobs": {
+  "resurrection_woman-attack-r3-north-west": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 8,
+   "out": "resurrection_woman/attack-r3/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman keeps both hands at chest height and points the small wooden crossbow forward level in front of her, it jolts back a little once as she shoots, then she holds it again, her arms never rise above her shoulders, no glow, no light, no magic, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "resurrection_woman-attack-r3-north-east": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 8,
+   "out": "resurrection_woman/attack-r3/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman keeps both hands at chest height and points the small wooden crossbow forward level in front of her, it jolts back a little once as she shoots, then she holds it again, her arms never rise above her shoulders, no glow, no light, no magic, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-attack-r3-south-east": {
+   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "max": 8,
+   "out": "hangman_crale/attack-r3/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman points the heavy black crossbow forward level at chest height, it jolts back once as he shoots, then he holds it again, no bolt is drawn flying, no green, no feathers, nothing leaves the crossbow, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

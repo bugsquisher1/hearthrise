@@ -1,0 +1,27 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-a": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "burned forest floor of black-brown char earth with small grains of black charcoal grit and a few tiny black twigs, very dark and dim, low contrast, no green, no moss",
+    "upper_description": "a path of soft cold grey wood ash, fine powdery grey ash with faint footprints and a few small black cinders, dim, never white, never cream",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    }
+   },
+   "out": "tiles/a"
+  }
+ }
+}

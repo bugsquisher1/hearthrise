@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "lk-props-a": {
+   "slots_n": 15,
+   "job": "2a5bcbad-2235-48f9-bb9d-664dd2bee331",
+   "object": "c65cd08f-f045-49dd-9199-b07e11eb0c0d",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "lk_chalk_stack",
+    "lk_lime_sacks",
+    "lk_coal_heap",
+    "lk_slaked_tub",
+    "lk_rake_and_shovel"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 4124,
+   "balance_after_submit": 4124,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "lk-props-b": {
+   "slots_n": 15,
+   "job": "76d2c014-9f87-44fa-b2ca-3139003e6130",
+   "object": "78712e0a-c4b0-4913-b515-2e24dc115f2b",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "lk_broken_kiln_door",
+    "lk_burners_hut",
+    "lk_cart_of_chalk",
+    "lk_quench_barrel",
+    "lk_white_footprints"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 4077,
+   "balance_after_submit": 4077,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4027
+}

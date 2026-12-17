@@ -1300,8 +1300,8 @@ async function panelLeftovers(base) {
        ran its price into the purse */
     if (CW.partiesLine(4, 4, false, true) !== 'In a party: 4 of 4 characters') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
-    const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)'].map(manyName).join(', ');
-    if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h)') fails.push('AW-63r more than one reads ' + many);
+    const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
+    if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());

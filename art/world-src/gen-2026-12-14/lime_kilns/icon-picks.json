@@ -1,0 +1,13 @@
+{
+ "kiln_mote": ["lk-heads", "c00", "pass", "knobbly dark slag lump, orange cracks and eye-cracks", "head"],
+ "lime_burner": ["lk-heads", "c01", "pass", "gaunt pale dead face under a brown leather hood", "head"],
+ "chalk_golem": ["lk-heads", "c02", "pass", "square chalk-block head, slit eyes; cool grey tint warmed by script (no blue)", "head"],
+ "quicklime_wight": ["lk-heads", "c03", "pass", "skull face in a lime-stained shroud hood; green tint greyed by script", "head"],
+ "the_burnmaster": ["lk-heads", "c04", "pass", "half chalk, half cinder face with orange cracks", "head"],
+ "slag_core": ["lk-parts", "c00", "pass", "dark slag ball, bright orange core", "part"],
+ "burners_rake_tine": ["lk-parts", "c01", "pass", "long dark hooked iron tine", "part"],
+ "chalk_heart": ["lk-parts", "c02", "pass", "carved chalk block, hot orange centre", "part"],
+ "lime_shroud": ["lk-parts", "c03", "pass", "folded grey lime-stained cloth", "part"],
+ "kiln_door_hinge": ["lk-parts", "c04", "pass", "black iron hinge strap with rivets", "part"],
+ "burnmasters_maul": ["lk-parts", "c05", "pass", "square iron coal hammer, charred haft", "item"]
+}

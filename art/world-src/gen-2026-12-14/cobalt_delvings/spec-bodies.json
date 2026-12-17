@@ -1,0 +1,430 @@
+{
+ "conc": 4,
+ "jobs": {
+  "kobold_lamper": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "kobold_lamper",
+   "body": {
+    "description": "a small kobold, a lizard-like little humanoid with grey-blue scales, a short snout and small horns, a ragged leather jerkin, holding a long wooden pole with a hooded iron oil lamp hanging from its end with a small warm flame, standing, single color black outline, nothing else appears in the frame",
+    "name": "kobold_lamper",
+    "view": "high top-down",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/goblin_digger/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "the same outline, angle and size as this small creature"
+    }
+   }
+  },
+  "blue_cap": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "blue_cap",
+   "body": {
+    "description": "a walking toadstool creature, a broad round cap of pale glowing blue with lighter spots, a thick pale stalk, little pale root legs, a faint blue spore dust under the cap's gills, no face, never purple, standing, single color black outline, nothing else appears in the frame",
+    "name": "blue_cap",
+    "view": "high top-down",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "lime_kilns/kiln_mote/c03.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "the same outline, angle and size as this small creature"
+    }
+   }
+  },
+  "cobalt_beetle": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "cobalt_beetle",
+   "body": {
+    "description": "a big heavy beetle, its domed wing case a rough shell of cobalt-blue ore rock with grey stone edges, a dark grey-black head with short thick mandibles, six short dark legs, low to the ground, never purple, single color black outline, nothing else appears in the frame",
+    "name": "cobalt_beetle",
+    "view": "high top-down",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/gray_whelp/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "the same outline, angle and size as this small beast"
+    }
+   }
+  },
+  "vein_creeper": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "vein_creeper",
+   "body": {
+    "description": "a hulking mass of pale twisted roots and clumps of glowing pale blue fungus grown around an old broken wooden mine prop post, the post sticking up out of its back, thick root arms dragging on the ground, no face, never purple, standing, single color black outline, nothing else appears in the frame",
+    "name": "vein_creeper",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/outfit_brute/south.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "the same outline and angle as this brute and the same big heavy build"
+    }
+   }
+  },
+  "gaffer_nibb": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "gaffer_nibb",
+   "body": {
+    "description": "Gaffer Nibb, a huge old kobold foreman as tall as a man, lizard-like with grey-blue scales and a long snout, scarred, a battered iron mining helmet studded with cobalt-blue rivets, a leather apron over a ragged shirt, holding a long straight single-edged blade cut from a saw, the saw teeth along its back, standing, single color black outline, nothing else appears in the frame",
+    "name": "gaffer_nibb",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/turncoat/south.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "the same size, outline and angle as this soldier: a kobold as big as a grown man"
+    }
+   }
+  }
+ }
+}

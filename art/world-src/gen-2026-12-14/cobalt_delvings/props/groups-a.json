@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, dim blue-grey stone, dark old timber, dull iron and small touches of cobalt blue, never purple, transparent background, nothing else appears in the frame",
+ "groups": {
+  "cd-props-a": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "cd_pit_prop": "a single upright dark timber mine prop post with a short flat timber cap beam across its top",
+    "cd_ore_tub": "a small square iron-banded wooden ore tub heaped with lumps of cobalt-blue ore",
+    "cd_pick_rack": "a small wooden rack with three miner's picks leaning in it",
+    "cd_lamp_hook": "a short iron hook post with a small hooded miner's lamp hanging from it, a tiny warm flame",
+    "cd_blue_caps": "a small cluster of three or four little glowing pale blue toadstools"
+   }
+  }
+ }
+}

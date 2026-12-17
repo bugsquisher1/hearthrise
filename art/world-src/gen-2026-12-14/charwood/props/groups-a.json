@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, charred black, dark brown and cold grey ash, dim, orange only for embers, never white, no green, no skulls, transparent background, nothing else appears in the frame",
+ "groups": {
+  "cw-props-a": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "cw_black_stump": "a short black charred oak stump with a few cracked splits, no leaves",
+    "cw_small_clamp": "a small low mound of dark turf with a thin wisp of grey smoke from its top and a thin orange crack, low and flat",
+    "cw_coal_sacks": "two tied sacks bulging with black charcoal lumps",
+    "cw_collier_rake": "a long iron collier rake lying on the ground, flat",
+    "cw_coal_tin": "a small square iron carrying tin with its lid open and a few glowing orange embers inside"
+   }
+  }
+ }
+}

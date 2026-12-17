@@ -1,0 +1,37 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ty-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "items": {
+    "pit_rat": "a huge rat head with tan-brown stained fur, small dark eyes, long yellow front teeth, pink nose",
+    "tanyard_flesher": "a burly tanner with a cloth cap, stubble and a leather apron strap at the neck",
+    "hide_slinger": "a lean young man with messy brown hair and a dirty linen collar",
+    "yard_bull": "a dun bull head with short curved horns and a heavy iron ring through its nose",
+    "mother_brannock": "a stern old woman with grey hair tied back and a fur collar on a tanned-hide cloak"
+   }
+  },
+  "ty-parts": {
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "items": {
+    "flesher_blade": "a long curved two-handled tanner's fleshing knife with wooden handles at both ends",
+    "lime_ball": "a single round white chalky lime ball with a dusty surface",
+    "pit_rat_tail": "a long bald pink rat tail stained brown, curled",
+    "nose_ring": "a heavy thick iron bull nose ring, round and dark",
+    "brannocks_tallow": "a bundle of three dipped cream tallow candles tied with string",
+    "oak_bark": "a curled strip of rough brown oak bark",
+    "brannocks_hornbow": "a recurved bow of pale horn and sinew with a dark red wrap at the grip, strung"
+   }
+  }
+ }
+}

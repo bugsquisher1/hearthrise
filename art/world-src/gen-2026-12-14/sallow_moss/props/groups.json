@@ -1,0 +1,38 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, drab rust-red, olive, peat brown and black, never bright, no bright green, transparent background, nothing else appears in the frame",
+ "groups": {
+  "sm-props-a": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "sm_turf_spade": "a long narrow peat-cutting spade with a flat iron blade stuck upright in the ground",
+    "sm_peat_barrow": "a small wooden wheelbarrow loaded with dark brown cut peat bricks",
+    "sm_bog_oak": "a black twisted root stump of ancient bog oak sticking out of the ground",
+    "sm_cutters_cart": "a small two-wheeled wooden cart with a few peat bricks and a spade in it",
+    "sm_rushlight_post": "a short wooden post with a small iron holder holding a thin unlit rushlight",
+    "sm_cotton_tufts": "a few small white cotton grass tufts on thin stems, flat ground decal with no height",
+    "sm_sunk_helmet": "a rusted iron soldier helmet half sunk in dark mud, tilted, a strand of weed on it"
+   }
+  },
+  "sm-props-b": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "sm_sunk_boots": "a pair of old wet leather boots half sunk in dark mud",
+    "sm_willow_basket": "a woven willow basket with a carrying strap, half full of peat",
+    "sm_cutting_steps": "three short steps cut into a block of dark peat, flat with little height",
+    "sm_bog_myrtle": "a low rounded shrub of bog myrtle with small dull olive and rust leaves",
+    "sm_broken_pike": "a broken soldier pike lying flat in shallow dark water, rusty head, snapped wooden shaft",
+    "sm_red_cloth": "a torn scrap of faded red soldier cloth caught on a tuft of pale cotton grass"
+   }
+  }
+ }
+}

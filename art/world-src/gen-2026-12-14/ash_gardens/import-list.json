@@ -1,0 +1,2775 @@
+{
+ "rows": [
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/ash_briar.png",
+   "verdict": "pass",
+   "size": "30x31",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c04"
+   },
+   "reason": "grey thorn bush top with red hooked thorns, no face"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/seed_spitter.png",
+   "verdict": "pass",
+   "size": "29x26",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c00"
+   },
+   "reason": "dull grey gourd with a puckered mouth, no eyes"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/ash_sower.png",
+   "verdict": "pass",
+   "size": "29x30",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c10"
+   },
+   "reason": "plain gardener, grey smock collar, ash-pale face, not a priest"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/sister_marl.png",
+   "verdict": "pass",
+   "size": "30x30",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c03"
+   },
+   "reason": "pale woman's face set in grey roots under a thorn crown"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "briar_hook",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/briar_hook.png",
+   "verdict": "pass",
+   "size": "22x25",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c00"
+   },
+   "reason": "red hooked thorn on a grey stem"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "spitter_seed",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/spitter_seed.png",
+   "verdict": "pass",
+   "size": "22x22",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c01"
+   },
+   "reason": "round dull green seed (reads close to a cabbage)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sowers_bag",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/sowers_bag.png",
+   "verdict": "pass",
+   "size": "22x26",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c02"
+   },
+   "reason": "small grey cloth seed bag tied at the neck"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "carrier_strap",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/carrier_strap.png",
+   "verdict": "pass",
+   "size": "26x22",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c03"
+   },
+   "reason": "worn leather strap with an iron buckle"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "marls_thorn_crown",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/marls_thorn_crown.png",
+   "verdict": "pass",
+   "size": "28x27",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c04"
+   },
+   "reason": "ring of woven grey thorny stems"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "marls_billhooks",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/marls_billhooks.png",
+   "verdict": "pass",
+   "size": "28x25",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c05"
+   },
+   "reason": "two crossed curved grey billhooks, green-stained handles"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sowers_apron",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/sowers_apron.png",
+   "verdict": "pass",
+   "size": "26x27",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c06"
+   },
+   "reason": "grey gardener's apron with deep pockets"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_gardens_a",
+   "clip": "tileset",
+   "family": "ashgarden",
+   "tileset": "7a9940ff-5a11-4fcb-9532-e6be417b936e",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e.json",
+   "verdict": "pass",
+   "reason": "warm grey gravel walk (lower) / pale pyre-ash bed (upper): the base pair; gravel re-ranked onto bright warm greys (floor luminance 0.231), ash onto pale greys (0.492) with its shoots kept as dull olives; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_gardens_growth-gravel",
+   "clip": "tileset",
+   "family": "ashgarden",
+   "tileset": "09880361-b5a4-430c-81d6-1a1991f74c9d",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/09880361-b5a4-430c-81d6-1a1991f74c9d.json",
+   "verdict": "pass",
+   "reason": "dense thorn growth (lower, blocks) / gravel (upper); re-ranked onto near-black, dark green and teal-grey (0.024) with the red hooks kept red, dark so the bodies read on it; base side re-textured from the base; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_gardens_wall-gravel",
+   "clip": "tileset",
+   "family": "ashgarden",
+   "tileset": "abea304a-06b7-48e4-98de-0ef150a03f79",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/abea304a-06b7-48e4-98de-0ef150a03f79.json",
+   "verdict": "pass",
+   "reason": "garden wall footing (lower, rise) / gravel (upper); drawn as brown brick, re-ranked onto dark old grey stone (0.023); base side re-textured from the base; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_heap",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap.png",
+   "candidate": "ash_gardens/ag_ash_heap/0.png",
+   "job": "58d10de6-c8ca-4288-b48b-ee2cb088c13b",
+   "verdict": "pass",
+   "reason": "grey pyre-ash heap, ladder, three sieves on poles, pale shoots; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_heap_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap_alt.png",
+   "candidate": "ash_gardens/ag_ash_heap/2.png",
+   "job": "58d10de6-c8ca-4288-b48b-ee2cb088c13b",
+   "verdict": "pass",
+   "reason": "the same heap, ladder right, two sieves; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_sowing_chapel",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_sowing_chapel.png",
+   "candidate": "ash_gardens/ag_sowing_chapel/3.png",
+   "job": "f495028c-9770-425c-bf44-eb39d43bcc86",
+   "verdict": "pass",
+   "reason": "small broken stone chapel, roots pouring out of the doorway and windows; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_sowing_chapel_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_sowing_chapel_alt.png",
+   "candidate": "ash_gardens/ag_sowing_chapel/1.png",
+   "job": "f495028c-9770-425c-bf44-eb39d43bcc86",
+   "verdict": "pass",
+   "reason": "the chapel with a bell cote, door open, roots at the door; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_basket",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_ash_basket.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c00",
+   "verdict": "pass",
+   "reason": "wicker basket heaped with ash; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_seed_sacks",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_seed_sacks.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c06",
+   "verdict": "pass",
+   "reason": "two tied grey seed sacks; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_watering_can",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_watering_can.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c02",
+   "verdict": "pass",
+   "reason": "dented iron watering can; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_cold_frame",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_cold_frame.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c03",
+   "verdict": "pass",
+   "reason": "glass-topped seed box; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_trellis",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_trellis.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c04",
+   "verdict": "pass",
+   "reason": "wooden trellis tangled with grey thorn stems; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_broken_urn",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_broken_urn.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c00",
+   "verdict": "pass",
+   "reason": "broken stone urn spilling ash; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_rake_and_hoe",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_rake_and_hoe.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c06",
+   "verdict": "pass",
+   "reason": "crossed rake and hoe (31 px tall, 1 over the flat size); palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_thorn_clump",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_thorn_clump.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c02",
+   "verdict": "pass",
+   "reason": "grey thorn clump (no red hooks drawn); palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_stepping_stones",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_stepping_stones.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c08",
+   "verdict": "pass",
+   "reason": "three grey stepping stones (32 px tall, 2 over the flat size); palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_spill",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_ash_spill.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c04",
+   "verdict": "pass",
+   "reason": "pale ash spill; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/south",
+   "from": "ash_gardens/ash_briar/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/south-west",
+   "from": "ash_gardens/ash_briar/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/west",
+   "from": "ash_gardens/ash_briar/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/north-west",
+   "from": "ash_gardens/ash_briar/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/north",
+   "from": "ash_gardens/ash_briar/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/north-east",
+   "from": "ash_gardens/ash_briar/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/east",
+   "from": "ash_gardens/ash_briar/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/idle/south-east",
+   "from": "ash_gardens/ash_briar/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/south",
+   "from": "ash_gardens/ash_briar/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/south-west",
+   "from": "ash_gardens/ash_briar/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/west",
+   "from": "ash_gardens/ash_briar/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/north-west",
+   "from": "ash_gardens/ash_briar/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/north",
+   "from": "ash_gardens/ash_briar/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/north-east",
+   "from": "ash_gardens/ash_briar/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/east",
+   "from": "ash_gardens/ash_briar/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/walk/south-east",
+   "from": "ash_gardens/ash_briar/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/south",
+   "from": "ash_gardens/ash_briar/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/south-west",
+   "from": "ash_gardens/ash_briar/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/west",
+   "from": "ash_gardens/ash_briar/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/north-west",
+   "from": "ash_gardens/ash_briar/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/north",
+   "from": "ash_gardens/ash_briar/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/north-east",
+   "from": "ash_gardens/ash_briar/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/east",
+   "from": "ash_gardens/ash_briar/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/attack/south-east",
+   "from": "ash_gardens/ash_briar/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/south",
+   "from": "ash_gardens/ash_briar/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/south-west",
+   "from": "ash_gardens/ash_briar/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/west",
+   "from": "ash_gardens/ash_briar/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/north-west",
+   "from": "ash_gardens/ash_briar/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/north",
+   "from": "ash_gardens/ash_briar/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/north-east",
+   "from": "ash_gardens/ash_briar/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/east",
+   "from": "ash_gardens/ash_briar/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/hit/south-east",
+   "from": "ash_gardens/ash_briar/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/south",
+   "from": "ash_gardens/ash_briar/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/south-west",
+   "from": "ash_gardens/ash_briar/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/west",
+   "from": "ash_gardens/ash_briar/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/north-west",
+   "from": "ash_gardens/ash_briar/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/north",
+   "from": "ash_gardens/ash_briar/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/north-east",
+   "from": "ash_gardens/ash_briar/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/east",
+   "from": "ash_gardens/ash_briar/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_briar/death/south-east",
+   "from": "ash_gardens/ash_briar/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/south",
+   "from": "ash_gardens/seed_spitter/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/south-west",
+   "from": "ash_gardens/seed_spitter/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/west",
+   "from": "ash_gardens/seed_spitter/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/north-west",
+   "from": "ash_gardens/seed_spitter/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/north",
+   "from": "ash_gardens/seed_spitter/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept; calm loop from raw frames 0,1,2,3,5,6,7,8"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/north-east",
+   "from": "ash_gardens/seed_spitter/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/east",
+   "from": "ash_gardens/seed_spitter/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/idle/south-east",
+   "from": "ash_gardens/seed_spitter/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept; calm loop from raw frames 0,1,2,3,4,5,7,8"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/south",
+   "from": "ash_gardens/seed_spitter/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/south-west",
+   "from": "ash_gardens/seed_spitter/walk/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/west",
+   "from": "ash_gardens/seed_spitter/walk/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/north-west",
+   "from": "ash_gardens/seed_spitter/walk/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/north",
+   "from": "ash_gardens/seed_spitter/walk/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/north-east",
+   "from": "ash_gardens/seed_spitter/walk/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/east",
+   "from": "ash_gardens/seed_spitter/walk/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/walk/south-east",
+   "from": "ash_gardens/seed_spitter/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/south",
+   "from": "ash_gardens/seed_spitter/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/south-west",
+   "from": "ash_gardens/seed_spitter/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/west",
+   "from": "ash_gardens/seed_spitter/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/north-west",
+   "from": "ash_gardens/seed_spitter/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/north",
+   "from": "ash_gardens/seed_spitter/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/north-east",
+   "from": "ash_gardens/seed_spitter/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/east",
+   "from": "ash_gardens/seed_spitter/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/attack/south-east",
+   "from": "ash_gardens/seed_spitter/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "pale spit stripped (brief: no projectile sprite); dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/south",
+   "from": "ash_gardens/seed_spitter/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/south-west",
+   "from": "ash_gardens/seed_spitter/hit/south-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/west",
+   "from": "ash_gardens/seed_spitter/hit/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/north-west",
+   "from": "ash_gardens/seed_spitter/hit/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/north",
+   "from": "ash_gardens/seed_spitter/hit/north",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/north-east",
+   "from": "ash_gardens/seed_spitter/hit/north-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/east",
+   "from": "ash_gardens/seed_spitter/hit/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/hit/south-east",
+   "from": "ash_gardens/seed_spitter/hit/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/south",
+   "from": "ash_gardens/seed_spitter/death/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/south-west",
+   "from": "ash_gardens/seed_spitter/death/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/west",
+   "from": "ash_gardens/seed_spitter/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/north-west",
+   "from": "ash_gardens/seed_spitter/death/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/north",
+   "from": "ash_gardens/seed_spitter/death/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/north-east",
+   "from": "ash_gardens/seed_spitter/death/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/east",
+   "from": "ash_gardens/seed_spitter/death/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/seed_spitter/death/south-east",
+   "from": "ash_gardens/seed_spitter/death/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/south",
+   "from": "ash_gardens/ash_sower/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,7,8"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/south-west",
+   "from": "ash_gardens/ash_sower/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/west",
+   "from": "ash_gardens/ash_sower/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/north-west",
+   "from": "ash_gardens/ash_sower/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/north",
+   "from": "ash_gardens/ash_sower/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/north-east",
+   "from": "ash_gardens/ash_sower/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/east",
+   "from": "ash_gardens/ash_sower/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/idle/south-east",
+   "from": "ash_gardens/ash_sower/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,3,4,5,6,7,8"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/south",
+   "from": "ash_gardens/ash_sower/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/south-west",
+   "from": "ash_gardens/ash_sower/walk/south-west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 2 dropped, loop now 8 of 9 frames (raw 0,1,3,4,5,6,7,8)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/west",
+   "from": "ash_gardens/ash_sower/walk/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 7,8 dropped, loop now 7 of 9 frames (raw 0,1,2,3,4,5,6)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/north-west",
+   "from": "ash_gardens/ash_sower/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/north",
+   "from": "ash_gardens/ash_sower/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/north-east",
+   "from": "ash_gardens/ash_sower/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/east",
+   "from": "ash_gardens/ash_sower/walk/east",
+   "frames": 5,
+   "verdict": "pass",
+   "lay": "stride: split frames 2,3,7,8 dropped, loop now 5 of 9 frames (raw 0,1,4,5,6)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/walk/south-east",
+   "from": "ash_gardens/ash_sower/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/south",
+   "from": "ash_gardens/ash_sower/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "orange cast flash stripped"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/south-west",
+   "from": "ash_gardens/ash_sower/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/west",
+   "from": "ash_gardens/ash_sower/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/north-west",
+   "from": "ash_gardens/ash_sower/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/north",
+   "from": "ash_gardens/ash_sower/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "vivid green cast swoosh stripped; frame 4 (its outline ring on the head) replaced by frame 3"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/north-east",
+   "from": "ash_gardens/ash_sower/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/east",
+   "from": "ash_gardens/ash_sower/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/attack/south-east",
+   "from": "ash_gardens/ash_sower/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/south",
+   "from": "ash_gardens/ash_sower/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/south-west",
+   "from": "ash_gardens/ash_sower/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/west",
+   "from": "ash_gardens/ash_sower/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/north-west",
+   "from": "ash_gardens/ash_sower/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/north",
+   "from": "ash_gardens/ash_sower/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/north-east",
+   "from": "ash_gardens/ash_sower/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/east",
+   "from": "ash_gardens/ash_sower/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/hit/south-east",
+   "from": "ash_gardens/ash_sower/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/south",
+   "from": "ash_gardens/ash_sower/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/south-west",
+   "from": "ash_gardens/ash_sower/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/west",
+   "from": "ash_gardens/ash_sower/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/north-west",
+   "from": "ash_gardens/ash_sower/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/north",
+   "from": "ash_gardens/ash_sower/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/north-east",
+   "from": "ash_gardens/ash_sower/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/east",
+   "from": "ash_gardens/ash_sower/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_sower/death/south-east",
+   "from": "ash_gardens/ash_sower/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/south",
+   "from": "ash_gardens/sister_marl/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/south-west",
+   "from": "ash_gardens/sister_marl/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/west",
+   "from": "ash_gardens/sister_marl/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/north-west",
+   "from": "ash_gardens/sister_marl/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/north",
+   "from": "ash_gardens/sister_marl/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/north-east",
+   "from": "ash_gardens/sister_marl/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/east",
+   "from": "ash_gardens/sister_marl/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/idle/south-east",
+   "from": "ash_gardens/sister_marl/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/south",
+   "from": "ash_gardens/sister_marl/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/south-west",
+   "from": "ash_gardens/sister_marl/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/west",
+   "from": "ash_gardens/sister_marl/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/north-west",
+   "from": "ash_gardens/sister_marl/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/north",
+   "from": "ash_gardens/sister_marl/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/north-east",
+   "from": "ash_gardens/sister_marl/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/east",
+   "from": "ash_gardens/sister_marl/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/walk/south-east",
+   "from": "ash_gardens/sister_marl/walk/south-east",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 1 dropped, loop now 8 of 9 frames (raw 0,2,3,4,5,6,7,8)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/south",
+   "from": "ash_gardens/sister_marl/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/south-west",
+   "from": "ash_gardens/sister_marl/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/west",
+   "from": "ash_gardens/sister_marl/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/north-west",
+   "from": "ash_gardens/sister_marl/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/north",
+   "from": "ash_gardens/sister_marl/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/north-east",
+   "from": "ash_gardens/sister_marl/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/east",
+   "from": "ash_gardens/sister_marl/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/attack/south-east",
+   "from": "ash_gardens/sister_marl/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/south",
+   "from": "ash_gardens/sister_marl/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/south-west",
+   "from": "ash_gardens/sister_marl/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/west",
+   "from": "ash_gardens/sister_marl/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/north-west",
+   "from": "ash_gardens/sister_marl/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/north",
+   "from": "ash_gardens/sister_marl/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/north-east",
+   "from": "ash_gardens/sister_marl/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/east",
+   "from": "ash_gardens/sister_marl/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/hit/south-east",
+   "from": "ash_gardens/sister_marl/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/south",
+   "from": "ash_gardens/sister_marl/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/south-west",
+   "from": "ash_gardens/sister_marl/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/west",
+   "from": "ash_gardens/sister_marl/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/north-west",
+   "from": "ash_gardens/sister_marl/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/north",
+   "from": "ash_gardens/sister_marl/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/north-east",
+   "from": "ash_gardens/sister_marl/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/east",
+   "from": "ash_gardens/sister_marl/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/sister_marl/death/south-east",
+   "from": "ash_gardens/sister_marl/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/south",
+   "from": "ash_gardens/ash_carrier/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2,3,4,5,7,8"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/south-west",
+   "from": "ash_gardens/ash_carrier/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/west",
+   "from": "ash_gardens/ash_carrier/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/north-west",
+   "from": "ash_gardens/ash_carrier/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/north",
+   "from": "ash_gardens/ash_carrier/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/north-east",
+   "from": "ash_gardens/ash_carrier/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/east",
+   "from": "ash_gardens/ash_carrier/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/south-east",
+   "from": "ash_gardens/ash_carrier/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/south",
+   "from": "ash_gardens/ash_carrier/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/south-west",
+   "from": "ash_gardens/ash_carrier/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/west",
+   "from": "ash_gardens/ash_carrier/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/north-west",
+   "from": "ash_gardens/ash_carrier/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/north",
+   "from": "ash_gardens/ash_carrier/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/north-east",
+   "from": "ash_gardens/ash_carrier/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/east",
+   "from": "ash_gardens/ash_carrier/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/south-east",
+   "from": "ash_gardens/ash_carrier/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/south",
+   "from": "ash_gardens/ash_carrier/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/south-west",
+   "from": "ash_gardens/ash_carrier/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/west",
+   "from": "ash_gardens/ash_carrier/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/north-west",
+   "from": "ash_gardens/ash_carrier/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/north",
+   "from": "ash_gardens/ash_carrier/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/north-east",
+   "from": "ash_gardens/ash_carrier/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/east",
+   "from": "ash_gardens/ash_carrier/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/south-east",
+   "from": "ash_gardens/ash_carrier/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/south",
+   "from": "ash_gardens/ash_carrier/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/south-west",
+   "from": "ash_gardens/ash_carrier/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/west",
+   "from": "ash_gardens/ash_carrier/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/north-west",
+   "from": "ash_gardens/ash_carrier/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/north",
+   "from": "ash_gardens/ash_carrier/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/north-east",
+   "from": "ash_gardens/ash_carrier/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/east",
+   "from": "ash_gardens/ash_carrier/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/south-east",
+   "from": "ash_gardens/ash_carrier/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/south",
+   "from": "ash_gardens/ash_carrier/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/south-west",
+   "from": "ash_gardens/ash_carrier/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/west",
+   "from": "ash_gardens/ash_carrier/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/north-west",
+   "from": "ash_gardens/ash_carrier/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/north",
+   "from": "ash_gardens/ash_carrier/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/north-east",
+   "from": "ash_gardens/ash_carrier/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/east",
+   "from": "ash_gardens/ash_carrier/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/south-east",
+   "from": "ash_gardens/ash_carrier/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/ash_carrier.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "from_body": "ash_gardens-final/ash_carrier/rot/south.png",
+   "reason": "drawn from the new body by script (0 gens): a 16x16 face crop of the south still at 2x, palette-snapped; the face with the basket rim behind. Chunkier than the drawn 32 px heads; a drawn head would cost 10 gens, over the 60 cap"
+  }
+ ]
+}

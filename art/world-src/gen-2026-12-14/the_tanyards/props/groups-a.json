@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, warm browns and dirty white, never bright, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ty-props-a": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "ty_hide_stack": "a small neat stack of folded tanned brown and pale hides",
+    "ty_fleshing_beam": "a curved wooden beam on two short legs with a pale hide draped over it",
+    "ty_glue_pot": "a small black iron kettle hanging on a wooden tripod over a few embers",
+    "ty_dye_tub": "a wooden half barrel full of dark rust-red dye",
+    "ty_wet_skins": "a flat heap of wet brown animal skins lying on the ground, flat with no height"
+   }
+  }
+ }
+}

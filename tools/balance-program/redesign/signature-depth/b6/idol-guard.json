@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-idol-guard",
+ "why": "Kobold Idol as built read -1.6 pace steps, and its casting shape exactly 0: a Flame Strike kill never fired on the sword four (Flame Strike's kills land on its burn). Reshaped: Flame Strike wards the party: every hero takes 10% less for 4 s (Guarded)",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'kill', of: 'flame_strike', do: 'reset', move: 'turning_cut', ms: 3000 }]",
+   "to": "reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'guarded' }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

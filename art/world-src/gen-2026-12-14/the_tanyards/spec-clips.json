@@ -1,0 +1,102 @@
+{
+ "conc": 2,
+ "jobs": {
+  "hide_slinger-idle": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 16,
+   "out": "hide_slinger/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger stands in place, alert, feet planted, only breathing, the sling hanging from one hand the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hide_slinger-walk": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 16,
+   "out": "hide_slinger/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger walks forward at a steady pace, the sling hanging from one hand, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hide_slinger-attack": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 16,
+   "out": "hide_slinger/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger whirls the sling round over the head and casts it hard forward with a full overhead throw, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hide_slinger-hit": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 16,
+   "out": "hide_slinger/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "hide_slinger-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hide_slinger/dead",
+   "body": {
+    "image": {
+     "$file": "the_tanyards/hide_slinger/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same young tanner has fallen and lies on his back across the bottom of the frame, limp, the sling dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

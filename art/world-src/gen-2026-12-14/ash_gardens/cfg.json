@@ -1,0 +1,82 @@
+{
+ "id": "ash_gardens",
+ "brief": "art/briefs/ground-ash_gardens.txt (from claude/project-thread-8bqco0 at ed48281ab1)",
+ "status": "GO 2026-12-15 19:42Z (coordinator, after the Icehouse play); brief re-read at 27f82087bd, unchanged",
+ "tiles": {
+  "a": {
+   "lower": "a garden gravel walk of small warm grey stones and grit, even and fairly bright, daylight, no green",
+   "upper": "a raised garden bed of soft pale grey pyre ash with a few small dull grey-green shoots, fairly bright, never vivid green"
+  },
+  "chain": [
+   {
+    "key": "growth-gravel",
+    "lower": "dense thick grey-green thorny growth, tangled thorn stems and dull grey-green leaves with a few small red hooked thorns, never vivid or saturated green",
+    "upper": "base:lower"
+   },
+   {
+    "key": "wall-gravel",
+    "lower": "the footing of an old crumbling garden wall seen from high above, a lit top course of worn grey stones and a darker vertical stone face below with a shadow line at its foot, old mortar",
+    "upper": "base:lower"
+   }
+  ]
+ },
+ "pieces": {
+  "ag_ash_heap": "pixel art game map landmark, a great heap of soft grey pyre ash, a short wooden ladder leaning on it, two round sieves hung on wooden poles beside it, a few dull grey-green shoots growing on its slope, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, greys and dull grey-green, nothing else appears in the frame",
+  "ag_sowing_chapel": "pixel art game map landmark, a small old grey stone garden chapel with a pitched slate roof, its wooden door hanging open, thick grey roots and grey-green thorny stems pouring out of the doorway and the two small windows, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, grey stone and dull grey-green, no holy symbols, nothing else appears in the frame"
+ },
+ "bodies": {
+  "ash_briar": {
+   "size": 48,
+   "ref": "d5-sx/stills/goblin_digger/south.png",
+   "refnote": "the same angle and size as this small creature",
+   "subj": "the ash briar",
+   "desc": "a small creeping thorn bush walking on a clump of root legs, grey woody stems, dull grey-green leaves, a few red hooked thorns, a dark outline, no face, never vivid green",
+   "hold": "crouched on its root legs",
+   "atk": "lashes its thorny stems forward and pulls them back",
+   "dead": "the same thorn bush has collapsed into a flat tangle of grey stems and leaves across the bottom of the frame"
+  },
+  "seed_spitter": {
+   "size": 48,
+   "ref": "d5-sx/stills/goblin_digger/south.png",
+   "refnote": "the same angle and size as this small creature",
+   "subj": "the seed spitter",
+   "desc": "a fat round dull grey-green gourd plant sitting on a clump of grey roots, a puckered mouth opening at its top, a few broad grey-green leaves at its base, a dark outline, never vivid green, no eyes",
+   "hold": "sitting on its root clump",
+   "atk": "rears up tall and spits forward from its puckered mouth, then settles back",
+   "dead": "the same gourd plant has split open and slumped flat across the bottom of the frame"
+  },
+  "ash_sower": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same angle and about the same height as this man",
+   "subj": "the ash sower",
+   "desc": "a lay gardener in a plain grey smock and a work apron dusted with pale ash, a small cloth seed bag at the hip, bare head, plain working clothes, not a priest, no robe, no holy marks, a dark outline",
+   "hold": "one hand at the seed bag",
+   "atk": "raises one open hand high and casts it forward, then lowers it",
+   "dead": "the same gardener lies on his side across the bottom of the frame, the seed bag spilled beside him"
+  },
+  "sister_marl": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same angle and the same broad heavy build as this brute, as wide as him, standing from the very bottom of the frame almost to the top",
+   "subj": "Sister Marl",
+   "desc": "Sister Marl, a huge broad hulking mass of thick twisted grey roots and grey thorny stems, much wider than a person, heavy root shoulders and a thick root body, a pale woman's face set in the root mass of her chest-high head, a torn scrap of grey smock, a crown of thorns, two long curved grey iron billhooks grown into her thick root arms, a wide spreading mass of roots for legs, dull grey-green leaves, a dark outline, never vivid green",
+   "hold": "the two billhooks held low at her sides",
+   "atk": "swings both billhooks across in front of her in a crossing cut, then draws them back",
+   "dead": "the same root figure has collapsed into a heap of grey roots and thorns across the bottom of the frame, the billhooks beside it"
+  },
+  "ash_carrier": {
+   "size": 64,
+   "ref": "fell-bodies/ogre_bucker/rot/south.png",
+   "refnote": "the same ogre as this one, the same size, build, face and angle",
+   "subj": "the ash carrier",
+   "desc": "a big hulking grey-skinned ogre in a brown leather apron, a large round wicker basket heaped with grey ash strapped high on his back, the basket rim and its grey ash heap showing over both his shoulders, his forearms caked with grey ash up to the elbows, a heavy wood axe in one hand, a dark outline",
+   "hold": "the axe held low in one hand, the basket on his back",
+   "atk": "swings the heavy axe down in front of him in a big chop, then lifts it back",
+   "dead": "the same ogre lies face down across the bottom of the frame, the wicker basket tipped over and grey ash spilled beside him"
+  }
+ },
+ "repour": {},
+ "sister_marl_v1": "first body read as a thin ghostly woman, not a root mass; re-rolled broader once",
+ "ash_carrier_drawn": "2026-12-15: drawn as a real body (coordinator, the basket must show); was a 0-gen re-pour of ogre_bucker"
+}

@@ -1,0 +1,47 @@
+{
+ "conc": 3,
+ "jobs": {
+  "mother_brannock-attack-r2-south-west": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 4,
+   "out": "mother_brannock/attack-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the horn bow, draws an arrow back to her cheek and looses it straight ahead in the direction she is facing, the arrow points the way she faces, she never turns round, then she lowers the bow, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "mother_brannock-attack-r2-west": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 4,
+   "out": "mother_brannock/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the horn bow, draws an arrow back to her cheek and looses it straight ahead in the direction she is facing, the arrow points the way she faces, she never turns round, then she lowers the bow, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "mother_brannock-attack-r2-north-east": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 4,
+   "out": "mother_brannock/attack-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the horn bow, draws an arrow back to her cheek and looses it straight ahead in the direction she is facing, the arrow points the way she faces, she never turns round, then she lowers the bow, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

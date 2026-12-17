@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "ty-props-a": {
+   "slots_n": 15,
+   "job": "f391463f-4f82-4c09-855a-2c3e3f844f45",
+   "object": "e6f3de4b-9bdf-4ca2-8296-ae29118fb9e3",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "ty_hide_stack",
+    "ty_fleshing_beam",
+    "ty_glue_pot",
+    "ty_dye_tub",
+    "ty_wet_skins"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 4211,
+   "balance_after_submit": 4211,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ty-props-b": {
+   "slots_n": 15,
+   "job": "ec8a2499-2e7a-487e-adb5-2a57dcedcd53",
+   "object": "b82e9d7c-826e-40e3-a59a-739b63f4fe2c",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "ty_bark_heap",
+    "ty_lime_barrow",
+    "ty_horn_pile",
+    "ty_scraper_rack",
+    "ty_tallow_cask"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 4201,
+   "balance_after_submit": 4201,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4191
+}

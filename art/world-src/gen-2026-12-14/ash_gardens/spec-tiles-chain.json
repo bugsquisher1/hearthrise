@@ -1,0 +1,51 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-growth-gravel": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "dense thick grey-green thorny growth, tangled thorn stems and dull grey-green leaves with a few small red hooked thorns, never vivid or saturated green",
+    "upper_description": "a garden gravel walk of small warm grey stones and grit, even and fairly bright, daylight, no green",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "20392699-7941-43a8-9cf9-7a0486fb79f7"
+   },
+   "out": "tiles/growth-gravel"
+  },
+  "tiles-wall-gravel": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "the footing of an old crumbling garden wall seen from high above, a lit top course of worn grey stones and a darker vertical stone face below with a shadow line at its foot, old mortar",
+    "upper_description": "a garden gravel walk of small warm grey stones and grit, even and fairly bright, daylight, no green",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "20392699-7941-43a8-9cf9-7a0486fb79f7"
+   },
+   "out": "tiles/wall-gravel"
+  }
+ }
+}

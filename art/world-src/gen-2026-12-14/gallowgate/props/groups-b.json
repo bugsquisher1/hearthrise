@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, cold grey-green, dun and weathered dark wood, dull iron, only a lantern flame is warm, never bright green, no bones, no skulls, transparent background, nothing else appears in the frame",
+ "groups": {
+  "gg-props-b": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "gg_sack_shroud": "a long lumpy tied grey sack lying flat on the ground",
+    "gg_broken_coffin": "a broken plain wooden coffin lying on the ground with its lid cracked and pushed aside, empty",
+    "gg_crow_perch": "a dead grey tree stump with a few bare broken branches and white bird droppings on it",
+    "gg_watch_brazier": "a small iron brazier on three legs with a low warm fire",
+    "gg_footprints": "a few muddy boot prints in a line on the ground, flat decal"
+   }
+  }
+ }
+}

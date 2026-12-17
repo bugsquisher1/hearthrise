@@ -1,0 +1,8 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-wreath-pm35",
+ "why": "Sallow's Wreath as built (20 a mille of max health to the party on each Green Sickness cast) read +6.2 pace steps (se 3.1), just under. Raised to 35 a mille",
+ "base": "tree",
+ "edits": [{ "file": "src/data/signatures.js", "from": "reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 20 }]", "to": "reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }]" }],
+ "assumptions": ["The rest of the tree as built"]
+}

@@ -1,0 +1,53 @@
+{
+ "calls": {
+  "lk-heads": {
+   "slots_n": 64,
+   "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+   "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "ids": [
+    "kiln_mote",
+    "lime_burner",
+    "chalk_golem",
+    "quicklime_wight",
+    "the_burnmaster"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 4186,
+   "balance_after_submit": 4186,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "lk-parts": {
+   "slots_n": 64,
+   "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+   "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "slag_core",
+    "burners_rake_tine",
+    "chalk_heart",
+    "lime_shroud",
+    "kiln_door_hinge",
+    "burnmasters_maul"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 4186,
+   "balance_after_submit": 4186,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4136
+}

@@ -109,7 +109,8 @@ export const TRAITS = Object.freeze({
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'wickstead', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
-    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health' }),
+    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health',
+    fixedOn: Object.freeze({ sowers_apron: 2 }) }),
   /* legs */
   empty_wagon: T({ n: 12, name: 'Empty Wagon', slot: 'pants', raises: 'heal', key: 'dry_heal', source: 'wickstead', seat: 'healer',
     when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
@@ -119,7 +120,9 @@ export const TRAITS = Object.freeze({
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% damage while 2+ party members are below 70% health' }),
   /* helmet */
   keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'mill_cellar', seat: 'healer',
-    when: W('ally_hp_pct', 'lt', 50, 'lowest'), tip: '+{pct}% healing on targets below 50% health' }),
+    when: W('ally_hp_pct', 'lt', 50, 'lowest'), tip: '+{pct}% healing on targets below 50% health',
+    /* fixed on the Charwood's Collier's Hood (28-named-pieces.md (b), 2026-12-15) */
+    fixedOn: Object.freeze({ colliers_hood: 3 }) }),
   full_wick: T({ n: 16, name: 'Full Wick', slot: 'helmet', raises: 'offense', move: 'spell', key: 'mana', source: 'mill_cellar', seat: 'mage',
     when: W('self_mana_pct', 'gt', 80), tip: '+{pct}% spell damage above 80% mana' }),
   paupers_share: T({ n: 17, name: 'Pauper\'s Share', slot: 'helmet', raises: 'defense', key: 'dry_healer', source: 'catacomb_bone_wing', seat: 'tank',
@@ -180,6 +183,51 @@ export const TRAITS = Object.freeze({
     when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party is below 50% health' }),
   sour_vault: T({ n: 40, name: 'Sour Vault', slot: 'earrings', raises: 'defense', key: 'status_guard', source: 'catacomb_flooded_wing', seat: 'tank',
     when: on('sickness'), tip: '−{pct}% damage taken from poisoned enemies' }),
+  /* THE FIVE GROUNDS FOR THE LAST ART POOL (the designer, 2026-12-15; the rules review: all 40 were homed and 17 grounds sat at two, so
+     each new ground gets two new Traits on slots its tier base drops, on two seats). Staged with their grounds */
+  long_draw: T({ n: 41, name: 'Long Draw', slot: 'weapon', raises: 'offense', move: 'ranged', key: 'fresh', source: 'the_tanyards', seat: 'ranger',
+    when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% ranged damage vs targets above 70% health' }),
+  liquor_soak: T({ n: 42, name: 'Liquor Soak', slot: 'boots', raises: 'defense', key: 'casting', source: 'the_tanyards', seat: 'tank',
+    when: W('enemy_casting', 'gte', 2, 'any'), tip: '−{pct}% damage taken while 2+ enemies are casting' }),
+  slaked_lime: T({ n: 43, name: 'Slaked Lime', slot: 'gloves', raises: 'offense', move: 'spell', key: 'weakness', source: 'lime_kilns', seat: 'mage',
+    when: W('target_weak', 'eq', true), tip: '+{pct}% spell damage vs targets weak to it' }),
+  kiln_watch: T({ n: 44, name: 'Kiln Watch', slot: 'helmet', raises: 'heal', key: 'mass_heal', source: 'lime_kilns', seat: 'healer',
+    when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health' }),
+  bog_footing: T({ n: 45, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
+    when: W('self_hp_pct', 'lt', 50), tip: '−{pct}% damage taken below 50% health' }),
+  drowned_oath: T({ n: 46, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',
+    when: W('allies_below', 'gte', 1, 'under_50'), tip: '+{pct}% damage while a party member is below 50% health' }),
+  candle_stub: T({ n: 47, name: 'Candle Stub', slot: 'body', raises: 'heal', key: 'rescue', source: 'cobalt_delvings', seat: 'healer',
+    when: W('ally_hp_pct', 'lt', 30, 'lowest'), tip: '+{pct}% healing on targets below 30% health' }),
+  seam_sense: T({ n: 48, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',
+    when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health',
+    fixedOn: Object.freeze({ cutters_mitts: 1 }) }),
+  hangmans_knot: T({ n: 49, name: 'Hangman\'s Knot', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'gallowgate', seat: 'tank',
+    when: W('allies_below', 'gte', 2, 'under_50'), tip: '−{pct}% damage taken while 2+ party members are below 50% health' }),
+  short_drop: T({ n: 50, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
+    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% damage below 50% health' }),
+  /* THE THREE GROUNDS AFTER (the designer, 2026-12-15, next-grounds-2026-12-15.md: six new Traits, two a ground, on slots each ground
+     drops, no moves). THE CHARWOOD's two. The first weapon Trait that raises healing: Smolder's Poker carries it fixed (a healer's
+     staff, review row 11), and a healer's plain staff rolls it there. Collier's Hood, the second chase, carries the Mill Cellar's
+     rescue rule fixed at its top rank */
+  damped_down: T({ n: 51, name: 'Damped Down', slot: 'weapon', raises: 'heal', key: 'forewarn', source: 'charwood', seat: 'healer',
+    when: W('enemy_casting', 'gte', 2, 'any'), tip: '+{pct}% healing while 2+ enemies are casting',
+    fixedOn: Object.freeze({ smolders_poker: 3 }) }),
+  ash_walker: T({ n: 52, name: 'Ash Walker', slot: 'boots', raises: 'defense', key: 'brace', source: 'charwood', seat: 'tank',
+    when: W('target_winding_up', 'eq', true), tip: '−{pct}% damage taken while your target is winding up' }),
+  /* THE ICEHOUSE (the designer, 2026-12-15, next-grounds-2026-12-15.md section 2): the steel ground at 45-54 drops helmets and boots, so
+     its two are a tank's boots and a mage's helmet. Packed ice holds until it cracks; a clear head is one no monster is casting at */
+  packed_ice: T({ n: 53, name: 'Packed Ice', slot: 'boots', raises: 'defense', key: 'whole', source: 'the_icehouse', seat: 'tank',
+    when: W('self_hp_pct', 'gt', 90), tip: '−{pct}% damage taken while above 90% health' }),
+  clear_head: T({ n: 54, name: 'Clear Head', slot: 'helmet', raises: 'offense', key: 'clear', source: 'the_icehouse', seat: 'mage',
+    when: W('enemy_casting', 'eq', 0, 'self'), tip: '+{pct}% damage while no monster is casting at you' }),
+  /* THE ASH GARDENS (the designer, 2026-12-15, next-grounds-2026-12-15.md section 3): the rune ground at 90-99 drops bodies, legs, swords and
+     hatchets, so its two are a sword's weapon and a tank's legs. A pruning cut finishes what is already cut back; deep roots hold while the
+     party is hurt */
+  pruning_cut: T({ n: 55, name: 'Pruning Cut', slot: 'weapon', raises: 'offense', key: 'prune', source: 'ash_gardens', seat: 'melee_dps',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health' }),
+  deep_roots: T({ n: 56, name: 'Deep Roots', slot: 'pants', raises: 'defense', key: 'rooted', source: 'ash_gardens', seat: 'tank',
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while 1+ party member is below 70% health' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

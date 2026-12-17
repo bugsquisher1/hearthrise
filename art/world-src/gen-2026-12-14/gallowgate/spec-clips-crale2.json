@@ -1,0 +1,102 @@
+{
+ "conc": 2,
+ "jobs": {
+  "hangman_crale-idle": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman stands in place, alert, feet planted, only breathing, the heavy black crossbow held across his body the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-walk": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman walks forward at a steady pace, the heavy black crossbow held across his body, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-attack": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman lifts the heavy black crossbow level to his shoulder pointing forward, aims, it kicks once as he looses, then he lowers it, no bolt drawn flying, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-hit": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hangman_crale/dead",
+   "body": {
+    "image": {
+     "$file": "gallowgate/hangman_crale/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same tall hangman has fallen and lies on his back across the bottom of the frame, limp, the heavy crossbow and the rope coil beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

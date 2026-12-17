@@ -1,0 +1,33 @@
+{
+ "conc": 2,
+ "jobs": {
+  "char_oak-attack-r1-south": {
+   "path": "/objects/21c7d472-17f0-4b55-a5ec-087913ca9a95/animations",
+   "max": 8,
+   "out": "char_oak/attack-r1/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burned oak raises both broken limbs high and slams them down in front, no swoosh, no sparks, no magic, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "char_oak-attack-r1-north-west": {
+   "path": "/objects/21c7d472-17f0-4b55-a5ec-087913ca9a95/animations",
+   "max": 8,
+   "out": "char_oak/attack-r1/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burned oak raises both broken limbs high and slams them down in front, no swoosh, no sparks, no magic, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

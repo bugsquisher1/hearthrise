@@ -1,0 +1,14 @@
+{
+ "kobold_lamper": ["cd-heads", "c00", "pass", "grey-blue kobold, short snout and horns, leather hood strap", "head"],
+ "blue_cap": ["cd-heads", "c01", "pass", "broad pale blue spotted toadstool cap", "head"],
+ "cobalt_beetle": ["cd-heads", "c02", "pass", "dark beetle head, domed cobalt-blue shell", "head"],
+ "vein_creeper": ["cd-heads", "c03", "pass", "pale roots and blue fungus round a broken post", "head"],
+ "gaffer_nibb": ["cd-heads", "c04", "pass", "old scarred kobold, long snout, riveted iron helmet", "head"],
+ "candle_cap": ["cd-parts", "c00", "pass", "leather miner's cap with a lit candle stub", "part"],
+ "lamp_oil_flask": ["cd-parts", "c01", "pass", "stoppered clay flask with a cord", "part"],
+ "spore_sac": ["cd-parts", "c02", "pass", "round pale blue spore sac", "part"],
+ "prop_root": ["cd-parts-r2", "c04", "pass", "pale root coiled round a timber splinter (first call drew crossed bones)", "part"],
+ "nibbs_ore": ["cd-parts", "c04", "pass", "bright cobalt-blue ore nugget", "part"],
+ "beetle_shell": ["cd-parts", "c05", "pass", "domed cobalt-blue ore wing case", "part"],
+ "nibbs_pickblade": ["cd-parts-r2", "c05", "pass", "straight single-edged saw blade, notched saw back, blue rivets (first call drew a plain sword)", "item"]
+}

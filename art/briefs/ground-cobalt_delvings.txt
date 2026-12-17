@@ -1,0 +1,37 @@
+ART LIST: THE COBALT DELVINGS (cobalt_delvings, Levels 136-148). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is
+appended when the pack lands; ids below are the pack's. Budget about 380-440 generations.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
+  REVISED 2026-12-15 after the rules review: Levels 136-148 (cobalt at the reference Level, no hole at 146-149); the Cobalt Beetle is
+  added (hammer-weak, the ground's second seat), 5 heads in 24.
+  THE WALK (six pockets): the Adit, the Tram Line, the Prop Hall, the Cap Garden, the Seam Face (cd_ore_tram), Nibb's Shrine
+  (cd_kobold_shrine; Nibb).
+  NO DOGS anywhere (the owner, 2026-12-15): no hound, mastiff, lurcher or guard dog, and no re-pour of one. Wolves are fine early.
+
+  WHAT IT IS. The cobalt workings in the crags under Wyvern Roost, Levels 136-148, between the Roost (128) and the Catacombs (150). The
+  miners named the blue ore for the kobolds they blamed for it; the kobolds were real, and they took the delvings back. Cobalt ground
+  (item Level 140), the SWORD seat's ground: kobolds and the cave's growths. One screenshot: blue-gray rock, veins of cobalt blue in the
+  walls, timber props and plank walkways, ore tubs on a rail, pale blue fungus glowing on the props. The only blue cave.
+  TILES (3-4 pro tilesets, new family `delving` in the morrow_hills kit, ALL PAIRS CHAINED, dim): cave floor (blue-gray grit, the base),
+  ore spill (cobalt-blue gravel), plank walk (dark timber), crag rock (a raised wall mass, meets floor only).
+  SIGNATURE PIECES (2): cd_ore_tram (an ore tub on a short rail with a buffer post, front-on) and cd_kobold_shrine (a heap of blue ore
+  with a carved wooden kobold idol and candle stubs).
+  PROPS (10, sample of 5): cd_pit_prop (timber post and cap), cd_ore_tub, cd_pick_rack, cd_lamp_hook, cd_blue_caps (glowing fungus,
+  small), cd_rail_end, cd_powder_keg, cd_ore_sacks, cd_rope_ladder (lying), cd_spill_decal (decal-flat).
+  BODIES:
+    kobold_delver  vermin class, 30-34 px. A kobold miner: gray-blue scales, a leather cap with a candle stub, a short pick. The
+                   common body; re-pour from the shipped kobold_tosher where it helps (scripted, few gens), but blue-gray, never the
+                   sewer's brown. Humanoid swarm. Attack: a pick strike.
+    kobold_lamper  vermin class, 30-34 px. A kobold with a long pole and a hooded lamp, throwing burning lamp oil. Humanoid shooter.
+                   Attack: swings the lamp forward (no projectile sprite).
+    blue_cap       vermin class, 28-34 px. A walking glowing blue toadstool on root legs, spore cloud at its gills. Plant
+                   swarm/caster. body_object. Attack: a puff of spores.
+    cobalt_beetle  vermin class, 30-36 px. A beetle as long as a man's arm, its wing case a shell of blue ore, short legs. Vermin
+                   stalker, the hammer's half (the rules review: a second seat). body_object. Attack: a ram with the shell.
+    vein_creeper   brute class, 44-48 px. A mass of pale roots and blue fungus grown round a mine prop, dragging it. Plant
+                   heavy. body_object. Attack: a lash of roots.
+    gaffer_nibb    boss, character class 40-42 px (a kobold the size of a man among 32 px kobolds: the reason they follow him; he must read at x1 by size). Old kobold foreman, a
+                   cobalt-studded helmet, a long miner's blade cut from a saw (Nibb's Pickblade, the named sword). Attack: a long cut.
+  HEADS (5) and PART ICONS (7): candle_cap (a leather cap with a stub), lamp_oil_flask, spore_sac, prop_root (a pale root on a timber
+    splinter), nibbs_ore (a nugget of bright cobalt), beetle_shell (a blue ore wing case), kobold_idol (HOLD: kept for the Signature), nibbs_pickblade (the named sword: straight
+    single edge, saw-back, cobalt rivets).
+  REJECT ON SIGHT: the Warrens' copper-orange cave; the Sewer's kobold browns; purple; smooth or blurred pixels.

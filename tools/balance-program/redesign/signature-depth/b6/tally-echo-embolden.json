@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-tally-echo-embolden",
+ "why": "Burnmaster's Tally: a 100% echo plus a 6 s party Guarded read +3.6. Reshaped: a Fireball on a Chilled monster hits again for 100%, and the party deals 10% more for 6 s (Emboldened)",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 }]",
+   "to": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 }, { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'emboldened' }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

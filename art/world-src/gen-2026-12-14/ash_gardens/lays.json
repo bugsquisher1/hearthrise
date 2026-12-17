@@ -1,0 +1,127 @@
+{
+ "seed_spitter": {
+  "post": [
+   "greygreen"
+  ],
+  "lay": "dull grey-green tint by script (designer ruling: drawn plain grey), dark outline kept"
+ },
+ "ash_sower/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ash_sower/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ash_sower/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ash_sower/idle/south-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "seed_spitter/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "seed_spitter/idle/south-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sister_marl/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sister_marl/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ash_sower/walk/east": {
+  "stride": true
+ },
+ "ash_sower/walk/south-west": {
+  "stride": true
+ },
+ "ash_sower/walk/west": {
+  "stride": true
+ },
+ "sister_marl/walk/south-east": {
+  "stride": true
+ },
+ "ash_sower/attack/south": {
+  "arc": true,
+  "strip": "flame",
+  "lay": "orange cast flash stripped"
+ },
+ "ash_sower/attack/north": {
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   3,
+   5,
+   6,
+   7,
+   8
+  ],
+  "post": [
+   "novivid"
+  ],
+  "arc": true,
+  "lay": "vivid green cast swoosh stripped; frame 4 (its outline ring on the head) replaced by frame 3"
+ },
+ "ash_sower/attack/south-west": {
+  "arc": true
+ },
+ "ash_sower/attack/north-west": {
+  "arc": true
+ },
+ "ash_sower/attack/north-east": {
+  "arc": true
+ },
+ "ash_sower/attack/south-east": {
+  "arc": true
+ },
+ "seed_spitter/attack/south": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "seed_spitter/attack/south-west": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "seed_spitter/attack/west": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "seed_spitter/attack/north-west": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "seed_spitter/attack/north": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "seed_spitter/attack/south-east": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "seed_spitter/attack/east": {
+  "arc": true,
+  "lay": "pale spit stripped (brief: no projectile sprite)"
+ },
+ "ash_carrier/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ash_carrier/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ash_carrier/idle/west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ }
+}

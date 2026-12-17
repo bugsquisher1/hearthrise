@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, cold grey-green, dun and weathered dark wood, dull iron, only a lantern flame is warm, never bright green, no bones, no skulls, transparent background, nothing else appears in the frame",
+ "groups": {
+  "gg-props-a": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "gg_open_grave": "an open rectangular grave pit dug in the ground with a low heap of dark loose earth beside it, empty, flat",
+    "gg_spade_pair": "two old spades stuck upright in the ground side by side",
+    "gg_lantern_post": "a short wooden post with a small iron lantern hanging from an arm, a small warm flame",
+    "gg_crossroads_stone": "a short weathered grey stone marker post at a crossroads with worn carved arrows",
+    "gg_rope_coil": "a coil of thick old rope lying on the ground, flat"
+   }
+  }
+ }
+}

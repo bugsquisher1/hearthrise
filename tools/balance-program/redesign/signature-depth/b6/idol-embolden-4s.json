@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-idol-embolden-4s",
+ "why": "Kobold Idol as built read -1.6 pace steps, and its casting shape exactly 0: a Flame Strike kill never fired on the sword four (Flame Strike's kills land on its burn). Reshaped: Flame Strike rallies the party: every hero deals 10% more for 4 s (6 s read +12.3, se 3.2; at 85% strength +13.3 on 24 seeds, over) (Emboldened)",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'kill', of: 'flame_strike', do: 'reset', move: 'turning_cut', ms: 3000 }]",
+   "to": "reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "conc": 2,
+ "jobs": {
+  "mother_brannock-walk-r2-east": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 4,
+   "out": "mother_brannock/walk-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman walks forward at a steady pace in the direction she faces, the horn bow held upright and still in one hand at her side, she never turns toward the viewer, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "mother_brannock-walk-r2-south-east": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 4,
+   "out": "mother_brannock/walk-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman walks forward at a steady pace in the direction she faces, the horn bow held upright and still in one hand at her side, she never turns toward the viewer, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

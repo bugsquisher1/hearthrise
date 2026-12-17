@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-lantern-shield40",
+ "why": "Grave Lantern as built read +1.9 pace steps (under): Weakened takes 8% off a pack's blows for 8 s, too little. Reshaped: a pull shields the tank 4% of max health for each monster of the pack, at most 20%",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'pull', do: 'status', status: 'weakened' }]",
+   "to": "reacts: [{ on: 'pull', do: 'shield', pm: 40, capPm: 200 }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

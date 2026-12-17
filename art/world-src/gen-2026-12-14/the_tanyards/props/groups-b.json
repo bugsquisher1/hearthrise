@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, warm browns and dirty white, never bright, transparent background, nothing else appears in the frame",
+ "groups": {
+  "ty-props-b": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "ty_bark_heap": "a small heap of chopped brown oak bark pieces",
+    "ty_lime_barrow": "a small wooden wheelbarrow full of white lime powder",
+    "ty_horn_pile": "a small pile of curved pale cow horns",
+    "ty_scraper_rack": "a small wooden rack holding curved tanner scrapers and knives",
+    "ty_tallow_cask": "a small wooden cask of cream tallow with a lid leaning on it"
+   }
+  }
+ }
+}

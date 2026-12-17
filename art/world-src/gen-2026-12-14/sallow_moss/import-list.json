@@ -1,0 +1,3345 @@
+{
+ "rows": [
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/marsh_light.png",
+   "verdict": "pass",
+   "size": "18x27",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c00"
+   },
+   "reason": "cold flame with wispy tails; ice-cyan turned green-white by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/turf_imp.png",
+   "verdict": "pass",
+   "size": "29x30",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c01"
+   },
+   "reason": "peat-block head, red moss on top, ember eyes"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/moss_hag.png",
+   "verdict": "pass",
+   "size": "31x30",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c02"
+   },
+   "reason": "moss hag face, pale cotton-grass hair"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/bog_soldier.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c03"
+   },
+   "reason": "drowned face under a dented rusted helmet, weed, red collar"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/peat_brute.png",
+   "verdict": "pass",
+   "size": "32x29",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c04"
+   },
+   "reason": "no-neck peat head, red moss on the shoulders"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/old_sallow.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c05"
+   },
+   "reason": "gaunt black peat face, cold pale eyes, bog oak antlers"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "wisp_glass",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/wisp_glass.png",
+   "verdict": "pass",
+   "size": "16x26",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c00"
+   },
+   "reason": "stoppered bottle of cold light; ice-cyan turned green-white by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brick",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/peat_brick.png",
+   "verdict": "pass",
+   "size": "26x23",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c01"
+   },
+   "reason": "cut peat brick with moss"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "soldiers_badge",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/soldiers_badge.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c02"
+   },
+   "reason": "round tin badge stained with bog water; blue-grey turned green by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "hag_spade_head",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/hag_spade_head.png",
+   "verdict": "pass",
+   "size": "25x26",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c03"
+   },
+   "reason": "rusty peat-spade blade on a stub of handle"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_oak_root",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/bog_oak_root.png",
+   "verdict": "pass",
+   "size": "25x28",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c04"
+   },
+   "reason": "twisted black root"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sallows_cotton",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/sallows_cotton.png",
+   "verdict": "pass",
+   "size": "22x27",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c05"
+   },
+   "reason": "cotton-grass tuft tied with red thread"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sallows_lantern",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/sallows_lantern.png",
+   "verdict": "pass",
+   "size": "21x28",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c06"
+   },
+   "reason": "bog oak staff, iron lantern with a cold green flame (the healer's staff)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_a",
+   "clip": "tileset",
+   "tileset": "6f30dec2-34df-4f9b-bc48-dc2354d57a0e",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e.json",
+   "verdict": "pass",
+   "reason": "sphagnum (lower) / cut peat (upper): the base pair"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_water-sphagnum",
+   "clip": "tileset",
+   "tileset": "39fb4c4c-b881-4462-9c35-07622ec3de03",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/tiles/39fb4c4c-b881-4462-9c35-07622ec3de03.json",
+   "verdict": "pass",
+   "reason": "black bog water / sphagnum, chained on the sphagnum id; bases matched and the water blackened onto the palette by sallow_moss/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_cotton-sphagnum",
+   "clip": "tileset",
+   "tileset": "221cead2-8ac3-44b2-aa78-7690a6fb3925",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/tiles/221cead2-8ac3-44b2-aa78-7690a6fb3925.json",
+   "verdict": "weak",
+   "reason": "cotton grass / sphagnum, chained on the sphagnum id; the cotton reads as pale gravel, not tufts; bases matched and the water blackened onto the palette by sallow_moss/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_water-peat",
+   "clip": "tileset",
+   "tileset": "00fee00f-705e-42ee-9239-aaf3494a95c7",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/tiles/00fee00f-705e-42ee-9239-aaf3494a95c7.json",
+   "verdict": "pass",
+   "reason": "black bog water / peat, chained on the water and peat ids; bases matched and the water blackened onto the palette by sallow_moss/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_turf_stacks",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/pieces/sm_turf_stacks.png",
+   "candidate": "sallow_moss/sm_turf_stacks/1.png",
+   "job": "5e3e0511-c3d8-47cb-a580-9784c19db1e8",
+   "verdict": "pass",
+   "reason": "long rank of turf bricks, loose lattice, a few fallen; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_turf_stacks_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/pieces/sm_turf_stacks_alt.png",
+   "candidate": "sallow_moss/sm_turf_stacks/3.png",
+   "job": "5e3e0511-c3d8-47cb-a580-9784c19db1e8",
+   "verdict": "pass",
+   "reason": "neat tight-stacked rank; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_drowned_stone",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/pieces/sm_drowned_stone.png",
+   "candidate": "sallow_moss/sm_drowned_stone/1.png",
+   "job": "f52ad534-f4e4-4138-8128-6f4d46995eaf",
+   "verdict": "pass",
+   "reason": "leaning grey stone in a black pool, cold ring of light; ring snapped to the palette mint; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_drowned_stone_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/pieces/sm_drowned_stone_alt.png",
+   "candidate": "sallow_moss/sm_drowned_stone/3.png",
+   "job": "f52ad534-f4e4-4138-8128-6f4d46995eaf",
+   "verdict": "pass",
+   "reason": "steeper lean, rust moss; ring snapped to the palette mint; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_turf_spade",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_turf_spade.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c00",
+   "verdict": "pass",
+   "reason": "peat spade stuck upright; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_peat_barrow",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_peat_barrow.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c01",
+   "verdict": "pass",
+   "reason": "barrow of peat bricks; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_bog_oak",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_bog_oak.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c02",
+   "verdict": "pass",
+   "reason": "black twisted root stump; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_cutters_cart",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_cutters_cart.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c03",
+   "verdict": "pass",
+   "reason": "hand cart with peat and a spade; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_rushlight_post",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_rushlight_post.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c04",
+   "verdict": "pass",
+   "reason": "short post with a rushlight holder; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_cotton_tufts",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_cotton_tufts.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c05",
+   "verdict": "pass",
+   "reason": "a few cotton-grass tufts (decal); read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_sunk_helmet",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_sunk_helmet.png",
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "candidate": "sm-props-a/c06",
+   "verdict": "pass",
+   "reason": "rusted soldier helmet half sunk (the dumped dead); read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_sunk_boots",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_sunk_boots.png",
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "candidate": "sm-props-b/c00",
+   "verdict": "pass",
+   "reason": "old boots half sunk; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_willow_basket",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_willow_basket.png",
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "candidate": "sm-props-b/c01",
+   "verdict": "pass",
+   "reason": "willow basket of peat; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_cutting_steps",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_cutting_steps.png",
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "candidate": "sm-props-b/c02",
+   "verdict": "pass",
+   "reason": "steps cut in a peat block; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_bog_myrtle",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_bog_myrtle.png",
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "candidate": "sm-props-b/c03",
+   "verdict": "pass",
+   "reason": "low olive-and-rust shrub; read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_broken_pike",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_broken_pike.png",
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "candidate": "sm-props-b/c04",
+   "verdict": "pass",
+   "reason": "broken pike in shallow water (the dumped dead); read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sm_red_cloth",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/props/sm_red_cloth.png",
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "candidate": "sm-props-b/c05",
+   "verdict": "pass",
+   "reason": "red company cloth on cotton grass (the dumped dead); read at x2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/south",
+   "from": "sallow_moss/marsh_light/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/south-west",
+   "from": "sallow_moss/marsh_light/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/west",
+   "from": "sallow_moss/marsh_light/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/north-west",
+   "from": "sallow_moss/marsh_light/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; ice-cyan snapped onto the palette mint and greys (no blue); calm loop from raw frames 0,1,2,3,4,5,6,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/north",
+   "from": "sallow_moss/marsh_light/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "the north still and clips came out grey-beige; a wisp is the same from both sides, so north uses the south clip; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/north-east",
+   "from": "sallow_moss/marsh_light/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/east",
+   "from": "sallow_moss/marsh_light/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/idle/south-east",
+   "from": "sallow_moss/marsh_light/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; ice-cyan snapped onto the palette mint and greys (no blue); calm loop from raw frames 0,1,2,3,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/south",
+   "from": "sallow_moss/marsh_light/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/south-west",
+   "from": "sallow_moss/marsh_light/walk/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/west",
+   "from": "sallow_moss/marsh_light/walk/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/north-west",
+   "from": "sallow_moss/marsh_light/walk/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/north",
+   "from": "sallow_moss/marsh_light/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "the north still and clips came out grey-beige; a wisp is the same from both sides, so north uses the south clip; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/north-east",
+   "from": "sallow_moss/marsh_light/walk/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/east",
+   "from": "sallow_moss/marsh_light/walk/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/walk/south-east",
+   "from": "sallow_moss/marsh_light/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/south",
+   "from": "sallow_moss/marsh_light/attack-lay/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/south-west",
+   "from": "sallow_moss/marsh_light/attack-lay/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/west",
+   "from": "sallow_moss/marsh_light/attack-lay/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/north-west",
+   "from": "sallow_moss/marsh_light/attack-lay/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/north",
+   "from": "sallow_moss/marsh_light/attack-lay/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); flash fix on 1 frame(s)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/north-east",
+   "from": "sallow_moss/marsh_light/attack-lay/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/east",
+   "from": "sallow_moss/marsh_light/attack-lay/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/attack/south-east",
+   "from": "sallow_moss/marsh_light/attack-lay/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white; ice-cyan snapped onto the palette mint and greys (no blue); bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/south",
+   "from": "sallow_moss/marsh_light/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/south-west",
+   "from": "sallow_moss/marsh_light/hit/south-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/west",
+   "from": "sallow_moss/marsh_light/hit/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/north-west",
+   "from": "sallow_moss/marsh_light/hit/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/north",
+   "from": "sallow_moss/marsh_light/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "the north still and clips came out grey-beige; a wisp is the same from both sides, so north uses the south clip; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/north-east",
+   "from": "sallow_moss/marsh_light/hit/north-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/east",
+   "from": "sallow_moss/marsh_light/hit/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/hit/south-east",
+   "from": "sallow_moss/marsh_light/hit/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/south",
+   "from": "sallow_moss/marsh_light/death-lay/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/south-west",
+   "from": "sallow_moss/marsh_light/death-lay/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/west",
+   "from": "sallow_moss/marsh_light/death-lay/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/north-west",
+   "from": "sallow_moss/marsh_light/death-lay/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/north",
+   "from": "sallow_moss/marsh_light/death-lay/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/north-east",
+   "from": "sallow_moss/marsh_light/death-lay/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/east",
+   "from": "sallow_moss/marsh_light/death-lay/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/marsh_light/death/south-east",
+   "from": "sallow_moss/marsh_light/death-lay/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp; ice-cyan snapped onto the palette mint and greys (no blue)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/south",
+   "from": "sallow_moss/turf_imp/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/south-west",
+   "from": "sallow_moss/turf_imp/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/west",
+   "from": "sallow_moss/turf_imp/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/north-west",
+   "from": "sallow_moss/turf_imp/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/north",
+   "from": "sallow_moss/turf_imp/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/north-east",
+   "from": "sallow_moss/turf_imp/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/east",
+   "from": "sallow_moss/turf_imp/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/idle/south-east",
+   "from": "sallow_moss/turf_imp/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/south",
+   "from": "sallow_moss/turf_imp/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/south-west",
+   "from": "sallow_moss/turf_imp/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/west",
+   "from": "sallow_moss/turf_imp/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/north-west",
+   "from": "sallow_moss/turf_imp/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/north",
+   "from": "sallow_moss/turf_imp/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/north-east",
+   "from": "sallow_moss/turf_imp/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/east",
+   "from": "sallow_moss/turf_imp/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/walk/south-east",
+   "from": "sallow_moss/turf_imp/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/south",
+   "from": "sallow_moss/turf_imp/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/south-west",
+   "from": "sallow_moss/turf_imp/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/west",
+   "from": "sallow_moss/turf_imp/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/north-west",
+   "from": "sallow_moss/turf_imp/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/north",
+   "from": "sallow_moss/turf_imp/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/north-east",
+   "from": "sallow_moss/turf_imp/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/east",
+   "from": "sallow_moss/turf_imp/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/attack/south-east",
+   "from": "sallow_moss/turf_imp/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/south",
+   "from": "sallow_moss/turf_imp/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/south-west",
+   "from": "sallow_moss/turf_imp/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/west",
+   "from": "sallow_moss/turf_imp/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/north-west",
+   "from": "sallow_moss/turf_imp/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/north",
+   "from": "sallow_moss/turf_imp/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/north-east",
+   "from": "sallow_moss/turf_imp/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/east",
+   "from": "sallow_moss/turf_imp/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/hit/south-east",
+   "from": "sallow_moss/turf_imp/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/south",
+   "from": "sallow_moss/turf_imp/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/south-west",
+   "from": "sallow_moss/turf_imp/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/west",
+   "from": "sallow_moss/turf_imp/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/north-west",
+   "from": "sallow_moss/turf_imp/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/north",
+   "from": "sallow_moss/turf_imp/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/north-east",
+   "from": "sallow_moss/turf_imp/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/east",
+   "from": "sallow_moss/turf_imp/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/turf_imp/death/south-east",
+   "from": "sallow_moss/turf_imp/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/south",
+   "from": "sallow_moss/moss_hag/idle-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/south-west",
+   "from": "sallow_moss/moss_hag/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/west",
+   "from": "sallow_moss/moss_hag/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/north-west",
+   "from": "sallow_moss/moss_hag/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/north",
+   "from": "sallow_moss/moss_hag/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/north-east",
+   "from": "sallow_moss/moss_hag/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/east",
+   "from": "sallow_moss/moss_hag/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/idle/south-east",
+   "from": "sallow_moss/moss_hag/idle-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/south",
+   "from": "sallow_moss/moss_hag/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/south-west",
+   "from": "sallow_moss/moss_hag/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/west",
+   "from": "sallow_moss/moss_hag/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/north-west",
+   "from": "sallow_moss/moss_hag/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/north",
+   "from": "sallow_moss/moss_hag/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/north-east",
+   "from": "sallow_moss/moss_hag/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/east",
+   "from": "sallow_moss/moss_hag/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/walk/south-east",
+   "from": "sallow_moss/moss_hag/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/south",
+   "from": "sallow_moss/moss_hag/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 1 frame(s)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/south-west",
+   "from": "sallow_moss/moss_hag/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/west",
+   "from": "sallow_moss/moss_hag/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/north-west",
+   "from": "sallow_moss/moss_hag/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/north",
+   "from": "sallow_moss/moss_hag/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "yellow-green cast arcs stripped by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/north-east",
+   "from": "sallow_moss/moss_hag/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/east",
+   "from": "sallow_moss/moss_hag/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/attack/south-east",
+   "from": "sallow_moss/moss_hag/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/south",
+   "from": "sallow_moss/moss_hag/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/south-west",
+   "from": "sallow_moss/moss_hag/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/west",
+   "from": "sallow_moss/moss_hag/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/north-west",
+   "from": "sallow_moss/moss_hag/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/north",
+   "from": "sallow_moss/moss_hag/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/north-east",
+   "from": "sallow_moss/moss_hag/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/east",
+   "from": "sallow_moss/moss_hag/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/hit/south-east",
+   "from": "sallow_moss/moss_hag/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/south",
+   "from": "sallow_moss/moss_hag/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/south-west",
+   "from": "sallow_moss/moss_hag/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/west",
+   "from": "sallow_moss/moss_hag/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/north-west",
+   "from": "sallow_moss/moss_hag/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/north",
+   "from": "sallow_moss/moss_hag/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/north-east",
+   "from": "sallow_moss/moss_hag/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/east",
+   "from": "sallow_moss/moss_hag/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/moss_hag/death/south-east",
+   "from": "sallow_moss/moss_hag/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/south",
+   "from": "sallow_moss/bog_soldier/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/south-west",
+   "from": "sallow_moss/bog_soldier/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8; too still for the idle porter: a scripted breath (head and shoulders rise 1 px on frames 2-4)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/west",
+   "from": "sallow_moss/bog_soldier/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/north-west",
+   "from": "sallow_moss/bog_soldier/idle-r2/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/north",
+   "from": "sallow_moss/bog_soldier/idle-r2/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,5,7"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/north-east",
+   "from": "sallow_moss/bog_soldier/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/east",
+   "from": "sallow_moss/bog_soldier/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/idle/south-east",
+   "from": "sallow_moss/bog_soldier/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/south",
+   "from": "sallow_moss/bog_soldier/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/south-west",
+   "from": "sallow_moss/bog_soldier/walk/south-west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 1 dropped, loop now 8 of 9 frames (raw 0,2,3,4,5,6,7,8)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/west",
+   "from": "sallow_moss/bog_soldier/walk/west",
+   "frames": 6,
+   "verdict": "pass",
+   "lay": "stride: split frames 2,6,7 dropped, loop now 6 of 9 frames (raw 0,1,3,4,5,8)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/north-west",
+   "from": "sallow_moss/bog_soldier/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/north",
+   "from": "sallow_moss/bog_soldier/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/north-east",
+   "from": "sallow_moss/bog_soldier/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/east",
+   "from": "sallow_moss/bog_soldier/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/walk/south-east",
+   "from": "sallow_moss/bog_soldier/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "importer [box]: the walk swung 12x15 px; steady walk from raw frames 0,1,2,3,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/south",
+   "from": "sallow_moss/bog_soldier/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/south-west",
+   "from": "sallow_moss/bog_soldier/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/west",
+   "from": "sallow_moss/bog_soldier/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/north-west",
+   "from": "sallow_moss/bog_soldier/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/north",
+   "from": "sallow_moss/bog_soldier/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/north-east",
+   "from": "sallow_moss/bog_soldier/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "a gold flash on the pike head recoloured to iron by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/east",
+   "from": "sallow_moss/bog_soldier/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/attack/south-east",
+   "from": "sallow_moss/bog_soldier/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/south",
+   "from": "sallow_moss/bog_soldier/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/south-west",
+   "from": "sallow_moss/bog_soldier/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/west",
+   "from": "sallow_moss/bog_soldier/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/north-west",
+   "from": "sallow_moss/bog_soldier/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/north",
+   "from": "sallow_moss/bog_soldier/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/north-east",
+   "from": "sallow_moss/bog_soldier/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/east",
+   "from": "sallow_moss/bog_soldier/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/hit/south-east",
+   "from": "sallow_moss/bog_soldier/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/south",
+   "from": "sallow_moss/bog_soldier/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/south-west",
+   "from": "sallow_moss/bog_soldier/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/west",
+   "from": "sallow_moss/bog_soldier/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/north-west",
+   "from": "sallow_moss/bog_soldier/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/north",
+   "from": "sallow_moss/bog_soldier/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/north-east",
+   "from": "sallow_moss/bog_soldier/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/east",
+   "from": "sallow_moss/bog_soldier/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/bog_soldier/death/south-east",
+   "from": "sallow_moss/bog_soldier/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/south",
+   "from": "sallow_moss/peat_brute/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/south-west",
+   "from": "sallow_moss/peat_brute/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/west",
+   "from": "sallow_moss/peat_brute/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/north-west",
+   "from": "sallow_moss/peat_brute/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/north",
+   "from": "sallow_moss/peat_brute/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/north-east",
+   "from": "sallow_moss/peat_brute/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/east",
+   "from": "sallow_moss/peat_brute/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/idle/south-east",
+   "from": "sallow_moss/peat_brute/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/south",
+   "from": "sallow_moss/peat_brute/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/south-west",
+   "from": "sallow_moss/peat_brute/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/west",
+   "from": "sallow_moss/peat_brute/walk/west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 8 dropped, loop now 8 of 9 frames (raw 0,1,2,3,4,5,6,7)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/north-west",
+   "from": "sallow_moss/peat_brute/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/north",
+   "from": "sallow_moss/peat_brute/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/north-east",
+   "from": "sallow_moss/peat_brute/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/east",
+   "from": "sallow_moss/peat_brute/walk/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 2,3 dropped, loop now 7 of 9 frames (raw 0,1,4,5,6,7,8)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/walk/south-east",
+   "from": "sallow_moss/peat_brute/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/south",
+   "from": "sallow_moss/peat_brute/attack-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (a teal water splash)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/south-west",
+   "from": "sallow_moss/peat_brute/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/west",
+   "from": "sallow_moss/peat_brute/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/north-west",
+   "from": "sallow_moss/peat_brute/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/north",
+   "from": "sallow_moss/peat_brute/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/north-east",
+   "from": "sallow_moss/peat_brute/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/east",
+   "from": "sallow_moss/peat_brute/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/attack/south-east",
+   "from": "sallow_moss/peat_brute/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/south",
+   "from": "sallow_moss/peat_brute/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/south-west",
+   "from": "sallow_moss/peat_brute/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/west",
+   "from": "sallow_moss/peat_brute/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/north-west",
+   "from": "sallow_moss/peat_brute/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/north",
+   "from": "sallow_moss/peat_brute/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/north-east",
+   "from": "sallow_moss/peat_brute/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/east",
+   "from": "sallow_moss/peat_brute/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/hit/south-east",
+   "from": "sallow_moss/peat_brute/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/south",
+   "from": "sallow_moss/peat_brute/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/south-west",
+   "from": "sallow_moss/peat_brute/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/west",
+   "from": "sallow_moss/peat_brute/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/north-west",
+   "from": "sallow_moss/peat_brute/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/north",
+   "from": "sallow_moss/peat_brute/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/north-east",
+   "from": "sallow_moss/peat_brute/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/east",
+   "from": "sallow_moss/peat_brute/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/peat_brute/death/south-east",
+   "from": "sallow_moss/peat_brute/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/south",
+   "from": "sallow_moss/old_sallow/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/south-west",
+   "from": "sallow_moss/old_sallow/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/west",
+   "from": "sallow_moss/old_sallow/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/north-west",
+   "from": "sallow_moss/old_sallow/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/north",
+   "from": "sallow_moss/old_sallow/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/north-east",
+   "from": "sallow_moss/old_sallow/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/east",
+   "from": "sallow_moss/old_sallow/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/idle/south-east",
+   "from": "sallow_moss/old_sallow/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/south",
+   "from": "sallow_moss/old_sallow/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/south-west",
+   "from": "sallow_moss/old_sallow/walk/south-west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 5 dropped, loop now 8 of 9 frames (raw 0,1,2,3,4,6,7,8)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/west",
+   "from": "sallow_moss/old_sallow/walk/west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 8 dropped, loop now 8 of 9 frames (raw 0,1,2,3,4,5,6,7)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/north-west",
+   "from": "sallow_moss/old_sallow/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/north",
+   "from": "sallow_moss/old_sallow/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/north-east",
+   "from": "sallow_moss/old_sallow/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/east",
+   "from": "sallow_moss/old_sallow/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/walk/south-east",
+   "from": "sallow_moss/old_sallow/walk/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 6,7 dropped, loop now 7 of 9 frames (raw 0,1,2,3,4,5,8)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/south",
+   "from": "sallow_moss/old_sallow/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/south-west",
+   "from": "sallow_moss/old_sallow/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/west",
+   "from": "sallow_moss/old_sallow/attack-r2/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (the first roll dived flat through the air)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/north-west",
+   "from": "sallow_moss/old_sallow/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/north",
+   "from": "sallow_moss/old_sallow/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/north-east",
+   "from": "sallow_moss/old_sallow/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/east",
+   "from": "mirror of old_sallow/attack-r2/west",
+   "frames": 9,
+   "verdict": "laid",
+   "lay": "script-laid: mirror of the new west swing (both east rolls broke: a paper lantern, then an orange fire body)"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/attack/south-east",
+   "from": "sallow_moss/old_sallow/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/south",
+   "from": "sallow_moss/old_sallow/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/south-west",
+   "from": "sallow_moss/old_sallow/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/west",
+   "from": "sallow_moss/old_sallow/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/north-west",
+   "from": "sallow_moss/old_sallow/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/north",
+   "from": "sallow_moss/old_sallow/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/north-east",
+   "from": "sallow_moss/old_sallow/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/east",
+   "from": "sallow_moss/old_sallow/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/hit/south-east",
+   "from": "sallow_moss/old_sallow/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/south",
+   "from": "sallow_moss/old_sallow/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/south-west",
+   "from": "sallow_moss/old_sallow/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/west",
+   "from": "sallow_moss/old_sallow/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/north-west",
+   "from": "sallow_moss/old_sallow/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/north",
+   "from": "sallow_moss/old_sallow/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/north-east",
+   "from": "sallow_moss/old_sallow/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/east",
+   "from": "sallow_moss/old_sallow/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss-final/old_sallow/death/south-east",
+   "from": "sallow_moss/old_sallow/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  }
+ ]
+}

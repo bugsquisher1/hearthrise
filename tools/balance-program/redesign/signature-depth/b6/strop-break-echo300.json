@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-strop-break-echo300",
+ "why": "Flesher's Strop as built read +2.2 pace steps (under), and an echo filtered on Armor Break never fired (the four lays none but the Strop, and it lapses before the next Precision Shot). Reshaped: Precision Shot breaks armor and hits again for 30% half a second later",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }]",
+   "to": "reacts: [{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }, { on: 'hit', of: 'precision_shot', do: 'echo', pm: 300, ms: 500 }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

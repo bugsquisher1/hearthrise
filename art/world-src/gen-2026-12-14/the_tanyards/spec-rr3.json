@@ -1,0 +1,117 @@
+{
+ "conc": 8,
+ "jobs": {
+  "tanyard_flesher-idle-r2-north": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "max": 5,
+   "out": "tanyard_flesher/idle-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the tanner stands perfectly still in place, feet planted, arms and hands not moving at all, the curved two-handled fleshing knife held across the body in both hands and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "tanyard_flesher-idle-r2-north-east": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "max": 5,
+   "out": "tanyard_flesher/idle-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the tanner stands perfectly still in place, feet planted, arms and hands not moving at all, the curved two-handled fleshing knife held across the body in both hands and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hide_slinger-idle-r2-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 5,
+   "out": "hide_slinger/idle-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger stands perfectly still in place, feet planted, arms and hands not moving at all, the sling hanging from one hand and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "mother_brannock-idle-r2-south": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 5,
+   "out": "mother_brannock/idle-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman stands perfectly still in place, feet planted, arms and hands not moving at all, the horn recurve bow held lowered in one hand and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "mother_brannock-idle-r2-north": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "max": 5,
+   "out": "mother_brannock/idle-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman stands perfectly still in place, feet planted, arms and hands not moving at all, the horn recurve bow held lowered in one hand and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "yard_bull-attack-r2-east": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "max": 5,
+   "out": "yard_bull/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bull drops its head low with the horns pointed forward, lunges forward fiercely in a hard charge with its legs driving, then hooks the horns up hard and steps back to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "yard_bull-attack-r2-west": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "max": 5,
+   "out": "yard_bull/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bull drops its head low with the horns pointed forward, lunges forward fiercely in a hard charge with its legs driving, then hooks the horns up hard and steps back to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hide_slinger-attack-r2-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 5,
+   "out": "hide_slinger/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger whirls the sling round over the head and casts it hard forward with a full overhead throw, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -1,0 +1,302 @@
+{
+ "marsh_light": {
+  "recolor": "cyan",
+  "rotFrom": {
+   "north": "south"
+  },
+  "lay": "ice-cyan snapped onto the palette mint and greys (no blue)"
+ },
+ "marsh_light/attack/south": {
+  "from": "marsh_light/attack-lay/south",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/south": {
+  "from": "marsh_light/death-lay/south",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/south-west": {
+  "from": "marsh_light/attack-lay/south-west",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/south-west": {
+  "from": "marsh_light/death-lay/south-west",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/west": {
+  "from": "marsh_light/attack-lay/west",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/west": {
+  "from": "marsh_light/death-lay/west",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/north-west": {
+  "from": "marsh_light/attack-lay/north-west",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/north-west": {
+  "from": "marsh_light/death-lay/north-west",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/north": {
+  "from": "marsh_light/attack-lay/north",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/north": {
+  "from": "marsh_light/death-lay/north",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/north-east": {
+  "from": "marsh_light/attack-lay/north-east",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/north-east": {
+  "from": "marsh_light/death-lay/north-east",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/east": {
+  "from": "marsh_light/attack-lay/east",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/east": {
+  "from": "marsh_light/death-lay/east",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/attack/south-east": {
+  "from": "marsh_light/attack-lay/south-east",
+  "lay": "script-laid by lay-lunge.mjs (the rolls went dark or flashed): backs off, lunges 5 px, flares toward white"
+ },
+ "marsh_light/death/south-east": {
+  "from": "marsh_light/death-lay/south-east",
+  "lay": "script-laid by lay-lunge.mjs (the north roll turned into a face, others puffed): the still shrinks and dims to the fallen wisp"
+ },
+ "marsh_light/idle/north": {
+  "from": "marsh_light/idle/south",
+  "lay": "the north still and clips came out grey-beige; a wisp is the same from both sides, so north uses the south clip"
+ },
+ "marsh_light/walk/north": {
+  "from": "marsh_light/walk/south",
+  "lay": "the north still and clips came out grey-beige; a wisp is the same from both sides, so north uses the south clip"
+ },
+ "marsh_light/hit/north": {
+  "from": "marsh_light/hit/south",
+  "lay": "the north still and clips came out grey-beige; a wisp is the same from both sides, so north uses the south clip"
+ },
+ "moss_hag/attack/north": {
+  "arc": true,
+  "lay": "yellow-green cast arcs stripped by script"
+ },
+ "bog_soldier/attack/north-east": {
+  "strip": "gold",
+  "lay": "a gold flash on the pike head recoloured to iron by script"
+ },
+ "peat_brute/attack/south": {
+  "from": "peat_brute/attack-r2/south",
+  "lay": "re-rolled (a teal water splash)"
+ },
+ "old_sallow/attack/west": {
+  "from": "old_sallow/attack-r2/west",
+  "lay": "re-rolled (the first roll dived flat through the air)"
+ },
+ "old_sallow/attack/east": {
+  "mirror": "old_sallow/attack-r2/west",
+  "lay": "script-laid: mirror of the new west swing (both east rolls broke: a paper lantern, then an orange fire body)"
+ },
+ "turf_imp/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "turf_imp/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/south": {
+  "from": "moss_hag/idle-r2/south",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "moss_hag/idle/south-east": {
+  "from": "moss_hag/idle-r2/south-east",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/north-west": {
+  "from": "bog_soldier/idle-r2/north-west",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/north": {
+  "from": "bog_soldier/idle-r2/north",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "bog_soldier/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "peat_brute/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "old_sallow/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "marsh_light/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "marsh_light/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "bog_soldier/walk/south-east": {
+  "steady": true,
+  "lay": "importer [box]: the walk swung 12x15 px"
+ },
+ "bog_soldier/walk/south-west": {
+  "stride": true
+ },
+ "bog_soldier/walk/west": {
+  "stride": true
+ },
+ "old_sallow/walk/south-east": {
+  "stride": true
+ },
+ "old_sallow/walk/south-west": {
+  "stride": true
+ },
+ "old_sallow/walk/west": {
+  "stride": true
+ },
+ "peat_brute/walk/east": {
+  "stride": true
+ },
+ "peat_brute/walk/west": {
+  "stride": true
+ }
+}

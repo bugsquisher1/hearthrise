@@ -1,0 +1,490 @@
+{
+ "conc": 2,
+ "jobs": {
+  "kobold_lamper-idle": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 16,
+   "out": "kobold_lamper/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold stands in place, alert, feet planted, only breathing, the long lamp pole held upright in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kobold_lamper-walk": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 16,
+   "out": "kobold_lamper/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold walks forward at a steady pace, the long lamp pole held upright in both hands, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kobold_lamper-attack": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 16,
+   "out": "kobold_lamper/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold swings the lamp pole hard forward so the lamp swings out in front, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kobold_lamper-hit": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 16,
+   "out": "kobold_lamper/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "kobold_lamper-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "kobold_lamper/dead",
+   "body": {
+    "image": {
+     "$file": "cobalt_delvings/kobold_lamper/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same kobold has fallen and lies on its back across the bottom of the frame, limp, the lamp pole dropped beside it, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "blue_cap-idle": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 16,
+   "out": "blue_cap/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool stands in place, alert, feet planted, only breathing, standing on its root legs the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "blue_cap-walk": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 16,
+   "out": "blue_cap/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool walks forward at a steady pace, standing on its root legs, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "blue_cap-attack": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 16,
+   "out": "blue_cap/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool dips its cap forward and puffs a small cloud of pale blue spores from under it, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "blue_cap-hit": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 16,
+   "out": "blue_cap/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "blue_cap-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "blue_cap/dead",
+   "body": {
+    "image": {
+     "$file": "cobalt_delvings/blue_cap/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same toadstool has toppled over and lies on its side on the ground across the bottom of the frame, its glow gone dull, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "cobalt_beetle-idle": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 16,
+   "out": "cobalt_beetle/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle stands in place, alert, feet planted, only breathing, standing low on its six legs the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cobalt_beetle-walk": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 16,
+   "out": "cobalt_beetle/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle walks forward at a steady pace, standing low on its six legs, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cobalt_beetle-attack": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 16,
+   "out": "cobalt_beetle/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle lowers its head and rams forward hard with its ore shell, then backs up, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cobalt_beetle-hit": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 16,
+   "out": "cobalt_beetle/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "cobalt_beetle-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "cobalt_beetle/dead",
+   "body": {
+    "image": {
+     "$file": "cobalt_delvings/cobalt_beetle/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same beetle has flipped onto its back across the bottom of the frame, legs curled up, still, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "vein_creeper-idle": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 16,
+   "out": "vein_creeper/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass stands in place, alert, feet planted, only breathing, the root arms dragging on the ground the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-walk": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 16,
+   "out": "vein_creeper/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass walks forward at a steady pace, the root arms dragging on the ground, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-attack": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 16,
+   "out": "vein_creeper/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass rears up and lashes its thick root arms forward in a hard whipping strike, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-hit": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 16,
+   "out": "vein_creeper/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "vein_creeper/dead",
+   "body": {
+    "image": {
+     "$file": "cobalt_delvings/vein_creeper/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same root mass has collapsed into a flat tangle of pale roots and dull fungus around the broken wooden post lying across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "gaffer_nibb-idle": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 16,
+   "out": "gaffer_nibb/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold stands in place, alert, feet planted, only breathing, the long saw blade held low in one hand the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gaffer_nibb-walk": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 16,
+   "out": "gaffer_nibb/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold walks forward at a steady pace, the long saw blade held low in one hand, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gaffer_nibb-attack": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 16,
+   "out": "gaffer_nibb/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold steps in and makes a long sweeping cut forward with the saw blade, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gaffer_nibb-hit": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 16,
+   "out": "gaffer_nibb/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "gaffer_nibb-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "gaffer_nibb/dead",
+   "body": {
+    "image": {
+     "$file": "cobalt_delvings/gaffer_nibb/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same old kobold has fallen and lies on his back across the bottom of the frame, limp, the saw blade dropped beside him, the helmet fallen off, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "calls": {
+  "ty-heads": {
+   "slots_n": 64,
+   "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+   "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "ids": [
+    "pit_rat",
+    "tanyard_flesher",
+    "hide_slinger",
+    "yard_bull",
+    "mother_brannock"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 4456,
+   "balance_after_submit": 4456,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ty-parts": {
+   "slots_n": 64,
+   "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+   "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "flesher_blade",
+    "lime_ball",
+    "pit_rat_tail",
+    "nose_ring",
+    "brannocks_tallow",
+    "oak_bark",
+    "brannocks_hornbow"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 4456,
+   "balance_after_submit": 4456,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4399
+}

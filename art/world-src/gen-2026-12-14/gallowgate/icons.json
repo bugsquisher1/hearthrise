@@ -1,0 +1,26 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "gg-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, cold grey-green and dun colours, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/yoke_ox.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png"],
+   "items": {
+    "body_taker": "a gaunt man's head, a dull grey scarf wrapped over his nose and mouth, a low dark cap, tired eyes",
+    "resurrection_woman": "a lean woman's head under a dun hood pulled up, a dark scarf below her eyes",
+    "gravedigger_ox": "a big black ox head with short pale horns and a worn leather harness collar, living, dark coat",
+    "hangman_crale": "a big head in a black leather hangman's hood with two eye holes, a thick coil of rope on the shoulder"
+   }
+  },
+  "gg-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "oilskin_scarf": "a folded dull grey-green oilskin scarf",
+    "crossbow_bolt_bundle": "a small tied bundle of short crossbow bolts with iron heads",
+    "gibbet_feather": "one long ragged black crow feather",
+    "ox_yoke_pin": "a thick wooden ox yoke pin with an iron ring through its head",
+    "crales_noose": "a short coil of thick rope tied in a hangman's knot",
+    "crales_drop": "a heavy crossbow of black wood with an iron stirrup at its front and a hangman's knot tied on its string, diagonal"
+   }
+  }
+ }
+}

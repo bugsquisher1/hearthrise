@@ -1,0 +1,93 @@
+{
+ "mother_brannock/attack/west": {
+  "from": "mother_brannock/attack-r2/west",
+  "lay": "re-rolled (first roll shot backwards)"
+ },
+ "mother_brannock/attack/north-east": {
+  "from": "mother_brannock/attack-r2/north-east",
+  "lay": "re-rolled (first roll shot backwards)"
+ },
+ "mother_brannock/attack/south-west": {
+  "mirror": "mother_brannock/attack/south-east",
+  "lay": "script-laid: mirror of the south-east attack (two rolls shot the wrong way)"
+ },
+ "mother_brannock/walk/east": {
+  "from": "mother_brannock/walk-r2/east",
+  "lay": "re-rolled (first roll turned to the viewer)"
+ },
+ "mother_brannock/walk/south-east": {
+  "from": "mother_brannock/walk-r2/south-east",
+  "lay": "re-rolled (first roll turned to the viewer)"
+ },
+ "mother_brannock/walk/south-west": {
+  "strip": "flame",
+  "lay": "a stray red flame over the head stripped by script",
+  "steady": true,
+  "stride": true
+ },
+ "tanyard_flesher/attack/south": {
+  "strip": "gold",
+  "lay": "the blade flashed gold on the down-scrape; recoloured to steel by script"
+ },
+ "tanyard_flesher/idle/north": {
+  "from": "tanyard_flesher/idle-r3/north",
+  "cap": true,
+  "lay": "re-rolled for anim-audit [box]; a glint lifted over the head cleared by script",
+  "calm": true
+ },
+ "tanyard_flesher/idle/north-east": {
+  "from": "tanyard_flesher/idle-r3/north-east",
+  "lay": "re-rolled for anim-audit [box]; loose glint pixels off the body dropped",
+  "calm": true
+ },
+ "hide_slinger/idle/east": {
+  "from": "hide_slinger/idle-r2/east",
+  "lay": "re-rolled for anim-audit [box]",
+  "calm": true
+ },
+ "mother_brannock/idle/south": {
+  "from": "mother_brannock/idle-r2/south",
+  "lay": "re-rolled for anim-audit [box]"
+ },
+ "mother_brannock/idle/north": {
+  "from": "mother_brannock/idle-r2/north",
+  "lay": "re-rolled for anim-audit [box]"
+ },
+ "yard_bull/attack/east": {
+  "from": "yard_bull/attack-r3/east",
+  "lay": "re-rolled: a lowered-horn lunge and toss in place of the head dip"
+ },
+ "yard_bull/attack/west": {
+  "mirror": "yard_bull/attack-r3/east",
+  "lay": "script-laid: mirror of the new east charge (the west roll turned to the viewer)"
+ },
+ "hide_slinger/attack/east": {
+  "from": "hide_slinger/attack-r2/east",
+  "lay": "re-rolled without the yellow sparkle (0 sparkle pixels by script)"
+ },
+ "hide_slinger/walk/east": {
+  "stride": true,
+  "from": "hide_slinger/walk-r1/east",
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ },
+ "hide_slinger/walk/north": {
+  "stride": true
+ },
+ "hide_slinger/walk/south": {
+  "stride": true
+ },
+ "hide_slinger/walk/west": {
+  "stride": true
+ },
+ "tanyard_flesher/walk/east": {
+  "stride": true,
+  "from": "tanyard_flesher/walk-r1/east",
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ },
+ "tanyard_flesher/walk/north-west": {
+  "stride": true
+ },
+ "tanyard_flesher/walk/west": {
+  "stride": true
+ }
+}

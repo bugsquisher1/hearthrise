@@ -13,11 +13,12 @@ import { runIntent } from '../../intent-words.js';
 import { copyLootPlan } from '../../../session/loot-intents.js';
 import { t } from '../../../render/player-text.js';
 
-/* The other heroes this page has open, by slot: [{ slot, name, plans }] (`plans`: how many items that hero plans, from its own server section; null unread). */
+/* The other heroes this page has open that hold a plan (a first party's three recruits hold none, and a press that copies nothing is no press), by slot: [{ slot, name, plans }] (`plans`: how many items that hero plans, from its own server section; null unread). */
 export function sourcesOf(account, cs) {
   const all = account && typeof account.characters === 'function' ? account.characters() : [];
   return all.filter((o) => o && cs && o.slot !== cs.slot && Number.isInteger(o.slot)).sort((a, b) => a.slot - b.slot)
-    .map((o) => { const r = rulesOf(o); return { slot: o.slot, name: nameOf(o) || t('bag.plan_copy_hero', { slot: o.slot + 1 }), plans: r && r.loot ? Object.keys(r.loot).length : null }; });
+    .map((o) => { const r = rulesOf(o); return { slot: o.slot, name: nameOf(o) || t('bag.plan_copy_hero', { slot: o.slot + 1 }), plans: r && r.loot ? Object.keys(r.loot).length : null }; })
+    .filter((s) => s.plans !== 0);
 }
 
 /** The row of presses and its confirm (built once; patchPlanCopy fills it). */

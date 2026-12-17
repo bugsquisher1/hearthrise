@@ -21,12 +21,14 @@ const STATES = new WeakMap();
 /* Per account, not per open: closing the window keeps who was being looked at. */
 const stateOf = (ctx) => { if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { heroes: null, hero: null, reports: null, open: 0, report: null, pending: false, confirm: null, said: '' }, { confirm: null })); return STATES.get(ctx.account); };
 
+/* Every element the patch finds by a class carries a class no other element of the window carries: the Reports section sits first,
+   so a shared class there would take the lists and lines of the sections below it (tests/player-report-client.mjs PRC-6). */
 const SKELETON = '<section class="gm-part"><h3 class="hs-sub">Reports <span class="gm-count"></span></h3>'
   + '<div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-reports">Refresh</button>'
   + '<label class="rp-shot"><input type="checkbox" class="gm-all"> Closed too</label></div>'
-  + '<ul class="gm-list gm-reports"></ul><p class="hh-empty gm-none gm-rnone">Press Refresh to see reports.</p>'
-  + '<div class="gm-report" hidden><p class="gm-facts gm-rfacts"></p><p class="gm-more gm-rnote"></p><ol class="gm-lines"></ol>'
-  + '<p class="gm-ask gm-rown"></p><div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-report-hero">Open hero</button></div>'
+  + '<ul class="gm-reports"></ul><p class="hh-empty gm-rnone">Press Refresh to see reports.</p>'
+  + '<div class="gm-report" hidden><p class="gm-rfacts"></p><p class="gm-rnote"></p><ol class="gm-lines"></ol>'
+  + '<p class="gm-rown"></p><div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-report-hero">Open hero</button></div>'
   + '<div class="gm-row"><input class="hh-num gm-field gm-close-note" type="text" maxlength="200" aria-label="Close note" placeholder="Close note, logged">'
   + '<button type="button" class="hh-tool" data-hs-act="gm-report-close">Close</button></div></div></section>'
   + '<section class="gm-part"><h3 class="hs-sub">Who\'s playing</h3>'
@@ -61,7 +63,7 @@ const flags = (h) => [h.gm ? 'Game Master' : '', h.banned ? 'Banned' : '', h.mut
 const LINE = (v) => (v === null || v === undefined ? '' : String(v));
 /* A server time as the window reads it: date and minute, UTC. */
 const when = (at) => String(at || '').slice(0, 16).replace('T', ' ');
-const reportRow = (r) => [reasonLabel(r.reason), 'about ' + LINE(r.name), 'by ' + LINE(r.by), when(r.at), r.status === 'closed' ? 'closed' : ''].filter(Boolean).join(', ');
+const reportRow = (r) => [reasonLabel(r.reason), 'about ' + LINE(r.name), 'by ' + LINE(r.by), ...when(r.at).split(' '), r.status === 'closed' ? 'closed' : ''].filter(Boolean).join(', ');
 function reportFacts(r) {
   const was = r.was && r.was !== r.name ? ' (was ' + r.was + ')' : '';
   const what = r.kind === 'whisper' ? 'a whisper' : r.kind === 'chat' ? 'a line in ' + LINE(r.channel || 'chat') : 'the player';

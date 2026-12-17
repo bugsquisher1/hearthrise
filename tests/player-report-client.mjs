@@ -17,6 +17,9 @@
 //          words, never naming the other player
 //   PRC-5  the Game Master's asks: the list, Close with a note and a key, the rename with the hero's slot and a key; the window offers
 //          Rename beside Mute and Ban and holds a report the GM is part of shut
+//   PRC-6  every element the Game Master window's patch finds by a class carries a class no other element of the window carries:
+//          the Reports section sits first, so a shared class there took Who's playing's list and the hero's lines (seen in the
+//          local-world screenshots: two reports, an empty list)
 // ci-step: client-guards | Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
 // ci-run: node tests/player-report-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
@@ -60,6 +63,9 @@ const MUTANTS = [
   ['own-open', 'src/shell/windows/game-master-body.js',
     "'disabled', st.pending || r.own || r.status === 'closed');",
     "'disabled', st.pending || r.status === 'closed');"],
+  ['shared-class', 'src/shell/windows/game-master-body.js',
+    '<ul class="gm-reports"></ul>',
+    '<ul class="gm-list gm-reports"></ul>'],
 ];
 
 function fakeServer(answer) {
@@ -157,6 +163,15 @@ async function rules(base) {
     return /prop\(root\.querySelector\('\[data-hs-act="' \+ a \+ '"\]'\), 'disabled', st\.pending \|\| r\.own \|\| r\.status === 'closed'\);/.test(body)
       || 'a report the GM is part of is not held shut';
   });
+  await t('PRC-6', () => {
+    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
+    const count = {};
+    for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/).filter(Boolean)) count[c] = (count[c] || 0) + 1;
+    const found = [...new Set([...body.matchAll(/root\.querySelector(?:All)?\('\.([a-z0-9-]+)'\)/g)].map((m) => m[1]))];
+    if (found.length < 10) return 'HARNESS: the patch finds only ' + found.length + ' classes';
+    const shared = found.filter((c) => count[c] !== 1).map((c) => c + ' x' + (count[c] || 0));
+    return !shared.length || 'the patch finds these by a class more than one element carries: ' + shared.join(', ');
+  });
   return fails;
 }
 
@@ -182,5 +197,5 @@ if (argv.includes('--mutate')) {
 }
 const fails = await rules(ROOT);
 if (fails.length) { console.log('player-report-client: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('player-report-client: PRC-1..PRC-5 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks)');
+console.log('player-report-client: PRC-1..PRC-6 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element)');
 process.exit(0);

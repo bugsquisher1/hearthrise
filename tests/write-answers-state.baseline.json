@@ -24,6 +24,7 @@
   "hr_farm_water(p_slot integer, p_plot_idx integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_gm_ban(p_target uuid, p_reason text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_gm_grant_level(p_slot integer, p_level integer, p_reason text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
+  "hr_gm_rename(p_target uuid, p_slot integer, p_reason text, p_idem uuid)": "added 1276-player-reports.sql: a Game Master's verb on ANOTHER account (hr_mod_force_rename writes that account's name rows); the caller's own envelope did not change, and gm-intents.js re-reads nothing",
   "hr_heartbeat(p_slot integer)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_after_set(p_slot integer, p_choice text, p_skill text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_change(p_slot integer, p_hunt text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",

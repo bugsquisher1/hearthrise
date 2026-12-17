@@ -92,14 +92,14 @@
 .gm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 .gm-field { flex: 1 1 8em; min-width: 0; width: auto; box-sizing: border-box; }
 .gm-why, .gm-grant-why { display: block; width: 100%; margin: 4px 0; }
-.gm-list, .gm-more { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
+.gm-list, .gm-more, .gm-reports { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
 .gm-pick { width: 100%; text-align: left; }
-.gm-facts { margin: 4px 0; color: var(--ink); }
-.gm-more { color: var(--ink-2); font-size: var(--t-micro); }
+.gm-facts, .gm-rfacts { margin: 4px 0; color: var(--ink); }
+.gm-more, .gm-rnote { color: var(--ink-2); font-size: var(--t-micro); }
 .gm-confirm { margin-top: 6px; }
-.gm-ask { margin: 4px 0; color: var(--gold-2); }
+.gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
 .gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
-.gm-none.is-on { display: block; }
+.gm-none.is-on, .gm-rnone.is-on { display: block; }
 /* A report's line and its context (1276-player-reports.sql): the reported line in gold, the reported player's others in ink. */
 .gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
 .gm-lines .is-subject { color: var(--ink); }

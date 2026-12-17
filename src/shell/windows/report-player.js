@@ -42,7 +42,10 @@ renderReportPlayer.patch = function patchReportPlayer(body, ctx) {
   if (!root) return;
   const { social, r, f } = formOf(ctx);
   attr(root, 'data-state', f.state);
-  for (const el of root.querySelectorAll('.rpp-reasons, .rpp-note, .rpp-block, .rp-foot, .rpp-what')) attr(el, 'hidden', r ? null : '');
+  /* once sent, the form folds to its answer line: the reasons and the note are done with */
+  const open = r && f.state !== 'sent';
+  for (const el of root.querySelectorAll('.rp-foot, .rpp-what')) attr(el, 'hidden', r ? null : '');
+  for (const el of root.querySelectorAll('.rpp-reasons, .rpp-note')) attr(el, 'hidden', open ? null : '');
   text(root.querySelector('.rpp-who'), r ? 'Report ' + r.name : 'Report a player');
   text(root.querySelector('.rpp-what'), r && r.line ? (r.line.kind === 'whisper' ? 'About this whisper' : 'About this chat line') : r ? 'About this player' : '');
   text(root.querySelector('.rpp-none'), r ? '' : (keylessOn(ctx) ? 'Hold a player’s name' : 'Right-click a player') + ' and pick Report.');
@@ -52,13 +55,14 @@ renderReportPlayer.patch = function patchReportPlayer(body, ctx) {
     prop(input, 'disabled', f.state === 'sending' || f.state === 'sent');
   }
   const blocked = !!(r && social && social.blocks && social.blocks.has(r.id));
-  attr(root.querySelector('.rpp-block'), 'hidden', r && !blocked ? null : '');
+  attr(root.querySelector('.rpp-block'), 'hidden', open && !blocked ? null : '');
   text(root.querySelector('.rpp-block-words'), r ? 'Block ' + r.name + ' too' : '');
   prop(root.querySelector('.rpp-note'), 'readOnly', f.state === 'sending' || f.state === 'sent');
   const btn = root.querySelector('[data-hs-act="report-send"]');
   prop(btn, 'disabled', !r || !f.reason || f.state === 'sending' || f.state === 'sent' || !ctx.character);
   text(btn, f.state === 'sending' ? 'Sending…' : f.state === 'sent' ? 'Sent' : 'Send report');
-  text(root.querySelector('.rp-said'), f.said);
+  /* Send stays off until a reason is picked: the line beside it says so */
+  text(root.querySelector('.rp-said'), f.said || (r && !f.reason ? 'Pick a reason' : ''));
 };
 
 async function send(ctx, body) {

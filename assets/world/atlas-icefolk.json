@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-icefolk.png",
   "size": [2048,1936],
-  "pixels": "a3c3aaf4294ad9f2431a3ca047d3a939ebdc789b83e9c4f13637dae3de10a197",
+  "pixels": "83a0a0d255529cd57f8afe673690955ef0a9a7f2670667cf7be490eaafd5021a",
   "sprites": {
     "coldwell": {
       "class": "brute",

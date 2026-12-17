@@ -200,5 +200,5 @@
     }
   },
   "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object efbfb73f-3a68-4afa-94bf-c497e723fbea (style 1, 64 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, stone, earth, iron, steel, mithril, bone ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (attack, death, hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Lifted up its own ramps (lift) so it reads 3:1 off the Icehouse's dark mud ([ring], 2026-12-17).",
-  "lift": 3
+  "lift": 2
 }

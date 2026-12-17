@@ -132,11 +132,14 @@ export async function checkBites(k = {}) {
 async function real() {
   const { bootReplay, chainFiles, closeReplays } = await import('./schema-replay.mjs');
   const chain = await chainFiles();
-  if (chain.length <= TAIL) throw Object.assign(new Error(`the chain holds ${chain.length} files, not more than --tail=${TAIL}`), { harness: true });
-  const tail = chain.slice(-TAIL).map(([name, path]) => ({ name, sql: readFileSync(path, 'utf8').replace(/\r\n/g, '\n') }));
-  const upTo = chain[chain.length - TAIL - 1][0];
-  const replaces = tail.reduce((n, f) => n + touchedFunctions(f.sql).length, 0);
-  if (!replaces) throw Object.assign(new Error(`the last ${TAIL} files touch no function: rehearse a longer tail (--tail=)`), { harness: true });
+  /* the last TAIL files, longer while they touch no function (a release of catalogues only would prove nothing) */
+  let n = TAIL;
+  const read = (k) => chain.slice(-k).map(([name, path]) => ({ name, sql: readFileSync(path, 'utf8').replace(/\r\n/g, '\n') }));
+  while (n < Math.min(40, chain.length - 1) && !read(n).some((f) => touchedFunctions(f.sql).length)) n++;
+  if (chain.length <= n) throw Object.assign(new Error(`the chain holds ${chain.length} files, not more than a tail of ${n}`), { harness: true });
+  const tail = read(n);
+  const upTo = chain[chain.length - n - 1][0];
+  if (!tail.some((f) => touchedFunctions(f.sql).length)) throw Object.assign(new Error(`the last ${n} files touch no function: name a longer tail (--tail=)`), { harness: true });
   const t0 = Date.now();
   const { db } = await bootReplay({ upTo, raw: true });
   try {

@@ -4,7 +4,7 @@
 // inspectOf(server, target, slot) asks hr_inspect for one character's equipped
 // items and how it looks (1305-inspect-hero.sql lists every field a stranger may
 // see). The server answers the WORN items only, never a bag, a bank, gold or
-// the account's other heroes, and refuses across a block.
+// another hero in the same answer, and refuses across a block.
 // Read-only: nothing here is kept in any record.
 //   → { ok: true, view: { id, name, title, slot, level, role, look, stats, skills, gear } } | { ok: false, error }
 //   look    { sprite, colors }: the outfit the town draws and its four dyes (null: drawn as the art is), or null

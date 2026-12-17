@@ -10,7 +10,7 @@
 //   IH-2 THE HERO AS IT STANDS: the outfit and colors the town draws, the maximums, the skill Levels, each worn piece on its own slot (read
 //        only while the slot holds its base) and the Temper rank that counts. With trait_pieces off no piece shows.
 //   IH-3 WHO MAY LOOK: a block either way and a player not admitted both read `unavailable`, signed out reads nothing, the 31st look in a
-//        minute is rate_limited, and a hero's name (a Leaderboards row) opens THAT hero, not the account's current one.
+//        minute is rate_limited, a slot with no hero opens none, and a hero's name (a Leaderboards row) opens THAT hero, not the account's current one.
 //   IH-4 THE READER: an older server's answer (no look, stats or skills) still draws; junk in any new field is dropped, never shown; an
 //        answer to an older press never replaces the newer hero's.
 // The press in town, the card and its Actions are tests/town-walk.mjs TW-35. The Leaderboards' names are tests/honor-window.mjs.
@@ -100,6 +100,8 @@ async function dbRules(patches) {
   if (dark.gear.some((g) => g.piece)) fail('IH-2 a piece shows while trait_pieces is off');
   await flag(db, 'trait_pieces', true);
 
+  const empty = await look(db, B, 5), shown = await look(db, B, null);
+  if (empty.error !== 'no_character' || shown.ok !== true) fail('IH-3 a slot with no hero opened ' + JSON.stringify(empty).slice(0, 160) + ', no slot ' + JSON.stringify(shown).slice(0, 80));
   const named = await look(db, 'Secondq', null);
   if (!named.ok || named.slot !== 1 || named.name !== 'Secondq') fail('IH-3 a name opened ' + JSON.stringify(named).slice(0, 160));
   for (const [from, to] of [[A, B], [B, A]]) {
@@ -147,6 +149,7 @@ const MUTANTS = [
   ['Temper shows on every slot', 'IH-2', 'db', 'case when v_temper ? e.equip_slot then', 'case when true then'],
   ['a block is not read', 'IH-3', 'db', 'public.hr_social_blocked(v_uid, v_t) or ', ''],
   ['no rate limit', 'IH-3', 'db', "'inspect', 30,", "'inspect', 30000,"],
+  ['an empty slot opens the hero last on screen', 'IH-3', 'db', 'v_slot := p_slot;', 'v_slot := coalesce((select ps.slot from public.player_state ps where ps.user_id = v_t and ps.slot = p_slot), v_slot);'],
   ['a name opens the current hero', 'IH-3', 'db', 'if v_slot is null or not exists', 'v_slot := 0; if v_slot is null or not exists'],
   ['junk Traits reach the card', 'IH-4', 'social/inspect.js', 'isObj(x) && idOf(x.id) &&', 'isObj(x) &&'],
   ['an older answer wins', 'IH-4', 'social/social-session.js', 'if (this.inspected !== asked) return r;', ''],

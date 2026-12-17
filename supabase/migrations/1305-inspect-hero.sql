@@ -10,10 +10,13 @@
 --   as before   id, name, title, slot, level, weapon, role, gear [{ slot, item }]
 --   look        { outfit, role, colors, glow }: what the town already draws on the hero (hr_town_look), nothing more
 --   stats       { max_hp, max_mana }: the hero's own maximums (hr_vitals_of), never its health now
---   skills      { melee, ranged, magic, defense }: Levels only, each already on a public leaderboard
+--   skills      { melee, ranged, magic, defense }: Levels only (a board shows its top 100; here any hero a player may look at)
 --   gear rows   + piece { rarity, traits, signature, il } for a worn Rare, Very Rare or Signature, and + temper, the seated rank
--- NEVER: gold, bag, Storage, a piece's id, where or when it was found, an unworn or escrowed piece, the account's other heroes,
+-- NEVER: gold, bag, Storage, a piece's id, where or when it was found, an unworn or escrowed piece, the account's other heroes in this answer,
 --   where the hero hunts, its stamina, its health now, or when it was last online.
+-- NOT HIDDEN, as before: the answer carries the account id, so a caller can ask for each of its heroes by slot (the town and chat send
+--   the same id and slot). An id asked with a slot that holds no hero is now `no_character`: it used to open the hero last on screen,
+--   which told a stranger when a player changed heroes (Security review 2026-12-17). An id with no slot still opens that hero.
 -- THE GATES ARE UNCHANGED: signed in, access, 30 a minute an account, blocked either way and not admitted both answer `unavailable`.
 --
 -- SECURITY: read only, no value moves, no new grant, no new table. Every helper it calls stays revoked from the client.
@@ -28,7 +31,7 @@ begin
   if to_regclass('public.trait_pieces') is null or to_regprocedure('public.hr_temper_steps_of(uuid,integer)') is null then
     raise exception 'PRECONDITION: apply 1063-flame-temper.sql and 1071-trait-pieces.sql first'; end if;
   v_md5 := md5(regexp_replace(pg_get_functiondef('public.hr_inspect(text,integer)'::regprocedure), '[[:space:]]+', ' ', 'g'));
-  if v_md5 is distinct from 'e6e7a2ed39684391fe09df64ccd43661' and v_md5 is distinct from 'f7f436957bed5c41b0a1b8d02b087004' then
+  if v_md5 is distinct from 'e6e7a2ed39684391fe09df64ccd43661' and v_md5 is distinct from '1898aa16c35f5a40e27204cf3f88c5aa' then
     raise exception 'PIN: hr_inspect is neither its pre-image nor this file''s image: md5 % - another file moved it', v_md5; end if;
 end $mig$;
 
@@ -46,8 +49,8 @@ begin
   if v_t is null then return jsonb_build_object('ok', false, 'error', 'no_player'); end if;
   if v_t <> v_uid and (public.hr_social_blocked(v_uid, v_t) or not public.hr_admitted(v_t)) then
     return jsonb_build_object('ok', false, 'error', 'unavailable'); end if;
-  if p_target ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
-    v_slot := coalesce((select ps.slot from public.player_state ps where ps.user_id = v_t and ps.slot = p_slot), v_slot);
+  if p_target ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and p_slot is not null then
+    v_slot := p_slot;
   end if;
   if v_slot is null or not exists (select 1 from public.player_state ps where ps.user_id = v_t and ps.slot = v_slot) then
     return jsonb_build_object('ok', false, 'error', 'no_character'); end if;
@@ -69,7 +72,8 @@ begin
                  from unnest(array['melee', 'ranged', 'magic', 'defense']) k(id)),
     'gear', coalesce((select jsonb_agg(jsonb_build_object('slot', e.equip_slot, 'item', e.item_id)
                           || case when p.id is null then '{}'::jsonb else jsonb_build_object('piece',
-                               jsonb_build_object('rarity', p.rarity, 'traits', p.traits, 'signature', p.signature, 'il', p.item_level)) end
+                               jsonb_build_object('rarity', p.rarity, 'traits', (select coalesce(jsonb_agg(jsonb_build_object('id', x.v->'id', 'rank', x.v->'rank') order by x.n), '[]'::jsonb)
+                                                       from jsonb_array_elements(case when jsonb_typeof(p.traits) = 'array' then p.traits else '[]'::jsonb end) with ordinality x(v, n)), 'signature', p.signature, 'il', p.item_level)) end
                           || case when v_temper ? e.equip_slot then jsonb_build_object('temper', v_temper->e.equip_slot) else '{}'::jsonb end
                           order by e.equip_slot)
                         from public.player_equipment e
@@ -88,7 +92,7 @@ declare
   c_b constant uuid := '000000c0-0000-4000-a000-000000011305';
   v jsonb; v_g jsonb; v_base text; v_slot text;
 begin
-  if md5(regexp_replace(pg_get_functiondef('public.hr_inspect(text,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')) <> 'f7f436957bed5c41b0a1b8d02b087004' then
+  if md5(regexp_replace(pg_get_functiondef('public.hr_inspect(text,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')) <> '1898aa16c35f5a40e27204cf3f88c5aa' then
     raise exception '1305 §4: hr_inspect did not land on its post pin: %', md5(regexp_replace(pg_get_functiondef('public.hr_inspect(text,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')); end if;
   if has_function_privilege('anon', 'public.hr_inspect(text,integer)', 'execute')
      or not has_function_privilege('authenticated', 'public.hr_inspect(text,integer)', 'execute') then
@@ -123,6 +127,7 @@ begin
       raise exception '1305 §4(b): the worn piece reads %', v_g; end if;
     if jsonb_array_length(v->'gear') <> (select count(*) from public.player_equipment where user_id = c_b and slot = 0) then
       raise exception '1305 §4(b): a slot reads twice: %', v->'gear'; end if;
+    if public.hr_inspect(c_b::text, 5)->>'error' is distinct from 'no_character' then raise exception '1305 §4(b): an empty slot opened a hero'; end if;
     -- (c) a block either way closes it
     insert into public.chat_blocks (blocker_id, blocked_id) values (c_b, c_a);
     v := public.hr_inspect(c_b::text, 0);

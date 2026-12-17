@@ -44,11 +44,11 @@ insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn
 on conflict (hunt_id) do update set ground_id = excluded.ground_id, pockets = excluded.pockets, spawns = excluded.spawns, respawn_ms = excluded.respawn_ms, seats = excluded.seats, density_max = excluded.density_max, ends_at_level = excluded.ends_at_level;
 insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('cobalt_delvings', 'blue_cap', 10),
-  ('cobalt_delvings', 'cobalt_beetle', 8),
+  ('cobalt_delvings', 'cobalt_beetle', 9),
   ('cobalt_delvings', 'gaffer_nibb', 1),
   ('cobalt_delvings', 'kobold_delver', 16),
   ('cobalt_delvings', 'kobold_lamper', 10),
-  ('cobalt_delvings', 'vein_creeper', 3)
+  ('cobalt_delvings', 'vein_creeper', 2)
 on conflict (hunt_id, monster_id) do update set n = excluded.n;
 insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) values
   ('blue_cap', 87, 2338, '{"pithwood":1,"magic_essence":1,"spore_sac":1}'::jsonb),
@@ -127,11 +127,11 @@ begin
   select count(*) into v_n from public.hr_hunt_grounds where (hunt_id = 'cobalt_delvings' and ground_id = 'cobalt_delvings' and pockets = 6 and spawns = 13 and respawn_ms = 60000 and seats = 4 and density_max = '{8,8,8,8}'::int[] and ends_at_level is null);
   if v_n <> 1 then raise exception 'pack cobalt_delvings: hr_hunt_grounds holds % of its 1 rows as written', v_n; end if;
   select count(*) into v_n from public.hr_hunt_ground_spawns where (hunt_id = 'cobalt_delvings' and monster_id = 'blue_cap' and n = 10)
-    or (hunt_id = 'cobalt_delvings' and monster_id = 'cobalt_beetle' and n = 8)
+    or (hunt_id = 'cobalt_delvings' and monster_id = 'cobalt_beetle' and n = 9)
     or (hunt_id = 'cobalt_delvings' and monster_id = 'gaffer_nibb' and n = 1)
     or (hunt_id = 'cobalt_delvings' and monster_id = 'kobold_delver' and n = 16)
     or (hunt_id = 'cobalt_delvings' and monster_id = 'kobold_lamper' and n = 10)
-    or (hunt_id = 'cobalt_delvings' and monster_id = 'vein_creeper' and n = 3);
+    or (hunt_id = 'cobalt_delvings' and monster_id = 'vein_creeper' and n = 2);
   if v_n <> 6 then raise exception 'pack cobalt_delvings: hr_hunt_ground_spawns holds % of its 6 rows as written', v_n; end if;
   select count(*) into v_n from public.hr_hunt_kill_bounds where (monster_id = 'blue_cap' and gold_max = 87 and xp_max = 2338 and drops = '{"pithwood":1,"magic_essence":1,"spore_sac":1}'::jsonb)
     or (monster_id = 'cobalt_beetle' and gold_max = 87 and xp_max = 2320 and drops = '{"bone_chips":1,"iron_ore":1,"beetle_shell":1}'::jsonb)

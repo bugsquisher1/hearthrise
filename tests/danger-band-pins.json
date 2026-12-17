@@ -516,12 +516,12 @@
   },
   "cobalt_delvings": {
    "refStep": 150,
-   "floorStep": 75,
+   "floorStep": 85,
    "topStep": 270,
-   "refHeld": 190,
+   "refHeld": 200,
    "coinPm": 3300,
-   "print": "66a9c6d7d5edafbf",
-   "verdict": "STAGED",
+   "print": "6ef194d7b9170cf5",
+   "verdict": "OPEN",
    "levels": {
     "entry": 136,
     "top": 150,

@@ -52,8 +52,8 @@ export default definePack({
       box([19, 25, 37, 35], [28, 30], [B, A], [F, A, C, B, A, F]),
       /* P2 the Prop Hall: the lampers on the plank walks above */
       box([40, 23, 56, 37], [49, 29], [C, A], [D, F, A, C, B, A]),
-      /* P3 the Cap Garden: the creepers drag the old props */
-      box([22, 3, 38, 15], [29, 9], [D, A], [F, B, D, C, A, B]),
+      /* P3 the Cap Garden: one creeper drags the old props (two killed the best four's bow on Steady, 12-targets C-3) */
+      box([22, 3, 38, 15], [29, 9], [D, A], [F, B, F, C, A, B]),
       /* P4 the Seam Face: the lampers light the face for the diggers */
       box([40, 3, 57, 11], [48, 7], [C, C], [A, B, A, F, C, B]),
       /* P5 Nibb's Shrine: the old gaffer, at the bottom of the workings */

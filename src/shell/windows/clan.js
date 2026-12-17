@@ -17,6 +17,7 @@ import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/clan.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { CHAT_LIMITS } from '../../data/chat-channels.js';

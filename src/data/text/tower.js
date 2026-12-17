@@ -6,6 +6,7 @@
 // text"): everything outside the Story is a genre-standard label and value ("Best Floor: 50", "Key drop: every 10th floor", "Opened this
 // week: 2 / 6"), never an explanation and never "you". The story is Tyler's, LOCKED (2026-11-14, "I like it for the lore / story"): the
 // only sentences here; never reword it. Every number in a row is the server's (the `tower` section, a refusal's or an answer's own figures).
+// The rows the town itself reads (the hunt bar, the alerts, a climb's end lines, the refusals) stand in ./town.js (TH-7).
 // ════════════════════════════════════════════════════════════════════════
 
 export const TOWER_TEXT = Object.freeze({
@@ -15,14 +16,8 @@ export const TOWER_TEXT = Object.freeze({
   story_link: 'Story',
   story_hide: 'Hide',
 
-  /* THE CLIMB TAB's column: label, value (each value the server's: the mode's pay, the rules, the hero's best). */
-  best_head: 'Best Floor',
   /* a record never set (Best Floor, and the Catacombs' Deepest Room): the game's empty mark, never the word None (2026-11-18 review) */
   best_none: '—',
-  rank: 'Rank',
-  rank_n: '#{rank}',
-  /* past the board's depth (the server's `over`, 1,000): the genre's "#1,000+" */
-  rank_over: '#{rank}+',
   next_head: 'Next Key',
   climb_head: 'Climb',
   stat_xp: 'Kill XP',
@@ -34,7 +29,6 @@ export const TOWER_TEXT = Object.freeze({
   stat_time: 'Time limit',
   time_value: '{floor} min per floor',
   stat_party: 'Party start',
-  none: 'None',
 
   /* THE TOWER DRAWN (src/shell/tower-stage.js): a landing's metal, the picked start, the next key's landing. */
   metal_bronze: 'Bronze',
@@ -55,12 +49,8 @@ export const TOWER_TEXT = Object.freeze({
   story_4: 'Here\'s the good part. It can\'t kill you. It\'s the Hearth\'s own fire, and the Hearth only takes the dead. The second you feel death coming for you, it spits you out. You land on the ledge smelling like smoke, no worse off, and Keeper Rowe tells you to mind the ash pile.',
   story_5: 'Keeper Rowe says any key you can reach is yours. Harry says he\'s hauled wood to that Hearth for years and never seen anybody carry a stick of it up there, so he\'d like to know what\'s burning.',
 
-  /* The Havora window's Hearth tab: the Tower's second door (a button, no line). */
-  havora_open: 'Burning Tower',
-
   /* THE CLIMB. */
   start_head: 'Start Floor',
-  start_floor: 'Floor {floor}',
   week_resets: 'Week resets: {when}',
   run_now: 'Climbing: {name}, floor {floor}',
   run_ready: 'Entering: {name}, floor {floor}',
@@ -68,18 +58,13 @@ export const TOWER_TEXT = Object.freeze({
   started: 'Climb started: {name}',
 
   /* Why Enter is off, said before the press; the same words answer the server's refusal. */
-  off_hunting: 'Not available while hunting',
   off_climbing: 'Already climbing',
   off_leader: 'Party leader only',
-  off_party_hunting: 'Party member still hunting',
   off_pick: 'Pick a floor',
   off_no_start: 'No start floor available',
-  bad_floor: 'Floor not available',
   /* The door's Level (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the server's own numbers, the hero's and each seat's under it. */
-  off_level: 'Requires Level {level}',
   off_checking: 'Checking…',
   seat_level: '{name}: Level {level}',
-  refused_seat_level: '{name}: Level {level}, requires {need}',
 
   /* THE CHEST (the design's "one menu that shows all of it"). */
   keys_head: 'Keys',
@@ -115,49 +100,14 @@ export const TOWER_TEXT = Object.freeze({
   /* THE CHEST'S SIGNATURES (1163-chest-signatures.sql): each one a key's lock finds, on its tip */
   signature_chance: '{name} (Signature): {pct}',
   super_rare: 'Super Rare',
-  not_ready: 'Not available yet',
   busy_open: 'Opening…',
   busy_stoke: 'Saving…',
   loot_head: 'Loot',
   opened_many: 'Keys used: {count}',
-  loot_item: '{item} x{count}',
-
-  /* KEY FAMILIES (Tyler 2026-11-16): the cap is chests OPENED a week per hero per family, and a family's held keys have a limit. Both
-     numbers and the family's name are the server's (src/session/tower-sections.js familyOf, hr_chest_section's families). */
-  key_family: '{name} Keys',
-
-  /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
-  off_no_key: 'Key not held',
-  off_week: 'Weekly limit reached ({max})',
-
-  /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
-  family_sword: 'Sword',
-  family_warhammer: 'Hammer',
-  family_bow: 'Bow',
-  family_staff: 'Staff',
-  family_wand: 'Wand',
-  family_hatchets: 'Hatchets',
-  family_crossbow: 'Crossbow',
-
-  /* THE HUNT BAR during a climb (display only: the live view's floor and the room's clock, replaced by every server answer). */
-  bar_floor: 'Floor {floor}',
-  bar_keeper: 'Floor {floor}, Keeper',
-  bar_left: '{time} left',
-  bar_keeper_tip: 'Keeper: {key}',
 
   /* THE END CARD of a climb (src/shell/tower-end-card.js, tower-words.js climbEnd): label rows, the run's words on the tower, its presses.
      A fall is "knocked out", the genre's word for a fall that costs nothing (QA pass 16 A: "Corwenna spat out" told a stranger nothing; the
      lore keeps the Hearth spitting climbers out). */
-  end_best: '{floor} (+{plus})',
-  end_cleared: 'Floors cleared',
-  end_climbed: '{from} to {to}',
-  end_spat: 'Knocked out',
-  end_ended: 'Ended',
-  end_time: 'Floor time limit',
-  end_member_out: 'Party member knocked out',
-  end_xp: 'XP lost',
-  end_withheld: 'Key limit reached',
-  end_not_dropped: '{count} not dropped',
   end_key_count: '{key} x{count}',
   /* the end card's keys: what this climb earned, and the landings each kind came from (Andy 2026-11-19: 18 keys from one climb read as
      keys the chest gave back) */
@@ -165,17 +115,8 @@ export const TOWER_TEXT = Object.freeze({
   end_key_floors: 'Floors {from} to {to}',
   end_new_best: 'New Best',
   end_old_best: 'Old best',
-  /* the climb's place on the board (the section's last.board): "Rank: #12 (+3)", "Passed: <the best-placed hero it passed>" */
-  end_rank_up: '{rank} (+{plus})',
-  end_passed: 'Passed',
   end_start: 'Start',
   again_off: 'Start: Burning Tower → Climb',
   end_open: 'Open chest',
   climb_again: 'Climb again',
-  /* "What happened" on a climb's card and in its Just now (death-explain.js words): a Tower fall costs nothing, so it never says "died". */
-  fell: '{name} was knocked out',
-  fell_blow: 'The last blow',
-  alert_spat: '{name}: knocked out in the Burning Tower · No XP lost',
-  /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
-  alert_home: 'Party came home · {member} knocked out · No XP lost',
 });

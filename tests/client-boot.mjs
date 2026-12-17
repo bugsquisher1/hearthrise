@@ -52,6 +52,10 @@
 //        faction look fetches no file of the worn set (its manifest, sheet or masks) on the characters screen, in town, in the
 //        Character window or its Outfit tab; the same hero puts the Flamebearer on (an envelope) and the World fetches the set and
 //        draws the hero from it, no hero ever a stub box on the way (src/world/worn-sets.js, src/data/world/atlas-sets.js WORN_SETS)
+//   B-25 THE HUNTING GROUNDS COME BEHIND THE TOWN (lane/town-perf-1217: 34 manifests and every ground's map ahead of the town's own art): with
+//        one of the town's manifests held, no hunting ground's manifest or map is asked for; the town stands, they come; one the line
+//        loses holds the Mill Cellar (an envelope) until it is asked for again, and the cellar opens with no stub box (hunt-door.js;
+//        its rules one by one: tests/hunt-door.mjs)
 //   B-15 A SESSION THAT ENDS WHILE THE TOWN PREWARM RUNS STOPS IT (v0.2.71 merge; run 41045835796: 6 sheets):
 //        signed out with the atlas manifests still held, the page asks for no sheet afterwards
 //   B-17 "WHILE YOU WERE AWAY" IS WRITTEN ON THE WAY OUT (beta cost 11-01: a put a minute per hero): a hunt on screen with a young
@@ -1069,6 +1073,63 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await ctx.close();
     }
 
+    { // B-25 the hunting grounds come behind the town, and one lost on the way is asked for again (src/world/hunt-door.js)
+      const { ctx, page, errors } = await fresh({});
+      const { HUNT_SETS } = await import(pathToFileURL(join(ROOT, 'src/data/world/atlas-sets.js')).href);
+      const setOf = (url) => (/\/assets\/world\/atlas-([a-z0-9-]+)\.json/.exec(url) || [])[1];
+      const asked = [], LOST = 'hunt';   // the cellar's rats are in this one
+      page.on('request', (q) => { const u = q.url(), set = setOf(u); if (HUNT_SETS.includes(set)) asked.push(set); else if (/\/src\/world\/hunt-maps\.js/.test(u)) asked.push('hunt-maps.js'); });
+      let release = null, held = 0, lost = 0;
+      const gate = new Promise((r) => { release = r; });
+      await page.route('**/assets/world/atlas-*.json*', async (r) => {
+        const set = setOf(r.request().url());
+        if (set === 'townsfolk') { held++; await gate; }
+        if (set === LOST && !lost++) return r.abort('internetdisconnected');
+        return r.continue();
+      });
+      let exposed = false;
+      await page.route('**/src/app/world-pane.js*', async (r) => {
+        const res = await r.fetch(), body = await res.text(), out = body.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n');
+        exposed = out !== body;
+        return r.fulfill({ response: res, body: out });
+      });
+      await page.goto(base + '/play.html', { waitUntil: 'load' });
+      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+      await page.fill('input[name=email]', 'qa@example.test');
+      await page.fill('input[name=password]', 'not-a-real-password');
+      await page.click('.auth-submit');
+      await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+      await page.click('[data-app="play"][data-slot="0"]');
+      for (let i = 0; i < 200 && !held; i++) await page.waitForTimeout(50);
+      await page.waitForTimeout(1500);
+      const early = asked.slice();
+      release();
+      const inTown = await wait(page, () => window.__world && document.querySelector('#panel-world[data-slot="0"] .world-stage canvas')
+        && !document.querySelector('#panel-world[data-slot="0"] .world-status'), null, 20000);
+      for (let i = 0; i < 300 && !lost; i++) await page.waitForTimeout(50);
+      /* the hero goes into the cellar while that set is still missing: the town stays until it has come */
+      await page.evaluate(([uid, env]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: 20, env }, 'frame'), [UID, Object.assign({}, HUNT, { version: 20 })]);
+      let stub = null, seen = null;
+      for (let i = 0; i < 400; i++) {
+        seen = await page.evaluate(() => { const s = window.__world.stats(); return { scene: s.scene, stubbed: s.stubbed }; });
+        if (seen.scene === 'mill_cellar' && lost < 2) stub = stub || seen;
+        if (seen.scene === 'mill_cellar' && lost >= 2) break;
+        await page.waitForTimeout(50);
+      }
+      await page.waitForTimeout(500);
+      seen = await page.evaluate(() => { const s = window.__world.stats(); return { scene: s.scene, stubbed: s.stubbed }; });
+      const missing = [...HUNT_SETS, 'hunt-maps.js'].filter((s) => !asked.includes(s));
+      if (!exposed || !held || !lost) fails.push('B-25 harness: the World was not exposed (' + exposed + '), a town manifest not held (' + held + ') or the cellar\'s never asked for (' + lost + ')');
+      else if (early.length) fails.push('B-25 the town waits for the hunting grounds: ' + early.length + ' of their files were asked for before its own manifests were in (' + early.slice(0, 5).join(', ') + ')');
+      else if (!inTown) fails.push('B-25 the town never opened on its own sets');
+      else if (missing.length) fails.push('B-25 the town stood and these never came behind it: ' + missing.join(', '));
+      else if (stub) fails.push('B-25 the cellar opened while a manifest it draws from was missing: ' + JSON.stringify(stub));
+      else if (seen.scene !== 'mill_cellar' || seen.stubbed.length) fails.push('B-25 a manifest lost once and the cellar did not open whole: ' + JSON.stringify(seen) + ', asked for it ' + lost + ' time(s)');
+      const bad = errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e));
+      if (bad.length) fails.push('B-25 console errors: ' + bad.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+
     { // B-21 the town opens on its view: a phone's first frame waits only for the sheets that view draws; the rest come behind it
       const PHONE = { width: 844, height: 390 };
       const answerWith = (page, stand) => page.route('**/rpc/hr_town_view*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, map: 'town_common', inst: 1, cap: 120, full: true, cursor: Date.now(),
@@ -1673,6 +1734,7 @@ const MUTANTS = [
   /* The mutants planted in modules a page only hosts (the slot offer, the admission read, the server link, the legal Markdown) are proven
      in Node (tests/client-boot-pure.mjs, lane/c-rules-in-node 2026-11-20): a new one goes there, by the rule id that catches it here. */
   ['the loading shell stays over the first screen', 'src/app/boot.js', '    if (loading) loading.remove();\n', ''],
+  ['the town waits for every hunting ground\'s manifest again (B-25)', 'src/world/atlas.js', 'sets = TOWN_SETS', 'sets = FIRST_OPEN_SETS'],
   ['a key pressed as a hero\'s screen comes up is lost (QA pass 15, B-24)', 'src/app/world-pane.js', "  doc.addEventListener('keydown', holdKey, true);\n", ''],
   ['the loading bar never moves', 'src/platform/load-shell.js', '      paint();\n', ''],
   ['the loading bar reads full on the page\'s own files (QA pass 14, B-16)', 'src/platform/load-shell.js', 'var SIGN_IN_SHARE = 30;', 'var SIGN_IN_SHARE = 100;'],
@@ -1766,7 +1828,7 @@ const MUTANTS = [
   ['every hero fetches the faction looks again (B-22)', 'src/world/world-boot.js', '    const own = worn.ensure([heroSprite(character)]);', "    const own = worn.ensure(['outfit_flamebearer']);"],
   ['a hero who puts on a faction look is drawn before its set is in (B-22)', 'src/world/world-boot.js', 'heroSprite: () => worn.hero(heroSprite(character)),', 'heroSprite: () => heroSprite(character),'],
   ['the first view asks before the server names its stand (B-21)', 'src/world/view-sheets.js', 'if (!waited && town && !town.placeOn(now.id)) {', 'if (false) {'],
-  ['the sheets behind the view are never asked for (B-21)', 'src/world/view-sheets.js', '    sheets.ensure(needs.get(id));\n', ''],
+  ['the sheets behind the view are never asked for (B-21)', 'src/world/view-sheets.js', '    sheets.ensure(needs.get(id)).then(whole);\n', ''],
   ['a frame asks for the sheets of the town start while the first view waits for its stand (B-21)', 'src/world/view-sheets.js', 'const held = (id, cast) => (opening ? opensOnView(id) : check(id, cast));', 'const held = check;'],
   ['the frame loop runs while the first view waits (B-21)', 'src/world/view-sheets.js', 'const wakeUp = () => { if (!opening) wake(); };', 'const wakeUp = () => { wake(); };'],
   ['a sheet whose decode never settles holds the town shut (B-21, live v0.2.106)', 'src/render/images.js', 'return Promise.race([img.decode(), new Promise((late) => win.setTimeout(late, DECODE_WAIT_MS))]);', 'return img.decode();'],

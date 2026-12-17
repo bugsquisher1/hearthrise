@@ -1,12 +1,12 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/world/atlas.js — LOAD THE SHIPPED WORLD ART.
 //
-// A set (src/data/world/atlas-sets.js) is its manifest, a JSON module, and its
+// A set (src/data/world/atlas-sets.js) is its manifest, a JSON file, and its
 // atlas image, both with the build's cache-buster (paths: atlasPaths() in
-// src/data/world/art-budget.js). The World pane reads EVERY manifest but the worn
-// sets' on its first open (small JSON: the book, core/book.js, must know every sprite's
-// footprint and set before any map compiles; a worn set joins the book when a hero
-// in view wears one of its looks, src/world/worn-sets.js) but an image only when a scene
+// src/data/world/art-budget.js). The World pane reads the manifests of the town's sets on its first
+// open and the hunting grounds' behind them (src/world/hunt-door.js): the book, core/book.js, must know
+// every sprite's footprint and set before a map that names it compiles. A worn set joins the book when a hero
+// in view wears one of its looks (src/world/worn-sets.js). An image is fetched only when a scene
 // that draws from it is about to show (createSceneImages, the sets
 // src/world/scene-sets.js derives): the town never downloads a hunting
 // ground's sheet. A manifest or an image that fails is logged and left out —
@@ -14,22 +14,21 @@
 // The one exception is the town's own sets, asked for once an account is known
 // (src/world/prewarm.js), so the first Play after a release does not wait for them.
 // ════════════════════════════════════════════════════════════════════════
-import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
+import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
 import { atlasPaths, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
 import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../data/world/terrain.js';
 import { createBook, STUB_SPRITE } from './core/book.js';
 /* Each atlas image loads once per page (src/render/images.js): a remounted pane and the Character
    window's outfit preview reuse the decoded image instead of fetching it again. */
-import { heldImage } from '../render/images.js';
+import { heldImage, heldJson } from '../render/images.js';
 
 /* A module specifier resolves against THIS module's URL, an image against the
    document: both are made absolute from the document so assets/ is the site's. */
 const urlOf = (o, path) => new URL(path + '?v=' + o.version, o.doc.baseURI).href;
 
-/** One set's manifest (a JSON module: fetched once per page). @param {{doc: Document, version: string}} o */
-export function loadAtlasManifest(o, set) {
-  return import(urlOf(o, atlasPaths(set).manifest), { with: { type: 'json' } }).then((mod) => mod.default);
-}
+/** One set's manifest, fetched once per page (src/render/images.js heldJson: one the line lost is asked again). A rejection carries the
+    server's `status` when it answered. @param {{doc: Document, version: string}} o */
+export const loadAtlasManifest = (o, set) => heldJson(urlOf(o, atlasPaths(set).manifest));
 
 /** One sheet's image URL, keyed by the pixel hash its set's manifest names (art-budget.js sheetQuery), so a sheet is never read
     with another build's rects. A manifest that fails leaves the plain ?v= URL. @param {{doc: Document, version: string}} o */
@@ -60,11 +59,11 @@ export function baseTables(book) {
   return { materials: MATERIALS, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || STUB_SPRITE }), openClasses: OPEN_CLASSES, lights: LIGHTS };
 }
 
-/** Every base-grid manifest a first open reads (all but the worn sets: src/world/worn-sets.js fetches those on need) that arrived, by
-    set; a set that failed is logged and left out. */
-export async function loadManifests(o) {
+/** The manifests of `sets` that arrived, by set (the town's unless named; the hunting grounds' come through ./hunt-door.js, a worn
+    set's through ./worn-sets.js); a set that failed is logged and left out. */
+export async function loadManifests(o, sets = TOWN_SETS) {
   const manifests = {};
-  await Promise.all(FIRST_OPEN_SETS.map((set) => loadAtlasManifest(o, set).then((m) => { manifests[set] = m; },
+  await Promise.all(sets.map((set) => loadAtlasManifest(o, set).then((m) => { manifests[set] = m; },
     (e) => console.warn('[world] atlas "' + set + '" did not load; its sprites draw as stubs', e && e.message))));
   return manifests;
 }
@@ -98,7 +97,7 @@ export function createSceneImages(o) {
  * @param {{doc: Document, version: number|string}} o
  */
 export async function loadAtlases(o) {
-  const manifests = await loadManifests(o);
+  const manifests = await loadManifests(o, FIRST_OPEN_SETS);
   const art = createSceneImages(o);
   await art.ensure(Object.keys(manifests));
   return { book: createBook(manifests), images: art.images };

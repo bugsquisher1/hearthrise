@@ -22,7 +22,6 @@ export const HEARTH_TEXT = Object.freeze({
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */
   remains_head: 'Remains in bag',
   remains_none: 'No Remains in bag. Hunt for more.',
-  burn: 'Burn',
   burn_all: 'Burn all',
   burn_label: 'Burn all {item}',
   burning: 'Burning…',

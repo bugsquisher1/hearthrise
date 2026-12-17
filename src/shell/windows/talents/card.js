@@ -18,6 +18,7 @@ import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole, sepHtml } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/talents.js';
 import { planFor, patchPlanNone, patchPlanPick, talentWords } from './road-plan.js';
 import { markOf } from './marks.js';
 

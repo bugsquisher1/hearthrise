@@ -4,8 +4,8 @@
 // One row per atlas set built by tools/world-art/build.mjs. Each set is
 // assets/world/atlas-<set>.png + .json (paths: atlasPaths() in
 // src/data/world/art-budget.js, which also documents the manifest shape). The
-// renderer reads the manifest of every set listed here but the worn sets (FIRST_OPEN_SETS)
-// on the World pane's first open, and a set's image when a scene that draws from it shows
+// renderer reads the manifest of the town's sets (TOWN_SETS) on the World pane's first open and every
+// other set's but the worn ones behind it (HUNT_SETS), and a set's image when a scene that draws from it shows
 // (src/world/scene-sets.js); a worn set's manifest and image come only when a hero in view
 // wears one of its looks (WORN_SETS below). A sprite id that no loaded set carries is drawn
 // as a stub box (src/world/stub-atlas.js), so a map can name art before it exists and a
@@ -58,8 +58,15 @@ export const WORN_SETS = Object.freeze({
   wardrobe9: Object.freeze(['outfit_frost_reaver', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_frost_reaver_staff']),
 });
 
-/** The base-grid sets whose manifests the World reads on its first open: every set but the worn ones. */
+/** Every base-grid set but the worn ones: the sets of the town's scenes and of the hunting grounds. */
 export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s)));
+
+/* THE TOWN'S SETS (lane/town-perf-1217): the ones the town and a home draw from (src/world/scene-sets.js), whose manifests the World
+   reads before its first frame. The other thirty-odd, the hunting grounds' (HUNT_SETS), are read behind the town, or first when the hero
+   is already in a hunt (src/world/hunt-door.js): they were 165 KB in 34 requests ahead of the town's own art. A town or home row that
+   names a sprite of another set adds that set here: tests/world-core.mjs A4 says which. */
+export const TOWN_SETS = Object.freeze(['heroes', 'farheroes', 'common', 'cottage', 'mill', 'yard', 'sewer', 'townlife', 'townsfolk', 'hearth', 'havora', 'havora-floor']);
+export const HUNT_SETS = Object.freeze(FIRST_OPEN_SETS.filter((s) => !TOWN_SETS.includes(s)));
 
 const WORN_OF = Object.freeze(Object.fromEntries(Object.entries(WORN_SETS).flatMap(([set, ids]) => ids.map((id) => [id, set]))));
 /** The worn set sprite `id` is drawn from, or null: a sprite of a set every first open reads. */

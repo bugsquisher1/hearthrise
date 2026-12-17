@@ -13,7 +13,7 @@
 // Only the town: a ground's monsters walk in from sheets no view names yet, so a ground still opens whole.
 // Proof: tests/client-boot.mjs B-21; its pixels, tests/perf-budget.mjs PB-VIEW; the limit, tests/world-core.mjs W7.
 // ════════════════════════════════════════════════════════════════════════
-import { SCENE_MAPS } from '../data/world/maps/index.js';
+import { SCENE_MAPS } from '../data/world/maps/town.js';
 
 /* how long a first view waits for the server to say where its hero stands (a read lost on a bad line) */
 const PLACE_WAIT_MS = 3000;
@@ -22,11 +22,12 @@ export const SHEET_HOLD_MS = 6000;
 
 /**
  * @param {{win: Window, sheets: {ready: (sets: string[]) => boolean, ensure: (sets: string[]) => Promise<boolean>}, needs: Map<string, string[]>,
- *   town: object|null, missing: (cast: object) => string[], wake: () => void}} o
- *   needs: map id -> its scene's sheets; missing: what a frame draws that has not arrived; wake: draw now if no loop runs
+ *   town: object|null, missing: (cast: object) => string[], wake: () => void, whole: () => void}} o
+ *   needs: map id -> its scene's sheets; missing: what a frame draws that has not arrived; wake: draw now if no loop runs;
+ *   whole: the sheets asked for behind a view are in
  */
 export function createViewSheets(o) {
-  const { win, sheets, needs, town, missing, wake } = o;
+  const { win, sheets, needs, town, missing, wake, whole } = o;
   const now = () => win.performance.now();
   const asked = new Map(), behind = new Set();   // asked: set -> when a frame first asked for it
   let opening = false;
@@ -37,7 +38,7 @@ export function createViewSheets(o) {
   function loadBehind(id) {
     if (behind.has(id)) return;
     behind.add(id);
-    sheets.ensure(needs.get(id));
+    sheets.ensure(needs.get(id)).then(whole);
   }
 
   /* Does this frame of `id` draw a sheet still on its way, asked for under SHEET_HOLD_MS ago? It is asked for at once, and the

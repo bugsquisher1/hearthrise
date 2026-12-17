@@ -34,5 +34,5 @@ export function mapRowOf(id) {
   return WORLD_MAPS.find((m) => m.id === id) || STAGED_MAPS.find((m) => m.id === id) || null;
 }
 
-/** The map a non-hunt scene shows: the viewer's own choice of town or home (or the 64 px sandbox, src/data/world/sandbox.js). */
-export const SCENE_MAPS = Object.freeze({ town: 'town_common', home: 'home_cottage', sandbox: 'sandbox_hd64' });
+/* which map the town, a home and the sandbox open on: ./town.js, the town's own load */
+export { SCENE_MAPS } from './town.js';

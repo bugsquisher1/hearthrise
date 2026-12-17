@@ -18,6 +18,8 @@
 // src/world/view-sheets.js stops waiting on it long before this gives up).
 // ════════════════════════════════════════════════════════════════════════
 
+import { siteJson } from '../utils/site-file.js';
+
 const HELD = new Map();   // absolute URL -> Promise<ImageBitmap|HTMLImageElement>
 export const LOAD_WAIT_MS = 15000;
 export const LOAD_TRIES = 3;
@@ -72,4 +74,20 @@ export function heldImage(doc, src) {
   });
   HELD.set(url, ready);
   return ready;
+}
+
+const JSONS = new Map();
+/**
+ * The JSON file at `url` (an atlas manifest), fetched once per page. One that fails is forgotten, so the next ask fetches it again: a JSON
+ * module the browser failed to load stays failed for the page (src/utils/late-import.js).
+ * @param {string} url
+ * @returns {Promise<any>}  rejects with the server's `status` on the error when it answered, without one when the line was lost
+ */
+export function heldJson(url) {
+  if (!JSONS.has(url)) {
+    const asked = siteJson(url);
+    JSONS.set(url, asked);
+    asked.catch(() => JSONS.delete(url));
+  }
+  return JSONS.get(url);
 }

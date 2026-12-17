@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-15",
+ "generated": "2026-12-17",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -1675,7 +1675,7 @@
   },
   "hr_hall_works": {
    "class": "seeded",
-   "replay": 20,
+   "replay": 10,
    "note": "Generated catalogue (1098-hall-works-catalogue.generated.sql, tools/gen-hall-works.mjs from src/data/hall-works.js HALL_WORKS.rows and the rule's twin ledger.mjs workHoursPm): one row a hall work by ordinal, its price in milli-hours of the wage at the top hero's Level. Empty, hr_hall_work_quote answers catalogue_missing and no work can be bought, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_hallmark_offers": {

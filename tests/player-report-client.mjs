@@ -160,7 +160,7 @@ async function rules(base) {
     if (!c || c[0] !== 'hr_gm_report_close' || c[1].p_report !== 7 || c[1].p_note !== 'warned' || !UUID.test(c[1].p_idem || '')) return 'Close asked ' + JSON.stringify(c);
     if (!n || n[0] !== 'hr_gm_rename' || n[1].p_target !== THEM || n[1].p_slot !== 2 || n[1].p_reason !== 'offensive name' || !UUID.test(n[1].p_idem || '')) return 'the rename asked ' + JSON.stringify(n);
     const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
-    if (!/data-hs-act="gm-rename">Rename<\/button>/.test(body) || !/'gm-rename': \(h, m\) => \(\{ ask:/.test(body)) return 'the window offers no Rename that asks first';
+    if (!/data-hs-act="gm-rename">' \+ esc\(t\('moderation\.rename'\)\) \+ '<\/button>/.test(body) || !/'gm-rename': \(h, m\) => \(\{ ask:/.test(body)) return 'the window offers no Rename that asks first';
     return /prop\(root\.querySelector\('\[data-hs-act="' \+ a \+ '"\]'\), 'disabled', st\.pending \|\| r\.own \|\| r\.status === 'closed'\);/.test(body)
       || 'a report the GM is part of is not held shut';
   });

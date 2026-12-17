@@ -14,7 +14,7 @@
 //
 // play.html in a real Chromium with supabase-js and the REST paths stubbed (tests/_client-harness.mjs), the character in town.
 //   APC-1  Settings, Account lists Download my data and Delete account, and each opens the Account window
-//   APC-2  Delete my account stays off until the word and a password are typed
+//   APC-2  Delete my account stays off until the word and a password are typed, and the line beside it says so until then
 //   APC-3  Download my data asks hr_account_export ONCE and saves the server's JSON as a dated file; the daily limit reads plainly
 //   APC-4  the server's no says nothing was deleted, clears the password and keeps the word, and the next press is a new one (a lost
 //          answer is the link's to resend under its key: src/session/press-keys.js)
@@ -191,6 +191,7 @@ async function checks(overrides) {
 
     // APC-2
     const off = () => pg.evaluate((w) => document.querySelector(w + ' [data-hs-act="delete"]').disabled, WIN);
+    const need = () => pg.evaluate((w) => document.querySelector(w + ' [data-why="delete"]').innerText.trim(), WIN);
     if (!(await off())) fails.push('APC-2 Delete my account is on with nothing typed');
     await pg.fill(WIN + ' [name="ac-word"]', 'delet');
     await pg.fill(WIN + ' [name="ac-password"]', 'pw');
@@ -198,6 +199,10 @@ async function checks(overrides) {
     await pg.fill(WIN + ' [name="ac-word"]', 'DELETE');
     await pg.fill(WIN + ' [name="ac-password"]', '');
     if (!(await off())) fails.push('APC-2 Delete my account is on with no password');
+    if ((await need()) !== 'Type DELETE and your password first') fails.push('APC-2 the line beside an off Delete my account reads "' + await need() + '"');
+    await pg.fill(WIN + ' [name="ac-password"]', 'pw');
+    if (await off() || await need()) fails.push('APC-2 with both typed Delete my account is ' + (await off() ? 'off' : 'on') + ' and the line beside it reads "' + await need() + '"');
+    await pg.fill(WIN + ' [name="ac-password"]', '');
     if (await pg.evaluate((w) => document.querySelector(w + ' [data-hs-act="export"]').disabled, WIN)) fails.push('APC-2 Download my data is off');
 
     // APC-3

@@ -6,9 +6,11 @@
 // everyone, and what this account's own walled hero may be given. A report this account is part of offers nothing (the server refuses
 // it too). Every number and name is the server's answer; a press is one ask, and its buttons stay off
 // until the server answers. A stop, a mute and a ban ask once more, naming the target. Refusals read through refusalText, never a code.
-// One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1).
+// One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1). The words of Reports and Rename:
+// src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
 import { attr, cls, element, prop, rows, text } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { huntFor } from '../../core/hunt-spawn.js';
 import { refusalText } from '../intent-words.js';
@@ -23,14 +25,14 @@ const stateOf = (ctx) => { if (!STATES.has(ctx.account)) STATES.set(ctx.account,
 
 /* Every element the patch finds by a class carries a class no other element of the window carries: the Reports section sits first,
    so a shared class there would take the lists and lines of the sections below it (tests/player-report-client.mjs PRC-6). */
-const SKELETON = '<section class="gm-part"><h3 class="hs-sub">Reports <span class="gm-count"></span></h3>'
-  + '<div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-reports">Refresh</button>'
-  + '<label class="rp-shot"><input type="checkbox" class="gm-all"> Closed too</label></div>'
-  + '<ul class="gm-reports"></ul><p class="hh-empty gm-rnone">Press Refresh to see reports.</p>'
+const SKELETON = '<section class="gm-part"><h3 class="hs-sub">' + esc(t('moderation.list_title')) + ' <span class="gm-count"></span></h3>'
+  + '<div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-reports">' + esc(t('moderation.list_refresh')) + '</button>'
+  + '<label class="rp-shot"><input type="checkbox" class="gm-all"> ' + esc(t('moderation.list_closed_too')) + '</label></div>'
+  + '<ul class="gm-reports"></ul><p class="hh-empty gm-rnone">' + esc(t('moderation.list_ask')) + '</p>'
   + '<div class="gm-report" hidden><p class="gm-rfacts"></p><p class="gm-rnote"></p><ol class="gm-lines"></ol>'
-  + '<p class="gm-rown"></p><div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-report-hero">Open hero</button></div>'
-  + '<div class="gm-row"><input class="hh-num gm-field gm-close-note" type="text" maxlength="200" aria-label="Close note" placeholder="Close note, logged">'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-report-close">Close</button></div></div></section>'
+  + '<p class="gm-rown"></p><div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-report-hero">' + esc(t('moderation.open_hero')) + '</button></div>'
+  + '<div class="gm-row"><input class="hh-num gm-field gm-close-note" type="text" maxlength="200" aria-label="' + esc(t('moderation.close_note')) + '" placeholder="' + esc(t('moderation.close_note_hint')) + '">'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-report-close">' + esc(t('moderation.close')) + '</button></div></div></section>'
   + '<section class="gm-part"><h3 class="hs-sub">Who\'s playing</h3>'
   + '<button type="button" class="hh-tool" data-hs-act="gm-online">Refresh</button>'
   + '<ul class="gm-list"></ul><p class="hh-empty gm-none">Press Refresh to see who\'s playing.</p></section>'
@@ -42,7 +44,7 @@ const SKELETON = '<section class="gm-part"><h3 class="hs-sub">Reports <span clas
   + '<select class="hh-select gm-minutes" aria-label="For how long">' + MUTE_MINUTES.map(([m, w]) => '<option value="' + m + '">' + w + '</option>').join('') + '</select>'
   + '<button type="button" class="hh-tool" data-hs-act="gm-mute">Mute</button><button type="button" class="hh-tool" data-hs-act="gm-unmute">Unmute</button>'
   + '<button type="button" class="hh-tool" data-hs-act="gm-ban">Ban</button><button type="button" class="hh-tool" data-hs-act="gm-unban">Unban</button>'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-rename">Rename</button></div>'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-rename">' + esc(t('moderation.rename')) + '</button></div>'
   + '<div class="gm-confirm" hidden><p class="gm-ask"></p><div class="gm-row"><button type="button" class="hh-tool is-primary" data-hs-act="gm-yes"></button>'
   + '<button type="button" class="hh-tool" data-hs-act="gm-no">Cancel</button></div></div></div></section>'
   + '<section class="gm-part"><h3 class="hs-sub">Say to everyone</h3><div class="gm-row"><input class="hh-num gm-field gm-say" type="text" maxlength="240" aria-label="A line to everyone" placeholder="Everyone reads this as the Game Master">'
@@ -63,11 +65,12 @@ const flags = (h) => [h.gm ? 'Game Master' : '', h.banned ? 'Banned' : '', h.mut
 const LINE = (v) => (v === null || v === undefined ? '' : String(v));
 /* A server time as the window reads it: date and minute, UTC. */
 const when = (at) => String(at || '').slice(0, 16).replace('T', ' ');
-const reportRow = (r) => [reasonLabel(r.reason), 'about ' + LINE(r.name), 'by ' + LINE(r.by), ...when(r.at).split(' '), r.status === 'closed' ? 'closed' : ''].filter(Boolean).join(', ');
+const reportRow = (r) => t(r.status === 'closed' ? 'moderation.row_closed' : 'moderation.row',
+  { reason: reasonLabel(r.reason), name: LINE(r.name), by: LINE(r.by), at: when(r.at).replace(' ', ', ') });
 function reportFacts(r) {
-  const was = r.was && r.was !== r.name ? ' (was ' + r.was + ')' : '';
-  const what = r.kind === 'whisper' ? 'a whisper' : r.kind === 'chat' ? 'a line in ' + LINE(r.channel || 'chat') : 'the player';
-  return reasonLabel(r.reason) + ', ' + what + ', about ' + LINE(r.name) + was + ', by ' + LINE(r.by) + ', ' + when(r.at) + ' UTC';
+  const what = r.kind === 'whisper' ? t('moderation.what_whisper') : r.kind === 'chat' ? t('moderation.what_line', { channel: r.channel || 'chat' }) : t('moderation.what_player');
+  const facts = { reason: reasonLabel(r.reason), what, name: LINE(r.name), by: LINE(r.by), at: when(r.at) };
+  return r.was && r.was !== r.name ? t('moderation.facts_was', { ...facts, was: r.was }) : t('moderation.facts', facts);
 }
 
 function factsOf(h) {
@@ -85,25 +88,25 @@ function moreOf(h) {
 }
 
 function patchReports(root, ctx, st) {
-  text(root.querySelector('.gm-count'), st.reports ? '(' + st.open + ' open)' : '');
+  text(root.querySelector('.gm-count'), st.reports ? t('moderation.list_open', { count: st.open }) : '');
   rows(root.querySelector('.gm-reports'), st.reports || [], {
     key: (r) => String(r.id),
     build: (r) => element(ctx.doc, '<li><button type="button" class="hh-tool gm-pick" data-hs-act="gm-report" data-id="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => { text(li.querySelector('button'), reportRow(r)); cls(li.querySelector('button'), 'is-on', !!st.report && st.report.id === r.id); },
   });
   cls(root.querySelector('.gm-rnone'), 'is-on', !st.reports || !st.reports.length);
-  if (st.reports) text(root.querySelector('.gm-rnone'), 'No reports waiting.');
+  if (st.reports) text(root.querySelector('.gm-rnone'), t('moderation.list_none'));
   const r = st.report;
   attr(root.querySelector('.gm-report'), 'hidden', r ? null : '');
   if (!r) return;
   text(root.querySelector('.gm-rfacts'), reportFacts(r));
-  text(root.querySelector('.gm-rnote'), r.note ? 'Note: ' + r.note : r.status === 'closed' ? 'Closed: ' + LINE(r.close_note) : 'No note');
+  text(root.querySelector('.gm-rnote'), r.note ? t('moderation.their_note', { note: r.note }) : r.status === 'closed' ? t('moderation.closed_note', { note: LINE(r.close_note) }) : t('moderation.no_note'));
   rows(root.querySelector('.gm-lines'), r.lines || [], {
     key: (l, i) => i,
     build: () => element(ctx.doc, '<li></li>'),
     patch: (li, l) => { text(li, when(l.at).slice(11) + ' ' + LINE(l.name) + ': ' + LINE(l.body)); cls(li, 'is-reported', l.reported === true); cls(li, 'is-subject', l.subject === true); },
   });
-  text(root.querySelector('.gm-rown'), r.own ? 'You are part of this report. Another person decides it' : '');
+  text(root.querySelector('.gm-rown'), r.own ? t('moderation.own') : '');
   for (const a of ['gm-report-hero', 'gm-report-close']) prop(root.querySelector('[data-hs-act="' + a + '"]'), 'disabled', st.pending || r.own || r.status === 'closed');
 }
 
@@ -163,7 +166,7 @@ const CONFIRMS = Object.freeze({
   'gm-stop': (h, m) => ({ ask: 'Stop ' + h.name + '? Rewards kept', yes: 'Stop ' + h.name, verb: 'stop', m }),
   'gm-mute': (h, m) => ({ ask: 'Mute ' + h.name + '\'s account for ' + m[1] + '? Chat and whispers off', yes: 'Mute ' + h.name, verb: 'mute', m }),
   'gm-ban': (h, m) => ({ ask: 'Ban ' + h.name + '\'s account and sign out its heroes?', yes: 'Ban ' + h.name, verb: 'ban', m }),
-  'gm-rename': (h, m) => ({ ask: 'Take back the name ' + h.name + '? Held, the player picks a new one', yes: 'Rename ' + h.name, verb: 'rename', m }),
+  'gm-rename': (h, m) => ({ ask: t('moderation.rename_ask', { name: h.name }), yes: t('moderation.rename_yes', { name: h.name }), verb: 'rename', m }),
 });
 
 /* The list again, and the picked report as the server has it now. */
@@ -181,7 +184,7 @@ async function runConfirmed(ctx, el, root, c, st) {
     const r = await gmStop(cs, h.id, h.slot, why);
     said(st, r, r && r.kind === 'hunt' ? h.name + ' is leaving its hunt.' : h.name + ' stopped.', cs);
   } else if (c.verb === 'rename') {
-    said(st, await gmRename(ctx.account, h.id, h.slot, why), h.name + '\'s name is taken back.', cs);
+    said(st, await gmRename(ctx.account, h.id, h.slot, why), t('moderation.renamed', { name: h.name }), cs);
   } else if (c.verb === 'mute') {
     said(st, await gmMute(ctx.account, h.id, c.m[0], why), h.name + ' is muted.', cs);
   } else {
@@ -195,8 +198,8 @@ async function runConfirmed(ctx, el, root, c, st) {
 
 const whole = (input) => { const n = Number(input.value); return Number.isSafeInteger(n) ? n : 0; };
 
-/** One press. `t` is the pressed control. */
-export function actBody(ctx, el, action, ev, t) {
+/** One press. `btn` is the pressed control. */
+export function actBody(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return false;
   const st = stateOf(ctx);
   const root = el.querySelector('[data-gm-root]');
@@ -206,7 +209,7 @@ export function actBody(ctx, el, action, ev, t) {
   if (CONFIRMS[action] && st.hero) { st.confirm = CONFIRMS[action](st.hero, minutes()); st.said = ''; patchBody(el, ctx); return false; }
   if (action === 'gm-no') { st.confirm = null; patchBody(el, ctx); return false; }
   const all = () => root.querySelector('.gm-all').checked;
-  if (action === 'gm-report') { st.report = (st.reports || []).find((x) => String(x.id) === t.getAttribute('data-id')) || null; patchBody(el, ctx); return false; }
+  if (action === 'gm-report') { st.report = (st.reports || []).find((x) => String(x.id) === btn.getAttribute('data-id')) || null; patchBody(el, ctx); return false; }
   const go = {
     'gm-yes': (s) => (s.confirm ? runConfirmed(ctx, el, root, s.confirm, s) : null),
     'gm-reports': (s) => readReports(ctx, s, all()),
@@ -215,18 +218,18 @@ export function actBody(ctx, el, action, ev, t) {
       const r = s.report;
       if (!r || r.own) return;
       await readHero(ctx, s, r.target, r.slot);
-      root.querySelector('.gm-why').value = 'Report ' + r.id + ': ' + reasonLabel(r.reason);
+      root.querySelector('.gm-why').value = t('moderation.why', { id: r.id, reason: reasonLabel(r.reason) });
     },
     'gm-report-close': async (s) => {
       const r = s.report, box = root.querySelector('.gm-close-note');
       if (!r) return;
       const res = await gmReportClose(account, r.id, box.value);
-      said(s, res, 'Report closed.', cs);
+      said(s, res, t('moderation.closed'), cs);
       if (res.ok) { box.value = ''; await readReports(ctx, s, all()); }
     },
     'gm-online': async (s) => { const r = await gmOnline(account); if (r.ok) s.heroes = r.heroes; else said(s, r, '', cs); },
     'gm-look': (s) => readHero(ctx, s, root.querySelector('.gm-find').value.trim(), null),
-    'gm-pick': (s) => readHero(ctx, s, t.getAttribute('data-id'), Number(t.getAttribute('data-slot'))),
+    'gm-pick': (s) => readHero(ctx, s, btn.getAttribute('data-id'), Number(btn.getAttribute('data-slot'))),
     'gm-unmute': async (s) => { const h = s.hero; said(s, await gmUnmute(account, h.id, root.querySelector('.gm-why').value), h.name + ' can chat again.', cs); await reread(ctx, s, h); },
     'gm-unban': async (s) => { const h = s.hero; said(s, await gmUnban(account, h.id, root.querySelector('.gm-why').value), h.name + '\'s account can play again.', cs); await reread(ctx, s, h); },
     'gm-say': async (s) => { const box = root.querySelector('.gm-say'); const r = await gmSay(account, box.value); said(s, r, 'Said.', cs); if (r.ok) box.value = ''; },

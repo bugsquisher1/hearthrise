@@ -32,6 +32,7 @@ import { HUD_TEXT } from './hud.js';
 import { HUNTS_TEXT } from './hunts.js';
 import { ITEM_TEXT } from './item.js';
 import { JEWEL_TEXT } from './jewel.js';
+import { MODERATION_TEXT } from './moderation.js';
 import { MONSTER_TEXT } from './monster.js';
 import { LOG_TEXT } from './log.js';
 import { PARTY_TEXT } from './party.js';
@@ -76,6 +77,7 @@ export const TEXT = Object.freeze({
   item: ITEM_TEXT,
   jewel: JEWEL_TEXT,
   log: LOG_TEXT,
+  moderation: MODERATION_TEXT,
   monster: MONSTER_TEXT,
   party: PARTY_TEXT,
   people: PEOPLE_TEXT,

@@ -54,7 +54,8 @@ export function renderAccount() {
     + '<label class="ac-field"><span>' + esc(t('account.password_label')) + '</span>'
     + '<input name="ac-password" type="password" data-hs-act="type" autocomplete="current-password"></label>'
     + '<p class="ac-said" data-said="delete" role="status" aria-live="polite"></p>'
-    + '<div class="ac-foot"><button type="button" class="hh-tool is-primary" data-hs-act="delete" disabled>' + esc(t('account.delete')) + '</button></div>'
+    + '<div class="ac-foot"><button type="button" class="hh-tool is-primary" data-hs-act="delete" disabled>' + esc(t('account.delete')) + '</button>'
+    + '<span class="hs-note" data-why="delete"></span></div>'
     + '</section></div>';
 }
 
@@ -68,6 +69,7 @@ renderAccount.patch = function patchAccount(body, ctx) {
   const pass = root.querySelector('[name="ac-password"]');
   const go = root.querySelector('[data-hs-act="delete"]');
   prop(go, 'disabled', busy || !ctx.account || !wordTyped(word.value) || !pass.value);
+  text(root.querySelector('[data-why="delete"]'), go.disabled && !busy ? t('account.delete_need', { word: ACCOUNT_DELETE_WORD }) : '');
   text(go, busy ? t('account.deleting') : t('account.delete'));
   prop(word, 'readOnly', busy);
   prop(pass, 'readOnly', busy);

@@ -85,7 +85,6 @@ const DISCORD = 'https://discord.gg/eJrUSUJM3M';
 
 /* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
 const RECONNECT_SHOW_MS = 4000;
-export const RECONNECT_COPY = Object.freeze({ title: 'Reconnecting', line: "Can't reach the server. Trying again…", signIn: 'Sign in again' });
 
 /* THE GAME HALF (src/app/game-half.js): the account, its heroes, the World pane and the shell, about 450 modules the
    sign-in screen never draws. This module's own imports are only what that screen needs, so the form shows after a few
@@ -212,10 +211,10 @@ function startApp(win) {
       clear();
       root.className = 'app is-auth';
       root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
-        + '<h1 class="auth-title">' + RECONNECT_COPY.title + '</h1>'
-        + '<p class="auth-lead" role="status" aria-live="polite" data-reconnect-line>' + RECONNECT_COPY.line + '</p>'
+        + '<h1 class="auth-title">' + AUTH_COPY.reconnecting + '</h1>'
+        + '<p class="auth-lead" role="status" aria-live="polite" data-reconnect-line>' + AUTH_COPY.reconnectLine + '</p>'
         + '<p class="auth-links"><a class="auth-link" href="' + DISCORD + '" rel="noopener">Join the Discord</a>'
-        + '<button type="button" class="auth-link" data-app="sign-in">' + RECONNECT_COPY.signIn + '</button></p></div></main>';
+        + '<button type="button" class="auth-link" data-app="sign-in">' + AUTH_COPY.signInAgain + '</button></p></div></main>';
       raiseBackdrop(root, win);
     }
     sayReconnect();
@@ -225,7 +224,7 @@ function startApp(win) {
   function sayReconnect() {
     site.get(false).then((st) => {
       const line = root.querySelector('[data-reconnect-line]');
-      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || RECONNECT_COPY.line;
+      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || AUTH_COPY.reconnectLine;
     }, () => {});
   }
 

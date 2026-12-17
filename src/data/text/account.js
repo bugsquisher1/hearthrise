@@ -33,6 +33,8 @@ export const ACCOUNT_TEXT = Object.freeze({
   grace: 'You have {days} days to change your mind. Sign in and press Keep my account. After that it is gone for good.',
   word_label: 'Type {word} to confirm',
   password_label: 'Password',
+  /* beside the button while it is off */
+  delete_need: 'Type {word} and your password first',
   delete: 'Delete my account',
   deleting: 'Deleting…',
   /* A refused request, by the code src/session/account-privacy.js answers. Each of the server's says nothing was deleted. */

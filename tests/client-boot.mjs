@@ -1622,7 +1622,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     }
 
     { // B-10 a refused refresh lands on sign-in, once, with no retry loop
-      const o = { revoked: false, dead: 0 };
+      const o = { revoked: false, dead: 0, asked: [] };
       const { ctx, page } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
@@ -1632,6 +1632,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
       await page.click('[data-app="play"][data-slot="0"]');
       await wait(page, () => document.querySelector('#panel-world[data-slot="0"]'));
+      /* the page's own opening reads are over first: a slow runner still had Chat's on its way and counted it as the dead session's (run 50144285258) */
+      for (let k = 0; k < 40 && !o.asked.some((n) => n.startsWith('hr_chat_recent')); k++) await page.waitForTimeout(200);
       await page.waitForTimeout(300);
       o.revoked = true;
       /* a re-join of the push topic makes the character ask the engine (one hello per join; a frame never does) */

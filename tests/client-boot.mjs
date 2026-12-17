@@ -755,6 +755,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           if (!(await wait(page, () => { const c = document.querySelector('.auth-doc-body [data-credits]'); return !!c && /Lorc/.test(c.innerText) && /CC BY 3\.0/.test(c.innerText); }, null, 15000)))
             fails.push('B-20 ' + tag + 'Credits did not open from the sign-in screen with the icons\' authors and license');
           await page.keyboard.press('Escape');
+          /* named here, then put right: the steps below press what Credits would leave covered or gone */
+          if (!(await wait(page, () => !document.querySelector('.auth-doc'), null, 3000))) fails.push('B-20 ' + tag + 'Credits did not close with Escape');
+          else if (!(await page.$('[data-auth-go="create"]'))) fails.push('B-20 ' + tag + 'Credits took the sign-in form away');
+          if ((await page.$('.auth-doc')) || !(await page.$('[data-auth-go="create"]'))) {
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+            await wait(page, () => document.querySelector('[data-auth-go="create"]'), null, 60000);
+          }
         }
         await page.click('[data-auth-go="create"]');
         const sheet = await page.evaluate(() => {

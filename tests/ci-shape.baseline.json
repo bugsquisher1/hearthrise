@@ -1106,6 +1106,8 @@
     "node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate": "db-replay-17",
     "node tests/lost-answers-db.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate": "db-replay-17",
+    "node tests/mod-force-rename.mjs": "db-replay-17",
+    "node tools/mutant-gate.mjs node tests/mod-force-rename.mjs --mutate": "db-replay-17",
     "node tests/piece-give-db.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate": "db-replay-17",
     "node tests/players-online-db.mjs": "db-replay-17",

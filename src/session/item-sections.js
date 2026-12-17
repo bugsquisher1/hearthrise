@@ -39,6 +39,7 @@ import { huntBagOf } from './hunt-sections.js';
 import { SHOP_SOLD_KINDS } from '../data/supply-basics.js';
 import { IMBUE_RULES, IMBUE_SLOTS } from '../data/imbue-rules.js';
 import { BAG_NEAR_FULL_PM } from '../data/hunt-sessions.js';
+import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -293,7 +294,7 @@ export function drawsOnStorage(cs) {
 export function depotOf(cs) {
   const d = accountSection(cs, 'depot');
   if (!isObj(d) || count(d.used) === null || !count(d.cap)) return null;
-  const n = isObj(d.next) && str(d.next.name, 40) && count(d.next.stacks) ? { name: d.next.name, stacks: d.next.stacks } : null;
+  const n = isObj(d.next) && str(d.next.name, 40) && count(d.next.stacks) ? { name: say(d.next.name), stacks: d.next.stacks } : null;
   return { used: d.used, cap: d.cap, next: n, reserved: count(d.reserved) || 0 };
 }
 

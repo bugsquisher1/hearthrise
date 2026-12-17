@@ -30,6 +30,7 @@ import { towerRefusal } from './tower-words.js';
 import { jobRefusal } from './job-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, dropAsk } from './armed-ask.js';
 import { manyName } from '../data/plurals.js';
+import { say } from '../data/lang.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -70,7 +71,7 @@ export function refusalWords(code, verb) {
   const byVerb = typeof verb === 'string' && own(REFUSAL_VERB_WORDS, verb) ? REFUSAL_VERB_WORDS[verb] : null;
   if (byVerb && typeof code === 'string' && own(byVerb, code)) return byVerb[code];
   if (typeof code === 'string' && own(REFUSAL_WORDS, code)) return REFUSAL_WORDS[code];
-  return (typeof code === 'string' && familyWords(code)) || REFUSAL_FALLBACK;
+  return (typeof code === 'string' && familyWords(code)) || say(REFUSAL_FALLBACK);
 }
 
 /**

@@ -9,7 +9,7 @@
 //
 //   setLang(code, pack)   the language, and its first pack        addPack(pack)   more of it (src/data/text/pt-BR/)
 //   say(english, vars)    one sentence or its plural forms, filled (the sign-in half and data functions, which never load the text table)
-//   loc(rows)             a data table with every player word in it in the player's language; in English the very same object
+//   loc(table)            marks a module's own word table, so its words are put in the player's language with the exported ones
 //   LANG(), locale()      'en' | 'pt-BR', and what Intl takes
 // tests/lang-pack.mjs fails on any sentence the pack lacks. PURE ESM.
 // ════════════════════════════════════════════════════════════════════════
@@ -20,15 +20,17 @@ export const LANGUAGES = Object.freeze([Object.freeze({ value: 'en', label: 'Eng
 let lang = 'en';
 let rows = null;    // id → row
 let src = null;     // normalized English → text
+let building = false;   // the data tables are being made, in English (below)
 let hook = null;    // a test's ear: (kind, english) => replacement | undefined
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
-export const LANG = () => lang;
-export const locale = () => (lang === 'en' ? 'en-US' : lang);
+/* English while the tables are made (buildTables), else the player's. */
+export const LANG = () => (building ? 'en' : lang);
+export const locale = () => (LANG() === 'en' ? 'en-US' : lang);
 /** What a clock or a date is written with: the device's own way in English (as it always was), else the language's. */
-export const whenLocale = () => (lang === 'en' ? undefined : lang);
+export const whenLocale = () => (LANG() === 'en' ? undefined : lang);
 /** A short number with a decimal as the player reads it ("2.5" → "2,5"). A long one goes through render/format.js whole(). */
-export const dec = (v) => (lang === 'en' ? String(v) : String(v).replace('.', ','));
+export const dec = (v) => (LANG() === 'en' ? String(v) : String(v).replace('.', ','));
 export function setLang(code, pack) { lang = code; rows = {}; src = {}; if (pack) addPack(pack); }
 export function addPack(pack) { if (!rows) { rows = {}; src = {}; } Object.assign(rows, pack.rows); Object.assign(src, pack.src); }
 /** For the tests: hear every sentence asked for, and answer for it. */
@@ -36,7 +38,7 @@ export function listen(fn) { hook = fn; if (!rows) { rows = {}; src = {}; } }
 
 /** The player's row for a text-table id, else the English one given. */
 export function rowIn(id, english) {
-  if (!rows) return english;
+  if (!rows || building) return english;
   if (hook) { const r = hook('row', id, english); if (r !== undefined) return r; }
   return own(rows, id) ? rows[id] : english;
 }
@@ -60,7 +62,8 @@ function find(s) {
 let plural = null;
 /** The plural form of `row` for `n`, by the player's language. */
 export function formOf(row, n) {
-  if (!plural || plural.lang !== lang) plural = { lang, rules: new Intl.PluralRules(locale()) };
+  const l = LANG();
+  if (!plural || plural.lang !== l) plural = { lang: l, rules: new Intl.PluralRules(locale()) };
   const form = typeof n === 'number' ? plural.rules.select(n) : 'other';
   return own(row, form) ? row[form] : row.other;
 }
@@ -72,10 +75,10 @@ const fill = (s, vars) => (vars && s.indexOf('{') >= 0 ? s.replace(/\{([a-z][A-Z
 /** The sentence `en` (or its { one, other } forms, picked by vars.count) in the player's language, its {placeholders} filled. */
 export function say(en, vars) {
   if (typeof en !== 'string') {
-    const row = src ? { one: find(en.one) ?? en.one, other: find(en.other) ?? en.other } : en;
+    const row = src && !building ? { one: find(en.one) ?? en.one, other: find(en.other) ?? en.other } : en;
     return fill(formOf(row, vars && vars.count), vars);
   }
-  const s = src ? find(en) : undefined;
+  const s = src && !building ? find(en) : undefined;
   return fill(s === undefined ? en : s, vars);
 }
 
@@ -85,28 +88,56 @@ export function joinWords(list, conj = 'and') {
   return say(conj === 'or' ? '{list} or {last}' : '{list} and {last}', { list: list.slice(0, -1).join(', '), last: list[list.length - 1] });
 }
 
-/* An id, a class, a path: never a player's word. */
-const ID_LIKE = /^[a-z0-9_.:/#-]*$/;
-const PLAIN = (v) => { const p = Object.getPrototypeOf(v); return p === Object.prototype || p === null; };
-const made = new WeakMap();   // a table's object → its one copy, so a row two tables share stays one row
+/* ── THE DATA TABLES ────────────────────────────────────────────────────────────────────────────────────────────────────
+   The catalogue (items, monsters, Traits, tasks, ...) is built in English and stays English in the source: rows are made from
+   other rows ("Bronze" + "Helm"), so a row may only be read in another language once every table stands. The page that reads one
+   builds them in this order (src/app/in-language.js), before any screen's module runs:
+     0. openTables()        from the page's first module on, a table is left open (not frozen) as it is made
+     1. buildTables()       every reader answers in English
+     2. the tables' modules run, all in one go with 1 and 3 (one import), so nothing else reads a word meanwhile
+     3. wordsInPlace(...)   every player word in them is put in the language, IN PLACE: each row is still the one object every table
+                            that shares it holds. Then they freeze, and the readers answer in the language.
+   In English none of this runs. An Edge run never does any of it. */
 
-function walk(v) {
-  if (typeof v === 'string') return ID_LIKE.test(v) ? v : find(v) ?? v;
-  if (v === null || typeof v !== 'object') return v;
-  if (made.has(v)) return made.get(v);
-  made.set(v, v);   // (a cycle reads the original)
-  let out = v;
-  if (Array.isArray(v)) { const a = v.map(walk); if (a.some((x, i) => x !== v[i])) out = a; }
-  else if (v instanceof Map) { let moved = false; const m = new Map(); for (const [k, x] of v) { const y = walk(x); if (y !== x) moved = true; m.set(k, y); } if (moved) out = m; }
-  else if (PLAIN(v)) {
-    let o = null;
-    for (const k of Object.keys(v)) { const y = walk(v[k]); if (y !== v[k]) { if (!o) o = Object.assign(Object.create(Object.getPrototypeOf(v)), v); o[k] = y; } }
-    if (o) out = o;
-  }
-  if (out !== v) { if (Object.isFrozen(v)) Object.freeze(out); made.set(out, out); }
-  made.set(v, out);
-  return out;
+const freeze = Object.freeze;
+const kept = [];            // word tables (loc)
+
+/** A table of words and nothing else (no id in it): one no export holds, or one with bare lower-case words ("bow"), which an exported
+    row's strings are never taken for. Kept, so its words are put in place with the others'. The same object, returned. */
+export function loc(table) {
+  if (src && !building) place(table, new Set(), find);   // its module came after the tables stood
+  else kept.push(table);
+  return table;
 }
 
-/** A data table in the player's language: the same object in English, a copy whose player words are the pack's otherwise. */
-export function loc(table) { return src ? walk(table) : table; }
+/** Step 0. */
+export function openTables() { Object.freeze = (o) => o; }
+/** Step 1. */
+export function buildTables() { building = true; }
+
+/* An id, a class, a path: never a player's word. A world map's rows and a path's points hold none either. */
+const ID_LIKE = /^[a-z0-9_.:/#-]*$/;
+const open = (v) => v !== null && typeof v === 'object';
+const put = (s) => (ID_LIKE.test(s) ? undefined : find(s));
+
+function place(v, seen, word = put) {
+  if (!open(v) || seen.has(v)) return;
+  seen.add(v);
+  if (v instanceof Map) { for (const [k, x] of v) { if (typeof x === 'string') { const y = word(x); if (y !== undefined) v.set(k, y); } else place(x, seen, word); } return; }
+  if (ArrayBuffer.isView(v) || v instanceof Set || (Array.isArray(v) && typeof v[0] === 'number')) return;
+  for (const k of Object.keys(v)) {
+    const x = v[k];
+    if (typeof x === 'string') { const y = word(x); if (y !== undefined && !Object.isFrozen(v)) v[k] = y; }
+    else place(x, seen, word);
+  }
+}
+
+/** Step 3. `modules`: the tables' module namespaces. */
+export function wordsInPlace(modules) {
+  Object.freeze = freeze;
+  building = false;
+  const seen = new Set();
+  for (const x of kept) place(x, seen, find);
+  for (const m of modules) for (const k of Object.keys(m)) place(m[k], seen);
+  for (const o of seen) if (!ArrayBuffer.isView(o)) freeze(o);
+}

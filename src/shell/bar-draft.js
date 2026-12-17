@@ -229,9 +229,9 @@ export function valueName(m, id) {
 
 /* Whose effect, as the subject of a sentence (an effect test reads "my target lacks Burn", "I have Shielded"). */
 const EFFECT_WHO = Object.freeze({ target: 'bar.cond_who_target', ally: 'bar.cond_who_ally' });
-const whoOf = (subject) => (subject === 'self' ? 'I' : t(EFFECT_WHO[subject] || EFFECT_WHO.target));
+const whoOf = (subject) => (subject === 'self' ? t('bar.cond_who_self') : t(EFFECT_WHO[subject] || EFFECT_WHO.target));
 /* A yes/no test denied: its " is " read " is not " (every true/false `say` and `tip` holds " is "). */
-const denied = (s) => s.replace(' ' + t('bar.cond_is') + ' ', ' ' + t('bar.cond_is_not') + ' ');
+const denied = (s) => s.replace(new RegExp(' (' + t('bar.cond_is') + ') '), ' ' + t('bar.cond_is_not') + ' ');
 
 /** One condition as a plain sentence, word for word what Configure action's picker reads (Tyler 2026-11-08, "at or above 2
     what?"): "my HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
@@ -244,7 +244,7 @@ export function conditionWords(c) {
   if (m.value === 'move') return m.say + ' ' + opWords(c.op, m) + ' ' + valueName(m, c.value);
   if (m.value === 'effect') {
     const who = whoOf(c.subject);
-    const verb = who === 'I' ? (c.op === 'has_effect' ? 'have' : 'lack') : opWords(c.op, m);
+    const verb = c.subject === 'self' ? t(c.op === 'has_effect' ? 'bar.cond_i_have' : 'bar.cond_i_lack') : opWords(c.op, m);
     return who + ' ' + verb + ' ' + valueName(m, c.value);
   }
   /* the subject the picker shows: the condition's, else the first (conditionFor's default) */

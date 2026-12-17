@@ -18,16 +18,16 @@
 // ════════════════════════════════════════════════════════════════════════
 import { VITALS, ARMOUR_WEIGHT, ARMOUR_SLOTS } from './core-model.js';
 import { ITEMS } from './items.js';
-import { dec } from './lang.js';
+import { dec, loc, say } from './lang.js';
 
 /* pool: the vital the weight raises ('hp' | 'mana' | null), fullPm: that raise for a full set, permille. */
-const WEIGHT_RULES = Object.freeze({
+const WEIGHT_RULES = loc(Object.freeze({
   heavy: Object.freeze({ name: 'Heavy', pool: 'hp', fullPm: VITALS.heavyHpPermille, guard: 'absorbs part of each blow' }),
   medium: Object.freeze({ name: 'Medium', pool: null, fullPm: 0, guard: 'more blows miss' }),
   light: Object.freeze({ name: 'Light', pool: 'mana', fullPm: VITALS.lightManaPermille, guard: 'takes a set amount off each blow' }),
-});
+}));
 export const WEIGHT_ORDER = Object.freeze(['heavy', 'medium', 'light']);
-const POOL_WORDS = Object.freeze({ hp: 'max HP', mana: 'max mana' });
+const POOL_WORDS = loc(Object.freeze({ hp: 'max HP', mana: 'max mana' }));
 
 /** "+4.6%" from a permille (one decimal, none when whole). */
 const pct = (pm) => '+' + dec(Math.round(pm) / 10) + '%';
@@ -50,8 +50,8 @@ function sharePm(w, n) {
 export function weightSentence(w) {
   const r = WEIGHT_RULES[w];
   if (!r) return '';
-  const pool = r.pool ? POOL_WORDS[r.pool] + ' up to ' + pct(r.fullPm) + ', ' : 'no HP or mana, ';
-  return r.name + ': ' + pool + r.guard;
+  return r.pool ? say('{name}: {pool} up to {pct}, {guard}', { name: r.name, pool: POOL_WORDS[r.pool], pct: pct(r.fullPm), guard: r.guard })
+    : say('{name}: no HP or mana, {guard}', { name: r.name, guard: r.guard });
 }
 
 /** The tooltip's line for an armor piece: { head, text }, or null. */
@@ -59,9 +59,10 @@ export function pieceWords(id) {
   const w = weightOf(id);
   if (!w) return null;
   const r = WEIGHT_RULES[w];
-  if (!r.pool) return { head: r.name + ' armor', text: 'It adds no HP or mana but ' + r.guard + '.' };
-  return { head: r.name + ' armor', text: 'It adds ' + POOL_WORDS[r.pool] + ' and ' + r.guard + '. This piece: ' + pct(sharePm(w, 1)) + ' '
-    + POOL_WORDS[r.pool] + ', of the ' + pct(r.fullPm) + ' a full ' + w + ' set of ' + ARMOUR_SLOTS.length + ' gives.' };
+  const head = say('{name} armor', { name: r.name });
+  if (!r.pool) return { head, text: say('It adds no HP or mana but {guard}.', { guard: r.guard }) };
+  return { head, text: say('It adds {pool} and {guard}. This piece: {one} {pool}, of the {full} a full {weight} set of {n} gives.',
+    { pool: POOL_WORDS[r.pool], guard: r.guard, one: pct(sharePm(w, 1)), full: pct(r.fullPm), weight: r.name.toLowerCase(), n: ARMOUR_SLOTS.length }) };
 }
 
 /** The worn set's weights, from the server's `equipment`: [{ w, n, text }] heavy, medium, light ("2 heavy (+9.3% max HP)"). */
@@ -73,9 +74,7 @@ export function wornWeights(equipment) {
   const none = WEIGHT_ORDER.every((w) => !n[w]);
   return WEIGHT_ORDER.map((w, i) => {
     const r = WEIGHT_RULES[w];
-    if (!n[w]) return { w, n: 0, text: none && i === 0 ? NONE_WORN : '' };
-    return { w, n: n[w], text: n[w] + ' ' + w + (r.pool ? ', ' + pct(sharePm(w, n[w])) + ' ' + POOL_WORDS[r.pool] : ', more blows miss') };
+    if (!n[w]) return { w, n: 0, text: none && i === 0 ? say('None worn') : '' };
+    return { w, n: n[w], text: n[w] + ' ' + r.name.toLowerCase() + ', ' + (r.pool ? pct(sharePm(w, n[w])) + ' ' + POOL_WORDS[r.pool] : r.guard) };
   });
 }
-
-const NONE_WORN = 'None worn';

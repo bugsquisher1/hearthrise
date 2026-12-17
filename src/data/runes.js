@@ -20,6 +20,7 @@
 
 import { NECROTIC_STORM } from './necrotic-storm.js';
 import { SUPPLY_GATES } from './core-model.js';
+import { say } from './lang.js';
 
 /* The families (Tyler 2026-10-23, final, seven with Air hidden; 2026-11-18 "Yes storm and bone": the hidden Air family is shown as
    STORM, and an eighth, BONE, for Necrotic). `hidden`: no spell spends it yet, so no screen offers it, and it has no rune row
@@ -62,17 +63,19 @@ export const RUNE_ON_EMPTY = Object.freeze(['store', 'leave']);
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
+/* (read once, from the rows as written: a name a player reads in another language names no id) */
+const TIER_KEYS = RUNE_TIERS.map((t) => t.name.toLowerCase());
 /** The item id of `family`'s tier-`tier` rune ("graven_rupture_rune"), derived from the two names so an id can
     never disagree with what it is called. */
 export function runeId(family, tier) {
   const t = RUNE_TIERS[tier - 1];
-  return t && own(RUNE_FAMILIES, family) ? t.name.toLowerCase() + '_' + family + '_rune' : null;
+  return t && own(RUNE_FAMILIES, family) ? TIER_KEYS[tier - 1] + '_' + family + '_rune' : null;
 }
 
 /** A rune's player name ("Graven Rupture Rune"). */
 export function runeName(family, tier) {
   const t = RUNE_TIERS[tier - 1];
-  return t && own(RUNE_FAMILIES, family) ? t.name + ' ' + RUNE_FAMILIES[family].label + ' Rune' : null;
+  return t && own(RUNE_FAMILIES, family) ? say('{tier} {family} Rune', { tier: t.name, family: RUNE_FAMILIES[family].label }) : null;
 }
 
 /** A RUNE: an item that names a rune family. Its tier is `runeTier`. */

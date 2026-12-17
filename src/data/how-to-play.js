@@ -37,7 +37,6 @@ import { RULED } from './time-blocks.js';
 import { DEPTHS } from './danger.js';
 import { TALENT_RULES } from './talents.js';
 import { RECRUITS } from './recruits.js';
-import { say, locale } from './lang.js';
 
 const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });
 
@@ -47,7 +46,7 @@ const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role,
 export const HOW_YOU_FIGHT_LEAD = 'No classes. Every weapon is yours. The one in hand sets how this hero fights. Switch any time in town.';
 /* THE STARTING PURSE is every way's, so it is said once under the lead, never on one card (audit 2026-11-29 R-20: only the Wand's card said it).
    The number is the kit's (start-kit.js START_CURRENCY), never typed here. */
-export const START_GOLD_LINE = say('You start with {gold} gold.', { gold: START_CURRENCY.gold.toLocaleString(locale()) });
+export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleString('en-US') + ' gold.';
 
 /* ── THE WEAPON PICK AT CREATION (GR-24; designer ruling D-1, review/05-designer-rulings.md sections 1.2 and 1.5) ──
    One card for each STARTER_SETS row (a new way to fight is one more row there and here). `does` and `uses` say what the way

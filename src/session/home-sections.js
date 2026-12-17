@@ -19,12 +19,15 @@
 // no window, hint or bulk-sale rule can offer it.
 // ════════════════════════════════════════════════════════════════════════
 import { HELD_HOME_ROOMS } from '../data/homestead-tiers.js';
+import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
 const OFFER = /^[a-z0-9_]{1,40}(?:\.[a-z0-9_]{1,40}){1,3}$/;
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const str = (v, max = 64) => (typeof v === 'string' && v.trim().length && v.length <= max ? v.trim() : null);
+/* A name the server's catalogue wrote in English, in the player's language (src/data/lang.js), or null. */
+const named = (v, max) => { const s = str(v, max); return s === null ? null : say(s); };
 
 function read(cs, key) {
   return cs && typeof cs.read === 'function' ? cs.read(key) : undefined;
@@ -51,7 +54,7 @@ export function homeOf(cs) {
   const tiers = [];
   for (const t of h.tiers.slice(0, 16)) {
     const p = isObj(t) && OFFER.test(String(t.offer)) && str(t.name, 60) && count(t.tier) && count(t.need) !== null ? priced(t) : null;
-    if (p) tiers.push({ offer: t.offer, name: t.name.trim(), tier: t.tier, need: t.need, owned: t.owned === true, ...p });
+    if (p) tiers.push({ offer: t.offer, name: say(t.name.trim()), tier: t.tier, need: t.need, owned: t.owned === true, ...p });
   }
   tiers.sort((a, b) => a.tier - b.tier);
   const rooms = [];
@@ -60,8 +63,8 @@ export function homeOf(cs) {
     const n = r.next;
     const held = r.held === true || HELD_HOME_ROOMS.includes(r.room);
     const next = !held && isObj(n) && OFFER.test(String(n.offer)) && count(n.rung) && count(n.need) !== null && priced(n)
-      ? { offer: n.offer, name: str(n.name, 60), rung: n.rung, need: n.need, item: ID.test(String(n.item)) ? n.item : null, ...priced(n) } : null;
-    rooms.push({ room: r.room, name: r.name.trim(), level: r.level, rungs: r.rungs, opens: r.opens, rungName: str(r.rung_name, 60), next, held });
+      ? { offer: n.offer, name: named(n.name, 60), rung: n.rung, need: n.need, item: ID.test(String(n.item)) ? n.item : null, ...priced(n) } : null;
+    rooms.push({ room: r.room, name: say(r.name.trim()), level: r.level, rungs: r.rungs, opens: r.opens, rungName: named(r.rung_name, 60), next, held });
   }
   return { tier: h.tier, tiers, rooms };
 }
@@ -73,7 +76,7 @@ export function chestsOf(cs) {
   const chests = [];
   for (const c of d.chests.slice(0, 16)) {
     const p = isObj(c) && ID.test(String(c.chest)) && str(c.name, 40) && count(c.stacks) && count(c.tier) !== null ? priced(c) : null;
-    if (p) chests.push({ chest: c.chest, name: c.name.trim(), stacks: c.stacks, tier: c.tier, built: c.built === true, ...p });
+    if (p) chests.push({ chest: c.chest, name: say(c.name.trim()), stacks: c.stacks, tier: c.tier, built: c.built === true, ...p });
   }
   const n = isObj(d.next) && ID.test(String(d.next.chest)) ? chests.find((c) => c.chest === d.next.chest) || null : null;
   return { used: d.used, cap: d.cap, chests, next: n ? { ...n, canBuild: d.next.can_build === true } : null };

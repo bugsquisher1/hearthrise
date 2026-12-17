@@ -36,6 +36,7 @@ import { createWorldType, typeCovers, typeWidth, typeScale } from '../render/wor
 import { loadAtlasSet } from '../world/atlas.js';
 import { focusOffTouch } from './sign-in.js';
 import { t } from '../render/player-text.js';
+import { say } from '../data/lang.js';
 
 /* The preview's whole-number scale: a 64 px sprite at 3 = 192 px; the other outfits at 1. */
 export const PREVIEW_SCALE = 3;
@@ -155,7 +156,7 @@ export function swatchesHtml(g, at) {
     this step's: art review 2026-11-21 #4, the room is the cards'). Pure. */
 export function howYouFightHtml(picked = null) {
   return '<section class="hero-how" aria-labelledby="hero-how-title"><h2 class="hero-how-title hs-sub" id="hero-how-title">' + t('heroes.create_pick') + '</h2>'
-    + '<p class="hero-how-lead">' + HOW_YOU_FIGHT_LEAD + '</p>'
+    + '<p class="hero-how-lead">' + say(HOW_YOU_FIGHT_LEAD) + '</p>'
     + pickCardsHtml(picked)
     + '<p class="hero-how-more" hidden>' + t('heroes.create_more') + '</p></section>';
 }
@@ -240,7 +241,7 @@ export function renderHeroCreate(card, o) {
     + '<div class="hero-body">'
     + (dyes ? '<div class="hero-look"><canvas class="hero-preview" width="' + 64 * PREVIEW_SCALE + '" height="' + 64 * PREVIEW_SCALE + '" role="img" aria-label="' + t('heroes.create_preview') + '"></canvas>'
       + '<div class="hero-others">' + OTHER_OUTFITS.map((id) => '<canvas class="hero-other" data-hero-outfit="' + id + '" width="64" height="64" role="img" aria-label="' + t('heroes.create_preview_in', { outfit: OUTFIT_ROWS[id].label }) + '"></canvas>').join('') + '</div>'
-      + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + START_GOLD_LINE + '</p></div>' : '')
+      + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + say(START_GOLD_LINE) + '</p></div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'
     + (dyes ? colorsHtml(colors, picked) : '')

@@ -24,6 +24,7 @@ import { DRINK_ITEMS } from './drinks.js';
 import { LEVEL_REQ } from './gear-tiers.js';
 import { reachableSources } from './catalogue-coherence.js';
 import { itemUse, nodeUse } from './item-uses.js';
+import { say } from './lang.js';
 
 /* How many things one unlock line names before "and N more". */
 const NAMED = 3;
@@ -58,8 +59,8 @@ function unlocks() {
 export function nextUnlock(skill, level, keep) {
   const n = nextUnlocks(skill, level, keep);
   if (!n) return '';
-  const named = n.all.slice(0, NAMED).map(({ name, use }) => (use ? name + ' (' + use + ')' : name));
-  return 'Next at level ' + n.level + ': ' + named.join(', ') + (n.all.length > NAMED ? ' and ' + (n.all.length - NAMED) + ' more' : '');
+  const list = n.all.slice(0, NAMED).map(({ name, use }) => (use ? name + ' (' + use + ')' : name)).join(', '), more = n.all.length - NAMED;
+  return say('Next at level {level}: {list}', { level: n.level, list: more > 0 ? say('{list} and {n} more', { list, n: more }) : list });
 }
 
 /**

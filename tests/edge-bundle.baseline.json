@@ -1168,6 +1168,11 @@
         "bytes": 3866962,
         "on": "2026-12-17",
         "why": "hr-accrue +557 B: lane/hunt-recovery item 5 (index.ts answers a transient database error, such as the engine login role's new timeouts in 1277, 503 db_busy so the client retries; edge-faults.js header)"
+      },
+      {
+        "bytes": 3868468,
+        "on": "2026-12-17",
+        "why": "hr-accrue +1,506 B: lane/hunt-recovery item 6 (edge-faults.js unexpectedLine, index.ts's two unexpected-error catches write one scrubbed structured log line)"
       }
     ]
   }

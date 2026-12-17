@@ -3,7 +3,7 @@
 // tests/hunt-engine-fault.mjs — A HUNT WHOSE ENGINE FAILS IS COUNTED, RESTARTED, THEN ENDED FROM ITS LAST SAVE, NEVER FROZEN
 // (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1 and 2; supabase/migrations/1275-hunt-engine-fault.sql,
 // hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted` / `hunts.refusals` (1276-tick-alarms-see-hunts.sql), edge-faults.js;
-// finding 5: 1277-engine-login-timeouts.sql and index.ts `db_busy`).
+// finding 5: 1277-engine-login-timeouts.sql and index.ts `db_busy`; finding 8: edge-faults.js unexpectedLine).
 //
 //   node tests/hunt-engine-fault.mjs            the guard
 //   node tests/hunt-engine-fault.mjs --mutate   every planted defect must go RED (edge text and the report's SQL)
@@ -42,6 +42,8 @@
 //             in transaction 15 s, each above the worst settle and below the 30 s lease; `set local role hr_engine` keeps them;
 //             each timeout's SQLSTATE (57014, 55P03, 25P03) is a clean retry on the tick (never counted) and the player door
 //             answers 503 `db_busy` with no code, which the client reads as lost and asks again with the same key
+//   LOG     ★ index.ts's one log line per unexpected error (edge-faults.js unexpectedLine, both catches) carries the path, verb,
+//             name, code and a trimmed message, and no connection string, password, token, id, email or address
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -343,7 +345,7 @@ const ARMS = {
     const idx = readFileSync(join(M.root, FN, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
     const busyAt = idx.lastIndexOf("if (dbRetryCode(e)) return json({ ok: false, error: 'db_busy' }, 503);");
     const errAt = idx.lastIndexOf("return json({ ok: false, error: 'server_error' }, 500);");
-    if (!(busyAt > 0 && busyAt < errAt && errAt - busyAt < 200) || !idx.includes("import { dbRetryCode } from './edge-faults.js';")) {
+    if (!(busyAt > 0 && busyAt < errAt && errAt - busyAt < 200) || !/import \{[^}]*\bdbRetryCode\b[^}]*\} from '\.\/edge-faults\.js';/.test(idx)) {
       problems.push('index.ts no longer answers a transient database error 503 db_busy just before its 500 server_error');
     }
     const { lostAnswer } = await import(pathToFileURL(join(ROOT, 'src', 'session', 'server.js')).href);
@@ -354,6 +356,27 @@ const ARMS = {
     return problems;
   }),
 
+  LOG: async (db, M) => {
+    const problems = [];
+    const e = Object.assign(new Error('connect to postgres://hr_engine_login.x:s3cret@aws-0.pooler.supabase.com:6543/postgres failed password=hunter2 for '
+      + '7b2c1f3e-1111-4222-8333-444455556666 a.player@example.com 10.1.2.3:5432 Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln '
+      + 'key 0123456789abcdef0123456789abcdef01 '.repeat(4)), { code: '08006' });
+    const line = M.EF.unexpectedLine('player', 'hunt_settle', e);
+    if (!line.startsWith(M.EF.UNEXPECTED_TAG + ' ')) return [`the line is not tagged: ${line.slice(0, 80)}`];
+    const o = JSON.parse(line.slice(M.EF.UNEXPECTED_TAG.length + 1));
+    if (o.path !== 'player' || o.verb !== 'hunt_settle' || o.name !== 'Error' || o.code !== '08006') problems.push(`the line's fields are ${JSON.stringify(o)}`);
+    if (!(o.msg.length > 0 && o.msg.length <= 160)) problems.push(`the message is ${o.msg.length} chars; want 1-160`);
+    for (const bad of ['s3cret', 'hunter2', 'postgres://', '7b2c1f3e', 'a.player@', '10.1.2.3', 'eyJhbGci', '0123456789abcdef0123']) {
+      if (line.includes(bad)) problems.push(`the log line carries "${bad}"`);
+    }
+    if (Object.keys(o).sort().join() !== 'code,msg,name,path,verb') problems.push(`the line carries ${Object.keys(o).join()}`);
+    const odd = JSON.parse(M.EF.unexpectedLine('tick', 'Not A Verb!', 'plain string').slice(M.EF.UNEXPECTED_TAG.length + 1));
+    if (odd.path !== 'tick' || odd.verb !== null || odd.name !== 'string' || odd.code !== null) problems.push(`an odd error logs as ${JSON.stringify(odd)}`);
+    const idx = readFileSync(join(M.root, FN, 'index.ts'), 'utf8');
+    if ((idx.match(/console\.error\(unexpectedLine\(/g) || []).length !== 2) problems.push('index.ts no longer logs both of its unexpected-error catches through unexpectedLine');
+    if (/console\.(log|error|warn)\((?!unexpectedLine\()[^)]*\be\b/.test(idx)) problems.push('index.ts logs a raw error beside the scrubbed line');
+    return problems;
+  },
 };
 
 /* the shipped edge, src/core and src/data copied, the engine's one test seam planted, and the mutant's own text */
@@ -403,6 +426,12 @@ const MUTANTS = [
   { arm: 'BOUNDS', name: 'a lock timeout is counted against the hunt, not retried', file: join(FN, 'edge-faults.js'), from: " || c === '55P03'", to: '' },
   { arm: 'BOUNDS', name: 'the player door answers a timeout 500 server_error (no db_busy)', file: join(FN, 'index.ts'),
     from: "    if (dbRetryCode(e)) return json({ ok: false, error: 'db_busy' }, 503);\n", to: '' },
+  { arm: 'LOG', name: 'the log line keeps a password', file: join(FN, 'edge-faults.js'),
+    from: "    .replace(/\\b(password|passwd|pwd|secret|token|apikey|api_key|authorization)\\b\\s*[=:]\\s*[^\\s,;'\"]+/gi, '$1=<redacted>')\n", to: '' },
+  { arm: 'LOG', name: 'the log line keeps an address', file: join(FN, 'edge-faults.js'),
+    from: "    .replace(/\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b/g, '<ip>')\n", to: '' },
+  { arm: 'LOG', name: 'the tick path logs nothing (finding 8)', file: join(FN, 'index.ts'),
+    from: "      console.error(unexpectedLine('tick', 'tick', e));\n", to: '' },
 ];
 const FAULT_FN = 'public.hr_hunt_engine_fault(uuid,bigint,bigint,text,text)';
 const DB_MUTANTS = [

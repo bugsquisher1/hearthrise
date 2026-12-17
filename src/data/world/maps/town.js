@@ -7,9 +7,13 @@
 // ════════════════════════════════════════════════════════════════════════
 import townCommon from './town_common.js';
 import homeCottage from './home_cottage.js';
+import homeHomestead from './home_homestead.js';
+import homeFarmstead from './home_farmstead.js';
+import homeManor from './home_manor.js';
+import homeKeep from './home_keep.js';
 import sandboxHd64 from './sandbox_hd64.js';
 
-export const TOWN_MAPS = Object.freeze([townCommon, homeCottage, sandboxHd64]);
+export const TOWN_MAPS = Object.freeze([townCommon, homeCottage, homeHomestead, homeFarmstead, homeManor, homeKeep, sandboxHd64]);
 
 /** The map a non-hunt scene shows: the viewer's own choice of town or home (or the 64 px sandbox, src/data/world/sandbox.js). */
 export const SCENE_MAPS = Object.freeze({ town: 'town_common', home: 'home_cottage', sandbox: 'sandbox_hd64' });

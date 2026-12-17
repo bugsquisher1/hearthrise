@@ -41,6 +41,7 @@ import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from 
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 import { createWornSets } from './worn-sets.js';
+import { entrySetsOf } from '../data/world/atlas-sets.js';
 import { prewarmedSets, stopPrewarm } from './prewarm.js';
 import { createViewSheets } from './view-sheets.js';
 import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
@@ -198,6 +199,16 @@ export async function bootWorld(panel, opts) {
   };
   /* EVERY HEAVY STEP OF A SCENE runs in slices, each a task of its own (compose.js sliced); a pane closed stops them */
   const slices = { later: (fn) => win.setTimeout(() => { if (!gone) fn(); }, 0), now: () => win.performance.now() };
+  /* A PLACE SET (atlas-sets.js entrySetsOf: the bigger homes' art, the Keep's gatehouse) joins the book when a map that draws from it is first made ready, before
+     that map compiles; one that fails draws as stubs and is asked for again the next time the World opens */
+  const placed = new Map();
+  const placeSets = (id) => Promise.all(entrySetsOf(id).map((set) => {
+    if (!placed.has(set)) {
+      placed.set(set, loadAtlasManifest(art, set).then((m) => book.add(set, m),
+        (e) => console.warn('[world] atlas "' + set + '" did not load; its sprites draw as stubs', e && e.message)));
+    }
+    return placed.get(set);
+  }));
   /* THE SHEETS A BASE-GRID SCENE DRAWS FROM (scene-sets.js; its ground first), once per map; another grid's art is gridArt's. */
   const needs = new Map();
   const setsOf = async (id) => {
@@ -205,6 +216,7 @@ export async function bootWorld(panel, opts) {
     /* the town's sets made at sign-in (prewarm.js) are taken as they are; else that pass stops and this one makes them (one pass at a time) */
     const pre = grid && grid !== 'base' ? null : prewarmedSets(win, id);
     if (!pre) stopPrewarm(win);
+    if (!needs.has(id)) await placeSets(id);
     if (!needs.has(id)) needs.set(id, grid && grid !== 'base' ? [] : pre || await sceneSetsSliced(mapOf(id), ROW_OF[id], book, tables, slices));
     return needs.get(id);
   };

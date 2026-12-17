@@ -4,6 +4,10 @@
 import millCellar from './mill_cellar.js';
 import townCommon from './town_common.js';
 import homeCottage from './home_cottage.js';
+import homeHomestead from './home_homestead.js';
+import homeFarmstead from './home_farmstead.js';
+import homeManor from './home_manor.js';
+import homeKeep from './home_keep.js';
 import millraceSewer from './millrace_sewer.js';
 import meadowbrookThicket from './meadowbrook_thicket.js';
 import coppercapWarrens from './coppercap_warrens.js';
@@ -19,7 +23,7 @@ import { dressed } from '../dressing/index.js';
    carries its grid alone (it ships on the edge); the row that draws it comes through the client's own index, grounds/maps.js */
 const packMaps = (status) => GROUND_PACKS.filter((p) => p.status === status).map((p) => PACK_MAPS[p.id]);
 /* a hunt map is shown with its dressing laid among its props (../dressing: the floors repeat, Tyler 2026-12-06) */
-const AUTHORED_MAPS = Object.freeze([millCellar, townCommon, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);
+const AUTHORED_MAPS = Object.freeze([millCellar, townCommon, homeCottage, homeHomestead, homeFarmstead, homeManor, homeKeep, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);
 export const WORLD_MAPS = Object.freeze(AUTHORED_MAPS.map(dressed));
 
 /* STAGED MAPS: a staged hunt's map (src/data/hunts.js `staged`): its grid is authored and walked by the

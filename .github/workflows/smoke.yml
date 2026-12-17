@@ -6098,6 +6098,12 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/home-tiers.mjs
+      - name: Home tiers - each property rung its own bigger home
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/home-tiers.mjs
+          node tools/mutant-gate.mjs node tests/home-tiers.mjs --selftest
       # tests/hunt-door.mjs
       - name: World - the hunting grounds load behind the town, and a lost file is asked for again
         if: ${{ !cancelled() }}

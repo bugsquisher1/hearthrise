@@ -90,6 +90,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/index.js imports the Titles tab by URL the first time it is shown (lane/sound-fit)',
   'src/shell/sound-watch.js': 'src/shell/sound-door.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
+  'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
   'src/shell/windows/hunt-summary.js': 'src/shell/renderers.js imports the hunt summary by URL on the window\'s first open (lane/town-perf-1217)',
   'src/shell/windows/tally.js': 'src/shell/renderers.js imports Tamsin\'s Tally by URL on the window\'s first open (lane/town-perf-1217)',
   'src/shell/windows/storage.js': 'src/shell/renderers.js imports Storage by URL on the window\'s first open (lane/town-perf-1217)',

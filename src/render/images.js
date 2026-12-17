@@ -73,3 +73,19 @@ export function heldImage(doc, src) {
   HELD.set(url, ready);
   return ready;
 }
+
+const JSONS = new Map();
+/**
+ * The JSON file at `url` (an atlas manifest), fetched once per page. One that fails is forgotten, so the next ask fetches it again: a JSON
+ * module the browser failed to load stays failed for the page (src/utils/late-import.js).
+ * @param {string} url
+ * @returns {Promise<any>}  rejects with the server's `status` on the error when it answered, without one when the line was lost
+ */
+export function heldJson(url) {
+  if (!JSONS.has(url)) {
+    const asked = fetch(url).then((r) => { if (!r.ok) throw Object.assign(new Error(r.status + ' ' + url), { status: r.status }); return r.json(); });
+    JSONS.set(url, asked);
+    asked.catch(() => JSONS.delete(url));
+  }
+  return JSONS.get(url);
+}

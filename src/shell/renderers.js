@@ -57,6 +57,9 @@ import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
 /* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
 import '../core/hunt/tower.js';
+/* the grounds' walked grids and the hunting grounds' door, which the World, the prediction's engine and the hunt maps behind the town share */
+import '../core/hunt-ground.js';
+import '../world/hunt-door.js';
 
 /* Windows no first town screen shows: their code loads on first open (./window-door.js), off the town's boot path (tools/build-site.mjs
    SITE-10, tests/boot-path-heavy.mjs). Each URL is written whole: the site build reads it to bundle the window with the game (RUNTIME_MODULES), and

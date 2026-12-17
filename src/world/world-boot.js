@@ -29,7 +29,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BUILD } from '../build-info.js';
 import { OPEN_CLASSES } from '../data/world/terrain.js';
-import { SCENE_MAPS } from '../data/world/maps/index.js';
+import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { compileMap } from './core/map-compile.js';
@@ -37,7 +37,7 @@ import { createBook } from './core/book.js';
 import { fpsFor } from './core/camera.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
-import { readScene, setChoice, heroPosOn, notePos, forgetPos } from './store.js';
+import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from './store.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 import { createWornSets } from './worn-sets.js';
@@ -47,8 +47,8 @@ import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
 import { folkExtras } from './town-folk.js';
 import { createCanvasBackend } from './render/canvas-backend.js';
 import { createGlowDoor, devGlowOf } from './weapon-glow-door.js';
-import { huntOfMap, DRAWN_MAPS } from './hunt-maps.js';
-import { OPEN_HUNT, unmappedBanner, bannerFoot } from './idle-banner.js';
+import { createHuntDoor, huntOfMap, openHunt, ROW_OF } from './hunt-door.js';
+import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
@@ -89,10 +89,6 @@ const WALK_KEYS = Object.freeze({
    acts only on a press whose target IS its canvas, never one on a window or widget. */
 const LONG_PRESS_MS = 500;
 const onWorld = (e) => !!(e && e.target && e.target.classList && e.target.classList.contains('world-canvas'));
-
-/* every map the World draws: the shipped ones and the run maps (hunt-maps.js RUN_MAPS: the Catacombs' wings) */
-const ROWS = new Map(DRAWN_MAPS.map((m) => [m.id, m]));
-const ROW_OF = Object.fromEntries(DRAWN_MAPS.map((m) => [m.id, m]));
 
 /** The fight as the view holds it, for a fight with no live `hunt` section (no swing beats arrive). */
 function bareSnapshot(G) {
@@ -165,14 +161,18 @@ export async function bootWorld(panel, opts) {
   const tokenWatch = typeof win.MutationObserver === 'function' ? new win.MutationObserver(forgetTokens) : null;
   if (tokenWatch) { tokenWatch.observe(doc.documentElement, { attributes: true }); tokenWatch.observe(doc.body, { attributes: true }); }
   win.addEventListener('resize', forgetTokens);
-  /* EVERY manifest (the book: footprints and sets), but an image only when a scene drawing from it shows. */
-  const book = createBook(await loadManifests({ doc, version: BUILD.cache }));
+  let gone = false, wakeWorn = null;   // gone: destroyed
+  /* The town's manifests (the book: footprints and sets), and the hunting grounds' half behind them (hunt-door.js), or beside them when the
+     hero is in a fight now. An image only when a scene drawing from it shows. */
+  const art = { doc, version: BUILD.cache }, book = createBook({});
+  const hunts = createHuntDoor({ win, o: art, book, live: () => !gone, wake: () => { if (wakeWorn) wakeWorn(); } });
+  if (activityOf(view())) hunts.load();
+  for (const [set, m] of Object.entries(await loadManifests(art))) book.add(set, m);
   /* A sprite no loaded atlas carries compiles as a one-tile stub, never a crash. */
   const tables = baseTables(book);
   const sheets = createSceneImages({ doc, version: BUILD.cache });
   /* A WORN SET (worn-sets.js: the faction looks) comes with the first hero in view who wears one, never with a scene; landing, it wakes
      the pane (wakeWorn, set once the loop's state exists: the first scene can wait on your own look before it does) */
-  let wakeWorn = null;
   const worn = createWornSets({ book, sheets, manifest: (set) => loadAtlasManifest({ doc, version: BUILD.cache }, set), wake: () => { if (wakeWorn) wakeWorn(); } });
   /* HEROES IN THEIR COLORS: the masks load on the first dyed hero in view, and at most 24 looks stay in memory (hero-dye.js) */
   const dyes = heroDyeOf({ doc, version: BUILD.cache });
@@ -181,24 +181,23 @@ export async function bootWorld(panel, opts) {
   const devGlow = devGlowOf(win.location.search, win.location.hostname); // the GL-1 sample's flag, ?glow=<tier> on a local host only, stands in for your hero's own when the server says none
   tokensChanged = () => backend.invalidate();
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });
-  const artOf = (id) => gridArt.art(ROWS.get(id).grid);
+  const artOf = (id) => gridArt.art(ROW_OF[id].grid);
   const character = opts.character || null;
   const compiled = new Map();
   const mapOf = (id) => {
-    if (!compiled.has(id)) compiled.set(id, compileMap(ROWS.get(id), (artOf(id) || { tables }).tables));
+    if (!compiled.has(id)) compiled.set(id, compileMap(ROW_OF[id], (artOf(id) || { tables }).tables));
     return compiled.get(id);
   };
   /* EVERY HEAVY STEP OF A SCENE runs in slices, each a task of its own (compose.js sliced); a pane closed stops them */
-  let gone = false;   // destroyed
   const slices = { later: (fn) => win.setTimeout(() => { if (!gone) fn(); }, 0), now: () => win.performance.now() };
   /* THE SHEETS A BASE-GRID SCENE DRAWS FROM (scene-sets.js; its ground first), once per map; another grid's art is gridArt's. */
   const needs = new Map();
   const setsOf = async (id) => {
-    const grid = ROWS.get(id).grid;
+    const grid = ROW_OF[id].grid;
     /* the town's sets made at sign-in (prewarm.js) are taken as they are; else that pass stops and this one makes them (one pass at a time) */
     const pre = grid && grid !== 'base' ? null : prewarmedSets(win, id);
     if (!pre) stopPrewarm(win);
-    if (!needs.has(id)) needs.set(id, grid && grid !== 'base' ? [] : pre || await sceneSetsSliced(mapOf(id), ROWS.get(id), book, tables, slices));
+    if (!needs.has(id)) needs.set(id, grid && grid !== 'base' ? [] : pre || await sceneSetsSliced(mapOf(id), ROW_OF[id], book, tables, slices));
     return needs.get(id);
   };
   /* THE TOWN OPENS ON ITS VIEW, its other sheets behind it (view-sheets.js) */
@@ -216,6 +215,7 @@ export async function bootWorld(panel, opts) {
   const homeNow = createHomeReader(character);
   /* THE FIRST SCENE OPENS WHOLE: made ready before the first frame (another grid's scene opens on the Common
      while its own art loads, route below). */
+  if (activityOf(view())) await hunts.load();   // its ground is known once they are in
   const first = readScene(view(), homeMapFor(homeNow().tier)).map;
   await prepareScene((await setsOf(first)).length ? first : SCENE_MAPS.town);
   backend.mount(stage);
@@ -254,7 +254,7 @@ export async function bootWorld(panel, opts) {
     /* The scene on screen, for the pane's CSS (app.css): the title row gives way to the hunt bar in a hunt scene and in no other. */
     panel.setAttribute('data-scene', sc.kind);
     const title = chrome.querySelector('.world-title');
-    if (title) title.textContent = ROWS.get(sc.map).name;
+    if (title) title.textContent = ROW_OF[sc.map].name;
     chrome.querySelectorAll('[data-world-choice]').forEach((b) => {
       const on = b.getAttribute('data-world-choice') === sc.kind;
       b.classList.toggle('active', on);
@@ -298,7 +298,7 @@ export async function bootWorld(panel, opts) {
     if (character && huntOf(character)) return liveState(sc);
     endLive();
     if (!hunt || huntMap !== sc.map) {
-      const h = huntOfMap(ROWS.get(sc.map));
+      const h = huntOfMap(ROW_OF[sc.map]);
       const a = G._huntAnalyzer;
       hunt = createHuntScene(map, {
         huntId: h ? h.id : sc.map, since: (a && a.started_at) || '', spawns: h ? h.spawns : [],
@@ -385,13 +385,14 @@ export async function bootWorld(panel, opts) {
   const monsterName = (id) => (MONSTERS[id] && MONSTERS[id].name) || id;
   function route() {
     const G = view();
+    if (!hunts.ready() && activityOf(G)) { hunts.load(); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in
     let sc = readScene(G, homeMapFor(homeNow().tier));
     /* THE FALL IS SEEN (fall-hold.js): a hunt that ended `died` stays on screen until the hero's fall has played */
     if (scene && scene.kind === 'hunt' && sc.kind !== 'hunt' && character) {
       const h = huntOf(character);
       if (h && h.ended && h.endReason === 'died' && fallHoldLeft(character, h.sessionId, Date.now()) > 0) sc = scene;
     }
-    const grid = ROWS.get(sc.map).grid;
+    const grid = ROW_OF[sc.map].grid;
     if (grid && grid !== 'base' && !artOf(sc.map)) {
       /* ANOTHER GRID'S ART IS STILL LOADING: the Common stays on screen; a failed load sends the viewer back to it */
       gridArt.ensure(grid).then((ok) => { if (!ok) setChoice(view(), 'town'); if (!running) sync(); });
@@ -568,7 +569,7 @@ export async function bootWorld(panel, opts) {
   function onGo(e) {
     const go = e.target && e.target.closest ? e.target.closest('[data-world-go]') : null;
     if (go && go.getAttribute('data-world-go') === 'training') emit('keeper', { window: 'training' });
-    else if (go && OPEN_HUNT) emit('entrance', { hunt: OPEN_HUNT.id });
+    else if (go && openHunt()) emit('entrance', { hunt: openHunt().id });
   }
   function onChoice(e) {
     const b = e.target && e.target.closest && e.target.closest('[data-world-choice]');
@@ -600,6 +601,7 @@ export async function bootWorld(panel, opts) {
     return { id: sc.map, cast: walkState(view(), mapOf(sc.map), Date.now()) };
   });
   stage.querySelectorAll('.world-status').forEach((el) => el.remove());
+  if (needs.has(first)) sheets.ensure(needs.get(first)).then(() => hunts.soon());   // the first scene's own sheets go ahead of the hunting grounds
 
   return {
     sync,

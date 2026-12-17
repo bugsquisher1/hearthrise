@@ -51,7 +51,8 @@
 //      sheet it draws from (the whole map, every hero, its monsters and effects,
 //      every room's furniture), and a walked scene loads nothing more: the
 //      Common never pulls a hunting ground's sheet; A3 no scene loads a worn set
-//      (atlas-sets.js WORN_SETS, the faction looks: they come with the hero who wears one)
+//      (atlas-sets.js WORN_SETS, the faction looks: they come with the hero who wears one); A4 the town and every home
+//      compile and load the same with the town's own manifests alone (TOWN_SETS) as with every ground's
 //
 // --selftest copies the module closure (and the manifests) to a temp dir,
 // plants one defect per rule family into the copy (never the tree), and
@@ -91,6 +92,8 @@ async function load(base) {
     'src/world/core/plates.js', 'src/world/idle-banner.js', 'src/world/view-sheets.js', 'src/render/images.js', 'src/world/core/ground-variety.js', 'src/world/core/ground-rough.js', 'src/data/world/town/folk.js',
     'src/data/world/stations.js', 'src/render/mobile-query.js',
   ].map(imp));
+  await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
+  const townMaps = await imp('src/data/world/maps/town.js');
   const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
@@ -99,7 +102,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ,
+    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, townMaps,
     canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -1102,6 +1105,25 @@ async function check(M) {
     ok('A3', !M.atlasReaders.length, 'src/' + M.atlasReaders.join(', src/') + ' reads ATLAS_SETS, the worn sets included: every player would fetch the faction looks\' manifest (read FIRST_OPEN_SETS)');
     ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size,
       'FIRST_OPEN_SETS is not every set but the worn ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
+    /* A4  THE TOWN'S SETS ARE ENOUGH FOR THE TOWN (lane/town-perf-1217): with their manifests alone in the book, the town and every home compile
+       to the same map and load the same sheets, in the same order, as with all of them, and none of the twelve is there for nothing. The
+       World reads these before its first frame and the hunting grounds' after it (src/world/hunt-door.js): a sprite of any other set would
+       stand as a stub box until then. */
+    const townSets = M.atlasSets.TOWN_SETS, calm = base.filter((r) => r.kind !== 'hunt');
+    const smallBook = M.bookm.createBook(Object.fromEntries(townSets.map((s) => [s, M.manifests[s]])));
+    const smallTables = { ...tables, sprites: new Proxy(smallBook.sprites, { get: (t, k) => t[k] || M.bookm.STUB_SPRITE }), terrains: smallBook.terrains };
+    const used = new Set();
+    for (const row of calm) {
+      const small = M.mapc.compileMap(row, smallTables), want = M.sceneSets.sceneSets(compiled(row.id), row, book, tables);
+      const got = M.sceneSets.sceneSets(small, row, smallBook, smallTables);
+      want.forEach((s) => used.add(s));
+      ok('A4', got.join() === want.join(), row.id + ' draws from ' + want.filter((s) => !townSets.includes(s)).join(', ') + ', which TOWN_SETS (src/data/world/atlas-sets.js) does not name: the first frame would draw stub boxes');
+      ok('A4', JSON.stringify(small) === JSON.stringify(M.mapc.compileMap(row, { ...tables, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || M.bookm.STUB_SPRITE }) })), row.id + ' compiles another map with the town\'s sets alone: it names a sprite of a hunting ground\'s set');
+    }
+    ok('A4', townSets.every((s) => used.has(s)), 'TOWN_SETS names ' + townSets.filter((s) => !used.has(s)).join(', ') + ', which neither the town nor a home draws from: the town waits for a manifest it never reads');
+    ok('A4', M.atlasSets.HUNT_SETS.length + townSets.length === M.atlasSets.FIRST_OPEN_SETS.length && calm.length >= 2, 'HUNT_SETS and TOWN_SETS are not every set but the worn ones');
+    ok('A4', M.maps.WORLD_MAPS.filter((r) => r.kind !== 'hunt').map((r) => r.id).sort().join() === M.townMaps.TOWN_MAPS.map((r) => r.id).sort().join(),
+      'the maps the town loads with (src/data/world/maps/town.js) are not the maps of every scene that is no hunt');
     /* non-vacuity: the Common leaves out a sheet the hunting grounds need (else A2 proves nothing about boot) */
     const town = new Set(M.sceneSets.sceneSets(compiled('town_common'), rows.town_common, book, tables));
     const ground = new Set(base.filter((r) => r.kind === 'hunt').flatMap((r) => M.sceneSets.sceneSets(compiled(r.id), r, book, tables)));
@@ -1272,7 +1294,7 @@ async function check(M) {
 
 /* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
 /* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/world-type.js', 'assets/world'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {
@@ -1397,7 +1419,10 @@ const MUTANTS = [
   ['G2', 'a missing sprite resolves to nothing', 'src/world/core/book.js', [['const sprite = (id) => sprites[id] || STUB_SPRITE;', 'const sprite = (id) => sprites[id];']]],
   ['A1', 'the scene sheets forget the heroes', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set();']]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
-  ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
+  ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
+  ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora']"]]],
+  ['A4', 'the town waits for a hunting ground\'s manifest again', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora', 'havora-floor', 'glade']"]]],
+  ['A4', 'a home map the town\'s own list does not name', 'src/data/world/maps/town.js', [['[townCommon, homeCottage, sandboxHd64]', '[townCommon, sandboxHd64]']]],
   ['A3', 'the Hunts window reads the faction looks\' manifest again', 'src/render/creature-sprite.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A1', 'the scene sheets forget the hunt effects', 'src/world/scene-sets.js', [['    for (const id of effectIds()) ids.add(id);\n', '']]],
   ['A1', 'the scene sheets forget the home\'s furniture', 'src/world/scene-sets.js', [['  const layout = ROOM_LAYOUTS[row.id];', '  const layout = null;']]],  ['A2', 'every scene loads every sheet', 'src/world/scene-sets.js', [['  return fetchOrder(sets, groundTiles, book);', '  for (const id of Object.keys(book.sprites)) note(book.frame(id).set);\n  return fetchOrder(sets, groundTiles, book);']]],

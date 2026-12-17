@@ -85,7 +85,7 @@ export function callRefusal(r, call) {
 }
 
 /* A row's odds as words: the server's parts per million as a percent of at most two decimals (1,000,000 is every win). */
-const oddsWords = (ppm) => (ppm >= 1000000 ? S.odds.always : S.odds.pct.replace('{pct}', String(Math.round(ppm / 100) / 100)));
+const oddsWords = (ppm) => (ppm >= 1000000 ? S.odds.always : S.odds.pct.replace('{pct}', dec(Math.round(ppm / 100) / 100)));
 
 /** THE DANGER LINES for quote `q` (its `danger`, the server's reading of the room), in the order a player fixes them: Level, a tank, a healer, food. */
 function dangerLines(q, call) {

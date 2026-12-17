@@ -20,12 +20,13 @@ import { itemIconHtml } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
 import { ITEMS } from '../../../data/items.js';
+import { dec } from '../../../data/lang.js';
 
 /** A corner count in four characters: 1.4k, 12k, 1.2kk, rounded DOWN (a stack never reads more than it holds; format.js short rounds). Pure. */
 export function cornerCount(qty) {
   if (qty < 1000) return whole(qty);
   const v = qty < 1e6 ? qty / 1e3 : qty / 1e6;
-  return (v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)) + (qty < 1e6 ? 'k' : 'kk');
+  return dec(v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)) + (qty < 1e6 ? 'k' : 'kk');
 }
 
 /** A pocket's markup for item `id`; `act` is its [data-hs-act]. Its name carries a named piece's Trait (piece-words.js nameWithTraits). */

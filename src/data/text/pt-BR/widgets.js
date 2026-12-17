@@ -5,7 +5,7 @@ export const WIDGETS = {
   saving: 'Salvando…',
   mana: 'Mana',
   party: 'Grupo',
-  equip_upgrades: 'Equipe melhorias',
+  equip_upgrades: 'Equipar melhorias',
   target: 'Alvo',
   distance: 'Distância',
   health: 'Vida',

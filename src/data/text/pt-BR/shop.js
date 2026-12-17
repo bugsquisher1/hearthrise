@@ -71,7 +71,7 @@ export const SHOP = {
   bless_cost_free: 'Grátis',
   bless_cost_next_free: 'A próxima é grátis · O preço de cada uma sai na compra',
   market_closed_head: 'Comércio pausado',
-  market_closed_body: 'Volta em breve · Anúncios protegidos (retire em Meus anúncios)',
+  market_closed_body: 'Volta em breve · Anúncios protegidos (retire em Anúncios)',
   market_empty_head: 'A balança está vazia',
   market_empty_body: 'Nenhum anúncio ainda · Anuncie itens da bolsa ou do Depósito',
   seed_needs_farming: 'Requer Agricultura {level}',

@@ -20,6 +20,8 @@
 //   LP-9  THE PAGE IN PORTUGUESE (a process of its own): the tables stand, differ from English in words alone, are frozen, and the readers answer:
 //         plurals, decimals, "no Porão do Moinho", a server's line; and in English nothing of it runs.
 //   LP-10 tools/lang/not-read.mjs: every rule still matches something.
+//   LP-11 THE LEGAL PAGES: legal/pt-BR/* have the English pages' sections, bullets, quotes, links, dates and numbers, say they are a
+//         translation, name the recording switch by its Portuguese label, and the reader may fetch each (src/session/server.js LEGAL_PATHS).
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: Presentation floor - the game reads in Portuguese, whole
 // ci-run: node tests/lang-pack.mjs && node tests/lang-pack.mjs --selftest
@@ -168,6 +170,20 @@ function pageFaults(en, pt, src, keyOf) {
   return out;
 }
 
+/** LP-11: one legal page against its English. `extra`: the one quote the translation adds. Pure. */
+export function legalFaults(name, en, pt) {
+  const out = [], clean = (s) => s.replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const a = clean(en).split('\n'), b = clean(pt).split('\n');
+  const count = (l, re) => l.filter((x) => re.test(x)).length;
+  for (const [what, re, more] of [['sections', /^##? /, 0], ['bullets', /^\* /, 0], ['quotes', /^> /, 1], ['paragraphs', /^[^#*>\s]|^\*\*/, 0]]) if (count(a, re) + more !== count(b, re)) out.push('LP-11 ' + name + ': ' + count(a, re) + ' ' + what + ' in English, ' + count(b, re) + ' in Portuguese');
+  const links = (l) => (l.join('\n').match(/https?:\/\/[^\s)\],]+/g) || []).sort().join(' ');
+  if (links(a) !== links(b)) out.push('LP-11 ' + name + ': its links differ');
+  const nums = (l) => (l.join('\n').replace(/https?:\S+/g, '').match(/\d+(\.\d+)?/g) || []).sort().join(' ');
+  if (nums(a) !== nums(b)) out.push('LP-11 ' + name + ': its numbers differ: ' + nums(a) + ' / ' + nums(b));
+  if (!/vale a versão em inglês/.test(pt)) out.push('LP-11 ' + name + ': it does not say the English page stands');
+  return out;
+}
+
 async function gate() {
   const w = await world();
   const fails = faults(w);
@@ -182,6 +198,15 @@ async function gate() {
   for (const f of w.tables) every.add(f + ' ');
   const places = await allPlaces(w.tables);
   for (const [re, why] of NOT_READ) if (!places.some((p) => re.test(p))) fails.push('LP-10 the rule ' + re + ' (' + why + ') matches nothing');
+  const page = (f) => readFileSync(join(ROOT, f), 'utf8');
+  const { LEGAL_PATHS } = await import(at('src/session/server.js'));
+  for (const f of ['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md']) {
+    const mine = w.src[f];
+    if (!LEGAL_PATHS.includes(mine)) fails.push('LP-11 the reader may not fetch ' + mine);
+    fails.push(...legalFaults(mine, page(f), page(mine)));
+  }
+  const { REPLAY } = await import(at('src/data/privacy.js'));
+  if (!page(w.src['legal/PRIVACY_POLICY.md']).includes('**' + w.src[REPLAY.label] + '**')) fails.push('LP-11 the Portuguese policy does not name the recording switch by its label');
   fails.push(...pageFaults(run('en'), run('pt-BR'), w.src, w.keyOf));
   return { w, fails };
 }
@@ -237,8 +262,11 @@ if (process.argv.includes('--selftest')) {
   const bent = { ...pt, strings: pt.strings.map(([p, v], i) => [p, i === 7 ? 'Outra Coisa' : v]) };
   const red9 = pageFaults(en, bent, {}, w.keyOf).length > 0 && pageFaults(en, { ...pt, frozen: 3 }, w.src, w.keyOf).length > 0;
   console.log((red9 ? '  ok   ' : '  RED  ') + 'a table changed behind the pack, one left open -> LP-9');
-  const green = oks.every(Boolean) && red9;
-  console.log(green ? '✓ lang-pack --selftest: ' + (oks.length + 1) + ' planted faults caught' : '✗ lang-pack --selftest');
+  const legal = readFileSync(join(ROOT, 'legal/PRIVACY_POLICY.md'), 'utf8'), legalPt = readFileSync(join(ROOT, w.src['legal/PRIVACY_POLICY.md']), 'utf8');
+  const red11 = legalFaults('p', legal, legalPt.replace('60 dias', '90 dias')).length > 0 && legalFaults('p', legal + '\n* One more thing\n', legalPt).length > 0 && !legalFaults('p', legal, legalPt).length;
+  console.log((red11 ? '  ok   ' : '  RED  ') + 'a legal page changed in one language -> LP-11');
+  const green = oks.every(Boolean) && red9 && red11;
+  console.log(green ? '✓ lang-pack --selftest: ' + (oks.length + 2) + ' planted faults caught' : '✗ lang-pack --selftest');
   process.exit(green ? 0 : 1);
 }
 

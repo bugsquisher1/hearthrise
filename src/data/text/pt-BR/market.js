@@ -23,7 +23,7 @@ export const MARKET = {
   the: '{name}',
   gold: '{n} de ouro',
   browse: 'Explorar',
-  my_listings: 'Meus anúncios',
+  my_listings: 'Anúncios',
   history: 'Histórico',
   lowest_price: 'Menor preço',
   most_for_sale: 'Mais à venda',

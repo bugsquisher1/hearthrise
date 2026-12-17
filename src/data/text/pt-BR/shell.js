@@ -157,7 +157,7 @@ export const SHELL = {
   waits_under_monsters_in_its_area: 'Espera com menos de {need} monstros na área',
   whisper_from: 'Sussurro de {name}',
   sent_a_friend_request: '{name} enviou um pedido de amizade',
-  armor_2: 'armadura {label}',
+  armor_2: 'de {label}',
   accuracy: 'precisão de {style}',
   damage: 'dano de {style}',
   damage_taken_2: 'dano sofrido',

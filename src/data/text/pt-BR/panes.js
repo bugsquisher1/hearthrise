@@ -115,4 +115,5 @@ export const PANES = {
   leaving_tag: '(saindo)',
   party_of: 'Grupo: {names}',
   ledger: 'Registro',
+  report_too_many: 'Relatórios demais, tente de novo em {m}',
 };

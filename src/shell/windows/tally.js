@@ -40,6 +40,7 @@ import { targetOf, patchParts } from '../goto.js';
 import { FAR_UNDER_LEVELS } from '../hunt-list.js';
 import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
+import { dec } from '../../data/lang.js';
 
 const SCRATCH = new WeakMap();
 /* `board` is her last answer (null until it comes), `asking` the read in flight, `stale` asks again, `collected` the done
@@ -84,7 +85,7 @@ export function rowLevelParts(r, /** @type {{level?: number, capped?: boolean}} 
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
-  const time = both ? t('tally.board_times', { solo: row.soloPm.map((x) => x / 1000).join('–'), four: row.fourPm / 1000 })
+  const time = both ? t('tally.board_times', { solo: row.soloPm.map((x) => dec(x / 1000)).join('–'), four: row.fourPm / 1000 })
     : row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
   return [lvl, time, farAbove(r, o.level) ? t('tally.board_far') : '', o.capped ? t('tally.board_after_reset') : ''].filter(Boolean);
 }

@@ -78,7 +78,7 @@ export async function readServed(url, doFetch) {
 }
 
 /** The only files readLegal() will ask for: the pages players read from the sign-in screens (src/app/legal-reader.js). */
-export const LEGAL_PATHS = Object.freeze(['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md']);
+export const LEGAL_PATHS = Object.freeze(['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md', 'legal/pt-BR/PRIVACY_POLICY.md', 'legal/pt-BR/TERMS_OF_SERVICE.md']);
 
 /**
  * The text of one legal page from the page's own origin and nothing else: `path` must be one of LEGAL_PATHS exactly

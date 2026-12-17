@@ -11,7 +11,7 @@ export const ALERTS = {
   'Open Training': 'Abrir Treino',
   'Friend requests': 'Pedidos de amizade',
   'Deaths': 'Mortes',
-  'Open your inventory': 'Abra seu inventário',
+  'Open your inventory': 'Abrir inventário',
   'Share': 'Compartilhar',
   'See the hunt': 'Ver a caçada',
   'Low supplies': 'Poucos suprimentos',

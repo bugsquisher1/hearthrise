@@ -11,6 +11,7 @@ import { chance, whole } from '../render/format.js';
 import { itemName } from './widgets/bits.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { END_WORDS } from '../hunt-view/summary-model.js';
+import { dec } from '../data/lang.js';
 
 const VERBS = Object.freeze(['tower_start', 'catacomb_start', 'chest_open', 'chest_stoke_default']);
 const num = (v) => Number.isSafeInteger(v) && v >= 0;
@@ -33,7 +34,7 @@ export const keyFamilyWord = (f) => t('tower.key_family', { name: (f && (f.name 
 export const rankWords = (p) => (!p ? '' : p.rank !== null ? t('tower.rank_n', { rank: whole(p.rank) }) : t('tower.rank_over', { rank: whole(p.over) }));
 
 /** A multiplier in permille as a player reads it: 1700 -> "1.7", 2500 -> "2.5", 3000 -> "3". */
-export const timesWords = (pm) => (num(pm) ? String(Math.round(pm / 100) / 10) : '');
+export const timesWords = (pm) => (num(pm) ? dec(Math.round(pm / 100) / 10) : '');
 
 /** A loot list, one label an item ("Tempering Salts x15", "Hearth Cinders x50"), from { item: qty } (the server's own row). */
 export function lootList(items) {

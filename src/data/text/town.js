@@ -42,6 +42,7 @@ export const TOWN_TEXT = Object.freeze({
   daily_limit_reached_resets_at_midnight: 'Daily limit reached: {perDay}, resets at midnight UTC',
   left_today_resets_at_midnight_utc: 'Left today: {leftToday}, resets at midnight UTC',
   given_none_yet: 'Given: none yet',
+  purse: 'Gold: {gold}',
   rank_given: 'Rank: {place}, {gold} given',
   works: 'Works',
   or_give: 'Or give',

@@ -19,7 +19,7 @@ import { t } from '../../render/player-text.js';
 /* What the player reads after the bridge answers, by its status (or the link's). */
 const SAID = Object.freeze({
   sent: t('panes.report_sent_thanks'),
-  rate_limited: 'Too many reports, try again in {m}',
+  rate_limited: t('panes.report_too_many', { m: '{m}' }),
   unauthenticated: t('panes.session_expired_reload_and_sign_in'),
   payload_too_large: t('panes.too_large_untick_the_picture'),
   bad_request: t('panes.report_unreadable_add_a_line_and_retry'),

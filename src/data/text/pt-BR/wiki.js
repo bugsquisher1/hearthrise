@@ -9,7 +9,7 @@ export const WIKI = {
   max_name: 'Golpe Máximo',
   search: 'Buscar no livro',
   tab_skills: 'Habilidades',
-  tab_grounds: 'Áreas de caça',
+  tab_grounds: 'Áreas',
   tab_formulas: 'Fórmulas',
   tab_words: 'Termos',
   see: 'Mais em {section}',

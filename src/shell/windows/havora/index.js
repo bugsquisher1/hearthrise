@@ -118,7 +118,7 @@ renderHavora.patch = function patchHavora(body, ctx) {
   prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));
   patchFire(root, cs);
   const purse = goldOf(cs);
-  text(root.querySelector('.hv-gold'), purse === null ? '' : 'Gold: ' + gold(purse));
+  text(root.querySelector('.hv-gold'), purse === null ? '' : t('town.purse', { gold: gold(purse) }));
   const s = sc.sinks;
   const picked = pickedOf(sc);
   for (const b of root.querySelectorAll('.hv-powder')) attr(b, 'aria-checked', String(b.getAttribute('data-show') === picked));

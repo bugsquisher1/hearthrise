@@ -92,6 +92,7 @@ export const PANES_TEXT = Object.freeze({
   on_pickup: 'On pickup',
   loot_plan: 'Loot plan',
   report_sent_thanks: 'Report sent, thanks',
+  report_too_many: 'Too many reports, try again in {m}',
   session_expired_reload_and_sign_in: 'Session expired, reload and sign in',
   too_large_untick_the_picture: 'Too large, untick the picture',
   report_unreadable_add_a_line_and_retry: 'Report unreadable, add a line and retry',

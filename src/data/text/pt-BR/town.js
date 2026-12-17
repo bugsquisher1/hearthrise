@@ -9,6 +9,7 @@ export const TOWN = {
   standing: 'Reputação',
   owned: 'Comprado',
   buying: 'Comprando…',
+  purse: 'Ouro: {gold}',
   stamina: 'Vigor',
   buy_for: 'Comprar por {price}',
   gear: 'Equipamento',

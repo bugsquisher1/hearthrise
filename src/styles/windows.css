@@ -104,7 +104,6 @@
 .gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
 .gm-lines .is-subject { color: var(--ink); }
 .gm-lines .is-reported { color: var(--gold-2); }
-.gm-pick.is-on { color: var(--gold-2); }
 .gm-rown:empty { display: none; }
 .hw-primary { display: none; white-space: nowrap; cursor: pointer; }
 .hw-primary.is-on { display: inline-block; }

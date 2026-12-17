@@ -401,7 +401,6 @@ export const REFUSAL_WORDS = Object.freeze({
   target_is_gm: 'Game Master account',
   already_there: 'Already at or past that Level',
   day_limit: 'Daily limit reached',
-  /* Reports and the forced rename (1326-player-reports.sql, 1325-mod-force-rename-heroes.sql). */
   bad_reason: 'Pick a reason first',
   bad_note: 'Note too long',
   no_report: 'Report gone',

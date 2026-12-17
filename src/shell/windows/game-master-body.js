@@ -92,7 +92,7 @@ function patchReports(root, ctx, st) {
   rows(root.querySelector('.gm-reports'), st.reports || [], {
     key: (r) => String(r.id),
     build: (r) => element(ctx.doc, '<li><button type="button" class="hh-tool gm-pick" data-hs-act="gm-report" data-id="' + esc(r.id) + '"></button></li>'),
-    patch: (li, r) => { text(li.querySelector('button'), reportRow(r)); cls(li.querySelector('button'), 'is-on', !!st.report && st.report.id === r.id); },
+    patch: (li, r) => { text(li.querySelector('button'), reportRow(r)); attr(li.querySelector('button'), 'aria-pressed', st.report && st.report.id === r.id ? 'true' : 'false'); },
   });
   cls(root.querySelector('.gm-rnone'), 'is-on', !st.reports || !st.reports.length);
   if (st.reports) text(root.querySelector('.gm-rnone'), t('moderation.list_none'));

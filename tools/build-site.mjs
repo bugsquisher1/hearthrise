@@ -116,6 +116,7 @@ export const PUBLISH = Object.freeze([
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-mark.png',                        // the tab icon
   'assets/brand/og-image.png',                               // the link preview
+  'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
   'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)

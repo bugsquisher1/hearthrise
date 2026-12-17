@@ -68,6 +68,8 @@ import { mountNewVersion } from './new-version.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { keepTrying } from '../net/retry.js';
+import { createSiteStatus, mountSiteNotice } from './site-notice.js';
+import { lostWords } from '../net/site-status.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -132,6 +134,10 @@ function startApp(win) {
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
   mountDevicePx(win);
   const fresh = mountNewVersion(win);
+  /* THE TEAM'S NOTICE (status.json, ./site-notice.js): a planned update's time above the app, and the words for a server that is down */
+  const site = createSiteStatus(win);
+  mountSiteNotice(win, site);
+  const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
   const HS = win.HearthriseStorage;
@@ -210,7 +216,15 @@ function startApp(win) {
         + '<button type="button" class="auth-link" data-app="sign-in">' + RECONNECT_COPY.signIn + '</button></p></div></main>';
       raiseBackdrop(root, win);
     }
-    if (retry && !reconnect) reconnect = keepTrying(win, async () => { await auth.refresh(); return loginSettled(); }, { wait: true });
+    sayReconnect();
+    if (retry && !reconnect) reconnect = keepTrying(win, async () => { sayReconnect(); await auth.refresh(); return loginSettled(); }, { wait: true });
+  }
+  /* the Reconnecting line: the team's words while an update or an outage is on (status.json), else the plain one */
+  function sayReconnect() {
+    site.get(false).then((st) => {
+      const line = root.querySelector('[data-reconnect-line]');
+      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || RECONNECT_COPY.line;
+    }, () => {});
   }
 
   /* While Reconnecting is up: the login is back (the game), over (the sign-in form, with why), or still out of reach (false: ask again). */
@@ -298,7 +312,7 @@ function startApp(win) {
       if (s === 'lost' || s === 'held') gone = true;
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
-    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
+    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
       G.mountOfferWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines

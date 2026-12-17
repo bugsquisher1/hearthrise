@@ -6251,6 +6251,12 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/site-status.mjs
+      - name: The deploy and outage notice says what is true (status.json)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/site-status.mjs
+          node tools/mutant-gate.mjs node tests/site-status.mjs --mutate
       # tests/sound.mjs
       - name: Sound - effects for the big moments, only when switched on, heard and asked for
         if: ${{ !cancelled() }}

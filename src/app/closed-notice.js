@@ -14,9 +14,8 @@
 // instead of an invite, shows no id to pass on, and from the hour on asks by itself, each tab at its own moment so a crowd is not one spike.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { t } from '../render/player-text.js';
 import { AUTH_BRAND } from './sign-in.js';
-import { DOORS_OPEN_AT, doorsAt } from '../data/beta-doors.js';
+import { DOORS_OPEN_AT, DOORS_TEXT, doorsAt } from '../data/beta-doors.js';
 
 const CHECK = Object.freeze({ idle: 'Check again', busy: 'Checking…' });
 const SAY = Object.freeze({
@@ -55,9 +54,9 @@ export function renderBannedNotice(root, o) {
 export function renderClosedNotice(root, o) {
   const now = o.now || Date.now;
   const doors = doorsAt(now());
-  const head = doors ? '<h1 class="auth-title">' + esc(doors === 'late' ? t('slots.doors_late')
-    : t('slots.doors_soon', { time: new Date(DOORS_OPEN_AT).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) })) + '</h1>'
-    + '<p class="auth-lead">' + esc(t('slots.doors_ready')) + '</p>'
+  const head = doors ? '<h1 class="auth-title">' + esc(doors === 'late' ? DOORS_TEXT.late
+    : DOORS_TEXT.soon + ' ' + new Date(DOORS_OPEN_AT).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '</h1>'
+    + '<p class="auth-lead">' + esc(DOORS_TEXT.ready) + '</p>'
     : '<h1 class="auth-title">Signed up</h1>'
     + '<p class="auth-lead">Invite only: account not on the list yet</p>'
     + '<p class="auth-lead">Send this account id to your inviter</p>'
@@ -94,6 +93,6 @@ export function renderClosedNotice(root, o) {
     if (answer === 'in') { o.win.location.reload(); return; }
     check.disabled = false;
     check.textContent = CHECK.idle;
-    say(doors && answer === 'closed' ? t('slots.doors_shut') : SAY[answer] || SAY.unanswered);
+    say(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);
   });
 }

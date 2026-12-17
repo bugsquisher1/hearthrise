@@ -10,6 +10,9 @@ export const DOORS_OPEN_AT = '2026-12-19T18:00:00Z';
 const AT = Date.parse(DOORS_OPEN_AT);
 const AROUND_MS = 60 * 60 * 1000;
 
+/* Here and not in src/data/text: the sign-in screen loads this file, and the whole text table would come with a row of it. */
+export const DOORS_TEXT = Object.freeze({ soon: 'Doors open at', late: 'Opening any minute', ready: 'Your account is ready', shut: 'Not open yet' });
+
 export function doorsAt(now) {
   if (!(Math.abs(now - AT) < AROUND_MS)) return null;
   return now < AT ? 'soon' : 'late';

@@ -4762,6 +4762,12 @@ jobs:
         run: |
           node tests/shop-seed-gate.mjs
           node tools/mutant-gate.mjs node tests/shop-seed-gate.mjs --mutate
+      # tests/store-day-budget.mjs
+      - name: The store's day for town goods - one gold past it refused, the account's heroes share it, a hunt's own loot at Dispatch stands outside (N-17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/store-day-budget.mjs
+          node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48

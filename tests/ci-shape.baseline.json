@@ -728,6 +728,8 @@
     "node tools/mutant-gate.mjs node tests/recruit-company.mjs --mutate": "db-replay",
     "node tests/shop-seed-gate.mjs": "db-replay",
     "node tools/mutant-gate.mjs node tests/shop-seed-gate.mjs --mutate": "db-replay",
+    "node tests/store-day-budget.mjs": "db-replay",
+    "node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate": "db-replay",
     "node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=1/3": "in-page-51",
     "node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=2/3": "in-page-52",
     "node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=3/3": "in-page-53",

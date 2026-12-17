@@ -19,7 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
-import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
 import { itemName } from '../../widgets/bits.js';
@@ -161,7 +161,7 @@ export function primaryOf(st, id) {
  */
 export function confirmFor(st, ids, label) {
   if (!st.shop) return null;
-  const plan = sellPlan(st.items, ids, { locked: st.rules ? st.rules.locked : null, bids: st.shop.bids });
+  const plan = sellPlan(st.items, ids, saleTerms(st.rules, st.shop));
   if (!plan.lines.length) return { label, plan, empty: true };
   return { label, plan, empty: false };
 }
@@ -171,7 +171,7 @@ export function confirmWords(c) {
   const p = c.plan;
   const n = p.lines.length;
   const lines = [];
-  if (c.empty) lines.push(p.kept.length ? 'All selected are locked · Nothing sold' : 'No shop price yet');
+  if (c.empty) lines.push(p.kept.length ? 'All selected are locked · Nothing sold' : p.short.length ? t('shop.store_spent') : 'No shop price yet');
   else lines.push('Sell ' + (n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : n + ' stacks') + '?');
   if (p.kept.length) lines.push(p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.');
   if (p.unpriced.length) lines.push(p.unpriced.length + (p.unpriced.length === 1 ? ' stack has' : ' stacks have') + ' no shop price and stays.');
@@ -182,5 +182,7 @@ export function confirmWords(c) {
   const labels = [supers ? t('bag.confirm_super_rares', { count: supers }) : '', rares ? t('bag.confirm_rares', { count: rares }) : '',
     p.more ? t('bag.confirm_remaining', { count: p.more }) : ''].filter(Boolean);
   if (labels.length) lines.push(labels.join(', '));
+  /* the stacks the store's day cut */
+  if (!c.empty && p.short.length) lines.push(t('shop.store_spent'));
   return lines;
 }

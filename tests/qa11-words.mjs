@@ -222,7 +222,7 @@ const MUTANTS = [
   ['QW-UNIT players read as a bare number', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
-  ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'Math.min(held.get(l.item), SALES_PER_PRESS * sellQty(Infinity))', 'Math.min(held.get(l.item), sellQty(Infinity))'],
+  ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'const pays = pressPays(bag, sale, terms), total = pays.gold;', 'const pays = { gold: sale.total, town: sale.town }, total = pays.gold;'],
   ['QW-UNIT one sale and the rest stays', 'src/shell/company-chores.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
   ['QW-UNIT the press sells what it did not name', 'src/shell/company-chores.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
   ['QW-UNIT a short purse reads only the price', 'src/shell/windows/training.js', '(purse !== null && purse < price ?', '(false ?'],

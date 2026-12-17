@@ -487,13 +487,18 @@ const sizeOf = (sc) => ({ heroes: sc.heroes.length, cuts: cutOffsets(sc).length 
 /* THE FOUND CASES, a regression corpus run before the generated ones: a finding's shrunk case as describe() printed it, so the defect it
    found is met on that case whatever the seed's search meets first. KNOWN-F1 (2026-11-18): a tank beside a ranger whose Leave lands as
    the span ends. The CI seed shrank it to this until lane/leave-one-hero (2026-12-08: a Leave never sends a party home) changed what the
-   seed's first cases play; the search then met KNOWN-F1 only inside a four-hero case that shrinks no further. */
+   seed's first cases play; the search then met KNOWN-F1 only inside a four-hero case that shrinks no further.
+   The store past an empty purse (2026-12-17, the two new grounds moved what the seed plays: its search met it only in a four that shrank to
+   three): a ranger with no arrows and no gold, alone at the Ash Gardens. */
 const FOUND_CASES = Object.freeze([
   { hunt: 'coppercap_warrens', risk: 'none', step: 0, density: null, secret: '0', spanMs: 168001, cuts: [], near: [1], heroes: [
     { role: 'tank', lvl: 0, over: 0, food: 0, arrows: 0, gold: 1000000, floor: 0, onEmpty: 'end', source: 'mine', stamina: null, together: false,
       shared: false, leaveAt: null, stop: null, buff: { mag: 10, from: 0, len: 1 }, climb: null },
     { role: 'ranger', lvl: 0, over: 0, food: 0, arrows: 0, gold: 0, floor: 0, onEmpty: 'switch', source: 'mine', stamina: null, together: false,
       shared: false, leaveAt: 168001, stop: null, buff: null, climb: null }] },
+  { hunt: 'ash_gardens', risk: 'bold', step: 0, density: null, secret: '0', spanMs: 1000, cuts: [], near: [], heroes: [
+    { role: 'ranger', lvl: 0, over: 0, food: 0, arrows: 0, gold: 0, floor: 0, onEmpty: 'switch', source: 'mine', stamina: null, together: false,
+      shared: false, leaveAt: null, stop: null, buff: null, climb: null }] },
 ]);
 
 /** Run the engine property. Answers { failed, details, ms, tally }. */

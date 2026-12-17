@@ -140,7 +140,7 @@ export default definePack({
   itemText: {
     ice_shard: 'A clear wedge of river ice. It doesn\'t melt in your hand',
     cutters_tongs: 'An ice cutter\'s iron tongs, frozen half shut',
-    sleet_ball: 'A packed ball of grey snow. It\'s always cold',
+    sleet_ball: 'A packed ball of gray snow. It\'s always cold',
     pikemans_tabard: 'A scrap of red tabard cut out of the ice. Hask\'s mark is still on it',
     coldwell_key: 'The iron key to Krell\'s ice house, white with frost',
     coldwells_daybook: 'Coldwell\'s daybook, chained shut. He wrote down every block his men cut, and every man the ice took',

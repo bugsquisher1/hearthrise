@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-17",
- "digest": "7ab3125165c963f96256b422de7604b65effbe8aafac6dbf1c0b72d4d33ddc7c",
+ "digest": "357445ba87665d6c062b1cb8cfc7b5e5dedea1e5142bbb21c0b34d0f45d71f5e",
  "counts": {
   "relations": 420,
   "functions": 1132,
@@ -15,7 +15,7 @@
   "indexes": 607,
   "triggers": 146,
   "constraints": 1956,
-  "columns": 2520,
+  "columns": 2521,
   "rls": 386,
   "event_triggers": 1
  },
@@ -6272,6 +6272,7 @@
    "hunt_instance_faults.anchor_to timestamp with time zone",
    "hunt_instance_faults.code text NOT NULL",
    "hunt_instance_faults.counted_at timestamp with time zone",
+   "hunt_instance_faults.failing_at timestamp with time zone NOT NULL",
    "hunt_instance_faults.first_at timestamp with time zone",
    "hunt_instance_faults.held integer NOT NULL",
    "hunt_instance_faults.instance_id uuid NOT NULL",

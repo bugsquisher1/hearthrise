@@ -8,7 +8,8 @@
 //          or going down (57Pxx). A clean retry: never counted against the hunt.
 //   skew   class 42 (a function, column, table or grant the edge expects and the database lacks): the edge and the chain are of
 //          two deploys. Held like 2026-12-11-hunt-deploy-no-forfeit.sql's shape gap: never counted.
-//   fault  anything else: a defect, counted against the instance (1275-hunt-engine-fault.sql).
+//   fault  anything else: a defect, counted against the instance (1275-hunt-engine-fault.sql). Class 22 and 23 (a value refused: an
+//          overflow, a constraint) are never retried on a shorter window.
 
 /* postgres.js's own connection codes and the runtime's socket errors */
 const NET_CODE = /^(CONNECT(ION)?_[A-Z_]{2,24}|E(CONNRESET|CONNREFUSED|CONNABORTED|TIMEDOUT|PIPE|HOSTUNREACH|NETUNREACH|AI_AGAIN))$/;
@@ -30,6 +31,12 @@ export function dbRetryCode(e) {
 export function dbSkewCode(e) {
   const c = dbCodeOf(e);
   return c && /^42[0-9A-Z]{3}$/.test(c) ? c : null;
+}
+
+/** A value the database refused (class 22 data, class 23 constraint), as its code, else null. */
+export function dbDataCode(e) {
+  const c = dbCodeOf(e);
+  return c && /^2[23][0-9A-Z]{3}$/.test(c) ? c : null;
 }
 
 /** Text with every secret- or person-shaped run replaced, whitespace folded. */

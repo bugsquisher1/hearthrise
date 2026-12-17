@@ -216,26 +216,26 @@ export function deployVerdict({ env, get, served, sleep = () => {}, tries = 4 },
     if (reason) {
       if (K.emergencyOnDispatchOnly && env.GITHUB_EVENT_NAME !== 'workflow_dispatch') return refuse('an emergency reason counts only on a dispatch');
       if (reason.length < K.emergencyMin) return refuse(`an emergency deploy says why in at least ${K.emergencyMin} characters`);
-      return { ok: true, emergency: true, why: `EMERGENCY DEPLOY of ${target.slice(0, 9)} by ${env.GITHUB_ACTOR || 'someone'}, no proof asked: ${reason}` };
+      return { ok: true, sha: target, emergency: true, why: `EMERGENCY DEPLOY of ${target.slice(0, 9)} by ${env.GITHUB_ACTOR || 'someone'}, no proof asked: ${reason}` };
     }
     const own = provenItself({ sha: target, get, repo, rules: K.proofRules });
-    if (own) return { ok: true, why: `run ${own.id} on ${own.branch} proved ${target.slice(0, 9)} green` };
+    if (own) return { ok: true, sha: target, why: `run ${own.id} on ${own.branch} proved ${target.slice(0, 9)} green` };
     const base = provenBase({ sha: target, get, repo, allow: (f) => docs(f) || K.isNote(f), compare: K.compare });
-    if (base) return { ok: true, why: `${target.slice(0, 9)} changes no served file over ${base.sha.slice(0, 9)} (run ${base.id} on ${base.branch}, green): ${base.files.length} prose or note file(s)` };
+    if (base) return { ok: true, sha: target, why: `${target.slice(0, 9)} changes no served file over ${base.sha.slice(0, 9)} (run ${base.id} on ${base.branch}, green): ${base.files.length} prose or note file(s)` };
     const fix = K.testFix({ sha: target, get, repo, served, isDocs: K.isDocs, isNote: K.isNote, compare: K.compare });
     if (fix) {
       for (let i = 0; i < tries; i++) {
         const mine = (get(`/actions/runs?head_sha=${target}&event=push&per_page=50`).workflow_runs || []).filter((r) => isReleaseRow(r, repo) && r.head_sha === target);
         const red = mine.find((r) => r.status === 'completed' && RED.has(r.conclusion));
         if (red && K.ownRedRefuses) return refuse(`${target.slice(0, 9)} is a test-only fix over ${fix.sha.slice(0, 9)}, and its own release run ${red.id} already ended ${red.conclusion}`);
-        if (mine.length || !K.ownRunRequired) return { ok: true, why: `${target.slice(0, 9)} is a test-only fix (${fix.files.length} file(s)) over ${fix.sha.slice(0, 9)}, whose run ${fix.id} went red; its own release run ${mine[0]?.id} (${mine[0]?.status}) judges it after the fact (CLAUDE.md §3.3)` };
+        if (mine.length || !K.ownRunRequired) return { ok: true, sha: target, why: `${target.slice(0, 9)} is a test-only fix (${fix.files.length} file(s)) over ${fix.sha.slice(0, 9)}, whose run ${fix.id} went red; its own release run ${mine[0]?.id} (${mine[0]?.status}) judges it after the fact (CLAUDE.md §3.3)` };
         if (i < tries - 1) sleep(45000);
       }
       return refuse(`${target.slice(0, 9)} is a test-only fix over ${fix.sha.slice(0, 9)}, but no release run of it has started: push it to its release/** branch first`);
     }
     return refuse(`no green release run of ${target.slice(0, 9)}, no proven commit under it with only prose or notes between, and no red release run under it with only tests between. Push it to release/vX.Y.Z, let that run go green, then dispatch pages again`);
   } catch (e) {
-    if (!K.failedReadRefuses) return { ok: true, why: 'unread' };
+    if (!K.failedReadRefuses) return { ok: true, sha: target, why: 'unread' };
     return refuse(`GitHub could not be read (${String(e?.message || e).slice(0, 160)}), and a failed read is never proof. Re-run the workflow; an emergency_reason dispatch deploys without proof`);
   }
 }

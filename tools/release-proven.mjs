@@ -220,7 +220,8 @@ function deployChecks(rules) {
   return DEPLOYS.map(([label, env, runs, ok, extra]) => {
     const w = world({ runs, ...(extra || {}) });
     const v = deployVerdict({ env: { ...DEPLOY, ...env }, get: w.get, served: SERVED, sleep: () => {}, tries: 2 }, rules);
-    return [v.ok === ok && (!v.emergency || /EMERGENCY/.test(v.why)), `${label}${v.ok === ok ? '' : ` (got ${v.ok}: ${v.why})`}`];
+    const want = (env.HR_DEPLOY_SHA || env.GITHUB_SHA);
+    return [v.ok === ok && (!v.emergency || /EMERGENCY/.test(v.why)) && (!v.ok || v.sha === want), `${label}${v.ok === ok ? '' : ` (got ${v.ok}: ${v.why})`}`];
   });
 }
 
@@ -364,9 +365,10 @@ function gate(env) {
 async function deploy(env) {
   if (env.GITHUB_ACTIONS !== 'true') { console.error('release-proven --deploy: judges a pages.yml run on GitHub only'); return 2; }
   const v = deployVerdict({ env, get: githubReader(env), served: await served(), sleep: sleepSync });
-  if (v.emergency) { console.log(`::warning title=Emergency deploy::${v.why}`); out(env, `## ${v.why}`); return 0; }
+  if (v.emergency) { console.log(`::warning title=Emergency deploy::${v.why}`); out(env, `## ${v.why}`); if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `sha=${v.sha}\n`); return 0; }
   if (!v.ok) { console.log(`::error title=Not proven::${v.why}`); out(env, `pages proof: ${v.why}`); return 1; }
   console.log(`pages proof: ${v.why}`); out(env, `pages proof: ${v.why}`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `sha=${v.sha}\n`);
   return 0;
 }
 

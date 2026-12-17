@@ -979,7 +979,7 @@ async function pageRules(overrides, shots) {
       }
       return Object.assign(seen, { at });
     });
-    if (scan.Andy !== 'Inspect|Message|Add friend|Invite to party|Block') fail('TW-8 a right-click on Andy gave ' + JSON.stringify(scan));
+    if (scan.Andy !== 'Inspect|Message|Add friend|Invite to party|Block|Report') fail('TW-8 a right-click on Andy gave ' + JSON.stringify(scan));
     if (scan.Tyler) fail('TW-8 the viewed hero opened a player menu on itself');
     /* TW-35 */
     {

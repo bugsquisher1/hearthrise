@@ -20,7 +20,7 @@ import { lateImport, RETRY_MS } from '../utils/late-import.js';
 /* at this module's own stamp; not a literal import(), so no preload names it (tests/module-preload.mjs) */
 const MAPS_URL = new URL('./hunt-maps.js', import.meta.url).href + new URL(import.meta.url).search;
 
-/** Every map the World can draw now, by id: the town's scenes, then the hunting grounds' once they are in. */
+/** Every map the World can draw now, by id: the town's scenes, then the hunting grounds' once they are in. @type {Record<string, any>} */
 export const ROW_OF = Object.fromEntries(TOWN_MAPS.map((m) => [m.id, m]));
 
 /** The hunt a map renders first: { id, name, spawns } or null. */

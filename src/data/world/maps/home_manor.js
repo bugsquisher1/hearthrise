@@ -46,7 +46,7 @@ export default Object.freeze({
     { id: 'statue', x: 23, y: 10 }, { id: 'bookshelf', x: 17, y: 2 }, { id: 'bookshelf', x: 21, y: 2 }, { id: 'display_case', x: 23, y: 6 },
     /* the formal garden: a fountain where its paths cross, urns, topiaries and benches, lanterns at the gate */
     { id: 'hm_stone_fountain', x: 35, y: 9 }, { id: 'hm_garden_urn', x: 30, y: 3 }, { id: 'hm_garden_urn', x: 35, y: 3 }, { id: 'hm_topiary', x: 29, y: 4 },
-    { id: 'hm_topiary', x: 36, y: 11 }, { id: 'hm_stone_bench', x: 30, y: 9 }, { id: 'hm_sundial', x: 35, y: 5 }, { id: 'hm_rose_arch', x: 32, y: 14 },
+    { id: 'hm_topiary', x: 36, y: 11 }, { id: 'hm_stone_bench', x: 36, y: 17 }, { id: 'hm_sundial', x: 35, y: 5 }, { id: 'hm_rose_arch', x: 32, y: 14 },
     { id: 'hm_garden_lantern', x: 31, y: 17 }, { id: 'hm_garden_lantern', x: 34, y: 17 }, { id: 'lamppost', x: 26, y: 15 },
     /* trees round the grounds */
     { id: 'pine', x: 0, y: 1 }, { id: 'pine', x: 0, y: 9 }, { id: 'oak', x: 0, y: 16 }, { id: 'pine', x: 26, y: 1 },
@@ -62,5 +62,5 @@ export default Object.freeze({
   stations: Object.freeze({ idle: [7, 4] }),
   exits: Object.freeze([{ x: 39, y: 20, to: 'town_common' }]),
   start: Object.freeze([6, 7]),
-  maskHash: '9ec155ec',
+  maskHash: 'a829fc78',
 });

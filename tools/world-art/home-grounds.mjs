@@ -33,16 +33,20 @@ export const HOME_PAINTED = Object.freeze([
   Object.freeze({ tier: 'manor', map: 'e62d3262-3e5e-4cd3-a6ca-2f417e5f72cc', size: [40, 22],
     crops: [[0, 0, 'manor/q00.png'], [20, 0, 'manor/q20.png'], [0, 11, 'manor/q011.png'], [20, 11, 'manor/q2011.png']], doors: [[8, 13], [19, 13]] }),
   /* the Keep: a curtain wall two stones thick round a courtyard, the hall within it (a timber wing and a stone great hall); the gate
-     through the curtain's south side is the Hold's gatehouse (kh_gatehouse, a placed sprite), so the paint keeps the wall whole there */
+     through the curtain's south side is the Hold's gatehouse (kh_gatehouse, a placed sprite) */
   Object.freeze({ tier: 'keep', map: 'a5a814fd-ca06-4e45-85d4-58136e806950', size: [46, 28],
-    crops: [[0, 0, 'keep/q00.png'], [23, 0, 'keep/q230.png'], [0, 15, 'keep/q015.png'], [23, 15, 'keep/q2315.png']], doors: [[10, 16], [22, 16]] }),
+    crops: [[0, 0, 'keep/q00.png'], [23, 0, 'keep/q230.png'], [0, 15, 'keep/q015.png'], [23, 15, 'keep/q2315.png']], doors: [[10, 16], [22, 16]],
+    /* the gate's three-cell passage: the courtyard's own grass cells laid through the curtain, so the open arch shows ground, not brick */
+    patches: [[21, 18, 3, 2, 21, 21], [21, 18, 3, 2, 21, 23]] }),
 ]);
 
-/** A painted home's ground: its renders stitched, the cottage's doorway laid on each door. */
+/** A painted home's ground: its renders stitched, the cottage's doorway laid on each door, its own cells laid on each patch [from x, y, w, h, to x, y]. */
 export function paintGround(cottage, spec) {
   const [w, h] = spec.size, out = createImage(w * T, h * T);
   for (const [x, y, f] of spec.crops) { const im = decodePNG(readFileSync(join(SRC, f))); blit(out, im, 0, 0, im.width, im.height, x * T, y * T); }
   for (const [x, y] of spec.doors) blit(out, cottage, 8 * T, 10 * T, T, 2 * T, x * T, y * T);
+  const own = createImage(out.width, out.height); own.data.set(out.data);
+  for (const [sx, sy, pw, ph, dx, dy] of spec.patches || []) blit(out, own, sx * T, sy * T, pw * T, ph * T, dx * T, dy * T);
   return { img: out, w, h };
 }
 

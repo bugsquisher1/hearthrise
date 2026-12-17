@@ -449,7 +449,7 @@
    "floorStep": 125,
    "topStep": 255,
    "refHeld": 205,
-   "coinPm": 10500,
+   "coinPm": 8500,
    "print": "5116e6ee52452d03",
    "verdict": "OPEN",
    "levels": {
@@ -464,7 +464,8 @@
     "tools/balance-program/redesign/grounds/the_icehouse-floor.json",
     "tools/balance-program/redesign/grounds/the_icehouse-held.json",
     "tools/balance-program/redesign/grounds/the_icehouse-deep.json"
-   ]
+   ],
+   "hand": "the security review of v0.3.16, 2026-12-17: coinPm 8500, not the measured 10500. Over a 2 h replay of the real settle (3 seeds) the reference four was paid 1.23x the wage at Level 50 at 10500 and a lone hammer 2.5x, the best gold hour on any open ground at any Level; the 12 h climb this pin is cut from reads 0.96 and hides it. At 8500 the four reads 1.00x and the hammer about 2.0x. The band's steps stand as measured"
   },
   "ash_gardens": {
    "refStep": 80,

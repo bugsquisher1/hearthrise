@@ -77,7 +77,7 @@ import { decodePNG, encodePNG, createImage, blit } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { reseam } from './seams.mjs';
 import { varietyTiles } from './variety.mjs';
-import { varietyIndex } from '../../src/world/core/ground-variety.js';
+import { varietyIndex, vhash, VARIETY } from '../../src/world/core/ground-variety.js';
 import { G14 } from './zone-picks-2026-12-14.mjs';
 import FELL from '../../src/data/grounds/hobbs_fell/map.js';
 import SALT from '../../src/data/grounds/the_saltings/map.js';
@@ -165,7 +165,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['f809fce7-da15-4d7d-9d1f-7bcccbbcc056', 'ebbd297f-f2a2-4f53-9087-955e7c691b99', '4bc6117b-a1f8-4159-b2af-5206c58d7463'],
   }),
   the_tanyards: Object.freeze({
-    set: 'tanyards', id: 'the_tanyards_ground', map: TANYARDS, seed: 95,
+    set: 'tanyards', id: 'the_tanyards_ground', map: TANYARDS, seed: 95, extra: true,
     legend: { '.': 'C', ':': 'C', '~': 'L', '#': 'M' },
     fills: () => ({ C: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_0000.png`), M: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`),
       L: rd(`${G14}/the_tanyards/tiles/6bc8e1a2-c915-4496-878d-67d1d1fb168a/wang_0000.png`) }),
@@ -175,7 +175,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '6bc8e1a2-c915-4496-878d-67d1d1fb168a'],
   }),
   lime_kilns: Object.freeze({
-    set: 'kilns', id: 'lime_kilns_ground', map: KILNS, seed: 104,
+    set: 'kilns', id: 'lime_kilns_ground', map: KILNS, seed: 104, extra: true,
     legend: { '.': 'R', ':': 'R', '~': 'A', '#': 'S' },
     fills: () => ({ R: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_0000.png`), A: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_1111.png`),
       S: rd(`${G14}/lime_kilns/tiles/9d58075b-95d3-44c9-baa3-63042dc8bbd8/wang_0000.png`) }),
@@ -185,7 +185,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['c3c7bc5a-703f-4ff6-9d35-df11be57e78a', '9d58075b-95d3-44c9-baa3-63042dc8bbd8'],
   }),
   sallow_moss: Object.freeze({
-    set: 'moss', id: 'sallow_moss_ground', map: MOSS, seed: 118,
+    set: 'moss', id: 'sallow_moss_ground', map: MOSS, seed: 118, extra: true,
     legend: { '.': 'G', ':': 'G', '~': 'W', '#': 'P' },
     fills: () => ({ G: turnHue(rd(`${G14}/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e/wang_0000.png`), MOSS_TURN),
       P: rd(`${G14}/sallow_moss/tiles/6f30dec2-34df-4f9b-bc48-dc2354d57a0e/wang_1111.png`), W: rd(`${G14}/sallow_moss/tiles/39fb4c4c-b881-4462-9c35-07622ec3de03/wang_0000.png`) }),
@@ -195,7 +195,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['6f30dec2-34df-4f9b-bc48-dc2354d57a0e', '39fb4c4c-b881-4462-9c35-07622ec3de03'],
   }),
   cobalt_delvings: Object.freeze({
-    set: 'delving', id: 'cobalt_delvings_ground', map: DELVE, seed: 136,
+    set: 'delving', id: 'cobalt_delvings_ground', map: DELVE, seed: 136, extra: true,
     legend: { '.': 'G', ':': 'G', '~': 'O', '#': 'C' },
     fills: () => ({ G: rd(`${G14}/cobalt_delvings/tiles/d5798fb5-5c54-42f3-b722-4514a425f7b4/wang_0000.png`),
       O: rd(`${G14}/cobalt_delvings/tiles/d5798fb5-5c54-42f3-b722-4514a425f7b4/wang_1111.png`),
@@ -208,7 +208,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['d5798fb5-5c54-42f3-b722-4514a425f7b4', '56c7c824-65cc-4824-b878-900eb21e5c42', 'b86e671b-ef6e-4f91-aa75-ddb725b568cb'],
   }),
   gallowgate: Object.freeze({
-    set: 'gallows', id: 'gallowgate_ground', map: GALLOWS, seed: 157,
+    set: 'gallows', id: 'gallowgate_ground', map: GALLOWS, seed: 157, extra: true,
     legend: { '.': 'G', ':': 'R', '~': 'E', '#': 'W' },
     fills: () => ({ G: rd(`${G14}/gallowgate/tiles/14fdfd41-8eb7-41f4-8207-d060125ab87c/wang_0000.png`),
       R: rd(`${G14}/gallowgate/tiles/14fdfd41-8eb7-41f4-8207-d060125ab87c/wang_1111.png`),
@@ -221,7 +221,7 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['14fdfd41-8eb7-41f4-8207-d060125ab87c', '3308b7e3-f2d9-42f2-9d6a-926c790fc58d', '59f854b6-8b54-45ea-9de6-298bbb5d0a82'],
   }),
   charwood: Object.freeze({
-    set: 'char', id: 'charwood_ground', map: CHARWOOD, seed: 136,
+    set: 'char', id: 'charwood_ground', map: CHARWOOD, seed: 136, extra: true,
     legend: { '.': 'C', ':': 'A', '~': 'L', '#': 'T' },
     fills: () => ({ C: rd(`${G14}/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127/wang_0000.png`),
       A: rd(`${G14}/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127/wang_1111.png`),
@@ -278,10 +278,15 @@ export function paintZone(key) {
   const g = ZONE_GROUNDS[key];
   const rows = paintRows(g), fills = g.fills(), h = rows.length, w = rows[0].length;
   const vs = Object.fromEntries(Object.entries(fills).map(([ch, f]) => [ch, varietyTiles(f, { seed: g.seed + ch.charCodeAt(0), shift: true })]));
+  /* `extra`: a fill with no detail decals held four tiles, and the picker gave one of them a third of the walk (tests/ground-dressing.mjs DR-1,
+     at most 25%). Two more shifted tiles of the same fill join them, and a cell's own hash picks one of
+     the five shifted ones: the seams lay the plain tile beside every border, so the plain one is drawn there already */
+  const ex = g.extra ? Object.fromEntries(Object.entries(fills).map(([ch, f]) => [ch, varietyTiles(f, { seed: g.seed + 1000 + ch.charCodeAt(0), shift: true }).slice(1, 3)])) : null;
   const img = createImage(w * T, h * T);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const ch = rows[y][x], v = vs[ch];
-    blit(img, v[varietyIndex(0, x, y, g.seed + ch.charCodeAt(0)) % v.length], 0, 0, T, T, x * T, y * T);
+    const sd = g.seed + ch.charCodeAt(0), i = ex ? 1 + ((vhash(x, y, sd + 977) >>> 7) % (VARIETY.sub - 1)) : varietyIndex(0, x, y, sd);
+    blit(img, ex && i >= VARIETY.micro ? ex[ch][i - VARIETY.micro] : v[i % v.length], 0, 0, T, T, x * T, y * T);
   }
   const out = reseam(img, { rows, fills, mats: g.mats, pairs: g.pairs, seed: g.seed }).img;
   const dir = join(ROOT, ART_DIR, g.set);

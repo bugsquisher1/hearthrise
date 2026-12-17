@@ -1,0 +1,22 @@
+// src/data/text/pt-BR/jewel.js — src/data/text/jewel.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
+export const JEWEL = {
+  requires: 'Requer {skill} {need}, você tem {have}',
+  limit_hallmark: 'Limite diário: {limit} Selos, reinicia à meia-noite UTC',
+  limit_reforge: 'Limite diário: {limit} reforjas, reinicia à meia-noite UTC',
+  bars_short: 'Requer {bar} x{need}, você tem {have}',
+  gem_short: 'Requer {gem} · {where}Também na Casa da Balança',
+  gold_short: 'Faltam {gold}',
+  held: 'você tem {n}',
+  held_storage: 'você tem {n}, {storage} no Depósito',
+  day: 'Hoje: Selos {hallmarks}/{limit}, reforjas {reforges}/{limit}',
+  reforge_head: 'Reforjar',
+  reforge_how: 'Peça com Selo + barras e gema da próxima categoria: mantém as duas vantagens, sem sorteio, sem falha · Tire antes as peças equipadas',
+  reforge_name: '{from} → {to}',
+  reforge_kept: 'Vantagens mantidas: {perks}',
+  reforge_kept_worn: 'Vantagens mantidas: {perks} · Uso a partir do Nível {level}',
+  reforge_uses: 'Usa: a peça, {bar} x{bars} ({barHeld}), 1 {gem} ({gemHeld})',
+  reforge_go: 'Reforjar por {gold}',
+  reforge_ask: 'Reforjar {from}?\nCusto: {gold}, {bar} x{bars}, 1 {gem}\nResultado: {to}, permanente',
+  reforge_note: 'Vantagens mantidas: {perks}\nUsa a peça, as barras e a gema\nResultado: pode ser negociado',
+  hallmark_note: 'Usa a peça Fina e a gema\nResultado: pode ser negociado',
+};

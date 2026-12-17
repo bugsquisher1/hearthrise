@@ -1,4 +1,10 @@
-// src/data/text/pt-BR/door.js — THE SIGN-IN SCREENS IN BRAZILIAN PORTUGUESE (src/data/lang.js reads it at its first line).
-// `src`: English → Português, for every say() the sign-in half holds (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
-export const DOOR = { src: {
-} };
+// src/data/text/pt-BR/door.js — src/data/text/door.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
+export const DOOR = {
+  alerts: { one: ', {alerts} alerta', other: ', {alerts} alertas' },
+  color: '{regionlabel}, cor {i}',
+  world: 'Mundo',
+  town: 'Cidade',
+  home: 'Casa',
+  loading_world: 'Carregando o mundo…',
+  world_failed_to_load_reload_the_page: 'O mundo não carregou, recarregue a página',
+};

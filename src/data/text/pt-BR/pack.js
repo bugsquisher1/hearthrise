@@ -1,0 +1,144 @@
+// src/data/text/pt-BR/pack.js — THE GAME IN BRAZILIAN PORTUGUESE: every text-table row and every sentence the data holds. Only a page read
+// in Portuguese loads it (src/app/in-language.js). One file a surface, as in English, and data/ for the tables. PURE ESM DATA.
+import { AWAY } from './away.js';
+import { BAG } from './bag.js';
+import { BAR } from './bar.js';
+import { CATACOMB } from './catacomb.js';
+import { CHRONICLE } from './chronicle.js';
+import { CLAN } from './clan.js';
+import { COACH } from './coach.js';
+import { CONTROLS } from './controls.js';
+import { CRIERS } from './criers.js';
+import { DEATH } from './death.js';
+import { EVENTS } from './events.js';
+import { FACTIONS } from './factions.js';
+import { GLOW } from './glow.js';
+import { FARM } from './farm.js';
+import { FIGHT } from './fight.js';
+import { GLOSSARY } from './glossary.js';
+import { HEARTH } from './hearth.js';
+import { HEROES } from './heroes.js';
+import { HOUSE } from './house.js';
+import { HUD } from './hud.js';
+import { HUNTS } from './hunts.js';
+import { ITEM } from './item.js';
+import { JEWEL } from './jewel.js';
+import { LOG } from './log.js';
+import { MONSTER } from './monster.js';
+import { PARTY } from './party.js';
+import { PEOPLE } from './people.js';
+import { PREP } from './prep.js';
+import { REPORT } from './report.js';
+import { SHARE } from './share.js';
+import { SHOP } from './shop.js';
+import { SLOTS } from './slots.js';
+import { SUMMARY } from './summary.js';
+import { TALENTS } from './talents.js';
+import { TALLY } from './tally.js';
+import { TOWER } from './tower.js';
+import { TRAINING } from './training.js';
+import { WINDOWS } from './windows.js';
+import { WIKI } from './wiki.js';
+import { WORK } from './work.js';
+import { DOOR } from './door.js';
+import { BATTLE } from './battle.js';
+import { LINK } from './link.js';
+import { SOCIAL } from './social.js';
+import { SHELL } from './shell.js';
+import { HUNTING } from './hunting.js';
+import { MARKET } from './market.js';
+import { WIDGETS } from './widgets.js';
+import { PANES } from './panes.js';
+import { TOWN } from './town.js';
+import { SHEET } from './sheet.js';
+import { SATCHEL } from './satchel.js';
+import { WORLD } from './world.js';
+import { ALERTS as D_ALERTS } from './data/alerts.js';
+import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
+import { BOSS_CALLS as D_BOSS_CALLS } from './data/boss-calls.js';
+import { BOSS_HALLS as D_BOSS_HALLS } from './data/boss-halls.js';
+import { CATACOMB_ARMOR as D_CATACOMB_ARMOR } from './data/catacomb-armor.js';
+import { CATALOGUE_COHERENCE as D_CATALOGUE_COHERENCE } from './data/catalogue-coherence.js';
+import { COMPANIONS as D_COMPANIONS } from './data/companions.js';
+import { CONDITION_METRICS as D_CONDITION_METRICS } from './data/condition-metrics.js';
+import { DANGER as D_DANGER } from './data/danger.js';
+import { GEAR_TIERS as D_GEAR_TIERS } from './data/gear-tiers.js';
+import { GROUND_WORDS as D_GROUND_WORDS } from './data/ground-words.js';
+import { GROUNDS as D_GROUNDS } from './data/grounds.js';
+import { HALL_WORKS as D_HALL_WORKS } from './data/hall-works.js';
+import { HOW_TO_PLAY as D_HOW_TO_PLAY } from './data/how-to-play.js';
+import { HUNT_SESSIONS as D_HUNT_SESSIONS } from './data/hunt-sessions.js';
+import { HUNT_TUTORIAL as D_HUNT_TUTORIAL } from './data/hunt-tutorial.js';
+import { HUNTS as D_HUNTS } from './data/hunts.js';
+import { ITEM_DESCRIPTIONS as D_ITEM_DESCRIPTIONS } from './data/item-descriptions.js';
+import { MORE_WORDS as D_MORE_WORDS } from './data/more-words.js';
+import { OUTFITS as D_OUTFITS } from './data/outfits.js';
+import { RECRUITS as D_RECRUITS } from './data/recruits.js';
+import { REFUSAL_WORDS as D_REFUSAL_WORDS } from './data/refusal-words.js';
+import { SETTINGS as D_SETTINGS } from './data/settings.js';
+import { SHELL_WINDOWS as D_SHELL_WINDOWS } from './data/shell-windows.js';
+import { SIGNATURES as D_SIGNATURES } from './data/signatures.js';
+import { TALENTS as D_TALENTS } from './data/talents.js';
+import { THE_PATH as D_THE_PATH } from './data/the-path.js';
+import { TRADES as D_TRADES } from './data/trades.js';
+
+const SURFACES = {
+  away: AWAY,
+  bag: BAG,
+  bar: BAR,
+  catacomb: CATACOMB,
+  chronicle: CHRONICLE,
+  clan: CLAN,
+  coach: COACH,
+  controls: CONTROLS,
+  criers: CRIERS,
+  death: DEATH,
+  events: EVENTS,
+  factions: FACTIONS,
+  glow: GLOW,
+  farm: FARM,
+  fight: FIGHT,
+  glossary: GLOSSARY,
+  hearth: HEARTH,
+  heroes: HEROES,
+  house: HOUSE,
+  hud: HUD,
+  hunts: HUNTS,
+  item: ITEM,
+  jewel: JEWEL,
+  log: LOG,
+  monster: MONSTER,
+  party: PARTY,
+  people: PEOPLE,
+  prep: PREP,
+  report: REPORT,
+  share: SHARE,
+  shop: SHOP,
+  slots: SLOTS,
+  summary: SUMMARY,
+  talents: TALENTS,
+  tally: TALLY,
+  tower: TOWER,
+  training: TRAINING,
+  windows: WINDOWS,
+  wiki: WIKI,
+  work: WORK,
+  door: DOOR,
+  battle: BATTLE,
+  link: LINK,
+  social: SOCIAL,
+  shell: SHELL,
+  hunting: HUNTING,
+  market: MARKET,
+  widgets: WIDGETS,
+  panes: PANES,
+  town: TOWN,
+  sheet: SHEET,
+  satchel: SATCHEL,
+  world: WORLD,
+};
+/** @type {Record<string, string | { one: string, other: string }>} */
+const rows = {};
+for (const [surface, table] of Object.entries(SURFACES)) for (const [k, v] of Object.entries(table)) rows[surface + '.' + k] = v;
+
+export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HALL_WORKS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SETTINGS, D_SHELL_WINDOWS, D_SIGNATURES, D_TALENTS, D_THE_PATH, D_TRADES) };

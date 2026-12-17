@@ -5,7 +5,8 @@
 //   pageFiles(root)         every module the page can load; isTable(f): one of the data and core ones
 //   dataWords(root, files)  Map: English text -> the places that hold it ("src/data/items.js ITEMS.bronze_sword.n")
 //   sayTexts(root, files)   Map: English text given to a say() in the code -> its file ({ one, other } forms are two texts)
-//   tableFiles(root)        the modules whose words are put in place: what src/app/word-tables.js imports
+//   bareWords(root, files)   the words of the tables a module keeps to itself (loc()), asked for as the page asks: run it last, it fixes the tables
+//   tableFiles(words)       the modules whose words are put in place, from dataWords(): what src/app/word-tables.js imports
 //   tablesText(files)       that file's text (tests/lang-pack.mjs --write makes it and fails when it is stale)
 // mutant-anchors: none — a library; its proofs are tests/lang-pack.mjs --selftest
 // ════════════════════════════════════════════════════════════════════════
@@ -72,4 +73,24 @@ export function sayTexts(root, files) {
     for (const m of src.matchAll(SAY)) for (const s of m.slice(1)) if (s !== undefined && s !== '') { const en = unq(s); if (!out.has(en)) out.set(en, f); }
   }
   return out;
+}
+
+export async function bareWords(root, files) {
+  for (const f of files) await import(pathToFileURL(join(root, f)).href);
+  const L = await import(pathToFileURL(join(root, 'src/data/lang.js')).href);
+  const out = new Set();
+  L.listen((kind, s) => { if (kind === 'src' && s) out.add(s); return undefined; });
+  L.wordsInPlace([]);
+  L.listen(null);
+  return out;
+}
+
+export const tableFiles = (words) => Array.from(new Set(Array.from(words.values()).flat().map((p) => p.slice(0, p.indexOf(' '))))).sort();
+export const WORD_TABLES = 'src/app/word-tables.js';
+export function tablesText(files) {
+  const name = (f) => f.slice(4, -3).replace(/[^A-Za-z0-9]+/g, '_');
+  return '// src/app/word-tables.js — EVERY MODULE WHOSE TABLES HOLD A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).\n'
+    + '// Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.\n'
+    + files.map((f) => 'import * as ' + name(f) + ' from \'../' + f.slice(4) + '\';\n').join('')
+    + '\nexport const WORD_TABLES = [\n' + files.map((f) => '  ' + name(f) + ',\n').join('') + '];\n';
 }

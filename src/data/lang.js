@@ -14,7 +14,7 @@
 // tests/lang-pack.mjs fails on any sentence the pack lacks. PURE ESM.
 // ════════════════════════════════════════════════════════════════════════
 
-import { DOOR } from './text/pt-BR/door.js';
+import { SIGN_IN } from './text/pt-BR/sign-in.js';
 
 /** The languages a player can pick, each by its own name (never translated). */
 export const LANGUAGES = Object.freeze([Object.freeze({ value: 'en', label: 'English' }), Object.freeze({ value: 'pt-BR', label: 'Português (Brasil)' })]);
@@ -65,13 +65,8 @@ function find(s) {
   return src[k].replace(/#(\d?)/g, (_, at) => { const n = nums[at ? Number(at) - 1 : i++]; return n === undefined ? '' : numIn(n); });
 }
 
-let plural = null;
-/** The plural form of `row` for `n`, by the player's language. */
-export function formOf(row, n) {
-  if (!plural || plural.lang !== lang) plural = { lang, rules: new Intl.PluralRules(lang) };
-  const form = typeof n === 'number' ? plural.rules.select(n) : 'other';
-  return own(row, form) ? row[form] : row.other;
-}
+/** The plural form of `row` for `n`: one for 1, the other for the rest, 0 included ("0 abates", as Brazilians write it, where Intl says "0 abate"). */
+export const formOf = (row, n) => (n === 1 && own(row, 'one') ? row.one : row.other);
 
 /** A name or a search as it is compared: lower case, no accents, so "pocao" finds "Poção". */
 export const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -151,4 +146,4 @@ export function wordsInPlace(modules) {
 /* THE PAGE'S LANGUAGE (src/platform/language.js, before any module): the sign-in screen's words are in this file's graph, so they are here
    before the first sentence is asked for, at load included. Nowhere else (an Edge run, a tool, a test) is there one. */
 const page = /** @type {any} */ (globalThis).HearthriseLanguage;
-if (page && page.code !== 'en') setLang(page.code, DOOR);
+if (page && page.code !== 'en') setLang(page.code, SIGN_IN);

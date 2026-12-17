@@ -1,0 +1,21 @@
+// src/data/text/pt-BR/link.js — src/data/text/link.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
+export const LINK = {
+  hero: 'Herói',
+  tally: 'Contagem',
+  a_member: 'Um membro',
+  adventurer: 'Aventureiro',
+  a_hunt: 'uma caçada',
+  hunting_in: 'Caçando em {hunt}',
+  not_read_yet: 'Ainda não carregado',
+  in_town_idle: 'Na cidade, sem fazer nada',
+  in_town: 'Na cidade, {what}',
+  in: '{label} em {where}',
+  done_tamsin_pays_for_tasks_a_day_so: 'Concluída. A Tamsin paga {perDay} tarefas por dia, então esta será paga {left}.',
+  after_the_reset_in: 'depois do reinício, em {left}',
+  done_make_room_in_your_bag_for_what: 'Concluída. Abra espaço na bolsa para o que a Tamsin vai dar.',
+  done_tamsin_pays_when_you_are_back_in: 'Concluída. A Tamsin paga quando você voltar à cidade.',
+  done_visit_tamsin_to_be_paid: 'Concluída. Visite a Tamsin para receber.',
+  an_item: '{item}',
+  a_item: '{item}',
+  tomorrow: 'amanhã',
+};

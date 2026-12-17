@@ -21,8 +21,7 @@
 // THE LOOT. THE THIRD RUNE GROUND, SPLIT BY SLOT (NG-2.6): the Ash Gardens drop every armor slot in all three weights, the sword and the
 // hatchets (tests/hunt-core/drop-tables.mjs build-coverage). The Saltings and Krell's Hold keep their rows. MARL'S BILLHOOKS, the first named hatchets, Bane: Vermin, are the sword seat's
 // chase for the Tanyards' rats next on the road. SOWER'S APRON, a named rune-tier cloth body off the Ash Sower with the Pyre Field's healing
-// rule fixed on it (traits.js fixedOn), the healer's. Two new Traits home here (traits.js). STAGED until its art lands
-// (art/briefs/ground-ash_gardens.txt). The grid is the Ford's walk under the gardens' names until the art lane draws the beds.
+// rule fixed on it (traits.js fixedOn), the healer's. Two new Traits home here (traits.js). Art: art/briefs/ground-ash_gardens.txt.
 import { definePack, box } from '../shape.js';
 import map from './grid.js';
 
@@ -30,8 +29,8 @@ const A = 'ash_briar', S = 'seed_spitter', W = 'ash_sower', C = 'ash_carrier', M
 
 export default definePack({
   id: 'ash_gardens',
-  status: 'staged',
-  sql: null,
+  status: "open",
+  sql: "1276-pack-ash_gardens.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Briars, 4 Spitters, 6 Sowers, 4 Carriers, Sister Marl */
   hunt: {
     region: 'barrow_march',

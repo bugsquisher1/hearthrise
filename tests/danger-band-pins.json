@@ -583,12 +583,12 @@
    ]
   },
   "the_icehouse": {
-   "refStep": 170,
+   "refStep": 160,
    "floorStep": 125,
    "topStep": 255,
    "refHeld": 205,
    "coinPm": 10500,
-   "print": "d6398b24b201ab41",
+   "print": "5116e6ee52452d03",
    "verdict": "OPEN",
    "levels": {
     "entry": 45,

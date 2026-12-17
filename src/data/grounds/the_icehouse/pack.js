@@ -21,9 +21,8 @@
 //
 // THE LOOT. THE THIRD STEEL GROUND, SPLIT BY SLOT (NG-2.6): the Icehouse drops every armor slot in all three weights, the wand, the
 // spellbook and the hammer (tests/hunt-core/drop-tables.mjs build-coverage). The Ford and the Slake keep their rows as they are. COLDWELL'S DAYBOOK, the game's first named spellbook, Bane:
-// Undead, is the mage's chase for the Slake next on the road. CUTTER'S MITTS, named steel-tier leather gloves off the Ice Cutter with the
-// Slate Hand rule fixed on them (traits.js fixedOn), the ranger's. Two new Traits home here (traits.js). STAGED until its art lands
-// (art/briefs/ground-the_icehouse.txt). The grid is the Ford's walk under the Icehouse's names until the art lane draws the ponds.
+// Undead, is the mage's chase for the Slake next on the road. CUTTER'S MITTS, named steel-tier leather gloves off the Ice Cutter with
+// the caster-hunting rule fixed on them (traits.js fixedOn), the ranger's. Two new Traits home here (traits.js). Art: art/briefs/ground-the_icehouse.txt.
 import { definePack, box } from '../shape.js';
 import map from './grid.js';
 
@@ -31,8 +30,8 @@ const B = 'ice_block', C = 'ice_cutter', S = 'sleet_sprite', F = 'frozen_pikeman
 
 export default definePack({
   id: 'the_icehouse',
-  status: 'staged',
-  sql: null,
+  status: "open",
+  sql: "1275-pack-the_icehouse.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Ice Blocks, 6 Cutters, 4 Sprites, 3 Pikemen, Coldwell */
   hunt: {
     region: 'barrow_march',
@@ -70,6 +69,7 @@ export default definePack({
   monsters: {
     ice_block: {
       name: 'Ice Block', icon: '🧊', tier: 4, level: 45, cls: 'elemental', family: 'Elemental', speed: 2800,
+      elements: { frost: 50, ember: -15 },
       /* the common majority: a cut block of river ice walking on stubby legs, straw stuck to it. Slow and many. The boots */
       role: 'swarm',
       drops: [{ id: 'magic_essence', everyHours: 0.0635, ch: 0.3, band: 'common' }, { id: 'ice_shard', everyHours: 0.2, ch: 0.0952, band: 'uncommon' },
@@ -86,6 +86,7 @@ export default definePack({
       hp: 70, atk: 29, aim: 59, evasion: 20, def: 2, xp: 469, gp: [10, 31], formula: true },
     sleet_sprite: {
       name: 'Sleet Sprite', icon: '❄️', tier: 4, level: 49, cls: 'elemental', family: 'Elemental', speed: 3400,
+      elements: { frost: 50, ember: -15 },
       /* the glass: a hunched figure of packed grey snow with an icicle beard, throwing ice from behind the blocks. The wands and books */
       role: 'shooter',
       drops: [{ id: 'magic_essence', everyHours: 0.167, ch: 0.299, band: 'common' }, { id: 'sleet_ball', everyHours: 0.4, ch: 0.125, band: 'uncommon' },

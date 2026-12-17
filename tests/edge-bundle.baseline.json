@@ -1168,11 +1168,16 @@
         "bytes": 3867796,
         "on": "2026-12-17",
         "why": "hr-accrue: a failing hunt is restarted, then ended (1275, Security S-121 GO: edge-faults.js, hunt-settle.js, tick.js)"
-       },
-       {
+      },
+      {
         "bytes": 3892541,
         "on": "2026-12-17",
         "why": "v0.3.17: the Icehouse and the Ash Gardens open: two ground packs (ten monsters, fourteen items, two maps), four Traits and their danger and pay rows, all read by the settle"
+      },
+      {
+        "bytes": 3903769,
+        "on": "2026-12-17",
+        "why": "v0.3.17: the two grounds on v0.3.16's hunt-fault ladder (3,867,796 B merged in): the sum of both, nothing new read"
       }
     ]
   }

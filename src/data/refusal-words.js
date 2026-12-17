@@ -619,6 +619,11 @@ export const REFUSAL_WORDS = Object.freeze({
   hunting: 'Not during a hunt',
   hunt_leaving: 'Already heading back to town',
   no_hunt: 'No hunt running',
+  db_busy: 'Server busy, trying again',
+  gm_account: 'A Game Master account is removed by the team',
+  purge_started: 'Too late to keep this account',
+  account_gone: 'This account has already been deleted',
+  export_limit: 'Daily limit reached, try tomorrow',
   /* An upgrade put on in a hunt (1175-hunt-equip.sql); the bag names the weapon type first (gear-gate.js huntSwapWords) */
   training_open: 'Stop training to change gear',
   hunt_weapon_type: 'Same weapon type only while hunting',

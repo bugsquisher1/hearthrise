@@ -16,3 +16,13 @@
 
 /** The shortest password the auth server takes (its password_min_length). */
 export const PASSWORD_MIN_LENGTH = 10;
+
+/** How long a player has to change their mind after asking to delete their account: public.hr_account_grace()
+    (1276-account-privacy.sql), which decides. tests/account-privacy.mjs fails if the two ever differ. */
+export const ACCOUNT_GRACE_DAYS = 7;
+
+/** The word a player types to confirm a deletion. hr_account_delete_request refuses anything else (bad_confirm). */
+export const ACCOUNT_DELETE_WORD = 'DELETE';
+
+/** Data downloads a player can make in a day (hr_account_export answers export_limit past it). */
+export const ACCOUNT_EXPORTS_PER_DAY = 3;

@@ -523,6 +523,8 @@
     "node tools/mutant-gate.mjs node tests/chat-stream-safe.mjs --mutate": "db-replay-4",
     "node tests/hero-creation.mjs": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/hero-creation.mjs --mutate": "db-replay-4",
+    "node tests/account-privacy.mjs": "db-replay-4",
+    "node tools/mutant-gate.mjs node tests/account-privacy.mjs --mutate": "db-replay-4",
     "node tests/level-curve.mjs --shard=3/3 --keep-world": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=3/3 --reuse-world": "db-replay-4",
     "node tests/boss-hall.mjs": "client-guards-4",

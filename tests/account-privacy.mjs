@@ -28,8 +28,11 @@
 //              for it. A request while its hero hunts is refused (hunt_open) and moves nothing. After its own Leave the request goes
 //              through: its hero walks home as the Leave set it, its seat and lead WAIT (a sweep leaves them too) until that hunt has
 //              closed, and the next sweep takes the seat: the party stays with the other two (one of them leads), each is told, the
-//              listing comes home; another account's export never names it. At the purge: the other two still hunt in the same
+//              listing comes home; another account's export never names it. Its play cap claim and network record stay until the
+//              sweep after its last hunt closes. At the purge: the other two still hunt in the same
 //              party, the held listing goes back to its seller, the journals keep their amounts under the stand-in, and no row names it.
+//   AP-SEAT    a leading partner's Start, with a leaving seat and a banned one still seated in town: it goes without them, both read
+//              away and nothing says why; the sweep takes the leaving seat and the next Start names only the banned one.
 //   AP-STARVE  the job's queue always moves, run by the two cron jobs' own commands: six due accounts that always fail, ahead of a
 //              good one with a ledger longer than one step, take a turn each and the good one is purged on the seventh run; a run
 //              that is rolled back whole (the statement timeout) still leaves the next run on the next account; the sweep of leaving
@@ -235,6 +238,10 @@ const ARMS = {
       const left = await as(db, V, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
       if (!left || left.ok !== true) throw new Error('HARNESS: the Leave answered ' + JSON.stringify(left));
       const leaveAt = await one(db, 'select leave_at from public.hunt_sessions where user_id = $1 and instance_id = $2 and ended_at is null', [V, inst]);
+      /* the play cap's claim and network record, as a playing account holds them: they stay while its last window settles */
+      await db.query(`insert into public.session_claims (user_id, device_id) values ($1, 'ap-device') on conflict (user_id) do nothing`, [V]);
+      await db.query(`insert into public.hero_play_net (user_id, slot, net) values ($1, 0, sha256('ap-net'::bytea)) on conflict (user_id, slot) do nothing`, [V]);
+      const playRows = async () => Number(await one(db, `select (select count(*) from public.session_claims where user_id = $1) + (select count(*) from public.hero_play_net where user_id = $1)`, [V]));
       const req = await as(db, V, `select public.hr_account_delete_request('DELETE', $1::uuid)`, [idem()], true);
       if (!req || req.ok !== true) { bad.push('AP-WORLD the request after its Leave answered ' + JSON.stringify(req)); return; }
       const vs = await q(db, 'select leave_at, ended_at from public.hunt_sessions where user_id = $1 and instance_id = $2', [V, inst]);
@@ -249,6 +256,7 @@ const ARMS = {
       const sweep = async () => { await one(db, 'select public.hr_account_purge_arm()'); return one(db, 'select public.hr_account_sweep_run()'); };
       await sweep();
       if (await one(db, 'select count(*)::int from public.hunt_party_members where party_id = $1 and user_id = $2', [party, V]) !== 1) bad.push('AP-WORLD a sweep took the seat of a hero still walking home');
+      if (await playRows() !== 2) bad.push('AP-WORLD the play cap\'s claim or network record went while the leaver\'s last window still settles');
       const vsid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and instance_id = $2 and ended_at is null', [V, inst]);
       await one(db, `select public.hr_hunt_forfeit_seat($1::uuid, $2::uuid, 'account-privacy test', '{}'::jsonb, 0)`, [inst, vsid]);
       if (await one(db, 'select end_reason from public.hunt_sessions where id = $1', [vsid]) !== 'left') throw new Error('HARNESS: the leaver\'s hunt did not close left');
@@ -258,6 +266,7 @@ const ARMS = {
       if (seats.some((s) => s.user_id === V) || seats.length !== 2 || p.closed_at || ![W, X].includes(p.leader_user)) {
         bad.push('AP-WORLD the party did not go on with the other two, one of them leading: ' + JSON.stringify({ seats, p }));
       }
+      if (await playRows() !== 0) bad.push('AP-WORLD the sweep after the leaver\'s last hunt closed left its play cap claim or network record');
       const told = await q(db, `select user_id from public.party_notices where kind = 'left' and actor_user = $1`, [V]);
       if (![W, X].every((u) => told.some((t) => t.user_id === u))) bad.push('AP-WORLD the other two were not told the leaver left');
       if (await one(db, 'select count(*)::int from public.market_listings where user_id = $1', [V]) !== 0 || await bank(V) !== vBank0 + 5) {
@@ -303,6 +312,75 @@ const ARMS = {
       for (const u of [W, X]) {
         if (await one(db, 'select count(*)::int from public.player_state where user_id = $1', [u]) !== 1) bad.push('AP-WORLD a bystander lost a hero');
       }
+    });
+    return bad;
+  },
+
+  /* F1 (Security 2026-12-17): a seat that waited for its hunt to close is still seated until the next sweep, and a partner's Start
+     enters every seat in town. Played: W leads V and X out; V leaves and asks to be deleted, X leaves and is banned; with every hunt
+     closed and both seats still there, W's Start goes with W alone, V and X left in town as away, in words that never say why. Then
+     the sweep takes V's seat and W's next Start names only X: the partner is never blocked. */
+  async 'AP-SEAT'(db) {
+    const bad = [];
+    await inTx(db, async () => {
+      await db.query('update public.hr_hunt_config set enabled = true where id');
+      for (const [u, name] of [[W, 'Wendel'], [V, 'Vessa'], [X, 'Xara']]) {
+        await db.query('insert into auth.users (id, email) values ($1, $2)', [u, name.toLowerCase() + '@invalid.test']);
+        await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'account-privacy test') on conflict (user_id) do nothing`, [u]);
+        await db.query('insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = excluded.display_name', [u, name]);
+        await claims(db, u);
+        const c = await one(db, 'select public.hr_create_character(0)');
+        if (!c || c.ok !== true) throw new Error('HARNESS: hero refused: ' + JSON.stringify(c));
+      }
+      await claims(db, '');
+      await db.query(`update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where user_id = any ($1::uuid[])`, [[V, W, X]]);
+      await db.query('delete from public.player_inventory where user_id = any ($1::uuid[])', [[V, W, X]]);
+      for (const u of [V, W, X]) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 40)', [u, FOOD]);
+      for (const u of [V, X]) {
+        const r = await as(db, W, 'select public.hr_hunt_party_invite_player(0, $1::uuid, 0, $2::uuid)', [u, idem()]);
+        if (!r || r.ok !== true) throw new Error('HARNESS: the invite answered ' + JSON.stringify(r));
+        const inv = await one(db, 'select id from public.hunt_party_invites where to_user = $1 order by created_at desc limit 1', [u]);
+        const ac = await as(db, u, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [inv, idem()]);
+        if (!ac || ac.ok !== true) throw new Error('HARNESS: the accept answered ' + JSON.stringify(ac));
+      }
+      const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [W]);
+      const start = () => as(db, W, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [CELLAR, idem()]);
+      const open = async () => (await q(db, 'select user_id from public.hunt_sessions where ended_at is null and user_id = any ($1::uuid[]) order by user_id', [[V, W, X]])).map((r) => r.user_id);
+      const leave = async (u) => { const r = await as(db, u, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]); if (!r || r.ok !== true) throw new Error('HARNESS: the Leave answered ' + JSON.stringify(r)); };
+      const close = async (u) => {
+        const h = (await q(db, 'select id, instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [u]))[0];
+        if (h) await one(db, `select public.hr_hunt_forfeit_seat($1::uuid, $2::uuid, 'account-privacy test', '{}'::jsonb, 0)`, [h.instance_id, h.id]);
+      };
+      const st = await start();
+      if (!st || st.ok !== true || (await open()).length !== 3) throw new Error('HARNESS: the first Start answered ' + JSON.stringify(st).slice(0, 300));
+      await leave(V);
+      const req = await as(db, V, `select public.hr_account_delete_request('DELETE', $1::uuid)`, [idem()], true);
+      if (!req || req.ok !== true) throw new Error('HARNESS: the request answered ' + JSON.stringify(req));
+      await close(V);
+      await leave(X); await close(X);
+      await db.query('insert into public.hr_bans (user_id) values ($1)', [X]);
+      await leave(W); await close(W);
+      const seated = async () => (await q(db, 'select user_id from public.hunt_party_members where party_id = $1 order by seat', [party])).map((r) => r.user_id);
+      if ((await seated()).length !== 3 || (await open()).length) throw new Error('HARNESS: not the gap (three seats in town): ' + JSON.stringify({ seats: await seated(), open: await open() }));
+
+      /* THE GAP: W's Start, with V's seat still there and X's too */
+      const again = await start();
+      const now = await open();
+      if (now.includes(V) || now.includes(X)) bad.push(`AP-SEAT a partner's Start marched a leaving or banned account's seat into a new hunt: ${JSON.stringify(now)}`);
+      if (!again || again.ok !== true || !now.includes(W)) bad.push('AP-SEAT the partner\'s Start was refused for seats it may leave in town: ' + JSON.stringify(again).slice(0, 300));
+      const left = (again && again.left) || [];
+      if (left.length !== 2 || left.some((l) => l.error !== 'away')) bad.push('AP-SEAT the seats left in town do not read away: ' + JSON.stringify(left));
+      if (/leaving|banned|delet|hr_account/i.test(JSON.stringify(again))) bad.push('AP-SEAT the partner\'s answer says why a seat stayed: ' + JSON.stringify(again).slice(0, 300));
+      const view = await as(db, W, 'select public.hr_hunt_party_view($1::uuid, 0)', [W]);
+      if (/banned|delet|hr_account/i.test(JSON.stringify(view))) bad.push('AP-SEAT the partner\'s party view says why a seat is away: ' + JSON.stringify(view).slice(0, 300));
+
+      /* NEVER FOR GOOD: the sweep takes V's seat; W's next Start goes, naming only X (whom the leader may remove) */
+      await leave(W); await close(W);
+      await one(db, 'select public.hr_account_purge_arm()');
+      await one(db, 'select public.hr_account_sweep_run()');
+      if ((await seated()).includes(V)) bad.push('AP-SEAT the sweep after its hunt closed did not take the leaving seat');
+      const third = await start();
+      if (!third || third.ok !== true || !(await open()).includes(W) || (third.left || []).length !== 1) bad.push('AP-SEAT the partner\'s next Start answered ' + JSON.stringify(third).slice(0, 300));
     });
     return bad;
   },
@@ -845,6 +923,14 @@ const MUTANTS = [
     undo: "insert into public.hr_account_data_map (tbl, col, purge, export, why) values ('chat_messages', 'from_id', 'delete', 'own', 'restored by --mutate')" },
   { name: 'walking_seat_dropped', arm: 'AP-WORLD', want: /seat did not wait for its hunt to close/, fn: 'public.hr_account_quiet(uuid,boolean)',
     find: '      if not p_final then v_waits := v_waits + 1; continue; end if;\n', replace: '' },
+  { name: 'play_rows_dropped_early', arm: 'AP-WORLD', want: /went while the leaver's last window still settles/, fn: 'public.hr_account_quiet(uuid,boolean)',
+    find: '  if not exists (select 1 from public.hunt_sessions h where h.user_id = p_user and h.ended_at is null) then\n    delete from public.session_claims',
+    replace: '  if true then\n    delete from public.session_claims' },
+  { name: 'seat_not_admitted_marched', arm: 'AP-SEAT', want: /marched a leaving or banned account's seat/,
+    fn: 'public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)',
+    find: "  if not public.hr_seat_admitted(p_user) then\n    return jsonb_build_object('ok', false, 'error', 'away'); end if;\n", replace: '' },
+  { name: 'seat_admitted_ban_blind', arm: 'AP-SEAT', want: /marched a leaving or banned account's seat/, fn: 'public.hr_seat_admitted(uuid)',
+    find: '  select public.hr_admitted(p_user)', replace: '  select not exists (select 1 from public.hr_account_deletions d where d.user_id = p_user)' },
   /* last: AP-PLAYED pins the database's clock and dice */
   { name: 'request_mid_hunt', arm: 'AP-PLAYED', want: /the request answered \{"ok":true/, fn: 'public.hr_account_delete_request(text,uuid)',
     find: '    if v_s.id is not null and v_s.leave_at is null then v_out := v_out || v_h.slot; end if;\n', replace: '' },

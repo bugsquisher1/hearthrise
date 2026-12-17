@@ -22,7 +22,7 @@
 //           schema hr_ops, T-5 Q-1) and, since 2026-10-08, 2026-10-08-world-tick-party-fences.sql for the stall
 //           status. Re-applying the SUPERSEDED observability file would put the
 //           public bridge back and test that instead of the chain end. Since
-//           1276-tick-alarms-see-hunts.sql the summary and the harvest are that
+//           1286-tick-alarms-see-hunts.sql the summary and the harvest are that
 //           file's, so the re-apply runs it after 2026-09-28's, as the chain does.
 //   G1      a planted HEALTHY two hours reads ok
 //   G2      a planted STALL — rostered fires every 10 s, zero shadow rows —
@@ -35,7 +35,7 @@
 //           and a second note does not count the same response twice
 //   G6      a hunts body's counts and refusals reach detail.edge (hunts_settled,
 //           hunts_refused, the top reason from hunts.refusals, an id scrubbed),
-//           and a fire's 40 answers are read whole, not cut at 32 (1276,
+//           and a fire's 40 answers are read whole, not cut at 32 (1286,
 //           engine audit 2026-12-17 finding 3)
 //
 // Histories are planted at instants no real row occupies (years 2001–2004), so
@@ -71,8 +71,8 @@ const MIG = '2026-09-28-tick-harvest-off-rpc-surface.sql';
 // channels judged too, Security F2), and again by 2026-10-08-world-tick-party-fences.sql
 // (an ONLINE character is not an armed sentinel, Security F2b), which is its chain-end file now.
 const OBS = '2026-10-08-world-tick-party-fences.sql';
-// The summary and the harvest were restated by 1276-tick-alarms-see-hunts.sql (the hunts' answers, a fire read whole).
-const HUNTS = '1276-tick-alarms-see-hunts.sql';
+// The summary and the harvest were restated by 1286-tick-alarms-see-hunts.sql (the hunts' answers, a fire read whole).
+const HUNTS = '1286-tick-alarms-see-hunts.sql';
 const read = async (f) => (await readFile(join(ROOT, 'supabase', 'migrations', f), 'utf8')).replace(/\r\n/g, '\n');
 const MIG_SQL = await read(MIG);
 const OBS_SQL = await read(OBS);

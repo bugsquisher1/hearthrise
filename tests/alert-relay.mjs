@@ -6,7 +6,7 @@
 //   node tests/alert-relay.mjs            the guard (the replayed chain, stub Vault, pg_net and pg_cron)
 //   node tests/alert-relay.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1276-tick-alarms-see-hunts.sql
+// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1286-tick-alarms-see-hunts.sql
 //
 // PGlite has neither Vault, pg_net nor pg_cron's run history, so the replay exercises the relay dry. Here the three are
 // stubbed with production's shape (read 2026-11-03): net.http_post records what would leave, Discord's answer is a row a
@@ -25,7 +25,7 @@
 //   WT-TICK      the tick silent, past its sustain, files one critical; the fire returning clears it and acks.
 //   WT-BROKEN    fires with no good outcome for 3 minutes file, after the sustain.
 //   WT-UNANSWER  posts with no tick answer file; the same posts answered do not.
-//   WT-REFUSE    refused with nothing settled files only after 30 minutes; the hunts' answers count too (1276): a hunts-only
+//   WT-REFUSE    refused with nothing settled files only after 30 minutes; the hunts' answers count too (1286): a hunts-only
 //                refusal files, a town refusal while hunts settle does not.
 //   WT-STALL     a hunt past 240 s, sustained, files; an unwatched 100 s sawtooth never does.
 //   WT-FREEZE    2+ watched hunts past flush + poll + slack (121 s at 90 s) and 30 %+ of the watched files; a viewed hunt
@@ -57,9 +57,9 @@ const MIG = '2027-02-22-alert-relay.sql';
 const HOOK = 'https://discord.com/api/webhooks/1234567890/SECRETTOKEN_abc-123';
 const PING = 'https://hc-ping.com/01234567-89ab-cdef-0123-456789abcdef';
 const fileText = () => readFileSync(join(ROOT, 'supabase', 'migrations', MIG), 'utf8').replace(/\r\n/g, '\n');
-/* hr_ops.alert_watch is RESTATED by 1276-tick-alarms-see-hunts.sql (the hunts' answers, the freeze line from one source):
+/* hr_ops.alert_watch is RESTATED by 1286-tick-alarms-see-hunts.sql (the hunts' answers, the freeze line from one source):
    its live body is that file's, so the watch's mutants edit that text and a re-apply of MIG is followed by this one. */
-const WATCH_MIG = '1276-tick-alarms-see-hunts.sql';
+const WATCH_MIG = '1286-tick-alarms-see-hunts.sql';
 const watchText = () => readFileSync(join(ROOT, 'supabase', 'migrations', WATCH_MIG), 'utf8').replace(/\r\n/g, '\n');
 
 const STUBS = `

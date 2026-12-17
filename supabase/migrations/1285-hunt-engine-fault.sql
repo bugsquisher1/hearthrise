@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1275-hunt-engine-fault.sql — A HUNT WHOSE ENGINE FAILS IS RESTARTED, THEN ENDED FROM ITS LAST SAVE, NEVER
+-- supabase/migrations/1285-hunt-engine-fault.sql — A HUNT WHOSE ENGINE FAILS IS RESTARTED, THEN ENDED FROM ITS LAST SAVE, NEVER
 --   FROZEN (lane/hunt-recovery, systems-engineer, 2026-12-17; engine audit 2026-12-17 findings 1 and 2).
 --
--- STATUS: supabase/migration-notes/1275-hunt-engine-fault.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1285-hunt-engine-fault.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (1274 the last).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- EDGE: hr-accrue redeploys with this file (hunt-settle.js faultOf / reportFault, tick.js `faulted`). Either order is safe: an
@@ -101,14 +101,14 @@ begin
      or to_regprocedure('public.hr_hunt_forfeit_seat(uuid,uuid,text,jsonb,integer)') is null
      or to_regprocedure('public.hr_record_rejection(uuid,integer,text,text,jsonb,bigint)') is null
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hunt_sessions' and column_name = 'change_at') then
-    raise exception '1275 PRECONDITION: hr_hunt_forfeit, hr_hunt_forfeit_seat, hr_record_rejection and hunt_sessions.change_at first';
+    raise exception '1285 PRECONDITION: hr_hunt_forfeit, hr_hunt_forfeit_seat, hr_record_rejection and hunt_sessions.change_at first';
   end if;
   -- THE DETECTOR'S PIN: §3 restates it as link 28 of its derivation, from 1271-market-pieces.sql's body (link 27), or this file's own
   -- (a second apply: its HUNT-ENGINE-FAULT marker). Anything else means another file moved it: re-derive and re-pin.
   if md5((select replace(prosrc, chr(13), '') from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure))
        is distinct from 'e499ef88506afc685f3933d072f2aa1a'
-     and position('HUNT-ENGINE-FAULT (1275-hunt-engine-fault.sql)' in (select prosrc from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure)) = 0 then
-    raise exception '1275 PIN: hr_assert_grant_hygiene is neither 1271-market-pieces.sql''s image (e499ef88) nor this file''s: another file moved it; re-derive and re-pin';
+     and position('HUNT-ENGINE-FAULT (1285-hunt-engine-fault.sql)' in (select prosrc from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure)) = 0 then
+    raise exception '1285 PIN: hr_assert_grant_hygiene is neither 1271-market-pieces.sql''s image (e499ef88) nor this file''s: another file moved it; re-derive and re-pin';
   end if;
 end $mig$;
 
@@ -136,7 +136,7 @@ begin
   end loop;
 end $mig$;
 comment on table public.hunt_instance_faults is
-  '1275-hunt-engine-fault.sql: a hunt instance whose engine run or commit failed with no commit since (anchored on settled_to and '
+  '1285-hunt-engine-fault.sql: a hunt instance whose engine run or commit failed with no commit since (anchored on settled_to and '
   'world_swing). Written only by hr_hunt_engine_fault: 20 reports 25 s apart over 15 min restart the world, the same again ends '
   'the hunt from its last commit. Held, never counted, while many instances fail at once.';
 
@@ -310,7 +310,7 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
-    -- ── ADDED 2026-12-17 — HUNT-ENGINE-FAULT (1275-hunt-engine-fault.sql) ──
+    -- ── ADDED 2026-12-17 — HUNT-ENGINE-FAULT (1285-hunt-engine-fault.sql) ──
     -- At the HEAD, an INSERTION: it removes nothing, so link 28's declared
     -- removals are EMPTY. The claim:
     --
@@ -1259,22 +1259,22 @@ begin
      or (exists (select 1 from pg_roles where rolname = 'hr_engine') and not has_function_privilege('hr_engine', 'public.hr_hunt_engine_fault(uuid,bigint,bigint,text,text)', 'execute'))
      or exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
                  where p.oid = 'public.hr_hunt_engine_fault(uuid,bigint,bigint,text,text)'::regprocedure and a.grantee = 0 and a.privilege_type = 'EXECUTE') then
-    raise exception '1275 §4(a): hr_hunt_engine_fault is reachable by a client, or not by the engine'; end if;
+    raise exception '1285 §4(a): hr_hunt_engine_fault is reachable by a client, or not by the engine'; end if;
   if not (select relrowsecurity from pg_class where oid = 'public.hunt_instance_faults'::regclass)
      or exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'hunt_instance_faults')
      or has_table_privilege('authenticated', 'public.hunt_instance_faults', 'select')
      or has_table_privilege('anon', 'public.hunt_instance_faults', 'select')
      or (exists (select 1 from pg_roles where rolname = 'hr_engine') and has_table_privilege('hr_engine', 'public.hunt_instance_faults', 'select')) then
-    raise exception '1275 §4(a): hunt_instance_faults has RLS off, a policy, or a role that reads it'; end if;
+    raise exception '1285 §4(a): hunt_instance_faults has RLS off, a policy, or a role that reads it'; end if;
   perform public.hr_assert_grant_hygiene(true);
 
   begin
     foreach v_u in array array[c_a, c_b, c_c, c_d] loop
       insert into auth.users (id) values (v_u) on conflict (id) do nothing;
-      insert into public.hr_access_allowlist (user_id, note) values (v_u, '1275 §4 probe') on conflict (user_id) do nothing;
+      insert into public.hr_access_allowlist (user_id, note) values (v_u, '1285 §4 probe') on conflict (user_id) do nothing;
       perform set_config('request.jwt.claim.sub', v_u::text, true);
       v := public.hr_create_character(0);
-      if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception '1275 §4-harness: hr_create_character refused: %', v; end if;
+      if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception '1285 §4-harness: hr_create_character refused: %', v; end if;
       update public.player_state set active_kind = 'idle', active_id = null where user_id = v_u;
       delete from public.hunt_sessions where user_id = v_u and ended_at is null;
     end loop;
@@ -1282,7 +1282,7 @@ begin
     v_to := date_trunc('second', now() - interval '20 minutes');
     -- A and B hunt one instance with a stored world; C and D each their own.
     insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at, world, world_swing)
-      values (v_i, 'mill_cellar', 'party', v_to, v_to, '{"probe":1275}', 500),
+      values (v_i, 'mill_cellar', 'party', v_to, v_to, '{"probe":1285}', 500),
              (v_ic, 'mill_cellar', 'solo', v_to, v_to, null, 0),
              (v_id, 'mill_cellar', 'solo', v_to, v_to, null, 0);
     insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id)
@@ -1295,24 +1295,24 @@ begin
     -- (b) stale, first, too soon
     v := public.hr_hunt_engine_fault(v_i, v_ms - 1000, 500, 'throw', 'tick');
     if v->>'why' is distinct from 'moved' or exists (select 1 from public.hunt_instance_faults where instance_id = v_i and n > 0) then
-      raise exception '1275 §4(b): a stale report answered %', v; end if;
+      raise exception '1285 §4(b): a stale report answered %', v; end if;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'tick');
-    if (v->>'counted')::boolean is not true or (v->>'n')::int <> 1 then raise exception '1275 §4(b): the first report answered %', v; end if;
+    if (v->>'counted')::boolean is not true or (v->>'n')::int <> 1 then raise exception '1285 §4(b): the first report answered %', v; end if;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'settle');
     if (v->>'counted')::boolean is not false or v->>'why' is distinct from 'too_soon' or (v->>'n')::int <> 1 then
-      raise exception '1275 §4(b): a second report inside the gap answered %', v; end if;
+      raise exception '1285 §4(b): a second report inside the gap answered %', v; end if;
     -- a commit (settled_to moves) starts the streak over
     update public.hunt_instances set settled_to = settled_to + interval '2 seconds' where id = v_i;
     update public.hunt_sessions set settled_to = settled_to + interval '2 seconds' where instance_id = v_i;
     v_to := v_to + interval '2 seconds'; v_ms := v_ms + 2000;
     update public.hunt_instance_faults set counted_at = now() - interval '1 minute' where instance_id = v_i;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'tick');
-    if (v->>'n')::int <> 1 or (v->>'stage')::int <> 0 then raise exception '1275 §4(b): a report after a commit answered % (want a new streak)', v; end if;
+    if (v->>'n')::int <> 1 or (v->>'stage')::int <> 0 then raise exception '1285 §4(b): a report after a commit answered % (want a new streak)', v; end if;
     -- 20 inside 15 min: nothing
     update public.hunt_instance_faults set n = 19, first_at = now() - interval '10 minutes', counted_at = now() - interval '1 minute' where instance_id = v_i;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'tick');
     if (v->>'n')::int <> 20 or v ? 'action' or (select world from public.hunt_instances where id = v_i) is null then
-      raise exception '1275 §4(b): 20 reports inside 15 min answered %', v; end if;
+      raise exception '1285 §4(b): 20 reports inside 15 min answered %', v; end if;
     -- 20 over 15 min: the world restarts, nobody ends
     update public.hunt_instance_faults set n = 19, first_at = now() - interval '16 minutes', counted_at = now() - interval '1 minute' where instance_id = v_i;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'tick');
@@ -1320,14 +1320,14 @@ begin
        or (select settled_to from public.hunt_instances where id = v_i) <> v_to or (select world_swing from public.hunt_instances where id = v_i) <> 500
        or (select count(*) from public.hunt_sessions where instance_id = v_i and ended_at is null) <> 2
        or (select row(stage, n) from public.hunt_instance_faults where instance_id = v_i) is distinct from row(1::smallint, 0) then
-      raise exception '1275 §4(b): the first blow answered % (want the world restarted, both seats open, stage 1)', v; end if;
+      raise exception '1285 §4(b): the first blow answered % (want the world restarted, both seats open, stage 1)', v; end if;
     -- a Leave pending once the fuse has blown lands at the next report
     update public.hunt_sessions set leave_at = now() + interval '30 seconds' where id = v_sb;
     update public.hunt_instance_faults set counted_at = now() - interval '1 minute' where instance_id = v_i;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'settle');
     if (v->>'left')::int <> 1 or (select row(end_reason, forfeit) from public.hunt_sessions where id = v_sb) is distinct from row('left'::text, true)
        or (select ended_at from public.hunt_sessions where id = v_sa) is not null then
-      raise exception '1275 §4(b): a Leave after the blow answered % (B %)', v, (select row(end_reason, forfeit) from public.hunt_sessions where id = v_sb); end if;
+      raise exception '1285 §4(b): a Leave after the blow answered % (B %)', v, (select row(end_reason, forfeit) from public.hunt_sessions where id = v_sb); end if;
 
     -- (c) the hold: C and D failing too (3 of 3 open instances)
     insert into public.hunt_instance_faults (instance_id, n, stage, first_at, counted_at, seen_at, anchor_to, anchor_swing, code)
@@ -1338,7 +1338,7 @@ begin
     if (v->>'held')::boolean is not true or (v->>'counted')::boolean is not false or v ? 'action'
        or (select n from public.hunt_instance_faults where instance_id = v_i) <> 19
        or (select ended_at from public.hunt_sessions where id = v_sa) is not null then
-      raise exception '1275 §4(c): a report with 3 of 3 instances failing answered %', v; end if;
+      raise exception '1285 §4(c): a report with 3 of 3 instances failing answered %', v; end if;
 
     -- (d) the hold lifts (the others last failed 10 min ago): the second blow ends the hunt from its last commit
     update public.hunt_instance_faults set seen_at = now() - interval '10 minutes' where instance_id in (v_ic, v_id);
@@ -1348,14 +1348,14 @@ begin
        or (select settled_to from public.hunt_sessions where id = v_sa) <> v_to
        or exists (select 1 from public.hunt_instance_faults where instance_id = v_i)
        or (select count(*) from public.player_ledger where session_id in (v_sa, v_sb) and intent = 'window_forfeit' and meta->>'code' = 'engine_fault') <> 2 then
-      raise exception '1275 §4(d): the second blow answered % (A %)', v, (select row(end_reason, forfeit, settled_to) from public.hunt_sessions where id = v_sa); end if;
+      raise exception '1285 §4(d): the second blow answered % (A %)', v, (select row(end_reason, forfeit, settled_to) from public.hunt_sessions where id = v_sa); end if;
 
-    raise exception '1275 §4: ok' using errcode = 'P0001';
+    raise exception '1285 §4: ok' using errcode = 'P0001';
   exception when sqlstate 'P0001' then
-    if sqlerrm <> '1275 §4: ok' then raise; end if;
+    if sqlerrm <> '1285 §4: ok' then raise; end if;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from public.player_state where user_id in (c_a, c_b, c_c, c_d)) or exists (select 1 from public.hunt_instance_faults where instance_id = v_i) then
-    raise exception '1275 §4: a probe row leaked'; end if;
-  raise notice '1275 hunt-engine-fault: a failing hunt restarts its world, then ends from its last commit; held when many fail; all green';
+    raise exception '1285 §4: a probe row leaked'; end if;
+  raise notice '1285 hunt-engine-fault: a failing hunt restarts its world, then ends from its last commit; held when many fail; all green';
 end $$;

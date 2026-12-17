@@ -2636,7 +2636,7 @@
   "hunt_instance_faults": {
    "class": "operational",
    "replay": 0,
-   "note": "1275-hunt-engine-fault.sql, ships EMPTY. One row an open hunt instance whose engine run or commit failed with no commit since: the fault streak (count, first and last count, stage, the committed point it is anchored on). Written ONLY by hr_hunt_engine_fault (hr_engine); RLS on, every privilege revoked. It holds no value. Empty after a restore: a failing hunt starts its streak over (at most 15 more minutes before its world restarts)."
+   "note": "1285-hunt-engine-fault.sql, ships EMPTY. One row an open hunt instance whose engine run or commit failed with no commit since: the fault streak (count, first and last count, stage, the committed point it is anchored on). Written ONLY by hr_hunt_engine_fault (hr_engine); RLS on, every privilege revoked. It holds no value. Empty after a restore: a failing hunt starts its streak over (at most 15 more minutes before its world restarts)."
   },
   "hunt_instances": {
    "class": "restore_only",

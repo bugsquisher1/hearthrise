@@ -1158,6 +1158,11 @@
         "bytes": 3892541,
         "on": "2026-12-17",
         "why": "v0.3.16: the Icehouse and the Ash Gardens open: two ground packs (ten monsters, fourteen items, two maps), four Traits and their danger and pay rows, all read by the settle"
+      },
+      {
+        "bytes": 3902378,
+        "on": "2026-12-17",
+        "why": "hr-accrue: a failing hunt is laddered, charged and reported (hunt-settle.js, edge-faults.js), a faulted party is skipped and the hunts' refusals are answered by reason (tick.js), on v0.3.17 (lane/hunt-ride-0317)"
       }
     ]
   }

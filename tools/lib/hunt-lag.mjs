@@ -13,7 +13,7 @@
 //   ok        anything else, labelled watched / unwatched
 //
 //   node tools/lib/hunt-lag.mjs --selftest   the verdict table, each alarm proved to fire and to stay quiet
-/* EXPORTED: hr_ops.alert_watch (1276-tick-alarms-see-hunts.sql c_poll / c_stall_slack) pages on the same FREEZING line, and
+/* EXPORTED: hr_ops.alert_watch (1286-tick-alarms-see-hunts.sql c_poll / c_stall_slack) pages on the same FREEZING line, and
    tests/alert-relay.mjs WT-LAG-ONE holds its constants equal to these and to config.js huntPollMs. */
 export const POLL_S = 16;   // src/session/config.js huntPollMs
 export const STALL_SLACK_S = 15;

@@ -8,7 +8,7 @@
 //          or going down (57Pxx). A clean retry: never counted against the hunt.
 //   skew   class 42 (a function, column, table or grant the edge expects and the database lacks): the edge and the chain are of
 //          two deploys. Held like 2026-12-11-hunt-deploy-no-forfeit.sql's shape gap: never counted.
-//   fault  anything else: a defect, counted against the instance (1275-hunt-engine-fault.sql).
+//   fault  anything else: a defect, counted against the instance (1285-hunt-engine-fault.sql).
 
 /* postgres.js's own connection codes and the runtime's socket errors */
 const NET_CODE = /^(CONNECT(ION)?_[A-Z_]{2,24}|E(CONNRESET|CONNREFUSED|CONNABORTED|TIMEDOUT|PIPE|HOSTUNREACH|NETUNREACH|AI_AGAIN))$/;

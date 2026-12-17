@@ -551,7 +551,7 @@ async function settleOnce(o, mode, budget) {
    The engine threw on every window the ladder and the budget allowed, the commit failed with a database error, or the engine
    refused its window past the ladder. Nothing was written. The answer names the instance's members (`faultCovers`: tick.js
    runs none of them again this fire) and, for a defect, the committed point the failed read saw (`fault`): reportFault
-   counts it in the database (1275-hunt-engine-fault.sql), whose fuse restarts the world and then ends the hunt from its last
+   counts it in the database (1285-hunt-engine-fault.sql), whose fuse restarts the world and then ends the hunt from its last
    commit, and holds while many instances fail at once. A transient database error (a timeout, a lock wait, a lost
    connection: a clean retry) and deploy skew (class 42) are never counted: the next fire tries again. */
 function faultOf(e, plan) {
@@ -572,8 +572,8 @@ function faultMark(v, plan, code) {
     instance: String(inst.id), settledToMs: Number(inst.settled_to_ms), worldSwing: Number(inst.world_swing) || 0 } };
 }
 
-/* THE REPORT (1275-hunt-engine-fault.sql hr_hunt_engine_fault), one statement, after a fault only. Its answer rides on the
-   outcome (`faultReport`); a seat it ended marks the outcome ended. A database before 1275 answers 42883: held, as the
+/* THE REPORT (1285-hunt-engine-fault.sql hr_hunt_engine_fault), one statement, after a fault only. Its answer rides on the
+   outcome (`faultReport`); a seat it ended marks the outcome ended. A database before 1285 answers 42883: held, as the
    report itself would be. A report that fails changes nothing: the next failed settle reports again. */
 const HUNT_FAULT_SQL = 'select public.hr_hunt_engine_fault($1::uuid, $2::bigint, $3::bigint, $4::text, $5::text) as r';
 async function reportFault(exec, mode, v) {

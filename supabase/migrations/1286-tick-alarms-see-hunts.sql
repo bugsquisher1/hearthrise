@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1276-tick-alarms-see-hunts.sql — THE TICK'S ALARMS SEE HUNTS, AND A WATCHED HUNT'S FREEZE LIMIT FOLLOWS
+-- supabase/migrations/1286-tick-alarms-see-hunts.sql — THE TICK'S ALARMS SEE HUNTS, AND A WATCHED HUNT'S FREEZE LIMIT FOLLOWS
 --   ITS 90 s SAVE (lane/hunt-recovery, systems-engineer, 2026-12-17; engine audit 2026-12-17 findings 3 and 4).
 --
--- STATUS: supabase/migration-notes/1276-tick-alarms-see-hunts.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1275-hunt-engine-fault.sql, after every file on its base.
+-- STATUS: supabase/migration-notes/1286-tick-alarms-see-hunts.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1285-hunt-engine-fault.sql, after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §3 self-check.
 -- EDGE: hr-accrue's tick.js answers `hunts.refusals` (the hunts' refusals by reason) from this lane on. Either order is safe:
 --   §1 reads it only when present, and the hunts' two counts were in every hunt body's answer already.
@@ -47,7 +47,7 @@ begin
      or to_regprocedure('hr_ops.hr_tick_edge_harvest()') is null
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_tick_config' and column_name = 'hunt_bodies_max')
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_tick_config' and column_name = 'shards') then
-    raise exception '1276 PRECONDITION: the alert relay, the tick harvest and hr_tick_config.hunt_bodies_max / shards first';
+    raise exception '1286 PRECONDITION: the alert relay, the tick harvest and hr_tick_config.hunt_bodies_max / shards first';
   end if;
 end $mig$;
 
@@ -347,24 +347,24 @@ begin
   v_src := (select prosrc from pg_proc where oid = 'hr_ops.alert_watch(numeric)'::regprocedure);
   if position('v_freeze := v_flush + c_poll + c_stall_slack;' in v_src) = 0 or position('c_look_ahead' in v_src) > 0
      or position('{edge,hunts_refused}' in v_src) = 0 or position('{edge,hunts_settled}' in v_src) = 0 then
-    raise exception '1276 §3(a): alert_watch is not this file''s (the freeze limit or the hunts'' counts are missing)'; end if;
+    raise exception '1286 §3(a): alert_watch is not this file''s (the freeze limit or the hunts'' counts are missing)'; end if;
   v_src := (select prosrc from pg_proc where oid = 'hr_ops.hr_tick_edge_harvest()'::regprocedure);
   if position('hunts_refused' in v_src) = 0 or position('limit $2' in v_src) = 0 then
-    raise exception '1276 §3(a): hr_tick_edge_harvest is not this file''s'; end if;
+    raise exception '1286 §3(a): hr_tick_edge_harvest is not this file''s'; end if;
   foreach v_fn in array array['hr_ops.alert_watch(numeric)', 'hr_ops.hr_tick_edge_summary(text)', 'hr_ops.hr_tick_edge_harvest()'] loop
     if has_function_privilege('anon', v_fn, 'execute') or has_function_privilege('authenticated', v_fn, 'execute')
        or has_function_privilege('service_role', v_fn, 'execute')
        or (exists (select 1 from pg_roles where rolname = 'hr_engine') and has_function_privilege('hr_engine', v_fn, 'execute'))
        or (exists (select 1 from pg_roles where rolname = 'hr_tick') and has_function_privilege('hr_tick', v_fn, 'execute')) then
-      raise exception '1276 §3(a): % is executable by a client or engine role', v_fn; end if;
+      raise exception '1286 §3(a): % is executable by a client or engine role', v_fn; end if;
   end loop;
   -- (b)
   v := hr_ops.hr_tick_edge_summary('{"op":"tick","processed":0,"refused":0,"reasons":{"below_flush":4},'
     || '"hunts":{"settled":3,"refused":2,"refusals":{"error:x 000000d7-0000-4000-a000-0000fa175001":2},"reasons":{"not_due":9}}}');
   if (v->>'hunts_settled')::int <> 3 or (v->>'hunts_refused')::int <> 2 or v->>'top_reason' is distinct from 'error:x <id>' or (v->>'top_n')::int <> 2 then
-    raise exception '1276 §3(b): the summary of a hunt body is %', v; end if;
+    raise exception '1286 §3(b): the summary of a hunt body is %', v; end if;
   v := hr_ops.hr_tick_edge_summary('{"op":"tick","processed":5,"refused":1,"reasons":{"below_flush":4,"cap":1},"hunts":{"settled":2,"refused":0,"reasons":{"not_due":9}}}');
   if (v->>'hunts_settled')::int <> 2 or (v->>'hunts_refused')::int <> 0 or v->>'top_reason' is distinct from 'cap' then
-    raise exception '1276 §3(b): the summary of a town body with healthy hunts is %', v; end if;
-  raise notice '1276 tick-alarms-see-hunts: the refusing alarm counts hunts, the freezing alarm pages past flush + poll + slack; all green';
+    raise exception '1286 §3(b): the summary of a town body with healthy hunts is %', v; end if;
+  raise notice '1286 tick-alarms-see-hunts: the refusing alarm counts hunts, the freezing alarm pages past flush + poll + slack; all green';
 end $$;

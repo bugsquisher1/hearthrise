@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/hunt-engine-fault.mjs — A HUNT WHOSE ENGINE FAILS IS COUNTED, RESTARTED, THEN ENDED FROM ITS LAST SAVE, NEVER FROZEN
-// (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1 and 2; supabase/migrations/1275-hunt-engine-fault.sql,
-// hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted` / `hunts.refusals` (1276-tick-alarms-see-hunts.sql), edge-faults.js).
+// (lane/hunt-recovery, 2026-12-17; engine audit 2026-12-17 findings 1 and 2; supabase/migrations/1285-hunt-engine-fault.sql,
+// hr-accrue hunt-settle.js faultOf / reportFault, tick.js `faulted` / `hunts.refusals` (1286-tick-alarms-see-hunts.sql), edge-faults.js).
 //
 //   node tests/hunt-engine-fault.mjs            the guard
 //   node tests/hunt-engine-fault.mjs --mutate   every planted defect must go RED (edge text and the report's SQL)
 //
-// mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js supabase/migrations/1275-hunt-engine-fault.sql
+// mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js supabase/migrations/1285-hunt-engine-fault.sql
 //
 // ci-step: db-replay-14 | Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
 // ci-run: node tests/hunt-engine-fault.mjs

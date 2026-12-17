@@ -464,12 +464,12 @@ export const LINKS = [
     target: '1271-market-pieces.sql',
     patchIds: ['market_pieces'],
   },
-  /* Link 28 (lane/hunt-recovery, 2026-12-17; engine audit finding 1) — ONE INSERTION, NO REMOVAL. 1275-hunt-engine-fault.sql gives
+  /* Link 28 (lane/hunt-recovery, 2026-12-17; engine audit finding 1) — ONE INSERTION, NO REMOVAL. 1285-hunt-engine-fault.sql gives
      the engine its fault report (hr_hunt_engine_fault) at the HEAD of c_engine_allow. Its declared-removals list in
      tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 27's TARGET. It is the new last toucher. */
   {
     base: '1271-market-pieces.sql',
-    target: '1275-hunt-engine-fault.sql',
+    target: '1285-hunt-engine-fault.sql',
     patchIds: ['hunt_engine_fault'],
   },
 ];
@@ -597,7 +597,7 @@ export const PATCHES = [
     id: 'hunt_engine_fault',
     name: 'the c_engine_allow array head (link 28, the hunt engine fault report)',
     find: '  c_engine_allow constant text[] := array[\n',
-    add: `    -- ── ADDED 2026-12-17 — HUNT-ENGINE-FAULT (1275-hunt-engine-fault.sql) ──
+    add: `    -- ── ADDED 2026-12-17 — HUNT-ENGINE-FAULT (1285-hunt-engine-fault.sql) ──
     -- At the HEAD, an INSERTION: it removes nothing, so link 28's declared
     -- removals are EMPTY. The claim:
     --

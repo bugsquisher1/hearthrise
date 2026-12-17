@@ -716,10 +716,10 @@ const ALSO_LINTED = [
   '1271-market-pieces.sql',
   /* A HUNT'S ENGINE FAULT IS COUNTED (lane/hunt-recovery, 2026-12-17; engine audit finding 1): link 28 of HR_GRANT_HYGIENE_CHAIN, the
      fault table and its engine report (hr_engine only): their revokes are linted here. */
-  '1275-hunt-engine-fault.sql',
+  '1285-hunt-engine-fault.sql',
   /* THE TICK'S ALARMS SEE HUNTS (lane/hunt-recovery, 2026-12-17; engine audit findings 3 and 4): the tick summary, harvest and watch
      restated owner-only: their revokes are linted here. */
-  '1276-tick-alarms-see-hunts.sql',
+  '1286-tick-alarms-see-hunts.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1128,7 +1128,7 @@ const HR_GRANT_HYGIENE_CHAIN = [
   '1271-market-pieces.sql',
   // link 28 (lane/hunt-recovery, engine audit finding 1) — the hunt engine fault report: one engine entry INSERTED at the head of
   // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET. It is the new last toucher.
-  '1275-hunt-engine-fault.sql',
+  '1285-hunt-engine-fault.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

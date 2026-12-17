@@ -1068,6 +1068,8 @@ async function check(M) {
       if (layout) {
         for (const def of Object.values(layout.rooms)) for (const rung of def.rungs) for (const p of rung) props.push({ id: p.id, x: p.x, y: p.y });
         for (const s of M.homeScene.furnish(id, {}, null)) props.push(s);
+        /* the hall's works every one built (house-layouts.js bought.works; home-scene.js boughtProps) */
+        if (layout.bought) for (const w of layout.bought.works || []) for (const p of w.pieces) props.push({ id: p.id, x: p.x, y: p.y });
         Object.values(M.layouts.TROPHY_MOUNT_SPRITES).forEach((sid, i) => { const [x, y] = layout.trophyMounts[i % layout.trophyMounts.length]; props.push({ id: sid, x, y }); });
       }
       const fx = row.kind === 'hunt' ? M.vfx.effectIds().map((e) => ({ id: e, x: at[0], y: at[1], age: 0, lift: 0 })) : [];

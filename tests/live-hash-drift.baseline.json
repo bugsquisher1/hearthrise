@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-17",
- "replay_ms": 2914,
+ "replay_ms": 7256,
  "counts": {
-  "tracked_names": 1334,
-  "entries": 1131
+  "tracked_names": 1335,
+  "entries": 1132
  },
  "functions": [
   {
@@ -1472,6 +1472,7 @@
     "1032-approved-cuts.sql",
     "1129-gm-wall-shared.sql",
     "1271-market-pieces.sql",
+    "1275-hunt-engine-fault.sql",
     "2026-08-11-grant-hygiene.sql",
     "2026-08-16-client-write-grant-sweep-5.sql",
     "2026-08-16-client-write-grant-sweep.sql",
@@ -1498,14 +1499,14 @@
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
-    "md5": "0c2109febb1e3e2a4bde0cf9ca1b0e3d",
-    "norm_len": 57349,
+    "md5": "d3f8565f6c157aafd49e4a48d8cacf09",
+    "norm_len": 58176,
     "measured": "2026-12-17",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0c2109febb1e3e2a4bde0cf9ca1b0e3d",
-    "norm_len": 57349,
+    "md5": "d3f8565f6c157aafd49e4a48d8cacf09",
+    "norm_len": 58176,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -10845,6 +10846,28 @@
    "replay": {
     "md5": "46aa94b5e2738b86e1b37d3ca0c56ad5",
     "norm_len": 765,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_hunt_engine_fault(p_instance uuid, p_settled_to_ms bigint, p_world_swing bigint, p_code text, p_door text)",
+   "name": "hr_hunt_engine_fault",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1275-hunt-engine-fault.sql"
+   ],
+   "live": {
+    "md5": "cca258805e7954fe610f422eaf65a477",
+    "norm_len": 8246,
+    "measured": "2026-12-17",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "cca258805e7954fe610f422eaf65a477",
+    "norm_len": 8246,
     "source": "computed-from-replay"
    },
    "agree": true

@@ -411,7 +411,7 @@ async function pure(base) {
     const pr = typeof UL.wearPlan !== 'function' ? { ok: false } : await UL.wearPlan({ server: { rpc: async (n, a) => { calls.push(n + ':' + a.p_piece + ':' + a.p_equip_slot); return { ok: true, body: { ok: true } }; } } }, pcs, { helmet: 'rune_helm' }, fits.wear);
     if (!pr.ok || calls.join() !== 'equip:{"equip":{"helmet":"rune_helm"}},hr_piece_wear:' + F + ':weapon') out.push('PC-13 the press sent ' + JSON.stringify(calls));
     const line = DL.slotLineHtml();
-    if (!(line.indexOf('hw-piece-fits') >= 0 && line.indexOf('hw-piece-fits') < line.indexOf('<ul class="hw-fits">'))) out.push('PC-13 the slot line lists the bag\'s stacks over the Rares');
+    if (!(line.indexOf('hw-piece-fits') >= 0 && line.indexOf('hw-piece-fits') < line.indexOf('hw-bag-fits'))) out.push('PC-13 the slot line lists the bag\'s stacks over the Rares');
   }
 
   /* PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (blind playthrough 2026-12-13): a Rare's row says the stats it moves, as a plain row

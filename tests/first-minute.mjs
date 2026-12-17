@@ -20,6 +20,7 @@ import { tallyInBar } from '../src/shell/widgets/tally-hud.js';
 import { parseTally } from '../src/session/tally-sections.js';
 import { tallyTask } from '../src/data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
+import { gainsFigures } from '../src/hunt-view/hud-ledger.js';
 
 let fails = 0;
 const check = (id, ok, got) => { console.log((ok ? '  ok  ' : '  RED ') + id + (ok ? '' : ' -- ' + JSON.stringify(got))); if (!ok) fails++; };
@@ -65,6 +66,12 @@ const csOf = (sec, extra = {}) => Object.assign({ slot: 0, status: 'open', read:
   check('FM-2 none on another ground', taskLine(cs, 'meadowbrook_thicket') === '', taskLine(cs, 'meadowbrook_thicket'));
   check('FM-2 done says done', taskLine(csOf({ tally: tally([rats(15, true)], 'heavy') }), FIRST_HUNT) === 'Giant Rats done', null);
   check('FM-2 no hunt, no line', taskLine(cs, null) === '', null);
+  /* BETWEEN SAVES (first session 2026-12-17: 6 of 30 for two minutes while Kills rose): the save plus its own monster's kills on screen since, never done
+     before the server says so, and a save that counts fewer replaces it */
+  const on = (kills, kinds, done = false) => csOf({ tally: tally([rats(kills, done)], 'heavy'), hunt: { session_id: 's1', hunt_id: FIRST_HUNT, ended: false, entered_at: '2026-12-17T10:00:00Z' } },
+    { liveLink: { engine: { gainsSince: () => ({ figures: () => gainsFigures({ kills: kinds }) }) } } });
+  const said = [on(3, { rat: 4, wasp: 9 }), on(3, { rat: 40 }), on(2, {}), on(15, { rat: 2 }, true)].map((c) => taskLine(c, FIRST_HUNT));
+  check('FM-2 the count rises between saves by its own monster', said.join(' | ') === 'Giant Rats 7 of 15 | Giant Rats 14 of 15 | Giant Rats 2 of 15 | Giant Rats done', said);
 }
 
 // FM-3

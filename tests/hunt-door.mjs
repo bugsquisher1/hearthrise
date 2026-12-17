@@ -10,6 +10,7 @@
 //   HD-3  a manifest the server answers with an error is left out, and the door still opens
 //   HD-4  a pane opened later finds them in and asks for nothing
 //   HD-5  a pane closed while the line is down asks no more
+//   HD-6  asked for soon, they wait for the page's first frame and then for an idle moment
 // --selftest: one defect per rule in a copy of the modules, each caught by its rule, after a clean control.
 // ════════════════════════════════════════════════════════════════════════
 // ci-step: client-guards | World - the hunting grounds load behind the town, and a lost file is asked for again
@@ -42,8 +43,8 @@ async function check(base) {
   console.warn = () => {};
   /* one pane: its book, its timers (run by hand), how often it was woken */
   const pane = () => {
-    const p = { sets: new Set(), timers: [], woken: 0, open: true };
-    p.door = D.createHuntDoor({ win: { setTimeout: (fn, ms) => p.timers.push({ fn, ms }) }, o: O, book: { add: (set) => p.sets.add(set) }, live: () => p.open, wake: () => { p.woken++; } });
+    const p = { sets: new Set(), timers: [], drawn: [], idle: [], woken: 0, open: true };
+    p.door = D.createHuntDoor({ win: { setTimeout: (fn, ms) => p.timers.push({ fn, ms }), requestAnimationFrame: (fn) => p.drawn.push(fn), requestIdleCallback: (fn) => p.idle.push(fn) }, o: O, book: { add: (set) => p.sets.add(set) }, live: () => p.open, wake: () => { p.woken++; } });
     return p;
   };
   const FIGHT = { activeMonster: 'cellar_rat', _huntId: 'mill_cellar' };
@@ -62,6 +63,17 @@ async function check(base) {
     for (const t of shut.timers.splice(0)) t.fn();
     await settle();
     ok('HD-5', first === S.HUNT_SETS.length && asked.length === first && !shut.door.ready(), 'a closed pane went on asking (' + asked.length + ' asks, ' + first + ' while it was open)');
+
+    /* HD-6 no frame yet, then a frame, then an idle moment */
+    asked.length = 0;
+    const next = pane(), at = [];
+    next.door.soon(); await settle(); at.push(next.idle.length + asked.length);
+    for (const fn of next.drawn.splice(0)) fn();
+    await settle(); at.push(asked.length);
+    for (const fn of next.idle.splice(0)) fn();
+    await settle(); at.push(asked.length);
+    next.open = false;
+    ok('HD-6', at[0] === 0 && at[1] === 0 && at[2] === S.HUNT_SETS.length, 'asked for soon, the hunting grounds came before the first frame or an idle moment, or never (' + at.join(', ') + ' asks)');
 
     /* HD-2, HD-3 the line comes back but for one set; another is a 404 */
     lost = new Set(['glade']); gone = new Set(['warren']); asked.length = 0;
@@ -98,6 +110,8 @@ const MUTANTS = [
   ['HD-2', 'the maps never join the World\'s rows', 'src/world/hunt-door.js', '  for (const m of maps) ROW_OF[m.id] = m;\n', ''],
   ['HD-3', 'a missing file holds every ground shut', 'src/world/hunt-door.js', "      held.set(set, null);\n      return true;", '      return false;'],
   ['HD-4', 'each pane fetches them again', 'src/world/hunt-door.js', '  if (inNow()) take();\n', ''],
+  ['HD-6', 'they come ahead of the first frame', 'src/world/hunt-door.js', '      p.win.requestAnimationFrame(() => {\n', '      [0].forEach(() => {\n'],
+  ['HD-6', 'they never come on their own', 'src/world/hunt-door.js', 'idle.call(p.win, go, { timeout: 4000 });', 'void idle;'],
   ['HD-5', 'a closed pane asks for ever', 'src/world/hunt-door.js', 'if (p.live()) again(null);', 'again(null);'],
 ];
 const COPY = ['src/world', 'src/data', 'src/core', 'src/session', 'src/utils', 'src/render', 'src/build-info.js'];

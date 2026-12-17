@@ -87,11 +87,13 @@ export function createHuntDoor(p) {
   return {
     ready: () => ready,
     load,
-    /** Load them when the page is next idle. */
+    /** Load them when the page is next idle, once it has painted a frame: with its sheets held from last time the town is made before it is seen. */
     soon() {
       const idle = /** @type {any} */ (p.win).requestIdleCallback, go = () => { if (p.live()) load(); };
       if (ready) return;
-      if (typeof idle === 'function') idle.call(p.win, go, { timeout: 4000 }); else p.win.setTimeout(go, 1500);
+      p.win.requestAnimationFrame(() => {
+        if (typeof idle === 'function') idle.call(p.win, go, { timeout: 4000 }); else p.win.setTimeout(go, 1500);
+      });
     },
   };
 }

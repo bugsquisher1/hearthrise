@@ -25,7 +25,7 @@ export function problems(gameList, page, renderers) {
   for (const f of HEAVY) {
     if (gameList.includes(f) || page.includes('href="' + f)) out.push('HEAVY-1 ' + f + ' is on the town boot path again: open it through windowDoor in src/shell/renderers.js, never a static import.');
     const rel = './windows/' + f.split('/').pop();
-    if (!existsSync(join(ROOT, f)) || !renderers.includes("at('" + rel + "')")) out.push('HEAVY-2 ' + f + ' is no window door in src/shell/renderers.js.');
+    if (!existsSync(join(ROOT, f)) || !renderers.includes("new URL('" + rel + "', import.meta.url)")) out.push('HEAVY-2 ' + f + ' is no window door in src/shell/renderers.js.');
   }
   return out;
 }
@@ -38,7 +38,7 @@ if (process.argv.includes('--selftest')) {
   bad = [];
   if (problems(GAME_MODULES, page, renderers).length) bad.push('CONTROL the real tree is red');
   if (!problems([...GAME_MODULES, HEAVY[1]], page, renderers).some((p) => p.startsWith('HEAVY-1'))) bad.push('a game list naming the Tally was not caught');
-  if (!problems(GAME_MODULES, page, renderers.replace("at('./windows/storage.js')", "x")).some((p) => p.startsWith('HEAVY-2'))) bad.push('a lost Storage door was not caught');
+  if (!problems(GAME_MODULES, page, renderers.replace("new URL('./windows/storage.js', import.meta.url)", "x")).some((p) => p.startsWith('HEAVY-2'))) bad.push('a lost Storage door was not caught');
 } else bad = problems(GAME_MODULES, page, renderers);
 for (const b of bad) console.error('✗ ' + b);
 if (bad.length) process.exit(1);

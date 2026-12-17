@@ -52,6 +52,9 @@
 //           and every row there is still loaded so; every import of the served graph resolves to a served file; every stylesheet
 //           is served minified (no comment, no line break) with its source's rules, every one in the source's order (site-delivery
 //           cssRules: a rule dropped, merged or moved, a selector or a condition rewritten, a declaration lost is red).
+//   SITE-12 EVERY RUNTIME LOAD IS WRITTEN WHOLE: no module builds an address from a name, `new URL(rel, import.meta.url)`. SITE-11 reads
+//           only a written path, so from 12-09 to 12-17 seven windows behind such a helper (src/shell/renderers.js `at(rel)`) were served
+//           beside the bundle: the first open of the Shop fetched 387 files (599 KB gzip) and ran a second copy of the game's modules.
 //
 // THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
 // ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
@@ -100,6 +103,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { lex } from './guard-anchors.mjs';
 import { isMain } from '../tests/_is-main.mjs';
+import { strip } from '../tests/_js-strip.mjs';
 import { readBuild, stampFile, stripFile, stampKind, moduleSpecifiers, moduleStamps, pageTags } from './lib/version-stamp.mjs';
 import { loadEsbuild, minifiable, minifyModule, minifiableScript, minifyScript, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
   minifiableCss, minifyStylesheet, cssUnminified, cssRules, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, ENTRY } from './lib/site-delivery.mjs';
@@ -207,6 +211,7 @@ const STATIC_RE = /^[ \t]*(?:import|export)\b([^;'"]*?)\bfrom\s*['"](\.{1,2}\/[^
 const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 const URL_RE = /\bnew URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
+const BLIND_RE = /\bnew URL\(\s*(?!['"])([^,()]+?)\s*,\s*import\.meta\.url\s*\)/g;   // SITE-12: an address no reader here can follow
 const SCANNED = new Map();   // file + source -> what it names (a planted edit rescans one file, not five hundred)
 
 function scanJs(file, src, tops) {
@@ -220,7 +225,8 @@ function scanJs(file, src, tops) {
   for (const m of src.matchAll(URL_RE)) imports.push(['new URL', from(m[1])]);
   const token = new RegExp('(?<![\\w./-])((?:' + tops.join('|') + ')/[\\w./-]*)', 'g');
   for (const s of lex(src).strings) for (const m of s.matchAll(token)) named.push(m[1].replace(/\.+$/, ''));
-  const got = { imports, clauses, named };
+  const blind = src.search(BLIND_RE) < 0 ? [] : Array.from(strip(src).noC.matchAll(BLIND_RE), (m) => m[1]);   // a comment may say it
+  const got = { imports, clauses, named, blind };
   SCANNED.set(key, got);
   return got;
 }
@@ -261,6 +267,7 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
   for (const file of all.filter((f) => f.endsWith('.js') && !f.startsWith(VENDOR))) {
     const got = scanJs(file, site.read(file), tops);
     for (const [via, p] of got.imports) need('SITE-2', via, p, file);
+    for (const what of got.blind) problems.push('SITE-12 ' + file + ' builds an address from ' + what + ' (new URL(' + what + ', import.meta.url)): no reader can follow it, so what it loads is served beside the bundle, a second copy of every module the game already runs. Write the path out at each load.');
     for (const p of got.named) {
       const via = /\.[A-Za-z0-9]{1,5}$/.test(p) ? 'string' : 'stem';
       if (!LEFT_OUT.prefixes.some((x) => p.startsWith(x)) && held(p, via === 'stem')) need('SITE-4', via, p, file);
@@ -739,6 +746,8 @@ async function selftest() {
     ['a page whose tags the build left unstamped (the kill-switch reads the release off them)', served('play.html', (t) => stripFile('play.html', t)), facts, undefined, 'SITE-9', 'play.html'],
     ['a quoted ?v= pin in the source (b511: a cache lock no release moves)', grown(host, "\nexport const PIN = BASE + '?v=88';\n"), facts, undefined, 'SITE-9', "'?v=88'"],
     ['build-info names two releases (cache is not version)', served('src/build-info.js', (t) => t.replace(/(cache:\s*')[^']*'/, "$10.0.1'")), facts, undefined, 'SITE-9', 'says cache'],
+    ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
+    ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],
     ['CONTROL a comment that names the new file', grown(host, "\n// the horn is '" + HORN + "'\n/* under `assets/sfx/` */\n", withHorn), facts, undefined, null],
     ['CONTROL a string that names what the repository does not hold', grown(host, "\nexport const ORIGIN = ['src/never-was.js', '" + HORN + "', 'assets/voice/'];\n"), facts, undefined, null],

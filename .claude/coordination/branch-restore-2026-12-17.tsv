@@ -6,7 +6,6 @@ branch	claude/brave-mestorf-c48298	0fa99116d5dd2a659f2b56196c97cbe4155cfaa7
 branch	claude/qa-audit-140	4cd84f545c06361acaae7035d6a30a798f823d99	origin/main
 branch	coord/area-applied	611d52e5aba9648a67667da6f1b5c0a44b5ea452	
 branch	coord/batch-1206-applied	55093c7cf465cfce2df80acc9fd2c0f5b21c2ebc	
-branch	coord/keylock-applied	0f7c1b76a50ca429b80c566c2cb0c5d60f8120a6	origin/lane/c-audit-db-fixes
 branch	coord/training-applied	a220a31ba00824ef06c61e5f1039a79107b98fbe	
 branch	ct-deploy	9f74b205cc3acc8dca7a9b758bb13ecc8abf09b2	origin/lane/c-combat-training
 branch	lane/a-124-reds	53ff9e12cdc3569229b38c47a7457c8ff3ec24ee	origin/lane/a-124-reds
@@ -129,7 +128,6 @@ branch	lane/a-resist-truth	e943f97316aff0c3a676f14edbfac063da15c024	origin/lane/
 branch	lane/a-return-cards	af4d448884c28ff8c8d512452cab57561a3df496	
 branch	lane/a-return-cards-2	ded2c31247aced1ed56d8d3392cf26e0bf3c480d	
 branch	lane/a-ring-perks-upgrade	da12d71f3dd027e2f1c2b48b9f8ec7804d67e27c	origin/lane/a-ring-perks-upgrade
-branch	lane/a-rune-version-facts	9aa17b85ba4d5d555e5e1b88bd69ad5fbfe7f6d4	origin/set/v0.2.110
 branch	lane/a-shell-size	2329a29fc30b19bf80194fd4fdb748a5a27b229c	origin/lane/a-shell-size
 branch	lane/a-shown-but-refused	39d9375778d447bc47c4259d321c5fc2924b8685	origin/lane/a-shown-but-refused
 branch	lane/a-sign-out	8a3a0e24909a5798f8eeb6d79bea3d152a2266b1	origin/lane/a-sign-out
@@ -138,7 +136,6 @@ branch	lane/a-silent-triggers	412a48bacff437df5bde9e01d0e0178b040fae72	origin/la
 branch	lane/a-station-sort	a56e4cef55656beeb9b1f1ae1da578e91e87650d	origin/lane/a-station-sort
 branch	lane/a-store-tie-oom	7bc55cbe650d2f15521825b0b55e41ffed257bda	origin/lane/a-store-tie-oom
 branch	lane/a-strip-all-heroes	5c954f43ff81425fb7aa1ed1690b2ecf05cc18e6	origin/lane/a-strip-all-heroes
-branch	lane/a-style-audit	f7b13e1593a89bd2641c541fb4b37f3a56f8b97e	origin/lane/a-ground-variety
 branch	lane/a-style-fix	ed6a5c7ff90c7d0e491a7b0f44c063a59c3b2d55	origin/lane/a-style-fix
 branch	lane/a-text-polish	c2e2578f75e89c9b7c99b43163cfc7ab5d4d2dee	origin/lane/a-text-polish
 branch	lane/a-text-short	14cd3ccc6b1cbe3b35e3764b8cf9a6dbfa38154d	origin/lane/a-text-short
@@ -191,7 +188,6 @@ branch	lane/b-confirms	ca4ba59439c1c1002784f38245903e3f43f136e8	origin/lane/b-co
 branch	lane/b-coverage-bot	11c16a67c823873ecc501d136b3a5e61ccf527c6	origin/lane/b-coverage-bot
 branch	lane/b-econ2	61b5c964b559a6fa2e3e1b7a25db8606b872dedc	origin/lane/b-econ2
 branch	lane/b-edge-trim	6ea8c82088a99bf3f20927510ed18ba842301655	
-branch	lane/b-faction-ui	37864ea67c7919b87daac54ae1d31c516bd16611	origin/lane/c-faction-standing
 branch	lane/b-factions-open	6e48713ff37ecd79cb02e017d62307d4c4895265	
 branch	lane/b-farm-house-faction-art	b6995ac48239338ea322464308ed1079d4c8da23	
 branch	lane/b-first-load	12504c3ba075d10cd8c48a0d5deab988bc09412f	origin/lane/b-first-load
@@ -202,7 +198,6 @@ branch	lane/b-ground-formula-2	d2c62448e807ce0f04a8f74963703765be313f52	origin/l
 branch	lane/b-ground-formula-fix	3494c97ebac2e5f52d5374c22b880c410652961a	origin/lane/b-ground-formula-fix
 branch	lane/b-ground-grader	0845078ee9d93493cf648be71bbd3ebcf2214729	origin/lane/b-ground-grader
 branch	lane/b-ground-pack	2eecc7487df0240a07a7fb6006131535aae9e659	origin/lane/b-ground-pack
-branch	lane/b-hero-idles	ec4cc477d5c331c722e1bb4c355430b562b58da6	origin/release/v0.2.107
 branch	lane/b-hold-art	d8f5e406fe002a3300fbf64113e59f74c79cdf44	origin/lane/b-hold-art
 branch	lane/b-hunt-prep-builder	afe71408c9a41a910d423f2e03f53b83f0fdd0fd	origin/lane/b-hunt-prep-builder
 branch	lane/b-idle-toggle	c0ce928e2e89f8a0875cdec15d2728a50eb0b40c	origin/lane/b-idle-toggle
@@ -248,15 +243,12 @@ branch	lane/c-alpha-shards-141	e9bb7f0ef9c5f010dccd0ac46ab6254b971bab45
 branch	lane/c-alpha-trim-141	8cce0e08a79b4a9399590a2e5b6c179bb6838d88	
 branch	lane/c-arm-switches	a4931bbebe63f3dd6073310abce0e6a302b7c109	
 branch	lane/c-arm-switches-fix	b3f25bad56fdc4749dc32be2d534a3d9e2ec4a43	
-branch	lane/c-armor-tiers	e261f4425b05c52e2b8f2667f24aa1f697bebf37	origin/release/v0.2.90
-branch	lane/c-armor-truth	32750d47172803c0d9c110c664c77a915ee8733b	origin/release/v0.2.89
 branch	lane/c-as4-shape	00205fa4a9b14bcb4403437027794e87bff76864	
 branch	lane/c-audit-db-fixes	22a52a5ea06f2829e1461a037ff6513c38bcf19f	origin/lane/c-audit-db-fixes
 branch	lane/c-balance-matrix	4c651eeeb2cf3e38fe314e677c81ac61be49fbf0	origin/lane/c-balance-matrix
 branch	lane/c-bank-move-many	8cb52c97f1c13100b2a0c640cdc80c79ef6820b8	origin/lane/c-bank-move-many
 branch	lane/c-bench-resume	c9d4a54efa208672257e517a86ec0851045d7558	
 branch	lane/c-boss-call	e8a95a42fb3388522b3ab9b1f37cdb917c099949	origin/lane/c-boss-call
-branch	lane/c-boss-call-b	7685e7c08052f31029de77755c8bb19603d104ea	origin/lane/d-boss-call-drops
 branch	lane/c-brook-bear	559541a10fd0665734d0c728c9e73bf57179cda0	origin/lane/c-brook-bear
 branch	lane/c-call-out-and-bear	a1288323722c74d28766af78be2b8dddc434bcc6	origin/lane/c-call-out-and-bear
 branch	lane/c-caster-party-line	dd910e504d1fdbbe6b839cf78cd703a4fc21827b	origin/lane/c-caster-party-line
@@ -291,11 +283,9 @@ branch	lane/c-hunt-preset-read	b85a5129be30aa1a03b8da4656a2e9576eb0576f	origin/l
 branch	lane/c-jewelry-sample	f7d7080f7c96ec187cd6173fe432b8c34bd22be7	origin/main
 branch	lane/c-key-ring	eaa4b2ab17d90ba06b4c0d3b53678d733201f0f6	origin/lane/c-key-ring
 branch	lane/c-krell-daily	35a9e0c4b9606f18d4ab212033bb8e9a9d18f00c	origin/lane/c-krell-daily
-branch	lane/c-krell-uniques	16f8dc616b8fcf4639dacc149d2eaa10da4b62fd	origin/lane/c-krell-daily
 branch	lane/c-level-from-server	a0d63a560e41181cbbabf18599e15677d2b4f321	
 branch	lane/c-live-events	3d0b1f131af49a1705de0c6c0eac36def2ff9296	origin/lane/c-live-events
 branch	lane/c-market-lock	a8a6c98ae0d3bada62b14a554c0ce4ecc968206e	origin/lane/c-market-lock
-branch	lane/c-no-level-penalty	bb22aa5cfa638863f77280a8306236c53f89b1a8	origin/release/v0.2.87
 branch	lane/c-own-hunt-nudge	274ac04a9ba962039693afe50141d244c8317c83	origin/lane/c-own-hunt-nudge
 branch	lane/c-party-leave-stale-tab	0cecfd8cd22bcb023473b7cc6f4a2fe4b0c162b5	
 branch	lane/c-party-stamina-truth	338e1096b753682d7ecff563205ae5a2bc3a7a4a	
@@ -305,7 +295,6 @@ branch	lane/c-risk-ladder	241fcb46c5288b4fc55cb2c78c48c54b00ce4400
 branch	lane/c-rune-ladder	56436f6b69ef4c1f2459a232e9b51ccc94324f3e	origin/lane/c-rune-ladder
 branch	lane/c-scaled-best-dml	b3206ca1cd2b14b6a792f4aab52889f61f6bcd18	
 branch	lane/c-scaled-hunts	b6df0c4b0a3b663d355d2e0171f2810aa1d8d838	origin/lane/c-scaled-hunts
-branch	lane/c-set-v0.2.128	ec74b51924479c12e59182e81f819f30a12fee50	origin/coord/training-applied
 branch	lane/c-setups-three	92a7a8813cbf2d7fe28ef26dfa6c7b2e19596320	origin/lane/c-setups-three
 branch	lane/c-signout-presence	646be637315f20a51deb1f0a24a762629307c00d	origin/lane/c-signout-presence
 branch	lane/c-sink-price-plan	dbf44ec4686d116a1ce8d16e945d860b311e9acf	origin/lane/c-sink-price-plan
@@ -322,7 +311,6 @@ branch	lane/c-tower-all	b1e4ab021f763d2764e08c968625bd4a51ad80c2	origin/lane/c-t
 branch	lane/c-tower-board	07e6100dfb95925c8857f086c71378998b4d0496	origin/lane/c-tower-board
 branch	lane/c-tower-checkpoints	03264a9607543c5e6fcbdb302e4402372834acdc	origin/lane/c-tower-checkpoints
 branch	lane/c-tower-chest	638561eab7db26dfa0eb5d5efe5379544fae2678	origin/lane/c-tower-chest
-branch	lane/c-tower-climb	e9bf70fa157b8996dea3e6ae76cbed9799e3b516	origin/stack/c-tower-mode
 branch	lane/c-tower-mode	c0e27f12493cde463e65c7fd1b3e68c95e59a15e	origin/lane/c-tower-mode
 branch	lane/c-tower-paydown	03a7b2ea46e2baab2c25abce820985c4c9b3f33e	origin/lane/c-tower-paydown
 branch	lane/c-town-works	af433fb9eade86d4812e425e134e3b65e24c83ce	origin/lane/c-town-works
@@ -335,10 +323,8 @@ branch	lane/c-weapon-thicket	eeb4b7218686f5f38079b96de2d33d8f9d7b9b61	origin/lan
 branch	lane/c-yard-stop	d51cde2c43bfb9ed9a400e9e307984d53f1c7acc	
 branch	lane/ci-apt-microsoft	4011a6674c3a72d071300084d016ca5e217f085b	origin/lane/ci-apt-microsoft
 branch	lane/d-andy-march-feedback	66744ab315a9cc85367848747adff8a429287c4e	origin/lane/d-andy-march-feedback
-branch	lane/d-area-playtest	beb69da263d61eaa9b236d3559257ab0818bc01c	origin/release/v0.2.127
 branch	lane/d-area-spells	073bfae87ead0a500a60675624592baa12b6528a	origin/lane/d-area-spells
 branch	lane/d-audit-balance-1	0aa04926d4d527fb8e341e77fb7616c95277f810	
-branch	lane/d-audit-balance-2	a808d01e2b2d1d73c01970ef07d0a649ca82fa35	origin/lane/d-audit-balance-1
 branch	lane/d-audit-f22	f4e5caae1a0b25cf8dc5cc856e7b672cecab3328	origin/lane/d-audit-f22
 branch	lane/d-audit-fixes-sim	1dfbb56917d9d5263cff57e70e3fba671c767352	
 branch	lane/d-bank-rungs-crew	d2d230d42f1399765ab0179911cb48c1e64f1df9	origin/lane/d-bank-rungs-crew
@@ -367,7 +353,6 @@ branch	lane/d-hold-pass	fc07cb79cc1327bb9528a47c11a08bc82c403765	origin/lane/d-h
 branch	lane/d-itemization-rulings-1118	3fdef6439699d60d7f13e45317d061cd5561ca87	
 branch	lane/d-jewelry-2b	0ce68711f81341f50b8e714d34ec3189aaaeaef6	
 branch	lane/d-krells-hold	c88edcefdc9afc59a4bf3c1172fd3a16d9bc6c73	origin/lane/d-krells-hold
-branch	lane/d-labels-sweep	c164cfaaab74fe6695cf2d06dcafd6395abd8074	origin/set/v0.2.131
 branch	lane/d-level-choices	2e322a7d02c13805f830d7ed445d31c8bcec5ef9	origin/lane/d-level-choices
 branch	lane/d-live-events	3c59211590e737af3cf8b2b851d774504238bcb5	origin/lane/d-live-events
 branch	lane/d-live-grounds-2	fb88df8261d7de1035cbeb847faf32b9ad1e4827	origin/lane/d-live-grounds-2
@@ -377,7 +362,6 @@ branch	lane/d-march-balance	cf3fbb21d5c3d3e123dacf9aeb15ef260015c53f	origin/lane
 branch	lane/d-march-text	c3f539a8826e7319f5f07a7835b7ab79764d583e	origin/lane/d-march-text
 branch	lane/d-morrow-grounds	e8535fe102fb47e994b2e24c4283609e1ab9fe3c	origin/lane/d-morrow-grounds
 branch	lane/d-next-region	0891221d024ee6252b46c6555f8aaf41ec8f5e3b	origin/lane/d-next-region
-branch	lane/d-no-profit-molds	a4e8f1141475a1e90650b92d1accbf99e6b4dea1	origin/set/v0.2.129
 branch	lane/d-open-march-balance	36905cb8010fa2030a1aeb42c9f29e81f9086aff	origin/lane/d-open-march-balance
 branch	lane/d-packs-apply	86d585698e5e5e5aee6638b49296b8f2ccb91adb	origin/lane/d-packs-apply
 branch	lane/d-packs-retune	e7369442e8007d9e689b0eec2aee25ef44931d76	origin/lane/d-packs-retune
@@ -444,18 +428,10 @@ branch	set/v0.2.128	84b204ad9df8dda99c092442dd2d6f4180731eaa	origin/set/v0.2.128
 branch	set/v0.2.129	369a9e76611647915cb24dec850e527ae20ed2a1	origin/set/v0.2.129
 branch	set/v0.2.133	99fb276ba9db62a7e09bcbffb011319b48c30657	origin/main
 branch	set/v0.2.85	d4dc6908c19d782c86ba4da692376a3c88869668	origin/main
-branch	stack/a-133-ci-time	6a756e8da76571eb3f2f0d904fdeb6f3fe9d29c1	origin/lane/a-133-ci-time
 branch	stack/a-audit-leftovers	ed059bd89b1cbb8d78a82c7208bca7a179341d34	origin/stack/a-audit-leftovers
 branch	stack/a-training-display	32bbef12b7aa10832fca5b253440a4fc3bba59c5	origin/stack/a-training-display
 branch	stack/a-training-leftovers	eb52865650407ee37353c0dbb36c30418dce686a	origin/stack/a-training-leftovers
-branch	stack/a-training-words	6eb90fd3d1cededcb9f3a36d463f06409d7adce5	origin/lane/a-training-words
-branch	stack/b-faction-ui	dc45b7cf1af0fe5108f470f246a76e854ddb7357	origin/lane/b-faction-ui
-branch	stack/c-access-duttix	64fd2731024fb79de6237a89f4e085ae18fab470	origin/lane/c-access-duttix
 branch	stack/c-faction-standing	b55fc8434298448d087450435608d4e70a12d97a	origin/lane/c-faction-standing
-branch	stack/c-party-stamina-truth	13eff28a8f1e7f97a743258a4757916892d5d10c	origin/lane/c-party-stamina-truth
-branch	stack/c-tower-mode	abdf0aa2834589d2d9a7746dd236a1d189cb0d6c	origin/lane/c-tower-mode
-branch	stack/c-training-gear	96d06c67c7620060addf4452bd114c1115911a2f	origin/lane/c-training-gear
-branch	stack/d-labels-sweep	50ebdc3920a6d11e121bc4946c1c68f996786abb	origin/lane/d-labels-sweep
 branch	stack/main-agents	d1599de637e0ae12ffd57753ed77d8b0f6e34e52	origin/main
 branch	stack/release-v0.2.133-into-set	a9ec0edafac40b5da966bbd952bbabebfd829f43	origin/stack/release-v0.2.133-into-set
 branch	work/first-ten-remerge	16ba554919fdee144bada6cc2c84a252fd7c3dfb	origin/lane/b-first-ten-build

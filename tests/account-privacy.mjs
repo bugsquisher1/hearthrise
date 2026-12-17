@@ -12,7 +12,8 @@
 //
 // mutant-anchors: supabase/migrations/1276-account-privacy.sql
 //
-// Ships with supabase/migrations/1275-signup-log-net.sql, 1276-account-privacy.sql, 1277-anon-listing-reads.sql (lane/privacy-deletion).
+// Ships with supabase/migrations/1275-signup-log-net.sql, 1276-account-privacy.sql, 1277-anon-listing-reads.sql (lane/privacy-deletion;
+// docs/design/redesign/13-security-list.md S-123).
 // 1276's §12 probes request, Cancel, the doors, export, purge, clan handover, the kept journals and the carried ban once, at apply.
 // This adds what a §12 cannot:
 //   AP-CLASS   at the chain's end hr_account_unmapped() is empty: every uuid column of every public table is in hr_account_data_map.
@@ -33,6 +34,7 @@
 //              accounts takes a fixed number a run, the longest unswept first, so every one is reached.
 //   AP-DUE     the purge's setting alone opens no journal: naming an account that is not leaving, or not yet due, moves no ledger,
 //              Game Master, chat or sign-up row; the same update passes once its deletion is due (the shape is right).
+//              The chat re-stamp arm moves a line's name alone, so an audience change cannot ride along outside a purge.
 //   AP-NET     a sign-up stores the salted network hash and never the address (1275); the brake is keyed on the hash.
 //   AP-ANON    a signed-out visitor holds no SELECT, on a table or on one of its columns, on any table or view with an account
 //              column (1277): a column grant like profiles' is planted and 1277 must take it. The leaderboard and the invite
@@ -354,6 +356,16 @@ const ARMS = {
         }
         return moved;
       };
+      /* the name re-stamp's arm moves the name alone: a line's audience can't ride along with it */
+      const NAME = "left(coalesce(nullif(btrim(coalesce((select pr.display_name from public.profiles pr where pr.id = $2), '')), ''), 'Adventurer'), 24)";
+      for (const [what, sql, want] of [['the re-stamp', `update public.chat_messages set from_name = ${NAME} where id = $1`, true],
+                                        ['a re-stamp carrying an audience change', `update public.chat_messages set from_name = ${NAME}, audience = array_remove(audience, $3) where id = $1`, false]]) {
+        await db.query('savepoint r');
+        let ok = true;
+        try { await db.query(sql, sql.includes('$3') ? [line, W, Y] : [line, W]); } catch { ok = false; }
+        await db.query('rollback to savepoint r');
+        if (ok !== want) bad.push(want ? `AP-DUE HARNESS-SHAPE ${what} was refused` : `AP-DUE ${what} passed the chat journal outside a purge`);
+      }
       await db.query(`select set_config('hr.account_purge', $1, true)`, [Y + ':' + S]);
       let moved = await tryAll();
       if (moved.length) bad.push('AP-DUE a forged purge setting moved rows of an account that is not leaving: ' + moved.join(', '));
@@ -443,6 +455,9 @@ const MUTANTS = [
     find: 'order by x.swept_at asc nulls first, x.requested_at, x.user_id limit c_sweep', replace: 'order by x.requested_at, x.user_id limit c_sweep' },
   { name: 'setting_alone', arm: 'AP-DUE', want: /not leaving/, fn: 'public.hr_account_purge_due(uuid,uuid)',
     find: 'select p_owner is not null and p_stand is not null and exists (', replace: 'select true or exists (' },
+  { name: 'restamp_moves_more', arm: 'AP-DUE', want: /carrying an audience change passed/, fn: 'public.hr_chat_immutable()',
+    find: "     and (to_jsonb(new) - 'from_name') = (to_jsonb(old) - 'from_name')\n",
+    replace: "     and new.id = old.id and new.channel = old.channel and new.from_id is not distinct from old.from_id\n     and new.body = old.body and new.mentions is not distinct from old.mentions and new.created_at = old.created_at\n" },
   { name: 'column_grant_missed', arm: 'AP-ANON', want: /a column grant survived 1277/,
     file: (t) => t.split('has_any_column_privilege').join('has_table_privilege').replace(/    for k in select a\.attname[\s\S]*?end loop;\n/, '') },
   { name: 'column_unjudged', arm: 'AP-CLASS', want: /chat_messages\.from_id .*is not in hr_account_data_map/,

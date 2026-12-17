@@ -585,7 +585,7 @@ async function reportFault(exec, mode, v) {
     const [row] = await exec(HUNT_FAULT_SQL, [f.instance, Math.ceil(f.settledToMs), Math.floor(f.worldSwing), f.code, mode]);
     a = row && row.r && typeof row.r === 'object' ? row.r : null;
   } catch (e) {
-    a = { ok: false, error: 'report_failed', code: dbCodeOf(e) };
+    a = { ok: false, why: 'report_failed', code: dbCodeOf(e) };
   }
   const ended = a && (a.action === 'ended' || a.action === 'left' || Number(a.left) > 0) ? 'server' : null;
   return { ...v, faultReport: a, ...(ended ? { ended } : {}) };

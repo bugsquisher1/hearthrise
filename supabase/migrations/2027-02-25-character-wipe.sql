@@ -87,7 +87,7 @@ declare
     /* a Join or an Invite pressed from a hunt, waiting for its heroes to come home (1268-leave-then.sql): keys on player_state, a wiped
        hero's plan goes with its hunts */
     'hunt_leave_plans',
-    'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
+    'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instance_faults', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
     'hunt_watch',

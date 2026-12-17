@@ -1316,7 +1316,7 @@ begin
       raise exception '1275 §4(b): a second report inside the gap answered %', v; end if;
     -- a commit (settled_to moves) starts the streak over
     update public.hunt_instances set settled_to = settled_to + interval '2 seconds' where id = v_i;
-    update public.hunt_sessions set settled_to = settled_to + interval '2 seconds' where instance_id = v_i;
+    update public.hunt_sessions set settled_to = settled_to + interval '2 seconds' where id in (v_sa, v_sb);
     v_to := v_to + interval '2 seconds'; v_ms := v_ms + 2000;
     update public.hunt_instance_faults set counted_at = now() - interval '1 minute' where instance_id = v_i;
     v := public.hr_hunt_engine_fault(v_i, v_ms, 500, 'throw', 'tick');

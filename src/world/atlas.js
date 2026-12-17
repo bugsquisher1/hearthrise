@@ -14,9 +14,10 @@
 // The one exception is the town's own sets, asked for once an account is known
 // (src/world/prewarm.js), so the first Play after a release does not wait for them.
 //
-// A FAILURE IS NOT FOR THE PAGE'S LIFE (audit 2026-12-17 client #2). A manifest is fetched, not import()ed: a failed import() stays
-// failed in the page's module map (src/utils/late-import.js), a failed fetch leaves nothing behind. Each is asked MANIFEST_TRIES times
-// (backed off), and one that still fails is forgotten, so the next ask (a pane mounted again) asks again. A scene's sheet that failed
+// A FAILURE IS NOT FOR THE PAGE'S LIFE (audit 2026-12-17 client #2). A failed import() stays failed in the page's module map for its
+// URL (src/utils/late-import.js), so a manifest asked again is asked under a new one (`&try=N`: a JSON module has no imports of its
+// own, so a new URL is all it needs). Each is asked MANIFEST_TRIES times (backed off), and one that still fails is forgotten, so the
+// next ask (a pane mounted again) asks again. A scene's sheet that failed
 // is forgotten the same way: asked again after each of SHEET_RETRY_MS, and at once by retry() (src/world/world-boot.js calls it when
 // the network comes back); one that lands late says so (`landed`), and the pane paints it over its stubs. A real 404 is asked
 // SHEET_RETRY_MS.length more times, each LOAD_TRIES requests (src/render/images.js), then only by retry(): never a loop.
@@ -38,16 +39,23 @@ const MANIFEST_WAIT_MS = 1000;
 /** A scene sheet that failed is asked again after each of these (ms), then only by retry(). */
 export const SHEET_RETRY_MS = Object.freeze([5000, 20000, 60000]);
 const MANIFESTS = new Map();   // absolute URL -> Promise<object>: one read per page, a failed one dropped
+let manifestTries = 0;         // every retry's URL is new to the page's module map
 
+const MANIFESTS_FAILED = new Set();   // URLs whose first import failed: never asked under that URL again
+let importJson = null;
+/** Tests only: how a manifest's JSON module is imported. */
+export function setManifestImport(fn) { importJson = fn; }
 /** One set's manifest, read once per page; a failure is asked again MANIFEST_TRIES times, then dropped. @param {{doc: Document, version: string}} o */
 export function loadAtlasManifest(o, set) {
   const url = urlOf(o, atlasPaths(set).manifest);
   let p = MANIFESTS.get(url);
   if (p) return p;
   const win = o.doc.defaultView;
-  const get = (n) => win.fetch(url).then((r) => { if (!r.ok) throw new Error('manifest ' + set + ' answered ' + r.status); return r.json(); })
-    .catch((e) => (n < MANIFEST_TRIES ? new Promise((k) => win.setTimeout(k, MANIFEST_WAIT_MS * n)).then(() => get(n + 1)) : Promise.reject(e)));
-  p = get(1);
+  const ask = (again) => (importJson || ((u) => import(u, { with: { type: 'json' } })))(again ? url + '&try=' + (++manifestTries) : url);
+  const get = (n, again) => ask(again).then((mod) => mod.default)
+    .catch((e) => (n < MANIFEST_TRIES && win ? new Promise((k) => win.setTimeout(k, MANIFEST_WAIT_MS * n)).then(() => get(n + 1, true)) : Promise.reject(e)));
+  p = get(1, MANIFESTS_FAILED.has(url));
+  p.catch(() => MANIFESTS_FAILED.add(url));
   p.catch(() => { if (MANIFESTS.get(url) === p) MANIFESTS.delete(url); });
   MANIFESTS.set(url, p);
   return p;

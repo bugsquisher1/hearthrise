@@ -909,7 +909,16 @@ async function check(M) {
     /* the scene's sets: a fetch that fails for a manifest-free sheet URL is the image's own failure */
     imgs.length = 0; timers.length = 0; t = 0;
     const { createSceneImages, SHEET_RETRY_MS } = M.atlasM;
-    win.fetch = () => Promise.reject(new Error('offline'));
+    /* a manifest whose import fails is asked again under a new URL (a failed import() stays failed for its URL), then answers */
+    const asked = [];
+    let manifestDown = 1;
+    M.atlasM.setManifestImport((u) => { asked.push(u); return manifestDown-- > 0 ? Promise.reject(new Error('offline')) : Promise.resolve({ default: { sheets: {} } }); });
+    let man = null;
+    M.atlasM.loadAtlasManifest({ doc, version: '0.0.0' }, 'w7f-set').then((m) => { man = m; }, () => { man = 'failed'; });
+    await settle(); await run(t + 5000);
+    ok('W7f', man && man !== 'failed' && asked.length === 2 && asked[0] !== asked[1], 'a manifest that fails once must be asked again under a new URL (' + asked.length + ' ask(s): ' + asked.join(' ') + ', got ' + (man === 'failed' ? 'failed' : typeof man) + ')');
+    M.atlasM.setManifestImport((u) => Promise.reject(new Error('offline ' + u)));
+    t = 0; timers.length = 0;
     const landed = [];
     let failNext = true;
     const fail = async () => { for (let g = 0; g < 50; g++) { await settle(); const i = imgs.find((x) => x.onerror && x.src); if (!i) { await run(t + ERROR_WAIT_MS * LOAD_TRIES); if (!imgs.some((x) => x.onerror && x.src)) break; continue; } const f = failNext ? i.onerror : i.onload; i.onerror = i.onload = null; f(); } };
@@ -935,6 +944,7 @@ async function check(M) {
     dead.retry(); await fail();
     ok('W7f', spent === LOAD_TRIES * (1 + SHEET_RETRY_MS.length) && quiet && imgs.length === spent + LOAD_TRIES,
       'a sheet that fails for good must be asked ' + (1 + SHEET_RETRY_MS.length) + ' times then rest, and retry() must ask it again (' + spent + ' request(s), quiet after: ' + quiet + ', retry asked ' + (imgs.length - spent) + ')');
+    M.atlasM.setManifestImport(null);
   });
 
   /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new

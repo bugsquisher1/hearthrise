@@ -20,7 +20,10 @@
 -- hr_account_export() -> jsonb   (authenticated): the caller's own data, built from hr_account_data_map. Three a day.
 --   {ok:true, format, made_at, account, tables, truncated, withheld} | {ok:false, error: not_signed_in | rate_limited | export_limit}.
 -- 403 {code:'hr_account_leaving', details:'<purge_at, ISO>'}: the hook's answer to every other Data-API call of a leaving account.
--- hr_account_purge_run() (pg_cron, every 10 min, no client): sweeps every leaving account quiet again, then purges what is due.
+-- hr_account_purge_arm() and hr_account_purge_run() (two pg_cron jobs a minute apart, every 10 min, no client): the arm stamps, in
+--   its own transaction, the ONE due account to try (the longest since its last try first) and the next 20 leaving accounts to sweep
+--   (the longest since their last sweep first); the run sweeps that batch quiet again and purges that one account. A run that fails or
+--   is killed by the statement timeout leaves the stamps, so the next arm moves on: no account can hold the queue.
 --
 -- ── THE RE-CHECK: A FRESH PASSWORD SIGN-IN, READ FROM THE SIGNED TOKEN ──────
 -- The client signs in again with the typed password; the request refuses (stale_signin) unless the token's own `amr` holds
@@ -51,7 +54,7 @@
 -- THE BAN STAYS: a banned account may delete itself (erasure is not taken by a ban), but its email leaves a salted mark
 --   (hr_ban_marks, secret 'ban_mark'); a new account, or an email change, that matches it is banned on arrival.
 -- FAIL CLOSED: a uuid column no row of the map classifies stops every purge (critical alert) and is left out of every export.
---   tests/account-delete.mjs AD-CLASS fails on it and prints the row to add. After the purge, every classified column is read:
+--   tests/account-privacy.mjs AP-CLASS fails on it and prints the row to add. After the purge, every classified column is read:
 --   any row still naming the account rolls the step back.
 --
 -- ── WHO MAY DELETE FROM auth.users ──────────────────────────────────────────
@@ -61,19 +64,21 @@
 -- ── CONCURRENCY ─────────────────────────────────────────────────────────────
 -- hr:account:<uid> advisory lock on request, keep, export, sweep and purge (the job try-locks and skips a busy account). Lock order
 -- below it is the verbs' (a party row, then the hero). A hunt, listing or job that slipped past the request's sweep (already past
--- the gate when the request committed) is ended by the job within 10 minutes. A long ledger moves 50,000 rows a step.
+-- the gate when the request committed) is ended by a later sweep (20 accounts a run, the longest since its last sweep first). A long
+-- ledger moves 5,000 rows a step, steps repeating for 40 seconds a run.
 --
 -- ── EXPLOIT SURFACE DELTA ───────────────────────────────────────────────────
 -- +3 client RPCs keyed on auth.uid(): no account, price or name is taken from a client. +1 own-row column SELECT (user_id,
 -- purge_at) on hr_account_deletions for the invoker-rights gates. The hook passes three exact paths for a leaving account and
--- two for any other refused one (banned, closed). Five append-only triggers admit an UPDATE only under the transaction-local
--- hr.account_purge naming that row's owner and the stand-in, of the anonymizing shape; no client role can set it.
+-- two for any other refused one (banned, closed). Seven append-only triggers admit an UPDATE only under the transaction-local
+-- hr.account_purge naming that row's owner and the stand-in, of the anonymizing shape, and only while hr_account_deletions holds
+-- that owner under that stand-in with the date passed (hr_account_purge_due, definer): a setting alone opens nothing.
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────
--- Stop purging: select public.hr_cron_drop('hr-account-purge'). Waiting accounts stay out until each keeps. A purged account comes
--- back only from the daily backup. Remove: restate hr_admitted, hr_access_check and the five triggers from their §0 pins.
--- COST: hr_admitted gains one primary-key probe per gated call. The job: one indexed read every 10 minutes; a purge is a few hundred
--- keyed statements, rare, off the hot path. An export is bounded by 5,000 rows a table and three a day.
+-- Stop purging: select public.hr_cron_drop('hr-account-purge-arm'); select public.hr_cron_drop('hr-account-purge'). Waiting
+-- accounts stay out until each keeps. A purged account comes back only from the daily backup. Remove: restate hr_admitted, hr_access_check and the six triggers from their §0 pins (hr_chat_immutable from its §8 pin).
+-- COST: hr_admitted gains one primary-key probe per gated call. The jobs: two small updates and a bounded sweep every 10 minutes; a
+-- purge is a few hundred keyed statements, rare, off the hot path. An export is bounded by 1,000 rows a table, 20,000 in all, three a day.
 -- AFTER APPLYING: restore-census classifies the five tables (this lane's commit); live-hash-drift wants the restated bodies.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -102,7 +107,8 @@ begin
     ('public.hr_crowns_journal_frozen()', 'd75c528f40b35f4ab0bafe90371a6b8e'),
     ('public.hr_chest_opens_immutable()', 'fabd17a4010df1c65e185c84541f39e1'),
     ('public.hr_faction_ledger_immutable()', '40c984b29c340edcf178d60fd7b04914'),
-    ('public.hr_gm_log_immutable()', 'c27c6f829a72b72449a675a637e39903')
+    ('public.hr_gm_log_immutable()', 'c27c6f829a72b72449a675a637e39903'),
+    ('public.hr_beta_signup_log_immutable()', 'a04b3fbf1f9242224b8736a6b4b9fe92')
   ) p(sig, pre) loop
     select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure(r.sig);
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
@@ -131,19 +137,24 @@ comment on table public.hr_account_data_map is
   '1276-account-privacy.sql: every uuid column of every public table and what an account deletion and a data export do with it. '
   'purge: none (names no account) | fk | delete | stand_in | ledger | signup_log | clear | array_remove | clan_owner | expire_reserved. '
   'export: own (rows where this column is the account) | withheld (theirs, not exported, why says so) | no. '
-  'A new table with a uuid column adds its rows here in its own migration (tests/account-delete.mjs AD-CLASS prints them).';
+  'A new table with a uuid column adds its rows here in its own migration (tests/account-privacy.mjs AP-CLASS prints them).';
 
 create table if not exists public.hr_account_deletions (
   user_id      uuid        primary key references auth.users (id) on delete cascade,
   stand_in     uuid        not null default gen_random_uuid() unique,
   requested_at timestamptz not null default now(),
   purge_at     timestamptz not null,
+  last_try_at  timestamptz,                                    -- the arm's stamp: when the purge was last tried (hr_account_purge_arm)
+  tries        int         not null default 0 check (tries >= 0),
+  swept_at     timestamptz,                                    -- the arm's stamp: when it was last given a sweep
   check (purge_at > requested_at)
 );
 create index if not exists hr_account_deletions_due on public.hr_account_deletions (purge_at);
+create index if not exists hr_account_deletions_turn on public.hr_account_deletions (last_try_at nulls first, purge_at);
+create index if not exists hr_account_deletions_sweep on public.hr_account_deletions (swept_at nulls first, requested_at);
 comment on table public.hr_account_deletions is
   '1276-account-privacy.sql: accounts set to be deleted. The row is the whole state: hr_admitted refuses it, Cancel (hr_account_keep) '
-  'removes it, the job purges it at purge_at. Written only by the two verbs.';
+  'removes it, the job purges it at purge_at. Written only by the two verbs and the arm (last_try_at, tries, swept_at).';
 
 -- What happened, with no account in it: the stand-in is random and stored nowhere with an id. Outlives the purge on purpose.
 create table if not exists public.hr_account_deletion_log (
@@ -197,7 +208,7 @@ create policy hr_account_deletions_own on public.hr_account_deletions
   for select to authenticated using (user_id = (select auth.uid()));
 
 -- ── §2 THE RULES IN ONE PLACE ───────────────────────────────────────────────
--- src/data/account-rules.js ACCOUNT_GRACE_DAYS says this number to the player; tests/account-delete.mjs fails if they differ.
+-- src/data/account-rules.js ACCOUNT_GRACE_DAYS says this number to the player; tests/account-privacy.mjs AP-GRACE fails if they differ.
 create or replace function public.hr_account_grace()
 returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '7 days' $$;
 
@@ -297,8 +308,16 @@ begin
     detail  = '{"status":403,"headers":{}}';
 end $function$;
 
--- ── §4 THE ONE ADMITTED UPDATE ON FIVE APPEND-ONLY JOURNALS ─────────────────
+-- ── §4 THE ONE ADMITTED UPDATE ON THE APPEND-ONLY JOURNALS ─────────────────
 -- hr.account_purge is `<owner>:<stand-in>`, transaction-local, set only by hr_account_purge. Everything else still raises.
+-- THE SETTING ALONE OPENS NOTHING: every arm also asks this (definer: the gate's row is not the caller's to read) that the owner's
+-- deletion is waiting under exactly that stand-in with its date passed. Only hr_account_purge, holding that row, makes both true.
+create or replace function public.hr_account_purge_due(p_owner uuid, p_stand uuid)
+returns boolean language sql stable security definer set search_path = public, pg_catalog as $$
+  select p_owner is not null and p_stand is not null and exists (
+    select 1 from public.hr_account_deletions d where d.user_id = p_owner and d.stand_in = p_stand and d.purge_at <= now())
+$$;
+
 -- THE SHAPE, in one place: under that setting, each person column that held the owner now holds the stand-in (one at least moved),
 -- every other person column is untouched, each scrubbed column is now null, and every other column is exactly as it was.
 create or replace function public.hr_account_purge_admits(p_old jsonb, p_new jsonb, p_person text[], p_scrub text[])
@@ -309,6 +328,7 @@ declare
 begin
   if v !~ '^[0-9a-f-]{36}:[0-9a-f-]{36}$' then return false; end if;
   v_owner := split_part(v, ':', 1); v_stand := split_part(v, ':', 2);
+  if not public.hr_account_purge_due(v_owner::uuid, v_stand::uuid) then return false; end if;
   if (p_new - p_person - p_scrub) is distinct from (p_old - p_person - p_scrub) then return false; end if;
   foreach c in array p_person loop
     if p_old->>c = v_owner then
@@ -349,8 +369,8 @@ begin
   end if;
   -- ACCOUNT-PRIVACY (1276-account-privacy.sql): a purged owner's row keeps its amounts under the stand-in; only the owner, meta and the
   -- intent's tail move.
-  if tg_op = 'UPDATE' then
-    if coalesce(current_setting('hr.account_purge', true), '') = old.user_id::text || ':' || new.user_id::text
+  if tg_op = 'UPDATE' and coalesce(current_setting('hr.account_purge', true), '') = old.user_id::text || ':' || new.user_id::text then
+    if public.hr_account_purge_due(old.user_id, new.user_id)
      and new.meta = '{}'::jsonb and new.intent is not distinct from split_part(old.intent, ':', 1)
      and (to_jsonb(new) - array['user_id', 'meta', 'intent', 'purse', 'gold_kind']) = (to_jsonb(old) - array['user_id', 'meta', 'intent', 'purse', 'gold_kind'])
      and (new.purse is not distinct from old.purse or (old.purse is null and new.purse = 0))
@@ -404,6 +424,42 @@ begin
   end if;
   raise exception 'hr_gm_log is append-only (attempted %)', tg_op using errcode = 'check_violation';
 end $function$;
+
+create or replace function public.hr_beta_signup_log_immutable()
+returns trigger language plpgsql set search_path = public, pg_catalog as $$
+begin
+  if tg_op = 'UPDATE' then
+    -- SIGNUP-NET (1275-signup-log-net.sql): one shape is admitted, under its own transaction-local setting.
+    -- (a) THE SCRUB (1278-signup-log-scrub.sql): a raw address becomes its network hash. Nothing else moves.
+    if coalesce(current_setting('hr.signup_log_scrub', true), '') = 'on'
+       and old.ip is not null and new.ip is null and new.net is not null
+       and new.net = coalesce(old.net, public.hr_signup_net(old.ip))
+       and (to_jsonb(new) - array['ip', 'net']) = (to_jsonb(old) - array['ip', 'net']) then
+      return new;
+    end if;
+    -- (b) ACCOUNT-PRIVACY (1276-account-privacy.sql): a purged owner's row stays in the abuse trail naming nobody, under the purge's
+    --     setting and only while that owner's deletion is due. The network hash stays to the 90-day prune (that is the trail).
+    if old.user_id is not null
+       and split_part(coalesce(current_setting('hr.account_purge', true), ''), ':', 1) = old.user_id::text
+       and coalesce(current_setting('hr.account_purge', true), '') ~ '^[0-9a-f-]{36}:[0-9a-f-]{36}$' then
+      if public.hr_account_purge_due(old.user_id, split_part(current_setting('hr.account_purge', true), ':', 2)::uuid)
+         and new.user_id is null and new.code is null and new.detail is null and new.email_domain is null and new.ip is null
+         and new.net is not distinct from coalesce(old.net, public.hr_signup_net(old.ip))
+         and new.id = old.id and new.at = old.at and new.outcome = old.outcome then
+        return new;
+      end if;
+    end if;
+    raise exception 'beta_signup_log is append-only (UPDATE refused)';
+  elsif tg_op = 'TRUNCATE' then
+    raise exception 'beta_signup_log is append-only (TRUNCATE refused)';
+  elsif tg_op = 'DELETE' then
+    if old.at >= now() - public.hr_signup_log_keep() then
+      raise exception 'beta_signup_log is append-only (DELETE refused for rows newer than %)', public.hr_signup_log_keep();
+    end if;
+    return old;
+  end if;
+  return null;
+end $$;
 
 -- ── §5 THE BOARDS LEAVE A LEAVING ACCOUNT OUT ───────────────────────────────
 alter table public.hr_lb_hidden drop constraint if exists hr_lb_hidden_reason_check;
@@ -609,13 +665,13 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('market_piece_listings', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('market_piece_listings', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('market_piece_listings', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
-  ('market_piece_sales', 'buyer_user_id', 'stand_in', 'own', '{}', '{}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days.'),
+  ('market_piece_sales', 'buyer_user_id', 'stand_in', 'own', '{}', '{same_network}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days. Export: same_network is a security flag, left out.'),
   ('market_piece_sales', 'listing_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('market_piece_sales', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
-  ('market_piece_sales', 'seller_user_id', 'stand_in', 'own', '{}', '{}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days.'),
-  ('market_sales', 'buyer_user_id', 'stand_in', 'own', '{}', '{}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days.'),
+  ('market_piece_sales', 'seller_user_id', 'stand_in', 'own', '{}', '{same_network}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days. Export: same_network is a security flag, left out.'),
+  ('market_sales', 'buyer_user_id', 'stand_in', 'own', '{}', '{same_network}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days. Export: same_network is a security flag, left out.'),
   ('market_sales', 'listing_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
-  ('market_sales', 'seller_user_id', 'stand_in', 'own', '{}', '{}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days.'),
+  ('market_sales', 'seller_user_id', 'stand_in', 'own', '{}', '{same_network}', 'KEPT, ANONYMIZED: a sale is the other side''s receipt too. Their side becomes the stand-in; pruned at 180 days. Export: same_network is a security flag, left out.'),
   ('party_hunt_roster_log', 'hunt_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('party_hunt_roster_log', 'party_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('party_hunt_roster_log', 'user_id', 'fk', 'withheld', '{}', '{}', 'The retired party settle journal: server machinery.'),
@@ -653,7 +709,7 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('player_key_ring', 'user_id', 'delete', 'own', '{}', '{}', 'Theirs, with no foreign key. The purge deletes it.'),
   ('player_ledger_rollup', 'user_id', 'stand_in', 'own', '{}', '{}', 'KEPT, ANONYMIZED: the ledger''s monthly sums, under the stand-in.'),
   ('player_ledger', 'session_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
-  ('player_ledger', 'user_id', 'ledger', 'own', '{}', '{}', 'KEPT, ANONYMIZED: every value movement, under a random stand-in, details emptied. Other players'' trades sit in it; pruned at 90 days.'),
+  ('player_ledger', 'user_id', 'ledger', 'own', '{}', '{}', 'KEPT, ANONYMIZED: every value movement under a random stand-in, details emptied, pruned at 90 days. Export: other accounts'' ids in meta read hidden. No ledger write puts another player''s name in meta (searched 2026-12-17).'),
   ('player_outfits', 'user_id', 'fk', 'own', '{}', '{}', 'A hero''s. Goes with the hero by its foreign key.'),
   ('player_progress', 'user_id', 'fk', 'own', '{}', '{}', 'A hero''s. Goes with the hero by its foreign key.'),
   ('player_skills', 'user_id', 'fk', 'own', '{}', '{}', 'A hero''s. Goes with the hero by its foreign key.'),
@@ -792,6 +848,24 @@ begin
 end $$;
 
 -- ── §8 THE TWO VERBS ────────────────────────────────────────────────────────
+-- A banned account's email as its mark (§2), kept with the ban's date. Nothing for an account that is not banned. Raises (HR764) when
+-- an address is there but no mark can be made (no salt): a ban must never leave unmarked.
+create or replace function public.hr_ban_mark_account(p_user uuid)
+returns int language plpgsql security definer set search_path = public, pg_catalog as $$
+declare v_email text; v_mark bytea; v_n int;
+begin
+  if not exists (select 1 from public.hr_bans b where b.user_id = p_user) then return 0; end if;
+  select u.email into v_email from auth.users u where u.id = p_user;
+  v_mark := public.hr_ban_mark(v_email);
+  if v_mark is null and position('@' in coalesce(v_email, '')) > 1 then
+    raise exception 'hr_ban_mark_account: a banned account''s mark could not be made (no ban_mark secret)' using errcode = 'HR764'; end if;
+  if v_mark is null then return 0; end if;
+  insert into public.hr_ban_marks (mark, banned_at) select v_mark, b.banned_at from public.hr_bans b where b.user_id = p_user
+    on conflict (mark) do nothing;
+  get diagnostics v_n = row_count;
+  return v_n;
+end $$;
+
 create or replace function public.hr_account_delete_request(p_confirm text, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
 declare
@@ -818,6 +892,8 @@ begin
   if p_confirm is distinct from 'DELETE' then return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'bad_confirm')); end if;
   if not public.hr_account_signin_fresh() then return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'stale_signin')); end if;
   insert into public.hr_account_deletions (user_id, purge_at) values (v_uid, now() + public.hr_account_grace()) returning * into v_d;
+  -- A BANNED ACCOUNT'S EMAIL IS MARKED NOW AND AGAIN AT THE PURGE: an address changed in the seven days leaves both marked.
+  perform public.hr_ban_mark_account(v_uid);
   v_q := public.hr_account_quiet(v_uid, false);
   insert into public.hr_account_deletion_log (stand_in, event, detail) values (v_d.stand_in, 'requested', v_q);
   v_r := jsonb_build_object('ok', true, 'requested_at', v_d.requested_at, 'purge_at', v_d.purge_at);
@@ -854,7 +930,7 @@ begin
 end $$;
 
 -- A party line another player wrote, with the leaver among those it was for: they leave its audience, the line stays.
--- name-moderation's body (2026-10-11-name-moderation.sql) plus the purge arm.
+-- name-moderation's body (2026-10-11-name-moderation.sql) plus the purge arm, its re-stamp arm held to the name alone.
 do $mig$
 begin
   if md5(replace((select prosrc from pg_proc where oid = 'public.hr_chat_immutable()'::regprocedure), chr(13), '')) <> '58d22b1da22e57dd6898ab930efc377b'
@@ -867,11 +943,10 @@ returns trigger language plpgsql set search_path = public as $function$
 begin
   -- (2026-10-11) THE ONE ADMITTED UPDATE: the name re-stamp. Every other column
   -- unchanged and the new name equal to the DERIVED one, never a supplied one.
+  -- ACCOUNT-PRIVACY (1276-account-privacy.sql): 'every other column' is now every column (it named six, so a line's audience could
+  -- move under it); hr_name_restamp writes from_name alone.
   if tg_op = 'UPDATE'
-     and new.id = old.id and new.channel = old.channel
-     and new.from_id is not distinct from old.from_id
-     and new.body = old.body and new.mentions is not distinct from old.mentions
-     and new.created_at = old.created_at
+     and (to_jsonb(new) - 'from_name') = (to_jsonb(old) - 'from_name')
      and new.from_name = left(coalesce(nullif(btrim(coalesce(
            (select pr.display_name from public.profiles pr where pr.id = new.from_id), '')), ''),
            'Adventurer'), 24) then
@@ -879,7 +954,9 @@ begin
   end if;
   -- ACCOUNT-PRIVACY (1276-account-privacy.sql): under the purge's own setting, the purged owner leaves a line's audience; nothing else moves.
   if tg_op = 'UPDATE' and coalesce(current_setting('hr.account_purge', true), '') ~ '^[0-9a-f-]{36}:[0-9a-f-]{36}$' then
-    if split_part(current_setting('hr.account_purge', true), ':', 1)::uuid = any (old.audience)
+    if public.hr_account_purge_due(split_part(current_setting('hr.account_purge', true), ':', 1)::uuid,
+                                   split_part(current_setting('hr.account_purge', true), ':', 2)::uuid)
+     and split_part(current_setting('hr.account_purge', true), ':', 1)::uuid = any (old.audience)
      and new.audience is not distinct from array_remove(old.audience, split_part(current_setting('hr.account_purge', true), ':', 1)::uuid)
      and (to_jsonb(new) - 'audience') = (to_jsonb(old) - 'audience') then
       return new;
@@ -906,9 +983,9 @@ $$;
 create or replace function public.hr_account_purge(p_user uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
 declare
-  c_batch constant int := 50000;
+  c_batch constant int := 5000;
   v_d public.hr_account_deletions%rowtype; r record; v_me record; v_c record; v_n bigint; v_rows jsonb := '{}'::jsonb;
-  v_insts uuid[]; v_note text; v_bad text; v_heir uuid; v_seller uuid; v_email text; v_mark bytea; v_sets text;
+  v_insts uuid[]; v_note text; v_bad text; v_heir uuid; v_seller uuid; v_sets text;
 begin
   if not pg_try_advisory_xact_lock(hashtextextended('hr:account:' || p_user::text, 0)) then return jsonb_build_object('status', 'busy'); end if;
   select * into v_d from public.hr_account_deletions where user_id = p_user and purge_at <= now() for update;
@@ -941,17 +1018,9 @@ begin
     else update public.clans set created_by = v_heir where id = v_c.id; end if;
   end loop;
 
-  -- THE BAN STAYS WITH THE EMAIL (§2 hr_ban_mark), before the email goes.
-  if exists (select 1 from public.hr_bans b where b.user_id = p_user) then
-    select u.email into v_email from auth.users u where u.id = p_user;
-    v_mark := public.hr_ban_mark(v_email);
-    if v_mark is null and position('@' in coalesce(v_email, '')) > 1 then
-      raise exception 'hr_account_purge: a banned account''s mark could not be made (no ban_mark secret)' using errcode = 'HR764'; end if;
-    if v_mark is not null then
-      insert into public.hr_ban_marks (mark, banned_at) select v_mark, b.banned_at from public.hr_bans b where b.user_id = p_user
-        on conflict (mark) do nothing;
-    end if;
-  end if;
+  -- THE BAN STAYS WITH THE EMAIL (§8 hr_ban_mark_account), before the email goes: the address it has now (the request marked the one
+  -- it had then).
+  perform public.hr_ban_mark_account(p_user);
 
   perform set_config('hr.account_purge', p_user::text || ':' || v_d.stand_in::text, true);
   -- THE LEDGER, IN BATCHES. Nothing writes for a quiet account, so each pass shortens it.
@@ -1066,15 +1135,43 @@ begin
   on conflict (ref) do nothing;
 end $$;
 
--- THE JOB. Every leaving account goes quiet again (the race in the header), then what is due goes.
-create or replace function public.hr_account_purge_run(p_limit int default 5)
+-- THE JOB, IN TWO STATEMENTS: two pg_cron jobs a minute apart, so the queue moves even when the work is killed.
+--   hr-account-purge-arm (*/10)    stamps, and commits by itself: the ONE due account to try next (the longest since its last try
+--                                  first, one never tried before any) and the next c_sweep leaving accounts to sweep (the longest
+--                                  since their last sweep first). Two small indexed updates.
+--   hr-account-purge (1-59/10)     the work, on what the arm stamped last: sweeps that batch quiet again (the race in the header),
+--                                  then purges that one account, a step at a time while c_budget lasts (a long ledger takes several
+--                                  runs). A failed step rolls back alone and is alerted; a run the statement timeout kills rolls back
+--                                  whole. Either way the arm's stamps stand, so the next arm stamps the next account: accounts that
+--                                  always fail take one turn each and go to the back, and the rest still purge.
+create or replace function public.hr_account_purge_arm()
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
 declare
-  c_lim constant int := greatest(1, least(50, coalesce(p_limit, 5)));
-  r record; v jsonb; v_state text; v_tbl text; v_con text;
-  v_quiet int := 0; v_purged int := 0; v_more int := 0; v_failed int := 0;
+  c_sweep constant int := 20;
+  v_at timestamptz := clock_timestamp(); v_pick uuid; v_n int;
 begin
-  for r in select d.user_id, d.stand_in from public.hr_account_deletions d order by d.purge_at loop
+  update public.hr_account_deletions d set last_try_at = v_at, tries = d.tries + 1
+   where d.user_id = (select x.user_id from public.hr_account_deletions x where x.purge_at <= now()
+                       order by x.last_try_at asc nulls first, x.purge_at, x.user_id limit 1)
+  returning d.stand_in into v_pick;
+  update public.hr_account_deletions d set swept_at = v_at
+   where d.user_id in (select x.user_id from public.hr_account_deletions x
+                        order by x.swept_at asc nulls first, x.requested_at, x.user_id limit c_sweep);
+  get diagnostics v_n = row_count;
+  return jsonb_build_object('armed', v_pick is not null, 'sweep', v_n);
+end $$;
+
+create or replace function public.hr_account_purge_run()
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+declare
+  c_budget constant interval := interval '40 seconds';
+  v_start timestamptz := clock_timestamp();
+  r record; v jsonb; v_status text; v_state text; v_tbl text; v_con text;
+  v_quiet int := 0; v_steps int := 0; v_failed int := 0;
+begin
+  -- (1) THE SWEEP: the batch the arm stamped last, each account alone.
+  for r in select d.user_id, d.stand_in from public.hr_account_deletions d
+            where d.swept_at = (select max(x.swept_at) from public.hr_account_deletions x) order by d.user_id loop
     begin
       if pg_try_advisory_xact_lock(hashtextextended('hr:account:' || r.user_id::text, 0)) then
         perform public.hr_account_quiet(r.user_id, false);
@@ -1086,18 +1183,26 @@ begin
       v_failed := v_failed + 1;
     end;
   end loop;
-  for r in select d.user_id, d.stand_in from public.hr_account_deletions d where d.purge_at <= now() order by d.purge_at limit c_lim loop
-    begin
-      v := public.hr_account_purge(r.user_id);
-      if v->>'status' = 'purged' then v_purged := v_purged + 1;
-      elsif v->>'status' = 'more' then v_more := v_more + 1; end if;
-    exception when others then
-      get stacked diagnostics v_state = returned_sqlstate, v_tbl = table_name, v_con = constraint_name;
-      perform public.hr_account_alert(r.stand_in, 'purge', v_state, v_tbl, v_con);
-      v_failed := v_failed + 1;
-    end;
-  end loop;
-  return jsonb_build_object('quiet', v_quiet, 'purged', v_purged, 'more', v_more, 'failed', v_failed);
+  -- (2) THE PURGE: the ONE account the arm stamped last, never another.
+  select d.user_id, d.stand_in into r from public.hr_account_deletions d
+   where d.purge_at <= now() and d.last_try_at is not null order by d.last_try_at desc, d.user_id limit 1;
+  if found then
+    loop
+      begin
+        v := public.hr_account_purge(r.user_id);
+        v_status := v->>'status';
+      exception when others then
+        get stacked diagnostics v_state = returned_sqlstate, v_tbl = table_name, v_con = constraint_name;
+        perform public.hr_account_alert(r.stand_in, 'purge', v_state, v_tbl, v_con);
+        v_failed := v_failed + 1;
+        v_status := 'failed';
+      end;
+      v_steps := v_steps + 1;
+      exit when v_status is distinct from 'more' or clock_timestamp() - v_start > c_budget;
+    end loop;
+  end if;
+  return jsonb_build_object('quiet', v_quiet, 'purged', case when v_status = 'purged' then 1 else 0 end, 'status', v_status,
+                            'steps', v_steps, 'failed', v_failed);
 end $$;
 
 -- THE BAN CARRIED: a new account, or an email change, that matches a deleted banned account's mark is banned on arrival.
@@ -1149,10 +1254,13 @@ end $$;
 create or replace function public.hr_account_export()
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
 declare
-  c_cap constant int := 5000;
+  -- THE WORK IS CAPPED SO IT CANNOT OUTRUN THE STATEMENT TIMEOUT: a download that failed would not be counted (it rolls back with the
+  -- count), so it must not be able to fail by size. 1,000 rows a table, newest first, and 20,000 in all; the rest is named in `truncated`.
+  c_cap constant int := 1000;
+  c_total constant int := 20000;
   c_day constant int := 3;
   v_uid uuid := auth.uid(); v_n int; r record; v_strip text[]; v_ord text; v_rows jsonb; v_total bigint; v_u jsonb; v_part jsonb;
-  v_tables jsonb := '{}'::jsonb; v_trunc jsonb := '{}'::jsonb; v_withheld jsonb := '[]'::jsonb; v_seen text[] := '{}';
+  v_tables jsonb := '{}'::jsonb; v_trunc jsonb := '{}'::jsonb; v_withheld jsonb := '[]'::jsonb; v_seen text[] := '{}'; v_left int := c_total; v_take int;
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_rate_ok(v_uid, 'account', 10, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
@@ -1175,6 +1283,8 @@ begin
     end if;
     execute format('select count(*) from public.%I where %I = $1', r.tbl, r.col) into v_total using v_uid;
     if v_total = 0 then continue; end if;
+    v_take := least(c_cap, v_left);
+    if v_take <= 0 then v_trunc := v_trunc || jsonb_build_object(r.tbl, v_total); continue; end if;
     -- every account column of the table (the owner's own included: it is always them) and the map's internal fields
     select coalesce(array_agg(o.col::text), '{}') || r.redact into v_strip from public.hr_account_data_map o where o.tbl = r.tbl and o.purge <> 'none';
     select a.attname into v_ord from pg_attribute a
@@ -1187,10 +1297,11 @@ begin
     v_part := case when (select count(*) from public.hr_account_data_map o where o.tbl = r.tbl and o.export = 'own') > 1
                    then jsonb_build_object('your_part', r.col) else '{}'::jsonb end;
     execute format('select coalesce(jsonb_agg(public.hr_account_export_scrub(to_jsonb(x) - $2, $1) || $3), ''[]''::jsonb) from (select * from public.%I where %I = $1 %s limit %s) x',
-                   r.tbl, r.col, case when v_ord is null then '' else format('order by %I desc', v_ord) end, c_cap)
+                   r.tbl, r.col, case when v_ord is null then '' else format('order by %I desc', v_ord) end, v_take)
       into v_rows using v_uid, v_strip, v_part;
+    v_left := v_left - least(v_total, v_take)::int;
     v_tables := jsonb_set(v_tables, array[r.tbl], coalesce(v_tables->r.tbl, '[]'::jsonb) || v_rows);
-    if v_total > c_cap then v_trunc := v_trunc || jsonb_build_object(r.tbl, v_total); end if;
+    if v_total > v_take then v_trunc := v_trunc || jsonb_build_object(r.tbl, v_total); end if;
   end loop;
   for r in select distinct u.tbl from public.hr_account_unmapped() u order by 1 loop
     v_withheld := v_withheld || jsonb_build_array(jsonb_build_object('table', r.tbl, 'why', 'Not yet classified. Left out until it is.'));
@@ -1208,7 +1319,9 @@ begin
   foreach f in array array['public.hr_account_grace()', 'public.hr_account_signin_fresh()', 'public.hr_ban_mark(text)',
                            'public.hr_account_purge_admits(jsonb,jsonb,text[],text[])', 'public.hr_account_unmapped()',
                            'public.hr_account_quiet(uuid,boolean)', 'public.hr_account_clan_heir(uuid)', 'public.hr_account_purge(uuid)',
-                           'public.hr_account_alert(uuid,text,text,text,text)', 'public.hr_account_purge_run(integer)',
+                           'public.hr_account_alert(uuid,text,text,text,text)', 'public.hr_account_purge_run()', 'public.hr_account_purge_arm()',
+                           'public.hr_account_purge_due(uuid,uuid)', 'public.hr_ban_mark_account(uuid)',
+                           'public.hr_beta_signup_log_immutable()',
                            'public.hr_ban_mark_carry()', 'public.hr_account_export_scrub(jsonb,uuid)', 'public.hr_chat_immutable()',
                            'public.hr_crowns_journal_frozen()', 'public.hr_ledger_immutable()', 'public.hr_chest_opens_immutable()',
                            'public.hr_faction_ledger_immutable()', 'public.hr_gm_log_immutable()'] loop
@@ -1239,7 +1352,8 @@ begin
   if to_regprocedure('cron.schedule(text,text,text)') is null then
     raise notice 'account-privacy: pg_cron absent here; hr-account-purge is not scheduled';
   else
-    perform public.hr_cron_ensure('hr-account-purge', '*/10 * * * *', 'select public.hr_account_purge_run()');
+    perform public.hr_cron_ensure('hr-account-purge-arm', '*/10 * * * *', 'select public.hr_account_purge_arm()');
+    perform public.hr_cron_ensure('hr-account-purge', '1-59/10 * * * *', 'select public.hr_account_purge_run()');
   end if;
 end $mig$;
 
@@ -1253,6 +1367,7 @@ declare
   c_b constant uuid := '12760000-0000-4000-8000-00000000000b';   -- stays: a member of A's clan, whispers A, a Game Master line
   c_c constant uuid := '12760000-0000-4000-8000-00000000000c';   -- banned, and leaves
   c_d constant uuid := '12760000-0000-4000-8000-00000000000d';   -- arrives later with C's email, written another way
+  c_e constant uuid := '12760000-0000-4000-8000-00000000000e';   -- arrives later with the email C changed to in its seven days
   c_k constant uuid := '12760000-0000-4000-8000-0000000000a1';   -- A's clan, with B in it
   c_k2 constant uuid := '12760000-0000-4000-8000-0000000000a2';  -- A founded it; C leads it now
   c_k3 constant uuid := '12760000-0000-4000-8000-0000000000a3';  -- A founded it; nobody is left in it
@@ -1276,7 +1391,8 @@ begin
     if not has_function_privilege('authenticated', v_f, 'execute') or has_function_privilege('anon', v_f, 'execute') then
       raise exception '1276 §12(a): % is not exactly a signed-in verb', v_f; end if;
   end loop;
-  foreach v_f in array array['public.hr_account_purge(uuid)', 'public.hr_account_purge_run(integer)', 'public.hr_account_quiet(uuid,boolean)',
+  foreach v_f in array array['public.hr_account_purge(uuid)', 'public.hr_account_purge_run()', 'public.hr_account_purge_arm()',
+                             'public.hr_account_purge_due(uuid,uuid)', 'public.hr_ban_mark_account(uuid)', 'public.hr_account_quiet(uuid,boolean)',
                              'public.hr_ban_mark(text)', 'public.hr_account_unmapped()', 'public.hr_account_export_scrub(jsonb,uuid)'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
       if has_function_privilege(v_role, v_f, 'execute') then raise exception '1276 §12(a): % may call %', v_role, v_f; end if;
@@ -1300,13 +1416,15 @@ begin
   if not exists (select 1 from pg_trigger t where t.tgrelid = 'auth.users'::regclass and t.tgname = 'hr_ban_mark_carry' and t.tgenabled <> 'D') then
     raise exception '1276 §12(a): the ban carry is not on auth.users'; end if;
   foreach v_f in array array['public.hr_access_check()', 'public.hr_admitted(uuid)', 'public.hr_ledger_immutable()', 'public.hr_crowns_journal_frozen()',
-                             'public.hr_chest_opens_immutable()', 'public.hr_faction_ledger_immutable()', 'public.hr_gm_log_immutable()', 'public.hr_chat_immutable()'] loop
+                             'public.hr_chest_opens_immutable()', 'public.hr_faction_ledger_immutable()', 'public.hr_gm_log_immutable()', 'public.hr_chat_immutable()',
+                             'public.hr_beta_signup_log_immutable()'] loop
     if position('ACCOUNT-PRIVACY (1276-account-privacy.sql)' in (select prosrc from pg_proc where oid = v_f::regprocedure)) = 0 then
       raise exception '1276 §12(a): % is not this file''s body', v_f; end if;
   end loop;
   if to_regprocedure('cron.schedule(text,text,text)') is not null
-     and not exists (select 1 from cron.job where jobname = 'hr-account-purge' and schedule = '*/10 * * * *') then
-    raise exception '1276 §12(a): the purge job is not scheduled'; end if;
+     and (not exists (select 1 from cron.job where jobname = 'hr-account-purge-arm' and schedule = '*/10 * * * *')
+          or not exists (select 1 from cron.job where jobname = 'hr-account-purge' and schedule = '1-59/10 * * * *')) then
+    raise exception '1276 §12(a): the purge jobs are not scheduled'; end if;
   perform public.hr_assert_grant_hygiene(true);
 
   begin
@@ -1321,7 +1439,8 @@ begin
     insert into public.clans (id, name, created_by) values (c_k, 'Probehold Kay', c_a), (c_k2, 'Probehold Kai', c_a), (c_k3, 'Probehold Kel', c_a);
     insert into public.clan_members (clan_id, user_id, role) values (c_k, c_a, 'leader'), (c_k, c_b, 'member'), (c_k2, c_c, 'leader');
     insert into public.player_ledger (user_id, slot, kind, intent, gold, purse, gold_kind, meta)
-      values (c_a, 0, 'admin', 'probe:one', 5, null, 'other', jsonb_build_object('who', c_b)), (c_a, 0, 'admin', 'probe', null, null, null, '{}');
+      values (c_a, 0, 'admin', 'probe:one', 5, null, 'other', jsonb_build_object('who', c_b)), (c_a, 0, 'admin', 'probe', null, null, null, '{}'),
+             (c_b, 0, 'admin', 'probe', null, null, null, '{}');
     insert into public.chat_messages (channel, from_id, from_name, body) values ('global', c_a, 'Probe', 'a line from the leaver');
     insert into public.chat_messages (channel, from_id, from_name, body, audience) values ('party', c_b, 'Probe', 'a line for both', array[c_a, c_b])
       returning id into v_line;
@@ -1389,6 +1508,19 @@ begin
       raise exception '1276 §12(e): the ledger took an UPDATE outside a purge';
     exception when check_violation then null;
     end;
+    -- THE SETTING ALONE OPENS NOTHING: B is not leaving, so the purge's own shape under a forged setting naming B is refused.
+    perform set_config('hr.account_purge', c_b::text || ':' || v_stand::text, true);
+    begin
+      update public.player_ledger set user_id = v_stand, meta = '{}'::jsonb, intent = split_part(intent, ':', 1) where user_id = c_b;
+      if found then raise exception '1276 §12(e): a forged purge setting moved a ledger row of an account that is not leaving'; end if;
+    exception when check_violation then null;
+    end;
+    begin
+      update public.hr_gm_log set actor = v_stand, reason = null, result = null where actor = c_b;
+      if found then raise exception '1276 §12(e): a forged purge setting moved a Game Master line'; end if;
+    exception when check_violation then null;
+    end;
+    perform set_config('hr.account_purge', '', true);
     v := public.hr_account_purge(c_a);
     if v->>'status' is distinct from 'purged' or exists (select 1 from auth.users where id = c_a) then raise exception '1276 §12(e): the purge answered %', v; end if;
     if (select created_by from public.clans where id = c_k) is distinct from c_b
@@ -1414,8 +1546,11 @@ begin
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_c, 'role', 'authenticated', 'amr', jsonb_build_array(v_amr::jsonb))::text, true);
     perform set_config('request.path', '/rest/v1/rpc/hr_account_export', true);
     perform public.hr_access_check();
+    select count(*) into v_marks from public.hr_ban_marks;
     v := public.hr_account_delete_request('DELETE', '12760000-0000-4000-8000-000000000107');
     if v->>'ok' is distinct from 'true' then raise exception '1276 §12(f): a banned account could not ask to leave: %', v; end if;
+    if (select count(*) from public.hr_ban_marks) <> v_marks + 1 then raise exception '1276 §12(f): the request left no mark of the banned email'; end if;
+    update auth.users set email = 'probe-ban-new@hr1276.test' where id = c_c;
     update public.hr_account_deletions set requested_at = now() - interval '8 days', purge_at = now() - interval '1 second' where user_id = c_c;
     execute 'create table public.hr_probe_1276 (who uuid)';
     begin
@@ -1424,13 +1559,15 @@ begin
     exception when sqlstate 'HR762' then null;
     end;
     execute 'drop table public.hr_probe_1276';
-    select count(*) into v_marks from public.hr_ban_marks;
     v := public.hr_account_purge(c_c);
-    if v->>'status' is distinct from 'purged' or (select count(*) from public.hr_ban_marks) <> v_marks + 1 then
-      raise exception '1276 §12(f): the banned purge answered % and left no mark', v; end if;
+    if v->>'status' is distinct from 'purged' or (select count(*) from public.hr_ban_marks) <> v_marks + 2 then
+      raise exception '1276 §12(f): the banned purge answered % and did not leave both emails marked', v; end if;
     insert into auth.users (id, email) values (c_d, 'probeban@gmail.com');
     if not exists (select 1 from public.hr_bans where user_id = c_d) or public.hr_admitted(c_d) then
-      raise exception '1276 §12(f): the same email came back unbanned'; end if;
+      raise exception '1276 §12(f): the old email came back unbanned'; end if;
+    insert into auth.users (id, email) values (c_e, 'Probe-Ban-New@hr1276.test');
+    if not exists (select 1 from public.hr_bans where user_id = c_e) then
+      raise exception '1276 §12(f): the email changed in the seven days came back unbanned'; end if;
 
     raise exception using errcode = 'HR276', message = '1276 §12: probe rolled back';
   exception when sqlstate 'HR276' then null;
@@ -1438,7 +1575,7 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
   perform set_config('request.path', '', true);
-  if exists (select 1 from auth.users where id in (c_a, c_b, c_c, c_d)) or exists (select 1 from public.clans where id in (c_k, c_k2, c_k3))
-     or exists (select 1 from public.hr_account_deletions where user_id in (c_a, c_b, c_c, c_d)) or to_regclass('public.hr_probe_1276') is not null then
+  if exists (select 1 from auth.users where id in (c_a, c_b, c_c, c_d, c_e)) or exists (select 1 from public.clans where id in (c_k, c_k2, c_k3))
+     or exists (select 1 from public.hr_account_deletions where user_id in (c_a, c_b, c_c, c_d, c_e)) or to_regclass('public.hr_probe_1276') is not null then
     raise exception '1276 §12: LEAKED a probe row'; end if;
 end $chk$;

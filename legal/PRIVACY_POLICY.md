@@ -140,7 +140,7 @@ Depending on where you live, you may have the right to:
 
 **To ask for any of this,** message a moderator on Discord. We may ask you to prove the account is yours. We will answer within 30 days.
 
-**Getting a copy of your data.** In Settings, under Account, press **Download my data**. You get a file of what the game keeps about your account and heroes. Other players' private information stays out of it, such as whispers they sent you and anything said about you in a report. You can download it up to 3 times a day.
+**Getting a copy of your data.** In Settings, under Account, press **Download my data**. You get a file of what the game keeps about your account and heroes. Other players' private information stays out of it, such as whispers they sent you and anything said about you in a report, and so do our internal security checks. Very long histories are cut to their most recent entries, and the file says which ones were cut. You can download it up to 3 times a day.
 
 **Deleting your account.** In Settings, under Account, press **Delete account**, type DELETE and enter your password. Your account stops playing at once: your heroes leave their hunts and parties, and your Market listings come back to you. Nobody else loses anything: a party you were in carries on, and a clan you led passes to its next member. You then have 7 days to change your mind. Sign in and press **Keep my account**, and everything is as you left it. After 7 days the account is deleted for good. That removes your sign-in, email address, heroes, items, gold, unspent Crowns, house, farm, friends, whispers, the chat lines you wrote and your settings. Unspent Crowns are not refunded.
 
@@ -158,6 +158,8 @@ Some records stay, with your name, email and account ID taken off and replaced b
 **If your account was banned,** you can still delete it, but a salted hash of your email address is kept so that the same email address is banned again if it signs up. The hash is not the address and cannot be turned back into it.
 
 If you ask, we will also delete the session recordings we can find under your account ID.
+
+Two things are not removed by the deletion itself. Your account ID can stay inside other players' own records, such as a trade in their money ledger, until those records are deleted on their own schedule. A profile picture uploaded during the early test is not deleted with the account. Ask a moderator and we will delete it.
 
 <!-- Verified 2026-12-17 (lane/privacy-deletion): supabase/migrations/1276-account-privacy.sql (hr_account_data_map classifies every account column; hr_account_delete_request with a fresh password sign-in and the typed word; 7-day hr_account_grace; hr_account_keep; hr_account_purge run by pg_cron; the kept tables are the map's stand_in rows; hr_ban_marks for a banned account; hr_account_export, 3 a day). True in production once 1276 is applied. -->
 

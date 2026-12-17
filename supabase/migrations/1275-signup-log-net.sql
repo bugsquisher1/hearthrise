@@ -26,11 +26,10 @@
 --   address (or no salt): the shared unkeyed bucket, as before.
 -- RETENTION: 90 days (hr_signup_log_keep(), the one place). The trigger refuses a DELETE of a younger row; hr_signup_log_prune deletes
 --   older ones, 5,000 a run, daily (cron hr-signup-log-prune). Was: DELETE allowed past 180 days, and nothing ever deleted.
--- THE TRIGGER (hr_beta_signup_log_immutable, restated): still refuses every UPDATE and TRUNCATE except two shapes, each under its own
+-- THE TRIGGER (hr_beta_signup_log_immutable, restated): still refuses every UPDATE and TRUNCATE except one shape, under a
 --   transaction-local setting that no client can set (PostgREST runs one statement and exposes no set_config):
 --     hr.signup_log_scrub = 'on'       a raw address becomes its hash; nothing else moves (1278-signup-log-scrub.sql)
---     hr.account_purge = '<owner>:<x>' the owner's row stays in the trail naming nobody: user_id, code and detail emptied, the
---                                      network hash kept to the prune (1276-account-privacy.sql hr_account_purge)
+--   1276-account-privacy.sql restates it with a second shape, an account's purge, which also asks that the deletion be due.
 --
 -- ── WHAT STILL READS THE COLUMN ─────────────────────────────────────────────
 -- No function, view or policy reads beta_signup_log.ip (the chain end, searched by body); the brakes read hr_rate_counters, not this
@@ -232,21 +231,12 @@ create or replace function public.hr_beta_signup_log_immutable()
 returns trigger language plpgsql set search_path = public, pg_catalog as $$
 begin
   if tg_op = 'UPDATE' then
-    -- SIGNUP-NET (1275-signup-log-net.sql): two shapes are admitted, each under its own transaction-local setting.
+    -- SIGNUP-NET (1275-signup-log-net.sql): one shape is admitted, under its own transaction-local setting.
     -- (a) THE SCRUB (1278-signup-log-scrub.sql): a raw address becomes its network hash. Nothing else moves.
     if coalesce(current_setting('hr.signup_log_scrub', true), '') = 'on'
        and old.ip is not null and new.ip is null and new.net is not null
        and new.net = coalesce(old.net, public.hr_signup_net(old.ip))
        and (to_jsonb(new) - array['ip', 'net']) = (to_jsonb(old) - array['ip', 'net']) then
-      return new;
-    end if;
-    -- (b) AN ACCOUNT'S PURGE (1276-account-privacy.sql hr_account_purge): its row stays in the abuse trail naming nobody. The
-    --     network hash stays to the 90-day prune (that is the trail); a raw address left on the row becomes its hash.
-    if old.user_id is not null
-       and split_part(coalesce(current_setting('hr.account_purge', true), ''), ':', 1) = old.user_id::text
-       and new.user_id is null and new.code is null and new.detail is null and new.email_domain is null and new.ip is null
-       and new.net is not distinct from coalesce(old.net, public.hr_signup_net(old.ip))
-       and new.id = old.id and new.at = old.at and new.outcome = old.outcome then
       return new;
     end if;
     raise exception 'beta_signup_log is append-only (UPDATE refused)';

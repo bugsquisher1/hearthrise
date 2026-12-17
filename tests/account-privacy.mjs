@@ -27,11 +27,19 @@
 //              for it. At the request: its hero leaves, the party stays with the other two (one of them leads), each is told, the
 //              listing comes home; another account's export never names it. At the purge: the other two still hunt in the same
 //              party, the held listing goes back to its seller, the journals keep their amounts under the stand-in, and no row names it.
+//   AP-STARVE  the job's queue always moves, run by the two cron jobs' own commands: six due accounts that always fail, ahead of a
+//              good one with a ledger longer than one step, take a turn each and the good one is purged on the seventh run; a run
+//              that is rolled back whole (the statement timeout) still leaves the next run on the next account; the sweep of leaving
+//              accounts takes a fixed number a run, the longest unswept first, so every one is reached.
+//   AP-DUE     the purge's setting alone opens no journal: naming an account that is not leaving, or not yet due, moves no ledger,
+//              Game Master, chat or sign-up row; the same update passes once its deletion is due (the shape is right).
 //   AP-NET     a sign-up stores the salted network hash and never the address (1275); the brake is keyed on the hash.
-//   AP-ANON    a signed-out visitor holds no SELECT on any table or view with an account column (1277), and the leaderboard and the
-//              invite check, the two things the sign-in page reads, still answer.
+//   AP-ANON    a signed-out visitor holds no SELECT, on a table or on one of its columns, on any table or view with an account
+//              column (1277): a column grant like profiles' is planted and 1277 must take it. The leaderboard and the invite
+//              check, the two things the sign-in page reads, still answer.
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
@@ -232,6 +240,7 @@ const ARMS = {
       const stand = await one(db, 'select stand_in from public.hr_account_deletions where user_id = $1', [V]);
       const vLedger = Number(await one(db, 'select count(*) from public.player_ledger where user_id = $1', [V]));
       await db.query(`update public.hr_account_deletions set requested_at = now() - interval '8 days', purge_at = now() - interval '1 second' where user_id = $1`, [V]);
+      await one(db, 'select public.hr_account_purge_arm()');
       const run = await one(db, 'select public.hr_account_purge_run()');
       if (!run || run.purged !== 1 || run.failed !== 0) {
         const why = await q(db, `select message, detail from public.maintenance_alerts where ref like 'account-privacy:%' order by id desc limit 1`);
@@ -250,6 +259,111 @@ const ARMS = {
       for (const u of [W, X]) {
         if (await one(db, 'select count(*)::int from public.player_state where user_id = $1', [u]) !== 1) bad.push('AP-WORLD a bystander lost a hero');
       }
+    });
+    return bad;
+  },
+
+  async 'AP-STARVE'(db) {
+    const bad = [];
+    const jobs = Object.fromEntries((await q(db, `select jobname, schedule, command from cron.job where jobname in ('hr-account-purge-arm', 'hr-account-purge')`)).map((j) => [j.jobname, j]));
+    if (!jobs['hr-account-purge-arm'] || !jobs['hr-account-purge']) return ['AP-STARVE the purge is not two cron jobs (hr-account-purge-arm, then hr-account-purge): ' + Object.keys(jobs).join(', ')];
+    /* one tick of the schedule: each job's own command, each its own statement; `killed` rolls the work back whole */
+    const tick = async (killed = false) => {
+      await db.exec(jobs['hr-account-purge-arm'].command);
+      await db.query('savepoint work');
+      await db.exec(jobs['hr-account-purge'].command);
+      const target = await one(db, 'select user_id from public.hr_account_deletions where last_try_at is not null order by last_try_at desc limit 1');
+      await db.query(killed ? 'rollback to savepoint work' : 'release savepoint work');
+      return target;
+    };
+    const body = async (fn) => String(await one(db, 'select prosrc from pg_proc where oid = $1::regprocedure', [fn]));
+    const batch = Number((/c_batch constant int := (\d+);/.exec(await body('public.hr_account_purge(uuid)')) || [])[1]);
+    const sweep = Number((/c_sweep constant int := (\d+);/.exec(await body('public.hr_account_purge_arm()')) || [])[1]);
+    if (!(batch > 0 && batch <= 5000)) bad.push(`AP-STARVE a ledger step is ${batch} rows (at most 5,000, or one step outlives the timeout)`);
+    if (!(sweep > 0 && sweep <= 50)) return [...bad, `AP-STARVE the sweep takes ${sweep} accounts a run`];
+    const u = (i) => `5a000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    const leaving = async (id, daysAgo, gm) => {
+      await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `ap-starve-${id.slice(-4)}@invalid.test`]);
+      if (gm) await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'account-privacy test: a purge that always fails')`, [id]);
+      await db.query(`insert into public.hr_account_deletions (user_id, requested_at, purge_at)
+                      values ($1, now() - make_interval(days => $2::int + 7), now() - make_interval(days => $2::int) - interval '1 second')`, [id, daysAgo]);
+    };
+
+    /* (1) SIX THAT ALWAYS FAIL, AHEAD OF ONE THAT CAN GO (its ledger longer than one step) */
+    await inTx(db, async () => {
+      for (let i = 1; i <= 6; i++) await leaving(u(i), 20 - i, true);
+      const good = u(7);
+      await leaving(good, 0, false);
+      await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, gold, purse, gold_kind, meta)
+                      select $1, 0, 'admin', 'probe', null, null, null, '{}'::jsonb from generate_series(1, $2::int)`, [good, batch + 1]);
+      for (let t = 1; t <= 7; t++) await tick();
+      if (await one(db, 'select count(*)::int from auth.users where id = $1', [good]) !== 0) {
+        const left = await q(db, 'select user_id, tries from public.hr_account_deletions order by purge_at');
+        bad.push('AP-STARVE six accounts that always fail held the queue: the good one was not purged in seven runs ' + JSON.stringify(left));
+      }
+      const tried = await q(db, 'select d.tries, exists (select 1 from public.maintenance_alerts a where a.ref like $1 || d.stand_in::text || $2) as alerted from public.hr_account_deletions d', ['account-privacy:purge:', ':%']);
+      if (tried.length !== 6 || tried.some((r) => r.tries !== 1 || !r.alerted)) bad.push('AP-STARVE the failing six were not each tried once and alerted: ' + JSON.stringify(tried));
+    });
+
+    /* (2) A RUN KILLED WHOLE STILL MOVES THE QUEUE */
+    await inTx(db, async () => {
+      for (let i = 1; i <= 3; i++) await leaving(u(10 + i), 10 - i, true);
+      const first = await tick(true), second = await tick(true);
+      if (!first || first === second) bad.push(`AP-STARVE a run rolled back whole left the next run on the same account (${first} then ${second})`);
+    });
+
+    /* (3) THE SWEEP: a fixed number a run, the longest unswept first */
+    await inTx(db, async () => {
+      for (let i = 1; i <= sweep + 5; i++) {
+        const id = u(100 + i);
+        await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `ap-sweep-${i}@invalid.test`]);
+        await db.query(`insert into public.hr_account_deletions (user_id, requested_at, purge_at) values ($1, now() - make_interval(mins => $2::int), now() + interval '6 days')`, [id, 1000 - i]);
+      }
+      await db.exec(jobs['hr-account-purge-arm'].command);
+      const n1 = await one(db, 'select count(*)::int from public.hr_account_deletions where swept_at is not null');
+      if (n1 !== sweep) bad.push(`AP-STARVE one run swept ${n1} of ${sweep + 5} leaving accounts (want ${sweep}: the sweep is bounded)`);
+      await db.exec(jobs['hr-account-purge'].command);
+      await db.exec(jobs['hr-account-purge-arm'].command);
+      const never = await one(db, 'select count(*)::int from public.hr_account_deletions where swept_at is null');
+      if (never !== 0) bad.push(`AP-STARVE after two runs ${never} leaving accounts were never swept (the longest unswept go first)`);
+    });
+    return bad;
+  },
+
+  async 'AP-DUE'(db) {
+    const bad = [];
+    const Y = '5a000000-0000-4000-8000-0000000000d1', S = '5a000000-0000-4000-8000-0000000000d2';
+    await inTx(db, async () => {
+      await db.query(`insert into auth.users (id, email) values ($1, 'ap-due@invalid.test'), ($2, 'ap-due-w@invalid.test')`, [Y, W]);
+      await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, gold, purse, gold_kind, meta) values ($1, 0, 'admin', 'probe:x', null, null, null, '{"k": 1}'::jsonb)`, [Y]);
+      await db.query(`insert into public.hr_gm_log (actor, verb, target_user, target_slot, reason, outcome, result) values ($1, 'probe', $2, 0, 'a typed reason', 'ok', '{}'::jsonb)`, [Y, W]);
+      const line = await one(db, `insert into public.chat_messages (channel, from_id, from_name, body, audience) values ('party', $2, 'Probe', 'a line', array[$1, $2]::uuid[]) returning id`, [Y, W]);
+      await db.query(`insert into public.beta_signup_log (outcome, user_id, email_domain) values ('bypass_admin', $1, 'invalid.test')`, [Y]);
+      const moves = {
+        player_ledger: [`update public.player_ledger set user_id = $2, meta = '{}'::jsonb, intent = split_part(intent, ':', 1) where user_id = $1`, [Y, S]],
+        hr_gm_log: [`update public.hr_gm_log set actor = $2, reason = null, result = null where actor = $1`, [Y, S]],
+        chat_messages: ['update public.chat_messages set audience = array_remove(audience, $1) where id = $2', [Y, line]],
+        beta_signup_log: ['update public.beta_signup_log set user_id = null, code = null, detail = null, email_domain = null where user_id = $1', [Y]],
+      };
+      const tryAll = async () => {
+        const moved = [];
+        for (const [t, [sql, params]] of Object.entries(moves)) {
+          await db.query('savepoint m');
+          try { if ((await db.query(sql, params)).affectedRows > 0) moved.push(t); } catch { /* refused */ }
+          await db.query('rollback to savepoint m');
+        }
+        return moved;
+      };
+      await db.query(`select set_config('hr.account_purge', $1, true)`, [Y + ':' + S]);
+      let moved = await tryAll();
+      if (moved.length) bad.push('AP-DUE a forged purge setting moved rows of an account that is not leaving: ' + moved.join(', '));
+      await db.query(`insert into public.hr_account_deletions (user_id, stand_in, requested_at, purge_at) values ($1, $2, now(), now() + interval '7 days')`, [Y, S]);
+      moved = await tryAll();
+      if (moved.length) bad.push('AP-DUE the purge setting moved rows of an account inside its seven days: ' + moved.join(', '));
+      await db.query(`update public.hr_account_deletions set requested_at = now() - interval '8 days', purge_at = now() - interval '1 second' where user_id = $1`, [Y]);
+      moved = await tryAll();
+      if (moved.length !== 4) bad.push('AP-DUE HARNESS-SHAPE once due, the purge\'s own updates moved only: ' + (moved.join(', ') || 'nothing'));
+      await db.query(`select set_config('hr.account_purge', '', true)`);
     });
     return bad;
   },
@@ -273,13 +387,24 @@ const ARMS = {
 
   async 'AP-ANON'(db) {
     const bad = [];
-    const open = await q(db, `
+    const OPEN = `
       select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
-       where c.relkind in ('r', 'p', 'v', 'm') and has_table_privilege('anon', c.oid, 'select')
+       where c.relkind in ('r', 'p', 'v', 'm') and has_any_column_privilege('anon', c.oid, 'select')
          and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
                       and a.atttypid in ('uuid'::regtype, 'uuid[]'::regtype))
-       order by 1`);
+       order by 1`;
+    const open = await q(db, OPEN);
     if (open.length) bad.push('AP-ANON a signed-out visitor can read account columns of: ' + open.map((r) => r.relname).join(', '));
+    /* production's shape: anon holds SELECT on three COLUMNS of profiles, no table grant. 1277 must take it, and say so itself. */
+    await inTx(db, async () => {
+      await db.query('grant select (id, display_name, clan_id) on public.profiles to anon');
+      if (await one(db, `select has_table_privilege('anon', 'public.profiles', 'select')`) || !await one(db, `select has_any_column_privilege('anon', 'public.profiles', 'select')`)) {
+        throw new Error('HARNESS: the planted column grant is not a column grant');
+      }
+      try { await db.exec(anonSql()); } catch (e) { bad.push('AP-ANON 1277 refused on a column grant: ' + String(e.message).slice(0, 200)); return; }
+      const still = await q(db, OPEN);
+      if (still.length) bad.push('AP-ANON a column grant survived 1277: anon still reads ' + still.map((r) => r.relname).join(', '));
+    });
     await inTx(db, async () => {
       await db.query('set local role anon');
       try { await db.query(`select public.hr_leaderboard('total', 5, 0)`); } catch (e) { bad.push('AP-ANON the leaderboard refused a signed-out visitor: ' + e.message); }
@@ -289,7 +414,11 @@ const ARMS = {
   },
 };
 
-/* ── --mutate: each defect planted at the chain's end (a body or a map row), its arm must name it ─────────── */
+/* 1277 as written (--mutate swaps in a planted copy). */
+let ANON_SQL = null;
+const anonSql = () => ANON_SQL ?? readFileSync(join(ROOT, 'supabase', 'migrations', '1277-anon-listing-reads.sql'), 'utf8');
+
+/* ── --mutate: each defect planted at the chain's end (a body, a map row, a job or 1277's text), its arm must name it ─────────── */
 const MUTANTS = [
   { name: 'party_kept', arm: 'AP-WORLD', want: /did not go on with the other two|still hunting/, fn: 'public.hr_account_quiet(uuid,boolean)',
     find: 'from public.hunt_party_members m where m.user_id = p_user order by m.party_id, m.seat loop', replace: 'from public.hunt_party_members m where false order by m.party_id, m.seat loop' },
@@ -301,6 +430,21 @@ const MUTANTS = [
     find: 'public.hr_account_export_scrub(to_jsonb(x) - $2, $1)', replace: 'to_jsonb(x)' },
   { name: 'door_open', arm: 'AP-WORLD', want: /door let a leaving account/, fn: 'public.hr_access_check()',
     find: "    if v_rpc in ('hr_account_keep', 'hr_account_delete_request', 'hr_account_export') then return; end if;", replace: '    return;' },
+  { name: 'oldest_due_first', arm: 'AP-STARVE', want: /held the queue/, fn: 'public.hr_account_purge_arm()',
+    find: 'order by x.last_try_at asc nulls first, x.purge_at, x.user_id limit 1', replace: 'order by x.purge_at, x.user_id limit 1' },
+  { name: 'one_step_a_run', arm: 'AP-STARVE', want: /held the queue/, fn: 'public.hr_account_purge_run()',
+    find: "exit when v_status is distinct from 'more' or clock_timestamp() - v_start > c_budget;", replace: 'exit;' },
+  { name: 'stamp_with_the_work', arm: 'AP-STARVE', want: /rolled back whole left the next run on the same account/,
+    sql: "update cron.job set command = 'select 1' where jobname = 'hr-account-purge-arm'; update cron.job set command = 'select public.hr_account_purge_arm(); select public.hr_account_purge_run()' where jobname = 'hr-account-purge'",
+    undo: "update cron.job set command = 'select public.hr_account_purge_arm()' where jobname = 'hr-account-purge-arm'; update cron.job set command = 'select public.hr_account_purge_run()' where jobname = 'hr-account-purge'" },
+  { name: 'sweep_all', arm: 'AP-STARVE', want: /the sweep is bounded/, fn: 'public.hr_account_purge_arm()',
+    find: 'limit c_sweep);', replace: ');' },
+  { name: 'sweep_same_first', arm: 'AP-STARVE', want: /never swept/, fn: 'public.hr_account_purge_arm()',
+    find: 'order by x.swept_at asc nulls first, x.requested_at, x.user_id limit c_sweep', replace: 'order by x.requested_at, x.user_id limit c_sweep' },
+  { name: 'setting_alone', arm: 'AP-DUE', want: /not leaving/, fn: 'public.hr_account_purge_due(uuid,uuid)',
+    find: 'select p_owner is not null and p_stand is not null and exists (', replace: 'select true or exists (' },
+  { name: 'column_grant_missed', arm: 'AP-ANON', want: /a column grant survived 1277/,
+    file: (t) => t.split('has_any_column_privilege').join('has_table_privilege').replace(/    for k in select a\.attname[\s\S]*?end loop;\n/, '') },
   { name: 'column_unjudged', arm: 'AP-CLASS', want: /chat_messages\.from_id .*is not in hr_account_data_map/,
     sql: "delete from public.hr_account_data_map where tbl = 'chat_messages' and col = 'from_id'",
     undo: "insert into public.hr_account_data_map (tbl, col, purge, export, why) values ('chat_messages', 'from_id', 'delete', 'own', 'restored by --mutate')" },
@@ -313,10 +457,14 @@ async function mutate(db) {
       def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).split('\r').join('');
       if (def.split(m.find).length !== 2) { console.error(`HARNESS: ${m.fn} has no single ${JSON.stringify(m.find.slice(0, 70))}`); process.exit(2); }
       await db.exec(def.replace(m.find, () => m.replace));
+    } else if (m.file) {
+      const t = anonSql().split('\r').join('');
+      ANON_SQL = m.file(t);
+      if (ANON_SQL === t || ANON_SQL.includes('revoke select (%I)')) { console.error(`HARNESS: ${m.name} planted nothing in 1277`); process.exit(2); }
     } else await db.exec(m.sql);
     let got;
     try { got = await ARMS[m.arm](db); } catch (e) { got = [m.arm + ' raised: ' + e.message]; }
-    finally { await db.exec(def || m.undo); }
+    finally { if (m.file) ANON_SQL = null; else await db.exec(def || m.undo); }
     const hit = got.some((x) => m.want.test(x));
     if (!hit) escaped++;
     console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${m.name}: ${String(got[0] || 'every check held').slice(0, 160)}`);

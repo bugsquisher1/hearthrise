@@ -70,8 +70,10 @@ export const PLACE_SETS = Object.freeze({
 /** The place sets map `id` draws from (none for most maps). */
 export const placeSetsOf = (id) => Object.keys(PLACE_SETS).filter((s) => PLACE_SETS[s].includes(id));
 /* A home that borrows a piece of a hunting ground's set: the Keep's gatehouse is Krell's Hold's. The set comes with the home, not with the town
-   (TOWN_SETS) nor when the hunting grounds do: the home can open first. */
-const BORROWED_SETS = Object.freeze({ home_keep: Object.freeze(['hold']) });
+   (TOWN_SETS) nor when the hunting grounds do: the home can open first. Every home borrows `stead` for the Hall Works it stands (house-layouts.js
+   bought.works: the hen coop, the scarecrow and their kin are Wickstead's pieces), so the town does not wait for it (lane/levels-19-31). */
+const STEAD = Object.freeze(['stead']);
+const BORROWED_SETS = Object.freeze({ home_cottage: STEAD, home_homestead: STEAD, home_farmstead: STEAD, home_manor: STEAD, home_keep: Object.freeze(['hold', 'stead']) });
 /** Every set whose manifest map `id` needs in the book before it compiles, past the town's and its own ground's. */
 export const entrySetsOf = (id) => [...placeSetsOf(id), ...(BORROWED_SETS[id] || [])];
 

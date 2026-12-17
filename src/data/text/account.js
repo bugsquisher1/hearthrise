@@ -27,8 +27,8 @@ export const ACCOUNT_TEXT = Object.freeze({
   what: 'This deletes your whole account, not one hero. Every hero goes, with their levels, gear and bags, and so do your Storage, gold, Crowns, house, farm, names, friends and chat lines.',
   /* @sentence: what stays, so nobody is surprised. */
   kept: 'Some records stay with no name on them, such as trades other players made with you and records of real-money purchases.',
-  /* @sentence: what happens the moment they confirm. */
-  now: 'Your account stops playing as soon as you confirm. Your heroes leave their hunts and parties, and your Market listings come back to Storage.',
+  /* @sentence: what happens the moment they confirm, and what must come first. */
+  now: 'Bring every hero home from hunting first. Your account stops playing as soon as you confirm. Your heroes leave their parties, and your Market listings come back to Storage.',
   /* @sentence: the way back, and when it closes. {days} the server's grace. */
   grace: 'You have {days} days to change your mind. Sign in and press Keep my account. After that it is gone for good.',
   word_label: 'Type {word} to confirm',
@@ -47,6 +47,8 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* No answer may still have been a yes: the press again asks the same request. */
   refused_network: 'No answer from the server, press again',
   refused_gm_account: 'A Game Master account is removed by the team',
+  /* @sentence: a refusal must say that nothing was deleted, and what to do. A hero already walking home counts as home. */
+  refused_hunt_open: 'A hero is still out hunting, so nothing was deleted. Bring every hero home first.',
   /* @sentence: a refusal must say that nothing was deleted. */
   refused_other: 'That did not go through, so nothing was deleted.',
 

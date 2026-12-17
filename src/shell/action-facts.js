@@ -91,7 +91,7 @@ function wordsOfKeys(keys) {
     }
   }
   if (!w.length) return '';
-  const said = w.length === 1 ? w[0] : w.slice(0, -1).join(', ') + ' or ' + w[w.length - 1];
+  const said = w.length === 1 ? w[0] : t('shell.or', { x: w.slice(0, -1).join(', '), w: w[w.length - 1] });
   return said.charAt(0).toUpperCase() + said.slice(1);
 }
 

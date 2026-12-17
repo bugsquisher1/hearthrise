@@ -269,7 +269,7 @@ export function rareSaleWords(lines) {
 }
 
 /* "A", "A, and B", "A, B, and C". */
-const jobListWords = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]);
+const jobListWords = (a) => (a.length <= 1 ? a.join('') : t('shell.and_2', { x: a.slice(0, -1).join(', '), a: a[a.length - 1] }));
 
 /** What it is for, in plain words. */
 export function usesOf(id) {

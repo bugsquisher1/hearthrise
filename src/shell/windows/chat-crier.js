@@ -14,6 +14,7 @@ import { holdAsks } from '../armed-ask.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { sinkRefusal } from '../sink-words.js';
+import { t } from '../../render/player-text.js';
 
 const STATE = new WeakMap();
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = holdAsks('chat', { quote: null, asking: false, stale: true, pending: false, msg: '' }); STATE.set(body, s); } return s; };
@@ -79,7 +80,7 @@ export function patchCrier(body, ctx) {
   if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last)); again.title = last; }   // off with Cry it, which says the need
   prop(again, 'disabled', off);
   /* one line under the buttons: the server's answer while it stands, what the Crier does otherwise */
-  text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : need || (q ? CRIER.note(q) : 'Asking the Crier…')));
+  text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : need || (q ? CRIER.note(q) : t('social.asking_the_crier'))));
 }
 
 async function press(ctx, body, words, viaDraft) {
@@ -92,7 +93,7 @@ async function press(ctx, body, words, viaDraft) {
   const r = await social.chat.cry(words, links, s.quote.price);
   s.pending = false;
   s.stale = true;
-  if (r.ok) s.msg = 'Paid ' + gold(r.price) + '. ' + (Number.isInteger(r.n) && Number.isInteger(r.perDay) ? whole(r.n) + ' of ' + whole(r.perDay) + ' today.' : '');
+  if (r.ok) s.msg = t('social.paid', { price: gold(r.price), whole: Number.isInteger(r.n) && Number.isInteger(r.perDay) ? t('social.of_today', { n: whole(r.n), perDay: whole(r.perDay) }) : '' });
   else s.msg = refusalText(r, ctx.character);
   ctx.refresh('chat');
 }

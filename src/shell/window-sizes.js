@@ -11,6 +11,7 @@
 // its own size and no grip (the mobile query hides it).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { t } from '../render/player-text.js';
 
 /** The residue adapter for ONE character: { read(id) -> {w, h}|null, write(id, {w, h}) }. */
 export function sizeStore(character) {
@@ -26,7 +27,7 @@ export function sizeStore(character) {
 
 /** The grip's markup for a resizable row (inside its frame). */
 export function gripHtml(row) {
-  return row.resizable ? '<span class="hs-grip" data-hs-grip="' + esc(row.id) + '" role="separator" aria-label="Resize ' + esc(row.label) + '" title="Drag to resize"></span>' : '';
+  return row.resizable ? '<span class="hs-grip" data-hs-grip="' + esc(row.id) + '" role="separator" aria-label="' + t('shell.resize', { label: esc(row.label) }) + '" title="' + t('shell.drag_to_resize') + '"></span>' : '';
 }
 
 /**

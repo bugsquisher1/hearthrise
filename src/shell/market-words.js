@@ -11,18 +11,18 @@ import { depotOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 
 /** Why the Weighhouse won't list a stack, by the server's `why` (hr_market_items: its one listable rule). The sentence is the rule, never a guess. */
-const NO_BUYER = 'not bought by the shop, own use only';
+const NO_BUYER = t('market.not_bought_by_the_shop_own_use_only');
 const WHY_NOT = Object.freeze({
-  start_kit: 'starting kit',
+  start_kit: t('market.starting_kit'),
   no_value: NO_BUYER,
   no_shop_price: NO_BUYER,
-  untradeable: 'gifts and trophies',
-  premium: 'premium rewards',
+  untradeable: t('market.gifts_and_trophies'),
+  premium: t('market.premium_rewards'),
 });
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 /** The one stack's refusal: "These can't be sold to other players: every new hero starts with some, even if you made yours." */
 export function notListableWords(why) {
-  return 'These can\'t be sold to other players' + (Object.prototype.hasOwnProperty.call(WHY_NOT, why) ? ': ' + WHY_NOT[why] + '.' : '.');
+  return t('market.these_cant_be_sold_to_other_players', { whynot: Object.prototype.hasOwnProperty.call(WHY_NOT, why) ? ': ' + WHY_NOT[why] + '.' : '.' });
 }
 /**
  * The Sell tab's line over what it leaves out, each stack with its reason: "2 stacks here can't be sold to other players. Cooked
@@ -31,9 +31,8 @@ export function notListableWords(why) {
 export function keptWords(kept) {
   if (!kept.length) return '';
   const byWhy = new Map();
-  for (const k of kept) { const said = WHY_NOT[k.why] || 'not tradeable'; byWhy.set(said, [...(byWhy.get(said) || []), k.name]); }
-  return whole(kept.length) + (kept.length === 1 ? ' stack' : ' stacks') + ' here can\'t be sold to other players. '
-    + Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ');
+  for (const k of kept) { const said = WHY_NOT[k.why] || t('market.not_tradeable'); byWhy.set(said, [...(byWhy.get(said) || []), k.name]); }
+  return t('market.stacks_here_cant_be_sold_to_other', { count: kept.length, kept: whole(kept.length), x: Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ') });
 }
 
 /* the market's engine verbs and the Trade tab's two writes (src/session/offer-intents.js names them on a refusal) */
@@ -43,7 +42,7 @@ const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'mar
 const each = (r) => (r && r.verb === 'market_piece_list' ? '' : ' each');
 
 /** Who the Weighhouse trades with, in the server's numbers: a refusal's, or the rules row's in the window. */
-export const lockedWords = (minLevel, minSkill) => 'Requires Level ' + whole(minLevel) + ' or a bench skill at ' + whole(minSkill);
+export const lockedWords = (minLevel, minSkill) => t('market.requires_level_or_a_bench_skill_at', { minLevel: whole(minLevel), minSkill: whole(minSkill) });
 
 /** The next UTC midnight as this player's clock reads it (display only): when the daily counts reset. */
 function resetWords() {
@@ -53,21 +52,21 @@ function resetWords() {
 }
 
 const WORDS = Object.freeze({
-  insufficient_item: () => 'Not enough left',
-  price_below_shop: (f, cs, r) => (f.floor === undefined ? 'Below the shop price'
-    : 'Below the shop price: ' + whole(f.floor) + each(r)),
-  price_above_cap: (f, cs, r) => 'Above the highest price' + (f.ceiling === undefined ? '' : ': ' + whole(f.ceiling) + each(r)),
+  insufficient_item: () => t('market.not_enough_left'),
+  price_below_shop: (f, cs, r) => (f.floor === undefined ? t('market.below_the_shop_price')
+    : t('market.below_the_shop_price_2', { floor: whole(f.floor), r: each(r) })),
+  price_above_cap: (f, cs, r) => t('market.above_the_highest_price', { whole: f.ceiling === undefined ? '' : ': ' + whole(f.ceiling) + each(r) }),
   storage_no_room: (f, cs) => {
     const d = cs ? depotOf(cs) : null;
-    return 'Storage full for unsold items, build ' + (d && d.next ? 'the ' + d.next.name : 'another chest');
+    return t('market.storage_full_for_unsold_items_build', { name: d && d.next ? t('market.the', { name: d.next.name }) : t('market.another_chest') });
   },
-  too_many_listings: (f) => 'Max listings: ' + whole(f.limit),
-  list_daily_cap: (f) => 'Daily limit: ' + whole(f.limit) + ' listings, resets at ' + resetWords(),
-  insufficient_gold: (f, cs, r) => (r.verb === 'market_list' || r.verb === 'market_piece_list' ? 'Listing fee: ' + whole(f.need) + ' gold'
-    : 'Need ' + whole(f.need) + ' gold, have ' + whole(f.have)),
-  not_enough: (f) => (f.available === undefined ? 'There aren\'t that many left at that price.'
-    : 'Only ' + whole(f.available) + (f.available === 1 ? ' is' : ' are') + ' left at that price.'),
-  bag_full: (f, cs) => 'Bag full, send it to storage',
+  too_many_listings: (f) => t('market.max_listings', { limit: whole(f.limit) }),
+  list_daily_cap: (f) => t('market.daily_limit_listings_resets_at', { limit: whole(f.limit), resetWords: resetWords() }),
+  insufficient_gold: (f, cs, r) => (r.verb === 'market_list' || r.verb === 'market_piece_list' ? t('market.listing_fee_gold', { need: whole(f.need) })
+    : t('market.need_gold_have', { need: whole(f.need), have: whole(f.have) })),
+  not_enough: (f) => (f.available === undefined ? t('market.there_arent_that_many_left_at_that')
+    : t('market.only_are_left_at_that_price', { count: f.available, available: whole(f.available) })),
+  bag_full: (f, cs) => t('market.bag_full_send_it_to_storage'),
   /* a piece's buy: the listing's price moved past the one shown (its locked ask, the server's) */
   price_above_max: (f) => (f.ask === undefined ? null : t('shop.piece_price_moved', { price: whole(f.ask) })),
   market_locked: (f) => (f.min_level === undefined || f.min_skill_level === undefined ? null : lockedWords(f.min_level, f.min_skill_level)),

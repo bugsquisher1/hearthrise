@@ -69,39 +69,39 @@ export const giftAsks = (amount) => Number.isSafeInteger(amount) && amount > 0;
 export function purseWords(w, purse, gifts) {
   if (!Number.isSafeInteger(purse) || !w || w.maxGift === 0) return '';
   const least = w.minGift || 1;
-  if (purse < least) return purse ? 'Minimum gift: ' + gold(least) + ', have ' + gold(purse) : 'Not enough gold';
+  if (purse < least) return purse ? t('town.minimum_gift_have', { least: gold(least), purse: gold(purse) }) : t('town.not_enough_gold');
   if (purse < w.maxGift) return '';
-  return gifts.some((g) => g > purse) ? 'Max gift: ' + gold(purse) : '';
+  return gifts.some((g) => g > purse) ? t('town.max_gift', { purse: gold(purse) }) : '';
 }
 
 /** Where it stands: "Framed: 412,300 of 1,000,000 gp". Pure. */
 export function stageWords(w, row) {
   const s = row.stages[w.stage];
-  return (s ? s.label + ': ' : '') + whole(w.total) + ' of ' + gold(w.goal);
+  return t('town.of', { label: (s ? s.label + ': ' : '') + whole(w.total), goal: gold(w.goal) });
 }
 
 /** What the next stage asks: "187,700 gp more and it has its walls." Pure; '' at the finish. */
 export function nextWords(w, row) {
   const next = w.stageAt[w.stage + 1];
   const s = row.stages[w.stage + 1];
-  return Number.isInteger(next) ? gold(next - w.total) + (s && s.line ? ' more and it ' + s.line : ' more to the next stage.') : '';
+  return Number.isInteger(next) ? gold(next - w.total) + (s && s.line ? ' ' + t('town.more_and_it', { line: s.line }) : ' ' + t('town.more_to_the_next_stage')) : '';
 }
 
 /** Today's line, in the designer's words where the day is done. Pure. */
 export function todayWords(w) {
   if (w.finished) return '';
-  if (w.maxGift === 0) return 'Daily limit reached: ' + gold(w.perDay) + ', resets at midnight UTC';
-  return 'Left today: ' + gold(w.leftToday) + ', resets at midnight UTC';
+  if (w.maxGift === 0) return t('town.daily_limit_reached_resets_at_midnight', { perDay: gold(w.perDay) });
+  return t('town.left_today_resets_at_midnight_utc', { leftToday: gold(w.leftToday) });
 }
 
 /** This account's place and total, from the server. Pure. */
 export function meWords(w) {
-  if (!w.gold) return 'Given: none yet';
-  return w.place === null ? 'Given: ' + gold(w.gold) : 'Rank: ' + placeWords(w.place) + ', ' + gold(w.gold) + ' given';
+  if (!w.gold) return t('town.given_none_yet');
+  return w.place === null ? 'Given: ' + gold(w.gold) : t('town.rank_given', { place: placeWords(w.place), gold: gold(w.gold) });
 }
 
 /** The tab as the Havora window lists it. */
-export const WORKS_TAB = Object.freeze({ id: 'works', label: 'Works', shown: true });
+export const WORKS_TAB = Object.freeze({ id: 'works', label: t('town.works'), shown: true });
 
 /** The tab's contents, built once per opening. */
 export function worksHtml() {
@@ -115,11 +115,11 @@ export function worksHtml() {
     /* why a gift is off stands right under the gifts, above the one the purse can pay (a line under the field was below a short window's fold) */
     + '<p class="hw-why hv-works-why"></p>'
     + '<button type="button" class="hh-tool is-primary is-second hv-buy hv-works-max" data-hs-act="works-max"></button></div>'
-    + '<div class="hv-works-typed"><span class="hw-cap">Or give</span><input type="number" inputmode="numeric" class="hv-works-amount" aria-label="Gold to give" min="1" step="100"><span class="hw-cap">gp</span>'
+    + '<div class="hv-works-typed"><span class="hw-cap">' + t('town.or_give') + '</span><input type="number" inputmode="numeric" class="hv-works-amount" aria-label="' + t('town.gold_to_give') + '" min="1" step="100"><span class="hw-cap">' + t('town.gp') + '</span>'
     + '<button type="button" class="hh-tool" data-hs-act="works-typed"></button></div>'
     + '</div>'
     + '<p class="hw-cap hv-works-me"></p>'
-    + '<h3 class="hv-works-head">The plaque</h3>'
+    + '<h3 class="hv-works-head">' + t('town.the_plaque') + '</h3>'
     + '<ol class="hv-works-plaque"></ol>';
 }
 
@@ -145,7 +145,7 @@ export function patchWorks(pane, ctx) {
   text(pane.querySelector('.hv-works-lead'), w && w.finished ? row.aboutDone : row.about);
   text(pane.querySelector('.hv-works-stage'), w ? stageWords(w, row) : '');
   style(pane.querySelector('.hv-works-fill'), 'width', w && w.goal > 0 ? Math.min(100, (w.total / w.goal) * 100).toFixed(1) + '%' : '0%');
-  text(pane.querySelector('.hv-works-next'), w ? (w.finished ? row.name + ' finished, nothing else to build' : nextWords(w, row)) : '');
+  text(pane.querySelector('.hv-works-next'), w ? (w.finished ? t('town.finished_nothing_else_to_build', { name: row.name }) : nextWords(w, row)) : '');
   const give = pane.querySelector('.hv-works-give');
   prop(give, 'hidden', !!(w && w.finished));
   const off = sc.pending || !w || w.maxGift === 0;
@@ -161,7 +161,7 @@ export function patchWorks(pane, ctx) {
     const over = !!w && w.maxGift > 0 && amount > w.maxGift;
     prop(b, 'disabled', off || short > 0 || over);
     text(b, payWord(sc, 'works-give', amount, giveWords(amount)));
-    const why = w && w.maxGift === 0 && !w.finished ? 'Max today: 0 gp' : off ? null : over ? giftOffWords(w) : short ? 'Need ' + gold(short) + ' more' : null;
+    const why = w && w.maxGift === 0 && !w.finished ? t('town.max_today_0_gp') : off ? null : over ? giftOffWords(w) : short ? t('town.need_more', { short: gold(short) }) : null;
     attr(b, 'data-off-why', why);
     /* QA pass 4: the day's cap on a gift stands on screen too (the why line under the buttons), never only in an attribute */
     if (why && !offLine && (over || w.maxGift === 0)) offLine = why;
@@ -204,8 +204,8 @@ export function patchWorks(pane, ctx) {
 export function thanks(r, row) {
   const name = row.name;
   if (r.total === null) return say('shop.works_gave', { gold: gold(r.amount) });   // a replayed gift's answer holds no totals
-  if (r.total !== null && r.total === r.goal) return 'Gave ' + gold(r.amount) + '. That finished ' + name.replace(/^The /, 'the ') + '.';
-  return 'Gave ' + gold(r.amount) + '. ' + name + ' stands at ' + whole(r.total) + ' of ' + gold(r.goal) + '.';
+  if (r.total !== null && r.total === r.goal) return t('town.gave_that_finished', { amount: gold(r.amount), x: name.replace(/^The /, 'the ') });
+  return t('town.gave_stands_at_of', { amount: gold(r.amount), name, total: whole(r.total), goal: gold(r.goal) });
 }
 
 /** THE GIFT'S ANSWER ON SCREEN AT ONCE (rule 11, QA pass 4: the old totals stood ~2 s after "Gave 75,000"): the works `w` with the server's
@@ -235,10 +235,10 @@ export function actWorks(ctx, body, action, ev, tgt) {
   /* a field holding no whole number never reaches the server: it says the rule it would have said */
   if (!Number.isSafeInteger(amount) || amount < 1) { sc.msg = refusalText({ ok: false, error: 'works_small', verb: 'town_works', project: w.project, min: w.minGift }, cs); repaint(); return true; }
   /* nor does a typed gift over the purse the envelope states: the line under the buttons, said at the press */
-  if (Number.isSafeInteger(purse) && amount > purse) { sc.msg = 'Max gift: ' + gold(purse); repaint(); return true; }
+  if (Number.isSafeInteger(purse) && amount > purse) { sc.msg = t('town.max_gift', { purse: gold(purse) }); repaint(); return true; }
   const row = rowOf(w);
   sc.given = amount;
   if (giftAsks(amount) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }
-  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), 'Giving it…', (r) => thanks(r, row), cs);
+  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), t('town.giving_it'), (r) => thanks(r, row), cs);
   return true;
 }

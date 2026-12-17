@@ -41,6 +41,7 @@ import { glyphSvg } from '../launcher.js';
 import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLine, pickHint } from '../action-table.js';
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
 import { whole, sepHtml } from '../../render/format.js';
+import { t } from '../../render/player-text.js';
 
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 const options = (pairs) => pairs.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
@@ -62,16 +63,16 @@ function tool(x, label, extra) {
    so "when [my HP] [is at most] [− 50% +]", "when [it would hit] [at least] [− 2 +] monsters". */
 function condHtml(i) {
   const b = (x, label, body) => '<button type="button" class="hh-seg ca-step" data-hs-act="cfg" data-x="' + x + '" data-i="' + i + '" aria-label="' + label + '">' + body + '</button>';
-  const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="Whose"></select>';
+  const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="' + t('hunting.whose') + '"></select>';
   return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? 'and' : 'when') + '</span> '
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="Test ' + (i + 1) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
     + whose('ca-whose')
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="Comparison"></select>'
-    + '<span class="ca-num">' + b('dec', 'Lower', '−')
-    + '<input class="ca-token ca-val" type="number" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" aria-label="Value"><span class="ca-unit"></span>'
-    + b('inc', 'Higher', '+') + '</span><span class="ca-unit ca-noun" hidden></span>' + whose('ca-whose-after')
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="effect" data-i="' + i + '" aria-label="Effect"></select>'
-    + '<button type="button" class="hh-tool ca-drop" data-hs-act="cfg" data-x="drop" data-i="' + i + '" aria-label="Remove this condition">×</button></li>';
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="' + t('hunting.comparison') + '"></select>'
+    + '<span class="ca-num">' + b('dec', t('hunting.lower'), '−')
+    + '<input class="ca-token ca-val" type="number" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" aria-label="' + t('hunting.value') + '"><span class="ca-unit"></span>'
+    + b('inc', t('hunting.higher'), '+') + '</span><span class="ca-unit ca-noun" hidden></span>' + whose('ca-whose-after')
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="effect" data-i="' + i + '" aria-label="' + t('hunting.effect') + '"></select>'
+    + '<button type="button" class="hh-tool ca-drop" data-hs-act="cfg" data-x="drop" data-i="' + i + '" aria-label="' + t('hunting.remove_this_condition') + '">×</button></li>';
 }
 
 /** The skeleton (built once per opening). The sentence and the list share `.ca-mid`: one box on a desktop
@@ -79,16 +80,16 @@ function condHtml(i) {
 export function renderConfigureAction(ctx) {
   let conds = '';
   for (let i = 0; i < MAX_CONDITIONS; i++) conds += condHtml(i);
-  const move = '<span class="ca-move">' + tool('up', 'Earlier') + tool('down', 'Later') + '</span>';
+  const move = '<span class="ca-move">' + tool('up', t('hunting.earlier')) + tool('down', t('hunting.later')) + '</span>';
   /* The phone sheet has no title band: its close is the window's own square steel close. */
   const close = glyphSvg(ctx && ctx.glyphs, 'uiClose') || '×';
   return '<div class="ca">'
-    + '<p class="ca-loading">Loading action bar…</p>'
+    + '<p class="ca-loading">' + t('hunting.loading_action_bar') + '</p>'
     + '<div class="ca-form">'
     + '<div class="ca-top"><span class="ca-rank"></span>'
-    + '<span class="ca-tabs" role="tablist" aria-label="Kind of action">'
+    + '<span class="ca-tabs" role="tablist" aria-label="' + t('hunting.kind_of_action') + '">'
     + TABS.map(([k, l]) => '<button type="button" class="ca-tab" role="tab" data-hs-act="cfg" data-x="tab" data-tab="' + k + '" aria-selected="false">' + l + '</button>').join('')
-    + '</span>' + move + '<button type="button" class="hs-close ca-close" data-hs-act="cfg" data-x="cancel" aria-label="Close">' + close + '</button></div>'
+    + '</span>' + move + '<button type="button" class="hs-close ca-close" data-hs-act="cfg" data-x="cancel" aria-label="' + t('controls.close') + '">' + close + '</button></div>'
     + '<div class="ca-mid">'
     + '<p class="ca-why" role="note"></p>'
     + '<div class="ca-sentence">'
@@ -98,19 +99,19 @@ export function renderConfigureAction(ctx) {
     + '<p class="ca-weapon" role="note"></p>'
     /* CARRY IN (src/shell/carry-in.js): while this hero hunts, the slot's own supply waiting in the bag, and the press. */
     + '<p class="ca-carry" hidden><span class="ca-carry-t"></span> ' + tool('carry', '') + '</p>'
-    + tool('add', '+ Add a condition', ' ca-add')
+    + tool('add', t('hunting.add_a_condition'), ' ca-add')
     + '<p class="ca-warn" role="note"></p></div>'
     + '<div class="ca-pick">'
-    + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="Choose what this slot does"></div><p class="ca-empty"></p></div>'
+    + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="' + t('hunting.choose_what_this_slot_does') + '"></div><p class="ca-empty"></p></div>'
     + '<div class="ca-detail" aria-live="polite">'
     + '<p class="ca-d-none"></p><div class="ca-d-head"><span class="ca-d-icon"></span><b class="ca-d-name"></b></div>'
     + '<p class="ca-vs"></p><ul class="ca-cmp"></ul><p class="ca-waste"></p>'
     + '<p class="ca-src"></p><p class="ca-eff"></p><p class="ca-req"></p><p class="ca-d-warn"></p>'
     + runesHtml()
-    + '<div class="ca-move-phone">' + tool('up', 'Earlier') + tool('down', 'Later') + '</div>'
+    + '<div class="ca-move-phone">' + tool('up', t('hunting.earlier')) + tool('down', t('hunting.later')) + '</div>'
     + '</div></div></div>'
     /* the answer stands in the foot, beside the presses: this window is centered, and a row that came with the answer moved every line of the list */
-    + '<div class="hc-foot ca-foot"><p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p><p class="ca-self hw-phone-only">Fires automatically, set when below</p>' + tool('clear', 'Empty slot') + tool('cancel', 'Cancel') + tool('save', 'Save', ' is-primary') + '</div>'
+    + '<div class="hc-foot ca-foot"><p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p><p class="ca-self hw-phone-only">' + t('hunting.fires_automatically_set_when_below') + '</p>' + tool('clear', t('hunting.empty_slot')) + tool('cancel', t('controls.cancel')) + tool('save', t('hunting.save'), ' is-primary') + '</div>'
     + '</div></div>';
 }
 
@@ -154,7 +155,7 @@ function patchCond(row, c, i, s, doc) {
   const eff = row.querySelector('[data-f="effect"]');
   const ids = VALUE_IDS[m.value] || null;
   fill(eff, ids ? ids.map((id) => [id, valueName(m, id)]) : []);
-  attr(eff, 'aria-label', m.value === 'move' ? 'Move' : 'Effect');
+  attr(eff, 'aria-label', m.value === 'move' ? t('hunting.move') : t('hunting.effect'));
   cls(eff, 'is-on', !!ids);
   if (ids) prop(eff, 'value', String(c.value));
 }
@@ -225,7 +226,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
-  text(root.querySelector('.ca-rank'), 'Slot ' + (s.open + 1) + (s.open === 0 ? ', tried first' : ', tried after slot ' + s.open));
+  text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
   /* Why this slot's action will not fire, as the bar's tooltip says it: a phone has no hover and a press on a slot opens
      this window, so the words are here, first (shown on a phone only, hunt.css). */
   const saved = hosted(cs) ? null : set.slots[s.open];
@@ -236,7 +237,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const cl = root.querySelector('.ca-carry');
   prop(cl, 'hidden', !carry);
   if (carry) {
-    text(cl.querySelector('.ca-carry-t'), whole(carry.have) + ' ' + itemNameFor(carry.id, carry.have) + ' in backpack, ' + whole(carry.inHunt) + ' in this hunt' + (carry.wait ? '. ' + carry.wait : ''));
+    text(cl.querySelector('.ca-carry-t'), t('hunting.in_backpack_in_this_hunt', { have: whole(carry.have), item: itemNameFor(carry.id, carry.have), inHunt: whole(carry.inHunt), wait: carry.wait ? '. ' + carry.wait : '' }));
     const b = cl.querySelector('[data-x="carry"]');
     text(b, carryWords(carry));
     attr(b, 'data-item', carry.id);
@@ -246,10 +247,10 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const say = sentenceOf(d.action);
   const lead = root.querySelector('.ca-lead');
   cls(lead, 'is-blank', !d.action.id);
-  text(root.querySelector('.ca-verb'), d.action.id ? say.verb : 'Choose an action');
+  text(root.querySelector('.ca-verb'), d.action.id ? say.verb : t('hunting.choose_an_action'));
   text(root.querySelector('.ca-item'), say.item);
   text(root.querySelector('.ca-note'), say.note ? ' ' + say.note : '');
-  text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length ? ' whenever it is ready.' : '');
+  text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length ? ' ' + t('hunting.whenever_it_is_ready') : '');
   root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc));
   text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs)));
   /* The heal warning: the hero's hunt (running, else the last one), its biggest blow for any party size (2026-11-08), the server's max HP. */
@@ -297,7 +298,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* an empty slot's pane says what fills it (UI audit 2026-11-18: a blank third of the window) */
   text(root.querySelector('.ca-d-none'), shown ? '' : pickHint(tab));
   const cmp = hover && picked && hover !== picked ? compareLines(hover, picked) : [];
-  text(root.querySelector('.ca-vs'), cmp.length ? 'vs ' + picked.name : '');
+  text(root.querySelector('.ca-vs'), cmp.length ? t('hunting.vs', { name: picked.name }) : '');
   rows(root.querySelector('.ca-cmp'), cmp, { key: (x) => x, build: () => element(ctx.doc, '<li></li>'), patch: (li, x) => text(li, x) });
   const max = shown && shown.kind === 'drink' ? vitalsOf(cs).manaMax : vitalsOf(cs).hpMax;
   text(root.querySelector('.ca-waste'), shown ? wasteLine(shown, threshold(d, shown.kind), max) : '');
@@ -336,33 +337,33 @@ function nudge(c, by) {
 
 renderConfigureAction.events = ['mouseover', 'focusin'];
 
-renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t) {
+renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, tt) {
   const cs = ctx.character;
   const s = draftOf(cs);
   const v = viewOf(cs);
   const repaint = () => ctx.refresh('configure-action');
   /* Hover or focus compares a row against the pick (display only). */
   if ((ev.type === 'mouseover' || ev.type === 'focusin') && action === 'cfg') {
-    if (t.getAttribute('data-x') !== 'pick') return false;
+    if (tt.getAttribute('data-x') !== 'pick') return false;
     /* A pick grows the sentence above the list, so the list moves under a pointer that has not: the browser's mouseover then names
        a row nobody aimed at, and Details describes it (pick Mend, read Power Strike: art audit 2026-11-04). A row counts from the pointer's next move. */
     if (ev.type === 'mouseover' && v.pickedAt && v.pickedAt.x === ev.clientX && v.pickedAt.y === ev.clientY) return false;
     v.pickedAt = null;
-    const next = { type: t.getAttribute('data-type'), id: t.getAttribute('data-id') };
+    const next = { type: tt.getAttribute('data-type'), id: tt.getAttribute('data-id') };
     if (keyOf(v.hover) !== keyOf(next)) { v.hover = next; repaint(); }
     return false;
   }
   if (s.pending || !s.draft) return;
   const done = () => { VIEW.delete(cs); ctx.wm.close('configure-action'); };
   const d = s.draft;
-  const c = d.conditions[Number(t.getAttribute('data-i'))];
+  const c = d.conditions[Number(tt.getAttribute('data-i'))];
   if (action === 'cfg' && ev.type === 'click') {
-    const x = t.getAttribute('data-x');
-    if (x === 'tab') { v.tab = t.getAttribute('data-tab'); v.hover = null; repaint(); listToTop(body); return; }
+    const x = tt.getAttribute('data-x');
+    if (x === 'tab') { v.tab = tt.getAttribute('data-tab'); v.hover = null; repaint(); listToTop(body); return; }
     else if (x === 'pick') {
       const was = d.action;
       /* a rune spell starts with every rune of its family ticked and the rune shop's Plain on empty (rune-supply.js startSupply) */
-      d.action = startSupply({ type: t.getAttribute('data-type'), id: t.getAttribute('data-id') }, (editSet(cs) || {}).store);
+      d.action = startSupply({ type: tt.getAttribute('data-type'), id: tt.getAttribute('data-id') }, (editSet(cs) || {}).store);
       v.hover = null;
       v.pickedAt = { x: ev.clientX, y: ev.clientY };
       LAST_TAB.set(cs, tabOf(d.action));
@@ -377,14 +378,14 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t
       if (row && row.scrollIntoView) { row.scrollIntoView({ block: 'nearest' }); row.focus(); }
       return;
     }
-    else if (x === 'store') d.action = runesEdit(d, t, (editSet(cs) || {}).store) || d.action;
+    else if (x === 'store') d.action = runesEdit(d, tt, (editSet(cs) || {}).store) || d.action;
     else if (x === 'add' && d.conditions.length < MAX_CONDITIONS) d.conditions.push(blankCondition());
-    else if (x === 'drop' && c) d.conditions.splice(Number(t.getAttribute('data-i')), 1);
+    else if (x === 'drop' && c) d.conditions.splice(Number(tt.getAttribute('data-i')), 1);
     else if ((x === 'inc' || x === 'dec') && c) nudge(c, x === 'inc' ? 1 : -1);
     else if (x === 'up' || x === 'down') { moveSlot(cs, s.open, x === 'up' ? -1 : 1, repaint); return; }
     else if (x === 'carry') {
-      const row = (carryFor(cs, d.action) || []).find((r) => r.id === t.getAttribute('data-item'));
-      const at = t.getBoundingClientRect();
+      const row = (carryFor(cs, d.action) || []).find((r) => r.id === tt.getAttribute('data-item'));
+      const at = tt.getBoundingClientRect();
       if (row) askCarry(ctx, body, s, repaint, row, { x: at.left, y: at.bottom });
       return;
     }
@@ -397,13 +398,13 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t
     return;
   }
   if (action !== 'cfg-f' || ev.type !== 'change') return;
-  const f = t.getAttribute('data-f');
-  if (f === 'rn-own' || f === 'rn-tick' || f === 'rn-empty') { d.action = runesEdit(d, t, (editSet(cs) || {}).store) || d.action; keepInHost(cs); repaint(); return; }
-  if (c && f === 'metric') { const n = conditionFor(t.value); if (n) d.conditions[Number(t.getAttribute('data-i'))] = n; }
-  else if (c && f === 'op') c.op = t.value;
-  else if (c && f === 'subject') c.subject = t.value;
-  else if (c && f === 'value') c.value = Math.round(Number(t.value)) || 0;
-  else if (c && f === 'effect') c.value = t.value;
+  const f = tt.getAttribute('data-f');
+  if (f === 'rn-own' || f === 'rn-tick' || f === 'rn-empty') { d.action = runesEdit(d, tt, (editSet(cs) || {}).store) || d.action; keepInHost(cs); repaint(); return; }
+  if (c && f === 'metric') { const n = conditionFor(tt.value); if (n) d.conditions[Number(tt.getAttribute('data-i'))] = n; }
+  else if (c && f === 'op') c.op = tt.value;
+  else if (c && f === 'subject') c.subject = tt.value;
+  else if (c && f === 'value') c.value = Math.round(Number(tt.value)) || 0;
+  else if (c && f === 'effect') c.value = tt.value;
   keepInHost(cs);
   repaint();
 };

@@ -49,15 +49,15 @@ export function servicesPaneHtml() {
     + '<h3 class="hs-sub">' + esc(t('shop.premium_head')) + '</h3>'
     + '<p class="hs-note hw-premium-now"></p>'
     + '<ul class="hw-premium-gives">' + premiumGives().map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>'
-    + '<h3 class="hs-sub">Stamina</h3>'
+    + '<h3 class="hs-sub">' + t('town.stamina') + '</h3>'
     + '<p class="hs-note hw-stam-now"></p><p class="hw-stam-quote"></p>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="stam-ask"></button></div>'
-    + '<div class="hw-confirm" role="alertdialog" aria-label="Confirm the stamina purchase"><p class="hw-confirm-q"></p>'
+    + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_stamina_purchase') + '"><p class="hw-confirm-q"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="stam-yes"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="stam-no">Cancel</button></div></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="stam-no">' + t('controls.cancel') + '</button></div></div>'
     /* THE "BUY DAILY" RULE for hunting blocks (1071-work-blocks.sql; ./time-rule-pane.js): off by default, the server buys */
     + timeRuleHtml('hunt')
-    + '<h3 class="hs-sub">Blessings</h3>'
+    + '<h3 class="hs-sub">' + t('town.blessings') + '</h3>'
     + '<p class="hs-note hw-bless-note"></p>'
     + '<ul class="hw-ledger hw-bless"></ul>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="bless-all"></button></div>'
@@ -104,7 +104,7 @@ export function patchServicesPane(body, ctx) {
   /* STAMINA */
   const st = staminaOf(cs);
   const q = huntBlockOf(cs);
-  text(root.querySelector('.hw-stam-now'), st ? 'Stamina ' + hoursText(st.shownMs) + ' of ' + hoursText(st.capMs) : 'Loading stamina…');
+  text(root.querySelector('.hw-stam-now'), st ? t('town.stamina_of', { shownMs: hoursText(st.shownMs), capMs: hoursText(st.capMs) }) : t('town.loading_stamina'));
   const quote = root.querySelector('.hw-stam-quote');
   const ask = root.querySelector('[data-hs-act="stam-ask"]');
   if (!q) { text(quote, t('hud.stam_unpriced')); text(ask, t('hud.stam_buy')); }
@@ -126,13 +126,13 @@ export function patchServicesPane(body, ctx) {
   cls(yes, 'is-on', !!sc.confirm);
   if (sc.confirm && q) {
     text(cf.querySelector('.hw-confirm-q'), sc.confirm);
-    text(yes, 'Buy for ' + gold(q.price));
+    text(yes, t('town.buy_for', { price: gold(q.price) }));
   }
   prop(yes, 'disabled', sc.pending);
   /* BLESSINGS */
   const b = blessingsOf(cs);
-  text(root.querySelector('.hw-bless-note'), !b ? 'Loading Blessings…'
-    : (b.tiers.some((r) => r.tier === 1 && r.permille > 0) ? 'Each Blessing: −' + Math.round(b.tiers.find((r) => r.tier === 1).permille / 10) + '% death XP loss · ' : '') + 'Used up on death' + (b.freeUntil ? ' · Free until Level ' + b.freeUntil : ''));
+  text(root.querySelector('.hw-bless-note'), !b ? t('town.loading_blessings')
+    : t('town.used_up_on_death', { math: b.tiers.some((r) => r.tier === 1 && r.permille > 0) ? t('town.each_blessing_death_xp_loss', { permille: Math.round(b.tiers.find((r) => r.tier === 1).permille / 10) }) + ' ' : '', freeUntil: b.freeUntil ? ' ' + t('town.free_until_level', { freeUntil: b.freeUntil }) : '' }));
   const next = b ? b.tiers.find((r) => !r.held) : null;
   rows(root.querySelector('.hw-bless'), b ? b.tiers : [], {
     key: (r) => String(r.tier),
@@ -140,10 +140,9 @@ export function patchServicesPane(body, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="bless" data-tier="' + r.tier + '"></button></li>'),
     patch: (li, r) => {
       const short = !r.held && next && next.tier === r.tier && purse !== null && purse < r.price ? r.price - purse : 0;
-      text(li.querySelector('small'), Math.round(r.permille / 10) + '% less XP lost' + (r.tier > 1 ? ' with ' + (r.tier > 2 ? 'I and II' : 'I') : '') + (r.held ? '' : ', ' + (r.price ? gold(r.price) : 'free'))   /* a held tier's button says Owned, once */
-        + (short ? ', need ' + gold(short) + ' more' : ''));
+      text(li.querySelector('small'), t('town.less_xp_lost', { permille: Math.round(r.permille / 10), x: r.tier > 1 ? ' ' + t('town.with', { x: r.tier > 2 ? t('town.i_and_ii') : 'I' }) : '', gold: r.held ? '' : ', ' + (r.price ? gold(r.price) : 'free'), gold2: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
       const btn = li.querySelector('button');
-      text(btn, r.held ? 'Owned' : next && next.tier === r.tier ? (r.price ? 'Bless for ' + gold(r.price) : 'Bless for free') : 'Needs ' + ROMAN[r.tier - 1]);
+      text(btn, r.held ? t('town.owned') : next && next.tier === r.tier ? (r.price ? t('town.bless_for', { price: gold(r.price) }) : t('town.bless_for_free')) : t('town.needs', { roman: ROMAN[r.tier - 1] }));
       prop(btn, 'disabled', r.held || !next || next.tier !== r.tier || sc.pending || (purse !== null && purse < r.price));
     },
   });
@@ -213,7 +212,7 @@ export function actServicesPane(ctx, body, action, ev, el) {
     /* a paid tier asks first (audit B-10); a free one, or the confirmation's own press, buys */
     if (action === 'bless' && row.price > 0) { sc.blessAsk = { what: tier, q: blessAskWords(ctx, cs, tier) }; sc.msg = ''; repaint(); return true; }
     /* the question stays up while it is in flight and after a refusal (its button carries the pending and refused marks); a success closes it */
-    runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), 'Blessing…', () => (sc.blessAsk = null, t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) })));
+    runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), t('town.blessing'), () => (sc.blessAsk = null, t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) })));
     return true;
   }
   if (action === 'bless-all') {

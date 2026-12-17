@@ -48,6 +48,19 @@ import { WIKI_TEXT } from './wiki.js';
 import { WORK_TEXT } from './work.js';
 import { TRAINING_TEXT } from './training.js';
 import { TOWER_TEXT } from './tower.js';
+import { DOOR_TEXT } from './door.js';
+import { BATTLE_TEXT } from './battle.js';
+import { LINK_TEXT } from './link.js';
+import { SOCIAL_TEXT } from './social.js';
+import { SHELL_TEXT } from './shell.js';
+import { HUNTING_TEXT } from './hunting.js';
+import { MARKET_TEXT } from './market.js';
+import { WIDGETS_TEXT } from './widgets.js';
+import { PANES_TEXT } from './panes.js';
+import { TOWN_TEXT } from './town.js';
+import { SHEET_TEXT } from './sheet.js';
+import { SATCHEL_TEXT } from './satchel.js';
+import { WORLD_TEXT } from './world.js';
 
 export const TEXT = Object.freeze({
   away: AWAY_TEXT,
@@ -90,4 +103,17 @@ export const TEXT = Object.freeze({
   windows: WINDOWS_TEXT,
   wiki: WIKI_TEXT,
   work: WORK_TEXT,
+  door: DOOR_TEXT,
+  battle: BATTLE_TEXT,
+  link: LINK_TEXT,
+  social: SOCIAL_TEXT,
+  shell: SHELL_TEXT,
+  hunting: HUNTING_TEXT,
+  market: MARKET_TEXT,
+  widgets: WIDGETS_TEXT,
+  panes: PANES_TEXT,
+  town: TOWN_TEXT,
+  sheet: SHEET_TEXT,
+  satchel: SATCHEL_TEXT,
+  world: WORLD_TEXT,
 });

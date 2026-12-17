@@ -41,7 +41,7 @@ export const anySkill = (map) => !!map && Object.keys(map).some((k) => k !== 'le
     "15,149 Level XP + skill XP" when `skills` went too, as the ground's page says before the hunt. The popup and the Deaths tab's opened row list them. */
 export const deathXp = (level, skills) => t(skills ? 'death.xp_level_skills' : 'death.xp_level', { xp: whole(level) });
 /* A fall on a ground whose death costs (every hunt): "Knight died: ...", "The killing blow was ...". */
-const DIED = Object.freeze({ fell: (name) => name + ' died', blow: 'The killing blow' });
+const DIED = Object.freeze({ fell: (name) => t('battle.died', { name }), blow: t('battle.the_killing_blow') });
 const MAX_HITS_LISTED = 4;
 const MAX_GROUPS = 3;
 const LOW_MANA = 0.15;
@@ -52,7 +52,7 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const spell = (id) => String(id).replace(/_/g, ' ');
 
 const WHY_WORDS = Object.freeze({
-  mana: 'mana', supplies: 'supplies', cooldown: 'its cooldown', range: 'range', target: 'a target', level: 'a higher skill level for its rune',
+  mana: 'mana', supplies: 'supplies', cooldown: t('battle.its_cooldown'), range: 'range', target: t('battle.a_target'), level: t('battle.a_higher_skill_level_for_its_rune'),
 });
 const whyWords = (why) => (typeof why === 'string' && why ? (WHY_WORDS[why] || spell(why).slice(0, 40)) : null);
 
@@ -82,7 +82,7 @@ function explainFall(events, fall, who, words) {
   const parts = [];
   const groups = new Map();
   for (const h of hits) {
-    const k = h.an || 'Something';
+    const k = h.an || t('battle.something');
     if (!groups.has(k)) groups.set(k, { who: k, amounts: [], total: 0 });
     const g = groups.get(k);
     g.amounts.push(h.amount);
@@ -91,20 +91,20 @@ function explainFall(events, fall, who, words) {
   const ordered = Array.from(groups.values()).sort((a, b) => b.total - a.total).slice(0, MAX_GROUPS);
   for (const g of ordered) {
     const shown = g.amounts.slice(-MAX_HITS_LISTED);
-    parts.push(plural(g.amounts.length, g.who + ' hit', g.who + ' hits') + ' (' + shown.join(', ') + (g.amounts.length > shown.length ? ', …' : '') + ')');
+    parts.push(plural(g.amounts.length, t('battle.hit', { who: g.who }), t('battle.hits', { who: g.who })) + ' (' + shown.join(', ') + (g.amounts.length > shown.length ? ', …' : '') + ')');
   }
-  if (!hits.length) parts.push('no damage was seen in the last ' + secs(EXPLAIN_WINDOW_MS) + ' s');
+  if (!hits.length) parts.push(t('battle.no_damage_was_seen_in_the_last_s', { explainwindowms: secs(EXPLAIN_WINDOW_MS) }));
 
   const lastHeal = heals.length ? heals[heals.length - 1].atMs : null;
-  if (lastHeal === null) parts.push('no heal in the last ' + secs(EXPLAIN_WINDOW_MS) + ' s');
-  else if (to - lastHeal >= 3000) parts.push('no heal for ' + secs(to - lastHeal) + ' s');
-  if (dry.length) parts.push('ran out of ' + dry.map((d) => spell(d.item)).filter((x, i, a) => a.indexOf(x) === i).join(' and '));
-  else if (!ate.length && lastHeal === null) parts.push('nothing eaten or drunk');
+  if (lastHeal === null) parts.push(t('battle.no_heal_in_the_last_s', { explainwindowms: secs(EXPLAIN_WINDOW_MS) }));
+  else if (to - lastHeal >= 3000) parts.push(t('battle.no_heal_for_s', { to: secs(to - lastHeal) }));
+  if (dry.length) parts.push(t('battle.ran_out_of', { x: dry.map((d) => spell(d.item)).filter((x, i, a) => a.indexOf(x) === i).join(' and ') }));
+  else if (!ate.length && lastHeal === null) parts.push(t('battle.nothing_eaten_or_drunk'));
 
   const low = [];
   const vit = who.vitals;
-  if (vit && num(vit.mana) !== null && num(vit.manaMax) > 0 && vit.mana / vit.manaMax <= LOW_MANA) low.push(who.name + ' at ' + Math.round(vit.mana) + ' mana');
-  for (const o of who.others || []) if (num(o.mana) !== null && num(o.manaMax) > 0 && o.mana / o.manaMax <= LOW_MANA) low.push(o.name + ' at ' + Math.round(o.mana) + ' mana');
+  if (vit && num(vit.mana) !== null && num(vit.manaMax) > 0 && vit.mana / vit.manaMax <= LOW_MANA) low.push(t('battle.at_mana', { name: who.name, mana: Math.round(vit.mana) }));
+  for (const o of who.others || []) if (num(o.mana) !== null && num(o.manaMax) > 0 && o.mana / o.manaMax <= LOW_MANA) low.push(t('battle.at_mana', { name: o.name, mana: Math.round(o.mana) }));
   parts.push(...low);
 
   const rules = [];
@@ -113,15 +113,15 @@ function explainFall(events, fall, who, words) {
     if (seenRule.has(w.rule)) continue;
     seenRule.add(w.rule);
     const why = whyWords(w.why);
-    rules.push("rule '" + ruleName(w) + "' was waiting" + (why ? ' for ' + why : ''));
+    rules.push(t('battle.rule_was_waiting', { w: ruleName(w), why: why ? ' ' + t('battle.for', { why }) : '' }));
   }
   const firedBy = new Map();
   for (const f of fired) firedBy.set(f.rule, (firedBy.get(f.rule) || { n: 0, label: ruleName(f) }));
   for (const f of fired) firedBy.get(f.rule).n++;
-  for (const [id, r] of firedBy) if (!seenRule.has(id)) rules.push("rule '" + r.label + "' fired " + plural(r.n, 'time', 'times'));
+  for (const [id, r] of firedBy) if (!seenRule.has(id)) rules.push(t('battle.rule_fired', { label: r.label, n: plural(r.n, 'time', 'times') }));
 
   const last = hits.length ? hits[hits.length - 1] : null;
-  const killingBlow = last ? { by: last.an || 'Something', amount: last.amount, ability: typeof last.ability === 'string' ? last.ability : null } : null;
+  const killingBlow = last ? { by: last.an || t('battle.something'), amount: last.amount, ability: typeof last.ability === 'string' ? last.ability : null } : null;
   /* by its name, never its id ("came from a rat king called") */
   const killer = typeof fall.monster === 'string' ? (Object.hasOwn(MONSTERS, fall.monster) ? MONSTERS[fall.monster].name : spell(fall.monster)) : null;
 
@@ -132,8 +132,8 @@ function explainFall(events, fall, who, words) {
   /* a monster's spell names itself: "from Barn Spider’s Venom Spray" (src/data/monster-spells.js), a formula monster's its role's (Heavy Blow) */
   const cast = killingBlow && spellRow(killingBlow.ability);
   const said = cast || (killingBlow && roleSpellRow(killingBlow.ability));
-  if (killingBlow) lines.push(words.blow + ' was ' + killingBlow.amount + ' from ' + killingBlow.by + (said ? '’s ' + said.n : '') + '.');
-  else if (killer) lines.push(words.blow + ' came from a ' + killer + '.');
+  if (killingBlow) lines.push(t('battle.was_from', { blow: words.blow, amount: killingBlow.amount, by: killingBlow.by, n: said ? '’s ' + said.n : '' }));
+  else if (killer) lines.push(t('battle.came_from_a', { blow: words.blow, killer }));
 
   const byType = new Map();
   for (const h of hits) byType.set(kindOf(h), (byType.get(kindOf(h)) || 0) + h.amount);

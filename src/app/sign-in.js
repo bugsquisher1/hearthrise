@@ -18,14 +18,15 @@ import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { LEGAL_DOCS, openLegal } from './legal-reader.js';
 import { BUILD } from '../build-info.js';
+import { say } from '../data/lang.js';
 
 const FIELD = {
-  email: '<label class="auth-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>',
-  password: '<label class="auth-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>',
+  email: '<label class="auth-field"><span>' + say('Email') + '</span><input name="email" type="email" autocomplete="email" required></label>',
+  password: '<label class="auth-field"><span>' + say('Password') + '</span><input name="password" type="password" autocomplete="current-password" required></label>',
   /* The auth server's rule, said before the press (src/data/account-rules.js); the server still decides. */
-  newPassword: '<label class="auth-field"><span>Password</span><input name="password" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" aria-describedby="auth-password-rule" required></label>'
+  newPassword: '<label class="auth-field"><span>' + say('Password') + '</span><input name="password" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" aria-describedby="auth-password-rule" required></label>'
     + '<p class="auth-lead" id="auth-password-rule">' + esc(AUTH_COPY.passwordRule) + '</p>',
-  confirm: '<label class="auth-field"><span>Type it again</span><input name="confirm" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" required></label>',
+  confirm: '<label class="auth-field"><span>' + say('Type it again') + '</span><input name="confirm" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" required></label>',
 };
 
 /** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between). */
@@ -37,18 +38,18 @@ const legalLink = (which) => '<button type="button" class="auth-link" data-auth-
 /* Under the pitch, where the crest's column has room (the card's own height is spent on a phone, app.css): the sign-up
    says what pressing the button means; the sign-in just offers the pages, for everyone who joined before it did. */
 const LEGAL_LINE = Object.freeze({
-  create: '<p class="auth-legal">Creating an account means agreeing to the ' + legalLink('terms') + ' and the ' + legalLink('privacy') + '.</p>',
+  create: '<p class="auth-legal">' + say('Creating an account means agreeing to the {x} and the {x2}.', { x: legalLink('terms'), x2: legalLink('privacy') }) + '</p>',
   'sign-in': '<p class="auth-legal is-links">' + legalLink('privacy') + legalLink('terms') + '</p>',
 });
 
 const SCREENS = Object.freeze({
-  'sign-in': { title: 'Sign in', fields: ['email', 'password'], submit: 'Sign in',
-    links: [['create', 'Create an account'], ['forgot', 'Forgot password?']] },
-  create: { title: 'Create an account', fields: ['email', 'newPassword', 'confirm'], submit: 'Create account',
-    links: [['sign-in', 'Back to sign in']] },
-  forgot: { title: 'Reset your password', fields: ['email'], submit: 'Send reset link',
-    links: [['sign-in', 'Back to sign in']] },
-  'set-password': { title: 'Choose a new password', fields: ['newPassword', 'confirm'], submit: 'Save password', links: [] },
+  'sign-in': { title: say('Sign in'), fields: ['email', 'password'], submit: say('Sign in'),
+    links: [['create', say('Create an account')], ['forgot', say('Forgot password?')]] },
+  create: { title: say('Create an account'), fields: ['email', 'newPassword', 'confirm'], submit: say('Create account'),
+    links: [['sign-in', say('Back to sign in')]] },
+  forgot: { title: say('Reset your password'), fields: ['email'], submit: say('Send reset link'),
+    links: [['sign-in', say('Back to sign in')]] },
+  'set-password': { title: say('Choose a new password'), fields: ['newPassword', 'confirm'], submit: say('Save password'), links: [] },
 });
 
 
@@ -86,7 +87,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
   /* The press is here only while the auth server's own answer is "not confirmed" (auth.js resendConfirmation). */
   const offerResend = (wanted) => {
     const had = form.querySelector('[data-auth-resend]');
-    if (wanted && !had) msg.insertAdjacentHTML('afterend', '<button type="button" class="auth-link" data-auth-resend>Resend link</button>');
+    if (wanted && !had) msg.insertAdjacentHTML('afterend', '<button type="button" class="auth-link" data-auth-resend>' + say('Resend link') + '</button>');
     else if (!wanted && had) had.remove();
   };
 

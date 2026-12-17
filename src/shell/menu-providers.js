@@ -36,8 +36,8 @@ function lookText(id) {
   const m = MONSTERS[id];
   if (!m) return null;
   const kind = String(m.className || m.family || 'creature').toLowerCase();
-  let s = monsterName(id) + ', a tier ' + (Number.isInteger(m.tier) ? m.tier : '?') + ' ' + kind + (m.boss ? ' boss' : '') + '.';
-  if (m.weaponWeak && WEAPON_WORDS[m.weaponWeak]) s += ' Weak to ' + WEAPON_WORDS[m.weaponWeak].toLowerCase() + '.';
+  let s = t('shell.a_tier', { monster: monsterName(id), tier: Number.isInteger(m.tier) ? m.tier : '?', kind, x: m.boss ? ' boss' : '' });
+  if (m.weaponWeak && WEAPON_WORDS[m.weaponWeak]) s += ' ' + t('shell.weak_to', { weaponwords: WEAPON_WORDS[m.weaponWeak].toLowerCase() });
   /* Never a weapon resistance: no engine code reads `weaponResist`, so a claim
      here would be false (tests/chat-social.mjs MN-2 holds this). */
   return s;
@@ -102,12 +102,12 @@ function partyEntries(ctx, cs) {
         const p = partyMembershipOf(cs);
         if (mine(tg) || !p || !p.full) return null;
         const room = friendRoomOf(account, cs);
-        return !room.steppable ? 'Party full' : room.hunting ? say('party.invite_hunting') : null;
+        return !room.steppable ? t('shell.party_full') : room.hunting ? say('party.invite_hunting') : null;
       },
       run: async (tg) => {
         if (mine(tg)) {
           const r = await inviteOwn(account, cs, tg.slot);
-          return r.ok ? { done: r.pending ? say('party.joins_later', { name: tg.name }) : tg.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
+          return r.ok ? { done: r.pending ? say('party.joins_later', { name: tg.name }) : t('shell.joined_the_party', { name: tg.name }) } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
         }
         /* from a hunt too: ONE intent, the server brings the hero home first when the invite needs it and then invites (party-home.js homeThenInvite) */
         const r = await homeThenInvite(account, cs, tg.id && UUID.test(tg.id) ? { id: tg.id, slot: Number.isInteger(tg.slot) ? tg.slot : null } : { name: tg.name });
@@ -115,7 +115,7 @@ function partyEntries(ctx, cs) {
         if (r.cameHome) return { done: say('party.invite_from_hunt', { name: tg.name }) };
         if (r.pending) return { done: say('party.invite_coming_home', { name: tg.name }) };
         const room = friendRoomOf(account, cs).names;
-        return { done: room.length ? say(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : 'Invite sent to ' + tg.name + '.' };
+        return { done: room.length ? say(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : t('shell.invite_sent_to', { name: tg.name }) };
       },
     },
     'party-remove': {
@@ -131,7 +131,7 @@ function partyEntries(ctx, cs) {
         const o = ownOf(tg);
         if (!o) return { say: refusalText({ error: 'closed' }) };
         const r = await afterLeave(account, o, () => o.leaveParty());
-        return r.ok ? { done: tg.name + ' left the party.' } : { say: refusalText(r) };
+        return r.ok ? { done: t('shell.left_the_party', { name: tg.name }) } : { say: refusalText(r) };
       },
     },
   };

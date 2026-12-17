@@ -46,11 +46,11 @@ import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine, giveHtml, pat
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
-  ['necklace', 'Necklace', 'uiAmulet'], ['helmet', 'Helmet', 'uiHelm'], ['cape', 'Cape', 'uiCape'],
-  ['weapon', 'Weapon', 'uiSword'], ['body', 'Body', 'uiBody'], ['shield', 'Offhand', 'uiShield'],
-  ['ring1', 'Ring', 'uiRing'], ['pants', 'Legs', 'uiLegs'], ['ring2', 'Ring', 'uiRing'],
-  ['gloves', 'Gloves', 'uiGloves'], ['boots', 'Boots', 'uiBoots'], ['earrings', 'Earrings', 'uiGem'],
-  ['ammo', 'Ammo', 'uiArrow'], ['belt', 'Belt', 'uiBar'],
+  ['necklace', t('satchel.necklace'), 'uiAmulet'], ['helmet', t('satchel.helmet'), 'uiHelm'], ['cape', t('satchel.cape'), 'uiCape'],
+  ['weapon', t('satchel.weapon'), 'uiSword'], ['body', t('satchel.body'), 'uiBody'], ['shield', t('satchel.offhand'), 'uiShield'],
+  ['ring1', t('satchel.ring'), 'uiRing'], ['pants', t('satchel.legs'), 'uiLegs'], ['ring2', t('satchel.ring'), 'uiRing'],
+  ['gloves', t('satchel.gloves'), 'uiGloves'], ['boots', t('satchel.boots'), 'uiBoots'], ['earrings', t('satchel.earrings'), 'uiGem'],
+  ['ammo', t('satchel.ammo'), 'uiArrow'], ['belt', t('satchel.belt'), 'uiBar'],
 ]);
 const SLOT_LABEL = new Map(DOLL.map(([s, l]) => [s, l]));
 export const DRAG_WORN = 'application/x-hearthrise-worn';
@@ -64,7 +64,7 @@ export function fitsSlot(id, slot) {
 export function dollHtml(g) {
   const slot = ([id, label, glyph]) => '<button type="button" class="hw-slot is-empty" data-hs-act="slot" data-slot="' + id + '" draggable="false" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
     + '<span class="hw-ico"></span><span class="hw-ghost">' + glyphSvg(g, glyph) + '</span></button>';
-  return '<div class="hw-doll" role="group" aria-label="Worn">' + DOLL.map(slot).join('') + '</div>';
+  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + '</div>';
 }
 
 /* EVERY WORN SLOT IN VIEW (Tyler 2026-11-17: "the Inventory screen is still clunky, why am i scrolling to see my belt/ammo
@@ -109,7 +109,7 @@ export function fitDoll(root, phone) {
 
 /** The worn-weight line's skeleton (beside the doll, under the bag); its hover says what each weight does. */
 export function weightsHtml() {
-  return '<p class="hw-weights" title="' + esc(WEIGHT_ORDER.map(weightSentence).join(' ')) + '"><small>Armor worn</small>'
+  return '<p class="hw-weights" title="' + esc(WEIGHT_ORDER.map(weightSentence).join(' ')) + '"><small>' + t('satchel.armor_worn') + '</small>'
     + WEIGHT_ORDER.map((w) => '<span data-weight="' + w + '"></span>').join('') + '</p>';
 }
 
@@ -132,7 +132,7 @@ export function slotLineHtml() {
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml()
-    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p></div>';
+    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
 }
 
 /** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"

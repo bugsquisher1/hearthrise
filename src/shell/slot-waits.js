@@ -26,6 +26,7 @@ import { carryRows } from './carry-in.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { heroVitalsOf } from '../session/character-sections.js';
+import { t } from '../render/player-text.js';
 
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 /* The tests that mark a slot, and the glyph each marks it with. */
@@ -49,14 +50,14 @@ function canHold(c, slot, party) {
 
 /* The registry's own words for "under 80% health" (allies_below's subjects). */
 const HURT = /** @type {Record<string, string>} */ (/** @type {any} */ (METRIC.get('allies_below')).subject);
-const heroesWord = (c, n) => (n === 1 ? 'a hero' : n + ' or more heroes') + ' under ' + HURT[c.subject || 'under_50'];
-const monstersWord = (n) => (n === 1 ? 'a monster' : n + ' or more monsters') + ' in its area';
+const heroesWord = (c, n) => t('shell.under', { n: n === 1 ? t('shell.a_hero') : t('shell.or_more_heroes', { n }), hurt: HURT[c.subject || 'under_50'] });
+const monstersWord = (n) => t('shell.in_its_area', { n: n === 1 ? t('shell.a_monster') : t('shell.or_more_monsters', { n }) });
 
 function neverWords(c, slot, party) {
   const need = atLeast(c), top = topOf(c, slot, party);
-  if (need !== null && c.metric === 'allies_below') return 'Waiting: needs ' + heroesWord(c, need) + (party > 1 ? ', party of ' + party : ', not in a party');
-  if (need !== null && c.metric === 'enemies_in_aoe') return 'Never fires: reaches ' + (top === 1 ? '1 monster' : top + ' monsters') + ' at most, condition needs ' + need;
-  return 'Never fires: “' + conditionWords(c) + '” never happens';
+  if (need !== null && c.metric === 'allies_below') return t('shell.waiting_needs', { c: heroesWord(c, need), party: party > 1 ? t('shell.party_of', { party }) : t('shell.not_in_a_party') });
+  if (need !== null && c.metric === 'enemies_in_aoe') return t('shell.never_fires_reaches_at_most_condition', { top: top === 1 ? t('shell.t_1_monster') : t('shell.monsters', { top }), need });
+  return t('shell.never_fires_never_happens', { c: conditionWords(c) });
 }
 
 /**
@@ -71,17 +72,17 @@ export function waitReason(sl, party, test) {
   const mark = (code, text, c) => ({ code, text, glyph: MARKS[c.metric] || 'uiWarn', strike: false, ...(atLeast(c) !== null && MARKS[c.metric] ? { need: atLeast(c) + '+' } : {}) });
   const never = conds.find((c) => !canHold(c, sl, party));
   if (never) return mark('never_' + never.metric, neverWords(never, sl, party), never);
-  const t = test ? test(sl) : null;
-  if (!t || t.pass) return null;
-  if (t.ignored) return { code: 'ignored', text: 'Waiting: ignores the current monster', glyph: 'uiTarget', strike: false };
-  const failing = conds.filter((c, i) => !(t.mask & (1 << i)));
+  const tt = test ? test(sl) : null;
+  if (!tt || tt.pass) return null;
+  if (tt.ignored) return { code: 'ignored', text: t('shell.waiting_ignores_the_current_monster'), glyph: 'uiTarget', strike: false };
+  const failing = conds.filter((c, i) => !(tt.mask & (1 << i)));
   const c = failing.find((x) => MARKS[x.metric] && atLeast(x) !== null) || failing[0];
   if (!c) return null;
   if (MARKS[c.metric] && atLeast(c) !== null) {
     const words = c.metric === 'allies_below' ? heroesWord(c, atLeast(c)) : monstersWord(atLeast(c));
-    return mark('wait_' + c.metric, 'Waiting: needs ' + words, c);
+    return mark('wait_' + c.metric, t('shell.waiting_needs_2', { words }), c);
   }
-  return { code: 'wait_until', text: 'Waiting until ' + conditionWords(c) + '.', glyph: 'uiHourglass', strike: false, quiet: true, rest: true };
+  return { code: 'wait_until', text: t('shell.waiting_until', { c: conditionWords(c) }), glyph: 'uiHourglass', strike: false, quiet: true, rest: true };
 }
 
 /** Configure action's line: what the conditions being set up will mean, '' when they ask nothing surprising. `d` is the draft slot.
@@ -94,8 +95,8 @@ export function setupNote(d, party, role) {
   for (const c of d.conditions) {
     if (!canHold(c, d, party)) return neverWords(c, d, party);
     const need = c.metric === 'enemies_in_aoe' ? atLeast(c) : null;
-    if (need === 2) return 'Waits on a lone monster';
-    if (need > 2) return 'Waits under ' + need + ' monsters in its area';
+    if (need === 2) return t('shell.waits_on_a_lone_monster');
+    if (need > 2) return t('shell.waits_under_monsters_in_its_area', { need });
   }
   return '';
 }

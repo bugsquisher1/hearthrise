@@ -74,34 +74,35 @@
 
 import { SESSION_CONFIG } from '../session/config.js';
 import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
+import { say } from '../data/lang.js';
 
 /** A token closer than this to its expiry is refreshed before it is sent. */
 export const TOKEN_MARGIN_MS = 60000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AUTH_COPY = Object.freeze({
-  badEmail: 'Enter the email address for your account.',
-  passwordRule: 'At least ' + PASSWORD_MIN_LENGTH + ' characters.',
-  shortPassword: 'Use at least ' + PASSWORD_MIN_LENGTH + ' characters.',
-  leakedPassword: 'That password has shown up in a data leak. Pick a different one.',
-  weakPassword: 'That password is too easy to guess. Pick a different one.',
-  samePassword: "That's the password you have now. Pick a new one.",
-  mismatch: 'The two passwords do not match.',
-  signInFailed: 'That email and password do not match an account.',
-  notConfirmed: "Your email isn't confirmed yet. Open the link we sent you, then sign in.",
-  signUpSent: 'Check your email for a link to finish creating your account. It can land in spam. If you already have an account, sign in instead.',
-  emailRefused: "That email address can't be used. Check it, or use a different one.",
-  rateLimited: "There've been too many tries just now. Try again in a minute.",
-  signUpsClosed: "New accounts can't be made right now. Sign-ups are closed.",
-  signUpFailed: "Your account couldn't be created. Try again.",
-  resetSent: 'If that email has an account, a link to reset your password is on its way. It can land in spam.',
-  linkExpired: "That email link has expired or was already used. Sign in below, and we'll offer a new one if you still need it. For a password reset, press Forgot your password.",
-  linkSent: 'A new link is on its way. It can land in spam.',
-  passwordSet: 'Your new password is saved. You are signed in.',
-  passwordFailed: 'That reset link has expired. Ask for a new one from the sign-in screen.',
-  network: 'Could not reach the server. Check your connection and try again.',
-  signedOut: 'You were signed out. Sign in again.',
-  loadFailed: 'Hearthrise could not finish loading. Check your connection and reload the page.',
+  badEmail: say('Enter the email address for your account.'),
+  passwordRule: say('At least {passwordminlength} characters.', { passwordminlength: PASSWORD_MIN_LENGTH }),
+  shortPassword: say('Use at least {passwordminlength} characters.', { passwordminlength: PASSWORD_MIN_LENGTH }),
+  leakedPassword: say('That password has shown up in a data leak. Pick a different one.'),
+  weakPassword: say('That password is too easy to guess. Pick a different one.'),
+  samePassword: say('That\'s the password you have now. Pick a new one.'),
+  mismatch: say('The two passwords do not match.'),
+  signInFailed: say('That email and password do not match an account.'),
+  notConfirmed: say('Your email isn\'t confirmed yet. Open the link we sent you, then sign in.'),
+  signUpSent: say('Check your email for a link to finish creating your account. It can land in spam. If you already have an account, sign in instead.'),
+  emailRefused: say('That email address can\'t be used. Check it, or use a different one.'),
+  rateLimited: say('There\'ve been too many tries just now. Try again in a minute.'),
+  signUpsClosed: say('New accounts can\'t be made right now. Sign-ups are closed.'),
+  signUpFailed: say('Your account couldn\'t be created. Try again.'),
+  resetSent: say('If that email has an account, a link to reset your password is on its way. It can land in spam.'),
+  linkExpired: say('That email link has expired or was already used. Sign in below, and we\'ll offer a new one if you still need it. For a password reset, press Forgot your password.'),
+  linkSent: say('A new link is on its way. It can land in spam.'),
+  passwordSet: say('Your new password is saved. You are signed in.'),
+  passwordFailed: say('That reset link has expired. Ask for a new one from the sign-in screen.'),
+  network: say('Could not reach the server. Check your connection and try again.'),
+  signedOut: say('You were signed out. Sign in again.'),
+  loadFailed: say('Hearthrise could not finish loading. Check your connection and reload the page.'),
 });
 
 const fail = (message) => ({ ok: false, message });

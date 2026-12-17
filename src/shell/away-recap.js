@@ -159,7 +159,7 @@ export function awayMinMsOf(cs, was) {
 /** "1 h 58 min", "25 min". */
 const awayWords = spanWords;
 /* Plain words where the shared copy says "1:1" (that copy ships in the engine's bundle; this line is the client's). How it comes back is the end card's. */
-const STAMINA_WORDS = Object.freeze({ stamina: 'Out of stamina' });
+const STAMINA_WORDS = Object.freeze({ stamina: t('shell.out_of_stamina') });
 const signed = (n, unit) => (n >= 0 ? '+' : '−') + whole(Math.abs(n)) + ' ' + unit;
 
 /* The coins this hero's hunt has taken, and the store gold its supplies took (the analyzer's session tally, `coins` and `waste`), or null. */
@@ -211,7 +211,7 @@ function trainOf(cs, was) {
   return { skill: was.k, from: was.sl, to: sk.level, xp: sk.xp - was.sx };
 }
 /* "Melee 28 to 34, +120,000 Melee XP" (the level only when it rose). */
-const trainWords = (tr) => (tr.to > tr.from ? [skillWord(tr.skill) + ' ' + tr.from + ' to ' + tr.to] : []).concat(signed(tr.xp, skillWord(tr.skill) + ' XP'));
+const trainWords = (tr) => (tr.to > tr.from ? [t('shell.to', { skill: skillWord(tr.skill), from: tr.from, to: tr.to })] : []).concat(signed(tr.xp, skillWord(tr.skill) + ' XP'));
 
 /**
  * THE YARD TOOK OVER (see the header): `h`, the session the server says now, is a training session it opened after the stamp's hunt
@@ -282,7 +282,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   /* A hunt that was over when the player left is no part of the absence (crafter's panel 2026-11-01): its figures are never said. One that
      ended on its own says the night after it once (the header, R-01): the idle line, with no figure. */
   if (!over && h.ended && Number.isFinite(h.endedAtMs) && h.endedAtMs <= was.at) return idleLineOf(cs, was, h, now);
-  const name = nameOf(cs) || 'Hero';
+  const name = nameOf(cs) || t('shell.hero');
   /* A TRAINING SESSION is no hunt (Tyler 2026-11-16): "Wren trained Ranged at the Training Yard", never "hunted Training Yard". */
   const yard = over ? null : trainingPhrase(h.huntId);
   /* the stamp's hunt: the session's own, else (the yard took over) the ground the stamp or its death row names */
@@ -293,8 +293,8 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   /* two server answers, the stamp's Level and this one's; a stamp from before `lv` was kept says no Levels, only the XP */
   const from = Number.isSafeInteger(was.lv) && was.lv >= 1 ? was.lv : null;
   /* a death in the absence can take both below the stamp's (QA pass 11: "Level 9 → 8" and no XP beside it) */
-  if (from !== null && lv.level !== from) parts.push('Level ' + from + ' to ' + lv.level);
-  if (lv.xp !== was.xp) parts.push(signed(lv.xp - was.xp, 'Level XP'));
+  if (from !== null && lv.level !== from) parts.push(t('shell.level_to', { from, level: lv.level }));
+  if (lv.xp !== was.xp) parts.push(signed(lv.xp - was.xp, t('shell.level_xp')));
   /* the hunt's own tally (gold, kills, its best find) is the session's. Once the yard took over, the envelope's analyzer is the yard's: the
      hunt's is the server's answer for that session (src/session/past-hunt.js, audit 2026-11-18-139 B4), and until it has come nothing is guessed */
   const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);
@@ -302,7 +302,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const gold = goldOf(was, a, over ? yardPaidOf(cs, h) : 0);
   if (gold) parts.push(signed(gold.gold, 'gold'));
   const kills = a && a.hero && Number.isFinite(a.hero.kills) && Number.isSafeInteger(was.kills) ? Math.floor(a.hero.kills) - was.kills : null;
-  if (kills !== null && kills > 0) parts.push(whole(kills) + ' kills');
+  if (kills !== null && kills > 0) parts.push(t('shell.kills', { kills: whole(kills) }));
   const train = over || yard ? trainOf(cs, was) : null;
   if (train && yard) parts.push(...trainWords(train));
   /* one label a fact, never clauses on colons (QA audit 2026-11-18 N6; labels, Tyler 2026-11-14): "Away 7 days · Wren hunted Mill Cellar · Level 5 to 10, +1,200 Level XP" */
@@ -347,7 +347,7 @@ const agoOf = (h, now) => (Number.isFinite(h.endedAtMs) && now - h.endedAtMs >= 
  */
 function nowFacts(cs, hunt, now, idle = false) {
   const h = withFloor(cs, hunt);   // with the gold reserve it ended at, which its tip reads
-  const name = nameOf(cs) || 'Hero';
+  const name = nameOf(cs) || t('shell.hero');
   const st = staminaOf(cs);
   const stamina = st && st.shownMs > 0 ? awayWords(st.shownMs) : null;
   /* WHAT CAME AFTER (./after-hunt.js, designer re-read 2026-11-11 #2): the job the server put the hero back on, or how long it

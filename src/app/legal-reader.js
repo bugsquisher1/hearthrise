@@ -14,10 +14,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { readLegal } from '../session/server.js';
+import { say } from '../data/lang.js';
 
 export const LEGAL_DOCS = Object.freeze({
-  privacy: Object.freeze({ title: 'Privacy Policy', file: 'legal/PRIVACY_POLICY.md' }),
-  terms: Object.freeze({ title: 'Terms of Service', file: 'legal/TERMS_OF_SERVICE.md' }),
+  privacy: Object.freeze({ title: say('Privacy Policy'), file: 'legal/PRIVACY_POLICY.md' }),
+  terms: Object.freeze({ title: say('Terms of Service'), file: 'legal/TERMS_OF_SERVICE.md' }),
 });
 
 /* Inline marks on text that is already escaped: **bold** and [words](https://… or mailto:…); no other link ever becomes one. */
@@ -85,8 +86,8 @@ export function openLegal(box, which, opener) {
   host.setAttribute('aria-labelledby', 'auth-doc-title');
   host.innerHTML = '<div class="auth-card auth-doc-card">'
     + '<div class="auth-title auth-doc-head"><h1 class="auth-doc-name" id="auth-doc-title">' + esc(d.title) + '</h1>'
-    + '<button type="button" class="auth-link auth-doc-close" data-auth-doc-close>Close</button></div>'
-    + '<div class="auth-doc-body" tabindex="0" data-auth-doc-body><p>Loading…</p></div></div>';
+    + '<button type="button" class="auth-link auth-doc-close" data-auth-doc-close>' + say('Close') + '</button></div>'
+    + '<div class="auth-doc-body" tabindex="0" data-auth-doc-body><p>' + say('Loading…') + '</p></div></div>';
   box.appendChild(host);
   const body = host.querySelector('[data-auth-doc-body]');
   const close = host.querySelector('[data-auth-doc-close]');
@@ -103,7 +104,7 @@ export function openLegal(box, which, opener) {
   const win = doc.defaultView;
   readLegal(d.file, win.location.href).then((text) => {
     if (!host.isConnected) return;
-    body.innerHTML = text === null ? '<p>Page failed to load</p>' : legalHtml(text, { dropTitle: true });
+    body.innerHTML = text === null ? '<p>' + say('Page failed to load') + '</p>' : legalHtml(text, { dropTitle: true });
   });
   return host;
 }

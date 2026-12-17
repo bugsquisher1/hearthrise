@@ -18,8 +18,8 @@ const NAME_MAX = 24;
 /** The name button and its field. `act` names the press; `attrs` is extra markup (e.g. a data-preset) on both. */
 export function nameEditorHtml(act, attrs, label) {
   const a = attrs || '';
-  return '<button type="button" class="hs-name" data-hs-act="' + act + '"' + a + ' title="Rename"><b class="hs-name-t"></b></button>'
-    + '<input type="text" class="hh-num hs-name-edit" maxlength="' + NAME_MAX + '" aria-label="' + esc(label || 'New name') + '"'
+  return '<button type="button" class="hs-name" data-hs-act="' + act + '"' + a + ' title="' + t('controls.rename') + '"><b class="hs-name-t"></b></button>'
+    + '<input type="text" class="hh-num hs-name-edit" maxlength="' + NAME_MAX + '" aria-label="' + esc(label || t('shell.new_name')) + '"'
     + ' data-hs-act="' + act + '-key"' + a + '>';
 }
 

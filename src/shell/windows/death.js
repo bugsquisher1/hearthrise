@@ -15,6 +15,7 @@ import { text, cls, prop } from '../../render/paint.js';
 import { deathPopupOf, deathWords, blessingsMissing } from '../death-popup.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
+import { t } from '../../render/player-text.js';
 
 const LINES = Object.freeze(['killed', 'what', 'why', 'lost', 'level', 'saved', 'town']);
 const line = (k) => '<p class="hdeath-line hdeath-' + k + '"></p>';
@@ -23,7 +24,7 @@ const line = (k) => '<p class="hdeath-line hdeath-' + k + '"></p>';
     apart in a sunk well, then back in town; the two answers in the foot. */
 export function renderDeath() {
   return '<div class="hdeath">'
-    + '<p class="hs-note hdeath-none">No death to show.</p>'
+    + '<p class="hs-note hdeath-none">' + t('panes.no_death_to_show') + '</p>'
     + '<section class="hdeath-card"><h3 class="hdeath-title"></h3>'
     + line('killed') + line('what') + line('why')
     + '<div class="hdeath-cost">' + line('lost') + line('level') + line('saved') + '</div>'
@@ -31,8 +32,8 @@ export function renderDeath() {
     + '<div class="hsum-actions hdeath-actions">'
     /* the way to the Blessings a death used up (the Shop's Services tab), while the hero lacks one */
     + '<button type="button" class="hh-tool" data-hs-act="death-bless" hidden></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">Hunt summary</button>'
-    + '<button type="button" class="hh-tool is-primary" data-hs-act="death-ok">OK</button></div>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">' + t('panes.hunt_summary') + '</button>'
+    + '<button type="button" class="hh-tool is-primary" data-hs-act="death-ok">' + t('panes.ok') + '</button></div>'
     + '</section></div>';
 }
 

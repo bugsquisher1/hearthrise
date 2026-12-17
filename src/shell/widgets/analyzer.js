@@ -89,7 +89,7 @@ function patchTraining(box, tn, cs) {
   prop(level, 'hidden', !lv);
   if (lv) {
     text(box.querySelector('.ha-train-lv'), t('training.an_level', { skill: name, level: lv.level }));
-    attr(box.querySelector('.hw-skill-bar'), 'aria-label', name + ' progress');
+    attr(box.querySelector('.hw-skill-bar'), 'aria-label', t('widgets.progress', { name }));
     patchSkillProgress(level, lv, 0);
   }
   text(box.querySelector('.ha-train-xp-label'), t('training.an_xp_h', { skill: name }));

@@ -28,12 +28,13 @@ import { connection, loadingWords } from '../net/connection.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { rowOffered } from '../shell/launcher.js';
 import { keyBelongsToField } from '../utils/dom.js';
+import { t } from '../render/player-text.js';
 
 /* The most keys held while a hero's screen comes up (a burst of presses, never a held key's stream). */
 const HELD_KEYS_MAX = 4;
 
 /* The windows a town keeper or station opens (a tapped prop's `window`), and nothing else. */
-const KEEPER_WINDOWS = new Set([...TAP_WINDOWS, ...Object.values(SINK_TAPS).map((t) => t.window)]);
+const KEEPER_WINDOWS = new Set([...TAP_WINDOWS, ...Object.values(SINK_TAPS).map((tt) => tt.window)]);
 /** @type {Map<string, {id: string, gm?: boolean, section?: string, orElse?: string}>} */
 const ROW_OF = new Map(SHELL_WINDOWS.map((r) => [r.id, r]));
 /* A window the server hides from this hero (shell-windows.js `section`) is not opened by a tap: its row's `orElse` is (the yard
@@ -59,12 +60,12 @@ export function tapWindowOf(kind, d, character) {
    2026-11-18 #10: a second strip under the character strip held only these, 52 px of the World on a desktop and 44 of a 423 px phone):
    they stand in the character strip's place slot (src/app/character-strip.js .char-place); a pane mounted with no strip keeps them over its stage. */
 const CHROME_HTML = '<div class="world-chrome">'
-  + '<span class="world-title">World</span>'
-  + '<span class="world-scenes" role="group" aria-label="Show">'
-  + '<button type="button" class="world-scene" data-world-choice="town" aria-pressed="false">Town</button>'
-  + '<button type="button" class="world-scene" data-world-choice="home" aria-pressed="false">Home</button>'
+  + '<span class="world-title">' + t('door.world') + '</span>'
+  + '<span class="world-scenes" role="group" aria-label="' + t('controls.show') + '">'
+  + '<button type="button" class="world-scene" data-world-choice="town" aria-pressed="false">' + t('door.town') + '</button>'
+  + '<button type="button" class="world-scene" data-world-choice="home" aria-pressed="false">' + t('door.home') + '</button>'
   + '</span></div>';
-const PANE_HTML = CHROME_HTML + '<div class="world-stage"><p class="world-status">Loading world…</p></div>';
+const PANE_HTML = CHROME_HTML + '<div class="world-stage"><p class="world-status">' + t('door.loading_world') + '</p></div>';
 
 /* Each character's own display scratch (Town or Home, where its hero stands at home), kept across
    mounts: the pane is remounted on every switch of the viewed character, and a scratch made per mount
@@ -123,7 +124,7 @@ export async function mountWorldPane(host, character, o) {
   let shell = null;
   function emit(kind, detail) {
     /* The World's entity context (a right-click or long press on a unit): the shell's one player / monster menu. */
-    if (kind === 'entity') { const t = shell && worldTargetOf(detail); return !!t && shell.menu.open(t, { x: detail.x, y: detail.y }); }
+    if (kind === 'entity') { const tt = shell && worldTargetOf(detail); return !!tt && shell.menu.open(tt, { x: detail.x, y: detail.y }); }
     if (!shell) return false;
     /* a hunt's entrance picks its hunt, then opens Hunts; every other tap is tapWindowOf's (a keeper's window: only one a station names) */
     const to = kind === 'entrance' ? (pickHunt(character, (detail || {}).hunt), 'hunts') : tapWindowOf(kind, detail, character);
@@ -169,7 +170,7 @@ export async function mountWorldPane(host, character, o) {
   } catch (e) {
     console.error('[world] the world failed to load', e);
     const s = stage.querySelector('.world-status');
-    if (s && !reloading) s.textContent = 'World failed to load, reload the page';
+    if (s && !reloading) s.textContent = t('door.world_failed_to_load_reload_the_page');
   } finally {
     doc.defaultView.clearInterval(waitTick);
     doc.defaultView.removeEventListener('offline', sayWait);

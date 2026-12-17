@@ -13,13 +13,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { AUTH_BRAND } from './sign-in.js';
+import { say } from '../data/lang.js';
 
-const CHECK = Object.freeze({ idle: 'Check again', busy: 'Checking…' });
+const CHECK = Object.freeze({ idle: say('Check again'), busy: say('Checking…') });
 const SAY = Object.freeze({
-  closed: 'Not on the invite list yet',
-  unanswered: 'Connection failed, try again',
-  copied: 'Copied',
-  selected: 'Copy blocked, id selected',
+  closed: say('Not on the invite list yet'),
+  unanswered: say('Connection failed, try again'),
+  copied: say('Copied'),
+  selected: say('Copy blocked, id selected'),
 });
 
 /** Copy `value`: the clipboard, else the browser's copy of a selection. 'copied', or 'selected' with `el` left selected. */
@@ -42,23 +43,23 @@ async function copyText(win, el, value) {
 /** A banned account's screen: the door's own word, plain, and the way out. It offers no Check again: nothing the player does lifts it. */
 export function renderBannedNotice(root, o) {
   root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-banned-notice>'
-    + '<h1 class="auth-title">This account has been banned</h1>'
-    + '<p class="auth-lead">Banned by the Game Master. Appeals: Discord</p>'
-    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">Join the Discord</a>'
-    + '<button type="button" class="auth-link" data-app="sign-out">Sign out</button></p></div></main>';
+    + '<h1 class="auth-title">' + say('This account has been banned') + '</h1>'
+    + '<p class="auth-lead">' + say('Banned by the Game Master. Appeals: Discord') + '</p>'
+    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">' + say('Join the Discord') + '</a>'
+    + '<button type="button" class="auth-link" data-app="sign-out">' + say('Sign out') + '</button></p></div></main>';
 }
 
 export function renderClosedNotice(root, o) {
   root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-closed-notice>'
-    + '<h1 class="auth-title">Signed up</h1>'
-    + '<p class="auth-lead">Invite only: account not on the list yet</p>'
-    + '<p class="auth-lead">Send this account id to your inviter</p>'
+    + '<h1 class="auth-title">' + say('Signed up') + '</h1>'
+    + '<p class="auth-lead">' + say('Invite only: account not on the list yet') + '</p>'
+    + '<p class="auth-lead">' + say('Send this account id to your inviter') + '</p>'
     + '<div class="auth-id"><code class="auth-id-value">' + esc(o.id || '') + '</code>'
-    + '<button type="button" class="hh-tool" data-closed="copy">Copy</button></div>'
+    + '<button type="button" class="hh-tool" data-closed="copy">' + say('Copy') + '</button></div>'
     + '<p class="auth-message" role="status" aria-live="polite"></p>'
     + '<button type="button" class="hh-tool is-primary auth-submit" data-closed="check">' + CHECK.idle + '</button>'
-    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">Join the Discord</a>'
-    + '<button type="button" class="auth-link" data-app="sign-out">Sign out</button></p></div></main>';
+    + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">' + say('Join the Discord') + '</a>'
+    + '<button type="button" class="auth-link" data-app="sign-out">' + say('Sign out') + '</button></p></div></main>';
   const card = root.querySelector('[data-closed-notice]');
   const line = card.querySelector('.auth-message');
   const check = card.querySelector('[data-closed="check"]');

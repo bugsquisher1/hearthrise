@@ -87,7 +87,7 @@ import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 
-const who = (cs) => nameOf(cs) || 'Character ' + (cs.slot + 1);
+const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
 /* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that
@@ -122,7 +122,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
-    text: i.from + ' invites ' + who(cs) + ' to their party.' }));
+    text: t('shell.invites_to_their_party', { from: i.from, name: who(cs) }) }));
   /* What another player's move did to this hero, once per notice the server wrote. */
   for (const n of noticesOf(cs) || []) {
     const w = warned(n), said = noticeWords(n, { name: w ? w.names : who(cs), ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null });   // a pick over own heroes: one line (party-end-lines.js warnedOf)
@@ -135,7 +135,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
-      text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
+      text: t('shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
   }
   /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
   out.push(...tallyAskLines(cs));
@@ -184,7 +184,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
-        text: who(cs) + ' is out of ' + itemName(l.item) + '.' });
+        text: t('shell.is_out_of', { name: who(cs), item: itemName(l.item) }) });
     }
     const noShot = noShotWords(cs);
     if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
@@ -224,7 +224,7 @@ function rareOf(cs, ev, known) {
   if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;
   /* hero, place and at are the shareable card's facts (src/shell/share-card.js): display only. */
   return { id: 'rare:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'rare',
-    session: h.sessionId, item: ev.item, text: 'Rare drop for ' + who(cs) + ': ' + itemName(ev.item) + '!',
+    session: h.sessionId, item: ev.item, text: t('shell.rare_drop_for', { name: who(cs), item: itemName(ev.item) }),
     hero: who(cs), place: huntName(h.huntId), at: Number.isFinite(ev.atMs) ? ev.atMs : null };
 }
 
@@ -234,10 +234,10 @@ export function runOutOf(cs, ev) {
   const h = huntOf(cs);
   if (!h || !h.hero || !Number.isInteger(ev.u) || ev.u !== h.hero.unit) return null;
   const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)
-    ? ': slot ' + ev.slot + ' (' + itemName(ev.next) + ') takes over.'
-    : ', and no slot takes over: ' + who(cs) + ' hunts on without it.';
+    ? t('shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
+    : t('shell.and_no_slot_takes_over_hunts_on', { name: who(cs) });
   return { id: 'out:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'low', session: h.sessionId, item: ev.item,
-    text: who(cs) + '’s ' + itemName(ev.item) + ' ran out' + then };
+    text: t('shell.s_ran_out', { name: who(cs), item: itemName(ev.item), then }) };
 }
 
 /**

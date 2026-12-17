@@ -67,17 +67,17 @@ function keptWords(o) {
 
 /** The section's inside (./work.js holds its place, above the skill's rows). */
 export function hallmarkPaneHtml() {
-  return '<h3 class="hs-sub">Hallmark</h3>'
-    + '<p class="hs-note hw-hallmark-how">Fine piece + gem: pick its second perk, no roll, no fail</p>'
+  return '<h3 class="hs-sub">' + t('town.hallmark') + '</h3>'
+    + '<p class="hs-note hw-hallmark-how">' + t('town.fine_piece_gem_pick_its_second_perk_no') + '</p>'
     + '<p class="hs-note hw-hallmark-day"></p>'
     + '<ul class="hw-ledger hw-hallmark-rows"></ul><p class="hh-empty hw-hallmark-none"></p>'
     + '<h3 class="hs-sub hw-reforge-head">' + t('jewel.reforge_head') + '</h3>'
     + '<p class="hs-note hw-reforge-how">' + t('jewel.reforge_how') + '</p>'
     + '<ul class="hw-ledger hw-reforge-rows"></ul>'
-    + '<div class="hw-confirm hw-hallmark-ask" role="alertdialog" aria-label="Confirm"><p class="hw-confirm-q"></p>'
+    + '<div class="hw-confirm hw-hallmark-ask" role="alertdialog" aria-label="' + t('town.confirm') + '"><p class="hw-confirm-q"></p>'
     + '<p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="hallmark-yes"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="hallmark-no">Cancel</button></div></div>';
+    + '<button type="button" class="hh-tool" data-hs-act="hallmark-no">' + t('controls.cancel') + '</button></div></div>';
 }
 
 /**
@@ -99,11 +99,11 @@ export function patchHallmarkPane(root, ctx, sc, skill) {
       const why = blockOf(cs, o, h, purse, lv);
       const it = ITEMS[o.to];
       /* The choice is the perk: lead with it; the piece it goes on and what it does sit under it. */
-      text(li.querySelector('b'), 'Add ' + perkName(o.perk));
-      text(li.querySelector('.hw-hallmark-what'), 'Your ' + itemName(o.from) + (it && it.jewelPerks ? ' gains: ' + perkWords(o.perk, it.jewelPerks[o.perk] || 0) + '.' : '.'));
-      text(li.querySelector('.hw-hallmark-need'), why || ('Uses it and 1 ' + itemName(o.gem) + ' (' + holdWords(cs, o.gem) + ').'));
+      text(li.querySelector('b'), t('town.add', { perk: perkName(o.perk) }));
+      text(li.querySelector('.hw-hallmark-what'), t('town.your', { item: itemName(o.from), perkWords: it && it.jewelPerks ? ' ' + t('town.gains', { perk: perkWords(o.perk, it.jewelPerks[o.perk] || 0) }) : '.' }));
+      text(li.querySelector('.hw-hallmark-need'), why || (t('town.uses_it_and_1', { item: itemName(o.gem), cs: holdWords(cs, o.gem) })));
       const btn = li.querySelector('button');
-      text(btn, 'Hallmark for ' + gold(o.gold));
+      text(btn, t('town.hallmark_for', { gold: gold(o.gold) }));
       prop(btn, 'disabled', !!why || sc.pending || !!sc.hallmark);
     },
   });
@@ -131,7 +131,7 @@ export function patchHallmarkPane(root, ctx, sc, skill) {
   prop(root.querySelector('.hw-reforge-how'), 'hidden', !reforges.length);
   const none = root.querySelector('.hw-hallmark-none');
   cls(none, 'is-on', !offers.length);
-  text(none, !h ? 'Loading…' : offers.length ? '' : 'Requires a Fine piece in the bag');
+  text(none, !h ? t('controls.loading') : offers.length ? '' : t('town.requires_a_fine_piece_in_the_bag'));
   /* The one confirmation: the row asked about, while it can still be taken. */
   const askedH = sc.hallmark ? offers.find((o) => keyOf('h')(o) === sc.hallmark) : null;
   const askedR = sc.hallmark ? reforges.find((o) => keyOf('r')(o) === sc.hallmark) : null;
@@ -141,10 +141,9 @@ export function patchHallmarkPane(root, ctx, sc, skill) {
   const yes = cf.querySelector('[data-hs-act="hallmark-yes"]');
   cls(cf, 'is-on', !!sc.hallmark);
   if (sc.hallmark && askedH) {
-    text(cf.querySelector('.hw-confirm-q'), 'Hallmark ' + itemName(askedH.from) + ' with ' + perkName(askedH.perk)
-      + '?\nCost: ' + gold(askedH.gold) + ', 1 ' + itemName(askedH.gem) + '\nResult: ' + itemName(askedH.to) + ', permanent');
+    text(cf.querySelector('.hw-confirm-q'), t('town.hallmark_with_cost_1_result_permanent', { item: itemName(askedH.from), perk: perkName(askedH.perk), gold: gold(askedH.gold), item2: itemName(askedH.gem), item3: itemName(askedH.to) }));
     text(cf.querySelector('.hw-confirm-note'), t('jewel.hallmark_note'));
-    text(yes, 'Hallmark for ' + gold(askedH.gold));
+    text(yes, t('town.hallmark_for', { gold: gold(askedH.gold) }));
   } else if (sc.hallmark && askedR) {
     text(cf.querySelector('.hw-confirm-q'), t('jewel.reforge_ask', { from: itemName(askedR.from), gold: gold(askedR.gold), bar: itemName(askedR.metal), bars: whole(askedR.bars),
       gem: itemName(askedR.gem), to: itemName(askedR.to) }));
@@ -172,8 +171,8 @@ export function actHallmarkPane(ctx, action, el, sc, repaint) {
     sc.hallmark = null;
     const o = h ? h.offers.find((x) => keyOf('h')(x) === asked) : null;
     const r = !o && h ? h.reforges.find((x) => keyOf('r')(x) === asked) : null;
-    if (o) runIntent(sc, repaint, () => hallmarkPiece(ctx.account, cs, o.from, o.to, o.gold), 'At the jeweler\'s bench…', () => 'Made ' + itemName(o.to), cs);
-    else if (r) runIntent(sc, repaint, () => reforgePiece(ctx.account, cs, r.from, r.to, r.gold), 'At the jeweler\'s bench…', () => 'Made ' + itemName(r.to), cs);
+    if (o) runIntent(sc, repaint, () => hallmarkPiece(ctx.account, cs, o.from, o.to, o.gold), t('town.at_the_jewelers_bench'), () => t('town.made', { item: itemName(o.to) }), cs);
+    else if (r) runIntent(sc, repaint, () => reforgePiece(ctx.account, cs, r.from, r.to, r.gold), t('town.at_the_jewelers_bench'), () => t('town.made', { item: itemName(r.to) }), cs);
     else repaint();
     return true;
   }

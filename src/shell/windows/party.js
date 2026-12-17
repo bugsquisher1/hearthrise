@@ -33,7 +33,7 @@ import { keylessOn } from '../key-words.js';
 import { homeThenJoin, joinHomeOf } from '../../session/party-home.js';
 import { joinedWords } from '../../data/party-words.js';
 
-const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);
+const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')]]);
 
 const SCRATCH = new WeakMap();
 
@@ -49,8 +49,8 @@ export function renderParty() {
   return '<div class="hw-party">'
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l]) => '<button type="button" role="tab" class="hw-tab" data-hs-act="party-tab" data-tab="' + id + '" aria-selected="false">' + esc(l) + '</button>').join('') + '</div>'
     /* "Only players you invite can join" needs a way to invite (panel 2026-11-01): a name, one intent, its answer in words. */
-    + '<div class="hw-add hw-invite-name"><input type="text" class="hh-num hw-invite-in" maxlength="24" placeholder="A player’s name" aria-label="A player’s name">'
-    + '<button type="button" class="hh-tool" data-hs-act="invite-name">Invite</button></div>'
+    + '<div class="hw-add hw-invite-name"><input type="text" class="hh-num hw-invite-in" maxlength="24" placeholder="' + t('social.a_players_name') + '" aria-label="' + t('social.a_players_name') + '">'
+    + '<button type="button" class="hh-tool" data-hs-act="invite-name">' + t('social.invite') + '</button></div>'
     + '<section class="hw-pane" data-pane="party">' + rosterHtml() + '</section>'
     + '<section class="hw-pane" data-pane="invites">'
     + '<ul class="hw-ledger hw-invites"></ul>'
@@ -60,14 +60,14 @@ export function renderParty() {
 
 /** One invite in words: "Mira invites you" / "to hunt Millrace Sewer" (or no ground yet). */
 function inviteWords(i) {
-  return { who: i.from + ': party invite', where: i.hunt ? 'Last hunt: ' + huntName(i.hunt) : '' };
+  return { who: t('social.party_invite', { from: i.from }), where: i.hunt ? t('social.last_hunt', { hunt: huntName(i.hunt) }) : '' };
 }
 
 function patchInvites(root, ctx, sc, inv) {
   rows(root.querySelector('.hw-invites'), inv, {
     key: (i) => i.id,
     build: (i) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span>'
-      + '<button type="button" class="hw-primary is-on" data-hs-act="accept" data-invite="' + esc(i.id) + '">Join</button>'
+      + '<button type="button" class="hw-primary is-on" data-hs-act="accept" data-invite="' + esc(i.id) + '">' + t('social.join') + '</button>'
       + '<button type="button" class="hh-tool" data-hs-act="decline" data-invite="' + esc(i.id) + '">' + t('controls.decline') + '</button></li>'),
     patch: (li, i) => {
       const w = inviteWords(i);
@@ -78,8 +78,8 @@ function patchInvites(root, ctx, sc, inv) {
   });
   const none = root.querySelector('.hw-invites-none');
   cls(none, 'is-on', !inv.length);
-  text(none, partyMembershipOf(ctx.character) ? 'No invites'
-    : 'No invites · ' + (keylessOn(ctx) ? 'Hold a player’s name' : 'Right-click a player') + ' → Invite to party');
+  text(none, partyMembershipOf(ctx.character) ? t('social.no_invites')
+    : t('social.no_invites_invite_to_party', { x: keylessOn(ctx) ? t('social.hold_a_players_name') : t('social.right_click_a_player') }));
 }
 
 renderParty.patch = function patchParty(body, ctx) {
@@ -100,7 +100,7 @@ renderParty.patch = function patchParty(body, ctx) {
   for (const b of root.querySelectorAll('.hw-tab')) {
     attr(b, 'aria-selected', String(b.getAttribute('data-tab') === tab));
     if (b.getAttribute('data-tab') === 'party') prop(b, 'hidden', !mine);
-    if (b.getAttribute('data-tab') === 'invites') text(b, inv.length ? 'Invites (' + inv.length + ')' : 'Invites');
+    if (b.getAttribute('data-tab') === 'invites') text(b, inv.length ? t('social.invites_2', { inv: inv.length }) : t('social.invites'));
   }
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === tab);
   /* On every tab (party panel 11-03: the how-to was a tab away). The Invites tab says the rest in its own empty line. */
@@ -125,11 +125,11 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
   if (action === 'invite-name') {
     const box = body.querySelector('.hw-invite-in');
     const name = box.value.trim();
-    if (name.length < 2) { sc.msg = 'Enter a player name'; repaint(); return true; }
+    if (name.length < 2) { sc.msg = t('social.enter_a_player_name'); repaint(); return true; }
     /* the invitee as the account's own roster spells it when it is one of this account's heroes (the server finds a name in any case) */
     const own = ctx.account && typeof ctx.account.characters === 'function'
       ? ctx.account.characters().map((o) => nameOf(o)).find((n) => typeof n === 'string' && n.toLowerCase() === name.toLowerCase()) : null;
-    runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), 'Inviting…', (r) => { box.value = ''; return 'Invite sent to ' + inviteeName(r, own || name) + '.'; });
+    runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), t('social.inviting'), (r) => { box.value = ''; return t('social.invite_sent_to', { r: inviteeName(r, own || name) }); });
     return true;
   }
   if (action === 'accept' || action === 'decline') {
@@ -139,9 +139,9 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
     /* ...from a hunt too: ONE intent, the heroes that come home for it leave and the server joins once they are home, page open or closed
        (party-home.js homeThenJoin); the press says so while they walk, and still says so if the page stops reading before they are home */
     const send = yes ? () => homeThenJoin(ctx.account, cs, id) : () => cs.answerInvite(id, false);
-    const pending = !yes ? 'Declining…' : joinHomeOf(ctx.account, cs).length ? t('party.join_coming_home') : 'Joining…';
+    const pending = !yes ? t('social.declining') : joinHomeOf(ctx.account, cs).length ? t('party.join_coming_home') : t('social.joining');
     runIntent(sc, repaint, () => send().then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), pending,
-      (r) => (!yes ? 'Invite declined' : r.pending ? t('party.join_coming_home') : joinedWords(r)));
+      (r) => (!yes ? t('social.invite_declined') : r.pending ? t('party.join_coming_home') : joinedWords(r)));
     return true;
   }
   return actRoster(ctx, action, repaint, sc, el);

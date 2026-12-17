@@ -39,25 +39,25 @@ import { t } from '../../../render/player-text.js';
 export function renderInventory(ctx) {
   const g = ctx.glyphs;
   if (ctx.character) commitSeen(ctx.character);
-  return '<div class="hw-inv" tabindex="0" data-hs-act="inv" aria-label="Inventory">'
+  return '<div class="hw-inv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '">'
     + toolbarHtml(g)
     + '<div class="hw-inv-cols">' + dollHtml(g)
     + '<div class="hw-inv-side"><div class="hw-inv-scroll"><div class="hw-inv-grid" data-hs-act="grid">' + gridHtml() + '</div></div>'
     /* under the bag, about the bag: the armor worn, what it is worth, Advanced view */
-    + '<div class="hw-inv-under">' + weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> Advanced view</label></div>'
+    + '<div class="hw-inv-under">' + weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + t('satchel.advanced_view') + '</label></div>'
     + pieceStripHtml()
     + '<p class="hw-why hw-over"></p>'
     + slotLineHtml() + toolsHtml(g) + advancedHtml() + '</div></div>'
     /* THE FOOT (UI audit 2026-11-18 UI-5: three rows of bag under a stack of lines): the bag's spaces, the gold and Dispatch loot on one line
        under both columns, why Dispatch is off under it, so the grid takes the window's height */
-    + '<div class="hw-inv-foot"><span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="Bag spaces used" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
+    + '<div class="hw-inv-foot"><span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
     + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
     + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div></div>';
 }
 
 /** What a bag at or past its spaces means (midgame panel 2026-11-01: "114 of 100 spaces" with no word): the server's rule, 1094-bag-full-ends-hunt.sql: a full bag ends the hunt, and a bag a hunt's walk home or a once-ever reward left over its cap only shrinks. Pure. */
 export function overBagWords(used, cap) {
-  return used >= cap ? 'Bag full: sell or deposit to make room' : '';
+  return used >= cap ? t('satchel.bag_full_sell_or_deposit_to_make_room') : '';
 }
 
 /* The foot: the bag's spaces against the server's stack cap (hidden when the server sends none), and the gold. */
@@ -70,7 +70,7 @@ function patchFoot(root, st) {
     const f = Math.max(0, Math.min(1, used / cap));
     style(box.querySelector('.hw-capfill'), 'width', (Math.round(f * 1000) / 10) + '%');
     cls(box, 'is-full', used >= cap);
-    text(box.querySelector('.hw-captext'), whole(used) + ' of ' + whole(cap) + ' spaces');
+    text(box.querySelector('.hw-captext'), t('satchel.of_spaces', { used: whole(used), cap: whole(cap) }));
     box.querySelector('.hw-capbar').setAttribute('aria-valuenow', String(used));
     text(root.querySelector('.hw-over'), overBagWords(used, cap));
   } else text(root.querySelector('.hw-over'), '');

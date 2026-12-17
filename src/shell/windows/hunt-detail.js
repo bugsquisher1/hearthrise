@@ -182,7 +182,7 @@ export function bringNone(b) {
 
 /* "Level 2 · common"; a boss says so in place of its share. A narrow card puts the share under the Level, with no dot (format.js sepHtml). */
 function patchHow(how, m) {
-  const lv = Number.isInteger(m.level) ? 'Level ' + m.level : '';
+  const lv = Number.isInteger(m.level) ? t('hunting.level', { level: m.level }) : '';
   text(how.querySelector('.hw-hd-mon-lv'), lv);
   prop(how.querySelector('.hh-sep'), 'hidden', !lv);
   text(how.querySelector('.hw-hd-mon-band'), m.boss ? 'boss' : m.band);

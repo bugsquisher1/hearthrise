@@ -49,6 +49,7 @@ import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { takeWhole } from './join-read.js';
+import { t } from '../data/player-text.js';
 
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,7 +69,7 @@ export function seatsOf(b) {
   if (!Array.isArray(b.seats)) return [];
   return b.seats.slice(0, 8).filter((s) => s && typeof s === 'object').map((s) => ({
     seat: Number.isInteger(s.seat) ? s.seat : null,
-    name: typeof s.name === 'string' && s.name.trim() ? s.name.trim().slice(0, 40) : 'A member',
+    name: typeof s.name === 'string' && s.name.trim() ? s.name.trim().slice(0, 40) : t('link.a_member'),
     error: typeof s.error === 'string' ? s.error.slice(0, 40) : 'refused',
     hunt: typeof s.hunt === 'string' && HUNT_ID.test(s.hunt) ? s.hunt : null,
   }));

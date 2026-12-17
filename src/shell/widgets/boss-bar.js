@@ -19,10 +19,11 @@ import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { text, cls, style, prop } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
 
 /** The skeleton (built once). */
 export function renderBossBar() {
-  return '<section class="hs-boss" role="group" aria-label="The boss"><div class="hs-boss-head"><b class="hs-boss-name"></b><span class="hs-boss-series"></span><span class="hs-boss-state"></span></div>'
+  return '<section class="hs-boss" role="group" aria-label="' + t('widgets.the_boss') + '"><div class="hs-boss-head"><b class="hs-boss-name"></b><span class="hs-boss-series"></span><span class="hs-boss-state"></span></div>'
     + '<div class="hs-boss-track" role="img"><i class="hs-boss-fill"></i><i class="hs-boss-mark is-adds"></i><i class="hs-boss-mark is-enrage"></i></div>'
     + '<div class="hs-boss-add" hidden><b class="hs-boss-add-name"></b><span class="hs-boss-add-state"></span></div>'
     + '<div class="hs-boss-flare" hidden><span class="hs-boss-flare-words"></span><div class="hs-boss-flare-track" role="img"><i class="hs-boss-flare-fill"></i></div></div></section>';

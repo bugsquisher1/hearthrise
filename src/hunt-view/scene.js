@@ -68,6 +68,7 @@ import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf } from './scene-fx.js';
 import { liveScenes } from './live-scene.js';
+import { t } from '../render/player-text.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
 export const SCENE_TIMING = Object.freeze({
@@ -104,7 +105,7 @@ export function createHuntScene(o) {
   const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
-  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
+  const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => isHero(u) !== isHero(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
@@ -171,7 +172,7 @@ export function createHuntScene(o) {
   const at = (u) => ({ follow: u });
   let marked = { t: null, at: -Infinity };   // the viewed hero's last target ring (TARGET_FX)
   /* where a unit is DRAWN (S12: its tile, and the shift it stands aside with), so a spark or a bolt meets the body on screen */
-  const fixed = (u, t) => { const p = tl.positionAt(u, t); return p ? { x: p.x + (aside.get(u) || 0), y: p.y } : null; };
+  const fixed = (u, tt) => { const p = tl.positionAt(u, tt); return p ? { x: p.x + (aside.get(u) || 0), y: p.y } : null; };
 
   function hit(ev, start) {
     const role = roleOf(ev.u);
@@ -311,11 +312,11 @@ export function createHuntScene(o) {
     const left = Number.isFinite(read.huntFromMs) && server !== null ? Math.max(0, read.huntFromMs - server) : 0;
     const clips = book.sprite(id).anims || {};
     const { dir, diag } = facingOf(0, 1);
-    const name = read.huntName || 'the hunt';
+    const name = read.huntName || t('battle.the_hunt');
     const unit = read.viewed !== null ? read.viewed : -1;
     return { id, unit, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
       anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(clips.idle, now, Math.max(0, unit)),
-      plate: { text: left > 0 ? 'Walking to ' + name + ' (' + Math.ceil(left / 1000) + ' s)' : (m && m.name) || 'Hero', kind: 'self' } };
+      plate: { text: left > 0 ? t('battle.walking_to_s', { name, left: Math.ceil(left / 1000) }) : (m && m.name) || t('battle.hero'), kind: 'self' } };
   }
 
   /* S12: the heroes drawn this frame (frame() draws them before the monsters); a monster's stand-aside reads them */
@@ -452,7 +453,7 @@ export function createHuntScene(o) {
       const mpPct = Number.isFinite(mana) && manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : null;
       /* VW-07: shown only when not full. */
       if (hpPct !== null && (hpPct < 1 || (mpPct !== null && mpPct < 1))) { out.bar = hpPct; out.barKind = 'pct'; if (mpPct !== null) out.mana = mpPct; }
-      if (hero) out.plate = { text: (m && m.name) || (u === read.viewed ? 'Hero' : null), title: u === read.viewed ? read.title : null, kind: u === read.viewed ? 'self' : 'peer' };
+      if (hero) out.plate = { text: (m && m.name) || (u === read.viewed ? t('battle.hero') : null), title: u === read.viewed ? read.title : null, kind: u === read.viewed ? 'self' : 'peer' };
       /* WHO THIS IS, for the player menu (a right-click on the sprite): the server's party_people by seat. */
       if (hero && m && u !== read.viewed) {
         const who = Number.isInteger(m.seat) ? read.people.get(m.seat) : null;
@@ -483,7 +484,7 @@ export function createHuntScene(o) {
     lastLevel = lv;
     if (!up || read.viewed === null || !read.shown('level', false)) return;
     const p = tl.positionAt(read.viewed, now);
-    if (p) floats.push({ text: 'Level ' + lv, kind: 'xp', unit: read.viewed, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
+    if (p) floats.push({ text: t('battle.level_3', { lv }), kind: 'xp', unit: read.viewed, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
   }
 
   /**
@@ -575,17 +576,17 @@ export function createHuntScene(o) {
       if (!alive) return;
       read = fresh();
       marks.keep(alive);
-      const t = Number.isFinite(now) ? now : null;
+      const tt = Number.isFinite(now) ? now : null;
       for (const u of alive) {
         if (!dead.has(u)) continue;
         dead.delete(u); hook.stand(u); lie.delete(u);
-        if (t !== null) risen.set(u, t);
+        if (tt !== null) risen.set(u, tt);
       }
-      if (t === null) return;
-      const onScreen = drawnAt !== null && t - drawnAt <= SCENE_TIMING.staleMs;
+      if (tt === null) return;
+      const onScreen = drawnAt !== null && tt - drawnAt <= SCENE_TIMING.staleMs;
       for (const u of tl.units()) {
         if (alive.has(u) || dead.has(u) || isHero(u)) continue;
-        dead.set(u, onScreen && standing.has(u) ? t : t - SCENE_TIMING.corpseMs);
+        dead.set(u, onScreen && standing.has(u) ? tt : tt - SCENE_TIMING.corpseMs);
       }
     },
     /** For tests: how many effects and floats are live, the keys played, and the units drawn dead. */

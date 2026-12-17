@@ -25,6 +25,7 @@
 import { WHISPER, CHAT_LIMITS } from '../data/chat-channels.js';
 import { lineOf, bodyOf } from './chat-lines.js';
 import { askVia } from '../session/intent-ledger.js';
+import { t } from '../data/player-text.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const whisperTab = (id) => WHISPER.prefix + id;
@@ -156,7 +157,7 @@ export class WhisperStore {
 
   _conv(id, name) {
     let c = this._convs.get(id);
-    if (!c) { c = { id, name: name || 'Adventurer', lines: [], unread: 0, open: false, last: 0 }; this._convs.set(id, c); }
+    if (!c) { c = { id, name: name || t('social.adventurer'), lines: [], unread: 0, open: false, last: 0 }; this._convs.set(id, c); }
     return c;
   }
 

@@ -25,11 +25,12 @@
 
 import { BUILD } from '../build-info.js';
 import { readServed } from '../session/server.js';
+import { say } from '../data/lang.js';
 
 export const NEW_VERSION_COPY = Object.freeze({
-  line: 'New version available, reload to update',
-  reload: 'Reload',
-  later: 'Later',
+  line: say('New version available, reload to update'),
+  reload: say('Reload'),
+  later: say('Later'),
 });
 
 export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000 });

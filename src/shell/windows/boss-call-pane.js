@@ -121,13 +121,13 @@ function winsLines(q, gate, call) {
 const pickOf = (sc, q) => Math.max(1, Math.min(q ? q.maxFights : 1, Number.isInteger(sc.fights) ? sc.fights : 1));
 
 export function callHtml() {
-  return '<section class="hw-hd-call" aria-label="Call out" hidden><h4 class="hw-hd-h">Call out</h4>'
+  return '<section class="hw-hd-call" aria-label="' + t('town.call_out') + '" hidden><h4 class="hw-hd-h">' + t('town.call_out') + '</h4>'
     + '<p class="hw-call-line"></p><ul class="hw-before hw-call-wins"></ul>'
     /* WHAT A WIN CAN DROP (the server's list and odds) and THE DANGER (the server's reading of the room): both stand above the press, so they are read before it */
     + '<p class="hw-call-drops-h" hidden></p><ul class="hw-call-drops"></ul>'
     + '<ul class="hw-before hw-call-danger" aria-label="' + BOSS_CALL_WORDS.danger.label + '"></ul>'
     + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>', t('hunts.call_risk'))
-    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p>'
+    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + t('town.confirm') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p>'
     /* THE SLIDER: how many fights in a row, 1 to the server's top. It answers as it moves (hunts.js names `input` in its events) and sends nothing until the confirm. */
     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'
     + '<input type="range" class="hw-call-n" min="1" max="1" step="1" value="1" data-hs-act="call-fights">'

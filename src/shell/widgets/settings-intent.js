@@ -42,10 +42,10 @@ export function stanceButtonsHtml(group = '') {
 
 /** The distance stepper: minus, the server's value, plus. */
 export function distanceHtml() {
-  return '<span class="hh-step" role="group" aria-label="Distance in tiles">'
-    + '<button type="button" class="hh-seg" data-opt="distance" data-val="-1" data-hs-act="opt" aria-label="Closer">−</button>'
+  return '<span class="hh-step" role="group" aria-label="' + t('widgets.distance_in_tiles') + '">'
+    + '<button type="button" class="hh-seg" data-opt="distance" data-val="-1" data-hs-act="opt" aria-label="' + t('widgets.closer') + '">−</button>'
     + '<output class="hh-step-val" data-show="distance"></output>'
-    + '<button type="button" class="hh-seg" data-opt="distance" data-val="1" data-hs-act="opt" aria-label="Farther">+</button></span>';
+    + '<button type="button" class="hh-seg" data-opt="distance" data-val="1" data-hs-act="opt" aria-label="' + t('widgets.farther') + '">+</button></span>';
 }
 
 /** The fight settings' door to Settings > Effects (playtest v0.2.127: the effect sliders were found only in Settings). */
@@ -102,7 +102,7 @@ export function patchControls(root, cs) {
  */
 export function followOf(cs, party = partyOf(cs)) {
   const lead = leadOf(cs, party), alone = soloOf(cs, party) || (!!lead && lead.seat === party.selfSeat);
-  return { alone, words: lead && !alone ? 'Follow ' + lead.name : TARGET_MODES.follow.label,
+  return { alone, words: lead && !alone ? t('widgets.follow', { name: lead.name }) : TARGET_MODES.follow.label,
     shown: (mode) => (alone && mode === 'follow' ? DEFAULT_TARGET_MODE : mode) };
 }
 
@@ -175,7 +175,7 @@ export async function sendOption(ctx, root, el, repaint) {
   const s = settingsOf(cs);
   if (!opts || !s || root.hasAttribute('data-pending')) { if (el.tagName === 'INPUT') el.blur(); repaint(); return false; }
   attr(root, 'data-pending', true);
-  text(root.querySelector('.hh-intent-msg'), 'Saving…');
+  text(root.querySelector('.hh-intent-msg'), t('widgets.saving'));
   repaint();
   /* Never left pending: the answer, a refusal or the timeout always turns the controls back on. */
   const r = await answerWithin(() => cs.setHuntOptions(s.preset, opts));

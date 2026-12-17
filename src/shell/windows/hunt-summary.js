@@ -167,8 +167,8 @@ function bagFull(cs) {
 /** The skeleton (built once). */
 export function renderHuntSummary() {
   return '<div class="hsum">'
-    + '<p class="hs-note hsum-none">No finished hunts yet</p>'
-    + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">Just now</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
+    + '<p class="hs-note hsum-none">' + t('hunting.no_finished_hunts_yet') + '</p>'
+    + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">' + t('hunting.just_now') + '</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
     + '<section class="hsum-card">'
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
@@ -176,7 +176,7 @@ export function renderHuntSummary() {
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
     /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight) */
-    + '<h4 class="hw-ledger-head hsum-h-loot">Top loot</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. After the result and the loot (UI audit 2026-11-18 #1);
        the window grows to its content, so they are in view as it opens. */
@@ -207,10 +207,10 @@ export function renderHuntSummary() {
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     /* ...and its rules block, with the details under the presses */
     + rulesHtml()
-    + '<h4 class="hw-ledger-head hsum-h-sup">Supplies used</h4><ul class="hsum-list hsum-sup"></ul>'
-    + '<h4 class="hw-ledger-head hsum-h-deaths">What happened</h4><ul class="hsum-falls hsum-deaths"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-list hsum-sup"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-falls hsum-deaths"></ul>'
     + '</section>'
-    + '<h4 class="hw-ledger-head hsum-h-past">Earlier hunts</h4><ul class="hw-ledger hsum-past"></ul></div>';
+    + '<h4 class="hw-ledger-head hsum-h-past">' + t('hunting.earlier_hunts') + '</h4><ul class="hw-ledger hsum-past"></ul></div>';
 }
 
 const li = (doc, markup) => element(doc, markup);
@@ -333,9 +333,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
-    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : (!own && route.why) || 'Same ground, bar and limits');
+    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? t('hunting.a_hunt_is_already_running') : !again ? againOffWords(cur) : (!own && route.why) || t('hunting.same_ground_bar_and_limits'));
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
-    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
+    againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };
     /* the Blessing's question stands at the price it asked */
@@ -390,7 +390,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="pick" data-id="' + s.id.replace(/[^a-z0-9-]/gi, '') + '">' + t('controls.show') + '</button></li>'),
     patch: (el, s) => {
       text(el.querySelector('b'), groundTitle(s));
-      text(el.querySelector('small'), [s.live ? t('summary.live_row') : dayTime(s.at), s.kills !== null && !(callOfHunt(s.hunt) && !s.kills) ? whole(s.kills) + ' kills' : ''].filter(Boolean).join(', ') + (s.reason ? '. ' + endWords(s.reason, s.forfeit, s.by, nameOf(cs), s.why, s.hunt).split('. ')[0].replace(/\.$/, '') : ''));
+      text(el.querySelector('small'), [s.live ? t('summary.live_row') : dayTime(s.at), s.kills !== null && !(callOfHunt(s.hunt) && !s.kills) ? t('hunting.kills', { kills: whole(s.kills) }) : ''].filter(Boolean).join(', ') + (s.reason ? '. ' + endWords(s.reason, s.forfeit, s.by, nameOf(cs), s.why, s.hunt).split('. ')[0].replace(/\.$/, '') : ''));
     },
   });
 };
@@ -522,7 +522,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if ((how || own) && pressJobBlock(cs, ctx.peers(), how === 'party' || !!own)) { repaint(); return true; }
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
-    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), 'Setting out…', () => 'Setting out…', cs);
+    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
     return true;
   }
   return false;
@@ -556,7 +556,7 @@ function goAlone(ctx, cs, sc, repaint) {
   runIntent(sc, repaint, async () => {
     const left = await cs.leaveParty();
     return left && left.ok ? cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))) : left;
-  }, 'Setting out…', () => 'Setting out…', cs);
+  }, t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
 }
 
 /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read): as the party path's Recruit your party leaves the hero in town, the card
@@ -571,5 +571,5 @@ function aloneThroughTown(ctx, s) {
 /* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */
 function leadAgain(ctx, cs, sc, repaint, hunt) {
   if (askedFirst(ctx, cs, sc, repaint, hunt, 'party')) return;
-  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), 'Gathering the party for ' + huntName(hunt) + '…', (res) => partyWentWords(hunt, res), cs);
+  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), t('hunting.gathering_the_party_for', { hunt: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs);
 }

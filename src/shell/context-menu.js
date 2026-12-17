@@ -37,7 +37,7 @@ export function playerTargetOf(el) {
   const name = (at.getAttribute('data-hs-player-name') || '').trim().slice(0, 24);
   const slot = Number(at.getAttribute('data-hs-player-slot'));
   if (!(id && UUID.test(id)) && !name) return null;
-  return { kind: 'player', id: id && UUID.test(id) ? id : null, name: name || 'Adventurer', slot: Number.isInteger(slot) && at.hasAttribute('data-hs-player-slot') ? slot : null };
+  return { kind: 'player', id: id && UUID.test(id) ? id : null, name: name || t('shell.adventurer'), slot: Number.isInteger(slot) && at.hasAttribute('data-hs-player-slot') ? slot : null };
 }
 
 /** Mark (or, for null, unmark) an element as naming a player, so the menu opens on it: { id?, name, slot? }. */
@@ -113,7 +113,7 @@ export function mountContextMenu(ctx, roots, providers) {
     };
     let asked = '';   // the entry asked in this opening: its next press runs it (a closed menu forgets it)
     const owner = {
-      label: 'Actions for ' + title,
+      label: t('shell.actions_for', { title }),
       onAct: (action, ev, btn) => {
         const e = list.find((x) => x.id === action);
         if (!e) return;
@@ -127,7 +127,7 @@ export function mountContextMenu(ctx, roots, providers) {
         if (e.ask && ev.detail > 1) return;
         btn.disabled = true;
         /* The press answers at once (panel 2026-11-01: an invite on a slow signal read as nothing having happened). */
-        say('Sending…');
+        say(t('shell.sending'));
         Promise.resolve(e.run(target, ui)).then((r) => {
           /* Done: the menu leaves at once and one line says what it did (blind playtest 2026-10-31: it stayed up over the game after "Tally
              joined your party."; QA pass 9 shot 35: three seconds of it still read as stuck open). A refusal or a look stays until closed. */
@@ -135,7 +135,7 @@ export function mountContextMenu(ctx, roots, providers) {
           if (r && typeof r.say === 'string') { say(r.say); btn.disabled = false; return; }
           if (r && r.ok === false) { say(refusalWords(r.error)); btn.disabled = false; return; }
           closeFloatMenu(doc);
-        }, () => { say('Failed, try again'); btn.disabled = false; });
+        }, () => { say(t('shell.failed_try_again')); btn.disabled = false; });
       },
       onClose: () => {},
       alive: () => alive,

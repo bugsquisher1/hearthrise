@@ -6,6 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { whole } from '../render/format.js';
 import { TOWN_WORKS } from '../data/town-works.js';
+import { t } from '../render/player-text.js';
 
 const num = (v) => Number.isInteger(v);
 const SHOW_NOUN = Object.freeze({ town_powder: 'powders', town_round: 'rounds' });
@@ -19,27 +20,27 @@ export function sinkRefusal(r, heroName) {
   if (!r || typeof r.verb !== 'string') return null;
   if (r.verb === 'town_powder' || r.verb === 'town_round') {
     /* LABELS, like the table's own rows (Tyler 2026-11-14): "Daily limit: 5 powders per account" */
-    if (r.error === 'show_limit' && num(r.perDay)) return 'Daily limit: ' + r.perDay + ' ' + SHOW_NOUN[r.verb] + ' per account, resets at midnight UTC';
+    if (r.error === 'show_limit' && num(r.perDay)) return t('shell.daily_limit_per_account_resets_at', { perDay: r.perDay, shownoun: SHOW_NOUN[r.verb] });
     if (r.error === 'show_busy' && r.verb === 'town_powder' && num(r.bookedS)) {
       const n = Math.max(1, Math.ceil(r.bookedS / 60));
-      return 'Hearth powders booked for ' + n + ' min, not charged';
+      return t('shell.hearth_powders_booked_for_min_not', { n });
     }
-    if (r.error === 'show_busy' && r.verb === 'town_round' && num(r.waitS)) return 'Round in progress, not charged, retry in ' + Math.max(1, r.waitS) + ' s';
+    if (r.error === 'show_busy' && r.verb === 'town_round' && num(r.waitS)) return t('shell.round_in_progress_not_charged_retry_in', { x: Math.max(1, r.waitS) });
   }
   if (r.verb === 'crier') {
-    if (r.error === 'crier_level' && num(r.need) && num(r.level)) return 'Requires Level ' + r.need + ' (' + (heroName || 'this hero') + ': Level ' + r.level + ')';
-    if (r.error === 'crier_long' && num(r.n)) return 'Max ' + (num(r.max) ? r.max : 120) + ' letters (yours: ' + r.n + ')';
-    if (r.error === 'crier_limit' && num(r.perDay)) return 'Daily limit: ' + r.perDay + ' Crier lines per account, resets at midnight UTC';
-    if (r.error === 'crier_busy' && num(r.waitS)) return 'Crier busy, not charged, retry in ' + Math.max(1, r.waitS) + ' s';
+    if (r.error === 'crier_level' && num(r.need) && num(r.level)) return t('shell.requires_level_level', { need: r.need, heroName: heroName || t('shell.this_hero_2'), level: r.level });
+    if (r.error === 'crier_long' && num(r.n)) return t('shell.max_letters_yours', { max: num(r.max) ? r.max : 120, n: r.n });
+    if (r.error === 'crier_limit' && num(r.perDay)) return t('shell.daily_limit_crier_lines_per_account', { perDay: r.perDay });
+    if (r.error === 'crier_busy' && num(r.waitS)) return t('shell.crier_busy_not_charged_retry_in_s', { x: Math.max(1, r.waitS) });
   }
   if (r.verb === 'town_works') {
-    const name = (TOWN_WORKS[r.project] && TOWN_WORKS[r.project].name) || 'The Works';
-    if (r.error === 'works_limit' && num(r.perDay)) return 'Daily limit: ' + whole(r.perDay) + ' gp given per account, resets at midnight UTC';
-    if (r.error === 'works_over' && num(r.left)) return 'Max today: ' + whole(r.left) + ' gp more';
-    if (r.error === 'works_short' && num(r.left)) return name + ' needs only ' + whole(r.left) + ' gp more';
-    if (r.error === 'works_small' && num(r.min)) return 'Minimum gift: ' + whole(r.min) + ' gp';
-    if (r.error === 'works_done') return name + ' finished, nothing else to build';
+    const name = (TOWN_WORKS[r.project] && TOWN_WORKS[r.project].name) || t('shell.the_works');
+    if (r.error === 'works_limit' && num(r.perDay)) return t('shell.daily_limit_gp_given_per_account', { perDay: whole(r.perDay) });
+    if (r.error === 'works_over' && num(r.left)) return t('shell.max_today_gp_more', { left: whole(r.left) });
+    if (r.error === 'works_short' && num(r.left)) return t('shell.needs_only_gp_more', { name, left: whole(r.left) });
+    if (r.error === 'works_small' && num(r.min)) return t('shell.minimum_gift_gp', { min: whole(r.min) });
+    if (r.error === 'works_done') return t('shell.finished_nothing_else_to_build', { name });
   }
-  if (r.error === 'quote_changed' && num(r.price)) return 'Price now ' + whole(r.price) + ' gp, not charged';
+  if (r.error === 'quote_changed' && num(r.price)) return t('shell.price_now_gp_not_charged', { price: whole(r.price) });
   return null;
 }

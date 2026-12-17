@@ -52,43 +52,43 @@ export function rosterHtml() {
     + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml()
     + '<div class="hw-add hw-party-acts">'
     + '<button type="button" class="hw-primary is-on" data-hs-act="party-hunts" hidden>' + t('controls.pick_hunt') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="leave">Leave party</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>Disband</button></div>';
+    + '<button type="button" class="hh-tool" data-hs-act="leave">' + t('controls.leave_party') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>';
 }
 
 function seatHtml(glyphs) {
   return '<li class="hw-line hw-seat"><span class="hw-ico hw-roleglyph" aria-hidden="true"></span>'
     + '<span class="hw-line-name"><b><span class="hw-seat-name"></span>'
-    + '<span class="hw-seat-lead" title="Party leader" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span></b><small></small></span>'
+    + '<span class="hw-seat-lead" title="' + t('social.party_leader') + '" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span></b><small></small></span>'
     + '<span class="hw-seat-state"></span><button type="button" class="hh-tool hw-seat-leadpin" data-hs-act="lead-pin" hidden>' + t('party.lead_pin') + '</button>'
     + '<button type="button" class="hh-tool hw-seat-kick" data-hs-act="kick" hidden></button></li>';
 }
 
 /** One seat's second line: "Lv 12 · Melee (shield)" (no weapon worn: "No weapon"). */
 function seatFacts(m) {
-  const role = m.role && HUNT_ROLES[m.role] ? HUNT_ROLES[m.role].label : 'No weapon';
-  return (m.level === null ? '' : 'Lv ' + m.level + ', ') + role;
+  const role = m.role && HUNT_ROLES[m.role] ? HUNT_ROLES[m.role].label : t('social.no_weapon');
+  return (m.level === null ? '' : t('social.lv', { level: m.level }) + ' ') + role;
 }
 
 /** Where a seat is, in words: away (its seat kept), hunting, or in town. */
 function seatWhere(m, off) {
-  const w = stateWords(m) || (m.hunting ? 'Hunting' : 'In town');
+  const w = stateWords(m) || (m.hunting ? t('social.hunting') : t('social.in_town_2'));
   /* ...and Offline where the friends list says its player is (friends playthrough 2026-12-13 F20; an away seat says it already) */
   return off && !m.away ? w + ' · ' + t('party.offline') : w;
 }
 
-const listed = (names) => (names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]);
+const listed = (names) => (names.length < 2 ? names.join('') : t('social.and', { x: names.slice(0, -1).join(', '), names: names[names.length - 1] }));
 
 /** What the party does next, from the server's party (the leader picks the ground; a member waits; invites out are waited for).
     Exported for tests/party-ui.mjs. */
 export function nextStep(p, r) {
-  if (r.anyHunting) return p.hunt ? 'The party is hunting in ' + huntName(p.hunt) + '.' : 'Party hunting';
+  if (r.anyHunting) return p.hunt ? t('social.the_party_is_hunting_in', { hunt: huntName(p.hunt) }) : t('social.party_hunting');
   const asked = Array.isArray(p.invited) && p.invited.length ? listed(p.invited) : null;
   if (r.isLeader && asked) return r.members.length > 1 ? t('party.invited_more', { names: asked }) : t('party.invited_wait', { names: asked });
-  if (r.isLeader) return r.members.length > 1 ? 'Leader: pick a hunt, then Enter with party'
-    : 'Party of one: invite a player or pick a hunt';
+  if (r.isLeader) return r.members.length > 1 ? t('social.leader_pick_a_hunt_then_enter_with')
+    : t('social.party_of_one_invite_a_player_or_pick_a');
   const lead = r.members.find((m) => m.seat === r.leaderSeat);
-  return 'Waiting for ' + (lead ? lead.name : 'the leader') + ' to pick a hunt.';
+  return t('social.waiting_for_to_pick_a_hunt', { name: lead ? lead.name : t('social.the_leader') });
 }
 
 /**

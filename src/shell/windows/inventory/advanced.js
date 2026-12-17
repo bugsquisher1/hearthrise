@@ -22,24 +22,25 @@ import { rows, text, cls, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { DOLL } from './doll.js';
+import { t } from '../../../render/player-text.js';
 
-const TOTALS = Object.freeze([['atkB', 'Melee accuracy'], ['strB', 'Melee damage'], ['defB', 'Defense'], ['rangeAtkB', 'Ranged'], ['magicAtkB', 'Magic']]);
+const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('satchel.melee_damage')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
 const SLOT_LABEL = new Map(DOLL.map(([s, l]) => [s, l]));
 
 /** "1 h 20 min" / "12 min" / "under a minute". */
 function timeLeft(ms) {
   const m = Math.floor(ms / 60000);
-  if (m < 1) return 'under a minute';
-  return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min';
+  if (m < 1) return t('satchel.under_a_minute');
+  return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + t('satchel.min', { m: m % 60 }) : '') : t('satchel.min', { m });
 }
 
 /** The section's skeleton. */
 export function advancedHtml() {
   return '<section class="hw-advanced">'
-    + '<h3 class="hw-ledger-head is-on">Active effects</h3><ul class="hw-ledger hw-buffs"></ul><p class="hh-empty hw-buffs-none">No food or drink effects right now.</p>'
-    + '<h3 class="hw-ledger-head is-on">Worn set</h3><p class="hw-role"></p>'
+    + '<h3 class="hw-ledger-head is-on">' + t('satchel.active_effects') + '</h3><ul class="hw-ledger hw-buffs"></ul><p class="hh-empty hw-buffs-none">' + t('satchel.no_food_or_drink_effects_right_now') + '</p>'
+    + '<h3 class="hw-ledger-head is-on">' + t('satchel.worn_set') + '</h3><p class="hw-role"></p>'
     + '<dl class="hw-totals">' + TOTALS.map(([k, l]) => '<div><dt>' + esc(l) + '</dt><dd data-total="' + k + '"></dd></div>').join('') + '</dl>'
-    + '<div class="hw-imbue"><h3 class="hw-ledger-head is-on">Imbuements</h3><ul class="hw-ledger hw-imbue-list"></ul></div>'
+    + '<div class="hw-imbue"><h3 class="hw-ledger-head is-on">' + t('satchel.imbuements') + '</h3><ul class="hw-ledger hw-imbue-list"></ul></div>'
     + '</section>';
 }
 
@@ -52,15 +53,15 @@ function roleWords(cs, eq) {
     id = me ? me.role : null;
   }
   const w = eq.weapon ? itemName(eq.weapon) : null;
-  if (id && HUNT_ROLES[id]) return 'Role: ' + HUNT_ROLES[id].label + (w ? ', from the ' + w : '');
-  return w ? 'Role: none yet for the ' + w : 'Role: none, no weapon';
+  if (id && HUNT_ROLES[id]) return 'Role: ' + HUNT_ROLES[id].label + (w ? t('satchel.from_the', { w }) : '');
+  return w ? t('satchel.role_none_yet_for_the', { w }) : t('satchel.role_none_no_weapon');
 }
 
 function buffWords(b) {
   const d = BUFFS_DEF[b.type];
   const label = d ? d.label : b.type.replace(/_/g, ' ');
   const amount = d && d.isPercent ? '+' + b.magnitude + '%' : '+' + b.magnitude;
-  return [label, amount + ', ' + timeLeft(b.msLeft) + ' left'];
+  return [label, t('satchel.left', { amount, msLeft: timeLeft(b.msLeft) })];
 }
 
 /** Patch the section; it is hidden (and left alone) while the Advanced view is off. */
@@ -90,7 +91,7 @@ export function patchAdvanced(root, st, ctx) {
     build: () => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span></li>'),
     patch: (li, l) => {
       text(li.querySelector('b'), SLOT_LABEL.get(l.slot) + ': ' + itemName(l.item));
-      text(li.querySelector('small'), l.v.name + ' · ' + timeLeft(l.v.msLeft) + ' left');
+      text(li.querySelector('small'), t('satchel.left_2', { name: l.v.name, msLeft: timeLeft(l.v.msLeft) }));
     },
   });
 }

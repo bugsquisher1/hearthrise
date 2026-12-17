@@ -52,6 +52,7 @@ import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name.js';
 import { renameActionSet } from '../../session/preset-intents.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
+import { t } from '../../render/player-text.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const SLOT_DRAG = 'application/x-hr-bar-slot';
@@ -100,7 +101,7 @@ function patchCooldown(li, s, casts, now) {
 }
 
 function slotHtml(i) {
-  return '<li class="hb-slot is-empty" data-slot="' + i + '" data-hs-act="slot" role="button" tabindex="0" aria-label="Slot ' + (i + 1) + '">'
+  return '<li class="hb-slot is-empty" data-slot="' + i + '" data-hs-act="slot" role="button" tabindex="0" aria-label="' + t('widgets.slot', { i: i + 1 }) + '">'
     + '<span class="hb-slot-ico"></span><small class="hb-n">' + (i + 1) + '</small><small class="hb-count"></small><b class="hb-warn" aria-hidden="true">!</b>'
     + '<span class="hb-why" aria-hidden="true"></span><span class="hb-plus" aria-hidden="true"></span>'
     + '<span class="hb-cd" aria-hidden="true"><i class="hb-cd-ember"></i><b class="hb-cd-s"></b></span></li>';
@@ -128,37 +129,37 @@ export function renderActionBar(ctx) {
   };
   /* The hub comes first and the slots after it in the markup: a desktop orders them slots | hub | slots (hunt.css),
      a phone keeps the hub at the bar's left and runs the twenty slots as one block of two rows (its own bar). */
-  return '<div class="hb-bar" role="group" aria-label="Action bar">'
+  return '<div class="hb-bar" role="group" aria-label="' + t('widgets.action_bar') + '">'
     + hubHtml(g)
     + '<div class="hb-grid">'
-    + '<ol class="hb-slots" aria-label="Slots 1 to 5 and 11 to 15, slot 1 tried first">' + side(false) + '</ol>'
-    + '<ol class="hb-slots" aria-label="Slots 6 to 10 and 16 to 20">' + side(true) + '</ol></div>'
-    + '<button type="button" class="hb-page" data-hs-act="slot-page" aria-label="More slots" hidden></button>'
+    + '<ol class="hb-slots" aria-label="' + t('widgets.slots_1_to_5_and_11_to_15_slot_1_tried') + '">' + side(false) + '</ol>'
+    + '<ol class="hb-slots" aria-label="' + t('widgets.slots_6_to_10_and_16_to_20') + '">' + side(true) + '</ol></div>'
+    + '<button type="button" class="hb-page" data-hs-act="slot-page" aria-label="' + t('widgets.more_slots') + '" hidden></button>'
     /* THE FIGHT PANEL (Tyler 10-19 and 10-25: "Not having it there is dangerous for the player"): the setup, its
        target, stance, chase and distance sit ON the bar's right, always in view; each control is ONE intent and
        stays off until the server answers (settings-intent.js). The sliders open what does not fit: the gold to
        keep on a desktop, the target too on a phone (hunt.css). */
-    + '<div class="hb-plaque" role="group" aria-label="Fight settings" data-coach-hook="fight-settings">'
+    + '<div class="hb-plaque" role="group" aria-label="' + t('widgets.fight_settings') + '" data-coach-hook="fight-settings">'
     /* The set's name renames in place (inline-name.js; ONE hr_action_set_rename, ruling C4). */
-    + '<div class="hb-pl-row is-set"><span class="hb-label">Setup</span><span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', 'New name for this setup') + '</span>'
+    + '<div class="hb-pl-row is-set"><span class="hb-label">' + t('widgets.setup') + '</span><span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('widgets.new_name_for_this_setup')) + '</span>'
     + prepDoorHtml(g)
-    + '<button type="button" class="hh-tool hb-more" data-hs-act="panel" aria-expanded="false" aria-label="More fight settings">' + glyphSvg(g, 'uiSettings') + '</button></div>'
-    + '<div class="hb-pl-more" role="group" aria-label="More fight settings">'
-    + '<label class="hb-pl-row is-target"><span class="hb-label">Target</span><select class="hh-select" data-opt="target_mode" data-hs-act="opt" aria-label="Target">' + targetOptionsHtml() + '</select></label>'
-    + '<div class="hb-pl-fold"><div class="hb-pl-head"><b>More fight settings</b><button type="button" class="hh-tool" data-hs-act="panel" aria-label="Close">×</button></div>'
+    + '<button type="button" class="hh-tool hb-more" data-hs-act="panel" aria-expanded="false" aria-label="' + t('widgets.more_fight_settings') + '">' + glyphSvg(g, 'uiSettings') + '</button></div>'
+    + '<div class="hb-pl-more" role="group" aria-label="' + t('widgets.more_fight_settings') + '">'
+    + '<label class="hb-pl-row is-target"><span class="hb-label">' + t('widgets.target') + '</span><select class="hh-select" data-opt="target_mode" data-hs-act="opt" aria-label="' + t('widgets.target') + '">' + targetOptionsHtml() + '</select></label>'
+    + '<div class="hb-pl-fold"><div class="hb-pl-head"><b>' + t('widgets.more_fight_settings') + '</b><button type="button" class="hh-tool" data-hs-act="panel" aria-label="' + t('controls.close') + '">×</button></div>'
     /* THE FIRST TARGET (first-target.js): the monster the hero goes for first on this ground, before the Target order */
     + firstTargetHtml()
     + goldReserveHtml()
     + effectsDoorHtml() + '</div></div>'
     + '<div class="hb-pl-row is-stance">' + stanceButtonsHtml('hb-stance') + '</div>'
-    + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" aria-pressed="false" data-coach-hook="chase" title="With chase off, the hero keeps its distance">Chase</button>'
-    + '<span class="hb-dist" data-coach-hook="distance"><span class="hb-label">Distance</span>' + distanceHtml() + '</span></div>'
+    + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" aria-pressed="false" data-coach-hook="chase" title="' + t('widgets.with_chase_off_the_hero_keeps_its') + '">' + t('widgets.chase') + '</button>'
+    + '<span class="hb-dist" data-coach-hook="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     + '<div class="hb-tip" role="tooltip"></div>' + staminaBuyHtml()
-    + '<div class="hb-drop" role="menu" aria-label="Drop the action"><b class="hb-drop-t"></b>'
+    + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="swap"></button>'
-    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">Insert here</button>'
-    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="cancel">Cancel</button></div>'
+    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">' + t('widgets.insert_here') + '</button>'
+    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="cancel">' + t('controls.cancel') + '</button></div>'
     + '</div>';
 }
 
@@ -184,7 +185,7 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
   const g = li.querySelector('.hb-why');
   if (g.getAttribute('data-for') !== (seen ? seen.code : '')) { g.innerHTML = seen ? glyphSvg(ctx.glyphs, seen.glyph) : ''; attr(g, 'data-for', seen ? seen.code : ''); }
   text(li.querySelector('.hb-count'), n ? whole(n) : (seen && seen.need) || '');
-  attr(li, 'aria-label', 'Slot ' + (li.getAttribute('data-slot') * 1 + 1) + ': ' + (s.empty ? 'empty, press to configure' : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? ', never fires' : '')));
+  attr(li, 'aria-label', t('widgets.slot_2', { li: li.getAttribute('data-slot') * 1 + 1, actionName: s.empty ? t('widgets.empty_press_to_configure') : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? t('widgets.never_fires') : '') }));
 }
 
 /* The bar's facts, the hero's stock as the screen plays it (../hud-predict.js: the saved bag less the uses played since; display only). */
@@ -197,11 +198,11 @@ function factsNow(cs) {
 function tipHtml(i, ctx) {
   const set = settingsOf(ctx.character);
   const s = set && set.slots[i];
-  if (!s || s.empty) return '<b>Slot ' + (i + 1) + '</b><p>Empty, press to set a spell, rune or item</p>';
+  if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
   const facts = factsNow(ctx.character);
   const lines = hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
-  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">Slot ' + (i + 1) + '</small>'
+  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + t('widgets.slot', { i: i + 1 }) + '</small>'
     + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('');
 }
 
@@ -220,7 +221,7 @@ function watchPage(el) {
     const over = grid.scrollWidth > grid.clientWidth + 1;
     prop(press, 'hidden', !over);
     cls(press, 'is-back', over && atEnd(grid));
-    attr(press, 'aria-label', over && atEnd(grid) ? 'Back to slot 1' : 'More slots');
+    attr(press, 'aria-label', over && atEnd(grid) ? t('widgets.back_to_slot_1') : t('widgets.more_slots'));
   };
   new win.ResizeObserver(sync).observe(grid);
   grid.addEventListener('scroll', sync, { passive: true });
@@ -272,7 +273,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   }
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
-  text(nm.querySelector('.hs-name-t'), set ? set.name : s ? 'Set ' + (s.preset + 1) : '–');
+  text(nm.querySelector('.hs-name-t'), set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
   if (set) tipName(nm, set.name);   // a long name is cut on the bar
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
@@ -284,15 +285,15 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
 renderActionBar.events = Object.freeze(['dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'pointerdown', 'pointerup', 'pointercancel', 'keydown']);
 
 /* A bag stack or another slot dropped on a slot: one bar intent; the bar changes when the server's does. */
-function dropOnSlot(ctx, el, ev, t) {
+function dropOnSlot(ctx, el, ev, tt) {
   const types = Array.from((ev.dataTransfer && ev.dataTransfer.types) || []);
   const fromSlot = types.includes(SLOT_DRAG);
   if (!fromSlot && !types.includes(DRAG_TYPE)) return false;
-  if (ev.type === 'dragleave') { cls(t, 'is-drop', false); return false; }
+  if (ev.type === 'dragleave') { cls(tt, 'is-drop', false); return false; }
   ev.preventDefault();
-  cls(t, 'is-drop', ev.type === 'dragover');
+  cls(tt, 'is-drop', ev.type === 'dragover');
   if (ev.type !== 'drop') return true;
-  const to = Number(t.getAttribute('data-slot'));
+  const to = Number(tt.getAttribute('data-slot'));
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
   const repaint = () => renderActionBar.patch(el, ctx);
   if (fromSlot) {
@@ -301,12 +302,12 @@ function dropOnSlot(ctx, el, ev, t) {
     if (!bar || from === to || !bar[from]) return true;
     /* Onto an empty slot it just moves; onto an action, the player chooses: swap or insert. */
     if (!bar[to]) runDrop(ctx, el, (b) => movePlan(b, from, to));
-    else openDropMenu(ctx, el, t, from, to, bar);
+    else openDropMenu(ctx, el, tt, from, to, bar);
     return true;
   }
   const id = ev.dataTransfer.getData(DRAG_TYPE);
   if (!barKind(id)) { text(msg, refusalWords('not_for_bar')); return true; }
-  text(msg, 'Putting it on the bar…');
+  text(msg, t('widgets.putting_it_on_the_bar'));
   answerWithin(() => assignToBar(ctx.character, id, to)).then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); repaint(); });
   return true;
 }
@@ -315,7 +316,7 @@ function dropOnSlot(ctx, el, ev, t) {
    answer, its words on a refusal, a plain line on the timeout (bar-draft.js answerWithin never rejects). */
 function runDrop(ctx, el, plan) {
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
-  text(msg, 'Moving it…');
+  text(msg, t('widgets.moving_it'));
   sendPlan(ctx.character, plan, () => renderActionBar.patch(el, ctx))
     .then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); renderActionBar.patch(el, ctx); });
 }
@@ -356,7 +357,7 @@ function openDropMenu(ctx, el, li, from, to, bar) {
   closeDropMenu(el);
   const menu = el.querySelector('.hb-drop');
   text(menu.querySelector('.hb-drop-t'), actionName(bar[from].action));
-  text(menu.querySelector('[data-x="swap"]'), 'Swap with ' + actionName(bar[to].action));
+  text(menu.querySelector('[data-x="swap"]'), t('widgets.swap_with', { action: actionName(bar[to].action) }));
   menu.querySelector('[data-x="insert"]').disabled = !insertPlan(bar, from, to);
   const b = el.querySelector('.hb-bar').getBoundingClientRect(), r = li.getBoundingClientRect();
   menu.style.left = Math.round(Math.max(0, Math.min(b.width - 240, r.left - b.left - 90))) + 'px';
@@ -378,16 +379,16 @@ function closeDropMenu(el) {
 
 /* A key in the set's name field: Enter sends ONE rename of the set the bar shows (the server's preset) and the
    field closes; the plaque keeps the old name until the re-read carries the new one. Escape puts it back. */
-function renameSet(ctx, el, ev, t) {
+function renameSet(ctx, el, ev, tt) {
   const k = nameKey(ev);
   if (!k) return false;
-  const nm = el.querySelector('.hb-set'), name = t.value.trim(), s = settingsOf(ctx.character);
+  const nm = el.querySelector('.hb-set'), name = tt.value.trim(), s = settingsOf(ctx.character);
   cls(nm, 'is-naming', false);
-  t.blur();
+  tt.blur();
   if (k !== 'commit' || !s || !name || name === nm.querySelector('.hs-name-t').textContent) return true;
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
   RENAMING.add(el);
-  text(msg, 'Renaming…');
+  text(msg, t('widgets.renaming'));
   renderActionBar.patch(el, ctx);
   answerWithin(() => renameActionSet(ctx.account, ctx.character, s.preset, name)).then((r) => {
     RENAMING.delete(el);
@@ -405,23 +406,23 @@ function openOn(ctx, i) {
   ctx.refresh('configure-action');
 }
 
-renderActionBar.act = function actActionBar(ctx, el, action, ev, t) {
+renderActionBar.act = function actActionBar(ctx, el, action, ev, tt) {
   /* The panel: target, stance, chase, distance — ONE intent each, the controls off until the server answers (settings-intent.js). */
   if (action === 'opt') {
     /* A button acts on its click, a select on its change; the bar's other events (pointer, drag, key) never send. */
-    if (ev.type !== (t.tagName === 'SELECT' || t.tagName === 'INPUT' ? 'change' : 'click')) return;
-    sendOption(ctx, el.querySelector('.hb-plaque'), t, () => renderActionBar.patch(el, ctx));
+    if (ev.type !== (tt.tagName === 'SELECT' || tt.tagName === 'INPUT' ? 'change' : 'click')) return;
+    sendOption(ctx, el.querySelector('.hb-plaque'), tt, () => renderActionBar.patch(el, ctx));
     return;
   }
   /* The First target: ONE intent on its change, the panel off until the server answers (first-target.js). */
-  if (action === 'first-target') { if (ev.type === 'change') sendFirstTarget(ctx, el.querySelector('.hb-plaque'), t, () => renderActionBar.patch(el, ctx)); return; }
+  if (action === 'first-target') { if (ev.type === 'change') sendFirstTarget(ctx, el.querySelector('.hb-plaque'), tt, () => renderActionBar.patch(el, ctx)); return; }
   if (action === 'set-rename' && ev.type === 'click') {
     const s = settingsOf(ctx.character);
     const nm = el.querySelector('.hb-set');
     if (s && !RENAMING.has(el)) openNameEditor(nm, nm.querySelector('.hs-name-t').textContent, () => cls(nm, 'is-naming', false));
     return;
   }
-  if (action === 'set-rename-key') return renameSet(ctx, el, ev, t);
+  if (action === 'set-rename-key') return renameSet(ctx, el, ev, tt);
   if (action === 'slot-page' && ev.type === 'click') { pageSlots(el); return; }
   if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
@@ -430,27 +431,27 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, t) {
   if (action === 'panel' && ev.type === 'click') { setPanel(ctx, el, !PANEL.has(el)); return; }
   if (action === 'drop' && ev.type === 'click') {
     const d = DROP.get(el);
-    const x = t.getAttribute('data-x');
+    const x = tt.getAttribute('data-x');
     closeDropMenu(el);
     if (d && x === 'swap') runDrop(ctx, el, (b) => swapPlan(b, d.from, d.to));
     else if (d && x === 'insert') runDrop(ctx, el, (b) => insertPlan(b, d.from, d.to));
     return;
   }
   if (action !== 'slot') return;
-  const i = Number(t.getAttribute('data-slot'));
+  const i = Number(tt.getAttribute('data-slot'));
   const press = PRESS.get(el) || { timer: null, held: false };
   PRESS.set(el, press);
   switch (ev.type) {
-    case 'mouseover': showTip(el, t, ctx); return;
-    case 'mouseout': if (!t.contains(ev.relatedTarget)) hideTip(el); return;
+    case 'mouseover': showTip(el, tt, ctx); return;
+    case 'mouseout': if (!tt.contains(ev.relatedTarget)) hideTip(el); return;
     case 'pointerdown':
       press.held = false;
-      if (ev.pointerType === 'touch') press.timer = setTimeout(() => { press.held = true; showTip(el, t, ctx); }, LONG_PRESS_MS);
+      if (ev.pointerType === 'touch') press.timer = setTimeout(() => { press.held = true; showTip(el, tt, ctx); }, LONG_PRESS_MS);
       return;
     /* A long press's tooltip reads while the thumb is down and goes with it (phone panel 2026-11-01: still open 4 minutes later). */
     case 'pointerup': case 'pointercancel': clearTimeout(press.timer); if (press.held) hideTip(el); return;
     case 'dragstart':
-      if (t.classList.contains('is-empty') || !ev.dataTransfer) return;
+      if (tt.classList.contains('is-empty') || !ev.dataTransfer) return;
       ev.dataTransfer.setData(SLOT_DRAG, String(i));
       ev.dataTransfer.effectAllowed = 'move';
       hideTip(el);
@@ -466,7 +467,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, t) {
       hideTip(el);
       openOn(ctx, i);
       return;
-    default: return dropOnSlot(ctx, el, ev, t);
+    default: return dropOnSlot(ctx, el, ev, tt);
   }
 };
 

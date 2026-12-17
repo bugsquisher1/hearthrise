@@ -32,18 +32,18 @@ const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { pending: fa
 
 /** What a friend is doing, in words. Pure. */
 export function doingWords(f) {
-  const where = f.doing && f.doing.kind === 'hunting' ? 'hunting in ' + huntName(f.doing.hunt) : f.doing ? 'in town' : '';
-  return (f.online ? 'Online' : 'Offline') + (where ? ', ' + where : '');
+  const where = f.doing && f.doing.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(f.doing.hunt) }) : f.doing ? t('social.in_town') : '';
+  return (f.online ? t('social.online') : t('social.offline')) + (where ? ', ' + where : '');
 }
 
 export function renderFriends() {
   return '<div class="hf-friends">'
-    + '<div class="hf-add"><input type="text" class="hf-name" data-hs-act="ask-name" maxlength="20" autocomplete="off" aria-label="A player’s name" placeholder="A player’s name">'
-    + '<button type="button" class="hh-tool" data-hs-act="ask">Add friend</button></div>'
+    + '<div class="hf-add"><input type="text" class="hf-name" data-hs-act="ask-name" maxlength="20" autocomplete="off" aria-label="' + t('social.a_players_name') + '" placeholder="' + t('social.a_players_name') + '">'
+    + '<button type="button" class="hh-tool" data-hs-act="ask">' + t('social.add_friend') + '</button></div>'
     + '<p class="hf-msg" role="status" aria-live="polite"></p>'
-    + '<h3 class="hs-sub hf-head is-in">Friend requests</h3><ul class="hf-list is-in"></ul>'
-    + '<h3 class="hs-sub">Friends</h3><ul class="hf-list is-friends"></ul><p class="hh-empty hf-none">No friends yet. <span class="hw-desk-word">Right-click</span><span class="hw-phone-word">Hold</span> a name in chat to add one.</p>'
-    + '<h3 class="hs-sub hf-head is-out">Sent requests</h3><ul class="hf-list is-out"></ul>' + blocksHtml()
+    + '<h3 class="hs-sub hf-head is-in">' + t('social.friend_requests') + '</h3><ul class="hf-list is-in"></ul>'
+    + '<h3 class="hs-sub">' + t('social.friends') + '</h3><ul class="hf-list is-friends"></ul><p class="hh-empty hf-none">' + t('social.no_friends_yet') + ' <span class="hw-desk-word">' + t('social.right_click') + '</span><span class="hw-phone-word">' + t('social.hold') + '</span> ' + t('social.a_name_in_chat_to_add_one') + '</p>'
+    + '<h3 class="hs-sub hf-head is-out">' + t('social.sent_requests') + '</h3><ul class="hf-list is-out"></ul>' + blocksHtml()
     + '<h3 class="hs-sub">' + esc(t('clan.link_head')) + '</h3><p class="hf-explain">' + esc(t('clan.link_explain')) + '</p>'
     + '<div class="hf-add"><input type="text" class="hf-link" readonly aria-label="' + esc(t('clan.link_head')) + '">'
     + '<button type="button" class="hh-tool" data-hs-act="copy-link"></button></div>'
@@ -61,14 +61,14 @@ function patchPerson(el, p) {
 renderFriends.patch = function patchFriends(body, ctx) {
   const st = stateOf(body);
   const social = ctx.account && ctx.account.social;
-  if (!social) { text(body.querySelector('.hf-msg'), 'Friends unavailable'); return; }
+  if (!social) { text(body.querySelector('.hf-msg'), t('social.friends_unavailable')); return; }
   if (!st.asked) { st.asked = true; social.reread(); }
   const f = social.friends;
   rows(body.querySelector('.hf-list.is-friends'), f.friends(), {
     key: (p) => p.id,
     build: () => element(ctx.doc, '<li class="hf-row"><span class="hf-dot"></span><b class="hf-who"></b><small class="hf-doing"></small>'
-      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="run" data-entry="message">Message</button>'
-      + '<button type="button" class="hh-tool" data-hs-act="run" data-entry="party-invite">Invite to party</button></span></li>'),
+      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="run" data-entry="message">' + t('social.message') + '</button>'
+      + '<button type="button" class="hh-tool" data-hs-act="run" data-entry="party-invite">' + t('social.invite_to_party') + '</button></span></li>'),
     patch: (el, p) => {
       patchPerson(el, p);
       text(el.querySelector('.hf-doing'), doingWords(p));
@@ -92,7 +92,7 @@ renderFriends.patch = function patchFriends(body, ctx) {
   });
   rows(body.querySelector('.hf-list.is-out'), f.outgoing(), {
     key: (p) => p.id,
-    build: (p) => element(ctx.doc, '<li class="hf-row"><b class="hf-who"></b><small class="hf-doing">Waiting for an answer</small>'
+    build: (p) => element(ctx.doc, '<li class="hf-row"><b class="hf-who"></b><small class="hf-doing">' + t('social.waiting_for_an_answer') + '</small>'
       + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.id) + '">' + t('controls.cancel') + '</button></span></li>'),
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
@@ -100,7 +100,7 @@ renderFriends.patch = function patchFriends(body, ctx) {
   cls(body.querySelector('.hf-head.is-out'), 'is-on', f.outgoing().length > 0);
   cls(body.querySelector('.hf-none'), 'is-on', f.read && !f.friends().length);
   prop(body.querySelector('[data-hs-act="ask"]'), 'disabled', st.pending);
-  text(body.querySelector('.hf-msg'), st.msg || (f.read ? '' : 'Loading friends…'));
+  text(body.querySelector('.hf-msg'), st.msg || (f.read ? '' : t('social.loading_friends')));
   patchBlocks(body, ctx);
   patchLink(body, ctx, st);
 };
@@ -135,7 +135,7 @@ renderFriends.events = Object.freeze(['keydown']);
 
 /* What the server's answer to an ask means, in words: a request back to someone who asked first ACCEPTS it
    (hr_friend_request answers state 'friends'), so it never reads as "Asked". */
-const ASK_WORDS = Object.freeze({ requested: 'Request sent', friends: 'Friend added' });
+const ASK_WORDS = Object.freeze({ requested: t('social.request_sent'), friends: t('social.friend_added') });
 
 async function settle(ctx, body, st, p, done) {
   st.pending = true;
@@ -173,7 +173,7 @@ renderFriends.act = function actFriends(ctx, body, action, ev, el) {
   const ask = () => {
     const field = body.querySelector('.hf-name');
     const name = field.value.trim();
-    if (!name) { st.msg = 'Enter a name'; renderFriends.patch(body, ctx); return; }
+    if (!name) { st.msg = t('social.enter_a_name'); renderFriends.patch(body, ctx); return; }
     settle(ctx, body, st, social.friends.request(name).then((r) => { if (r.ok) field.value = ''; return r; }),
       (r) => ASK_WORDS[r && r.state] || ASK_WORDS.requested);
   };
@@ -181,7 +181,7 @@ renderFriends.act = function actFriends(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
   const id = el.getAttribute('data-id');
   if (action === 'ask') ask();
-  else if (action === 'accept') settle(ctx, body, st, social.friends.answer(id, true), 'Friend added');
+  else if (action === 'accept') settle(ctx, body, st, social.friends.answer(id, true), t('social.friend_added'));
   else if (action === 'decline') settle(ctx, body, st, social.friends.answer(id, false), '');
   else if (action === 'withdraw') settle(ctx, body, st, social.friends.remove(id), '');
   else if (action === 'run') {

@@ -20,15 +20,15 @@ import { t } from '../../../render/player-text.js';
 
 /** Where a death happened, by the place's own name: a called room, a hall and every other hunt no list shows among them (QA pass 11 B: "Died in
     millrace_sewer_called"). Pure. */
-export const whereWords = (row) => (row.hunt ? 'Died in ' + huntName(row.hunt) : '');
+export const whereWords = (row) => (row.hunt ? t('sheet.died_in', { hunt: huntName(row.hunt) }) : '');
 
 /** When, in plain words: "12 minutes ago", "3 hours ago", else the date. */
 function whenWords(atMs, nowMs) {
   const m = Math.max(0, Math.floor((nowMs - atMs) / 60000));
-  if (m < 1) return 'Just now';
-  if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+  if (m < 1) return t('sheet.just_now');
+  if (m < 60) return t('sheet.minutes_ago', { count: m, m });
   const h = Math.floor(m / 60);
-  if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  if (h < 24) return t('sheet.hours_ago', { count: h, h });
   return new Date(atMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
@@ -43,7 +43,7 @@ export function lostWords(r) {
 /** The Deaths tab's skeleton. */
 export function deathsHtml() {
   return '<section class="hw-cs-deaths"><ul class="hw-dl-list"></ul>'
-    + '<p class="hh-empty hw-dl-none">No deaths on record</p></section>';
+    + '<p class="hh-empty hw-dl-none">' + t('sheet.no_deaths_on_record') + '</p></section>';
 }
 
 /** Patch the Deaths tab. */
@@ -58,13 +58,13 @@ export function patchDeaths(body, ctx, sc) {
       + '<p class="hw-dl-more"></p></li>'),
     patch: (li, r) => {
       const open = sc.openDeath === r.id;
-      text(li.querySelector('.hw-dl-by'), r.monster ? 'Killed by ' + monsterName(r.monster) : 'Died');
+      text(li.querySelector('.hw-dl-by'), r.monster ? t('sheet.killed_by', { monster: monsterName(r.monster) }) : t('sheet.died'));
       text(li.querySelector('.hw-dl-where'), whereWords(r));
       text(li.querySelector('.hw-dl-when'), whenWords(r.atMs, now));
       text(li.querySelector('.hw-dl-xp'), lostWords(r));
       attr(li.querySelector('.hw-dl-head'), 'aria-expanded', String(open));
-      const lost = Object.entries(r.xpLost).map(([k, n]) => whole(n) + ' ' + (k === 'level' ? 'Level' : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k) + ' XP');
-      text(li.querySelector('.hw-dl-more'), open ? (lost.length ? 'Dying cost ' + lost.join(', ') + '.' : 'No XP lost') + ' ' + new Date(r.atMs).toLocaleString() : '');
+      const lost = Object.entries(r.xpLost).map(([k, n]) => whole(n) + ' ' + (k === 'level' ? t('sheet.level') : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k) + ' XP');
+      text(li.querySelector('.hw-dl-more'), open ? (lost.length ? t('sheet.dying_cost', { x: lost.join(', ') }) : t('sheet.no_xp_lost')) + ' ' + new Date(r.atMs).toLocaleString() : '');
       cls(li, 'is-open', open);
     },
   });

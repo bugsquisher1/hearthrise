@@ -28,6 +28,7 @@ import { CHAT_LIMITS } from '../data/chat-channels.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { t } from '../data/player-text.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -69,7 +70,7 @@ export function partsOf(body, notice) {
     if (NOTICE_ONLY.has(kind) ? !notice : rank !== undefined) continue;
     if (m.index > last) out.push({ text: body.slice(last, m.index) });
     last = m.index + whole.length;
-    if (kind === 'hunt') out.push({ text: (HUNT_INDEX[id] && HUNT_INDEX[id].name) || 'a hunt' });
+    if (kind === 'hunt') out.push({ text: (HUNT_INDEX[id] && HUNT_INDEX[id].name) || t('social.a_hunt') });
     else if (kind === 'trait') {
       /* a Trait the piece before it carries: its name and rank as words, and onto that piece (its card lists it) */
       const known = traitName(id);
@@ -125,12 +126,12 @@ export function lineOf(row, o = {}) {
   const at = Date.parse(row.created_at);
   if (!body || !Number.isFinite(at)) return null;
   const weapon = str(row.from_weapon, 32);
-  const name = str(row.from_name, 24) || 'Adventurer';
+  const name = str(row.from_name, 24) || t('social.adventurer');
   const fromId = typeof row.from_id === 'string' && UUID.test(row.from_id) ? row.from_id : null;
   /* The Game Master's line (2027-03-13-gm-tools.sql hr_gm_say): no client writes this channel, so the server's role stamp is the mark. */
   if (!whisper && row.channel === 'system' && row.from_role === 'game_master') {
-    return { id: row.id, channel: 'system', at, time: clockOf(at, o.tz), fromId: null, name: 'Game Master', level: null, role: null,
-      slot: null, parts: [{ text: 'Game Master: ' }, ...partsOf(body, true)], toId: null, toName: null, system: true };
+    return { id: row.id, channel: 'system', at, time: clockOf(at, o.tz), fromId: null, name: t('social.game_master'), level: null, role: null,
+      slot: null, parts: [{ text: t('social.game_master_2') + ' ' }, ...partsOf(body, true)], toId: null, toName: null, system: true };
   }
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
@@ -154,7 +155,7 @@ export function lineOf(row, o = {}) {
     slot: int(row.from_slot, 0, 32),
     parts: partsOf(body),
     toId: whisper ? row.to_id : null,
-    toName: whisper ? str(row.to_name, 24) || 'Adventurer' : null,
+    toName: whisper ? str(row.to_name, 24) || t('social.adventurer') : null,
   };
 }
 

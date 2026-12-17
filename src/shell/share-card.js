@@ -20,6 +20,7 @@ import { ITEMS } from '../data/items.js';
 import { PIXEL_DIR, fileFor } from '../data/item-art.js';
 import { standingOf } from './item-standing.js';
 import { itemName } from './widgets/bits.js';
+import { t } from '../render/player-text.js';
 
 /* The card in CSS pixels, the integer it is exported at, and the icon's integer scale (32 px art). */
 export const CARD = Object.freeze({ w: 420, h: 200, px: 2, icon: 32, iconScale: 4 });
@@ -65,10 +66,10 @@ export function cardLayout(f) {
   if (f.icon && std) steps.push({ op: 'nine', src: std.src, slice: std.slice, x: 32 - iconScale, y: (h - well) / 2 + 8 - iconScale, size: icon * iconScale + 2 * iconScale, px: iconScale });
   if (f.icon) steps.push({ op: 'icon', src: f.icon, x: 32, y: (h - well) / 2 + 8, size: icon * iconScale });
   const lines = [
-    { text: 'A rare find', font: '600 13px', family: '--f-ui', fill: '--ink-3' },
+    { text: t('shell.a_rare_find'), font: '600 13px', family: '--f-ui', fill: '--ink-3' },
     { text: f.name, font: '600 24px', family: '--f-display', fill: std ? std.ink : '--gold-2' },
-    f.hero && { text: 'Found by ' + f.hero, font: '500 16px', family: '--f-ui', fill: '--ink' },
-    f.place && { text: 'in ' + f.place, font: '500 14px', family: '--f-ui', fill: '--ink-2' },
+    f.hero && { text: t('shell.found_by', { hero: f.hero }), font: '500 16px', family: '--f-ui', fill: '--ink' },
+    f.place && { text: t('shell.in', { place: f.place }), font: '500 14px', family: '--f-ui', fill: '--ink-2' },
     f.date && { text: f.date, font: '500 13px', family: '--f-ui', fill: '--ink-3' },
   ].filter(Boolean);
   const gap = [0, 32, 30, 22, 22];

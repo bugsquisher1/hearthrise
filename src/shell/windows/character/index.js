@@ -49,7 +49,7 @@ const FACTION = paneDoor(new URL('./faction.js', import.meta.url).href + new URL
 const TITLES = paneDoor(new URL('./titles.js', import.meta.url).href + new URL(import.meta.url).search);
 const paneOf = (body, id) => body.querySelector('.hw-cs-pane[data-pane="' + id + '"]');
 
-const TABS = Object.freeze([['sheet', 'Character'], ['outfit', 'Outfit'], ['titles', 'Titles'], ['faction', t('factions.tab')], ['talents', TALENTS_TAB], ['deaths', 'Deaths']]);
+const TABS = Object.freeze([['sheet', t('sheet.character')], ['outfit', t('sheet.outfit')], ['titles', t('sheet.titles')], ['faction', t('factions.tab')], ['talents', TALENTS_TAB], ['deaths', t('sheet.deaths')]]);
 /* The portrait and the wardrobe draw the FIGURE at art size; character.css sets them 2 whole device px an art px (--art-px). */
 const PORTRAIT_SCALE = 1;
 

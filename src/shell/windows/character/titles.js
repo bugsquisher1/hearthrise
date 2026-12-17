@@ -21,7 +21,7 @@ import { titleBadgeHtml } from './title-art.js';
 /** The Titles tab's skeleton. */
 export function titlesHtml() {
   return '<section class="hw-cs-titles">'
-    + '<p class="hs-note">Shown beside the name in town and chat</p><p class="hs-note">Unlocked by kills, then gold</p>'
+    + '<p class="hs-note">' + t('sheet.shown_beside_the_name_in_town_and_chat') + '</p><p class="hs-note">' + t('sheet.unlocked_by_kills_then_gold') + '</p>'
     + '<ul class="hw-ledger hw-titles"></ul><p class="hh-empty hw-titles-none"></p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></section>';
 }
@@ -31,19 +31,19 @@ const lineOf = (r) => {
   const d = TITLES[r.id];
   return {
     name: d ? d.name : r.words,
-    label: d ? d.label : 'Kills',
+    label: d ? d.label : t('sheet.kills'),
   };
 };
 
 /* What the row says under its name, and what its button says (null: nothing to press). */
 function rowWords(r, purse) {
   const { label } = lineOf(r);
-  if (r.held) return { small: r.worn ? 'Equipped' : 'Owned', press: r.worn ? t('controls.unequip') : t('controls.equip'), off: false };
-  const count = label + ': ' + whole(r.have) + ' of ' + whole(r.kills);
+  if (r.held) return { small: r.worn ? t('sheet.equipped') : t('sheet.owned'), press: r.worn ? t('controls.unequip') : t('controls.equip'), off: false };
+  const count = t('sheet.of', { label, have: whole(r.have), kills: whole(r.kills) });
   /* THE WHOLE PRICE BEFORE THE KILLS (retention dive 2026-11-20: "Rats: 79 of 2,500" and the gold hidden until they were done): the server's price rides the count */
-  if (r.have < r.kills) return { small: count + (r.price ? ', then ' + gold(r.price) : ''), press: null, off: true };
+  if (r.have < r.kills) return { small: count + (r.price ? t('sheet.then', { price: gold(r.price) }) : ''), press: null, off: true };
   const short = purse !== null && purse < r.price ? r.price - purse : 0;
-  return { small: count + (short ? '. Need ' + gold(short) + ' more' : ''), press: r.price ? 'Claim for ' + gold(r.price) : 'Claim', off: short > 0 };
+  return { small: count + (short ? t('sheet.need_more_2', { short: gold(short) }) : ''), press: r.price ? t('sheet.claim_for', { price: gold(r.price) }) : t('sheet.claim'), off: short > 0 };
 }
 
 /** Patch the Titles tab. */
@@ -70,7 +70,7 @@ export function patchTitles(body, ctx, sc) {
   });
   const none = root.querySelector('.hw-titles-none');
   cls(none, 'is-on', !titles || !titles.rows.length);
-  text(none, !titles ? 'Loading titles…' : !titles.rows.length ? 'No titles available' : '');
+  text(none, !titles ? t('sheet.loading_titles') : !titles.rows.length ? t('sheet.no_titles_available') : '');
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 }
 
@@ -83,11 +83,11 @@ export function actTitles(ctx, sc, action, ev, el, repaint) {
   if (!r || sc.pending) return true;
   const { name } = lineOf(r);
   if (r.held) {
-    runIntent(sc, repaint, () => wearTitle(ctx.account, cs, r.worn ? null : r.id), r.worn ? 'Unequipping…' : 'Equipping…',
-      () => (r.worn ? name + ' unequipped' : name + ' equipped'), cs);
+    runIntent(sc, repaint, () => wearTitle(ctx.account, cs, r.worn ? null : r.id), r.worn ? t('sheet.unequipping') : t('sheet.equipping'),
+      () => (r.worn ? t('sheet.unequipped', { name }) : t('sheet.equipped_2', { name })), cs);
   } else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();
   else {
-    runIntent(sc, repaint, () => buyTitle(ctx.account, cs, r.id, r.price), 'Claiming…', () => name + ' claimed, press Equip to show it', cs);
+    runIntent(sc, repaint, () => buyTitle(ctx.account, cs, r.id, r.price), t('sheet.claiming'), () => t('sheet.claimed_press_equip_to_show_it', { name }), cs);
   }
   return true;
 }

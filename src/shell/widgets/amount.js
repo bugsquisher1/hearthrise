@@ -10,6 +10,7 @@
 // intent and the counts on screen change only from the re-read envelope.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { t } from '../../render/player-text.js';
 
 /** A whole number clamped to 1..max (a typed "", "abc" or 0 reads as 1). */
 export function clampAmount(v, max) {
@@ -26,11 +27,11 @@ export function clampAmount(v, max) {
 export function amountHtml(o) {
   const v = clampAmount(o.value === undefined ? o.max : o.value, o.max);
   return '<b class="hw-menu-title">' + esc(o.title) + '</b>'
-    + '<span class="hw-amt" role="group" aria-label="How many">'
-    + '<button type="button" class="hh-tool" data-hs-act="amt-less" aria-label="One fewer">−</button>'
-    + '<input type="number" class="hh-num hw-amt-n" min="1" max="' + o.max + '" step="1" value="' + v + '" aria-label="How many" data-max="' + o.max + '">'
-    + '<button type="button" class="hh-tool" data-hs-act="amt-more" aria-label="One more">+</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="amt-all">All (' + o.max + ')</button></span>'
+    + '<span class="hw-amt" role="group" aria-label="' + t('widgets.how_many') + '">'
+    + '<button type="button" class="hh-tool" data-hs-act="amt-less" aria-label="' + t('widgets.one_fewer') + '">−</button>'
+    + '<input type="number" class="hh-num hw-amt-n" min="1" max="' + o.max + '" step="1" value="' + v + '" aria-label="' + t('widgets.how_many') + '" data-max="' + o.max + '">'
+    + '<button type="button" class="hh-tool" data-hs-act="amt-more" aria-label="' + t('widgets.one_more') + '">+</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="amt-all">' + t('widgets.all', { max: o.max }) + '</button></span>'
     + '<button type="button" class="hw-mi hw-amt-go" data-hs-act="' + esc(o.act) + '" data-hs-default>' + esc(o.verb) + '</button>';
 }
 

@@ -171,10 +171,10 @@ export function confirmWords(c) {
   const p = c.plan;
   const n = p.lines.length;
   const lines = [];
-  if (c.empty) lines.push(p.kept.length ? 'All selected are locked · Nothing sold' : 'No shop price yet');
-  else lines.push('Sell ' + (n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : n + ' stacks') + '?');
-  if (p.kept.length) lines.push(p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.');
-  if (p.unpriced.length) lines.push(p.unpriced.length + (p.unpriced.length === 1 ? ' stack has' : ' stacks have') + ' no shop price and stays.');
+  if (c.empty) lines.push(p.kept.length ? t('satchel.all_selected_are_locked_nothing_sold') : t('satchel.no_shop_price_yet'));
+  else lines.push(t('satchel.sell', { itemName: n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : t('satchel.stacks', { n }) }));
+  if (p.kept.length) lines.push(t('satchel.locked_stacks_are_kept', { count: p.kept.length, kept: p.kept.length }));
+  if (p.unpriced.length) lines.push(t('satchel.stacks_have_no_shop_price_and_stays', { count: p.unpriced.length, unpriced: p.unpriced.length }));
   /* a Rare in the sale is said before the press (never sold unasked, Tyler 2026-10-14), and so is what one sale's 64 stacks leave (audit F18) */
   const rares = c.empty ? 0 : p.lines.filter((l) => isRareOnly(l.item)).length;
   /* ...and a chest's super-rare (the Key Warden bundle, chests.js CHEST_OUTFITS), named so a 0.2% find is never sold on one glance */

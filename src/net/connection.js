@@ -14,16 +14,17 @@
 // the strength of one old failure. mountConnectionLine draws the one line on screen.
 // ════════════════════════════════════════════════════════════════════════
 
+import { say } from '../data/lang.js';
 const SLOW_MS = 8000;
 const LOST_FOR_MS = 20000;
 const RECHECK_EVERY_MS = 1000;
 
 export const CONNECTION_WORDS = Object.freeze({
-  held: 'No answer from the server. Checking your last press…',
-  lost: 'No connection. Your heroes keep hunting. Reconnecting…',
-  slow: 'Slow connection. Still trying…',
-  loadingLost: 'No connection. Your heroes keep hunting on the server, and the world loads by itself when you are back online.',
-  loadingSlow: 'Still loading the world. The connection is slow, but your heroes keep hunting.',
+  held: say('No answer from the server. Checking your last press…'),
+  lost: say('No connection. Your heroes keep hunting. Reconnecting…'),
+  slow: say('Slow connection. Still trying…'),
+  loadingLost: say('No connection. Your heroes keep hunting on the server, and the world loads by itself when you are back online.'),
+  loadingSlow: say('Still loading the world. The connection is slow, but your heroes keep hunting.'),
 });
 
 /** The waiting world's line, from the state and how long it has waited (ms); `first` until there is more to say. Pure. */

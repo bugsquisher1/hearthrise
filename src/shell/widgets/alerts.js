@@ -58,8 +58,8 @@ const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).h
 const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents', hunts: 'hunts', bless: 'shop' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
 const SHARE_WORDS = Object.freeze({
-  copied: 'Card copied', shared: 'Card shared', saved: 'Card saved to downloads',
-  cancelled: '', card_failed: 'Card failed',
+  copied: t('widgets.card_copied'), shared: t('widgets.card_shared'), saved: t('widgets.card_saved_to_downloads'),
+  cancelled: '', card_failed: t('widgets.card_failed'),
 });
 
 /* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new
@@ -116,7 +116,7 @@ export function shownAlerts(ctx) {
 
 /** The skeleton (built once). */
 export function renderAlerts() {
-  return '<section class="hw-alerts is-empty" aria-label="Alerts"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
+  return '<section class="hw-alerts is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
@@ -133,7 +133,7 @@ const toSummary = (ctx, a) => {
     `held`, tally-asks.js, the line saying why) and whether it is hidden (a line with no next action: a standing tally take, which the server
     lands, only No thanks the player's). A restart with no session opens the summary. Pure. */
 export function alertDoor(ctx, a, armed) {
-  return { words: a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button,
+  return { words: a.pending ? t('widgets.sending') : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button,
     off: !!a.pending || !!a.held, hidden: !a.button };
 }
 
@@ -156,7 +156,7 @@ function alertRow(ctx) {
     + '<button type="button" class="hh-tool hw-alert-do" data-hs-act="alert-do"></button>'
     + '<button type="button" class="hh-tool hw-alert-no" data-hs-act="alert-no" hidden></button>'
     + '<button type="button" class="hh-tool hw-alert-share" data-hs-act="alert-share" hidden></button>'
-    + '<button type="button" class="hs-close hw-alert-x" data-hs-act="alert-x" aria-label="Dismiss">' + glyphSvg(ctx.glyphs, 'uiClose') + '</button></li>');
+    + '<button type="button" class="hs-close hw-alert-x" data-hs-act="alert-x" aria-label="' + t('widgets.dismiss') + '">' + glyphSvg(ctx.glyphs, 'uiClose') + '</button></li>');
 }
 
 renderAlerts.patch = function patchAlerts(el, ctx) {
@@ -165,7 +165,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
   const asks = asksOf(el);
   if (asks.asked && !list.some((a) => a.key === asks.msgAt)) dropAsk(asks);
   const waits = list.length - (Number(el.getAttribute('data-shown')) || 1);   // a phone shows one line; a short column the ones it fits (hud-room.js)
-  text(el.querySelector('.hw-alerts-more'), waits > 0 ? waits + ' more' : '');
+  text(el.querySelector('.hw-alerts-more'), waits > 0 ? t('widgets.more', { waits }) : '');
   rows(el.querySelector('.hw-alert-list'), list, {
     key: (a) => a.key,
     build: (a) => {

@@ -56,7 +56,7 @@ export function hubHtml(glyphs) {
     + '<svg class="hb-arcs" viewBox="0 0 120 120" aria-hidden="true">' + ring('bezel', 59) + ring('channel', 52)
     + '<path class="hb-arc-track" d="' + ARC_LEFT + '"/><path class="hb-arc-track" d="' + ARC_RIGHT + '"/>' + arc(ARC_LEFT, 'hp') + arc(ARC_RIGHT, 'mana')
     + ring('xp', 43) + arc(XP_RING, 'xp') + ring('disc', 40) + '</svg>'
-    + '<span class="hb-medal-in"><small class="hb-lv-k">' + t('hud.lv') + '</small><b class="hb-lv"></b><small class="hb-xp"><i class="hb-xp-k">XP </i><span class="hb-xp-v"></span></small></span></div>'
+    + '<span class="hb-medal-in"><small class="hb-lv-k">' + t('hud.lv') + '</small><b class="hb-lv"></b><small class="hb-xp"><i class="hb-xp-k">' + t('widgets.xp') + ' </i><span class="hb-xp-v"></span></small></span></div>'
     + '<div class="hb-read is-mana" title="' + t('hud.mana') + '"><span class="hb-read-k">' + t('hud.mana_k') + '</span><b class="hb-read-v" data-v="mana"></b><small class="hb-read-r" data-r="mana" title="' + t('hud.mana_rate') + '"></small></div>'
     + '<div class="hb-stam" title="' + t('hud.stamina') + '" data-coach-hook="stamina">' + glyphSvg(glyphs, 'uiHourglass') + '<b class="hb-stam-v"></b>' + staminaPlusHtml() + '</div>'
     + '<div class="hb-socket is-food"><span class="hb-socket-ico"></span><small class="hb-socket-k"></small></div>'

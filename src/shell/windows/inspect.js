@@ -15,6 +15,7 @@ import { showTip, hideTip } from './item-tip.js';
 import { rows, text, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { keylessOn } from '../key-words.js';
+import { t } from '../../render/player-text.js';
 
 export function renderInspect() {
   return '<div class="hi-inspect"><h3 class="hs-sub hi-who"></h3><p class="hi-line"></p>'
@@ -25,23 +26,23 @@ renderInspect.patch = function patchInspect(body, ctx) {
   const social = ctx.account && ctx.account.social;
   const v = social && social.inspected;
   const ready = !!(v && v.gear);
-  text(body.querySelector('.hi-who'), v ? (v.name || 'A player') + (v.title ? ' ' + v.title : '') : 'Nobody yet');
-  text(body.querySelector('.hi-line'), ready ? 'Level ' + (v.level === null ? '?' : v.level) + (v.role && HUNT_ROLES[v.role] ? ', ' + HUNT_ROLES[v.role].label : '') : '');
+  text(body.querySelector('.hi-who'), v ? (v.name || t('panes.a_player')) + (v.title ? ' ' + v.title : '') : t('panes.nobody_yet'));
+  text(body.querySelector('.hi-line'), ready ? t('panes.level_3', { level: v.level === null ? '?' : v.level, label: v.role && HUNT_ROLES[v.role] ? ', ' + HUNT_ROLES[v.role].label : '' }) : '');
   rows(body.querySelector('.hi-gear'), ready ? v.gear : [], {
     key: (g) => g.slot + ':' + g.item,
     build: (g) => element(ctx.doc, '<li class="hi-item" data-hs-act="item" data-item="' + esc(g.item) + '" tabindex="0">' + itemIconHtml(ctx.glyphs, g.item)
       + '<small class="hi-slot">' + esc((EQUIP_SLOT_META[g.slot] && EQUIP_SLOT_META[g.slot].label) || g.slot) + '</small><b class="hi-name">' + esc(itemName(g.item)) + '</b></li>'),
     patch: () => {},
   });
-  text(body.querySelector('.hi-msg'), !v ? (keylessOn(ctx) ? 'Hold a player’s name' : 'Right-click a player') + ' and pick Inspect gear.'
-    : v.pending ? 'Looking…' : v.error ? refusalWords(v.error) : !v.gear.length ? 'Nothing worn' : '');
+  text(body.querySelector('.hi-msg'), !v ? t('panes.and_pick_inspect_gear', { x: keylessOn(ctx) ? t('panes.hold_a_players_name') : t('panes.right_click_a_player') })
+    : v.pending ? t('panes.looking') : v.error ? refusalWords(v.error) : !v.gear.length ? t('panes.nothing_worn') : '');
 };
 
 renderInspect.events = Object.freeze(['mouseover', 'mouseout']);
 
-renderInspect.act = function actInspect(ctx, body, action, ev, t) {
+renderInspect.act = function actInspect(ctx, body, action, ev, tt) {
   if (action !== 'item') return false;
-  if (ev.type === 'mouseover' || ev.type === 'click') showTip(ctx.doc, t, t.getAttribute('data-item'), {});
-  else if (ev.type === 'mouseout' && !t.contains(ev.relatedTarget)) hideTip(ctx.doc);
+  if (ev.type === 'mouseover' || ev.type === 'click') showTip(ctx.doc, tt, tt.getAttribute('data-item'), {});
+  else if (ev.type === 'mouseout' && !tt.contains(ev.relatedTarget)) hideTip(ctx.doc);
   return false;
 };

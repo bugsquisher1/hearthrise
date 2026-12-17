@@ -61,6 +61,7 @@ import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
+import { say } from '../data/lang.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -364,8 +365,8 @@ function startApp(win) {
     if (!r.ok) {
       openWhy = r.reason;
       const m = root.querySelector('.auth-message');
-      if (m) m.textContent = r.reason === 'limit' ? 'Heroes at once: ' + r.limit + '. Close one first.'
-        : r.reason === 'error' ? G.askWords('open') : 'Character failed to load, try again soon';
+      if (m) m.textContent = r.reason === 'limit' ? say('Heroes at once: {limit}. Close one first.', { limit: r.limit })
+        : r.reason === 'error' ? G.askWords('open') : say('Character failed to load, try again soon');
       return false;
     }
     if (a !== account) return false;

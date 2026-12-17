@@ -31,14 +31,14 @@ export function summaryOf(cs, alerts) {
   const hunting = doing.kind === 'hunting';
   return {
     slot: cs.slot,
-    name: nameOf(cs) || 'Character ' + (cs.slot + 1),
+    name: nameOf(cs) || t('shell.character', { slot: cs.slot + 1 }),
     loaded: !!cs.record,
     role: roleIdOf(cs),
     vitals: vitalsOf(glance),
     doing,
     bagValue: worth && !hunting ? worth.total : null,
     ready: ready.ready,
-    readyLine: !cs.record ? 'Not read yet' : hunting ? t('heroes.ready_hunting') : ready.ready ? 'Ready to hunt' : 'Short: ' + ready.short.join(', '),
+    readyLine: !cs.record ? t('shell.not_read_yet') : hunting ? t('heroes.ready_hunting') : ready.ready ? t('shell.ready_to_hunt') : 'Short: ' + ready.short.join(', '),
     party: partyMembershipOf(cs),
     alerts: alerts ? alerts.countFor(cs.slot) : 0,
   };

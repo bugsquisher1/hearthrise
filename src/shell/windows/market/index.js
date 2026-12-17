@@ -32,7 +32,7 @@ import { leaveAsks } from '../../armed-ask.js';
 export function renderMarket(ctx) {
   if (ctx && ctx.character) marketScratch(ctx.character).fresh = true;
   return '<div class="hw-mk">'
-    + '<p class="hw-mk-greet"><span>Aldous Pell, weighmaster</span><b class="hw-gold hw-mk-purse"></b></p>'
+    + '<p class="hw-mk-greet"><span>' + t('market.aldous_pell_weighmaster') + '</span><b class="hw-gold hw-mk-purse"></b></p>'
     + '<div class="hw-tabs" role="tablist">' + MARKET_TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '">' + esc(l) + '</button>').join('')
     + '<button type="button" class="hh-tool hw-mk-refresh" data-hs-act="refresh">' + t('controls.refresh') + '</button></div>'
     + '<p class="hs-note hw-mk-state" role="status"></p>'
@@ -43,7 +43,7 @@ export function renderMarket(ctx) {
 /* What stands between this account and a trade, in the server's own terms ('' = nothing). */
 export function blockWords(sc) {
   if (sc.closed) return t('shop.market_paused_line');
-  if (sc.locked && sc.rules && sc.rules.minLevel) return lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) + ' Until then, have a look around.';
+  if (sc.locked && sc.rules && sc.rules.minLevel) return t('market.until_then_have_a_look_around', { minLevel: lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) });
   return '';
 }
 

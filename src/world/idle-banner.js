@@ -56,7 +56,7 @@ export function unmappedBanner(G, sc, monsterName) {
       + '<button type="button" class="world-idle-go" data-world-go="training">' + esc(t('training.world_open')) + '</button>';
   }
   const hunt = G._huntId && HUNT_INDEX[G._huntId];
-  const where = hunt ? hunt.name : 'Your fight with the ' + monsterName(G.activeMonster);
-  return '<p class="world-idle-line"><b>' + esc(where) + '</b> isn’t in the World yet. The ' + esc(OPEN_HUNT.name) + ' is.</p>'
-    + '<button type="button" class="world-idle-go" data-world-go="hunt">' + esc('Hunt in the ' + OPEN_HUNT.name) + '</button>';
+  const where = hunt ? hunt.name : t('world.your_fight_with_the', { monster: monsterName(G.activeMonster) });
+  return '<p class="world-idle-line"><b>' + esc(where) + '</b> ' + t('world.isnt_in_the_world_yet_the_is', { name: esc(OPEN_HUNT.name) }) + '</p>'
+    + '<button type="button" class="world-idle-go" data-world-go="hunt">' + esc(t('world.hunt_in_the', { name: OPEN_HUNT.name })) + '</button>';
 }

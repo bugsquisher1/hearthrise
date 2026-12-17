@@ -291,7 +291,7 @@ export async function sendBar(cs, bar, repaint, onOk) {
   const set = settingsOf(cs);
   const s = draftOf(cs);
   if (!set || s.pending) return { ok: false, error: 'busy' };
-  s.pending = true; s.error = null; s.msg = 'Saving…';
+  s.pending = true; s.error = null; s.msg = t('shell.saving');
   repaint();
   const r = await answerWithin(() => cs.setHuntOptions(set.preset, { slots: bar }));
   s.pending = false;

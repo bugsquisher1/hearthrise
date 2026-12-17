@@ -146,7 +146,7 @@ export function swatchesHtml(g, at) {
   let h = '';
   for (let i = 0; i < DYE_COUNT; i++) {
     h += '<button type="button" class="hero-dye" role="radio" data-hero-region="' + g + '" data-hero-dye="' + i + '" style="--hero-dye: var(--dye-' + i + ')"'
-      + ' aria-label="' + REGION_LABEL[g] + ' color ' + (i + 1) + '" aria-checked="' + (at === i) + '" tabindex="' + (at === i ? 0 : -1) + '"></button>';
+      + ' aria-label="' + t('door.color', { regionlabel: REGION_LABEL[g], i: i + 1 }) + '" aria-checked="' + (at === i) + '" tabindex="' + (at === i ? 0 : -1) + '"></button>';
   }
   return h;
 }

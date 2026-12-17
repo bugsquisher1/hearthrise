@@ -25,6 +25,7 @@ import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
 import { sessionModeOf } from '../data/session-modes.js';
 import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
+import { t } from '../data/player-text.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -286,7 +287,7 @@ export function playedSince(cs, savedMs) {
 function memberOf(m) {
   if (!isObj(m) || int(m.seat) === null) return null;
   return {
-    unit: int(m.unit), seat: m.seat, name: str(m.name) || 'Hero', level: int(m.level), outfit: outfitIdOf(m.outfit),
+    unit: int(m.unit), seat: m.seat, name: str(m.name) || t('link.hero'), level: int(m.level), outfit: outfitIdOf(m.outfit),
     role: roleForWeapon(str(m.weapon), str(m.role_pick)),
     hp: cappedAt(num(m.hp), num(m.hp_max)), hpMax: num(m.hp_max), mana: num(m.mana), manaMax: num(m.mana_max), staminaMs: num(m.stamina_ms),
     dealt: num(m.dealt), healed: num(m.healed), dps: num(m.dps), hps: num(m.hps),
@@ -351,9 +352,9 @@ export function staminaOf(cs) {
 const total = (v) => {
   if (num(v) !== null) return v;
   if (!isObj(v)) return null;
-  let t = 0;
-  for (const n of Object.values(v)) if (num(n) !== null) t += n;
-  return t;
+  let tt = 0;
+  for (const n of Object.values(v)) if (num(n) !== null) tt += n;
+  return tt;
 };
 /* { item: count } as rows, largest first (ties by id). */
 const rowsOf = (o, fn) => Object.entries(counts(o)).filter(([k]) => str(k)).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 100).map(fn);

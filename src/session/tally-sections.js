@@ -13,6 +13,7 @@
 // Tally control stays off (fail safe).
 // ════════════════════════════════════════════════════════════════════════
 import { tallyTask } from '../data/tally-tasks.js';
+import { t } from '../data/player-text.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -73,7 +74,7 @@ export function heldOn(tally, hunt) {
 /** "Gray Wolves 112/200" — the board's label of the task, the server's count. */
 export function tallyLine(h) {
   const row = h ? tallyTask(h.task) : null;
-  const label = row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : 'Tally';
+  const label = row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : t('link.tally');
   return label + ' ' + h.kills + '/' + h.target;
 }
 
@@ -81,7 +82,7 @@ export function tallyLine(h) {
     kill in Meadowbrook Thicket counts" over 32 kills and 11/200): "Gray Wolves in Meadowbrook Thicket". `where`: the ground's name. Pure. */
 export function countsWords(task, where) {
   const row = tallyTask(task);
-  return row ? row.label + ' in ' + where : where;
+  return row ? t('link.in', { label: row.label, where }) : where;
 }
 
 /** Her pick in words: "an Apprentice Hat", "Iron Boots", "4 Slime Gel", "1 Bone" (`nameOf(id, n)`: an item's name beside a
@@ -109,12 +110,12 @@ export function resetWords(dayEndsAt, nowMs) {
  * @param {boolean} hunting the hero's hunt section says it is hunting
  * @param {number} [nowMs]  the server clock: a day's pay used up names the reset her header counts down to (critic 1 F8: "tomorrow" beside "resets in 2 h")
  */
-export function waitWords(t, h, hunting, nowMs) {
+export function waitWords(tt, h, hunting, nowMs) {
   if (!h || !h.done) return '';
-  if (t.paidToday >= t.perDay) {
-    const left = resetWords(t.dayEndsAt, nowMs);
-    return 'Done. Tamsin pays for ' + t.perDay + ' tasks a day, so this one\'s paid ' + (left ? 'after the reset in ' + left : 'tomorrow') + '.';
+  if (tt.paidToday >= tt.perDay) {
+    const left = resetWords(tt.dayEndsAt, nowMs);
+    return t('link.done_tamsin_pays_for_tasks_a_day_so', { perDay: tt.perDay, left: left ? t('link.after_the_reset_in', { left }) : 'tomorrow' });
   }
-  if (h.wait === 'bag_full') return 'Done. Make room in your bag for what Tamsin gives you.';
-  return hunting ? 'Done. Tamsin pays when you are back in town.' : 'Done. Visit Tamsin to be paid.';
+  if (h.wait === 'bag_full') return t('link.done_make_room_in_your_bag_for_what');
+  return hunting ? t('link.done_tamsin_pays_when_you_are_back_in') : t('link.done_visit_tamsin_to_be_paid');
 }

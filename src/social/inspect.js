@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { TITLE_WORDS } from '../data/titles.js';
+import { t } from '../data/player-text.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -19,7 +20,7 @@ function inspectView(b) {
   const weapon = typeof b.weapon === 'string' && ID.test(b.weapon) ? b.weapon : null;
   return {
     id: b.id,
-    name: typeof b.name === 'string' && b.name.trim() ? b.name.trim().slice(0, 24) : 'Adventurer',
+    name: typeof b.name === 'string' && b.name.trim() ? b.name.trim().slice(0, 24) : t('social.adventurer'),
     /* the title the hero wears: a catalogue's words (hr_title_of), and refused here if it ever isn't plain words */
     title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? b.title : null,
     slot: Number.isInteger(b.slot) ? b.slot : null,

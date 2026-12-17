@@ -108,7 +108,7 @@ function defGains(before, after, cost) {
     const label = t('shop.def_' + k);
     const d = cost ? b[k] - a[k] : a[k] - b[k];
     if (d < EPS) continue;
-    out.push({ label, text: (cost ? MINUS : '+') + Math.round(d) + (k === 'guard' ? ' Defense' : ' ' + label + ' armor') });
+    out.push({ label, text: (cost ? MINUS : '+') + Math.round(d) + (k === 'guard' ? ' ' + t('shell.defense') : ' ' + t('shell.armor_2', { label })) });
   }
   return out;
 }
@@ -117,7 +117,7 @@ function defGains(before, after, cost) {
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
 export function gainsOf(before, after, cost = false) {
   const style = t('shop.style_' + (STYLES.includes(after.style) ? after.style : 'melee'));
-  const label = { acc: style + ' accuracy', dmg: style + ' damage', def: 'Defense', steady: 'damage taken', crit: 'critical chance', hp: 'health', mana: 'mana' };
+  const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), crit: t('shell.critical_chance_2'), hp: 'health', mana: 'mana' };
   const out = [];
   for (const k of DIMS) {
     /* QA pass 2: armor's def is not the sheet's Defense. Each weight's value feeds its own line (Heavy Absorb, Medium Dodge, Light
@@ -211,9 +211,9 @@ export function upgradeWords(plan, names = 2, gains = 1) {
     return said(p).length ? name + (name.includes('(') ? ', ' : ' (') + said(p).map((g) => g.text).join(', ') + (n > 1 ? ' each' : '') + (name.includes('(') ? '' : ')') : name;
   });
   const more = groups.length - named.length;
-  if (more > 0) named.push(more + (more === 1 ? ' more piece' : ' more pieces'));
+  if (more > 0) named.push(t('shell.more_pieces', { count: more, more }));
   const left = plan.choices.map((c) => (EQUIP_SLOT_META[c.slot] || {}).label || c.slot);
   const ends = plan.picks.reduce((n, p) => n + num(p.ends), 0);
-  return 'Upgrade: ' + listWords(named) + (ends > EPS ? '. Set bonus lost: +' + (Math.round(ends * 1000) / 10) + '% critical chance' : '')
-    + (left.length ? '. ' + listWords(left) + ': pick on the doll' : '');
+  return 'Upgrade: ' + listWords(named) + (ends > EPS ? t('shell.set_bonus_lost_critical_chance', { math: Math.round(ends * 1000) / 10 }) : '')
+    + (left.length ? t('shell.pick_on_the_doll', { left: listWords(left) }) : '');
 }

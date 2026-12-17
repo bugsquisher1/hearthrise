@@ -33,7 +33,7 @@ import { equipOps, equipSlotFor } from './bag-model.js';
 /** The words beside a gear control the Training Yard turns off (one piece: the engine's own refusal line). */
 export const GEAR_HUNT_WORDS = Object.freeze({
   one: REFUSAL_VERB_WORDS.equip.hunt_open,
-  upgrades: 'Leave the hunt to equip',
+  upgrades: t('shell.leave_the_hunt_to_equip'),
 });
 
 /** True while the server holds this hero in an open session: its `hunt` section open and its state in combat, the two

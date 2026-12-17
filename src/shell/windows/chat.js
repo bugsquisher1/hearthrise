@@ -43,9 +43,10 @@ import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc, keyBelongsToField } from '../../utils/dom.js';
 import { playerTargetOf } from '../context-menu.js';
 import { linkHtml } from '../goto.js';
+import { t } from '../../render/player-text.js';
 
 const STATE = new WeakMap();
-const ROW = Object.freeze(Object.fromEntries(CHAT_TABS.map((t) => [t.id, t])));
+const ROW = Object.freeze(Object.fromEntries(CHAT_TABS.map((tt) => [tt.id, tt])));
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { tab: null, sending: false, msg: '', rev: -1 }; STATE.set(body, s); } return s; };
 const socialOf = (ctx) => (ctx.account && ctx.account.social) || null;
 
@@ -53,8 +54,8 @@ const socialOf = (ctx) => (ctx.account && ctx.account.social) || null;
 function tabsOf(social) {
   if (!social) return [{ id: 'combat', label: ROW.combat.label, unread: 0 }];
   /** @type {Array<{id: string, label: string, unread: number, whisper?: boolean}>} */
-  const out = CHAT_TABS.filter((t) => social.chat.shows(t.id))
-    .map((t) => ({ id: t.id, label: t.label, unread: t.unread === false ? 0 : social.chat.unread(t.id) }));
+  const out = CHAT_TABS.filter((tt) => social.chat.shows(tt.id))
+    .map((tt) => ({ id: tt.id, label: tt.label, unread: tt.unread === false ? 0 : social.chat.unread(tt.id) }));
   for (const c of social.whispers.conversations()) out.push({ id: c.tab, label: c.name, unread: c.unread, whisper: true });
   return out;
 }
@@ -62,21 +63,21 @@ function tabsOf(social) {
 /** The skeleton (built once). */
 export function renderChat() {
   return '<div class="hc-chat ph-mask">'
-    + '<div class="hc-tabs" role="tablist" aria-label="Channels"></div>'
+    + '<div class="hc-tabs" role="tablist" aria-label="' + t('social.channels') + '"></div>'
     + '<div class="hc-pane is-talk"><div class="hc-logs"></div>'
-    + '<button type="button" class="hc-pill" data-hs-act="to-bottom" hidden>New messages</button>'
+    + '<button type="button" class="hc-pill" data-hs-act="to-bottom" hidden>' + t('social.new_messages') + '</button>'
     + '<p class="hh-empty hc-none is-talk"></p></div>'
     + '<div class="hc-pane is-combat">' + combatHtml() + '</div>'
-    + '<div class="hc-input"><input type="text" class="hc-field" data-hs-act="draft" maxlength="240" autocomplete="off" enterkeyhint="send" aria-label="Message">'
-    + crierButtonHtml() + '<button type="button" class="hh-tool hc-send" data-hs-act="send">Send</button></div>'
+    + '<div class="hc-input"><input type="text" class="hc-field" data-hs-act="draft" maxlength="240" autocomplete="off" enterkeyhint="send" aria-label="' + t('social.message') + '">'
+    + crierButtonHtml() + '<button type="button" class="hh-tool hc-send" data-hs-act="send">' + t('social.send') + '</button></div>'
     + crierBarHtml()
     + '<p class="hc-msg" role="status" aria-live="polite"></p></div>';
 }
 
-function tabEl(doc, t) {
-  return element(doc, '<span class="hc-tab' + (t.whisper ? ' is-whisper' : '') + '" role="presentation">'
-    + '<button type="button" role="tab" class="ha-tab" data-hs-act="tab" data-tab="' + esc(t.id) + '"><span class="hc-tab-label"></span><i class="hc-dot" aria-hidden="true"></i></button>'
-    + (t.whisper ? '<button type="button" class="hc-x" data-hs-act="close-tab" data-tab="' + esc(t.id) + '" aria-label="Close this conversation">×</button>' : '')
+function tabEl(doc, tt) {
+  return element(doc, '<span class="hc-tab' + (tt.whisper ? ' is-whisper' : '') + '" role="presentation">'
+    + '<button type="button" role="tab" class="ha-tab" data-hs-act="tab" data-tab="' + esc(tt.id) + '"><span class="hc-tab-label"></span><i class="hc-dot" aria-hidden="true"></i></button>'
+    + (tt.whisper ? '<button type="button" class="hc-x" data-hs-act="close-tab" data-tab="' + esc(tt.id) + '" aria-label="' + t('social.close_this_conversation') + '">×</button>' : '')
     + '</span>');
 }
 
@@ -145,7 +146,7 @@ function logOf(body, tab) {
     names for the viewed hero (`social.chat.party`; a hero joined or switched to), else the tab on screen, the last one picked, then Global. Pure but
     for the party it marks seen on `social`. */
 export function openTabOf(tabs, social, current) {
-  const has = (id) => tabs.some((t) => t.id === id), party = social.chat.party || null;
+  const has = (id) => tabs.some((tt) => tt.id === id), party = social.chat.party || null;
   if (party !== (social.chatParty || null)) { social.chatParty = party; if (party && has('party')) return 'party'; }
   if (has(current)) return current;
   return social.chatTab && has(social.chatTab) ? social.chatTab : has('party') ? 'party' : 'global';
@@ -155,19 +156,19 @@ renderChat.patch = function patchChat(body, ctx) {
   const st = stateOf(body);
   const social = socialOf(ctx);
   const tabs = tabsOf(social);
-  st.tab = social ? openTabOf(tabs, social, st.tab) : tabs.some((t) => t.id === st.tab) ? st.tab : 'combat';
+  st.tab = social ? openTabOf(tabs, social, st.tab) : tabs.some((tt) => tt.id === st.tab) ? st.tab : 'combat';
   if (social && social.wanted) { st.tab = social.wanted; social.wanted = null; }
   if (social) social.chatTab = st.tab;
   const tab = st.tab;
   rows(body.querySelector('.hc-tabs'), tabs, {
-    key: (t) => t.id,
-    build: (t) => tabEl(ctx.doc, t),
-    patch: (el, t) => {
+    key: (tt) => tt.id,
+    build: (tt) => tabEl(ctx.doc, tt),
+    patch: (el, tt) => {
       const b = el.firstElementChild;
-      text(b.querySelector('.hc-tab-label'), t.label);
-      attr(b, 'aria-selected', String(t.id === tab));
-      cls(b, 'is-unread', t.unread > 0 && t.id !== tab);
-      attr(b, 'aria-label', t.label + (t.unread > 0 && t.id !== tab ? ', ' + t.unread + ' unread' : ''));
+      text(b.querySelector('.hc-tab-label'), tt.label);
+      attr(b, 'aria-selected', String(tt.id === tab));
+      cls(b, 'is-unread', tt.unread > 0 && tt.id !== tab);
+      attr(b, 'aria-label', tt.label + (tt.unread > 0 && tt.id !== tab ? t('social.unread', { unread: tt.unread }) : ''));
     },
   });
   const combat = tab === 'combat';
@@ -194,7 +195,7 @@ function patchTalk(body, ctx, social, st) {
   if (atBottom || st.jump) { list.scrollTop = list.scrollHeight; st.jump = false; prop(pill, 'hidden', true); }
   else if (added) prop(pill, 'hidden', false);
   const none = body.querySelector('.hc-none.is-talk');
-  text(none, lines.length ? '' : social.chat.loading ? 'Loading chat…' : 'No messages yet');
+  text(none, lines.length ? '' : social.chat.loading ? t('social.loading_chat') : t('social.no_messages_yet'));
   cls(none, 'is-on', !lines.length);
   social.chat.view(whisper ? null : tab, true);
   social.whispers.view(whisper ? tab : null, true);
@@ -206,7 +207,7 @@ function patchInput(body, ctx, social, st) {
   const whisper = isWhisperTab(st.tab);
   const row = ROW[st.tab];
   const can = !!social && (whisper || !!(row && row.send));
-  const place = whisper ? WHISPER.placeholder(social.whispers.nameOf(st.tab) + '’s player') : row ? row.placeholder : '';
+  const place = whisper ? WHISPER.placeholder(t('social.s_player', { name: social.whispers.nameOf(st.tab) })) : row ? row.placeholder : '';
   attr(field, 'placeholder', place);
   attr(field, 'aria-label', place);
   prop(field, 'disabled', !can);
@@ -252,33 +253,33 @@ async function doSend(ctx, body, st) {
 
 renderChat.events = Object.freeze(['keydown', 'input', 'mouseover', 'mouseout']);
 
-renderChat.act = function actChat(ctx, body, action, ev, t) {
+renderChat.act = function actChat(ctx, body, action, ev, tt) {
   const st = stateOf(body);
   const social = socialOf(ctx);
   const type = ev.type;
-  if (actCombat(ctx, body.querySelector('.hc-pane.is-combat'), action, ev, t)) return true;
+  if (actCombat(ctx, body.querySelector('.hc-pane.is-combat'), action, ev, tt)) return true;
   if (action === 'draft') {
-    if (type === 'input' && social) { social.chat.setDraft(t.value); st.msg = ''; return false; }
-    if (type === 'keydown' && !keyBelongsToField(t, ev.key)) return false;   // the one key rule (src/utils/dom.js)
+    if (type === 'input' && social) { social.chat.setDraft(tt.value); st.msg = ''; return false; }
+    if (type === 'keydown' && !keyBelongsToField(tt, ev.key)) return false;   // the one key rule (src/utils/dom.js)
     if (type === 'keydown' && ev.key === 'Enter' && !ev.isComposing) { doSend(ctx, body, st); return true; }
-    if (type === 'keydown' && ev.key === 'Escape') { t.blur(); return true; }
+    if (type === 'keydown' && ev.key === 'Escape') { tt.blur(); return true; }
     return false;
   }
   if (action === 'link') {
-    const id = t.getAttribute('data-item');
-    if (type === 'mouseover' || type === 'click') showTip(ctx.doc, t, id, linkPieceOf(t));
+    const id = tt.getAttribute('data-item');
+    if (type === 'mouseover' || type === 'click') showTip(ctx.doc, tt, id, linkPieceOf(tt));
     else if (type === 'mouseout') hideTip(ctx.doc);
     return type === 'click';
   }
   if (type !== 'click') return false;
   if (actCrier(ctx, body, action, ev)) return true;
-  if (action === 'tab') { st.tab = t.getAttribute('data-tab'); st.msg = ''; st.jump = true; renderChat.patch(body, ctx); return true; }
-  if (action === 'close-tab' && social) { social.whispers.close(t.getAttribute('data-tab')); renderChat.patch(body, ctx); return true; }
+  if (action === 'tab') { st.tab = tt.getAttribute('data-tab'); st.msg = ''; st.jump = true; renderChat.patch(body, ctx); return true; }
+  if (action === 'close-tab' && social) { social.whispers.close(tt.getAttribute('data-tab')); renderChat.patch(body, ctx); return true; }
   if (action === 'send') { doSend(ctx, body, st); return true; }
   if (action === 'to-bottom') { st.jump = true; renderChat.patch(body, ctx); return true; }
   if (action === 'name' && ctx.menu) {
-    const r = t.getBoundingClientRect();
-    ctx.menu.open(playerTargetOf(t), { x: r.left, y: r.bottom + 2 });
+    const r = tt.getBoundingClientRect();
+    ctx.menu.open(playerTargetOf(tt), { x: r.left, y: r.bottom + 2 });
     return true;
   }
   return false;

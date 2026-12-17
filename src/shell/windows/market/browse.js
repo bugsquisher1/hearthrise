@@ -36,25 +36,25 @@ import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
 const SEARCH_MAX = 50;
-const LOST_WORDS = 'No answer, safe to press again';
+const LOST_WORDS = t('market.no_answer_safe_to_press_again');
 
 /** The Browse pane's skeleton. */
 export function browseHtml(ctx) {
   const g = ctx.glyphs;
   return '<section class="hw-pane hw-mk-browse" data-pane="browse">'
-    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>' + kindPickHtml('mk-cat', RARES)
+    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="' + t('market.search_items') + '" aria-label="' + t('market.search_items') + '" autocomplete="off"></span>' + kindPickHtml('mk-cat', RARES)
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="mk-sort">' + MARKET_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label>' + raresFindHtml() + '</div>'
     + kindRowHtml('mk-cat', RARES)
     + '<div class="hw-mk-invite"><h3 class="hw-hd-name hw-mk-invite-h"></h3><p class="hw-mk-invite-p"></p>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mk-to-sell">' + t('controls.list_item') + '</button>'
     + '</div>'
-    + '<div class="hw-mk-cols"><ul class="hw-mk-list" role="listbox" aria-label="Items"></ul>'
-    + '<section class="hw-mk-page" aria-label="The picked item"><div class="hw-hd-page">'
+    + '<div class="hw-mk-cols"><ul class="hw-mk-list" role="listbox" aria-label="' + t('market.items') + '"></ul>'
+    + '<section class="hw-mk-page" aria-label="' + t('market.the_picked_item') + '"><div class="hw-hd-page">'
     + '<div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3><p class="hw-hd-band hw-mk-kind"></p></div></div>'
     + '<p class="hw-mk-price"></p>'
-    + '<h4 class="hw-hd-h">For sale</h4><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
-    + '<h4 class="hw-hd-h hw-mk-line-h">The last 30 days</h4><div class="hw-mk-line" role="img"></div><p class="hs-note hw-mk-line-note"></p>'
-    + '<h4 class="hw-hd-h hw-mk-sales-h">Last sales</h4><ul class="hw-mk-sales"></ul>'
+    + '<h4 class="hw-hd-h">' + t('market.for_sale') + '</h4><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
+    + '<h4 class="hw-hd-h hw-mk-line-h">' + t('market.the_last_30_days') + '</h4><div class="hw-mk-line" role="img"></div><p class="hs-note hw-mk-line-note"></p>'
+    + '<h4 class="hw-hd-h hw-mk-sales-h">' + t('market.last_sales') + '</h4><ul class="hw-mk-sales"></ul>'
     + '<p class="hw-mk-lore"></p>'
     /* Buy stands at the page's foot OUTSIDE its scroller, as the Hunts window's Enter does: never below the fold. */
     + '</div>' + buyHtml() + '</section></div>' + raresHtml() + '</section>';
@@ -65,9 +65,9 @@ const RARES = Object.freeze([[RARES_KIND, t('bag.piece_strip')]]);
 
 function buyHtml() {
   return '<div class="hw-mk-foot hw-mk-buy">'
-    + '<div class="hw-mk-chips" role="group" aria-label="How many">' + BUY_CHIPS.map(([v, l]) => '<button type="button" class="hh-seg" data-hs-act="mk-want" data-want="' + v + '" aria-pressed="false">' + esc(l) + '</button>').join('')
-    + '<input type="number" min="1" step="1" class="hh-num hw-mk-count" data-hs-act="mk-count" aria-label="How many"></div>'
-    + '<div class="hw-mk-do"><label class="hw-mk-goes"><span>Goes to:</span><select class="hh-select" data-hs-act="mk-deliver" aria-label="Goes to"><option value="storage">Storage</option><option value="bag"></option></select></label>'
+    + '<div class="hw-mk-chips" role="group" aria-label="' + t('market.how_many') + '">' + BUY_CHIPS.map(([v, l]) => '<button type="button" class="hh-seg" data-hs-act="mk-want" data-want="' + v + '" aria-pressed="false">' + esc(l) + '</button>').join('')
+    + '<input type="number" min="1" step="1" class="hh-num hw-mk-count" data-hs-act="mk-count" aria-label="' + t('market.how_many') + '"></div>'
+    + '<div class="hw-mk-do"><label class="hw-mk-goes"><span>' + t('market.goes_to') + '</span><select class="hh-select" data-hs-act="mk-deliver" aria-label="' + t('market.goes_to_2') + '"><option value="storage">' + t('market.storage') + '</option><option value="bag"></option></select></label>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mk-buy"></button>'
     + '<button type="button" class="hh-tool hw-mk-forget" data-hs-act="mk-forget" hidden>' + t('controls.cancel') + '</button></div>'
     + '<p class="hs-note hw-mk-after"></p><p class="hs-note hw-mk-warn"></p></div>';
@@ -99,7 +99,7 @@ function floorWarning(ctx, left) {
     const h = huntOf(c);
     const s = h && !h.ended ? settingsOf(c) : null;
     if (s && Number.isSafeInteger(s.goldFloor) && s.goldFloor > left) {
-      return (nameOf(c) || 'Hero') + ' stops buying food below ' + goldWords(s.goldFloor) + '. Left after: ' + whole(Math.max(0, left));
+      return t('market.stops_buying_food_below_left_after', { nameOf: nameOf(c) || t('market.hero'), goldFloor: goldWords(s.goldFloor), x: whole(Math.max(0, left)) });
     }
   }
   return '';
@@ -111,14 +111,14 @@ function patchAsks(root, ctx, sc, page, off) {
     key: (a) => String(a.each),
     build: () => element(ctx.doc, '<li class="hw-mk-ask"><b class="hw-mk-ask-p"></b><span class="hw-mk-ask-n"></span><span class="hw-mk-ask-own"></span></li>'),
     patch: (li, a) => {
-      text(li.querySelector('.hw-mk-ask-p'), whole(a.each) + ' each');
+      text(li.querySelector('.hw-mk-ask-p'), t('market.each', { each: whole(a.each) }));
       text(li.querySelector('.hw-mk-ask-n'), whole(a.qty));
       const mine = a.listings.filter((l) => l.mine);
       const own = li.querySelector('.hw-mk-ask-own');
       const key = mine.map((l) => l.id).join(',');
       if (own.getAttribute('data-keys') !== key) {
         attr(own, 'data-keys', key);
-        own.innerHTML = mine.map((l) => '<span class="hw-mk-yours">Yours: ' + whole(l.qty) + '</span> <button type="button" class="hh-tool" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '">Cancel</button>').join(' ');
+        own.innerHTML = mine.map((l) => '<span class="hw-mk-yours">' + t('market.yours', { qty: whole(l.qty) }) + '</span> <button type="button" class="hh-tool" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '">' + t('controls.cancel') + '</button>').join(' ');
       }
       for (const b of own.querySelectorAll('button')) prop(b, 'disabled', off);
     },
@@ -155,7 +155,7 @@ function patchBuy(root, v, page) {
   if (ctx.doc.activeElement !== box) prop(box, 'value', String(plan.qty || ''));
   prop(box, 'disabled', v.off || !!g);
   const sel = buy.querySelector('[data-hs-act="mk-deliver"]');
-  const heroBag = (nameOf(cs) || 'This hero') + '\'s bag';
+  const heroBag = t('market.s_bag', { nameOf: nameOf(cs) || t('market.this_hero') });
   const opt = sel.querySelector('option[value="bag"]');
   text(opt, heroBag);
   prop(sel, 'value', g ? g.deliver : view.deliver);
@@ -165,13 +165,13 @@ function patchBuy(root, v, page) {
   if (sc.buyAsk && (g || buyStep(sc, page.id, plan) !== 'go')) sc.buyAsk = null;
   const asking = !g && !!sc.buyAsk;
   const press = buy.querySelector('[data-hs-act="mk-buy"]');
-  text(press, g ? 'Try again' : asking ? t('shop.market_buy_confirm', { count: whole(plan.qty), price: goldWords(plan.total) }) : plan.qty ? 'Buy ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : t('controls.buy'));
+  text(press, g ? t('controls.try_again') : asking ? t('shop.market_buy_confirm', { count: whole(plan.qty), price: goldWords(plan.total) }) : plan.qty ? t('market.buy_for', { qty: whole(plan.qty), total: goldWords(plan.total) }) : t('controls.buy'));
   prop(press, 'disabled', v.off || !plan.qty || (short && !g));
-  attr(press, 'data-off-why', v.offWhy || (short ? 'Need ' + goldWords(-left) + ' more' : null));
+  attr(press, 'data-off-why', v.offWhy || (short ? t('market.need_more', { left: goldWords(-left) }) : null));
   prop(buy.querySelector('.hw-mk-forget'), 'hidden', !g && !asking);
   text(buy.querySelector('.hw-mk-after'), asking ? t(left === null ? 'shop.market_buy_ask' : 'shop.market_buy_ask_left', { count: whole(plan.qty), name: itemNameFor(page.id, plan.qty), price: goldWords(plan.total), left: left === null ? '' : goldWords(left) })
-    : left === null || !plan.qty ? '' : short ? 'Need ' + whole(plan.total) + ' gold, have ' + whole(purse)
-    : 'Left after: ' + goldWords(left) + (plan.qty < n ? '. Only ' + whole(plan.qty) + ' for sale' : ''));
+    : left === null || !plan.qty ? '' : short ? t('market.need_gold_have_2', { total: whole(plan.total), purse: whole(purse) })
+    : t('market.left_after', { left: goldWords(left), whole: plan.qty < n ? t('market.only_for_sale', { qty: whole(plan.qty) }) : '' }));
   text(buy.querySelector('.hw-mk-warn'), left === null || short || !plan.qty ? '' : floorWarning(ctx, left));
 }
 
@@ -181,24 +181,24 @@ function patchLine(root, ctx, page) {
   const on = days.length > 0;
   for (const s of ['.hw-mk-line-h', '.hw-mk-line', '.hw-mk-line-note']) prop(root.querySelector(s), 'hidden', !on);
   const line = root.querySelector('.hw-mk-line');
-  attr(line, 'aria-label', on ? 'The average price each day it sold' : null);
+  attr(line, 'aria-label', on ? t('market.the_average_price_each_day_it_sold') : null);
   rows(line, days, {
     key: (d) => String(d.day),
     build: () => element(ctx.doc, '<i class="hw-mk-bar"></i>'),
     patch: (el, d) => {
       style(el, 'height', Math.max(8, Math.round(Number(d.avg_each) / top * 100)) + '%');
-      attr(el, 'title', String(d.day) + ': ' + whole(Number(d.avg_each)) + ' each, ' + whole(Number(d.qty)) + ' sold');
+      attr(el, 'title', t('market.each_sold', { day: String(d.day), avgeach: whole(Number(d.avg_each)), qty: whole(Number(d.qty)) }));
     },
   });
   const sold = days.reduce((s, d) => s + (Number(d.qty) || 0), 0);
-  text(root.querySelector('.hw-mk-line-note'), on ? whole(sold) + ' sold on ' + whole(days.length) + (days.length === 1 ? ' day' : ' days') + ', from ' + whole(Math.min(...days.map((d) => Number(d.low) || 0))) + ' to ' + whole(top) + ' each.' : '');
+  text(root.querySelector('.hw-mk-line-note'), on ? t('market.sold_on_days_from_to_each', { count: days.length, sold: whole(sold), days: whole(days.length), math: whole(Math.min(...days.map((d) => Number(d.low) || 0))), top: whole(top) }) : '');
   const recent = page.recent.filter((r) => r && Number.isFinite(Number(r.each)));
   prop(root.querySelector('.hw-mk-sales-h'), 'hidden', !recent.length);
   const now = Date.now();
   rows(root.querySelector('.hw-mk-sales'), recent, {
     key: (r) => String(r.at) + ':' + r.qty,
     build: () => element(ctx.doc, '<li class="hw-mk-sale"></li>'),
-    patch: (li, r) => text(li, whole(Number(r.qty)) + ' at ' + whole(Number(r.each)) + ' each, ' + ageWords(Date.parse(r.at), now)),
+    patch: (li, r) => text(li, t('market.at_each', { qty: whole(Number(r.qty)), each: whole(Number(r.each)), at: ageWords(Date.parse(r.at), now) })),
   });
 }
 
@@ -218,12 +218,12 @@ function patchPage(root, v) {
   const s = page ? page.item : sc.known.get(id) || null;
   const sample = page ? priceSample(page) : null;
   const now = Date.now();
-  text(root.querySelector('.hw-mk-price'), !s ? 'Reading the market…' : !s.listable ? notListableWords(s.why)
-    : [s.typical !== null ? 'Usually ' + whole(s.typical) + ' each' : '', s.lastEach !== null ? 'Last sold for ' + whole(s.lastEach) + ', ' + ageWords(s.lastAt, now) : '', sample && sample.sales7d ? sample.line : ''].filter(Boolean).join('. '));
+  text(root.querySelector('.hw-mk-price'), !s ? t('market.reading_the_market') : !s.listable ? notListableWords(s.why)
+    : [s.typical !== null ? t('market.usually_each', { typical: whole(s.typical) }) : '', s.lastEach !== null ? t('market.last_sold_for_2', { lastEach: whole(s.lastEach), lastAt: ageWords(s.lastAt, now) }) : '', sample && sample.sales7d ? sample.line : ''].filter(Boolean).join('. '));
   patchAsks(root, ctx, sc, page, v.off);
   const none = root.querySelector('.hw-mk-asks-none');
   const empty = page && !page.asks.length;
-  text(none, !page ? '' : empty ? (s ? noneWords(s, now) : 'No sellers') : '');
+  text(none, !page ? '' : empty ? (s ? noneWords(s, now) : t('market.no_sellers_2')) : '');
   cls(none, 'is-on', !!empty);
   if (page) { patchBuy(root, v, page); patchLine(root, ctx, page); } else cls(root.querySelector('.hw-mk-buy'), 'is-on', false);
 }
@@ -297,7 +297,7 @@ async function runBuy(o, plan, deliver) {
     : holdGesture(sc, { kind: 'buy', item, deliver, lines: plan.lines.map((l) => Object.assign({ key: marketKey() }, l)), bought: 0, spent: 0 });
   sc.buyAsk = null;
   sc.pending = true;
-  sc.msg = 'Buying…';
+  sc.msg = t('market.buying');
   repaint();
   let stop = null, said = '';
   while (g.lines.length) {
@@ -312,10 +312,10 @@ async function runBuy(o, plan, deliver) {
   sc.pending = false;
   if (stop && answerLost(stop)) { sc.msg = LOST_WORDS; repaint(); return; }
   dropGesture(sc);
-  const done = g.bought ? 'Bought ' + whole(g.bought) + ' ' + itemNameFor(item, g.bought) + ' for ' + goldWords(g.spent) : '';
+  const done = g.bought ? t('market.bought_for_2', { bought: whole(g.bought), item: itemNameFor(item, g.bought), spent: goldWords(g.spent) }) : '';
   const raced = stop && ['gone', 'not_enough', 'expired'].includes(stop.error);
-  sc.msg = !stop ? done + (g.deliver === 'storage' ? ', sent to storage' : ', sent to bag')
-    : raced && g.bought ? done + ', the rest sold first'
+  sc.msg = !stop ? done + (g.deliver === 'storage' ? t('market.sent_to_storage') : t('market.sent_to_bag'))
+    : raced && g.bought ? t('market.the_rest_sold_first', { done })
     : (done ? done + '. ' : '') + said;
   if (!stop) sc.want = 1;
   repaint();
@@ -390,16 +390,16 @@ export async function cancelListing(o, listing) {
   /* a single piece goes back to the account's Rares, named as its listing named it (1271-market-pieces.sql: cancelled.to 'pieces') */
   const piece = ((sc.mine && sc.mine.pieces.find((x) => x.id === listing)) || (sc.rares.rows || []).find((x) => x.id === listing) || {}).piece || null;
   sc.pending = true;
-  sc.msg = 'Taking it back…';
+  sc.msg = t('market.taking_it_back');
   repaint();
   let r;
   try { r = await marketCancel(ctx.account, cs, listing, cancelKey(sc, listing)); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = 'No answer, safe to press Cancel again'; repaint(); return; }
+  if (answerLost(r)) { sc.msg = t('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
   sc.cancels.delete(listing);
   const c = r.ok && r.receipt ? r.receipt : null;
   sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? t('shop.piece_cancelled', { name: pieceTitle(piece) }) : t('shop.piece_cancelled_plain'))
-    : c && c.item_id ? 'Canceled, ' + whole(c.qty) + ' ' + itemNameFor(c.item_id, c.qty) + ' back in storage' : 'Canceled, back in storage';
+    : c && c.item_id ? t('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : t('market.canceled_back_in_storage_2');
   repaint();
   await rereadAll(ctx, cs, sc);
 }

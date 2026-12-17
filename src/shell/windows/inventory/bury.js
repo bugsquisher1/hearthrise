@@ -42,8 +42,8 @@ export function namedBlock(cs, id) {
   const f = namedFuelOf(id);
   if (!f) return '';
   const h = huntOf(cs);
-  if (h && !h.ended) return busyWords(cs, 'Great Hearth is in town');
-  if (!(heldOf(cs)[id] > 0)) return 'No ' + itemName(id) + ' in bag';
+  if (h && !h.ended) return busyWords(cs, t('satchel.great_hearth_is_in_town'));
+  if (!(heldOf(cs)[id] > 0)) return t('satchel.no_in_bag', { item: itemName(id) });
   /* (no Inner Flame Level is asked: the old skill's gate retired, 1155-retire-old-flame-regen.sql) */
   return '';
 }
@@ -55,7 +55,7 @@ export function namedBlock(cs, id) {
  */
 export function burnNamed(account, cs, id, send) {
   /* a refusal reads through intent-words.js refusalText (the verb's own words, the server's numbers) */
-  return send(() => burnNamedFuel(account, cs, id), 'Fueling the Great Hearth…',
+  return send(() => burnNamedFuel(account, cs, id), t('satchel.fueling_the_great_hearth'),
     (r) => (r.burstMpts > 0 ? t('bag.fuel_burned_flame') : t('bag.fuel_burned')));
 }
 

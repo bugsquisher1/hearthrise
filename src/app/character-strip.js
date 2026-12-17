@@ -131,7 +131,7 @@ function patchTab(li, x, viewed, glyphs, uid) {
   const badge = li.querySelector('.char-badge');
   text(badge, x.alerts ? String(x.alerts) : '');
   cls(badge, 'is-on', x.alerts > 0);
-  attr(b, 'aria-label', x.name + ', ' + x.doing.text + (x.alerts ? ', ' + x.alerts + (x.alerts === 1 ? ' alert' : ' alerts') : ''));
+  attr(b, 'aria-label', x.name + ', ' + x.doing.text + (x.alerts ? t('door.alerts', { count: x.alerts, alerts: x.alerts }) : ''));
 }
 
 /** The leader's crown on a tab of a party (`lead`: this seat leads), drawn once, its words said to a reader too. */

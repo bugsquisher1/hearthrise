@@ -27,6 +27,7 @@
 import { attr, cls } from '../render/paint.js';
 import { placeFrom } from './hud.js';
 import { escapeHtml as esc } from '../utils/dom.js';
+import { t } from '../render/player-text.js';
 
 /* As a window's head (shell.js): a press that wanders less than this is a click, never a move. */
 const DRAG_SLOP_PX = 5;
@@ -35,7 +36,7 @@ const CONTROLS = 'button, input, select, textarea, a, [role="tab"]';
 
 /** A widget's fold button, named for the widget it folds; paintMove keeps its sign and words. */
 export function foldButtonHtml(name) {
-  return '<button type="button" class="hs-wfold" data-hs-wfold="' + esc(name) + '" aria-expanded="true" aria-label="Minimize ' + esc(name) + '" title="Minimize"></button>';
+  return '<button type="button" class="hs-wfold" data-hs-wfold="' + esc(name) + '" aria-expanded="true" aria-label="' + t('shell.minimize', { name: esc(name) }) + '" title="' + t('shell.minimize_2') + '"></button>';
 }
 
 /** The widget box's fold and moved marks, and its fold button's state, from its layout `L`. Writes only changes. */
@@ -46,8 +47,8 @@ export function paintMove(el, L, moved) {
   if (!b) return;
   const name = b.getAttribute('data-hs-wfold');
   attr(b, 'aria-expanded', String(!L.folded));
-  attr(b, 'aria-label', (L.folded ? 'Show ' : 'Minimize ') + name);
-  attr(b, 'title', L.folded ? 'Show' : 'Minimize');
+  attr(b, 'aria-label', (L.folded ? t('controls.show') + ' ' : t('shell.minimize_2') + ' ') + name);
+  attr(b, 'title', L.folded ? t('controls.show') : t('shell.minimize_2'));
 }
 
 /**

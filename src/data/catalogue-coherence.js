@@ -241,8 +241,6 @@ export const UNREACHABLE = Object.freeze({
     'eggshell', 'gizzard_stone', 'tail_spur', 'fire_gland', 'stolen_fleece',
     /* UNMARKED CATACOMBS, staged (lane/d-catacombs, 2026-11-15): five imbuement items and the Vault Leech's Live Leech */
     'owing_tag', 'leech_jaw', 'lime_mortar', 'carters_hook', 'candle_snuffer', 'live_leech',
-    /* BELLSTONE CUT, staged until its art lands (the designer, 2026-12-13): five imbuement items and Sergeant Brill's named crossbow */
-    'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally', 'brills_crossbow',
     /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items and Hobb's Crosscut (the Warlord's
        Necklace stays `later`: no body drops a jewel, tests/jewelry-sources.mjs JS1, lane/v0312-grounds-design) */
     'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut',

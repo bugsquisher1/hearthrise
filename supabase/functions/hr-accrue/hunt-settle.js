@@ -66,7 +66,7 @@ import { seederFor } from './hunt-seed.js';
 import { trainingStopMs } from '../../../src/core/hunt/training.js';
 import { sessionModeOf } from '../../../src/data/session-modes.js';
 import { towerOf, towerMonsters, towerRoom } from '../../../src/core/hunt/tower.js';
-import { dbCodeOf, dbRetryCode, dbSkewCode, scrubText } from './edge-faults.js';
+import { dbCodeOf, dbRetryCode, dbSkewCode, dbDataCode, scrubText } from './edge-faults.js';
 
 /* A DEPLOY IN FLIGHT (2026-12-11-hunt-deploy-no-forfeit.sql). The read carries the server catalogue's
    world shape (hr_hunt_instance_read instance.world_shape = hr_hunt_world_shape { v, s }). When it is not
@@ -562,7 +562,8 @@ function faultOf(e, plan) {
     : skew ? 'db_skew:' + skew
       : 'error:' + scrubText(e && typeof e === 'object' && 'message' in e ? e.message : e).slice(0, 64);
   const v = { outcome: 'refused', reason, ...refusal(retry ? 503 : 500, retry ? 'db_busy' : 'hunt_fault'), error: e };
-  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(v, plan, state ? 'db:' + state : 'throw');
+  /* the code names the defect, not only its kind, so the hold can tell one defect hitting many hunts (1285 §2 THE HOLD) */
+  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(v, plan, (state ? 'db:' + state : 'throw') + ':' + reason.slice(6).trim());
 }
 const coversOf = (plan) => (plan.members || []).map((m) => String(m.user).toLowerCase() + ':' + Number(m.slot));
 /* An answer that is a fault to count: the instance and the committed point its read saw. */
@@ -612,6 +613,7 @@ async function settlePlan(o, mode, budget, plan) {
   const peers = o.live === true ? huntPeerKeys(plan.inst, plan.members) : null;
   let toMs = plan.toMs;
   let degraded = 0;
+  let ownMs = 0;   // the engine time THIS settle ran, apart from its body's other hunts
   /* The refusal a degrade step answers to: the one it would have escaped, were the budget not spent. */
   let pending = null;
   /* ASK FOR LESS: half the window, so fewer swings and a smaller delta (or another
@@ -624,6 +626,10 @@ async function settlePlan(o, mode, budget, plan) {
     degraded++;
     return null;
   };
+  /* A BUDGET THE BODY'S OTHER HUNTS SPENT IS NO VERDICT (Security S-121 change 2): the ladder was stopped, not exhausted, and the
+     shorter window might have committed. Answered unmarked (not counted), its party skipped this fire; the next fire tries again.
+     A settle that spent a whole budget by itself is counted: no later fire would give it more. */
+  const starved = () => budgetSpent(budget) && ownMs < budget.limitMs;
   for (;;) {
     /* NO DEGRADE STEP PAST THE BUDGET (lane/c-tick-span): this settle's first run was admitted by its caller (tick.js
        checks the body's shared budget; a player door's is fresh); a halved window is another engine run, so a spent
@@ -640,13 +646,16 @@ async function settlePlan(o, mode, budget, plan) {
          party ran its engine once a member, uncharged, beside its body's other hunts under the edge's 2 s). */
       const ms = p ? p.engineMs : engineMsOf(thrown);
       budget.spentMs += ms;
+      ownMs += ms;
       budget.runs += 1;
       budget.maxRunMs = Math.max(budget.maxRunMs, ms);
     }
     if (!p) {
       /* THE ENGINE THREW: ask for less, like a refusal, so the part of the window before the fault commits (a death the
          browser foresaw among it). Past the ladder or the budget the throw is the answer: settleOnce makes it a fault. */
-      if (shorter('engine_fault', null) || budgetSpent(budget)) throw thrown;
+      if (shorter('engine_fault', null)) throw thrown;
+      if (starved()) return { ...pending, faultCovers: coversOf(plan) };
+      if (budgetSpent(budget)) throw thrown;
       continue;
     }
     if (!p.out.accrued && p.out.refused) {
@@ -677,8 +686,11 @@ async function settlePlan(o, mode, budget, plan) {
         watch: mode === 'settle' && o.live === true ? { user, slot } : null });
     } catch (e) {
       /* THE COMMIT FAILED (its statement rolled back whole). A transient error or deploy skew stops here (faultOf: a clean
-         retry, never counted); a defect asks for less like a refusal, and past the ladder or the budget it is the answer. */
-      if (dbRetryCode(e) || dbSkewCode(e) || shorter('commit_fault', null) || budgetSpent(budget)) throw e;
+         retry, never counted). A value the database refused (class 22, 23: an overflow, a constraint) is the answer at once: a
+         payout past a bound is never paid in halves (Security S-121 finding 3). Any other defect asks for less like a refusal. */
+      if (dbRetryCode(e) || dbSkewCode(e) || dbDataCode(e) || shorter('commit_fault', null)) throw e;
+      if (starved()) return { ...pending, faultCovers: coversOf(plan) };
+      if (budgetSpent(budget)) throw e;
       continue;
     }
     if (res && res.ok === true) {

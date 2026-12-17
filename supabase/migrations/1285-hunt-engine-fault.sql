@@ -42,9 +42,11 @@
 --                       change of ground pending ends at once (`left`, from the last commit): the first safe point.
 --    THE HOLD (2026-12-11-hunt-deploy-no-forfeit.sql's rule, a refusal the SERVER caused is held): when at least c_wide_n (3)
 --    instances, this one included, are failing at once (reported in the last 5 min, no commit since) and they are at least
---    10 % of the open hunts, the report is recorded (hr_rejections, intent hunt_settle, engine_fault_held) and NOT counted:
+--    10 % of the open hunts, OR at least 3 of them share a ground or a failure code (one defect on one ground, monster or item,
+--    whatever its share of a busy game: Security S-121 change 1), the report is recorded (hr_rejections, intent hunt_settle, engine_fault_held) and NOT counted:
 --    a bad deploy makes many hunts fail together and must not end everybody's hunt. The hunts keep their owed time, frozen as
---    before this file, until the fix lands. A database error of class 42 (a function or column the edge expects and the chain
+--    before this file, until the fix lands; but nobody is locked in: once a held instance has failed for 15 min (and 20 reports)
+--    a pending Leave, GM stop or change of ground lands from the last commit, as after a blown fuse. A database error of class 42 (a function or column the edge expects and the chain
 --    lacks: deploy skew) and the transient classes (timeouts, lock waits, serialization, connections) never reach §2 at all
 --    (hunt-settle.js faultOf). The edge's catalogue answers (no_ground, no_role) come before any engine run and are not
 --    reported either: no_role is reachable through a hero's own gear, and a ground the edge lacks is a deploy gap.
@@ -119,6 +121,7 @@ create table if not exists public.hunt_instance_faults (
   stage        smallint not null default 0 check (stage in (0, 1)),
   first_at     timestamptz,
   counted_at   timestamptz,
+  failing_at   timestamptz not null default now(),
   seen_at      timestamptz not null default now(),
   anchor_to    timestamptz,
   anchor_swing bigint not null default 0,
@@ -157,6 +160,7 @@ declare
   v_s      record;
   v_open   int;
   v_wide   int;
+  v_alike  int;
   v_left   int := 0;
   v_detail jsonb;
   v_action text;
@@ -184,9 +188,9 @@ begin
   -- (3) THE STREAK, anchored on the committed point: a commit since the last report starts it over.
   select * into v_f from public.hunt_instance_faults where instance_id = p_instance for update;
   if not found or v_f.anchor_to is distinct from v_i.settled_to or v_f.anchor_swing <> v_i.world_swing then
-    insert into public.hunt_instance_faults as f (instance_id, n, stage, first_at, counted_at, seen_at, anchor_to, anchor_swing, code, held)
-      values (p_instance, 0, 0, null, null, now(), v_i.settled_to, v_i.world_swing, p_code, 0)
-      on conflict (instance_id) do update set n = 0, stage = 0, first_at = null, counted_at = null, seen_at = now(),
+    insert into public.hunt_instance_faults as f (instance_id, n, stage, first_at, counted_at, failing_at, seen_at, anchor_to, anchor_swing, code, held)
+      values (p_instance, 0, 0, null, null, now(), now(), v_i.settled_to, v_i.world_swing, p_code, 0)
+      on conflict (instance_id) do update set n = 0, stage = 0, first_at = null, counted_at = null, failing_at = now(), seen_at = now(),
         anchor_to = excluded.anchor_to, anchor_swing = excluded.anchor_swing, code = excluded.code, held = 0
       returning * into v_f;
   end if;
@@ -205,17 +209,26 @@ begin
 
   -- (5) THE HOLD: many instances failing together is the server's own fault (a deploy), never a hunt's.
   select count(distinct h.instance_id)::int into v_open from public.hunt_sessions h where h.ended_at is null;
-  select count(*)::int into v_wide
+  -- One defect hitting several hunts (the same ground, or the same failure code) is the server's too, however many others hunt well.
+  select count(*)::int, (count(*) filter (where i.hunt_id = v_i.hunt_id or f.code = p_code))::int into v_wide, v_alike
     from public.hunt_instance_faults f join public.hunt_instances i on i.id = f.instance_id
    where f.instance_id <> p_instance and f.seen_at > now() - c_wide
      and f.anchor_to = i.settled_to and f.anchor_swing = i.world_swing
      and exists (select 1 from public.hunt_sessions h where h.instance_id = f.instance_id and h.ended_at is null);
-  if v_wide + 1 >= c_wide_n and (v_wide + 1)::numeric >= c_wide_share * v_open then
-    update public.hunt_instance_faults set held = held + 1 where instance_id = p_instance;
+  if v_alike + 1 >= c_wide_n or (v_wide + 1 >= c_wide_n and (v_wide + 1)::numeric >= c_wide_share * v_open) then
+    update public.hunt_instance_faults set held = held + 1 where instance_id = p_instance returning * into v_f;
+    -- Held is not locked in: past the fuse's own count and time, a pending Leave lands from the last commit. Nobody else is ended.
+    if v_f.stage = 0 and v_f.n + v_f.held >= c_need and v_f.failing_at <= now() - c_span then
+      for v_s in select h.id from public.hunt_sessions h
+                  where h.instance_id = p_instance and h.ended_at is null and (h.leave_at is not null or h.change_at is not null)
+                  order by h.user_id, h.slot loop
+        v_left := v_left + coalesce((public.hr_hunt_forfeit_seat(p_instance, v_s.id, 'engine_fault', v_detail, v_f.n)->>'sessions')::int, 0);
+      end loop;
+    end if;
     perform public.hr_record_rejection(v_first.user_id, v_first.slot, 'hunt_settle', 'engine_fault_held',
-      v_detail || jsonb_build_object('n', v_f.n, 'failing', v_wide + 1, 'open', v_open, 'counted', false), 1);
+      v_detail || jsonb_build_object('n', v_f.n, 'failing', v_wide + 1, 'alike', v_alike + 1, 'open', v_open, 'counted', false), 1);
     return jsonb_build_object('ok', true, 'counted', false, 'held', true, 'n', v_f.n, 'stage', v_f.stage, 'left', v_left,
-                              'failing', v_wide + 1, 'open', v_open);
+                              'failing', v_wide + 1, 'alike', v_alike + 1, 'open', v_open);
   end if;
 
   -- (6) ONE COUNT A GAP, whichever door asks: a client that polls faster counts no faster.
@@ -1339,6 +1352,18 @@ begin
        or (select n from public.hunt_instance_faults where instance_id = v_i) <> 19
        or (select ended_at from public.hunt_sessions where id = v_sa) is not null then
       raise exception '1285 §4(c): a report with 3 of 3 instances failing answered %', v; end if;
+
+    -- (c2) held is not locked in: C has failed 16 min under the hold and its Leave pends: it lands; D, with none, hunts on
+    update public.hunt_sessions set leave_at = now() + interval '30 seconds' where user_id = c_c and ended_at is null;
+    update public.hunt_instance_faults set held = 20 where instance_id = v_ic;
+    v := public.hr_hunt_engine_fault(v_ic, v_ms - 2000, 0, 'throw', 'tick');
+    if (v->>'held')::boolean is not true or (v->>'left')::int <> 0 then raise exception '1285 §4(c2): a Leave held under 15 min answered %', v; end if;
+    update public.hunt_instance_faults set failing_at = now() - interval '16 minutes' where instance_id in (v_ic, v_id);
+    v := public.hr_hunt_engine_fault(v_ic, v_ms - 2000, 0, 'throw', 'tick');
+    if (v->>'held')::boolean is not true or (v->>'left')::int <> 1
+       or (select row(end_reason, forfeit) from public.hunt_sessions where user_id = c_c and instance_id = v_ic) is distinct from row('left'::text, true)
+       or (select ended_at from public.hunt_sessions where user_id = c_d and instance_id = v_id) is not null then
+      raise exception '1285 §4(c2): a Leave held past 15 min answered %', v; end if;
 
     -- (d) the hold lifts (the others last failed 10 min ago): the second blow ends the hunt from its last commit
     update public.hunt_instance_faults set seen_at = now() - interval '10 minutes' where instance_id in (v_ic, v_id);

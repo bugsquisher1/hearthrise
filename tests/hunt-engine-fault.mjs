@@ -35,6 +35,10 @@
 //             starts a new streak at 1 (any commit resets it)
 //   WIDE    ★ a widespread failure (3 of 3 open hunts failing): a report past the fuse is HELD (recorded, not counted, nothing
 //             restarted or ended); the control, the others not failing, restarts
+//   ALIKE   ★ one defect on one ground in a busy game (3 failing of 43 open, under the 10 %): HELD, nothing restarted; a Leave that
+//             pended through 15 min of it lands; the control, three unrelated failures (other grounds, other codes), restarts
+//   STARVED ★ a throw whose ladder the body's OTHER hunts' engine time stopped is not counted; one that spent the budget alone is
+//   VALUE   ★ a commit the database refused for a value (22003) is tried once, never in halves, and counted
 //   RETRY   ★ a transient database error (57014, a statement timeout) is a clean retry: never counted, the party skipped this
 //             fire, the player door's error carries its code
 // ════════════════════════════════════════════════════════════════════════
@@ -108,7 +112,7 @@ const ARMS = {
       }
       if (!r.refusals || r.refusals['error:' + FAULT_MSG] !== 1 || Object.keys(r.refusals).length !== 1) problems.push(`hunts.refusals is ${JSON.stringify(r.refusals)}; want { "error:${FAULT_MSG}": 1 } (the skipped members and the neighbour are no refusal)`);
       const f = await faultRow(db, h.inst);
-      if (!f || f.n !== 1 || f.code !== 'throw') problems.push(`the party's fault row is ${JSON.stringify(f)}; want n 1, code throw (the tick door reported it)`);
+      if (!f || f.n !== 1 || f.code !== 'throw:planted_fault') problems.push(`the party's fault row is ${JSON.stringify(f)}; want n 1, code throw:planted_fault (the tick door reported it)`);
       if (await faultRow(db, nb.inst)) problems.push('the neighbour, which settled, has a fault row');
     } finally { cure(); }
     return problems;
@@ -289,6 +293,86 @@ const ARMS = {
     return problems;
   }),
 
+  ALIKE: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const first = await hunter(db, M, { ...STRONG });
+    const hs = [{ sid: first.sid, inst: first.inst }, await soloNeighbour(db, M, 1, 1500), await soloNeighbour(db, M, 2, 1500)];
+    if ((await tick(db, M, hs.map((x) => x.sid))).settled !== 3) return ['CONTROL: the healthy fire did not settle all three'];
+    /* 40 more open hunts that fail nothing: rows only (no account behind them), never settled here */
+    await db.query(`insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at)
+      select ('00000000-0000-4000-9000-0000fa18' || lpad(g::text, 4, '0'))::uuid, 'mill_cellar', 'solo', now(), now() from generate_series(1, 40) g`);
+    await db.query('set local session_replication_role = replica');
+    await db.query(`insert into public.hunt_sessions
+      select (jsonb_populate_record(s, jsonb_build_object('id', gen_random_uuid(), 'instance_id', i.id, 'user_id', i.id))).*
+        from public.hunt_sessions s, public.hunt_instances i where s.id = $1 and i.id::text like '00000000-0000-4000-9000-0000fa18%'`, [hs[0].sid]);
+    await db.query('set local session_replication_role = origin');
+    poison();
+    try {
+      await tick(db, M, hs.map((x) => x.sid));
+      for (const x of hs) {
+        await db.query(`update public.hunt_instance_faults set n = 19, first_at = now() - interval '16 minutes', counted_at = now() - interval '30 seconds',
+          seen_at = now() where instance_id = $1`, [x.inst]);
+      }
+      await db.query('savepoint alike');
+      await tick(db, M, [hs[0].sid]);
+      let f = await faultRow(db, hs[0].inst);
+      if (!f || f.n !== 19 || !(f.held >= 1) || (await instOf(db, hs[0].inst)).no_world) problems.push(`3 of 43 hunts failing on one ground left ${JSON.stringify(f)}; want held: n 19, nothing restarted`);
+      /* held past the fuse's count and time, with a Leave pending: it lands, the other two hunt on */
+      await db.query("update public.hunt_instance_faults set failing_at = now() - interval '16 minutes' where instance_id = any ($1::uuid[])", [hs.map((x) => x.inst)]);
+      await db.query("update public.hunt_sessions set leave_at = now() + interval '30 seconds' where id = $1", [hs[0].sid]);
+      await tick(db, M, hs.map((x) => x.sid));
+      const seats = await seatsOf(db, hs.map((x) => x.sid));
+      const lv = seats.find((s) => s.id === hs[0].sid);
+      if (!lv.ended || lv.end_reason !== 'left' || seats.filter((s) => s.ended).length !== 1) problems.push(`a Leave held for 16 min left ${JSON.stringify(seats)}; want only the leaver ended, left`);
+      await db.query('rollback to savepoint alike');
+      /* the control: the other two fail elsewhere for other reasons */
+      await db.query(`update public.hunt_instances set hunt_id = (select min(hunt_id) from public.hr_hunt_grounds where hunt_id <> 'mill_cellar') where id = any ($1::uuid[])`, [[hs[1].inst, hs[2].inst]]);
+      await db.query("update public.hunt_instance_faults set code = 'throw:other' where instance_id = any ($1::uuid[])", [[hs[1].inst, hs[2].inst]]);
+      await tick(db, M, [hs[0].sid]);
+      f = await faultRow(db, hs[0].inst);
+      if (!(await instOf(db, hs[0].inst)).no_world) problems.push(`CONTROL: three unrelated failures of 43 left ${JSON.stringify(f)}; want this one restarted at its fuse`);
+    } finally { cure(); }
+    return problems;
+  }),
+
+  STARVED: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const h = await hunter(db, M, { ...STRONG });
+    const nb = await soloNeighbour(db, M, 1);
+    await db.query('update public.hr_tick_config set enabled = true where id');
+    poison((inp) => inp.instance.id === h.inst);
+    const fire = async (sids, budgetMs) => {
+      const sels = await selOf(db, sids);
+      const hunts = sids.map((sid) => sels.find((s) => s.session_id === sid));
+      return (await M.TK.runTick({ exec: makeExec(db), grounds: groundsOf(M), body: tickBody(hunts), engineBudgetMs: budgetMs, engineClock: fakeClock(100) })).body.hunts || {};
+    };
+    try {
+      /* the neighbour runs first and spends 100 of 150 ms; the failing hunt's first run ends the budget */
+      const r = await fire([nb.sid, h.sid], 150);
+      if (r.settled !== 1 || r.refused !== 1) problems.push(`the starved body answered ${JSON.stringify(r)}; want the neighbour settled, the other refused`);
+      const f = await faultRow(db, h.inst);
+      if (f) problems.push(`a ladder the other hunts' engine time stopped left ${JSON.stringify(f)}; want nothing counted`);
+      const r2 = await fire([h.sid], 100);
+      const f2 = await faultRow(db, h.inst);
+      if (!f2 || f2.n !== 1) problems.push(`a settle that spent the whole budget alone (${JSON.stringify(r2)}) left ${JSON.stringify(f2)}; want n 1`);
+    } finally { cure(); }
+    return problems;
+  }),
+
+  VALUE: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const h = await hunter(db, M, { ...STRONG });
+    const base = makeExec(db);
+    let tries = 0;
+    const r = await tick(db, M, [h.sid], { exec: async (text, params) => {
+      if (String(text).includes('hr_hunt_apply_instance(')) { tries++; throw Object.assign(new Error('integer out of range'), { code: '22003' }); }
+      return base(text, params);
+    } });
+    const f = await faultRow(db, h.inst);
+    if (tries !== 1 || r.refused !== 1) problems.push(`a refused value was committed ${tries} times (${JSON.stringify(r)}); want one try, never halves`);
+    if (!f || f.n !== 1 || f.code !== 'db:22003:integer_out_of_range') problems.push(`a refused value left ${JSON.stringify(f)}; want n 1, code db:22003:integer_out_of_range`);
+    return problems;
+  }),
 };
 
 /* the shipped edge, src/core and src/data copied, the engine's one test seam planted, and the mutant's own text */
@@ -327,7 +411,12 @@ const MUTANTS = [
   { arm: 'CHARGE', name: 'the tick answer carries no refusals by reason (the alarm reads hunts.refusals)', file: TK, from: "      if (k === 'refused') {", to: '      if (false) {' },
   { arm: 'NEVER', name: 'THE BUG: a failed settle is never reported (the hunt freezes)', file: HS, from: '  if (!v || !v.fault) return v;\n', to: '  return v;\n' },
   { arm: 'HALVE', name: 'a throw is answered at once, never laddered (the part before the fault is lost)', file: HS,
-    from: "      if (shorter('engine_fault', null) || budgetSpent(budget)) throw thrown;", to: '      throw thrown;' },
+    from: "      if (shorter('engine_fault', null)) throw thrown;", to: '      throw thrown;' },
+  { arm: 'STARVED', name: 'a budget the body\'s other hunts spent counts against this one', file: HS,
+    from: '  const starved = () => budgetSpent(budget) && ownMs < budget.limitMs;', to: '  const starved = () => false;' },
+  { arm: 'STARVED', name: 'a settle that spent the whole budget alone is never counted (it freezes)', file: HS,
+    from: '  const starved = () => budgetSpent(budget) && ownMs < budget.limitMs;', to: '  const starved = () => budgetSpent(budget);' },
+  { arm: 'VALUE', name: 'a refused value is paid in halves', file: HS, from: ' || dbDataCode(e) ||', to: ' ||' },
   { arm: 'RETRY', name: 'a transient database error is counted against the hunt', file: HS,
     from: '  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(', to: '  return false ? { ...v, faultCovers: coversOf(plan) } : faultMark(' },
 ];
@@ -340,7 +429,10 @@ const DB_MUTANTS = [
   { arm: 'NEVER', name: 'the fuse ends the hunt without restarting the world first', find: '  elsif v_f.stage = 0 and v_i.world is not null then', replace: '  elsif false then' },
   { arm: 'NEVER', name: 'the fuse ignores its 15 minutes', find: '  if v_f.n < c_need or v_f.first_at > now() - c_span then', replace: '  if v_f.n < c_need then' },
   { arm: 'NEVER', name: 'a pending Leave waits past the blown fuse', find: '  if v_f.stage = 0 then\n    for v_s in', replace: '  if false then\n    for v_s in' },
-  { arm: 'WIDE', name: 'no hold: a widespread failure ends hunts', find: '  if v_wide + 1 >= c_wide_n and', replace: '  if false and' },
+  { arm: 'WIDE', name: 'no hold: a widespread failure ends hunts', find: '  if v_alike + 1 >= c_wide_n or (v_wide + 1 >= c_wide_n and', replace: '  if false and (true and' },
+  { arm: 'ALIKE', name: 'the hold reads only the share of open hunts (Security S-121 change 1)', find: '  if v_alike + 1 >= c_wide_n or (', replace: '  if (' },
+  { arm: 'ALIKE', name: 'any three failing hunts are held, alike or not', find: '(where i.hunt_id = v_i.hunt_id or f.code = p_code)', replace: '(where true)' },
+  { arm: 'ALIKE', name: 'a held hunt locks its leaver in', find: '    if v_f.stage = 0 and v_f.n + v_f.held >= c_need', replace: '    if false and v_f.n + v_f.held >= c_need' },
 ];
 
 async function main() {

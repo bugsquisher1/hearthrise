@@ -4,8 +4,8 @@
 // One row per atlas set built by tools/world-art/build.mjs. Each set is
 // assets/world/atlas-<set>.png + .json (paths: atlasPaths() in
 // src/data/world/art-budget.js, which also documents the manifest shape). The
-// renderer reads the manifest of every set listed here but the worn and place sets (FIRST_OPEN_SETS)
-// on the World pane's first open, and a set's image when a scene that draws from it shows
+// renderer reads the manifest of the town's sets (TOWN_SETS) on the World pane's first open and every
+// other set's but the worn and the place ones behind it (HUNT_SETS), and a set's image when a scene that draws from it shows
 // (src/world/scene-sets.js); a worn set's manifest and image come only when a hero in view
 // wears one of its looks (WORN_SETS below). A sprite id that no loaded set carries is drawn
 // as a stub box (src/world/stub-atlas.js), so a map can name art before it exists and a
@@ -66,9 +66,21 @@ export const PLACE_SETS = Object.freeze({
 });
 /** The place sets map `id` draws from (none for most maps). */
 export const placeSetsOf = (id) => Object.keys(PLACE_SETS).filter((s) => PLACE_SETS[s].includes(id));
+/* A home that borrows a piece of a hunting ground's set: the Keep's gatehouse is Krell's Hold's. The set comes with the home, not with the town
+   (TOWN_SETS) nor when the hunting grounds do: the home can open first. */
+const BORROWED_SETS = Object.freeze({ home_keep: Object.freeze(['hold']) });
+/** Every set whose manifest map `id` needs in the book before it compiles, past the town's and its own ground's. */
+export const entrySetsOf = (id) => [...placeSetsOf(id), ...(BORROWED_SETS[id] || [])];
 
-/** The base-grid sets whose manifests the World reads on its first open: every set but the worn and the place ones. */
+/** Every base-grid set but the worn and the place ones: the sets of the town's scenes and of the hunting grounds. */
 export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s) && !Object.hasOwn(PLACE_SETS, s)));
+
+/* THE TOWN'S SETS (lane/town-perf-1217): the ones the town and a home draw from besides a place set (src/world/scene-sets.js), whose manifests the World
+   reads before its first frame. The other thirty-odd, the hunting grounds' (HUNT_SETS), are read behind the town, or first when the hero
+   is already in a hunt (src/world/hunt-door.js): they were 165 KB in 34 requests ahead of the town's own art. A town or home row that
+   names a sprite of another set adds that set here: tests/world-core.mjs A4 says which. */
+export const TOWN_SETS = Object.freeze(['heroes', 'farheroes', 'common', 'cottage', 'mill', 'yard', 'sewer', 'townlife', 'townsfolk', 'hearth', 'havora', 'havora-floor']);
+export const HUNT_SETS = Object.freeze(FIRST_OPEN_SETS.filter((s) => !TOWN_SETS.includes(s)));
 
 const WORN_OF = Object.freeze(Object.fromEntries(Object.entries(WORN_SETS).flatMap(([set, ids]) => ids.map((id) => [id, set]))));
 /** The worn set sprite `id` is drawn from, or null: a sprite of a set every first open reads. */

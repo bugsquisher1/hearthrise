@@ -43,7 +43,7 @@ export function renderMarket(ctx) {
 /* What stands between this account and a trade, in the server's own terms ('' = nothing). */
 export function blockWords(sc) {
   if (sc.closed) return t('shop.market_paused_line');
-  if (sc.locked && sc.rules && sc.rules.minLevel) return lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) + ' Until then, have a look around.';
+  if (sc.locked && sc.rules && sc.rules.minLevel) return lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) + ' · Browse is open';
   return '';
 }
 

@@ -16,7 +16,6 @@ export const WIKI_TEXT = Object.freeze({
   tab_words: 'Words',
   see: 'More in {section}',
   none: 'No results for "{query}"',
-  loading: 'Loading the Book…',
 
   /* A skill's page. */
   trained_by: 'Trained by',

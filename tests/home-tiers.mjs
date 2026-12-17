@@ -17,7 +17,7 @@
 //   HT-2 each rung's home is bigger than the last (more tiles), and every home's buildings cover more ground than the cottage's
 //   HT-3 each home has a room layout (ROOM_LAYOUTS) with every room the cottage has
 //   HT-5 the bigger homes' art is fetched only when one is entered: the World adds a map's place sets (atlas-sets.js PLACE_SETS) to the book
-//        before that map compiles (src/world/world-boot.js setsOf); who draws from which set is tests/world-core.mjs A4
+//        before that map compiles (src/world/world-boot.js setsOf); who draws from which set is tests/world-core.mjs A5
 //   HT-6 a bigger home's house stands two rows clear of the map's top and bottom: a taller window repeats those rows (canvas-backend.js
 //        edgeFill), and a roof in them drew a second strip of roof over the grass
 //   HT-4 the painted grounds and the map rows are what their tools write (home-grounds.mjs / home-maps.mjs --check)

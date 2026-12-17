@@ -28,6 +28,8 @@
 //         the clicked element).
 //   TH-6  THE READER: t() fills placeholders, picks plural forms by {count} (1 → one, 0 and 2 → other),
 //         and in node throws on a missing row, a missing value or a plural row with no count.
+//   TH-7  THE LATE SURFACES: a surface with a door (src/data/text/late/) is not on the town's load; a module that names one of its
+//         rows imports the door, no door is in src/app/game-modules.js, and no late surface is in the town's table (a surface in neither is TH-2).
 // Exit: 0 green · 1 a rule red · 2 harness error.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Presentation floor - player text lives in one table"):
@@ -46,6 +48,8 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 const BASELINE = join(ROOT, 'tests', 'text-home.baseline.json');
 const TEXT_DIR = 'src/data/text/';
 const REGISTRY = TEXT_DIR + 'text-table.js';
+/* TH-7: the town's few rows of the late surfaces, the late surfaces' doors, and the list of the town's modules */
+const TOWN = TEXT_DIR + 'town.js', LATE_DIR = TEXT_DIR + 'late/', GAME_LIST = 'src/app/game-modules.js';
 /** The directories whose text moves into the table (the windows, the hunt screen, the start screens, chat). */
 export const DIRS = ['src/shell/', 'src/hunt-view/', 'src/app/', 'src/social/'];
 
@@ -110,6 +114,7 @@ export const placeholdersOf = (row) => new Set(formsOf(row).flatMap((s) => (type
 
 /** The real table (src/data/text/text-table.js under `root`). */
 export async function loadTable(root = ROOT) {
+  if (root === ROOT) return (await import('./_text-table.mjs')).TEXT;   // the late surfaces with it
   return (await import(pathToFileURL(join(root, REGISTRY)).href)).TEXT;
 }
 
@@ -119,13 +124,16 @@ export function tableRows(table, sources) {
   const out = [];
   for (const [surface, rows] of Object.entries(table)) {
     /* `farm: FARM_TEXT` in the registry, then `import { FARM_TEXT } from './farm.js'` */
-    const exportName = (new RegExp('\\b' + surface.replace(/-/g, '\\-') + '\\s*:\\s*(\\w+)').exec(reg) || [])[1];
+    const late = sources.has(LATE_DIR + surface + '.js');
+    const exportName = late ? null : (new RegExp('\\b' + surface.replace(/-/g, '\\-') + '\\s*:\\s*(\\w+)').exec(reg) || [])[1];
     const fileName = exportName ? (new RegExp('import\\s*\\{\\s*' + exportName + '\\s*\\}\\s*from\\s*\'\\./([\\w-]+\\.js)').exec(reg) || [])[1] : null;
-    const file = fileName ? TEXT_DIR + fileName : REGISTRY;
-    const src = sources.get(file) || '';
+    const file = late ? TEXT_DIR + surface + '.js' : fileName ? TEXT_DIR + fileName : REGISTRY;
+    const src = sources.get(file) || '', town = sources.get(TOWN) || '';
     for (const [key, row] of Object.entries(rows)) {
-      const at = src.search(new RegExp('^\\s*' + key + '\\s*:', 'm'));
-      out.push({ id: surface + '.' + key, row, file, line: at < 0 ? 0 : src.slice(0, at).split('\n').length + 1 });
+      const find = (s) => s.search(new RegExp('^\\s*' + key + '\\s*:', 'm'));
+      let at = find(src), from = file, text = src;
+      if (at < 0) { const open = town.search(new RegExp('^  ' + surface + ': ', 'm')), k = open < 0 ? -1 : find(town.slice(open)); if (k >= 0) { at = open + k; from = TOWN; text = town; } }   // a late surface's row the town reads (TH-7)
+      out.push({ id: surface + '.' + key, row, file: from, line: at < 0 ? 0 : text.slice(0, at).split('\n').length + 1 });
     }
   }
   return out;
@@ -235,7 +243,7 @@ export function rowFindings(table, sources) {
   const reg = sources.get(REGISTRY) || '';
   for (const rel of sources.keys()) {
     if (!rel.startsWith(TEXT_DIR) || rel === REGISTRY || rel.slice(TEXT_DIR.length).includes('/')) continue;
-    if (!reg.includes('\'./' + rel.slice(TEXT_DIR.length) + '?v=') && !reg.includes('\'./' + rel.slice(TEXT_DIR.length) + '\'')) out.push(`TH-2 ${rel} is not named in ${REGISTRY}: its rows can never be read`);
+    if (!reg.includes('\'./' + rel.slice(TEXT_DIR.length) + '?v=') && !reg.includes('\'./' + rel.slice(TEXT_DIR.length) + '\'') && !sources.has(LATE_DIR + rel.slice(TEXT_DIR.length))) out.push(`TH-2 ${rel} is named by neither ${REGISTRY} nor a door in ${LATE_DIR}: its rows can never be read`);
   }
   for (const [surface, rows] of Object.entries(table)) {
     if (!/^[a-z][a-z0-9-]*$/.test(surface)) out.push(`TH-2 surface "${surface}" is not a lower-case name`);
@@ -311,6 +319,35 @@ export function shadowFindings(sources) {
   return out;
 }
 
+/**
+ * TH-7 THE LATE SURFACES (lane/town-perf-1217): a surface with a door in src/data/text/late/ is not in the town's table, so a module that
+ * names one of its rows says so itself, by importing the door (its words are then there before it draws, however it was reached), and no
+ * door is on the town's own load. A row the town reads sits in src/data/text/town.js. Without the import the page shows a blank where
+ * the row goes, and only in a browser: every node test that reads the whole table (text-table.js) has the row.
+ */
+export function lateFindings(sources, sites, rows) {
+  const out = [], doors = new Map();
+  for (const [rel, src] of sources) if (rel.startsWith(LATE_DIR)) {
+    const s = rel.slice(LATE_DIR.length, -3);
+    doors.set(s, rel);
+    if (!new RegExp("from '\\.\\./" + s + "\\.js(?:\\?v=[^']*)?'").test(src) || !src.includes("addText('" + s + "', ")) out.push(`TH-7 ${rel} does not add ${TEXT_DIR}${s}.js to the reader`);
+  }
+  if (!doors.size) return ['TH-7 found no late surface under ' + LATE_DIR + ': its reader is not reading'];
+  const town = new Set(Array.from((sources.get(REGISTRY) || '').matchAll(/^import \{ \w+ \} from '\.\/([\w-]+)\.js/gm), (m) => m[1]));
+  for (const s of doors.keys()) if (town.has(s)) out.push(`TH-7 ${TEXT_DIR}${s}.js is late and in ${REGISTRY} too: the town loads it again`);
+  const late = rows.filter((r) => doors.has(r.id.split('.')[0]) && r.file !== TOWN), ids = new Set(late.map((r) => r.id));
+  const told = new Set();
+  for (const c of [...sites.calls, ...sites.quoted]) {
+    const s = (c.id || c.prefix || '').split('.')[0];
+    if (!doors.has(s) || !(c.id ? ids.has(c.id) : late.some((r) => r.id.startsWith(c.prefix)))) continue;
+    if (told.has(c.file + s) || new RegExp("^import '[^']*data/text/late/" + s + "\\.js(?:\\?v=[^']*)?'", 'm').test(sources.get(c.file) || '')) continue;
+    told.add(c.file + s);
+    out.push(`TH-7 ${c.file}:${c.line} reads '${c.id || c.prefix + '…'}', a late row, without importing ${doors.get(s)}: the page shows a blank there`);
+  }
+  for (const m of (sources.get(GAME_LIST) || '').matchAll(/'(src\/data\/text\/late\/[\w-]+\.js)'/g)) out.push(`TH-7 ${m[1]} is on the town's load (${GAME_LIST}): move the row the town reads to ${TOWN}`);
+  return out;
+}
+
 /** TH-6: the reader `t`/`has` over `table`, on rows picked from the table itself. */
 export function readerFindings(t, has, table) {
   const out = [];
@@ -345,7 +382,7 @@ export async function findings({ sources, table, baseline, allow = ALLOW, reader
   const sites = callSites(sources);
   const found = countTexts(sources, allow);
   const out = [...ratchetFindings(found, baseline), ...rowFindings(table, sources), ...callFindings(table, sites, rows),
-    ...deadRows(rows, sites), ...shadowFindings(sources), ...readerFindings(reader.t, reader.hasText, readerTable)];
+    ...deadRows(rows, sites), ...shadowFindings(sources), ...lateFindings(sources, sites, rows), ...readerFindings(reader.t, reader.hasText, readerTable)];
   return { out, found, rows };
 }
 
@@ -387,6 +424,7 @@ async function mutate() {
   const all = Object.entries(table).flatMap(([s, rows]) => Object.entries(rows).map(([k, row]) => ({ id: s + '.' + k, row })));
   const filled = all.find((r) => typeof r.row === 'string' && placeholdersOf(r.row).size > 0);
   const surface = Object.keys(table)[0];
+  const lateRow = tableRows(table, sources).find((r) => sources.has(LATE_DIR + r.id.split('.')[0] + '.js') && r.file !== TOWN && typeof r.row === 'string' && !placeholdersOf(r.row).size);
   /* A ratcheted file and how many new sentences put it one over its ceiling: a file at its ceiling takes one; a file a lane
      brought under its ceiling without --write takes the gap + 1 (v0.2.144: boot.js sat under its 19 and one plant hid there). */
   const have = countTexts(sources).counts;
@@ -415,6 +453,9 @@ async function mutate() {
     ['TH-3', 'an id built from a bare surface (it would read every row as used)', { sources: plant('src/shell/__th_call.js', imp + 'export const x = (c) => t(\'' + surface + '.\' + c);\n') }],
     ['TH-4', 'a row nothing reads', { table: withRow('A row nobody reads.') }],
     ['TH-5', 'a handler whose target is named t', { sources: plant('src/shell/__th_shadow.js', imp + 'export function act(ctx, ev, t) { return t.getAttribute(\'data-x\'); }\n') }],
+    ['TH-7', 'a window that reads a late row without importing its door', { sources: plant('src/shell/__th_late.js', imp + 'export const x = () => t(\'' + lateRow.id + '\');\n') }],
+    ['TH-7', 'a late surface back in the town\'s table', { sources: plant(REGISTRY, sources.get(REGISTRY).replace('import { TOWN_TEXT }', 'import { LATE_TEXT } from \'./' + lateRow.id.split('.')[0] + '.js\';\nimport { TOWN_TEXT }')) }],
+    ['TH-7', 'a door on the town\'s load', { sources: plant(GAME_LIST, sources.get(GAME_LIST) + "\n// '" + LATE_DIR + lateRow.id.split('.')[0] + ".js'\n") }],
     ['TH-6', 'a reader that never throws', { reader: { t: (id, v) => { try { return reader.t(id, v); } catch { return ''; } }, hasText: reader.hasText } }],
     ['TH-6', 'a reader that ignores plurals', { reader: { t: (id, v) => reader.t(id, v && typeof v.count === 'number' ? { ...v, count: 5 } : v), hasText: reader.hasText } }],
     ['TH-6', 'a hasText that reads inherited names', { reader: { t: reader.t, hasText: (id) => { const [s, k] = String(id).split('.'); return table[s] !== undefined && k in table[s]; } } }],

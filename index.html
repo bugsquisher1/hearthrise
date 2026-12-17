@@ -4,32 +4,40 @@
 <meta charset="utf-8">
 <!-- An http visit moves to https first (src/platform/https-upgrade.js). Then the
      b124 kill-switch: an old service worker or cache from the previous client is
-     purged and the page reloads once. -->
+     purged and the page reloads once.
+     THE FRONT PAGE (audit 2026-12-17 launch #14): only what is true today. The game is in open beta and anyone
+     can make an account (play.html), so it says that, shows one real screenshot and offers Play. No dates, no
+     price, no promise the build does not keep. -->
 <script src="src/platform/https-upgrade.js"></script>
 <script src="src/platform/sw-killswitch.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="application-name" content="Hearthrise">
-<meta name="description" content="Hearthrise is a new game in development. Discord gets the opening date first.">
+<meta name="description" content="Hearthrise is an online idle RPG in open beta. Anyone can make an account and play in the browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hearthrise">
-<meta property="og:title" content="Hearthrise is coming soon">
-<meta property="og:description" content="Hearthrise is a new game in development. Discord gets the opening date first.">
+<meta property="og:title" content="Hearthrise">
+<meta property="og:description" content="Hearthrise is an online idle RPG in open beta. Anyone can make an account and play in the browser.">
 <meta property="og:url" content="https://hearthrise.net/">
-<meta property="og:image" content="https://hearthrise.net/assets/brand/og-image.png">
+<meta property="og:image" content="https://hearthrise.net/assets/brand/screen-hunt.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>Hearthrise is coming soon</title>
-<link rel="icon" type="image/png" sizes="512x512" href="assets/brand/hearthrise-mark.png">
+<title>Hearthrise</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/brand/hearthrise-icon.png">
 <link rel="stylesheet" href="src/styles/tokens.css">
 <link rel="stylesheet" href="src/styles/notice.css">
 </head>
 <body class="notice-page">
-<main class="notice">
-  <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="Hearthrise" width="311" height="384">
-  <h1>Coming soon.</h1>
-  <p>A new game in development. Discord gets the opening date first.</p>
-  <a class="notice-discord" href="https://discord.gg/eJrUSUJM3M" rel="noopener">Join the Discord</a>
-  <a class="notice-signin" href="play.html">Have an invite? Sign in</a>
+<main class="notice front">
+  <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384">
+  <h1>Hearthrise</h1>
+  <p>An online idle RPG, in open beta. Anyone can make an account and play in the browser.</p>
+  <a class="notice-play" href="play.html">Play</a>
+  <img class="front-shot" src="assets/brand/screen-hunt.jpg" alt="A hero with a bow fighting rats in the Mill Cellar" width="800" height="600">
+  <nav class="front-links" aria-label="More">
+    <a href="https://discord.gg/eJrUSUJM3M" rel="noopener">Discord</a>
+    <a href="legal/PRIVACY_POLICY.md">Privacy Policy</a>
+    <a href="legal/TERMS_OF_SERVICE.md">Terms of Service</a>
+  </nav>
 </main>
 </body>
 </html>

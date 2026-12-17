@@ -19,6 +19,7 @@ import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/hearth.js';
 import { glossHtml } from '../../render/gloss.js';
 
 const SCRATCH = new WeakMap();

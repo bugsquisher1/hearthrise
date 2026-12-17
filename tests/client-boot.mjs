@@ -343,7 +343,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const nf = await page.request.get(base + '/404.html');
       const nfText = nf.status() === 200 ? await nf.text() : '';
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
-      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
+      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
       if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
       else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
@@ -1876,7 +1876,7 @@ const MUTANTS = [
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],
   ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
   ['Check again stays lit while it asks (B-7)', 'src/app/closed-notice.js', "    check.disabled = true;\n", ''],
-  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
   ['an admitted account stays on the notice (B-7)', 'src/app/closed-notice.js', "if (answer === 'in') { o.win.location.reload(); return; }", ''],
   ['the account id runs off a phone (B-7)', 'src/styles/app.css', "flex: 1 1 18em; min-height: 36px;", "flex: 0 0 40em; min-height: 36px;"],
   ['the away stamp is not written on hide (B-17)', 'src/app/boot.js', 'if (alerts && doc.hidden) alerts.leaving({ hidden: true });', ''],

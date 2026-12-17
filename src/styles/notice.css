@@ -34,6 +34,8 @@
   line-height: 1.5;
   color: var(--ink-2);
 }
+.notice-day[hidden] { display: none; }
+.notice p.notice-day { color: var(--gold); }
 /* The one primary on the page (ART_DIRECTION §9). */
 .notice-play {
   display: inline-block;

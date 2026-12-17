@@ -24,6 +24,9 @@ const RULES = [
     why: 'CLAUDE.md §2: production DB writes are the Coordinator\'s, never an agent\'s. Stage the migration and its §4 self-check; report it.' },
   { id: 'no-agent-deploy', test: (c, cwd) => inWorktree(cwd) && /supabase(@[\w.]+)?\s+functions\s+deploy|deploy-edge\.local\.mjs[^\n]*--deploy/.test(c),
     why: 'CLAUDE.md §3.3: edge deploys are the Coordinator\'s. Report `pack-edge --hash` instead.' },
+  /* the ship and the rollback move production (applies, the edge, main, the site) through child processes this hook never sees */
+  { id: 'no-agent-ship', test: (c, cwd) => inWorktree(cwd) && /(ship-release|rollback)\.local\.mjs[^\n;|&]*\s--go\b/.test(c),
+    why: 'CLAUDE.md §3.1: shipping and rolling back production are the Coordinator\'s. Run it without --go for the dry run.' },
 ];
 
 function inWorktree(cwd) { return /[\\/]\.claude[\\/]worktrees[\\/]/.test(String(cwd || '')); }
@@ -46,7 +49,10 @@ if (process.argv.includes('--selftest')) {
     ['rm -rf .claude/worktrees/agent-a1', main, 'no-worktree-delete'], ['Remove-Item -Recurse -Force .claude\\worktrees', main, 'no-worktree-delete'],
     ['git commit --no-verify -m x', main, 'no-skip-hooks'], ['cat ~/.supabase-token', main, 'no-secret-print'],
     ['node tools/apply-migration.mjs x.sql', wt, 'no-agent-apply'], ['npx supabase@latest functions deploy hr-accrue', wt, 'no-agent-deploy'],
+    ['node tools/ship-release.local.mjs 0.3.16 --go', wt, 'no-agent-ship'], ['node tools/rollback.local.mjs functions --go', wt, 'no-agent-ship'],
+    ['node tools/rollback.local.mjs --ship v0.3.16 edge --to abc --go', wt, 'no-agent-ship'],
     // must pass
+    ['node tools/ship-release.local.mjs 0.3.16', wt, null], ['node tools/rollback.local.mjs edge', wt, null], ['node tools/ship-release.local.mjs 0.3.16 --go', main, null],
     ['git push origin main', main, null], ['git push -q origin lane/a-x', wt, null], ['git status', wt, null],
     ['node tools/apply-migration.mjs x.sql', main, null], ['git worktree remove .claude/worktrees/agent-a1', main, null],
     ['node tools/hunt-health.local.mjs', main, null], ['git log --format=%s main..lane/a-x', wt, null],

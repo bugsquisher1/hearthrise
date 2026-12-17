@@ -42,13 +42,38 @@
 # tools/release-check.local.mjs reads this workflow's runs on main:
 # "pages: deploying", "pages: RED" (failed, cancelled, timed out) or
 # "pages: serving vX".
+#
+# ONLY A PROVEN COMMIT GOES LIVE (lane/release-safety, 2026-12-17, audit
+# finding 1). Every push to main deployed, proven or not: v0.3.9 and v0.3.10
+# had no release run at all. The proof job (tools/release-proven.mjs
+# --deploy, tools/lib/release-proof.mjs deployVerdict) refuses, and the run
+# goes RED, unless the commit has its own green release run, or only prose or
+# an apply's note commit lies over one, or it is a test-only fix over a red
+# release run whose own re-run has started (CLAUDE.md §3.3). A refused push
+# deploys nothing: let its release run go green, then dispatch this workflow.
+#   emergency_reason  a dispatch that deploys main's tip with no proof; the
+#                     run log and its summary keep who and why
+#   deploy_sha        a dispatch that serves an older commit of main (the
+#                     client rollback, tools/rollback.local.mjs client); the
+#                     same proof applies to it
+# THIRD-PARTY ACTIONS ARE PINNED BY COMMIT (audit finding 11): a moved tag
+# cannot change what deploys the site. The tag each commit was is beside it.
 # ============================================================
 name: pages
 
 on:
   push:
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      emergency_reason:
+        description: 'Deploy main with NO proof. Say why (12+ characters); the run keeps it. Empty = the proof applies.'
+        required: false
+        default: ''
+      deploy_sha:
+        description: 'Serve this older commit of main instead of its tip (the client rollback). Empty = main.'
+        required: false
+        default: ''
 
 # One deploy at a time. A newer push that is waiting replaces an older one
 # that is waiting; the deploy in flight always finishes, because a cancelled
@@ -63,7 +88,37 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Reads GitHub's record of smoke runs (actions: read) and compares commits
+  # (contents: read). It installs nothing: release-proven reads only node's
+  # own modules and this repository's tools.
+  proof:
+    runs-on: ubuntu-latest
+    # a test-only fix waits up to 3 min for its own release run to be listed
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.proof.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+
+      - name: Only a proven commit deploys
+        id: proof
+        env:
+          HR_GATE_TOKEN: ${{ github.token }}
+          HR_EMERGENCY_REASON: ${{ inputs.emergency_reason }}
+          HR_DEPLOY_SHA: ${{ inputs.deploy_sha }}
+        run: node tools/release-proven.mjs --deploy
+
   build:
+    needs: proof
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
@@ -74,11 +129,12 @@ jobs:
       host: ${{ steps.settings.outputs.host }}
       version: ${{ steps.site.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ needs.proof.outputs.sha }}
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '20'
 
@@ -124,7 +180,7 @@ jobs:
       # Uploaded in both modes: before the switch, this is the exact artifact
       # the first workflow deploy will publish, there to be downloaded and read.
       - name: Upload the Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
@@ -143,7 +199,7 @@ jobs:
     steps:
       - name: Deploy the artifact to Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
       # The address players use, not the one the deploy reports: a custom
       # domain that came loose would still report a github.io address as fine.

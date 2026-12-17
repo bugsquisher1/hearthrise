@@ -1028,6 +1028,8 @@
     "node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs --nightly-gate": "client-guards",
+    "node tools/mutant-gate.mjs node tools/ship-release.local.mjs --selftest": "client-guards",
+    "node tools/mutant-gate.mjs node tools/rollback.local.mjs --selftest": "client-guards",
     "node tools/world-art/anim-audit.mjs --check": "client-guards",
     "node tools/mutant-gate.mjs node tools/world-art/anim-audit.mjs --selftest": "client-guards",
     "node tests/special-attributes.mjs": "client-guards-3",
@@ -1166,6 +1168,8 @@
     "node tools/mutant-gate.mjs node tools/qa/local-world.mjs --selftest": "db-replay-9",
     "node tools/mutant-gate.mjs node tools/race-test.mjs --selftest": "db-replay-9",
     "node tools/mutant-gate.mjs node tests/recipe-yield-guard.mjs --mutate": "db-replay-9",
+    "node tests/release-rollback.mjs": "db-replay-9",
+    "node tools/mutant-gate.mjs node tests/release-rollback.mjs --selftest": "db-replay-9",
     "node tools/mutant-gate.mjs node tests/return-load.mjs --mutate": "in-page-60",
     "node tools/beta-load.mjs --accounts=12 --heroes=4 --minutes=3 --warm=60 --workers=2 --json=beta-load.json": "pg17-load",
     "node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 --minutes=3 --warm=60 --workers=2 --json=beta-load-krell4.json": "pg17-load",
@@ -1196,6 +1200,7 @@
     "node tests/pg-net-queue-unreachable.mjs": "edge",
     "node tools/mutant-gate.mjs node tests/pg-net-queue-unreachable.mjs --selftest": "edge",
     "node tests/settle-carry-defer.mjs": "edge",
-    "node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate": "edge"
+    "node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate": "edge",
+    "node tools/release-proven.mjs --gate": "gate"
   }
 }

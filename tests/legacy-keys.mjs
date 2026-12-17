@@ -261,7 +261,8 @@ async function selftest() {
     ['M9-bridge-reads-anon-directly', 'LK-4', () => [replaced(files, 'supabase/functions/bug-report-bridge/index.ts', "const apiKey =", "const old = Deno.env.get('SUPABASE_ANON_KEY');\n  const apiKey ="), resolver, exps]],
     ['M10-the-introspector-is-back', 'LK-6', () => [files, resolver, [...exps, 'gotrueIntrospector']]],
     ['M11-verifyjwt-asks-an-introspector', 'LK-6', () => [replaced(files, 'supabase/functions/hr-accrue/jwt.js', 'if (!ASYM[alg]) throw new Error(JWT_ERR.BAD_ALG);', 'if (!ASYM[alg]) return o.introspect(token);'), resolver, exps]],
-    ['M12-a-workflow-reads-anon', 'LK-7', () => [replaced(files, '.github/workflows/keep-supabase-warm.yml', 'secrets.SUPABASE_PUBLISHABLE_KEY', 'secrets.SUPABASE_ANON_KEY'), resolver, exps]],
+    /* keep-supabase-warm reads the publishable key from the repo since lane/release-safety (2026-12-17): the plant puts a secret read back */
+    ['M12-a-workflow-reads-anon', 'LK-7', () => [replaced(files, '.github/workflows/keep-supabase-warm.yml', 'KEY=$(grep -oE "sb_publishable_', 'KEY=${{ secrets.SUPABASE_ANON_KEY }}; FROM_REPO=$(grep -oE "sb_publishable_'), resolver, exps]],
     ['M13-migration-seeds-another-key', 'LK-8', () => [replaced(files, 'supabase/migrations/' + MIGRATION, PUB, 'sb_publishable_' + 'b'.repeat(30)), resolver, exps]],
   ];
   for (const [id, arm, make] of STATIC) {

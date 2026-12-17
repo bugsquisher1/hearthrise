@@ -35,7 +35,7 @@ import { WhisperStore } from './whispers.js';
 import { FriendStore } from './friends.js';
 import { BlockStore } from './blocks.js';
 import { inspectOf } from './inspect.js';
-import { reportTargetOf } from './player-report.js';
+import { reportTargetOf } from './report-target.js';
 import { PlayersOnline } from './players-online.js';
 
 /* How long heroes opening together wait for each other before the one poll that stamps them. */

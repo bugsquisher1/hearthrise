@@ -77,6 +77,7 @@ async function rules(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
   const RR = await import(u('src/data/report-reasons.js'));
   const PR = await import(u('src/social/player-report.js'));
+  const RT = await import(u('src/social/report-target.js'));
   const SS = await import(u('src/social/social-session.js'));
   const CM = await import(u('src/shell/context-menu.js'));
   const IW = await import(u('src/shell/intent-words.js'));
@@ -130,7 +131,7 @@ async function rules(base) {
   await t('PRC-4', async () => {
     const srv = fakeServer(() => ({ ok: true }));
     const account = { server: srv };
-    const target = PR.reportTargetOf({ kind: 'player', id: THEM, name: 'Kell', slot: 1, line: { kind: 'whisper', id: LINE }, text: 'the words on screen' });
+    const target = RT.reportTargetOf({ kind: 'player', id: THEM, name: 'Kell', slot: 1, line: { kind: 'whisper', id: LINE }, text: 'the words on screen' });
     target.text = 'the words on screen';
     let r = await PR.sendReport(account, 0, target, 'nonsense', 'x');
     if (r.ok !== false || srv.calls.length) return 'a reason off the list reached the server: ' + JSON.stringify(srv.calls);

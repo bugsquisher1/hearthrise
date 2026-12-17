@@ -75,6 +75,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/settings.js': 'src/shell/windows/settings-door.js imports Settings by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/report.js': 'src/shell/windows/report-door.js imports Report a problem by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/inspect.js': 'src/shell/windows/inspect-door.js imports Inspect by URL on the window\'s first open (lane/boot-doors2)',
+  'src/shell/windows/report-player.js': 'src/shell/windows/report-player-door.js imports Report player by URL on the window\'s first open (1276-player-reports.sql)',
   'src/shell/windows/friends.js': 'src/shell/windows/friends-door.js imports Friends and the block list by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/training.js': 'src/shell/windows/training-door.js imports the Training yard by URL on the window\'s first open (lane/qa11-small)',
   'src/shell/windows/havora/index.js': 'src/shell/windows/havora-door.js imports the Havora window and its Works tab by URL on the window\'s first open (lane/qa11-small)',

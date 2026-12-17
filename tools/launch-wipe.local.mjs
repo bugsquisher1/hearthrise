@@ -27,7 +27,7 @@ import { liveSource, exportFrom, loadExport, restoreInto, kindRows } from './res
 
 export const OPENS_AT = Date.parse('2026-12-19T18:00:00Z');   // Saturday 12:00 PM Central, the hour the Discord post counts down to
 export const WIPE_FROM = OPENS_AT - 45 * 60000;
-export const STEPS = Object.freeze(['1390-beta-close.sql', '2027-02-14-market-off.sql', '2027-02-20-market-wipe.sql',
+export const STEPS = Object.freeze(['1300-beta-close.sql', '2027-02-14-market-off.sql', '2027-02-20-market-wipe.sql',
   '2027-02-25-character-wipe.sql', '2027-02-20-market-wipe-resume.sql', '2027-02-14-market-on.sql']);
 export const OPEN_FILE = '1135-open-signups.sql';
 const WIPE_KEY = 'character-wipe-2026-11';

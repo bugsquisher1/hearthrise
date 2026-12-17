@@ -268,6 +268,84 @@ Best for: Tank
 Added 2026-12-15 (the designer, the Ash Gardens, next-grounds-2026-12-15.md section 3): the rune ground drops bodies, legs, swords and
 hatchets, so its two new Traits are a sword's weapon and a tank's legs. Staged with the Ash Gardens.
 
+## Weapon
+
+**45. Long Draw** · The Tanyards
++1.5 / 2.5 / 3.5% ranged damage vs targets above 70% health
+Best for: Ranger
+
+## Boots
+
+**46. Liquor Soak** · The Tanyards
+−1.5 / 2.5 / 3.5% damage taken while 2+ enemies are casting
+Best for: Tank
+
+## Gloves
+
+**47. Slaked Lime** · Lime Kilns
++1.5 / 2.5 / 3.5% spell damage vs targets weak to it
+Best for: Mage
+
+## Helmet
+
+**48. Kiln Watch** · Lime Kilns
++1.5 / 2.5 / 3.5% healing while the party is below 50% health
+Best for: Healer
+
+## Legs
+
+**49. Bog Footing** · Sallow Moss
+−1.5 / 2.5 / 3.5% damage taken below 50% health
+Best for: Tank
+
+## Belt
+
+**50. Drowned Oath** · Sallow Moss
++1.5 / 2.5 / 3.5% damage while a party member is below 50% health
+Best for: Melee
+
+## Body
+
+**51. Candle Stub** · Cobalt Delvings
++1.5 / 2.5 / 3.5% healing on targets below 30% health
+Best for: Healer
+
+## Gloves
+
+**52. Seam Sense** · Cobalt Delvings
++1.5 / 2.5 / 3.5% damage vs targets below 30% health
+Best for: Ranger
+
+## Shield
+
+**53. Hangman's Knot** · Gallowgate
+−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
+Best for: Tank
+
+## Body
+
+**54. Short Drop** · Gallowgate
++1.5 / 2.5 / 3.5% damage below 50% health
+Best for: Melee
+
+Added 2026-12-15 (the designer, the five grounds for the last art pool; the rules review found all 40 homed): ten new Traits, two on each
+new ground, on slots its tier base drops and on two seats. Staged with their grounds.
+
+## Weapon
+
+**55. Damped Down** · Charwood
++1.5 / 2.5 / 3.5% healing while 2+ enemies are casting
+Best for: Healer
+
+## Boots
+
+**56. Ash Walker** · Charwood
+−1.5 / 2.5 / 3.5% damage taken while your target is winding up
+Best for: Tank
+
+Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): its two new Traits. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
+Charwood.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

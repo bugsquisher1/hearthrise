@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-tally-heal60",
+ "why": "Burnmaster's Tally: a 100% echo plus a 10 s party Guarded read +6.2 (just under); on this cell pace follows what the four takes, and party heals read large (the Wreath's 3.5% a Green Sickness, +11.1). Reshaped: a Fireball on a Chilled monster warms the party, every hero heals 6.0% of max health",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 },\n      { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'guarded', ms: 10000 }]",
+   "to": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'heal', to: 'party', pm: 60 }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

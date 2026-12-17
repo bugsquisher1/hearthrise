@@ -1,0 +1,51 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-turf-char": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "the dark skin of a charcoal burner's mound, packed blackened turf and soil with a few thin glowing orange cracks of fire, very dark, dim",
+    "upper_description": "burned forest floor of black-brown char earth with small grains of black charcoal grit and a few tiny black twigs, very dark and dim, low contrast, no green, no moss",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "6d4fe05d-6649-4145-acaa-56a6d06dc564"
+   },
+   "out": "tiles/turf-char"
+  },
+  "tiles-leaves-char": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "a thick carpet of fallen dead oak leaves, each leaf a clear small lobed oak leaf shape in dull brown, rust and dark tan, overlapping, with dark gaps between them, dim, no green, no grass",
+    "upper_description": "burned forest floor of black-brown char earth with small grains of black charcoal grit and a few tiny black twigs, very dark and dim, low contrast, no green, no moss",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "6d4fe05d-6649-4145-acaa-56a6d06dc564"
+   },
+   "out": "tiles/leaves-char"
+  }
+ }
+}

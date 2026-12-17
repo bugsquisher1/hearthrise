@@ -1,0 +1,28 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "cd-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, never purple, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/kobold_tosher.png", "../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png"],
+   "items": {
+    "kobold_lamper": "a kobold head with grey-blue scales, a short snout and small horns, a ragged leather hood",
+    "blue_cap": "a broad round glowing pale blue toadstool cap with lighter spots over a pale stalk",
+    "cobalt_beetle": "a beetle's dark head with short thick mandibles in front of a domed shell of cobalt-blue ore",
+    "vein_creeper": "a tangle of pale twisted roots and glowing pale blue fungus around a broken wooden post",
+    "gaffer_nibb": "an old scarred kobold head with grey-blue scales and a long snout under a battered iron helmet studded with cobalt-blue rivets"
+   }
+  },
+  "cd-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "candle_cap": "a small leather miner's cap with a stubby lit candle fixed on its front",
+    "lamp_oil_flask": "a small stoppered clay flask of lamp oil with a cord around its neck",
+    "spore_sac": "a small round pale blue spore sac, soft and lumpy",
+    "prop_root": "a pale twisted root wrapped round a splinter of timber",
+    "nibbs_ore": "a nugget of bright cobalt-blue ore",
+    "beetle_shell": "a domed beetle wing case made of cobalt-blue ore rock",
+    "nibbs_pickblade": "a long straight single-edged blade cut from a saw, saw teeth along its back, cobalt-blue rivets on the grip"
+   }
+  }
+ }
+}

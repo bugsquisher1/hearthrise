@@ -1,0 +1,2358 @@
+{
+ "rows": [
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/body_taker.png",
+   "verdict": "pass",
+   "size": "29x31",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c00"
+   },
+   "reason": "gaunt man, grey scarf over nose and mouth, low cap"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/resurrection_woman.png",
+   "verdict": "pass",
+   "size": "30x31",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c01"
+   },
+   "reason": "dun hood up, dark scarf below the eyes"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/gravedigger_ox.png",
+   "verdict": "pass",
+   "size": "31x29",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c02"
+   },
+   "reason": "black ox, short pale horns, leather collar, living"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/hangman_crale.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c03"
+   },
+   "reason": "black leather hangman's hood with eye holes, rope coil"
+  },
+  {
+   "set": "gallowgate",
+   "id": "oilskin_scarf",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/oilskin_scarf.png",
+   "verdict": "pass",
+   "size": "26x26",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c00"
+   },
+   "reason": "folded grey-green oilskin scarf"
+  },
+  {
+   "set": "gallowgate",
+   "id": "crossbow_bolt_bundle",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/crossbow_bolt_bundle.png",
+   "verdict": "pass",
+   "size": "24x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c01"
+   },
+   "reason": "tied bundle of iron-headed bolts"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gibbet_feather",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/gibbet_feather.png",
+   "verdict": "pass",
+   "size": "26x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c02"
+   },
+   "reason": "long ragged black feather"
+  },
+  {
+   "set": "gallowgate",
+   "id": "ox_yoke_pin",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/ox_yoke_pin.png",
+   "verdict": "pass",
+   "size": "25x26",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c03"
+   },
+   "reason": "wooden yoke pin with an iron ring"
+  },
+  {
+   "set": "gallowgate",
+   "id": "crales_noose",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/crales_noose.png",
+   "verdict": "pass",
+   "size": "14x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c04"
+   },
+   "reason": "short coil of rope in a hangman's knot"
+  },
+  {
+   "set": "gallowgate",
+   "id": "crales_drop",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/crales_drop.png",
+   "verdict": "pass",
+   "size": "28x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c05"
+   },
+   "reason": "heavy black-wood crossbow, iron stirrup, knot on the string"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gibbet_crow",
+   "clip": "all",
+   "verdict": "repour",
+   "source_id": "art/world/glade/carrion_crow",
+   "change": "scripted re-pour of the shipped carrion crow (already black, pale-eyed): coat a step blacker, palette-locked; its head re-poured the same way",
+   "head": "assets/icons-bundle/pixel/heads/carrion_crow.png re-poured the same way (no new head drawn)",
+   "gens": 0
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_a",
+   "clip": "tileset",
+   "family": "gallows",
+   "tileset": "14fdfd41-8eb7-41f4-8207-d060125ab87c",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/tiles/14fdfd41-8eb7-41f4-8207-d060125ab87c.json",
+   "verdict": "pass",
+   "reason": "winter grass (lower) / packed crossroads road (upper): the base pair; the road drew orange-brown and is re-ranked onto the palette neutral greys; the grass is re-textured from wall-grass; by gallowgate/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_grave-grass",
+   "clip": "tileset",
+   "family": "gallows",
+   "tileset": "3308b7e3-f2d9-42f2-9d6a-926c790fc58d",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/tiles/3308b7e3-f2d9-42f2-9d6a-926c790fc58d.json",
+   "verdict": "pass",
+   "reason": "dug grave earth / winter grass, chained on the grass id; grass re-textured from the base; by gallowgate/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_wall-grass",
+   "clip": "tileset",
+   "family": "gallows",
+   "tileset": "59f854b6-8b54-45ea-9de6-298bbb5d0a82",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/tiles/59f854b6-8b54-45ea-9de6-298bbb5d0a82.json",
+   "verdict": "pass",
+   "reason": "town wall foot / winter grass, re-rolled in the polish pass for a raised wall (bevelled blocks), a 2 px #16241a shadow line laid where the wall meets the grass; grass re-textured from the ground grass (first wall set c667e6c9); by gallowgate/match-bases.mjs"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_a_v1",
+   "clip": "tileset",
+   "tileset": "a2afbc51-aef8-491f-9b49-f11198e09a13",
+   "verdict": "reject",
+   "reason": "first roll: the winter grass drew as pale beige pebble speckle that read as gravel"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_grave-grass_v1",
+   "clip": "tileset",
+   "tileset": "4cc48c79-3981-40fe-b6a5-f074e78a1125",
+   "verdict": "reject",
+   "reason": "first roll: the winter grass drew as pale beige pebble speckle that read as gravel"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_wall-grass_v1",
+   "clip": "tileset",
+   "tileset": "295cb1be-9d66-4f16-a552-ab388f17c6b3",
+   "verdict": "reject",
+   "reason": "first roll: the winter grass drew as pale beige pebble speckle that read as gravel"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_gibbet_row",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_gibbet_row.png",
+   "candidate": "gallowgate/gg_gibbet_row/1.png",
+   "job": "0d9b7b30-2978-4ad1-b3d6-e109ffcca4cb",
+   "verdict": "pass",
+   "reason": "three dark gibbets on a low mound, empty chains and cages, no bodies or bones; mound greens dulled to the palette dark greens by script; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_gibbet_row_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_gibbet_row_alt.png",
+   "candidate": "gallowgate/gg_gibbet_row/3.png",
+   "job": "0d9b7b30-2978-4ad1-b3d6-e109ffcca4cb",
+   "verdict": "pass",
+   "reason": "broken mound with stones; greens dulled the same way; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_body_cart",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart.png",
+   "candidate": "gallowgate/gg_body_cart/0.png",
+   "job": "037b07d3-ef76-47eb-b097-9c77c96f0fc9",
+   "verdict": "pass",
+   "reason": "polish re-roll at a smaller size: 61x84 (first pick 94x122), about two bodies wide; same covered load and lantern pole"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_body_cart_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart_alt.png",
+   "candidate": "gallowgate/gg_body_cart/1.png",
+   "job": "037b07d3-ef76-47eb-b097-9c77c96f0fc9",
+   "verdict": "pass",
+   "reason": "polish re-roll, smaller, pole left"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_open_grave",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_open_grave.png",
+   "job": "3cd06ab5-0cdc-48aa-a2ef-db57a286a65f",
+   "candidate": "gg-props-a/c05",
+   "verdict": "pass",
+   "reason": "open empty grave pit with its earth heap; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_spade_pair",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_spade_pair.png",
+   "job": "3cd06ab5-0cdc-48aa-a2ef-db57a286a65f",
+   "candidate": "gg-props-a/c06",
+   "verdict": "pass",
+   "reason": "two spades stuck upright; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_lantern_post",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_lantern_post.png",
+   "job": "3cd06ab5-0cdc-48aa-a2ef-db57a286a65f",
+   "candidate": "gg-props-a/c07",
+   "verdict": "pass",
+   "reason": "post with a hanging lantern, warm flame; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_crossroads_stone",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_crossroads_stone.png",
+   "job": "3cd06ab5-0cdc-48aa-a2ef-db57a286a65f",
+   "candidate": "gg-props-a/c08",
+   "verdict": "pass",
+   "reason": "weathered stone marker (no carved arrows read at x1); read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_rope_coil",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_rope_coil.png",
+   "job": "3cd06ab5-0cdc-48aa-a2ef-db57a286a65f",
+   "candidate": "gg-props-a/c04",
+   "verdict": "pass",
+   "reason": "coil of old rope; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_sack_shroud",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_sack_shroud.png",
+   "job": "a3993e07-86de-4c26-bf2d-169f065e2a60",
+   "candidate": "gg-props-b/c00",
+   "verdict": "pass",
+   "reason": "long tied grey sack; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_broken_coffin",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_broken_coffin.png",
+   "job": "a3993e07-86de-4c26-bf2d-169f065e2a60",
+   "candidate": "gg-props-b/c06",
+   "verdict": "pass",
+   "reason": "broken empty coffin, lid pushed aside; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_crow_perch",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_crow_perch.png",
+   "job": "a3993e07-86de-4c26-bf2d-169f065e2a60",
+   "candidate": "gg-props-b/c07",
+   "verdict": "pass",
+   "reason": "dead stump with droppings; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_watch_brazier",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_watch_brazier.png",
+   "job": "a3993e07-86de-4c26-bf2d-169f065e2a60",
+   "candidate": "gg-props-b/c03",
+   "verdict": "pass",
+   "reason": "iron brazier with a low fire; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_footprints",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/props/gg_footprints.png",
+   "job": "a3993e07-86de-4c26-bf2d-169f065e2a60",
+   "candidate": "gg-props-b/c04",
+   "verdict": "pass",
+   "reason": "muddy boot prints (decal); the farthest print trimmed off to fit 40x30; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_wall-grass_v2",
+   "clip": "tileset",
+   "tileset": "c667e6c9-eb40-48da-bcf1-0d7ad223b492",
+   "verdict": "replaced",
+   "reason": "read as flat paving; its all-grass tile stays the ground grass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_body_cart_v1",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart_v1.png",
+   "verdict": "replaced",
+   "reason": "first cart, read too large beside the people"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_body_cart_alt_v1",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart_alt_v1.png",
+   "verdict": "replaced",
+   "reason": "first cart, read too large beside the people"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/south",
+   "from": "gallowgate/body_taker/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/south-west",
+   "from": "gallowgate/body_taker/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/west",
+   "from": "gallowgate/body_taker/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/north-west",
+   "from": "gallowgate/body_taker/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/north",
+   "from": "gallowgate/body_taker/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/north-east",
+   "from": "gallowgate/body_taker/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/east",
+   "from": "gallowgate/body_taker/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/idle/south-east",
+   "from": "gallowgate/body_taker/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,5,6,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/south",
+   "from": "gallowgate/body_taker/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/south-west",
+   "from": "gallowgate/body_taker/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/west",
+   "from": "gallowgate/body_taker/walk/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 3,8 dropped, loop now 7 of 9 frames (raw 0,1,2,4,5,6,7)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/north-west",
+   "from": "gallowgate/body_taker/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/north",
+   "from": "gallowgate/body_taker/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/north-east",
+   "from": "gallowgate/body_taker/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/east",
+   "from": "gallowgate/body_taker/walk/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 2,3 dropped, loop now 7 of 9 frames (raw 0,1,4,5,6,7,8)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/walk/south-east",
+   "from": "gallowgate/body_taker/walk/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 3,4 dropped, loop now 7 of 9 frames (raw 0,1,2,5,6,7,8)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/south",
+   "from": "gallowgate/body_taker/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/south-west",
+   "from": "gallowgate/body_taker/attack-r2/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll drew a stray stick and a pale crescent"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/west",
+   "from": "mirror of body_taker/attack/east",
+   "frames": 9,
+   "verdict": "laid",
+   "lay": "mirror of east: two rolls drew the spade as a pale scythe or a pick with white swooshes"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/north-west",
+   "from": "gallowgate/body_taker/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/north",
+   "from": "gallowgate/body_taker/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/north-east",
+   "from": "gallowgate/body_taker/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/east",
+   "from": "gallowgate/body_taker/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/attack/south-east",
+   "from": "gallowgate/body_taker/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/south",
+   "from": "gallowgate/body_taker/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/south-west",
+   "from": "gallowgate/body_taker/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/west",
+   "from": "gallowgate/body_taker/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/north-west",
+   "from": "gallowgate/body_taker/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/north",
+   "from": "gallowgate/body_taker/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/north-east",
+   "from": "gallowgate/body_taker/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/east",
+   "from": "gallowgate/body_taker/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/hit/south-east",
+   "from": "gallowgate/body_taker/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/south",
+   "from": "gallowgate/body_taker/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/south-west",
+   "from": "gallowgate/body_taker/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/west",
+   "from": "gallowgate/body_taker/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/north-west",
+   "from": "gallowgate/body_taker/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/north",
+   "from": "gallowgate/body_taker/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/north-east",
+   "from": "gallowgate/body_taker/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/east",
+   "from": "gallowgate/body_taker/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/body_taker/death/south-east",
+   "from": "gallowgate/body_taker/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/south",
+   "from": "gallowgate/resurrection_woman/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/south-west",
+   "from": "gallowgate/resurrection_woman/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/west",
+   "from": "gallowgate/resurrection_woman/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/north-west",
+   "from": "gallowgate/resurrection_woman/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/north",
+   "from": "gallowgate/resurrection_woman/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/north-east",
+   "from": "gallowgate/resurrection_woman/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/east",
+   "from": "gallowgate/resurrection_woman/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/idle/south-east",
+   "from": "gallowgate/resurrection_woman/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/south",
+   "from": "gallowgate/resurrection_woman/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/south-west",
+   "from": "gallowgate/resurrection_woman/walk/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/west",
+   "from": "gallowgate/resurrection_woman/walk/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/north-west",
+   "from": "gallowgate/resurrection_woman/walk/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/north",
+   "from": "gallowgate/resurrection_woman/walk/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/north-east",
+   "from": "gallowgate/resurrection_woman/walk/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/east",
+   "from": "gallowgate/resurrection_woman/walk/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/south-east",
+   "from": "gallowgate/resurrection_woman/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/south",
+   "from": "gallowgate/resurrection_woman/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/south-west",
+   "from": "gallowgate/resurrection_woman/attack-r2/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/west",
+   "from": "gallowgate/resurrection_woman/attack-r2/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/north-west",
+   "from": "gallowgate/resurrection_woman/attack-r3/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/north",
+   "from": "gallowgate/resurrection_woman/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/north-east",
+   "from": "gallowgate/resurrection_woman/attack-r3/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); flash fix on 1 frame(s)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/east",
+   "from": "gallowgate/resurrection_woman/attack-r2/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/south-east",
+   "from": "gallowgate/resurrection_woman/attack-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/south",
+   "from": "gallowgate/resurrection_woman/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/south-west",
+   "from": "gallowgate/resurrection_woman/hit/south-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/west",
+   "from": "gallowgate/resurrection_woman/hit/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/north-west",
+   "from": "gallowgate/resurrection_woman/hit/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/north",
+   "from": "gallowgate/resurrection_woman/hit/north",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/north-east",
+   "from": "gallowgate/resurrection_woman/hit/north-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/east",
+   "from": "gallowgate/resurrection_woman/hit/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/south-east",
+   "from": "gallowgate/resurrection_woman/hit/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/south",
+   "from": "gallowgate/resurrection_woman/death/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/south-west",
+   "from": "gallowgate/resurrection_woman/death/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/west",
+   "from": "gallowgate/resurrection_woman/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/north-west",
+   "from": "gallowgate/resurrection_woman/death/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/north",
+   "from": "gallowgate/resurrection_woman/death/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/north-east",
+   "from": "gallowgate/resurrection_woman/death/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/east",
+   "from": "gallowgate/resurrection_woman/death/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/south-east",
+   "from": "gallowgate/resurrection_woman/death/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/south",
+   "from": "gallowgate/gravedigger_ox/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/south-west",
+   "from": "gallowgate/gravedigger_ox/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/west",
+   "from": "gallowgate/gravedigger_ox/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/north-west",
+   "from": "gallowgate/gravedigger_ox/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/north",
+   "from": "gallowgate/gravedigger_ox/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/north-east",
+   "from": "gallowgate/gravedigger_ox/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/east",
+   "from": "gallowgate/gravedigger_ox/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/idle/south-east",
+   "from": "gallowgate/gravedigger_ox/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/south",
+   "from": "gallowgate/gravedigger_ox/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/south-west",
+   "from": "gallowgate/gravedigger_ox/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/west",
+   "from": "gallowgate/gravedigger_ox/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/north-west",
+   "from": "gallowgate/gravedigger_ox/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/north",
+   "from": "gallowgate/gravedigger_ox/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/north-east",
+   "from": "gallowgate/gravedigger_ox/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/east",
+   "from": "gallowgate/gravedigger_ox/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/walk/south-east",
+   "from": "gallowgate/gravedigger_ox/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/south",
+   "from": "gallowgate/gravedigger_ox/attack-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/south-west",
+   "from": "gallowgate/gravedigger_ox/attack-r2/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/west",
+   "from": "gallowgate/gravedigger_ox/attack-r2/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/north-west",
+   "from": "gallowgate/gravedigger_ox/attack-r2/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/north",
+   "from": "gallowgate/gravedigger_ox/attack-r2/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/north-east",
+   "from": "gallowgate/gravedigger_ox/attack-r2/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/east",
+   "from": "gallowgate/gravedigger_ox/attack-r2/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/attack/south-east",
+   "from": "gallowgate/gravedigger_ox/attack-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/south",
+   "from": "gallowgate/gravedigger_ox/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/south-west",
+   "from": "gallowgate/gravedigger_ox/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/west",
+   "from": "gallowgate/gravedigger_ox/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/north-west",
+   "from": "gallowgate/gravedigger_ox/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/north",
+   "from": "gallowgate/gravedigger_ox/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/north-east",
+   "from": "gallowgate/gravedigger_ox/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/east",
+   "from": "gallowgate/gravedigger_ox/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/hit/south-east",
+   "from": "gallowgate/gravedigger_ox/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/south",
+   "from": "gallowgate/gravedigger_ox/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/south-west",
+   "from": "gallowgate/gravedigger_ox/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/west",
+   "from": "gallowgate/gravedigger_ox/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/north-west",
+   "from": "gallowgate/gravedigger_ox/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/north",
+   "from": "gallowgate/gravedigger_ox/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/north-east",
+   "from": "gallowgate/gravedigger_ox/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/east",
+   "from": "gallowgate/gravedigger_ox/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/gravedigger_ox/death/south-east",
+   "from": "gallowgate/gravedigger_ox/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/south",
+   "from": "gallowgate/hangman_crale/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/south-west",
+   "from": "gallowgate/hangman_crale/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/west",
+   "from": "gallowgate/hangman_crale/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/north-west",
+   "from": "gallowgate/hangman_crale/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/north",
+   "from": "gallowgate/hangman_crale/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/north-east",
+   "from": "gallowgate/hangman_crale/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/east",
+   "from": "gallowgate/hangman_crale/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/idle/south-east",
+   "from": "gallowgate/hangman_crale/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/south",
+   "from": "gallowgate/hangman_crale/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/south-west",
+   "from": "gallowgate/hangman_crale/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/west",
+   "from": "gallowgate/hangman_crale/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/north-west",
+   "from": "gallowgate/hangman_crale/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/north",
+   "from": "gallowgate/hangman_crale/walk/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "steady walk for anim-audit [box] (12 px); steady walk from raw frames 0,1,2,3,7,8"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/north-east",
+   "from": "gallowgate/hangman_crale/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/east",
+   "from": "gallowgate/hangman_crale/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/south-east",
+   "from": "gallowgate/hangman_crale/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/south",
+   "from": "gallowgate/hangman_crale/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/south-west",
+   "from": "gallowgate/hangman_crale/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/west",
+   "from": "gallowgate/hangman_crale/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/north-west",
+   "from": "gallowgate/hangman_crale/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/north",
+   "from": "gallowgate/hangman_crale/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/north-east",
+   "from": "gallowgate/hangman_crale/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/east",
+   "from": "gallowgate/hangman_crale/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/south-east",
+   "from": "gallowgate/hangman_crale/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/south",
+   "from": "gallowgate/hangman_crale/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/south-west",
+   "from": "gallowgate/hangman_crale/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/west",
+   "from": "gallowgate/hangman_crale/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/north-west",
+   "from": "gallowgate/hangman_crale/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/north",
+   "from": "gallowgate/hangman_crale/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/north-east",
+   "from": "gallowgate/hangman_crale/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/east",
+   "from": "gallowgate/hangman_crale/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/hit/south-east",
+   "from": "gallowgate/hangman_crale/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/south",
+   "from": "gallowgate/hangman_crale/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/south-west",
+   "from": "gallowgate/hangman_crale/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/west",
+   "from": "gallowgate/hangman_crale/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/north-west",
+   "from": "gallowgate/hangman_crale/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/north",
+   "from": "gallowgate/hangman_crale/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/north-east",
+   "from": "gallowgate/hangman_crale/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/east",
+   "from": "gallowgate/hangman_crale/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/south-east",
+   "from": "gallowgate/hangman_crale/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  }
+ ]
+}

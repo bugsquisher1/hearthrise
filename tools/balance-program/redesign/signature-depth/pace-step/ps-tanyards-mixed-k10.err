@@ -1,0 +1,25 @@
+V1: 24 seed jobs (1 cells x 24 seeds x 8 h) on 4 workers; the_tanyards, Levels 100 / 103 / 70
+[1/24] base:steady#1 65 s, 65 s elapsed
+[2/24] base:steady#2 66 s, 67 s elapsed
+[3/24] base:steady#0 67 s, 68 s elapsed
+[4/24] base:steady#3 69 s, 69 s elapsed
+[5/24] base:steady#4 54 s, 119 s elapsed
+[6/24] base:steady#5 54 s, 121 s elapsed
+[7/24] base:steady#6 55 s, 123 s elapsed
+[8/24] base:steady#7 56 s, 125 s elapsed
+[9/24] base:steady#10 50 s, 173 s elapsed
+[10/24] base:steady#8 54 s, 173 s elapsed
+[11/24] base:steady#9 53 s, 174 s elapsed
+[12/24] base:steady#11 53 s, 178 s elapsed
+[13/24] base:steady#14 53 s, 226 s elapsed
+[14/24] base:steady#12 54 s, 227 s elapsed
+[15/24] base:steady#13 56 s, 229 s elapsed
+[16/24] base:steady#15 53 s, 232 s elapsed
+[17/24] base:steady#17 52 s, 279 s elapsed
+[18/24] base:steady#16 53 s, 280 s elapsed
+[19/24] base:steady#18 54 s, 283 s elapsed
+[20/24] base:steady#19 54 s, 286 s elapsed
+[21/24] base:steady#21 51 s, 331 s elapsed
+[22/24] base:steady#20 53 s, 332 s elapsed
+[23/24] base:steady#22 55 s, 338 s elapsed
+[24/24] base:steady#23 53 s, 339 s elapsed

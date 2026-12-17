@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-tally-silence",
+ "why": "Burnmaster's Tally as built read -1.0 pace steps (under), and an echo of half the Fireball +1.9. Reshaped: Fireball on a Chilled target Silences it (no spell for 3 s): the Kilns' motes and golems cast",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'status', status: 'weakened' }]",
+   "to": "reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'status', status: 'silenced' }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

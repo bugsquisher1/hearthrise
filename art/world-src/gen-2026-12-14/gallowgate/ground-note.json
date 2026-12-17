@@ -1,0 +1,62 @@
+{
+ "ground": "gallowgate",
+ "brief": "art/briefs/ground-gallowgate.txt",
+ "balance_before": 2944,
+ "balance_after": 2567,
+ "generations_by_kind": {
+  "bodies": 24,
+  "clips": 148,
+  "deaths": 32,
+  "pieces": 20,
+  "re-rolls": 22,
+  "tiles-rejected": 45,
+  "tiles": 45,
+  "icons": 20,
+  "props": 20
+ },
+ "total": 376,
+ "repour": {
+  "gibbet_crow": "re-pour of art/world/glade/carrion_crow (0 gens), head re-poured"
+ },
+ "repour_rejected": {
+  "gravedigger_ox": "yoke_ox darkened by script read black, but its pale face and rib marks read as a skull and ribs; drawn new (gallowgate/repour/ox-black-rejected.mjs)"
+ },
+ "held": [
+  "grave_lantern (Signature)"
+ ],
+ "ingame": "art/review/gen-2026-12-14/gallowgate-ingame-x2.gif (gallowgate/ingame-gif.mjs)",
+ "tilesets": {
+  "tiles-a-v1-rejected": "a2afbc51-aef8-491f-9b49-f11198e09a13",
+  "tiles-grave-grass-v1-rejected": "4cc48c79-3981-40fe-b6a5-f074e78a1125",
+  "tiles-wall-grass-v1-rejected": "295cb1be-9d66-4f16-a552-ab388f17c6b3",
+  "tiles-a": "14fdfd41-8eb7-41f4-8207-d060125ab87c",
+  "tiles-wall-grass": "c667e6c9-eb40-48da-bcf1-0d7ad223b492",
+  "tiles-grave-grass": "3308b7e3-f2d9-42f2-9d6a-926c790fc58d"
+ },
+ "objects": {
+  "gravedigger_ox": "9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f",
+  "resurrection_woman": "8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375",
+  "body_taker": "2566cbce-310d-4976-91c2-af1b1687c0ae",
+  "hangman_crale": "c7da1d12-6d03-4e51-bb8a-87556b54636a"
+ },
+ "weak": [
+  "the wall foot still has no clear vertical face; the shadow line is subtle on the dark grass",
+  "Crale south attack is a low crouched hold more than an aim",
+  "the gibbet cages read empty but the crossbeams are thin at x1",
+  "no matte versions of the pieces"
+ ],
+ "polish_2026_12_15": {
+  "gens": 75,
+  "balance_after": 2448,
+  "crale": {
+   "v1_south_px": 45,
+   "v2_south_px": 51,
+   "body_taker_south_px": 39,
+   "note": "redrawn as a brute-class body (black-wood crossbow from the start), all 8 facings, 5 clips, 8 deaths; v1 kept in gallowgate/hangman_crale-v1"
+  },
+  "woman": "cloak recolored tan to the palette cold duns, crossbow to dark wood (lays recolor:dun)",
+  "wall": "re-rolled once (15); bevelled blocks read more raised; shadow line laid by script",
+  "cart": "re-rolled once (10) to 61x84",
+  "ox": "north, north-east, north-west attacks shoved 4 px toward the target and back (lays shove:4)"
+ }
+}

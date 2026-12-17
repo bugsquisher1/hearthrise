@@ -1,0 +1,61 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tanyard_flesher-idle-r3-north": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "max": 5,
+   "out": "tanyard_flesher/idle-r3/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the tanner stands perfectly still in place, feet planted, the knife stays low in front of his body and is never lifted, his arms stay down and do not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "tanyard_flesher-idle-r3-north-east": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "max": 5,
+   "out": "tanyard_flesher/idle-r3/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the tanner stands perfectly still in place, feet planted, the knife stays low in front of his body and is never lifted, his arms stay down and do not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "yard_bull-attack-r3-east": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "max": 5,
+   "out": "yard_bull/attack-r3/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the angry bull rears back, then drops its head to the ground with both horns aimed forward and rushes forward with a big violent lunge, its back legs pushing hard and its front legs stretched, then throws its horns upward in a hard toss and settles back, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "yard_bull-attack-r3-west": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "max": 5,
+   "out": "yard_bull/attack-r3/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the angry bull rears back, then drops its head to the ground with both horns aimed forward and rushes forward with a big violent lunge, its back legs pushing hard and its front legs stretched, then throws its horns upward in a hard toss and settles back, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

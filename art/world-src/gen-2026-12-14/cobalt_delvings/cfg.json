@@ -1,0 +1,84 @@
+{
+ "id": "cobalt_delvings",
+ "tiles": {
+  "a": {
+   "lower": "a dim mine cave floor of blue-grey grit and small flat stones, cold and dark, low contrast, never purple",
+   "upper": "a spill of loose cobalt-blue ore gravel, small chunky blue and grey-blue stones, a few brighter blue flecks, dim, never purple"
+  },
+  "chain": [
+   {
+    "key": "plank-floor",
+    "lower": "a mine walkway of dark old timber planks laid side by side with dark gaps and a few nail heads, dim, low contrast",
+    "upper": "base:lower"
+   },
+   {
+    "key": "crag-floor",
+    "lower": "the flat top of a raised mass of rough dark blue-grey crag rock with deep cracks and a few thin cobalt-blue veins, dim, never purple",
+    "upper": "base:lower"
+   }
+  ]
+ },
+ "pieces": {
+  "cd_ore_tram": "pixel art game map landmark, a small iron-banded wooden mine ore tub on four small iron wheels standing on a short length of narrow rail track, heaped with lumps of cobalt-blue ore, a thick wooden buffer post at the end of the rail, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dark timber, iron and cobalt blue, never purple, nothing else appears in the frame",
+  "cd_kobold_shrine": "pixel art game map landmark, a small heap of rough cobalt-blue ore lumps with a crude carved wooden idol of a little lizard-like kobold standing on top, a few stubby melted candles around the heap with small warm flames, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dim blue-grey and cobalt blue with small warm candle points, never purple, nothing else appears in the frame"
+ },
+ "bodies": {
+  "kobold_lamper": {
+   "size": 48,
+   "ref": "d5-sx/stills/goblin_digger/south.png",
+   "refnote": "the same outline, angle and size as this small creature",
+   "subj": "the kobold",
+   "desc": "a small kobold, a lizard-like little humanoid with grey-blue scales, a short snout and small horns, a ragged leather jerkin, holding a long wooden pole with a hooded iron oil lamp hanging from its end with a small warm flame, standing",
+   "hold": "the long lamp pole held upright in both hands",
+   "atk": "swings the lamp pole hard forward so the lamp swings out in front",
+   "dead": "the same kobold has fallen and lies on its back across the bottom of the frame, limp, the lamp pole dropped beside it"
+  },
+  "blue_cap": {
+   "size": 48,
+   "ref": "lime_kilns/kiln_mote/c03.png",
+   "refnote": "the same outline, angle and size as this small creature",
+   "subj": "the toadstool",
+   "desc": "a walking toadstool creature, a broad round cap of pale glowing blue with lighter spots, a thick pale stalk, little pale root legs, a faint blue spore dust under the cap's gills, no face, never purple, standing",
+   "hold": "standing on its root legs",
+   "atk": "dips its cap forward and puffs a small cloud of pale blue spores from under it",
+   "dead": "the same toadstool has toppled over and lies on its side on the ground across the bottom of the frame, its glow gone dull"
+  },
+  "cobalt_beetle": {
+   "size": 48,
+   "ref": "d5-sx/stills/gray_whelp/south.png",
+   "refnote": "the same outline, angle and size as this small beast",
+   "subj": "the beetle",
+   "desc": "a big heavy beetle, its domed wing case a rough shell of cobalt-blue ore rock with grey stone edges, a dark grey-black head with short thick mandibles, six short dark legs, low to the ground, never purple",
+   "hold": "standing low on its six legs",
+   "atk": "lowers its head and rams forward hard with its ore shell, then backs up",
+   "dead": "the same beetle has flipped onto its back across the bottom of the frame, legs curled up, still"
+  },
+  "vein_creeper": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same outline and angle as this brute and the same big heavy build",
+   "subj": "the root mass",
+   "desc": "a hulking mass of pale twisted roots and clumps of glowing pale blue fungus grown around an old broken wooden mine prop post, the post sticking up out of its back, thick root arms dragging on the ground, no face, never purple, standing",
+   "hold": "the root arms dragging on the ground",
+   "atk": "rears up and lashes its thick root arms forward in a hard whipping strike",
+   "dead": "the same root mass has collapsed into a flat tangle of pale roots and dull fungus around the broken wooden post lying across the bottom of the frame"
+  },
+  "gaffer_nibb": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same size, outline and angle as this soldier: a kobold as big as a grown man",
+   "subj": "the old kobold",
+   "desc": "Gaffer Nibb, a huge old kobold foreman as tall as a man, lizard-like with grey-blue scales and a long snout, scarred, a battered iron mining helmet studded with cobalt-blue rivets, a leather apron over a ragged shirt, holding a long straight single-edged blade cut from a saw, the saw teeth along its back, standing",
+   "hold": "the long saw blade held low in one hand",
+   "atk": "steps in and makes a long sweeping cut forward with the saw blade",
+   "dead": "the same old kobold has fallen and lies on his back across the bottom of the frame, limp, the saw blade dropped beside him, the helmet fallen off"
+  }
+ },
+ "repour": {
+  "kobold_delver": {
+   "source": "art/world/hunt/kobold_tosher",
+   "change": "scripted recolor of the tosher's sewer browns to grey-blue scales and dark leather (never brown), palette-locked; the brief's leather cap with a candle stub and short pick are drawn only if the re-pour fails",
+   "gens": 0
+  }
+ }
+}

@@ -1,0 +1,37 @@
+ART LIST: GALLOWGATE (gallowgate, Levels 157-168). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
+pack lands; ids below are the pack's. Budget about 400-460 generations.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
+  REVISED 2026-12-15 after the rules review (ground-rules-review-2026-12-15.md) and the owner's no-dogs rule: Levels 157-168 (wolfram at
+  the reference Level); the Gallows Dog is cut, the Gibbet Crow takes its place (hammer-weak, the ground's second seat). Everything else
+  stays as first presented.
+  THE WALK (six pockets, the pack's): the Shaft Head, the Grave Rows, the Kennels yard (rename on the map: the Watch Wall), the Body
+  Carts, the Gibbet Mound (gg_gibbet_row stands here), the Hangman's Crossroads (Crale; gg_body_cart at the shaft).
+  NO DOGS anywhere (the owner, 2026-12-15): no hound, mastiff, lurcher or guard dog, and no re-pour of one. Wolves are fine early.
+
+  WHAT IT IS. Havora's old execution field outside the north gate, Levels 157-168, between the Catacombs' two wings (150 and 165). The
+  Keepers would not take the hanged, so they were buried at the crossroads; now body-takers dig them up and sell them down the
+  Catacombs' shafts. Wolfram ground (item Level 160), the BOW seat's ground: people, their ox, and the crows on the gibbets. One screenshot: a gray crossroads in
+  thin winter grass, gibbets on a low mound, a broken town wall behind, open grave pits, lantern light. Cold gray-green and dun; only the
+  lanterns are warm. Living enemies, no undead.
+  TILES (3-4 pro tilesets, new family `gallows` in the greenhaven kit (Havora's outskirts), ALL PAIRS CHAINED, dim): winter grass (the
+  base), the crossroads' packed road, dug grave earth (dark, loose), the town wall's foot (a raised stone mass, meets grass only).
+  SIGNATURE PIECES (2): gg_gibbet_row (three gibbets on a low mound, empty chains, front-on) and gg_body_cart (a covered handcart under
+  a tarpaulin, a lantern on a pole).
+  PROPS (10, sample of 5): gg_open_grave, gg_spade_pair, gg_lantern_post, gg_crossroads_stone, gg_rope_coil, gg_sack_shroud (a long sack
+  on the ground), gg_broken_coffin, gg_crow_perch (a dead tree stump with crows' droppings), gg_watch_brazier, gg_footprints (decal-flat).
+  BODIES:
+    body_taker     character class, 38-40 px. A gaunt man in a long oilskin coat and a scarf over his face, a short spade. The
+                   common body. Human swarm. Attack: a spade jab.
+    resurrection_woman character class, 36-40 px. A woman in a hooded cloak with a light crossbow. Human shooter. Attack: aim and
+                   loose.
+    gibbet_crow    vermin_flier class, 24-30 px. A big black crow, ragged wings, a pale eye. Vermin stalker, the hammer's half.
+                   RE-POUR the shipped carrion_crow (scripted recolor: blacker, one pale eye; few or no gens); new idle and attack
+                   only if the re-pour reads wrong. Attack: a diving peck.
+    gravedigger_ox beast class, 44-48 px. RE-POUR the Ox Road's ox where it reads (black coat, cart harness). A black ox in a harness, a broken cart shaft dragging. Mammal heavy. Attack: a head-down
+                   charge.
+    hangman_crale  boss, brute class 44-46 px (a boss must read at x1 among eight: taller than his people). Havora's last hangman: a tall man in a black leather hood and long coat, a coil of
+                   rope on his shoulder, a heavy crossbow (Crale's Drop, the named piece). Attack: aim and loose.
+  HEADS (5) and PART ICONS (7): oilskin_scarf, crossbow_bolt_bundle, gibbet_feather (a long black feather), ox_yoke_pin, crales_noose (a short coil of rope),
+    grave_lantern (HOLD: kept for the ground's Signature), crales_drop (the named crossbow: black wood, iron stirrup, a hangman's knot on the string).
+  REJECT ON SIGHT: anything undead (the Catacombs are next door); skeletons in the gibbets; the Muster Barrows' grave mounds; bright
+    greens; smooth or blurred pixels.

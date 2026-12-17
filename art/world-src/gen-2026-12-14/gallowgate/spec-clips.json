@@ -1,0 +1,393 @@
+{
+ "conc": 2,
+ "jobs": {
+  "body_taker-idle": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 16,
+   "out": "body_taker/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker stands in place, alert, feet planted, only breathing, the short spade held low in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "body_taker-walk": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 16,
+   "out": "body_taker/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker walks forward at a steady pace, the short spade held low in both hands, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "body_taker-attack": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 16,
+   "out": "body_taker/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker jabs the short spade hard forward blade first, then pulls it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "body_taker-hit": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 16,
+   "out": "body_taker/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "body_taker-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "body_taker/dead",
+   "body": {
+    "image": {
+     "$file": "gallowgate/body_taker/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the spade dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "resurrection_woman-idle": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 16,
+   "out": "resurrection_woman/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman stands in place, alert, feet planted, only breathing, the light crossbow held low in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "resurrection_woman-walk": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 16,
+   "out": "resurrection_woman/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman walks forward at a steady pace, the light crossbow held low in both hands, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "resurrection_woman-attack": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 16,
+   "out": "resurrection_woman/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the light crossbow to her shoulder, aims, looses with a small kick, then lowers it, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "resurrection_woman-hit": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 16,
+   "out": "resurrection_woman/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "resurrection_woman-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "resurrection_woman/dead",
+   "body": {
+    "image": {
+     "$file": "gallowgate/resurrection_woman/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same woman has fallen and lies on her side across the bottom of the frame, limp, the crossbow dropped beside her, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "gravedigger_ox-idle": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 16,
+   "out": "gravedigger_ox/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox stands in place, alert, feet planted, only breathing, standing on its four legs the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gravedigger_ox-walk": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 16,
+   "out": "gravedigger_ox/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox walks forward at a steady pace, standing on its four legs, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gravedigger_ox-attack": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 16,
+   "out": "gravedigger_ox/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox lowers its head and charges forward horns first, then pulls up, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gravedigger_ox-hit": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 16,
+   "out": "gravedigger_ox/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "gravedigger_ox-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "gravedigger_ox/dead",
+   "body": {
+    "image": {
+     "$file": "gallowgate/gravedigger_ox/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same black ox has fallen onto its side across the bottom of the frame, still, the broken shaft beside it, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "hangman_crale-idle": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman stands in place, alert, feet planted, only breathing, the heavy black crossbow held across his body the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-walk": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman walks forward at a steady pace, the heavy black crossbow held across his body, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-attack": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman lifts the heavy black crossbow level to his shoulder pointing forward, aims, it kicks once as he looses, then he lowers it, no bolt drawn flying, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-hit": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 16,
+   "out": "hangman_crale/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "hangman_crale-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hangman_crale/dead",
+   "body": {
+    "image": {
+     "$file": "gallowgate/hangman_crale/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same tall hangman has fallen and lies on his back across the bottom of the frame, limp, the heavy crossbow and the rope coil beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

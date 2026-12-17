@@ -1,0 +1,490 @@
+{
+ "conc": 2,
+ "jobs": {
+  "kiln_mote-idle": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 16,
+   "out": "kiln_mote/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump stands in place, alert, feet planted, only breathing, the rock sitting heavy on the ground the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-walk": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 16,
+   "out": "kiln_mote/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump walks forward at a steady pace, the rock sitting heavy on the ground, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 16,
+   "out": "kiln_mote/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rolls forward hard into the target and its orange cracks flare bright, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-hit": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 16,
+   "out": "kiln_mote/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "kiln_mote/dead",
+   "body": {
+    "image": {
+     "$file": "lime_kilns/kiln_mote/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same slag lump has cracked apart into a few dark crusted pieces lying on the ground across the bottom of the frame, the orange glow gone dull, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "lime_burner-idle": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 16,
+   "out": "lime_burner/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner stands in place, alert, feet planted, only breathing, the long iron rake held slanted across the body in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-walk": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 16,
+   "out": "lime_burner/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner walks forward at a steady pace, the long iron rake held slanted across the body in both hands, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-attack": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 16,
+   "out": "lime_burner/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner swings the long iron rake in a wide low raking sweep across the front, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-hit": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 16,
+   "out": "lime_burner/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "lime_burner/dead",
+   "body": {
+    "image": {
+     "$file": "lime_kilns/lime_burner/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same dead burner has collapsed and lies on his back across the bottom of the frame, limp, the iron rake dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "chalk_golem-idle": {
+   "path": "/objects/4bdbbac6-4f3d-497a-9471-e050ef387645/animations",
+   "max": 16,
+   "out": "chalk_golem/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the chalk giant stands in place, alert, feet planted, only breathing, the big block fists hanging at its sides the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "chalk_golem-walk": {
+   "path": "/objects/4bdbbac6-4f3d-497a-9471-e050ef387645/animations",
+   "max": 16,
+   "out": "chalk_golem/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the chalk giant walks forward at a steady pace, the big block fists hanging at its sides, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "chalk_golem-attack": {
+   "path": "/objects/4bdbbac6-4f3d-497a-9471-e050ef387645/animations",
+   "max": 16,
+   "out": "chalk_golem/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the chalk giant raises both big block fists together over its head and hammers them straight down in front, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "chalk_golem-hit": {
+   "path": "/objects/4bdbbac6-4f3d-497a-9471-e050ef387645/animations",
+   "max": 16,
+   "out": "chalk_golem/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the chalk giant leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "chalk_golem-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "chalk_golem/dead",
+   "body": {
+    "image": {
+     "$file": "lime_kilns/chalk_golem/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same chalk golem has collapsed into a heap of loose cut chalk blocks lying across the bottom of the frame, its chest glow gone dull, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "quicklime_wight-idle": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 16,
+   "out": "quicklime_wight/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight stands in place, alert, feet planted, only breathing, the bony hands hanging at its sides the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-walk": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 16,
+   "out": "quicklime_wight/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight walks forward at a steady pace, the bony hands hanging at its sides, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-attack": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 16,
+   "out": "quicklime_wight/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight dips one hand into the sack at the hip and throws a handful forward with a low underarm throw, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-hit": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 16,
+   "out": "quicklime_wight/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "quicklime_wight/dead",
+   "body": {
+    "image": {
+     "$file": "lime_kilns/quicklime_wight/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same wight has collapsed and lies flat across the bottom of the frame, a crumpled heap of lime-stained shroud, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "the_burnmaster-idle": {
+   "path": "/objects/49592a7c-7768-4944-be94-5b290852fe5f/animations",
+   "max": 16,
+   "out": "the_burnmaster/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burnmaster stands in place, alert, feet planted, only breathing, the coal hammer held low in one hand and the iron door shield on the other arm the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "the_burnmaster-walk": {
+   "path": "/objects/49592a7c-7768-4944-be94-5b290852fe5f/animations",
+   "max": 16,
+   "out": "the_burnmaster/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burnmaster walks forward at a steady pace, the coal hammer held low in one hand and the iron door shield on the other arm, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "the_burnmaster-attack": {
+   "path": "/objects/49592a7c-7768-4944-be94-5b290852fe5f/animations",
+   "max": 16,
+   "out": "the_burnmaster/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burnmaster lifts the square coal hammer high over his head and brings it down in a heavy overhead blow in front, the door shield kept on his arm, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "the_burnmaster-hit": {
+   "path": "/objects/49592a7c-7768-4944-be94-5b290852fe5f/animations",
+   "max": 16,
+   "out": "the_burnmaster/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burnmaster leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "the_burnmaster-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "the_burnmaster/dead",
+   "body": {
+    "image": {
+     "$file": "lime_kilns/the_burnmaster/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same burnmaster has fallen and lies on his back across the bottom of the frame, limp, the coal hammer dropped beside him, the iron door still on his arm, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

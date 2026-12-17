@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "gg-props-a": {
+   "slots_n": 15,
+   "job": "3cd06ab5-0cdc-48aa-a2ef-db57a286a65f",
+   "object": "1db277ad-59d8-4693-8b29-5e1697f3c5b4",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "gg_open_grave",
+    "gg_spade_pair",
+    "gg_lantern_post",
+    "gg_crossroads_stone",
+    "gg_rope_coil"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2654,
+   "balance_after_submit": 2654,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "gg-props-b": {
+   "slots_n": 15,
+   "job": "a3993e07-86de-4c26-bf2d-169f065e2a60",
+   "object": "a4e9a6d4-ec13-4903-a675-3617177ee97c",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "gg_sack_shroud",
+    "gg_broken_coffin",
+    "gg_crow_perch",
+    "gg_watch_brazier",
+    "gg_footprints"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2622,
+   "balance_after_submit": 2622,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2612
+}

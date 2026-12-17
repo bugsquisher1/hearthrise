@@ -1,0 +1,103 @@
+{
+ "conc": 8,
+ "jobs": {
+  "lime_burner-idle-r2-west": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 8,
+   "out": "lime_burner/idle-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner stands perfectly still in place, feet planted, arms and hands not moving at all, the long iron rake held slanted across the body in both hands and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-idle-r2-south-west": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 8,
+   "out": "lime_burner/idle-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner stands perfectly still in place, feet planted, arms and hands not moving at all, the long iron rake held slanted across the body in both hands and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-idle-r2-north": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 8,
+   "out": "lime_burner/idle-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner stands perfectly still in place, feet planted, arms and hands not moving at all, the long iron rake held slanted across the body in both hands and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-idle-r2-west": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 8,
+   "out": "quicklime_wight/idle-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight stands perfectly still in place, feet planted, arms and hands not moving at all, the bony hands hanging at its sides and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-idle-r2-south": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 8,
+   "out": "quicklime_wight/idle-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight stands perfectly still in place, feet planted, arms and hands not moving at all, the bony hands hanging at its sides and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-idle-r2-north": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 8,
+   "out": "quicklime_wight/idle-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight stands perfectly still in place, feet planted, arms and hands not moving at all, the bony hands hanging at its sides and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "quicklime_wight-idle-r2-south-east": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "max": 8,
+   "out": "quicklime_wight/idle-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wight stands perfectly still in place, feet planted, arms and hands not moving at all, the bony hands hanging at its sides and kept completely still, the cloth does not move, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

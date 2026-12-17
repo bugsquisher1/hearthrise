@@ -1,0 +1,25 @@
+V1: 24 seed jobs (1 cells x 24 seeds x 8 h) on 4 workers; lime_kilns, Levels 108 / 111 / 70
+[1/24] base:steady#3 104 s, 104 s elapsed
+[2/24] base:steady#0 104 s, 105 s elapsed
+[3/24] base:steady#1 105 s, 105 s elapsed
+[4/24] base:steady#2 106 s, 106 s elapsed
+[5/24] base:steady#5 99 s, 204 s elapsed
+[6/24] base:steady#4 100 s, 204 s elapsed
+[7/24] base:steady#7 98 s, 205 s elapsed
+[8/24] base:steady#6 105 s, 210 s elapsed
+[9/24] base:steady#8 83 s, 287 s elapsed
+[10/24] base:steady#10 84 s, 289 s elapsed
+[11/24] base:steady#9 85 s, 290 s elapsed
+[12/24] base:steady#11 84 s, 294 s elapsed
+[13/24] base:steady#12 94 s, 381 s elapsed
+[14/24] base:steady#14 97 s, 387 s elapsed
+[15/24] base:steady#13 100 s, 388 s elapsed
+[16/24] base:steady#15 96 s, 390 s elapsed
+[17/24] base:steady#16 91 s, 472 s elapsed
+[18/24] base:steady#17 89 s, 476 s elapsed
+[19/24] base:steady#18 90 s, 479 s elapsed
+[20/24] base:steady#19 94 s, 483 s elapsed
+[21/24] base:steady#20 86 s, 558 s elapsed
+[22/24] base:steady#21 88 s, 563 s elapsed
+[23/24] base:steady#22 85 s, 564 s elapsed
+[24/24] base:steady#23 89 s, 573 s elapsed

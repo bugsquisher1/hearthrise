@@ -1,0 +1,27 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-a": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "loose white-grey chalk rubble ground, small broken chalk lumps and grit, dim and low contrast, chalky off-white with grey shadows, never bright white",
+    "upper_description": "flat grey wood and lime ash ground, soft dull grey dust with a few dark cinders, low contrast",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    }
+   },
+   "out": "tiles/a"
+  }
+ }
+}

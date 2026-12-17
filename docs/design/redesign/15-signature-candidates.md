@@ -794,6 +794,37 @@ MEASURED on `lane/signatures-batch-5` (the hunt engine of `set/v0.2.144` 1786d8b
 - **A damage raise on one strike is small on these cells.** Rend +40% after a big Gash read 0.0 and 1.7; at Gash's own two monsters 3.7. The axes' Rend is a share of their damage, the axes a share of the four's.
 - **Repetition, audited.** Blunted keeps #4, #23 and #42's new rule (the wind-up's caster). Braced is new (a hero's next blow taken). Kindled's key carries #16, #20, #24 and the Hooks' Whetted. The `windup` moment carries #42 and #47, one moment and two effects.
 
+## Batch 6, the last-pool grounds (the zones thread, 2026-12-15)
+
+One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow Moss, Cobalt Delvings, Gallowgate), each built on an engine piece that already exists and sized on its own ground (`signature-depth/batch6.sh`, `sum.mjs --batch 6`). The grounds are staged, so no row has a `SIGNATURE_DROPS` row yet. The opening adds it on the ground's tier base, named on each row.
+
+**Pace steps.** Measured on each ground's reference four (hammer, bow, mage, healer; MID kits at its refLevel; Steady; 8 h; 24 seeds; the k10 and k20 levers), `pace-step.mjs`: the Tanyards 0.355, Lime Kilns 0.393, Sallow Moss 0.384, Cobalt Delvings 0.383, Gallowgate 0.367.
+
+**First read: all five under.** The Strop's Armor Break +2.2, the Tally's Weakened -1.0, the Wreath at 2% +6.2, the Idol's cooldown cut -1.6, the Lantern's Weakened +1.9. Two lessons:
+- On these grounds a four's pace moves with what it takes, not with what it deals. A Fireball echo of 50% read +1.9 and of 160% +5.1, about 3 pace steps for each 100% of a Fireball. Party heals, shields and party buffs read 5 to 15.
+- A cooldown cut on a move that already casts as often as its lane allows buys nothing (Turning Cut). A kill trigger on Flame Strike fires rarely, because its kills land on its burn.
+
+| # | Signature | Base at opening | As built | Pace steps (se, seeds) |
+|---|---|---|---|---|
+| 49 | Flesher's Strop (ranger, belt) | dragonhide_belt | Precision Shot hits again for 70%, half a second later | +10.7 (3.0, 12) |
+| 50 | Burnmaster's Tally (mage, necklace) | ember_necklace | Fireball on a Chilled monster hits again for 100%, and the party takes 10% less for 10 s (Guarded) | +6.2 (1.6, 24): **just under**, the best legal shape of 12 |
+| 51 | Sallow's Wreath (healer, helmet) | duskweave_helmet | Green Sickness heals every hero of the party 3.5% of max health | +11.1 (2.8, 12) |
+| 52 | Kobold Idol (sword, necklace) | cobalt_necklace | Flame Strike: the party deals 10% more for 4 s (Emboldened) | +7.5 (2.9, 24) |
+| 53 | Grave Lantern (tank, shield) | wolfram_shield | A pull shields the tank 10% of max health for each monster of the pack, at most 50% | +8.9 (2.1, 24) |
+
+**Shapes tried and dropped** (all in `sum.mjs --batch 6`):
+- The Strop's echo filtered on Armor Break never fired, because the four lays none.
+- The Strop's party Emboldened read +15.5, over.
+- Armor Break plus a 50% echo read +14.6, over.
+- The Tally's Silence read -0.2. Its 100% echo plus a party Guarded read +3.6 at 6 s, +6.2 at 10 s and +3.5 at 15 s, and plus a party Emboldened +2.7 (all 24 seeds). Its noise is about 3 pace steps from shape to shape. A party heal on a Chilled Fireball read +4.6 at 4% and +4.2 at 6%, so healing is already full on this cell.
+- A 280% echo read +8.3, but a reaction's pm stops at 1000 (`talents.js`).
+- The Idol's casting of Turning Cut read 0.
+- The Idol's burst read +1.6, and its party Guarded +4.7.
+- The Idol's party Emboldened for 6 s read +12.3 (se 3.2), and at 85% strength +13.3 (24 seeds), over.
+- The Lantern's party Guarded for 8 s read +4.9 and for 15 s +8.7 (se 3.4). Its pull shield at 4% read -1.6 and at 7% +6.8.
+
+**Owed:** the Tally sits just under the bar. A mage Signature on this cell reads small: the four's pace answers to what it takes, and Fireball is the mage's smallest share. A reshape that changes what the four takes, or a second Fireball piece, is the next try. **Not read:** the spread bar. Each row is its ground's only Signature, and a second ground is owed once the grounds open.
+
 ## How Signatures work
 
 - **What it is:** a named piece with one fixed rule nothing else gives. No roll, no ranks. Every move and every rune family has one. 16 more are procs, auras, low-health effects, loot hooks, utility, unique stats and one pair.

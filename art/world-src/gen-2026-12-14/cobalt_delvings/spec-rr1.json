@@ -1,0 +1,103 @@
+{
+ "conc": 7,
+ "jobs": {
+  "kobold_lamper-attack-r2-east": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 8,
+   "out": "kobold_lamper/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold swings the long pole forward so the small iron lamp on its end swings out in front of it with its small warm orange flame, then swings it back, the lamp stays a small dark iron lamp with an orange flame, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kobold_lamper-attack-r2-south-east": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 8,
+   "out": "kobold_lamper/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold swings the long pole forward so the small iron lamp on its end swings out in front of it with its small warm orange flame, then swings it back, the lamp stays a small dark iron lamp with an orange flame, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gaffer_nibb-attack-r2-west": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 8,
+   "out": "gaffer_nibb/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold steps in and makes one long sweeping cut forward with the long straight grey saw blade held in one hand, then draws it back, the blade stays a long straight grey blade, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "gaffer_nibb-attack-r2-north-west": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 8,
+   "out": "gaffer_nibb/attack-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold steps in and makes one long sweeping cut forward with the long straight grey saw blade held in one hand, then draws it back, the blade stays a long straight grey blade, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-attack-r2-west": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 8,
+   "out": "vein_creeper/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass rears up and lashes its thick pale root arms forward in a hard whipping strike then sinks back, the broken wooden post stays sticking up out of its back the whole time, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-attack-r2-north": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 8,
+   "out": "vein_creeper/attack-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass rears up and lashes its thick pale root arms forward in a hard whipping strike then sinks back, the broken wooden post stays sticking up out of its back the whole time, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "vein_creeper-attack-r2-south-east": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 8,
+   "out": "vein_creeper/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass rears up and lashes its thick pale root arms forward in a hard whipping strike then sinks back, the broken wooden post stays sticking up out of its back the whole time, it keeps facing the same way the whole time, the same colours throughout, nothing else appears around it",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

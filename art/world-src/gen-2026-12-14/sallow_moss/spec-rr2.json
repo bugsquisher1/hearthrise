@@ -1,0 +1,61 @@
+{
+ "conc": 4,
+ "jobs": {
+  "moss_hag-idle-r2-south": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 8,
+   "out": "moss_hag/idle-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag stands perfectly still in place, feet planted, arms and hands not moving at all, leaning on the spade staff and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "moss_hag-idle-r2-south-east": {
+   "path": "/objects/43b478c0-0176-4135-9bd8-13eeb23bf169/animations",
+   "max": 8,
+   "out": "moss_hag/idle-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hag stands perfectly still in place, feet planted, arms and hands not moving at all, leaning on the spade staff and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bog_soldier-idle-r2-north-west": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 8,
+   "out": "bog_soldier/idle-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier stands perfectly still in place, feet planted, arms and hands not moving at all, the broken pike held upright in both hands and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bog_soldier-idle-r2-north": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 8,
+   "out": "bog_soldier/idle-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier stands perfectly still in place, feet planted, arms and hands not moving at all, the broken pike held upright in both hands and kept completely still, only a very slight breath in the chest, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

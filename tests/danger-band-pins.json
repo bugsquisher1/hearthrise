@@ -444,6 +444,144 @@
    ],
    "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 175 -> 195, refHeld 85 -> 135; the floor keeps its margin on the mixed four's band, so no opening step moves); the hand top 195 is kept where it is at or over the depth four's 195; the pay fields stand"
   },
+  "the_tanyards": {
+   "refStep": 110,
+   "floorStep": 50,
+   "topStep": 210,
+   "refKillsHead": 130,
+   "refHeld": 145,
+   "coinPm": 4000,
+   "print": "4351b7829fd8f1e4",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 95,
+    "top": 104,
+    "mid": 100
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/the_tanyards-ref.json",
+    "tools/balance-program/redesign/grounds/the_tanyards-top.json",
+    "tools/balance-program/redesign/grounds/the_tanyards-floor.json",
+    "tools/balance-program/redesign/grounds/the_tanyards-held.json",
+    "tools/balance-program/redesign/grounds/the_tanyards-deep.json"
+   ],
+   "hand": "2026-12-17 (lane/v0316-grounds): refStep held at 110, the designer 2026-12-15 anchor. The reference four holds 103.7 to 107, so the measured step rounds to 100 or 110 run by run and the coin level swung 3600 to 4900 with it. At 110 and coinPm 4000 the reference hour reads 0.97 of the wage (EL-PAY 0.95 to 1.05). Floor, top, refHeld and kills stand as measured on the depth four"
+  },
+  "lime_kilns": {
+   "refStep": 110,
+   "floorStep": 60,
+   "topStep": 225,
+   "refHeld": 130,
+   "coinPm": 4000,
+   "print": "872107a5f6dbcac2",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 104,
+    "top": 112,
+    "mid": 108
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/lime_kilns-ref.json",
+    "tools/balance-program/redesign/grounds/lime_kilns-top.json",
+    "tools/balance-program/redesign/grounds/lime_kilns-floor.json",
+    "tools/balance-program/redesign/grounds/lime_kilns-held.json",
+    "tools/balance-program/redesign/grounds/lime_kilns-deep.json"
+   ],
+   "refKillsHead": 126,
+   "hand": "the designer 2026-12-15, kept 2026-12-17 (lane/v0316-grounds): refKillsHead 126 by hand, not the measured (PAY) 120: at 120 level-curve C7 reads the Kilns 1.24x the hours table at 112, over the 1.2 band. Floor, reference, top, refHeld and coin stand as measured on the depth four (2026-12-17)"
+  },
+  "sallow_moss": {
+   "refStep": 150,
+   "floorStep": 65,
+   "topStep": 235,
+   "refHeld": 175,
+   "coinPm": 4000,
+   "print": "683067592eb11416",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 118,
+    "top": 127,
+    "mid": 123
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/sallow_moss-ref.json",
+    "tools/balance-program/redesign/grounds/sallow_moss-top.json",
+    "tools/balance-program/redesign/grounds/sallow_moss-floor.json",
+    "tools/balance-program/redesign/grounds/sallow_moss-held.json",
+    "tools/balance-program/redesign/grounds/sallow_moss-deep.json"
+   ]
+  },
+  "cobalt_delvings": {
+   "refStep": 150,
+   "floorStep": 75,
+   "topStep": 270,
+   "refHeld": 190,
+   "coinPm": 3300,
+   "print": "024df6cd1fbcae3f",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 136,
+    "top": 150,
+    "mid": 142
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/cobalt_delvings-ref.json",
+    "tools/balance-program/redesign/grounds/cobalt_delvings-top.json",
+    "tools/balance-program/redesign/grounds/cobalt_delvings-floor.json",
+    "tools/balance-program/redesign/grounds/cobalt_delvings-held.json",
+    "tools/balance-program/redesign/grounds/cobalt_delvings-deep.json"
+   ]
+  },
+  "gallowgate": {
+   "refStep": 130,
+   "floorStep": 50,
+   "topStep": 205,
+   "refKillsHead": 135,
+   "refHeld": 150,
+   "coinPm": 2900,
+   "print": "a585c8e02d492dce",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 157,
+    "top": 168,
+    "mid": 162
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/gallowgate-ref.json",
+    "tools/balance-program/redesign/grounds/gallowgate-top.json",
+    "tools/balance-program/redesign/grounds/gallowgate-floor.json",
+    "tools/balance-program/redesign/grounds/gallowgate-held.json",
+    "tools/balance-program/redesign/grounds/gallowgate-deep.json"
+   ]
+  },
+  "charwood": {
+   "refStep": 80,
+   "floorStep": 10,
+   "topStep": 200,
+   "refKillsHead": 125,
+   "refHeld": 125,
+   "coinPm": 2400,
+   "print": "ed7f9333df96f2ae",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 136,
+    "top": 150,
+    "mid": 142
+   },
+   "measured": "2026-12-17",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/charwood-ref.json",
+    "tools/balance-program/redesign/grounds/charwood-top.json",
+    "tools/balance-program/redesign/grounds/charwood-floor.json",
+    "tools/balance-program/redesign/grounds/charwood-held.json",
+    "tools/balance-program/redesign/grounds/charwood-deep.json"
+   ]
+  },
   "the_icehouse": {
    "refStep": 170,
    "floorStep": 125,

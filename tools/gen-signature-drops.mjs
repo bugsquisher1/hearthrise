@@ -42,7 +42,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1156-signature-drops-catalogue.generated.sql';
+/* 1156-signature-drops-catalogue is APPLIED history; 1299-six-grounds-signature-drops-catalogue (v0.3.18, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
+export const OUT_NAME = '1299-six-grounds-signature-drops-catalogue.generated.sql';
+const FIRST_NAME = '1156-signature-drops-catalogue.generated.sql';   // the applied chest file names the table's first file
 export const OUT_CHEST_NAME = '1161-chest-signatures-catalogue.generated.sql';
 export const OUT_FUSE_NAME = '1172-signature-day-fuse-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
@@ -147,7 +149,7 @@ export function buildSql(rows) {
 -- WHAT (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): the numbers 1157-signature-drops.sql re-proves a found Signature
 -- against: hr_signature_drops (${rows.length} rows: ${scale} on a scale ground's kills, ${hall} with a keyed hall's daily prize), rewritten whole. A Hearth
 -- Chest's Signature is not here: its lock's are ${OUT_CHEST_NAME}'s.
--- ORDER: ${OUT_NAME.slice(0, 4)} in its name, before 1157-signature-drops.sql (its reader). Idempotent: the table is made if missing and its rows
+-- ORDER: ${OUT_NAME.slice(0, 4)} in its name, after the ground packs and the trait-pieces catalogue it is checked against; 1157-signature-drops.sql reads it. Idempotent: the table is made if missing and its rows
 -- rewritten whole, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA
 -- SECURITY LIST as the bounds of S-41 (what a found Signature may be, 13-security-list.md).
@@ -235,7 +237,7 @@ do $mig$
 begin
   if to_regclass('public.hr_chest_keys') is null or to_regclass('public.hr_items') is null or to_regclass('public.hr_piece_signatures') is null
      or to_regclass('public.hr_signature_drops') is null then
-    raise exception 'PRECONDITION: the chest, items and trait-piece catalogues and ${OUT_NAME} first (hr_chest_keys, hr_items, hr_piece_signatures, hr_signature_drops)'; end if;
+    raise exception 'PRECONDITION: the chest, items and trait-piece catalogues and ${FIRST_NAME} first (hr_chest_keys, hr_items, hr_piece_signatures, hr_signature_drops)'; end if;
 end $mig$;
 
 -- ── §1 THE TABLE ─────────────────────────────────────────────────────────────

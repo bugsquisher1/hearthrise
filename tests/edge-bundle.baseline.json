@@ -1168,6 +1168,11 @@
         "bytes": 3903748,
         "on": "2026-12-17",
         "why": "hr-accrue: Security S-121's changes (hunt-settle.js: a starved ladder is not counted, a refused value is not halved, the fault code names the defect; edge-faults.js dbDataCode)"
+      },
+      {
+        "bytes": 3903769,
+        "on": "2026-12-17",
+        "why": "hr-accrue: Security S-121 recheck, numbers leave the fault code (hunt-settle.js)"
       }
     ]
   }

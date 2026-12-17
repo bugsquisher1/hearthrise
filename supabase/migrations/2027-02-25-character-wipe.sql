@@ -171,6 +171,8 @@ declare
     'beta_invites', 'beta_signup_log', 'bug_reports', 'chat_blocks', 'friend_links', 'friend_requests', 'profiles', 'hr_access_allowlist',
     'hr_lb_hidden', 'hr_name_holds', 'hr_tick_config', 'hr_tick_shard_cursor', 'hr_account_deletions',
     'hr_gm_accounts', 'hr_gm_log', 'hr_bans', 'hr_chat_mutes',
+    /* player reports (1276-player-reports.sql): moderation about accounts, not progress; kept by their own retention */
+    'hr_player_reports',
     /* the server feature switches (2027-03-21-feature-switches.sql): config naming tester accounts, which outlive a character wipe */
     'hr_feature_switches',
     /* the friend link (1044-friend-link.sql): an account's link and the link it arrived by, part of the friend graph, which stays */

@@ -578,6 +578,7 @@
    "hr-market-sales-prune | 45 3 * * * | select public.market_sales_prune()",
    "hr-ops-capacity | * * * * * | select hr_ops.capacity_sample()",
    "hr-party-reap | */10 * * * * | select public.hr_party_reap_stale(200)",
+   "hr-player-reports-prune | 55 4 * * * | select public.hr_player_reports_prune()",
    "hr-progress-prune | 25 4 * * * | select public.hr_progress_prune()",
    "hr-realtime-frame-prune | 3-59/10 * * * * | select public.hr_realtime_frame_prune(20000)",
    "hr-rejections-prune | 35 4 * * * | select public.hr_rejections_prune()",
@@ -1662,6 +1663,11 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "The Game Master's append-only journal, refused calls too (2027-03-13-gm-tools.sql). Only a backup has the rows: what a stop, a mute, a ban or a grant was for."
+  },
+  "hr_player_reports": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Player reports (1276-player-reports.sql): who reported whom, why, and the chat lines the server copied. Written only by hr_report_player and hr_gm_report_close; RLS on, no client grant. Kept 90 days after closing, 180 at most (hr-player-reports-prune). Only a backup has the rows; losing them loses open reports, never player value."
   },
   "hr_gm_wall_allow": {
    "class": "seeded",

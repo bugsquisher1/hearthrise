@@ -68,6 +68,11 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_grant_gold: 'gold to the caller\'s own walled account, clamped; the slot and a reason, never an account',
   hr_gm_grant_item: 'an item to the caller\'s own walled account, clamped; the slot and a reason, never an account',
   hr_gm_grant_level: 'a Level to the caller\'s own walled account, raise-only; the slot and a reason, never an account',
+  /* 1276-player-reports.sql: the reports list, Close with a note, and the forced rename (1275) through the GM's door, each journalled. */
+  hr_gm_reports: 'the reports players filed, open ones or all, with the line the server copied',
+  hr_gm_report_close: 'close a report with a note; refused on a report the GM is part of',
+  hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
+  hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
   hr_put_client_states: 'the allowlisted display residue of every open hero of the account, one put a burst (src/session/residue-put.js; CharacterSession.flushResidue)',

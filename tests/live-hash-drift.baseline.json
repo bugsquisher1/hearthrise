@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-17",
- "replay_ms": 4774,
+ "replay_ms": 8112,
  "counts": {
-  "tracked_names": 1335,
-  "entries": 1132
+  "tracked_names": 1363,
+  "entries": 1160
  },
  "functions": [
   {
@@ -1020,10 +1020,12 @@
    "sig": "hr_access_check()",
    "name": "hr_access_check",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1322-account-privacy.sql",
     "2026-10-21-closed-mode.sql",
     "2027-03-13-gm-tools.sql"
    ],
@@ -1034,11 +1036,50 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8150be4e8357755c5672abb5083d1e8c",
-    "norm_len": 1572,
+    "md5": "c7cbd87ff1a82a06373c16ae2aff8af1",
+    "norm_len": 2746,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a leaving account is refused (403 hr_account_leaving) except for Keep, the request and the export. Live is the body before it; applied with the release."
+  },
+  {
+   "sig": "hr_account_alert(p_stand_in uuid, p_stage text, p_state text, p_table text, p_constraint text)",
+   "name": "hr_account_alert",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "19d1309676b4b815dfdb796ef3cd1d5d",
+    "norm_len": 673,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_clan_heir(p_clan uuid)",
+   "name": "hr_account_clan_heir",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "bbc0e902b3588bb056ad1e7177bb0705",
+    "norm_len": 497,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_account_coach(p_read text[], p_taught text[], p_idem uuid)",
@@ -1061,6 +1102,82 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_account_delete_request(p_confirm text, p_idem uuid)",
+   "name": "hr_account_delete_request",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "836d4654fe1b92cd84809beff4a74f55",
+    "norm_len": 4300,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_export()",
+   "name": "hr_account_export",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d3c03fbccb4f9d85760dfa2a319bd102",
+    "norm_len": 4541,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_export_scrub(p jsonb, p_me uuid)",
+   "name": "hr_account_export_scrub",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "5ee4aca8a61c4369b51407c4d74a6dd8",
+    "norm_len": 531,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_grace()",
+   "name": "hr_account_grace",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e5e5966256c46dc542e2afbbb0151610",
+    "norm_len": 185,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_account_items(p_query text)",
@@ -1087,6 +1204,25 @@
    "agree": true
   },
   {
+   "sig": "hr_account_keep(p_idem uuid)",
+   "name": "hr_account_keep",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "247ab2a72a578895c175556412c27b40",
+    "norm_len": 2214,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
    "sig": "hr_account_property_tier(p_user uuid)",
    "name": "hr_account_property_tier",
    "tracked_by": [
@@ -1109,6 +1245,177 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_account_purge(p_user uuid)",
+   "name": "hr_account_purge",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "0afefb8455da8353ee9247f157965bb6",
+    "norm_len": 11817,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_purge_admits(p_old jsonb, p_new jsonb, p_person text[], p_scrub text[])",
+   "name": "hr_account_purge_admits",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e75e3f4f5db47796860b2524f38830cd",
+    "norm_len": 1058,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_purge_arm()",
+   "name": "hr_account_purge_arm",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "f618c6894256d81ed1955f1ee246f53f",
+    "norm_len": 873,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_purge_due(p_owner uuid, p_stand uuid)",
+   "name": "hr_account_purge_due",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "042b068a0d08cfe20538474a1bf9dc9e",
+    "norm_len": 387,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_purge_run()",
+   "name": "hr_account_purge_run",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "5b9d36009e964d31928b686924b5058b",
+    "norm_len": 1255,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_quiet(p_user uuid, p_final boolean)",
+   "name": "hr_account_quiet",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7ce835659f7d8b6be4d705842ac3e9a1",
+    "norm_len": 5226,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_signin_fresh()",
+   "name": "hr_account_signin_fresh",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "9e1784a1ce861669d99a99b6cbc112dd",
+    "norm_len": 749,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_sweep_run()",
+   "name": "hr_account_sweep_run",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "3a9027e9c0cd924da9860f384da76e3b",
+    "norm_len": 1003,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_account_unmapped()",
+   "name": "hr_account_unmapped",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "a0d400d2f00e74d2d4819f7eceda6e3b",
+    "norm_len": 856,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_account_view(p_user uuid, p_slot integer)",
@@ -1359,10 +1666,12 @@
    "sig": "hr_admitted(p_user uuid)",
    "name": "hr_admitted",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1322-account-privacy.sql",
     "2026-10-21-closed-mode.sql",
     "2027-03-13-gm-tools.sql"
    ],
@@ -1373,11 +1682,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f80a0608c78ac2a16856437a3f99d4ce",
-    "norm_len": 563,
+    "md5": "044d90b8ad21589828dec7e38a7056f7",
+    "norm_len": 754,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a leaving account is not admitted. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_apply(p_user uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_delta jsonb)",
@@ -1578,6 +1888,44 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_ban_mark(p_email text)",
+   "name": "hr_ban_mark",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "cc597053d542ea2abd8e9ad0e6d9ee52",
+    "norm_len": 848,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_ban_mark_carry()",
+   "name": "hr_ban_mark_carry",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1322-account-privacy.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "120b3eb90f11eefddec25417a7451393",
+    "norm_len": 1111,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_bank_cap_for_rungs(p_rungs integer)",
@@ -1944,9 +2292,13 @@
    "sig": "hr_beta_signup_log_immutable()",
    "name": "hr_beta_signup_log_immutable",
    "tracked_by": [
+    "chain",
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1321-signup-log-net.sql",
+    "1322-account-privacy.sql",
     "2026-08-23-beta-invite-gate.sql"
    ],
    "live": {
@@ -1956,11 +2308,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "19f8f020b86a3d1ade55ca7c0a1efbaa",
-    "norm_len": 576,
+    "md5": "ca696def4fdd237fae8661e6d683b997",
+    "norm_len": 2009,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: two UPDATE shapes are admitted: a raw network address becoming its hash (1321), and the purge clearing one. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_beta_signup_message(p_reason text)",
@@ -3375,10 +3728,12 @@
    "sig": "hr_character_name_set(p_slot integer, p_name text, p_idem uuid)",
    "name": "hr_character_name_set",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1325-mod-force-rename-heroes.sql",
     "2026-10-25-account-items.sql",
     "2026-12-04-hero-rename.sql"
    ],
@@ -3389,11 +3744,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0354c474c0f7c95477a5b7c5bc8d3c64",
-    "norm_len": 2775,
+    "md5": "fb71c4bb252dd1984b638adb574efdf1",
+    "norm_len": 4157,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a name under moderation may be changed without the rename price. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_character_name_view(p_user uuid, p_slot integer)",
@@ -3672,9 +4028,12 @@
    "sig": "hr_chat_immutable()",
    "name": "hr_chat_immutable",
    "tracked_by": [
+    "chain",
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1322-account-privacy.sql",
     "2026-08-11-chat-name-authority.sql",
     "2026-10-11-name-moderation.sql"
    ],
@@ -3685,11 +4044,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "173f0521d064f78abb2a7245d5624196",
-    "norm_len": 828,
+    "md5": "bbc26c3c2359fdec66055204cf96e4f8",
+    "norm_len": 1626,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a purge may clear a leaver's lines, and a rename may move from_name only. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_chat_inbox_topic(p_user uuid)",
@@ -4123,9 +4483,11 @@
    "sig": "hr_chest_opens_immutable()",
    "name": "hr_chest_opens_immutable",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1322-account-privacy.sql",
     "2027-04-27-tower-chest.sql"
    ],
    "live": {
@@ -4135,11 +4497,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4ab08cca1e71e39d32a3f7b12c1d3fcb",
-    "norm_len": 316,
+    "md5": "5aae9f6411059e81132d27c68672b589",
+    "norm_len": 578,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a due purge may move the owner to its stand-in. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_chest_outfit_roll(p_user uuid, p_slot integer, p_n bigint)",
@@ -5380,10 +5743,12 @@
    "sig": "hr_crowns_journal_frozen()",
    "name": "hr_crowns_journal_frozen",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1263-crowns-book.sql"
+    "1263-crowns-book.sql",
+    "1322-account-privacy.sql"
    ],
    "live": {
     "md5": "e3d42984492a6371feed6a99929e3587",
@@ -5392,11 +5757,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e3d42984492a6371feed6a99929e3587",
-    "norm_len": 410,
+    "md5": "3babeb64a96bf8c230624ee65fa812ec",
+    "norm_len": 683,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a due purge may move the owner to its stand-in. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_crowns_view(p_user uuid, p_slot integer)",
@@ -6152,9 +6518,11 @@
    "sig": "hr_faction_ledger_immutable()",
    "name": "hr_faction_ledger_immutable",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1322-account-privacy.sql",
     "2027-04-22-faction-standing.sql"
    ],
    "live": {
@@ -6164,11 +6532,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "929ad4f57a0d22e516ced18cda1b7b07",
-    "norm_len": 281,
+    "md5": "5d8e186022e1ad39fb68a37fe26aa95a",
+    "norm_len": 554,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a due purge may move the owner to its stand-in. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_faction_locked(p_verb text, p_uid uuid, p_slot integer, p_idem uuid, p_intent text)",
@@ -8149,6 +8518,7 @@
     "restate"
    ],
    "touched_by": [
+    "1322-account-privacy.sql",
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
@@ -8158,11 +8528,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1667a8a5d6c8e009126b0cd69b9a082b",
-    "norm_len": 265,
+    "md5": "e231bfa52c02183e13e28a777d30a810",
+    "norm_len": 624,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a due purge may move the actor or target to its stand-in. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_gm_look_stamp()",
@@ -8302,6 +8673,60 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_gm_rename(p_target uuid, p_slot integer, p_reason text, p_idem uuid)",
+   "name": "hr_gm_rename",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1326-player-reports.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "a9197a1bc169016cd76511cfdea49c67",
+    "norm_len": 3914,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_gm_report_close(p_report bigint, p_note text, p_idem uuid)",
+   "name": "hr_gm_report_close",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1326-player-reports.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "f58f4b09cfcf2a7ff15e00fc9d4c6910",
+    "norm_len": 2078,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_gm_reports(p_open boolean)",
+   "name": "hr_gm_reports",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1326-player-reports.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "93bd957617fe55b351e5204ee4c0142b",
+    "norm_len": 1842,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_gm_say(p_body text, p_idem uuid)",
@@ -9674,9 +10099,11 @@
    "sig": "hr_hero_rename_quote(p_user uuid, p_slot integer)",
    "name": "hr_hero_rename_quote",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1325-mod-force-rename-heroes.sql",
     "2026-12-04-hero-rename.sql"
    ],
    "live": {
@@ -9686,11 +10113,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ff4e1a5158e6a6786b6a0ff12fd71c73",
-    "norm_len": 1141,
+    "md5": "056866d1c9f0c1a8720ff0549aa73613",
+    "norm_len": 1558,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a name under moderation is quoted free. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_hero_seed(p_user uuid, p_slot integer)",
@@ -12125,6 +12553,7 @@
    "sig": "hr_hunt_point(p_user uuid, p_slot integer, p_hunt text)",
    "name": "hr_hunt_point",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -14671,11 +15100,13 @@
    "sig": "hr_ledger_immutable()",
    "name": "hr_ledger_immutable",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1047-hourly-journal.sql",
+    "1322-account-privacy.sql",
     "2026-08-11-player-state.sql"
    ],
    "live": {
@@ -14685,11 +15116,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "259483bbe65984e90f6646c043313dd9",
-    "norm_len": 1269,
+    "md5": "ccd9865cb00fe7e9c689ba3af5e5cc84",
+    "norm_len": 2098,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a due purge may move the owner to its stand-in and empty the details. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_ledger_meta_fold(jsonb, jsonb)",
@@ -15975,26 +16407,42 @@
    "agree": true
   },
   {
-   "sig": "hr_mod_force_rename(p_user uuid, p_reason text)",
+   "sig": "hr_mod_force_rename(p_user uuid, p_reason text, p_slot integer)",
    "name": "hr_mod_force_rename",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1325-mod-force-rename-heroes.sql",
+    "2026-10-11-name-moderation.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "c14e1f66b761f96a81100009b47e8bdb",
+    "norm_len": 5048,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a NEW signature with p_slot (one hero or the account); the two-argument form is dropped by the same file. Not live before the apply."
+  },
+  {
+   "sig": "hr_mod_placeholder(p_seed text)",
+   "name": "hr_mod_placeholder",
    "tracked_by": [
     "restate"
    ],
    "touched_by": [
-    "2026-10-11-name-moderation.sql"
+    "1325-mod-force-rename-heroes.sql"
    ],
-   "live": {
-    "md5": "2ba015920bead077cb23b8fc8dec462d",
-    "norm_len": 3114,
-    "measured": "2026-12-17",
-    "source": "measured-live"
-   },
+   "live": null,
    "replay": {
-    "md5": "2ba015920bead077cb23b8fc8dec462d",
-    "norm_len": 3114,
+    "md5": "afa9c8492d1ff4de5c8c933278c2fdd3",
+    "norm_len": 1052,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_mode_board_depth()",
@@ -16289,6 +16737,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_name_moderated(p_name text)",
+   "name": "hr_name_moderated",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1325-mod-force-rename-heroes.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e7b3ab6ca850d14ab90e5fc356715191",
+    "norm_len": 336,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_name_reserved(p_text text, p_tag boolean)",
@@ -18226,6 +18692,7 @@
    "sig": "hr_play_net_hash(p_ip text)",
    "name": "hr_play_net_hash",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -18315,6 +18782,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_player_reports_prune()",
+   "name": "hr_player_reports_prune",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1326-player-reports.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "3cbbd69870508470fa7a61a354d452b8",
+    "norm_len": 400,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_players_online(p_slots integer[])",
@@ -19130,6 +19615,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_report_player(p_slot integer, p_target uuid, p_target_slot integer, p_reason text, p_line_kind text, p_line uuid, p_note text, p_idem uuid)",
+   "name": "hr_report_player",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1326-player-reports.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "97dc6b203f3f4113a4ab85a26aaf1da1",
+    "norm_len": 6708,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_request_ip()",
@@ -20004,9 +20507,12 @@
    "sig": "hr_signup_gate(event jsonb)",
    "name": "hr_signup_gate",
    "tracked_by": [
+    "chain",
+    "pin",
     "restate"
    ],
    "touched_by": [
+    "1321-signup-log-net.sql",
     "2026-08-23-beta-invite-gate.sql",
     "2026-08-23-open-beta.sql"
    ],
@@ -20017,11 +20523,68 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "87ad25a7cfffa13aa541cf2efecf158d",
-    "norm_len": 5266,
+    "md5": "cb1a09d542170cd7ff1af5e3011c2bd0",
+    "norm_len": 5406,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: the log keeps a salted hash of the network address, and the brake is keyed on it. Live is the body before it; applied with the release."
+  },
+  {
+   "sig": "hr_signup_log_keep()",
+   "name": "hr_signup_log_keep",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1321-signup-log-net.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "3b7cbf01d5167b215e3fa6e7b16a6e53",
+    "norm_len": 305,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_signup_log_prune(p_limit integer)",
+   "name": "hr_signup_log_prune",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1321-signup-log-net.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "af620bf21dc779fbf6760220a522dac5",
+    "norm_len": 616,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: a NEW function. Not live before the apply."
+  },
+  {
+   "sig": "hr_signup_net(p_ip text)",
+   "name": "hr_signup_net",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1321-signup-log-net.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "6acfc1bb037a255f6219c6a0ef8e12dd",
+    "norm_len": 980,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: a NEW function. Not live before the apply."
   },
   {
    "sig": "hr_sink_bought_today(p_user uuid, p_verb text, p_offers text[])",

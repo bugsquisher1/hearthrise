@@ -121,14 +121,14 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('bellstone_cut', 150, 110, 1062, 16619),
+  ('bellstone_cut', 150, 110, 1062, 18384),
   ('coppercap_warrens', 80, 25, 1062, 7006),
   ('hasks_ford', 590, 555, 1426, 8770),
   ('krells_hold', 40, 0, 1062, 8264),
   ('meadowbrook_thicket', 110, 0, 1062, 65145),
   ('mill_cellar', 120, 0, 1062, 78515),
   ('millrace_sewer', 60, 0, 1062, 10410),
-  ('mosslight_glade', 60, 0, 1062, 12062),
+  ('mosslight_glade', 60, 0, 1062, 14200),
   ('muster_barrows', 610, 520, 1426, 9116),
   ('pyre_field', 50, 0, 1062, 6517),
   ('the_slake', 100, 45, 1062, 7612),

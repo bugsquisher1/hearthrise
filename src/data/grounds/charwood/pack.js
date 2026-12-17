@@ -38,7 +38,7 @@ export default definePack({
     name: 'Charwood', theme: 'Gault\'s colliers burn the wood to charcoal, and the soot and smoke get up and kill.',
     band: [136, 150],
     spawns: [{ monster: S, w: 8, rarity: 'common' }, { monster: C, w: 7, rarity: 'common' }, { monster: R, w: 4, rarity: 'uncommon' },
-      { monster: O, w: 4, rarity: 'uncommon' }, { monster: B, w: 1, rarity: 'rare' }],
+      { monster: O, w: 4, rarity: 'uncommon' }],   // Smolder stands in his Pit only (P5's pack), as Captain Hask does: a boss with lines is never a spawn row
     family: 'Elemental', art: S, travelS: 0, pull: 4, respawnMs: 60000,
   },
   /* THE ROUTE: in at the Cord Stacks, past the Wood Edge, through the Stump Rows, along the Ash Path, round the Great Clamp, and down to

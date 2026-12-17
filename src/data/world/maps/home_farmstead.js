@@ -38,7 +38,7 @@ export default Object.freeze({
     { id: 'lamppost', x: 22, y: 14 }, { id: 'oak', x: 34, y: 14 }, { id: 'pine', x: 0, y: 10 }, { id: 'bush', x: 3, y: 17 },
     { id: 'hedge', x: 0, y: 15 }, { id: 'pine', x: 0, y: 1 }, { id: 'pine', x: 20, y: 16 }, { id: 'pine', x: 36, y: 2 },
     { id: 'pine', x: 20, y: 0 }, { id: 'hm_chicken_coop', x: 32, y: 3 }, { id: 'hm_hay_wagon', x: 34, y: 6 }, { id: 'hm_woodshed', x: 34, y: 2 },
-    { id: 'hm_scarecrow_garden', x: 23, y: 7 }, { id: 'hm_milk_stand', x: 31, y: 6 }, { id: 'hm_water_pump', x: 24, y: 8 }, { id: 'hm_stone_well', x: 30, y: 4 },
+    { id: 'hm_scarecrow_garden', x: 27, y: 3 }, { id: 'hm_milk_stand', x: 31, y: 6 }, { id: 'hm_water_pump', x: 25, y: 6 }, { id: 'hm_stone_well', x: 30, y: 4 },
     { id: 'bookshelf', x: 9, y: 2 }, { id: 'bookshelf', x: 11, y: 2 }, { id: 'candelabra', x: 12, y: 8 }, { id: 'rug', x: 9, y: 6 },
     { id: 'hay_bale', x: 30, y: 8 }, { id: 'barrel_planter', x: 27, y: 8 }, { id: 'pine', x: 0, y: 3 }, { id: 'pine', x: 1, y: 9 },
     { id: 'oak', x: 2, y: 14 }, { id: 'pine', x: 28, y: 6 },
@@ -51,5 +51,5 @@ export default Object.freeze({
   stations: Object.freeze({ idle: [15, 4] }),
   exits: Object.freeze([{ x: 36, y: 16, to: 'town_common' }]),
   start: Object.freeze([8, 11]),
-  maskHash: 'ebb2788a',
+  maskHash: 'bd34bebc',
 });

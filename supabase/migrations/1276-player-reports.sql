@@ -313,6 +313,22 @@ insert into public.hr_gm_wall_allow (rpc, why) values
 on conflict (rpc) do update set why = excluded.why;
 delete from public.hr_gm_wall_allow where rpc = 'hr_report_player';
 
+-- An account deletion's map of every uuid column (lane/privacy-deletion, 1276-account-privacy.sql: "a new table with a uuid column adds
+-- its rows here in its own migration"), when that map is on this chain. Both sides of a report go with their accounts by the foreign key;
+-- a report holds another player's words, so it is never exported. On a chain without the map this changes nothing.
+do $map$
+begin
+  if to_regclass('public.hr_account_data_map') is null then return; end if;
+  execute $q$
+    insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+      ('hr_player_reports', 'reporter', 'fk', 'withheld', '{}', '{}', 'Reports they filed. Go with the account by its foreign key. Moderation records holding another player''s words, never exported.'),
+      ('hr_player_reports', 'target_user', 'fk', 'withheld', '{}', '{}', 'Reports about them. Go with the account by its foreign key. Moderation records, never exported.'),
+      ('hr_player_reports', 'closed_by', 'fk', 'no', '{}', '{}', 'The Game Master who closed a report. The foreign key clears it.'),
+      ('hr_player_reports', 'line_id', 'none', 'no', '{}', '{}', 'A chat line or whisper id. Names no account.')
+    on conflict (tbl, col) do nothing
+  $q$;
+end $map$;
+
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──
 -- (a) the shape: the table has no grant and RLS on; the player's verb and the GM's three signed-in only and in the baseline; the prune
 --     owner-only; the GM's on the wall's list, the player's not

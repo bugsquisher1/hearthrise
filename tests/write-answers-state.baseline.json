@@ -4,6 +4,7 @@
   "This list only shrinks: --write removes entries that now carry; a new entry is added by hand with its reason."
  ],
  "allow": {
+  "hr_account_delete_request(p_confirm text, p_idem uuid)": "added by hand 2026-12-17 (1276-account-privacy.sql): the yes stops the account playing, and every later Data-API call is refused hr_account_leaving, so there is no envelope to carry; the client (src/session/account-privacy.js, not CharacterSession) shows the way-back screen and never re-reads with hr_load",
   "hr_action_set_copy(p_from integer, p_to integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_action_set_delete(p_slot integer, p_preset integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_action_set_options(p_slot integer, p_preset integer, p_opts jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",

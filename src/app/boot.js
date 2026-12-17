@@ -178,7 +178,7 @@ function startApp(win) {
     const on = { signedIn: () => startAccount(false) };
     renderAuthScreen(box, auth, mode, on);
     /* Only in the desktop app with Steam running (src/app/steam-door.js): a press on the card, if the server says Steam sign-in is open */
-    if (steam && steam.available && mode !== 'set-password') gameHalf.then(() => G.openSteamDoor({ box, on, steam, auth, client })).catch(() => {});
+    if (steam && steam.available) gameHalf.then(() => G.openSteamDoor({ box, on, steam, auth, client })).catch(() => {});
     raiseBackdrop(root, win);
   }
 

@@ -4350,6 +4350,12 @@ jobs:
         run: |
           node tests/outfit-versions-db.mjs
           node tools/mutant-gate.mjs node tests/outfit-versions-db.mjs --mutate
+      # tests/steam-sign-in.mjs
+      - name: Steam sign-in - Steam names the player, a ticket works once, one account each way, dark while the switch is off (1275)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/steam-sign-in.mjs
+          node tools/mutant-gate.mjs node tests/steam-sign-in.mjs --mutate
       # tests/weapon-glow-buy.mjs
       - name: Weapon glow - sold by the server only, a hero's gold tiers in order at its own Level, one shown (1100, 1101)
         if: ${{ !cancelled() }}
@@ -7241,6 +7247,12 @@ jobs:
         run: |
           node tests/market-pieces-window.mjs
           node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
+      # tests/steam-sign-in-card.mjs
+      - name: Steam sign-in card - the email form is untouched while the server says off, and a Steam account never makes an account by itself
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/steam-sign-in-card.mjs
+          node tools/mutant-gate.mjs node tests/steam-sign-in-card.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # pg17: THE RACES PGLITE CANNOT RUN (lane/a-guard-proofs-2, 2026-11-14). PGlite is one backend, so a chain replay there

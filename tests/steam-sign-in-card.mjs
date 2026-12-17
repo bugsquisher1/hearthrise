@@ -227,7 +227,7 @@ const ARMS = {
 
 const DOOR = 'src/app/steam-door.js';
 const MUTANTS = [
-  ['SC-BROWSER', 'every page loads the door', 'src/app/boot.js', "if (steam && steam.available && mode !== 'set-password') ", "if (mode !== 'set-password') "],
+  ['SC-BROWSER', 'every page loads the door', 'src/app/boot.js', 'if (steam && steam.available) gameHalf', 'gameHalf'],
   ['SC-DARK', 'the server is not asked if it is open', DOOR, "if ((await ask({ op: 'status' })).ok !== true) return false;", "await ask({ op: 'status' });"],
   ['SC-DARK', 'any truthy answer is open', DOOR, "(await ask({ op: 'status' })).ok !== true", "!(await ask({ op: 'status' })).ok"],
   ['SC-DARK', 'the question carries a ticket', DOOR, "ask({ op: 'status' })", "withTicket('status')"],

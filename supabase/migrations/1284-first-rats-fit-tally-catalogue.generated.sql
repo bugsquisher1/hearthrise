@@ -15,7 +15,7 @@
 -- "Keep this task" when it pays, reads the row. Executed below. Touches no function
 -- body, grant or policy. MONEY SURFACE (gold and an item per claim; a lower count pays
 -- sooner, three pays a day cap it), on the pre-EA Security list. No begin/commit.
--- COST: no new row or column; these tables are 697 catalogue rows (a task 87 B, a piece
+-- COST: no new row or column; these tables are 699 catalogue rows (a task 87 B, a piece
 -- 70, a material 62, a tier 50, measured) at any player count, read by key on a take or a pay and
 -- never by a settle that kills nothing. No held row moves, so nothing a hero holds is
 -- written by the apply.
@@ -394,6 +394,7 @@ insert into public.hr_tally_tiers (item_id, equip_slot, tier) values
   ('cobalt_platelegs_reinforced', 'pants', 8),
   ('coffer_guards_helm', 'helmet', 6),
   ('cranemans_helm', 'helmet', 4),
+  ('cutters_mitts', 'gloves', 3),
   ('dawn_belt', 'belt', 7),
   ('dawn_belt_fitted', 'belt', 7),
   ('dawn_belt_reinforced', 'belt', 7),
@@ -679,6 +680,7 @@ insert into public.hr_tally_tiers (item_id, equip_slot, tier) values
   ('sorcerer_pants', 'pants', 5),
   ('sorcerer_pants_fitted', 'pants', 5),
   ('sorcerer_pants_reinforced', 'pants', 5),
+  ('sowers_apron', 'body', 5),
   ('steel_belt', 'belt', 3),
   ('steel_belt_fitted', 'belt', 3),
   ('steel_belt_reinforced', 'belt', 3),
@@ -800,8 +802,8 @@ begin
      or (select count(*) from public.hr_tally_materials) <> 34
      or (select held_max from public.hr_tally_config) <> 3
      or (select paid_per_day from public.hr_tally_config) <> 3
-     or (select count(*) from public.hr_tally_tiers) <> 526
-     or (select sum(tier) from public.hr_tally_tiers) <> 2617 then
+     or (select count(*) from public.hr_tally_tiers) <> 528
+     or (select sum(tier) from public.hr_tally_tiers) <> 2625 then
     raise exception 'tally-catalogue: the rows are not the generated set'; end if;
   select t.task_id into v_bad from public.hr_tally_tasks t
    where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = t.hunt_id)
@@ -874,5 +876,5 @@ begin
   if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.hero_tally_tasks where user_id = c_u)
      or exists (select 1 from public.hunt_sessions where user_id = c_u) then raise exception 'tally-catalogue: a probe row leaked'; end if;
   perform public.hr_assert_grant_hygiene(true);
-  raise notice 'tally-catalogue: 13 tasks (60420 g in all), 123 pieces on 11 grounds, 34 materials, 526 worn tiers; all green';
+  raise notice 'tally-catalogue: 13 tasks (60420 g in all), 123 pieces on 11 grounds, 34 materials, 528 worn tiers; all green';
 end $$;

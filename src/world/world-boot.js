@@ -201,7 +201,7 @@ export async function bootWorld(panel, opts) {
     return needs.get(id);
   };
   /* THE TOWN OPENS ON ITS VIEW, its other sheets behind it (view-sheets.js) */
-  const viewSheets = createViewSheets({ win, sheets, needs, town: opts.town || null, missing: (cast) => backend.missing(cast), wake: () => { if (!running) sync(); } });
+  const viewSheets = createViewSheets({ win, sheets, needs, town: opts.town || null, missing: (cast) => backend.missing(cast), wake: () => { if (!running) sync(); }, whole: () => hunts.soon() });
   /* A SCENE MADE READY: its sheets (the town's, as its frames name them), those sheets loaded, its ground binned for the chunks (tests/perf-budget.mjs PB-HELD) */
   const prepareScene = async (id) => {
     /* your own look's worn set (worn-sets.js), asked for beside the scene's sheets: a first frame never stands your hero in another look */
@@ -601,7 +601,7 @@ export async function bootWorld(panel, opts) {
     return { id: sc.map, cast: walkState(view(), mapOf(sc.map), Date.now()) };
   });
   stage.querySelectorAll('.world-status').forEach((el) => el.remove());
-  if (needs.has(first)) sheets.ensure(needs.get(first)).then(() => hunts.soon());   // the first scene's own sheets go ahead of the hunting grounds
+  if (needs.has(first) && sheets.ready(needs.get(first))) hunts.soon();   // the scene's own sheets go first: a town opened on its view has them behind it (view-sheets.js whole)
 
   return {
     sync,

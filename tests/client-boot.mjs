@@ -1809,7 +1809,7 @@ const MUTANTS = [
   ['every hero fetches the faction looks again (B-22)', 'src/world/world-boot.js', '    const own = worn.ensure([heroSprite(character)]);', "    const own = worn.ensure(['outfit_flamebearer']);"],
   ['a hero who puts on a faction look is drawn before its set is in (B-22)', 'src/world/world-boot.js', 'heroSprite: () => worn.hero(heroSprite(character)),', 'heroSprite: () => heroSprite(character),'],
   ['the first view asks before the server names its stand (B-21)', 'src/world/view-sheets.js', 'if (!waited && town && !town.placeOn(now.id)) {', 'if (false) {'],
-  ['the sheets behind the view are never asked for (B-21)', 'src/world/view-sheets.js', '    sheets.ensure(needs.get(id));\n', ''],
+  ['the sheets behind the view are never asked for (B-21)', 'src/world/view-sheets.js', '    sheets.ensure(needs.get(id)).then(whole);\n', ''],
   ['a frame asks for the sheets of the town start while the first view waits for its stand (B-21)', 'src/world/view-sheets.js', 'const held = (id, cast) => (opening ? opensOnView(id) : check(id, cast));', 'const held = check;'],
   ['the frame loop runs while the first view waits (B-21)', 'src/world/view-sheets.js', 'const wakeUp = () => { if (!opening) wake(); };', 'const wakeUp = () => { wake(); };'],
   ['a sheet whose decode never settles holds the town shut (B-21, live v0.2.106)', 'src/render/images.js', 'return Promise.race([img.decode(), new Promise((late) => win.setTimeout(late, DECODE_WAIT_MS))]);', 'return img.decode();'],

@@ -82,9 +82,10 @@ function stretchedLayout(spec, c) {
 }
 
 /* A PAINTED HOME (the Manor, the Keep: their own grounds) moves the cottage's layout by its own rule: the indoor rooms keep their tiles in
-   the home's first wing (laid out the cottage's size from the same corner), the yard's rooms move by the home's yard offset. */
+   the home's first wing (laid out the cottage's size from the same corner), the yard's rooms move by the home's yard offset
+   (the Manor's shrine statue stands left of its altar: the cottage's side is the garden walk, under the rose arch). */
 const PAINTED_TILES = Object.freeze({
-  home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y] : [x + 13, y]) },
+  home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y] : x === 19 && y === 13 ? [28, 13] : [x + 13, y]) },
   home_keep: { building: 'keep_wing', tile: (x, y) => (x < 14 ? [x + 2, y + 4] : [x + 17, y + 4]) },
 });
 

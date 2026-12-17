@@ -357,7 +357,10 @@ export const REASONS = Object.freeze({
     /* 1089-shop-seed-gate.sql: an offer the server holds shut (a seed's planting gates, the section's `needs`) */
     { cond: '!!need', words: "(need ? ', ' + need : '')", where: 'the offer row: "Requires Farming 11 and plot tier 2", the server\'s needs, and data-off-why says it on a press' },
     { cond: 'short > 0', words: "', need ' + gold(short) + ' more'", where: 'the offer row: "You need 40 gp more."' },
-    { cond: 'isLocked', words: "isLocked ? 'Locked'", where: 'the button reads Locked and the row says locked' },
+    /* a bag stack's Sell (sellFacts): the press itself reads why it is off */
+    { cond: 'sc.pending || press.off', words: 'text(b, press.words);', where: 'the button reads the why, one of the next two' },
+    { cond: 'press.off', words: "if (locked) return { words: 'Locked', off: true", where: 'the button reads Locked and the row says locked' },
+    { cond: 'press.off', words: "if (!take) return { words: t('shop.store_spent'), off: true", where: 'the store\'s day for town goods is spent (1288-store-day-budget.sql): the button reads it, and data-off-why says it on a press' },
     { cond: '!plan.lines.length', words: "t('shop.sell_junk')", where: 'the label carries the total only when there is junk' },
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
     { cond: 'sc.pending || !!s.why', words: "text(b, s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
@@ -752,6 +755,7 @@ const MUTANTS = [
     "' data-rule=\"' + v + '\" aria-pressed=\"' + (rule === v) + '\"', why);", "' data-rule=\"' + v + '\" aria-pressed=\"' + (rule === v) + '\" title=\"' + esc(why) + '\"');", true],
   ['a Shop buy short of gold is greyed with no words', 'src/shell/windows/shop.js',
     "          + (short ? ', need ' + gold(short) + ' more' : ''));", "          + '');", true],
+  ['a Sell is off on a spent store day with no words', 'src/shell/windows/shop.js', "if (!take) return { words: t('shop.store_spent'), off: true", "if (!take) return { words: 'Sell', off: true"],
   ['a new rule-disabled control with no reason', 'src/shell/windows/services.js',
     "  prop(yes, 'disabled', sc.pending);\n  /* BLESSINGS */", "  prop(yes, 'disabled', sc.pending || purse === 0);\n  /* BLESSINGS */"],
   ['the menu\'s reason line is hidden (a title-only reason, on screen)', 'src/styles/windows.css',

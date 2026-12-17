@@ -79,6 +79,7 @@ export function dispatchWords(a) {
   if (typeof a.sell_refused === 'string' && a.sell_refused) line += ' Nothing sold: ' + refusalWords(a.sell_refused, 'loot_dispatch');
   if (unplaced) line += ' ' + whole(unplaced) + ' didn\'t fit: Storage is full.';
   if (num(kept.locked)) line += ' ' + stacks(num(kept.locked)) + ' locked, so kept.';
+  if (num(kept.store)) line += ' ' + t('shop.store_spent') + '.';
   if (num(kept.later)) line += ' ' + stacks(num(kept.later)) + ' more next press.';
   return line;
 }

@@ -348,6 +348,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_escrowed: 'Listed for sale',
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
+  store_budget: 'The store buys no more today',   // town goods (1288-store-day-budget.sql); with gold left in the day, src/shell/intent-words.js says how much
   not_giftable: 'Only a Rare or Very Rare can be given',
   piece_given: 'Already given once',
   not_shared: 'Not in that hunt',

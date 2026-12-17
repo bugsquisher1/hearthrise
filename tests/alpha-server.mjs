@@ -515,10 +515,10 @@ const MUTANTS = [
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   { arm: 'A-LOOT-AWAY', file: '2027-01-23-loot-dispatch.sql', why: 'the pickup filter ignores a lock',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule = 'ignore'" },
-  /* hr_shop_view is RESTATED last by 1089-shop-seed-gate.sql: its mutants are planted in the body that runs. */
-  { arm: 'A-NO-SUPPLY', file: '1089-shop-seed-gate.sql', why: 'the shop section lists the supplies again',
+  /* hr_shop_view is RESTATED last by 1288-store-day-budget.sql (after 1089-shop-seed-gate.sql): its mutants are planted in the body that runs. */
+  { arm: 'A-NO-SUPPLY', file: '1288-store-day-budget.sql', why: 'the shop section lists the supplies again',
     find: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear', 'seed')), '[]'::jsonb),", repl: "from public.hr_shop_supply_offers o), '[]'::jsonb)," },
-  { arm: 'A-OUTFITTER', file: '1089-shop-seed-gate.sql', why: 'the shop section hides the outfitter again (tools and seeds only)',
+  { arm: 'A-OUTFITTER', file: '1288-store-day-budget.sql', why: 'the shop section hides the outfitter again (tools and seeds only)',
     find: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear', 'seed')), '[]'::jsonb),", repl: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'seed')), '[]'::jsonb)," },
   /* The refill survives WITH its baseline row: the defect grant hygiene cannot see (a door kept but
      unlisted is hygiene's catch — every later self-check that asserts hygiene refuses that chain). */
@@ -530,7 +530,7 @@ const MUTANTS = [
      older catalogue is rewritten by the newer one and never runs (the 2027-01-13 spell release's file did that to 11-22) */
   { arm: 'A-DATA', file: ALPHA_CATALOGUE, why: 'the SQL catalogue drifts from the edge price',
     find: shrimpRow(SHRIMP.price), repl: shrimpRow(SHRIMP.price > 1 ? SHRIMP.price - 1 : SHRIMP.price + 1) },
-  { arm: 'A-DATA', file: '1089-shop-seed-gate.sql', why: 'shop_buy sells offers the shop section never serves (the seeds hidden)',
+  { arm: 'A-DATA', file: '1288-store-day-budget.sql', why: 'shop_buy sells offers the shop section never serves (the seeds hidden)',
     find: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear', 'seed')), '[]'::jsonb),", repl: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear')), '[]'::jsonb)," },
   /* (A gear row under twice its book value is refused at APPLY, by this catalogue's own §4 and by
      2026-11-24-shop-outfitter.sql §2 (d): measured 2026-10-22, the planted chain does not boot. No arm mutant. The

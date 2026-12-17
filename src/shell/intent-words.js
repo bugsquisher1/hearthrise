@@ -166,6 +166,8 @@ export function refusalText(r, cs) {
   /* A Shop offer the server holds shut (1089-shop-seed-gate.sql), in its row's own label; one it does not list at all. */
   if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');
   if (r && r.error === 'offer_not_served') return t('shop.offer_not_served');
+  /* A sale past the store's day for town goods while some of it is left (another hero sold since this one was shown): the server's number. */
+  if (r && r.error === 'store_budget' && r.figures && r.figures.limit > r.figures.used) return t('shop.store_left', { gold: gold(r.figures.limit - r.figures.used) });
   const waits = seatsWhy(r);
   if (waits) return 'Nobody went in. ' + waits + '.';
   /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */

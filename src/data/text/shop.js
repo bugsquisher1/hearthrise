@@ -176,6 +176,9 @@ export const SHOP_TEXT = Object.freeze({
   piece_sell_q: 'Sell {name}?',
   piece_sales_left: 'Store sales left today: {n}',
   piece_paid: 'The shop paid {gold}.',
+  /* the store buys an hour of pay in town goods a day (12-targets 25.3, 1288-store-day-budget.sql): its day is spent, or {gold} of it is left */
+  store_spent: 'The store buys no more today',
+  store_left: 'The store buys {gold} more today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
   spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',
   sale_cap: 'Max {n} per sale',

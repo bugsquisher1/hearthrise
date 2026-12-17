@@ -1683,6 +1683,8 @@ From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the l
 - 09 4.6's falling bid as the store's stock rises is unbuilt too; the budget alone closes the faucet, so the falling bid waits.
 - Guard: a light company selling its idle work day reads inside COMPANY_BAND on the gold ledger (`sinks/ledger.mjs`), and a sale one gold past the budget is refused on the replayed chain.
 
+**Built (lane/sec-market-1217, 2026-12-17, STAGED):** `1288-store-day-budget.sql`, the client that plans every sale inside it, and `tests/store-day-budget.mjs`. Row N-17 of `13-security-list.md` holds what was proven.
+
 ## 26. What gold buys from Level 1 to 40 (2026-12-06, designer, lane/economy-l15; a newcomer audit and a 160-hour playtest)
 
 **How it plays:** your first gold buys the Homestead and your bags' first rungs. From Level 10 your four saves for the training dummy's skills, the Farmstead and each room your night's jobs bring the goods for. Once the purse holds most of a day's pay the coach offers extra hunting time. Something open always costs more than the purse holds, so you pick what matters. Gear is the road's: the Glade's iron and the Warrens' steel drop, and gold never skips them. Gold starts buying gear power at 40 (Temper) and 45 (imbuements, carry-over).

@@ -8,6 +8,7 @@
 // QA pass 18 P2-5: a Trait piece dropped silently, one icon in the bag. The card names every Rare the hunt found, and what its Traits do.
 //
 //   crewOf(peers, cs)        the account's other heroes home from cs's party (open, seated in it, no hunt open), slot order
+//   companyRows(heroes, townFor)  the card's rows: each hero's own (`townFor(hero, spent)`), folded by companyTown
 //   companyTown(list)        one hero's rows with the crew's folded in: [{ slot, name, town }] -> { steps, primary }; pure
 //   companyPress(ctx, cs, sc, repaint, s, leftOf)  a folded row's press: each hero's own intent for its own step, one after another
 //   sellOut(send, leftOf, first)  one Sell press: sale after sale of what it named until it is gone (SALES_PER_PRESS at most)
@@ -38,6 +39,17 @@ export function crewOf(peers, cs) {
   const p = partyMembershipOf(cs);
   if (!p || !Array.isArray(peers)) return [];
   return peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === p.id && !(huntOf(o) && !huntOf(o).ended)).sort((a, b) => a.slot - b.slot);
+}
+
+/** The card's rows for `heroes` (the viewed one first). THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql), so each
+    hero's Sell is planned on what the Sells before it leave: `townFor(hero, spent)` is its townSteps answer with `spent` gold of the day gone. */
+export function companyRows(heroes, townFor) {
+  let spent = 0;
+  return companyTown(heroes.map((h) => {
+    const town = townFor(h, spent);
+    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;
+    return { slot: h.slot, name: nameOf(h) || '', town };
+  }));
 }
 
 /**

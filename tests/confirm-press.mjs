@@ -865,7 +865,7 @@ const MUTANTS = [
   ['CP-LEAVE the drawn ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    dropAsk(sc);'],
   ['CP-LEAVE a Shop tab keeps the ask', 'src/shell/windows/shop.js', "sc.tab = el.getAttribute('data-tab'); leaveAsks('shop');", "sc.tab = el.getAttribute('data-tab'); sc.confirm = null;"],
   ['CP-MOVED the stamina question stands at any price', 'src/shell/windows/services.js', '(!canStam || staminaAskWords(q) !== sc.confirm)', '!canStam'],
-  ['CP-MOVED the sale stands over a stack that moved', 'src/shell/bag-model.js', '  return total !== plan.total || plan.lines.some((l) => !(have.get(l.item) >= l.qty));', '  return total !== plan.total;'],
+  ['CP-MOVED the sale stands over a stack that moved', 'src/shell/bag-model.js', ' || plan.lines.some((l) => !(have.get(l.item) >= l.qty));', ';'],
   ['CP-WORDS free costs 0 gp', 'src/shell/windows/services.js', "const cost = free ? t('shop.bless_cost_free') : !price ? t('shop.bless_cost_next_free') :", "const cost ="],
   ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.sure' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],

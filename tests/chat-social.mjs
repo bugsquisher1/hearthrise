@@ -1501,7 +1501,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         from_id: 'aaaaaaaa-0000-4000-8000-0000000000b1', from_name: 'Bramble', from_slot: 0, from_level: 34, from_weapon: 'shield', from_role: 'healer', from_title: 'the Wolfer',
         body: 'look [[item:bronze_sword]]', created_at: new Date(Date.UTC(2026, 9, 18, 9, 5)).toISOString() } }, 'line'));
       if (n !== 1) fails.push('CW-1 [' + tag + '] the page did not listen to Global (' + n + ' handlers took the line)');
-      await page.waitForTimeout(400);
+      /* on the row itself, not a fixed 400 ms: a loaded runner paints it later (run 50126692628); a line never drawn still reads null */
+      await page.waitForFunction(() => document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="00000000-0000-4000-8000-00000000f001"]'), null, { timeout: 8000 }).catch(() => {});
       const line = await page.evaluate(() => {
         const li = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="00000000-0000-4000-8000-00000000f001"]');
         if (!li) return null;

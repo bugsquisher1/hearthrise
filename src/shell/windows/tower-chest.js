@@ -35,6 +35,7 @@ import { TOWER_ART, SCALE } from '../../data/tower-art.js';
 import { text, attr, prop, rows, cls, element } from '../../render/paint.js';
 import { whole, localWhen } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/catacomb.js';
 import { busyWords } from '../training-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';

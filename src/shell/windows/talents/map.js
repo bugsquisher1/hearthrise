@@ -20,6 +20,7 @@ import { optionsOf } from '../../../core/talents.js';
 import { attr, cls, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/talents.js';
 import { markOf, bracketsOf, placeLabels, beside, MARK_R, BLOCKS } from './marks.js';
 import { tierOf } from './camera.js';
 import { FILTERS } from './find.js';

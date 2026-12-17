@@ -14,6 +14,7 @@ import { TALENT_NODES, PICK_KINDS, COUNTRY_ROADS } from '../../../data/talents.j
 import { ABILITIES } from '../../../data/abilities.js';
 import { optionsOf } from '../../../core/talents.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/talents.js';
 
 export const FIND_MAX = 8;
 

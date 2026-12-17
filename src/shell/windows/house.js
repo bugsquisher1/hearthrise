@@ -34,6 +34,7 @@ import { wherePlaces } from '../item-lore.js';
 import { patchParts, placesParts } from '../goto.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/house.js';
 import { DUMMY_HTML, patchDummy, actDummy } from './house-dummy.js';
 import { WORKS_HTML, patchWorks, actWorks } from './house-works.js';
 import { holdAsks } from '../armed-ask.js';

@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-17",
- "digest": "264fe65e19cb72a7821447f136b957fe7984ee642785f9063bce72141900dea7",
+ "digest": "ca9d999e9fa889568320e4707eff27d07eaf1fa5dae420fc80610d3177e60c19",
  "counts": {
   "relations": 429,
-  "functions": 1160,
+  "functions": 1161,
   "policies": 127,
   "indexes": 623,
   "triggers": 146,
@@ -1286,6 +1286,7 @@
    "hr_run_board_of(p_hunt text, p_party integer)",
    "hr_run_record(p_user uuid, p_slot integer, p_hunt text)",
    "hr_run_start(p_uid uuid, p_slot integer, p_hunt text, p_landing integer, p_idem uuid, p_verb text, p_intent text, p_code text)",
+   "hr_seat_admitted(p_user uuid)",
    "hr_seed(p_user uuid, p_slot integer, p_label text)",
    "hr_server_now()",
    "hr_session_mode_of(p_hunt text)",

@@ -14,6 +14,8 @@
 // failure. A file that failed rolled back whole, so `wipe --go` runs again from the top: each step is a no-op once done.
 // IRREVERSIBLE except by the daily backup or the copy this keeps. --go is refused in .claude/worktrees (CLAUDE.md §3.1), before its hour,
 // and unless the rehearsal passed on these exact files.
+// ci-step: client-guards | Launch wipe tool - every refusal it makes before the wipe
+// ci-run: node tools/mutant-gate.mjs node tools/launch-wipe.local.mjs --selftest
 // mutant-anchors: none — --selftest takes each refusal's fact away in turn; the SQL is proven by tests/char-wipe.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { createHash } from 'node:crypto';

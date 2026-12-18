@@ -165,8 +165,7 @@ export async function bootWorld(panel, opts) {
   if (tokenWatch) { tokenWatch.observe(doc.documentElement, { attributes: true }); tokenWatch.observe(doc.body, { attributes: true }); }
   win.addEventListener('resize', forgetTokens);
   let gone = false, wakeWorn = null;   // gone: destroyed
-  /* The town's manifests (the book: footprints and sets), and the hunting grounds' half behind them (hunt-door.js), or beside them when the
-     hero is in a fight now. An image only when a scene drawing from it shows. */
+  /* The town's manifests (the book), the hunting grounds' half behind them, or beside them in a fight. An image only when a scene shows it. */
   const art = { doc, version: BUILD.cache }, book = createBook({});
   const hunts = createHuntDoor({ win, o: art, book, live: () => !gone, wake: () => { if (wakeWorn) wakeWorn(); } });
   if (activityOf(view())) hunts.load();

@@ -6402,6 +6402,11 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/launch-wipe.local.mjs
+      - name: Launch wipe tool - every refusal it makes before the wipe
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/launch-wipe.local.mjs --selftest
       # tools/lib/test-pool.mjs
       - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
         if: ${{ !cancelled() }}

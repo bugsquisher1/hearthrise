@@ -6,11 +6,11 @@
   "schema change was intended — the diff of this file is the review surface.",
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
- "generated": "2026-12-17",
- "digest": "0ab8782710897a5e647d4f6f91565803077968d74b8219e632a4e7336c4b890d",
+ "generated": "2026-12-18",
+ "digest": "1df54a3e6532bc2b9702c05cb1e5b121fc17366526568eb961617a47e590f443",
  "counts": {
   "relations": 429,
-  "functions": 1165,
+  "functions": 1166,
   "policies": 127,
   "indexes": 623,
   "triggers": 147,
@@ -1289,6 +1289,7 @@
    "hr_run_board_of(p_hunt text, p_party integer)",
    "hr_run_record(p_user uuid, p_slot integer, p_hunt text)",
    "hr_run_start(p_uid uuid, p_slot integer, p_hunt text, p_landing integer, p_idem uuid, p_verb text, p_intent text, p_code text)",
+   "hr_seat_admitted(p_user uuid)",
    "hr_seed(p_user uuid, p_slot integer, p_label text)",
    "hr_server_now()",
    "hr_session_mode_of(p_hunt text)",

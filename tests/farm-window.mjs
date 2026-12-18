@@ -52,6 +52,8 @@
 //         gold; ONE hr_farm_tend carries exactly that bill's crop and gold, every control off until the server answers,
 //         and the line words the answer; "Plant with: Turnip" shows the server's bill for that crop and the press sends
 //         it; each seed row says what its crop makes; with nothing to do the press is off and the bill says so
+//   FW-14 THE FIELD'S ONE PRESS IS IN VIEW (QoL audit 2026-12-18: cut at the fold at 1366x657, three screens down on a phone): as Farm opens
+//         at 1366x657 and 844x390, Tend the field is whole inside the window and on top; and a growing plot's Water says what it does
 //   FW-12 THE DOOR (src/shell/windows/farm.js, src/shell/body-loader.js, lane/set-reds-1202c): the Farm's code is fetched on the first
 //         opening, never before; a fetch that fails reads "Not loaded, trying again", and the next ask builds the field with no reload
 //   FW-13 A LOST CHILD (src/utils/late-import.js, QA pass 10): core/farm.js, which the Farm imports, fails once; the window builds the
@@ -445,6 +447,22 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
+    for (const viewport of [{ width: 1366, height: 657 }, { width: 844, height: 390 }]) { // FW-14
+      const { ctx, page, opened } = await open(clone(TEND), {}, viewport);
+      const at = viewport.width + 'x' + viewport.height;
+      if (!opened || !(await shown(page, W + '.hw-tend'))) fails.push('FW-14 the Farm did not open with a tend bill at ' + at);
+      else {
+        await page.waitForTimeout(500);
+        const seen = await page.evaluate(() => {
+          const b = document.querySelector('[data-hs-win="farm"] [data-hs-act="tend"]'), q = b.getBoundingClientRect(), w = b.closest('.hs-win-body').getBoundingClientRect();
+          const hit = [q.top + 2, q.bottom - 2].every((y) => { const e = document.elementFromPoint(q.left + q.width / 2, y); return !!e && b.contains(e); });
+          return { press: [Math.round(q.top), Math.round(q.bottom)], body: [Math.round(w.top), Math.round(w.bottom)], whole: q.height > 0 && q.top >= w.top && q.bottom <= Math.min(w.bottom, innerHeight), hit };
+        });
+        if (!seen.whole || !seen.hit) fails.push('FW-14 at ' + at + ' Tend the field opens out of view: ' + JSON.stringify(seen));
+        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Water: grows twice as fast for 2 h') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
+      }
+      await ctx.close();
+    }
     { // FW-11b: nothing to do, so the press is off and the bill says so
       const quiet = clone(TEND);
       Object.assign(quiet.farm_tend, { harvest: [], plant: [], water: [], seeds: [], gold: 0, empty: [], choices: [] });
@@ -508,6 +526,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['Tend the field stands under the plots again (2026-12-18)', 'src/shell/windows/farm-body.js', "    + tendHtml()\n", '', [['src/shell/windows/farm-body.js', "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>'\n", "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>' + tendHtml()\n"]]],
   ['Harvest opens on the client clock, not the server', 'src/shell/windows/farm-body.js', "cls(harvest, 'is-on', !!p && p.ready);", "cls(harvest, 'is-on', !!p);"],
   ['Harvest leaves the plot empty', 'src/shell/windows/farm-body.js', "harvestPlot(ctx.account, cs, plot, action === 'harvest')", "harvestPlot(ctx.account, cs, plot, false)"],
   ['the Farm reads the hero\'s old Farming skill (1079 deletes it)', 'src/shell/windows/farm-body.js', "    farming: tradeLevelOf(cs, 'farming'),", "    farming: cs.read('skills').farming ? cs.read('skills').farming.level : 1,"],

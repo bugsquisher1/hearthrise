@@ -31,7 +31,7 @@
 //                      hr_farm_harvest and "Harvest and clear plot" → hr_farm_harvest_clear
 //                      (report #66). On its last harvest it withers, so it reads like any crop.
 //   The plot tier      Improve the soil at the server's price → hr_farm_upgrade_plot.
-//   Tend the field     under the field (./farm-tend.js): the server's bill (harvest, plant again, water, the seeds
+//   Tend the field     over the field, its press in view as the window opens (./farm-tend.js): the server's bill (harvest, plant again, water, the seeds
 //                      and their gold, the plots left empty and why), then ONE hr_farm_tend at that bill's gold.
 //   Each seed row also says what its crop makes (its mana drink, else its Cooking rows), from the data.
 // Every number is the server's (src/session/farm-sections.js). The countdown only
@@ -88,10 +88,11 @@ function nextEmpty(cs, ctx, at) {
 export function renderFarm() {
   return '<div class="hw-farm">'
     + '<p class="hw-cap"><span class="hw-farm-land"></span><span class="hw-gold"></span></p>'
-    + '<p class="hs-note hw-farm-shared">' + esc(t('farm.shared')) + '</p>'
+    + tendHtml()
     + '<ul class="hw-field" aria-label="' + esc(t('farm.plots_aria')) + '"></ul>'
     + '<p class="hs-note hw-water-does" hidden>' + esc(t('farm.water_does')) + '</p>'
-    + '<p class="hh-empty hw-farm-wait">' + esc(t('farm.loading')) + '</p>' + tendHtml()
+    + '<p class="hh-empty hw-farm-wait">' + esc(t('farm.loading')) + '</p>'
+    + '<p class="hs-note hw-farm-shared">' + esc(t('farm.shared')) + '</p>'
     + '<section class="hw-sow"><h3 class="hw-ledger-head is-on hw-sow-head"></h3><ul class="hw-ledger hw-seeds"></ul>'
     + '<p class="hs-note hw-sow-none"></p><div class="hw-tools"><button type="button" class="hh-tool is-link" data-hs-act="shop">' + esc(t('farm.open_shop')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="unpick">' + esc(t('controls.close')) + '</button></div></section>'

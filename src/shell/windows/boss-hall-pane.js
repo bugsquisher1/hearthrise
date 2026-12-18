@@ -31,7 +31,7 @@ import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
-import { dec } from '../../data/lang.js';
+import { dec, putIn } from '../../data/lang.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
@@ -146,7 +146,7 @@ export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   const lv = heroVitalsOf(cs).level;
   const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });
   prop(box.querySelector('.hw-hall-table'), 'hidden', !table.length);
-  text(box.querySelector('.hw-hall-table summary'), W.loot.table.replace('{n}', String(table.length)));
+  text(box.querySelector('.hw-hall-table summary'), putIn(W.loot.table, { n: table.length }));
   rows(box.querySelector('.hw-hall-drops'), table, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
   /* WHAT WINS HERE (the hall's measured food and bar line, boss-halls.js food and words.bars): said before the key is spent, red when this bar's food is under it */
   /* ...the food this hero needs here (weak-food.js hallFood: the stronger of the hall's own floor and its Level's, the one food every page names) */

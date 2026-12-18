@@ -128,6 +128,7 @@ export const TOWN = {
   of_stacks: '{used} de {cap} pilhas',
   stacks: { one: '{list} pilha', other: '{list} pilhas' },
   times: '{task}, {n} vezes',
+  price_free: 'grátis',
   booked: 'Reservado: {label}',
   given: 'Doado: {gold}',
   tied: 'empate',

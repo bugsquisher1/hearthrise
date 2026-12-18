@@ -83,6 +83,7 @@ export const TALLY_TEXT = Object.freeze({
   weight_heavy: 'Heavy',
   weight_medium: 'Medium',
   weight_light: 'Light',
+  task_count: '{n} {task}',
   weight_set: 'Now paid in {weight} armor',
   order_how: 'Tap a slot to move it first',
   slot_first_why: 'Already first',

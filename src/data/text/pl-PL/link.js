@@ -1,0 +1,21 @@
+// src/data/text/pl-PL/link.js — src/data/text/link.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
+export const LINK = {
+  hero: 'Bohater',
+  tally: 'Zlecenia',
+  a_member: 'Ktoś z drużyny',
+  adventurer: 'Poszukiwacz przygód',
+  a_hunt: 'polowanie',
+  hunting_in: 'Poluje {hunt:w}',
+  not_read_yet: 'Jeszcze nieodczytane',
+  in_town_idle: 'W mieście, bezczynnie',
+  in_town: 'W mieście, {what}',
+  in: '{label} {where}',
+  done_tamsin_pays_for_tasks_a_day_so: 'Gotowe. Tamsin płaci za {perDay} [zlecenie|zlecenia|zleceń] dziennie, więc za to zapłaci {left}.',
+  after_the_reset_in: 'po odnowieniu za {left}',
+  done_make_room_in_your_bag_for_what: 'Gotowe. Zrób w torbie miejsce na to, co da ci Tamsin.',
+  done_tamsin_pays_when_you_are_back_in: 'Gotowe. Tamsin zapłaci, gdy wrócisz do miasta.',
+  done_visit_tamsin_to_be_paid: 'Gotowe. Idź do Tamsin po zapłatę.',
+  an_item: '{item}',
+  a_item: '{item}',
+  tomorrow: 'jutro',
+};

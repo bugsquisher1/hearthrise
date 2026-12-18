@@ -109,13 +109,14 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/character/talents.js': 'src/shell/windows/character/talents-door.js imports the Talents tab\'s card by URL the first time the tab is shown (lane/boot-path-cut)',
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',
+  'src/app/in-polish.js': 'src/app/boot.js imports the tables in Polish by URL, before the game half, in that language only (lane/pl-pl)',
   'src/data/item-descriptions.js':'src/shell/item-flavour-door.js imports the items\' flavour lines by URL once the town is idle, or for the first card that wants one (lane/boot-path-cut-2)',
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';
-/* But this one runs BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them). It reaches the
-   data modules alone, so they are one chunk of their own beside the game half's. */
-export const RUNTIME_BEFORE = 'src/app/in-language.js';
+/* But these run BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them). They reach the
+   data modules alone, so those are one chunk of their own beside the game half's. */
+export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js']);
 /* A .js file loaded by URL that is not a module of the graph. */
 export const RUNTIME_FILES = Object.freeze({
   'src/data/glyphs.js': 'a classic script src/app/glyphs-loader.js appends to the page',
@@ -249,7 +250,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
       });
       b.onLoad({ filter: /\.js$/ }, (a) => {
         let text = read(site(a.path));
-        if (site(a.path) in RUNTIME_MODULES && site(a.path) !== RUNTIME_BEFORE) {   // bundled after the game half (RUNTIME_AFTER): one line, ahead of its own imports
+        if (site(a.path) in RUNTIME_MODULES && !RUNTIME_BEFORE.includes(site(a.path))) {   // bundled after the game half (RUNTIME_AFTER): one line, ahead of its own imports
           const up = posix.relative(posix.dirname(site(a.path)), RUNTIME_AFTER);
           text = 'import ' + JSON.stringify(up.startsWith('.') ? up : './' + up) + ';\n' + text;
         }

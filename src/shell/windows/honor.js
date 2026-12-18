@@ -21,7 +21,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
-import { LANG } from '../../data/lang.js';
+import { nthMark } from '../../data/lang.js';
 import { markPlayer, playerTargetOf } from '../context-menu.js';
 
 /** Asked again while the window stays open, and after a read that did not land (ms of the shell's clock). */
@@ -38,7 +38,7 @@ const scratchOf = (cs) => {
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
 function ordinal(n) {
   const tt = n % 100;
-  const sfx = LANG() !== 'en' ? 'º' : tt >= 11 && tt <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th';
+  const sfx = nthMark() ?? (tt >= 11 && tt <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th');
   return whole(n) + sfx;
 }
 

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/plurals.js — THE NAME OF MORE THAN ONE (QA pass 11 A14: "Uses 2 Bronze Bar per 30 Coarse Whetstone", "5 Mudlark Hook").
 //
-//   manyName(name)   an item's name beside any count but one: its last word's plural ("Bronze Bars", "Seam Jaspers", "Ledger Leaves"), a mass noun
+//   manyName(name, n)   an item's name beside any count but one: its last word's plural ("Bronze Bars", "Seam Jaspers", "Ledger Leaves"), a mass noun
 //                    ("Copper Ore", "Raw Shrimp") or a name already in the plural ("Big Bones") as it is; in "X of Y" the X counts ("Bundles of Bolts")
 //
 // src/shell/widgets/bits.js itemNameFor is the one caller beside a count on a screen (it also knows the one-form of a name in the plural, text
@@ -17,9 +17,11 @@ const MASS = new Set(['Chitin', 'Choirbone', 'Cider', 'Coal', 'Cordial', 'Dust',
   'Steel', 'Swordfish', 'Tallow', 'Tea', 'Thread', 'Trout', 'Weed', 'Wheat', 'Wire']);
 const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', Tomato: 'Tomatoes', Staff: 'Staves' });
 
-/** The name of more than one. Pure. */
-export function manyName(name) {
-  const other = manyIn(name);
+/** The name of more than one; `n` the count beside it, where there is one (Polish counts three ways). Pure.
+    @param {string} name
+    @param {number} [n] */
+export function manyName(name, n) {
+  const other = manyIn(name, n);
   if (other !== null) return other;
   /* "Bundle of Bolts": the counted word is the one before "of" ("Bundles of Bolts"), whatever the rest is */
   const of = /^(.+?) of (.+)$/.exec(String(name));

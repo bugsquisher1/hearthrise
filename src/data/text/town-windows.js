@@ -131,6 +131,7 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   of_stacks: '{used} of {cap} stacks',
   stacks: Object.freeze({ one: '{list} stack', other: '{list} stacks' }),
   times: '{task}, {n} times',
+  price_free: 'free',
   booked: 'Booked: {label}',
   given: 'Given: {gold}',
   tied: 'tied',

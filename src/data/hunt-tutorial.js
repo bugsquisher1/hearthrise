@@ -1268,7 +1268,7 @@ const SAY = Object.freeze({
        list with the count still short set on the row (windows/work.js reads ring.count), and the job ends there with the hero waiting in town. */
     const job = jobFor(need.id);
     const n = need.qty - need.have;
-    if (job) return { text: t(f.endReason === 'stamina' ? 'coach.home_job' : 'coach.home_job_first', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id)) }), anchor: 'crafting', ring: { job: job.id, count: n } };
+    if (job) return { text: t(f.endReason === 'stamina' ? 'coach.home_job' : 'coach.home_job_first', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id), n) }), anchor: 'crafting', ring: { job: job.id, count: n } };
     return { text: t('coach.home_gather', { item: name(need.id), have: need.have, qty: need.qty }) };
   },
 });

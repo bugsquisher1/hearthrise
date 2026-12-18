@@ -94,11 +94,11 @@ const FLOAT_ROWS = FLOAT_TYPES.flatMap((f) => FLOAT_TARGETS.map((target) => row(
 /* ── Interface: the window opacity (Tyler 2026-10-24), a display preference kept in the character's residue ── */
 const LOOK_ROWS = [row({
   /* THE LANGUAGE (Tyler 2026-12-17, src/data/lang.js): the player's, kept for every hero; a pick reloads the page in it (src/session/language-pick.js).
-     Its help says it in the other language too, so a player who landed in the wrong one finds the row. */
+     Its help says it in the other languages too, so a player who landed in the wrong one finds the row. */
   id: 'ui.language',
   category: 'interface',
   label: 'Language',
-  help: 'Idioma: Português (Brasil) or English',
+  help: 'Idioma: Português (Brasil). Język: Polski. Or English',
   type: 'choice',
   default: 'en',
   options: LANGUAGES,

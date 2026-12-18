@@ -135,7 +135,8 @@ export const PUBLISH = Object.freeze([
   'assets/icons-bundle/pixel/titles/*.png',                  // one badge per title, on the Titles tab
   'assets/audio/sfx/*.mp3',                                  // the sound effects (src/data/sounds.js), fetched on the first gesture
   'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',         // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
-  'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md', 'legal/pt-BR/PRIVACY_POLICY.md', 'legal/pt-BR/TERMS_OF_SERVICE.md',    // read by the sign-in screens
+  'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md', 'legal/pt-BR/PRIVACY_POLICY.md', 'legal/pt-BR/TERMS_OF_SERVICE.md',
+  'legal/pl-PL/PRIVACY_POLICY.md', 'legal/pl-PL/TERMS_OF_SERVICE.md',    // read by the sign-in screens
   'legal/THIRD_PARTY_NOTICES.txt',                           // the bundled libraries' licences, linked from Credits (src/data/credits.js)
 ]);
 

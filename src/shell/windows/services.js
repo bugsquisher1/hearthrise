@@ -140,7 +140,7 @@ export function patchServicesPane(body, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="bless" data-tier="' + r.tier + '"></button></li>'),
     patch: (li, r) => {
       const short = !r.held && next && next.tier === r.tier && purse !== null && purse < r.price ? r.price - purse : 0;
-      text(li.querySelector('small'), t('town.less_xp_lost', { permille: Math.round(r.permille / 10), x: r.tier > 1 ? ' ' + t('town.with', { x: r.tier > 2 ? t('town.i_and_ii') : 'I' }) : '', gold: r.held ? '' : ', ' + (r.price ? gold(r.price) : 'free'), gold2: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
+      text(li.querySelector('small'), t('town.less_xp_lost', { permille: Math.round(r.permille / 10), x: r.tier > 1 ? ' ' + t('town.with', { x: r.tier > 2 ? t('town.i_and_ii') : 'I' }) : '', gold: r.held ? '' : ', ' + (r.price ? gold(r.price) : t('town.price_free')), gold2: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
       const btn = li.querySelector('button');
       text(btn, r.held ? t('town.owned') : next && next.tier === r.tier ? (r.price ? t('town.bless_for', { price: gold(r.price) }) : t('town.bless_for_free')) : t('town.needs', { roman: ROMAN[r.tier - 1] }));
       prop(btn, 'disabled', r.held || !next || next.tier !== r.tier || sc.pending || (purse !== null && purse < r.price));

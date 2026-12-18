@@ -28,7 +28,7 @@ import { callGateOf } from '../../session/gate-sections.js';
 import { holdAsks } from '../armed-ask.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { t } from '../../render/player-text.js';
-import { dec } from '../../data/lang.js';
+import { dec, putIn } from '../../data/lang.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
@@ -47,22 +47,15 @@ const minutesOf = (ms) => { const m = ms / 60000; return dec(Number.isInteger(m)
  * @param {{fee?: number, staminaMs?: number, limitMs?: number, n?: number, stamina?: number, gold?: number, covers?: number, max?: number, who?: string|null, heroes?: number, have?: number, need?: number}} [x]
  */
 export function callWords(line, call, x = {}) {
-  const fill = (s, k, v) => (v === undefined || v === null ? s : s.replace('{' + k + '}', v));
-  let s = line.replace('{Boss}', call.Boss).replace('{boss}', call.boss).replace('{guard}', isGuarded(MONSTERS[call.monster]) ? BOSS_CALL_WORDS.warnGuard : '');
-  /* the natural wins (2027-05-05-entry-gates.sql): the boss by his own name ("Rat King"), the server's count and number */
-  s = s.replace('{name}', monsterName(call.of));
-  s = fill(s, 'need', Number.isFinite(x.need) ? whole(x.need) : null);
-  s = fill(s, 'have', Number.isFinite(x.have) ? whole(x.have) : null);
-  s = fill(s, 'fee', Number.isFinite(x.fee) ? whole(x.fee) : null);
-  s = fill(s, 'staminaMin', Number.isFinite(x.staminaMs) ? minutesOf(x.staminaMs) : null);
-  s = fill(s, 'minutes', Number.isFinite(x.limitMs) ? minutesOf(x.limitMs) : null);
-  s = fill(s, 'n', Number.isFinite(x.n) ? String(x.n) : null);
-  s = fill(s, 'stamina', Number.isFinite(x.stamina) ? minutesOf(x.stamina) : null);
-  s = fill(s, 'gold', Number.isFinite(x.gold) ? whole(x.gold) : null);
-  s = fill(s, 'covers', Number.isFinite(x.covers) ? String(x.covers) : null);
-  s = fill(s, 'max', Number.isFinite(x.max) ? String(x.max) : null);
-  s = fill(s, 'heroes', Number.isFinite(x.heroes) ? String(x.heroes) : null);
-  return fill(s, 'who', typeof x.who === 'string' && x.who ? x.who : null);
+  const num = (v, words) => (Number.isFinite(v) ? words(v) : null);   // null: the {placeholder} stands
+  return putIn(line, {
+    Boss: call.Boss, boss: call.boss, guard: isGuarded(MONSTERS[call.monster]) ? BOSS_CALL_WORDS.warnGuard : '',
+    /* the natural wins (2027-05-05-entry-gates.sql): the boss by his own name ("Rat King"), the server's count and number */
+    name: monsterName(call.of), need: num(x.need, whole), have: num(x.have, whole),
+    fee: num(x.fee, whole), staminaMin: num(x.staminaMs, minutesOf), minutes: num(x.limitMs, minutesOf), n: num(x.n, String),
+    stamina: num(x.stamina, minutesOf), gold: num(x.gold, whole), covers: num(x.covers, String), max: num(x.max, String), heroes: num(x.heroes, String),
+    who: typeof x.who === 'string' && x.who ? x.who : null,
+  });
 }
 /* The natural wins of quote `q` for callWords: its number, and the count of `who` (a seat short of it, by the server's name) or this hero's. */
 function winsFacts(q, who) {
@@ -95,7 +88,7 @@ function dangerLines(q, call) {
   if (d.under > 0 && d.lowest !== null) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(d.bossLevel)).replace('{lowest}', String(d.lowest)));
   if (!d.tank) out.push(W.tank);
   if (!d.healer) out.push(W.healer);
-  if (d.noFood > 0) out.push(d.noFood === 1 ? W.food.one : W.food.other.replace('{n}', String(d.noFood)));
+  if (d.noFood > 0) out.push(d.noFood === 1 ? W.food.one : putIn(W.food.other, { n: d.noFood }));
   return out;
 }
 

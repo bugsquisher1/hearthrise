@@ -25,7 +25,7 @@ export const isWord = (s) => /[A-Za-z]{2,}/.test(s) && (/^[A-Z“"'][^_]*$/.test
   && !/\.(js|mjs|png|webp|sql|json|ogg|css)\b|^#|rgba?\(|\d+px|^[a-z_ ]+_[a-z_ ]+$/.test(s);
 
 /** Every module the page can load: what its entry and the modules it loads by URL reach (tools/lib/site-delivery.mjs). */
-export function pageFiles(root, entries = [ENTRY, ...Object.keys(RUNTIME_MODULES).filter((f) => f !== RUNTIME_BEFORE)]) {
+export function pageFiles(root, entries = [ENTRY, ...Object.keys(RUNTIME_MODULES).filter((f) => !RUNTIME_BEFORE.includes(f))]) {
   const seen = new Set(), queue = entries.slice();
   while (queue.length) {
     const f = queue.shift();

@@ -17,7 +17,7 @@
 // layer, a breach in tests/layering.baseline.json. src/render/player-text.js re-exports it for the views.
 // ════════════════════════════════════════════════════════════════════════
 import { TEXT } from './text/text-table.js';
-import { rowIn, formOf, wordOf, SLOT, slotWord } from './lang.js';
+import { rowIn, formOf, formsIn, wordOf, SLOT, slotWord } from './lang.js';
 
 const STRICT = typeof document === 'undefined';
 const told = new Set();
@@ -53,15 +53,16 @@ export function t(id, vars) {
   if (en === undefined) { slip('no row ' + id); return ''; }
   const row = rowIn(id, en);
   let s = row;
-  if (typeof row === 'object') {
+  if (typeof en === 'object') {
     const n = vars ? vars.count : undefined;
     if (typeof n !== 'number' || !Number.isFinite(n)) slip(id + ' picks its form by a number {count}');
     s = formOf(row, n);
   }
+  if (s !== en) s = formsIn(s, vars);
   if (s.indexOf('{') < 0) return s;
-  return s.replace(SLOT, (_, lead, prep, k1, k2) => {
+  return s.replace(SLOT, (_, lead, prep, k1, k2, kase) => {
     const k = k1 || k2, v = own(vars, k) ? vars[k] : undefined;
-    if (v === undefined || v === null) { slip(id + ' has no value for {' + k + '}'); return slotWord(lead, prep, ''); }
-    return slotWord(lead, prep, wordOf(v));
+    if (v === undefined || v === null) { slip(id + ' has no value for {' + k + '}'); return slotWord(lead, prep, '', kase); }
+    return slotWord(lead, prep, wordOf(v), kase);
   });
 }

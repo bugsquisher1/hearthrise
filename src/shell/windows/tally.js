@@ -61,7 +61,7 @@ const slotWord = (s) => (TALLY_RULES.slotOrder.includes(s) ? t('tally.slot_' + s
 const countWord = (n) => (n >= 1 && n <= 3 ? t('tally.count_' + n) : whole(n));
 const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
 /* "120 Giant Rats"; one named creature reads "The Rat King, 5 times". */
-const titleOf = (task, n) => { const row = tallyTask(task); return row && /^(the|[oa]s?) /.test(row.label) ? t('town.times', { task: labelOf(task), n: whole(n) }) : whole(n) + ' ' + labelOf(task); };
+const titleOf = (task, n) => { const row = tallyTask(task); return row && /^(the|[oa]s?) /.test(row.label) ? t('town.times', { task: labelOf(task), n: whole(n) }) : t('tally.task_count', { n: whole(n), task: labelOf(task) }); };
 /* Her pay for a task, named: "a Bronze Platebody", "4 Slime Gel"; the piece alone for a board row's name line. */
 const pieceName = (pick) => (pick.kind === 'piece' ? itemName(pick.item) : pickWords(pick, itemNameFor));
 const groundLink = (hunt) => ({ words: huntName(hunt), target: targetOf({ kind: 'hunt', hunt }) });

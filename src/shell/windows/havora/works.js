@@ -21,7 +21,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
 import { t } from '../../../render/player-text.js';
-import { LANG } from '../../../data/lang.js';
+import { nthMark } from '../../../data/lang.js';
 
 const ASK_MS = 15000;
 const RETRY_MS = 5000;
@@ -39,7 +39,7 @@ const rowOf = (w) => TOWN_WORKS[w ? w.project : FIRST] || TOWN_WORKS[FIRST];
 /** "1st", "2nd", "23rd". Pure. */
 export function placeWords(n) {
   const tens = n % 100, u = n % 10;
-  return whole(n) + (LANG() !== 'en' ? 'º' : tens >= 11 && tens <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+  return whole(n) + (nthMark() ?? (tens >= 11 && tens <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th'));
 }
 
 /** "Give 1,000 gp". Pure. */

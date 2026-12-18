@@ -378,7 +378,7 @@ export function createAuth(o) {
       } catch (err) { return fail(AUTH_COPY.network); }
     },
 
-    /** The language the account's letters come in, as it was last told: 'pt-BR', or null for none told. */
+    /** The language the account's letters come in, as it was last told: 'pt-BR', 'pl-PL', or null for none told. */
     mailLanguage: () => (session && session.user && session.user.user_metadata && session.user.user_metadata.language) || null,
 
     /** Tell the auth server the language this page is read in, when the account's letters would come in another one. Never throws. */

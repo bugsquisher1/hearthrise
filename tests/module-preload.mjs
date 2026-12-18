@@ -69,6 +69,7 @@ export const BOOT_BUDGET = Object.freeze({ files: 45, bytes: 520 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',
+  'src/app/in-polish.js': 'the same in Polish',
   'src/app/word-tables.js': 'the list of those tables, loaded with it',
   'src/hunt-view/live-engine.js': 'the hunt prediction: src/session/live-link.js loads it when a viewed hero\'s hunt opens',
   'src/hunt-view/live-diff.js': 'what a diverged start point differs in: live-engine.js re-exports it, read only from a running prediction',
@@ -141,9 +142,9 @@ const STATIC_RE = /^[ \t]*(?:import|export)\b[^;'"]*?\bfrom\s*['"](\.{1,2}\/[^'"
 const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose URL is not a literal
 const LATE = 'src/utils/late-import.js';
-/* The one built import() that needs no second ask: the tables in another language (src/app/in-language.js), which the game half waits for. Lost,
+/* The one built import() that needs no second ask: the tables in another language (src/app/in-language.js, in-polish.js), which the game half waits for. Lost,
    the game half is lost with it and the page itself reloads (boot.js gameFailed). Never in the list: an English page loads none of it. */
-const LANGUAGE_LOAD = Object.freeze(['src/app/boot.js', "import(new URL('./in-language.js', import.meta.url).href)"]);
+const LANGUAGE_LOAD = Object.freeze(['src/app/boot.js', "import(new URL(pageLang() === 'pl-PL' ? './in-polish.js' : './in-language.js', import.meta.url).href)"]);
 /* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;

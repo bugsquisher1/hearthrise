@@ -5,15 +5,15 @@
 //   node tests/lang-toggle.mjs             the gate
 //   node tests/lang-toggle.mjs --selftest  each planted fault must turn its rule red
 //
-//   LT-1  THE DEVICE (src/platform/language.js, run in a vm): the saved pick, else Portuguese for a browser set to Portuguese, else English; a
+//   LT-1  THE DEVICE (src/platform/language.js, run in a vm): the saved pick, else the language the browser is set to (Portuguese, Polish), else English; a
 //         spoiled save is no pick; a device nobody picked on follows the account signed in on it; a press on a [data-lang] button keeps the pick with its time and reloads, a press on the one that stands does nothing;
-//         the page's words and <html lang> change in Portuguese and in nothing else; the tables are left open in Portuguese alone.
+//         the page's words and <html lang> change in the picked language, to its own words; the tables are left open in any but English.
 //   LT-2  THE ACCOUNT (src/session/language-pick.js languageStep): the newer of the device's and the heroes' pick wins, one reload at most, and a
 //         settled page asks for nothing.
-//   LT-3  THE LETTERS (src/net/auth.js): a sign-up from a Portuguese page says so to the auth server, from an English one says nothing; a signed-in
+//   LT-3  THE LETTERS (src/net/auth.js): a sign-up from a Portuguese or a Polish page says so to the auth server, from an English one says nothing; a signed-in
 //         page tells it only when the account's letters would come in another language.
-//   LT-4  tools/lang/mail.mjs: both languages in one letter, its English word for word, every {{ }} field and address kept, twice is once, and
-//         the way back gives the English alone; a sentence with no Portuguese is named.
+//   LT-4  tools/lang/mail.mjs: every language in one letter, each read by its own account, its English word for word, every {{ }} field and address kept,
+//         twice is once (over a letter that held Portuguese alone too), and the way back gives the English alone; a sentence a language lacks is named.
 // The same pick played in a browser, on a second device too: tests/lang-world.mjs.
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language toggle - picked once, kept on the device and by the account, the emails follow
@@ -38,10 +38,10 @@ function device(code, { saved = null, browser = 'en-US', tables = true, blocked 
   const kept = {}, on = {};
   if (saved !== null) kept['hr.lang'] = saved;
   const el = (attrs, text = '') => ({ attrs, textContent: text, getAttribute: (a) => (a in attrs ? attrs[a] : null), setAttribute: (a, v) => { attrs[a] = v; }, removeAttribute: (a) => { delete attrs[a]; }, hasAttribute: (a) => a in attrs });
-  const word = el({ 'data-pt': 'Carregando…' }, 'Loading…'), meta = el({ 'data-pt-content': 'Um jogo', content: 'A game' });
-  const buttons = ['en', 'pt-BR'].map((l) => el({ 'data-lang': l }));
+  const word = el({ 'data-pt': 'Carregando…', 'data-pl': 'Wczytywanie…' }, 'Loading…'), meta = el({ 'data-pt-content': 'Um jogo', 'data-pl-content': 'Gra', content: 'A game' });
+  const buttons = ['en', 'pt-BR', 'pl-PL'].map((l) => el({ 'data-lang': l }));
   const doc = { documentElement: { lang: 'en' }, currentScript: el(tables ? { 'data-tables': '' } : {}), addEventListener: (n, f) => { on[n] = f; },
-    querySelectorAll: (q) => (q === '[data-pt]' ? [word].filter((e) => 'data-pt' in e.attrs) : q === '[data-pt-content]' ? [meta] : buttons) };
+    querySelectorAll: (q) => { const own = /^\[(data-(?:pt|pl)(?:-[a-z-]+)?)\]$/.exec(q); return own ? [word, meta].filter((e) => own[1] in e.attrs) : buttons; } };
   let reloads = 0;
   const win = { document: doc, navigator: { language: browser }, location: { reload: () => { reloads++; } },
     HearthriseStorage: { get: (k) => (k in kept ? kept[k] : null), set: (k, v) => { if (blocked) return false; kept[k] = v; return true; } } };
@@ -56,19 +56,22 @@ function device(code, { saved = null, browser = 'en-US', tables = true, blocked 
 function lt1(code) {
   const bad = [], want = (why, ok) => { if (!ok) bad.push('LT-1 ' + why); };
   want('a browser set to Portuguese opens in Portuguese', device(code, { browser: 'pt-BR' }).code === 'pt-BR' && device(code, { browser: 'pt-PT' }).code === 'pt-BR' && device(code, { browser: 'pt' }).code === 'pt-BR');
-  want('any other browser opens in English', ['en-US', 'es-MX', 'ptx', ''].every((b) => device(code, { browser: b }).code === 'en'));
+  want('a browser set to Polish opens in Polish', ['pl-PL', 'pl', 'PL-pl'].every((b) => device(code, { browser: b }).code === 'pl-PL'));
+  want('any other browser opens in English', ['en-US', 'es-MX', 'ptx', 'plt', ''].every((b) => device(code, { browser: b }).code === 'en'));
   want('a saved pick beats the browser', device(code, { browser: 'pt-BR', saved: 'en@5' }).code === 'en' && device(code, { saved: 'pt-BR@5' }).code === 'pt-BR' && device(code, { saved: 'pt-BR@5' }).at === 5);
-  want('a spoiled save is no pick', ['xx@5', 'pt-BR', '{"v":1}'].every((s) => { const d = device(code, { saved: s }); return d.code === 'en' && d.at === 0; }));
-  const pt = device(code, { saved: 'pt-BR@5' }), en = device(code);
+  want('a spoiled save is no pick', ['xx@5', 'pt-BR', 'pl@5', '{"v":1}'].every((s) => { const d = device(code, { saved: s }); return d.code === 'en' && d.at === 0; }));
+  const pt = device(code, { saved: 'pt-BR@5' }), en = device(code), pl = device(code, { saved: 'pl-PL@5' });
+  want('Polish writes the page', pl.lang === 'pl-PL' && pl.word.textContent === 'Wczytywanie…' && pl.meta.attrs.content === 'Gra' && pl.open);
+  want('each page script says its own words', [pl, pt, en].map((d) => d.page.say('e', 'pt', 'pl')).join() === 'pl,pt,e');
   want('Portuguese writes the page', pt.lang === 'pt-BR' && pt.word.textContent === 'Carregando…' && pt.meta.attrs.content === 'Um jogo');
   want('English leaves the page alone', en.lang === 'en' && en.word.textContent === 'Loading…' && en.meta.attrs.content === 'A game');
   want('the tables stay open in Portuguese alone', pt.open && !en.open && !device(code, { saved: 'pt-BR@5', tables: false }).open);
-  want('the switch shows the one that stands', eq(pt.buttons.map((b) => b.attrs['aria-pressed']), ['false', 'true']) && eq(en.buttons.map((b) => b.attrs['aria-pressed']), ['true', 'false']));
+  want('the switch shows the one that stands', eq([en, pt, pl].map((d) => d.buttons.map((b) => b.attrs['aria-pressed'] === 'true').indexOf(true)), [0, 1, 2]));
   want('a press on the standing one does nothing', en.press('en') === 0 && !('hr.lang' in en.kept));
   const t = Date.now();
   want('a press keeps the pick with its time and reloads', en.press('pt-BR') === 1 && /^pt-BR@\d+$/.test(en.kept['hr.lang'] || '') && Number(en.kept['hr.lang'].split('@')[1]) >= t && device(code, { saved: en.kept['hr.lang'] }).code === 'pt-BR');
-  want('a device nobody picked on follows the account', (() => { const d = device(code); return d.page.follow('pt-BR') === true && d.kept['hr.lang'] === 'pt-BR@1'; })());
-  want('...a picked one does not, nor one already in it, nor an account with none', [device(code, { saved: 'en@5' }).page.follow('pt-BR'), device(code, { browser: 'pt-BR' }).page.follow('pt-BR'), device(code).page.follow(null), device(code).page.follow('xx')].every((v) => v === false));
+  want('a device nobody picked on follows the account', (() => { const d = device(code); return d.page.follow('pt-BR') === true && d.kept['hr.lang'] === 'pt-BR@1'; })() && device(code).page.follow('pl-PL') === true);
+  want('...a picked one does not, nor one already in it, nor an account with none', [device(code, { saved: 'en@5' }).page.follow('pt-BR'), device(code, { browser: 'pt-BR' }).page.follow('pt-BR'), device(code).page.follow(null), device(code).page.follow('xx'), device(code).page.follow('toString')].every((v) => v === false));
   want('a browser that keeps nothing is never reloaded in circles', device(code, { blocked: true }).page.follow('pt-BR') === false && device(code, { blocked: true }).press('pt-BR') === 0);
   return bad;
 }
@@ -108,6 +111,8 @@ async function lt3(make) {
   };
   try {
     want('a Portuguese sign-up says so', (await run('pt-BR', null)).up, { language: 'pt-BR' });
+    want('a Polish sign-up says so', (await run('pl-PL', null)).up, { language: 'pl-PL' });
+    want('an account moves from Portuguese letters to Polish', (await run('pl-PL', { language: 'pt-BR' })).told, [{ data: { language: 'pl-PL' } }]);
     want('an English sign-up says nothing', (await run('en', null)).up, undefined);
     want('signed out, nobody is told', (await run('pt-BR', null)).told, []);
     want('an account whose letters are English is told', (await run('pt-BR', {})).told, [{ data: { language: 'pt-BR' } }]);
@@ -124,20 +129,24 @@ const LETTER = '<html><body style="margin:0"><p>Reset your password</p><a href="
 async function lt4(code) {
   const bad = [], want = (why, ok) => { if (!ok) bad.push('LT-4 ' + why); };
   const body = code.slice(code.indexOf('/** The letters the game'), code.indexOf('async function main')).replace(/^export /gm, '');
-  const WORDS = JSON.parse(src('tools/lang/mail.pt-BR.json'));
-  const M = new Function('WORDS', body + '\nreturn { englishOf, bothLanguages, patchFor };')(WORDS);
+  const WORDS = { 'pt-BR': JSON.parse(src('tools/lang/mail.pt-BR.json')), 'pl-PL': JSON.parse(src('tools/lang/mail.pl-PL.json')) };
+  const M = new Function('WORDS', body + '\nreturn { englishOf, everyLanguage, patchFor };')(WORDS);
+  /* the letter as the auth server writes it for an account in `language` (Go's if, eq, else, end) */
+  const readBy = (letter, language) => { const m = /^\{\{ if \.Data\.language \}\}\{\{ if eq \.Data\.language "([^"]+)" \}\}([\s\S]*?)\{\{ else \}\}([\s\S]*?)\{\{ end \}\}\{\{ else \}\}([\s\S]*)\{\{ end \}\}$/.exec(letter) || []; return !language ? m[4] : language === m[1] ? m[2] : m[3]; };
   const live = { mailer_subjects_recovery: 'Reset your Hearthrise password', mailer_templates_recovery_content: LETTER, mailer_subjects_password_changed_notification: 'Your password has been changed', site_url: 'x' };
   const { patch, missing } = M.patchFor(live);
   const letter = patch.mailer_templates_recovery_content || '';
-  want('every sentence has its Portuguese', missing.length === 0);
+  want('every sentence has its words', missing.length === 0);
   want('the subject and the letter are written, and nothing else', eq(Object.keys(patch).sort(), ['mailer_subjects_recovery', 'mailer_templates_recovery_content']));
-  want('the switch holds both', /^\{\{ if \.Data\.language \}\}<html>[\s\S]*Redefina sua senha[\s\S]*\{\{ else \}\}<html>[\s\S]*\{\{ end \}\}$/.test(letter) && letter.includes('{{ else }}' + LETTER + '{{ end }}'));
-  want('fields, addresses and tags are kept', ['{{ .ConfirmationURL }}', '{{ .Email }}', 'https://hearthrise.net', '<'].every((s) => letter.split(s).length === 2 * (LETTER.split(s).length - 1) + 1));
+  want('each account reads its own language', /Redefina sua senha/.test(readBy(letter, 'pt-BR')) && /Ustaw nowe hasło/.test(readBy(letter, 'pl-PL')) && !/Redefina/.test(readBy(letter, 'pl-PL')) && readBy(letter, null) === LETTER);
+  want('fields, addresses and tags are kept', ['{{ .ConfirmationURL }}', '{{ .Email }}', 'https://hearthrise.net', '<'].every((s) => letter.split(s).length === 3 * (LETTER.split(s).length - 1) + 1));
   const laid = { ...live, ...patch };
   want('twice is once', eq(M.patchFor(laid).patch, {}));
+  want('a letter that held Portuguese alone takes the Polish', eq(M.patchFor({ ...live, mailer_templates_recovery_content: '{{ if .Data.language }}<p>x</p>{{ else }}' + LETTER + '{{ end }}' }).patch, patch));
   want('the way back is the English, word for word', eq(M.patchFor(laid, { english: true }).patch, { mailer_subjects_recovery: live.mailer_subjects_recovery, mailer_templates_recovery_content: LETTER }));
-  want('a sentence with no Portuguese is named', M.patchFor({ mailer_subjects_invite: 'A new sentence' }).missing.length === 1);
-  for (const [en, pt] of Object.entries(WORDS)) want('the fields of "' + en.slice(0, 40) + '"', eq((en.match(/\{\{[^}]*\}\}/g) || []).sort(), (pt.match(/\{\{[^}]*\}\}/g) || []).sort()) && pt !== en && !/[<>"]/.test(pt));
+  want('a sentence a language lacks is named', M.patchFor({ mailer_subjects_invite: 'A new sentence' }).missing.length === 2);
+  want('both languages hold the same sentences', eq(Object.keys(WORDS['pt-BR']), Object.keys(WORDS['pl-PL'])));
+  for (const [en, pt] of Object.values(WORDS).flatMap((w) => Object.entries(w))) want('the fields of "' + en.slice(0, 40) + '"', eq((en.match(/\{\{[^}]*\}\}/g) || []).sort(), (pt.match(/\{\{[^}]*\}\}/g) || []).sort()) && pt !== en && !/[<>"]/.test(pt));
   return bad;
 }
 
@@ -156,20 +165,22 @@ async function selftest() {
   if (standing.length) { console.error('✗ the gate itself is red: ' + standing[0]); return 1; }
   const edit = (key, from, to) => { if (SOURCES[key].split(from).length !== 2) throw new Error('LT-0 the mutation does not apply: ' + from); return { ...SOURCES, [key]: SOURCES[key].replace(from, () => to) }; };
   const plants = [
-    ['LT-1', 'the browser’s language is ignored', all(edit('device', "/^pt\\b/i.test(win.navigator.language || '') ? PT : 'en'", "'en'"))],
+    ['LT-1', 'the browser’s language is ignored', all(edit('device', "set === 'pt' ? 'pt-BR' : set === 'pl' ? 'pl-PL' : 'en'", "'en'"))],
     ['LT-1', 'a press forgets to keep the pick', all(edit('device', 'win.HearthriseLanguage.keep(to)', 'true'))],
     ['LT-1', 'the account’s language is not followed', all(edit('device', 'this.keep(to, 1)', 'false'))],
     ['LT-1', 'a refused save reloads anyway', all(edit('device', 'if (win.HearthriseLanguage.keep(to)) win', 'win.HearthriseLanguage.keep(to); win'))],
-    ['LT-1', 'the page keeps its English lang', all(edit('device', '    doc.documentElement.lang = PT;\n', ''))],
-    ['LT-1', 'the tables are opened in English too', all(edit('device', "if (code === PT && tag && tag.hasAttribute('data-tables'))", "if (tag && tag.hasAttribute('data-tables'))"))],
+    ['LT-1', 'the page keeps its English lang', all(edit('device', '    doc.documentElement.lang = code;\n', ''))],
+    ['LT-1', 'Polish reads the Portuguese words', all(edit('device', "'pl-PL': 'pl'", "'pl-PL': 'pt'"))],
+    ['LT-1', 'the tables are opened in English too', all(edit('device', "if (mark && tag && tag.hasAttribute('data-tables'))", "if (tag && tag.hasAttribute('data-tables'))"))],
     ['LT-2', 'the older pick wins', all(edit('pick', 'held.at > page.at', 'held.at < page.at'))],
     ['LT-2', 'every open reloads', all(edit('pick', 'reload: held.v !== page.code', 'reload: true'))],
     ['LT-2', 'a pick made signed out is not told', all(edit('pick', 'if (page.at && read.some((cs) => lacks(cs, page.at)))', 'if (false)'))],
     ['LT-3', 'the sign-up says nothing', authWith(", ...(mailWord() && { data: { language: mailWord() } })", '').then((m) => all(SOURCES, m))],
     ['LT-3', 'the account is told on every sign-in', authWith("this.mailLanguage() === want", "this.mailLanguage() === 'x'").then((m) => all(SOURCES, m))],
-    ['LT-4', 'the English is dropped', all(edit('mail', 'OPEN + pt + MID + english + END', 'OPEN + pt + MID + END'))],
+    ['LT-4', 'the English is dropped', all(edit('mail', 'OPEN + POLISH + pl + MID + pt + END + MID + english + END', 'OPEN + POLISH + pl + MID + pt + END + MID + END'))],
+    ['LT-4', 'Polish accounts are sent Portuguese', all(edit('mail', "pl = inLanguage('pl-PL'", "pl = inLanguage('pt-BR'"))],
     ['LT-4', 'a second run lays it twice', all(edit('mail', '  if (a < 0) return s;\n', '  return s;\n'))],
-    ['LT-4', 'a missing sentence goes unnamed', all(edit('mail', 'missing.push(said); ', ''))],
+    ['LT-4', 'a missing sentence goes unnamed', all(edit('mail', "missing.push(code + ': ' + said); ", ''))],
   ];
   let red = 0;
   for (const [id, why, run] of plants) {

@@ -4,7 +4,7 @@
  * shows it, with the instant written in its <time> in the visitor's own zone, in the page's language (language.js). From the instant on it stays hidden, so the page is true
  * before and after with no deploy on the day. Without scripts the line never shows, and the rest of the page is true either way. */
 (function () {
-  var pt = window.HearthriseLanguage && window.HearthriseLanguage.code === 'pt-BR' ? 'pt-BR' : undefined;
+  var code = window.HearthriseLanguage ? window.HearthriseLanguage.code : 'en', locale = code === 'en' ? undefined : code;
   var els = document.querySelectorAll('[data-until]');
   for (var i = 0; i < els.length; i++) {
     var at = new Date(els[i].getAttribute('data-until'));
@@ -12,7 +12,7 @@
     var t = els[i].querySelector('time');
     if (t) {
       t.setAttribute('datetime', at.toISOString());
-      t.textContent = at.toLocaleString(pt, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      t.textContent = at.toLocaleString(locale, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
     els[i].hidden = false;
   }

@@ -1,0 +1,22 @@
+// src/data/text/pl-PL/jewel.js — src/data/text/jewel.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
+export const JEWEL = {
+  requires: 'Wymaga: {skill} {need}, masz {have}',
+  limit_hallmark: 'Dzienny limit: {limit} [Znak|Znaki|Znaków] Mistrza, odnawia się o północy UTC',
+  limit_reforge: 'Dzienny limit: {limit} [przekucie|przekucia|przekuć], odnawia się o północy UTC',
+  bars_short: 'Potrzeba: {bar} x{need}, masz {have}',
+  gem_short: 'Wymaga: {gem} · {where}Także w Domu Wagi',
+  gold_short: 'Brakuje jeszcze {gold}',
+  held: 'masz {n}',
+  held_storage: 'masz {n}, w Magazynie {storage}',
+  day: 'Dziś: Znaki Mistrza {hallmarks}/{limit}, przekucia {reforges}/{limit}',
+  reforge_head: 'Przekucie',
+  reforge_how: 'Przedmiot ze Znakiem Mistrza + sztabki i klejnot następnego stopnia: obie premie zostają, bez losowania i bez porażki · Najpierw zdejmij założone przedmioty',
+  reforge_name: '{from} → {to}',
+  reforge_kept: 'Zachowane premie: {perks}',
+  reforge_kept_worn: 'Zachowane premie: {perks} · Noszone od Poziomu {level}',
+  reforge_uses: 'Zużywa: ten przedmiot, {bar} x{bars} ({barHeld}), 1 {gem} ({gemHeld})',
+  reforge_go: 'Przekuj za {gold}',
+  reforge_ask: 'Przekuć? {from}\nKoszt: {gold}, {bar} x{bars}, 1 {gem}\nWynik: {to}, na stałe',
+  reforge_note: 'Zachowane premie: {perks}\nZużywa przedmiot, sztabki i klejnot\nWynik: można nim handlować',
+  hallmark_note: 'Zużywa Przedni przedmiot i klejnot\nWynik: można nim handlować',
+};

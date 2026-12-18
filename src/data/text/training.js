@@ -11,6 +11,8 @@
 export const TRAINING_TEXT = Object.freeze({
   /* What the yard is, said once at the top. */
   lead: 'Skill XP only, no stamina cost',
+  /* under the yard's Level: what it is and when it opens, alone in the window */
+  lead_locked: 'Pay gold to train a skill while not hunting · Opens at Level {level}',
   purse: 'Gold: {gold}',
 
   /* The choices. */
@@ -20,7 +22,7 @@ export const TRAINING_TEXT = Object.freeze({
   where_house: 'Home dummy',
 
   /* The picked skill's quote, every number the server's. */
-  fee: '{gold} gold/h',
+  fee: '{gold} gp/h',
   fee_house: 'No fee',
   xp: '{xp} {skill} XP/h',
   xp_item: '{xp} {skill} XP/h at 200%',
@@ -37,10 +39,10 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* While it runs. */
   run_now: 'Training {skill}',
-  run_where_yard: 'Training Yard, {gold} gold/h',
+  run_where_yard: 'Training Yard, {gold} gp/h',
   run_where_house: 'Home dummy, no fee',
   run_clock: 'Elapsed: {time}',
-  run_paid: 'Paid: {gold} gold',
+  run_paid: 'Paid: {gold} gp',
 
   /* Why the last run ended (the section's last_stop.reason, a training session's end reason): a label, never a hunt's words (Tyler
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
@@ -80,11 +82,11 @@ export const TRAINING_TEXT = Object.freeze({
   gear_use: 'Use {item}',
   /* {item} is the catalogue's name with its size, "Training Sword (12 h)" (src/data/training.js). */
   gear_bound: '{item}, bound',
-  gear_confirm: '{item}: {price} gold',
+  gear_confirm: '{item}: {price} gp',
   gear_in_bag: '{count} in bag',
   gear_in_storage: '{count} in Storage',
-  gear_price: '{gold} gold',
-  gear_price_short: '{gold} gold, need {short} more',
+  gear_price: '{gold} gp',
+  gear_price_short: '{gold} gp, need {short} more',
   /* what the day's count counts (audit 2026-11-18 A14: "Daily limit: 0/10" named nothing) */
   gear_today: 'Bought today: {today} / {max}',
   gear_card: 'Effect: 200% {skill} XP while training',
@@ -136,7 +138,7 @@ export const TRAINING_TEXT = Object.freeze({
   bar_at_house: 'on the home dummy',
   bar_left: '{time} left',
   bar_left_title: 'Time before this training session stops',
-  bar_fee: '{gold} gold/h',
+  bar_fee: '{gold} gp/h',
   bar_details: 'Details',
   bar_stop: 'Stop',
   bar_stop_wide: 'training',

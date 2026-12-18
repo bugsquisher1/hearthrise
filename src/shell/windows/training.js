@@ -58,6 +58,12 @@ export function wherePicked(sc, tr, skill) {
   return sc.where === 'house' && owned ? 'house' : 'yard';
 }
 
+/** The Level the yard opens at, while this hero is under it (the server's rate row), else 0. Pure. */
+export function opensAt(tr) {
+  const r = tr.rate;
+  return r && r.level !== null && r.minLevel !== null && r.level < r.minLevel ? r.minLevel : 0;
+}
+
 /**
  * Why Start is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the
  * server's own record: out hunting, in a party, no quote, a purse under the first hour, a dummy in use.
@@ -68,8 +74,8 @@ export function startBlock(cs, tr, skill, where) {
   const job = jobBlock(cs);
   if (job) return job;
   /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
-  const r = tr.rate;
-  if (r && r.level !== null && r.minLevel !== null && r.level < r.minLevel) return t('training.low_level', { need: r.minLevel });
+  const need = opensAt(tr);
+  if (need) return t('training.low_level', { need });
   if (partyOf(cs)) return t('training.in_party');
   const q = quoteFor(tr, skill);
   if (!skill || !q) return t('training.closed');
@@ -88,7 +94,7 @@ const serverNow = (cs) => { const v = typeof cs.serverNow === 'function' ? cs.se
 export function renderTraining(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; }
   return '<div class="tw-train">'
-    + '<p class="hs-note tw-lead">' + esc(t('training.lead')) + '</p>'
+    + '<p class="hs-note tw-lead">' + '</p>'
     + '<p class="hw-cap tw-purse"></p>'
     + '<section class="tw-run" hidden><p class="tw-now"></p><p class="tw-line tw-run-where"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p></section>'
     + '<p class="tw-line tw-ended" hidden></p>'
@@ -223,6 +229,11 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const sc = scratchOf(cs);
   const purse = goldOf(cs);
   text(root.querySelector('.tw-purse'), purse === null ? '' : t('training.purse', { gold: gold(purse) }));
+
+  /* UNDER ITS LEVEL the window is one line, what the yard is and when it opens, never a wall of prices over a dead Start (2026-12-18) */
+  const locked = tr.run ? 0 : opensAt(tr);
+  cls(root, 'is-locked', !!locked);
+  text(root.querySelector('.tw-lead'), locked ? t('training.lead_locked', { level: locked }) : t('training.lead'));
 
   /* THE RUN: the server's session; the clock runs on the server's clock between answers */
   const run = tr.run;

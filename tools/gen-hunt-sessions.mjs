@@ -768,6 +768,20 @@ export function catalogueRows(src = {}) {
      can pay — gold (the top gp roll), XP (every HP of damage at the Melee / Ranged
      rate, plus the kill's Level XP) and each item (one unit per drop row naming
      it). Derived, never typed. */
+  /* THE GROUND'S OWN ROWS (hunt-grounds.js `drops`: the step tier's base weapons and armor, base-drops.js) ride every kill on it, so its
+     monsters' bounds name them too; without them the settle refused every such piece value_over and ended the hunt (2026-12-17, six grounds
+     not yet live). Not on a boss: his row is also his keyed hall's daily prize (hr_boss_prize_take), and the settle reads the most over the
+     ground's rows, so its ordinary monsters carry the count. */
+  const groundDrops = {};
+  for (const gr of Object.values(S.grounds)) {
+    const per = {};
+    for (const d of (gr.drops || [])) if (d && d.id && ID.test(d.id)) per[d.id] = (per[d.id] || 0) + 1;
+    if (!Object.keys(per).length) continue;
+    const on = new Set();
+    for (const p of gr.pockets || []) for (const s of (p.pack || []).concat(p.spawns || [])) if (!(S.monsters[s.monster] || {}).boss && !(S.monsters[s.monster] || {}).called) on.add(s.monster);
+    if (!on.size) throw new Error(`ground ${gr.id} has its own drop rows and no ordinary monster to carry their bound`);
+    for (const m of on) for (const [item, k] of Object.entries(per)) { const at = groundDrops[m] = groundDrops[m] || {}; at[item] = Math.max(at[item] || 0, k); }
+  }
   const xpPerHp = COMBAT_XP.hitXpPerDamage;
   const killBounds = Object.keys(S.monsters).sort().map((id) => {
     const m = S.monsters[id];
@@ -777,6 +791,7 @@ export function catalogueRows(src = {}) {
        sums a base and its cuts as one family against it (S-110, security GO-WITH-CHANGES 2026-12-13: hr_item_cuts, the 1249 restatement), so a
        forged window can never land a row's count once per cut */
     for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) drops[d.id] = (drops[d.id] || 0) + 1;
+    for (const [item, k] of Object.entries(groundDrops[id] || {})) drops[item] = (drops[item] || 0) + k;
     const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[1]) || 0));
     /* A CALLED ROW PAYS NO XP OR COIN (boss-calls.js): its bound says so, and no blow on it teaches anything. A called boss's drops are his win's (Tyler 2026-11-14). */
     const xp = m.called === true ? 0 : Math.ceil(Math.max(1, Number(m.hp) || 1) * xpPerHp + Math.max(0, Number(m.xp) || 0));

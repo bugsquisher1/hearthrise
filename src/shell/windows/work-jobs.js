@@ -374,6 +374,9 @@ function patchRow(cs, li, r, sc, v) {
   cls(li.querySelector('.hw-work-lv'), 'is-short', !!q && q.error === 'rung_locked');
 }
 
+/** The listed row of the job just run (the one running or waiting for Collect, else the last), or undefined when it can't start again. Pure. */
+export const ranRow = (order, job, last, open) => order.find((r) => r.id === (job ? job.recipe : last && last.recipe) && open(r));
+
 /** Patch the pane in place (the Work window's patch). */
 export function patchJobsPane(root, ctx, sc) {
   const cs = ctx.character;
@@ -434,7 +437,12 @@ export function patchJobsPane(root, ctx, sc) {
   if (found && sc.found !== find) { sc.cat = workCategoryOf(found.trade); sc.pick = found.id; }
   if (found || !find) sc.found = find;
   const catOf = (r) => workCategoryOf(r.trade);
-  if (!sc.cat && order.length && !list.loading && order.some((r) => !!r.quote)) sc.cat = catOf(order.find((r) => open(r)) || order[0]);
+  /* ...and before that, THE JOB JUST RUN (the running one, else the last), while it can be started again: Collect, then Start */
+  if (!sc.cat && order.length && !list.loading && order.some((r) => !!r.quote)) {
+    const again = ranRow(order, job, last, open);
+    if (again && !sc.pick) sc.pick = again.id;
+    sc.cat = catOf(again || order.find((r) => open(r)) || order[0]);
+  }
   const cat = sc.cat || WORK_CATEGORIES[0].id;   // until the quotes are read, the first category is shown and none is taken
   for (const b of pane.querySelectorAll('.hw-jobs-cat')) {
     const id = b.getAttribute('data-cat'), n = order.filter((r) => catOf(r) === id && open(r)).length;

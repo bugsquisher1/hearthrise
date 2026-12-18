@@ -295,6 +295,10 @@ async function jobWordRules(base) {
   want('a training session\'s press', BU.jobLinkOf(at(null, { state: { active_kind: 'training', active_id: 'yard', active_since: now, accrued_to: now } })), null);
   /* ...and what stops a job (QA P1-5: Start was on while hunting and fueling; a fuel run since 2026-12-05 is gone, training stops it too) */
   want('a start while hunting', JW.startJobBlock(at(null, { state: { active_kind: 'combat', active_id: 'mill_cellar' }, hunt: { session_id: 'h', hunt_id: 'mill_cellar' } })), 'Leave the hunt first');
+  const WJH = await imp('src/shell/windows/work-jobs.js');
+  /* THE JOB JUST RUN: the one running or waiting for Collect, else the last; one that can't start is no pick */
+  const two = [{ id: 'meal_b0' }, { id: 'meal_b1' }, { id: 'meal_b9', shut: true }], can = (r) => !r.shut, ran = (j, l) => (WJH.ranRow(two, j && { recipe: j }, l && { recipe: l }, can) || {}).id;
+  want('the job just run', [ran('meal_b1', 'meal_b0'), ran(null, 'meal_b1'), ran(null, 'meal_b9'), ran(null, 'gone'), ran(null, null)].join(), 'meal_b1,meal_b1,,,');
   want('a start while training', JW.startJobBlock(at(null, { state: { active_kind: 'training', active_id: 'yard' } })), 'Stop the town work first');
   want('a start in town', JW.startJobBlock(at(null)), '');
   /* THE RAISE (1073 hr_trade_job_busy, SQLSTATE HRJ01: an HTTP 400): the link names it, the hero is re-read, the player reads words */
@@ -725,6 +729,16 @@ async function checks(overrides, shots, opts) {
         const running = await jobLine();
         if (!running || !running.on || !/^Cook Shrimp · Collect in \d+\u00a0h(\u00a0\d+\u00a0m)?$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
+        /* IT OPENS ON THE JOB JUST RUN, not the first that can start, so Collect then Start is enough (audit 2026-12-18) */
+        const tj = s.env.trade_jobs, was = [tj.recipes.slice(), tj.job];
+        tj.recipes.push(Object.assign({}, tj.recipes.find((r) => r.id === 'meal_b0'), { id: 'meal_b1', name: 'Cook Trout' }));
+        tj.job = Object.assign({}, tj.job, { recipe: 'meal_b1', name: 'Cook Trout' });
+        if (await reloadAndPlay(page) && await openWin(page, 'g', 'skills-trade')) {
+          await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length > 0, W);
+          const on = await page.evaluate((w) => document.querySelector(w + ' .hw-job').getAttribute('data-id'), W);
+          if (on !== 'meal_b1') fails.push('AW-22 after Cook Trout the Work window opens on ' + on);
+        } else fails.push('AW-22 the reload did not come back');
+        [tj.recipes, tj.job] = was;
         if (!(await reloadAndPlay(page))) fails.push('AW-22 the reload did not come back');
         else {
           await openWin(page, 'g', 'skills-trade');
@@ -909,6 +923,8 @@ const MUTANTS = [
   ['AW-22 Job started outlives its job', 'src/shell/windows/work-jobs.js', ": [t('work.job_started')]).includes(sc.msg)", ": [null]).includes(sc.msg)"],
   /* AW-22 the Jobs list in the page */
   ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, r.quote.fee)'],
+  ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
+  ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],
   ['AW-22 a Start the purse can\'t pay is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && ', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && '],
   ['AW-22 a shut row\'s Start is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && ', 'const startable = (r, v) => !!r.quote && '],

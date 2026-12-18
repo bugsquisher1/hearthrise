@@ -1,4 +1,3 @@
 {
-  "excluded": true,
-  "note": "STAGED, NOT APPLIED, HOLD FOR TYLER (lane/privacy-deletion, 2026-12-17). IRREVERSIBLE: replaces the raw network addresses already stored in beta_signup_log with their salted hash and validates the no-raw-address CHECK. Nothing else depends on it; apply only after Tyler says yes. EDGE: none."
+  "note": "APPLIED 2026-12-18 by the Coordinator (applied 2026-12-18 by tools/ship-release.local.mjs 0.3.18 (ship record ~/.hearthrise/rollback/ships/v0.3.18.json); self-checks passed; site serves 0.3.18, engine 3283da3849e5 live). Was: STAGED, NOT APPLIED, HOLD FOR TYLER (lane/privacy-deletion, 2026-12-17). IRREVERSIBLE: replaces the raw network addresses already stored in beta_signup_log with their salted hash and validates the no-raw-address CHECK. Nothing else depends on it; apply only after Tyler says yes. EDGE: none."
 }

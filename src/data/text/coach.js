@@ -30,7 +30,7 @@ export const COACH_TEXT = Object.freeze({
   tamsins_rats: 'Tamsin\'s tally (Q) → Take {label}',
   tamsins_rats_in: 'Press Take on {label}',
   rats_count_title: 'Tamsin\'s count',
-  rats_count: 'Tamsin pays you for {count} {label}. Your hero counts them as it hunts. When they are done, collect from her in town.',
+  rats_count: 'Tamsin pays for {count} {label}. Collect from her in town when done.',
   /* THE BURNING TOWER, once at its Level while the server offers it (hunt-tutorial.js burning_tower) */
   tower_title: 'The Burning Tower',
   tower: 'Town → Burning Tower → Enter',
@@ -50,7 +50,7 @@ export const COACH_TEXT = Object.freeze({
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
   keep_hunting: 'This hunt ends by itself at Level {end}. Then you are ready for {next}.',
-  brook: 'Your hero hunts here until Level {level}. Then the hunt ends by itself, and you recruit your party (or go on alone to {next}).',
+  brook: 'Ends by itself at Level {level}. Then recruit your party, or go alone to {next}.',
   /* Tamsin's wolves */
   tamsins_task: 'Tamsin\'s tally (Q) → Take {count} {label}',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
@@ -99,8 +99,8 @@ export const COACH_TEXT = Object.freeze({
   food_order_both: 'Press {slot}, lower it to {pct}%, then Later',
   first_spell: 'Press {slot} → {tab} → {spell} → {rune}',
   leave_cellar: 'Press Leave hunt to go back to town. Sell your loot, collect any pay and gear up.',
-  more_heroes: { one: 'Open Heroes → Recruit 1 hero. A party hunts together, and every hero can work a trade in town.',
-    other: 'Open Heroes → Recruit {count} heroes. A party hunts together, and every hero can work a trade in town.' },
+  more_heroes: { one: 'Open Heroes → Recruit 1 hero for your party',
+    other: 'Open Heroes → Recruit {count} heroes for your party' },
   leave_party: 'Tell your party, then leave the hunt',
   bless: 'Shop → Services → Bless',
   first_eat: 'Make more {item} in town · Work → Jobs',

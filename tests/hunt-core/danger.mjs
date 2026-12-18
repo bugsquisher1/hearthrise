@@ -75,6 +75,8 @@ const load = async (root) => {
   M.danger = await imp('src/core/hunt/danger.js');
   M.hunts = await imp('src/data/hunts.js');
   M.xpshare = await imp('src/core/hunt/xp-share.js');
+  M.traitRoll = await imp('src/core/trait-roll.js');
+  M.sigRoll = await imp('src/core/signature-roll.js');
   M.amount = await imp('src/core/hunt/amount.js');
   M.dangerData = await imp('src/data/danger.js');
   M.tiers = await imp('src/core/hunt/dial.js');
@@ -573,6 +575,22 @@ const CASES = {
       if (n === 2) { units[1].alive = false; const left = M.xpshare.shareKillXp({ world: { ...world, xpGroup: null }, ground: ice }, { t: 99, u: 1, xp: 10 }, { atMs: 0, emit() {} })[1];
         if (left !== Math.floor(D.levelShareXp(50, step, ice) * want + 1e-9)) return 'the survivor of a pair is paid ' + left + ' by another pull than the one it fought'; }
     }
+    /* AND THE RARE ROLLS (the review of 2026-12-18, finding 2): one kill through the rewards' own door on the swing's real dial. A Rare's miss banks the chance it had as
+       pity, so a lone hero's is two thirds of the four's-share chance; a Signature die between the trimmed chance and the whole one finds nothing */
+    const tan = M.grounds.HUNT_GROUNDS.the_tanyards, at = 230, share = D.wholePullPay(tan, at, 1), dial = D.dangerDial(tan, at, 1), boss = 'mother_brannock';
+    if (!(share < 0.9)) return 'CONTROL: a lone hero at step ' + at + ' of the Tanyards is trimmed x' + share;
+    const kill = (tier, v) => {
+      const one = { key: 'h', family: 'sword', bonus: () => 0, weakness: () => ({ dropMult: 1 }), state: { stats: {}, gold: 0 }, hs: { tally: { kills: 0 } }, fx: {} };
+      const found = [], pity = {}, die = (x) => ({ next: () => x });
+      M.rewards.rewardSwing(new Map([[1, one]]), [{ type: 'kill', u: 1, t: 9, atMs: 0 }], { units: [{ id: 1, side: 'hero', alive: true }, { id: 9, side: 'mon', kind: boss, alive: true, hp: 0 }] },
+        { rng: { chance: () => false, int: (a) => a, next: () => 0.999999 }, monsters: M.MONSTERS, ground: tan, tier, traitDrops: M.traitRoll.traitSwing({ pity, hours: { rare: 0.05 } }, tan, at, () => die(0.999999)),
+          signatureDrops: { found, hours: 1 }, sigStep: at, sigStreamOf: () => die(v) });
+      return { found: found.length, pity: (pity.h || {}).rare };
+    };
+    const p = M.sigRoll.signatureSwing({ hours: 1 }, tan, at, () => null).chance[boss], mid = (p * (1 + share)) / 2, all = kill({ ...dial, whole: 1 }, mid), few = kill(dial, mid);
+    if (!(all.pity > 100) || all.found !== 1 || kill(dial, p * share * 0.99).found !== 1) return 'CONTROL: a whole-paid kill banks ' + all.pity + ' pity and finds ' + all.found + ' Signatures';
+    if (Math.abs(few.pity / all.pity - share) > 0.01) return 'a lone hero\'s Rare chance a kill is x' + few.pity / all.pity + ' at a pull that pays x' + share;
+    if (few.found) return 'a lone hero\'s Signature chance a kill is not trimmed to x' + share;
     return null;
   },
   /* (lane/f1-pay-gap, 27 F-1b) THE GAP READS THE HERO'S LEVEL (the header's words) */
@@ -1175,8 +1193,11 @@ const MUTANTS = [
   { name: 'the fade past the band is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'entryGap(row, level) - fadeGap(row, level)', 'entryGap(row, level)']] },
   /* S-125: a small company's whole monsters */
   { name: 'a small company is paid every whole monster in full: Level XP (S-125)', case: 'small', edits: [['src/core/hunt/xp-share.js', 'const whole = wholePullPay(ground, step, company);', 'const whole = 1;']] },
-  { name: 'a small company is paid every whole monster in full: coin (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', '  dial.coinPm *= wholePullPay(ground, s, heroes);\n', '']] },
+  { name: 'a small company is paid every whole monster in full: coin (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', '  dial.coinPm *= whole;\n', '']] },
   { name: 'a small company is paid every whole monster in full: drops (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', 'dropPmAt(ground, s, nf) * wholePullPay(ground, refOf(ground), heroes);', 'dropPmAt(ground, s, nf);']] },
+  { name: 'a small company rolls every whole monster in full: Rares (S-125)', case: 'small', edits: [['src/core/hunt-rewards.js', 'm.worn, company, whole); });', 'm.worn, company); });']] },
+  { name: 'a small company rolls every whole monster in full: Signatures (S-125)', case: 'small', edits: [['src/core/hunt-rewards.js', 'rollSignatures(sig, monId, atMs, whole);', 'rollSignatures(sig, monId, atMs);']] },
+  { name: 'the dial forgets the small company\'s share (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', 'return { ...dial, whole, pull:', 'return { ...dial, pull:']] },
   { name: 'a small company is paid by the heroes left, not the pull it fought (S-125)', case: 'small', edits: [['src/core/hunt/xp-share.js', 'ground, world.danger, heroCount(world));', 'ground, world.danger, heroes.length);']] },
   { name: 'a row\'s own first Levels are never read (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', ' + entryGap(row, level) - fadeGap', ' - fadeGap']] },
   { name: 'the first Levels\' steps reach past the reference Level (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level < row.refLevel ? (row.entrySteps', 'Number.isInteger(level) ? (row.entrySteps']] },

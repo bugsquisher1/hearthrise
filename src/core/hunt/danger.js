@@ -121,21 +121,22 @@ function formulaPull(ground, s, heroes, dial) {
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * (nf / pull);
   /* (the drop table already reads this pull over its own at the reference, so it owes the reference's whole monster and no other) */
   dial.dropPm = dropPmAt(ground, s, nf) * wholePullPay(ground, refOf(ground), heroes);
-  dial.coinPm *= wholePullPay(ground, s, heroes);
-  return { ...dial, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };
+  const whole = wholePullPay(ground, s, heroes);
+  dial.coinPm *= whole;
+  return { ...dial, whole, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };
 }
 /** A SMALL COMPANY'S KILL IS PAID BY ITS SHARE OF THE FOUR'S PULL (S-125, lane/small-company-pay 2026-12-18). A pull is whole monsters sharing
     one health budget a head, and each kill pays in full, so where one, two or three heroes' pull rounds up past their share of the four's (or
     grows on where the four's is held at DANGER.pullMax) the same fight held more kills: a lone hero's third monster paid it 1.5x from step 198.
-    Each kill's Level XP (xp-share.js depthSplit), coin and drops pay this: heroes x the four's pull / (4 x their own), never over 1, so the
-    four's pay and every server ceiling a kill stand to the bit. 1 at and under the ground's formula step, where every pull is a whole two monsters a
+    Each kill's Level XP (xp-share.js depthSplit), coin, drops, Trait roll and Signature roll (the swing dial's `whole`) pay this:
+    heroes x the four's pull / (4 x their own), never over 1, so the four's pay and every server ceiling a kill stand to the bit. 1 at and under the ground's formula step, where every pull is a whole two monsters a
     head or rounds within an eighth of it (so no new hero's first hours move), and off the formula (one pull for every company). */
 export function wholePullPay(ground, step, heroes) {
   const g = groundRow(ground);
   if (!g || g.monsters !== 'formula' || !Number.isInteger(g.refLevel) || !Number.isInteger(heroes) || heroes < 1 || heroes >= REF_HEROES) return 1;
-  const s = stepOn(ground, step);
-  if (s <= formulaStepOf(g)) return 1;
-  const own4 = pullAt(formulaBasePull(g, REF_HEROES), s), mine = pullAt(formulaBasePull(g, heroes), s);
+  const at = stepOn(ground, step);
+  if (at <= formulaStepOf(g)) return 1;
+  const own4 = pullAt(formulaBasePull(g, REF_HEROES), at), mine = pullAt(formulaBasePull(g, heroes), at);
   return Math.min(1, (heroes * own4) / (REF_HEROES * mine));
 }
 /* THE REFERENCE COMPANY'S SIZE (04 section 1: four heroes) */

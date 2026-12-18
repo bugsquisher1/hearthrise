@@ -24,7 +24,8 @@
 //   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-126 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
 //             hammer was told 1776 permille net of the wage, a four 701 a head): on SOLO_HELD, at every Level of its band, on both bars, from the hold, each
 //             lone role and the pair is told at most SOLO_MAX_PM net and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
-//             held to it yet (the Icehouse reads 1.7x to 2.0x in ground-pay.js; the Sewer, the Thicket and the Cellar up to 1.6x)
+//             held to it at first; since S-125 (lane/small-company-pay 2026-12-18: a small company's kill pays its share of the four's pull) the Icehouse
+//             (1.7x to 2.0x before, 1.13x now) and the grounds over it whose pulls were trimmed are too (the Sewer and the Cellar read up to 1.6x: the first Levels)
 //   GA-ONE    one table, one reader: nothing under src/ but src/core/gold-estimate.js reads ground-pay.js (the client is sent its own numbers), and every screen
 //             that names a ground reads hunt-list.js adviceOf or advisedHunt
 //
@@ -52,7 +53,7 @@ import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.m
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
 export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110, ROAD_OFF = 0.7;
-export const SOLO_HELD = Object.freeze(['bellstone_cut']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
+export const SOLO_HELD = Object.freeze(['bellstone_cut', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
 const SIZE = { four: 4, pair: 2 };

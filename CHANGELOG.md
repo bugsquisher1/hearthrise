@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.19 — 2026-12-18 (Inspect)
+
+**Inspect other players.** Press another hero in town, or a name on the Leaderboards, to see their outfit, Levels, stats, worn gear and Traits. Nobody can see your bag, your bank or your gold.
+
+**Bigger homes.** The House, Farmstead, Manor and Keep each have their own larger home to walk around. Before, they all looked like the cottage.
+
+**A daily limit on selling town goods to the store.** Goods your town jobs make, such as bars, planks and drinks, now sell to the store up to about one hour of pay a day, shared by all your heroes. The Shop shows how much is left. Loot you sell with Dispatch doesn't count, and the Market is not limited.
+
+**Windows open faster.** Seven windows that were slow to open the first time now open quickly.
+
+**Market fixes.** An item can no longer be listed at a price nobody is able to pay. On phones, the price warning is no longer covered up.
+
+**A new front page.** It shows the game, says what it is, and has one Play button.
+
 ## v0.3.18 — 2026-12-17 (Your Account)
 
 **Download or delete your account.** Settings, then Account, now has both. Bring every hero home from hunting before you ask to delete. Deleting waits 7 days, and signing in again during that time lets you keep everything.

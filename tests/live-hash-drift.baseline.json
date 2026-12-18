@@ -17,7 +17,7 @@
   "the change was intended. Never edit a hash by hand to make a build green —",
   "a red hash is the check working."
  ],
- "generated": "2026-12-17",
+ "generated": "2026-12-18",
  "project": "nezapsylztqbbwuwembx",
  "postgres": {
   "production": "17.x",
@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-17",
- "replay_ms": 14868,
+ "replay_ms": 7626,
  "counts": {
-  "tracked_names": 1364,
-  "entries": 1161
+  "tracked_names": 1369,
+  "entries": 1166
  },
  "functions": [
   {
@@ -1060,7 +1060,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_clan_heir(p_clan uuid)",
@@ -1079,7 +1079,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_coach(p_read text[], p_taught text[], p_idem uuid)",
@@ -1120,7 +1120,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_export()",
@@ -1139,7 +1139,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_export_scrub(p jsonb, p_me uuid)",
@@ -1158,7 +1158,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_grace()",
@@ -1177,7 +1177,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_items(p_query text)",
@@ -1220,7 +1220,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_property_tier(p_user uuid)",
@@ -1263,7 +1263,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_purge_admits(p_old jsonb, p_new jsonb, p_person text[], p_scrub text[])",
@@ -1282,7 +1282,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_purge_arm()",
@@ -1301,7 +1301,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_purge_due(p_owner uuid, p_stand uuid)",
@@ -1320,7 +1320,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_purge_run()",
@@ -1339,7 +1339,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_quiet(p_user uuid, p_final boolean)",
@@ -1358,7 +1358,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_signin_fresh()",
@@ -1377,7 +1377,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_sweep_run()",
@@ -1396,7 +1396,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_unmapped()",
@@ -1415,7 +1415,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_account_view(p_user uuid, p_slot integer)",
@@ -1906,7 +1906,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_ban_mark_carry()",
@@ -1925,7 +1925,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_bank_cap_for_rungs(p_rungs integer)",
@@ -6727,6 +6727,7 @@
    "sig": "hr_faction_top_level(p_user uuid)",
    "name": "hr_faction_top_level",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -8690,7 +8691,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_gm_report_close(p_report bigint, p_note text, p_idem uuid)",
@@ -8708,7 +8709,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_gm_reports(p_open boolean)",
@@ -8726,7 +8727,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_gm_say(p_body text, p_idem uuid)",
@@ -11895,6 +11896,25 @@
    "agree": true
   },
   {
+   "sig": "hr_hunt_loot_book(p_user uuid, p_slot integer, p_items jsonb)",
+   "name": "hr_hunt_loot_book",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1288-store-day-budget.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "4acb15cb9b6ec5df67bf6344c43dce3b",
+    "norm_len": 1244,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+  },
+  {
    "sig": "hr_hunt_loot_freeze()",
    "name": "hr_hunt_loot_freeze",
    "tracked_by": [
@@ -11942,6 +11962,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_hunt_loot_unsold(p_user uuid, p_slot integer, p_item text)",
+   "name": "hr_hunt_loot_unsold",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1288-store-day-budget.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "1ac7e6552977f5aac0c31f2737ec8bd1",
+    "norm_len": 588,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_hunt_member_read(p_s hunt_sessions)",
@@ -14130,6 +14169,7 @@
     "restate"
    ],
    "touched_by": [
+    "1305-inspect-hero.sql",
     "2026-10-25-social.sql",
     "2026-10-27-core-bodies.sql",
     "2027-01-17-social-pass.sql",
@@ -14142,11 +14182,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e6e7a2ed39684391fe09df64ccd43661",
-    "norm_len": 2005,
+    "md5": "1898aa16c35f5a40e27204cf3f88c5aa",
+    "norm_len": 3691,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.19 release by 1305-inspect-hero.sql: the answer gains the hero's look, maximums, combat Levels and worn pieces from a fixed list of fields, read only. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_intent_replay(p_uid uuid, p_slot integer, p_idem uuid, p_intent text)",
@@ -14337,6 +14378,7 @@
    "sig": "hr_jsonb_add(p_a jsonb, p_b jsonb)",
    "name": "hr_jsonb_add",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -15290,6 +15332,25 @@
    "agree": true
   },
   {
+   "sig": "hr_ledger_store_budget()",
+   "name": "hr_ledger_store_budget",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1288-store-day-budget.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "ab9f7fd16dd3447c9e1ee648ddec57ec",
+    "norm_len": 2039,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+  },
+  {
    "sig": "hr_level_block(p_xp bigint)",
    "name": "hr_level_block",
    "tracked_by": [
@@ -15681,6 +15742,7 @@
     "restate"
    ],
    "touched_by": [
+    "1288-store-day-budget.sql",
     "2027-01-23-loot-dispatch.sql"
    ],
    "live": {
@@ -15690,11 +15752,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b37b3dedb0b86e41c706f91bdd67cb9c",
-    "norm_len": 8780,
+    "md5": "6fb01500f2708cc43e46d034234fd5d7",
+    "norm_len": 10662,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.19 release by 1288-store-day-budget.sql: the sale of town goods is planned inside the day's store budget, and the answer gains store_left. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_loot_plan_copy(p_slot integer, p_from integer, p_idem uuid)",
@@ -16424,7 +16487,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 2026-10-11-name-moderation.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_mod_placeholder(p_seed text)",
@@ -16442,7 +16505,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_mode_board_depth()",
@@ -16754,7 +16817,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1325-mod-force-rename-heroes.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_name_reserved(p_text text, p_tag boolean)",
@@ -18801,7 +18864,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_players_online(p_slots integer[])",
@@ -19634,7 +19697,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1326-player-reports.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_request_ip()",
@@ -20068,7 +20131,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1322-account-privacy.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_seed(p_user uuid, p_slot integer, p_label text)",
@@ -20506,6 +20569,7 @@
    ],
    "touched_by": [
     "1089-shop-seed-gate.sql",
+    "1288-store-day-budget.sql",
     "2026-10-25-shop-supplies.sql",
     "2026-11-02-shop-no-supplies.sql",
     "2026-11-24-shop-outfitter.sql",
@@ -20518,11 +20582,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "649a11b5f97b3e04db871695b430bed4",
-    "norm_len": 2094,
+    "md5": "3b413cd209b03f16ee21b11d5c748a6d",
+    "norm_len": 2969,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.19 release by 1288-store-day-budget.sql: the shop section gains store { limit, left, goods }. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_signup_gate(event jsonb)",
@@ -20567,7 +20632,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_signup_log_prune(p_limit integer)",
@@ -20586,7 +20651,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_signup_net(p_ip text)",
@@ -20605,7 +20670,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.18 release by 1321-signup-log-net.sql: a NEW function. Not live before the apply."
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_sink_bought_today(p_user uuid, p_verb text, p_offers text[])",
@@ -21521,6 +21586,44 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_store_budget_of(p_user uuid)",
+   "name": "hr_store_budget_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1288-store-day-budget.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "cc625f354d18e8766e39d6b435e1217b",
+    "norm_len": 349,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+  },
+  {
+   "sig": "hr_store_budget_used(p_user uuid)",
+   "name": "hr_store_budget_used",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1288-store-day-budget.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7fdbc9f3610dbf215ea3880c218e76fc",
+    "norm_len": 531,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_store_price(p_basic text, p_step integer)",
@@ -27020,6 +27123,7 @@
    "sig": "hr_wage(p_step integer)",
    "name": "hr_wage",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [

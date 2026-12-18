@@ -1198,6 +1198,11 @@
         "bytes": 4016442,
         "on": "2026-12-18",
         "why": "S-125: a company of one to three is paid its share of the four's pull on Level XP, coin, drops, Trait and Signature rolls (danger.js wholePullPay), and entrySteps"
+      },
+      {
+        "bytes": 4016717,
+        "on": "2026-12-18",
+        "why": "upgrade-pick.js: an empty slot wears the plain piece when variants tie (recruits' Helmet, Legs, Boots), read by the engine's wear"
       }
     ]
   }

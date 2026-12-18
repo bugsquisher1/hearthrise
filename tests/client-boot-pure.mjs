@@ -302,6 +302,20 @@ async function pure(base) {
     if (yes !== 'in') fails.push('B-7 once admitted, Check again reads ' + JSON.stringify(yes));
   }
 
+  { // N-2 the front page's link preview is the size a large card asks for, and its opening day names its time zone (audit 2026-12-18)
+    const page = await readFile(join(ROOT, 'index.html'), 'utf8');
+    const at = (/og:image" content="https:\/\/hearthrise\.net\/([^"]+)"/.exec(page) || [])[1];
+    const jpg = await readFile(join(ROOT, at || 'index.html'));
+    let size = '';
+    for (let o = 2; o + 9 < jpg.length && jpg[o] === 0xff; o += 2 + jpg.readUInt16BE(o + 2)) if (jpg[o + 1] === 0xc0 || jpg[o + 1] === 0xc2) { size = jpg.readUInt16BE(o + 7) + 'x' + jpg.readUInt16BE(o + 5); break; }
+    if (size !== '1200x630') fails.push('N-2 the link preview ' + at + ' is ' + (size || 'no picture') + ', want 1200x630');
+    const time = { textContent: '', setAttribute() {} };
+    const line = { hidden: true, getAttribute: () => '2999-12-19T18:00:00Z', querySelector: () => time };
+    new Function('document', await readFile(join(ROOT, 'src/platform/front-day.js'), 'utf8'))({ querySelectorAll: () => [line] });
+    const zone = new Intl.DateTimeFormat(undefined, { hour: 'numeric', timeZoneName: 'short' }).formatToParts(new Date('2999-12-19T18:00:00Z')).find((x) => x.type === 'timeZoneName').value;
+    if (line.hidden || !time.textContent.includes(zone)) fails.push('N-2 the opening day names no time zone: ' + JSON.stringify(time.textContent));
+  }
+
   { // B-7d the beta's doors: a day before to an hour past names itself, the rest of time is the plain notice, and the front page holds the same instant
     const { DOORS_OPEN_AT, doorsAt } = await import(pathToFileURL(join(base, 'src/data/beta-doors.js')).href);
     const at = Date.parse(DOORS_OPEN_AT), H = 3600e3;

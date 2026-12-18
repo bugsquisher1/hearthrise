@@ -44,12 +44,14 @@ export function launcherRows(ctx) {
 }
 
 
+/* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
+const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
 const iconHtml = (ctx, r, on, ringed) => {
   const key = keyLabel(r.key);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
     + ' data-tip="' + esc(r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
-    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? '<span class="hs-launch-word">' + esc(r.label) + '</span>' : '') + '</button>';
+    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + '</button>';
 };
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed) => {
@@ -72,7 +74,7 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
   return '<span class="hs-launch-group' + (shown ? ' is-menu' : '') + '" data-hs-group-box="' + esc(g.id) + '">'
     + '<button type="button" class="hs-launch is-group' + (on ? ' is-open' : '') + '" data-hs-group="' + esc(g.id) + '" data-hs-act="launch-group"'
     + ' aria-haspopup="menu" aria-expanded="' + shown + '" aria-label="' + esc(g.label) + '" data-tip="' + esc(g.label) + '" data-key=""'
-    + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + '</button>'
+    + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label) + '</button>'
     + (shown ? '<div class="hs-launch-menu" role="menu" aria-label="' + esc(g.label) + '"><p class="hs-launch-menu-h" aria-hidden="true">' + esc(g.label) + '</p>'
       + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')).join('')
       /* a second door (data-hs-too, launcher-menu.js actMenu): the row's own icon stays the one each guard counts as the way to it */

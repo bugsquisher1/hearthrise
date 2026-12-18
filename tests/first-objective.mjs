@@ -12,7 +12,7 @@
 //   FO-3  the card's ring is a screen control (an icon, a menu line or a control in a window), never the World behind the windows
 //   FO-4  pressed, the ringed control opens its window; the card and the control it rings there stay clear of Chat
 //   FO-5  the server's block offer (time-offer-card.js) in the coach's box at 1440x900, 1280x720 and 922x423 touch: on screen, clear of
-//         Chat, its three answers on one line inside the card (a thumb's height on the phone), and no ring on a tip's control
+//         Chat, its two answers on one line inside the card (a thumb's height on the phone), and no ring on a tip's control
 //
 //   node tests/first-objective.mjs            the guard
 //   node tests/first-objective.mjs --mutate   each planted defect must turn its own line red
@@ -123,7 +123,7 @@ export async function check(size, overrides, form = 'window') {
 }
 
 /* FO-5: THE BLOCK OFFER IN THE COACH'S BOX (src/shell/time-offer-card.js; lane/roads-polish 2026-11-26). The server's offer in the envelope
-   (time_blocks.offer and the hunting block's quote, 1071 hr_time_offer_of): the card on screen and clear of Chat, its three answers
+   (time_blocks.offer and the hunting block's quote, 1071 hr_time_offer_of): the card on screen and clear of Chat, its two answers
    (both choices and Not now) on ONE line inside the card ("Not now" wrapped to a line of its own at the tips' 260 px), and no gold ring
    on a tip's control while it stands (launcher-coach.js offerOwnsCoach). On the phone (touch) each answer a thumb's height. */
 export const OFFER_SIZES = Object.freeze([{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 922, height: 423, touch: true }]);
@@ -162,7 +162,7 @@ export async function checkOffer(size, overrides) {
     const c = o.card;
     if (c.l < 0 || c.t < 0 || c.r > o.vw || c.b > o.vh) fails.push(tag + ' the offer card leaves the screen: ' + JSON.stringify(c));
     if (o.chat && touch(c, o.chat)) fails.push(tag + ' the offer card touches Chat');
-    if (o.answers.length !== 3) fails.push(tag + ' the card shows ' + o.answers.length + ' answers, not the server\'s two and Not now');
+    if (o.answers.length !== 2) fails.push(tag + ' the card shows ' + o.answers.length + ' answers, not Open Services and Not now');
     const tops = new Set(o.answers.map((a) => Math.round(a.t)));
     if (tops.size !== 1) fails.push(tag + ' the answers stand on ' + tops.size + ' lines: ' + o.answers.map((a) => a.w + '@' + Math.round(a.t) + ' ' + Math.round(a.r - a.l) + ' px').join(', ') + ' in a card ' + Math.round(c.r - c.l) + ' px');
     if (o.answers.some((a) => a.l < c.l || a.r > c.r)) fails.push(tag + ' an answer runs out of the card: ' + JSON.stringify(o.answers));
@@ -180,7 +180,7 @@ const MUTANTS = [
   /* a new account's small Chat (the plate) moved where the card docks */
   ['Chat\'s plate stands where the card docks (FO-1, plate)', { 'src/styles/shell.css': (css) => css + '\n.hs-peek { position: fixed !important; left: auto !important; right: 0 !important; top: 58px !important; bottom: auto !important; }\n' }, 'FO-1', null, 'plate'],
   /* lane/roads-polish: the offer card at a tip's width again, and the tip's ring left on while the offer owns the box */
-  ['the offer card at a tip\'s 260 px (FO-5)', { 'src/styles/shell.css': (css) => swapOnce(css, '.hs-pointer.is-offer:not(.is-min) { width: 400px; }', '.hs-pointer.is-offer:not(.is-min) { width: 260px; }') }, 'FO-5', OFFER_SIZES[0]],
+  ['the offer card too narrow for its two answers (FO-5)', { 'src/styles/shell.css': (css) => swapOnce(css, '.hs-pointer.is-offer:not(.is-min) { width: 400px; }', '.hs-pointer.is-offer:not(.is-min) { width: 160px; }') }, 'FO-5', OFFER_SIZES[0]],
   /* Two walls keep that ring off: the offer owns the box (offerOwnsCoach), and since audit R-04 ringCoach rings only a card on screen,
      which the held tip is not while the offer stands in its place. Either wall alone holds (each alone planted: no ring), so the
      mutant takes both down, and the Hunts icon rings */

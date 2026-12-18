@@ -74,6 +74,13 @@ async function pure(base) {
     if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Can die only on Bold') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
+  { // QW-CHAT a chat line sent too fast says it is messages; every other chat refusal keeps its own words
+    const IW = await imp('src/shell/intent-words.js'), send = readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8');
+    const said = ['rate_limited', 'http_429'].map((c) => IW.refusalWords(c, 'chat'));
+    if (said.join('|') !== 'Too many messages, try again|Too many messages, try again' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
+      fails.push('QW-CHAT the chat rate limit reads ' + JSON.stringify(said));
+  }
+
   { // QW-GOLD
     const at = (hunt, under, risk) => (HL.rangeWords(row(hunt), row(hunt).band[0] - under, 0, risk) || '').split('\n')[1];
     const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, low pay', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
@@ -220,6 +227,7 @@ const MUTANTS = [
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? worstDieWords", "Number.isInteger(level) ? worstDieWords"],
   ['QW-DIE the page quotes the leader\'s blessed death for the party', 'src/shell/hunt-list.js', "  return worst ? seatDieWords(", "  return false ? seatDieWords("],
+  ['QW-CHAT a chat line sent too fast is a change', 'src/shell/windows/chat.js', "refusalWords(r.error, 'chat')", 'refusalWords(r.error)'],
   ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],

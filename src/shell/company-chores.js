@@ -8,6 +8,7 @@
 // QA pass 18 P2-5: a Trait piece dropped silently, one icon in the bag. The card names every Rare the hunt found, and what its Traits do.
 //
 //   crewOf(peers, cs)        the account's other heroes home from cs's party (open, seated in it, no hunt open), slot order
+//   companyRows(heroes, townFor)  the card's rows: each hero's own (`townFor(hero, spent)`), folded by companyTown
 //   companyTown(list)        one hero's rows with the crew's folded in: [{ slot, name, town }] -> { steps, primary }; pure
 //   companyPress(ctx, cs, sc, repaint, s, leftOf)  a folded row's press: each hero's own intent for its own step, one after another
 //   sellOut(send, leftOf, first)  one Sell press: sale after sale of what it named until it is gone (SALES_PER_PRESS at most)
@@ -40,6 +41,17 @@ export function crewOf(peers, cs) {
   return peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === p.id && !(huntOf(o) && !huntOf(o).ended)).sort((a, b) => a.slot - b.slot);
 }
 
+/** The card's rows for `heroes` (the viewed one first). THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql), so each
+    hero's Sell is planned on what the Sells before it leave: `townFor(hero, spent)` is its townSteps answer with `spent` gold of the day gone. */
+export function companyRows(heroes, townFor) {
+  let spent = 0;
+  return companyTown(heroes.map((h) => {
+    const town = townFor(h, spent);
+    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;
+    return { slot: h.slot, name: nameOf(h) || '', town };
+  }));
+}
+
 /**
  * ONE ROW A CHORE FOR THE COMPANY: `list` is [{ slot, name, town }] (each hero's townSteps answer), the viewed hero first. Equip, Sell,
  * Always sell and Deposit fold every hero's open step into one row: its count and value summed, its words naming each hero with its count,
@@ -70,7 +82,8 @@ function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
   const solo = open.length === 1;
   const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
-    : open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)).join(NBSP + '· ');
+    : open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP))
+      .concat(open.map((p) => p.step.day).find(Boolean) || []).join(NBSP + '· ');
   const title = id === 'equip' ? t('summary.equip_n', { count })
     : id === 'choose' ? t('summary.choose_n', { count })
     : id === 'side' ? t('summary.side_n', { count })

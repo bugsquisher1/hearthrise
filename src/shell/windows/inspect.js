@@ -1,47 +1,99 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/inspect.js — ANOTHER PLAYER'S WORN GEAR, READ-ONLY.
+// src/shell/windows/inspect.js — ANOTHER PLAYER'S HERO: ITS LOOK, ITS STATS AND WHAT IT WEARS, READ-ONLY.
 //
-// Opened by the player menu's "Inspect gear". Shows what hr_inspect answered
-// (ctx.account.social.inspected, src/social/inspect.js): the name, combat
-// level and role, and each WORN item by slot — the server never sends a bag or
-// a bank. Hovering an item opens the shared item tooltip (./item-tip.js).
-// Nothing here can change anything.
+// Opened by a plain press on another player's hero in town (src/app/world-pane.js), a name on the Leaderboards (./honor.js) and the
+// player menu's Inspect anywhere. Shows what hr_inspect answered (ctx.account.social.inspected, src/social/inspect.js): the hero
+// in its outfit and colors, its name, Level and role, its maximums and combat skill Levels, and each WORN item with its Traits and
+// Temper. The server never sends a bag, a bank or gold. Hovering an item opens the shared item tooltip (./item-tip.js). Actions opens
+// the one player menu on this hero (Message, Add friend, Invite to party, Block). Nothing here can change anything.
 // ════════════════════════════════════════════════════════════════════════
 import { refusalWords } from '../intent-words.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
-import { itemName, itemIconHtml } from '../widgets/bits.js';
+import { lookColors } from '../../data/outfits.js';
+import { itemIconHtml, itemName, skillName } from '../widgets/bits.js';
+import { standingOf } from '../item-standing.js';
+import { pieceName, traitWords } from '../piece-words.js';
 import { showTip, hideTip } from './item-tip.js';
-import { rows, text, element } from '../../render/paint.js';
+import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../render/outfit-sprite.js';
+import { rows, text, element, cls, attr, prop } from '../../render/paint.js';
+import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { keylessOn } from '../key-words.js';
+import { t } from '../../render/player-text.js';
+
+/* the body's order, top to toe; a slot this client does not know goes last */
+const ORDER = Object.keys(EQUIP_SLOT_META);
+const placeOf = (g) => { const i = ORDER.indexOf(g.slot); return i < 0 ? ORDER.length : i; };
 
 export function renderInspect() {
-  return '<div class="hi-inspect"><h3 class="hs-sub hi-who"></h3><p class="hi-line"></p>'
-    + '<ul class="hi-gear"></ul><p class="hh-empty hi-msg" role="status"></p></div>';
+  return '<div class="hi-inspect"><div class="hi-top"><canvas class="hi-portrait" width="42" height="45" aria-hidden="true"></canvas>'
+    + '<div class="hi-id"><h3 class="hs-sub hi-who"></h3><p class="hi-line"></p><dl class="hi-stats"></dl></div></div>'
+    + '<h3 class="hs-sub hi-worn" hidden>' + esc(t('heroes.inspect_worn')) + '</h3><ul class="hi-gear"></ul><p class="hh-empty hi-msg" role="status"></p>'
+    + '<button type="button" class="hh-tool hi-act" data-hs-act="more" aria-haspopup="menu" hidden>' + esc(t('heroes.inspect_actions')) + '</button></div>';
 }
 
+/* THE PORTRAIT, the Character window's own drawing: drawn when its art lands, again when the masks do; blank until then, never a
+   stand-in. The canvas keeps what it shows, so a hero picked meanwhile is never painted over by an older one's art. */
+function drawPortrait(doc, canvas, look) {
+  const key = look ? look.sprite + '|' + JSON.stringify(look.colors) : '';
+  if (canvas.getAttribute('data-look') === key) return;
+  attr(canvas, 'data-look', key);
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  if (!look) return;
+  const v = new URL(import.meta.url).searchParams.get('v') || '';
+  const dyes = dyesOf(lookColors(look.sprite, look.colors), doc);
+  const draw = (art, masks) => { if (canvas.getAttribute('data-look') === key) drawOutfit(canvas, art, look.sprite, { dir: 's', scale: 1, dyes, masks, crop: FIGURE }); };
+  outfitArt(doc, v, [look.sprite]).then((art) => {
+    draw(art, null);
+    if (dyes.some(Boolean)) return outfitMasks(doc, v, [look.sprite]).then((masks) => draw(art, masks), () => {});
+  }, () => { if (canvas.getAttribute('data-look') === key) attr(canvas, 'data-look', null); });
+}
+
+function gearHtml(ctx, g) {
+  const of = g.piece || g.item, std = standingOf(of);
+  /* one line for each Trait, then the Temper: a narrow column would wrap them after a hanging dot */
+  const more = traitWords(of).split(' · ').concat(g.temper ? t('heroes.inspect_temper', { rank: g.temper }) : '').filter(Boolean);
+  return '<li class="hi-item" data-hs-act="item" data-slot="' + esc(g.slot) + '" data-item="' + esc(g.item) + '" tabindex="0">' + itemIconHtml(ctx.glyphs, of)
+    + '<span class="hi-words"><small class="hi-slot">' + esc((EQUIP_SLOT_META[g.slot] && EQUIP_SLOT_META[g.slot].label) || g.slot) + '</small>'
+    + '<b class="hi-name' + (std ? ' is-' + std : '') + '">' + esc(g.piece ? pieceName(g.piece) : itemName(g.item)) + '</b>' + more.map((m) => '<small class="hi-more">' + esc(m) + '</small>').join('') + '</span></li>';
+}
+
+const inspectedOf = (ctx) => (ctx.account && ctx.account.social && ctx.account.social.inspected) || null;
+
 renderInspect.patch = function patchInspect(body, ctx) {
-  const social = ctx.account && ctx.account.social;
-  const v = social && social.inspected;
+  const v = inspectedOf(ctx);
   const ready = !!(v && v.gear);
-  text(body.querySelector('.hi-who'), v ? (v.name || 'A player') + (v.title ? ' ' + v.title : '') : 'Nobody yet');
+  text(body.querySelector('.hi-who'), v ? (v.name || 'A player') + (v.title ? ' ' + v.title : '') : '');
   text(body.querySelector('.hi-line'), ready ? 'Level ' + (v.level === null ? '?' : v.level) + (v.role && HUNT_ROLES[v.role] ? ', ' + HUNT_ROLES[v.role].label : '') : '');
-  rows(body.querySelector('.hi-gear'), ready ? v.gear : [], {
-    key: (g) => g.slot + ':' + g.item,
-    build: (g) => element(ctx.doc, '<li class="hi-item" data-hs-act="item" data-item="' + esc(g.item) + '" tabindex="0">' + itemIconHtml(ctx.glyphs, g.item)
-      + '<small class="hi-slot">' + esc((EQUIP_SLOT_META[g.slot] && EQUIP_SLOT_META[g.slot].label) || g.slot) + '</small><b class="hi-name">' + esc(itemName(g.item)) + '</b></li>'),
-    patch: () => {},
-  });
-  text(body.querySelector('.hi-msg'), !v ? (keylessOn(ctx) ? 'Hold a player’s name' : 'Right-click a player') + ' and pick Inspect gear.'
-    : v.pending ? 'Looking…' : v.error ? refusalWords(v.error) : !v.gear.length ? 'Nothing worn' : '');
+  cls(body.querySelector('.hi-top'), 'is-on', ready && !!v.look);
+  drawPortrait(ctx.doc, body.querySelector('.hi-portrait'), ready ? v.look : null);
+  const stats = !ready ? [] : [['hp', t('heroes.inspect_hp'), v.stats.hp], ['mana', t('heroes.inspect_mana'), v.stats.mana]]
+    .concat(v.skills.map((s) => [s.id, skillName(s.id), s.level])).filter((r) => r[2] !== null);
+  rows(body.querySelector('.hi-stats'), stats, { key: (r) => r[0], build: (r) => element(ctx.doc, '<div><dt>' + esc(r[1]) + '</dt><dd></dd></div>'),
+    patch: (el, r) => text(el.querySelector('dd'), whole(r[2])) });
+  const gear = ready ? v.gear.slice().sort((a, b) => placeOf(a) - placeOf(b)) : [];
+  prop(body.querySelector('.hi-worn'), 'hidden', !gear.length);
+  rows(body.querySelector('.hi-gear'), gear, { key: (g) => JSON.stringify(g), build: (g) => element(ctx.doc, gearHtml(ctx, g)), patch: () => {} });
+  const msg = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : !gear.length ? t('heroes.inspect_bare') : '';
+  text(body.querySelector('.hi-msg'), msg);
+  cls(body.querySelector('.hi-msg'), 'is-on', !!msg);
+  const act = body.querySelector('.hi-act');
+  prop(act, 'hidden', !ready || ctx.account.social.isSelf(v));
+  attr(act, 'aria-label', ready ? t('heroes.inspect_actions_aria', { name: v.name }) : null);
 };
 
 renderInspect.events = Object.freeze(['mouseover', 'mouseout']);
 
-renderInspect.act = function actInspect(ctx, body, action, ev, t) {
+renderInspect.act = function actInspect(ctx, body, action, ev, el) {
+  const v = inspectedOf(ctx);
+  if (action === 'more' && ev.type === 'click' && v && v.gear) {
+    const r = el.getBoundingClientRect();
+    return ctx.menu.open({ kind: 'player', id: v.id, name: v.name, slot: v.slot, gm: v.gm === true }, { x: r.left, y: r.bottom + 4 });
+  }
   if (action !== 'item') return false;
-  if (ev.type === 'mouseover' || ev.type === 'click') showTip(ctx.doc, t, t.getAttribute('data-item'), {});
-  else if (ev.type === 'mouseout' && !t.contains(ev.relatedTarget)) hideTip(ctx.doc);
+  if (ev.type === 'mouseover' || ev.type === 'click') {
+    const g = v && v.gear && v.gear.find((x) => x.slot === el.getAttribute('data-slot'));
+    if (g) showTip(ctx.doc, el, g.item, { piece: g.piece, temper: g.temper ? { rank: g.temper, seated: true, ...(g.piece && g.piece.il !== null ? { itemLevel: g.piece.il } : {}) } : null });
+  } else if (ev.type === 'mouseout' && !el.contains(ev.relatedTarget)) hideTip(ctx.doc);
   return false;
 };

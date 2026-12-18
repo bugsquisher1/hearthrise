@@ -880,6 +880,7 @@ export function createCanvasBackend(o) {
       return false;
     },
     sync(state) { if (map && canvas) draw(state); },
+    landed(set) { ground.refill(set); repaint(); floorGood = false; },   // a failed sheet arrived (atlas.js): bake again
     /** Something no draw list names changed (a colour token): every kept layer is made again on the next sync. */
     invalidate() { repaint(); floorGood = false; shadeSig = litSig = rimSig = null; },
     /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. */

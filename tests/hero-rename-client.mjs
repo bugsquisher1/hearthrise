@@ -6,7 +6,7 @@
 //   node tests/hero-rename-client.mjs            the rules
 //   node tests/hero-rename-client.mjs --mutate   every planted defect must turn a rule RED
 //
-// mutant-anchors: src/session/character-session.js src/session/item-sections.js src/session/refusal.js src/shell/intent-words.js
+// mutant-anchors: src/session/character-session.js src/session/item-sections.js src/session/refusal.js src/shell/intent-words.js src/session/name-intents.js src/shell/windows/characters.js
 //
 // Node, no browser: a fake server link records every RPC.
 //   RC-1  renameHero sends ONE hr_hero_rename naming the slot, the cleaned name,
@@ -18,8 +18,13 @@
 //   RC-4  the refusals read in plain words: same_name, renamed_today,
 //         already_named, not_named, hunt_open, insufficient_gold, quote_changed,
 //         and bad_name with reason reserved / blocked says the name is not allowed
-//   RC-5  the free first-name path is gone from the client: no module sends
-//         hr_character_name_set
+//   RC-5  the free path is no rename: hr_character_name_set is sent only by
+//         src/session/name-intents.js nameHero, and only the Characters window's
+//         branch for a hero the server says `moderated` calls it
+//   RC-6  a name a Game Master took back (1325-mod-force-rename-heroes.sql): renameOf
+//         reads {moderated, price 0, available} only in that exact shape, and
+//         nameHero sends ONE hr_character_name_set (slot, cleaned name, fresh key),
+//         nothing for a bad name, then re-reads the hero
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,6 +48,15 @@ const MUTANTS = [
   ['section-unchecked', 'src/session/item-sections.js',
     "  if (!isObj(q) || !count(q.price) || !count(q.level) || typeof q.available !== 'boolean') return null;\n  return { price: q.price, level",
     "  if (!isObj(q)) return null;\n  return { price: q.price, level"],
+  ['moderated-loose', 'src/session/item-sections.js',
+    "  if (isObj(q) && q.moderated === true && q.price === 0 && count(q.level) && q.available === true) {",
+    "  if (isObj(q) && q.moderated) {"],
+  ['free-name-unchecked', 'src/session/name-intents.js',
+    "  if (!account || !account.server || !cs || n.length < 3 || n.length > 20) return",
+    "  if (!account || !account.server || !cs) return"],
+  ['free-name-anywhere', 'src/shell/windows/characters.js',
+    "    if (q.moderated) {\n      runIntent(sc, repaint, () => nameHero(ctx.account, target, n)",
+    "    if (true) {\n      runIntent(sc, repaint, () => nameHero(ctx.account, target, n)"],
   ['reason-dropped', 'src/session/refusal.js',
     "    reason: typeof b.reason === 'string' && /^[a-z_]{1,24}$/.test(b.reason) ? b.reason : null };",
     "    reason: null };"],
@@ -56,7 +70,7 @@ function fakeServer(env, answer) {
     rpc: async (name, args) => {
       calls.push([name, args]);
       if (name === 'hr_load') return wrap(env);
-      if (name === 'hr_hero_rename') return wrap(answer);
+      if (name === 'hr_hero_rename' || name === 'hr_character_name_set') return wrap(answer);
       return wrap({ ok: false, error: 'unknown' });
     },
     accrue: async () => wrap(env),
@@ -77,6 +91,7 @@ async function rules(base) {
   const C = await import(u('src/session/character-session.js'));
   const IS = await import(u('src/session/item-sections.js'));
   const IW = await import(u('src/shell/intent-words.js'));
+  const NI = await import(u('src/session/name-intents.js'));
   const { REFUSAL_FALLBACK } = await import(u('src/data/refusal-words.js'));
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(id + ': threw ' + (e && e.message)); } };
@@ -136,8 +151,42 @@ async function rules(base) {
     return /3 to 20/.test(IW.refusalText({ ok: false, error: 'bad_name', reason: 'short' })) || 'a short name lost its length words';
   });
   await t('RC-5', () => {
-    const hit = clientFiles(base).filter((f) => /rpc\(\s*'hr_character_name_set'/.test(readFileSync(f, 'utf8')));
-    return hit.length === 0 || 'still sent by ' + hit.join(', ');
+    const rel = (f) => f.slice(base.length + 1).replace(/\\/g, '/');
+    const sends = clientFiles(base).filter((f) => /rpc\(\s*'hr_character_name_set'/.test(readFileSync(f, 'utf8'))).map(rel);
+    if (sends.join() !== 'src/session/name-intents.js') return 'hr_character_name_set sent by ' + sends.join(', ');
+    const mod = readFileSync(join(base, 'src/session/name-intents.js'), 'utf8');
+    if (mod.split("rpc('hr_character_name_set'").length !== 2 || mod.split('export function').length !== 2) return 'name-intents.js sends the free name more than once';
+    const callers = clientFiles(base).filter((f) => /\bnameHero\(/.test(readFileSync(f, 'utf8'))).map(rel).filter((f) => f !== 'src/session/name-intents.js');
+    if (callers.join() !== 'src/shell/windows/characters.js') return 'nameHero called by ' + callers.join(', ');
+    const win = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').replace(/\r/g, '');
+    const calls = (win.match(/\bnameHero\(/g) || []).length;
+    return (calls === 1 && /    if \(q\.moderated\) \{\n      runIntent\(sc, repaint, \(\) => nameHero\(ctx\.account, target, n\)/.test(win))
+      || 'the Characters window sends the free name outside its moderated branch';
+  });
+  await t('RC-6', async () => {
+    const read = (sec) => IS.renameOf({ read: (k) => (k === 'rename' ? sec : undefined), record: { data: { rename: sec } } });
+    const mod = read({ moderated: true, price: 0, level: 15, per_day: 1, today: 0, available: true, why: null });
+    if (!mod || mod.moderated !== true || mod.price !== 0 || mod.available !== true) return 'a moderated section read as ' + JSON.stringify(mod);
+    for (const bad of [{ moderated: true, price: 27500, level: 15, available: true }, { moderated: 'true', price: 0, level: 15, available: true },
+      { moderated: true, price: 0, level: 15, available: false }, { moderated: true, price: 0, available: true }]) {
+      const r = read(bad);
+      if (r && r.moderated) return 'a loose section ' + JSON.stringify(bad) + ' read as moderated';
+    }
+    if (IS.renameOf((await mk({ ok: true })).cs).moderated) return 'a priced hero reads moderated';
+    const { cs, srv } = await mk({ ok: true, name: 'Wren Tallow' });
+    const account = { server: srv };
+    for (const n of ['Wb', 'W'.repeat(21), '', null]) {
+      const r = await NI.nameHero(account, cs, n);
+      if (!r || r.ok !== false) return JSON.stringify(n) + ' answered ' + JSON.stringify(r);
+    }
+    if (srv.calls.length) return 'a bad free name reached the server: ' + JSON.stringify(srv.calls);
+    const r = await NI.nameHero(account, cs, '  Wren   Tallow ');
+    const sent = srv.calls.filter((c) => c[0] === 'hr_character_name_set');
+    if (!r || r.ok !== true || sent.length !== 1) return 'nameHero answered ' + JSON.stringify(r) + ' after ' + sent.length + ' calls';
+    const a = sent[0][1];
+    if (JSON.stringify(Object.keys(a).sort()) !== JSON.stringify(['p_idem', 'p_name', 'p_slot']) || a.p_slot !== 2 || a.p_name !== 'Wren Tallow' || !UUID.test(a.p_idem)) {
+      return 'sent ' + JSON.stringify(a); }
+    return srv.calls.some((c) => c[0] === 'hr_load') || 'the hero was not re-read after its free name';
   });
   return fails;
 }
@@ -162,5 +211,5 @@ if (argv.includes('--mutate')) {
 }
 const fails = await rules(ROOT);
 if (fails.length) { console.log('hero-rename-client: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('hero-rename-client: RC-1..RC-5 green (one priced intent, nothing sent for bad input, the section read safely, refusals in words, no free rename path)');
+console.log('hero-rename-client: RC-1..RC-6 green (one priced intent, nothing sent for bad input, the section read safely, refusals in words, the free name only for a name a Game Master took back)');
 process.exit(0);

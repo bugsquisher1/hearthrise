@@ -5,6 +5,36 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.19 — 2026-12-18 (Inspect)
+
+**Inspect other players.** Press another hero in town, or a name on the Leaderboards, to see their outfit, Levels, stats, worn gear and Traits. Nobody can see your bag, your bank or your gold.
+
+**Bigger homes.** The House, Farmstead, Manor and Keep each have their own larger home to walk around. Before, they all looked like the cottage.
+
+**A daily limit on selling town goods to the store.** Goods your town jobs make, such as bars, planks and drinks, now sell to the store up to about one hour of pay a day, shared by all your heroes. The Shop shows how much is left. Loot you sell with Dispatch doesn't count, and the Market is not limited.
+
+**Windows open faster.** Seven windows that were slow to open the first time now open quickly.
+
+**Market fixes.** An item can no longer be listed at a price nobody is able to pay. On phones, the price warning is no longer covered up.
+
+**A new front page.** It shows the game, says what it is, and has one Play button.
+
+## v0.3.18 — 2026-12-17 (Your Account)
+
+**Download or delete your account.** Settings, then Account, now has both. Bring every hero home from hunting before you ask to delete. Deleting waits 7 days, and signing in again during that time lets you keep everything.
+
+**Report a player.** Pick Report from a player's name or from a chat line, choose a reason, and block them in the same step if you like. The player you report is never told.
+
+**Names the team takes back.** If a name breaks the rules, the new one now shows everywhere, and the player is asked to pick another for free.
+
+**Reconnecting.** When the server can't be reached at sign-in, the game says so and keeps trying. Before, it signed you out.
+
+**Missing pictures.** If part of the World fails to load, it now loads by itself once you're back online.
+
+**A Credits page.** Settings, Help lists the artists, fonts and tools the game uses. The front page also says plainly that the game is open to everyone.
+
+**A clearer privacy policy.** It now says what we keep, for how long, and what is removed when you delete your account.
+
 ## v0.3.17 — 2026-12-17 (Ice and Ash)
 
 **The Icehouse, Levels 45 to 54.** Krell's men cut ice from the river where Hask's soldiers died, and now the ice gets up and walks. Fire works well on the ice monsters and frost barely marks them, so bring a mage. The steel set drops here, along with Coldwell's Daybook, a spellbook that hits the Undead harder, and Cutter's Mitts for rangers.

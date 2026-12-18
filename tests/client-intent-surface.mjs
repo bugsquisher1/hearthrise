@@ -56,6 +56,10 @@ const ASK_BUILDER = 'exportfunctionaskBody(slot,huntOpen,wholeAt,confirm){constb
 /* The client's whole RPC surface, each with what it is for. */
 export const CLIENT_RPCS = Object.freeze({
   hr_load: 'the full read of one character (CharacterSession.load)',
+  /* YOUR ACCOUNT (1322-account-privacy.sql; src/session/account-privacy.js): each keyed on auth.uid(), no account, date or value sent. */
+  hr_account_delete_request: 'ask to delete the caller\'s own account: the typed word and a key; the server reads a fresh password sign-in off the token and sets the date',
+  hr_account_keep: 'cancel the caller\'s own waiting deletion: a key only',
+  hr_account_export: 'the caller\'s own data as the server builds it: no argument',
   hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1183-boot-one-read.sql)',
   /* THE GAME MASTER (2027-03-13-gm-tools.sql; src/session/gm-intents.js, loaded only once the server says `gm`): each refuses everyone without the server-written row. */
   hr_gm_online: 'who is online or playing; names, ground or job, Level',
@@ -68,6 +72,11 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_grant_gold: 'gold to the caller\'s own walled account, clamped; the slot and a reason, never an account',
   hr_gm_grant_item: 'an item to the caller\'s own walled account, clamped; the slot and a reason, never an account',
   hr_gm_grant_level: 'a Level to the caller\'s own walled account, raise-only; the slot and a reason, never an account',
+  /* 1326-player-reports.sql: the reports list, Close with a note, and the forced rename (1275) through the GM's door, each journalled. */
+  hr_gm_reports: 'the reports players filed, open ones or all, with the line the server copied',
+  hr_gm_report_close: 'close a report with a note; refused on a report the GM is part of',
+  hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
+  hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
   hr_put_client_states: 'the allowlisted display residue of every open hero of the account, one put a burst (src/session/residue-put.js; CharacterSession.flushResidue)',
@@ -205,6 +214,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',
+  /* 1325-mod-force-rename-heroes.sql: a hero a Game Master took the name back from names itself again, free; any other named hero is refused. */
+  hr_character_name_set: 'the free name of a hero on a moderator’s placeholder: a slot, a name and a key; the server refuses a named hero already_named (name-intents.js nameHero)',
   /* The Farm window (P1 2026-10-22; 2026-11-26-farm-window.sql): a slot, a plot index, a crop id or the expected tier; never a price or a time. */
   hr_farm_plant: 'plant one own seed of a crop in an empty plot; level, plot tier and the plot cap are the server’s (farm-intents.js plantCrop)',
   hr_farm_water: 'water a growing plot for a 2 h double-speed window; the server refuses an open window (farm-intents.js waterPlot)',

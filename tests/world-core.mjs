@@ -51,7 +51,9 @@
 //      sheet it draws from (the whole map, every hero, its monsters and effects,
 //      every room's furniture), and a walked scene loads nothing more: the
 //      Common never pulls a hunting ground's sheet; A3 no scene loads a worn set
-//      (atlas-sets.js WORN_SETS, the faction looks: they come with the hero who wears one)
+//      (atlas-sets.js WORN_SETS, the faction looks: they come with the hero who wears one); A4 the town and every home
+//      compile and load the same with the town's own manifests alone (TOWN_SETS) as with every ground's;
+//      A5 a place set (PLACE_SETS, the bigger homes' art) is drawn by the maps it names and by no other
 //
 // --selftest copies the module closure (and the manifests) to a temp dir,
 // plants one defect per rule family into the copy (never the tree), and
@@ -91,7 +93,10 @@ async function load(base) {
     'src/world/core/plates.js', 'src/world/idle-banner.js', 'src/world/view-sheets.js', 'src/render/images.js', 'src/world/core/ground-variety.js', 'src/world/core/ground-rough.js', 'src/data/world/town/folk.js',
     'src/data/world/stations.js', 'src/render/mobile-query.js',
   ].map(imp));
+  await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
+  const townMaps = await imp('src/data/world/maps/town.js');
   const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
+  const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -99,7 +104,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ,
+    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, townMaps, atlasM,
     canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -746,6 +751,15 @@ async function check(M) {
     ok('W5', whole.every((l) => l.length > 0) && list.every(([cx, cy], i) => b.get(cx, cy).log.join('|') === whole[i]),
       'a chunk baked in slices paints different calls from one baked in one go');
     ok('W5', calls > list.length && worst <= (8 + list.length) * 16, 'the chunks were baked in ' + calls + ' call(s), up to ' + worst + ' paint calls in one: a bake is one long task');
+    /* W7f: a sheet that failed and landed later (atlas.js landed) bakes again every kept chunk drawn from it, and only those */
+    const before = a.stale(), bin32 = one.cells.get(2 * 65536 + 3), drawnFrom = bin32 && bin32.sets.length ? one.names[bin32.sets[0]] : 'none';   // chunk (3, 2) of `list`
+    a.refill('no-such-sheet');
+    const noneStale = a.stale();
+    a.refill(drawnFrom);
+    const nowStale = a.stale(), bakedAgain = canvases.length;
+    list.forEach(([cx, cy]) => a.get(cx, cy));
+    ok('W7f', !before && !noneStale && nowStale && canvases.length > bakedAgain && !a.stale(),
+      'a late sheet must bake its chunks again (stale before ' + before + ', after another sheet ' + noneStale + ', after its own ' + nowStale + ', baked again ' + (canvases.length - bakedAgain) + ')');
     /* the canvas: a new map's first view is baked by ready(), a slice a frame, never inside the frame that draws it */
     let onResize = null;
     const win = { innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1, performance: { now: () => clock++ }, addEventListener(type, fn) { if (type === 'resize') onResize = fn; }, removeEventListener() {},
@@ -884,6 +898,74 @@ async function check(M) {
     heldImage(doc, 'assets/world/w7-stalls-always.png').catch(() => {});
     ok('W7', all === LOAD_TRIES && typeof failed === 'string' && imgs.length === all + 1,
       'a sheet that stalls every try must fail after ' + LOAD_TRIES + ' (' + all + ' request(s), failed: ' + failed + ') and be asked afresh by the next ask (' + (imgs.length - all) + ' new)');
+  });
+
+  /* W7f ONE FAILED REQUEST IS NOT FOR THE PAGE'S LIFE (audit 2026-12-17 client #2: a short drop left the World's boxes until a reload). A sheet
+        request that errors is asked again after ERROR_WAIT_MS (a 404 that always errors fails after LOAD_TRIES, never a loop); a scene's sheet
+        that failed is forgotten, asked again on its backoff and by retry() (the network back), and says it landed so the pane paints it;
+        a set that fails for good is asked only SHEET_RETRY_MS.length more times; the ground baked from it is baked again (refill). */
+  await famAsync('W7f', async () => {
+    let t = 0;
+    const timers = [];
+    const win = { performance: { now: () => t }, setTimeout: (fn, ms) => timers.push({ at: t + (ms || 0), fn }), clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = null; } };
+    const settle = async () => { for (let i = 0; i < 6; i++) await new Promise((k) => setTimeout(k, 0)); };
+    const run = async (to) => { for (;;) { const due = timers.filter((x) => x.fn && x.at <= to).sort((a, b) => a.at - b.at)[0]; if (!due) break; t = due.at; const f = due.fn; due.fn = null; f(); await settle(); } t = to; };
+    const imgs = [];
+    const doc = { baseURI: 'http://world-core.test/', defaultView: win, createElement: () => { const i = { onload: null, onerror: null, src: '' }; imgs.push(i); return i; } };
+    const { heldImage, ERROR_WAIT_MS, LOAD_TRIES } = M.imagesM;
+    let got = null;
+    heldImage(doc, 'assets/world/w7f-drops-once.png').then((v) => { got = v; }, () => { got = 'failed'; });
+    imgs[0].onerror();
+    await run(ERROR_WAIT_MS);
+    if (imgs[1]) imgs[1].onload();
+    await settle();
+    ok('W7f', imgs.length === 2 && got === imgs[1], 'a sheet request that errors once must be asked again and answer (' + imgs.length + ' request(s), got ' + (got === imgs[1] ? 'the retry' : String(got)) + ')');
+    imgs.length = 0; timers.length = 0; t = 0;
+    let gone = null;
+    heldImage(doc, 'assets/world/w7f-404.png').then(() => { gone = false; }, (e) => { gone = e.message; });
+    for (let k = 0; k < 10 && imgs.length && imgs[imgs.length - 1].onerror; k++) { const i = imgs[imgs.length - 1]; const f = i.onerror; i.onerror = null; f(); await run(t + ERROR_WAIT_MS * LOAD_TRIES); }
+    ok('W7f', imgs.length === LOAD_TRIES && typeof gone === 'string', 'a 404 must fail after ' + LOAD_TRIES + ' requests (' + imgs.length + ', failed: ' + gone + ')');
+    /* the scene's sets: a fetch that fails for a manifest-free sheet URL is the image's own failure */
+    imgs.length = 0; timers.length = 0; t = 0;
+    const { createSceneImages, SHEET_RETRY_MS } = M.atlasM;
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = () => Promise.reject(new TypeError('offline'));   // the sets' manifests: never the runner's own network (Node 20 waited on it and exited 13, run 50144285258)
+    try {
+    /* a manifest the line lost is asked again, then answers */
+    const asked = [];
+    let manifestDown = 1;
+    const getJson = (u) => { asked.push(u); return manifestDown-- > 0 ? Promise.reject(new Error('offline')) : Promise.resolve({ sheets: {} }); };
+    let man = null;
+    M.atlasM.loadAtlasManifest({ doc, version: '0.0.0', getJson }, 'w7f-set').then((m) => { man = m; }, () => { man = 'failed'; });
+    await settle(); await run(t + 5000);
+    ok('W7f', man && man !== 'failed' && man.sheets && asked.length === 2, 'a manifest that fails once must be asked again and answer (' + asked.length + ' ask(s): ' + asked.join(' ') + ', got ' + (man === 'failed' ? 'failed' : typeof man) + ')');
+    t = 0; timers.length = 0;
+    const landed = [];
+    let failNext = true;
+    const fail = async () => { for (let g = 0; g < 50; g++) { await settle(); const i = imgs.find((x) => x.onerror && x.src); if (!i) { await run(t + ERROR_WAIT_MS * LOAD_TRIES); if (!imgs.some((x) => x.onerror && x.src)) break; continue; } const f = failNext ? i.onerror : i.onload; i.onerror = i.onload = null; f(); } };
+    const sheets = createSceneImages({ doc, version: '0.0.0', landed: (s) => landed.push(s) });
+    const first = sheets.ensure(['common']);
+    await fail();
+    const firstOk = await first;
+    const askedFirst = imgs.length;
+    ok('W7f', firstOk === false && sheets.ready(['common']) && askedFirst === LOAD_TRIES, 'a failed sheet must settle as failed after ' + LOAD_TRIES + ' requests (' + askedFirst + ', ok ' + firstOk + ')');
+    failNext = false;
+    await run(t + SHEET_RETRY_MS[0]);
+    await fail();
+    ok('W7f', !!sheets.images.common && landed.join() === 'common', 'a failed sheet must be asked again on its backoff and say it landed (' + (imgs.length - askedFirst) + ' new request(s), landed: ' + landed.join() + ')');
+    /* for good: asked SHEET_RETRY_MS.length more times, then only by retry() */
+    imgs.length = 0; timers.length = 0; t = 0; failNext = true;
+    const dead = createSceneImages({ doc, version: '0.0.0', landed: () => {} });
+    dead.ensure(['havora']);
+    await fail();
+    for (const ms of SHEET_RETRY_MS) { await run(t + ms); await fail(); }
+    const spent = imgs.length;
+    await run(t + 10 * 60000); await fail();
+    const quiet = imgs.length === spent;
+    dead.retry(); await fail();
+    ok('W7f', spent === LOAD_TRIES * (1 + SHEET_RETRY_MS.length) && quiet && imgs.length === spent + LOAD_TRIES,
+      'a sheet that fails for good must be asked ' + (1 + SHEET_RETRY_MS.length) + ' times then rest, and retry() must ask it again (' + spent + ' request(s), quiet after: ' + quiet + ', retry asked ' + (imgs.length - spent) + ')');
+    } finally { globalThis.fetch = realFetch; }
   });
 
   /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new
@@ -1107,6 +1189,9 @@ async function check(M) {
       }
       const early = [...loads].filter((s) => worn.has(s));
       ok('A3', !early.length, row.id + ' loads the worn set ' + early.join(', ') + ' with the scene: every player would fetch the faction looks');
+      /* a place set (atlas-sets.js PLACE_SETS: the bigger homes' art) is drawn by the maps it names and by no other, or a map would draw stubs (or the town would fetch it) */
+      const owed = M.atlasSets.placeSetsOf(row.id), got = [...loads].filter((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s));
+      ok('A5', owed.slice().sort().join() === got.sort().join(), row.id + ' draws from the place sets [' + got.join(', ') + '] but PLACE_SETS gives it [' + owed.join(', ') + ']');
     }
     /* non-vacuity: a worn set exists, it is a hero set, and every sprite it lists is a worn outfit's, or a weapon version's of one (hunt-outfits.js OUTFITS, OUTFIT_VERSIONS), that the book draws from it (else A3 proves nothing) */
     const outfitSprites = new Set([...Object.values(M.outfits.OUTFITS), ...Object.values(M.outfits.OUTFIT_VERSIONS).flatMap((v) => Object.values(v))]);
@@ -1115,8 +1200,30 @@ async function check(M) {
       'the worn sets ' + JSON.stringify(M.atlasSets.WORN_SETS) + ' are not hero sets whose outfits the book draws from them');
     /* ...and no client module reads every set: the World's first open, the Hunts window's creatures and the rest read FIRST_OPEN_SETS */
     ok('A3', !M.atlasReaders.length, 'src/' + M.atlasReaders.join(', src/') + ' reads ATLAS_SETS, the worn sets included: every player would fetch the faction looks\' manifest (read FIRST_OPEN_SETS)');
-    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size,
-      'FIRST_OPEN_SETS is not every set but the worn ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
+    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s))
+      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length,
+      'FIRST_OPEN_SETS is not every set but the worn and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
+    /* A4  THE TOWN'S SETS ARE ENOUGH FOR THE TOWN (lane/town-perf-1217): with their manifests alone in the book (and a bigger home's entry sets, entrySetsOf), the town and every home compile
+       to the same map and load the same sheets, in the same order, as with all of them, and none of the twelve is there for nothing. The
+       World reads these before its first frame and the hunting grounds' after it (src/world/hunt-door.js): a sprite of any other set would
+       stand as a stub box until then. */
+    const townSets = M.atlasSets.TOWN_SETS, calm = base.filter((r) => r.kind !== 'hunt');
+    const used = new Set();
+    for (const row of calm) {
+      const owed = M.atlasSets.entrySetsOf(row.id), has = [...townSets, ...owed];
+      const smallBook = M.bookm.createBook(Object.fromEntries(has.map((s) => [s, M.manifests[s]])));
+      const smallTables = { ...tables, sprites: new Proxy(smallBook.sprites, { get: (t, k) => t[k] || M.bookm.STUB_SPRITE }), terrains: smallBook.terrains };
+      const small = M.mapc.compileMap(row, smallTables), want = M.sceneSets.sceneSets(compiled(row.id), row, book, tables);
+      const got = M.sceneSets.sceneSets(small, row, smallBook, smallTables);
+      want.forEach((s) => used.add(s));
+      ok('A4', owed.every((s) => want.includes(s)), row.id + ' waits for ' + owed.filter((s) => !want.includes(s)).join(', ') + ', which it never draws from (atlas-sets.js entrySetsOf)');
+      ok('A4', got.join() === want.join(), row.id + ' draws from ' + want.filter((s) => !has.includes(s)).join(', ') + ', which TOWN_SETS (src/data/world/atlas-sets.js) does not name: the first frame would draw stub boxes');
+      ok('A4', JSON.stringify(small) === JSON.stringify(M.mapc.compileMap(row, { ...tables, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || M.bookm.STUB_SPRITE }) })), row.id + ' compiles another map with the town\'s sets alone: it names a sprite of a hunting ground\'s set');
+    }
+    ok('A4', townSets.every((s) => used.has(s)), 'TOWN_SETS names ' + townSets.filter((s) => !used.has(s)).join(', ') + ', which neither the town nor a home draws from: the town waits for a manifest it never reads');
+    ok('A4', M.atlasSets.HUNT_SETS.length + townSets.length === M.atlasSets.FIRST_OPEN_SETS.length && calm.length >= 2, 'HUNT_SETS and TOWN_SETS are not every set but the worn and the place ones');
+    ok('A4', M.maps.WORLD_MAPS.filter((r) => r.kind !== 'hunt').map((r) => r.id).sort().join() === M.townMaps.TOWN_MAPS.map((r) => r.id).sort().join(),
+      'the maps the town loads with (src/data/world/maps/town.js) are not the maps of every scene that is no hunt');
     /* non-vacuity: the Common leaves out a sheet the hunting grounds need (else A2 proves nothing about boot) */
     const town = new Set(M.sceneSets.sceneSets(compiled('town_common'), rows.town_common, book, tables));
     const ground = new Set(base.filter((r) => r.kind === 'hunt').flatMap((r) => M.sceneSets.sceneSets(compiled(r.id), r, book, tables)));
@@ -1287,7 +1394,7 @@ async function check(M) {
 
 /* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
 /* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/world-type.js', 'assets/world'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {
@@ -1411,8 +1518,13 @@ const MUTANTS = [
   ['G5', 'a Tower seat in the flue\'s brick', 'src/data/hunt-grounds.js', [['start: Object.freeze([[30, 21], [29, 21]', 'start: Object.freeze([[30, 21], [22, 21]']]],
   ['G2', 'a missing sprite resolves to nothing', 'src/world/core/book.js', [['const sprite = (id) => sprites[id] || STUB_SPRITE;', 'const sprite = (id) => sprites[id];']]],
   ['A1', 'the scene sheets forget the heroes', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set();']]],
+  ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep']", "'home_manor']"]]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
-  ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
+  ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
+  ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora']"]]],
+  ['A4', 'the Keep opens before its gatehouse\'s set is asked for', 'src/data/world/atlas-sets.js', [["home_keep: Object.freeze(['hold'])", '']]],
+  ['A4', 'the town waits for a hunting ground\'s manifest again', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora', 'havora-floor', 'glade']"]]],
+  ['A4', 'a home map the town\'s own list does not name', 'src/data/world/maps/town.js', [['[townCommon, homeCottage, homeHomestead,', '[townCommon, homeHomestead,']]],
   ['A3', 'the Hunts window reads the faction looks\' manifest again', 'src/render/creature-sprite.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A1', 'the scene sheets forget the hunt effects', 'src/world/scene-sets.js', [['    for (const id of effectIds()) ids.add(id);\n', '']]],
   ['A1', 'the scene sheets forget the home\'s furniture', 'src/world/scene-sets.js', [['  const layout = ROOM_LAYOUTS[row.id];', '  const layout = null;']]],  ['A2', 'every scene loads every sheet', 'src/world/scene-sets.js', [['  return fetchOrder(sets, groundTiles, book);', '  for (const id of Object.keys(book.sprites)) note(book.frame(id).set);\n  return fetchOrder(sets, groundTiles, book);']]],

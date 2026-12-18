@@ -35,6 +35,12 @@
 // closes every character and lands on sign-in with one plain line; nothing is
 // retried in the background.
 //
+// A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: an expired token and no network at boot drew the sign-in
+// form over a login that was still good): auth.unreachable() says the stored login is kept, so the page shows Reconnecting, asks
+// again (src/net/retry.js: backed off, at once when the browser is online again, or as soon as supabase-js renews it by itself,
+// onChange 'refreshed'), and goes on to the game with no password. A login the auth server refused is over: the sign-in form.
+// A stored login still being renewed after RECONNECT_SHOW_MS shows the same screen while it waits.
+//
 // ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (another tab; src/net/auth.js 'switched'): the page
 // plays ONE account, so it reloads as the one the device now holds. Until it has, the account's
 // server link sends nothing (auth.tokensFor: its own login's token only), so no call made for one
@@ -61,6 +67,9 @@ import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
+import { keepTrying } from '../net/retry.js';
+import { createSiteStatus, mountSiteNotice } from './site-notice.js';
+import { lostWords } from '../net/site-status.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -73,6 +82,9 @@ function createdAtOf(auth) {
 const SLOW_LOAD_MS = 4000;
 
 const DISCORD = 'https://discord.gg/eJrUSUJM3M';
+
+/* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
+const RECONNECT_SHOW_MS = 4000;
 
 /* THE GAME HALF (src/app/game-half.js): the account, its heroes, the World pane and the shell, about 450 modules the
    sign-in screen never draws. This module's own imports are only what that screen needs, so the form shows after a few
@@ -121,6 +133,10 @@ function startApp(win) {
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
   mountDevicePx(win);
   const fresh = mountNewVersion(win);
+  /* THE TEAM'S NOTICE (status.json, ./site-notice.js): a planned update's time above the app, and the words for a server that is down */
+  const site = createSiteStatus(win);
+  mountSiteNotice(win, site);
+  const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
   const HS = win.HearthriseStorage;
@@ -147,6 +163,7 @@ function startApp(win) {
   let waiting = null;     // the characters screen drawn over a read the server did not answer: redrawn when it does
   let openWhy = null;     // why the last hero asked for did not open
   let soon = new Set();   // the heroes play() opens next, beside the one it shows: off the strip's not-open list until tried
+  let reconnect = null;   // keepTrying while a kept login waits for the auth server (showReconnecting)
 
   const recovering = /type=recovery/.test(win.location.hash);
   /* AN EMAIL LINK THAT DID NOT WORK (expired, used twice, or opened first by a mail scanner) comes back with its error in the
@@ -159,6 +176,7 @@ function startApp(win) {
     const loading = doc.querySelector('.boot-shell');
     if (loading) loading.remove();
     if (creating) { creating.destroy(); creating = null; }
+    if (reconnect) { reconnect.stop(); reconnect = null; }
     if (pane) { pane.destroy(); pane = null; }
     if (strip) { strip.destroy(); strip = null; }
     root.innerHTML = '';
@@ -180,9 +198,45 @@ function startApp(win) {
     obs.screen('closed');
     root.className = 'app is-auth';
     const a = account;
-    if (a.server.banned()) renderBannedNotice(root, { discord: DISCORD });
+    /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
+    if (a.server.leaving() !== null && G) G.renderAccountLeaving(root, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
+    else if (a.server.banned()) renderBannedNotice(root, { discord: DISCORD });
     else renderClosedNotice(root, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
     raiseBackdrop(root, win);
+  }
+
+  /* THE AUTH SERVER OUT OF REACH WITH A LOGIN KEPT (above): the account screen's card, no form. `retry`: ask again until it answers. */
+  function showReconnecting(retry) {
+    if (!root.querySelector('[data-reconnecting]')) {
+      clear();
+      root.className = 'app is-auth';
+      root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
+        + '<h1 class="auth-title">' + AUTH_COPY.reconnecting + '</h1>'
+        + '<p class="auth-lead" role="status" aria-live="polite" data-reconnect-line>' + AUTH_COPY.reconnectLine + '</p>'
+        + '<p class="auth-links"><a class="auth-link" href="' + DISCORD + '" rel="noopener">Join the Discord</a>'
+        + '<button type="button" class="auth-link" data-app="sign-in">' + AUTH_COPY.signInAgain + '</button></p></div></main>';
+      raiseBackdrop(root, win);
+    }
+    sayReconnect();
+    if (retry && !reconnect) reconnect = keepTrying(win, async () => { sayReconnect(); await auth.refresh(); return loginSettled(); }, { wait: true });
+  }
+  /* the Reconnecting line: the team's words while an update or an outage is on (status.json), else the plain one */
+  function sayReconnect() {
+    site.get(false).then((st) => {
+      const line = root.querySelector('[data-reconnect-line]');
+      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || AUTH_COPY.reconnectLine;
+    }, () => {});
+  }
+
+  /* While Reconnecting is up: the login is back (the game), over (the sign-in form, with why), or still out of reach (false: ask again). */
+  function loginSettled() {
+    if (!root.querySelector('[data-reconnecting]')) return true;
+    if (auth.userId()) { startAccount(true); return true; }
+    if (auth.unreachable()) return false;
+    showAuth('sign-in');
+    const m = root.querySelector('.auth-message');
+    if (m) m.textContent = AUTH_COPY.signedOut;
+    return true;
   }
 
   /* The session ended under the game: close everything, then say so on the sign-in screen. */
@@ -259,7 +313,7 @@ function startApp(win) {
       if (s === 'lost' || s === 'held') gone = true;
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
-    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
+    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
       G.mountOfferWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
@@ -457,6 +511,7 @@ function startApp(win) {
     const what = t.getAttribute('data-app');
     const slot = Number(t.getAttribute('data-slot'));
     if (what === 'sign-out') signOut();
+    else if (what === 'sign-in') showAuth('sign-in');
     else if (what === 'characters') showCharacters();
     else if (what === 'play') play(slot);
     else if (what === 'show') goTo(slot, null);
@@ -489,17 +544,22 @@ function startApp(win) {
 
   auth.onChange((ev) => {
     if (ev === 'recovery') showAuth('set-password');
-    else if (ev === 'signed-out' || ev === 'expired') sessionEnded();
+    else if (ev === 'signed-out' || ev === 'expired') { if (account) sessionEnded(); else loginSettled(); }
+    /* supabase-js renewed the kept login by itself (the network is back): on to the game */
+    else if ((ev === 'refreshed' || ev === 'signed-in') && !account) loginSettled();
     /* every account-level thing this page holds (the purse, the Storage, the roster, the heroes, every window) is the old
        account's: a reload starts the page over as the new one, from the device's session */
     else if (ev === 'switched' && account) win.location.reload();
   });
 
+  const slowLogin = !recovering && auth.hasStoredLogin() ? win.setTimeout(() => showReconnecting(false), RECONNECT_SHOW_MS) : 0;
   auth.refresh().then(() => {
+    win.clearTimeout(slowLogin);
     timing.authReady(!recovering && !!auth.userId());
     if (badLink) win.history.replaceState(null, '', win.location.pathname + win.location.search);
     if (recovering) showAuth('set-password');
     else if (auth.userId()) startAccount(true);
+    else if (auth.unreachable()) showReconnecting(true);
     else {
       showAuth('sign-in');
       const m = badLink && root.querySelector('.auth-message');

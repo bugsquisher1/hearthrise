@@ -22,6 +22,7 @@ import { itemName } from '../widgets/bits.js';
 import { runIntent } from '../intent-words.js';
 import { whereToGet } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/jewel.js';
 
 /* A row's key: its kind (h a Hallmark, r a reforge) and its pair, so the one confirmation knows which verb it asks for. */
 /* (its gold too: an ask is of one price, armed-ask.js) */

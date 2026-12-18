@@ -16,6 +16,7 @@ import { goldOf } from '../../session/item-sections.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/house.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';

@@ -273,11 +273,11 @@ export function patchTools(root, st, ctx) {
   attr(valEl, 'title', val && val.unpriced ? 'Worth at the shop\'s prices, ' + val.unpriced + ' unpriced' : null);
 
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
-  if (sc.confirm && !sc.pending && saleMoved(sc.confirm.plan, st.items, st.shop ? st.shop.bids : null)) sc.confirm = null;
+  if (sc.confirm && !sc.pending && saleMoved(sc.confirm.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null)) sc.confirm = null;
   const cf = root.querySelector('.hw-confirm');
   cls(cf, 'is-on', !!sc.confirm);
   if (sc.confirm) {
-    const words = confirmWords(sc.confirm);
+    const words = confirmWords(st, sc.confirm);
     text(cf.querySelector('.hw-confirm-q'), words[0]);
     text(cf.querySelector('.hw-confirm-note'), words.slice(1).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');

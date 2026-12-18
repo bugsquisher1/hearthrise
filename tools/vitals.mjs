@@ -19,7 +19,7 @@
 // Vocabulary measured from production 2026-09-07: ledger kinds farm/combat/gather/
 // craft/worker/shop/quest/daily with intents farm_plant|farm_water|farm_harvest,
 // xp_credit|accrue|death, shop_buy:*, unlock_buy:room.*; the market lives in its
-// own tables (market_listings.posted_at, market_sales.at).
+// own tables, stacks and single pieces (market_listings, market_piece_listings .posted_at; market_sales, market_piece_sales .at; S-118 C-6).
 // RETIRED COLUMNS (2026-10-24, lane c-dead-surfaces): `workers` (the crew doors were
 // dropped by 2027-01-18-dead-surfaces-cut.sql) and `claims` (the quest/daily claims
 // were cut 2026-10-22) count features that no longer exist, so they left the table
@@ -90,8 +90,8 @@ led as (
          count(*) filter (where l.kind = 'shop'   and l.intent like 'town_works:%')        as gifts,
          count(distinct l.user_id)                                                         as users
   from public.player_ledger l where l.at >= now() - interval '8 days' group by 1),
-mk as (select (posted_at at time zone 'UTC')::date as day, count(*) as listings from public.market_listings where posted_at >= now() - interval '8 days' group by 1),
-ms as (select (at at time zone 'UTC')::date as day, count(*) as sales from public.market_sales where at >= now() - interval '8 days' group by 1),
+mk as (select (posted_at at time zone 'UTC')::date as day, count(*) as listings from (select posted_at from public.market_listings union all select posted_at from public.market_piece_listings) l where posted_at >= now() - interval '8 days' group by 1),
+ms as (select (at at time zone 'UTC')::date as day, count(*) as sales from (select at from public.market_sales union all select at from public.market_piece_sales) s where at >= now() - interval '8 days' group by 1),
 rf as (select day, sum(n) as refused from public.hr_rejections where day >= ((now() at time zone 'UTC')::date - 8) group by 1),
 -- COMPANION XP, read from player_progress rather than the ledger. hr_apply
 -- journals a progress op as a KEY NAME ONLY in meta.k (the game_events lesson:

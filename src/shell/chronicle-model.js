@@ -13,6 +13,7 @@ import { shownBand } from './hunt-list.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { titlesOf, levelOf } from '../session/character-sections.js';
 import { t } from '../render/player-text.js';
+import '../data/text/late/chronicle.js';
 
 /* A ground with an exit (hunt-grounds.js endsAtLevel: the Mill Cellar's 5) is behind a hero the server shows at that Level or past it: its door
    refuses such a hero, so a page waiting for a hunt there could never open (retention dive 2026-11-20: the Cellar ends itself in two short hunts,

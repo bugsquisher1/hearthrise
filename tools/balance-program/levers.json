@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "56860ca21888083d",
+ "authored": "156a94dab674c46f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 815,
-  "typed": 28397,
-  "files": 318,
+  "bindings": 832,
+  "typed": 28825,
+  "files": 326,
   "lever": 311,
-  "notLever": 504,
+  "notLever": 521,
   "unclaimed": 0
  },
  "problems": [],
@@ -1715,9 +1715,9 @@
      "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
      "tests/lone-ranged.mjs",
-     "tests/wiki-window.mjs"
+     "tests/tally-first-task-fits.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7738,16 +7738,16 @@
      }
     ],
     "mentions": [
+     "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/bands.mjs",
      "tests/danger-db.mjs",
      "tests/early-pace.mjs",
      "tests/gear-stats.mjs",
      "tests/hunt-core/danger.mjs",
-     "tests/hunt-core/forest-cave.mjs",
-     "tests/new-ground.mjs"
+     "tests/hunt-core/forest-cave.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7965,7 +7965,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8034,7 +8034,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8096,7 +8096,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8296,7 +8296,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8383,7 +8383,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8526,7 +8526,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9645,7 +9645,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9714,7 +9714,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9782,7 +9782,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9913,7 +9913,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9980,7 +9980,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11092,15 +11092,15 @@
     "asserts": [],
     "mentions": [
      "tests/account-gold.mjs",
+     "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs",
-     "tests/balance-grade.mjs",
-     "tests/boss-call-db.mjs"
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 78,
+    "mentionCount": 80,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12563,7 +12563,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12638,7 +12638,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12720,7 +12720,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 57,
+    "mentionCount": 58,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14687,15 +14687,15 @@
     "asserts": [],
     "mentions": [
      "tests/account-gold.mjs",
+     "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs",
-     "tests/balance-grade.mjs",
-     "tests/boss-call-db.mjs"
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 78,
+    "mentionCount": 80,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16829,12 +16829,12 @@
      "tests/buff-queue.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/craft-wages.mjs",
+     "tests/home-tiers.mjs",
      "tests/hunt-summary.mjs",
      "tests/perk-channel.mjs",
-     "tests/qa11-words.mjs",
-     "tests/refusal-words.mjs"
+     "tests/qa11-words.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17627,6 +17627,10 @@
  ],
  "notLevers": [
   {
+   "at": "src/data/beta-doors.js#*_MS",
+   "why": "the day before the beta's opening and the hour past it, when the closed screen names its time: words on a screen, no economy or pace"
+  },
+  {
    "at": "src/data/keep-going.js#KEEP_GOING",
    "why": "the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day"
   },
@@ -17861,6 +17865,10 @@
   {
    "at": "src/data/account-rules.js#*",
    "why": "account rules (password length)"
+  },
+  {
+   "at": "src/data/report-reasons.js#*",
+   "why": "a player report's note length (moderation, no value)"
   },
   {
    "at": "src/data/hunt-tutorial.js#*",
@@ -21474,10 +21482,9 @@
     "count",
     "fourPm",
     "hoursPm",
-    "soloPm",
-    "timePm"
+    "soloPm"
    ],
-   "typed": 28,
+   "typed": 27,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

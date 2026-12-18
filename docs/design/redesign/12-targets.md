@@ -1670,7 +1670,7 @@ From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the l
 
 ### 25.3 The store floor's daily budget: enforce it before Early Access
 
-**How it plays:** the store buys your town goods at its floor price, up to one hour of your top hero's pay a day for the account. Past that it says "The store buys no more today" and your goods wait for your own bars, the House or another player.
+**How it plays:** the store buys your town goods at its floor price, up to one hour of your top hero's pay a day for the account. Past that it says "Town goods limit reached today" and your goods wait for your own bars, the House or another player.
 
 **Found (the Coordinator's cloud run, confirmed here):** `storeBudget` (`src/data/trades.js` `TRADE_LEVERS.store.budgetHours`, 1 h of wage an account a day; generated as `hr_trade_levers.store_budget_pm`) is a number nothing reads at a sale. 09 4.6 and 5.5 ruled that the floor exists only inside it ("the floor can exist without becoming an inflation engine, as long as it has the budget"), and 8.7 and 12-targets row 5 lean on it ("storeBudget bounds idle labor").
 
@@ -1682,6 +1682,8 @@ From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the l
 - Counted from the append-only ledger (the day's floor sales of job faces), under the account's lock, the house pattern of `2026-10-25-stamina-refill.sql`. Past it the sale is refused `store_budget` with the gold left today, and a mixed Sell-all sells up to it.
 - 09 4.6's falling bid as the store's stock rises is unbuilt too; the budget alone closes the faucet, so the falling bid waits.
 - Guard: a light company selling its idle work day reads inside COMPANY_BAND on the gold ledger (`sinks/ledger.mjs`), and a sale one gold past the budget is refused on the replayed chain.
+
+**Built (lane/sec-market-1217, finished on lane/store-limit-0319, 2026-12-17, STAGED):** `1288-store-day-budget.sql`, the client that plans every sale inside it, and `tests/store-day-budget.mjs`. Row N-17 of `13-security-list.md` holds what was proven. While gold is left the line says how much: "Town goods limit: 44 gp left today". It names the goods because one sale holds others too ("Sell 3 stacks? The store buys 40 gp more today" stood over "Sell for 72 gp").
 
 ## 26. What gold buys from Level 1 to 40 (2026-12-06, designer, lane/economy-l15; a newcomer audit and a 160-hour playtest)
 

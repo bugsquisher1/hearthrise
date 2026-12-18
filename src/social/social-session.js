@@ -23,6 +23,8 @@
 //   online      PlayersOnline (src/social/players-online.js): the server's count
 //               of characters playing (the poll stamps this account's open ones)
 //   inspect(t)  hr_inspect for a target; the answer is `inspected` until the next
+//   reporting   the player (and chat line) the menu's Report names, for the report window
+//               (src/social/player-report.js; 1326-player-reports.sql)
 //   menuProviders()  this system's right-click entries (src/data/social-menu.js
 //               rows), for the shell's one context menu
 //   want(tab)   ask the chat window to show a tab (a new whisper)
@@ -33,6 +35,7 @@ import { WhisperStore } from './whispers.js';
 import { FriendStore } from './friends.js';
 import { BlockStore } from './blocks.js';
 import { inspectOf } from './inspect.js';
+import { reportTargetOf } from './report-target.js';
 import { PlayersOnline } from './players-online.js';
 
 /* How long heroes opening together wait for each other before the one poll that stamps them. */
@@ -79,6 +82,7 @@ export class SocialSession {
     this._gate = new JoinGate(); this._subscribed = false;   // the joins' catch-ups (JoinGate); the topics subscribed (prejoin or start)
     this._stamped = null;   // the open heroes the start read's poll stamped, until the next poll of this page's own (_stampOpened)
     this.inspected = null;
+    this.reporting = null;
     this.wanted = null;
     const reread = () => this.reread();
     /* A public topic's pushed line from a player this account blocked is dropped by the chat (realtime.js). */
@@ -228,10 +232,11 @@ export class SocialSession {
   }
 
   async inspect(target) {
-    this.inspected = { pending: true, name: target.name || null };
+    const asked = this.inspected = { pending: true, name: target.name || null };
     this._changed();
     const r = await inspectOf(this._account.server, target.id || target.name, target.slot);
-    this.inspected = r.ok ? r.view : { error: r.error, name: target.name || null };
+    if (this.inspected !== asked) return r;   // another hero was picked meanwhile: an older answer never replaces it
+    this.inspected = r.ok ? { ...r.view, gm: target.gm === true } : { error: r.error, name: target.name || null };
     this._changed();
     return r;
   }
@@ -262,6 +267,8 @@ export class SocialSession {
         block: { when: (t) => other(t) && !this.blocks.has(t.id), run: (t) => this.blocks.set(t.id, true) },
         unblock: { when: (t) => other(t) && this.blocks.has(t.id), run: (t) => this.blocks.set(t.id, false) },
       },
+      /* Another player, from any name: the report window opens on them (and the line it was pressed on). Nothing is sent yet. */
+      reports: { report: { when: (t) => other(t), run: (t, ui) => { this.reporting = reportTargetOf(t); this._changed(); ui.open('report-player'); } } },
     };
   }
 

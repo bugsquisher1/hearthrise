@@ -1712,7 +1712,7 @@ const cases = {
     if (id(deep({ charLevel: bare, levelXp: M.xp.charXpForLevel(bare) })) === 'risk_pick') return 'the Risk card comes at Level ' + bare + ', before a party ground is on the scale (floor ' + floor + ')';
     const hunting = deep({ huntId: ground.id, read: new Set([...deep().read, 'risk_pick']), danger: { risk: 'steady', held: {}, playing: { hunt: ground.id, from: 'steady', risk: 'steady', start: 0, step: 0, cool: 0 } }, depth: { depth: 1, of: 20 } });
     const dc = M.tut.cardFor(M.tut.currentCard(hunting), hunting);
-    if (!dc || dc.id !== 'depth' || dc.title !== 'Depth 1 of 20' || dc.text !== 'Depth climbs by itself · Deeper pays more') return 'on the scale the depth card reads ' + JSON.stringify(dc && [dc.id, dc.title, dc.text]);
+    if (!dc || dc.id !== 'depth' || dc.title !== 'Depth 1 of 20' || dc.text !== 'The longer you hunt, the deeper your hero goes. Deeper means tougher monsters and better pay.') return 'on the scale the depth card reads ' + JSON.stringify(dc && [dc.id, dc.title, dc.text]);
     if (id({ ...hunting, huntId: 'mill_cellar', danger: null, depth: null }) === 'depth') return 'off the scale the depth card is up';
     const fell = { ...hunting, huntId: null, read: new Set([...hunting.read, 'depth']), falls: 1 };
     if (id(fell) !== 'fell_back') return 'a fall back in the report shows ' + id(fell) + ', not Fell back';
@@ -1948,7 +1948,7 @@ const cases = {
     if (inserts !== 2 || !node || !/:new$/.test(node.key)) return 'the hunt bar did not redraw the coach on a new card (' + inserts + ' draws, ' + (node && node.key) + ')';
     press(cs, 'coach-open');
     const open = draw(cs);
-    if (open.includes('is-min') || open.includes('hs-coach-new') || !open.includes('Let your hero pick and fight each monster')) return 'opened, the coach is not its full text: ' + open;
+    if (open.includes('is-min') || open.includes('hs-coach-new') || !open.includes('Your hero picks a monster and fights it by itself.')) return 'opened, the coach is not its full text: ' + open;
     press(cs, 'coach-min');
     if (draw(cs).includes('hs-coach-new')) return 'opening did not clear the mark';
     placeCoach(bar, draw(cs));
@@ -1965,6 +1965,14 @@ const cases = {
     const cs = { read: (k) => env[k], record: { residue: {} }, setResidue: (k, v) => { cs.record = { residue: { ...cs.record.residue, [k]: v } }; return true; } };
     const ctx = { character: cs, glyphs: {}, now: () => t, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } };
     const key = (hunting) => (/data-coach="([a-z0-9_:]+)"/.exec(pointerFor(ctx, hunting)) || [])[1] || null;
+    /* THE FIRST HOUR TALKS (coach-rest.js firstHourOf, Tyler 2026-12-18): at Level 3 in the Cellar the card is still open an hour on */
+    const early = key(true);
+    t += 60 * 60000;
+    if (!early || key(true) !== early) return 'in the first hour the card under the hunt bar folded: ' + early + ' then ' + key(true);
+    /* past it (the Thicket's floor, in the Thicket) the card stands aside as before */
+    const past = M.HUNTS.meadowbrook_thicket.band[0] + 1;
+    env.state = { level_xp: M.xp.charXpForLevel(past) }; env.level = srvLevel(M, M.xp.charXpForLevel(past));
+    env.hunt = Object.assign({}, env.hunt, { hunt_id: 'meadowbrook_thicket' });
     const first = key(true);
     if (!first || first.includes(':')) return 'a new card in a hunt is not open: ' + first;
     t += 60 * 60000;
@@ -2436,7 +2444,7 @@ const cases = {
     const owned = L.coachFactsOf(solo, acct([solo], rows1, 4));
     if (!owned || owned.slotsOwned !== 2 || !Array.isArray(owned.roster) || owned.roster.length !== 1) return 'the shell\'s facts read ' + JSON.stringify(owned && { slotsOwned: owned.slotsOwned, roster: owned.roster });
     const d4 = card(solo, acct([solo], rows1, 4));
-    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'All characters → Recruit 3 heroes')
+    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'Open All characters → Recruit 3 heroes. A party hunts together, and every hero can work a trade in town.')
       return 'one hero in the Thicket with the recruit press ready, the coach shows ' + JSON.stringify(d4 && [d4.id, d4.text]);
     const d4ring = L.ringPlan(d4, at(null));
     /* the press in All characters, then the strip's All characters (a phone's strip calls it Heroes, UI-10) */

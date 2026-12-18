@@ -197,8 +197,9 @@ export function createHuntScene(o) {
     const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
       || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
-    /* the viewed hero's target: a ring under the monster its blow lands on, set again on a new target or once half spent (TARGET_FX) */
-    if (worn && !ev.dot && !isHero(ev.t) && (marked.t !== ev.t || land > marked.at + TARGET_FX.lifeMs / 2)) {
+    /* the viewed hero's target: a ring under the monster its blow lands on, once, when the hero turns to a NEW monster (TARGET_FX). It was set
+       again every time it was half spent, so a red ring sat under every rat the hero fought (Tyler 2026-12-18: "kind of obnoxious") */
+    if (worn && !ev.dot && !isHero(ev.t) && marked.t !== ev.t) {
       marked = { t: ev.t, at: land };
       addFx(TARGET_FX.fx, land, at(ev.t), TARGET_FX.lift, TARGET_FX.lifeMs, undefined, ev.u);
     }

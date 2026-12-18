@@ -724,11 +724,11 @@ const cases = {
     const second = said(at(3, { ...inCellar, tally: paid }));
     const END = cellar.endsAtLevel;
     if (!Number.isInteger(END)) return 'CONTROL: the Cellar has no endsAtLevel to name';
-    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('Ends at Level ' + END + ' · ') || /close the game/i.test(second.text)) {
+    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('This hunt ends by itself at Level ' + END + '. ') || /close the game/i.test(second.text)) {
       return 'the second trip reads ' + JSON.stringify(second && [second.id, second.text]) + ', want the Cellar\'s own end at Level ' + END;
     }
     const never = said(at(3, inCellar));
-    if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Hunt here to Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
+    if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Your hero hunts here until Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
     /* 6. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
     const town5 = { visited: new Set(['mill_cellar']), read: new Set([...lessons, 'sell_loot']), blessings: { ...at(5).blessings, held: 3, prices: [] } };
     if (id(at(5, { ...town5, tally: paid })) !== 'tamsins_task') return 'her rats paid, the wolves\' card is passed by: ' + id(at(5, { ...town5, tally: paid }));
@@ -1173,7 +1173,7 @@ const cases = {
     }
     /* Cash in tells the truth: loot is in the bag as it drops (the old card said it goes there when you leave) */
     const cash = said('leave_cellar');
-    if (!cash || cash.text !== 'Leave the hunt · Back to town') return 'the Cash in card reads ' + JSON.stringify(cash && cash.text);
+    if (!cash || cash.text !== 'Press Leave hunt to go back to town. Sell your loot, collect any pay and gear up.') return 'the Cash in card reads ' + JSON.stringify(cash && cash.text);
     /* in a party a leaver takes the others home (Tyler 10-22; party panel 11-03: the card did not say so on a member's screen) */
     const cashRow = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'leave_cellar');
     const inParty = M.tut.cardFor(cashRow, { charLevel: 5, inParty: true }), alone = M.tut.cardFor(cashRow, { charLevel: 5, inParty: false });
@@ -1311,7 +1311,7 @@ const cases = {
     const one = { roster: [{ slot: 0, level: 6, name: 'Corliss', open: true, hunting: true }], slotsOwned: 4, playLimit: 4, name: 'Corliss',
       recruits: { ready: true, count: 3, level: 6 } };
     const more = say(R({ ...inThicket, ...one, huntMs: 5 * 60000 }));
-    if (!more || more.id !== 'more_heroes' || more.text !== 'Heroes → Recruit 3 heroes') return 'the recruits card reads ' + JSON.stringify(more && more.text);
+    if (!more || more.id !== 'more_heroes' || more.text !== 'Open Heroes → Recruit 3 heroes. A party hunts together, and every hero can work a trade in town.') return 'the recruits card reads ' + JSON.stringify(more && more.text);
     if ((say(R({ ...inThicket, ...one, recruits: { ready: false, count: 3, level: 1 } })) || {}).id === 'more_heroes') return 'the recruits card came before the press was ready';
     if ((say(R({ ...inThicket, ...one, recruits: null })) || {}).id === 'more_heroes') return 'the recruits card came with no offer from the server';
     /* a card that asks never walls (played 2026-11-01: it sat ahead of the Thicket's lessons in every hunt past 5 minutes) */
@@ -2791,7 +2791,7 @@ const mutants = [
   { name: 'a card the server finishes is replaced before it can be read', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '']] },
   { name: 'Got it on a held card keeps the card the chain is on quiet (12-targets 24.7)', case: 'coach-hold',
-    edits: [['src/shell/launcher-coach.js', '    if (!live || live.id === card.id) markCoachQuiet(cs, ctx.account);', '    markCoachQuiet(cs, ctx.account);']] },
+    edits: [['src/shell/launcher-coach.js', '    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '    markCoachQuiet(cs, ctx.account);']] },
   { name: 'Got it on a held card does nothing for its reading time', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '  if (auto(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n']] },
   { name: 'a card the server passed while another was read is never shown', case: 'coach-hold',

@@ -375,7 +375,7 @@ body[data-theme="hearthlight"] {
   --world-light-brazier: #ff9947;
   --world-light-hearth:  #8c5529;
   --world-light-hero:    #928567;
-  --world-plate-self:    #6fe36f;
+  --world-plate-self:    #e3c77e;
   --world-plate-line:    #080709;
   /* the hunt (src/world/hunt-scene.js): foe and bystander names, HP bars, the
      target square and the swing floats — the W2 cellar still's colours */

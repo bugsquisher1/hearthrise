@@ -323,12 +323,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
   step('first_kill', 'Fights on its own',
-    'Let your hero pick and fight each monster',
+    'Your hero picks a monster and fights it by itself. Nothing to press: watch, or close the tab and come back later.',
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */
   step('first_level', 'Level up',
-    'Kill monsters to fill the ring around your Level',
+    'Each kill gives XP and fills the ring around your Level. Every Level makes your hero tougher.',
     'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true }),
   /* THE COUNT IS DONE: ahead of every lesson of the first hunt, so a hero who pressed nothing still hears it. The hunt bar's Leave is ringed. */
   step('tamsin_owes', t('coach.tamsin_owes_title'), t('coach.tamsin_owes', RATS_WORDS),

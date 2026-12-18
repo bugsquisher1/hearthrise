@@ -44,20 +44,12 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('sho
 
 /** The tab's skeleton (built once per opening of the Shop, inside its pane). */
 export function servicesPaneHtml() {
-  /* PREMIUM FIRST (fit bar D7): on or off, when it ends, and what it gives, each line from the data that grants it (../premium-words.js) */
+  /* BLESSINGS FIRST (Tyler 2026-12-18 and the QoL audit: Premium, then a stamina price, stood over "Bless for free", which fell below the fold
+     at 1366x657 and off a phone's first screen): what a Blessing is and its rows, then Stamina, Temper, and Premium last. Premium's lines
+     are still each from the data that grants it (../premium-words.js). */
   return '<div class="hw-services">'
-    + '<h3 class="hs-sub">' + esc(t('shop.premium_head')) + '</h3>'
-    + '<p class="hs-note hw-premium-now"></p>'
-    + '<ul class="hw-premium-gives">' + premiumGives().map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>'
-    + '<h3 class="hs-sub">Stamina</h3>'
-    + '<p class="hs-note hw-stam-now"></p><p class="hw-stam-quote"></p>'
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="stam-ask"></button></div>'
-    + '<div class="hw-confirm" role="alertdialog" aria-label="Confirm the stamina purchase"><p class="hw-confirm-q"></p>'
-    + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="stam-yes"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="stam-no">Cancel</button></div></div>'
-    /* THE "BUY DAILY" RULE for hunting blocks (1071-work-blocks.sql; ./time-rule-pane.js): off by default, the server buys */
-    + timeRuleHtml('hunt')
     + '<h3 class="hs-sub">Blessings</h3>'
+    + '<p class="hw-bless-why">' + esc(t('shop.bless_why')) + '</p>'
     + '<p class="hs-note hw-bless-note"></p>'
     + '<ul class="hw-ledger hw-bless"></ul>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="bless-all"></button></div>'
@@ -66,8 +58,20 @@ export function servicesPaneHtml() {
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="bless-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="bless-no">' + esc(t('controls.cancel')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
+    + '<h3 class="hs-sub">Stamina</h3>'
+    + '<p class="hs-note hw-stam-now"></p><p class="hw-stam-quote"></p>'
+    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="stam-ask"></button></div>'
+    + '<div class="hw-confirm" role="alertdialog" aria-label="Confirm the stamina purchase"><p class="hw-confirm-q"></p>'
+    + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="stam-yes"></button>'
+    + '<button type="button" class="hh-tool" data-hs-act="stam-no">Cancel</button></div></div>'
+    /* THE "BUY DAILY" RULE for hunting blocks (1071-work-blocks.sql; ./time-rule-pane.js): off by default, the server buys */
+    + timeRuleHtml('hunt')
     /* TEMPER (./temper-pane.js): the smith's crier sends a hero here; hidden while the server's temper_steps switch is off */
-    + temperPaneHtml() + '</div>';
+    + temperPaneHtml()
+    + '<h3 class="hs-sub">' + esc(t('shop.premium_head')) + '</h3>'
+    + '<p class="hs-note hw-premium-now"></p>'
+    + '<ul class="hw-premium-gives">' + premiumGives().map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>'
+    + '</div>';
 }
 
 /** Why Bless all is off, in words, or ''. Left out when the answer line already says the same words (play gate 0e9ad42 F7: one
@@ -120,7 +124,7 @@ export function patchServicesPane(body, ctx) {
   const canStam = !!q && q.available && !sc.pending && (purse === null || purse >= q.price);
   if (sc.confirm && (!canStam || staminaAskWords(q) !== sc.confirm)) sc.confirm = null;
   prop(ask, 'disabled', !canStam || !!sc.confirm);
-  const cf = root.querySelector('.hw-confirm');
+  const cf = root.querySelector('.hw-confirm:not(.hw-bless-confirm)');
   cls(cf, 'is-on', !!sc.confirm);
   const yes = root.querySelector('[data-hs-act="stam-yes"]');
   cls(yes, 'is-on', !!sc.confirm);

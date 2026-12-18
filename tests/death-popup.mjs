@@ -145,6 +145,15 @@ async function pure(base) {
     return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why; };
   const under = whyAt(2, SESSION), floor = HUNT_INDEX[ROW.hunt].band[0];
   if (under !== (floor - 2) + ' Levels under this ground') fail(fails, 'DP-0 a death under the floor reads ' + JSON.stringify(under));
+  /* DP-11 THE WAY ON: "Rejoin party" while the server's party still hunts that ground, else "Change ground" under its Level, else none */
+  const { deathWayWords } = await import(pathToFileURL(join(base, 'src/shell/death-popup.js')).href);
+  const wayAt = (level, hunts, where = ROW.hunt) => { const member = (seat, hunting) => ({ seat, slot: seat, name: 'H' + seat, hunting, own: true });
+    const party = hunts === null ? null : { id: '11111111-0000-4000-8000-00000000000b', self_seat: 0, leader_seat: 0, max: 4, hunt: where, members: [member(0, false), member(1, hunts)] };
+    const cs = { read: (k) => ({ name: 'Tyler', death_log: [BARE], state: { level_xp: charXpForLevel(level) }, level: levelBlock(charXpForLevel(level)), party,
+      hunt: { session_id: SESSION, hunt_id: ROW.hunt, ended: true, session: { end_reason: 'died' } } })[k] ?? null, record: { residue: {} } };
+    return deathWayWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }); };
+  const ways = [wayAt(2, null), wayAt(floor, null), wayAt(floor, true), wayAt(2, true), wayAt(2, false), wayAt(floor, true, 'mill_cellar')].join('|');
+  if (ways !== 'Change ground||Rejoin party|Rejoin party|Change ground|') fail(fails, 'DP-11 the ways on read ' + ways);
   if (whyAt(floor, SESSION) !== WHY_IN_RANGE) fail(fails, 'DP-0 a death in range reads ' + JSON.stringify(whyAt(floor, SESSION)));
   if (whyAt(2, 'an-older-hunt') !== '') fail(fails, 'DP-0 an older hunt\'s death guesses at its Level: ' + JSON.stringify(whyAt(2, 'an-older-hunt')));
   /* A BOSS ROOM IS ONE PULL (March play-through 2026-11-14: Krell's Hall said "a smaller pull would help"): a death in range in a hall or a called room never says it. */
@@ -531,8 +540,11 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['the card offers a ground to a hero who was in range (DP-11)', 'src/shell/death-popup.js', "g.gap > 0 ? t('death.change_ground')", "true ? t('death.change_ground')"],
+  ['a party still hunting is no way back (DP-11)', 'src/shell/death-popup.js', 's.seat !== party.me && s.hunting)) return', 'false)) return'],
+  ['the way on opens nothing (DP-11)', 'src/shell/windows/death.js', "  if (action === 'death-way') ctx.show('hunts');\n", ''],
   ['the Defeated card covers the next fight (DP-10, QA pass 15 B)', 'src/shell/death-popup.js', "&& ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }", "&& false) { ctx.wm.close('death'); return; }"],
-  ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', '  const gap = (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at;', '  const gap = band[0] - at;'],
+  ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', 'gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };', 'gap: band[0] - at };'],
   ['OK scrolls off a phone on a long card', 'src/styles/summary.css', 'position: sticky; bottom: -10px; z-index: 1; ', ''],
   ['a death teaches nothing: the card has no why', 'src/shell/death-popup.js', '    why: whyWords(cs, d),', "    why: '',"],  ['a death opens no popup', 'src/shell/death-popup.js', "    ctx.wm.open('death');", '    void 0;'],
   ['a Tower fall opens the popup on the last real death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row) return null;'],

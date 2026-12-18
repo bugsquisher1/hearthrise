@@ -152,17 +152,17 @@ export const COACH_TEXT = Object.freeze({
   offer_goal_work: 'Your purse covers the next hall work. Gold can also buy extra hunting time every day.',
   offer_block: 'Hunting block · +{hours} each',
   offer_block_price: 'Hunting block · +{hours} for {price}',
-  offer_block_when: 'Bought only while hunting',
-  offer_later: 'Change it later in Shop → Services',
-  offer_up_to: 'Up to {n} a day',
+  /* the card opens the place the rule is set and sets none itself (2026-12-18) */
+  offer_later: 'Set blocks to buy daily in Services',
+  offer_open: 'Open Services',
   offer_not_now: 'Not now',
   offer_saving: 'Saving…',
   /* THE WORKS RULE'S ONE OFFER (the same card, 12-targets 9.5): once the hall is whole and the purse holds 3 days of pay. {price} the next
      work's price (the server's hall_works quote) */
   offer_works_title: 'Hall works',
   offer_works: 'Your purse is filling up. Gold can build the next work on your hall.',
-  offer_works_price: 'Next work · {price} · Keeps a reserve',
-  offer_works_save: 'Save for the next work',
+  offer_works_price: 'Next work · {price}',
+  offer_works_open: 'Open House',
   /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
      found", QA pass 9) names the action here, a verb first; a card whose title is already one ("Sell junk") needs none. {ground} a hunting
      ground, {label} and {count} Tamsin's task, {level} the Level that opens the Thicket (tests/tutorial-once.mjs TO-5) */

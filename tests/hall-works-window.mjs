@@ -172,14 +172,14 @@ const ARMS = {
       .filter((c) => typeof w[c] !== 'string' || !w[c].trim()).map((c) => 'HK-WORDS no words for ' + c);
   },
 
-  /* the works rule's one offer, on the block rule's card (12-targets 9.5): the server's offer of kind `works` reads "Save for the next work"
+  /* the works rule's one offer, on the block rule's card (12-targets 9.5): the server's offer of kind `works` reads "Open House" (the rule is set there)
      with the next work's price from the server's quote; with no offer in the envelope, no card */
   'HK-CARD': async () => {
     const { offerCardHtml } = await mod('src/shell/time-offer-card.js');
     const cs = (offer) => ({ read: (k) => (k === 'time_blocks' ? { offer } : k === 'hall_works' ? { open: true, next: { work: 2, price: 646550 } } : null) });
     const html = offerCardHtml(cs({ kind: 'works', choices: [1], threshold: 10 }));
     const p = [];
-    if (!/Save for the next work/.test(html) || !/646,550/.test(html) || !/data-n="1"/.test(html) || !/data-n="0"/.test(html)) p.push('HK-CARD the works offer reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 200));
+    if (!/>Open House</.test(html) || !/646,550/.test(html) || !/>Not now</.test(html) || /Save for the next work/.test(html)) p.push('HK-CARD the works offer reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 200));
     if (offerCardHtml(cs(null))) p.push('HK-CARD a card shows with no offer in the envelope');
     return p;
   },

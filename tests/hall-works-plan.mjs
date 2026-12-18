@@ -156,7 +156,7 @@ async function client(base, db, uid, slot) {
   const cs = new CharacterSession({ slot, uid, server, viewed: true, setTimer: () => 0, clearTimer: () => {}, now: () => Date.now() });
   await cs.load();
   const account = { server, characters: () => [cs] };
-  const wm = { openIds: () => [], rows: () => [], isOpen: () => false };
+  const wm = { openIds: () => [], rows: () => [], isOpen: () => false, goTo: () => true };
   return { cs, calls, ctx: { character: cs, account, wm, now: null, doc: null } };
 }
 const settle = async (card, cs) => { for (let i = 0; i < 400 && /time_offer:wait/.test(card.offerCardHtml(cs)); i++) await new Promise((r) => setTimeout(r, 5)); };
@@ -206,12 +206,12 @@ const ARMS = {
     const cardMod = await imp(base, 'src/shell/time-offer-card.js');
     let c = await client(base, db, A, 2);
     const html = cardMod.offerCardHtml(c.cs);
-    if (!/Save for the next work/.test(html) || !/data-n="1"/.test(html)) { p.push('WP-CLIENT the works card reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 160)); return p; }
-    const r = await cardMod.answerOffer(c.ctx, 1);
+    if (!/Open House/.test(html) || !/Not now/.test(html)) { p.push('WP-CLIENT the works card reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 160)); return p; }
+    const r = await cardMod.answerOffer(c.ctx, true);
     await settle(cardMod, c.cs);
     const sent = c.calls.filter((x) => x.name === 'hr_time_offer_answer');
     const row = await q(db, "select up_to from public.account_time_offers where user_id = $1 and kind = 'works'", [A]);
-    if (!r || r.ok !== true || sent.length !== 1 || sent[0].args.p_kind !== 'works' || js(row) !== js([{ up_to: 1 }])) {
+    if (!r || r.ok !== true || sent.length !== 1 || sent[0].args.p_kind !== 'works' || js(row) !== js([{ up_to: 0 }])) {
       p.push('WP-CLIENT the works card pressed answered ' + js(r) + ', sent ' + js(sent.map((x) => x.args)) + ', the rule reads ' + js(row)); }
     if (cardMod.offerCardHtml(c.cs)) p.push('WP-CLIENT the card stays after the answer');
     c = await client(base, db, A, 1);
@@ -257,11 +257,11 @@ const ARMS = {
     const c = await client(base, db, A, 1);
     const first = cardMod.offerShown(c.cs);
     if (!first || first.kind !== s.offer_kind) { p.push('WP-DOUBLE the block card is not shown first: ' + js(first)); return p; }
-    const r1 = await cardMod.answerOffer(c.ctx, s.offer_choices[0]);
+    const r1 = await cardMod.answerOffer(c.ctx, true);
     const now = cardMod.offerShown(c.cs);
     if (!r1 || r1.ok !== true || !now || now.kind !== 'works') { p.push('WP-DOUBLE the block answer ' + js(r1 && (r1.error || r1.ok)) + ' left ' + js(now)); return p; }
     /* the second click of the double press, on the same spot: the works card's first button */
-    await cardMod.answerOffer(c.ctx, 1);
+    await cardMod.answerOffer(c.ctx, true);
     await settle(cardMod, c.cs);
     const sent = c.calls.filter((x) => x.name === 'hr_time_offer_answer');
     const row = await q(db, "select up_to from public.account_time_offers where user_id = $1 and kind = 'works'", [A]);
@@ -452,7 +452,7 @@ const MUTANTS = [
   { name: 'the purchase keeps no journal', fn: TAKE, find: "  insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, xp_in, qty_in, purse, gold_kind, meta)\n  values (",
     repl: '  perform (', want: /^WP-ON / },
   /* the client half: the card names its kind */
-  { name: 'the card does not name its kind', over: () => swap('src/shell/time-offer-card.js', '() => answerTimeOffer(ctx.account, cs, n, o.kind)', '() => answerTimeOffer(ctx.account, cs, n)'), want: /^WP-CLIENT / },
+  { name: 'the card does not name its kind', over: () => swap('src/shell/time-offer-card.js', '() => answerTimeOffer(ctx.account, cs, 0, o.kind)', '() => answerTimeOffer(ctx.account, cs, 0)'), want: /^WP-CLIENT / },
   { name: 'the intent drops the kind', over: () => swap('src/session/time-intents.js', ', p_kind: kind })));', ' })));'), want: /^WP-CLIENT / },
   /* the House's switch and the card-swap guard (lane/works-plan-off) */
   { name: 'the switch reads a client flag, not the server rule', arms: ['WP-SWITCH'],

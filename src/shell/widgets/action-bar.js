@@ -296,15 +296,15 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
 renderActionBar.events = Object.freeze(['dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'focusin', 'focusout']);
 
 /* A bag stack or another slot dropped on a slot: one bar intent; the bar changes when the server's does. */
-function dropOnSlot(ctx, el, ev, t) {
+function dropOnSlot(ctx, el, ev, hit) {
   const types = Array.from((ev.dataTransfer && ev.dataTransfer.types) || []);
   const fromSlot = types.includes(SLOT_DRAG);
   if (!fromSlot && !types.includes(DRAG_TYPE)) return false;
-  if (ev.type === 'dragleave') { cls(t, 'is-drop', false); return false; }
+  if (ev.type === 'dragleave') { cls(hit, 'is-drop', false); return false; }
   ev.preventDefault();
-  cls(t, 'is-drop', ev.type === 'dragover');
+  cls(hit, 'is-drop', ev.type === 'dragover');
   if (ev.type !== 'drop') return true;
-  const to = Number(t.getAttribute('data-slot'));
+  const to = Number(hit.getAttribute('data-slot'));
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
   const repaint = () => renderActionBar.patch(el, ctx);
   if (fromSlot) {
@@ -313,7 +313,7 @@ function dropOnSlot(ctx, el, ev, t) {
     if (!bar || from === to || !bar[from]) return true;
     /* Onto an empty slot it just moves; onto an action, the player chooses: swap or insert. */
     if (!bar[to]) runDrop(ctx, el, (b) => movePlan(b, from, to));
-    else openDropMenu(ctx, el, t, from, to, bar);
+    else openDropMenu(ctx, el, hit, from, to, bar);
     return true;
   }
   const id = ev.dataTransfer.getData(DRAG_TYPE);
@@ -390,12 +390,12 @@ function closeDropMenu(el) {
 
 /* A key in the set's name field: Enter sends ONE rename of the set the bar shows (the server's preset) and the
    field closes; the plaque keeps the old name until the re-read carries the new one. Escape puts it back. */
-function renameSet(ctx, el, ev, t) {
+function renameSet(ctx, el, ev, hit) {
   const k = nameKey(ev);
   if (!k) return false;
-  const nm = el.querySelector('.hb-set'), name = t.value.trim(), s = settingsOf(ctx.character);
+  const nm = el.querySelector('.hb-set'), name = hit.value.trim(), s = settingsOf(ctx.character);
   cls(nm, 'is-naming', false);
-  t.blur();
+  hit.blur();
   if (k !== 'commit' || !s || !name || name === nm.querySelector('.hs-name-t').textContent) return true;
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
   RENAMING.add(el);
@@ -417,24 +417,24 @@ function openOn(ctx, i) {
   ctx.refresh('configure-action');
 }
 
-renderActionBar.act = function actActionBar(ctx, el, action, ev, t) {
-  if (fightTipEvent(el, ctx, ev, t) || action === 'tip') return;
+renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
+  if (fightTipEvent(el, ctx, ev, hit) || action === 'tip') return;
   /* The panel: target, stance, chase, distance — ONE intent each, the controls off until the server answers (settings-intent.js). */
   if (action === 'opt') {
     /* A button acts on its click, a select on its change; the bar's other events (pointer, drag, key) never send. */
-    if (ev.type !== (t.tagName === 'SELECT' || t.tagName === 'INPUT' ? 'change' : 'click')) return;
-    sendOption(ctx, el.querySelector('.hb-plaque'), t, () => renderActionBar.patch(el, ctx));
+    if (ev.type !== (hit.tagName === 'SELECT' || hit.tagName === 'INPUT' ? 'change' : 'click')) return;
+    sendOption(ctx, el.querySelector('.hb-plaque'), hit, () => renderActionBar.patch(el, ctx));
     return;
   }
   /* The First target: ONE intent on its change, the panel off until the server answers (first-target.js). */
-  if (action === 'first-target') { if (ev.type === 'change') sendFirstTarget(ctx, el.querySelector('.hb-plaque'), t, () => renderActionBar.patch(el, ctx)); return; }
+  if (action === 'first-target') { if (ev.type === 'change') sendFirstTarget(ctx, el.querySelector('.hb-plaque'), hit, () => renderActionBar.patch(el, ctx)); return; }
   if (action === 'set-rename' && ev.type === 'click') {
     const s = settingsOf(ctx.character);
     const nm = el.querySelector('.hb-set');
     if (s && !RENAMING.has(el)) openNameEditor(nm, nm.querySelector('.hs-name-t').textContent, () => cls(nm, 'is-naming', false));
     return;
   }
-  if (action === 'set-rename-key') return renameSet(ctx, el, ev, t);
+  if (action === 'set-rename-key') return renameSet(ctx, el, ev, hit);
   if (action === 'slot-page' && ev.type === 'click') { pageSlots(el); return; }
   if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
@@ -443,27 +443,27 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, t) {
   if (action === 'panel' && ev.type === 'click') { setPanel(ctx, el, !PANEL.has(el)); return; }
   if (action === 'drop' && ev.type === 'click') {
     const d = DROP.get(el);
-    const x = t.getAttribute('data-x');
+    const x = hit.getAttribute('data-x');
     closeDropMenu(el);
     if (d && x === 'swap') runDrop(ctx, el, (b) => swapPlan(b, d.from, d.to));
     else if (d && x === 'insert') runDrop(ctx, el, (b) => insertPlan(b, d.from, d.to));
     return;
   }
   if (action !== 'slot') return;
-  const i = Number(t.getAttribute('data-slot'));
+  const i = Number(hit.getAttribute('data-slot'));
   const press = PRESS.get(el) || { timer: null, held: false };
   PRESS.set(el, press);
   switch (ev.type) {
-    case 'mouseover': showTip(el, t, ctx); return;
-    case 'mouseout': if (!t.contains(ev.relatedTarget)) hideTip(el); return;
+    case 'mouseover': showTip(el, hit, ctx); return;
+    case 'mouseout': if (!hit.contains(ev.relatedTarget)) hideTip(el); return;
     case 'pointerdown':
       press.held = false;
-      if (ev.pointerType === 'touch') press.timer = setTimeout(() => { press.held = true; showTip(el, t, ctx); }, LONG_PRESS_MS);
+      if (ev.pointerType === 'touch') press.timer = setTimeout(() => { press.held = true; showTip(el, hit, ctx); }, LONG_PRESS_MS);
       return;
     /* A long press's tooltip reads while the thumb is down and goes with it (phone panel 2026-11-01: still open 4 minutes later). */
     case 'pointerup': case 'pointercancel': clearTimeout(press.timer); if (press.held) hideTip(el); return;
     case 'dragstart':
-      if (t.classList.contains('is-empty') || !ev.dataTransfer) return;
+      if (hit.classList.contains('is-empty') || !ev.dataTransfer) return;
       ev.dataTransfer.setData(SLOT_DRAG, String(i));
       ev.dataTransfer.effectAllowed = 'move';
       hideTip(el);
@@ -479,7 +479,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, t) {
       hideTip(el);
       openOn(ctx, i);
       return;
-    default: return dropOnSlot(ctx, el, ev, t);
+    default: return dropOnSlot(ctx, el, ev, hit);
   }
 };
 

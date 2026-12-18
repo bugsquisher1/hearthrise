@@ -7,7 +7,8 @@
 // Imports what art/world-src/gen-2026-12-14/import-list.json KEPT for the Cut (lane/art-gen-2026-12-14 at 3bf12ee), for set
 // `bellstone`: the Banded Deserter, the Cut Jackdaw, the Turncoat Bowman, the Pit Drowned and Sergeant Brill. A driver, as
 // import-catacombs-2026-11-16.mjs: every pixel goes through port-pixellab.mjs (unit, idle) and import-clips.mjs
-// (bellstone-clips.mjs), never by hand. Repeatable: every file it writes is a function of art/world-src. Then: build.mjs
+// (bellstone-clips.mjs), never by hand. Repeatable: every file it writes is a function of art/world-src. Then: zone-breath-2026-12-17.mjs
+// (the facings whose idle held its legs down to two drawings breathe), build.mjs
 // --set bellstone and --set quarry, tests/world-assets.mjs, anim-audit.mjs --check. The floor and the two signature pieces (set
 // `quarry`) are bellstone-ground.mjs's. An unknown flag is refused (a stray --help once ran the whole import).
 //

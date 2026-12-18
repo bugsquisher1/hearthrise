@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tools/world-art/zone-breath-2026-12-17.mjs — a standing monster of the six grounds that drew fewer than three poses on a facing breathes.
+// tools/world-art/zone-breath-2026-12-17.mjs — a standing monster of the six grounds (and of Bellstone Cut, 2026-12-18) that drew fewer than three poses on a facing breathes.
 // holdLegs (idle-legs.mjs) keeps the legs on the still, so a clip that only moved the legs came out as one or two drawings
 // (tests/world-assets.mjs [live]). Such a row becomes [still, a, b, a]: a its own second pose (or the still with its chest a pixel
 // down), b the pose with everything above the waist a pixel down. Whole pixels of the drawing only: no colour and no generation.
@@ -10,7 +10,8 @@ import { decodePNG, encodePNG, crop, blit } from './png.mjs';
 
 const SETS = { tanfolk: 'pit_rat tanyard_flesher hide_slinger yard_bull mother_brannock', kilnfolk: 'kiln_mote lime_burner chalk_golem quicklime_wight the_burnmaster',
   mossfolk: 'turf_imp bog_soldier marsh_light moss_hag peat_brute old_sallow', delvefolk: 'kobold_delver kobold_lamper blue_cap cobalt_beetle vein_creeper gaffer_nibb',
-  charfolk: 'soot_devil dead_collier reek char_oak smolder', gallowfolk: 'gibbet_crow resurrection_woman hangman_crale' };
+  charfolk: 'soot_devil dead_collier reek char_oak smolder', gallowfolk: 'gibbet_crow resurrection_woman hangman_crale',
+  bellstone: 'cut_jackdaw turncoat_bowman' };
 const POSES = 3;
 
 /** `img` with rows `top`..`low` moved a pixel down (row `low` is covered). */

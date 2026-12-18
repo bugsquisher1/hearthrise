@@ -1328,7 +1328,10 @@
 .hw-seed-makes:empty { display: none; }
 /* Tend the field (src/shell/windows/farm-tend.js): the server's bill as a few plain lines, the one press under it */
 .hw-tend { display: none; margin: 0 0 10px; }
-.hw-tend.is-on { display: block; }
+/* the crop and its press on one row, so the press and the first plots both show on a phone */
+.hw-tend.is-on { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.hw-tend > :is(.hw-ledger-head, .hw-tend-bill) { flex: 1 0 100%; }
+.hw-tend > .hw-tools { margin-top: 0; }
 .hw-farm.is-off .hw-tend { display: none; }
 .hw-tend-pick { display: none; align-items: center; gap: 8px; font-size: var(--t-small); color: var(--ink-2); }
 .hw-tend-pick.is-on { display: flex; }

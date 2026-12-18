@@ -123,8 +123,8 @@ const hero = (slot, o = {}) => {
 {
   const html = renderAway();
   const at = (q) => html.indexOf(q);
-  const order = ['haway-gone"', 'haway-lead"', 'haway-table"', 'haway-jobs"', 'haway-tally"', 'haway-find"', 'haway-next"', 'haway-lead-go', 'haway-each"', 'haway-bill', 'haway-talent', 'haway-needs', 'haway-carry', 'haway-heroes', 'haway-foot'];
-  check('RC-5', order.every((q, i) => at(q) > 0 && (i === 0 || at(q) > at(order[i - 1]))), 'how long, what ended, the table, the jobs, the find, can they hunt, the one press, then Details (' + order.filter((q) => at(q) < 0).join() + ')');
+  const order = ['haway-gone"', 'haway-lead"', 'haway-table"', 'haway-jobs"', 'haway-tally"', 'haway-find"', 'haway-next"', 'haway-carry"', 'haway-carry-to', 'haway-lead-go', 'haway-each"', 'haway-bill', 'haway-talent', 'haway-needs', 'haway-heroes', 'haway-foot'];
+  check('RC-5', order.every((q, i) => at(q) > 0 && (i === 0 || at(q) > at(order[i - 1]))), 'how long, what ended, the table, the jobs, the find, can they hunt, where Carry on sends each hero, the one press, then Details (' + order.filter((q) => at(q) < 0).join() + ')');
   const foot = (html.match(/<tfoot[^]*?<\/tfoot>/) || [''])[0];
   check('RC-5', /<th scope="row">Total<\/th><td><\/td><td class="is-num haway-t-gold">/.test(foot), 'the total row is Total, its Level cell empty: no Levels summed (' + foot + ')');
   const jobsHead = (html.match(/haway-jobs"[^]*?<\/thead>/) || [''])[0].replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
@@ -242,7 +242,7 @@ const hero = (slot, o = {}) => {
   const link = next ? cookLink(next) : null;
   check('RC-13', !!link && link.words === 'Cook 292 Raw Shrimp' && link.target && link.target.win === 'skills-trade' && link.target.find === cook.id,
     'its press reads Cook 292 Raw Shrimp and opens Work on the job (' + JSON.stringify(link) + ')');
-  check('RC-13', t('hud.food_cook_why', { item: 'Salted Shrimp' }) === 'No cooked food left · Hunts buy Salted Shrimp with gold', 'the line it stands on says why, then what the hunts buy');
+  check('RC-13', t('hud.food_cook_why', { item: 'Salted Shrimp' }) === 'No cooked food · Hunts buy Salted Shrimp', 'the line it stands on says why, then what the hunts buy');
   check('RC-13', cookNextOf(heroAt({ shrimp: 292, cooked_shrimp: 5 })) === null, 'own food left on the bar: no line');
   check('RC-13', cookNextOf(heroAt({ shrimp: 292, cooked_shrimp: 5 }, ['salted_shrimp'])) === null, 'own food idle beside the bar (its own put-on-the-bar line): no line');
   check('RC-13', cookNextOf(heroAt({ shrimp: cook.inputs.shrimp - 1 })) === null || cook.inputs.shrimp === 1, 'raw short of one try: no line');

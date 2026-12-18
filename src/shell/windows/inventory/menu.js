@@ -1,6 +1,6 @@
 // src/shell/windows/inventory/menu.js — THE ITEM'S CONTEXT MENU, AS MARKUP (split from actions.js, which opens it beside the stack and
 // answers its presses).
-import { kindOf, equipSlotFor, namedFuelOf, cookOf } from '../../bag-model.js';
+import { kindOf, equipSlotFor, namedFuelOf, cookOf, storeSpent } from '../../bag-model.js';
 import { barKind, barIndexOf, barKeyLabel } from '../../bar-assign.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -9,6 +9,7 @@ import { eatBlock } from './state.js';
 import { LOOT_CHOICES, planBlock } from '../../loot-dispatch.js';
 import { namedBlock } from './bury.js';
 import { wearBlock } from '../../gear-gate.js';
+import { storeWords } from '../../intent-words.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { tradingShut } from '../market-door.js';
 
@@ -40,7 +41,7 @@ export function menuHtml(ctx, st, id) {
   const ck = cookOf(id);
   if (ck) h += item('m-cook', ck.name, true);
   if (barKind(id)) h += item('m-bar', bi >= 0 ? t('bag.on_bar', { key: barKeyLabel(bi) }) : t('bag.put_on_bar'), !!st.bar && bi < 0, '', st.bar ? '' : t('bag.bar_loading'));
-  const sellWhy = locked ? '' : !st.shop ? t('bag.shop_loading') : st.shop.bids.has(id) ? '' : t('bag.shop_wont');
+  const sellWhy = locked ? '' : !st.shop ? t('bag.shop_loading') : !st.shop.bids.has(id) ? t('bag.shop_wont') : storeSpent(st.shop, id) ? storeWords(st.shop.store) : '';
   /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
   const lockedWhy = locked ? t('bag.locked_first') : '';
   h += item('m-sell', t('controls.sell_now'), !locked && !sellWhy, '', lockedWhy || sellWhy);

@@ -30,8 +30,8 @@ insert into public.hr_hunts (hunt_id, band_min, band_max) values
   ('gallowgate', 157, 168)
 on conflict (hunt_id) do update set band_min = excluded.band_min, band_max = excluded.band_max;
 insert into public.hr_hunt_spawns (hunt_id, monster_id, w) values
-  ('gallowgate', 'body_taker', 12),
-  ('gallowgate', 'gibbet_crow', 5),
+  ('gallowgate', 'body_taker', 13),
+  ('gallowgate', 'gibbet_crow', 4),
   ('gallowgate', 'resurrection_woman', 4),
   ('gallowgate', 'gravedigger_ox', 2),
   ('gallowgate', 'hangman_crale', 1)
@@ -104,8 +104,8 @@ begin
   if v_n <> 5 then raise exception 'pack gallowgate: hr_activities holds % of its 5 rows as written', v_n; end if;
   select count(*) into v_n from public.hr_hunts where (hunt_id = 'gallowgate' and band_min = 157 and band_max = 168);
   if v_n <> 1 then raise exception 'pack gallowgate: hr_hunts holds % of its 1 rows as written', v_n; end if;
-  select count(*) into v_n from public.hr_hunt_spawns where (hunt_id = 'gallowgate' and monster_id = 'body_taker' and w = 12)
-    or (hunt_id = 'gallowgate' and monster_id = 'gibbet_crow' and w = 5)
+  select count(*) into v_n from public.hr_hunt_spawns where (hunt_id = 'gallowgate' and monster_id = 'body_taker' and w = 13)
+    or (hunt_id = 'gallowgate' and monster_id = 'gibbet_crow' and w = 4)
     or (hunt_id = 'gallowgate' and monster_id = 'resurrection_woman' and w = 4)
     or (hunt_id = 'gallowgate' and monster_id = 'gravedigger_ox' and w = 2)
     or (hunt_id = 'gallowgate' and monster_id = 'hangman_crale' and w = 1);

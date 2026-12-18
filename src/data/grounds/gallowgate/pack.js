@@ -32,12 +32,12 @@ export default definePack({
   id: 'gallowgate',
   status: "open",
   sql: "1295-pack-gallowgate.generated.sql",
-  /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Body-takers, 5 Crows, 4 Resurrection Women, 2 Oxen, Crale */
+  /* Weights are the pockets' head-count at density 4 (the first four of each box): 13 Body-takers, 4 Crows, 4 Resurrection Women, 2 Oxen, Crale */
   hunt: {
     region: 'greenhaven',
     name: 'Gallowgate', theme: 'Body-takers dig up the hanged outside Havora\'s north gate and sell them down the Catacombs\' shafts.',
     band: [157, 168],
-    spawns: [{ monster: A, w: 12, rarity: 'common' }, { monster: B, w: 5, rarity: 'common' }, { monster: C, w: 4, rarity: 'uncommon' },
+    spawns: [{ monster: A, w: 13, rarity: 'common' }, { monster: B, w: 4, rarity: 'common' }, { monster: C, w: 4, rarity: 'uncommon' },
       { monster: D, w: 2, rarity: 'uncommon' }, { monster: E, w: 1, rarity: 'rare' }],
     family: 'Human', art: A, travelS: 0, pull: 4, respawnMs: 60000,
   },

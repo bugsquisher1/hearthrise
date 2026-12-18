@@ -294,12 +294,12 @@ jobs:
   # Here: setup 0.4 + the plain run 39.0 (45940237412, 3 workers) + the gate 1.2 + the engine mutant 2.2 (24 cells at the plain run's
   # pace, not yet on a runner) = 42.8 min; x2 = 86. The plain run now has a worker a core (4, was 3): the next runs measure it, and the
   # budget comes down with them.
-  # 2026-12-18: 18 scale grounds where there were 12 (v0.3.20). 50 min on v0.3.19 (run 50235337957), so about 75 now; x2 and a little room = 160.
+  # 2026-12-18: 18 scale grounds where there were 12 (v0.3.20). 50 min on v0.3.19 (run 50235337957), 58 min here (run 50254355841); x2 = 116.
   client-guards-6:
     runs-on: ubuntu-latest
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 160
+    timeout-minutes: 120
 
     steps:
       - uses: actions/checkout@v4

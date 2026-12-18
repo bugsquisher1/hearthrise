@@ -23,4 +23,6 @@ export const DEATH = {
   why_in_room_healed: 'Dica: armadura melhor, comida melhor ou curar mais cedo',
   why_under: { one: '{count} Nível abaixo desta área', other: '{count} Níveis abaixo desta área' },
   why_under_boss: { one: '{count} Nível abaixo de {boss}', other: '{count} Níveis abaixo de {boss}' },
+  rejoin: 'Voltar ao grupo',
+  change_ground: 'Trocar de área',
 };

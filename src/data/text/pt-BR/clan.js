@@ -27,7 +27,6 @@ export const CLAN = {
   found_tag: 'Sigla',
   found_tag_hint: '2 a 4 letras',
   found_open: 'Qualquer um pode entrar',
-  found_go: 'Fundar por {gold} de ouro',
   found_wait: 'Esperando o preço',
   found_done: '{name} fundado (Líder: você)',
   roster_head: 'Membros',
@@ -74,4 +73,5 @@ export const CLAN = {
   strip_tag: '[{tag}] {name}, grupo de {size}',
   quiet_label: 'Presença discreta',
   quiet_hint: 'Ocultar seus heróis das listas públicas',
+  found_go: 'Fundar por {gold} gp',
 };

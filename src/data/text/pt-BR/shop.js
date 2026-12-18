@@ -230,4 +230,5 @@ export const SHOP = {
   dispatch_unsold: 'Nada foi vendido',
   dispatch_unsold_why: 'Nada foi vendido: {why}',
   store_left: 'Limite de produtos da cidade: restam {gold} hoje',
+  bless_why: 'Quando um herói morre em uma caçada, ele perde parte do XP. Uma Bênção reduz essa perda, e uma morte a consome, então abençoe de novo depois de morrer. Só caçadas no Ousado podem matar um herói: no Cauteloso e no Firme ele recua antes.',
 };

@@ -93,7 +93,6 @@ export const FARM = {
   tended_failed_plant: 'O canteiro {n} não foi plantado',
   tended_failed_water: 'O canteiro {n} não foi regado',
   tier_grows: 'Categoria {tier}: {crops}',
-  tier_next: 'A seguir: Categoria {tier} (+{crops}) · {price} · Requer Agricultura {level}',
   tier_crop_needs: '{crop} (Agricultura {level})',
   improve: 'Melhorar o solo por {price}',
   improve_top: 'Categoria máxima',
@@ -118,4 +117,5 @@ export const FARM = {
   not_replanted: 'Não replantado: {why}',
   improving: 'Melhorando o solo…',
   improved: 'Canteiros agora na categoria {tier}',
+  tier_next: 'A seguir: Categoria {tier} · Inclui {crops} · {price} · Requer Agricultura {level}',
 };

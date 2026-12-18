@@ -128,7 +128,6 @@ export const TOWN = {
   of_stacks: '{used} de {cap} pilhas',
   stacks: { one: '{list} pilha', other: '{list} pilhas' },
   times: '{task}, {n} vezes',
-  price_free: 'grátis',
   booked: 'Reservado: {label}',
   given: 'Doado: {gold}',
   tied: 'empate',
@@ -136,4 +135,5 @@ export const TOWN = {
   noun_rounds: 'rodadas',
   heroes_on_board: { one: '{n} herói neste quadro', other: '{n} heróis neste quadro' },
   accounts_on_board: { one: '{n} conta neste quadro', other: '{n} contas neste quadro' },
+  price_free: 'grátis',
 };

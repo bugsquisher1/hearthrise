@@ -101,7 +101,6 @@ export const HUD = {
   leaving_late: 'Ainda saindo…',
   leaving_lost: 'Ainda sem conexão…',
   leaving_slow: 'Esperando o servidor…',
-  leaving_in: 'Saindo em {s} s',
   leave_why: 'Sai depois da luta atual',
   last_hunt: 'Última caçada: {ground}',
   depth_now: 'Risco {stance} · Profundidade {depth} de {of}',
@@ -161,4 +160,6 @@ export const HUD = {
   an_store_paid: 'Total da loja',
   an_own: '(própria)',
   an_store: '(loja)',
+  leaving_in: 'Saindo em {s} s',
+  leave_again: 'Pressione de novo para sair',
 };

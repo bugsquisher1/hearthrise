@@ -96,7 +96,6 @@ export const AWAY = {
   next_runes: 'Dica: leve mais runas',
   next_gold: 'Dica: diminua a reserva de ouro ou leve suprimentos',
   next_gold_gone: 'Dica: venda espólios ou leve suprimentos',
-  next_outgrown: 'Dica: leve um grupo ao Esgoto',
   next_bar: 'Dica: ponha {item} na barra',
   when_ends: 'Quando a caçada terminar',
   opt_wait: 'Esperar na cidade',
@@ -192,4 +191,9 @@ export const AWAY = {
   regear_dress: 'Equipando e voltando para a caçada · Deixe esta página aberta',
   needs_recruits: { one: '{count} recruta à espera · Entra com {name} no Nível {level}', other: '{count} recrutas à espera · Entram com {name} no Nível {level}' },
   needs_recruits_go: 'Recrutar',
+  needs_open_storage: 'Abrir o Depósito',
+  next_outgrown: 'A seguir: recrute seu grupo e leve-o ao Esgoto',
+  carry_press_some: 'Continuar ({n} de {free})',
+  needs_empty_bag: 'Esvaziar bolsa',
+  needs_storage_full: '{name}: Depósito cheio',
 };

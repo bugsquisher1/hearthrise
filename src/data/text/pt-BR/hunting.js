@@ -1,5 +1,6 @@
 // src/data/text/pt-BR/hunting.js — src/data/text/hunting.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const HUNTING = {
+  character: 'Herói {slot}',
   ammo: 'Munição',
   food: 'Comida',
   drink: 'Bebida',
@@ -11,7 +12,6 @@ export const HUNTING = {
   empty_slot: 'Espaço vazio',
   hunt_again_off: 'Caçar de novo indisponível: {why}',
   min: '{math} min',
-  character: 'Personagem {slot}',
   kills: '{kills} abates',
   value: 'Valor',
   runes: 'Runas',
@@ -25,7 +25,6 @@ export const HUNTING = {
   no_left: 'acabou {item}',
   ammo_no_attacks: 'Munição: {dry} (nenhum ataque){itemName}{waiting}',
   none_loaded: 'nenhuma carregada',
-  bag_put_on_the_bar: '. Bolsa → {item} → Pôr na barra',
   empty_slot_ammo_pick_a_store_shot: '. Espaço vazio → Munição → escolha uma munição da loja',
   gp_4: '{name} ({x} gp {x2})',
   never_runs_out: ', nunca acaba',
@@ -75,4 +74,5 @@ export const HUNTING = {
   slot_helmets: 'elmos',
   slot_bodies: 'peitorais',
   slot_legs: 'perneiras',
+  bag_put_on_the_bar: '. Inventário → {item} → Pôr na barra',
 };

@@ -3,7 +3,7 @@ export const SHELL_WINDOWS = {
   'Hunt summary': 'Resumo da caçada',
   'Choose a side': 'Escolher um lado',
   'Storage': 'Depósito',
-  'All characters': 'Personagens',
+  'Heroes': 'Heróis',
   'Training': 'Treino',
   'Hunts': 'Caçadas',
   'The Roads': 'Os Caminhos',

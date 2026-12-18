@@ -57,7 +57,6 @@ export const TALLY = {
   suggest_worn: 'Sugestão: {weight}, o que você mais usa',
   suggest_role: 'Sugestão: {weight}, para {role}',
   change: 'Mudar',
-  task_count: '{n} {task}',
   weight_set: 'Agora paga em armadura de peso {weight}',
   order_how: 'Toque em um espaço para pôr em primeiro',
   slot_first_why: 'Já é o primeiro',
@@ -83,4 +82,5 @@ export const TALLY = {
   paid_row: '{task} · {gold} e {pick}',
   taking: 'Aceitando…',
   giving_up: 'Abandonando…',
+  task_count: '{n} {task}',
 };

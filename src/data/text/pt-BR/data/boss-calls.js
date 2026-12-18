@@ -2,7 +2,6 @@
 export const BOSS_CALLS = {
   'The Rat King': 'O Rei dos Ratos',
   'Chief Coppercap': 'Chefe Testa-de-Cobre',
-  'Checking…': 'Conferindo…',
   'Party leader only': 'Só o líder do grupo',
   'the Rat King': 'o Rei dos Ratos',
   'Call out {boss}': 'Chamar {boss}',

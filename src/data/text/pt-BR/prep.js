@@ -135,7 +135,6 @@ export const PREP = {
   go_stamina: 'Vigor: {left}',
   go_gold_under: 'Ouro: {gold}, abaixo da sua reserva de {keep} (sem compra de suprimentos)',
   go_no_gold: 'Ouro: nada (a caçada termina quando os suprimentos acabarem)',
-  ready_loading: 'Carregando este personagem…',
   ready_short_loading: 'ainda não carregou',
   ready_weapon: 'Arma: {item}',
   ready_short_weapon: 'sem arma',
@@ -150,4 +149,5 @@ export const PREP = {
   gold_spend_now: 'Ouro: {gold} gp, cerca de {hours} h a {spend} gp/h nesta caçada',
   gold_spend_last: 'Ouro: {gold} gp, cerca de {hours} h a {spend} gp/h na última caçada',
   ready_word: 'tudo pronto',
+  ready_loading: 'Carregando este herói…',
 };

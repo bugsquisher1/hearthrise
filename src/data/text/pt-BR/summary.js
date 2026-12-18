@@ -125,7 +125,6 @@ export const SUMMARY = {
   end_boss_felled: 'Chefe derrotado, novo título ganho',
   end_party_member_died: 'Um membro do grupo morreu',
   end_party_member_left: 'Um membro do grupo saiu',
-  end_outgrown: 'Área superada no Nível {level}',
   end_outgrown_plain: 'Área superada',
   again_outgrown: 'Área superada',
   end_heals_out: 'Sem suprimentos de cura',
@@ -154,4 +153,5 @@ export const SUMMARY = {
   again_off: 'Caçar de novo indisponível: {why}',
   again_unsaved: 'Ajustes da caçada não salvos',
   again_call: 'Lutar de novo: {ground} → Chamar',
+  end_outgrown: 'Seu herói superou esta área no Nível {level}, então a caçada terminou sozinha',
 };

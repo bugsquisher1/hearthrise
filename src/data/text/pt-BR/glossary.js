@@ -44,4 +44,6 @@ export const GLOSSARY = {
   tip_town_work: 'O que seus heróis fazem na cidade quando o Vigor acaba. Um serviço produz itens e treina a habilidade dele.',
   word_tally: 'Contagem',
   tip_tally: 'O quadro de tarefas de caça da Tamsin. Complete os abates, depois receba o ouro.',
+  word_trait: 'Traço',
+  tip_trait: 'Um bônus em uma peça Rara de equipamento. Cada área dá os seus, e o cartão do item diz o que ele faz.',
 };

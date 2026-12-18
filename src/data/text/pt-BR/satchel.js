@@ -2,6 +2,8 @@
 export const SATCHEL = {
   loading_loot_plans: 'Carregando planos de espólios…',
   loot_plan: 'Plano de espólios',
+  character: 'Herói {slot}',
+  this_character: 'Este herói',
   locking: 'Trancando…',
   unlocking: 'Destrancando…',
   search_items: 'Buscar',
@@ -12,7 +14,6 @@ export const SATCHEL = {
   boots: 'Botas',
   under_a_minute: 'menos de um minuto',
   defense: 'Defesa',
-  all_characters: 'Personagens',
   weapon: 'Arma',
   putting_it_on_the_bar: 'Pondo na barra…',
   ranged: 'À Distância',
@@ -21,7 +22,6 @@ export const SATCHEL = {
   body: 'Corpo',
   legs: 'Pernas',
   min: '{m} min',
-  character: 'Personagem {slot}',
   melee_accuracy: 'Precisão corpo a corpo',
   melee_damage: 'Dano corpo a corpo',
   stacks: '{n} pilhas',
@@ -64,7 +64,6 @@ export const SATCHEL = {
   search_failed_try_again: 'A busca falhou, tente de novo',
   also_found: 'Também encontrado',
   in_storage_shared: 'No Depósito, compartilhado',
-  this_character: 'Este personagem',
   nowhere_else: 'Em nenhum outro lugar',
   this_hunt: 'Caçada',
   nothing_picked_up_yet: 'Nada coletado ainda',
@@ -94,4 +93,5 @@ export const SATCHEL = {
   role_is: 'Função: {role}',
   worth_is: 'Valor: {gold}',
   slot_empty: 'vazio',
+  all_characters: 'Todos os heróis',
 };

@@ -302,11 +302,11 @@ async function pure(base) {
     if (yes !== 'in') fails.push('B-7 once admitted, Check again reads ' + JSON.stringify(yes));
   }
 
-  { // B-7d the beta's doors: the hour either side names itself, the rest of time is the plain notice, and the front page holds the same instant
+  { // B-7d the beta's doors: a day before to an hour past names itself, the rest of time is the plain notice, and the front page holds the same instant
     const { DOORS_OPEN_AT, doorsAt } = await import(pathToFileURL(join(base, 'src/data/beta-doors.js')).href);
     const at = Date.parse(DOORS_OPEN_AT), H = 3600e3;
-    const got = [at - H - 1, at - 1, at, at + H - 1, at + H].map(doorsAt).join();
-    if (got !== ',soon,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
+    const got = [at - 24 * H - 1, at - 24 * H, at - 1, at, at + H - 1, at + H].map(doorsAt).join();
+    if (got !== ',soon,soon,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
     if (!(await readFile(join(ROOT, 'index.html'), 'utf8')).includes('data-until="' + DOORS_OPEN_AT + '" hidden')) fails.push('B-7d the front page\'s day is not the doors\' instant, or its line is not hidden in the markup');
   }
   return fails;

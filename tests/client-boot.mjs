@@ -1719,7 +1719,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     { // B-7
       const NOTICE = '[data-closed-notice]', CHECK = '[data-closed="check"]', COPY = '[data-closed="copy"]';
       /* No rule here is about how fast a page boots: DOMContentLoaded, never the `load` event, and the machine's time (alpha-windows' BOOTED note). */
-      const landOnNotice = async (page) => {
+      /* The notice has its own words in the day before the doors open (src/data/beta-doors.js), so each pass says when that is: long past, or soon. */
+      const landOnNotice = async (page, doors = '2000-01-01T00:00:00Z') => {
+        await page.route('**/src/data/beta-doors.js*', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/DOORS_OPEN_AT = '[^']+'/, "DOORS_OPEN_AT = '" + doors + "'") }); });
         await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000);
         await page.fill('input[name=email]', 'qa@example.test');
@@ -1772,15 +1774,19 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (bad.length) fails.push('B-7 console errors: ' + bad.slice(0, 3).join(' | '));
       await ctx.close();
 
-      if (notice) for (const vp of [{ width: 1366, height: 768 }, { width: 922, height: 423 }, { width: 667, height: 375 }]) {
+      if (notice) for (const [vp, doors] of [[{ width: 1366, height: 768 }], [{ width: 922, height: 423 }], [{ width: 667, height: 375 }], [{ width: 667, height: 375 }, new Date(Date.now() + 16 * 3600e3).toISOString()]]) {
         const s = await fresh({ closed: true }, vp);
-        if (!(await landOnNotice(s.page))) fails.push('B-7 no notice at ' + vp.width + 'x' + vp.height);
+        if (!(await landOnNotice(s.page, doors))) fails.push('B-7 no notice at ' + vp.width + 'x' + vp.height);
         else {
           const off = await s.page.evaluate(([q]) => Array.from(document.querySelectorAll(q + ' button, ' + q + ' a, ' + q + ' .auth-id-value')).filter((n) => { const r = n.getBoundingClientRect();
             return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map((n) => n.textContent.trim().slice(0, 16)), [NOTICE]);
           if (off.length) fails.push('B-7 at ' + vp.width + 'x' + vp.height + ' these run off the screen: ' + off.join(', '));
           const small = await s.page.evaluate((q) => Array.from(document.querySelectorAll(q + ' *')).filter((n) => n.childNodes.length && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 12).length, NOTICE);
           if (small) fails.push('B-7 at ' + vp.width + 'x' + vp.height + ': text under 12 px');
+          if (doors) {
+            const said = await s.page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
+            if (!/doors open \w+day.* \d/i.test(said) || /invite/i.test(said)) fails.push('B-7 the day before the doors open, the notice does not name the day and time: ' + JSON.stringify(said));
+          }
           await s.page.click('[data-closed-notice] [data-app="sign-out"]');
           if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign out did not work on the notice at ' + vp.width + 'x' + vp.height);
         }
@@ -1879,6 +1885,7 @@ const MUTANTS = [
   ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
   ['Check again stays lit while it asks (B-7)', 'src/app/closed-notice.js', "    check.disabled = true;\n", ''],
   ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['the day before the doors asks for an invite (B-7)', 'src/app/closed-notice.js', "const doors = doorsAt(now());", "const doors = null;"],
   ['an admitted account stays on the notice (B-7)', 'src/app/closed-notice.js', "if (answer === 'in') { o.win.location.reload(); return; }", ''],
   ['the account id runs off a phone (B-7)', 'src/styles/app.css', "flex: 1 1 18em; min-height: 36px;", "flex: 0 0 40em; min-height: 36px;"],
   ['the away stamp is not written on hide (B-17)', 'src/app/boot.js', 'if (alerts && doc.hidden) alerts.leaving({ hidden: true });', ''],

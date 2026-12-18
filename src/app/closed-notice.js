@@ -55,7 +55,7 @@ export function renderClosedNotice(root, o) {
   const now = o.now || Date.now;
   const doors = doorsAt(now());
   const head = doors ? '<h1 class="auth-title">' + esc(doors === 'late' ? DOORS_TEXT.late
-    : DOORS_TEXT.soon + ' ' + new Date(DOORS_OPEN_AT).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '</h1>'
+    : DOORS_TEXT.soon + ' ' + new Date(DOORS_OPEN_AT).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })) + '</h1>'
     + '<p class="auth-lead">' + esc(DOORS_TEXT.ready) + '</p>'
     : '<h1 class="auth-title">Signed up</h1>'
     + '<p class="auth-lead">Invite only: account not on the list yet</p>'

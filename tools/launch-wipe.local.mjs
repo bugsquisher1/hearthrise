@@ -26,7 +26,7 @@ import { bootReplay, ROOT } from '../tests/schema-replay.mjs';
 import { liveSource, exportFrom, loadExport, restoreInto, kindRows } from './restore-drill.local.mjs';
 
 export const OPENS_AT = Date.parse('2026-12-19T18:00:00Z');   // Saturday 12:00 PM Central, the hour the Discord post counts down to
-export const WIPE_FROM = OPENS_AT - 45 * 60000;
+export const WIPE_FROM = Date.parse('2026-12-19T02:00:00Z');   // Friday 8:00 PM Central (Tyler, 2026-12-17: wipe Friday, open Saturday)
 export const STEPS = Object.freeze(['1304-beta-close.sql', '2027-02-14-market-off.sql', '2027-02-20-market-wipe.sql',
   '2027-02-25-character-wipe.sql', '2027-02-20-market-wipe-resume.sql', '2027-02-14-market-on.sql']);
 export const OPEN_FILE = '1135-open-signups.sql';
@@ -42,6 +42,7 @@ export function refusals(verb, f) {
   if (f.worktree) out.push('--go runs from the Coordinator\'s checkout, never a lane worktree');
   if (verb === 'wipe') {
     if (f.now < WIPE_FROM) out.push(`too early: the wipe runs from ${new Date(WIPE_FROM).toISOString()}`);
+    if (f.now >= OPENS_AT && f.wiped) out.push('the wipe is done and the opening has passed: running it again would only shut the door');
     if (f.rehearsed !== f.files) out.push('these files have not passed a rehearsal: run `rehearse` first');
     if (!(f.backupAgeH < 26)) out.push('no completed daily backup in the last 26 h');
     if (f.unknown.length) out.push('the wipe would refuse: ' + f.unknown.join(', '));
@@ -146,7 +147,7 @@ function selftest() {
   const W = { now: WIPE_FROM, worktree: false, files: 'h', rehearsed: 'h', backupAgeH: 8, unknown: [], wiped: false, marketOn: true };
   const O = { ...W, now: OPENS_AT, wiped: true };
   const cases = [['wipe', {}, 0], ['wipe', { worktree: true }, 1], ['wipe', { now: WIPE_FROM - 1 }, 1], ['wipe', { rehearsed: null }, 1],
-    ['wipe', { rehearsed: 'other' }, 1], ['wipe', { backupAgeH: 30 }, 1], ['wipe', { backupAgeH: NaN }, 1], ['wipe', { unknown: ['on no list x'] }, 1],
+    ['wipe', { rehearsed: 'other' }, 1], ['wipe', { backupAgeH: 30 }, 1], ['wipe', { backupAgeH: NaN }, 1], ['wipe', { unknown: ['on no list x'] }, 1], ['wipe', { now: OPENS_AT, wiped: true }, 1], ['wipe', { now: OPENS_AT - 1, wiped: true }, 0],
     ['open', {}, 0], ['open', { now: OPENS_AT - 1 }, 1], ['open', { wiped: false }, 1], ['open', { marketOn: false }, 1], ['open', { worktree: true }, 1]];
   const bad = cases.filter(([v, d, want]) => refusals(v, { ...(v === 'open' ? O : W), ...d }).length !== want);
   for (const b of bad) console.log('  RED ' + JSON.stringify(b));

@@ -153,7 +153,7 @@
   .auth-crest { width: 156px; height: 192px; }
   .auth-card { gap: 6px; padding: 0 16px 12px; }
   .auth-title { min-height: 40px; margin: 0 -16px 0; padding: 4px 16px; }
-  .auth-field input { min-height: 36px; }
+  .auth-field input { min-height: 40px; }
   .auth-submit { min-height: 40px; }
   .auth-links { padding-top: 2px; }
   /* A thumb's press, not a line of text (phone playtest 2026-10-31: 24 px). */
@@ -403,9 +403,9 @@
   .char-unopened-play { line-height: 1.15; }
   /* the place at the strip's right end, by the icon row (the tabs take the width between): the switch at the band's height, the name
      only where the strip keeps room for a tab beside it */
-  .char-place { height: 34px; margin-left: 0; padding: 0 6px; }
+  .char-place { height: 40px; margin-left: 0; padding: 0 6px; }
   .char-place .world-chrome { gap: 8px; }
-  .char-place .world-scene { min-height: 30px; min-width: 56px; padding: 0 8px; font-size: var(--t-micro); }
+  .char-place .world-scene { min-height: 40px; min-width: 56px; padding: 0 8px; font-size: var(--t-micro); }
   @container char-strip (max-width: 420px) { .char-place .world-title { display: none; } }
   @container char-strip (max-width: 150px) { .char-tabs { display: none; } }
   /* No room for a tab: the press to every hero names the one on screen, over its word (a player at 667 px could not see whose bar it was). */

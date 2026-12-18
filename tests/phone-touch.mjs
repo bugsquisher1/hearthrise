@@ -190,6 +190,10 @@
 //         floor; lane/drop-notice-phone's rule, kept over PH-49's column): open, the Totals head and at least three whole Totals rows inside the
 //         list's box, the panel's frame and the screen; the panel under the hunt bar's foot, its Details, Summary and Leave pressable on one line,
 //         the bar off the Party panel, and the session clock shown (844x390, 667x375, 750x342; alone and in a party)
+//   PH-52 THE PRE-LAUNCH AUDIT'S PHONE LIST (2026-12-18): the sign-in and name boxes, Town and Home, a clan's boxes, a creature's name and a
+//         leaderboard name 40 px tall (844x390); a hero's colors 32 px tall and at least 24 wide (844x390, 667x375), and Pick colors before a
+//         weapon says what to do first; every trade's next unlock whole; Set as next hunt on Enter's row; offline, the connection's line clear
+//         of the hunt bar, whose "nothing sent" goes once the connection is back
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -287,6 +291,7 @@ async function stub(page, s, fonts) {
     /* PH-42: the Jobs list's read, over the case's trade_jobs */
     if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
     if (name === 'hr_hunt_leave' && s.holdLeave) return undefined;
+    if (name === 'hr_hunt_leave' && s.cutLeave) return r.abort('internetdisconnected');   // PH-52
     if (name === 'hr_hunt_party_invite_own' && s.holdOwnInvite) return undefined;
     return json({ ok: true });
   });
@@ -2147,6 +2152,65 @@ async function cardComesBack(o, tag, fails) {
   else await coachOffFight(page, tag + ' after the alert', fails, true, HUNT.party.members.map((m) => m.unit));
 }
 
+/* ── PH-52 ── The pre-launch audit's phone list. */
+const shortOf = (page, q, min) => page.evaluate(([sel, m]) => { const l = Array.from(document.querySelectorAll(sel)).filter((e) => e.getClientRects().length); return l.length ? l.map((e) => Math.round(e.getBoundingClientRect().height)).filter((h) => h < m).join() : 'none on screen'; }, [q, min]);
+async function thumbDoor(page, tag, fails) {
+  const low = await shortOf(page, '.auth-field input', 40);
+  if (low) fails.push('PH-52 [' + tag + '] a sign-in box is under 40 px: ' + low);
+  await page.fill('input[name=email]', 'qa@example.test');
+  await page.fill('input[name=password]', 'not-a-real-password');
+  await page.click('.auth-submit');
+  await wait(page, () => document.querySelector('[data-app="create"]'));
+  await page.click('[data-app="create"]');
+  if (!(await wait(page, () => document.querySelector('.hero-confirm'), null, 5000))) { fails.push('PH-52 [' + tag + '] CONTROL: no hero creation'); return; }
+  await page.click('.hero-pick');
+  const says = await page.evaluate(() => { const l = document.querySelector('.hero-no-colors'); return l.getClientRects().length ? l.textContent : ''; });
+  if (!/weapon/.test(says)) fails.push('PH-52 [' + tag + '] Pick colors before a weapon says ' + JSON.stringify(says));
+  await page.click('.hero-pick');
+  await page.click('.hero-way');
+  await page.click('.hero-pick');
+  const name = await shortOf(page, '.hero-name', 40);
+  if (name) fails.push('PH-52 [' + tag + '] the name box is under 40 px: ' + name);
+  for (const vp of [{ width: 844, height: 390 }, SMALL_PHONES[0]]) {
+    await page.setViewportSize(vp);
+    await page.waitForTimeout(150);
+    const d = await page.evaluate(() => Array.from(document.querySelectorAll('.hero-region:not([hidden]) .hero-dye')).map((e) => e.getBoundingClientRect()).map((q) => [Math.round(q.width), Math.round(q.height), q.right <= innerWidth]));
+    if (d.length < 16 || d.some(([w, h, on]) => w < 24 || h < 32 || !on)) fails.push('PH-52 [' + tagOf(vp) + '] a color is no thumb\'s press: ' + JSON.stringify(d.slice(0, 2)));
+  }
+}
+async function thumbTown(page, tag, fails) {
+  const low = await shortOf(page, '.char-place .world-scene', 40);
+  if (low) fails.push('PH-52 [' + tag + '] Town or Home is under 40 px: ' + low);
+  await pressBar(page, 'skills-trade').catch(() => null);
+  await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]', { timeout: 4000 }).catch(() => null);
+  if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); return Array.from(document.querySelectorAll('.hw-trades .hw-skill-one')).filter((e) => e.clientWidth && e.textContent).length > 3; }, null, 6000))) fails.push('PH-52 [' + tag + '] CONTROL: no trades on the Skills tab');
+  await page.waitForTimeout(300);
+  const cut = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-trades .hw-skill-one')).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+  if (cut.length) fails.push('PH-52 [' + tag + '] a next unlock is cut: ' + JSON.stringify(cut));
+  if (!(await openKey(page, 'h', 'hunts'))) { fails.push('PH-52 [' + tag + '] CONTROL: Hunts did not open'); return; }
+  await page.click('.hw-hunt', { timeout: 4000 }).catch(() => null);
+  await wait(page, () => document.querySelector('.hw-hd-lineup .hw-hd-mon.is-drawn'), null, 5000);
+  const f = await page.evaluate(() => ['.hw-plan-here', '.hw-hunt-enter', '.hw-hd-foot .hw-tiers'].map((q) => window.__r('[data-hs-win="hunts"] ' + q)).map((q) => q && [Math.round(q.top + q.height / 2), Math.round(q.left), Math.round(q.right)]));
+  if (f.some((q) => !q) || Math.max(...f.map((q) => q[0])) - Math.min(...f.map((q) => q[0])) > 4) fails.push('PH-52 [' + tag + '] Set as next hunt, the Risk and Enter are not on one row: ' + JSON.stringify(f));
+  else if (f[1][1] < f[0][2] || f[1][1] < f[2][2]) fails.push('PH-52 [' + tag + '] Enter is not at the row\'s end: ' + JSON.stringify(f));
+  const mon = await shortOf(page, '[data-hs-win="hunts"] .hw-hd-mon-name', 40);
+  if (mon) fails.push('PH-52 [' + tag + '] a creature\'s name is under 40 px: ' + mon);
+  /* a clan's box and a leaderboard name need a server's rows: their classes are drawn in the open window */
+  const drawn = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunts"] .hs-win-body'), d = b.appendChild(document.createElement('div'));
+    d.innerHTML = '<input class="hcl-field"><label class="hcl-check"><input type="checkbox">x</label><button class="hr-who"><b>x</b></button>'; const h = Array.from(d.children).map((e) => Math.round(e.getBoundingClientRect().height)); d.remove(); return h; });
+  if (drawn.some((h) => h < 40)) fails.push('PH-52 [' + tag + '] a clan\'s box, its checkbox line or a leaderboard name is under 40 px: ' + drawn);
+}
+async function offlineBar(page, s, ctx, tag, fails) {
+  s.cutLeave = true;
+  await ctx.setOffline(true);
+  await wait(page, () => { const l = document.querySelector('.conn-line'); return l && !l.hidden; }, null, 4000);
+  await page.click('.ht-bar [data-hs-act="leave"]', { timeout: 2500 }).catch(() => null);
+  if (!(await wait(page, () => /nothing sent/.test(document.querySelector('.ht-bar .hh-intent-msg').textContent), null, 9000))) { fails.push('PH-52 [' + tag + '] CONTROL: an offline Leave gave no reason'); await ctx.setOffline(false); return; }
+  const b = await page.evaluate(() => ({ bar: window.__r('.ht-bar'), line: window.__r('.conn-line') }));
+  if (window_cross(b.bar, b.line)) fails.push('PH-52 [' + tag + '] the connection\'s line lies on the hunt bar: ' + JSON.stringify([b.bar.bottom, b.line.top]));
+  await ctx.setOffline(false);
+  if (!(await wait(page, () => !document.querySelector('.ht-bar .hh-intent-msg').textContent, null, 8000))) fails.push('PH-52 [' + tag + '] back online the hunt bar still says ' + JSON.stringify(await page.evaluate(() => document.querySelector('.ht-bar .hh-intent-msg').textContent)));
+}
 /* ── PH-41 ── No key where there are no keys: every key chip, hover chip, help line key and Controls row, read off what the page draws. */
 const KEYS_SHOWN = () => {
   const on = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
@@ -2977,6 +3041,27 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         await shot(page, 'hero-door-' + tagOf(SMALLEST));
       } finally { await ctx.close(); }
     }
+    if (run('thumbs')) { // PH-52
+      const vp = { width: 844, height: 390 }, tag = tagOf(vp);
+      const ctx = await browser.newContext({ viewport: vp });
+      try {
+        const page = await ctx.newPage(), s = scripted(ALPHA, (env) => { env.hero_slots = [0, 1]; });
+        s.unnamedSlot1 = true;
+        await stub(page, s, false);
+        await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: NAV_MS });
+        await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+        await thumbDoor(page, tag, fails);
+      } finally { await ctx.close(); }
+      const o = await open(vp, ALPHA, (env) => { townOnly(env); workCase(false)(env); env.company = { wear_upgrades: true, heroes: 1 };
+        const [first] = env.trade_jobs.recipes;   // four long next unlocks, each with more behind it (the live list's own names)
+        for (const [trade, name] of [['cooking', 'Press Carrot Juice'], ['smithing', 'Forge Iron Arrowheads'], ['woodcrafting', 'Fletch Iron Arrows'], ['runecutting', 'Cut Scored Earth Runes']])
+          for (const more of ['', ' again']) env.trade_jobs.recipes.push(Object.assign({}, first, { id: trade + '_b1' + more.trim(), name: name + more, trade, band: 1, r_level: 11, quote: { ok: false, error: 'rung_locked' } })); });
+      if (o.up) { await thumbTown(o.page, tag, fails); await shot(o.page, 'thumbs-ground-' + tag); } else fails.push('PH-52 [' + tag + '] the town did not mount');
+      await done(o, tag);
+      const h = await open(vp, HUNT);
+      if (h.up) await offlineBar(h.page, h.s, h.ctx, tag, fails); else fails.push('PH-52 [' + tag + '] the hunt did not mount');
+      await h.ctx.close();
+    }
     for (const vp of run('ground') ? SMALL_PHONES : []) { // PH-25
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
@@ -3155,7 +3240,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'], 'PH-50': ['offer'], 'PH-51': ['details'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'], 'PH-50': ['offer'], 'PH-51': ['details'], 'PH-52': ['thumbs'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -3402,6 +3487,13 @@ const MUTANTS = [
   ['PH-50 the price shares the words\' row', 'src/styles/shell.css', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 2 / 1 / 3 / -1;', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 3 / 1 / 4 / -1;'],
   /* PH-51, the lane's Details rule over the set's column: the bar over open Details keeps its clock and its three presses */
   ['PH-51 the hunt bar gives its clock up while Details shows', 'src/styles/hunt.css', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock) { display: none; }', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock), .app:has(.hs-widget.is-analyzer:not(.is-folded)) .ht-bar > .ht-clock { display: none; }'],
+  ['PH-52 the colors are 16 px again', 'src/styles/app.css', '.hero-dye { width: 100%; height: 32px; }', '.hero-dye { width: 16px; height: 16px; }'],
+  ['PH-52 Pick colors before a weapon is an empty page', 'src/app/hero-create.js', "  if (!set) return t('heroes.colors_pick_first');", "  if (!set) return '';"],
+  ['PH-52 the next unlock shares the XP\'s line', 'src/styles/windows.css', '  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }\n', ''],
+  ['PH-52 Set as next hunt takes a row of its own', 'src/styles/windows.css', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 96px;', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 0 100%;'],
+  ['PH-52 the connection\'s line lies on the hunt bar', 'src/styles/app.css', '  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }\n', ''],
+  ['PH-52 nothing sent stays on the hunt bar', 'src/shell/widgets/hunt-topbar.js', "attr(msg, 'data-lost', null); text(msg, '');", "attr(msg, 'data-lost', null);"],
+  ['PH-52 Town and Home are 30 px', 'src/styles/app.css', '  .char-place .world-scene { min-height: 40px;', '  .char-place .world-scene { min-height: 30px;'],
   ['PH-51 open Details rises over the hunt bar\'s foot', 'src/shell/widget-stack.js', '      const top = stackBelow(at, above, DOCK_EDGE);', '      const top = stackBelow(at, above, DOCK_EDGE) - 24;'],
 ];
 

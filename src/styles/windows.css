@@ -1043,7 +1043,7 @@
   .hw-hd-head > .hw-hunt-warn { order: -1; }
   .hw-hunt-detail .hw-hd-mon { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); align-content: center; column-gap: 4px; text-align: left; }
   .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; }
-  .hw-hunt-detail .hw-hd-mon-name { align-self: end; margin: 0; white-space: normal; text-align: left; }
+  .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; text-align: left; }
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }
   .hw-pick.is-on .hw-pick-name { flex: 1 1 80px; }
@@ -1063,7 +1063,7 @@
   .hw-find:has(> .hw-catpick) .hw-q::placeholder { opacity: 0; }
   .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :not(.hw-search) { display: none; }
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
-  .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
+  .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */

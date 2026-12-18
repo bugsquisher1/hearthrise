@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.21 — 2026-12-18 (Bellstone Cut)
+
+Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard whichever home you live in.
+
+**Bellstone Cut, Levels 24 to 35.** An old quarry between the Mosslight Glade and the Coppercap Warrens. A party of four levels a little faster here than in the Glade, and earns more gold. A hero on their own can hunt it too, but cannot farm it for far more than a party earns.
+
+**The Glade pays more gold.** Moving up from Wickstead no longer cuts what a party earns.
+
+**Hall Works.** The Hall sells the ten works you can see in your yard, and they stand in every home, from the cottage to the keep.
+
+**Bones burn sooner.** Bones, bone chips, big bones and grave dust can be burned from Level 24.
+
 ## v0.3.20 — 2026-12-18 (Six New Hunting Grounds)
 
 There is now somewhere new to hunt all the way to Level 168.

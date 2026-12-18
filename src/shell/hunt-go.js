@@ -265,7 +265,7 @@ function shotLine(s, cs, carried) {
   if (!plan.own.length && !plan.store.length) {
     const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && !shortOf(r.id, skills, null));
     return { id: 'ammo', text: 'Ammo: ' + (dry || 'none loaded') + ' (no attacks)'
-      + (spare ? '. Bag → ' + itemName(spare.id) + ' → Put on the bar' : '. Empty slot → Ammo → pick a store shot') + waiting, short: true, pays: false };
+      + (spare ? '. Inventory → ' + itemName(spare.id) + ' → Put on the bar' : '. Empty slot → Ammo → pick a store shot') + waiting, short: true, pays: false };
   }
   const parts = (dry ? [dry] : [])
     .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' (loaded)' : '')))
@@ -439,7 +439,7 @@ export function freeHeroes(cs, all) {
     .map((o) => ({ slot: o.slot, name: heroNameOf(o) }));
 }
 /* A hero's name as the strip shows it, or its slot's when the server has not said one. */
-const heroNameOf = (o) => nameOf(o) || 'Character ' + (o.slot + 1);
+const heroNameOf = (o) => nameOf(o) || 'Hero ' + (o.slot + 1);
 
 /**
  * Why "Bring your heroes" may be empty while heroes play: this account's other open characters seated in a party `cs` is not in,

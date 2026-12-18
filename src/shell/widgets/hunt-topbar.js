@@ -108,6 +108,9 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : 'hud.top_details_word'));
   patchTowerBar(el.querySelector('.ht-tower'), ctx.character, h);
   patchSteps(el, ctx.character, train || !h || h.ended ? null : h.huntId);
+  /* "No connection, nothing sent" is over once the server answers again (audit 2026-12-18: it stood on the bar for good) */
+  const msg = el.querySelector('.hh-intent-msg');
+  if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
   prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
@@ -238,6 +241,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   renderHuntTopbar.patch(el, ctx);
   const r = await ctx.character.leaveHunt();
   attr(btn, 'data-pending', null);
+  attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
   text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
   renderHuntTopbar.patch(el, ctx);
 };

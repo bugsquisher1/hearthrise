@@ -36,8 +36,8 @@ export const HUNTS_TEXT = Object.freeze({
 
   /* How crowded a ground is. {size} is a count or pack_range. */
   pack_range: '{min} to {max}',
-  packs: { one: '{count} pack of {size}, respawn {secs}s', other: '{count} packs of {size}, respawn {secs}s' },
-  packs_boss: { one: '{count} pack of {size} + boss, respawn {secs}s', other: '{count} packs of {size} + boss, respawn {secs}s' },
+  packs: { one: '{count} pack of {size}, respawn {secs} s', other: '{count} packs of {size}, respawn {secs} s' },
+  packs_boss: { one: '{count} pack of {size} + boss, respawn {secs} s', other: '{count} packs of {size} + boss, respawn {secs} s' },
 
   /* The band, and a ground above the hero. */
   band: 'Levels {lo}–{hi}',
@@ -170,7 +170,7 @@ export const HUNTS_TEXT = Object.freeze({
   party_lead: { one: 'Party leader, {count} hero', other: 'Party leader, {count} heroes' },
   party_invite: 'Invite a player',
   /* @sentence: how a second hero joins; the Characters screen is a step a label can't name */
-  party_others: 'Bring other heroes from Characters',
+  party_others: 'Bring other heroes: open Heroes',
   party_bring: 'Bring {name}',
   /* every hero of this account in town and in no party, in one press (hunt-detail.js, party-intents.js bringOwnHeroes) */
   party_bring_all: 'Bring all',
@@ -208,11 +208,11 @@ export const HUNTS_TEXT = Object.freeze({
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'New ground · Starts at Depth 1',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
-  est_hour: 'Est. {xp} Level XP/h · {gold} gold/h{each} (before supplies)',
-  est_steady: 'On Steady: Est. {xp} Level XP/h · {gold} gold/h{each} (before supplies)',
+  est_hour: 'Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
+  est_steady: 'On Steady: Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
   est_each: ' each',
   /* the recommendation with both its numbers, over the list */
-  advice: 'Recommended: {ground} · Est. {xp} Level XP/h · {gold} gold/h{each}',
+  advice: 'Recommended: {ground} · Est. {xp} Level XP/h · {gold} gp/h{each}',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

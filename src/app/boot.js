@@ -419,7 +419,7 @@ function startApp(win) {
       openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? 'Heroes at once: ' + r.limit + '. Close one first.'
-        : r.reason === 'error' ? G.askWords('open') : 'Character failed to load, try again soon';
+        : r.reason === 'error' ? G.askWords('open') : 'Hero failed to load, try again soon';
       return false;
     }
     if (a !== account) return false;

@@ -2,7 +2,7 @@
 
 **Last updated:** November 4, 2026
 
-**In effect:** from November 4, 2026, for the invite-only test of Hearthrise on the web. A new date goes here when the Steam release opens.
+**In effect:** from November 4, 2026, for the open beta of Hearthrise on the web. A new date goes here when the Steam release opens.
 
 These Terms of Service ("Terms") govern your access to and use of Hearthrise, a video game made and run by its developer ("the Developer", "we", "us"). By creating an account or playing Hearthrise, you agree to these Terms and to our Privacy Policy. If you do not agree, do not play.
 

@@ -16,6 +16,9 @@ import { sideName, spanWords } from '../../faction-words.js';
 import { hasVersion } from '../../../data/hunt-outfits.js';
 import { WEAPON_WORDS } from '../../../data/hunt-hud.js';
 
+/* a two-hand hammer is a club (hunt-roles.js ROLE_KEYS), and Club is the word hero creation gave it (audit 2026-12-18: "No Hammer version") */
+const heldWord = (w) => WEAPON_WORDS[w === 'hammer' ? 'club' : w] || w;
+
 /**
  * THE WEAPON VERSIONS (owner 2026-12-14, src/data/hunt-outfits.js OUTFIT_VERSIONS): why this hero cannot equip look `id` with the weapon it
  * holds ("No Staff version"), or '' when it can. `role` is the server's (`role` section: { id, weapon }); with none read, a look drawn for
@@ -24,7 +27,7 @@ import { WEAPON_WORDS } from '../../../data/hunt-hud.js';
 export function versionWhy(id, role) {
   if (role && hasVersion(id, role.id)) return '';
   if (hasVersion(id, null)) return '';
-  return role ? t('shop.wd_no_version', { weapon: WEAPON_WORDS[role.weapon] || role.weapon }) : t('shop.wd_no_role');
+  return role ? t('shop.wd_no_version', { weapon: heldWord(role.weapon) }) : t('shop.wd_no_role');
 }
 
 const owns = (o, id) => !!o && o.owned.has(id);

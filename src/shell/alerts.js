@@ -88,7 +88,7 @@ import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 
-const who = (cs) => nameOf(cs) || 'Character ' + (cs.slot + 1);
+const who = (cs) => nameOf(cs) || 'Hero ' + (cs.slot + 1);
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
 /* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that

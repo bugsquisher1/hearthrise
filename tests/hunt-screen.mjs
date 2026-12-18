@@ -1105,12 +1105,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const label = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); const l = document.querySelector('.ht-bar .ht-leaving');
           return b && l ? { t: l.textContent, line: l.getClientRects().length > 0, off: b.disabled, shown: b.getClientRects().length > 0,
             px: parseFloat(getComputedStyle(l).fontSize), gold: getComputedStyle(l).color === getComputedStyle(document.querySelector('.ht-ground')).color, next: l.nextElementSibling === b } : null; });
-        const counting = () => { const l = document.querySelector('.ht-bar .ht-leaving'); return !!l && l.getClientRects().length > 0 && /^Leaving in \d+s$/.test(l.textContent); };
+        const counting = () => { const l = document.querySelector('.ht-bar .ht-leaving'); return !!l && l.getClientRects().length > 0 && /^Leaving in \d+ s$/.test(l.textContent); };
         const n = (x) => Number(((x && x.t) || '').replace(/\D+/g, '')) || 0;
         /* What the line must read now: ceil(seconds to leave_at) on the server's clock (hunt-leave.js), which the
            page measures from its answers, so it may run up to one step (50 ms) behind ours. */
         const due = () => { const left = leaveAt - (clockOf.now + SKEW); return [Math.ceil(left / 1000), Math.ceil((left + 100) / 1000)]; };
-        const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+s$/.test(x.t);
+        const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+ s$/.test(x.t);
         const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); if (b) b.click(); });
         await pauseClock(page);
         await press();
@@ -1154,7 +1154,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const lag = s.closedAt && leaveAt !== null ? s.closedAt - leaveAt : null;
         if (!end.ok) fails.push('HS-15 the hunt never ended on screen after leave_at: ' + JSON.stringify(await label()));
         else if (lag === null || lag > 1500) fails.push('HS-15 the close was asked ' + lag + ' ms after leave_at (want within 1.5 s)');
-        const odd = [...seen].filter((x) => !/^Leaving in [1-9]\d*s$|^Leaving now…$/.test(x));
+        const odd = [...seen].filter((x) => !/^Leaving in [1-9]\d* s$|^Leaving now…$/.test(x));
         if (odd.length) fails.push('HS-15 the countdown showed ' + JSON.stringify(odd) + ' on its way to the close');
         if (lineUp) fails.push('HS-15 the leaving line stays up after the hunt ended');
         if (errors.length) fails.push('HS-15 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -1222,9 +1222,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         const ok = await wait(page, () => /^Training Melee/.test(document.querySelector('.ht-bar .ht-ground').textContent), null, 4000);
         const r = await read();
-        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^11:[34]\d:\d\d left$/.test(r.clock) || r.fee !== '170 gold/h'
+        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^11:[34]\d:\d\d left$/.test(r.clock) || r.fee !== '170 gp/h'
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
-          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", time left, 170 gold/h, Stop training): ' + JSON.stringify(r));
+          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", time left, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
         if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per hour 170 gp/.test(r.train)
           || !/Paid so far 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
@@ -1996,7 +1996,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await page.hover('.ca-run[data-run="food"] .ca-row[data-id="salted_lobster"]');
       const cmp = await page.evaluate(() => ({ vs: document.querySelector('.ca-vs').textContent, lines: Array.from(document.querySelectorAll('.ca-cmp li')).map((l) => l.textContent),
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
-      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gold a use', '2.5× the gold per HP'])
+      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gp a use', '2.5× the gold per HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
       /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
       const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;

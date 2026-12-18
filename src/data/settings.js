@@ -65,7 +65,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
   cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
   cat('sound', 'Sound', 'Sound effects and their volume.'),
-  cat('chat_social', 'Chat & Social', 'Chat filters, blocked players and friend requests.'),
+  cat('chat_social', 'Chat & Social', 'Blocked players.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Your data, and deleting your account'),
   cat('help', 'Help', 'How Hearthrise works, and how to report a problem'),
@@ -83,7 +83,7 @@ const TARGET_WORDS = Object.freeze({ regular: 'monsters', boss: 'bosses' });
 const FLOAT_ROWS = FLOAT_TYPES.flatMap((f) => FLOAT_TARGETS.map((target) => row({
   id: 'float.' + f.id + '.' + target,
   category: 'combat_text',
-  label: f.label + ' - ' + TARGET_WORDS[target],
+  label: f.label + ' over ' + TARGET_WORDS[target],
   help: 'Show ' + inSentence(f.label) + ' over ' + TARGET_WORDS[target] + ' during a hunt.',
   type: 'toggle',
   default: f.on[target],

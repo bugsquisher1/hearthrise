@@ -18,7 +18,9 @@
 <meta property="og:title" content="Hearthrise">
 <meta property="og:description" content="Hearthrise is an online idle RPG in open beta. Anyone can make an account and play in the browser.">
 <meta property="og:url" content="https://hearthrise.net/">
-<meta property="og:image" content="https://hearthrise.net/assets/brand/screen-hunt.jpg">
+<meta property="og:image" content="https://hearthrise.net/assets/brand/share-hunt.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Hearthrise</title>
@@ -26,14 +28,26 @@
 <link rel="stylesheet" href="src/styles/tokens.css">
 <link rel="stylesheet" href="src/styles/notice.css">
 </head>
-<body class="notice-page">
+<body class="notice-page front-page">
 <main class="notice front">
-  <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384">
-  <h1>Hearthrise</h1>
-  <p>An online idle RPG, in open beta. Anyone can make an account and play in the browser.</p>
-  <p class="notice-day" data-until="2026-12-19T18:00:00Z" hidden>Everyone starts fresh on <time></time>. Heroes made before then are wiped.</p>
-  <a class="notice-play" href="play.html">Play</a>
-  <img class="front-shot" src="assets/brand/screen-hunt.jpg" alt="A hero with a bow fighting rats in the Mill Cellar" width="800" height="600">
+  <section class="front-hero">
+    <div class="front-copy">
+      <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384">
+      <h1>Hearthrise</h1>
+      <p>An online idle RPG, in open beta. Anyone can make an account and play in the browser.</p>
+      <p class="notice-day" data-until="2026-12-19T18:00:00Z" hidden>Everyone starts fresh on <time></time>. Heroes made before then are wiped.</p>
+      <a class="notice-play" href="play.html">Play</a>
+      <p class="front-free">Free to play. Nothing to download. Phones play in landscape.</p>
+    </div>
+    <figure class="front-frame">
+      <img class="front-shot" src="assets/brand/screen-hunt.jpg" alt="A hero with a bow fighting rats in the Mill Cellar" width="800" height="600">
+    </figure>
+  </section>
+  <ul class="front-points">
+    <li><h2>Hunts that keep going</h2><p>Send your hero out and close the tab. The hunt runs on the server until supplies or stamina run out.</p></li>
+    <li><h2>One shared world</h2><p>Everyone hunts in the same live world. Form a party and take on the deeper grounds together.</p></li>
+    <li><h2>Come home with loot</h2><p>See what happened while you were away, then gear up in town for the next ground.</p></li>
+  </ul>
   <nav class="front-links" aria-label="More">
     <a href="https://discord.gg/eJrUSUJM3M" rel="noopener">Discord</a>
     <a href="legal/PRIVACY_POLICY.md">Privacy Policy</a>

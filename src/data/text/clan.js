@@ -33,7 +33,7 @@ export const CLAN_TEXT = Object.freeze({
   found_tag: 'Tag',
   found_tag_hint: '2 to 4 letters',
   found_open: 'Anyone can join',
-  found_go: 'Found for {gold} gold',
+  found_go: 'Found for {gold} gp',
   found_wait: 'Waiting for the price',
   found_done: '{name} founded (Leader: you)',
   /* ── IN A CLAN ── */

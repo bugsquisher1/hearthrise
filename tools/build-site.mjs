@@ -57,6 +57,8 @@
 //           beside the bundle: the first open of the Shop fetched 387 files (599 KB gzip) and ran a second copy of the game's modules.
 //   SITE-13 THE TAB ICON IS SMALL: a page's `rel=icon` file is at most ICON_MAX_BYTES. A browser asks for it on every cold load, beside the
 //           town's sheets, and draws it 16 to 32 px wide; it was the 512 px mark (280 KB) until 12-17.
+//   SITE-14 A POLICY PAGE IS SERVED WITHOUT ITS NOTES: the front page links legal/*.md as plain files, so their <!-- --> notes to the owner
+//           and the lawyer were on the player's screen (2026-12-18). The build takes every comment out as it copies them.
 //
 // THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
 // ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
@@ -315,8 +317,14 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
     if (n < floor) problems.push('SITE-8 ' + rule + ' found ' + n + ' references, under its floor of ' + floor + ': its reader is not reading.');
   }
   problems.push(...stampProblems(site, all));
+  for (const p of all) if (isLegalPage(p) && /<!--|-->/.test(site.read(p))) problems.push('SITE-14 ' + p + ' is served with an HTML comment in it: those are the notes to the owner and the lawyer (stripComments takes them out as the file is copied).');
   return { problems, needs, bytes };
 }
+
+/* SITE-14's files: the policy pages, linked as plain Markdown by the front page. */
+const isLegalPage = (rel) => /^legal\/.+\.md$/.test(rel);
+/** A policy page without its <!-- notes --> and the blank lines they leave. Pure. */
+export const stripComments = (text) => text.replace(/[ \t]*<!--[\s\S]*?-->/g, '').replace(/(\r?\n)(?:[ \t]*\r?\n){2,}/g, '$1$1');
 
 /** SITE-9: every module specifier and page tag of the site, as it will be served, at the one release stamp. */
 function stampProblems(site, all, floors = true) {
@@ -570,7 +578,8 @@ function prepare(out) {
 }
 
 /** A file as the site serves it: a module or page with the release stamp written on (SITE-9), anything else as it is. */
-const served = (rel, version) => (stampKind(rel) ? Buffer.from(stampFile(rel, readFileSync(join(ROOT, rel), 'utf8'), version)) : null);
+const served = (rel, version) => (stampKind(rel) ? Buffer.from(stampFile(rel, readFileSync(join(ROOT, rel), 'utf8'), version))
+  : isLegalPage(rel) ? Buffer.from(stripComments(readFileSync(join(ROOT, rel), 'utf8'))) : null);
 
 export const DELIVERIES = Object.freeze(['bundle', 'minify', 'plain']);
 const sizes = (out) => new Map(walk(out, null).filter((f) => f !== MARKER).map((f) => [f, statSync(join(out, f)).size]));
@@ -715,7 +724,7 @@ function leftOut(every) {
 async function selftest() {
   /* the site as the build writes it: every module and page stamped at the release (the source may carry stamps or not) */
   const plan = publishSet(), { version } = readBuild(ROOT), raw = reader(ROOT), facts = await artFacts();
-  const read = (p) => stampFile(p, raw(p), version);
+  const read = (p) => (isLegalPage(p) ? stripComments(raw(p)) : stampFile(p, raw(p), version));
   const clean = audit({ ...plan, read }, facts);
   /* a real file one reader asks for: one that no other reader also asks for when there is such a file, so the named rule stands alone */
   const pick = (rule, via) => {
@@ -759,6 +768,7 @@ async function selftest() {
     ['a quoted ?v= pin in the source (b511: a cache lock no release moves)', grown(host, "\nexport const PIN = BASE + '?v=88';\n"), facts, undefined, 'SITE-9', "'?v=88'"],
     ['build-info names two releases (cache is not version)', served('src/build-info.js', (t) => t.replace(/(cache:\s*')[^']*'/, "$10.0.1'")), facts, undefined, 'SITE-9', 'says cache'],
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
+    ['a policy page served with its notes', served('legal/PRIVACY_POLICY.md', () => raw('legal/PRIVACY_POLICY.md')), facts, undefined, 'SITE-14', 'legal/PRIVACY_POLICY.md'],
     ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/og-image.png')), facts, undefined, 'SITE-13', 'og-image.png'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],

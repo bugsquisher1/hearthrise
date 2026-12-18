@@ -16,7 +16,8 @@
 --                        starter slots the offer is null under four heroes only once the mark exists, so that door still works
 --   an empty account     sees one slot, its first: slot 0, untouched. A wiped account: the wipe clears account_kits with the heroes, the same
 --   naming an old hero   a hero that is there without a name is named by hr_create_hero: allowed (the row exists)
---   GM                   no GM verb makes a hero
+--   GM                   no GM verb makes a hero. His wall (hr_gm_wall_allow) has always refused him the press, so his heroes two to four were
+--                        only ever a direct call to hr_create_hero, which this ends: his account keeps one hero until he is let at the press
 -- NOT TOUCHED: heroes already made (production, 2026-12-18: 10 accounts, none unnamed, none with its first hero past slot 0).
 -- SURFACE: shrinks. EDGE, CLIENT: none (the client never calls hr_create_character; the refusal code has its words already).
 -- GUARD: tests/prelaunch-server.mjs PS-HERO. REVERSIBLE: grant back with its baseline row; restate 1038's hr_create_hero (md5 3723f9aa).

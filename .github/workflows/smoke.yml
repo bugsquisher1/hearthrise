@@ -7121,7 +7121,7 @@ jobs:
           node tests/players-online-db.mjs
           node tools/mutant-gate.mjs node tests/players-online-db.mjs --mutate
       # tests/prelaunch-server.mjs
-      - name: Before the open beta - chat without invisible characters, staff names, the boards signed in, rate counters pruned, no avatar uploads, hero slots (1340 to 1345)
+      - name: Before the open beta - chat without invisible characters, staff names, the boards signed in, rate counters pruned, no avatar uploads, hero slots, the Game Master's own name (1340 to 1346)
         if: ${{ !cancelled() }}
         run: |
           node tests/prelaunch-server.mjs

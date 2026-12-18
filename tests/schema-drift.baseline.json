@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-18",
- "digest": "49370eb1a976b6e570915b833b5981cc1718f75523f47b57881f2c753a1b87da",
+ "digest": "000619f73d872acefcdc02fa646470ad4d206e37c1ca4e9d9afa705d740c397a",
  "counts": {
   "relations": 429,
-  "functions": 1167,
+  "functions": 1168,
   "policies": 127,
   "indexes": 623,
   "triggers": 147,
@@ -875,6 +875,7 @@
    "hr_hero_colors_set(p_slot integer, p_colors jsonb, p_price bigint, p_idem uuid)",
    "hr_hero_colors_view(p_slot integer)",
    "hr_hero_ground_of(p_uid uuid, p_slot integer)",
+   "hr_hero_name_check(p_user uuid, p_name text)",
    "hr_hero_nudge(p_user uuid, p_slot integer)",
    "hr_hero_plan_set(p_slot integer, p_hunt text, p_idem uuid)",
    "hr_hero_rename(p_slot integer, p_name text, p_price bigint, p_idem uuid)",

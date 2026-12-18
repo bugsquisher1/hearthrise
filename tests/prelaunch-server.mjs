@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ci-step: db-replay-17 | Before the open beta - chat without invisible characters, staff names, the boards signed in, rate counters pruned, no avatar uploads, hero slots (1340 to 1345)
+// ci-step: db-replay-17 | Before the open beta - chat without invisible characters, staff names, the boards signed in, rate counters pruned, no avatar uploads, hero slots, the Game Master's own name (1340 to 1346)
 // ci-run: node tests/prelaunch-server.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/prelaunch-server.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
@@ -8,7 +8,7 @@
 //   node tests/prelaunch-server.mjs            the arms, on the replayed chain as the files leave it (a `raw` boot)
 //   node tests/prelaunch-server.mjs --mutate   each door opened again must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1340-chat-clean-invisible.sql supabase/migrations/1341-staff-names-owner.sql supabase/migrations/1342-leaderboard-signed-in.sql supabase/migrations/1343-rate-counters-prune.sql supabase/migrations/1345-hero-slots-recruits.sql
+// mutant-anchors: supabase/migrations/1340-chat-clean-invisible.sql supabase/migrations/1341-staff-names-owner.sql supabase/migrations/1342-leaderboard-signed-in.sql supabase/migrations/1343-rate-counters-prune.sql supabase/migrations/1345-hero-slots-recruits.sql supabase/migrations/1346-gm-own-name.sql
 //
 //   PS-CHAT     a line sent as a player is stored without direction, zero-width or stacked characters; an invisible line is `empty`;
 //               Portuguese, Polish and joined emoji are stored as typed; the client isolates each part of a line (src/styles/hunt.css)
@@ -20,6 +20,9 @@
 //   PS-AVATARS  against a stub of Storage: a signed-in account can no longer write a file, a visitor still reads, the owner still deletes
 //   PS-HERO     a player cannot make a hero with no name, nor one past slot 0 before the recruit press; the press makes three; a hero
 //               that is there without a name can still be named; after the press an empty slot can be filled by hand
+//   PS-GM       an account on hr_gm_accounts names its own hero "GM Tyler" at creation, by the free name and by the paid rename,
+//               and still not a blocked, a taken or a placeholder name; a player, and an account taken off the list, is refused at
+//               each; a clan and an account name stay refused to the Game Master; no client can call the check
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -46,12 +49,13 @@ function bodyOf(file, fn, from, to) {
 const one = async (db, sql, args) => { const r = await db.query(sql, args); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 /* one statement as a client role, in a savepoint: { v } or { error } */
 async function as(db, role, uid, sql, args) {
-  await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [uid || '']);
+  await db.query(`select set_config('request.jwt.claim.sub', $1, false), set_config('request.path', $2, false)`,
+    [uid || '', '/rpc/' + ((/public\.(hr_\w+|claim_\w+)\(/.exec(sql) || [])[1] || '')]);   // the Game Master's wall reads the path
   await db.query('savepoint ps_as');
   await db.query('set role ' + role);
   let out;
   try { out = { v: await one(db, sql, args) }; await db.query('reset role'); } catch (e) { out = { error: String(e.message) }; await db.query('rollback to savepoint ps_as'); await db.query('reset role'); }
-  await db.query(`select set_config('request.jwt.claim.sub', '', false)`);
+  await db.query(`select set_config('request.jwt.claim.sub', '', false), set_config('request.path', '', false)`);
   return out;
 }
 const hero = (db, slot, name) => as(db, 'authenticated', A, 'select public.hr_create_hero($1::int, $2, $3::jsonb, $4::uuid, $5)', [slot, name, COLORS, crypto.randomUUID(), 'club']);
@@ -238,6 +242,60 @@ const ARMS = {
     if (!full.v || full.v.error !== 'already_created') bad.push('a held slot answered ' + JSON.stringify(full));
     return bad;
   },
+
+  async 'PS-GM'(db) {
+    const bad = [];
+    const GM = '000000c0-0000-4000-a000-000013460001', B = '000000c0-0000-4000-a000-000013460002', EX = '000000c0-0000-4000-a000-000013460003';
+    const fresh = () => db.query('delete from public.hr_rate_counters');
+    for (const u of [GM, B, EX]) {
+      await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [u]);
+      await db.query('insert into public.profiles (id) values ($1) on conflict do nothing', [u]);
+      await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'prelaunch-server') on conflict (user_id) do nothing`, [u]);
+    }
+    await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'test'), ($2, 'test')`, [GM, EX]);
+    const made = async (u, name, slot = 0) => { await fresh(); return (await as(db, 'authenticated', u, `select public.hr_create_hero($1::int, $2, '${COLORS}'::jsonb, $3::uuid, 'club')`, [slot, name, crypto.randomUUID()])); };
+    const paid = async (u, name) => { await fresh(); const q = await one(db, 'select public.hr_hero_rename_quote($1, 0)', [u]);
+      return as(db, 'authenticated', u, 'select public.hr_hero_rename(0, $1, $2::bigint, $3::uuid)', [name, (q && q.price) || 1, crypto.randomUUID()]); };
+    const free = async (u, name, slot = 0) => { await fresh(); return as(db, 'authenticated', u, 'select public.hr_character_name_set($1::int, $2, $3::uuid)', [slot, name, crypto.randomUUID()]); };
+    const want = (what, r, ok, code) => { const v = r.v || {}; const got = r.error ? 'threw ' + r.error : v.ok === true ? 'ok' : v.reason || v.error;
+      if (got !== (ok ? 'ok' : code)) bad.push(`${what} answered ${got}, want ${ok ? 'ok' : code}`); };
+    /* at creation */
+    want('a player making "GM Tyler"', await made(B, 'GM Tyler'), false, 'reserved');
+    want('the Game Master making a blocked name', await made(GM, 'GM Fuck'), false, 'blocked');
+    want('the Game Master making a placeholder', await made(GM, 'Adventurer-1234'), false, 'reserved');
+    want('the Game Master making a name too long', await made(GM, 'GM Tyler of Hearthrise'), false, 'long');
+    want('the Game Master making "GM Tyler"', await made(GM, 'GM Tyler'), true);
+    /* an account taken off the list: off it before its first hero, as the table's own guard asks */
+    await db.query('delete from public.hr_gm_accounts where user_id = $1', [EX]);
+    want('a former Game Master making "GM Tylor"', await made(EX, 'GM Tylor'), false, 'reserved');
+    want('a former Game Master making a plain name', await made(EX, 'Probe Former'), true);
+    want('a player making a plain name', await made(B, 'Probe Plain'), true);
+    /* the paid rename */
+    for (const u of [GM, B, EX]) await db.query(`insert into public.account_wallet (user_id, gold) values ($1, 100000000) on conflict (user_id) do update set gold = excluded.gold`, [u]);
+    want('a player renaming to "Owner Bob"', await paid(B, 'Owner Bob'), false, 'reserved');
+    want('a former Game Master renaming to "Owner Bob"', await paid(EX, 'Owner Bob'), false, 'reserved');
+    want('the Game Master renaming to a blocked name', await paid(GM, 'GM Fuck'), false, 'blocked');
+    want('the Game Master renaming to a taken name', await paid(GM, 'Probe Plain'), false, 'name_taken');
+    want('the Game Master renaming to "Owner Tyler"', await paid(GM, 'Owner Tyler'), true);
+    /* the free name after a forced rename, the account's own name following it through the trigger */
+    for (const [u, name] of [[GM, 'GM Tyler Two'], [B, 'GM Tyler Six']]) {
+      await db.query(`update public.profiles set display_name = $2 where id = $1`, [u, u === GM ? 'Probe Keeper' : 'Probe Seller']);
+      await one(db, `select public.hr_mod_force_rename($1, 'prelaunch-server')`, [u]);
+      want((u === GM ? 'the Game Master' : 'a player') + ' taking the free name "' + name + '"', await free(u, name), u === GM, 'reserved');
+    }
+    const acct = await one(db, 'select display_name from public.profiles where id = $1', [GM]);
+    if (acct !== 'GM Tyler Two') bad.push('the Game Master\'s account name reads ' + acct + ' after the free name');
+    /* what stays shut */
+    await fresh();
+    const claim = await as(db, 'authenticated', GM, `select public.claim_display_name('GM Tyler Ten')`);
+    if (!claim.error && (!claim.v || claim.v.ok === true)) bad.push('the Game Master claimed a staff name as the account name: ' + JSON.stringify(claim));
+    if (await one(db, `select public.hr_clan_name_fault('GM Tyler', 'PIV')`) !== 'name_reserved') bad.push('a clan may be named GM Tyler');
+    for (const role of ['anon', 'authenticated', 'service_role']) {
+      const r = await as(db, role, B, `select public.hr_hero_name_check($1::uuid, 'GM Tyler')`, [GM]);
+      if (!/permission denied/.test(r.error || '')) bad.push(role + ' asks the name rule about an account: ' + JSON.stringify(r));
+    }
+    return bad;
+  },
 };
 
 const MUTANTS = [
@@ -258,8 +316,14 @@ const MUTANTS = [
   { arm: 'PS-PRUNE', name: 'the job is gone', sql: `delete from cron.job where jobname = 'hr-rate-counters-prune'` },
   { arm: 'PS-AVATARS', name: 'the upload policies stay', sql: 'PS-NO-1344' },
   { arm: 'PS-HERO', name: 'the door without a name is the player\'s again', sql: 'grant execute on function public.hr_create_character(int) to authenticated' },
-  { arm: 'PS-HERO', name: 'a Level 1 account fills its slots by hand', sql: () => bodyOf('1345-hero-slots-recruits.sql', 'hr_create_hero', 'if p_slot > 0 and not exists (select 1 from public.player_state ps', 'if false and not exists (select 1 from public.player_state ps') },
-  { arm: 'PS-HERO', name: 'a hero that is there cannot be named', sql: () => bodyOf('1345-hero-slots-recruits.sql', 'hr_create_hero', 'not exists (select 1 from public.player_state ps where ps.user_id = v_uid and ps.slot = p_slot)', 'true') },
+  { arm: 'PS-HERO', name: 'a Level 1 account fills its slots by hand', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_create_hero', 'if p_slot > 0 and not exists (select 1 from public.player_state ps', 'if false and not exists (select 1 from public.player_state ps') },
+  { arm: 'PS-HERO', name: 'a hero that is there cannot be named', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_create_hero', 'not exists (select 1 from public.player_state ps where ps.user_id = v_uid and ps.slot = p_slot)', 'true') },
+  { arm: 'PS-GM', name: 'the Game Master is refused like anyone', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_hero_name_check', "if v->>'reason' is distinct from 'reserved' or", 'if true or') },
+  { arm: 'PS-GM', name: 'every account may wear a staff name', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_hero_name_check', ' or p_user is null or not public.hr_gm_walled(p_user)', '') },
+  { arm: 'PS-GM', name: 'the blocked words are skipped for the Game Master', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_hero_name_check', 'if public.hr_name_blocked(v_name)', 'if false') },
+  { arm: 'PS-GM', name: 'the paid rename keeps the old rule', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_hero_rename', 'hr_hero_name_check(v_uid, p_name)', 'hr_validate_display_name(p_name)') },
+  { arm: 'PS-GM', name: 'the free name keeps the old rule', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_character_name_set', 'hr_hero_name_check(v_uid, p_name)', 'hr_validate_display_name(p_name)') },
+  { arm: 'PS-GM', name: 'the trigger refuses the Game Master\'s account name', sql: () => bodyOf('1346-gm-own-name.sql', 'hr_name_guard', "if tg_table_name <> 'display_names'", 'if true') },
 ];
 
 async function runArm(db, name, plant) {

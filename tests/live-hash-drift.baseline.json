@@ -9253,12 +9253,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "349ce81d6ccc330056412268795d1c49",
-    "norm_len": 59407,
+    "md5": "ae043bf746a989108a8b1a1e209585fe",
+    "norm_len": 59406,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: Bellstone Cut's measured pay rows and the Glade's coin. Live is the body before it; applied with the release. 1350-small-company-ground-pay.generated.sql then holds the pay measured again for companies of one to three and for the Coppercap Warrens' first Levels (S-127), same release."
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: Bellstone Cut's measured pay rows and the Glade's coin. Live is the body before it; applied with the release. 1350-small-company-ground-pay.generated.sql then holds the pay measured again for companies of one to three and for the first Levels of the Coppercap Warrens and the Tanyards (S-127), same release."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",

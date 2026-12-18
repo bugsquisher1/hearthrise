@@ -114,6 +114,8 @@ export const NEEDS_YOU = Object.freeze([
      (src/shell/needs-you/near-death.js); then its cause line, once the server stores the sustain counters (no provider yet) */
   Object.freeze({ kind: 'near_death', band: 'costs' }),
   Object.freeze({ kind: 'fell_back', band: 'costs' }),
+  /* far under the floor of the ground it hunts: safe, quiet and paid little (src/shell/needs-you/under-level.js) */
+  Object.freeze({ kind: 'under_level', band: 'costs' }),
   Object.freeze({ kind: 'tier_offer', band: 'gains' }),
   Object.freeze({ kind: 'ground_opened', band: 'gains' }),
   Object.freeze({ kind: 'talent_points', band: 'gains' }),

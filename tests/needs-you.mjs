@@ -6,7 +6,7 @@
 //   node tests/needs-you.mjs            the guard (pure Node: the real modules over the alpha envelope, no browser, no database)
 //   node tests/needs-you.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js
+// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js src/shell/needs-you/under-level.js
 // ci-step: client-guards | Needs you on the return card - three at most, ranked, one row a kind, providers by kind
 // ci-run: node tests/needs-you.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
@@ -26,6 +26,8 @@
 //              saved): saved and used up, none active, or nothing said, on the Needs you row, the popup's words and the hunt report alike
 //   NY-GOLD    a gold_out end is "{Name}: gold reserve reached (N gp)", N the server's reserve, never "out of gold" (QA pass 6)
 //   NY-TOP    a hero held at a Danger-scale ground's band top has outgrown it, "Go to" the next open scale ground; a step under is none
+//   NY-UNDER  a hero FAR_UNDER_LEVELS or more under the floor of the ground it hunts (Tyler 2026-12-18: a safe, quiet, poorly paid hunt):
+//              "{Name}: {n} Levels under {ground}", the furthest under first, "Go to" the advice when it is a lower ground; 9 under is none
 //   NY-RECRUITS the account's one hero with the server's recruit press ready: "3 recruits ready · Join {Name} at Level 5" with
 //              Recruit (opens All characters); a press not ready, or no offer, is no row (Tyler RD-Q6 a, 1053-recruits.sql)
 // Exit: 0 green · 1 red · 2 harness.
@@ -330,7 +332,31 @@ ARMS['NY-TOP'] = async (X) => {
   return out;
 };
 
+/* NY-UNDER (Tyler 2026-12-18, an under-leveled four at Hask's Ford, 40-52): far under the floor of the ground it hunts is a costs row, the furthest
+   under first, with "Go to" the advice when that is a lower ground; 9 Levels under is none, and a hero on its own ground is none. */
+ARMS['NY-UNDER'] = async (X) => {
+  const out = [];
+  const FORD = 'hasks_ford';
+  const pays = (lv, o) => ({ gold_estimate: { level: lv, grounds: Object.fromEntries(Object.entries(o).map(([h, pay]) => [h, { open: 0, pay, xp: 1000, gold: 1000 }])) } });
+  const at = (slot, name, lv, o) => hero(slot, name, 'stamina', { ...(o ? pays(lv, o) : {}), level: Object.assign({}, FIXTURE.level, { level: lv }),
+    danger: { risk: 'steady', held: { [FORD]: 560 }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: 560, cool: 0 } } });
+  const rowOf = (peers) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'under_level') || null;
+  const row = rowOf([at(0, 'Tess', 30, { wickstead: 900, [FORD]: 400 })]);
+  if (!row || row.text !== 'Tess: 10 Levels under Hask\'s Ford' || row.go !== 'ground' || row.slot !== 0) out.push('a Level 30 hero at Hask\'s Ford reads ' + JSON.stringify(row));
+  else if (!row.hunt || row.hunt === FORD || !/^Go to /.test(row.label)) out.push('the row sends a Level 30 hero to ' + JSON.stringify(row));
+  if (rowOf([at(0, 'Tess', 31)])) out.push('a hero 9 Levels under was told it is far under');
+  if (rowOf([at(0, 'Tess', 45)])) out.push('a hero on its own ground was told it is under it');
+  const two = rowOf([at(0, 'Tess', 29), at(1, 'Wren', 20)]);
+  if (!two || two.slot !== 1 || two.text !== 'Wren: 20 Levels under Hask\'s Ford') out.push('the furthest under is not named first: ' + JSON.stringify(two));
+  const none = rowOf([at(0, 'Tess', 30)]);
+  if (!none || none.label !== '' || none.hunt !== null) out.push('with no advice said the row still offers a ground: ' + JSON.stringify(none));
+  return out;
+};
+
 const MUTANTS = [
+  ['under the floor by any gap is a row', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'if (gap >= FAR_UNDER_LEVELS)', 'if (gap > 0)'],
+  ['the nearest under is named first', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'b.gap - a.gap', 'a.gap - b.gap'],
+  ['the under row offers no ground', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'a.row.band[0] < r.band[0] ? a.row : null', 'false ? a.row : null'],
   ['the top is never outgrown', 'NY-TOP', 'src/session/danger-sections.js', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep', 'd.held[hunt] > DANGER_GROUNDS[hunt].topStep'],
   ['outgrown a step under the top', 'NY-TOP', 'src/session/danger-sections.js', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep - 1'],
   ['a staged ground is the next one', 'NY-TOP', 'src/session/danger-sections.js', 'if (!h || h.staged === true || ', 'if (!h || '],

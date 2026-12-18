@@ -27,6 +27,8 @@ export const KEEPALIVE_BUDGET = 56000;
 /* A HERO'S SIDE (CharacterSession: `_pending`, its residue to put; `_sent`, put and not yet seen back, residue.js unconfirmedResidue). */
 /** Has this hero residue waiting for a put? */
 export const hasResidue = (cs) => !cs._closed && Object.keys(cs._pending).length > 0;
+/** Every hero open on `cs`'s account, itself among them; [cs] for one with no writer. */
+export const writersHeroes = (cs) => (cs && cs._residue ? cs._residue.heroes() : [cs]);
 /* the hero's pending patch, taken as a put leaves: from then it is put and not yet seen back */
 function takeResidue(cs) {
   if (!hasResidue(cs)) return null;
@@ -77,6 +79,9 @@ export class ResiduePut {
 
   /** The hero's residue rides this writer. @returns {() => void} leave */
   join(cs) { this._heroes.add(cs); return () => { this._heroes.delete(cs); }; }
+
+  /** Every hero open on this account. */
+  heroes() { return Array.from(this._heroes); }
 
   /** A residue changed: one put after the account's burst settles. */
   soon() {

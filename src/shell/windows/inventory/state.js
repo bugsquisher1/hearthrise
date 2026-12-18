@@ -30,6 +30,7 @@ import { CONSUMABLES } from '../../../data/consumables.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
+import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
 import { storeWords } from '../../intent-words.js';
 
@@ -51,9 +52,9 @@ export function scratchOf(cs) {
   return s;
 }
 
-/** The remembered category, sort and Advanced view (residue `bagView`), falling back to All / Type / off. */
+/** The remembered category, sort and Advanced view (residue `bagView`, one for every hero), falling back to All / Type / off. */
 export function prefsOf(cs) {
-  const v = cs && cs.record && cs.record.residue ? cs.record.residue.bagView : null;
+  const v = sharedView(cs, 'bagView');
   return { cat: v && CAT_IDS.has(v.cat) ? v.cat : 'all', sort: v && SORT_IDS.has(v.sort) ? v.sort : 'type', advanced: !!(v && v.advanced === true) };
 }
 
@@ -62,7 +63,7 @@ export function setPref(cs, key, value) {
   const p = prefsOf(cs);
   p[key] = value;
   if (!p.advanced) delete p.advanced;
-  cs.setResidue('bagView', p);
+  setSharedView(cs, 'bagView', p);
 }
 
 /** The "new" marks (residue `bagSeen`); null when this character has never had any. */

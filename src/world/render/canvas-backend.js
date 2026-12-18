@@ -243,9 +243,19 @@ export function createCanvasBackend(o) {
     if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
     return p;
   }
-  function pixels(g, rects, view) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
+  /* `soft` (the glow layer): a thinner tone is the solid tone at n/16 opacity, never its dither. A torch's halo drawn as a 2-of-16 dither read as a
+     grid of dots round every candle (Tyler 2026-12-18, "this looks like crap"); its stacked rings now light the floor as a soft pool. */
+  function pixels(g, rects, view, soft) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
     for (const r of rects || []) {
       const col = tone(r.tone);
+      if (soft && r.n < 16) {
+        const was = g.globalAlpha;
+        g.globalAlpha = was * (r.n / 16);
+        g.fillStyle = col;
+        g.fillRect(r.x - view.ox, r.y - view.oy, r.w, r.h);
+        g.globalAlpha = was;
+        continue;
+      }
       g.fillStyle = r.n >= 16 ? col : ditherOf(g, col, r.n, view) || col;
       g.fillRect(r.x - view.ox, r.y - view.oy, r.w, r.h);
     }
@@ -795,7 +805,7 @@ export function createCanvasBackend(o) {
     g.globalAlpha = 1;
     if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
-    if (list.atmos) pixels(g, list.atmos.glow, view);
+    if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
     pixels(g, (list.chips || []).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: 16 })), view);
     ctx.imageSmoothingEnabled = false;

@@ -1,6 +1,8 @@
 // src/shell/coach-rest.js — HOW LONG A COACH CARD STAYS OPEN (split out of launcher-coach.js by job: when a card folds, not what it says).
 // launcher-coach.js re-exports both, so its readers and tests keep one door. Display scratch per character: gates, spends and stores nothing.
 import { huntOf } from '../session/hunt-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { HUNT_INDEX } from '../data/hunts.js';
 
 /** How long a card stays up before a later one replaces it: about 4 words a second, 4 to 9 s. */
 export function readMs(card) {
@@ -13,10 +15,21 @@ export function readMs(card) {
    COACH_HUNT_OPEN_MS. The player's own press on the tab opens it for good (residue seen = this card, not min). Its ring stays. */
 export const COACH_HUNT_OPEN_MS = 20000;
 const OPEN_SINCE = new WeakMap();
+
+/* THE FIRST HOUR TALKS (Tyler 2026-12-18, a fresh account played on live: "nothing is being explained to me yet and I've been in the Mill
+   Cellar for like 5 minutes"): every card folded to a bare title after 20 s and a Got it kept the next one quiet to the next Level, so the
+   whole Cellar read as empty. Under the Thicket's floor (the Cellar, Levels 1-4) a card stays open and a Got it quiets nothing. */
+const FIRST_HOUR_BELOW = HUNT_INDEX.meadowbrook_thicket.band[0];
+/** Is `cs` a hero in its first hour (under the Thicket's floor)? Display only. */
+export function firstHourOf(cs) {
+  const lv = cs ? levelOf(cs) : null;
+  return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
+}
 export function restsNow(ctx, card) {
   /* A card whose title says nothing alone keeps its words (newcomer panel 2026-11-01: "Cash in", "Your first Level"). */
   if (card.holdOpen) return false;
   const cs = ctx.character;
+  if (firstHourOf(cs)) return false;
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (now === null) return false;
   const r = cs.record && cs.record.residue ? cs.record.residue.coach : null;

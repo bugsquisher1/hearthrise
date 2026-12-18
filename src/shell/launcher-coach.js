@@ -34,7 +34,7 @@ import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
-import { restsNow, readMs } from './coach-rest.js';
+import { restsNow, readMs, firstHourOf } from './coach-rest.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -191,7 +191,7 @@ export function markCoachHid(cs, card) {
    10 in 2 h 45 min, one visit): the quiet is this visit's at the server's Level, so a hunting day that climbs shows the card at the next Level */
 const quietKey = (cs) => { const lv = levelOf(cs); return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64); };
 /* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
-const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
+const quietOn = (cs, card) => { if ((card && card.paced) || firstHourOf(cs)) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
 /** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit at this Level. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;

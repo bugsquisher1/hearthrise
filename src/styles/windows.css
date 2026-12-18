@@ -1121,6 +1121,11 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden], .hw-recruits-do[hidden] { display: none; }
+/* what the recruits are for, said before the rows (Tyler 2026-12-18) */
+.hw-recruits-guide { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding: 8px 10px 8px 26px; border-left: 2px solid var(--gold); background: var(--bg-1); font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.hw-recruits-guide li::marker { color: var(--gold); }
+/* what a Blessing is, above its rows (Tyler 2026-12-18) */
+.hw-bless-why { margin: 0 0 8px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
 .hw-recruit { display: flex; align-items: center; gap: 8px; }
 .hw-recruit-job { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink); }

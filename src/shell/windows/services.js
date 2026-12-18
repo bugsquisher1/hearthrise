@@ -58,6 +58,7 @@ export function servicesPaneHtml() {
     /* THE "BUY DAILY" RULE for hunting blocks (1071-work-blocks.sql; ./time-rule-pane.js): off by default, the server buys */
     + timeRuleHtml('hunt')
     + '<h3 class="hs-sub">Blessings</h3>'
+    + '<p class="hw-bless-why">' + esc(t('shop.bless_why')) + '</p>'
     + '<p class="hs-note hw-bless-note"></p>'
     + '<ul class="hw-ledger hw-bless"></ul>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="bless-all"></button></div>'

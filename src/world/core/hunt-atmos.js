@@ -115,8 +115,9 @@ export function atmosDraws(map, t, view, T, o = {}) {
   for (const l of a.halos) {
     if (!near(l.x - T, l.y - T, 2 * T, 2 * T)) continue;
     const big = (hash3(beat, l.p, 9) & 3) !== 0, cx = Math.round(l.x), cy = Math.round(l.y - T / 4);
-    /* one sparse breath round the flame, a little above the light's middle (the flame sits on the torch's top) */
-    for (const [share, n] of [[big ? 0.3 : 0.24, 2]]) {
+    /* a soft breath round the flame, a little above the light's middle (the flame sits on the torch's top): three stacked rings, each a
+       faint solid wash on the glow layer (canvas-backend.js pixels `soft`), brightest at the flame */
+    for (const [share, n] of [[big ? 0.36 : 0.3, 2], [big ? 0.25 : 0.21, 2], [big ? 0.14 : 0.12, 3]]) {
       const rx = Math.round(T * share), ry = Math.round(rx * 0.85);
       for (let dy = -ry; dy <= ry; dy++) {
         const w = halfAt(rx, ry, dy);

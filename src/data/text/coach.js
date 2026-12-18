@@ -30,12 +30,12 @@ export const COACH_TEXT = Object.freeze({
   tamsins_rats: 'Tamsin\'s tally (Q) → Take {label}',
   tamsins_rats_in: 'Press Take on {label}',
   rats_count_title: 'Tamsin\'s count',
-  rats_count: 'Kill {count} {label} (Tamsin\'s task)',
+  rats_count: 'Tamsin pays you for {count} {label}. Your hero counts them as it hunts. When they are done, collect from her in town.',
   /* THE BURNING TOWER, once at its Level while the server offers it (hunt-tutorial.js burning_tower) */
   tower_title: 'The Burning Tower',
   tower: 'Town → Burning Tower → Enter',
   tamsin_owes_title: 'Rats done',
-  tamsin_owes: 'Leave the hunt · Collect from Tamsin',
+  tamsin_owes: 'That is all {count} {label}. Press Leave hunt, then collect your pay from Tamsin in town.',
   /* a finished trade job holds its hero until it is collected (the hunt doors say so too) */
   job_due_title: 'Job done',
   job_due: 'Work → Collect',
@@ -49,8 +49,8 @@ export const COACH_TEXT = Object.freeze({
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
-  keep_hunting: 'Ends at Level {end} · Then out to {next}',
-  brook: 'Hunt here to Level {level} for {next}',
+  keep_hunting: 'This hunt ends by itself at Level {end}. Then you are ready for {next}.',
+  brook: 'Your hero hunts here until Level {level}. Then the hunt ends by itself, and you recruit your party (or go on alone to {next}).',
   /* Tamsin's wolves */
   tamsins_task: 'Tamsin\'s tally (Q) → Take {count} {label}',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
@@ -71,7 +71,7 @@ export const COACH_TEXT = Object.freeze({
   talent_point_in: 'Press Talents, then Spend as suggested',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'Depth climbs by itself · Deeper pays more',
+  depth: 'The longer you hunt, the deeper your hero goes. Deeper means tougher monsters and better pay.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Fell back',
   fell_back: 'Backed off a depth to stay alive · Risk sets when',
@@ -98,8 +98,9 @@ export const COACH_TEXT = Object.freeze({
   food_order_later: 'Press {slot}, then Later until after {own}',
   food_order_both: 'Press {slot}, lower it to {pct}%, then Later',
   first_spell: 'Press {slot} → {tab} → {spell} → {rune}',
-  leave_cellar: 'Leave the hunt · Back to town',
-  more_heroes: { one: 'All characters → Recruit 1 hero', other: 'All characters → Recruit {count} heroes' },
+  leave_cellar: 'Press Leave hunt to go back to town. Sell your loot, collect any pay and gear up.',
+  more_heroes: { one: 'Open All characters → Recruit 1 hero. A party hunts together, and every hero can work a trade in town.',
+    other: 'Open All characters → Recruit {count} heroes. A party hunts together, and every hero can work a trade in town.' },
   leave_party: 'Tell your party, then leave the hunt',
   bless: 'Shop → Services → Bless',
   first_eat: 'Make more {item} in town · Work → Jobs',

@@ -47,6 +47,8 @@
 //         the server refuses it; a Rare's row keeps all three
 //   PC-11 A WORN TOWER WEAPON SAYS ITS STEP (doll.js patchDoll; lane/tower-trait-reads): its slot reads "Weapon: <name>, Rare", the step its
 //         row's fixed Trait gives it (item-standing.js), as a worn Rare piece's does; a plain body's says none
+//   PC-11b A SLOT WITH A GEAR CHOICE WAITING IS MARKED (doll.js patchDoll over the real upgradePlan): its class, its words, one mark in windows.css; a
+//         slot with none is bare, and the mark goes with the choice
 //   PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (src/core/upgrade-pick.js; lane/tower-weapon-keep): PC-5's two paths agree
 //         that a worn one stays for a plain weapon of fewer steps and goes for one of more (CONTROL), one in the bag goes on over its
 //         plain twin and over a Rare of fewer steps, never over better numbers nor over a Rare of exactly its steps (a tie keeps the
@@ -63,6 +65,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333';
@@ -381,6 +384,18 @@ async function pure(base) {
     const [tw, body] = slots.map((b) => b.at['aria-label']);
     if (tw !== 'Weapon: ' + BT.itemName('bierguard_sword') + ', Rare') out.push('PC-11 a worn Tower weapon\'s slot reads ' + JSON.stringify(tw));
     if (body !== 'Body: ' + BT.itemName('steel_platebody')) out.push('PC-11 (CONTROL) a worn plain body\'s slot reads ' + JSON.stringify(body));
+    /* PC-11b (2026-12-18: the line said "pick one on the doll" and no slot said which) */
+    const UP = await u('src/shell/upgrade-plan.js'), XP = await u('src/core/xp.js'), sk = (level) => ({ level, xp: XP.skillXpForLevel('melee', level) });
+    const worn = { weapon: 'bramble_blade', body: 'steel_platebody' };
+    const tie = UP.upgradePlan({ bag: [{ id: 'steel_sword', qty: 2 }], equipment: worn, skills: { defense: sk(50), melee: sk(30), ranged: sk(1), magic: sk(1) }, level: 30 });
+    if (tie.choices.map((c) => c.slot).join() !== 'weapon') out.push('PC-11b (CONTROL) the fixture leaves no weapon choice: ' + JSON.stringify(tie.choices));
+    const marked = Object.keys(worn).map((s) => fake({ 'data-slot': s }));
+    const paint = (upgrade) => { DL.patchDoll({ querySelectorAll: () => marked }, { cs: csOf({ pieces: { pieces: [] }, equipment: worn }), eq: worn, sc: {}, upgrade }, { glyphs: {} });
+      return marked.map((b) => [b.classList.contains('is-choice'), /Gear choice waiting/.test(b.at['aria-label']), /Gear choice waiting/.test(b.at.title)].join()).join('|'); };
+    const on = paint(tie), off = paint({ choices: [] });
+    if (on !== 'true,true,true|false,false,false') out.push('PC-11b a waiting weapon choice marks the doll ' + on);
+    if (off !== 'false,false,false|false,false,false') out.push('PC-11b the mark stays after the choice: ' + off);
+    if (!/\.hw-slot\.is-choice::after \{[^}]*background: var\(--/.test(readFileSync(join(base, 'src/styles/windows.css'), 'utf8'))) out.push('PC-11b the marked slot draws no mark');
   }
 
   /* PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait, was
@@ -439,6 +454,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a slot with a gear choice waiting is not marked (PC-11b)', 'src/shell/windows/inventory/doll.js', "    cls(b, 'is-choice', choose.has(s));\n", ''],
   ['a piece reads worn with its base gone', 'src/session/piece-sections.js', ' && eq[k] === p.base) || null;', ') || null;'],
   ['the free pieces keep the worn', 'src/session/piece-sections.js', "return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow) : [];", "return sec ? sec.pieces.filter((p) => !p.escrow) : [];"],
   ['a return card lists another hero\'s finds', 'src/session/piece-sections.js', 'p.session === sid && p.foundBy === cs.slot', 'p.session === sid'],

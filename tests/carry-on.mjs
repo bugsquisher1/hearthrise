@@ -972,7 +972,12 @@ async function dressArm(db, M) {
         await tickUntilHome(db, M, A);
         await ageEnded(db, A);
         if (mode === 'off') { r = await as(db, A, `select public.hr_company_line_set('wear_upgrades', 'off', $1::uuid)`, [idem()]); if (!r || r.ok !== true) throw new Error('HARNESS: the line answered ' + JSON.stringify(r)); }
-        const drop = () => db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1) on conflict (user_id, slot, item_id) do update set qty = 1', [A, 'bronze_platebody']);
+        const drop = () => db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1) on conflict (user_id, slot, item_id) do update set qty = 1', [A, 'bronze_platebody'])
+          /* every cut of one boot ties: the empty slot wears the plain one; the locked legs never go on */
+          .then(() => db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, x, 1 from unnest(array['bronze_boots', 'bronze_boots_fitted', 'bronze_boots_reinforced', 'bronze_platelegs']) x
+            on conflict (user_id, slot, item_id) do update set qty = 1`, [A]))
+          .then(() => as(db, A, `select public.hr_item_lock(0, 'bronze_platelegs', true, $1::uuid)`, [idem()]))
+          .then((l) => { if (!l || l.ok !== true) throw new Error('HARNESS: the lock answered ' + JSON.stringify(l)); });
         if (mode !== 'closed') await drop();
         const { server, list, ctx } = await clientOf(db, A, [0, 1]);
         /* CLOSED: the Platebody lands after the page's last read; the browser holds a bag without it */
@@ -1000,6 +1005,7 @@ async function dressArm(db, M) {
       }
       if (v.pressSent.length !== 1 || 'p_wear' in v.pressSent[0][1]) bad.push('CO-DRESS ' + mode + ': the press sent ' + JSON.stringify(v.pressSent.map((c) => c[1])));
       if (v.worn.body !== 'bronze_platebody' || v.worn.helmet !== 'bronze_helm' || v.open !== 2) bad.push('CO-DRESS ' + mode + ': the tank went out in ' + JSON.stringify(v.worn) + ' (' + v.open + ' hunts open)');
+      if (v.worn.boots !== 'bronze_boots' || v.worn.pants) bad.push('CO-DRESS ' + mode + ': over every cut of the Bronze Boots and locked Platelegs the tank went out in ' + JSON.stringify(v.worn));
       if (v.spare !== 0 || v.passed !== 2) bad.push('CO-DRESS ' + mode + ': the spare helm was not passed through Storage: partner keeps ' + v.spare + ', ' + v.passed + ' bank rows');
       if (!v.said.some((l) => /Equipped .*Bronze Platebody/.test(l.text))) bad.push('CO-DRESS ' + mode + ': the card does not say what went on: ' + JSON.stringify(v.said.map((l) => l.text)));
       if (mode === 'viewed' && v.needs.shown.some((r) => r.kind === 'gear_choice')) bad.push('CO-DRESS with the line on, Needs you still asks: ' + JSON.stringify(v.needs.shown));

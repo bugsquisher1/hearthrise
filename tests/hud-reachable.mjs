@@ -402,10 +402,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const r = await page.evaluate(() => {
           const win = document.querySelector('[data-hs-win="chat"]'), q = win.getBoundingClientRect(), send = win.querySelector('.hc-send').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
           const list = win.querySelector('.hc-pane.is-talk.is-on').getBoundingClientRect(), body = win.querySelector('.hs-win-body').getBoundingClientRect();
-          return { list: Math.round(Math.min(list.bottom, body.bottom) - list.top), send: Math.round(body.bottom - send.bottom), win: [q.left, q.top, q.right, q.bottom].map(Math.round), over: q.left < bar.right && q.right > bar.left && q.bottom > bar.top + 1, barTop: Math.round(bar.top) };
+          const f = win.querySelector('.hc-field'), fs = getComputedStyle(f), pen = document.createElement('canvas').getContext('2d'); pen.font = fs.font;
+          const cut = Math.ceil(pen.measureText(f.placeholder).width - (f.clientWidth - parseFloat(fs.paddingLeft) - parseFloat(fs.paddingRight)));
+          return { cut, list: Math.round(Math.min(list.bottom, body.bottom) - list.top), send: Math.round(body.bottom - send.bottom), win: [q.left, q.top, q.right, q.bottom].map(Math.round), over: q.left < bar.right && q.right > bar.left && q.bottom > bar.top + 1, barTop: Math.round(bar.top) };
         });
         if (shots) await page.screenshot({ path: join(shots, 'chat-' + at.replace(/ /g, '-') + '.png') });
         if (r.list < 72) fails.push('HR-21 ' + at + ': the messages have ' + r.list + ' px');
+        if (r.cut > 0) fails.push('HR-21 ' + at + ': the field\'s words are cut by ' + r.cut + ' px');
         if (r.send < 0) fails.push('HR-21 ' + at + ': Send is cut ' + -r.send + ' px at the window\'s foot');
         if (w > 1024 && (r.over || r.win[0] < 0 || r.win[1] < 0)) fails.push('HR-21 ' + at + ': Chat ' + r.win + ' leaves the World or lies over the bar at ' + r.barTop);
         await ctx.close();
@@ -1049,6 +1052,7 @@ const MUTANTS = [
   ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
   ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-site-notice .app { position: relative; flex: 1;', '.client-page.has-site-notice .app { flex: 1;'],
+  ['the Town Crier takes the field\'s room (HR-21)', 'src/styles/hunt.css', '.hs-win.is-sized .hc-field { flex-basis: 186px; }', '.hs-win.is-sized .hc-field { flex-basis: 120px; } .hs-win.is-sized .hc-crier-open { min-width: 90px; }'],
   ['Chat in a hunt has no line of messages (HR-21)', 'src/shell/window-manager.js', 'RESIZE_MIN = Object.freeze({ w: 280, h: 240 })', 'RESIZE_MIN = Object.freeze({ w: 280, h: 160 })'],
   ['Chat opened in a hunt slides out over the fight (HR-19, QA pass 16)', 'src/shell/shell.js', 'RESIZE_MIN.h, !hunting);', 'RESIZE_MIN.h, true);'],
 ];

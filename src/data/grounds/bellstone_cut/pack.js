@@ -20,11 +20,8 @@
 // gloves and belts and Brill's Crossbow as Brill's Rares. Each body drops one Scarce weapon at most (loot-bands.js SLOT_LIMITS), and only a body the reference four kills about 13 times an hour can
 // carry a Scarce row at a 5% chance or under (lane/v0312-grounds-design, the designer 2026-12-14). Each body drops its own part and
 // a Common of its own (imbuements.js rule).
-// TRAIT HOMES (traits.js movesTo; Rares roll from Level 1): three of Muster Barrows' six move here THE DAY THE CUT OPENS, on the
-// shield, a ring made with the Cut's parts and a weapon, two seats (tank and melee); until then they roll on the Muster
-// (tests/content-coherence.mjs CC-9). The Cut drops the shield and weapons, and its parts make the ring. The list is traits.js's header.
-// STAGED until its art lands (the cut-stone tileset, the treadwheel crane, three new bodies: `node tools/pack.mjs art bellstone_cut`).
-// The grid is the Ford's walk under the Cut's names until the art lane draws the quarry (art/briefs/ground-bellstone_cut.txt).
+// TRAIT HOMES (traits.js): three of Muster Barrows' six moved here as the Cut opened (v0.3.21), on the shield, a ring made with the Cut's
+// parts and a weapon, two seats (tank and melee).
 import { definePack, box } from '../shape.js';
 import map from './grid.js';
 

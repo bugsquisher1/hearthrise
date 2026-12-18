@@ -98,7 +98,7 @@ export const LOCAL_PASSWORD = PASSWORD;    // tools/load-bench.mjs signs its tim
 const OPEN_FILE = '2027-02-10-playtest-open.sql';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
-const SERVED = /^\/(play\.html$|status\.json$|src\/|assets\/|legal\/)/;
+const SERVED = /^\/(play\.html$|status\.json$|src\/|assets\/|legal\/)/;   // status.json: the site notice the page reads beside play.html (tools/build-site.mjs PUBLISH)
 
 // ── THE REFUSAL ──────────────────────────────────────────────────────────
 /** Every environment entry that names the production project, as `NAME` only (a value may be a secret). */

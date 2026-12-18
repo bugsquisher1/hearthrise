@@ -17,7 +17,7 @@
 //   APC-2  Delete my account stays off until the word and a password are typed, and the line beside it says so until then
 //   APC-3  Download my data asks hr_account_export ONCE and saves the server's JSON as a dated file; the daily limit reads plainly
 //   APC-4  the server's no says nothing was deleted, clears the password and keeps the word, and the next press is a new one (a lost
-//          answer is the link's to resend under its key: src/session/press-keys.js)
+//          answer is the link's to resend under its key: src/session/press-keys.js); a hero still out hunting reads as that
 //   APC-5  the yes asks hr_account_delete_request ONCE (the word and a key, no account id), signs in again first, and the door's
 //          hr_account_leaving answer turns the page into the way back, with the server's date
 //   APC-6  Keep my account asks hr_account_keep ONCE and the game comes back
@@ -169,7 +169,8 @@ async function checks(overrides) {
   try {
     const io = { answers: {
       hr_account_export: [{ status: 200, body: EXPORT }, { status: 200, body: { ok: false, error: 'export_limit' } }],
-      hr_account_delete_request: [{ status: 200, body: { ok: false, error: 'stale_signin' } }, { status: 200, body: { ok: true, purge_at: PURGE } }],
+      hr_account_delete_request: [{ status: 200, body: { ok: false, error: 'stale_signin' } }, { status: 200, body: { ok: false, error: 'hunt_open', slots: [0] } },
+        { status: 200, body: { ok: true, purge_at: PURGE } }],
       hr_account_keep: [{ status: 200, body: { ok: true } }],
     }, asked: [], errors: [], leaving: false };
     const g = await openGame(browser, port, { width: 1280, height: 720 }, io, fails);
@@ -232,6 +233,12 @@ async function checks(overrides) {
     const after = await pg.evaluate((w) => ({ word: document.querySelector(w + ' [name="ac-word"]').value, pass: document.querySelector(w + ' [name="ac-password"]').value }), WIN);
     if (after.word !== 'DELETE' || after.pass !== '') fails.push('APC-4 after a refusal the fields read ' + JSON.stringify(after) + ', want the word kept and the password cleared');
     await shot(pg, 'account-window-desktop-refused');
+    /* a hero still out hunting: the server's own refusal, in its own words (1322: the request is never a way out of a hunt) */
+    await pg.fill(WIN + ' [name="ac-password"]', 'pw');
+    await pg.click(WIN + ' [data-hs-act="delete"]');
+    if (!(await wait(pg, (w) => /still out hunting, so nothing was deleted/.test(document.querySelector(w + ' [data-said="delete"]').textContent), WIN))) {
+      fails.push('APC-4 a request refused hunt_open reads: "' + await pg.evaluate((w) => document.querySelector(w + ' [data-said="delete"]').textContent, WIN) + '"');
+    }
 
     // APC-5
     await pg.fill(WIN + ' [name="ac-password"]', 'pw');
@@ -245,11 +252,11 @@ async function checks(overrides) {
       await shot(pg, 'leaving-desktop');
     }
     const asks = io.asked.filter((a) => a.name === 'hr_account_delete_request');
-    if (asks.length !== 2) fails.push('APC-5 hr_account_delete_request asked ' + asks.length + ' time(s), want 2 (the refusal, the yes)');
+    if (asks.length !== 3) fails.push('APC-5 hr_account_delete_request asked ' + asks.length + ' time(s), want 3 (two refusals, the yes)');
     else {
-      const [a, c] = asks.map((x) => x.body);
+      const [a, b, c] = asks.map((x) => x.body);
       if (a.p_confirm !== 'DELETE' || !a.p_idem || Object.keys(a).sort().join() !== 'p_confirm,p_idem') fails.push('APC-5 the request sent ' + JSON.stringify(a) + ', want only the word and a key');
-      if (c.p_idem === a.p_idem) fails.push('APC-4 the press after the server\'s no reused its key');
+      if (new Set([a.p_idem, b.p_idem, c.p_idem]).size !== 3) fails.push('APC-4 a press after the server\'s no reused its key');
     }
 
     // APC-6
@@ -283,6 +290,7 @@ const MUTANTS = [
   ['the leaving answer is not a closed door', 'src/session/server.js', '|| body.code === LEAVING_CODE);', ');'],
   ['the way back is the closed notice', 'src/app/boot.js', 'if (a.server.leaving() !== null && G)', 'if (false)'],
   ['Keep does not reload', 'src/app/account-leaving.js', '    if (r.ok) { o.win.location.reload(); return; }', '    if (r.ok) return;'],
+  ['a hunting hero reads as try again', 'src/session/account-privacy.js', "const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account', 'hunt_open']);", "const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account']);"],
   ['a started deletion reads as try again', 'src/session/account-privacy.js', "const KEEP_CODES = new Set(['account_gone', 'rate_limited', 'purge_started']);", "const KEEP_CODES = new Set(['account_gone', 'rate_limited']);"],
   ['a started deletion still offers Keep', 'src/app/account-leaving.js', "      for (const el of card.querySelectorAll('[data-leaving]')) el.hidden = true;\n", ''],
   ['the phone sheet cuts off the form', 'src/styles/windows.css', '.ac { display: flex; flex-direction: column; gap: 14px; }', '.ac { display: flex; flex-direction: column; gap: 14px; max-height: 200px; overflow: hidden; }'],

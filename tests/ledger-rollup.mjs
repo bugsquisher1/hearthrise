@@ -341,6 +341,9 @@ const LIFETIME_READERS_PINNED = {
   hr_backfill_lifetime_facts: [3, 'THE BACKFILL. Reads the ledger ONCE, unbounded, on purpose: '
     + 'a time bound would skip the rows it exists to rescue. Idempotent and raise-only, so a '
     + 'post-prune re-run cannot lower a fact. Owner: Backend Architect.'],
+  hr_account_purge: [1, 'ACCOUNT DELETION (1322-account-privacy.sql). It reads no fact: it picks the leaver\'s remaining rows, every '
+    + 'age, to move them under the stand-in. A row already pruned needs no moving, and a time bound would leave the '
+    + 'player\'s id on the old ones. Owner: Backend Architect; it stays as long as the deletion does.'],
 };
 
 /** Read sites the census deliberately ignores. */

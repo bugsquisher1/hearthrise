@@ -123,6 +123,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_job_end'],
     why: 'read only by the guard hr_trade_job_busy when the commit moves a hero off idle (the after-hunt plan): a hero holding a job is kept out of a new activity, after the fight' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1191-leave-one-hero.sql made that close an exit window, not a horizon)' },
+  { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_account_keep'],
+    why: 'the boards\' "leaving" line of an account set to be deleted (1322-account-privacy.sql): Keep deletes the line its request wrote. The commit reads the hidden lines only when a Tower or Catacombs run ends, to count the visible runs a finished one passed and to rank it (hr_tower_board_run_end, hr_mode_board_rank): the read feeds a board line, never a fight, an end or a landing (Security 2026-12-17)' },
 ]);
 
 /* THE COMMIT'S ANSWERS: functions the commit reaches that only build what it answers or announces once every member has landed. Their reads

@@ -18,7 +18,7 @@ import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 
 /* The refusals with words of their own; any other code reads as `other`. */
-const DELETE_SAID = new Set(['password', 'stale_signin', 'rate_limited', 'network', 'gm_account']);
+const DELETE_SAID = new Set(['password', 'stale_signin', 'rate_limited', 'network', 'gm_account', 'hunt_open']);
 const DATA_SAID = new Set(['export_limit', 'rate_limited', 'network']);
 
 /** The words for a refused deletion's code. Pure. */

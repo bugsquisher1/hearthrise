@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "56860ca21888083d",
+ "authored": "64f281d4ff5f24e6",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 815,
-  "typed": 28397,
-  "files": 318,
+  "bindings": 821,
+  "typed": 28409,
+  "files": 320,
   "lever": 311,
-  "notLever": 504,
+  "notLever": 510,
   "unclaimed": 0
  },
  "problems": [],
@@ -1715,9 +1715,9 @@
      "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
      "tests/lone-ranged.mjs",
-     "tests/wiki-window.mjs"
+     "tests/tally-first-task-fits.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7738,16 +7738,16 @@
      }
     ],
     "mentions": [
+     "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/bands.mjs",
      "tests/danger-db.mjs",
      "tests/early-pace.mjs",
      "tests/gear-stats.mjs",
      "tests/hunt-core/danger.mjs",
-     "tests/hunt-core/forest-cave.mjs",
-     "tests/new-ground.mjs"
+     "tests/hunt-core/forest-cave.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8096,7 +8096,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8296,7 +8296,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8383,7 +8383,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11092,15 +11092,15 @@
     "asserts": [],
     "mentions": [
      "tests/account-gold.mjs",
+     "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs",
-     "tests/balance-grade.mjs",
-     "tests/boss-call-db.mjs"
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 78,
+    "mentionCount": 80,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12563,7 +12563,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12638,7 +12638,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12720,7 +12720,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 57,
+    "mentionCount": 58,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14687,15 +14687,15 @@
     "asserts": [],
     "mentions": [
      "tests/account-gold.mjs",
+     "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs",
-     "tests/balance-grade.mjs",
-     "tests/boss-call-db.mjs"
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 78,
+    "mentionCount": 80,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17861,6 +17861,10 @@
   {
    "at": "src/data/account-rules.js#*",
    "why": "account rules (password length)"
+  },
+  {
+   "at": "src/data/report-reasons.js#*",
+   "why": "a player report's note length (moderation, no value)"
   },
   {
    "at": "src/data/hunt-tutorial.js#*",
@@ -21474,10 +21478,9 @@
     "count",
     "fourPm",
     "hoursPm",
-    "soloPm",
-    "timePm"
+    "soloPm"
    ],
-   "typed": 28,
+   "typed": 27,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

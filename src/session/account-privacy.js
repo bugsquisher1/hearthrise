@@ -18,7 +18,7 @@ import { newIdem } from './catch-up.js';
 export function wordTyped(typed) { return String(typed || '').trim().toUpperCase() === ACCOUNT_DELETE_WORD; }
 
 /* The server's refusals each screen names; any other is `other`. */
-const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account']);
+const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account', 'hunt_open']);
 const KEEP_CODES = new Set(['account_gone', 'rate_limited', 'purge_started']);
 const EXPORT_CODES = new Set(['export_limit', 'rate_limited']);
 
@@ -26,7 +26,7 @@ const bodyOf = (ans) => (ans && ans.body && typeof ans.body === 'object' ? ans.b
 
 /**
  * Ask to delete this account. { ok: true, purgeAt } once the server holds the request (the AccountSession has been told), else
- * { ok: false, code }: word | password | network | stale_signin | rate_limited | gm_account | other.
+ * { ok: false, code }: word | password | network | stale_signin | rate_limited | gm_account | hunt_open | other.
  * @param {object} account  the AccountSession
  * @param {string} password
  * @param {string} typed    what the player typed

@@ -344,33 +344,33 @@ function nudge(c, by) {
 
 renderConfigureAction.events = ['mouseover', 'focusin'];
 
-renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t) {
+renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, hit) {
   const cs = ctx.character;
   const s = draftOf(cs);
   const v = viewOf(cs);
   const repaint = () => ctx.refresh('configure-action');
   /* Hover or focus compares a row against the pick (display only). */
   if ((ev.type === 'mouseover' || ev.type === 'focusin') && action === 'cfg') {
-    if (t.getAttribute('data-x') !== 'pick') return false;
+    if (hit.getAttribute('data-x') !== 'pick') return false;
     /* A pick grows the sentence above the list, so the list moves under a pointer that has not: the browser's mouseover then names
        a row nobody aimed at, and Details describes it (pick Mend, read Power Strike: art audit 2026-11-04). A row counts from the pointer's next move. */
     if (ev.type === 'mouseover' && v.pickedAt && v.pickedAt.x === ev.clientX && v.pickedAt.y === ev.clientY) return false;
     v.pickedAt = null;
-    const next = { type: t.getAttribute('data-type'), id: t.getAttribute('data-id') };
+    const next = { type: hit.getAttribute('data-type'), id: hit.getAttribute('data-id') };
     if (keyOf(v.hover) !== keyOf(next)) { v.hover = next; repaint(); }
     return false;
   }
   if (s.pending || !s.draft) return;
   const done = () => { VIEW.delete(cs); ctx.wm.close('configure-action'); };
   const d = s.draft;
-  const c = d.conditions[Number(t.getAttribute('data-i'))];
+  const c = d.conditions[Number(hit.getAttribute('data-i'))];
   if (action === 'cfg' && ev.type === 'click') {
-    const x = t.getAttribute('data-x');
-    if (x === 'tab') { v.tab = t.getAttribute('data-tab'); v.hover = null; repaint(); listToTop(body); return; }
+    const x = hit.getAttribute('data-x');
+    if (x === 'tab') { v.tab = hit.getAttribute('data-tab'); v.hover = null; repaint(); listToTop(body); return; }
     else if (x === 'pick') {
       const was = d.action;
       /* a rune spell starts with every rune of its family ticked and the rune shop's Plain on empty (rune-supply.js startSupply) */
-      d.action = startSupply({ type: t.getAttribute('data-type'), id: t.getAttribute('data-id') }, (editSet(cs) || {}).store);
+      d.action = startSupply({ type: hit.getAttribute('data-type'), id: hit.getAttribute('data-id') }, (editSet(cs) || {}).store);
       v.hover = null;
       v.pickedAt = { x: ev.clientX, y: ev.clientY };
       LAST_TAB.set(cs, tabOf(d.action));
@@ -386,14 +386,14 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t
       if (row && row.scrollIntoView) { row.scrollIntoView({ block: 'nearest' }); row.focus(); }
       return;
     }
-    else if (x === 'store') d.action = runesEdit(d, t, (editSet(cs) || {}).store) || d.action;
+    else if (x === 'store') d.action = runesEdit(d, hit, (editSet(cs) || {}).store) || d.action;
     else if (x === 'add' && d.conditions.length < MAX_CONDITIONS) d.conditions.push(blankCondition());
-    else if (x === 'drop' && c) d.conditions.splice(Number(t.getAttribute('data-i')), 1);
+    else if (x === 'drop' && c) d.conditions.splice(Number(hit.getAttribute('data-i')), 1);
     else if ((x === 'inc' || x === 'dec') && c) nudge(c, x === 'inc' ? 1 : -1);
     else if (x === 'up' || x === 'down') { moveSlot(cs, s.open, x === 'up' ? -1 : 1, repaint); return; }
     else if (x === 'carry') {
-      const row = (carryFor(cs, d.action) || []).find((r) => r.id === t.getAttribute('data-item'));
-      const at = t.getBoundingClientRect();
+      const row = (carryFor(cs, d.action) || []).find((r) => r.id === hit.getAttribute('data-item'));
+      const at = hit.getBoundingClientRect();
       if (row) askCarry(ctx, body, s, repaint, row, { x: at.left, y: at.bottom });
       return;
     }
@@ -406,13 +406,13 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t
     return;
   }
   if (action !== 'cfg-f' || ev.type !== 'change') return;
-  const f = t.getAttribute('data-f');
-  if (f === 'rn-own' || f === 'rn-tick' || f === 'rn-empty') { d.action = runesEdit(d, t, (editSet(cs) || {}).store) || d.action; keepInHost(cs); repaint(); return; }
-  if (c && f === 'metric') { const n = conditionFor(t.value); if (n) d.conditions[Number(t.getAttribute('data-i'))] = n; }
-  else if (c && f === 'op') c.op = t.value;
-  else if (c && f === 'subject') c.subject = t.value;
-  else if (c && f === 'value') c.value = Math.round(Number(t.value)) || 0;
-  else if (c && f === 'effect') c.value = t.value;
+  const f = hit.getAttribute('data-f');
+  if (f === 'rn-own' || f === 'rn-tick' || f === 'rn-empty') { d.action = runesEdit(d, hit, (editSet(cs) || {}).store) || d.action; keepInHost(cs); repaint(); return; }
+  if (c && f === 'metric') { const n = conditionFor(hit.value); if (n) d.conditions[Number(hit.getAttribute('data-i'))] = n; }
+  else if (c && f === 'op') c.op = hit.value;
+  else if (c && f === 'subject') c.subject = hit.value;
+  else if (c && f === 'value') c.value = Math.round(Number(hit.value)) || 0;
+  else if (c && f === 'effect') c.value = hit.value;
   keepInHost(cs);
   repaint();
 };

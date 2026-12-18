@@ -764,13 +764,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await ask({ ok: false, message: 'refused' }, null); out.up.push(state());
         await ask({ ok: true, signedIn: true, message: '' }, null); out.up.push(state());
         await ask({ ok: true, message: 'sent' }, { ok: true, message: 'again' }); out.up.push(state());
-        press().click(); await tick(); out.up.push(asked.length);
+        press()?.click(); await tick(); out.up.push(asked.length);
         await turn(60); out.up.push(state());
-        press().click(); await tick(); out.up.push(asked.join(), box.querySelector('.auth-message').textContent, state());
+        press()?.click(); await tick(); out.up.push(asked.join(), box.querySelector('.auth-message').textContent, state());
         await ask({ ok: true, message: 'sent' }, { ok: false, message: 'too soon', wait: 42 }); await turn(60);
-        press().click(); await tick(); out.up.push(state());
+        press()?.click(); await tick(); out.up.push(state());
         await ask({ ok: true, message: 'sent' }, { ok: false, message: 'an hour' }); await turn(60);
-        press().click(); await tick(); out.up.push(state(), box.querySelector('.auth-message').textContent);
+        press()?.click(); await tick(); out.up.push(state(), box.querySelector('.auth-message').textContent);
         Date.now = now0;
         box.remove();
         return out;

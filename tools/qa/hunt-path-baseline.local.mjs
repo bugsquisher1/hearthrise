@@ -690,7 +690,7 @@ try {
   // ── end: Leave -> the summary ──
   T.phase = 'end';
   if (huntOpen) {
-    await page.click('[data-hs-act="leave"]');
+    for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-act="leave"]');
     const got = await page.waitForFunction(() => !!document.querySelector('.hsum-card .hsum-title'), null, { timeout: 120000 }).then(() => true, () => false);
     out.end = { left: true, summaryOpened: got, summaryText: got ? await page.evaluate(() => document.querySelector('.hsum-card').innerText) : null,
       ends: await q(`select slot, end_reason, forfeit from public.hunt_sessions where ended_at is not null order by slot`) };

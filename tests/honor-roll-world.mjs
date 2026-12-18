@@ -86,8 +86,8 @@ try {
     JSON.stringify({ skipped, before }));
   const ended = (p) => p.page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''),
     null, { timeout: 60000 }).then(() => true, () => false);
-  await a.page.click('[data-hs-act="leave"]');
-  await b.page.click('[data-hs-act="leave"]');
+  for (let ask = 0; ask < 2; ask++) await a.page.click('[data-hs-act="leave"]');
+  for (let ask = 0; ask < 2; ask++) await b.page.click('[data-hs-act="leave"]');
   const left = (await ended(a)) && (await ended(b));
   const open = await sql('select count(*)::int as n from public.hunt_sessions where ended_at is null');
   step('HW-1 both hunts ended (left)', left && open[0].n === 0, JSON.stringify(open));

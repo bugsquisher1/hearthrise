@@ -110,6 +110,7 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
     }
     letGo();
     b.focus({ preventScroll: true });
+    if (k.twice) b.setAttribute('data-sure', '');   // the key has asked already: this press is the answer
     b.click();
     return true;
   }

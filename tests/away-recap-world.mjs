@@ -107,7 +107,7 @@ const noCard = async (p) => { await p.page.waitForTimeout(6000); return cardOf(p
    the control says so the day they no longer do. */
 const leaveByHand = async (p) => {
   await world.skip(2);
-  await p.page.click('[data-hs-act="leave"]');
+  for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
   await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
   const ran = (await world.db.query('select h.end_reason from public.hunt_sessions h join auth.users u on u.id = h.user_id where u.email = $1', [p.email])).rows;
   step('CONTROL the hunt was left by hand, not outgrown', ran.length === 1 && ran[0].end_reason === 'left', JSON.stringify(ran));

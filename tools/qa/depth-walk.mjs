@@ -326,7 +326,7 @@ async function main() {
         for (const r of await openRow()) if (Number(r.refusals)) { red(`${tag}: ${r.refusals} refused windows on hero ${r.slot}`); break; }
         /* the leave: viewed by the button, closed by each hero's verb */
         if (mode === 'viewed' && await p.page.$('[data-hs-act="leave"]:not([hidden])')) {
-          await p.page.click('[data-hs-act="leave"]').catch(() => {});
+          for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]').catch(() => {});
           const sum = await p.page.waitForFunction(() => document.querySelector('.hsum-card')?.innerText || '', null, { timeout: 60000 }).then((h) => h.jsonValue(), () => '');
           const end = (await q('select danger_end from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1', [uid]))[0];
           const m = /Depth (\d+) of 20/.exec(sum);

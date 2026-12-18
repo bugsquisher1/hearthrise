@@ -33,6 +33,9 @@ export const DEATH_TEXT = Object.freeze({
   /* The press to Shop → Services while the hero lacks a Blessing: "Bless again" once this death used them up (QA audit 2026-11-18 A3). */
   bless: 'Blessings',
   bless_again: 'Bless again',
+  /* The press to Hunts (death-popup.js deathWayWords): the party still hunts, or the ground was over the hero's Level */
+  rejoin: 'Rejoin party',
+  change_ground: 'Change ground',
   /* WHAT WOULD HAVE HELPED, at the Level died at (death-popup.js whyWords): advice, kept as short sentences. A boss room (a call
      or a hall) is one pull, so it never says to pull less. */
   why_in_range: 'Tip: better armor, eat sooner, or a smaller pull',

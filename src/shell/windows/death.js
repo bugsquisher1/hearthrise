@@ -6,13 +6,14 @@
 // seconds (when the hunt was watched), the XP dying cost, the Level it took (a
 // death can take one, Tyler 2026-11-09) and what a Blessing kept, back in town.
 //   Blessings      (while the hero lacks one; "Bless again" once this death used them up) closes it and opens the Shop on its Services tab
+//   Rejoin party / Change ground  (when the server's facts offer one: death-popup.js deathWayWords) closes it and opens Hunts
 //   Hunt summary   closes it and opens the hunt summary (windows/hunt-summary.js)
 //   OK             closes it
 // Closing it any way records the dismissal (death-popup.js followDeaths). Every
 // line is the server's death row; built once, patched in place.
 // ════════════════════════════════════════════════════════════════════════
 import { text, cls, prop } from '../../render/paint.js';
-import { deathPopupOf, deathWords, blessingsMissing } from '../death-popup.js';
+import { deathPopupOf, deathWords, deathWayWords, blessingsMissing } from '../death-popup.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
 
@@ -31,6 +32,7 @@ export function renderDeath() {
     + '<div class="hsum-actions hdeath-actions">'
     /* the way to the Blessings a death used up (the Shop's Services tab), while the hero lacks one */
     + '<button type="button" class="hh-tool" data-hs-act="death-bless" hidden></button>'
+    + '<button type="button" class="hh-tool" data-hs-act="death-way" hidden></button>'
     + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">Hunt summary</button>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="death-ok">OK</button></div>'
     + '</section></div>';
@@ -60,12 +62,16 @@ renderDeath.patch = function patchDeath(body, ctx) {
   const bless = root.querySelector('[data-hs-act="death-bless"]');
   text(bless, w.bless);
   prop(bless, 'hidden', blessingsMissing(ctx.character) !== true);
+  const way = root.querySelector('[data-hs-act="death-way"]'), on = deathWayWords(ctx.character, d);
+  text(way, on);
+  prop(way, 'hidden', !on);
 };
 
 renderDeath.act = function actDeath(ctx, body, action, ev) {
-  if (ev.type !== 'click' || (action !== 'death-ok' && action !== 'death-summary' && action !== 'death-bless')) return false;
+  if (ev.type !== 'click' || (action !== 'death-ok' && action !== 'death-summary' && action !== 'death-bless' && action !== 'death-way')) return false;
   ctx.wm.close('death');
   if (action === 'death-summary') ctx.show('hunt-summary');
+  if (action === 'death-way') ctx.show('hunts');
   if (action === 'death-bless') ctx.wm.openTab('shop', 'services');
   return true;
 };

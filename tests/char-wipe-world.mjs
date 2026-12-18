@@ -69,7 +69,7 @@ async function main() {
     await p.enterHunt('mill_cellar');
     const me = (await sql(`select user_id from public.player_state limit 1`)).user_id;
     await world.skip(6);
-    await page.click('[data-hs-act="leave"]');
+    for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-act="leave"]');
     await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
     /* Read every card the coach puts up for a while, as a player pressing Got it does. */
     for (let i = 0; i < 4; i++) { const b = await page.$('.hs-pointer .hs-coach-close'); if (b) await b.click().catch(() => {}); await page.waitForTimeout(300); }
@@ -186,7 +186,7 @@ async function main() {
     await page.waitForSelector('[data-hs-act="leave"]');
     await world.skip(8);
     const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
-    await page.click('[data-hs-act="leave"]');
+    for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-act="leave"]');
     const summed = await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
     await shot(page, 'first-summary');
     step('WW-8 Level 1, and the real engine fights its first hunt through to a summary', levelAtStart.lv === 1 && Number(fought.xp) > Number(levelAtStart.xp) && summed, JSON.stringify({ levelAtStart, fought, summed }));

@@ -1839,6 +1839,11 @@ async function waitWords(browser, base, tag, vp, fails) {
 async function leaveWords(page, s, ctx, tag, fails) {
   s.holdLeave = true;
   await page.click('.ht-bar [data-hs-act="leave"]', { timeout: 2500 }).catch(() => null);
+  /* it asks first: its words whole, on screen and in the bar, under the same thumb */
+  const ask = await page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'), r = window.__r(b), bar = window.__r('.ht-bar');
+    return { t: b.innerText.trim().toLowerCase(), whole: b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().height < 60, on: window.__onScreen(r) && r.right <= bar.right + 1 && r.left >= bar.left - 1 }; });
+  if (ask.t !== 'press again to leave' || !ask.whole || !ask.on) fails.push('PH-16 [' + tag + '] the first press of Leave does not ask in the bar: ' + JSON.stringify(ask));
+  await page.click('.ht-bar [data-hs-act="leave"]', { timeout: 2500 }).catch(() => null);
   const line = () => page.evaluate(() => (document.querySelector('.ht-leaving') || {}).textContent);
   const onBar = () => page.evaluate(() => { const l = document.querySelector('.ht-leaving'); return !!l && !l.hidden && window.__onScreen(window.__r(l)); });
   if (!(await wait(page, () => /^Leaving/.test((document.querySelector('.ht-leaving') || {}).textContent || ''), null, 2000))) fails.push('PH-16 [' + tag + '] the press reads: ' + await line());

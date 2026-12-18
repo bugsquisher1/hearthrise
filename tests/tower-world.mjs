@@ -137,7 +137,7 @@ try {
     JSON.stringify(bar));
   const stillOpen = (await sql('select count(*)::int as n from public.hunt_sessions where user_id = $1 and ended_at is null', [uid]))[0].n;
   if (stillOpen) {
-    await p.page.click('[data-hs-act="leave"]');
+    for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
     await world.skip(1);
   }
   const card = await until(p.page, () => /Floors cleared/.test(document.querySelector('.hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 60000);

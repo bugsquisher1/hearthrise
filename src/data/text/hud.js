@@ -144,6 +144,7 @@ export const HUD_TEXT = Object.freeze({
   steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
   steps_depth_aria: 'Depth {depth} of {of}',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
+  leave_again: 'Press again to leave',
   leave_twice: 'Leave hunt? Backspace again · Esc to stay',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */

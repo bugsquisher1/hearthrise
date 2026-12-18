@@ -7266,6 +7266,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/fight-explains.mjs
+      - name: The fight screen explains itself
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/fight-explains.mjs
+          node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
       # tests/return-load.mjs
       - name: Return load mutants (sw.js, play.html)
         if: ${{ !cancelled() }}

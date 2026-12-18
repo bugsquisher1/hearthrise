@@ -12,6 +12,6 @@ export const WINDOWS = {
   help_wiki: 'Kronika · Szukaj umiejętności, łowisk i wzorów',
   help_shop: 'Narzędzia, sprzęt i łupy · Błogosławieństwa w Usługach',
   help_skills: 'Zacznij pracę, zobacz profesje',
-  help_prep: 'Wybierz ustawienie · Kliknij Użyj przed polowaniem',
+  help_prep: 'Wybierz zestaw · Kliknij Użyj przed polowaniem',
   key_to: 'do',
 };

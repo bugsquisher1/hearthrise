@@ -68,7 +68,7 @@ export function headHtml(row, glyphs, touch) {
     + '<h2 class="hs-win-title"><span class="hs-win-crumb" hidden></span><span class="hs-win-name">' + esc(row.title || row.label) + '</span></h2>'
     + (help ? '<button type="button" class="hs-help" data-hs-help="' + id + '" aria-expanded="false" aria-label="' + esc(t('windows.help')) + '">?</button>' : '')
     + (row.key ? '<kbd class="hs-key">' + esc(keyLabel(row.key)) + '</kbd>' : '')
-    + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('controls.close') + ' ' + row.label) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
+    + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('coach.close_card', { title: row.label })) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
     + (keys || words ? '<div class="hs-win-help" hidden>' + (line ? '<p>' + esc(line) + '</p>' : '') + keys + words + '</div>'
       : line ? '<p class="hs-win-help" hidden>' + esc(line) + '</p>' : '');
 }

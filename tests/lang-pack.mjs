@@ -52,10 +52,10 @@ const ENGLISH = /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|
 /** @type {Record<string, any>} */
 const LANGS = {
   'pt-BR': { name: 'Portuguese', english: ENGLISH, glossary: 'glossary.json', page: 'src/app/in-language.js', legal: /vale a versão em inglês/,
-    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
-  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
+    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
+  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
     english: /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|will|when|every|each|of|for|is|are|at|an|hero|heroes|hunt|hunts|level|gold)(?![\p{L}’'])/iu,   // "to", "by", "on" and "was" are Polish words
-    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
+    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
 };
 
 /* ── THE PAGE IN ANOTHER LANGUAGE, in a process of its own (the language is picked once a process) ── */
@@ -101,6 +101,7 @@ async function shapeOf(code) {
   const says = {
     ground: t('hunts.lead_hunting', { ground: HUNT_INDEX.mill_cellar.name }) + t('hunts.off_party_out', { ground: HUNT_INDEX.mill_cellar.name }), sewer: t('hunts.lead_hunting', { ground: HUNT_INDEX.millrace_sewer.name }) + t('hunts.off_party_out', { ground: HUNT_INDEX.millrace_sewer.name }),
     dec: L.say('{n}', { n: 2.5 }), whole: F.whole(22800), short: F.short(34500), many: manyName(ITEMS.bronze_bar.n), five: manyName(ITEMS.bronze_bar.n, 5), list: L.joinWords(['A', 'B', 'C']),
+    pool: (await import(at('src/data/armour-weights.js'))).wornWeights({ body: 'bronze_platebody' })[0].text,
     zero: t('hunts.range_under', { count: 0 }), jobs: jobRecipes().length,
     fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 3 January at 22:00 UTC'),
   };

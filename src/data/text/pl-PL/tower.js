@@ -6,7 +6,7 @@ export const TOWER = {
   stoke_none: 'Brak',
   off_level: 'Wymaga Poziomu {level}',
   rank: 'Miejsce',
-  stage_next: 'Następny klucz',
+  stage_next: 'Kolejny',
   busy_start: 'Wchodzenie…',
   keys_head: 'Klucze',
   end_open: 'Otwórz skrzynię',

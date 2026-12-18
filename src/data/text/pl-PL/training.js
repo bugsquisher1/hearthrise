@@ -28,7 +28,7 @@ export const TRAINING = {
   fee_house: 'Bez opłaty',
   xp: '{xp} XP/h, {skill}',
   xp_item: '{xp} XP/h przy 200%, {skill}',
-  to_level: '{skill} {level} w ciągu {hours}',
+  to_level: '{skill} {level}: najwyżej {hours}',
   max_hours: 'Najdłuższa sesja: {hours} h',
   paid_ahead: 'Opłata z góry za każdą godzinę',
   press_start: 'Zacznij trening',
@@ -102,7 +102,7 @@ export const TRAINING = {
   an_fee_h: 'Opłata za godzinę',
   an_fee_house: 'W domu brak',
   an_paid: 'Zapłacono do tej pory',
-  coach_next: 'Następne: {skill} {level} w ciągu {hours}',
+  coach_next: 'Następne: {skill} {level}, najwyżej {hours}',
   world_line: 'Trening na Placu Treningowym: {skill}',
   world_line_house: 'Trening na manekinie w domu: {skill}',
 };

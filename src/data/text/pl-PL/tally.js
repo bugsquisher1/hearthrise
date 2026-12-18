@@ -57,7 +57,7 @@ export const TALLY = {
   suggest_worn: 'Sugerowany: {weight}, noszony najczęściej',
   suggest_role: 'Sugerowany: {weight}, {role}',
   change: 'Zmień',
-  task_count: '{task}: {n}',
+  task_count: '{task:many}: {n}',
   weight_set: 'Zapłata teraz w pancerzu: {weight}',
   order_how: 'Kliknij miejsce, aby było pierwsze',
   slot_first_why: 'Już jest pierwsze',

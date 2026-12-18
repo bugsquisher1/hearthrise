@@ -6,7 +6,7 @@ export const HUNTING = {
   level: 'Poziom {level}',
   supplies_used: 'Zużyte zapasy',
   effect: 'Efekt',
-  setup: 'Ustawienie {n}',
+  setup: 'Zestaw {n}',
   save: 'Zapisz',
   empty_slot: 'Puste miejsce',
   hunt_again_off: 'Poluj znowu wył.: {why}',

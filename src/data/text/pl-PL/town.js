@@ -33,7 +33,7 @@ export const TOWN = {
   made: 'Wykonano: {item}',
   hearth: 'Palenisko',
   round: 'Kolejka',
-  throw: 'Rzuć: {label}{gold}',
+  throw: 'Rzuć ({label}){gold}',
   stand_a_round: 'Postaw kolejkę{gold}',
   today_resets_at_midnight_utc: 'Dziś: {n}/{perDay} {noun}, odnawia się o północy UTC',
   queued_after: 'W kolejce za: {items}',

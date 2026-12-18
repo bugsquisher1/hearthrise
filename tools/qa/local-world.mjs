@@ -903,7 +903,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     await page.fill('input[name=password]', PASSWORD);
     await page.fill('input[name=confirm]', PASSWORD);
     await page.click('.auth-submit');
-    await page.waitForFunction(() => /Check your email|seu e-mail/.test(document.querySelector('.auth-message')?.textContent || ''));
+    await page.waitForFunction(() => /Check your email|seu e-mail|Sprawdź pocztę/.test(document.querySelector('.auth-message')?.textContent || ''));
     await page.click('[data-auth-go="sign-in"]');
     known.add(email);
   }

@@ -24,7 +24,7 @@ export const SHEET = {
   saved: 'Zapisano.',
   absorb: 'Pochłanianie',
   dodge: 'Unik',
-  ward: 'Ward',
+  ward: 'Redukcja',
   kills: 'Zabójstwa',
   bag_space: 'Miejsce w torbie',
   need_more: 'Brakuje jeszcze {short}',

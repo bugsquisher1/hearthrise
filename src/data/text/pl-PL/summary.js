@@ -10,7 +10,7 @@ export const SUMMARY = {
   bless: 'Pobłogosław',
   choose: 'Wybierz',
   depositing: 'Odkładanie…',
-  name_ring: 'Kółko na Klucze',
+  name_ring: 'Klucze',
   selling: 'Sprzedawanie…',
   sold: 'Sprzedano za {gold}',
   party_head: 'Drużyna',

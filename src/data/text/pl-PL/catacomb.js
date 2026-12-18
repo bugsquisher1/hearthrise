@@ -21,7 +21,7 @@ export const CATACOMB = {
   bar_room: 'Komnata {room}',
   entrance: 'Wejście',
   door_start: 'Zacznij od {room}',
-  door_next: 'Następny klucz',
+  door_next: 'Kolejny',
   start_head: 'Komnata startowa',
   run_now: 'Schodzi: {name}, {wing}, komnata {room}',
   run_ready: 'Wchodzi: {name}, {wing}, komnata {room}',

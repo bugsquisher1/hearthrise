@@ -86,7 +86,7 @@ function wordsOfKeys(keys) {
   const seen = new Set();
   const w = [];
   for (const k of keys) {
-    for (const word of String(LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou) /)) {
+    for (const word of String(LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou|albo|lub) /)) {
       const low = word.toLowerCase();
       if (!seen.has(low)) { seen.add(low); w.push(low); }
     }

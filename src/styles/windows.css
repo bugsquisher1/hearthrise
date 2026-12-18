@@ -322,7 +322,7 @@
 /* ...and the search gives way to the sort, never the sort to the window's edge (it read "Sort Typ" at every desktop size). */
 [data-hs-win="inventory"] .hw-find > .hw-search { min-width: 0; }
 [data-hs-win="inventory"] .hw-cat { flex: none; padding: 0 6px; }
-:lang(pt) [data-hs-win="inventory"] .hw-cat { padding: 0 4px; }
+:lang(pt, pl) [data-hs-win="inventory"] .hw-cat { padding: 0 4px; }
 .hw-inv:focus-visible { outline: 1px dashed var(--aqua-2); outline-offset: 2px; }
 .hw-inv-cols { display: flex; align-items: flex-start; gap: 10px; }
 .hw-inv-side { flex: 1; min-width: 0; }
@@ -1571,7 +1571,7 @@
 .tw-line { margin: 0 0 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .tw-line:empty { display: none; }
 .tw-skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
-:lang(pt) .tw-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:lang(pt, pl) .tw-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tw-where { display: flex; gap: 6px; margin: 0 0 6px; }
 .tw-skill, .tw-place { min-height: 36px; border: 1px solid var(--steel-sep); background: var(--bg-0); color: var(--ink); font-family: var(--f-label); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; cursor: pointer; }
 .tw-skill { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; padding: 0 8px; }

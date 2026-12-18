@@ -1508,7 +1508,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           await page.setViewportSize({ width: 1280, height: 720 });
           await page.click('.hero-confirm');
           const short = await page.evaluate(() => document.querySelector('.auth-message').textContent);
-          if (o.created.length || !/3 letters/.test(short)) fails.push('B-9 the creation step sent ' + JSON.stringify(o.created) + ' / said "' + short + '" for an empty name');
+          if (o.created.length || !/3 to 20/.test(short)) fails.push('B-9 the creation step sent ' + JSON.stringify(o.created) + ' / said "' + short + '" for an empty name');
           await page.fill('.hero-name', 'Fennick');
           await page.click('.hero-way[data-hero-set="tank"]');
           await page.click('.hero-confirm');

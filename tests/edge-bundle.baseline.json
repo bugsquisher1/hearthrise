@@ -1193,6 +1193,11 @@
         "bytes": 4012343,
         "on": "2026-12-18",
         "why": "lane/levels-19-31 merged on v0.3.20: Bellstone Cut's re-cut band, hpPm and pay rows and the Glade's coin reach the settle, +619 B"
+      },
+      {
+        "bytes": 4016442,
+        "on": "2026-12-18",
+        "why": "S-125: a company of one to three is paid its share of the four's pull on Level XP, coin, drops, Trait and Signature rolls (danger.js wholePullPay), and entrySteps"
       }
     ]
   }

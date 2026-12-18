@@ -108,8 +108,8 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
 }
 /* A FORMULA GROUND'S PULL (DANGER_GROUNDS `monsters: 'formula'`, src/core/hunt/monster-formula.js): sized to the party, heroes x
    MONSTER_FORMULA.encounterPerHero at the ground's reference step, growing by pullStep from there, each monster the step's ratio over it.
-   Its coin keeps the as-built pull's share (`dial.coinPm`), so a kill pays the same coin on either switch and the server's ceiling a kill
-   (hr_danger_grounds.coin_pm_max) holds. Its LOOT follows the pull it fights (lane/monster-roles-ford-wings, 2026-11-23): the drop table's
+   Its coin keeps the as-built pull's share (`dial.coinPm`), so a four's kill pays the same coin on either switch, a smaller company's never
+   more (wholePullPay), and the server's ceiling a kill (hr_danger_grounds.coin_pm_max) holds. Its LOOT follows the pull it fights (lane/monster-roles-ford-wings, 2026-11-23): the drop table's
    share is this pull's over its own reference pull's, so an hour's loot is the depth ratio exactly at every pull size, as on a hand ground
    (it read the as-built pull, so an hour's loot jumped wherever the two pulls round apart: Muster Barrows under step 547, Hask's Ford under
    579). Any other ground: the dial as it is. */
@@ -119,8 +119,24 @@ function formulaPull(ground, s, heroes, dial) {
   const nf = formulaBasePull(fg, heroes);
   const pull = pullAt(nf, s);
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * (nf / pull);
-  dial.dropPm = dropPmAt(ground, s, nf);
+  /* (the drop table already reads this pull over its own at the reference, so it owes the reference's whole monster and no other) */
+  dial.dropPm = dropPmAt(ground, s, nf) * wholePullPay(ground, refOf(ground), heroes);
+  dial.coinPm *= wholePullPay(ground, s, heroes);
   return { ...dial, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };
+}
+/** A SMALL COMPANY'S KILL IS PAID BY ITS SHARE OF THE FOUR'S PULL (S-125, lane/small-company-pay 2026-12-18). A pull is whole monsters sharing
+    one health budget a head, and each kill pays in full, so where one, two or three heroes' pull rounds up past their share of the four's (or
+    grows on where the four's is held at DANGER.pullMax) the same fight held more kills: a lone hero's third monster paid it 1.5x from step 198.
+    Each kill's Level XP (xp-share.js depthSplit), coin and drops pay this: heroes x the four's pull / (4 x their own), never over 1, so the
+    four's pay and every server ceiling a kill stand to the bit. 1 at and under the ground's formula step, where every pull is a whole two monsters a
+    head or rounds within an eighth of it (so no new hero's first hours move), and off the formula (one pull for every company). */
+export function wholePullPay(ground, step, heroes) {
+  const g = groundRow(ground);
+  if (!g || g.monsters !== 'formula' || !Number.isInteger(g.refLevel) || !Number.isInteger(heroes) || heroes < 1 || heroes >= REF_HEROES) return 1;
+  const s = stepOn(ground, step);
+  if (s <= formulaStepOf(g)) return 1;
+  const own4 = pullAt(formulaBasePull(g, REF_HEROES), s), mine = pullAt(formulaBasePull(g, heroes), s);
+  return Math.min(1, (heroes * own4) / (REF_HEROES * mine));
 }
 /* THE REFERENCE COMPANY'S SIZE (04 section 1: four heroes) */
 export const REF_HEROES = 4;
@@ -199,7 +215,11 @@ function gapOf(ground, step, level = null) {
 }
 /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
    take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
-const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? PAY.levelSteps * (row.refLevel - level) - fadeGap(row, level) : 0);
+const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? PAY.levelSteps * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level) : 0);
+/* ...AND UNDER ITS REFERENCE LEVEL A GROUND MAY PAY ITS FIRST LEVELS AT ITS OWN RATE (src/data/danger.js DANGER_GROUNDS entrySteps, lane/small-company-pay
+   2026-12-18), the fade's mirror: each Level of a hero under refLevel adds the row's entrySteps to the gap instead of PAY.levelSteps (a row with none adds
+   those). gapOf's ceilings hold the sum, so the most a kill pays is unchanged. */
+export const entryGap = (row, level) => (row && Number.isInteger(row.entrySteps) && Number.isInteger(level) && level < row.refLevel ? (row.entrySteps - PAY.levelSteps) * (row.refLevel - level) : 0);
 /* ...AND PAST ITS BAND A GROUND FADES AT ITS OWN RATE (src/data/danger.js DANGER_GROUNDS fadeSteps, lane/ladder-10-30, 12-targets C-11): each Level of a hero
    over the row's topLevel (its band's top) takes the row's fadeSteps off the gap instead of PAY.levelSteps; a row with none fades at PAY.levelSteps, as inside.
    Inside the band nothing moves; the pay floors (PAY.floor, PAY.coinFloor) bound it, so an outgrown ground never pays nothing. */

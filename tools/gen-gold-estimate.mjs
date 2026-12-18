@@ -37,7 +37,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    fade (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1249). */
 /* 1286-two-grounds-ground-pay is APPLIED history; 1303-six-grounds-ground-pay (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 /* 1303-six-grounds-ground-pay is APPLIED history (v0.3.20); 1337-bellstone-ground-pay (lane/levels-19-31, 2026-12-17, v0.3.21): Bellstone Cut opens. */
-export const OUT_NAME = '1337-bellstone-ground-pay.generated.sql';
+/* 1337-bellstone-ground-pay ships with v0.3.21; 1350-small-company-ground-pay (lane/small-company-pay, 2026-12-18, S-125): one to three heroes paid by their share
+   of the four's pull, and the Warrens' first Levels (entrySteps). */
+export const OUT_NAME = '1350-small-company-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

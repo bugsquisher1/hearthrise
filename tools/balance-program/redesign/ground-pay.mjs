@@ -6,6 +6,8 @@
 //   node tools/balance-program/redesign/ground-pay.mjs --write <in.json>[,<in.json> ...]               the mean of the files, cut to the fewest Levels, into
 //                                                                                                      src/data/ground-pay.js (then node tools/gen-gold-estimate.mjs)
 //   --grounds a,b (with either): only those grounds are played, and only their rows are written; every other ground keeps the rows it has
+//   --shapes pair,mage (with either): only those shapes are played, and only their rows are written (a rule that moves a small company's pay alone,
+//                   S-125, leaves the four's rows to the number)
 //
 // THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
 // bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
@@ -54,12 +56,12 @@ export async function readCell(c, x) {
     held: Math.round(x.held), deaths: x.deaths };
 }
 
-async function measure(out, workers, seed, only = OPEN) {
+async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
   const grid = [];
   for (const g of only) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : knotsOf(g)) {
     const [lo, hi] = HUNT_INDEX[g].band;
     if (g !== 'mill_cellar' && (L < lo || (L > hi + 12 && !PAST.includes(L)))) continue;
-    for (const shape of Object.keys(SHAPE_STYLES)) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
+    for (const shape of shapes) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
   }
   const res = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};
   for (const tag of ['floor', 'hold']) for (let i = 0; i < grid.length; i += 120) {
@@ -86,7 +88,7 @@ function cut(rows, off) {
   return rows.filter((_, i) => keep.has(i));
 }
 
-function write(files, only = OPEN) {
+function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
   const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
   const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
     return ['xpPm', 'grPm', 'netPm', 'held'].map((f) => xs.reduce((a, x) => a + x[f], 0) / xs.length); };
@@ -98,6 +100,7 @@ function write(files, only = OPEN) {
     if (!only.includes(g)) { pay[g] = GROUND_PAY[g]; own[g] = GROUND_PAY_OWN[g]; continue; }
     const levels = [...new Set(Object.keys(all[0]).filter((k) => k.startsWith(g + ' ')).map((k) => Number(k.split(' ')[1])))].sort((a, b) => a - b);
     for (const s of Object.keys(SHAPE_STYLES)) {
+      if (!shapes.includes(s)) { pay[g][s] = GROUND_PAY[g][s]; own[g][s] = GROUND_PAY_OWN[g][s]; continue; }
       const rows = levels.map((L) => { const f = at([g, L, s, 'given'].join(' '), 'floor'), h = at([g, L, s, 'given'].join(' '), 'hold');
         return [L, ...f.slice(0, 3).map(ten), ...h.slice(0, 3).map(ten), Math.max(DANGER_GROUNDS[g].floorStep, Math.round(f[3]) - DANGER.startMargin)]; });
       pay[g][s] = cut(rows, 45);
@@ -118,7 +121,9 @@ if (isMain(import.meta.url)) {
   const only = opt('--grounds') ? opt('--grounds').split(',') : OPEN;
   const odd = only.filter((g) => !OPEN.includes(g));
   if (odd.length) { console.error('ground-pay: not an open ground: ' + odd.join(', ')); process.exit(2); }
-  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only);
-  else if (opt('--write')) write(opt('--write').split(','), only);
+  const shapes = opt('--shapes') ? opt('--shapes').split(',') : Object.keys(SHAPE_STYLES);
+  if (shapes.some((s) => !(s in SHAPE_STYLES))) { console.error('ground-pay: not a shape: ' + shapes.join(', ')); process.exit(2); }
+  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes);
+  else if (opt('--write')) write(opt('--write').split(','), only, shapes);
   else { console.error('ground-pay: --measure <out.json> or --write <in.json>,...'); process.exit(2); }
 }

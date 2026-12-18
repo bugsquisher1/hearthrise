@@ -20,7 +20,7 @@ import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { feeOf, leftWords } from '../../market-model.js';
 import { refusalText } from '../../intent-words.js';
-import { readNamed, rereadAll, cancelKey, holdGesture, dropGesture, offersView } from './state.js';
+import { readNamed, rereadAll, cancelKey, cancelAsks, cancelWord, holdGesture, dropGesture, offersView } from './state.js';
 import { t } from '../../../render/player-text.js';
 
 const field = (id, label, input) => '<div class="hw-mk-field"><label for="' + id + '">' + esc(label) + '</label>' + input + '</div>';
@@ -81,7 +81,9 @@ function patchRows(v, list, sel, mine) {
       const words = { name: o.who, qty: whole(o.qty), each: whole(o.each), left: leftWords(o.expiresAt, now) };
       if (mine) {
         text(li.querySelector('small'), withNeed(cs, o.item, t('shop.offer_out_row', words)));
-        prop(li.querySelector('[data-hs-act="of-cancel"]'), 'disabled', sc.pending);
+        const cancel = li.querySelector('[data-hs-act="of-cancel"]');
+        prop(cancel, 'disabled', sc.pending);
+        text(cancel, cancelWord(sc, o.id));
         return;
       }
       const take = li.querySelector('[data-hs-act="of-take"]');
@@ -220,7 +222,12 @@ export function actOffers(o, action, ev, el) {
   const id = el.getAttribute('data-listing');
   if (action === 'of-take') { if (!sc.pending && !el.disabled && id) runRow(o, 'take', id); return true; }
   if (action === 'of-decline') { if (!sc.pending && !el.disabled && id) runRow(o, 'decline', id); return true; }
-  if (action === 'of-cancel') { if (!sc.pending && !el.disabled && id) runRow(o, 'cancel', id); return true; }
+  if (action === 'of-cancel') {
+    if (sc.pending || el.disabled || !id) return true;
+    const row = sc.mine ? sc.mine.listings.find((x) => x.id === id) : null;
+    if (cancelAsks(sc, id, 'storage', row ? row.fee : null)) repaint(); else runRow(o, 'cancel', id);
+    return true;
+  }
   return false;
 }
 

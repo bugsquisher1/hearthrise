@@ -2557,7 +2557,7 @@ const mutants = [
   { name: 'the second trip names a Level the Cellar does not end at', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "t('coach.keep_hunting', { end: CELLAR_END, next: HUNT_INDEX[THICKET].name })", "t('coach.keep_hunting', { end: CELLAR_END + 1, next: HUNT_INDEX[THICKET].name })"]] },
   { name: 'the second trip says the night away is safe again', case: 'tamsin-first',
-    edits: [['src/data/text/coach.js', "keep_hunting: 'Ends at Level {end} · Then out to {next}',", "keep_hunting: 'Safe to close the game · Ends at Level {end} · Then out to {next}',"]] },
+    edits: [['src/data/text/coach.js', "keep_hunting: 'This hunt ends by itself at Level {end}.", "keep_hunting: 'Safe to close the game. This hunt ends by itself at Level {end}."]] },
   { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
   { name: 'a paid Thicket rung ends the ladder before the next one is asked', case: 'tutorial-town-chain',

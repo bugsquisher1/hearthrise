@@ -50,6 +50,7 @@ export function firstFree(presets) {
 /** The column's skeleton; 'more' is the builder's own press that fills the picked setup (its Basic setup, builder.js basicPressHtml), beside Use equipped. */
 export function setupsHtml(more = '') {
   return '<h3 class="hw-ledger-head is-on">' + t('prep.setups') + '</h3>'
+    + '<p class="hs-note hpb-what">' + t('prep.setups_what') + '</p>'
     + '<ul class="hw-ledger hpb-sets"></ul><p class="hh-empty hw-presets-none"></p>'
     + '<div class="hw-add hpb-add" hidden><input type="text" class="hh-num hw-preset-name" maxlength="24" placeholder="' + t('prep.name_this') + '" aria-label="' + t('prep.setup_name') + '" data-hs-act="preset-name">'
     + '<button type="button" class="hh-tool" data-hs-act="save-new">' + t('prep.save') + '</button></div>'
@@ -128,7 +129,7 @@ export function patchSetups(root, ctx, sc, hunting) {
   const pickedRow = (presets || []).find((p) => p.preset === sc.picked);
   const from = root.querySelector('.hpb-from');
   text(from.querySelector('b'), sc.armingEquipped && pickedRow ? t('prep.use_equipped_ask', { name: pickedRow.name }) : t('controls.use_equipped'));
-  text(from.querySelector('small'), pickedRow ? t('prep.use_equipped_hint', { name: pickedRow.name }) : '');
+  text(from.querySelector('small'), pickedRow ? t('prep.use_equipped_hint', { name: pickedRow.name }) : t('prep.use_equipped_none'));
   cls(from, 'is-arming', sc.armingEquipped);
   prop(from, 'disabled', sc.pending || hunting || !pickedRow);
   prop(root.querySelector('.hpb-keep'), 'hidden', !sc.armingEquipped);

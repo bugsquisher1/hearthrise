@@ -62,6 +62,8 @@ export const FARM_TEXT = Object.freeze({
   plant: 'Plant',
   water: 'Water',
   watered: 'Watered',
+  /* under the plots while one still grows: what the press does (src/core/farm.js WATER_RATE, WATER_WINDOW_H; hr_farm_water) */
+  water_does: 'Water: grows twice as fast for 2 h',
 
   /* The seed picker. */
   sow_head: 'Plant in plot {n}',

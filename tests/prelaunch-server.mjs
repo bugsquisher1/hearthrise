@@ -93,6 +93,8 @@ const ARMS = {
       ['a direction override', 'look \u202Eereh\u202C \u2066now\u2069', 'look ereh now'],
       ['a hidden word', 'he\u200Bl\u2060l\u00ADo \uFEFFall', 'hello all'],
       ['a tower of marks', 'Z\u0337\u0301\u0302\u0303\u0304\u0305\u0306 hi', 'Z\u0337\u0301 hi'],
+      ['a tower split by wide glyphs', '\uFDFD Z' + '\u0301\u0302\uFDFD'.repeat(30) + ' hi', '\uFDFD Z\u0301\u0302 hi'],
+      ['a tower of Vedic marks', 'Z' + '\u1CD0'.repeat(20) + '\uA8E0'.repeat(20) + ' hi', 'Z\u1CD0\u1CD0 hi'],
       ['a wide flood', '\uFDFD'.repeat(60) + ' hi', '\uFDFD hi'],
       ['an invisible line', '\u200B\u3164\u2800\u200E', 'empty'],
       ['Portuguese', 'Vamos caçar? Não, à tarde, coração!', 'Vamos caçar? Não, à tarde, coração!'],
@@ -112,13 +114,13 @@ const ARMS = {
   async 'PS-NAMES'(db) {
     const bad = [];
     for (const n of ['Owner', 'The Owner', '0wner Bob', 'Founder', 'F0under', 'Founder1', 'Creator', 'Customer Service', 'Cust0mer5ervice', 'Help Desk', 'Helpdesk', 'Community Manager', 'Server Notice',
-      'System', 'Announcement', 'O w n e r']) {
+      'System', 'Announcement', 'O w n e r', 'GMTYLER', 'Gmtyler', 'THEOWNER', 'Realowner', 'Gameowner']) {
       const h = await one(db, 'select public.hr_validate_display_name($1)', [n]);
       if (!h || h.reason !== 'reserved') bad.push(`the hero name "${n}" answered ${JSON.stringify(h)}`);
       const c = await one(db, `select public.hr_clan_name_fault($1, 'PIV')`, [n]);
       if (c !== 'name_reserved') bad.push(`the clan name "${n}" answered ${c}`);
     }
-    for (const n of ['Townsend', 'Ownerby', 'Creatora', 'Systema', 'Founderly', 'Downer', 'Renowned', 'Serverin', 'Helena']) {
+    for (const n of ['Townsend', 'Ownerby', 'Creatora', 'Systema', 'Founderly', 'Downer', 'Renowned', 'Serverin', 'Helena', 'Dorothea', 'Theodore', 'Landowner', 'Magma', 'Sigmund']) {
       const h = await one(db, 'select public.hr_validate_display_name($1)', [n]);
       if (!h || h.ok !== true) bad.push(`the clean name "${n}" answered ${JSON.stringify(h)}`);
     }
@@ -304,7 +306,7 @@ const MUTANTS = [
   { arm: 'PS-CHAT', name: 'every joiner goes, so a family falls apart', sql: () => bodyOf('1340-chat-clean-invisible.sql', 'hr_chat_clean', '\\u200B\\u200C\\u200E\\u200F', '\\u200B-\\u200F') },
   { arm: 'PS-CHAT', name: 'marks stack to nine', sql: () => bodyOf('1340-chat-clean-invisible.sql', 'hr_chat_clean', "'{2})'", "'{9})'") },
   { arm: 'PS-NAMES', name: 'the word list of 1134', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', "'owner', 'owners', 'founder', 'founders', 'creator', 'creators', 'helpdesk', 'announcement', 'announcements'", "'hr'") },
-  { arm: 'PS-NAMES', name: 'no phrases', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', "array['customerservice', 'helpdesk', 'communitymanager', 'servernotice']", "'{}'") },
+  { arm: 'PS-NAMES', name: 'no phrases', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', "array['customerservice', 'helpdesk', 'communitymanager', 'servernotice', 'theowner', 'realowner', 'gameowner']", "'{}'") },
   { arm: 'PS-NAMES', name: 'a phrase is spelled plainly, so the rn in servernotice never matches', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', 'public.hr_name_skeleton(p)) > 0', 'p) > 0') },
   { arm: 'PS-NAMES', name: 'owner anywhere in a name (Ownerby, Downer)', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', "array['customerservice',", "array['owner', 'customerservice',") },
   { arm: 'PS-BOARD', name: 'anon reads the boards again', sql: 'grant execute on function public.hr_leaderboard(text, int, int) to anon' },

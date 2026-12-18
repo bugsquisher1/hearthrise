@@ -9,6 +9,7 @@
 -- WHAT IS NEW, beside 1129's and 1134's words (system was there already):
 --   a WORD of the name: owner, founder, creator, helpdesk, announcement and their plurals
 --   a PHRASE anywhere in it, in any spacing: customer service, help desk, community manager, server notice
+--   theowner, realowner, gameowner, and any name that starts with gm (GMTYLER beside 1346's GM Tyler; Security F2, 2026-12-18)
 --   both read as 1134 reads a staff word (0wner, F0under, Cust0mer 5ervice, O w n e r, TheOwner)
 -- A name that only contains the letters passes: Townsend, Ownerby, Creatora, Systema (§4).
 -- A name already held stays held: the rule reads a name when it is written. No code, caller, grant or row moves; owner-only as before.
@@ -41,7 +42,7 @@ declare
                                    'official', 'officials', 'hearthrise', 'hr',
                                    'owner', 'owners', 'founder', 'founders', 'creator', 'creators', 'helpdesk', 'announcement', 'announcements'];
   -- STAFF PHRASES (STAFF-NAMES-OWNER, 1341-staff-names-owner.sql): two words that claim a desk or speak for the server, in any spacing.
-  c_phrase constant text[] := array['customerservice', 'helpdesk', 'communitymanager', 'servernotice'];
+  c_phrase constant text[] := array['customerservice', 'helpdesk', 'communitymanager', 'servernotice', 'theowner', 'realowner', 'gameowner'];
   -- TAGS: a clan's two to four letters that read as staff beyond the words above.
   c_tags constant text[] := array['STAF', 'STF', 'SUPP', 'SPRT', 'OFCL', 'OFFL', 'ADMI', 'ADMS', 'SYSO', 'HRS', 'GMZ', 'MODZ', 'DEVZ'];
   v_raw   text := coalesce(p_text, '');
@@ -57,7 +58,7 @@ begin
     return true; end if;
   if regexp_replace(v_canon, '\s+', '', 'g') = any (c_whole) then return true; end if;
   -- the Game Master's plate and the game's own name, anywhere, read through the fold as they look (H3arthrise, Garne Mast3r); "G M", "G.M."
-  if public.hr_name_skeleton(public.hr_name_fold(v_raw)) ~ '(gamemaster|hearthrlse)' or v_canon ~ '(^| )g ?m( |$)' then return true; end if;
+  if public.hr_name_skeleton(public.hr_name_fold(v_raw)) ~ '(gamemaster|hearthrlse)' or v_canon ~ '(^| )g ?m( |$)' or v_canon ~ '^gm' then return true; end if;
   -- the staff phrases, anywhere in the name, spelled through the same skeleton (servernotice holds an rn)
   if exists (select 1 from unnest(c_phrase) p
               where strpos(public.hr_name_skeleton(public.hr_name_fold(v_raw)), public.hr_name_skeleton(p)) > 0) then return true; end if;
@@ -82,14 +83,14 @@ declare v_n text; v jsonb;
 begin
   foreach v_n in array array['Owner', 'The Owner', 'TheOwner', '0wner', 'Owner1', 'Ovvner Bob', 'O w n e r', 'Founder', 'F0under', 'Creator', 'Creat0r Bob',
                              'Customer Service', 'CustomerService', 'Cust0mer 5ervice', 'Helpdesk', 'Help Desk', 'He1p Desk', 'Community Manager',
-                             'Server Notice', 'Servernotice', 'System', 'Announcement', 'Garne Master', 'Admin'] loop
+                             'Server Notice', 'Servernotice', 'GMTYLER', 'Gmtyler', 'THEOWNER', 'Theowner', 'Realowner', 'Gameowner', 'System', 'Announcement', 'Garne Master', 'Admin'] loop
     v := public.hr_validate_display_name(v_n);
     if coalesce(v->>'reason', '') <> 'reserved' then raise exception 'staff-names-owner §4: the hero name "%" answered %', v_n, v; end if;
     if public.hr_clan_name_fault(v_n, 'PIV') is distinct from 'name_reserved' then
       raise exception 'staff-names-owner §4: the clan "%" answered %', v_n, public.hr_clan_name_fault(v_n, 'PIV'); end if;
   end loop;
   foreach v_n in array array['Townsend', 'Ownerby', 'Creatora', 'Systema', 'Founderly', 'Downer', 'Renowned', 'Kreator', 'Desmond', 'Serverin', 'Notia',
-                             'Garnet', 'Bernard', 'Managus', 'Custos', 'Helena'] loop
+                             'Garnet', 'Bernard', 'Managus', 'Custos', 'Helena', 'Dorothea', 'Theodore', 'Landowner', 'Magma', 'Sigmund'] loop
     v := public.hr_validate_display_name(v_n);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'staff-names-owner §4: the clean hero name "%" answered %', v_n, v; end if;
     if public.hr_clan_name_fault(v_n || ' Hall', 'PIV') is not null then raise exception 'staff-names-owner §4: the clean clan "% Hall" is refused', v_n; end if;

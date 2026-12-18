@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { dressObjects } from './dress.js';
 import ash_gardens from './ash_gardens.js';
+import bellstone_cut from './bellstone_cut.js';
 import burning_tower from './burning_tower.js';
 import charwood from './charwood.js';
 import cobalt_delvings from './cobalt_delvings.js';
@@ -32,7 +33,7 @@ import wickstead from './wickstead.js';
 
 /** Dressing rows by ground (map) id. */
 export const DRESSING = Object.freeze({
-  ash_gardens, burning_tower, charwood, cobalt_delvings, coppercap_warrens, gallowgate, hasks_ford, hobbs_fell, krells_hold, lime_kilns,
+  ash_gardens, bellstone_cut, burning_tower, charwood, cobalt_delvings, coppercap_warrens, gallowgate, hasks_ford, hobbs_fell, krells_hold, lime_kilns,
   meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, pyre_field, sallow_moss, the_icehouse, the_saltings,
   the_slake, the_tanyards, wickstead,
 });

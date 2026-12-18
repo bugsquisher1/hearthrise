@@ -93,7 +93,7 @@ export const FARM = {
   tended_failed_plant: 'Nie obsadzono grządki {n}',
   tended_failed_water: 'Nie podlano grządki {n}',
   tier_grows: 'Jakość {tier}: {crops}',
-  tier_next: 'Następna: Jakość {tier} (+{crops}) · {price} · Wymaga: Rolnictwo {level}',
+  tier_next: 'Następna: Jakość {tier} · Dodaje: {crops} · {price} · Wymaga: Rolnictwo {level}',
   tier_crop_needs: '{crop} (Rolnictwo {level})',
   improve: 'Ulepsz ziemię za {price}',
   improve_top: 'Najlepsza jakość',

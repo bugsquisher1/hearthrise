@@ -52,6 +52,7 @@ import { writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { charXpForLevel, skillXpForLevel } from '../../src/core/xp.js';
 import { openWorld } from './local-world.mjs';
+import { pressMade } from '../../tests/_slots.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d);
@@ -468,6 +469,7 @@ try {
 
   // ── LOCAL FIXTURES (this in-memory database only): the purse, heroes 1-3, levels, gear, a full stamina bar ──
   await T.raw(`insert into public.account_wallet (user_id, gold) values ($1, $2) on conflict (user_id) do update set gold = $2`, [uid, 50000000]);
+  await pressMade((sql) => T.raw(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
   for (let s = 1; s < PARTY; s++) {
     const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Basel_' + 'ABCD'[s], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: idem() });
     let r = await hero();
@@ -688,7 +690,7 @@ try {
   // ── end: Leave -> the summary ──
   T.phase = 'end';
   if (huntOpen) {
-    await page.click('[data-hs-act="leave"]');
+    for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-act="leave"]');
     const got = await page.waitForFunction(() => !!document.querySelector('.hsum-card .hsum-title'), null, { timeout: 120000 }).then(() => true, () => false);
     out.end = { left: true, summaryOpened: got, summaryText: got ? await page.evaluate(() => document.querySelector('.hsum-card').innerText) : null,
       ends: await q(`select slot, end_reason, forfeit from public.hunt_sessions where ended_at is not null order by slot`) };

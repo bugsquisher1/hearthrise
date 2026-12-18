@@ -2954,7 +2954,8 @@ async function rules(M) {
       ['user_already_exists', { code: 'user_already_exists', status: 422, message: 'refused' }, 'signUpSent'],
       ['email_exists', { code: 'email_exists', status: 422, message: 'refused' }, 'signUpSent'],
       ['email_address_invalid', { code: 'email_address_invalid', status: 400, message: 'refused' }, 'emailRefused'],
-      ['over_email_send_rate_limit', { code: 'over_email_send_rate_limit', status: 400, message: 'refused' }, 'rateLimited'],
+      ['over_email_send_rate_limit', { code: 'over_email_send_rate_limit', status: 400, message: 'refused' }, 'emailLimit'],
+      ['no code, the email limit message', { status: 429, message: 'email rate limit exceeded' }, 'emailLimit'],
       ['over_request_rate_limit', { code: 'over_request_rate_limit', status: 400, message: 'refused' }, 'rateLimited'],
       ['signup_disabled', { code: 'signup_disabled', status: 422, message: 'refused' }, 'signUpsClosed'],
       ['429 with no code', { status: 429, message: 'Too Many Requests' }, 'rateLimited'],
@@ -2972,7 +2973,14 @@ async function rules(M) {
       if (/in a minute/i.test(r.message)) minute.push(name);
     }
     if (generic.join() !== 'an unknown code,no code, an unknown message') return 'the generic line answers a known refusal: ' + generic.join(', ');
-    if (minute.join() !== 'over_email_send_rate_limit,over_request_rate_limit,429 with no code') return '"in a minute" answers something else: ' + minute.join(', ');
+    if (minute.join() !== 'over_request_rate_limit,429 with no code') return '"in a minute" answers something else: ' + minute.join(', ');
+    /* THE HOURLY EMAIL LIMIT SAYS AN HOUR, THE WAIT BETWEEN TWO EMAILS ITS OWN SECONDS (2026-12-18: one code for both, and both read "in a minute") */
+    const SOON = 'For security purposes, you can only request this after 42 seconds.';
+    if (!/Try again in an hour\.$/.test(C.emailLimit) || /minute|\bwe\b|[;—–]/i.test(C.emailLimit + C.emailSoon)) return 'the email limit words read ' + JSON.stringify([C.emailLimit, C.emailSoon]);
+    for (const [said, err] of [['with its code', { code: 'over_email_send_rate_limit', status: 429, message: SOON }], ['with no code', { status: 429, message: SOON }]]) {
+      const r = await rig(err).signUp('a@b.co', pw, pw);
+      if (r.ok || r.message !== "It's too soon to send another email. Try again in 42 seconds.") return 'the wait between two emails ' + said + ' reads ' + JSON.stringify(r);
+    }
     called = 0;
     const short = await rig(null).signUp('a@b.co', pw.slice(1), pw.slice(1));
     if (called || short.ok || short.message !== C.shortPassword) return 'a ' + (N - 1) + '-character password reached the auth server or read ' + JSON.stringify(short.message);
@@ -2993,7 +3001,10 @@ async function rules(M) {
     const withResend = (err) => AU.createAuth({ client: { auth: { ...mk(null).auth, resend: async (x) => { resent.push(x); return { data: {}, error: err }; } } }, device: memStore(), tab: memStore(), redirectTo: 'https://x/' });
     const sent = await withResend(null).resendConfirmation('a@b.co');
     if (!sent.ok || sent.message !== C.linkSent || resent.length !== 1 || resent[0].type !== 'signup' || resent[0].email !== 'a@b.co' || resent[0].options.emailRedirectTo !== 'https://x/') return 'a new link reads ' + JSON.stringify([sent, resent]);
-    if ((await withResend({ code: 'over_email_send_rate_limit', status: 429, message: 'refused' }).resendConfirmation('a@b.co')).message !== C.rateLimited) return 'a limited new link does not say so';
+    const full = await withResend({ code: 'over_email_send_rate_limit', status: 429, message: 'email rate limit exceeded' }).resendConfirmation('a@b.co');
+    if (full.ok || full.message !== C.emailLimit || full.wait) return 'a new link over the hourly limit reads ' + JSON.stringify(full);
+    const soon = await withResend({ code: 'over_email_send_rate_limit', status: 429, message: SOON }).resendConfirmation('a@b.co');
+    if (soon.ok || soon.wait !== 42 || !/in 42 seconds\.$/.test(soon.message)) return 'a new link asked too soon reads ' + JSON.stringify(soon);
     if ((await withResend({ code: 'unexpected_failure', status: 400, message: 'refused' }).resendConfirmation('a@b.co')).message !== C.linkSent) return 'a refused new link tells the emails apart';
     if ((await withResend(null).resendConfirmation('nope')).message !== C.badEmail) return 'a new link to no address was asked for';
     const NEW_PW = [
@@ -3603,8 +3614,10 @@ const MUTANTS = [
   ["every sign-up refusal reads as generic","src/net/auth.js","const key = error ? copyFor(error, SIGN_UP_SAYS, 'signUpFailed') : 'signUpSent';","const key = error ? (/already (registered|exists)/i.test(String(error.message || '')) || error.code === 'user_already_exists' || error.code === 'email_exists' ? 'signUpSent' : 'signUpFailed') : 'signUpSent';"],
   ["sign-in tells apart more than it may","src/net/auth.js","const key = copyFor(error, SIGN_IN_SAYS, 'signInFailed');","const key = authErrorCopy(error) || 'signInFailed';"],
   ["a new link is offered on any refusal","src/net/auth.js","unconfirmed: key === 'notConfirmed' };","unconfirmed: true };"],
-  ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);",""],
-  ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
+  ["email limit: the hour reads as a wait of seconds","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailSoon';"],
+  ["email limit: the short wait reads as an hour","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailLimit';"],
+  ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
+  ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
   ["a new password refusal reads as an expired link","src/net/auth.js","if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, 'passwordFailed')]);","if (error) return fail(AUTH_COPY.passwordFailed);"],
   ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp("],
   ["a sign-up the server signed in still says check your email (playtest 2026-12-01)","src/net/auth.js","if (!error && data && data.session) {","if (false) {"],

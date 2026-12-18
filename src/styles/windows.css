@@ -394,6 +394,8 @@
 .hw-slot.is-empty { background: var(--bg-0); }
 .hw-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hw-slot.is-open { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* a gear choice waits here (inventory/doll.js): the bag's own "new" mark, in the same corner */
+.hw-slot.is-choice::after { content: ""; position: absolute; right: 1px; top: 1px; width: 6px; height: 6px; background: var(--gold-2); box-shadow: 0 0 0 1px var(--bg-0); }
 .hw-ghost { display: none; color: var(--ink-3); opacity: .45; }
 .hw-ghost .hs-glyph { width: round(down, clamp(18px, 18px + (100vw - 1024px) / 64, 22px), 2px); height: round(down, clamp(18px, 18px + (100vw - 1024px) / 64, 22px), 2px); }
 .hw-slot.is-empty .hw-ghost { display: block; }
@@ -978,6 +980,11 @@
   .hw-skill-glyph, .hw-skill-name, .hw-skill-bar, .hw-skill-xp, .hw-skill-lv, .hw-skill-next, .hw-skill-all { grid-area: auto; }
   .hw-skill-top, .hw-skill-bar, .hw-skill-all { grid-column: 1 / -1; }
   .hw-skill-mid { display: contents; }
+  /* The trades' ledger: the XP beside its bar, and the next unlock the entry's whole width (audit 2026-12-18 at 844x390: "Lv 11: …") */
+  .hw-trades .hw-skill { grid-template-columns: minmax(24px, 1fr) auto; row-gap: 0; padding-bottom: 2px; }
+  .hw-trades .hw-skill-bar { grid-column: 1; }
+  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }
+  .hw-trades .hw-skill-more { display: none; }
   .hw-mi { min-height: 40px; }
   /* THE TOOLTIP ON A SHORT SCREEN (QA 10-24: an iron helm's was 411 px on a 390 px screen, its foot cut off): it
      runs wide, in two columns, and never past the screen's height. */
@@ -1017,13 +1024,17 @@
   .hw-hd-foot { flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px 8px; }
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
-  .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  .hw-hd-foot .hw-primary { padding: 0 10px; letter-spacing: .05em; }
   /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
   .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
-  /* ...the pick and Enter share the first row, Set as next hunt the next, the lines under them */
-  .hw-hd-foot .hw-plan-here { order: 1; }
+  /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
+     over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
+  .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
+  .hw-hd-foot .hw-primary { order: -1; }
+  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 96px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; }
+  .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
@@ -1035,7 +1046,7 @@
   .hw-hd-head > .hw-hunt-warn { order: -1; }
   .hw-hunt-detail .hw-hd-mon { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); align-content: center; column-gap: 4px; text-align: left; }
   .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; }
-  .hw-hunt-detail .hw-hd-mon-name { align-self: end; margin: 0; white-space: normal; text-align: left; }
+  .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; text-align: left; }
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }
   .hw-pick.is-on .hw-pick-name { flex: 1 1 80px; }
@@ -1055,7 +1066,7 @@
   .hw-find:has(> .hw-catpick) .hw-q::placeholder { opacity: 0; }
   .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :not(.hw-search) { display: none; }
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
-  .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
+  .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
@@ -1122,6 +1133,11 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden], .hw-recruits-do[hidden] { display: none; }
+/* what the recruits are for, said before the rows (Tyler 2026-12-18) */
+.hw-recruits-guide { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding: 8px 10px 8px 26px; border-left: 2px solid var(--gold); background: var(--bg-1); font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.hw-recruits-guide li::marker { color: var(--gold); }
+/* what a Blessing is, above its rows (Tyler 2026-12-18) */
+.hw-bless-why { margin: 0 0 8px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
 .hw-recruit { display: flex; align-items: center; gap: 8px; }
 .hw-recruit-job { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink); }

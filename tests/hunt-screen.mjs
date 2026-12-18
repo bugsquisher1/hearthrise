@@ -1105,14 +1105,22 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const label = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); const l = document.querySelector('.ht-bar .ht-leaving');
           return b && l ? { t: l.textContent, line: l.getClientRects().length > 0, off: b.disabled, shown: b.getClientRects().length > 0,
             px: parseFloat(getComputedStyle(l).fontSize), gold: getComputedStyle(l).color === getComputedStyle(document.querySelector('.ht-ground')).color, next: l.nextElementSibling === b } : null; });
-        const counting = () => { const l = document.querySelector('.ht-bar .ht-leaving'); return !!l && l.getClientRects().length > 0 && /^Leaving in \d+s$/.test(l.textContent); };
+        const counting = () => { const l = document.querySelector('.ht-bar .ht-leaving'); return !!l && l.getClientRects().length > 0 && /^Leaving in \d+ s$/.test(l.textContent); };
         const n = (x) => Number(((x && x.t) || '').replace(/\D+/g, '')) || 0;
         /* What the line must read now: ceil(seconds to leave_at) on the server's clock (hunt-leave.js), which the
            page measures from its answers, so it may run up to one step (50 ms) behind ours. */
         const due = () => { const left = leaveAt - (clockOf.now + SKEW); return [Math.ceil(left / 1000), Math.ceil((left + 100) / 1000)]; };
-        const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+s$/.test(x.t);
+        const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+ s$/.test(x.t);
         const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); if (b) b.click(); });
         await pauseClock(page);
+        /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 4 s it reads Leave again */
+        const word = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return b.innerText.replace(/\s+/g, ' ').trim().toLowerCase() + '/' + b.disabled; });
+        await press();
+        const ask1 = await word(), sent1 = s.sent('hr_hunt_leave').length;
+        await drive(page, { maxMs: 4300 });
+        const ask2 = await word();
+        if (ask1 !== 'press again to leave/false' || sent1 || !/^leave( hunt)?\/false$/.test(ask2) || s.sent('hr_hunt_leave').length) fails.push('HS-15 one press of Leave hunt does not ask and let go: ' + JSON.stringify([ask1, sent1, ask2, s.sent('hr_hunt_leave').length]));
+        await press();
         await press();
         const t0 = clockOf.now;
         const flight = await label();
@@ -1154,7 +1162,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const lag = s.closedAt && leaveAt !== null ? s.closedAt - leaveAt : null;
         if (!end.ok) fails.push('HS-15 the hunt never ended on screen after leave_at: ' + JSON.stringify(await label()));
         else if (lag === null || lag > 1500) fails.push('HS-15 the close was asked ' + lag + ' ms after leave_at (want within 1.5 s)');
-        const odd = [...seen].filter((x) => !/^Leaving in [1-9]\d*s$|^Leaving now…$/.test(x));
+        const odd = [...seen].filter((x) => !/^Leaving in [1-9]\d* s$|^Leaving now…$/.test(x));
         if (odd.length) fails.push('HS-15 the countdown showed ' + JSON.stringify(odd) + ' on its way to the close');
         if (lineUp) fails.push('HS-15 the leaving line stays up after the hunt ended');
         if (errors.length) fails.push('HS-15 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -1222,9 +1230,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         const ok = await wait(page, () => /^Training Melee/.test(document.querySelector('.ht-bar .ht-ground').textContent), null, 4000);
         const r = await read();
-        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^11:[34]\d:\d\d left$/.test(r.clock) || r.fee !== '170 gold/h'
+        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^11:[34]\d:\d\d left$/.test(r.clock) || r.fee !== '170 gp/h'
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
-          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", time left, 170 gold/h, Stop training): ' + JSON.stringify(r));
+          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", time left, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
         if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per hour 170 gp/.test(r.train)
           || !/Paid so far 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
@@ -1996,7 +2004,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await page.hover('.ca-run[data-run="food"] .ca-row[data-id="salted_lobster"]');
       const cmp = await page.evaluate(() => ({ vs: document.querySelector('.ca-vs').textContent, lines: Array.from(document.querySelectorAll('.ca-cmp li')).map((l) => l.textContent),
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
-      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gold a use', '2.5× the gold per HP'])
+      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gp a use', '2.5× the gold per HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
       /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
       const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;
@@ -2277,6 +2285,8 @@ const MUTANTS = [
   /* re-aimed 2026-11-15 (lane/a-audit-ui-1, audit F1): the desktop card is placed by the dock rule now, which overrides the old
      `.hs-widget > .hs-pointer` line, so a top planted there no longer reached the card; the dock's place lost, the card stands at the hunt bar's own corner, over it */
   ['the tutorial card hangs over the hunt bar', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: 0; top: 0; }'],
+  ['one press of Leave hunt leaves (HS-15)', 'src/shell/widgets/hunt-topbar.js', "const asked = btn.hasAttribute('data-sure');", 'const asked = true;'],
+  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 4000;', 'const SURE_MS = 4e6;'],
   ['an ended hunt still offers Leave hunt','src/shell/widgets/hunt-topbar.js', "  prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));\n", ''],
   ['Leave hunt forgets a pending leave', 'src/shell/widgets/hunt-topbar.js', "  const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);", "  const cd = null;"],
   ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],

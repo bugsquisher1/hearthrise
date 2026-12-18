@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/first-screen.mjs — A NEW ACCOUNT'S FIRST SCREEN: CHAT SMALL, THE ACCOUNT'S PRESSES IN THE MENU (02-architecture.md 8b.4, lane/ux-first-screen-2).
 //
-//   FS-1  Character list and Sign out are the Menu's: the Menu group names both (data-app, the app's own presses), the open Menu draws
+//   FS-1  Hero list and Sign out are the Menu's: the Menu group names both (data-app, the app's own presses), the open Menu draws
 //         them after its windows, and they are a menu's lines (the arrows walk to them)
 //   FS-2  Chat starts small: a hero with no pick has Chat shut at the start (its small form is the peek), a row with no small form still opens
 //         by itself, and the player's own pick (on) opens Chat at the start again
@@ -12,7 +12,7 @@
 //
 //   node tests/first-screen.mjs
 // mutant-anchors: none — plain test, no --mutate
-// ci-step: client-guards | First screen - Chat small, Character list and Sign out in the Menu
+// ci-step: client-guards | First screen - Chat small, Hero list and Sign out in the Menu
 // ci-run: node tests/first-screen.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { LAUNCHER_GROUPS, MENU_ACCOUNT, SHELL_WINDOWS } from '../src/data/shell-windows.js';
@@ -32,7 +32,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
 /* FS-1 */
 {
   const menu = LAUNCHER_GROUPS.find((g) => g.id === 'menu');
-  check('FS-1', !!menu && JSON.stringify((menu.account || []).map((p) => p.app)) === '["characters","sign-out"]', 'the Menu group holds Character list and Sign out (' + JSON.stringify(menu && menu.account) + ')');
+  check('FS-1', !!menu && JSON.stringify((menu.account || []).map((p) => p.app)) === '["characters","sign-out"]', 'the Menu group holds Hero list and Sign out (' + JSON.stringify(menu && menu.account) + ')');
   check('FS-1', LAUNCHER_GROUPS.filter((g) => g.account).length === 1 && menu.account === MENU_ACCOUNT, 'one group holds them, the catalogue\'s one list');
   /* the row drawn with the Menu open: a fake window manager and a shell element the menu press needs */
   const h = hero();
@@ -45,8 +45,8 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   const box = html.slice(html.indexOf('data-hs-group-box="menu"'));
   const at = (q) => box.indexOf(q);
   check('FS-1', at('class="hs-launch-menu"') > 0 && at('data-app="characters"') > at('data-hs-open="settings"') && at('data-app="sign-out"') > at('data-app="characters"'),
-    'the open Menu draws its windows, then Character list, then Sign out');
-  check('FS-1', /role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="sign-out">[^]*?Sign out</.test(box) && /Character list</.test(box),
+    'the open Menu draws its windows, then Hero list, then Sign out');
+  check('FS-1', /role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="sign-out">[^]*?Sign out</.test(box) && /Hero list</.test(box),
     'each is a menu line the arrows walk, with its words');
   const shut = renderLaunchers(Object.assign({}, ctx, { wm: { openIds: () => [], rows: () => SHELL_WINDOWS } }));
   check('FS-1', !/data-app="sign-out"/.test(shut), 'a shut Menu draws neither');

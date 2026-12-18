@@ -155,7 +155,7 @@ try {
   /* The Thicket drops no Rat Tail: the bag a Cellar trip would bring home holds some (this world's own row, the harness's one setup, as
      away-recap-world's levelTo), so the plan the first card set is read back on the second */
   await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 7) on conflict (user_id, slot, item_id) do update set qty = public.player_inventory.qty + 7', [uid, sold[0]]);
-  await p.page.click('[data-hs-act="leave"]');
+  for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
   await p.page.waitForFunction(() => /Meadowbrook Thicket/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
   await p.page.waitForTimeout(800);
   const s2 = await state();

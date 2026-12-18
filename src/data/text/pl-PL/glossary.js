@@ -44,4 +44,6 @@ export const GLOSSARY = {
   tip_town_work: 'Co robią w mieście twoi bohaterowie, gdy skończy im się wigor. Praca daje towary i trenuje swoją umiejętność.',
   word_tally: 'Zlecenia',
   tip_tally: 'Tablica Tamsin ze zleceniami na potwory. Zabij, ile trzeba, i odbierz złoto.',
+  word_trait: 'Cecha',
+  tip_trait: 'Premia na Rzadkim sprzęcie. Każde łowisko daje własne Cechy, a karta przedmiotu mówi, co robią.',
 };

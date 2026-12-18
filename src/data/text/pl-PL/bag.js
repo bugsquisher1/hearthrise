@@ -170,4 +170,10 @@ export const BAG = {
   carry_sure: 'Przenieść?',
   carrying: 'Przenoszenie…',
   carried: 'Cechy przeniesione na: {name}',
+  slot_choice: 'Czeka wybór sprzętu',
+  store_press: 'Kliknięcie',
+  store_press_one: 'Przenosi jeden',
+  store_press_all: 'Przenosi wszystko',
+  store_help_touch_all: 'Dotknij: przenieś wszystko · Przytrzymaj: wybierz ilość',
+  store_help_mouse_all: 'Kliknij: przenieś wszystko · Prawy przycisk lub przytrzymanie: wybierz ilość',
 };

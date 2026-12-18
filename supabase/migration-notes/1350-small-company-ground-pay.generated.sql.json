@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/small-company-pay, 2026-12-18, v0.3.21; Security S-127): restates hr_ground_pay_rows, hr_ground_pay and hr_gold_estimate_view whole, with the pay measured again for companies of one to three (each kill pays its share of the four's pull) and for the Coppercap Warrens (its first Levels pay more). After 1337-bellstone-ground-pay. EDGE: edge first (hr-accrue), then this file. No hold: these rows are the pay the Hunts window prints; no settle, purse or bound reads them, and the new engine pays within every live ceiling a kill (hr_danger_level_xp_max, hr_danger_grounds.coin_pm_max), so a window cut by either engine lands."
+}

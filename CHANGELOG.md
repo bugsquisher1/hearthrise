@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.22 — 2026-12-18 (Clearer From the Start)
+
+I played the first hours again as a new player and fixed what got in the way.
+
+**The first hour explains itself.** Tips stay open while you read them, the Mill Cellar tells you when to move on, and Blessings say what they do before you buy one.
+
+**Windows say what things are.** Risk, Traits, fight settings, locked slots and the top menu now have plain words beside them.
+
+**Fewer wrong turns.** Leave hunt asks twice, Work remembers your last job, and the card after a death takes you back to your party.
+
+**Recruits wear what they find.** Empty armor slots fill when Wear upgrades is on.
+
+**Chat is back while hunting on smaller screens.**
+
 ## v0.3.21 — 2026-12-18 (Bellstone Cut)
 
 Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard whichever home you live in.
@@ -14,6 +28,10 @@ Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard w
 **The Glade pays more gold.** Moving up from Wickstead no longer cuts what a party earns.
 
 **Hall Works.** The Hall sells the ten works you can see in your yard, and they stand in every home, from the cottage to the keep.
+
+**Fair pay for small parties.** I fixed pay for groups of one to three heroes. Near the top of some grounds, such as the Icehouse, they earned more per hero than a full group for the same fight. Each kill now pays its fair share.
+
+**The Coppercap Warrens pay more at their first Levels,** so moving up from Bellstone Cut at Level 36 no longer cuts your Level XP.
 
 **Bones burn sooner.** Bones, bone chips, big bones and grave dust can be burned from Level 24.
 

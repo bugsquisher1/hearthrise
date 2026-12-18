@@ -55,7 +55,7 @@ async function hunt(world, p, minutes) {
   await world.skip(minutes);
   /* the Cellar ends by itself at its exit Level (hunt-grounds.js endsAtLevel): its summary then comes by itself */
   const open = (await world.db.query(`select 1 from public.hunt_sessions where ended_at is null and user_id = (select id from auth.users where email = $1)`, [p.email])).rows.length;
-  if (open) await p.page.click('[data-hs-act="leave"]');
+  if (open) for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
   await p.page.waitForFunction(() => !!document.querySelector('.hsum-card .hsum-title'), null, { timeout: 90000 });
   const close = await p.page.$('[data-hs-close="hunt-summary"]');
   if (close) await close.click();

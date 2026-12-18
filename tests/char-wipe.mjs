@@ -43,6 +43,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, manifest, ROOT } from './schema-replay.mjs';
 import { TOWN_WORKS } from '../src/data/town-works.js';
+import { pressMade } from './_slots.mjs';
 /* The Weighhouse's first stage on a fresh chain: no dozen accounts hunted this week, so its goal is the least and the stage stands where the data writes it. */
 const FIRST_STAGE = TOWN_WORKS.weighhouse.stages[1].at;
 
@@ -91,6 +92,7 @@ async function scenario(db, wipeSql) {
   const must = async (name, sql) => { const e = await apply(sql); if (e) throw Object.assign(new Error(name + ': ' + e), { harness: true }); };
   let COLORS = null;
   const hero = async (u, slot, name) => {
+    if (slot > 0) await pressMade((sql) => db.query(sql), u);
     const r = await ask(u, `select public.hr_create_hero($1::int, $2, $4::jsonb, $3::uuid)`, [slot, name, key(), COLORS]);
     if (!r || r.ok !== true) throw Object.assign(new Error(`hr_create_hero(${slot}, ${name}): ` + js(r)), { harness: true });
     return r;

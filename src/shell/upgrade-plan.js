@@ -69,10 +69,12 @@
 //     where it beats the worn one on no number; any other worn piece only a better one of its own
 //   · never picks a piece the server's skills say the hero cannot wear yet
 //     (unknown skills read as "cannot", the safe side)
-//   · never breaks a tie on a worn slot for the player: when two pieces for one slot trade off
+//   · never puts on a stack the player locked
+//   · never breaks a tie on a WORN slot for the player: when two pieces for one slot trade off
 //     (each better at something), the slot is left and named in `choices`. A tie between
-//     weights goes to the weight preferredWeight names (designer 2026-11-04); with none of it,
-//     a bare armor slot takes the piece that guards most, so it never waits (played 2026-11-04).
+//     weights goes to the weight preferredWeight names (designer 2026-11-04). An EMPTY slot never
+//     waits (2026-12-18): of the pieces that beat bare it takes the highest item Level, then the
+//     plain cut over a Fitted or Reinforced one, then the one that guards most (upgrade-pick.js bareFirst).
 //     Every piece such a tie names beats what the slot wears, so its line is an upgrade to pick,
 //     never "No clear upgrade" (v0.3.12 playthrough: a Level 40 hero in the Practice Sword with a
 //     Steel Sword and a True Steel Sword in the bag); only a trade with the worn piece (its bane or

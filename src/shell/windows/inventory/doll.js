@@ -160,9 +160,11 @@ export function fitsFor(slot, bag, eq, level) {
   return fits.map((f) => ({ ...f, delta: compare(f.id, eq[slot] || null, hero) }));
 }
 
-/** Patch the worn slots from the server's `equipment`. */
+/** Patch the worn slots from the server's `equipment`. A slot with a choice Equip upgrades leaves to the player (upgrade-plan.js `choices`) carries a
+    small mark and says so: the line under the bag names the pieces, the mark says where they go. */
 export function patchDoll(root, st, ctx) {
   const { eq, sc } = st;
+  const choose = new Set(((st.upgrade && st.upgrade.choices) || []).map((c) => c.slot));
   const going = new Map(huntEquipOf(st.cs).map((p) => [p.slot, p.item]));
   for (const b of root.querySelectorAll('.hw-doll .hw-slot')) {
     const s = b.getAttribute('data-slot');
@@ -177,6 +179,8 @@ export function patchDoll(root, st, ctx) {
     }
     cls(b, 'is-empty', !id);
     cls(b, 'is-open', sc.slot === s);
+    cls(b, 'is-choice', choose.has(s));
+    const waits = choose.has(s) ? t('bag.slot_choice') : '';
     /* The slot an equip is changing, from the press to the server's envelope (actions.js wear), or, in a hunt, until the piece the
        server holds on its way goes on (the `hunt_equip` section: it left the bag at the press and goes on at the seed horizon). */
     const coming = going.get(s);
@@ -186,8 +190,8 @@ export function patchDoll(root, st, ctx) {
     /* a piece or a named piece (a Tower weapon: item-standing.js) says its step after its name */
     const step = piece ? standingWord(piece) : id ? standingWord(id) : '';
     attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) : id ? itemName(id) : t('satchel.slot_empty')) + (step ? ', ' + step : '')
-      + (coming ? '. ' + t('bag.hunt_going_on', { item: itemName(coming) }) : ''));
-    attr(b, 'title', coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : SLOT_LABEL.get(s));
+      + (waits && '. ' + waits) + (coming ? '. ' + t('bag.hunt_going_on', { item: itemName(coming) }) : ''));
+    attr(b, 'title', coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : SLOT_LABEL.get(s) + (waits && ' · ' + waits));
   }
 }
 

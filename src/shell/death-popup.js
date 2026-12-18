@@ -22,7 +22,7 @@ import { ALERTS_SEEN_MAX } from '../session/residue.js';
 import { huntOf, partyOf, settingsOf } from '../session/hunt-sections.js';
 import { deathLogOf, levelOf } from '../session/character-sections.js';
 import { nameOf, blessingsOf } from '../session/item-sections.js';
-import { huntName } from '../session/party-sections.js';
+import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -115,19 +115,34 @@ export function seeLastDeath(cs) {
    The Level is the server's: the death row's `levelFrom`, the Level the hero died at (a death can take a Level since Tyler 2026-11-09, so
    the hero's Level now may be lower), else the hero's own Level on a row from before the server named it. A row from an older hunt,
    opened by the key, may have been outgrown and says nothing. */
-function whyWords(cs, d) {
+function gapOf(cs, d) {
   const h = huntOf(cs), lv = levelOf(cs);
   const band = d.row.hunt && HUNT_INDEX[d.row.hunt] && HUNT_INDEX[d.row.hunt].band;
   const at = d.row.levelFrom !== null && d.row.levelFrom !== undefined ? d.row.levelFrom : lv ? lv.level : null;
-  if (!band || at === null || !h || h.sessionId !== d.session) return '';
+  if (!band || at === null || !h || h.sessionId !== d.session) return null;
   /* A BOSS ROOM IS HIS FIGHT (QA audit 2026-11-18 N4: a Level 5 hero killed by the Level 25 Rat King read "3 Levels under this ground",
      the room's band floor): the gap is to the boss's own Level, the catalogue row the engine fights with. */
   const room = roomOfHunt(d.row.hunt);
   const boss = room && MONSTERS[room.monster];
-  const gap = (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at;
+  return { room, gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };
+}
+
+function whyWords(cs, d) {
+  const g = gapOf(cs, d);
+  if (!g) return '';
+  const { room, gap } = g;
   /* a boss room never tells a party that HAS a healer to bring one (the v0.2.132 re-play: four with a Healer read it): it says heal sooner */
   if (gap <= 0) return t(!room ? 'death.why_in_range' : hasHealer(cs) ? 'death.why_in_room_healed' : 'death.why_in_room');
   return room ? t('death.why_under_boss', { count: gap, boss: room.boss }) : t('death.why_under', { count: gap });
+}
+
+/** THE WAY ON, the popup's press to Hunts, or '': "Rejoin party" while its party still hunts the listed ground it died on (the server's party
+    section; a called room takes no one back in), else "Change ground" when the death's own why is the Levels under it. Pure. */
+export function deathWayWords(cs, d) {
+  const g = gapOf(cs, d), party = partyMembershipOf(cs);
+  if (!g) return '';
+  if (party && !g.room && party.hunt === d.row.hunt && party.seats.some((s) => s.seat !== party.me && s.hunting)) return t('death.rejoin');
+  return g.gap > 0 ? t('death.change_ground') : '';
 }
 
 /* Did this hero's party (or the hero) fight with a Healer? The server's party section, else the hero's own role. */

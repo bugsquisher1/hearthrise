@@ -96,7 +96,7 @@ export const AWAY = {
   next_runes: 'Porada: zabierz więcej run',
   next_gold: 'Porada: obniż rezerwę złota albo zabierz zapasy',
   next_gold_gone: 'Porada: sprzedaj łupy albo zabierz zapasy',
-  next_outgrown: 'Porada: weź drużynę do Kanałów',
+  next_outgrown: 'Dalej: zrekrutuj drużynę i weź ją do Kanałów',
   next_bar: 'Porada: umieść na pasku: {item}',
   when_ends: 'Po polowaniu',
   opt_wait: 'Czekaj w mieście',
@@ -192,4 +192,8 @@ export const AWAY = {
   regear_dress: 'Zakładanie sprzętu i powrót · Nie zamykaj tej strony',
   needs_recruits: '{count} [rekrut gotowy|rekrutów gotowych|rekrutów gotowych] · {name}: [dołączy|dołączą|dołączy] na Poziomie {level}',
   needs_recruits_go: 'Rekrutuj',
+  carry_press_some: 'Kontynuuj ({n} z {free})',
+  needs_empty_bag: 'Opróżnij torbę',
+  needs_storage_full: '{name}: Magazyn pełny',
+  needs_open_storage: 'Otwórz Magazyn',
 };

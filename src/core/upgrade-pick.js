@@ -279,12 +279,19 @@ function tradeOf(slot, cur, now, fits, worn, o, set) {
 const beats = (x, c) => (x.carries || c.carries
   ? (dominates(x.after, c.after) && x.at >= c.at) || (x.at > c.at && same(x.after, c.after)) : dominates(x.after, c.after));
 
+/* An empty slot takes the piece of most steps, then the plain cut, then the one that guards most, then the lower id. */
+const bareFirst = (c, a, key) => {
+  const cut = (x) => (ITEMS[x.id].cut ? 1 : 0);
+  const by = (c.at - a.at) || (cut(a) - cut(c)) || (c.after.def - a.after.def);
+  return by ? by > 0 : key(c) < key(a);
+};
+
 /* The best piece in the bag for one slot, or { choice } when two trade off (`keeps`: the worn bane or resistance a plain stronger piece would lose), or null. */
 /** @returns {{ choice?: string[], keeps?: any, lost?: any, gainFrom?: any, gainTo?: any, id?: string, piece?: any, before?: any, after?: any, moved?: boolean }|null}
     `moved`: a move to the chosen weight; `piece`: a free Rare (freeInput) goes on, `id` its base */
-function bestFor(slot, worn, left, o) {
+function bestFor(slot, worn, left, o, wasBare = false) {
   const cur = worn[slot] || null;
-  const curIt = cur ? ITEMS[cur] : null;
+  const curIt = cur ? ITEMS[cur] : null, bare = !curIt || wasBare;
   if (curIt && unpriced(curIt)) return null;
   /* a worn Trait piece or Tower weapon: only a piece of more steps may take its slot (the header); one the steps do not price stays on */
   const piece = pieceIn(o, slot, cur);
@@ -333,17 +340,16 @@ function bestFor(slot, worn, left, o) {
   if (o.prefer && front.some((c) => !same(c.after, front[0].after))) {
     const mine = front.filter((c) => weightOf(ITEMS[c.id]) === o.prefer);
     if (mine.length) front = mine;
-    /* A BARE ARMOR SLOT NEVER WAITS (played 2026-11-04: a hero fought a night with nothing on, over 140 pieces in the bag): none of that weight
-       here, the piece that guards most goes on. Every piece in `front` beats bare, and the worn piece moves to the chosen weight later (weightFits). */
-    else if (!curIt && ARMOUR_SLOTS.includes(slot)) front = [front.reduce((a, c) => (c.after.def > a.after.def || (c.after.def === a.after.def && c.id < a.id) ? c : a))];
   }
   const key = (c) => c.id + (c.piece ? ':' + c.piece.id : '');
+  /* AN EMPTY SLOT NEVER WAITS (played 2026-11-04, 12-18: plain and Fitted tied, so Helmet, Legs and Boots stayed bare a day). A worn one's tie is the player's. */
+  if (bare) front = [front.reduce((a, c) => (bareFirst(c, a, key) ? c : a))];
   front.sort((a, b) => (key(a) < key(b) ? -1 : 1));
   if (front.some((c) => !same(c.after, front[0].after))) return { choice: front.map((c) => c.id) };
   /* ONE PRESS DOES WHAT TWO WOULD: a bare slot's pick off the chosen weight is followed by the move the next press would make (a heavy bow hero's
      bare boots take the Leather Boots that beat bare, and the next press would move them to the Bronze Boots), so the line never shows again. */
   if (!curIt && !front[0].piece && offWeight(ITEMS[front[0].id], o.chosen)) {
-    const moved = bestFor(slot, Object.assign({}, worn, { [slot]: front[0].id }), left, o);
+    const moved = bestFor(slot, Object.assign({}, worn, { [slot]: front[0].id }), left, o, true);
     if (moved && moved.id) return { id: moved.id, ...(moved.piece ? { piece: moved.piece } : {}), before: now, after: moved.after, moved: true };
   }
   return { id: front[0].id, ...(front[0].piece ? { piece: front[0].piece } : {}), before: now, after: front[0].after, ...(move ? { moved: true } : {}) };
@@ -417,6 +423,9 @@ export function pickUpgrades(o) {
 const ID = /^[a-z0-9_]{1,64}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/* the stacks the player locked: worn by hand only */
+const lockedIn = (r) => new Set(isObj(r) && Array.isArray(r.locked) ? r.locked : []);
+
 /**
  * The pick's inputs from the server's own projection of one hero: `read(key)` answers a section of hr_state_of (the edge's envelope, or a
  * CharacterSession's record): the bag, the worn set, the skills with their xp, the Level, the weight chosen at Tamsin's and the role the worn
@@ -426,7 +435,8 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
  */
 export function wearInputOf(read, slot) {
   const inv = read('inventory'), eq = read('equipment'), sk = read('skills'), lv = read('level'), tally = read('tally'), set = read('hunt_settings');
-  const bag = isObj(inv) ? Object.entries(inv).filter(([id, n]) => ID.test(id) && Number.isSafeInteger(n) && n > 0).map(([id, qty]) => ({ id, qty })) : [];
+  const locked = lockedIn(read('bag_rules'));
+  const bag = isObj(inv) ? Object.entries(inv).filter(([id, n]) => ID.test(id) && Number.isSafeInteger(n) && n > 0 && !locked.has(id)).map(([id, qty]) => ({ id, qty })) : [];
   const equipment = isObj(eq) ? Object.fromEntries(Object.entries(eq).filter(([s, id]) => /^[a-z0-9_]{1,32}$/.test(s) && typeof id === 'string' && ID.test(id))) : {};
   const skills = {};
   if (isObj(sk)) {

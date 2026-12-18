@@ -581,6 +581,31 @@ async function checks(overrides, shots, opts) {
         if (!loot.rows || !loot.inView || !loot.aboveStats) fails.push('AW-95 the summary\'s Top loot is out of sight: ' + JSON.stringify(loot));
       }
       await ctx.close();
+      /* SIX FINDS AS IT OPENS (audit 2026-12-18): the loot list, the supplies and the rares shared a tag and a first class, so window-fit.js cut the
+         whole loot list as one row and the card ended on its bare head. The first line stands whole in the body's box, over the sticky foot. */
+      const six = Object.assign({}, card, { loot: [['rat_tail', 29], ['bones', 13], ['slime_gel', 9], ['sticky_core', 4], ['copper_ore', 3], ['shrimp', 2]] });
+      for (const [w, h] of [[1440, 900], [1366, 768]]) {
+        const at = w + 'x' + h;
+        const p = await open({ viewport: { width: w, height: h }, mutateEnv: (e) => {
+          e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+          for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+        }, residue: { huntSummaries: [six] } });
+        if (!p.up) fails.push('AW-95 the town did not mount at ' + at);
+        else if (!(await openWin(p.page, 'l', 'hunt-summary'))) fails.push('AW-95 the summary did not open at ' + at);
+        else {
+          await p.page.waitForTimeout(400);
+          const got = await p.page.evaluate(() => {
+            const win = document.querySelector('[data-hs-win="hunt-summary"]'), body = win.querySelector('[data-hs-body]');
+            const b = body.getBoundingClientRect(), rows = win.querySelectorAll('.hsum-loot li'), foot = win.querySelector('.hsum-foot').getBoundingClientRect();
+            if (!rows.length) return { rows: 0 };
+            const r = rows[0].getBoundingClientRect(), end = Math.min(b.bottom, window.innerHeight, foot.height && foot.top < b.bottom ? foot.top : Infinity);
+            return { rows: rows.length, scrolled: body.scrollTop, whole: r.height > 0 && r.top >= b.top - 0.5 && r.bottom <= end + 0.5, row: [Math.round(r.top), Math.round(r.bottom)], box: [Math.round(b.top), Math.round(end)] };
+          });
+          if (got.rows !== 6 || got.scrolled || !got.whole) fails.push('AW-95 at ' + at + ' six finds open with the first one out of sight: ' + JSON.stringify(got));
+          await shot(p.page, 'summary-six-finds-' + at);
+        }
+        await p.ctx.close();
+      }
     }
 
     if (runs('AW-66')) { // AW-66 the summary's answer line and its width
@@ -948,6 +973,7 @@ const MUTANTS = [
   ['AW-67 the column fights the player', 'src/shell/windows/inventory/index.js', '  if (st.sc.clearSig === sig) return;\n', ''],
   ['AW-67 the Shop\'s tabs slice', 'src/styles/windows.css', '.hw-shop > .hw-tabs { position: sticky; top: -10px; margin-top: -10px; padding-top: 10px; z-index: 1; background: var(--bg-1); }\n', ''],
   /* lane/b-back-in-town (AW-78): one gold press on the way home */
+  ['AW-95 the loot list is cut as one row of three lists', 'src/shell/windows/hunt-summary.js', '<ul class="hsum-loot hsum-list"></ul>', '<ul class="hsum-list hsum-loot"></ul>'],
   ['AW-78 Hunt again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again');", "cls(go, 'is-primary', true);"],
   ['AW-78 the coach takes the gold press again', 'src/shell/windows/hunt-summary.js', '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden>', '<button type="button" class="hh-tool is-primary" data-hs-act="coach-next" hidden>'],
   ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],

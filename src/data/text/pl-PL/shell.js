@@ -22,7 +22,7 @@ export const SHELL = {
   not_read_yet: 'Jeszcze nieodczytane',
   h_min: '{m} h {m2} min',
   min: '{m} min',
-  character: 'Postać {slot}',
+  character: 'Bohater {slot}',
   invites_to_their_party: '{from} zaprasza do drużyny: {name}.',
   tamsin_paid_and_for: 'Tamsin płaci, {name}: {gold} i {p} ({label}).',
   a_tally: 'zlecenie',

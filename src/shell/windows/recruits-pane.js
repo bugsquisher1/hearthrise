@@ -55,6 +55,7 @@ export const pickedWays = (body) => Array.from(body.querySelectorAll('.hw-recrui
 /** The block (built once). */
 export function recruitsHtml() {
   return '<section class="hw-recruits" hidden><h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
+    + '<ul class="hw-recruits-guide">' + ['why', 'roles', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul>'
     + '<p class="hs-note hw-recruits-lead"></p><ol class="hw-recruits-list"></ol>'
     + '<div class="hw-recruits-do"><button type="button" class="hh-tool is-primary" data-hs-act="recruit-go"></button></div>'
     + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p></section>';

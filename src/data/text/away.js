@@ -145,7 +145,7 @@ export const AWAY_TEXT = Object.freeze({
   next_gold: 'Tip: lower the gold reserve or pack supplies',
   next_gold_gone: 'Tip: sell loot or pack supplies',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
-  next_outgrown: 'Tip: take a party to the Sewer',
+  next_outgrown: 'Next: recruit your party, then take it to the Sewer',
   /* gold_out with food or drink in the bag that no slot of the bar uses (after-hunt.js spareSupplyOf): {item} its name. */
   next_bar: 'Tip: put {item} on the bar',
 
@@ -188,6 +188,8 @@ export const AWAY_TEXT = Object.freeze({
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}
      "40 Cooked Swordfish, 20 Mana Potion", {gold} a gold figure. One hero a line, short sentences, no semicolons. */
   carry_press: 'Carry on',
+  /* fewer go than are free: {n} heroes of the {free} in town with no job */
+  carry_press_some: 'Carry on ({n} of {free})',
   carry_head: 'Back to last hunt',
   /* {ground} with the Risk it would play in brackets, none off the scale or where another account's hunt picks it */
   carry_go: '{name}: {ground}',
@@ -253,6 +255,9 @@ export const AWAY_TEXT = Object.freeze({
   needs_top_max: '{name}: Max depth reached',
   needs_top_go: 'Go',
   needs_bag_full: '{name}: bag full',
+  needs_empty_bag: 'Empty bag',
+  needs_storage_full: '{name}: Storage full',
+  needs_open_storage: 'Open Storage',
   needs_ran_out: '{name}: out of {thing}',
   /* gold_out is the gold to keep reached, not an empty purse (src/shell/needs-you/cannot-start.js): {gold} the hero's reserve, the server's */
   needs_gold_out: '{name}: gold reserve reached ({gold})',

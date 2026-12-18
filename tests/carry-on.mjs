@@ -567,6 +567,17 @@ async function wordsArm() {
   if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Bless again: 450 gp · Loot plan first · Stops gathering$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn: stays in town (no stamina left)' || txt[2] !== 'Tess: waiting for Marlow (party leader)' || txt[3] !== 'Dorn: stays in town (left the hunt)' || txt[4] !== 'Ash: hunting Mill Cellar') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
+  /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
+  {
+    const at = (go, ...states) => I.planOf({ go, gold: 0, heroes: states.map((state, slot) => ({ slot, state, name: 'H' + slot, hunt: CELLAR })) });
+    const said = [S.carryGoWords(at(3, 'go', 'go', 'go', 'no')), S.carryGoWords(at(3, 'go', 'parked', 'go', 'go')), S.carryGoWords(at(4, 'go', 'go', 'go', 'go')),
+      S.carryGoWords(at(3, 'go', 'go', 'go', 'busy')), S.carryGoWords(at(3, 'go', 'go', 'go', 'no'), [3]), S.carryGoWords(at(1, 'go')), S.carryGoWords(null)];
+    if (said.join('|') !== 'Carry on (3 of 4)|Carry on (3 of 4)|Carry on|Carry on|Carry on|Carry on|Carry on') bad.push('CO-WORDS the press reads ' + JSON.stringify(said));
+    const plan = at(3, 'go', 'go', 'go', 'no'), hero = { slot: 0, read: () => undefined };
+    const ctx = { character: hero, peers: () => [hero], account: { characters: () => [hero], character: () => null, server: { rpc: async () => ({ ok: true, body: { ok: true, go: 3, gold: 0, heroes: plan.heroes } }) } } };
+    await new Promise((done) => S.followCarry(ctx, done, true));
+    if (S.carryPressOf(ctx).label !== 'Carry on (3 of 4)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
+  }
   /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
   const scale = I.planOf({ go: 2, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: 'muster_barrows' }, { slot: 1, state: 'go', name: 'Bryn', hunt: 'muster_barrows' }] });
@@ -961,7 +972,12 @@ async function dressArm(db, M) {
         await tickUntilHome(db, M, A);
         await ageEnded(db, A);
         if (mode === 'off') { r = await as(db, A, `select public.hr_company_line_set('wear_upgrades', 'off', $1::uuid)`, [idem()]); if (!r || r.ok !== true) throw new Error('HARNESS: the line answered ' + JSON.stringify(r)); }
-        const drop = () => db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1) on conflict (user_id, slot, item_id) do update set qty = 1', [A, 'bronze_platebody']);
+        const drop = () => db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1) on conflict (user_id, slot, item_id) do update set qty = 1', [A, 'bronze_platebody'])
+          /* every cut of one boot ties: the empty slot wears the plain one; the locked legs never go on */
+          .then(() => db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, x, 1 from unnest(array['bronze_boots', 'bronze_boots_fitted', 'bronze_boots_reinforced', 'bronze_platelegs']) x
+            on conflict (user_id, slot, item_id) do update set qty = 1`, [A]))
+          .then(() => as(db, A, `select public.hr_item_lock(0, 'bronze_platelegs', true, $1::uuid)`, [idem()]))
+          .then((l) => { if (!l || l.ok !== true) throw new Error('HARNESS: the lock answered ' + JSON.stringify(l)); });
         if (mode !== 'closed') await drop();
         const { server, list, ctx } = await clientOf(db, A, [0, 1]);
         /* CLOSED: the Platebody lands after the page's last read; the browser holds a bag without it */
@@ -989,6 +1005,7 @@ async function dressArm(db, M) {
       }
       if (v.pressSent.length !== 1 || 'p_wear' in v.pressSent[0][1]) bad.push('CO-DRESS ' + mode + ': the press sent ' + JSON.stringify(v.pressSent.map((c) => c[1])));
       if (v.worn.body !== 'bronze_platebody' || v.worn.helmet !== 'bronze_helm' || v.open !== 2) bad.push('CO-DRESS ' + mode + ': the tank went out in ' + JSON.stringify(v.worn) + ' (' + v.open + ' hunts open)');
+      if (v.worn.boots !== 'bronze_boots' || v.worn.pants) bad.push('CO-DRESS ' + mode + ': over every cut of the Bronze Boots and locked Platelegs the tank went out in ' + JSON.stringify(v.worn));
       if (v.spare !== 0 || v.passed !== 2) bad.push('CO-DRESS ' + mode + ': the spare helm was not passed through Storage: partner keeps ' + v.spare + ', ' + v.passed + ' bank rows');
       if (!v.said.some((l) => /Equipped .*Bronze Platebody/.test(l.text))) bad.push('CO-DRESS ' + mode + ': the card does not say what went on: ' + JSON.stringify(v.said.map((l) => l.text)));
       if (mode === 'viewed' && v.needs.shown.some((r) => r.kind === 'gear_choice')) bad.push('CO-DRESS with the line on, Needs you still asks: ' + JSON.stringify(v.needs.shown));
@@ -1851,6 +1868,8 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'the press hides who stays in town', arm: 'words', want: /^CO-WORDS the (press|card's press) reads/, src: ['src/shell/carry-on.js',
+    'plan.go < free', 'false'] },
   /* QA pass 11 B: a member's own Risk inside its leader's party */
   { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads|the ask of a Bold)/, src: ['src/shell/go-ask.js',
     '  if (p && !p.isLeader) c = ', '  if (false) c = '] },

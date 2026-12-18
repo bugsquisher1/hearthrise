@@ -76,7 +76,7 @@ async function check(root) {
     for (const bad of ['{}', '', 'not json', '{"kind":"party","from":"' + iso(T0) + '","until":"' + iso(T0 + H) + '"}', null]) ok('SS-1', S.readStatus(bad, T0 + M) === null, 'must read as nothing: ' + JSON.stringify(bad));
     const long = S.readStatus(JSON.stringify({ kind: 'outage', from: iso(T0), until: iso(T0 + H), message: 'x'.repeat(S.STATUS_MESSAGE_MAX + 1) }), T0 + M);
     ok('SS-1', long && long.words === S.SITE_WORDS.outage, 'an overlong message must fall back to the plain words');
-    for (const w of Object.values(S.SITE_WORDS)) ok('SS-1', !/[;—]|keep hunting/.test(w), 'player text breaks CLAUDE.md §10 or promises the hunt: ' + w);
+    for (const w of Object.values(S.SITE_WORDS)) ok('SS-1', !/[;—]|keep hunting|\b(we|our|us)\b/i.test(w), 'player text breaks CLAUDE.md §10, promises the hunt, or says "we" for one developer: ' + w);
   });
 
   await fam('SS-2', async () => {

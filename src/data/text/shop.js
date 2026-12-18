@@ -76,6 +76,8 @@ export const SHOP_TEXT = Object.freeze({
   bless_all_ask: 'Bless all? {cost} · Used up on death',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
   bless_cost: 'Next costs {price} · Each priced when bought',
+  /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
+  bless_why: 'When a hero dies on a hunt it loses some of its XP. A Blessing cuts that loss, and one death uses it up, so bless again after a death. Only Bold hunts can kill a hero: on Careful and Steady it falls back first.',
   bless_cost_one: 'Costs {price}',
   bless_cost_free: 'Free',
   bless_cost_next_free: 'Next is free · Each priced when bought',

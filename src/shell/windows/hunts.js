@@ -47,7 +47,7 @@ import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
-import { enterAskOf, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf } from '../go-ask.js';
+import { enterAskOf, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf, stakesOf } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
@@ -235,7 +235,7 @@ function lineHtml(r, glyphs) {
     + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></span></li>';
 }
 
-/* The Traits a Rare found on a ground may carry, in one line ("Traits: " and their names); '' where none rolls. The server's cells
+/* The Traits a Rare found on a ground may carry, in one line ("Rare gear bonuses: " and their names); '' where none rolls. The server's cells
    (source-names.js groundTraits): the chase is said where it drops (the newcomer audit: no hunt line ever named a Trait). Pure. */
 export function traitsWords(hunt) {
   const names = groundTraits(hunt);
@@ -348,7 +348,8 @@ function patchPage(det, ctx, sc, v) {
   const risk = riskOn(cs, r.hunt);
   /* THE LEADER'S PARTY OUT (newcomer audit 2026-12-11 #3): another ground, or a Risk its hunt does not play, is one press (party-move.js) */
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
+  const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
@@ -379,7 +380,7 @@ function patchPage(det, ctx, sc, v) {
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
-  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending, out, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs)) });
+  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending, out, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
   const working = !!partyJobBlock(cs, ctx.peers());
   patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });

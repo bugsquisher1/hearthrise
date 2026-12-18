@@ -135,7 +135,7 @@ export const PREP = {
   go_stamina: 'Wigor: {left}',
   go_gold_under: 'Złoto: {gold}, poniżej rezerwy {keep} (bez kupowania zapasów)',
   go_no_gold: 'Złoto: brak (polowanie kończy się, gdy skończą się zapasy)',
-  ready_loading: 'Wczytywanie tej postaci…',
+  ready_loading: 'Wczytywanie bohatera…',
   ready_short_loading: 'jeszcze niewczytane',
   ready_weapon: 'Broń: {item}',
   ready_short_weapon: 'brak broni',

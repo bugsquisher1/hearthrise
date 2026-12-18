@@ -111,6 +111,10 @@ const ARMS = {
     const say = Object.fromEntries(off.shown.map((r) => [r.kind, r.text]));
     if (say.outgrown !== 'Tess: Mill Cellar outgrown') out.push('the outgrown row reads ' + JSON.stringify(say.outgrown));
     if (say.cannot_start !== 'Dorn: bag full') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
+    /* a full bag's press opens the Inventory, a full Storage's the Storage window: Hunt prep empties neither */
+    const full = (why) => { const r = X.N.needsRowsOf({ peers: () => peers, plan: { heroes: [{ slot: 3, state: 'no', why, name: 'Dorn' }] }, wearOn: false }).find((x) => x.kind === 'cannot_start'); return r && [r.text, r.label, r.go, r.slot].join('|'); };
+    if (full('bag_full') !== 'Dorn: bag full|Empty bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
+    if (full('storage_full') !== 'Dorn: Storage full|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
     if (say.death !== 'Wren died · Death cost 4,200 Level XP · No Blessing active') out.push('the death row reads ' + JSON.stringify(say.death));
     if (off.shown.some((r) => /[;—–]/.test(r.text))) out.push('a row has a semicolon or a dash');
     const all = X.N.needsRowsOf({ peers: () => peers, plan, wearOn: false });
@@ -363,6 +367,8 @@ const MUTANTS = [
   ['a Tower spit-out is the coach death', 'NY-QA7', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
   ['a read near death comes back', 'NY-NEAR', 'src/shell/needs-you/near-death.js', " || endRead(cs, h.sessionId)) continue;", ") continue;"],
   /* QA pass 6 */
+  ['a full bag opens Hunt prep', 'NY-HEROES', 'src/shell/needs-you/cannot-start.js', "go: 'bag' }", "go: 'prep' }"],
+  ['a full Storage reads as a full bag', 'NY-HEROES', 'src/shell/needs-you/cannot-start.js', 'storage_full: { text: \'away.needs_storage_full\'', 'storage_full: { text: \'away.needs_bag_full\''],
   ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = sessionFloorOf(cs, session);\n", "  const floor = sessionFloorOf(cs, session);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],
   ['the reserve is not named', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "t('away.needs_gold_out', { name, gold: gold(floor) })", "t('away.needs_gold_out_plain', { name })"],
 ];

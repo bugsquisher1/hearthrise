@@ -1343,7 +1343,7 @@ async function runTests(mods) {
     ok(nextOf('runes_out').includes('Tip: pack more runes'), 'out of runes: ' + nextOf('runes_out'));
     ok(nextOf('gold_out').includes('Tip: lower the gold reserve or pack supplies'), 'out of gold: ' + nextOf('gold_out'));
     /* an outgrown Cellar (Level 5, the recruits' Level): the tip agrees with the end card's gold press, Recruit your party (re-read 2026-12-10) */
-    ok(nextOf('outgrown').includes('Tip: take a party to the Sewer') && !nextOf('outgrown').includes('Recommended'), 'an outgrown ground points at the party: ' + nextOf('outgrown'));
+    ok(nextOf('outgrown').includes('Next: recruit your party, then take it to the Sewer') && !nextOf('outgrown').includes('Recommended'), 'an outgrown ground points at the party: ' + nextOf('outgrown'));
     ok(nextOf('died').includes(PT.t('away.next_died')) && !nextOf('died').includes(PT.t('away.next_gather')), 'a death points at a safer Risk (QA pass 6): ' + nextOf('died'));
     /* never a guess: the player's own end, a pointer moved since the end, a job started later, a state that has not said */
     ok(!/Waited in town|Then: /.test(nextOf('left')), 'leaving is the player\'s own choice and resumes nothing: ' + nextOf('left'));
@@ -1999,7 +1999,7 @@ async function runTests(mods) {
         const seen = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
         seen.env.state = { active_kind: 'idle', active_since: iso(END + MIN) };
         const wait = AW.awayBlockOf(seen, AR.awayRecapOf(seen));
-        ok(/^Ended 10 h 30 min ago · Tip: /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
+        ok(/^Ended 10 h 30 min ago · Next: /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
         /* read (closed): the stamp goes idle, and the next return, however long, says nothing of this hunt again */
         centre.dismiss(line.key);
         for (const fn of back.subs) fn(back, 'changed');

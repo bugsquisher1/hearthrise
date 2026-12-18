@@ -324,12 +324,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
   step('first_kill', 'Fights on its own',
-    'Let your hero pick and fight each monster',
+    'Your hero picks a monster and fights it by itself. Nothing to press: watch, or close the tab and come back later.',
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */
   step('first_level', 'Level up',
-    'Kill monsters to fill the ring around your Level',
+    'Each kill gives XP and fills the ring around your Level. Every Level makes your hero tougher.',
     'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true }),
   /* THE COUNT IS DONE: ahead of every lesson of the first hunt, so a hero who pressed nothing still hears it. The hunt bar's Leave is ringed. */
   step('tamsin_owes', t('coach.tamsin_owes_title'), t('coach.tamsin_owes', RATS_WORDS),
@@ -450,7 +450,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
   step('equip_upgrades', 'Better gear found',
-    'Bag → Equip upgrades',
+    'Inventory → Equip upgrades',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],
       inWindow: 'Press Equip upgrades',
       /* the hunt summary's Back in town Equip row while that card shows (a card about the return rings its row, never the summary's gold press), then the bag's Equip upgrades */
@@ -552,7 +552,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* One decision, not a form (panel 2026-11-01: a 14-dropdown list at hour one, "I don't know what I don't need yet"): after the
      Thicket the bag knows what piles up, and a plan once set is kept for every hunt after (the first principle). */
   step('loot_rules', 'Decide once',
-    'Bag → This hunt → set one item to Sell',
+    'Inventory → This hunt → set one item to Sell',
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow: 'Press This hunt, then set one item to Sell',
       hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),

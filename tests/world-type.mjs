@@ -123,6 +123,8 @@ async function pure(base) {
     const TS = await imp('src/world/town-scene.js');
     const peer = TS.plateOf({ gm: true, name: 'Marlow', level: 18, title: 'the Rat Catcher' });
     plate('a peer\'s plate', [peer.text, peer.title]);
+    const once = TS.plateOf({ gm: true, name: 'GM Tyler', level: null, title: null }).text;
+    if (once !== 'GM Tyler' || !/^GM Marlow/.test(peer.text)) fails.push('WT-COVER a Game Master\'s plate says GM once: ' + JSON.stringify([once, peer.text]));
     const B = await imp('src/shell/widgets/bits.js');
     const [MO, IT, DR, SB, SG, AB, MS, ST, TA, IM, HU, BC, HT, SX, HS] = await Promise.all(['src/data/monsters.js', 'src/data/items.js', 'src/data/drinks.js',
       'src/data/supply-basics.js', 'src/data/signatures.js', 'src/data/abilities.js', 'src/data/monster-spells.js', 'src/data/statuses.js', 'src/data/talents.js',

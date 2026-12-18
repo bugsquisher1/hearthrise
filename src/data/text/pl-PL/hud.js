@@ -161,4 +161,5 @@ export const HUD = {
   an_store_paid: 'Sklep razem',
   an_own: '(własne)',
   an_store: '(sklep)',
+  leave_again: 'Kliknij znowu, aby wyjść',
 };

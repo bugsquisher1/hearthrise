@@ -90,6 +90,14 @@ export function goingOwn(peers, cs, party, rejoining) {
   return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);
 }
 
+/** WHAT A DEATH TAKES FROM EACH OTHER HERO GOING (`heroes`: goingOwn's), [{ name, xp, cut }]: its Level XP and its own Blessings' cut, the server's. */
+export function stakesOf(heroes, cs) {
+  return (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== cs).map((h) => {
+    const lv = levelOf(h), b = blessingsOf(h);
+    return { name: nameOf(h) || t('away.your_hero'), xp: lv && Number.isInteger(lv.xp) ? lv.xp : null, cut: b ? b.permille : 0 };
+  });
+}
+
 /** THE BAGS AT THE NEAR-FULL LINE among `heroes` (sessions), [{ name, used, cap }], in their order. Pure over the sections. */
 export function fullBagsOf(heroes) {
   return (Array.isArray(heroes) ? heroes : []).filter(Boolean).map((h) => ({ name: nameOf(h) || '', room: bagRoomOf(h) }))
@@ -134,7 +142,7 @@ export function goAskOf(cs, hunt, how = {}) {
   if (!ask || ask.tell) return ask;
   const blessed = blessingsOf(cs), lv = levelOf(cs);
   /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */
-  const range = rangeWords(r, level, blessed ? blessed.permille : 0, risk, lv && Number.isInteger(lv.xp) ? lv.xp : null);
+  const range = rangeWords(r, level, blessed ? blessed.permille : 0, risk, lv && Number.isInteger(lv.xp) ? lv.xp : null, stakesOf(how.heroes, cs));
   return Object.assign(ask, { words: (range ? range.split('\n') : []).concat(ask.words).join(' · ') });
 }
 

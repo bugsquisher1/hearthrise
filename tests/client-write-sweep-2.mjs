@@ -480,13 +480,13 @@ async function run({ patches } = {}) {
       `C5: refreshed_at did not advance (${at0} -> ${at1}). The staleness gate is now permanently `
       + 'shut and the boards would never refresh again.');
 
-    // And the client-reachable path that reaches it (hr_leaderboard is the only
-    // anon-callable RPC in the whole schema) still answers.
+    // And the client-reachable path that reaches it (hr_leaderboard, signed in
+    // only since 1342-leaderboard-signed-in.sql, which also stopped it rebuilding the boards) still answers.
     await clearGate(db);
-    const lb = (await asRole(db, 'anon',
+    const lb = (await asRole(db, 'authenticated',
       "select public.hr_leaderboard('total_level', 5, 1) as r")).rows[0].r;
     ok(lb && lb.ok === true,
-      `C5: hr_leaderboard (the client's only route to the refresher) failed: ${JSON.stringify(lb)}`);
+      `C5: hr_leaderboard (the boards' one reader) failed: ${JSON.stringify(lb)}`);
     log('  ok   C5  hr_leaderboard_refresh still advances the gate; hr_leaderboard still answers');
   } catch (e) { if (!(e instanceof Red)) throw e; }
 

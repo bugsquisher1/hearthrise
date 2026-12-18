@@ -230,4 +230,5 @@ export const SHOP = {
   dispatch_unsold: 'Nic nie sprzedano',
   dispatch_unsold_why: 'Nic nie sprzedano: {why}',
   store_left: 'Limit na towary miejskie: na dziś zostało {gold}',
+  bless_why: 'Bohater, który zginie na polowaniu, traci część XP. Błogosławieństwo zmniejsza tę stratę i zużywa się przy jednej śmierci, więc po śmierci pobłogosław go znowu. Zginąć można tylko przy ryzyku Śmiałym: przy Ostrożnym i Zwykłym bohater wcześniej się wycofuje.',
 };

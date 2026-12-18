@@ -189,7 +189,7 @@ async function pure(base) {
       const free = [1, 2, 3].slice(n - 1);
       for (const ready of [false, true]) {
         const got = await screen(heroes, offer(free, ready));
-        const want = 'Heroes: ' + n + ' of 4 · Recruit more ' + (ready ? 'in All characters' : 'at Level 5');
+        const want = 'Heroes: ' + n + ' of 4 · Recruit more ' + (ready ? 'in Heroes' : 'at Level 5');
         if (got.slots !== Object.keys(heroes).join() || got.line !== want || got.creates) fails.push('B-9a ' + n + ' heroes, the press ' + (ready ? 'ready' : 'waiting') + ': ' + JSON.stringify(got) + ', want the heroes alone and ' + JSON.stringify(want));
       }
     }
@@ -302,11 +302,25 @@ async function pure(base) {
     if (yes !== 'in') fails.push('B-7 once admitted, Check again reads ' + JSON.stringify(yes));
   }
 
-  { // B-7d the beta's doors: a day before to an hour past names itself, the rest of time is the plain notice, and the front page holds the same instant
+  { // N-2 the front page's link preview is the size a large card asks for, and its opening day names its time zone (audit 2026-12-18)
+    const page = await readFile(join(ROOT, 'index.html'), 'utf8');
+    const at = (/og:image" content="https:\/\/hearthrise\.net\/([^"]+)"/.exec(page) || [])[1];
+    const jpg = await readFile(join(ROOT, at || 'index.html'));
+    let size = '';
+    for (let o = 2; o + 9 < jpg.length && jpg[o] === 0xff; o += 2 + jpg.readUInt16BE(o + 2)) if (jpg[o + 1] === 0xc0 || jpg[o + 1] === 0xc2) { size = jpg.readUInt16BE(o + 7) + 'x' + jpg.readUInt16BE(o + 5); break; }
+    if (size !== '1200x630') fails.push('N-2 the link preview ' + at + ' is ' + (size || 'no picture') + ', want 1200x630');
+    const time = { textContent: '', setAttribute() {} };
+    const line = { hidden: true, getAttribute: () => '2999-12-19T18:00:00Z', querySelector: () => time };
+    new Function('document', await readFile(join(ROOT, 'src/platform/front-day.js'), 'utf8'))({ querySelectorAll: () => [line] });
+    const zone = new Intl.DateTimeFormat(undefined, { hour: 'numeric', timeZoneName: 'short' }).formatToParts(new Date('2999-12-19T18:00:00Z')).find((x) => x.type === 'timeZoneName').value;
+    if (line.hidden || !time.textContent.includes(zone)) fails.push('N-2 the opening day names no time zone: ' + JSON.stringify(time.textContent));
+  }
+
+  { // B-7d the beta's doors: a day before to a day past names itself (late doors never read "Invite only"), the rest of time is the plain notice, and the front page holds the same instant
     const { DOORS_OPEN_AT, doorsAt } = await import(pathToFileURL(join(base, 'src/data/beta-doors.js')).href);
     const at = Date.parse(DOORS_OPEN_AT), H = 3600e3;
-    const got = [at - 24 * H - 1, at - 24 * H, at - 1, at, at + H - 1, at + H].map(doorsAt).join();
-    if (got !== ',soon,soon,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
+    const got = [at - 24 * H - 1, at - 24 * H, at - 1, at, at + H, at + 24 * H - 1, at + 24 * H].map(doorsAt).join();
+    if (got !== ',soon,soon,late,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
     if (!(await readFile(join(ROOT, 'index.html'), 'utf8')).includes('data-until="' + DOORS_OPEN_AT + '" hidden')) fails.push('B-7d the front page\'s day is not the doors\' instant, or its line is not hidden in the markup');
   }
   return fails;
@@ -316,6 +330,7 @@ async function pure(base) {
    on the hero-slot offer left with the offer (FB-5, 2026-11-21), two on the line that replaced it took their place. */
 const MUTANTS = [
   ['the doors stay "soon" past the hour (B-7d)', 'src/data/beta-doors.js', "return now < AT ? 'soon' : 'late';", "return 'soon';"],
+  ['doors an hour late read "Invite only" again (B-7d)', 'src/data/beta-doors.js', 'now < AT + DAY_MS', 'now < AT + 3600000'],
   ['the doors open on another day than the front page says (B-7d)', 'src/data/beta-doors.js', "DOORS_OPEN_AT = '2026-12-19T18:00:00Z'", "DOORS_OPEN_AT = '2026-12-20T18:00:00Z'"],
   ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });", "  return t('slots.play_up_to', { most });"],
   ['the line counts a made hero as one to make (B-11)', 'src/app/slot-offer.js', '.filter((r) => r && !r.exists).length', '.length'],

@@ -371,11 +371,11 @@ const cases = {
     const at = (charLevel, more) => M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 90, land: { planted: 0, ready: {} }, inParty: false, gold: 0, slotCost: 50000, slotsOwned: 2, roster: roster(2), visited: new Set(), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null,
       /* the ground the Hunts window recommends (src/shell/hunt-list.js advisedHunt: the server's pay) */
       advised: charLevel < 5 ? 'mill_cellar' : 'wickstead', ...more });
-    const THICKET = 'meadowbrook_thicket', WICK = 'wickstead', GLADE = 'mosslight_glade', WARRENS = 'coppercap_warrens';
+    const THICKET = 'meadowbrook_thicket', WICK = 'wickstead', GLADE = 'mosslight_glade', WARRENS = 'coppercap_warrens', CUT = 'bellstone_cut';
     const walk = [
       /* Level, the facts of the stop, what the card's one line must say */
       /* one hero first (Tyler RD-Q6 a): the server's recruit press, once ready, leads the line */
-      ['one hero, the recruits ready', 10, { roster: roster(1), gold: 15000, visited: new Set([THICKET]), recruits: { ready: true, count: 3, level: 10 } }, 'Open All characters and recruit 3 heroes'],
+      ['one hero, the recruits ready', 10, { roster: roster(1), gold: 15000, visited: new Set([THICKET]), recruits: { ready: true, count: 3, level: 10 } }, 'Open Heroes and recruit 3 heroes'],
       /* BETTER GEAR AT MOST FIVE LEVELS AHEAD (designer, 12-targets 22.9, lane/pace-20plus; QA pass 13: a Level 5 was told Mosslight Glade, 11 over
          it): the Glade (16) is named from 11, so at 10 the party for the advised ground leads and no gear line is said */
       ['two heroes, the Glade six Levels up', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Find a party for Wickstead'],
@@ -384,11 +384,14 @@ const cases = {
       ['the purse is there', 18, { gold: 50000, visited: new Set([THICKET, WICK, GLADE]) }, 'Buy a third hero slot for 50,000 gp'],
       /* an empty slot with the purse for the next one: the recruits, never a sale (lane/c-hollow-proofs: at 15,000 gp the purse was too short for any
          offer, so the mutant that sells a slot past an empty one escaped once its plant could load) */
-      ['the purse is there, the recruits ready', 18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]), recruits: { ready: true, count: 3, level: 10 } }, 'Open All characters and recruit 3 heroes'],
+      ['the purse is there, the recruits ready', 18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]), recruits: { ready: true, count: 3, level: 10 } }, 'Open Heroes and recruit 3 heroes'],
       ['the Glade walked, the Warrens fifteen Levels up: no dare', 17, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
       ['the same at sixteen', 16, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
       ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
-      ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s tally (Q)'],
+      /* Bellstone Cut (24-35) opened between the Glade and the Warrens (v0.3.21): its iron is the best a 27 may walk to, so it leads the card until
+         this hero has been there; the tally's stop is a hero who has */
+      ['the Cut unwalked', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Better gear: Bellstone Cut, Level 24'],
+      ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS, CUT]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s tally (Q)'],
       /* THE GLADE'S RUNG: the longest stretch with nothing new to wear ends at Level 22, on a piece made from what the Glade drops */
       ['nothing to buy: the gear', 21, { inParty: true, gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), land: null }, 'Next gear at Level 22: Houndskin Cloak · Mosslight Glade'],
     ];
@@ -402,7 +405,7 @@ const cases = {
     const emptyFull = at(18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]) });
     if ([emptyFull.text, ...emptyFull.also].some((x) => /hero slot for/.test(x))) return 'with a slot empty and the purse full the card sells a slot: ' + JSON.stringify([emptyFull.text, ...emptyFull.also]);
     /* the walk's every stop is doable with what the stop holds: each ground it names is a real, open, row; a press it names is a real window */
-    for (const hunt of [GLADE, WARRENS]) if (!M.HUNTS[hunt] || M.HUNTS[hunt].staged) return hunt + ' is named and not open';
+    for (const hunt of [GLADE, CUT, WARRENS]) if (!M.HUNTS[hunt] || M.HUNTS[hunt].staged) return hunt + ' is named and not open';
     /* the empty land, which led the card for a hunter, waits behind every goal with a press */
     const hunter = at(17, { gold: 41172, visited: new Set([GLADE, WARRENS]) });
     if (/Plant a seed/.test(hunter.text) || !hunter.also.some((t) => /^Plant a seed on the Farm/.test(t))) return 'empty land reads ' + JSON.stringify(hunter);
@@ -415,7 +418,7 @@ const cases = {
     /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
     if ([inParty.text, ...inParty.also].some((t) => /Invite|Find a party|Next ground/.test(t)) || ![inParty.text, ...inParty.also].includes('Better gear: Mosslight Glade, Level 16')) return 'in a party it reads ' + JSON.stringify(inParty);
     const walked = at(17, { visited: new Set([THICKET, WICK, GLADE]) });
-    if (![walked.text, ...walked.also].includes('Next ground: Coppercap Warrens, Level 32+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
+    if (![walked.text, ...walked.also].includes('Next ground: Bellstone Cut, Level 24+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
     /* ...and at 5 the next ground is said, never a gear ground past five Levels up (12-targets 22.9), in no line of the card */
     const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
     const sixUp = at(10, { gold: 15000, visited: new Set([THICKET, WICK]) });
@@ -721,11 +724,11 @@ const cases = {
     const second = said(at(3, { ...inCellar, tally: paid }));
     const END = cellar.endsAtLevel;
     if (!Number.isInteger(END)) return 'CONTROL: the Cellar has no endsAtLevel to name';
-    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('Ends at Level ' + END + ' · ') || /close the game/i.test(second.text)) {
+    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('This hunt ends by itself at Level ' + END + '. ') || /close the game/i.test(second.text)) {
       return 'the second trip reads ' + JSON.stringify(second && [second.id, second.text]) + ', want the Cellar\'s own end at Level ' + END;
     }
     const never = said(at(3, inCellar));
-    if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Hunt here to Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
+    if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Your hero hunts here until Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
     /* 6. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
     const town5 = { visited: new Set(['mill_cellar']), read: new Set([...lessons, 'sell_loot']), blessings: { ...at(5).blessings, held: 3, prices: [] } };
     if (id(at(5, { ...town5, tally: paid })) !== 'tamsins_task') return 'her rats paid, the wolves\' card is passed by: ' + id(at(5, { ...town5, tally: paid }));
@@ -1170,7 +1173,7 @@ const cases = {
     }
     /* Cash in tells the truth: loot is in the bag as it drops (the old card said it goes there when you leave) */
     const cash = said('leave_cellar');
-    if (!cash || cash.text !== 'Leave the hunt · Back to town') return 'the Cash in card reads ' + JSON.stringify(cash && cash.text);
+    if (!cash || cash.text !== 'Press Leave hunt to go back to town. Sell your loot, collect any pay and gear up.') return 'the Cash in card reads ' + JSON.stringify(cash && cash.text);
     /* in a party a leaver takes the others home (Tyler 10-22; party panel 11-03: the card did not say so on a member's screen) */
     const cashRow = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'leave_cellar');
     const inParty = M.tut.cardFor(cashRow, { charLevel: 5, inParty: true }), alone = M.tut.cardFor(cashRow, { charLevel: 5, inParty: false });
@@ -1308,7 +1311,7 @@ const cases = {
     const one = { roster: [{ slot: 0, level: 6, name: 'Corliss', open: true, hunting: true }], slotsOwned: 4, playLimit: 4, name: 'Corliss',
       recruits: { ready: true, count: 3, level: 6 } };
     const more = say(R({ ...inThicket, ...one, huntMs: 5 * 60000 }));
-    if (!more || more.id !== 'more_heroes' || more.text !== 'All characters → Recruit 3 heroes') return 'the recruits card reads ' + JSON.stringify(more && more.text);
+    if (!more || more.id !== 'more_heroes' || more.text !== 'Open Heroes → Recruit 3 heroes. A party hunts together, and every hero can work a trade in town.') return 'the recruits card reads ' + JSON.stringify(more && more.text);
     if ((say(R({ ...inThicket, ...one, recruits: { ready: false, count: 3, level: 1 } })) || {}).id === 'more_heroes') return 'the recruits card came before the press was ready';
     if ((say(R({ ...inThicket, ...one, recruits: null })) || {}).id === 'more_heroes') return 'the recruits card came with no offer from the server';
     /* a card that asks never walls (played 2026-11-01: it sat ahead of the Thicket's lessons in every hunt past 5 minutes) */
@@ -1325,7 +1328,7 @@ const cases = {
     if (M.tut.coachWindow(pair) !== 'hunts') return 'Hunt together does not show inside Hunts, where Bring all is: ' + M.tut.coachWindow(pair);
     if ((say(R({ ...town, ...two, partied: true })) || {}).id === 'party_own') return 'a hero who has hunted in a party is asked to make one';
     const up = say(R({ ...town, upgrades: ['bronze_platebody'] }));
-    if (!up || up.id !== 'equip_upgrades' || up.text !== 'Bag → Equip upgrades') return 'the upgrade card reads ' + JSON.stringify(up && up.text);
+    if (!up || up.id !== 'equip_upgrades' || up.text !== 'Inventory → Equip upgrades') return 'the upgrade card reads ' + JSON.stringify(up && up.text);
     const full = say(R({ ...town, stacks: 80, bagCap: 100, bankStacks: 0 }));
     if (!full || full.id !== 'storage' || full.text !== 'Deposit stacks in Storage') return 'the storage card reads ' + JSON.stringify(full && full.text);
     if ((say(R({ ...town, stacks: 80, bagCap: 100, bankStacks: 1 })) || {}).id === 'storage') return 'the storage card is up with a stack stored';
@@ -2436,7 +2439,7 @@ const cases = {
     const owned = L.coachFactsOf(solo, acct([solo], rows1, 4));
     if (!owned || owned.slotsOwned !== 2 || !Array.isArray(owned.roster) || owned.roster.length !== 1) return 'the shell\'s facts read ' + JSON.stringify(owned && { slotsOwned: owned.slotsOwned, roster: owned.roster });
     const d4 = card(solo, acct([solo], rows1, 4));
-    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'All characters → Recruit 3 heroes')
+    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'Heroes → Recruit 3 heroes')
       return 'one hero in the Thicket with the recruit press ready, the coach shows ' + JSON.stringify(d4 && [d4.id, d4.text]);
     const d4ring = L.ringPlan(d4, at(null));
     /* the press in All characters, then the strip's All characters (a phone's strip calls it Heroes, UI-10) */
@@ -2788,7 +2791,7 @@ const mutants = [
   { name: 'a card the server finishes is replaced before it can be read', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '']] },
   { name: 'Got it on a held card keeps the card the chain is on quiet (12-targets 24.7)', case: 'coach-hold',
-    edits: [['src/shell/launcher-coach.js', '    if (!live || live.id === card.id) markCoachQuiet(cs, ctx.account);', '    markCoachQuiet(cs, ctx.account);']] },
+    edits: [['src/shell/launcher-coach.js', '    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '    markCoachQuiet(cs, ctx.account);']] },
   { name: 'Got it on a held card does nothing for its reading time', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '  if (auto(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n']] },
   { name: 'a card the server passed while another was read is never shown', case: 'coach-hold',

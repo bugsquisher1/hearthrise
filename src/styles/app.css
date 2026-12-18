@@ -156,7 +156,7 @@
   .auth:has([data-auth="create"]) .auth-lang { display: none; }   /* no height for it over the terms line; the sign-in screen before it has it */
   .auth-card { gap: 6px; padding: 0 16px 12px; }
   .auth-title { min-height: 40px; margin: 0 -16px 0; padding: 4px 16px; }
-  .auth-field input { min-height: 36px; }
+  .auth-field input { min-height: 40px; }
   .auth-submit { min-height: 40px; }
   .auth-links { padding-top: 2px; }
   /* A thumb's press, not a line of text (phone playtest 2026-10-31: 24 px). */
@@ -406,9 +406,9 @@
   .char-unopened-play { line-height: 1.15; }
   /* the place at the strip's right end, by the icon row (the tabs take the width between): the switch at the band's height, the name
      only where the strip keeps room for a tab beside it */
-  .char-place { height: 34px; margin-left: 0; padding: 0 6px; }
+  .char-place { height: 40px; margin-left: 0; padding: 0 6px; }
   .char-place .world-chrome { gap: 8px; }
-  .char-place .world-scene { min-height: 30px; min-width: 56px; padding: 0 8px; font-size: var(--t-micro); }
+  .char-place .world-scene { min-height: 40px; min-width: 56px; padding: 0 8px; font-size: var(--t-micro); }
   @container char-strip (max-width: 420px) { .char-place .world-title { display: none; } }
   @container char-strip (max-width: 150px) { .char-tabs { display: none; } }
   /* No room for a tab: the press to every hero names the one on screen, over its word (a player at 667 px could not see whose bar it was). */
@@ -424,6 +424,8 @@
 .conn-line[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .conn-line { top: 104px; font-size: var(--t-micro); }
+  /* a refusal's line makes the hunt bar a row taller: the connection's line stands under it, never on it */
+  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }
 }
 
 /* THE CREATION STEP (src/app/hero-create.js), in the account card: the hero in a sunk mirror on the left (drawn at
@@ -474,10 +476,11 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hero-body { gap: 12px; }
   .hero-form { gap: 4px; }
-  .hero-dyes { grid-template-columns: repeat(16, 16px); padding: 3px; }
-  .hero-dye { width: 16px; height: 16px; }
+  /* 32 px presses in one line of sixteen (pre-launch audit 2026-12-18: 16 px); a 667 px screen gives each the width it has, never the height */
+  .hero-dyes { grid-template-columns: repeat(16, minmax(0, 32px)); width: auto; max-width: 548px; padding: 3px; }
+  .hero-dye { width: 100%; height: 32px; }
   /* Each strip's word beside it, not over it: the card's foot (Enter town) ends on a 375 px screen (panel 2026-11-01: 9 px off). */
-  .hero-region legend { float: left; width: 38px; padding: 3px 0 0; }
+  .hero-region legend { float: left; width: 38px; padding: 10px 0 0; }
   .hero-region-k { display: inline; }
   .hero-region-says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* The phone shows How you fight too (playtest 2026-10-29: a phone player never met the five ways to fight). The step takes
@@ -503,12 +506,12 @@
   /* A phone's step shows one thing at a time: How you fight first, as it always has; Pick colors swaps it for the hero and its strips. */
   .hero-look, .hero-colors { display: none; }
   .auth-card.is-create { position: relative; }
-  .hero-pick { display: block; position: absolute; top: 8px; right: 16px; }
+  .hero-pick { display: block; position: absolute; top: 4px; right: 16px; min-height: 40px; }
   .auth-card.is-picking .hero-how { display: none; }
   .auth-card.is-picking .hero-look { display: flex; width: 128px; }
   .auth-card.is-picking .hero-preview { width: 128px; height: 128px; }
   .auth-card.is-picking .hero-others, .auth-card.is-picking .hero-note, .auth-card.is-picking .hero-purse { display: none; }
-  .auth-card.is-picking .hero-form { width: auto; }
+  .auth-card.is-picking .hero-form { flex: 1; width: auto; }
   .auth-card.is-picking .hero-colors { display: flex; gap: 2px; }
 }
 

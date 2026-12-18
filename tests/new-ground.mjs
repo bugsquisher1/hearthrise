@@ -8,7 +8,8 @@
 // tools/new-ground.mjs puts a ground on the Danger scale from three v1-climb runs (docs/design/redesign/24-content-pipeline.md
 // section 2) and cuts its band by src/data/danger.js BAND_RULE (tools/lib/danger-band.mjs). From the reports each pin names
 // (tests/danger-band-pins.json evidence, tools/balance-program/redesign/grounds) and R10's older ones (tools/balance-program/redesign/r10):
-//   NG-1  every pinned band cuts back exactly from its own evidence (a hand pin: its floor, the part the rule owns)
+//   NG-1  every pinned band cuts back exactly from its own evidence (a hand pin: its floor, the part the rule owns, held under a hand
+//         reference that sits below it)
 //   NG-2  a Steady death in any cell is STAGED (12-targets C-3): Krell's Hold (4 of 4); Hask's Ford is OPEN
 //   NG-3  THE FLOOR (24-content-pipeline.md G3): depth 1 is where a fresh company holds (12-targets 3.1), so on every report set the
 //         floor sits at or under the LOW four's LOWEST seed, by floorUnder or one depth of the band if that is less (lane/tuning-pass:
@@ -53,7 +54,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening } from '../tools/lib/danger-band.mjs';
+import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, floorUnderRef, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening } from '../tools/lib/danger-band.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -97,10 +98,15 @@ for (const [g, pin] of Object.entries(PINS)) {
   const ev = evidenceOf(g, pin);
   const c = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, pin.hand ? null : absOf(g, { refLevel: ev.ref.levels[0] }), { anchorStep: anchorOf(row),
     coin: pin.coinPm !== undefined ? coinOf(row) : null });
+  /* a hand reference under the measured floor: the floor stands at the grain's first step under it (danger-band.mjs floorUnderRef) */
+  if (pin.hand) c.band.floorStep = floorUnderRef(c.band.floorStep, row.refStep, BAND_RULE);
   const keys = pin.hand ? ['floorStep'] : BAND_KEYS;
   for (const k of keys) ok(c.band[k] === row[k], 'NG-1 ' + g + ' ' + k + ' cuts ' + c.band[k] + ' from its evidence, the row says ' + row[k]);
   ok(c.verdict === pin.verdict, 'NG-1 ' + g + ' verdict ' + c.verdict + ', its pin says ' + pin.verdict);
 }
+/* ...and only there: a floor under its reference is the measured one, one at or over it lands exactly one grain under, never lower */
+for (const [m, ref, want] of [[100, 85, 80], [85, 85, 80], [80, 85, 80], [75, 85, 75], [520, 610, 520], [5, 5, 0], [100, 90, 85], [0, 40, 0]])
+  ok(floorUnderRef(m, ref, BAND_RULE) === want, 'NG-1 a floor measured at ' + m + ' under a reference of ' + ref + ' reads ' + floorUnderRef(m, ref, BAND_RULE) + ', want ' + want);
 /* NG-12: a hand pin's coin is the coin its first hours were played at, and they paid the wage (the pay review, 2026-12-18: the Tanyards' coin
    ten times over passed every guard, because a hand pin's coin was read by nothing). Every open ground of gear band 5 or deeper carries one */
 const coinProblems = (rows, pins, open) => Object.entries(pins).flatMap(([g, pin]) => {

@@ -125,7 +125,7 @@ export const SUMMARY = {
   end_boss_felled: 'Boss pokonany, zdobyto nowy tytuł',
   end_party_member_died: 'Ktoś z drużyny nie żyje',
   end_party_member_left: 'Ktoś opuścił drużynę',
-  end_outgrown: 'Łowisko za łatwe od Poziomu {level}',
+  end_outgrown: 'To łowisko jest za łatwe od Poziomu {level}, więc polowanie skończyło się samo',
   end_outgrown_plain: 'Łowisko już za łatwe',
   again_outgrown: 'Łowisko już za łatwe',
   end_heals_out: 'Koniec leczących zapasów',

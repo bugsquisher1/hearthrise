@@ -178,8 +178,9 @@ export function renderHuntSummary() {
        figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
-    /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight) */
-    + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
+    /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight). Each list's first class is its
+       own: window-fit.js reads boxes of one tag and first class side by side as rows, so it dropped the whole loot list as one cut row */
+    + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-loot hsum-list"></ul><ul class="hsum-mates hsum-falls"></ul>'
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. After the result and the loot (UI audit 2026-11-18 #1);
        the window grows to its content, so they are in view as it opens. */
@@ -210,8 +211,8 @@ export function renderHuntSummary() {
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     /* ...and its rules block, with the details under the presses */
     + rulesHtml()
-    + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-list hsum-sup"></ul>'
-    + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-falls hsum-deaths"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-sup hsum-list"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-deaths hsum-falls"></ul>'
     + '</section>'
     + '<h4 class="hw-ledger-head hsum-h-past">' + t('hunting.earlier_hunts') + '</h4><ul class="hw-ledger hsum-past"></ul></div>';
 }

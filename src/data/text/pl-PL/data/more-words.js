@@ -99,7 +99,7 @@ export const MORE_WORDS = {
   Alerts: 'Powiadomienia',
   'Menu icons': 'Ikony menu',
   'Players online': 'Gracze online',
-  'Chat, small': 'Czat, mały',
+  'Small chat': 'Mały czat',
   'Live events': 'Wydarzenia na żywo',
   'Hunt bar': 'Pasek polowania',
   'Boss bar': 'Pasek bossa',

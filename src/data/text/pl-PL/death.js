@@ -23,4 +23,6 @@ export const DEATH = {
   why_in_room_healed: 'Porada: lepszy pancerz, lepsze jedzenie albo szybsze leczenie',
   why_under: '{count} [Poziom|Poziomy|Poziomów] poniżej tego łowiska',
   why_under_boss: '{boss}: {count} [Poziom|Poziomy|Poziomów] wyżej od ciebie',
+  rejoin: 'Wróć do drużyny',
+  change_ground: 'Zmień łowisko',
 };

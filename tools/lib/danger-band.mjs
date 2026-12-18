@@ -71,6 +71,11 @@ export const floorMarginOf = (F, rule, topStep, depths) => (Number.isFinite(topS
     Level 1 holds at the bottom of the scale, where every hunt begins, so its floor is the first step itself). */
 export const floorOf = (F, rule, topStep, depths) => Math.max(0, Math.floor((lowestSeed(F) - floorMarginOf(F, rule, topStep, depths)) / rule.floorTo) * rule.floorTo);
 
+/** The floor under a HAND reference (v0.3.21, Bellstone Cut: the reference set at 85, under its fresh four's measured floor of 100, so the
+    four's Level XP keeps up with the Glade's, S-126). A band is floor < ref < top (tools/gen-danger.mjs refuses any other), so a measured
+    floor at or over the reference stands at the last rule.floorTo step under it; a floor already under it is the measured one, untouched. */
+export const floorUnderRef = (floorStep, refStep, rule) => (floorStep < refStep ? floorStep : Math.max(0, (Math.ceil(refStep / rule.floorTo) - 1) * rule.floorTo));
+
 /* THE GROUND'S COIN LEVEL (lane/scale-early-grounds; src/core/hunt/danger.js coinLevelOf, a bridge until 27 stage 9 writes coin in hours):
    the reference company's hour, coin and loot at the store's price (the wage's own definition, src/data/wage.js; EL-PAY), read against the
    wage at the ground's refLevel. In band (COIN_BAND) the row carries none and PAY.coinPm stands; out of it the one coin multiple that puts

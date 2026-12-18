@@ -32,6 +32,7 @@ import { topRankOf } from '../../src/core/piece-value.js';
 import { ITEMS } from '../../src/data/items.js';
 import { decodeStored } from '../../src/core/hunt/world-state.js';
 import { charXpForLevel, skillXpForLevel } from '../../src/core/xp.js';
+import { pressMade } from '../../tests/_slots.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1]; };
@@ -260,6 +261,7 @@ async function main() {
   await p.createHero('Walk_A');
   await rpc('hr_load', { p_slot: 0 });
   await purse(100000000);
+  await pressMade((sql) => q(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
   for (let s = 1; s < 4; s++) {
     const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Walk_' + 'ABCD'[s], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: idem() });
     let r = await hero();
@@ -324,7 +326,7 @@ async function main() {
         for (const r of await openRow()) if (Number(r.refusals)) { red(`${tag}: ${r.refusals} refused windows on hero ${r.slot}`); break; }
         /* the leave: viewed by the button, closed by each hero's verb */
         if (mode === 'viewed' && await p.page.$('[data-hs-act="leave"]:not([hidden])')) {
-          await p.page.click('[data-hs-act="leave"]').catch(() => {});
+          for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]').catch(() => {});
           const sum = await p.page.waitForFunction(() => document.querySelector('.hsum-card')?.innerText || '', null, { timeout: 60000 }).then((h) => h.jsonValue(), () => '');
           const end = (await q('select danger_end from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1', [uid]))[0];
           const m = /Depth (\d+) of 20/.exec(sum);

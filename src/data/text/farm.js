@@ -114,7 +114,7 @@ export const FARM_TEXT = Object.freeze({
 
   /* The plot tier. */
   tier_grows: 'Tier {tier}: {crops}',
-  tier_next: 'Next: Tier {tier} (+{crops}) · {price} · Requires Farming {level}',
+  tier_next: 'Next: Tier {tier} · Adds {crops} · {price} · Requires Farming {level}',
   tier_top: 'Plots at top tier',
   tier_crop_needs: '{crop} (Farming {level})',
   improve: 'Improve the soil for {price}',

@@ -514,6 +514,7 @@ export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, 
   if (!raw) {
     if (!keepClosed) await openTheGame(db);
     await premiumPerCharacter(db);
+    await fixtureHeroDoor(db);
     if (!liveCalendar) await quietCalendar(db);
   }
   endCapture();
@@ -552,6 +553,21 @@ async function premiumPerCharacter(db) {
       update public.hr_flags set enabled = false where key = 'beta_premium' and enabled;
     end if;
   end $beta$;`);
+}
+
+/* THE FIXTURES' HERO DOOR (supabase/migrations/1345-hero-slots-recruits.sql) takes hr_create_character, the hero with no
+   name, from players. About 120 guards make their fixture heroes through it, many as the signed-in role, so after the chain
+   the harness gives it back with its baseline row (hr_assert_grant_hygiene reads that). Production's shut door is proven on
+   a `raw` boot, which skips every switch here: tests/prelaunch-server.mjs PS-HERO. */
+async function fixtureHeroDoor(db) {
+  await db.exec(`do $door$ begin
+    if to_regclass('public.hr_gm_wall_allow') is not null and not has_function_privilege('authenticated', 'public.hr_create_character(integer)', 'execute') then
+      grant execute on function public.hr_create_character(integer) to authenticated;
+      insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note)
+        values ('hr_create_character', 'p_slot integer', 'authenticated', 'test harness only') on conflict do nothing;
+      insert into public.hr_gm_wall_allow (rpc, why) values ('hr_create_character', 'test harness only') on conflict do nothing;
+    end if;
+  end $door$;`);
 }
 
 /* THE LIVE CALENDAR (2027-05-14-arm-switches.sql arms the live events for

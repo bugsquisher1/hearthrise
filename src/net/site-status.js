@@ -24,7 +24,7 @@ export const STATUS_KINDS = Object.freeze(['deploy', 'outage']);
 export const SITE_WORDS = Object.freeze({
   soon: say('Update at {time}. The game pauses for a few minutes.'),
   deploy: say('Updating the game. Back in a few minutes.'),
-  outage: say('The game server is down. We are working on it.'),
+  outage: say('The game server is down. I am working on it.'),
   unreachable: say('Can\'t reach the game server. Reconnecting…'),
 });
 

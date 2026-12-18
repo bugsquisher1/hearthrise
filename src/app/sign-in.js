@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { escapeHtml as esc } from '../utils/dom.js';
-import { AUTH_COPY } from '../net/auth.js';
+import { AUTH_COPY, EMAIL_WAIT_S } from '../net/auth.js';
 import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { LEGAL_DOCS, openLegal } from './legal-reader.js';
@@ -44,6 +44,8 @@ const LEGAL_LINE = Object.freeze({
   create: '<p class="auth-legal">' + say('Creating an account means agreeing to the {x} and the {x2}.', { x: legalLink('terms'), x2: legalLink('privacy') }) + '</p>',
   'sign-in': '<p class="auth-legal is-links">' + legalLink('privacy') + legalLink('terms') + legalLink('credits') + '</p>',
 });
+
+const RESEND = say('Send the email again');
 
 const SCREENS = Object.freeze({
   'sign-in': { title: say('Sign in'), fields: ['email', 'password'], submit: say('Sign in'),
@@ -88,11 +90,24 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     if (b) openLegal(box, b.getAttribute('data-auth-legal'), b);
   });
 
-  /* The press is here only while the auth server's own answer is "not confirmed" (auth.js resendConfirmation). */
+  /* The press is here only while the auth server's own answer is "not confirmed", and once a sign-up's email went (2026-12-18: a lost email left a new
+     player with no press at all). auth.js resendConfirmation. */
   const offerResend = (wanted) => {
     const had = form.querySelector('[data-auth-resend]');
-    if (wanted && !had) msg.insertAdjacentHTML('afterend', '<button type="button" class="auth-link" data-auth-resend>' + say('Resend link') + '</button>');
+    if (wanted && !had) msg.insertAdjacentHTML('afterend', '<button type="button" class="auth-link" data-auth-resend>' + RESEND + '</button>');
     else if (!wanted && had) had.remove();
+    return form.querySelector('[data-auth-resend]');
+  };
+  /* Off for `s` seconds after an email went, counted on the press: the auth server refuses a second one to the address sooner. */
+  const cool = (press, s) => {
+    const until = Date.now() + s * 1000;
+    const tick = () => {
+      const left = Math.ceil((until - Date.now()) / 1000);
+      press.disabled = left > 0;
+      press.textContent = left > 0 ? RESEND + ' (' + left + ' s)' : RESEND;
+      if (left > 0 && press.isConnected) setTimeout(tick, 1000);
+    };
+    tick();
   };
 
   form.addEventListener('click', async (e) => {
@@ -104,6 +119,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
       tell('');
       const r = await auth.resendConfirmation(val('email'));
       resend.disabled = false;
+      if (r.ok || r.wait) cool(resend, r.wait || EMAIL_WAIT_S);
       tell(r.message, r.ok);
     }
   });
@@ -119,7 +135,9 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     else r = await auth.signIn(val('email'), val('password'));
     btn.disabled = false;
     tell(r.message, r.ok);
-    offerResend(!!r.unconfirmed);
+    const sent = mode === 'create' && !!r.ok && !r.signedIn;
+    const again = offerResend(!!r.unconfirmed || sent);
+    if (sent && again) cool(again, EMAIL_WAIT_S);
     /* Sent: the fields and their button stand aside, or the message pushes the way back off a phone's screen (phone panel 2026-11-01). */
     form.classList.toggle('is-sent', !!r.ok && mode === 'create');
     if (r.ok && (mode === 'sign-in' || mode === 'set-password' || r.signedIn)) on.signedIn();

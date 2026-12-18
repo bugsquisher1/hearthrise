@@ -191,6 +191,8 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   ok('V5', R.RESIDUE_FIELDS.includes('storeView') && R.RESIDUE_FIELDS.includes('storeSeen'), 'storeView / storeSeen are not on the residue allowlist');
   const sv = R.sanitizeResidueField('storeView', { cat: 'rare', sort: 'count', advanced: true, evil: 'x'.repeat(99), extra: 1 });
   ok('V5', JSON.stringify(sv) === '{"cat":"rare","sort":"count"}', 'storeView keeps more than the chip and sort: ' + JSON.stringify(sv));
+  const press = [{ press: 'all' }, { press: 'one' }, { press: 'nope' }, {}].map((v) => S.storePrefsOf({ storeView: R.sanitizeResidueField('storeView', v) }).press).join();
+  ok('V5', press === 'all,one,one,one', 'what a press moves is not remembered, or junk is: ' + press);
   const full = H.STORAGE_CHESTS.reduce((n, ch) => n + ch.stacks, H.DEPOT_BASE_STACKS);
   ok('V5', R.STORE_SEEN_MAX === full, 'STORE_SEEN_MAX ' + R.STORE_SEEN_MAX + ' is not the fullest depot the data allows (' + full + ')');
   const forged = Object.fromEntries(Array.from({ length: full + 50 }, (_, i) => ['it' + i, [1, i]]));

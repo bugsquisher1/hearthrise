@@ -3,7 +3,7 @@
 export const SHELL_TEXT = Object.freeze({
   h_min: '{m} h {m2} min',
   min: '{m} min',
-  character: 'Character {slot}',
+  character: 'Hero {slot}',
   invites_to_their_party: '{from} invites {name} to their party.',
   tamsin_paid_and_for: 'Tamsin paid {name} {gold} and {p} for {label}.',
   a_tally: 'a tally',

@@ -26,6 +26,7 @@
 import { bootReplay, closeReplays, chainFiles } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
 import { HERO_SLOTS, SHOP_OFFERS } from '../src/data/shops.js';
+import { pressMade } from './_slots.mjs';
 
 const MIG = '1036-four-starter-slots.sql';
 /* FB-5's last file: the live account's heroes are measured right after it, so a later lane's own change to player_state (1040-rested-bank-cut.sql
@@ -96,6 +97,7 @@ export async function rules(db, before) {
   const view = await one(db, 'select public.hr_account_view($1, 0)', [NEW]);
   arm('HS-OWN', view && view.hero_slot_offer === null && view.hero_slots_max === HERO_SLOTS.count, 'the account view reads ' + JSON.stringify(view));
   const sets = ['club', 'tank', 'healer', 'ranger'];
+  await pressMade((sql) => db.query(sql), NEW);   // heroes past slot 0 need the recruit press (1345)
   for (let s = 0; s < HERO_SLOTS.count; s++) {
     const r = await as(db, NEW, "select public.hr_create_hero($1, $2, '{\"head\":0,\"body\":0,\"legs\":0,\"feet\":0}'::jsonb, gen_random_uuid(), $3)", [s, 'Slotprobe ' + 'abcd'[s], sets[s]]);
     arm('HS-MAKE', r && r.ok === true, 'a hero in slot ' + s + ' answered ' + JSON.stringify(r));

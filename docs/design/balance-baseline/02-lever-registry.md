@@ -33,22 +33,22 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 23 | 13 | 0 | 3 | 7 | 2 | 13 | 15 |
+| Monster XP and loot values | 24 | 13 | 0 | 4 | 7 | 2 | 14 | 16 |
 | Equipment stats and progression | 26 | 10 | 5 | 10 | 1 | 0 | 18 | 19 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **249** | 140 | 30 | 53 | 26 | 25 | 139 | 143 |
+| **All** | **250** | 140 | 30 | 54 | 26 | 25 | 140 | 144 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 856 (in 350 files, 36110 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 859 (in 351 files, 36535 typed numbers) |
 | Claimed by a lever | 317 |
-| Claimed by a not-a-lever reason | 539 |
+| Claimed by a not-a-lever reason | 542 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -263,6 +263,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
+| not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
@@ -370,6 +371,7 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | Lever | Formulas it feeds directly (COMPUTED) | Matrix outcomes it moves (JUDGED) | Formulas downstream (COMPUTED) | Perturbed by | Class |
 |---|---|---|---|---|---|
 | `level.hero-hp` Hero HP a Level | 16 | 11 | 77 | knob `heroHp` | global |
+| `danger.entry-steps` A ground pays its first Levels at its own rate | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | content |
 | `danger.fade-past-band` An outgrown ground fades past its band | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | content |
 | `danger.pay` Pay by depth | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.pay-level` The pay gap reads the hero's Level | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
@@ -393,7 +395,6 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `mf.windup-scale` Wind-up size and frequency (the death-risk dials) | 11 | 11 | 78 | NOT PLAYABLE (not-in-runs) | global |
 | `mon.blow-line` Monster blow line and the gentle cap | 11 | 11 | 78 | knob `monsterDamage` | global |
 | `mon.danger-ramp` The gentle-ground ramp | 11 | 11 | 78 | patch | exception-intentional |
-| `skill.reference-career` The reference hero monsters are written against | 11 | 9 | 77 | patch | content |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

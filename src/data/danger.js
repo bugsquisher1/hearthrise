@@ -189,6 +189,8 @@ export const DANGER_GROUNDS = Object.freeze({
      refStep. THE DEPTH FOUR (lane/v0313-depth, 2026-12-15; DEPTH_FOUR below): refHeld and topStep are where the four every account hunts as
      holds (MID at refLevel, BIS at the top Level); refStep, the floor (its margin one depth of the mixed four's own band) and the pay stay on
      the mixed four the hours table is read on, so the depth four moved no opening step.
+     entrySteps (lane/small-company-pay, 2026-12-18; src/core/hunt/danger.js entryGap): the steps of pay each Level of a hero UNDER refLevel adds, in place of
+     PAY.levelSteps, where a ground's first Levels would pay under the ground before it; absent, PAY.levelSteps. The fade's mirror (fadeSteps).
      refStep is THE PAY'S REFERENCE, where the reference company holds (the pay's grain, refTo): its kills a head and its coin level
      were measured there, so a kill there pays the hours table and the wage (src/core/hunt/danger.js refOf and gapOf, the store's depth
      src/core/wage.js depthStep and the server's hr_danger_grounds.ref_step). A formula ground's monsters may stand elsewhere (formulaStep).
@@ -347,7 +349,11 @@ export const DANGER_GROUNDS = Object.freeze({
      coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
      1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
   hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, refHeld: 715, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
-  coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, coinPm: 4100, fadeSteps: 3, topLevel: 50, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
+  /* entrySteps 7 (the designer, lane/small-company-pay 2026-12-18): a four moving up from the Cut at 35 lost a quarter of its hour at 36 (XP 1,170 and gold
+     1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
+     hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole
+     band over the wage. Pay only: no fight, drop or server ceiling reads it */
+  coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, coinPm: 4100, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */
   the_slake: ground({ refStep: 100, floorStep: 45, topStep: 165, refHeld: 135, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),

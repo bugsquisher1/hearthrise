@@ -8,7 +8,7 @@
 // keeps what the Storage window remembers, all of it display-only residue
 // (src/session/residue.js): it gates nothing and spends nothing.
 //
-//   storePrefsOf(residue)        the remembered kind chip and sort (`storeView`)
+//   storePrefsOf(residue)        the remembered kind chip, sort and press (`storeView`)
 //   markStored(seen, items, max) the "recently added" marks (`storeSeen`) after
 //                                this paint: one per stack in storage now, a
 //                                stack that grew becomes the newest; null when
@@ -38,10 +38,10 @@ export function storeAwayWords(cs) {
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
 const SORT_IDS = new Set(BAG_SORTS.map(([id]) => id));
 
-/** The Storage window's remembered chip and sort (residue `storeView`), falling back to All / Type. */
+/** The Storage window's remembered chip, sort and what a plain press moves (residue `storeView`), falling back to All / Type / one. */
 export function storePrefsOf(residue) {
   const v = residue && residue.storeView;
-  return { cat: v && CAT_IDS.has(v.cat) ? v.cat : 'all', sort: v && SORT_IDS.has(v.sort) ? v.sort : 'type' };
+  return { cat: v && CAT_IDS.has(v.cat) ? v.cat : 'all', sort: v && SORT_IDS.has(v.sort) ? v.sort : 'type', press: v && v.press === 'all' ? 'all' : 'one' };
 }
 
 /**

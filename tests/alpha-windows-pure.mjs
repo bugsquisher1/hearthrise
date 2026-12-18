@@ -490,7 +490,7 @@ async function planRules(base) {
   /* AW-27 A BOW WITH NOTHING LOADED WON'T ATTACK, AND THE PAGE SAYS SO BEFORE ENTER (the kit's bow: 0 kills in 7 minutes) */
   const bowSet = (o) => sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [], store: STORE }, inventory: { bronze_arrows: 50 }, ...o });
   const empty = say(bowSet({ equipment: { weapon: 'practice_bow' } }));
-  if (!empty.startsWith("!Ammo: none loaded (no attacks). Bag → Bronze Arrows → Put on the bar")) fails.push('AW-27 a bow with nothing loaded reads ' + JSON.stringify(empty));
+  if (!empty.startsWith("!Ammo: none loaded (no attacks). Inventory → Bronze Arrows → Put on the bar")) fails.push('AW-27 a bow with nothing loaded reads ' + JSON.stringify(empty));
   const full = say(bowSet({ equipment: { weapon: 'practice_bow', ammo: 'bronze_arrows' } }));
   if (!full.startsWith('Ammo: Bronze Arrows (loaded), never runs out')) fails.push('AW-27 a bow with the free arrow reads ' + JSON.stringify(full));
   const paid = say(bowSet({ equipment: { weapon: 'practice_bow', ammo: 'iron_arrows' }, inventory: { iron_arrows: 9 } }));
@@ -855,14 +855,13 @@ async function planRules(base) {
     } finally { delete IT.aw21_fire_legs; delete IT.aw21_guard_legs; }
   }
   /* A tie between armor weights goes to the weight the hero chose at Tamsin's (playtest 2026-10-29: a tank paid in
-     heavy came home from the Thicket with a Bronze Platebody and a Leather Body and wore neither). No weight known: the
-     tie stands. None of that weight in the bag for a BARE armor slot: the piece that guards most goes on, so it never waits (played 2026-11-04;
+     heavy came home from the Thicket with a Bronze Platebody and a Leather Body and wore neither). No weight known, or none of that weight in the bag, for a BARE armor slot: the piece that guards most goes on, so it never waits (played 2026-11-04;
      designer ruling 2b of 2026-11-18 put it back after the 139 audit's B6 took it out). */
   const found = [['bronze_platebody'], ['leather_body'], ['bronze_boots'], ['leather_boots']].map(([id]) => ({ id, qty: 1 }));
   const kit = { weapon: 'practice_sword', shield: 'practice_shield' };
   const tieOf = (prefer) => UP.upgradePlan({ equipment: kit, bag: found, skills: lv1, level: 5, prefer });
   const tieOps = ['', 'heavy', 'medium', 'light'].map((w) => ops2(tieOf(w || null)) + '/' + tieOf(w || null).choices.length).join(' | ');
-  if (tieOps !== '{}/2 | {"body":"bronze_platebody","boots":"bronze_boots"}/0 | {"body":"leather_body","boots":"leather_boots"}/0 | {"body":"bronze_platebody","boots":"bronze_boots"}/0')
+  if (tieOps !== '{"body":"bronze_platebody","boots":"bronze_boots"}/0 | {"body":"bronze_platebody","boots":"bronze_boots"}/0 | {"body":"leather_body","boots":"leather_boots"}/0 | {"body":"bronze_platebody","boots":"bronze_boots"}/0')
     fails.push('AW-21 the weight chosen at Tamsin\'s settles a tie as ' + tieOps);
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, the full-game audit's A11; it undoes the 139 audit's B6, which made a bare armor slot wait for
      the hero's weight). (1) A BARE armor slot takes the best piece that beats bare, of ANY weight: the Level 1 light Mage holding the Shop's Leather
@@ -899,6 +898,9 @@ async function planRules(base) {
   const { upgradeOf } = await imp('src/shell/widgets/upgrade-line.js');
   const bare = { state: { level_xp: 200 }, level: levelBlock(200), inventory: { bronze_helm: 1, leather_helmet: 1 }, equipment: { weapon: 'practice_club' }, hunt_settings: { preset: 0, role: 'melee_dps', slots: [] }, skills: { melee: { xp: 0, level: 1 }, defense: { xp: 0, level: 1 } } };
   if (upgradeOf({ read: (k) => bare[k] }).ops.helmet !== 'bronze_helm') fails.push('AW-21 a hammer hero with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => bare[k] }).ops));
+  /* its role's weight settles it, not the piece that guards most: the same hero played as a ranger */
+  const ranger = { ...bare, hunt_settings: { preset: 0, role: 'ranger', slots: [] } };
+  if (upgradeOf({ read: (k) => ranger[k] }).ops.helmet !== 'leather_helmet') fails.push('AW-21 a ranger with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => ranger[k] }).ops));
   /* A TIER STEP (designer ruling 2026-10-31, played: Marlow, Level 16 in a full Bronze plate set, wore none of ten Iron
      Platebodies, since each one alone broke the set's +1% critical chance): the next tier of the worn weight goes on, and
      the line names the set bonus it ends. */
@@ -909,9 +911,42 @@ async function planRules(base) {
     fails.push('AW-21 a full Bronze set at Level 16 would put on ' + ops2(step) + ': ' + UP.upgradeWords(step));
   if (/Set bonus lost/.test(UP.upgradeWords(stepOf({ weapon: 'bronze_sword', body: 'bronze_platebody' }, ['iron_platebody'])))) fails.push('AW-21 a step that ends no set says it ends one');
   /* A tie that stands says why the button is off (playtest 2026-10-29 #11: the line was hidden, nothing said). */
-  const tieSaid = UP.upgradeWords(tieOf(null));
-  if (tieSaid !== 'Upgrade, pick one on the doll: Body: Bronze Platebody or Leather Body. Boots: Bronze Boots or Leather Boots')
+  const cutBag = (slots) => bagOf(slots.flatMap((id) => [id + '_fitted', id + '_reinforced', id]));
+  const tieSaid = UP.upgradeWords(UP.upgradePlan({ equipment: { ...kit, helmet: 'bronze_helm', boots: 'bronze_boots' }, bag: cutBag(['iron_helm', 'iron_boots']), skills: lv1, level: 12, chosen: 'heavy' }));
+  if (tieSaid !== 'Upgrade, pick one on the doll: Helmet: Iron Helm or Fitted Iron Helm. Boots: Iron Boots or Fitted Iron Boots')
     fails.push('AW-21 a standing tie reads ' + JSON.stringify(tieSaid));
+  /* AN EMPTY SLOT NEVER WAITS FOR A CUT (2026-12-18: every hero's Helmet, Legs and Boots stayed empty for the first day with "Wear upgrades" on, over the plain, Fitted and
+     Reinforced pieces in the bag). Bare: the plain one, whatever the bag's order, the higher tier before it, the cut that beats bare where no plain one is held (a Reinforced Bronze Helm costs accuracy, so it is never one). Worn: nothing
+     is replaced, the tie above stands. The hero who locked a stack never finds it on, and one listed on the Market is out of the bag (market escrow). */
+  {
+    const cutPlan = (bag, equipment = {}, more = {}) => UP.upgradePlan({ equipment: { ...kit, ...equipment }, bag, skills: lv1, level: 12, prefer: 'heavy', chosen: null, ...more });
+    const legs = ['bronze_helm', 'bronze_platelegs', 'bronze_boots'], want = '{"boots":"bronze_boots","helmet":"bronze_helm","pants":"bronze_platelegs"}';
+    for (const bag of [cutBag(legs), cutBag(legs).reverse()]) {
+      for (const more of [{}, { chosen: 'heavy' }, { prefer: null }]) {
+        const p = cutPlan(bag, {}, more);
+        if (ops2(p) !== want || p.choices.length) fails.push('AW-21 an empty Helmet, Legs and Boots over every cut of them wears ' + ops2(p) + ' / ' + JSON.stringify(p.choices));
+      }
+    }
+    if (ops2(cutPlan(cutBag(['bronze_helm', 'iron_helm']))) !== '{"helmet":"iron_helm"}') fails.push('AW-21 an empty Helmet slot over two tiers wears ' + ops2(cutPlan(cutBag(['bronze_helm', 'iron_helm']))));
+    if (ops2(cutPlan(bagOf(['bronze_helm_fitted', 'bronze_helm_reinforced']))) !== '{"helmet":"bronze_helm_fitted"}') fails.push('AW-21 an empty Helmet slot over two cuts and no plain one wears ' + ops2(cutPlan(bagOf(['bronze_helm_fitted', 'bronze_helm_reinforced']))));
+    /* a ranger's Reinforced leather guards more than the plain one and still ties: plain first */
+    const bowCuts = cutPlan(cutBag(['studded_boots']), { weapon: 'practice_bow', shield: undefined }, { prefer: 'medium' });
+    if (ops2(bowCuts) !== '{"boots":"studded_boots"}') fails.push('AW-21 a ranger\'s empty Boots slot over every cut wears ' + ops2(bowCuts));
+    for (const on of ['bronze_helm', 'bronze_helm_fitted', 'bronze_helm_reinforced']) {
+      const p = cutPlan(cutBag(['bronze_helm']), { helmet: on });
+      if (ops2(p) !== '{}') fails.push('AW-21 a worn ' + on + ' is replaced by a tie: ' + ops2(p));
+    }
+    /* the browser's pick and the server's, over one hero's sections: the same pieces, and a locked stack on neither */
+    const { wearInputOf, companyWearLines } = await imp('src/core/upgrade-pick.js');   // company-wear.js wearLinesFor, its two calls
+    const inventory = Object.fromEntries(cutBag(legs).map((r) => [r.id, 1]));
+    const env = (locked) => ({ ok: true, state: { level_xp: 200 }, level: levelBlock(200), inventory, equipment: { weapon: 'practice_club' }, hunt_settings: { preset: 0, role: 'melee_dps', slots: [] },
+      skills: { melee: { xp: 0, level: 1 }, defense: { xp: 0, level: 1 } }, bag_rules: { locked, loot: {} } });
+    for (const [locked, worn] of [[[], want], [['bronze_helm', 'bronze_boots', 'bronze_boots_fitted', 'bronze_boots_reinforced'], '{"helmet":"bronze_helm_fitted","pants":"bronze_platelegs"}']]) {
+      const e = env(locked), page = ops2(upgradeOf({ read: (k) => e[k] }));
+      const server = ops2({ ops: Object.fromEntries(companyWearLines([{ slot: 0, input: wearInputOf((k) => e[k], 0) }]).map((l) => [l.equip_slot, l.item])) });
+      if (page !== worn || server !== worn) fails.push('AW-21 with ' + (locked.join(', ') || 'nothing') + ' locked the browser wears ' + page + ', the server ' + server + ', want ' + worn);
+    }
+  }
   /* "Decide once": the shop's section bids only on what the bag holds, so a stack sold since (0 in the bag) is never
      called unsellable (playtest 2026-10-29: the coach rang a Sell its row had switched off). */
   const { planBlock } = await imp('src/shell/loot-dispatch.js');
@@ -1296,10 +1331,10 @@ async function panelLeftovers(base) {
     const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
     if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
-    if (line !== 'In a party: 4 of 4 characters · Invite: right-click a player or a character tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
+    if (line !== 'In a party: 4 of 4 heroes · Invite: right-click a player or a hero tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* QA pass 11 A14: a full party has nobody to invite, "Uses 2 Bronze Bar" took no plural, one name typed twice answered "Name taken", and the rename line
        ran its price into the purse */
-    if (CW.partiesLine(4, 4, false, true) !== 'In a party: 4 of 4 characters') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
+    if (CW.partiesLine(4, 4, false, true) !== 'In a party: 4 of 4 heroes') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
     const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
     if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
@@ -1623,8 +1658,11 @@ const MUTANTS = [
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, undoing the 139 audit's B6): (1) a bare armor slot takes any weight that beats bare, and with
      no piece of the hero's weight in a tie the one that guards most; (2) a worn piece off the weight chosen at Tamsin's moves to it, never to a lower tier */
   ['plans: AW-21 a bare armor slot waits for the hero\'s weight (B6 back, ruling 2b)', 'src/core/upgrade-pick.js', "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen)\n", "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen) && !(!curIt && o.prefer && ARMOUR_SLOTS.includes(slot) && weightOf(it) !== o.prefer)\n"],
-  ['plans: AW-21 a bare slot waits for a weight the bag doesn\'t hold', 'src/core/upgrade-pick.js', "else if (!curIt && ARMOUR_SLOTS.includes(slot)) front = [front.reduce(", "else if (false) front = [front.reduce("],
+  ['plans: AW-21 a bare slot waits for a weight the bag doesn\'t hold', 'src/core/upgrade-pick.js', "if (bare) front = [front.reduce(", "if (bare && !front.some((c) => ITEMS[c.id].cut)) front = [front.reduce("],
   ['plans: AW-21 a worn piece off the chosen weight never moves (ruling 2b)', 'src/core/upgrade-pick.js', "  if (offWeight(cur, chosen)) return weightOf(it) === chosen && notLower(it, cur);\n", ''],
+  ['plans: AW-21 an empty slot takes a Fitted or Reinforced cut over the plain piece', 'src/core/upgrade-pick.js', "(cut(a) - cut(c)) || ", ""],
+  ['plans: AW-21 a tie is broken over a worn piece', 'src/core/upgrade-pick.js', "if (bare) front = [front.reduce(", "if (true) front = [front.reduce("],
+  ['plans: AW-21 the server wears a locked stack', 'src/core/upgrade-pick.js', " && !locked.has(id)).map(", ").map("],
   ['plans: AW-21 a worn piece off the chosen weight moves to a lower tier (ruling 2b)', 'src/core/upgrade-pick.js', " && notLower(it, cur);\n", ";\n"],
   ['plans: AW-21 a move to the chosen weight hides what it gives up (ruling 2b)', 'src/shell/upgrade-plan.js', '.concat((p.costs || []).slice(0, gains))', ''],
   ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };", "prefer: t ? t.weight : null };"],

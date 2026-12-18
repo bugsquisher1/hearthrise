@@ -3,7 +3,7 @@ export const SHELL_WINDOWS = {
   'Hunt summary': 'Podsumowanie polowania',
   'Choose a side': 'Wybierz stronę',
   Storage: 'Magazyn',
-  'All characters': 'Wszystkie postacie',
+  'Heroes': 'Bohaterowie',
   Training: 'Trening',
   Hunts: 'Polowania',
   'The Roads': 'Drogi',

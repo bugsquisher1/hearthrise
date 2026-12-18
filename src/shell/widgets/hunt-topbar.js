@@ -33,6 +33,10 @@ import { huntGains } from '../hud-predict.js';
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
 
+/* LEAVE ASKS TWICE, as Backspace does (a leave can't be taken back): the first press arms the button for this long, its words "Press again to leave". */
+const SURE_MS = 4000;
+const SURE = new WeakMap();   // the button -> the timer that lets an unanswered first press go
+
 /* The pending leave's line, per CharacterSession.leaveCountdown phase (null: the press is still out). */
 const LEAVING = Object.freeze({ asked: 'hud.leaving', now: 'hud.leaving_now', late: 'hud.leaving_late' });
 /* NEVER A SILENT WAIT (phone playtest 2026-10-31: 20-33 s on "Leaving…" on bad signal): past a moment with no countdown
@@ -71,6 +75,7 @@ export function renderHuntTopbar() {
     + '<button type="button" class="hh-tool" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
     + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_word') + '<span class="ht-wide"> ' + t('hud.top_leave_wide') + '</span></span>'
+    + '<span class="ht-leave-sure" hidden>' + t('hud.leave_again') + '</span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + '<span class="ht-wide"> ' + t('training.bar_stop_wide') + '</span></span></button>'
     + '<span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
     /* The phone's one line under the bar while a leave counts down (hunt.css): what the wait is for. */
@@ -108,10 +113,15 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : 'hud.top_details_word'));
   patchTowerBar(el.querySelector('.ht-tower'), ctx.character, h);
   patchSteps(el, ctx.character, train || !h || h.ended ? null : h.huntId);
+  /* "No connection, nothing sent" is over once the server answers again (audit 2026-12-18: it stood on the bar for good) */
+  const msg = el.querySelector('.hh-intent-msg');
+  if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
-  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train);
+  const sure = leave.hasAttribute('data-sure') && !train;
+  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || sure);
+  prop(leave.querySelector('.ht-leave-sure'), 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : t(sure ? 'hud.leave_again' : 'hud.top_leave_aria'), keyed = !keylessOn(ctx);
   attr(leave, 'aria-label', says);
   attr(leave, 'title', keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
   attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
@@ -233,11 +243,21 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
     return;
   }
   if (action !== 'leave' || btn.hasAttribute('data-pending') || btn.hasAttribute('data-leaving')) return;
+  clearTimeout(SURE.get(btn));
+  const asked = btn.hasAttribute('data-sure');
+  attr(btn, 'data-sure', null);
+  if (!asked && !trainingNowOf(ctx.character, serverNowOf(ctx.character))) {
+    attr(btn, 'data-sure', true);
+    SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
+    renderHuntTopbar.patch(el, ctx);
+    return;
+  }
   track('leave_hunt_clicked');
   attr(btn, 'data-pending', true);
   renderHuntTopbar.patch(el, ctx);
   const r = await ctx.character.leaveHunt();
   attr(btn, 'data-pending', null);
+  attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
   text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
   renderHuntTopbar.patch(el, ctx);
 };

@@ -27,7 +27,7 @@ export const CLAN = {
   found_tag: 'Skrót',
   found_tag_hint: 'od 2 do 4 liter',
   found_open: 'Każdy może dołączyć',
-  found_go: 'Załóż za {gold} złota',
+  found_go: 'Załóż za {gold} gp',
   found_wait: 'Czekanie na cenę',
   found_done: 'Założono klan {name} (przywódca: ty)',
   roster_head: 'Członkowie',

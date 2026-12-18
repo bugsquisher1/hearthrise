@@ -260,7 +260,7 @@
    world HUD over the screen layer (.hs-screen, z 6: the alerts and the launcher row) while one is open and no
    window is: an open window (Configure action above all) stays over the bar. Chat at its home is not one of them: it stands open from the
    start beside the bar, and a slot's menu opens up into its column (lane/a-chat-opens). */
-.hs-widget:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on, .hb-prep:hover) { z-index: 6; }
+.hs-widget:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on) { z-index: 6; }
 .hs-shell:not(:has(.hs-win:not(.is-leaving):not(.is-home))) > .hs-hud:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on) { z-index: 7; }
 /* THE BAR IS ONE FORGED OBJECT (Tyler 10-22, 10-25: keep the layout, a smooth ring, the fight
    controls back on the right, more gold, bigger icons). A 6-art-px iron plate (bar-plate.png, tools/make-hud-bar-art.mjs)
@@ -319,13 +319,11 @@
   transform: translateY(8px); visibility: hidden; transition: transform 120ms ease-out, visibility 0s linear 120ms; }
 .hb-plaque.is-open .hb-pl-fold { transform: none; visibility: visible; transition: transform 120ms ease-out; }
 .hb-plaque .hb-more { display: inline-grid; }
-/* The door to Hunt prep: its name chip (shell.css .hs-keytip) stands above the bar, never under it past the screen's foot. */
-.hb-prep { position: relative; }
-.hb-plaque .hb-prep::before { top: auto; bottom: calc(100% + 6px); }
 .hb-plaque.is-open .hb-more { color: var(--gold-2); }
 .hb-pl-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-family: var(--f-label); font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-3); }
 .hb-label { flex: none; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .hb-pl-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hb-pl-note.is-target { display: none; }   /* the bar's tooltip says it; a phone's sheet shows it under Target */
 /* The First target (first-target.js): its row and the line naming the ground, gone where the ground offers no choice. */
 .hb-pl-first { display: flex; flex-direction: column; gap: 4px; }
 .hb-pl-first[hidden] { display: none; }
@@ -349,6 +347,19 @@
 .hb-why { position: absolute; z-index: 1; left: 3px; bottom: 3px; width: 22px; height: 22px; display: grid; place-items: center; pointer-events: none; }
 .hb-why:not(:empty) { background: var(--bg-0); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--steel); }
 .hb-why .hs-glyph { width: 16px; height: 16px; color: var(--gold-2); }
+/* A locked slot's level on a line of its own under a 32 px icon ("Melee 5"); a slot under 60 px (a phone's 36) says "Lv 5"
+   over the struck icon's foot, in the padlock's place. */
+.hb-slot { container: hb-slot / inline-size; }
+.hb-slot .hb-cap { display: none; z-index: 1; left: 2px; right: 2px; bottom: 4px; text-align: center; white-space: nowrap; color: var(--gold-2); }
+.hb-slot.has-cap .hb-cap { display: block; }
+.hb-cap-wide { display: none; }
+@container hb-slot (min-width: 60px) {
+  .hb-cap-wide { display: block; }
+  .hb-cap-short { display: none; }
+  .has-cap > .hb-why { left: auto; right: 2px; top: 2px; bottom: auto; }
+  .has-cap > .hb-slot-ico { height: calc(100% - 20px); align-self: start; }
+  .has-cap .hh-icon { width: round(down, 100% - 28px, var(--icon-step)); height: round(down, 100% - 4px, var(--icon-step)); }
+}
 .hb-slot.is-wait .hb-slot-ico { opacity: .6; }
 /* A cooling slot (the sim's ember): a veil, an ember rising from the bottom as the cooldown runs out, the seconds left. */
 .hb-cd { display: none; position: absolute; inset: 2px; background: var(--hud-cool-veil); pointer-events: none; }
@@ -362,6 +373,7 @@
 .hb-drop .hh-tool { justify-content: flex-start; text-align: left; min-height: 34px; }
 .hb-tip { display: none; position: absolute; bottom: calc(100% + 6px); width: 260px; padding: 8px 10px; background: var(--modal-bg); border: var(--art-2) solid transparent; border-image: url('../../assets/ui/frame-iron-thin.png') 2 / var(--art-2) stretch; image-rendering: pixelated; pointer-events: none; z-index: 2; }
 .hb-tip.is-on { display: block; }
+.hb-bar:has(.hh-intent-msg:not(:empty)) .hb-tip.is-fight { bottom: calc(100% + 60px); }   /* over the panel's answer line */
 .hb-tip b { color: var(--ink); }
 .hb-tip-n { float: right; font-size: var(--t-micro); color: var(--ink-3); }
 .hb-tip p { margin: 3px 0 0; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.4; }
@@ -636,6 +648,8 @@ select.ca-token { field-sizing: content; }
 /* a townsperson's line (a town crier, src/shell/town-criers.js): the name in gold, the words plain, its link under them */
 .hc-npc { font-weight: 700; color: var(--gold-2); }
 .hc-line.is-npc .hc-body .hs-goto { font-weight: 700; }
+/* a right-to-left name or line turns itself, never the words beside it */
+.hc-line .hc-name, .hc-line .hc-npc, .hc-line .hc-title, .hc-line .hc-tag, .hc-line .hc-body { unicode-bidi: isolate; }
 .hc-time { margin-right: 2px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .hc-name { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; }
 .hc-name:hover, .hc-name:focus-visible { text-decoration: underline; outline: none; }
@@ -816,6 +830,8 @@ label.st-line { cursor: pointer; }
   .hb-plus::after { top: 4px; width: 10px; }
   .hb-why { left: 1px; bottom: 1px; width: 18px; height: 18px; }
   .hb-why .hs-glyph { width: 14px; height: 14px; }
+  .hb-slot.has-cap .hb-why { display: none; }
+  .hb-slot .hb-cap { bottom: 1px; }
   .hb-slot.is-off::after { top: calc(50% - 1px); height: 2px; }
   /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
      and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
@@ -879,6 +895,7 @@ label.st-line { cursor: pointer; }
   /* Taller than the space under the hunt bar (667x375 with the First target row): it starts at its head and scrolls, never cut at both ends. */
   .hb-pl-more { justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; }
   .hb-pl-fold { display: contents; }
+  .hb-pl-note.is-target { display: block; }
   .hb-pl-head { order: -1; color: var(--ink); font-family: var(--f-ui); font-size: var(--t-small); letter-spacing: 0; }
   .hb-pl-more .hb-pl-row, .hb-pl-more .hh-seg, .hb-pl-more .hh-select { min-height: 40px; }
   /* A full-screen window (Configure action): the alert stack (a screen widget, over the windows' layer) waits. */

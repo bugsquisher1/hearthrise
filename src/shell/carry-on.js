@@ -21,6 +21,7 @@
 // SERVER's pick, src/core/upgrade-pick.js over each hero's own hr_state_of, put on through hr_apply's gate; a piece another going hero holds
 // passes through Storage), then the Start: a tank with no armor at the end card is dressed at the next Start with no press, whatever the
 // browser saw. The company's two plan lines ("Wear upgrades", "If one falls") are the hunt page's (windows/hunt-after-pane.js), never this card's.
+//   carryGoWords(plan, work)   "Carry on", or "Carry on (3 of 4)" when fewer go than are free (pure)
 //   carryPressOf(ctx)          the press's words, off and answer, which the card's one press says too
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, element } from '../render/paint.js';
@@ -160,11 +161,18 @@ export function patchCarry(el, ctx) {
   return live || s.pending;
 }
 
+/** The press's own label: "Carry on", or "Carry on (3 of 4)" when the server's plan sends fewer heroes than are free (2026-12-18: three went and the
+    fourth stayed in town with nothing on the press). Free: in town and at no job (`work`, the slots at one); a hunting or training hero is not. Pure. */
+export function carryGoWords(plan, work = []) {
+  const free = plan ? plan.heroes.filter((h) => h.state !== 'busy' && !work.includes(h.slot)).length : 0;
+  return plan && plan.go > 0 && plan.go < free ? t('away.carry_press_some', { n: plan.go, free }) : t('away.carry_press');
+}
+
 /** THE PRESS'S WORDS, which the card's one press says (windows/away.js): { label ("Sending…" while out, the ask's while it stands), pending, msg (its answer:
     who went, or why the server refused) }. The card offers the press only while the plan sends a hero (patchCarry's live). */
 export function carryPressOf(ctx) {
   const s = stateOf(ctx);
-  return { label: s.pending ? t('heroes.sending') : askUp(s) ? askedPressWords(s.plan ? carryAskOf(ctx.account, s.plan) : null) : t('away.carry_press'), pending: !!s.pending, msg: s.msg };
+  return { label: s.pending ? t('heroes.sending') : askUp(s) ? askedPressWords(s.plan ? carryAskOf(ctx.account, s.plan) : null) : carryGoWords(s.plan, workersOf(ctx).map((o) => o.slot)), pending: !!s.pending, msg: s.msg };
 }
 
 /** Read the server's plan for the whole account; the card repaints when it lands. */

@@ -138,10 +138,10 @@ export function aboveWords(r, level, risk) {
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
     0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).
     risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out. */
-export function rangeWords(r, level, cutPermille, risk, levelXp) {
+export function rangeWords(r, level, cutPermille, risk, levelXp, others) {
   if (!Number.isInteger(level) || level >= r.band[0]) return null;
   const gap = r.band[0] - level;
-  const safe = safeRisk(risk), die = dieWords(level, cutPermille, levelXp);
+  const safe = safeRisk(risk), die = worstDieWords(level, cutPermille, levelXp, others);
   return [t('hunts.range_under', { count: gap }), aboveWords(r, level, risk),
     safe ? '' : die].filter(Boolean).join(LINES);
 }
@@ -167,10 +167,19 @@ export function seatDieWords(name, cutPermille, levelXp) {
   return xp === 0 ? t('hunts.seat_die_none', { name }) : t(cutPermille > 0 ? 'hunts.seat_die_blessed' : 'hunts.seat_die', { name, xp: whole(xp) });
 }
 
+/** THE DEAREST DEATH OF THE PARTY (2026-12-18: the leader's blessed 22,421 stood over a recruit with no Blessing who lost 44,848): `others` are this
+    account's other heroes going ([{ name, xp, cut }], go-ask.js stakesOf). One of them that would lose more than this hero is the line, by name. Pure. */
+export function worstDieWords(level, cutPermille, levelXp, others) {
+  const mine = Number.isInteger(levelXp) && levelXp >= 0 ? deathXpPreview(levelXp, cutPermille) : null;
+  const loss = (o) => deathXpPreview(o.xp, o.cut);
+  const worst = mine === null ? null : (others || []).filter((o) => Number.isInteger(o.xp) && loss(o) > mine).sort((a, b) => loss(b) - loss(a))[0];
+  return worst ? seatDieWords(worst.name, worst.cut, worst.xp) : dieWords(level, cutPermille, levelXp);
+}
+
 /** A GROUND ON BOLD IN THIS HERO'S RANGE (QA pass 11 F1's sweep: the page said "Can die" and named the cost only under the entry): what a death
     takes, '' on a Risk that has none, and under the entry, where rangeWords has said it. Pure. */
-export function boldDieWords(r, risk, level, cutPermille, levelXp) {
-  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ? dieWords(level, cutPermille, levelXp) : '';
+export function boldDieWords(r, risk, level, cutPermille, levelXp, others) {
+  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ? worstDieWords(level, cutPermille, levelXp, others) : '';
 }
 
 /** The Level XP one death takes from a hero holding `levelXp`, after the server's Blessing cut `cutPermille`. Pure. */

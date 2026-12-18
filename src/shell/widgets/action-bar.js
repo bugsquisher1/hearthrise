@@ -51,6 +51,7 @@ import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, ef
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name.js';
 import { renameActionSet } from '../../session/preset-intents.js';
+import { fightTipEvent, patchFightTip, hideFightTip } from './fight-tips.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
@@ -104,18 +105,18 @@ function patchCooldown(li, s, casts, now) {
 function slotHtml(i) {
   return '<li class="hb-slot is-empty" data-slot="' + i + '" data-hs-act="slot" role="button" tabindex="0" aria-label="' + t('widgets.slot', { i: i + 1 }) + '">'
     + '<span class="hb-slot-ico"></span><small class="hb-n">' + (i + 1) + '</small><small class="hb-count"></small><b class="hb-warn" aria-hidden="true">!</b>'
-    + '<span class="hb-why" aria-hidden="true"></span><span class="hb-plus" aria-hidden="true"></span>'
+    + '<span class="hb-why" aria-hidden="true"></span><small class="hb-cap" aria-hidden="true"><span class="hb-cap-wide"></span><span class="hb-cap-short"></span></small><span class="hb-plus" aria-hidden="true"></span>'
     + '<span class="hb-cd" aria-hidden="true"><i class="hb-cd-ember"></i><b class="hb-cd-s"></b></span></li>';
 }
 
 /* THE DOOR TO HUNT PREP (Tyler 2026-11-17: "how do i access the hunt prep"; its icon left the top bar on 11-16). Beside the setup's
-   name, drawn from the window's own row (shell-windows.js): its glyph, its name and its key, so it never reads as a confirm tick, and
-   the hover chip names it with its key the way the icon row's do (shell.css .hs-keytip). */
+   name, drawn from the window's own row (shell-windows.js): its glyph, its name and its key, so it never reads as a confirm tick; the
+   bar's tooltip says its name, its key and what it is for (fight-tips.js). */
 const PREP = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep');
 function prepDoorHtml(g) {
   const key = keyLabel(PREP.key);
-  return '<button type="button" class="hh-tool hb-prep hs-keytip" data-hs-act="setups" aria-label="' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
-    + ' data-tip="' + esc(PREP.label) + '" data-key="' + esc(key) + '">' + glyphSvg(g, PREP.glyph) + '</button>';
+  return '<button type="button" class="hh-tool hb-prep" data-hs-act="setups" data-tip-for="prep" aria-label="' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
+    + '>' + glyphSvg(g, PREP.glyph) + '</button>';
 }
 
 /** The skeleton (built once). */
@@ -142,19 +143,21 @@ export function renderActionBar(ctx) {
        keep on a desktop, the target too on a phone (hunt.css). */
     + '<div class="hb-plaque" role="group" aria-label="' + t('widgets.fight_settings') + '" data-coach-hook="fight-settings">'
     /* The set's name renames in place (inline-name.js; ONE hr_action_set_rename, ruling C4). */
-    + '<div class="hb-pl-row is-set"><span class="hb-label">' + t('widgets.setup') + '</span><span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('widgets.new_name_for_this_setup')) + '</span>'
+    + '<div class="hb-pl-row is-set" data-hs-act="tip" data-tip-for="setup"><span class="hb-label">' + t('widgets.setup') + '</span><span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('widgets.new_name_for_this_setup')) + '</span>'
     + prepDoorHtml(g)
-    + '<button type="button" class="hh-tool hb-more" data-hs-act="panel" aria-expanded="false" aria-label="' + t('widgets.more_fight_settings') + '">' + glyphSvg(g, 'uiSettings') + '</button></div>'
+    + '<button type="button" class="hh-tool hb-more" data-hs-act="panel" data-tip-for="more" aria-expanded="false" aria-label="' + t('widgets.more_fight_settings') + '">' + glyphSvg(g, 'uiSettings') + '</button></div>'
     + '<div class="hb-pl-more" role="group" aria-label="' + t('widgets.more_fight_settings') + '">'
-    + '<label class="hb-pl-row is-target"><span class="hb-label">' + t('widgets.target') + '</span><select class="hh-select" data-opt="target_mode" data-hs-act="opt" aria-label="' + t('widgets.target') + '">' + targetOptionsHtml() + '</select></label>'
+    + '<label class="hb-pl-row is-target" data-hs-act="tip" data-tip-for="target"><span class="hb-label">' + t('widgets.target') + '</span><select class="hh-select" data-opt="target_mode" data-hs-act="opt" aria-label="' + t('widgets.target') + '">' + targetOptionsHtml() + '</select></label>'
+    /* a phone keeps the target in this sheet, where the line has room to stand */
+    + '<p class="hb-pl-note is-target">' + t('bar.tip_target_line') + '</p>'
     + '<div class="hb-pl-fold"><div class="hb-pl-head"><b>' + t('widgets.more_fight_settings') + '</b><button type="button" class="hh-tool" data-hs-act="panel" aria-label="' + t('controls.close') + '">×</button></div>'
     /* THE FIRST TARGET (first-target.js): the monster the hero goes for first on this ground, before the Target order */
     + firstTargetHtml()
     + goldReserveHtml()
     + effectsDoorHtml() + '</div></div>'
     + '<div class="hb-pl-row is-stance">' + stanceButtonsHtml('hb-stance') + '</div>'
-    + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" aria-pressed="false" data-coach-hook="chase" title="' + t('widgets.with_chase_off_the_hero_keeps_its') + '">' + t('widgets.chase') + '</button>'
-    + '<span class="hb-dist" data-coach-hook="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span></div>'
+    + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false" data-coach-hook="chase">' + t('widgets.chase') + '</button>'
+    + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance" data-coach-hook="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     + '<div class="hb-tip" role="tooltip"></div>' + staminaBuyHtml()
     + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
@@ -185,6 +188,12 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
   cls(li, 'is-blocked', !!conflict);
   const g = li.querySelector('.hb-why');
   if (g.getAttribute('data-for') !== (seen ? seen.code : '')) { g.innerHTML = seen ? glyphSvg(ctx.glyphs, seen.glyph) : ''; attr(g, 'data-for', seen ? seen.code : ''); }
+  /* A LOCK SAYS WHAT OPENS IT, on the slot ("Melee 5"; its level alone where the skill's name does not fit): the padlock named it to a screen
+     reader only (the owner's first hour, 2026-12-18). */
+  const cap = seen && seen.cap ? seen.cap : null;
+  cls(li, 'has-cap', !!cap);
+  text(li.querySelector('.hb-cap-wide'), cap ? (cap.skill.length <= 7 ? t('bar.row_need_level', cap) : t('bar.slot_need_level', cap)) : '');
+  text(li.querySelector('.hb-cap-short'), cap ? t('bar.slot_need_level', cap) : '');
   text(li.querySelector('.hb-count'), n ? whole(n) : (seen && seen.need) || '');
   attr(li, 'aria-label', t('widgets.slot_2', { li: li.getAttribute('data-slot') * 1 + 1, actionName: s.empty ? t('widgets.empty_press_to_configure') : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? t('widgets.never_fires') : '') }));
 }
@@ -237,8 +246,9 @@ const TIP_SAYS = new WeakMap();
 function showTip(el, li, ctx) {
   const tip = el.querySelector('.hb-tip');
   const i = Number(li.getAttribute('data-slot'));
+  hideFightTip(el);
   const says = tipHtml(i, ctx);
-  if (TIP_SAYS.get(tip) !== says) { TIP_SAYS.set(tip, says); tip.innerHTML = says; }
+  if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) { TIP_SAYS.set(tip, says); tip.innerHTML = says; }
   attr(tip, 'data-for', String(i));
   cls(tip, 'is-on', true);
   /* Its own width (wider on a phone, hunt.css), centred on the slot and kept inside the bar. */
@@ -279,11 +289,12 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);
-  const tip = el.querySelector('.hb-tip.is-on');
+  patchFightTip(el, ctx);
+  const tip = el.querySelector('.hb-tip.is-on:not(.is-fight)');
   if (tip) { const li = el.querySelector('.hb-slot[data-slot="' + tip.getAttribute('data-for') + '"]'); if (li) showTip(el, li, ctx); }
 };
 
-renderActionBar.events = Object.freeze(['dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'pointerdown', 'pointerup', 'pointercancel', 'keydown']);
+renderActionBar.events = Object.freeze(['dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'focusin', 'focusout']);
 
 /* A bag stack or another slot dropped on a slot: one bar intent; the bar changes when the server's does. */
 function dropOnSlot(ctx, el, ev, tt) {
@@ -408,6 +419,7 @@ function openOn(ctx, i) {
 }
 
 renderActionBar.act = function actActionBar(ctx, el, action, ev, tt) {
+  if (fightTipEvent(el, ctx, ev, tt) || action === 'tip') return;
   /* The panel: target, stance, chase, distance — ONE intent each, the controls off until the server answers (settings-intent.js). */
   if (action === 'opt') {
     /* A button acts on its click, a select on its change; the bar's other events (pointer, drag, key) never send. */

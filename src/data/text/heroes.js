@@ -18,7 +18,7 @@ export const HEROES_TEXT = Object.freeze({
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
   title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
-  slot_name: 'Character {n}',
+  slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
   inspect_none: 'Press another hero in town, or a name on the Leaderboards',
   inspect_looking: 'Looking…',
@@ -31,7 +31,7 @@ export const HEROES_TEXT = Object.freeze({
   inspect_actions_aria: 'Actions for {name}',
   /* The phone's routes. */
   icons_head: 'What the icons open',
-  character_list: 'Character list',
+  character_list: 'Hero list',
 
   /* A hero's card. */
   alerts_waiting_aria: 'Alerts waiting',
@@ -77,10 +77,10 @@ export const HEROES_TEXT = Object.freeze({
 
   /* Parties and alerts. */
   parties_head: 'Parties',
-  parties_some: { one: 'In a party: {count} of {total} characters', other: 'In a party: {count} of {total} characters' },
-  parties_none: 'No characters in a party',
+  parties_some: { one: 'In a party: {count} of {total} heroes', other: 'In a party: {count} of {total} heroes' },
+  parties_none: 'No heroes in a party',
   parties_how_phone: 'Invite: press Invite on a hero, or hold a name',
-  parties_how: 'Invite: right-click a player or a character tab',
+  parties_how: 'Invite: right-click a player or a hero tab',
   sending: 'Sending…',
   invite_failed: 'Invite failed, try again',
   alerts_from: 'Alerts from {name}',
@@ -103,10 +103,10 @@ export const HEROES_TEXT = Object.freeze({
   strip_ally_title: '{name} · Another player',
 
   /* THE STRIP'S TOOLS (src/app/character-strip.js) */
-  strip_all: 'All characters',
-  strip_all_title: 'All characters on one screen (O)',
+  strip_all: 'Heroes',
+  strip_all_title: 'All heroes on one screen (O)',
   strip_all_short: 'Heroes',
-  strip_characters: 'Characters',
+  strip_characters: 'Heroes',
 
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
   create_title: 'Create your hero',
@@ -126,8 +126,10 @@ export const HEROES_TEXT = Object.freeze({
   /* a color region's legend: the part it dyes on the outfit shown (hero-create.js regionWords). A region that outfit leaves as drawn is not
      offered at all (QA pass 16 A: "Legs: Pants (hidden)"), as on the Outfit tab: regionShown */
   create_region_part: '{region}: {part}',
-  name_short: 'Name: at least 3 letters',
-  name_long: 'Name: at most 20 letters',
+  /* where the colors stand before a weapon is picked: the weapon sets the outfit they dye */
+  colors_pick_first: 'Pick a weapon first',
+  name_short: 'Name: 3 to 20 characters',
+  name_long: 'Name: 3 to 20 characters',
   name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',
   name_reserved: 'Name reserved, try another',
   name_blocked: 'Name not allowed, try another',
@@ -143,6 +145,12 @@ export const HEROES_TEXT = Object.freeze({
      Level, each in a job the company lacks (src/shell/windows/recruits-pane.js, in All characters). {name} the first hero, {count} the recruits,
      {level} the Level they arrive at, {at} the Level the press opens at, {names} the recruits made */
   recruits_head: 'Your recruits',
+  /* WHAT THE RECRUITS ARE FOR (Tyler 2026-12-18, a fresh account on live: "the creation of your next 3 characters need to be HEAVILY
+     explained"): four lines under the head, the same whether they are ready or still to come (recruits-pane.js) */
+  recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Millrace Sewer, is built for a party.',
+  recruits_roles: 'A strong party has one hero holding the monsters (Sword and shield), one healing (Staff) and two dealing damage. Pick how each recruit fights below.',
+  recruits_work: 'Between hunts every hero also works a trade in town (Work): mining, fishing, farming, cooking and more. Trade Levels are shared by all your heroes.',
+  recruits_next: 'Then open Hunts and take your party to the Millrace Sewer.',
   recruits_wait: { one: '{count} recruit · Joins when {name} reaches Level {at}',
     other: '{count} recruits · Join when {name} reaches Level {at}' },
   recruits_lead: { one: '{count} recruit ready (joins {name} at Level {level}) · Type a name or leave empty',

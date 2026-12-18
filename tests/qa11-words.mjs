@@ -24,6 +24,7 @@
 //   QW-UNIT   F8: a death's row says Level XP, its skills when it opens; the counter says heroes; one hero reads how the rest come; her tally is a town errand;
 //             a descent's card says its rooms
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runPureGuard } from './_pure-guard.mjs';
@@ -44,6 +45,23 @@ async function pure(base) {
     if (full !== 'Death: about −' + whole(loss) + ' Level XP + skill XP' || half !== 'Death: about −' + whole(loss - Math.floor(loss / 2)) + ' Level XP + skill XP (with Blessings)') fails.push('QW-DIE a Bold ground in range reads ' + JSON.stringify([full, half]));
     for (const risk of ['careful', 'steady', null]) if (HL.boldDieWords(hold, risk, 95, 0, xp) !== '') fails.push('QW-DIE ' + risk + ' names a death on a ground in range');
     if (HL.boldDieWords(hold, 'bold', 60, 0, xp) !== '' || !/\nDeath: about −/.test(HL.rangeWords(hold, 60, 0, 'bold', xp))) fails.push('QW-DIE under the entry the death is said ' + JSON.stringify(HL.boldDieWords(hold, 'bold', 60, 0, xp)) + ' beside rangeWords');
+    /* THE DEAREST DEATH OF THE PARTY (2026-12-18: "about −22,421 (with Blessings)" over a recruit with none, who lost 44,848): the hero that would lose
+       most is the line, by name; this hero's own line where it is the dearest, and alone. The page and Hunt again read the same */
+    {
+      const GA = await imp('src/shell/go-ask.js');
+      const of = (name, slot, level, permille) => ({ ...cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name, danger: { risk: 'bold', held: {}, playing: null }, inventory: {},
+        blessings: { held: [], permille, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 900, held: permille > 0 }] } }), slot });
+      const lead = of('Wren', 0, 17, 500), osric = of('Osric', 1, 17, 0), maud = of('Maud', 2, 16, 0), xp17 = charXpForLevel(17) + 5, l17 = AR.levelDeathLoss(xp17);
+      const want = 'Death, Osric: about −' + whole(l17) + ' Level XP + skill XP', own = 'Death: about −' + whole(l17 - Math.floor(l17 / 2)) + ' Level XP + skill XP (with Blessings)';
+      const copper = row('coppercap_warrens'), glade = row('mosslight_glade'), others = GA.stakesOf([lead, osric, maud], lead);
+      const under = HL.rangeWords(copper, 17, 500, 'bold', xp17, others).split('\n').pop(), inBand = HL.boldDieWords(glade, 'bold', 17, 500, xp17, others);
+      const again = (GA.goAskOf(lead, 'coppercap_warrens', { heroes: [lead, osric, maud] }) || { words: '' }).words;
+      if (under !== want || inBand !== want || !again.includes(want)) fails.push('QW-DIE a blessed leader with an unblessed recruit reads ' + JSON.stringify([under, inBand, again]) + ', want ' + want);
+      const alone = HL.rangeWords(copper, 17, 500, 'bold', xp17, GA.stakesOf([lead], lead)).split('\n').pop(), cheap = HL.rangeWords(copper, 17, 500, 'bold', xp17, GA.stakesOf([of('Tilda', 3, 9, 0)], lead)).split('\n').pop();
+      if (alone !== own || cheap !== own) fails.push('QW-DIE a hero whose own death is the dearest reads ' + JSON.stringify([alone, cheap]) + ', want ' + own);
+      const page = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8');
+      if ((page.match(/levelXpOf\(cs\), stakes\)/g) || []).length !== 2) fails.push('QW-DIE the hunt page does not read the party\'s deaths');
+    }
     const RD = await imp('src/shell/room-death.js');
     const hero = (level, held) => cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name: 'Fenn', blessings: { held: [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 900, held }] } });
     const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
@@ -157,6 +175,9 @@ async function pure(base) {
     const DT = await imp('src/shell/windows/character/deaths.js');
     const lost = [{ xp: 281201, xpLost: { level: 270536, melee: 10665 } }, { xp: 40, xpLost: { melee: 40 } }, { xp: 0, xpLost: {} }, { xp: null, xpLost: {} }].map(DT.lostWords);
     if (lost.join(' | ') !== '270,536 Level XP + skill XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
+    /* the pre-launch copy list (audit 2026-12-18): a hero's weapon by the word it was picked under, and one rule for a name */
+    const clubWhy = (await imp('src/shell/windows/character/outfit-looks.js')).versionWhy('grave_warden', { id: 'melee_dps', weapon: 'hammer' });
+    if (clubWhy !== "No Club version") fails.push('QW-UNIT a Club hero reads ' + JSON.stringify(clubWhy));
     const ON = await imp('src/social/players-online.js');
     if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
@@ -164,7 +185,7 @@ async function pure(base) {
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
     const line = (ready, ...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level, recruits: ready === null ? null : offer(ready, levels.length) })));
     const lines = [line(false, 3), line(true, 5), line(true, 5, 5), line(null, 5, 5, 5, 5)];
-    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in All characters | Heroes: 2 of 4 · Recruit more in All characters | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
+    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));
@@ -173,7 +194,7 @@ async function pure(base) {
     if (/the House in the House/.test(deedGoal('House')) || !/Buy the House/.test(deedGoal('House')) || !/Buy the Cellar in the House/.test(deedGoal('Cellar'))) fails.push('QW-UNIT the deed goal reads ' + JSON.stringify([deedGoal('House'), deedGoal('Cellar')]));
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
-    if (fig.join(' | ') !== '250,000 gold, need 61,000 more | 250,000 gold | 250,000 gold') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
+    if (fig.join(' | ') !== '250,000 gp, need 61,000 more | 250,000 gp | 250,000 gp') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
     const HX = await imp('src/shell/windows/hunt-summary.js'), SM = await imp('src/hunt-view/summary-model.js');
     const held = { rat_tail: 2345, bones: 10, silk_thread: 5 }, sales = [];
     const sell = async (lines) => { let paid = 0; sales.push(lines.map((l) => l.item + ':' + l.qty).join(',')); for (const l of lines) { held[l.item] -= l.qty; paid += l.qty; } return { ok: true, paid }; };
@@ -197,7 +218,9 @@ const MUTANTS = [
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
-  ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? dieWords", "Number.isInteger(level) ? dieWords"],
+  ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? worstDieWords", "Number.isInteger(level) ? worstDieWords"],
+  ['QW-DIE the page quotes the leader\'s blessed death for the party', 'src/shell/hunt-list.js', "  return worst ? seatDieWords(", "  return false ? seatDieWords("],
+  ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],
   ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "sure && gap >= sure ? 'hunts.far_loses_gold' :", "false ? 'hunts.far_loses_gold' :"],

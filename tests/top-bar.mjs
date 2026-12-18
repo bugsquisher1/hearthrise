@@ -437,21 +437,20 @@ async function checks(overrides, shots, firstRed = false) {
         const b = document.querySelector('[data-hs-widget="action-bar"] [data-hs-act="setups"]');
         if (!b) return null;
         const d = (b.querySelector('svg path') || { getAttribute: () => '' }).getAttribute('d');
-        return { label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip'), key: b.getAttribute('data-key'),
+        return { label: b.getAttribute('aria-label'),
           glyph: d === window.HR_GLYPHS[row.glyph], tick: d === window.HR_GLYPHS.uiCheck };
       }, SHELL_WINDOWS.find((x) => x.id === 'hunt-prep'));
-      if (!door || door.label !== 'Hunt prep (P)' || door.tip !== 'Hunt prep' || door.key !== 'P' || !door.glyph || door.tick) {
+      if (!door || door.label !== 'Hunt prep (P)' || !door.glyph || door.tick) {
         fails.push('TB-3 [' + tag(size) + '] the bar\'s setup press does not say Hunt prep: ' + JSON.stringify(door));
       }
       if (!size.touch) {
         await page.hover('[data-hs-widget="action-bar"] [data-hs-act="setups"]', { timeout: 2500 }).catch(() => null);
         await page.waitForTimeout(250);
         const chip = await page.evaluate(() => {
-          const b = document.querySelector('[data-hs-widget="action-bar"] [data-hs-act="setups"]'), s = getComputedStyle(b, '::before');
-          const r = b.getBoundingClientRect(), h = parseFloat(s.height) || 0, bottom = parseFloat(s.bottom);
-          return { words: s.content, shown: s.opacity === '1' && s.display !== 'none', above: Number.isFinite(bottom) && bottom > 0, top: Math.round(r.top - bottom - h) };
+          const b = document.querySelector('[data-hs-widget="action-bar"] [data-hs-act="setups"]').getBoundingClientRect(), tip = document.querySelector('.hb-tip'), r = tip.getBoundingClientRect();
+          return { words: tip.textContent, shown: tip.classList.contains('is-on') && r.height > 0, above: r.bottom <= b.top, top: Math.round(r.top) };
         });
-        if (!/Hunt prep/.test(chip.words) || !/P/.test(chip.words) || !chip.shown || !chip.above || chip.top < 0) fails.push('TB-3 [' + tag(size) + '] hovering the setup press shows no Hunt prep chip above the bar: ' + JSON.stringify(chip));
+        if (!/Hunt prep/.test(chip.words) || !/Shortcut: P/.test(chip.words) || !chip.shown || !chip.above || chip.top < 0) fails.push('TB-3 [' + tag(size) + '] hovering the setup press shows no Hunt prep chip above the bar: ' + JSON.stringify(chip));
         await page.mouse.move(2, 200);
       }
       await page.click('[data-hs-widget="action-bar"] [data-hs-act="setups"]', { timeout: 2500 }).catch(() => null);
@@ -507,7 +506,7 @@ const MUTANTS = [
   ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }", ''],
   ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
   ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "aria-label=\"' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '\"'", "aria-label=\"Saved setups: switch or save\"'"],
-  ['the Hunt prep chip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-plaque .hb-prep::before { top: auto; bottom: calc(100% + 6px); }\n', ''],
+  ['the Hunt prep tip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-tip { display: none; position: absolute; bottom: calc(100% + 6px);', '.hb-tip { display: none; position: absolute; top: calc(100% + 6px);'],
   ['the Hunts page calls Hunt prep something else', 'src/shell/windows/hunt-detail.js', 'esc(PREP_LABEL)', "'Change setups'"],
 ];
 

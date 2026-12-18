@@ -19,6 +19,12 @@ I played the first hours again as a new player and fixed what got in the way.
 
 **Chat is back while hunting on smaller screens.**
 
+**Fallen monsters fall.** Monsters you already killed no longer stay standing after a connection hiccup.
+
+**The top menu works in one press.** Open any window from any other, and every icon has its name.
+
+**A warning when a ground is above your Level.** The notice says who is under it and opens Hunts.
+
 ## v0.3.21 — 2026-12-18 (Bellstone Cut)
 
 Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard whichever home you live in.

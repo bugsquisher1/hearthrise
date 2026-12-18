@@ -128,6 +128,7 @@ async function checks(overrides, shots) {
           if (id === 'prep') await shot(page, '2-tip-prep-' + tag);
         }
       }
+      if (fails.some((f) => f.startsWith('FE-2'))) { await ctx.close(); break; }   // a hold that acted left the panel as it pleased
       if (phone) {
         await page.tap(CTL('chase'));
         await wait(page, () => /^Chase/.test((document.querySelector('.hb-tip.is-on') || {}).textContent || ''), null, 3000);

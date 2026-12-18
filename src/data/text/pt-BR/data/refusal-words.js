@@ -23,7 +23,6 @@ export const REFUSAL_WORDS = {
   'Same name': 'Mesmo nome',
   'Every work built': 'Todas as obras construídas',
   'Town only: needs another weapon': 'Só na cidade: requer outra arma',
-  'Not open yet': 'Ainda não aberto',
   'Daily limit reached': 'Limite diário atingido',
   'Not for sale yet': 'Ainda não está à venda',
   'Not sold here': 'Não vendido aqui',

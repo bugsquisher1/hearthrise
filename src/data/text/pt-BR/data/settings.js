@@ -139,7 +139,6 @@ export const SETTINGS = {
   'Keys.': 'Teclas.',
   'Account': 'Conta',
   'How Hearthrise works, and how to report a problem': 'Como o Hearthrise funciona e como relatar um problema',
-  'Credits': 'Créditos',
   'Download my data': 'Baixar meus dados',
   'Everything the game keeps about your account, as a file': 'Tudo o que o jogo guarda sobre sua conta, em um arquivo',
   'Delete account': 'Excluir conta',

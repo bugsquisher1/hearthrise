@@ -14,6 +14,7 @@
 //   LP-1  ROWS: every row of src/data/text/* is in the pack in the same shape (a string, or { one, other }; a Polish row is always one string, its
 //         three forms in it: "{count} [grządka|grządki|grządek]"), and the pack holds no other.
 //   LP-2  SENTENCES: every English text a data table, a word table (loc) or a say() holds is in the pack, and the pack holds none that nothing asks for.
+//         A sentence the sign-in half says (the modules play.html preloads) is in the pack's sign-in.js: the rest comes with the game, after that screen.
 //   LP-3  PLACEHOLDERS: a translation holds its English's {placeholders}, every one and no other, its numbers and its line breaks.
 //   LP-4  TRANSLATED: no text reads the same in both languages but those tools/lang/glossary.json (Polish: glossary.pl.json) lists (names, "Chat"), and none keeps an English word.
 //   LP-5  THE GLOSSARY: a game word is always the same Portuguese word (tools/lang/glossary.json terms).
@@ -116,8 +117,9 @@ const bare = (s) => s.replace(/\{[^}]*\}/g, '·');
 const FORM = /\[[^[\]|]*(?:\|[^[\]|]*)+\]/g;   // "[one|few|many]" in a Polish sentence
 const digits = (s) => (bare(s).match(/\d+/g) || []).map(Number).sort((a, b) => a - b).join();
 /** Every fault in the pack against the texts. Pure, so the selftest can plant one. `world`: { TEXT, src (a Set of English keys), rows, say, glossary, lang (a LANGS row), cases }. */
-export function faults({ TEXT, wants, rows, src, glossary, keyOf, lang, cases, filled }) {
+export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, lang, cases, filled }) {
   const out = [], same = new Set(glossary.same), terms = Object.entries(glossary.terms).map(([en, pt]) => [new RegExp('(?<![\\w-])' + en + '(?![\\w-])'), pt.map((p) => p.toLowerCase()), en]);
+  for (const en of door.keys()) if (!own(signIn, en) && !own(signIn, keyOf(en))) out.push('LP-2 the sign-in screen says ' + JSON.stringify(en) + ' before the game loads: its ' + lang.name + ' goes in sign-in.js');
   const pair = (where, en, pt, numbers = true, one = en) => {
     const bad = (rule, what) => out.push(rule + ' ' + where + ': ' + what + '\n        en ' + JSON.stringify(en) + '\n        ' + lang.name.slice(0, 2).toLowerCase() + ' ' + JSON.stringify(pt));
     if (typeof pt !== 'string' || (!pt.trim() && en.trim())) { bad('LP-3', 'empty'); return; }
@@ -180,9 +182,10 @@ async function world(code) {
   const { TEXT } = await import(at('tests/_text-table.mjs'));
   const { PACK } = await import(at(text + 'pack.js'));
   const { SIGN_IN } = await import(at(text + 'sign-in.js'));
+  const door = sayTexts(ROOT, [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/"modulepreload" href="([^"?]+)/g)].map((m) => m[1]).filter((f) => !f.includes('/text/')));
   const { keyOf } = await import(at('src/data/lang.js'));
   const cases = lang.forms ? lang.forms : [], filled = [...says.keys(), ...FILLED];
-  return { code, lang, cases, filled, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
+  return { code, lang, door, signIn: SIGN_IN.src, cases, filled, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
 }
 
 const run = (code) => {
@@ -316,6 +319,7 @@ if (process.argv.includes('--selftest')) {
     plant('a plural row said once', 'LP-1', (c) => { const id = Object.keys(c.rows).find((k) => typeof c.rows[k] === 'object'); c.rows[id] = c.rows[id].other; }),
     plant('a changed item name', 'LP-2', (c) => { c.wants.set('Bronze Helm of Somewhere', 'src/data/items.js ITEMS.x.n'); }),
     plant('a sentence nothing asks for', 'LP-2', (c) => { c.src['Nobody says this'] = 'Ninguém diz isto'; }),
+    plant('a sign-in word that comes with the game', 'LP-2', (c) => { c.signIn = { ...c.signIn }; delete c.signIn['Credits']; }),
     plant('a lost placeholder', 'LP-3', (c) => { c.rows['hunts.level_band'] = 'Níveis {lo}'; }),
     plant('a text left in English', 'LP-4', (c) => { c.rows['satchel.sold'] = c.TEXT.satchel.sold; }),
     plant('an English word left', 'LP-4', (c) => { c.rows['satchel.sold'] = 'Vendido the.'; }),

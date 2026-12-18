@@ -517,6 +517,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'level: the fade past the band, never inside it, topLevel the band\'s top, PAY.levelSteps where unset'], ['tests/ground-advice.mjs', 'GA-STEP: the next ground pays 1.10 of an outgrown one at the same Level']], testReads: ['DANGER_GROUNDS'],
     perturb: NP('not-in-runs', 'no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels'),
     ev: 'MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)' }),
+  L('danger.entry-steps', 'monster-rewards', 'content', 'A ground pays its first Levels at its own rate', {
+    rows: rows('a ground\'s first Levels (entrySteps, whole steps a Level under refLevel; PAY.levelSteps where unset; lane/small-company-pay)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
+    def: 'from a ground\'s entryLevel up, each Level of a hero under the row\'s refLevel adds the row\'s entrySteps (PAY.levelSteps where unset) own steps to the gap its Level XP and its coin are paid by (src/core/hunt/danger.js entryGap, inside levelGap and gapOf\'s ceilings); at and over refLevel nothing moves; drops read no Level',
+    range: 'whole steps from PAY.levelSteps (tools/gen-danger.mjs refuses fewer). The Warrens\' 7: at 36 the four\'s Level XP an hour is the Cut\'s at 35 or more; at 5 the hour fell 14%, at 2 a quarter',
+    touches: 'which ground pays a company most as it arrives, so the road\'s pick; no fight, no drop, no server ceiling (the coin\'s is read at the entry Level, the XP\'s at PAY.gapMax)', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22', 'C-TIER', 'P21'],
+    tests: [['tests/hunt-core/danger.mjs', 'level: the row\'s own steps under its reference Level, inside both server bounds']], testReads: ['DANGER_GROUNDS'],
+    perturb: NP('not-in-runs', 'no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels'),
+    ev: 'MEASURED (lane/small-company-pay 2026-12-18, held-four, the starter four held, 3 seeds x 1 h at 2, 5 and 7, then ground-pay.mjs on the Warrens, seeds 1 and 2)' }),
   L('danger.party-pay', 'monster-rewards', 'global', 'A party pays each head more Level XP than alone', {
     at: [at(DZ, 'levelSteps: 2, partyPay: 1.15 });')],
     def: 'on the scale a kill pays each of two or more living heroes its own Level share / the heroes x partyPay (src/core/hunt/danger.js partyPayOf, xp-share.js depthSplit); a hero alone x1; the Tower keeps its own split. Level XP only: coin keeps its depth edge (coinBelow)',

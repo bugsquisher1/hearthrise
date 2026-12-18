@@ -169,6 +169,8 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
     if (g > 0) { m.state.gold = (m.state.gold || 0) + g; call(m.fx, 'onLoot', g, row); }
   });
   const lead = killer || present[0];
+  /* (a small company's share of a whole monster, danger.js wholePullPay on the swing's dial: the Trait and Signature rolls below pay it too, S-125) */
+  const whole = ctx.tier && Number.isFinite(ctx.tier.whole) ? ctx.tier.whole : 1;
   /* THE SIGNATURE ROLL (src/core/signature-roll.js; only when the server hands the window one, on its signatures switch): who rolls, read
      before the kill pays (the prize clears what it reads), rolled after the Trait roll on each hero's own `n:<unit>` stream */
   const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
@@ -184,10 +186,10 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
       const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
       /* every hero at the kill's worn set, so a Rare's base fits the hero of the four whose seat its Trait is sized for (trait-roll.js fitWornFor) */
       const company = present.map((m) => m.worn);
-      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company); });
+      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole); });
     }
   }
-  if (sig) rollSignatures(sig, monId, atMs);
+  if (sig) rollSignatures(sig, monId, atMs, whole);
   for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */

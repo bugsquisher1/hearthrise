@@ -15,7 +15,7 @@
 
 import { ABILITIES } from '../data/abilities.js';
 import { MONSTERS } from '../data/monsters.js';
-import { dangerOn, dangerDial, coinLevelRatio } from '../core/hunt/danger.js';
+import { dangerOn, dangerDial, coinLevelRatio, heroCount } from '../core/hunt/danger.js';
 
 /* How many swings are kept: past the flush (90 s = 45 swings) and a save that comes late. */
 const KEEP_GAINS = 256;
@@ -49,7 +49,7 @@ export function viewerCoinPm(s) {
   if (!s.world || !dangerOn(s.world)) return undefined;
   const me = s.sides.find((x) => x.mi && x.mi.self === true), id = me && me.member ? me.member.unitId : null;
   const u = s.world.units.find((x) => x.id === id), { ground } = s.where, step = s.world.danger;
-  return dangerDial(ground, step).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null);
+  return dangerDial(ground, step, heroCount(s.world)).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null);
 }
 
 /** After one swing of the prediction `s` (the engine's state, its `gains` ledger) whose simulation answered `sim`: append its record.

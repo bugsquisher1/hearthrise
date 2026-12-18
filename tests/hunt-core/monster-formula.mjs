@@ -141,7 +141,9 @@ const CASES = {
       const each = M.tiers.atTier(d, dz).hp;
       if (!close(each, s.hp, 0.02)) return h + ' heroes meet a Knight of ' + each + ' health, not the reference ' + Math.round(s.hp);
       for (const step of [0, g.floorStep, g.refStep, g.topStep]) {
-        if (M.danger.dangerDial(ground, step, h).coinPm !== M.danger.dangerDial(ground, step, 4).coinPm) return 'a kill pays coin by the party\'s size at step ' + step;
+        /* (S-125) a small company's kill pays the four's coin less what its pull's whole monsters round up past its share (danger.js wholePullPay) */
+        const pulls = [h, 4].map((n) => M.danger.dangerDial(ground, step, n).pull[0]), whole = step > anchor ? Math.min(1, (h * pulls[1]) / (4 * pulls[0])) : 1;
+        if (!close(M.danger.dangerDial(ground, step, h).coinPm, M.danger.dangerDial(ground, step, 4).coinPm * whole, 1e-9)) return 'a kill of ' + h + ' heroes at step ' + step + ' pays coin off its share of the four\'s pull';
       }
     }
     /* coin a kill on the switch is the as-built pull's: the same number the switch off pays */

@@ -202,7 +202,7 @@ function dataInputs() {
     stamina: { freeH: STAMINA_MAX_MS.free / 3600000, refillH: STAMINA_REFILL.perDay * STAMINA_REFILL.maxMinPerBuy / 60, players: MODEL.REFERENCE_PLAYERS },
     luckTop: LUCK.MAGIC_FIND_MAX,
     /* G7: each scale ground's band in its own steps, its Levels and its base item Level, and the coin rule */
-    scale: { grounds: Object.entries(DZ.DANGER_GROUNDS).map(([id, g]) => ({ id, gearLevel: g.gearLevel, entryLevel: g.entryLevel, refLevel: g.refLevel, refStep: g.refStep, floorStep: g.floorStep, topStep: g.topStep })),
+    scale: { grounds: Object.entries(DZ.DANGER_GROUNDS).map(([id, g]) => ({ id, gearLevel: g.gearLevel, entryLevel: g.entryLevel, refLevel: g.refLevel, refStep: g.refStep, floorStep: g.floorStep, topStep: g.topStep, entrySteps: g.entrySteps })),
       gapMax: DZ.PAY.gapMax, payStepCoin: WAGE.WAGE.payStepCoin, coinBelow: DZ.PAY.coinBelow, coinFloor: DZ.PAY.coinFloor, levelSteps: DZ.PAY.levelSteps },
   };
 }
@@ -210,7 +210,7 @@ function dataInputs() {
     coinDepthRatio, an hour's: the gap with the Level's steps in it, at and over the reference the wage's ratio, under it coinBelow to coinFloor) on
     the wage its reference hour was calibrated to (wage(refLevel), K-5). Read at the Level a company crosses over: the next ground's entry (K-6, 27 F-1b). */
 function depthPay(sc, g, step, L) {
-  const gap = Math.min(sc.gapMax, g.topStep - g.refStep, step - g.refStep + (L >= g.entryLevel ? sc.levelSteps * (g.refLevel - L) : 0));
+  const gap = Math.min(sc.gapMax, g.topStep - g.refStep, step - g.refStep + (L >= g.entryLevel ? (L < g.refLevel && g.entrySteps ? g.entrySteps : sc.levelSteps) * (g.refLevel - L) : 0));
   return WAGE.wage(g.refLevel) * (gap >= 0 ? (1 + sc.payStepCoin) ** gap : Math.max(sc.coinFloor, (1 + sc.coinBelow) ** gap));
 }
 /** G7's pairs: each scale ground of a base item Level against the best-paying top of the Level before it (grounds of one Level, the two

@@ -126,14 +126,15 @@ export function signatureSeats(sg, ctx, present, ids, kind, world, trait) {
 /**
  * THE KILL'S ROLL (hunt-rewards.js payKill, AFTER the kill paid and the Trait roll ran): each seat in unit-id order, on its own stream, one
  * draw a Signature homed on the seats' monster (sorted by id), the first hit ends that hero's roll; a hero whose Trait roll found a piece on
- * this kill (the Trait finds past the seats' mark) draws nothing. `kill` the monster's unit, `atMs` the instant. Pushes each piece onto the
+ * this kill (the Trait finds past the seats' mark) draws nothing. `kill` the monster's unit, `atMs` the instant, `whole` the share a
+ * small company's whole monster pays (danger.js wholePullPay, S-125; a hall's daily roll reads none). Pushes each piece onto the
  * swing's `found` and answers them.
  */
-export function rollSignatures(seats, kill, atMs) {
+export function rollSignatures(seats, kill, atMs, whole = 1) {
   if (!seats) return [];
   const sg = seats.sg, kind = seats.kind;
   const traitKeys = new Set(seats.finds ? seats.finds.slice(seats.mark).map((f) => f.key) : []);
-  const p = sg.chance[kind] / seats.n;
+  const p = (sg.chance[kind] / seats.n) * (sg.hall ? 1 : whole);
   const out = [];
   for (const id of seats.by) {
     const m = seats.present[seats.ids.indexOf(id)];

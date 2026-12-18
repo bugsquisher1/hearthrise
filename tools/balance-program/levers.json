@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "ff83b82277c686a1",
+ "authored": "c6124e3a326112ca",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,8 +118,8 @@
  },
  "census": {
   "bindings": 859,
-  "typed": 36661,
-  "files": 350,
+  "typed": 36535,
+  "files": 351,
   "lever": 317,
   "notLever": 542,
   "unclaimed": 0
@@ -11206,7 +11206,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 80,
+    "mentionCount": 81,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14801,7 +14801,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 80,
+    "mentionCount": 81,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17736,7 +17736,7 @@
  "notLevers": [
   {
    "at": "src/data/beta-doors.js#*_MS",
-   "why": "the day before the beta's opening and the hour past it, when the closed screen names its time: words on a screen, no economy or pace"
+   "why": "the day before the beta's opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace"
   },
   {
    "at": "src/data/keep-going.js#KEEP_GOING",

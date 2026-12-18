@@ -31,7 +31,7 @@
 //         in a sheet 330 px or shorter (750x342: a hunt's sheet is full height since set v0.3.9, 371 px at 922x423)
 //   TR-9  A STOP PENDING SAYS SO (post-140 audit C10): with the yard session in the hunt section and its Leave pending to the server's
 //         leave_at, Stop is off and the window says the hunt bar's words ("Leaving in Ns"), until the server ends the run
-//   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gold"; Cancel sends nothing; Buy in
+//   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gp"; Cancel sends nothing; Buy in
 //         the confirm sends the one hr_training_gear_buy at the price shown
 // Exit: 0 green · 1 red · 2 harness.
 //
@@ -210,7 +210,7 @@ async function checks() {
         const now = await q(page, '.tw-now'), clock = await q(page, '.tw-run-clock'), paid = await q(page, '.tw-run-paid');
         if (now !== 'Training Melee') fails.push('TR-2 the run does not show: ' + JSON.stringify(now));
         if (!/1 hour 5 minutes/.test(clock || '')) fails.push('TR-2 the clock is not the server\'s since: ' + JSON.stringify(clock));
-        if (!/544 gold/.test(paid || '')) fails.push('TR-2 the paid line is not the server\'s: ' + JSON.stringify(paid));
+        if (!/544 gp/.test(paid || '')) fails.push('TR-2 the paid line is not the server\'s: ' + JSON.stringify(paid));
         await labelsOnly(page, 'the run');
         if (SHOTS) await page.screenshot({ path: join(SHOTS, 'training-desktop-run.png') });
         await page.click('[data-hs-act="train-stop"]');
@@ -349,7 +349,7 @@ async function checks() {
           .map((r) => r.querySelector('.tw-gear-name').textContent + ' | ' + r.querySelector('.tw-gear-fig').textContent), sel);
         const held = await rowsOf('.tw-gear-held'), shop = await rowsOf('.tw-gear-shop');
         if (held.join() !== 'Training Sword (12 h), bound | 1 in bag') fails.push('TR-6 the sealed ones held: ' + JSON.stringify(held));
-        if (shop.join() !== 'Training Sword (12 h) | 250,000 gold,Training Sword (24 h) | 450,000 gold, need 150,000 more') fails.push('TR-6 the Arms Master\'s rows: ' + JSON.stringify(shop));
+        if (shop.join() !== 'Training Sword (12 h) | 250,000 gp,Training Sword (24 h) | 450,000 gp, need 150,000 more') fails.push('TR-6 the Arms Master\'s rows: ' + JSON.stringify(shop));
         if (SHOTS) { await page.locator('[data-hs-win="training"] .tw-gear').scrollIntoViewIfNeeded(); await page.screenshot({ path: join(SHOTS, 'training-desktop-items.png') }); }
         /* TR-8 BUY ASKS FIRST (the House dummy's pattern; the Coordinator 2026-11-16: 250,000 gold went on one click): Buy alone sends
            nothing and shows the item, its size and the server's price; Cancel sends nothing; Buy in the confirm sends the one purchase */
@@ -360,7 +360,7 @@ async function checks() {
         await page.waitForTimeout(300);
         let cf = await confirmOf();
         if (s.calls.some((c) => c.name === 'hr_training_gear_buy')) fails.push('TR-8 one click on Buy bought');
-        if (!cf.shown || cf.q !== 'Training Sword (12 h): 250,000 gold') fails.push('TR-8 Buy did not ask first: ' + JSON.stringify(cf));
+        if (!cf.shown || cf.q !== 'Training Sword (12 h): 250,000 gp') fails.push('TR-8 Buy did not ask first: ' + JSON.stringify(cf));
         await labelsOnly(page, 'the confirm');
         if (cf.shown) {   /* a Buy that bought at once has no confirm to press: its red is above, the rest still runs */
           await page.click('[data-hs-win="training"] [data-hs-act="gear-no"]');

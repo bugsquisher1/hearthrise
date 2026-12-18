@@ -170,7 +170,7 @@ async function checks() {
       const { trainingRefusal } = await import('../src/shell/training-words.js');
       const want = [
         [{ verb: 'training_start', error: 'insufficient_gold', fee: 272, purse: 100 }, /^Not enough gold \(need 272, have 100\)$/],
-        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next unlock: 250,000 gold · Gold: 5,200 gp$/],
+        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next unlock: 250,000 gp · Gold: 5,200 gp$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],
         [{ verb: 'training_gear_buy', error: 'buy_limit', max: 10 }, /^Daily limit reached \(10\/10\)$/],
@@ -194,7 +194,7 @@ async function checks() {
       if (!await openTraining(page)) fails.push('TR-2 the icon did not open the Training window');
       else {
         const fee = await q(page, '.tw-fee'), xp = await q(page, '.tw-xp'), lvl = await q(page, '.tw-to-level');
-        if (fee !== '272 gold/h') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
+        if (fee !== '272 gp/h') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
@@ -267,7 +267,7 @@ async function checks() {
         if (before.hidden || before.off || before.why) fails.push('TR-9 before the press Stop reads ' + JSON.stringify(before));
         await page.click('[data-hs-act="train-stop"]');
         /* the line beside Stop says it, shown (say-why: a control off for a rule shows why), and the press carries it too */
-        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \ds$/.test(e.textContent); }, null, 4000);
+        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \d s$/.test(e.textContent); }, null, 4000);
         const during = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'); const b = w.querySelector('[data-hs-act="train-stop"]');
           return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '' }; });
         if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why)) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));

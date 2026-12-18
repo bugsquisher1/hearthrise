@@ -238,7 +238,7 @@ export const BAR_TEXT = Object.freeze({
   note_shot: 'After worn ammo, then the store',
   cmp_hp_use: '{diff} HP a use',
   cmp_mana_use: '{diff} mana a use',
-  cmp_gold_use: '{diff} gold a use',
+  cmp_gold_use: '{diff} gp a use',
   cmp_gold_per_hp: '{ratio}× the gold per HP',
   cmp_gold_per_mana: '{ratio}× the gold per mana',
   waste_hp: 'At {pct}%: only {missing} HP missing, {lost} of {amount} wasted',

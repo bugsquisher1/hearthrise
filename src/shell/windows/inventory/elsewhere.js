@@ -21,7 +21,7 @@ const WHERE = Object.freeze({ bag: 'in the bag', worn: 'worn' });
 const DEBOUNCE_MS = 300;
 const MIN_QUERY = 2;
 const SEARCHING = 'Searching…';
-const FROM_SERVER = 'All characters';
+const FROM_SERVER = 'All heroes';
 const NO_ANSWER = 'Search failed, try again';
 const SCRATCH = new WeakMap();
 /* `want`: the search last sent; `asked` and `rows`: the search the server answered and its rows (null: refused or lost). */
@@ -48,7 +48,7 @@ export function patchElsewhere(pane, ctx, query) {
     key: (r) => (r.slot === null ? 'account' : r.slot) + ':' + r.where + ':' + r.item,
     build: (r) => element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.item) + '</span><span class="hw-line-name"><b>' + esc(itemName(r.item)) + '</b><small></small></span></li>'),
     patch: (li, r) => text(li.querySelector('small'), withNeed(cs, r.item, (r.where === 'bank' ? 'In storage, shared'
-      : (r.slot === cs.slot ? 'This character' : (r.name || 'Character ' + (r.slot + 1))) + ', ' + WHERE[r.where]) + (r.where === 'worn' ? '' : ', ×' + whole(r.qty)))),
+      : (r.slot === cs.slot ? 'This hero' : (r.name || 'Hero ' + (r.slot + 1))) + ', ' + WHERE[r.where]) + (r.where === 'worn' ? '' : ', ×' + whole(r.qty)))),
   });
   /* "Nowhere else." comes only from the server's answer: never while it searches, never after a read that failed. */
   const none = box.querySelector('.hw-found-none');

@@ -167,7 +167,7 @@ async function pure(base) {
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
     const line = (ready, ...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level, recruits: ready === null ? null : offer(ready, levels.length) })));
     const lines = [line(false, 3), line(true, 5), line(true, 5, 5), line(null, 5, 5, 5, 5)];
-    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in All characters | Heroes: 2 of 4 · Recruit more in All characters | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
+    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));
@@ -176,7 +176,7 @@ async function pure(base) {
     if (/the House in the House/.test(deedGoal('House')) || !/Buy the House/.test(deedGoal('House')) || !/Buy the Cellar in the House/.test(deedGoal('Cellar'))) fails.push('QW-UNIT the deed goal reads ' + JSON.stringify([deedGoal('House'), deedGoal('Cellar')]));
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
-    if (fig.join(' | ') !== '250,000 gold, need 61,000 more | 250,000 gold | 250,000 gold') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
+    if (fig.join(' | ') !== '250,000 gp, need 61,000 more | 250,000 gp | 250,000 gp') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
     const HX = await imp('src/shell/windows/hunt-summary.js'), SM = await imp('src/hunt-view/summary-model.js');
     const held = { rat_tail: 2345, bones: 10, silk_thread: 5 }, sales = [];
     const sell = async (lines) => { let paid = 0; sales.push(lines.map((l) => l.item + ':' + l.qty).join(',')); for (const l of lines) { held[l.item] -= l.qty; paid += l.qty; } return { ok: true, paid }; };

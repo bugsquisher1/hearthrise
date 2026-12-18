@@ -189,7 +189,7 @@ async function pure(base) {
       const free = [1, 2, 3].slice(n - 1);
       for (const ready of [false, true]) {
         const got = await screen(heroes, offer(free, ready));
-        const want = 'Heroes: ' + n + ' of 4 · Recruit more ' + (ready ? 'in All characters' : 'at Level 5');
+        const want = 'Heroes: ' + n + ' of 4 · Recruit more ' + (ready ? 'in Heroes' : 'at Level 5');
         if (got.slots !== Object.keys(heroes).join() || got.line !== want || got.creates) fails.push('B-9a ' + n + ' heroes, the press ' + (ready ? 'ready' : 'waiting') + ': ' + JSON.stringify(got) + ', want the heroes alone and ' + JSON.stringify(want));
       }
     }

@@ -471,7 +471,7 @@ async function checks(overrides, shots, opts = {}) {
             const before = paid();
             await press(page, FOUND, 'CP-GOLD', { ms: 700 });
             const now = await says2(FOUND, K + '.hcl-msg');
-            if (paid() !== before || now !== 'Found for 100,000 gold | ' + want) fails.push('CP-GOLD the name ' + JSON.stringify(nm + ' [' + tg + ']') + ' reads ' + JSON.stringify(now) + ', want its fault before any price (QA 15 B)');
+            if (paid() !== before || now !== 'Found for 100,000 gp | ' + want) fails.push('CP-GOLD the name ' + JSON.stringify(nm + ' [' + tg + ']') + ' reads ' + JSON.stringify(now) + ', want its fault before any price (QA 15 B)');
             await apart(page);
           }
           /* CP-CLAN-NO (Security part D, D-3): an invite waiting in the window reads Join and Decline; Decline sends ONE

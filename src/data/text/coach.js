@@ -86,7 +86,7 @@ export const COACH_TEXT = Object.freeze({
   /* the cards a builder states from the facts (hunt-tutorial.js SAY) */
   styles: 'Switch style: Equip another weapon in town',
   styles_in: 'Press a weapon, then Equip',
-  load_shot: 'Bag → {shot} → Put on the bar',
+  load_shot: 'Inventory → {shot} → Put on the bar',
   load_shot_in: 'Press {shot}, then Put on the bar',
   bar_intro: 'Press a slot to change what it does',
   why_waits: 'Press {slot} to change when it fires',
@@ -99,7 +99,7 @@ export const COACH_TEXT = Object.freeze({
   food_order_both: 'Press {slot}, lower it to {pct}%, then Later',
   first_spell: 'Press {slot} → {tab} → {spell} → {rune}',
   leave_cellar: 'Leave the hunt · Back to town',
-  more_heroes: { one: 'All characters → Recruit 1 hero', other: 'All characters → Recruit {count} heroes' },
+  more_heroes: { one: 'Heroes → Recruit 1 hero', other: 'Heroes → Recruit {count} heroes' },
   leave_party: 'Tell your party, then leave the hunt',
   bless: 'Shop → Services → Bless',
   first_eat: 'Make more {item} in town · Work → Jobs',
@@ -124,7 +124,7 @@ export const COACH_TEXT = Object.freeze({
   purse_goal: 'Buy a House deed',
   /* WHAT NEXT: one goal a line (hunt-tutorial.js nextGoal) */
   goal_armor: 'Shop → Buy gloves or a belt to train Defense',
-  goal_recruits: { one: 'Open All characters and recruit 1 hero', other: 'Open All characters and recruit {count} heroes' },
+  goal_recruits: { one: 'Open Heroes and recruit 1 hero', other: 'Open Heroes and recruit {count} heroes' },
   goal_slot: 'Buy a {nth} hero slot for {gold}',
   goal_top_up: 'Press + beside stamina: {hours} h for {gold}',
   goal_step_up: 'Better gear: {ground}, Level {level}',

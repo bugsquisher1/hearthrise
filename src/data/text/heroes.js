@@ -18,7 +18,7 @@ export const HEROES_TEXT = Object.freeze({
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
   title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
-  slot_name: 'Character {n}',
+  slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
   inspect_none: 'Press another hero in town, or a name on the Leaderboards',
   inspect_looking: 'Looking…',
@@ -31,7 +31,7 @@ export const HEROES_TEXT = Object.freeze({
   inspect_actions_aria: 'Actions for {name}',
   /* The phone's routes. */
   icons_head: 'What the icons open',
-  character_list: 'Character list',
+  character_list: 'Hero list',
 
   /* A hero's card. */
   alerts_waiting_aria: 'Alerts waiting',
@@ -77,10 +77,10 @@ export const HEROES_TEXT = Object.freeze({
 
   /* Parties and alerts. */
   parties_head: 'Parties',
-  parties_some: { one: 'In a party: {count} of {total} characters', other: 'In a party: {count} of {total} characters' },
-  parties_none: 'No characters in a party',
+  parties_some: { one: 'In a party: {count} of {total} heroes', other: 'In a party: {count} of {total} heroes' },
+  parties_none: 'No heroes in a party',
   parties_how_phone: 'Invite: press Invite on a hero, or hold a name',
-  parties_how: 'Invite: right-click a player or a character tab',
+  parties_how: 'Invite: right-click a player or a hero tab',
   sending: 'Sending…',
   invite_failed: 'Invite failed, try again',
   alerts_from: 'Alerts from {name}',
@@ -103,10 +103,10 @@ export const HEROES_TEXT = Object.freeze({
   strip_ally_title: '{name} · Another player',
 
   /* THE STRIP'S TOOLS (src/app/character-strip.js) */
-  strip_all: 'All characters',
-  strip_all_title: 'All characters on one screen (O)',
+  strip_all: 'Heroes',
+  strip_all_title: 'All heroes on one screen (O)',
   strip_all_short: 'Heroes',
-  strip_characters: 'Characters',
+  strip_characters: 'Heroes',
 
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
   create_title: 'Create your hero',

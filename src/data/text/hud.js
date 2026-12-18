@@ -128,7 +128,7 @@ export const HUD_TEXT = Object.freeze({
   leaving_late: 'Still leaving…',
   leaving_lost: 'No connection yet…',
   leaving_slow: 'Waiting for server…',
-  leaving_in: 'Leaving in {s}s',
+  leaving_in: 'Leaving in {s} s',
   /* @sentence: the phone's one line under the bar says what the countdown is for */
   leave_why: 'Leaves after the current fight',
   hunting: 'Hunting',

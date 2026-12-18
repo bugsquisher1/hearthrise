@@ -21,7 +21,7 @@
 //              both ends; three heroes the mean of two and four; a bar of its own half way to the played one, a hero at a time, and no number shown where that
 //              is not within a quarter of both; the pick's number is its next two hours; two figures
 //   GE-READ    the section reads exactly what the server sent, and a missing, negative, fractional or string value reads null; a pay under zero is a pay
-//   GE-HUNTS   the Hunts window draws "Est. 31,000 Level XP/h · 10,000 gold/h each (before supplies)" under the Risk pick: no "each" alone, "On Steady: " on the
+//   GE-HUNTS   the Hunts window draws "Est. 31,000 Level XP/h · 10,000 gp/h each (before supplies)" under the Risk pick: no "each" alone, "On Steady: " on the
 //              other two Risks (it was measured on Steady), and nothing before the section comes or where nobody measured
 //   GE-REPORT  the end card keeps the server's per-hour gold and supplies through the residue, and its risk block ends on "Coins and loot/hr: 4,812 · Supplies/hr: 950
 //              an hour. Supplies used 950 gold an hour." on a scale ground; the return card says the same, from the stored card or from the
@@ -120,7 +120,7 @@ const ARMS = {
   'GE-HUNTS': async (X) => {
     const out = [];
     const on = (risk) => ({ danger: { risk, held: {}, playing: null }, gold_estimate: GOLD });
-    const EST = 'Est. 140,000 Level XP/h · 7,200 gold/h (before supplies)';
+    const EST = 'Est. 140,000 Level XP/h · 7,200 gp/h (before supplies)';
     const steady = goldLineOf(X, on(null));
     if (steady !== EST || goldLineOf(X, on('steady')) !== EST) out.push('a plan with no Risk reads ' + JSON.stringify(steady));
     for (const r of ['careful', 'bold']) if (goldLineOf(X, on(r)) !== 'On Steady: ' + EST) out.push(r + ' reads ' + JSON.stringify(goldLineOf(X, on(r))));
@@ -129,7 +129,7 @@ const ARMS = {
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line where nobody measured');
     const seats = (n) => ({ id: '11111111-0000-4000-8000-00000000000a', hunt: M, max: 4, open: true, self_seat: 0, leader_seat: 0, members: Array.from({ length: n }, (_, i) => ({ seat: i, name: 'H' + i, level: 63, weapon: 'shield', hunting: false })) });
     const inParty = goldLineOf(X, { ...on('steady'), party: seats(4) }), byItself = goldLineOf(X, { ...on('steady'), party: seats(1) });
-    if (inParty !== 'Est. 140,000 Level XP/h · 7,200 gold/h each (before supplies)' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
+    if (inParty !== 'Est. 140,000 Level XP/h · 7,200 gp/h each (before supplies)' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
     return out;
   },
   'GE-REPORT': async (X) => {

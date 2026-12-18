@@ -31,7 +31,7 @@ export function summaryOf(cs, alerts) {
   const hunting = doing.kind === 'hunting';
   return {
     slot: cs.slot,
-    name: nameOf(cs) || 'Character ' + (cs.slot + 1),
+    name: nameOf(cs) || 'Hero ' + (cs.slot + 1),
     loaded: !!cs.record,
     role: roleIdOf(cs),
     vitals: vitalsOf(glance),

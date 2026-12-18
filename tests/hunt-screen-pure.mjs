@@ -489,7 +489,7 @@ async function pure(base) {
     /* The hovered row against the pick, and the sentence for the pick. */
     const trout = food.find((r) => r.id === 'salted_trout'), lobster = food.find((r) => r.id === 'salted_lobster');
     const cmp = { lines: trout && lobster ? M.AT.compareLines(lobster.row, trout.row) : null, lead: M.AT.sentenceOf({ type: 'consume', id: 'salted_trout' }) };
-    if (JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gold a use', '2.5× the gold per HP']) || cmp.lead.verb !== 'Eat' || cmp.lead.item !== 'Salted Trout') fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
+    if (JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gp a use', '2.5× the gold per HP']) || cmp.lead.verb !== 'Eat' || cmp.lead.item !== 'Salted Trout') fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
     /* A food slot starts at HP below 50% (Eat at is gone); the player moves it. */
     const start = M.BD.startConditions({ type: 'consume', id: 'salted_trout' });
     if (start.length !== 1 || start[0].metric !== 'self_hp_pct') fails.push('HS-8 a new food slot does not start with its HP condition');

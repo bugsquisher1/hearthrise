@@ -753,11 +753,31 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         out.unconfirmed = shown();
         if (out.unconfirmed) press().click();
         await tick();
-        out.asked = asked; out.said = box.querySelector('.auth-message').textContent;
+        out.asked = asked.slice(); out.said = box.querySelector('.auth-message').textContent;
+        /* SENT AGAIN FROM THE SCREEN A SIGN-UP ENDS ON (2026-12-18: offered only after a failed sign-in): there at once, off for the server's minute, then on */
+        const now0 = Date.now; let ahead = 0; Date.now = () => now0() + ahead;
+        const ask = async (signUp, resend) => { asked.length = 0; renderAuthScreen(box, { signUp: async () => signUp, resendConfirmation: async (e) => { asked.push(e); return resend; } }, 'create', { signedIn() {} }, 'c@d.co');
+          box.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true })); await tick(); };
+        const state = () => (shown() ? press().textContent + (press().disabled ? ' off' : ' on') : 'none');
+        const turn = async (s) => { ahead += s * 1000; await new Promise((r) => setTimeout(r, 1100)); };
+        out.up = [];
+        await ask({ ok: false, message: 'refused' }, null); out.up.push(state());
+        await ask({ ok: true, signedIn: true, message: '' }, null); out.up.push(state());
+        await ask({ ok: true, message: 'sent' }, { ok: true, message: 'again' }); out.up.push(state());
+        press().click(); await tick(); out.up.push(asked.length);
+        await turn(60); out.up.push(state());
+        press().click(); await tick(); out.up.push(asked.join(), box.querySelector('.auth-message').textContent, state());
+        await ask({ ok: true, message: 'sent' }, { ok: false, message: 'too soon', wait: 42 }); await turn(60);
+        press().click(); await tick(); out.up.push(state());
+        await ask({ ok: true, message: 'sent' }, { ok: false, message: 'an hour' }); await turn(60);
+        press().click(); await tick(); out.up.push(state(), box.querySelector('.auth-message').textContent);
+        Date.now = now0;
         box.remove();
         return out;
       });
       if (again.first || again.wrong || !again.unconfirmed || again.asked.join() !== 'a@b.co' || again.said !== 'on its way') fails.push('B-6 a new confirmation link: ' + JSON.stringify(again));
+      const R = 'Send the email again', WANT = ['none', 'none', R + ' (60 s) off', 0, R + ' on', 'c@d.co', 'again', R + ' (60 s) off', R + ' (42 s) off', R + ' on', 'an hour'];
+      if (JSON.stringify(again.up) !== JSON.stringify(WANT)) fails.push('B-6 the email again after a sign-up: ' + JSON.stringify(again.up));
       await dead.ctx.close();
     }
 
@@ -1854,8 +1874,10 @@ const MUTANTS = [
     "    for (const slot of Array.from(this._chars.keys())) this.close(slot);\n    if (this.social) { this.social.destroy(); this.social = null; }"],
   ['sign-out leaves the session copies', 'src/net/auth.js', '      for (const k of store.keys()) if (k === cfg.authKey', '      for (const k of []) if (k === cfg.authKey'],
   ['the world pane never mounts the shell', 'src/app/world-pane.js', "  shell = mountShell(stage, {", "  shell = { onInset: () => () => {}, paint() {}, destroy() {} }; void ({"],
-  ['"not confirmed" offers no new link (B-6)', 'src/app/sign-in.js', 'offerResend(!!r.unconfirmed);', ''],
-  ['every refusal offers a new link (B-6)', 'src/app/sign-in.js', 'offerResend(!!r.unconfirmed);', 'offerResend(true);'],
+  ['"not confirmed" offers no new link (B-6)', 'src/app/sign-in.js', 'offerResend(!!r.unconfirmed || sent)', 'offerResend(sent)'],
+  ['a sign-up\'s screen offers no second email (B-6)', 'src/app/sign-in.js', 'offerResend(!!r.unconfirmed || sent)', 'offerResend(!!r.unconfirmed)'],
+  ['a second email is asked for at once (B-6)', 'src/app/sign-in.js', '    if (sent && again) cool(again, EMAIL_WAIT_S);\n', ''],
+  ['every refusal offers a new link (B-6)', 'src/app/sign-in.js', 'offerResend(!!r.unconfirmed || sent)', 'offerResend(true)'],
   ['the typed email is lost between the screens (B-6)', 'src/app/sign-in.js', "on, val('email'));", 'on);'],
   ['a dead email link says nothing (B-6)', 'src/app/boot.js', 'if (m) m.textContent = AUTH_COPY.linkExpired;', ''],
   ['a dead email link stays in the address (B-6)', 'src/app/boot.js', "    if (badLink) win.history.replaceState(null, '', win.location.pathname + win.location.search);\n", ''],

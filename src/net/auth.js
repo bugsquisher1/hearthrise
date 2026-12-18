@@ -88,14 +88,17 @@ export const AUTH_COPY = Object.freeze({
   samePassword: "That's the password you have now. Pick a new one.",
   mismatch: 'The two passwords do not match.',
   signInFailed: 'That email and password do not match an account.',
-  notConfirmed: "Your email isn't confirmed yet. Open the link we sent you, then sign in.",
+  notConfirmed: "Your email isn't confirmed yet. Open the link I sent you, then sign in.",
   signUpSent: 'Check your email for a link to finish creating your account. It can land in spam. If you already have an account, sign in instead.',
   emailRefused: "That email address can't be used. Check it, or use a different one.",
   rateLimited: "There've been too many tries just now. Try again in a minute.",
+  /* the auth server's own limits on email: so many an hour for everyone, and a short wait between two to one address ({wait}, its own seconds) */
+  emailLimit: "A lot of people are joining right now, so I can't send your email yet. Try again in an hour.",
+  emailSoon: "It's too soon to send another email. Try again in {wait}.",
   signUpsClosed: "New accounts can't be made right now. Sign-ups are closed.",
   signUpFailed: "Your account couldn't be created. Try again.",
   resetSent: 'If that email has an account, a link to reset your password is on its way. It can land in spam.',
-  linkExpired: "That email link has expired or was already used. Sign in below, and we'll offer a new one if you still need it. For a password reset, press Forgot your password.",
+  linkExpired: "That email link has expired or was already used. Sign in below, and I'll offer a new one if you still need it. For a password reset, press Forgot your password.",
   linkSent: 'A new link is on its way. It can land in spam.',
   passwordSet: 'Your new password is saved. You are signed in.',
   passwordFailed: 'That reset link has expired. Ask for a new one from the sign-in screen.',
@@ -119,7 +122,7 @@ const isRetryable = (e) => isNetwork(e) || (!!e && e.name === 'AuthRetryableFetc
 const CODE_COPY = Object.freeze({
   user_already_exists: 'signUpSent', email_exists: 'signUpSent',
   email_address_invalid: 'emailRefused',
-  over_email_send_rate_limit: 'rateLimited', over_request_rate_limit: 'rateLimited',
+  over_request_rate_limit: 'rateLimited',
   signup_disabled: 'signUpsClosed',
   email_not_confirmed: 'notConfirmed',
   same_password: 'samePassword',
@@ -134,6 +137,18 @@ const MESSAGE_COPY = Object.freeze([
   [/rate limit/i, 'rateLimited'],
   [/email not confirmed/i, 'notConfirmed'],
 ]);
+/* TWO LIMITS, ONE CODE (2026-12-18: a player over the hourly email limit was told "in a minute"). over_email_send_rate_limit is both the server's hourly
+   limit on email ("email rate limit exceeded") and the wait between two emails to one address ("you can only request this after 42 seconds"): the
+   message's seconds tell them apart, with or without the code. */
+const waitOf = (error) => { const m = /after (\d+) seconds?/i.exec(String((error && error.message) || '')); return m ? Number(m[1]) : 0; };
+function emailLimitCopy(error) {
+  if (error.code !== 'over_email_send_rate_limit' && !/email rate limit/i.test(String(error.message || '')) && !waitOf(error)) return null;
+  return waitOf(error) ? 'emailSoon' : 'emailLimit';
+}
+/* The line `key` as said for `error` (the wait in the server's own seconds). */
+const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n + (n === 1 ? ' second' : ' seconds')); };
+/** Between two emails to one address the auth server asks this many seconds: the sign-up screen's resend waits them out before it offers a press. */
+export const EMAIL_WAIT_S = 60;
 const WEAK_REASON_COPY = Object.freeze([['length', 'shortPassword'], ['pwned', 'leakedPassword']]);
 
 /** The AUTH_COPY key that answers a refused auth call (by error.code, then status, then message), or null when it is unknown. */
@@ -149,13 +164,15 @@ function authErrorCopy(error) {
     return fromMessage() || 'weakPassword';
   }
   if (Object.prototype.hasOwnProperty.call(CODE_COPY, code)) return CODE_COPY[code];
+  const mail = emailLimitCopy(error);
+  if (mail) return mail;
   if (error.status === 429) return 'rateLimited';
   return fromMessage();
 }
 
 /* What each call may tell the player; anything else reads as the call's own generic line. */
 const SIGN_IN_SAYS = new Set(['network', 'rateLimited', 'notConfirmed']);
-const SIGN_UP_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'emailRefused', 'rateLimited', 'signUpsClosed', 'signUpSent']);
+const SIGN_UP_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'emailRefused', 'rateLimited', 'emailLimit', 'emailSoon', 'signUpsClosed', 'signUpSent']);
 const NEW_PASSWORD_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'rateLimited']);
 const copyFor = (error, says, other) => { const key = authErrorCopy(error); return says.has(key) ? key : other; };
 
@@ -334,20 +351,22 @@ export function createAuth(o) {
         }
         /* An email that already has an account gets the same words as a new one (CODE_COPY). */
         const key = error ? copyFor(error, SIGN_UP_SAYS, 'signUpFailed') : 'signUpSent';
-        return key === 'signUpSent' ? { ok: true, message: AUTH_COPY.signUpSent } : fail(AUTH_COPY[key]);
+        return key === 'signUpSent' ? { ok: true, message: AUTH_COPY.signUpSent } : fail(wordsOf(key, error));
       } catch (err) { return fail(AUTH_COPY.network); }
     },
 
     /* A CONFIRMATION LINK LASTS ONE HOUR (mailer_otp_exp, read off the live auth config 2026-09-05), so whoever opens their mail the next
-       morning has a dead link, and "open the link we sent you" went round in a circle (door panel 2026-11-04). Offered only after the
-       auth server said "not confirmed", which it says only to the right password; it answers the same for every other refusal. */
+       morning has a dead link, and "open the link we sent you" went round in a circle (door panel 2026-11-04). Offered after the
+       auth server said "not confirmed", which it says only to the right password, and on the screen a sign-up ends on; it answers the same for
+       every other refusal. `wait`: the seconds the auth server asks before another email to this address. */
     async resendConfirmation(email) {
       const e = String(email || '').trim();
       if (!EMAIL.test(e)) return fail(AUTH_COPY.badEmail);
       try {
         const { error } = await auth.resend({ type: 'signup', email: e, options: { emailRedirectTo: o.redirectTo } });
         const key = error ? authErrorCopy(error) : null;
-        if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);
+        if (key === 'emailSoon') return { ok: false, message: wordsOf(key, error), wait: waitOf(error) };
+        if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);
         return { ok: true, message: AUTH_COPY.linkSent };
       } catch (err) { return fail(AUTH_COPY.network); }
     },

@@ -549,6 +549,7 @@
 .auth-link { font-family: var(--f-ui); color: var(--gold-2); background: none; border: 0; cursor: pointer; text-decoration: none; }
 .auth-link:hover, .auth-link:focus-visible, .auth-legal:not(.is-links) .auth-link { text-decoration: underline; text-underline-offset: 3px; }
 .auth-link:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
+.auth-link:disabled { color: var(--ink-3); cursor: default; text-decoration: none; }
 /* A POPUP (an item's tooltip, a right-click menu): solid, in the thin steel frame (3 art px = 6 px). */
 .hw-tip, .hw-menu {
   background: var(--bg-2); border: var(--art-3) solid transparent; border-radius: 0;

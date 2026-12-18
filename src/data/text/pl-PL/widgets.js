@@ -29,7 +29,6 @@ export const WIDGETS = {
   fight_settings: 'Ustawienia walki',
   setup: 'Zestaw',
   more_fight_settings: 'Więcej ustawień walki',
-  with_chase_off_the_hero_keeps_its: 'Gdy pościg jest wyłączony, bohater trzyma dystans',
   drop_the_action: 'Usuń akcję',
   insert_here: 'Wstaw tutaj',
   slot_2: 'Miejsce {li}: {actionName}',

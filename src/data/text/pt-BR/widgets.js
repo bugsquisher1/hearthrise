@@ -29,7 +29,6 @@ export const WIDGETS = {
   fight_settings: 'Ajustes de luta',
   setup: 'Montagem',
   more_fight_settings: 'Mais ajustes de luta',
-  with_chase_off_the_hero_keeps_its: 'Com Perseguir desligado, o herói mantém a distância',
   drop_the_action: 'Soltar a ação',
   insert_here: 'Inserir aqui',
   slot_2: 'Espaço {li}: {actionName}',

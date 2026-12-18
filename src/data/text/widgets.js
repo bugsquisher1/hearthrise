@@ -10,7 +10,6 @@ export const WIDGETS_TEXT = Object.freeze({
   setup: 'Setup',
   more_fight_settings: 'More fight settings',
   target: 'Target',
-  with_chase_off_the_hero_keeps_its: 'With chase off, the hero keeps its distance',
   chase: 'Chase',
   distance: 'Distance',
   drop_the_action: 'Drop the action',

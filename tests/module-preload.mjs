@@ -145,7 +145,7 @@ const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose UR
 const LATE = 'src/utils/late-import.js';
 /* The one built import() that needs no second ask: the tables in another language (src/app/in-language.js, in-polish.js), which the game half waits for. Lost,
    the game half is lost with it and the page itself reloads (boot.js gameFailed). Never in the list: an English page loads none of it. */
-const LANGUAGE_LOAD = Object.freeze(['src/app/boot.js', "import(new URL(pageLang() === 'pl-PL' ? './in-polish.js' : './in-language.js', import.meta.url).href)"]);
+const LANGUAGE_LOAD = Object.freeze(['src/app/boot.js', "import(new URL(/^pl/.test(pageLang()) ? './in-polish.js' : './in-language.js', import.meta.url).href)"]);
 /* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;

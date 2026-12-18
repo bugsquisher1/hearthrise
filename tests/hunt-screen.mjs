@@ -1113,6 +1113,14 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+s$/.test(x.t);
         const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); if (b) b.click(); });
         await pauseClock(page);
+        /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 4 s it reads Leave again */
+        const word = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return b.innerText.replace(/\s+/g, ' ').trim().toLowerCase() + '/' + b.disabled; });
+        await press();
+        const ask1 = await word(), sent1 = s.sent('hr_hunt_leave').length;
+        await drive(page, { maxMs: 4300 });
+        const ask2 = await word();
+        if (ask1 !== 'press again to leave/false' || sent1 || !/^leave( hunt)?\/false$/.test(ask2) || s.sent('hr_hunt_leave').length) fails.push('HS-15 one press of Leave hunt does not ask and let go: ' + JSON.stringify([ask1, sent1, ask2, s.sent('hr_hunt_leave').length]));
+        await press();
         await press();
         const t0 = clockOf.now;
         const flight = await label();
@@ -2277,6 +2285,8 @@ const MUTANTS = [
   /* re-aimed 2026-11-15 (lane/a-audit-ui-1, audit F1): the desktop card is placed by the dock rule now, which overrides the old
      `.hs-widget > .hs-pointer` line, so a top planted there no longer reached the card; the dock's place lost, the card stands at the hunt bar's own corner, over it */
   ['the tutorial card hangs over the hunt bar', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: 0; top: 0; }'],
+  ['one press of Leave hunt leaves (HS-15)', 'src/shell/widgets/hunt-topbar.js', "const asked = btn.hasAttribute('data-sure');", 'const asked = true;'],
+  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 4000;', 'const SURE_MS = 4e6;'],
   ['an ended hunt still offers Leave hunt','src/shell/widgets/hunt-topbar.js', "  prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));\n", ''],
   ['Leave hunt forgets a pending leave', 'src/shell/widgets/hunt-topbar.js', "  const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);", "  const cd = null;"],
   ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],

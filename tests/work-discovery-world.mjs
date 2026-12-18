@@ -111,7 +111,7 @@ try {
   await settle(40000);
   const ringLeave = await page.evaluate(() => document.querySelector('[data-coach-ring]')?.getAttribute('data-hs-act') || null);
   console.log('  after The rest hunt on the ring is on ' + ringLeave + ', the line ' + JSON.stringify(await sql('select slot, party_leave_together from public.player_state order by slot')));
-  await page.click('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]');
+  for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]');
   /* a leave lands at the server's settle, about 34 s on (CLAUDE.md section 6) */
   await settle(38000);
   for (let i = 0; i < 3; i++) { await world.skip(1); await settle(2000); }

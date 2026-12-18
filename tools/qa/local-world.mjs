@@ -1039,7 +1039,7 @@ async function smoke({ shots, viewport, touch, site }) {
     const newest = await sql(`select (public.hr_hunt_analyzer_of(s.user_id, s.slot, null)->'session'->>'ended_at') is null as open
       from public.hunt_sessions s where s.ended_at is null`);
     step('a skip keeps history in order: the open hunt is still the newest session', newest && newest.open === true, JSON.stringify(newest));
-    await p.page.click('[data-hs-act="leave"]');
+    for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
     const nextName = nextId === 'millrace_sewer' ? 'The Sewer' : 'Meadowbrook Thicket';
     const left = await p.page.waitForFunction((name) => (document.querySelector('.hsum-card .hsum-title')?.textContent || '').includes(name), nextName, { timeout: 60000 }).then(() => true, () => false);
     await p.shot('summary');

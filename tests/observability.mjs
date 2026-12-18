@@ -338,7 +338,7 @@ async function browserChecks(overrides) {
           fails.push('OB-10 the hang message does not name the frame that held the page and its own script: ' + JSON.stringify(lf).slice(0, 300));
       }
       if (!(await wait(pg, () => document.querySelector('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([hidden])')))) fails.push('OB-4 the hunt never showed its Leave button');
-      else await pg.click('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]');
+      else for (let ask = 0; ask < 2; ask++) await pg.click('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]');
       const ev = (n) => seen.events.find((e) => e && e.event === n);
       await until(() => ev('hunt_started') && ev('leave_hunt_clicked') && ev('hunt_ended') && ev('first_hunt_left') && ev('tutorial_card'), 12000);
       const st = ev('hunt_started');

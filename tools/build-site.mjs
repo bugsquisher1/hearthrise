@@ -155,8 +155,10 @@ export const LEFT_OUT = Object.freeze({
 /* Measured 2026-11-10: 10.2 MB. GitHub's limits are a 1 GB site and a 10-minute deploy; 253 MB took 77 s to 17 min
    and 472 MB never finished. Raise this only with the new size and a deploy time beside it.
    Raised 2026-12-15 to 28 MB: v0.3.12 is 25.71 MB (16 wardrobe looks and four new grounds' atlases, about 2 MB); v0.3.11's deploy step
-   took 7 s (run 49428713906), and a 5 min 20 s one on 12-13 was Pages-side at the same size. */
-export const SITE_BUDGET_BYTES = 28 * 1024 * 1024;
+   took 7 s (run 49428713906), and a 5 min 20 s one on 12-13 was Pages-side at the same size.
+   Raised 2026-12-18 to 32 MB: v0.3.20 is 30.66 MB as copied, 27.12 MB as served (six grounds' bodies and painted floors, 2.5 MB);
+   v0.3.17's deploy step took 7 s at 24.29 MB served (run 50151100489). */
+export const SITE_BUDGET_BYTES = 32 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

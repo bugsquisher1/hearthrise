@@ -55,20 +55,20 @@
    "start": 0,
    "seedsRead": 4,
    "payX": {
-    "mean": 0.7655,
-    "sd": 0.0158,
+    "mean": 0.7949,
+    "sd": 0.0164,
     "n": 4,
     "perSeed": [
-     0.7691,
-     0.7825,
-     0.7658,
-     0.7444
+     0.7987,
+     0.8126,
+     0.7953,
+     0.773
     ],
     "exact": [
-     0.76912,
-     0.78249,
-     0.76584,
-     0.7444
+     0.7987,
+     0.81259,
+     0.79534,
+     0.77304
     ],
     "fromH": 4,
     "windowH": 8
@@ -92,16 +92,16 @@
    "reachH": 1.6,
    "pullsPerH": 72.6,
    "killsPerH": 548,
-   "xpPerHeroH": 629332,
+   "xpPerHeroH": 653563,
    "gold": {
     "coinPerHeroH": {
-     "mean": 12487,
+     "mean": 12488,
      "sd": 120,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 16839,
-     "sd": 288,
+     "mean": 16863,
+     "sd": 255,
      "n": 4
     },
     "storePerHeroH": {
@@ -110,13 +110,13 @@
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 411,
-     "sd": 8,
+     "mean": 426,
+     "sd": 7,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 486,
-     "sd": 33,
+     "mean": 349,
+     "sd": 22,
      "n": 4
     },
     "scarcePerHeroH": {
@@ -125,8 +125,8 @@
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 3456,
-     "sd": 223,
+     "mean": 3601,
+     "sd": 225,
      "n": 4
     }
    },
@@ -323,8 +323,8 @@
     }
    },
    "abs": {
-    "level": 145.2,
-    "depth": 2
+    "level": 146.7,
+    "depth": 4
    },
    "sustain": {
     "freePm": 157,
@@ -334,8 +334,33 @@
    }
   }
  },
- "wallS": 598,
+ "wallS": 75,
  "candidate": "top-free",
+ "worn": [
+  "cobalt_belt",
+  "cobalt_boots",
+  "cobalt_gauntlets",
+  "cobalt_helm",
+  "cobalt_platebody",
+  "cobalt_platelegs",
+  "cobalt_warhammer",
+  "drakehide_belt",
+  "drakehide_body",
+  "drakehide_boots",
+  "drakehide_gloves",
+  "drakehide_helmet",
+  "drakehide_pants",
+  "juniper_bow",
+  "juniper_codex",
+  "juniper_staff",
+  "juniper_wand",
+  "samite_belt",
+  "samite_body",
+  "samite_boots",
+  "samite_gloves",
+  "samite_helmet",
+  "samite_pants"
+ ],
  "moves": {
   "levels:careful": null,
   "weapon:careful": null,

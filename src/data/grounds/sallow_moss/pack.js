@@ -72,42 +72,42 @@ export default definePack({
       name: 'Turf Imp', icon: '👺', tier: 6, level: 118, cls: 'demon', family: 'Demon', speed: 3400,
       /* the common majority: a squat demon made of a peat brick, moss on its back and two ember eyes */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.833, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.3, band: 'common' }, { id: 'peat_brick', everyHours: 0.2, ch: 0.125, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.8, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.288, band: 'common' }, { id: 'peat_brick', everyHours: 0.2, ch: 0.12, band: 'uncommon' }],
       hp: 170, atk: 113, aim: 114, evasion: 43, def: 5, xp: 1646, gp: [25, 75], formula: true },
     bog_soldier: {
       name: 'Bog Soldier', icon: '🪖', tier: 6, level: 119, cls: 'undead', family: 'Undead', speed: 3400,
       /* the swarm the hammer breaks: one of Krell's soldiers, dumped in the swamp after the Hold fell, black with bog water and still in
          his rusted helmet. The undead half of the ground */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.167, ch: 0.299, band: 'common' }, { id: 'soldiers_badge', everyHours: 0.417, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.167, ch: 0.287, band: 'common' }, { id: 'soldiers_badge', everyHours: 0.417, ch: 0.115, band: 'uncommon' }],
       hp: 172, atk: 114, aim: 114, evasion: 44, def: 5, xp: 1671, gp: [25, 76], formula: true },
     marsh_light: {
       name: 'Marsh Light', icon: '✨', tier: 6, level: 120, cls: 'elemental', family: 'Elemental', speed: 4400,
       elements: { frost: 50, ember: -15 },
       /* the swarm that runs: a floating cold flame that leads cutters off the track. Fire breaks it */
       role: 'stalker',
-      drops: [{ id: 'magic_essence', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'wisp_glass', everyHours: 0.333, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'wisp_glass', everyHours: 0.333, ch: 0.115, band: 'uncommon' }],
       hp: 173, atk: 115, aim: 115, evasion: 44, def: 5, xp: 1686, gp: [25, 77], formula: true },
     moss_hag: {
       name: 'Moss Hag', icon: '🧙', tier: 6, level: 122, cls: 'demon', family: 'Demon', speed: 3400,
       /* the glass: a bent demon of wet moss and cotton grass, a cutting spade for a staff. She casts from the stacks */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.301, band: 'common' }, { id: 'hag_spade_head', everyHours: 0.4, ch: 0.1, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.48, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.289, band: 'common' }, { id: 'hag_spade_head', everyHours: 0.4, ch: 0.096, band: 'uncommon' }],
       hp: 165, atk: 151, aim: 159, evasion: 44, def: 5, xp: 1943, gp: [24, 73], formula: true },
     peat_brute: {
       name: 'Peat Brute', icon: '🟫', tier: 6, level: 124, cls: 'elemental', family: 'Elemental', speed: 2400,
       elements: { ember: 50, frost: -15 },
       /* the tank: a great slab of wet peat walking, bog oak roots for arms. Fire won't take; frost cracks it */
       role: 'brute',
-      drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'bog_oak_root', everyHours: 1.11, ch: 0.12, band: 'uncommon' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'bog_oak_root', everyHours: 1.11, ch: 0.115, band: 'uncommon' }],
       hp: 268, atk: 111, aim: 101, evasion: 67, def: 30, xp: 2911, gp: [39, 119], formula: true },
     old_sallow: {
       name: 'Old Sallow', icon: '🦌', tier: 6, level: 129, cls: 'demon', family: 'Demon', speed: 3000,
       /* the warder and the rare carrier: the bog's master, black peat and red moss with antlers of bog oak, a marsh light caught in a
          lantern at his belt. The moss rallies to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.8, ch: 0.5, band: 'common' }, { id: 'sallows_cotton', everyHours: 3.33, ch: 0.12, band: 'uncommon' },
-        { id: 'sallows_lantern', everyHours: 84, ch: 0.00476, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.8, ch: 0.48, band: 'common' }, { id: 'sallows_cotton', everyHours: 3.33, ch: 0.115, band: 'uncommon' },
+        { id: 'sallows_lantern', everyHours: 84, ch: 0.00457, band: 'rare' }],
       hp: 371, atk: 144, aim: 139, evasion: 77, def: 41, xp: 4280, gp: [55, 163], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

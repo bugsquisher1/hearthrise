@@ -73,36 +73,36 @@ export default definePack({
       name: 'Tanyard Flesher', icon: '🔪', tier: 6, level: 97, cls: 'human', family: 'Human', speed: 4400,
       /* the swarm that runs: a tanner in a stained apron with a two-handled fleshing knife, arms like a smith's from the scraping */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.06, ch: 0.513, band: 'common' }, { id: 'flesher_blade', everyHours: 0.257, ch: 0.12, band: 'uncommon' },
-        { id: 'ember_platelegs', everyHours: 0.62, ch: 0.0496, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.62, ch: 0.0496, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.62, ch: 0.0496, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.06, ch: 0.533, band: 'common' }, { id: 'flesher_blade', everyHours: 0.257, ch: 0.125, band: 'uncommon' },
+        { id: 'ember_platelegs', everyHours: 0.62, ch: 0.0516, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.62, ch: 0.0516, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.62, ch: 0.0516, band: 'scarce' }],
       hp: 141, atk: 95, aim: 97, evasion: 34, def: 4, xp: 1262, gp: [21, 62], formula: true },
     pit_rat: {
       name: 'Pit Rat', icon: '🐀', tier: 6, level: 95, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the common majority: a rat the size of a calf, fat on hide scraps from the pits. Quick, and there are always more */
       role: 'swarm',
-      drops: [{ id: 'bone_chips', everyHours: 0.03, ch: 0.559, band: 'common' }, { id: 'oak_bark', everyHours: 0.0559, ch: 0.3, band: 'common' }, { id: 'pit_rat_tail', everyHours: 0.2, ch: 0.0839, band: 'uncommon' },
-        { id: 'ember_boots', everyHours: 1.5, ch: 0.0112, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.5, ch: 0.0112, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.5, ch: 0.0112, band: 'scarce' }],
+      drops: [{ id: 'bone_chips', everyHours: 0.03, ch: 0.582, band: 'common' }, { id: 'oak_bark', everyHours: 0.0559, ch: 0.312, band: 'common' }, { id: 'pit_rat_tail', everyHours: 0.2, ch: 0.0873, band: 'uncommon' },
+        { id: 'ember_boots', everyHours: 1.5, ch: 0.0116, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.5, ch: 0.0116, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.5, ch: 0.0116, band: 'scarce' }],
       hp: 138, atk: 93, aim: 96, evasion: 34, def: 4, xp: 1225, gp: [20, 61], formula: true },
     hide_slinger: {
       name: 'Hide Slinger', icon: '🪨', tier: 6, level: 99, cls: 'human', family: 'Human', speed: 3400,
       /* the glass: a young tanner with a sling and a pouch of lime balls. Hits hard from the frames, goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.462, band: 'common' }, { id: 'coal', everyHours: 0.123, ch: 0.3, band: 'common' }, { id: 'lime_ball', everyHours: 0.4, ch: 0.0923, band: 'uncommon' },
-        { id: 'ember_helm', everyHours: 2.4, ch: 0.0154, band: 'scarce' }, { id: 'dragonhide_helmet', everyHours: 2.4, ch: 0.0154, band: 'scarce' }, { id: 'archmage_helmet', everyHours: 2.4, ch: 0.0154, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.48, band: 'common' }, { id: 'coal', everyHours: 0.123, ch: 0.312, band: 'common' }, { id: 'lime_ball', everyHours: 0.4, ch: 0.096, band: 'uncommon' },
+        { id: 'ember_helm', everyHours: 2.4, ch: 0.016, band: 'scarce' }, { id: 'dragonhide_helmet', everyHours: 2.4, ch: 0.016, band: 'scarce' }, { id: 'archmage_helmet', everyHours: 2.4, ch: 0.016, band: 'scarce' }],
       hp: 134, atk: 125, aim: 133, evasion: 35, def: 4, xp: 1451, gp: [20, 59], formula: true },
     yard_bull: {
       name: 'Yard Bull', icon: '🐂', tier: 6, level: 101, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a huge dun bull with a ring through its nose and a broken tether. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.41, ch: 0.3, band: 'common' }, { id: 'nose_ring', everyHours: 1.03, ch: 0.119, band: 'uncommon' },
-        { id: 'ember_platebody', everyHours: 4, ch: 0.0308, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.0308, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.0308, band: 'scarce' }],
+      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.41, ch: 0.312, band: 'common' }, { id: 'nose_ring', everyHours: 1.03, ch: 0.124, band: 'uncommon' },
+        { id: 'ember_platebody', everyHours: 4, ch: 0.032, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.032, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.032, band: 'scarce' }],
       hp: 219, atk: 93, aim: 84, evasion: 54, def: 24, xp: 2191, gp: [32, 97], formula: true },
     mother_brannock: {
       name: 'Mother Brannock', icon: '🏹', tier: 6, level: 106, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the head of the tanyard, with a bow of horn and sinew. Her people rally to her. Kill her first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.74, ch: 0.499, band: 'common' }, { id: 'brannocks_tallow', everyHours: 3.08, ch: 0.12, band: 'uncommon' },
-        { id: 'brannocks_hornbow', everyHours: 80, ch: 0.00462, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.74, ch: 0.519, band: 'common' }, { id: 'brannocks_tallow', everyHours: 3.08, ch: 0.125, band: 'uncommon' },
+        { id: 'brannocks_hornbow', everyHours: 80, ch: 0.0048, band: 'rare' }],
       hp: 306, atk: 121, aim: 118, evasion: 65, def: 34, xp: 3264, gp: [45, 135], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

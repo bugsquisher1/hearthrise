@@ -55,20 +55,20 @@
    "start": 0,
    "seedsRead": 4,
    "payX": {
-    "mean": 0.7618,
-    "sd": 0.0097,
+    "mean": 0.8169,
+    "sd": 0.0104,
     "n": 4,
     "perSeed": [
-     0.7703,
-     0.7526,
-     0.77,
-     0.7544
+     0.826,
+     0.807,
+     0.8257,
+     0.8089
     ],
     "exact": [
-     0.77032,
-     0.75258,
-     0.77,
-     0.75437
+     0.826,
+     0.807,
+     0.82568,
+     0.80891
     ],
     "fromH": 4,
     "windowH": 8
@@ -92,16 +92,16 @@
    "reachH": 0.2,
    "pullsPerH": 59.8,
    "killsPerH": 443,
-   "xpPerHeroH": 569150,
+   "xpPerHeroH": 610295,
    "gold": {
     "coinPerHeroH": {
-     "mean": 9936,
-     "sd": 172,
+     "mean": 11545,
+     "sd": 204,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 14087,
-     "sd": 95,
+     "mean": 15805,
+     "sd": 169,
      "n": 4
     },
     "storePerHeroH": {
@@ -110,13 +110,13 @@
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 151,
+     "mean": 156,
      "sd": 3,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 501,
-     "sd": 34,
+     "mean": 370,
+     "sd": 25,
      "n": 4
     },
     "scarcePerHeroH": {
@@ -125,8 +125,8 @@
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 3499,
-     "sd": 142,
+     "mean": 3734,
+     "sd": 196,
      "n": 4
     }
    },
@@ -325,7 +325,7 @@
     }
    },
    "abs": {
-    "level": 126.3,
+    "level": 126.1,
     "depth": 2
    },
    "sustain": {
@@ -336,8 +336,33 @@
    }
   }
  },
- "wallS": 138,
+ "wallS": 73,
  "candidate": "top-free",
+ "worn": [
+  "dawn_belt",
+  "dawn_boots",
+  "dawn_gauntlets",
+  "dawn_helm",
+  "dawn_platebody",
+  "dawn_platelegs",
+  "dawn_warhammer",
+  "dawnhide_belt",
+  "dawnhide_body",
+  "dawnhide_boots",
+  "dawnhide_gloves",
+  "dawnhide_helmet",
+  "dawnhide_pants",
+  "duskweave_belt",
+  "duskweave_body",
+  "duskweave_boots",
+  "duskweave_gloves",
+  "duskweave_helmet",
+  "duskweave_pants",
+  "duskwood_bow",
+  "duskwood_codex",
+  "duskwood_staff",
+  "duskwood_wand"
+ ],
  "moves": {
   "levels:careful": null,
   "weapon:careful": null,

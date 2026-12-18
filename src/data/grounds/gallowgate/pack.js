@@ -70,33 +70,33 @@ export default definePack({
       name: 'Body-Taker', icon: '⚰️', tier: 6, level: 157, cls: 'human', family: 'Human', speed: 3400,
       /* the common majority: a gaunt man in a long oilskin coat, a scarf over his face and a short spade */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.559, band: 'common' }, { id: 'grave_dust', everyHours: 0.0539, ch: 0.311, band: 'common' }, { id: 'oilskin_scarf', everyHours: 0.2, ch: 0.0839, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.539, band: 'common' }, { id: 'grave_dust', everyHours: 0.0539, ch: 0.3, band: 'common' }, { id: 'oilskin_scarf', everyHours: 0.2, ch: 0.0808, band: 'uncommon' }],
       hp: 225, atk: 146, aim: 143, evasion: 52, def: 6, xp: 2442, gp: [33, 99], formula: true },
     gibbet_crow: {
       name: 'Gibbet Crow', icon: '🐦‍⬛', tier: 6, level: 159, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm that runs: the big black crows that sit on the gibbets and go for the eyes. The hammer's half of the ground */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.769, band: 'common' }, { id: 'grave_dust', everyHours: 0.0988, ch: 0.311, band: 'common' }, { id: 'gibbet_feather', everyHours: 0.25, ch: 0.123, band: 'uncommon' }],
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.741, band: 'common' }, { id: 'grave_dust', everyHours: 0.0988, ch: 0.3, band: 'common' }, { id: 'gibbet_feather', everyHours: 0.25, ch: 0.119, band: 'uncommon' }],
       hp: 228, atk: 148, aim: 144, evasion: 52, def: 6, xp: 2487, gp: [34, 100], formula: true },
     resurrection_woman: {
       name: 'Resurrection Woman', icon: '🏹', tier: 6, level: 161, cls: 'human', family: 'Human', speed: 3400,
       /* the glass: a lookout with a crossbow, on the wall over the graves. Goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.462, band: 'common' }, { id: 'gold_ore', everyHours: 0.118, ch: 0.313, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0923, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.444, band: 'common' }, { id: 'gold_ore', everyHours: 0.118, ch: 0.301, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0889, band: 'uncommon' }],
       hp: 216, atk: 194, aim: 198, evasion: 52, def: 6, xp: 2841, gp: [32, 95], formula: true },
     gravedigger_ox: {
       name: 'Gravedigger Ox', icon: '🐂', tier: 6, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a great black ox that pulls the body carts. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.395, ch: 0.312, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.987, ch: 0.125, band: 'uncommon' }],
+      drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.395, ch: 0.3, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.987, ch: 0.12, band: 'uncommon' }],
       hp: 350, atk: 142, aim: 125, evasion: 79, def: 39, xp: 4241, gp: [51, 155], formula: true },
     hangman_crale: {
       name: 'Hangman Crale', icon: '🪢', tier: 6, level: 168, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the last hangman of Havora, in a black leather hood, a coil of rope on his shoulder.
          His people rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.712, ch: 0.519, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.124, band: 'uncommon' },
-        { id: 'crales_drop', everyHours: 70, ch: 0.00527, band: 'rare' }],
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.712, ch: 0.499, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.12, band: 'uncommon' },
+        { id: 'crales_drop', everyHours: 70, ch: 0.00508, band: 'rare' }],
       hp: 481, atk: 183, aim: 170, evasion: 90, def: 54, xp: 6168, gp: [71, 212], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

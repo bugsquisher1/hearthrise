@@ -6,10 +6,10 @@ cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  p
 base:steady        26.1 +- 1.4      2.2  64.3  95.7   17.1    1.7     0.2     59.8      0     0  0 (0/0/0)                       8  {"hold":2043,"climb":746,"fall":76}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady       0.7618x  sd 0.0097  n 4  window 8 h  seeds 0.7703 0.7526 0.77 0.7544
+  base:steady       0.8169x  sd 0.0104  n 4  window 8 h  seeds 0.826 0.807 0.8257 0.8089
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L136  coin 9936 +- 172  income 14087 +- 95  store 2332  kit share 0.17 (meal 488, drink 1009, charge 835, shot 0)  loot by band: common 151, uncommon 501, scarce 0, other 3499  n 4
+  base:steady       L136  coin 11545 +- 204  income 15805 +- 169  store 2332  kit share 0.15 (meal 488, drink 1009, charge 835, shot 0)  loot by band: common 156, uncommon 370, scarce 0, other 3734  n 4
 
 power moves (paired seeds): the held step at the changed power minus at base
 
@@ -26,6 +26,6 @@ what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 126.3 (depth 2)  free 139  spell 813  food 48  taken 19.87 pm/s
+  base:steady       abs 126.1 (depth 2)  free 139  spell 813  food 48  taken 19.87 pm/s
 
-wall 138 s
+wall 73 s

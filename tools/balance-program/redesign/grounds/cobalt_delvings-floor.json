@@ -95,13 +95,13 @@
    "xpPerHeroH": 663603,
    "gold": {
     "coinPerHeroH": {
-     "mean": 10355,
-     "sd": 121,
+     "mean": 9279,
+     "sd": 354,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 14678,
-     "sd": 131,
+     "mean": 13595,
+     "sd": 303,
      "n": 4
     },
     "storePerHeroH": {
@@ -115,7 +115,7 @@
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 378,
+     "mean": 371,
      "sd": 9,
      "n": 4
     },
@@ -331,8 +331,8 @@
     }
    },
    "abs": {
-    "level": 127,
-    "depth": 3
+    "level": 125.6,
+    "depth": 2
    },
    "sustain": {
     "freePm": 142,
@@ -342,8 +342,33 @@
    }
   }
  },
- "wallS": 92,
+ "wallS": 104,
  "candidate": "top-free",
+ "worn": [
+  "dawn_belt",
+  "dawn_boots",
+  "dawn_gauntlets",
+  "dawn_helm",
+  "dawn_platebody",
+  "dawn_platelegs",
+  "dawn_warhammer",
+  "dawnhide_belt",
+  "dawnhide_body",
+  "dawnhide_boots",
+  "dawnhide_gloves",
+  "dawnhide_helmet",
+  "dawnhide_pants",
+  "duskweave_belt",
+  "duskweave_body",
+  "duskweave_boots",
+  "duskweave_gloves",
+  "duskweave_helmet",
+  "duskweave_pants",
+  "duskwood_bow",
+  "duskwood_codex",
+  "duskwood_staff",
+  "duskwood_wand"
+ ],
  "moves": {
   "levels:careful": null,
   "weapon:careful": null,

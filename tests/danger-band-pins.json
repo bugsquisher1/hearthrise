@@ -447,12 +447,12 @@
    "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 175 -> 195, refHeld 85 -> 135; the floor keeps its margin on the mixed four's band, so no opening step moves); the hand top 195 is kept where it is at or over the depth four's 195; the pay fields stand"
   },
   "the_tanyards": {
-   "refStep": 110,
-   "floorStep": 50,
-   "topStep": 210,
-   "refKillsHead": 130,
-   "refHeld": 145,
-   "coinPm": 4000,
+   "refStep": 130,
+   "floorStep": 70,
+   "topStep": 220,
+   "refKillsHead": 125,
+   "refHeld": 160,
+   "coinPm": 4800,
    "print": "4351b7829fd8f1e4",
    "verdict": "OPEN",
    "levels": {
@@ -468,14 +468,14 @@
     "tools/balance-program/redesign/grounds/the_tanyards-held.json",
     "tools/balance-program/redesign/grounds/the_tanyards-deep.json"
    ],
-   "hand": "2026-12-17 (lane/v0316-grounds): refStep held at 110, the designer 2026-12-15 anchor. The reference four holds 103.7 to 107, so the measured step rounds to 100 or 110 run by run and the coin level swung 3600 to 4900 with it. At 110 and coinPm 4000 the reference hour reads 0.97 of the wage (EL-PAY 0.95 to 1.05). Floor, top, refHeld and kills stand as measured on the depth four"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4800 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4800 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
   },
   "lime_kilns": {
-   "refStep": 110,
-   "floorStep": 60,
-   "topStep": 225,
-   "refHeld": 130,
-   "coinPm": 3600,
+   "refStep": 130,
+   "floorStep": 75,
+   "topStep": 205,
+   "refHeld": 150,
+   "coinPm": 4400,
    "print": "872107a5f6dbcac2",
    "verdict": "OPEN",
    "levels": {
@@ -491,15 +491,15 @@
     "tools/balance-program/redesign/grounds/lime_kilns-held.json",
     "tools/balance-program/redesign/grounds/lime_kilns-deep.json"
    ],
-   "refKillsHead": 126,
-   "hand": "the designer 2026-12-15, kept 2026-12-17 (lane/v0316-grounds): refKillsHead 126 by hand, not the measured (PAY) 120: at 120 level-curve C7 reads the Kilns 1.24x the hours table at 112, over the 1.2 band. Floor, reference, top, refHeld and coin stand as measured on the depth four (2026-12-17) And coinPm 3600, not the measured 4000 (v0.3.18, 2026-12-17): over a 2 h replay of the real settle (3 seeds) the reference four was paid 1.13x the wage at Level 104, 1.09x at 108 and 1.33x at 112, and a lone hammer 1.76x at 112; the 12 h climb hides it. src/data/ground-pay.js measures it at 3600."
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
   },
   "sallow_moss": {
-   "refStep": 140,
+   "refStep": 120,
    "floorStep": 65,
-   "topStep": 240,
-   "refHeld": 170,
-   "coinPm": 4000,
+   "topStep": 205,
+   "refKillsHead": 125,
+   "refHeld": 145,
+   "coinPm": 3700,
    "print": "380986fc515b40c3",
    "verdict": "OPEN",
    "levels": {
@@ -514,14 +514,16 @@
     "tools/balance-program/redesign/grounds/sallow_moss-floor.json",
     "tools/balance-program/redesign/grounds/sallow_moss-held.json",
     "tools/balance-program/redesign/grounds/sallow_moss-deep.json"
-   ]
+   ],
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
   },
   "cobalt_delvings": {
-   "refStep": 150,
+   "refStep": 130,
    "floorStep": 85,
-   "topStep": 270,
-   "refHeld": 200,
-   "coinPm": 3300,
+   "topStep": 240,
+   "refKillsHead": 125,
+   "refHeld": 170,
+   "coinPm": 3250,
    "print": "6ef194d7b9170cf5",
    "verdict": "OPEN",
    "levels": {
@@ -536,15 +538,16 @@
     "tools/balance-program/redesign/grounds/cobalt_delvings-floor.json",
     "tools/balance-program/redesign/grounds/cobalt_delvings-held.json",
     "tools/balance-program/redesign/grounds/cobalt_delvings-deep.json"
-   ]
+   ],
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3250 by hand, not the measured 4900: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3250 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
   },
   "gallowgate": {
-   "refStep": 130,
+   "refStep": 90,
    "floorStep": 40,
-   "topStep": 205,
-   "refKillsHead": 130,
-   "refHeld": 145,
-   "coinPm": 2900,
+   "topStep": 160,
+   "refKillsHead": 135,
+   "refHeld": 105,
+   "coinPm": 2850,
    "print": "0b190d10bcfde1c0",
    "verdict": "OPEN",
    "levels": {
@@ -559,15 +562,16 @@
     "tools/balance-program/redesign/grounds/gallowgate-floor.json",
     "tools/balance-program/redesign/grounds/gallowgate-held.json",
     "tools/balance-program/redesign/grounds/gallowgate-deep.json"
-   ]
+   ],
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
   },
   "charwood": {
-   "refStep": 70,
-   "floorStep": 15,
-   "topStep": 190,
+   "refStep": 50,
+   "floorStep": 20,
+   "topStep": 145,
    "refKillsHead": 125,
-   "refHeld": 100,
-   "coinPm": 2400,
+   "refHeld": 65,
+   "coinPm": 2300,
    "print": "0a9e4932fc942e96",
    "verdict": "OPEN",
    "levels": {
@@ -582,7 +586,8 @@
     "tools/balance-program/redesign/grounds/charwood-floor.json",
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
-   ]
+   ],
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2300 by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2300 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
   },
   "the_icehouse": {
    "refStep": 160,

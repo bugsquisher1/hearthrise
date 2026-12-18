@@ -49,6 +49,10 @@ export const HOUSE_TEXT = Object.freeze({
   deed_yours_home: 'Owned, current home',
   deed_opens: 'Opens {rooms}',
   deed_opens_room: 'the {room}',
+  /* ...with what its first rung does (src/data/perks.js), still to be built: "the Garden (1 more shared farm bed once built)" */
+  deed_opens_room_does: 'the {room} ({does} once built)',
+  /* the beds the deed itself adds (src/data/homestead-tiers.js `plots`), in front of the rooms it opens */
+  deed_beds: { one: '{count} more shared farm bed', other: '{count} more shared farm beds' },
   deed_next_home: 'Next size',
   deed_after: 'After the {tier}',
   upgrade_house: 'Upgrade House',
@@ -62,6 +66,7 @@ export const HOUSE_TEXT = Object.freeze({
   rung_next: 'rung {rung}',
   room_not_built: 'Not built yet',
   room_opens_with: 'Opens with the {tier}',
+  room_opens_with_does: 'Opens with the {tier} · First: {does}',
   room_nothing: 'Nothing to build yet',
   room_nothing_built: '{now} · Nothing to build yet',
   room_finished: '{now} · Finished',

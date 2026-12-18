@@ -14,5 +14,6 @@ import death from './death.js';
 import gearChoice from './gear-choice.js';
 import recruits from './recruits.js';
 import nearDeath from './near-death.js';
+import underLevel from './under-level.js';
 
-export const PROVIDERS = Object.freeze([outgrown, cannotStart, death, gearChoice, recruits, nearDeath]);
+export const PROVIDERS = Object.freeze([outgrown, cannotStart, death, gearChoice, recruits, nearDeath, underLevel]);

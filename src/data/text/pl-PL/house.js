@@ -88,4 +88,7 @@ export const HOUSE = {
   works_day_cap: 'Dzienny limit: {n} [praca|prace|prac] · Odnawia się o 00:00 UTC',
   works_short: 'Kosztuje {price} · Masz {purse}',
   works_lead: 'Każda staje na podwórzu twojego domu · Bez statystyk',
+  deed_opens_room_does: '{room} (po zbudowaniu: {does})',
+  deed_beds: '{count} [wspólna grządka|wspólne grządki|wspólnych grządek] na farmie więcej',
+  room_opens_with_does: 'Otwiera się, gdy masz: {tier} · Na początek: {does}',
 };

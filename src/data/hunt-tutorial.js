@@ -324,7 +324,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
   step('first_kill', 'Fights on its own',
-    'Your hero picks a monster and fights it by itself. Nothing to press: watch, or close the tab and come back later.',
+    'Your hero fights by itself. Watch, or close the tab: it keeps going.',
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */

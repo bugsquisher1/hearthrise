@@ -142,6 +142,8 @@ import { judge, verdict, report, exitOf, harnessFail, HARNESS } from './_mutant-
 import { bootAnswer } from './_boot-answer.mjs';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
+/* B-18's hero stands at the Thicket's floor: under it a Got it quiets nothing (src/shell/coach-rest.js firstHourOf), so nothing would wait in the debounce */
+const LEVEL_5_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(5);
 
 /* account.max_concurrent is the server's concurrent limit (AccountSession.limit): without it one character plays. */
 /* The server states the Level itself (hr_state_of's `level` block): stated for the XP a case names (./_server-level.mjs). */
@@ -946,7 +948,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     }
 
     if (leaving) { // B-18 a Got it pressed just before a reload stays pressed
-      /* a fresh hero in town (phone-touch PH-6): its first card, Tamsin's rats, has a Got it in her tally */
+      /* a hero in town at the Thicket's floor, unhunted: its town card has a Got it (a press there keeps the next card quiet, in the debounce) */
       const fixture = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
       const residue = { coach: { read: [] } };
       let version = 1;
@@ -966,7 +968,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           return true;
         }
         const hero = name === 'hr_load' || name === 'hr-accrue' || name === 'hr_boot';
-        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: 0, active_kind: null, active_id: null }),
+        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: LEVEL_5_XP, active_kind: null, active_id: null }),
           equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } }));
         /* the start read (hr_boot, 1183-boot-one-read.sql): the same hero, in one */
         const answer = name === 'hr_boot' ? bootAnswer(body, () => heroBody()) : hero ? heroBody() : { ok: true };
@@ -986,7 +988,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.click('.auth-submit');
         await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
         await page.click('[data-app="play"][data-slot="0"]');
-        const got = '.hs-win-coach [data-tutorial] .hs-coach-got';
+        const got = '.hs-pointer[data-tutorial]:not(.hs-win-coach .hs-pointer) .hs-coach-got';
         /* B-18b (2026-11-12): a town card's foot buttons stay on one line at desktop width; the narrow card broke "Got it" and
            "Don't show tips" over two lines each. A label whose text has line boxes at two heights has wrapped. */
         if (!(await wait(page, () => [...document.querySelectorAll('.hs-coach-got')].some((b) => b.offsetParent && !b.closest('.hs-win-coach')), null, 15000))) fails.push('B-18b CONTROL: no town card with Got it');
@@ -997,11 +999,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           }).filter((x) => x.lines > 1));
           if (wrapped.length) fails.push('B-18b a card button wraps at 1280 px: ' + JSON.stringify(wrapped));
         }
-        /* the way to her tally is read off the bar (a real rule); a press on a control that is there and still throws is the harness's */
-        if (!(await wait(page, () => document.querySelector('.hs-launchers .hs-launch'), null, 15000))) fails.push('B-18 the game screen never showed its launchers');
-        else if (!(await page.$(rowIcon('tally')))) fails.push('B-18 the top bar has no way to her tally');
-        else await pressBar(page, 'tally').catch((e) => fails.push(harnessFail('B-18 the press on her tally', e)));
-        if (!(await wait(page, (q) => document.querySelector(q), got, 15000))) fails.push('B-18 CONTROL: a fresh hero shows no card with Got it');
+        if (!(await wait(page, (q) => document.querySelector(q), got, 15000))) fails.push('B-18 CONTROL: a Level 5 hero shows no card with Got it');
         else {
           await page.waitForTimeout(2000);   // what the first paint wrote has landed: only the press is left to lose
           const card = await page.evaluate((q) => document.querySelector(q).closest('[data-tutorial]').getAttribute('data-tutorial'), got);
@@ -1022,6 +1020,10 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           const again = await page.evaluate((ids) => ids.filter((id) => !!id && !!document.querySelector('[data-tutorial="' + id + '"]')), [card, quiet]);
           if (again.length) fails.push('B-18 the card ' + JSON.stringify(again) + ' came back after the reload');
         }
+        /* the way to her tally is read off the bar (a real rule); a press on a control that is there and still throws is the harness's */
+        if (!(await wait(page, () => document.querySelector('.hs-launchers .hs-launch'), null, 15000))) fails.push('B-18 the game screen never showed its launchers');
+        else if (!(await page.$(rowIcon('tally')))) fails.push('B-18 the top bar has no way to her tally');
+        else await pressBar(page, 'tally').catch((e) => fails.push(harnessFail('B-18 the press on her tally', e)));
         if (errors.length) fails.push('B-18 console errors: ' + errors.slice(0, 3).join(' | '));
       } catch (e) {   // a step that throws is HARNESS (tests/_mutant-verdict.mjs), never B-18's catch and never the end of the run
         if (e === STOP) throw e;

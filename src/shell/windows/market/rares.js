@@ -24,7 +24,7 @@ import { slotPicks, rarityPicks, pieceLines, pieceLeftWords, pieceAskStep } from
 import { pieceSuits } from '../../piece-suits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
-import { readRares, rereadAll, holdGesture, dropGesture } from './state.js';
+import { readRares, rereadAll, holdGesture, dropGesture, cancelWord } from './state.js';
 import { t } from '../../../render/player-text.js';
 
 /** The kind Browse shows Rares under (kind-row.js `extra`): the bag's word for its pieces. */
@@ -116,6 +116,7 @@ export function patchRares(v, pane, on) {
       const cancel = li.querySelector('[data-hs-act="mk-cancel"]');
       prop(cancel, 'hidden', !l.mine);
       prop(cancel, 'disabled', sc.pending);
+      text(cancel, cancelWord(sc, l.id));
     },
   });
   const none = box.querySelector('.hw-mk-rnone');

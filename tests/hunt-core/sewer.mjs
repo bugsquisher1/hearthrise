@@ -728,7 +728,7 @@ const cases = {
       return 'the second trip reads ' + JSON.stringify(second && [second.id, second.text]) + ', want the Cellar\'s own end at Level ' + END;
     }
     const never = said(at(3, inCellar));
-    if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Your hero hunts here until Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
+    if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Ends by itself at Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
     /* 6. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
     const town5 = { visited: new Set(['mill_cellar']), read: new Set([...lessons, 'sell_loot']), blessings: { ...at(5).blessings, held: 3, prices: [] } };
     if (id(at(5, { ...town5, tally: paid })) !== 'tamsins_task') return 'her rats paid, the wolves\' card is passed by: ' + id(at(5, { ...town5, tally: paid }));
@@ -1311,7 +1311,7 @@ const cases = {
     const one = { roster: [{ slot: 0, level: 6, name: 'Corliss', open: true, hunting: true }], slotsOwned: 4, playLimit: 4, name: 'Corliss',
       recruits: { ready: true, count: 3, level: 6 } };
     const more = say(R({ ...inThicket, ...one, huntMs: 5 * 60000 }));
-    if (!more || more.id !== 'more_heroes' || more.text !== 'Open Heroes → Recruit 3 heroes. A party hunts together, and every hero can work a trade in town.') return 'the recruits card reads ' + JSON.stringify(more && more.text);
+    if (!more || more.id !== 'more_heroes' || more.text !== 'Open Heroes → Recruit 3 heroes for your party') return 'the recruits card reads ' + JSON.stringify(more && more.text);
     if ((say(R({ ...inThicket, ...one, recruits: { ready: false, count: 3, level: 1 } })) || {}).id === 'more_heroes') return 'the recruits card came before the press was ready';
     if ((say(R({ ...inThicket, ...one, recruits: null })) || {}).id === 'more_heroes') return 'the recruits card came with no offer from the server';
     /* a card that asks never walls (played 2026-11-01: it sat ahead of the Thicket's lessons in every hunt past 5 minutes) */
@@ -1951,7 +1951,7 @@ const cases = {
     if (inserts !== 2 || !node || !/:new$/.test(node.key)) return 'the hunt bar did not redraw the coach on a new card (' + inserts + ' draws, ' + (node && node.key) + ')';
     press(cs, 'coach-open');
     const open = draw(cs);
-    if (open.includes('is-min') || open.includes('hs-coach-new') || !open.includes('Your hero picks a monster and fights it by itself.')) return 'opened, the coach is not its full text: ' + open;
+    if (open.includes('is-min') || open.includes('hs-coach-new') || !open.includes('Your hero fights by itself.')) return 'opened, the coach is not its full text: ' + open;
     press(cs, 'coach-min');
     if (draw(cs).includes('hs-coach-new')) return 'opening did not clear the mark';
     placeCoach(bar, draw(cs));
@@ -2447,7 +2447,7 @@ const cases = {
     const owned = L.coachFactsOf(solo, acct([solo], rows1, 4));
     if (!owned || owned.slotsOwned !== 2 || !Array.isArray(owned.roster) || owned.roster.length !== 1) return 'the shell\'s facts read ' + JSON.stringify(owned && { slotsOwned: owned.slotsOwned, roster: owned.roster });
     const d4 = card(solo, acct([solo], rows1, 4));
-    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'Open Heroes → Recruit 3 heroes. A party hunts together, and every hero can work a trade in town.')
+    if (!d4 || d4.id !== 'more_heroes' || d4.text !== 'Open Heroes → Recruit 3 heroes for your party')
       return 'one hero in the Thicket with the recruit press ready, the coach shows ' + JSON.stringify(d4 && [d4.id, d4.text]);
     const d4ring = L.ringPlan(d4, at(null));
     /* the press in All characters, then the strip's All characters (a phone's strip calls it Heroes, UI-10) */
@@ -2557,7 +2557,7 @@ const mutants = [
   { name: 'the second trip names a Level the Cellar does not end at', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "t('coach.keep_hunting', { end: CELLAR_END, next: HUNT_INDEX[THICKET].name })", "t('coach.keep_hunting', { end: CELLAR_END + 1, next: HUNT_INDEX[THICKET].name })"]] },
   { name: 'the second trip says the night away is safe again', case: 'tamsin-first',
-    edits: [['src/data/text/coach.js', "keep_hunting: 'Ends at Level {end} · Then out to {next}',", "keep_hunting: 'Safe to close the game · Ends at Level {end} · Then out to {next}',"]] },
+    edits: [['src/data/text/coach.js', "keep_hunting: 'This hunt ends by itself at Level {end}.", "keep_hunting: 'Safe to close the game. This hunt ends by itself at Level {end}."]] },
   { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
   { name: 'a paid Thicket rung ends the ladder before the next one is asked', case: 'tutorial-town-chain',

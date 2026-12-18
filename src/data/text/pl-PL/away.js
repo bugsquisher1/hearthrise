@@ -197,4 +197,5 @@ export const AWAY = {
   needs_storage_full: '{name}: Magazyn pełny',
   needs_open_storage: 'Otwórz Magazyn',
   went_job: 'Znów przy pracy ({doing})',
+  needs_under: '{name}: brakuje {count} [Poziomu|Poziomów|Poziomów] ({ground})',
 };

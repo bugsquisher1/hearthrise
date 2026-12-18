@@ -275,6 +275,13 @@ export const SHOP_TEXT = Object.freeze({
   piece_price_moved: 'Price is now {price} gold, nothing bought',
   piece_need_gold: 'Need {gold} more',
   piece_buying: 'Buying…',
+  /* CANCEL ASKS FIRST (src/shell/windows/market/browse.js askCancel): the server keeps the listing's fee and sends the goods home */
+  cancel_note: 'Cancel returns the goods · The listing fee is not refunded',
+  cancel_ask: 'Cancel this listing? · Goods go back to {where} · Listing fee not refunded',
+  cancel_ask_fee: 'Cancel this listing? · Goods go back to {where} · {fee} fee not refunded',
+  cancel_yes: 'Cancel it',
+  to_storage: 'Storage',
+  to_rares: 'Rares',
   piece_cancelled: 'Canceled, {name} back to Rares',
   piece_cancelled_plain: 'Canceled, back to Rares',
   piece_mine: '{price} · {left}',

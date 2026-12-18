@@ -99,6 +99,9 @@
 //   LV-39 A MATE'S PENDING LEAVE NEVER STANDS THE PICTURE STILL (QA pass 11): a prediction that differs while a mate's leave is pending is
 //         handed its start point with the next ask (the edge's own askOf), so something standing on screen moves the whole time; one that
 //         runs dry asks at once, and a joining view's settle that brought nothing is asked again at once.
+//   LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL (Tyler 2026-12-18, live v0.3.20: "a duplicate body staying there"): a four whose
+//         answers stop until the prediction is out of seeds, then start again from a start point a mate's save made that instant. Every
+//         monster drawn standing is one the prediction's world holds alive, within a second of the restart and to the run's end.
 //   LV-4  THE PAGE (headless Chrome, the real client, the same server answers): the hunt
 //         draws, no page error, and the frame loop holds budget against the frozen sim
 //         (prototypes/hunt-sim) measured the same way.
@@ -206,6 +209,7 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      env         (e) => void: every envelope the server answers, changed in place before it is sent (LV-43)
      clock       the main-thread clock a live catch-up slice is measured on (LV-29; default performance.now)
      leaving     { at, leaveAt } (server ms): the second member presses Leave at `at` and goes at `leaveAt` (hr_hunt_leave)
+     fresh       a party-mate's save lands just before this session is handed a start point, so it names the world of that instant
      gate        another rule for what an ask gets than the edge's askOf (LV-39's control) */
 /* The hunt section's pose of the instance's stored world (hr_state_of hunt.pose: its units at the last commit). */
 function poseOf(LM, inst) {
@@ -229,7 +233,7 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
     const e = Object.assign(envFor(clock.t + OFF, entered, heroes(), T0), { version: ++version }, o.people ? { party_people: clone(o.people) } : null);
     for (const m of e.party.members) if (o.outfits && o.outfits[m.seat]) m.outfit = clone(o.outfits[m.seat]);
     /* `unview`: the hunt section's pose is the stored world's (hr_state_of: the instance at its last commit) */
-    if (o.unview && srv.inst.world) e.hunt.pose = poseOf(LM, srv.inst);
+    if ((o.unview || o.fresh) && srv.inst.world) e.hunt.pose = poseOf(LM, srv.inst);
     if (o.env) o.env(e);
     return e;
   };
@@ -251,6 +255,7 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
       /* what the edge does with an ask now is the edge's own rule (hunt-settle.js askOf); `gate` plays another (LV-39's control) */
       const leave = o.leaving && s >= o.leaving.at ? o.leaving.leaveAt : null;
       const gate = (o.gate || LM.HS.askOf)({ nowMs: s, fromMs: s <= srv.inst.settled_to_ms ? srv.inst.settled_to_ms : lastCommit, minMs: LM.HS.HUNT_SETTLE_MIN_MS, enabled: true, members: [{ session: { leave_at_ms: leave, change_at_ms: null } }] });
+      if (o.fresh && gate !== 'settle' && s > T0 && s - lastCommit > 1500) { srv.commit(s); lastCommit = s; }
       if (gate === 'early') return srv.inst.world && !o.gate ? start('not_due') : { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'not_due' }) };
       if (gate === 'settle') {
         const c = srv.commit(s);
@@ -1083,6 +1088,46 @@ async function nodeRules(M) {
     ok('LV-31', r.deadSeen > 0, 'CONTROL: no monster the snapshot holds dead was on the ground after the switch back (the stand-up case went quiet)');
     ok('LV-31', r.stood === 0, `${r.stood} unit-frame(s) drew a monster standing that the server's snapshot holds dead (${[...r.stoodIds].join(', ')}): it stood until the catch-up felled it anew`);
     ok('LV-31', r.unnamed === 0, `${r.unnamed} unit(s) were drawn with no sprite after the switch back`);
+  }
+
+  { // LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL. A fresh start point leaves advance() nothing to catch up on, and only a
+    // catch-up's landing told the scene who is alive: the old pack stood at full health, no bar, while the next one walked.
+    const roles = ['tank', 'ranger', 'mage', 'healer'];
+    const worn = { tank: { weapon: 'steel_sword', shield: 'coppercap_shield', body: 'steel_platebody' }, ranger: { weapon: 'maple_bow', ammo: 'barbed_arrows', body: 'boarhide_body' },
+      mage: { weapon: 'willow_wand', shield: 'willow_spellbook', body: 'scholar_body' }, healer: { weapon: 'willow_staff', body: 'scholar_body' } };
+    let uncaught = 0;   // the dry spells whose restart had nothing to catch up on: the case itself
+    for (const hold of [[30000, 60000], [28000, 85000], [44000, 100000]]) {
+      const mis = roles.map((role, i) => {
+        const mi = LIVE_H.memberOf(LM, 'four', i, role, 35);
+        mi.key = 'four:' + i; mi.slot = i; mi.sessionId = 's-four-' + i; mi.huntId = 'coppercap_warrens'; mi.gold = 50000; mi.hp = 1e9;
+        mi.equipment = worn[role];
+        mi.skills = { ...mi.skills, magic: LM.XP.skillXpForLevel('magic', 35) };
+        mi.huntSession = Object.assign({}, mi.huntSession, { id: 's-four-' + i, bag: role === 'ranger' ? { barbed_arrows: { loaded: 60, left: 60 } } : {} });
+        mi.hero = LM.SPAWN.heroSetup({ weaponType: LM.HR.wornRoleKey(worn[role], LM.ITEMS), options: role === 'healer' ? { role: 'healer' } : {},
+          bar: [], partyRoles: roles, leaveTogether: true, lead: i === 0 });
+        return mi;
+      });
+      const r = { before: new Set(), killed: 0, back: null, ups: null, frames: 0, stood: 0, ids: new Set() };
+      const cs = await playLive(M, LM, book, mis, hold[1] + 30000, ({ s, f, cs }) => {
+        const at = s - LIVE_H.T0, e = cs.live;
+        if (!e.running()) { if (at > hold[0]) for (const d of f.units) if (!d.under && d.ref && d.ref.monster) r.before.add(d.unit); return; }
+        if (at < hold[1]) { r.ups = cs.liveStats().catchUps; return; }
+        const alive = new Set();
+        for (const k of [e.swingIndex() - 1, e.swingIndex()]) { const w = e.worldAt(k); if (w) for (const u of LM.WS.decodeStored(JSON.parse(w)).units) if (u.alive) alive.add(u.id); }
+        if (!alive.size) return;
+        if (r.back === null) { r.back = at; r.killed = [...r.before].filter((u) => !alive.has(u)).length; }
+        if (at < r.back + 1000) return;
+        r.frames++;
+        for (const d of f.units) if (!d.under && !alive.has(d.unit)) { r.stood++; r.ids.add(d.unit); }
+      }, { hunt: 'coppercap_warrens', viewer: 'four', hold: [LIVE_H.T0 + hold[0], LIVE_H.T0 + hold[1]], fresh: true, clears: true, latencyMs: 80, fps: 20 });
+      const st = cs.liveStats();
+      if (r.killed > 0 && st.catchUps === r.ups) uncaught++;
+      const tag = `dry ${hold[0] / 1000}-${hold[1] / 1000} s`;
+      console.log(`  LV-45 (${tag}) ${r.killed} of ${r.before.size} monsters on screen killed meanwhile; after the restart ${r.frames} frames, ${r.stood} unit-frame(s) drew a dead one standing (${[...r.ids].join(', ')})`);
+      ok('LV-45', st.starves > 0 && r.killed > 0 && r.frames > 100, `CONTROL (${tag}): the dry spell went quiet (${st.starves} starve(s), ${r.killed} killed meanwhile, ${r.frames} frames after)`);
+      ok('LV-45', r.stood === 0, `(${tag}) ${r.stood} unit-frame(s) after the restart drew a monster standing that the world does not hold alive (${[...r.ids].join(', ')})`);
+    }
+    ok('LV-45', uncaught > 0, 'CONTROL: every restart had a catch-up to run, so none was the fresh start point that left the dead standing');
   }
 
   { // LV-32 A SWING NOT REACHED YET IS NOT A DIFFERENCE (live_view_stall on real players, a correction every 17 s: one
@@ -1933,7 +1978,7 @@ async function nodeRules(M) {
         classList: { contains: (c) => cl.has(c), toggle(c, on) { if (on) cl.add(c); else cl.delete(c); } },
         hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, String(v)), removeAttribute: (k) => at.delete(k),
         replaceChildren(...c) { this.childNodes = c; this.firstChild = c[0] || null; },
-        querySelectorAll: () => [], querySelector(sel) { if (sel === '.hb-tip.is-on') return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
+        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on')) return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
     };
     const slot = stub(); slot.setAttribute('data-slot', '0');
     const el = stub(); el.querySelectorAll = (sel) => (sel === '.hb-slot' ? [slot] : []);
@@ -2141,6 +2186,8 @@ async function pageRules() {
 }
 
 const MUTANTS = [
+  /* Live v0.3.20 ("a duplicate body staying there"): a restart from a fresh start point names who is alive (LV-45) */
+  ['a fresh start point leaves the dead standing (LV-45)', 'src/session/live-link.js', 'if (now !== null && this.engine.behindMs(now) <= this._tl.delayMs()) this._restart(', 'if (false) this._restart(', /^LV-45: \(dry/],
   /* QA pass 10 F5: the prediction fought on with a member who left (LV-38) */
   ['a member who left is asked about at the next poll (LV-38)', 'src/session/live-link.js', '    if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }\n', '', /^LV-38: a pose that stopped/],
   ['a member who left is asked about at every frame (LV-38)', 'src/session/live-link.js', '    for (const x of gone) this._posed.delete(x.unit);\n', '', /^LV-38: the same hero/],

@@ -19,8 +19,9 @@ export const WORK_TEXT = Object.freeze({
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels shared by all heroes',
-  day_left: 'Town work left today: {left} of {cap}',
-  day_done: 'No town work left today · Resets 00:00 UTC',
+  /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
+  day_left: 'Town work left today: {left} of {cap} · Jobs use it · Resets {at}',
+  day_done: 'No town work left today · Resets {at}',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: '+{hours} today for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',
@@ -54,7 +55,7 @@ export const WORK_TEXT = Object.freeze({
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
-  job_now: '{name} · Collect in {left}',
+  job_now: '{name} · Done in {left} · Goods go to Storage',
   job_due: '{name}: done',
   /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
   job_finishing: '{name}: finishing',
@@ -106,7 +107,7 @@ export const WORK_TEXT = Object.freeze({
   job_fee: 'Fee {fee}',
   job_fee_short: 'Fee {fee} · Need {short} more',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'One job at a time · Stop this one first',
+  jobs_one: 'One job per hero · Stop this one first',
   job_day_used: 'No town work left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',

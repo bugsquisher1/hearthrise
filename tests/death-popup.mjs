@@ -388,6 +388,10 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           const r = await popRead(d.page);
           if (r.saved !== '') fails.push('DP-3 [' + tag + '] a row with no Blessing key reads ' + JSON.stringify(r.saved));
           if (r.lost !== WANT.lost || r.killed !== WANT.killed) fails.push('DP-3 [' + tag + '] an older row reads ' + JSON.stringify([r.killed, r.lost]));
+          /* DP-11 the way on: this party still hunts the ground (the fixture's Mira), and the press opens Hunts and closes the card */
+          const way = await d.page.evaluate((q) => { const b = document.querySelector(q + ' [data-hs-act="death-way"]'); const said = b.hidden ? '' : b.textContent; b.click(); return said; }, POP);
+          const went = await wait(d.page, (q) => !document.querySelector(q) && !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'), POP, 4000);
+          if (way !== 'Rejoin party' || !went) fails.push('DP-11 [' + tag + '] the way on reads ' + JSON.stringify(way) + ', Hunts opened: ' + went);
         }
         await d.ctx.close();
         /* DP-4 A RELOAD IN TOWN LEAVES THE TOWN CLEAR */

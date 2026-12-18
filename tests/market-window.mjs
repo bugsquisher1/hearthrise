@@ -27,6 +27,7 @@
 //   W16 a closed Market's Sell rows say trading is paused, never "Reading the market…" (audit 2026-11-30 P4-a)
 //   W17 no two labels run on: an item nobody sells, and an account under the Level (QA 2026-12-17)
 //   W18 both Sell sheets say their warning in the List row a phone pins, never under it (QA 2026-12-17)
+//   W19 CANCEL ASKS FIRST (QoL audit 2026-12-18): one press only asks, naming where the goods go and the fee lost; the second goes; a lost answer's retry is not asked again
 //   W15 a Market buy asks first at the server's asks; only the same plan pressed again buys; a moved price asks again (audit 2026-11-29b B-10)
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
@@ -229,6 +230,19 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
     && B.buyStep({ buyAsk: { item: 'iron', qty: 3, total: 34 }, gesture: null }, 'coal', plan) === 'ask', 'a plan whose price or item moved buys on the old confirmation');
   ok('W15', B.buyStep({ buyAsk: null, gesture: { kind: 'buy', item: 'coal' } }, 'coal', plan) === 'go', 'a lost answer retry asks again');
 
+  /* W19 (QoL audit 2026-12-18) CANCEL ASKS FIRST: the fee is never refunded (hr_market_cancel fee_kept) */
+  {
+    const X = await import(pathToFileURL(join(base, 'src/shell/windows/market/state.js')).href);
+    const sc = { msg: '', cancels: new Map() };
+    ok('W19', X.cancelWord(sc, 'a') === 'Cancel' && X.cancelAsks(sc, 'a', 'storage', 12) === true, 'one press on Cancel takes the listing down');
+    ok('W19', sc.msg === 'Cancel this listing? · Goods go back to Storage · 12 gold fee not refunded', 'the question reads ' + JSON.stringify(sc.msg));
+    ok('W19', X.cancelWord(sc, 'a') === 'Cancel it' && X.cancelWord(sc, 'b') === 'Cancel', 'the asked row alone reads its answer');
+    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /back to Rares · Listing fee not refunded$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
+    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === false, 'the second press does not go');
+    X.cancelKey(sc, 'c');
+    ok('W19', X.cancelAsks(sc, 'c', 'storage', 5) === false, 'a press whose answer was lost asks again');
+  }
+
   /* W18 (QA 2026-12-17) THE WARNING STANDS IN THE LIST ROW on both Sell sheets: a phone pins that row, and it covered "Below shop price" */
   for (const [what, html] of [['stack', S.sellHtml().split('hw-mk-sellfoot')[1]], ['Rare', SP.sellPiecesHtml().split('hw-mk-pfoot')[1]]]) {
     const row = html.split('hw-mk-do"')[1] || '';
@@ -253,6 +267,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
 }
 
 const MUTANTS = [
+  { test: 'W19', file: 'src/shell/windows/market/state.js', from: 'return !sc.cancels.has(listing) && asksFirst(', to: 'return false && asksFirst(', why: 'Cancel takes the listing down on one press' },
   { test: 'W1', file: MODEL, from: '      if (l.mine) continue;\n      available += l.qty;', to: '      available += l.qty;', why: 'the plan buys your own listing' },
   { test: 'W1', file: MODEL, from: 'total += take * a.each;', to: 'total += take * ASK_LAST;', why: 'the shown total is not the plan\'s' , extra: ['  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;', '  const ASK_LAST = asks.length ? asks[asks.length - 1].each : 0;\n  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;'] },
   { test: 'W2', file: MODEL, from: 'return ask - Math.ceil(ask * rules.cutBp / 10000);', to: 'return ask - Math.floor(ask * rules.cutBp / 10000);', why: 'the cut rounds down, so the sheet promises more than the server pays' },

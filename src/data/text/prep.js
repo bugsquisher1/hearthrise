@@ -15,6 +15,7 @@ export const PREP_TEXT = Object.freeze({
 
   /* THE SETUPS COLUMN. */
   setups: 'Setups',
+  setups_what: 'A setup saves gear, action bar and fight settings',
   setups_none: 'No saved setups',
   setups_none_named: 'Not saved: {name}',
   in_use: 'In use',
@@ -30,6 +31,8 @@ export const PREP_TEXT = Object.freeze({
   rename_label: 'New name for this setup',
   save: 'Save',
   use_equipped_hint: 'Copy worn gear into {name}',
+  /* Use equipped, off with no saved setup picked */
+  use_equipped_none: 'Pick a saved setup first',
   use_equipped_ask: 'Replace {name} with worn gear?',
   count_line: '{n} of {max} setups',
   /* While hunting (Tyler 2026-11-17, "Bar only, keep gear"): Use swaps the bar; New and Use equipped take the worn gear, in town. */
@@ -62,7 +65,7 @@ export const PREP_TEXT = Object.freeze({
   stance_more: '+{dealt}% damage dealt, +{taken}% damage taken',
   stance_less: '−{dealt}% damage dealt, −{taken}% damage taken',
   target: 'Target',
-  target_line: 'Target priority',
+  target_line: 'Which monster to attack first',
   distance: 'Distance',
   chase: 'Chase',
   closer: 'Closer',

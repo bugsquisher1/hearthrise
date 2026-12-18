@@ -51,7 +51,7 @@ export const PREP = {
   stance_balanced: 'Zwykłe obrażenia zadawane i otrzymywane',
   stance_more: '+{dealt}% zadawanych obrażeń, +{taken}% otrzymywanych obrażeń',
   stance_less: '−{dealt}% zadawanych obrażeń, −{taken}% otrzymywanych obrażeń',
-  target_line: 'Kolejność celów',
+  target_line: 'Którego potwora atakować najpierw',
   chase: 'Pościg',
   closer: 'Bliżej',
   farther: 'Dalej',
@@ -150,4 +150,6 @@ export const PREP = {
   gold_spend_now: 'Złoto: {gold} gp, około {hours} h przy {spend} gp/h na tym polowaniu',
   gold_spend_last: 'Złoto: {gold} gp, około {hours} h przy {spend} gp/h na ostatnim polowaniu',
   ready_word: 'gotowe',
+  setups_what: 'Zestaw zapisuje sprzęt, pasek akcji i ustawienia walki',
+  use_equipped_none: 'Najpierw wybierz zapisany zestaw',
 };

@@ -16,6 +16,7 @@
 //         (which changes nothing) or a tap (which also acts); the lines follow the server's settings and role
 //   FE-3  Configure action: its ? explains slot order, the condition and runes; Move down swaps the slot with the next one; the list opens on
 //         the moves this hero can use now, and "Show all N" (N the real count) brings the locked rest
+//   FE-4  the hunt bar's steps end on "Ends at Level 5", inside the bar (a phone's bar has no steps)
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -27,6 +28,7 @@ import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 import { ABILITIES } from '../src/data/abilities.js';
 
 const MOVES = Object.values(ABILITIES).filter((a) => a.active).length;
@@ -41,6 +43,8 @@ function cellarHero() {
   Object.assign(e.hunt_settings, { role: 'melee_dps', discipline: 'sword', stance: 'offensive' });
   e.hunt_settings.slots[1] = { action: { type: 'ability', id: 'turning_cut' }, conditions: [] };
   e.skills = { melee: { xp: 0, level: 1 } };
+  e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(3) });
+  delete e.level;
   return e;
 }
 
@@ -91,6 +95,9 @@ async function checks(overrides, shots) {
       });
       if (!cap || cap.words !== (phone ? 'Lv 5' : 'Melee 5') || !cap.inside || cap.px < 12 || (!phone && !cap.under)) fails.push('FE-1 [' + tag + '] a locked slot does not print its level: ' + JSON.stringify(cap));
       await shot(page, '1-slot-caption-' + tag);
+      /* FE-4 */
+      const end = await page.evaluate(() => { const x = document.querySelector('.ht-end'), b = x.closest('.ht-bar').getBoundingClientRect(), q = x.getBoundingClientRect(); return { words: x.textContent, seen: q.width > 0, inside: q.left >= b.left && q.right <= b.right, bar: Math.round(b.height) }; });
+      if (end.words !== 'Ends at Level 5' || end.seen === phone || (!phone && !end.inside)) fails.push('FE-4 [' + tag + '] the steps do not say where they end: ' + JSON.stringify(end));
       /* FE-2 */
       const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold reserve/], ['target', null, /attack first/],
         ['stance', 'offensive', /\+10% damage dealt, \+10% damage taken/], ['stance', 'balanced', /Normal damage/], ['stance', 'defensive', /−10% damage dealt, −15% damage taken/],
@@ -102,6 +109,7 @@ async function checks(overrides, shots) {
         if (!at) { fails.push('FE-2 ' + where + ' names no tooltip'); continue; }
         if (phone) {
           const b = await (id === 'setup' ? await page.$('.hb-set .hs-name') : id === 'distance' ? await page.$('.hb-dist .hb-label') : at).boundingBox();
+          if (!b) { fails.push('FE-2 ' + where + ' is off the screen'); continue; }   // (a hold that acted moved it away)
           const p = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, cdp = await ctx.newCDPSession(page);
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
           await page.waitForTimeout(650);
@@ -120,6 +128,7 @@ async function checks(overrides, shots) {
           if (id === 'prep') await shot(page, '2-tip-prep-' + tag);
         }
       }
+      if (fails.some((f) => f.startsWith('FE-2'))) { await ctx.close(); break; }   // a hold that acted left the panel as it pleased
       if (phone) {
         await page.tap(CTL('chase'));
         await wait(page, () => /^Chase/.test((document.querySelector('.hb-tip.is-on') || {}).textContent || ''), null, 3000);

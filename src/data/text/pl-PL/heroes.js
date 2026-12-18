@@ -115,4 +115,5 @@ export const HEROES = {
   recruits_roles: 'W silnej drużynie jeden bohater trzyma potwory (Miecz i tarcza), jeden leczy (Kostur), a dwóch zadaje obrażenia. Poniżej wybierz, czym walczy każdy rekrut.',
   recruits_work: 'Między polowaniami każdy bohater może pracować w mieście (Praca): wydobywać rudę, łowić ryby, uprawiać ziemię, gotować i nie tylko. Poziomy Profesji są wspólne dla wszystkich twoich bohaterów.',
   recruits_next: 'Potem otwórz Polowania i weź drużynę do Kanałów.',
+  recruits_change: 'Broń decyduje o tym, jak bohater walczy. Zmienisz to później, zakładając w mieście inną broń.',
 };

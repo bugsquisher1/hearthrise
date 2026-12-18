@@ -1200,14 +1200,14 @@
         "why": "S-125: a company of one to three is paid its share of the four's pull on Level XP, coin, drops, Trait and Signature rolls (danger.js wholePullPay), and entrySteps"
       },
       {
-        "bytes": 4047294,
+        "bytes": 4016717,
         "on": "2026-12-18",
-        "why": "lane/pl-pl (both languages): the catalogue's words are made through src/data/lang.js (the language layer with Polish forms, and the sign-in words of two languages it carries); the edge answers in English and never opens a pack"
+        "why": "upgrade-pick.js: an empty slot wears the plain piece when variants tie (recruits' Helmet, Legs, Boots), read by the engine's wear"
       },
       {
         "bytes": 4048613,
         "on": "2026-12-18",
-        "why": "v0.3.22's new words read by both languages' tables (lane/pl-pl)"
+        "why": "lane/pl-pl (both languages): the catalogue's words are made through src/data/lang.js (the language layer with Polish forms, and the sign-in words of two languages it carries); the edge answers in English and never opens a pack"
       }
     ]
   }

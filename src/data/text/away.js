@@ -256,6 +256,8 @@ export const AWAY_TEXT = Object.freeze({
   needs_top_next: '{name}: Ready for {ground}',
   needs_top_max: '{name}: Max depth reached',
   needs_top_go: 'Go',
+  /* far under the floor of the ground it hunts (src/shell/needs-you/under-level.js) */
+  needs_under: { one: '{name}: {count} Level under {ground}', other: '{name}: {count} Levels under {ground}' },
   needs_bag_full: '{name}: bag full',
   needs_empty_bag: 'Empty bag',
   needs_storage_full: '{name}: Storage full',

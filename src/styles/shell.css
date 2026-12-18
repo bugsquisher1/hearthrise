@@ -289,8 +289,15 @@
 }
 :is(.hs-launch, .hs-keytip):is(:hover, :focus-visible)::before { opacity: 1; }
 /* A named icon's tip is its key alone, a chip in the icon's own corner: under the row it lay over the hunt bar's Leave hunt (Tyler 2026-12-18) */
+@media (min-width: 1081px) {
 .hs-launch:has(> .hs-launch-word)::before { content: attr(data-key); top: 2px; right: 1px; padding: 0 3px; line-height: 1.15; border: 1px solid var(--steel-btn); border-image: none; }
 .hs-launch:has(> .hs-launch-word)[data-key=""]::before { display: none; }
+}
+/* Narrower, four heroes' names need the words' room (phone-touch PH-36, 1024x768): Work's alone stays, and a tip says name and key */
+@media (max-width: 1080px) {
+  .hs-launch:has(> .hs-launch-word) { padding: 0; }
+  .hs-launch:not([data-hs-open="skills-trade"]) > .hs-launch-word { display: none; }
+}
 /* NO KEYS AND NO HOVER ON TOUCH (phone playtest 2026-10-31): no key chip on a sheet's head, no tooltip stuck on the icon a
    tap focused. A held icon says its name instead (launcher-names.js); a press on a grey button says why (off-why.js). */
 :root.is-touch .hs-win-head .hs-key, :root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }

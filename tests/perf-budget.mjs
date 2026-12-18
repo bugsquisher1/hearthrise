@@ -215,7 +215,7 @@ const MUTANTS = [
   ['the World writes its banner\'s hidden every frame (panel 10-31: a style recalc every frame, 60 DOM changes a second, nothing moving)', 'src/world/world-boot.js',
     "idle.innerHTML = banner || ''; idle.hidden = !banner; }", "idle.innerHTML = banner || ''; }\n    idle.hidden = !banner;", /^town writes/, 'scenario', 3],
   ['an open slot tip is rebuilt every display tick (panel 10-31: 12 DOM changes a second, 4 layouts)', 'src/shell/widgets/action-bar.js',
-    'if (TIP_SAYS.get(tip) !== says) {', 'if (tip) {', /^town writes/, 'scenario', 3],
+    "if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) {", 'if (tip) {', /^town writes/, 'scenario', 3],
   ['the away stamp is written every minute again (beta cost 11-01: 1 of a hunt\'s 8.3 requests a minute, per hero)', 'src/shell/away-recap.js',
     'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60 * 1000;', /^asks: .*away stamp/, 'scenario', 4],
   ['the online count is asked apart from the social poll again (beta cost 11-01: 2 requests a minute for nothing)', 'src/social/social-session.js',

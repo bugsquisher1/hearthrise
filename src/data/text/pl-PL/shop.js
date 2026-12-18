@@ -231,4 +231,10 @@ export const SHOP = {
   dispatch_unsold_why: 'Nic nie sprzedano: {why}',
   store_left: 'Limit na towary miejskie: na dziś zostało {gold}',
   bless_why: 'Bohater, który zginie na polowaniu, traci część XP. Błogosławieństwo zmniejsza tę stratę i zużywa się przy jednej śmierci, więc po śmierci pobłogosław go znowu. Zginąć można tylko przy ryzyku Śmiałym: przy Ostrożnym i Zwykłym bohater wcześniej się wycofuje.',
+  cancel_note: 'Anulowanie zwraca towar · Opłata za ofertę przepada',
+  cancel_ask: 'Anulować tę ofertę? · Towar wraca do {where} · Opłata za ofertę przepada',
+  cancel_ask_fee: 'Anulować tę ofertę? · Towar wraca do {where} · Opłata {fee} przepada',
+  cancel_yes: 'Anuluj ofertę',
+  to_storage: 'Magazynu',
+  to_rares: 'Rzadkich',
 };

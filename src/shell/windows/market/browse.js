@@ -29,7 +29,7 @@ import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
-import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey } from './state.js';
+import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey, cancelAsks, cancelWord } from './state.js';
 import { raresHtml, raresFindHtml, patchRares, actRares, RARES_KIND } from './rares.js';
 import { pieceTitle } from '../../market-news.js';
 import { t } from '../../../render/player-text.js';
@@ -120,7 +120,7 @@ function patchAsks(root, ctx, sc, page, off) {
         attr(own, 'data-keys', key);
         own.innerHTML = mine.map((l) => '<span class="hw-mk-yours">' + t('market.yours', { qty: whole(l.qty) }) + '</span> <button type="button" class="hh-tool" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '">' + t('controls.cancel') + '</button>').join(' ');
       }
-      for (const b of own.querySelectorAll('button')) prop(b, 'disabled', off);
+      for (const b of own.querySelectorAll('button')) { prop(b, 'disabled', off); text(b, cancelWord(sc, b.getAttribute('data-listing'))); }
     },
   });
 }
@@ -369,7 +369,11 @@ export function actBrowse(o, action, ev, el) {
   if (action === 'mk-forget') { sc.buyAsk = null; dropGesture(sc); sc.msg = ''; repaint(); rereadAll(ctx, cs, sc); return true; }
   if (action === 'mk-cancel') {
     const listing = el.getAttribute('data-listing');
-    if (!sc.pending) cancelListing(o, listing);
+    if (sc.pending) return true;
+    const book = sc.mine || { listings: [], pieces: [] }, single = book.pieces.find((x) => x.id === listing) || (sc.rares.rows || []).find((x) => x.id === listing);
+    const row = book.listings.find((x) => x.id === listing) || single;
+    if (cancelAsks(sc, listing, single ? 'rares' : 'storage', row ? row.fee : null)) repaint();
+    else cancelListing(o, listing);
     return true;
   }
   if (action === 'mk-buy') {

@@ -9,7 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { marketBrowse, marketItem, marketMine, marketPieces } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
-import { rulesOf, summaryOf, asksOf, listingOf, MARKET_TABS } from '../../market-model.js';
+import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
 import { takeStack, noteTrading } from '../market-door.js';
@@ -17,7 +17,8 @@ import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
 import { refusalText } from '../../intent-words.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
-import { holdAsks } from '../../armed-ask.js';
+import { t } from '../../../render/player-text.js';
+import { holdAsks, asksFirst, askStands } from '../../armed-ask.js';
 
 const SCRATCH = new WeakMap();
 /* Items for sale are a page of at most 50 a read, keyset by id: the whole catalogue is about a dozen pages. */
@@ -257,6 +258,18 @@ export function holdGesture(sc, g) { sc.gesture = g; return g; }
 
 /** Done with a gesture: the next press mints new keys. */
 export function dropGesture(sc) { sc.gesture = null; }
+
+/* CANCEL ASKS FIRST (QoL audit 2026-12-18: one press took a listing down and its fee was gone): the first press says where the goods go and
+   the fee the server keeps (hr_market_cancel `fee_kept`), the second sends. A press whose answer was lost is sent again unasked. */
+const askKey = (listing) => 'cancel:' + listing;
+/** One press of Cancel: true when it only asked. `to` where the goods go ('storage' | 'rares'), `fee` the listing's, or null when unread. */
+export function cancelAsks(sc, listing, to, fee) {
+  const where = t(to === 'rares' ? 'shop.to_rares' : 'shop.to_storage');
+  return !sc.cancels.has(listing) && asksFirst(sc, { key: askKey(listing),
+    words: fee > 0 ? t('shop.cancel_ask_fee', { where, fee: goldWords(fee) }) : t('shop.cancel_ask', { where }) });
+}
+/** A listing's Cancel as it reads now: "Cancel it" while its question stands. */
+export const cancelWord = (sc, listing) => t(askStands(sc, askKey(listing)) ? 'shop.cancel_yes' : 'controls.cancel');
 
 /** A key for this listing's Cancel, kept until the server answers definitely (one key per gesture). */
 export function cancelKey(sc, listing) {

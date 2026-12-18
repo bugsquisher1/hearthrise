@@ -118,4 +118,5 @@ export const FARM = {
   not_replanted: 'Nie posadzono znowu: {why}',
   improving: 'Ulepszanie ziemi…',
   improved: 'Ziemia ma teraz jakość {tier}',
+  water_does: 'Podlewanie: przez 2 h rośnie dwa razy szybciej',
 };

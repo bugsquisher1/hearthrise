@@ -18,7 +18,7 @@ import { pieceLeftWords } from '../../market-pieces.js';
 import { withNeed } from '../../gear-gate.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { listingWords, historyWords } from '../../market-model.js';
-import { sellStack, readItem, setView } from './state.js';
+import { sellStack, readItem, setView, cancelWord } from './state.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelListing } from './browse.js';
 import { t } from '../../../render/player-text.js';
@@ -63,6 +63,7 @@ export function patchLedger(v) {
         const by = heroName(ctx, l.hero);
         text(li.querySelector('small'), l.isPiece ? pieceListingWords(l, now, by) : withNeed(v.cs, l.item, listingWords(l, now) + (by ? t('market.listed_by', { by }) : '')));
         prop(li.querySelector('button'), 'disabled', sc.pending);
+        text(li.querySelector('button'), cancelWord(sc, l.id));
       },
     });
     const bare = !!mine && !list.length;
@@ -70,7 +71,7 @@ export function patchLedger(v) {
     cls(root.querySelector('.hw-mk-none-p'), 'is-on', bare);
     text(root.querySelector('.hw-mk-none-p'), t('market.nothing_listed'));
     const today = mine ? mine.today : {};
-    text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : t('market.of_listings_up_of_listed_today', { list: whole(list.length), maxListings: whole(sc.rules.maxListings), number: whole(Number(today.listed) || 0), maxListsPerDay: whole(sc.rules.maxListsPerDay) }));
+    text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : t('market.of_listings_up_of_listed_today', { list: whole(list.length), maxListings: whole(sc.rules.maxListings), number: whole(Number(today.listed) || 0), maxListsPerDay: whole(sc.rules.maxListsPerDay) }) + (list.length ? ' · ' + t('shop.cancel_note') : ''));
     return;
   }
   const hist = mine ? mine.history : [];

@@ -89,6 +89,7 @@ export function renderFarm() {
     + '<p class="hw-cap"><span class="hw-farm-land"></span><span class="hw-gold"></span></p>'
     + '<p class="hs-note hw-farm-shared">' + esc(t('farm.shared')) + '</p>'
     + '<ul class="hw-field" aria-label="' + esc(t('farm.plots_aria')) + '"></ul>'
+    + '<p class="hs-note hw-water-does" hidden>' + esc(t('farm.water_does')) + '</p>'
     + '<p class="hh-empty hw-farm-wait">' + esc(t('farm.loading')) + '</p>' + tendHtml()
     + '<section class="hw-sow"><h3 class="hw-ledger-head is-on hw-sow-head"></h3><ul class="hw-ledger hw-seeds"></ul>'
     + '<p class="hs-note hw-sow-none"></p><div class="hw-tools"><button type="button" class="hh-tool is-link" data-hs-act="shop">' + esc(t('farm.open_shop')) + '</button>'
@@ -226,7 +227,7 @@ renderFarm.patch = function patchFarm(body, ctx) {
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   const purse = goldOf(cs);
   text(root.querySelector('.hw-gold'), purse === null ? '' : t('farm.purse', { gold: gold(purse) }));   // the ACCOUNT's purse
-  if (!land) { rows(root.querySelector('.hw-field'), [], { key: String, build: () => null, patch: () => {} }); return; }
+  if (!land) { prop(root.querySelector('.hw-water-does'), 'hidden', true); rows(root.querySelector('.hw-field'), [], { key: String, build: () => null, patch: () => {} }); return; }
   const shop = shopOf(cs);
   const st = {
     land, sc, glyphs: ctx.glyphs, purse,
@@ -243,6 +244,7 @@ renderFarm.patch = function patchFarm(body, ctx) {
     + (extras.length ? ' · ' + t('farm.land_extra', { count: extras.length }) : ''));
   const ids = Array.from({ length: land.cap }, (_, i) => i).concat(extras);
   rows(root.querySelector('.hw-field'), ids, { key: String, build: (i) => element(ctx.doc, plotHtml(i)), patch: (li, i) => patchPlot(li, i, st, now) });
+  prop(root.querySelector('.hw-water-does'), 'hidden', !Array.from(land.plots.values()).some((p) => !p.ready));
   patchTend(root, cs, sc, ctx.doc);
   patchSow(root, st, ctx);
   patchTier(root, st);

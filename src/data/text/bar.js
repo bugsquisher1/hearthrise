@@ -16,6 +16,22 @@ export const BAR_TEXT = Object.freeze({
   /* The fight settings' door to Settings > Effects (playtest v0.2.127: the effect sliders were found only in Settings). */
   effects_door: 'Effects',
   effects_door_label: 'Effect settings',
+  /* WHAT EACH FIGHT CONTROL DOES, one line each in the bar's tooltip (src/shell/widgets/fight-tips.js; the owner's first hour, 2026-12-18). A
+     fighting style's line is its numbers (prep.stance_more). Distance is in tiles; "melee" is a hero whose weapon reaches the next tile only. */
+  tip_setup: 'Setup',
+  tip_setup_line: 'This bar and these fight settings · Press to rename',
+  tip_prep: 'Hunt prep',
+  tip_prep_line: 'Build, save and switch setups',
+  tip_more: 'More fight settings',
+  tip_more_line: 'Gold reserve and effects',
+  tip_target_line: 'Which monster to attack first',
+  tip_chase_melee: 'On: walks up to its target',
+  tip_chase_ranged: 'On: walks to its Distance from the target',
+  tip_chase_away: 'Off: steps away when a monster gets close',
+  tip_chase_hold: 'Off: holds its spot in a fight',
+  tip_distance_ranged: 'Tiles to keep from its target',
+  tip_distance_melee: 'For ranged heroes · Melee fights next to its target',
+  tip_distance_away: 'Too far for melee · Set 1 or turn Chase on',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
      one ground, remembered per ground, so the line under it names the ground. Labels, not sentences (Tyler 2026-11-14). */
   first_target: 'First target',
@@ -217,6 +233,8 @@ export const BAR_TEXT = Object.freeze({
   col_name: 'Name',
   /* a locked row's skill wait, after its lock (action-facts.js rowNeed): "Melee 10" */
   row_need_level: '{skill} {level}',
+  /* the same wait on a bar slot too small for the skill's name (action-bar.js .hb-cap-short) */
+  slot_need_level: 'Lv {level}',
   /* the details pane of an empty slot, by tab, until a row is pointed at or picked (action-table.js pickHint) */
   pick_spells: 'Select a spell for details',
   pick_food: 'Select a food or drink for details',

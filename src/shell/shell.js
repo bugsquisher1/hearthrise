@@ -79,7 +79,7 @@ const COACH_HOSTS = '[data-hs-widget="launchers"], [data-hs-widget="hunt-topbar"
 const SHEET_GAP = 4;
 /* The DOM events a renderer may opt into with `.events` (click and change always reach `.act`). */
 const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel',
-  'dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'focusin']);
+  'dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'focusin', 'focusout']);
 
 /**
  * @param {HTMLElement} root   the World's box; the shell fills it

@@ -36,7 +36,7 @@ export function targetOptionsHtml() {
 /** The fight setting's buttons; with `group` (a class), inside their group named "Fighting style" (prep.stance: never "stance" to a
     player, Steam EA fit bar B5, Risk being the other choice). */
 export function stanceButtonsHtml(group = '') {
-  const buttons = Object.entries(HUNT_STANCES).map(([id, s]) => '<button type="button" class="hh-seg" data-opt="stance" data-val="' + esc(id) + '" data-hs-act="opt" aria-pressed="false" title="' + esc(s.label) + '">' + esc(s.label) + '</button>').join('');
+  const buttons = Object.entries(HUNT_STANCES).map(([id, s]) => '<button type="button" class="hh-seg" data-opt="stance" data-val="' + esc(id) + '" data-hs-act="opt" data-tip-for="stance" aria-pressed="false">' + esc(s.label) + '</button>').join('');
   return group ? '<span class="hh-segs ' + esc(group) + '" role="group" aria-label="' + esc(t('prep.stance')) + '" data-coach-hook="stance">' + buttons + '</span>' : buttons;
 }
 

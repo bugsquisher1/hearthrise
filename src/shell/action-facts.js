@@ -392,7 +392,7 @@ function laterOfKind(sl, set) {
  * active, of the worn weapon's discipline, a rune it can cast where the engine
  * spends it, or the store's behind the slot; a consume or
  * attack slot: stock, or the store behind it under the supply setting):
- *   { code, text, glyph, strike }   or null when nothing stops it.
+ *   { code, text, glyph, strike, cap? }   or null when nothing stops it (`cap`: the skill level a locked slot prints on itself).
  * `strike` = the server would not fire it at all; a reason without strike
  * (mana short) only waits. Order: the first rule that fails is the one named.
  * `worn` is the worn ammo (the equipment's `ammo`): the attack lane's default shot (hasShot). `skills` is the server's skills section.
@@ -418,7 +418,7 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
     if (!r.universal && !r.disciplines.includes(disc)) return { code: 'weapon', text: t('bar.weapon_cant_use', { weapons: weaponsFor(r) }), glyph: 'uiLock', strike: true };
     /* NOT UNLOCKED YET (`unlock`, a level in the row's own skill, the server's `skills`): the slot is kept and waits, as the engine's does (abilities.js 'level') */
     const have = unlockHave(r, skills);
-    if (have !== null && have < r.unlock) return { code: 'unlock', text: t('bar.unlock_wait', { skill: skillName(abilitySkill(r)), level: r.unlock, have }), glyph: 'uiLock', strike: true };
+    if (have !== null && have < r.unlock) return { code: 'unlock', text: t('bar.unlock_wait', { skill: skillName(abilitySkill(r)), level: r.unlock, have }), glyph: 'uiLock', strike: true, cap: { skill: skillName(abilitySkill(r)), level: r.unlock } };
     const storeOn = !!set && (set.supplySource === 'store' || set.onEmpty === 'switch');
     /* RUNE SUPPLY PER SLOT (Tyler 2026-11-08): only the runes the slot ticked count, and the shop only when it buys on empty */
     const sup = r.rune ? runeSupplyOf(a) : null;

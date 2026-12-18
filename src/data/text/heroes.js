@@ -147,10 +147,10 @@ export const HEROES_TEXT = Object.freeze({
   recruits_head: 'Your recruits',
   /* WHAT THE RECRUITS ARE FOR (Tyler 2026-12-18, a fresh account on live: "the creation of your next 3 characters need to be HEAVILY
      explained"): four lines under the head, the same whether they are ready or still to come (recruits-pane.js) */
-  recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Millrace Sewer, is built for a party.',
+  recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Sewer, is built for a party.',
   recruits_roles: 'A strong party has one hero holding the monsters (Sword and shield), one healing (Staff) and two dealing damage. Pick how each recruit fights below.',
   recruits_work: 'Between hunts every hero also works a trade in town (Work): mining, fishing, farming, cooking and more. Trade Levels are shared by all your heroes.',
-  recruits_next: 'Then open Hunts and take your party to the Millrace Sewer.',
+  recruits_next: 'Then open Hunts and take your party to the Sewer.',
   recruits_wait: { one: '{count} recruit · Joins when {name} reaches Level {at}',
     other: '{count} recruits · Join when {name} reaches Level {at}' },
   recruits_lead: { one: '{count} recruit ready (joins {name} at Level {level}) · Type a name or leave empty',

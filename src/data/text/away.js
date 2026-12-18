@@ -188,6 +188,8 @@ export const AWAY_TEXT = Object.freeze({
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}
      "40 Cooked Swordfish, 20 Mana Potion", {gold} a gold figure. One hero a line, short sentences, no semicolons. */
   carry_press: 'Carry on',
+  /* fewer go than are free: {n} heroes of the {free} in town with no job */
+  carry_press_some: 'Carry on ({n} of {free})',
   carry_head: 'Back to last hunt',
   /* {ground} with the Risk it would play in brackets, none off the scale or where another account's hunt picks it */
   carry_go: '{name}: {ground}',

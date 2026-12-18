@@ -58,6 +58,8 @@ async function check(base) {
     lost = new Set(S.HUNT_SETS); asked.length = 0;
     const shut = pane();
     shut.door.load(); await settle(); await settle();
+    /* its retry is set once the maps' module is in too, which a slow runner reads after two settles (run 50225244828) */
+    for (let k = 0; k < 200 && !shut.timers.length; k++) await new Promise((r) => setTimeout(r, 25));
     const first = asked.length;
     shut.open = false;
     for (const t of shut.timers.splice(0)) t.fn();

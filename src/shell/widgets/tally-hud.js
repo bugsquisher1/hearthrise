@@ -5,7 +5,7 @@
 // (src/session/tally-sections.js; the settle counts, never the browser), a notched
 // stick under it, "Done" once the server says so, and while hunting where a task
 // counts when it isn't this ground (the panel 2026-11-01: 11 h at 0/120). In town with nothing held it
-// says where Tamsin is; while hunting with nothing held it shows nothing. A press
+// says what her tasks pay and is the press that opens her board; while hunting with nothing held it shows nothing. A press
 // opens her window. A widget the player can hide (Settings, HUD layout), drag by its
 // title and fold to it (src/shell/widget-move.js, Tyler 2026-10-25). Built once,
 // patched in place.
@@ -13,8 +13,7 @@
 import { tallyOf, tallyLine, waitWords } from '../../session/tally-sections.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
-import { TALLY_KEEPER } from '../../data/tally-tasks.js';
-import { rows, text, cls, attr, style, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { t } from '../../render/player-text.js';
 
@@ -27,7 +26,7 @@ export function tallyInBar(held, h) {
 export function renderTallyHud() {
   return '<section class="hs-tally" aria-label="' + t('hud.tally_aria') + '"><div class="hs-tally-head">'
     + '<button type="button" class="hs-tally-open" data-hs-act="tally-open" data-hs-wdrag title="' + t('hud.tally_open') + '">'
-    + '<b>' + t('hud.tally') + '</b><span class="hs-tally-sum"></span><span class="hs-tally-none"></span></button>' + foldButtonHtml(t('hud.tally')) + '</div><ul class="hs-tally-list"></ul></section>';
+    + '<b>' + t('hud.tally') + '</b><span class="hs-tally-sum"></span><span class="hs-tally-none" hidden><span>' + t('hud.tally_none') + '</span><b class="hs-tally-go">' + t('hud.tally_none_open') + '</b></span></button>' + foldButtonHtml(t('hud.tally')) + '</div><ul class="hs-tally-list"></ul></section>';
 }
 
 renderTallyHud.patch = function patchTallyHud(el, ctx) {
@@ -43,7 +42,7 @@ renderTallyHud.patch = function patchTallyHud(el, ctx) {
   /* ...and while the hunt's own bar carries the one task held, on this ground and counting (hunt-topbar.js taskLine): one line, never two */
   const inBar = tallyInBar(held, h);
   cls(el, 'is-quiet', !tl || inBar || (!held.length && (hunting || !met)));
-  text(el.querySelector('.hs-tally-none'), !tl || held.length ? '' : t('hud.tally_none', { board: TALLY_KEEPER.board }));
+  prop(el.querySelector('.hs-tally-none'), 'hidden', !tl || held.length > 0);
   /* Folded (it starts so below --hud-fold-below), the title keeps the first open task's server count: "Tally 17/25". */
   const lead = held.find((x) => !x.done);
   text(el.querySelector('.hs-tally-sum'), lead ? lead.kills + '/' + lead.target : held.length ? t('hunts.tally_done') : '');

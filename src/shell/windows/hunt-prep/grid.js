@@ -77,7 +77,7 @@ export function patchGrid(root, ctx, sc, view, off) {
   text(root.querySelector('.hpb-barcount'), bar ? t('prep.bar_count', { n: filled, max: SLOTS }) : '');
 }
 
-/* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Save, Empty slot, Earlier and Later write to the copy and send nothing. */
+/* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Save, Empty slot, Move up and Move down write to the copy and send nothing. */
 function openOn(ctx, sc, i) {
   const cs = ctx.character;
   const host = {

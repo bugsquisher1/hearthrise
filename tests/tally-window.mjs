@@ -691,8 +691,13 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const met = await open(Object.assign(clone(TOWN), { tally: Object.assign(clone(fresh), { weight: 'light' }) }));
       if (met.up) {
         await met.page.waitForTimeout(500);
-        const line = await met.page.evaluate(() => (document.querySelector('[data-hs-widget="tally"] .hs-tally-none') || {}).textContent || '');
-        if (!/^Kill tasks: Tamsin's board/.test(line)) fails.push('TW-10 once met (a weight asked), the empty Tally box reads ' + JSON.stringify(line));
+        /* it says what her tasks pay and reads as the press it is: a real click on those words opens her window (2026-12-18: a gray line nobody pressed) */
+        const go = await met.page.$('[data-hs-widget="tally"] .hs-tally-go');
+        const line = await met.page.evaluate(() => (document.querySelector('[data-hs-widget="tally"] .hs-tally-none') || {}).innerText || '');
+        if (line.replace(/\s+/g, ' ') !== "Kill tasks pay gold and armor Open Tamsin's board") fails.push('TW-10 once met (a weight asked), the empty Tally box reads ' + JSON.stringify(line));
+        if (shots) await met.page.screenshot({ path: join(shots, 'tally-none-1440x900.png') });
+        if (go) await go.click({ timeout: 3000 }).catch(() => null);
+        if (!(await wait(met.page, () => document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 3000))) fails.push('TW-10 a press on "Open Tamsin\'s board" opens nothing');
       }
       await met.ctx.close();
     }
@@ -998,6 +1003,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
   ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],
   /* The mutants planted where no page is needed (her words, the stylesheet `content:` text, the section reader, the Take's body, the
      window's pure helpers) are proven in Node (tests/tally-window-pure.mjs): a new one goes there, by the rule that catches it here. */

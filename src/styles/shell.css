@@ -116,8 +116,10 @@
 .hs-widget.is-folded .hs-tally-sum:not(:empty) { display: inline; }
 .hs-tally-open b { font-family: var(--f-display); font-weight: 700; font-size: var(--t-micro); letter-spacing: .1em; color: var(--gold-2); }
 .hs-tally-open:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
-.hs-tally-none { font-size: var(--t-micro); color: var(--ink-2); }
-.hs-tally-none:empty { display: none; }
+.hs-tally-none { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-micro); color: var(--ink-2); }
+.hs-tally-none[hidden] { display: none; }
+.hs-tally-open .hs-tally-go { font-family: var(--f-ui); letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
+.hs-tally-open:hover .hs-tally-go { color: var(--ink); }
 .hs-tally-list { min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .hs-tally-row { font-size: var(--t-micro); color: var(--ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .hs-tally-wait { display: block; max-width: 28ch; white-space: normal; color: var(--gold-2); }

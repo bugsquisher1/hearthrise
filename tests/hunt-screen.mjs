@@ -1945,6 +1945,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-rank'), null);
       /* An empty slot opens on Spells (art spec §9). Every spell is listed, the weapon's own first; one it cannot cast
          wears the lock, can still be picked, and the sentence says why it will stay struck (art spec §5, §8). */
+      await page.click('.ca-all');   // the list opens on what this hero can use now (fight-explains FE-3)
+      await wait(page, () => document.querySelector('.ca-runs .ca-row.is-locked'), null);
       const sp = await page.evaluate(() => ({ tab: (document.querySelector('.ca-tab[aria-selected="true"]') || { getAttribute: () => null }).getAttribute('data-tab'),
         rows: Array.from(document.querySelectorAll('.ca-run[data-run="spells"] .ca-row')).map((b) => ({ id: b.getAttribute('data-id'),
           locked: b.classList.contains('is-locked'), lock: getComputedStyle(b.querySelector('.ca-lock')).display !== 'none',

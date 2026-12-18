@@ -25,7 +25,7 @@
 //   carryPressOf(ctx)          the press's words, off and answer, which the card's one press says too
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, element } from '../render/paint.js';
-import { whole, gold } from '../render/format.js';
+import { whole, gold, listWords } from '../render/format.js';
 import { t, hasText } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
 import { refusalWords, refusalText, runIntent } from './intent-words.js';
@@ -55,6 +55,20 @@ const playsOn = (h, riskOf) => {
   return r?.from && r.from !== r.risk ? t('report.stance_after', { stance }) : stance;
 };
 
+const groundWords = (h, riskOf) => { const tier = playsOn(h, riskOf); return huntName(h.hunt) + (tier && ' (' + tier + ')'); };
+
+/** Where the press sends its heroes, one ground once, beside the press itself ("Marlow, Hob, Rhea and Kip: Wickstead (Steady)"; QoL audit
+    2026-12-18: "Carry on" named no ground). Pure; '' when it sends no one. */
+export function carryToWords(plan, riskOf = null) {
+  const to = new Map();
+  for (const h of plan ? plan.heroes : []) {
+    if (h.state !== 'go') continue;
+    const ground = groundWords(h, riskOf);
+    to.set(ground, (to.get(ground) || []).concat(h.name || t('away.your_hero')));
+  }
+  return [...to].map(([ground, names]) => t('away.carry_go', { name: listWords(names, 4), ground })).join(' · ');
+}
+
 /** The plan's lines, one a hero, in slot order: where it goes, or that it stays and why (QA pass 13: a press never sends some and leaves one
     unsaid, so one out hunting is named too). Pure. `riskOf(slot, hunt, joins)`:
     the Risk that hero would play (go-ask.js leadPlays), read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
@@ -76,8 +90,7 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
         : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });
       continue;
     }
-    const tier = playsOn(h, riskOf);
-    const parts = [t('away.carry_go', { name, ground: huntName(h.hunt) + (tier && ' (' + tier + ')') })];
+    const parts = [t('away.carry_go', { name, ground: groundWords(h, riskOf) })];
     if (h.party) parts.push(t('away.carry_party'));
     if (h.storage.length) parts.push(t('away.carry_storage', { items: itemsWords(h.storage) }));
     /* only a line the store sells is refilled in the hunt (designer 2026-12-02): a crafted line comes from the bag alone */
@@ -168,11 +181,12 @@ export function carryGoWords(plan, work = []) {
   return plan && plan.go > 0 && plan.go < free ? t('away.carry_press_some', { n: plan.go, free }) : t('away.carry_press');
 }
 
-/** THE PRESS'S WORDS, which the card's one press says (windows/away.js): { label ("Sending…" while out, the ask's while it stands), pending, msg (its answer:
+/** THE PRESS'S WORDS, which the card's one press says (windows/away.js): { to (where it sends whom, carryToWords), label ("Sending…" while out, the ask's while it stands), pending, msg (its answer:
     who went, or why the server refused) }. The card offers the press only while the plan sends a hero (patchCarry's live). */
 export function carryPressOf(ctx) {
   const s = stateOf(ctx);
-  return { label: s.pending ? t('heroes.sending') : askUp(s) ? askedPressWords(s.plan ? carryAskOf(ctx.account, s.plan) : null) : carryGoWords(s.plan, workersOf(ctx).map((o) => o.slot)), pending: !!s.pending, msg: s.msg };
+  return { label: s.pending ? t('heroes.sending') : askUp(s) ? askedPressWords(s.plan ? carryAskOf(ctx.account, s.plan) : null) : carryGoWords(s.plan, workersOf(ctx).map((o) => o.slot)), pending: !!s.pending, msg: s.msg,
+    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };
 }
 
 /** Read the server's plan for the whole account; the card repaints when it lands. */

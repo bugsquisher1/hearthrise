@@ -219,13 +219,15 @@ export function renderAway() {
     + '<p class="haway-next"></p>'
     /* the bar buys store food while a hero holds raw food a Cook job takes (../cook-next.js; critic audit 2026-12-11 P1-2) */
     + '<p class="haway-cook" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-cook"></button></p>'
-    + '<div class="haway-acts haway-lead-acts"><button type="button" class="hh-tool is-primary haway-lead-go" data-hs-act="away-ok"></button></div>'
+    /* where Carry on sends each hero and what it uses, over the press that does it (QoL audit 2026-12-18: it stood under Details, unread) */
+    + renderCarry()
+    + '<div class="haway-acts haway-lead-acts"><p class="haway-carry-to" hidden></p><button type="button" class="hh-tool is-primary haway-lead-go" data-hs-act="away-ok"></button></div>'
     + '<p class="hh-intent-msg haway-lead-msg" role="status" aria-live="polite"></p>'
     + '<details class="haway-each"><summary class="haway-each-head">' + t('away.card_details') + '</summary>'
     + '<p class="haway-party haway-bill" hidden></p>'
     + '<p class="haway-party haway-talent" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-talents">' + t('away.card_talent_open') + '</button></p>'
     + '<p class="haway-party haway-built" hidden></p>'
-    + renderNeeds() + renderCarry() + '<ol class="haway-heroes"></ol></details>'
+    + renderNeeds() + '<ol class="haway-heroes"></ol></details>'
     + '<div class="hsum-actions haway-foot"><button type="button" class="hh-tool is-link" data-hs-act="away-summary" hidden>' + t('away.card_summary') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="away-ok">' + t('away.card_ok') + '</button></div></div>';
 }
@@ -261,7 +263,7 @@ renderAway.patch = function patchAway(body, ctx) {
   const root = body.querySelector('.haway');
   const list = linesOf(ctx);
   const own = (a) => heroOf(ctx, a);
-  /* Carry on, while on offer, is the card's one press (../carry-on.js); its plan stands under Details */
+  /* Carry on, while on offer, is the card's one press (../carry-on.js); its plan stands over the press */
   const carry = patchCarry(root.querySelector('.haway-carry'), ctx);
   cls(root, 'is-carry', carry);
   /* what needs a decision, from the server's projection: the heroes' envelopes and the server's Carry on plan */
@@ -327,7 +329,10 @@ renderAway.patch = function patchAway(body, ctx) {
   attr(cookGo, 'data-slot', cook ? String(cook.slot) : null);
   attr(cookGo, 'data-job', cook ? cook.job : null);
   /* THE ONE PRESS, and what it answered */
-  const lead = leadOf(list, carry, next), go = root.querySelector('.haway-lead-go'), cp = carryPressOf(ctx);
+  const lead = leadOf(list, carry, next), go = root.querySelector('.haway-lead-go'), cp = carryPressOf(ctx), to = root.querySelector('.haway-carry-to');
+  /* where the press sends whom, beside it whatever the card is scrolled to */
+  text(to, carry ? cp.to : '');
+  prop(to, 'hidden', !carry || !cp.to);
   attr(go, 'data-hs-act', lead.act);
   if (lead.a) pressOf(go, lead.a);
   else {

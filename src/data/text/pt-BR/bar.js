@@ -215,5 +215,5 @@ export const BAR = {
   cmp_gold_use: '{diff} gp por uso',
   move_up: 'Mover para cima',
   move_down: 'Mover para baixo',
-  show_all: 'Mostrar todas ({n})',
+  show_all: 'Mostrar tudo ({n})',
 };

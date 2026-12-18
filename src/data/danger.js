@@ -367,7 +367,7 @@ export const DANGER_GROUNDS = Object.freeze({
      level by tools/new-ground.mjs on the Steady four */
   the_icehouse: ground({ refStep: 160, floorStep: 125, topStep: 255, refHeld: 205, coinPm: 8500, fadeSteps: 20, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),
   /* refKillsHead 126 (the six grounds' opening, 2026-12-17): the Tanyards (95) put ember gear in reach of Krell's Level 97 four, which then held 61, not 45,
-     and earned 1.23x the hours table (1.08x before; C7's band is 1.2, 12 seeds). At 126: 1.16x at 97, 1.04x at 107, and 1.08x the Saltings' XP at 88
+     and earned 1.23x the hours table (1.08x before; C7's band is 1.2, 12 seeds). At 126: 1.19x at 97, 1.04x at 107, and 1.08x the Saltings' XP at 88
      (6 seeds x 2 h). coinPm 3600 -> 3780 with rowsKillsHead 120 keeps a kill's coin and the rows' chances; a kill's drops pay 120/126.
      fadeSteps 3 -> 14 (2026-12-18): with the Kilns and Sallow Moss open past it, a four at 111 was told the Kilns pay 1.04x Krell's Hold, and the
      next ground is to pay 1.10x (tests/ground-advice.mjs GA-STEP). Nothing at 110 or under moves */

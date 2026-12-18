@@ -1,3 +1,4 @@
 {
+  "excluded": true,
   "note": "STAGED, NOT APPLIED, HOLD FOR TYLER (lane/privacy-deletion, 2026-12-17). IRREVERSIBLE: replaces the raw network addresses already stored in beta_signup_log with their salted hash and validates the no-raw-address CHECK. Nothing else depends on it; apply only after Tyler says yes. EDGE: none."
 }

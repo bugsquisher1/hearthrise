@@ -189,7 +189,7 @@ async function load(base) {
     NB: await import(u('src/net/supabase-bootstrap.js')),
     AR: await import(u('src/data/account-rules.js')),
     SI: await import(u('src/app/sign-in.js')),
-    CFG: await import(u('src/session/config.js')),
+    CFG: await import(u('src/session/config.js')), INV: await import(u('src/shell/windows/inventory/state.js')), MKT: await import(u('src/shell/windows/market/state.js')),
     TP: await import(u('src/session/town-poll.js')),
     PS: await import(u('src/session/party-sections.js')),
     PI: await import(u('src/session/party-intents.js')),
@@ -433,7 +433,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -735,6 +735,31 @@ async function rules(M) {
     if (bye.length !== 1 || Object.keys(bye[0][1].p_puts).sort().join() !== '0,1,2') return 'the goodbye of three heroes was ' + bye.length + ' put(s): ' + JSON.stringify(bye.map((c) => Object.keys(c[1].p_puts)));
     await settleTurn();
     return puts().length === before + 1 || 'the goodbye sent more puts after its turn';
+  });
+  /* RES-VIEW (audit 2026-12-18: six heroes, the same sort set six times): A WINDOW'S VIEW IS THE PLAYER'S. A pick on one hero shows on every
+     open one, in one put; it names the view and nothing else of that hero's residue; a hero opened later with an older pick (or one from
+     before the stamp) neither shows it nor puts it back, and one holding a newer pick shows it to the rest. */
+  await t('RES-VIEW', async () => {
+    const held = (residue) => env(1, { account: { max_concurrent: 4 }, client_state: residue });
+    const srv = fakeServer({ 0: held({}), 1: held({ bagView: { cat: 'gear', sort: 'name' } }), 2: held({ bagView: { cat: 'junk', sort: 'count', at: 5 } }), 3: held({ bagView: { cat: 'rare', sort: 'value', at: 9e15 } }) }, { putAnswer: () => ({ ok: true, bytes: {} }) });
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: fakeHub().channel, timers: { setTimer: () => 1, clearTimer() {} } });
+    for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
+    const bag = (s) => { const p = INV.prefsOf(acc.character(s)); return p.cat + '/' + p.sort; };
+    if (bag(0) !== 'all/type' || bag(1) !== 'gear/name') return 'before any pick the bags read ' + [bag(0), bag(1)] + ', want each hero its own';
+    acc.character(0).setResidue('panelAlpha', 55); acc.character(0).setResidue('alerts', { off: ['low'], seen: [] });
+    await acc.character(0).flushResidue();
+    INV.setPref(acc.character(0), 'sort', 'count'); MKT.setView(acc.character(1), 'deliver', 'bag');
+    if (bag(0) !== 'all/count' || bag(1) !== 'all/count') return 'a sort picked on one hero reads ' + [bag(0), bag(1)];
+    if (MKT.viewOf(acc.character(0)).deliver !== 'bag') return 'the Market\'s pick did not reach the other hero';
+    await acc.character(0).flushResidue();
+    const put = srv.calls.filter((c) => c[0] === 'hr_put_client_states').pop()[1].p_puts;
+    if (Object.keys(put).join() !== '0,1' || [0, 1].some((s) => Object.keys(put[s]).sort().join() !== 'bagView,marketView')) return 'the pick put ' + JSON.stringify(put);
+    const other = acc.character(1).record.residue;
+    if (other.panelAlpha !== undefined || (other.alerts && other.alerts.off)) return 'one hero\'s other residue reached another: ' + JSON.stringify(other);
+    if (!(await acc.open(2)).ok || bag(2) !== 'all/count' || bag(0) !== 'all/count') return 'a hero opened with an older pick reads ' + [bag(2), bag(0)];
+    if (!(await acc.open(3)).ok || bag(0) !== 'rare/value') return 'a newer pick another hero holds reads ' + bag(0);
+    INV.setPref(acc.character(0), 'cat', 'gear');
+    return [0, 1, 2, 3].every((s) => bag(s) === 'gear/value') || 'a pick over the newest reads ' + [0, 1, 2, 3].map(bag);
   });
   /* RES-PACK: a goodbye the browser would refuse as one keepalive (over its 64 KB) leaves as several it takes, each hero whole. */
   await t('RES-PACK', () => {
@@ -3503,6 +3528,10 @@ const MUTANTS = [
   ['[RES-ONE] a hero refused alone loses its patch', 'src/session/residue-put.js', "if (ok && !Object.prototype.hasOwnProperty.call(refused, slot)) continue;", 'if (ok) continue;'],
   ['[RES-ONE] each hero keeps its own debounce', 'src/session/character-session.js', '    this._residue = o.residue || new ResiduePut(', '    this._residue = new ResiduePut('],
   ['[RES-ONE] the goodbye waits for the turn: the first hero leaves alone', 'src/session/residue-put.js', '    if (keepalive) return this._send({ keepalive, hidden }).catch(() => false);\n', ''],
+  ['[RES-VIEW] a pick stays on its own hero', 'src/session/shared-view.js', '  for (const h of heroesOf(cs)) h.setResidue(field, pick);', '  cs.setResidue(field, pick);'],
+  ['[RES-VIEW] an older pick comes back with its hero', 'src/session/shared-view.js', '(atOf(v) > atOf(best) ? v : best), viewIn(cs, field));', 'best, viewIn(cs, field));'],
+  ['[RES-VIEW] a pick carries the whole residue', 'src/session/shared-view.js', '  for (const h of heroesOf(cs)) h.setResidue(field, pick);', "  for (const h of heroesOf(cs)) { h.setResidue(field, pick); for (const k of Object.keys(cs.record.residue)) if (k !== field) h.setResidue(k, cs.record.residue[k]); }"],
+  ['[RES-VIEW] the stamp is not kept', 'src/session/residue.js', 'if (Number.isSafeInteger(v.at) && v.at >= 0) out.at = v.at; return out; };', 'return out; };'],
   ['[RES-PACK] a goodbye over the keepalive cap goes as one plain put', 'src/session/residue-put.js', '    if (!cur || size + n > budget) {', '    if (!cur) {'],
   ['[RES-BYE] a goodbye put waits for a token behind the pagehide handler', 'src/session/server.js', 'let jwt = keep && o.held ? held() : null;', 'let jwt = null;'],
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],
@@ -3798,7 +3827,7 @@ async function main() {
   if (!mutate) {
     const fails = [...await rules(await load(ROOT)), ...await viewRules(ROOT)];
     for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (59 rules)');
+    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (60 rules)');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

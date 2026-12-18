@@ -48,6 +48,7 @@ import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '..
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { sharedView, setSharedView } from '../../session/shared-view.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
@@ -73,7 +74,8 @@ const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }); SCRATCH.set(cs, s); } return s; };
 const LONG_PRESS_MS = 500;
 
-const residueOf = (cs) => (cs && cs.record && cs.record.residue) || {};
+/* ...its view the newest pick of any hero (shared-view.js), the rest this hero's own */
+const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });
 /* The bag's own "new" marks (the Inventory writes them); none yet reads as all seen, as the Inventory does. */
 const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.map((r) => [r.id, [r.qty, 0]]));
 
@@ -266,7 +268,7 @@ renderStorage.events = Object.freeze(['input', 'mouseover', 'mouseout', 'context
 function setPref(cs, key, value) {
   const p = storePrefsOf(residueOf(cs));
   p[key] = value;
-  cs.setResidue('storeView', p);
+  setSharedView(cs, 'storeView', p);
 }
 
 /* What Deposit all materials names now (storage-model.js materialsToStore over the server's bag, Storage, room and locks). */

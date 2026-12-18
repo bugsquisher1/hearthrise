@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-18",
- "replay_ms": 2651,
+ "replay_ms": 33752,
  "counts": {
   "tracked_names": 1369,
   "entries": 1166
@@ -9100,7 +9100,8 @@
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
     "1303-six-grounds-ground-pay.generated.sql",
-    "1337-bellstone-ground-pay.generated.sql"
+    "1337-bellstone-ground-pay.generated.sql",
+    "1350-small-company-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "43ebe63a58213d183b2255c552a5ce57",
@@ -9109,12 +9110,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6c80c2d8920bdf4d81904c9853c6d7b1",
-    "norm_len": 3073,
+    "md5": "fc71d7dccaabbae21cf1c03ec0ba3382",
+    "norm_len": 3077,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release. 1350-small-company-ground-pay.generated.sql restates it after that for the same release (S-127), and again only the file name moves."
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -9207,7 +9208,8 @@
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
     "1303-six-grounds-ground-pay.generated.sql",
-    "1337-bellstone-ground-pay.generated.sql"
+    "1337-bellstone-ground-pay.generated.sql",
+    "1350-small-company-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "6041091d25199c4fdb8f63723ccaff22",
@@ -9216,12 +9218,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1d161d918a286d858a0f251b4ee31472",
-    "norm_len": 2794,
+    "md5": "06ae4c7251ebd4aac5639b198387077a",
+    "norm_len": 2798,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release. 1350-small-company-ground-pay.generated.sql restates it after that for the same release (S-127), and again only the file name moves."
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -9241,7 +9243,8 @@
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
     "1303-six-grounds-ground-pay.generated.sql",
-    "1337-bellstone-ground-pay.generated.sql"
+    "1337-bellstone-ground-pay.generated.sql",
+    "1350-small-company-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "dbc8fae1a56628385be40f8f75defcd9",
@@ -9250,12 +9253,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "eda5a65abd4576c53ec332d2c50a201d",
-    "norm_len": 59449,
+    "md5": "349ce81d6ccc330056412268795d1c49",
+    "norm_len": 59407,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: Bellstone Cut's measured pay rows and the Glade's coin. Live is the body before it; applied with the release."
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: Bellstone Cut's measured pay rows and the Glade's coin. Live is the body before it; applied with the release. 1350-small-company-ground-pay.generated.sql then holds the pay measured again for companies of one to three and for the Coppercap Warrens' first Levels (S-127), same release."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -20126,7 +20129,8 @@
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
     "1303-six-grounds-ground-pay.generated.sql",
-    "1337-bellstone-ground-pay.generated.sql"
+    "1337-bellstone-ground-pay.generated.sql",
+    "1350-small-company-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",

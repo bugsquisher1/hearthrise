@@ -117,7 +117,7 @@ export const WORK = {
   why_bid: 'A loja paga {price} por 100',
   why_feeds: 'Usado para: {list}',
   why_hunt: '100 bastam para cerca de {hunt} de caça',
-  day_left: 'Trabalho na cidade restante hoje: {left} de {cap} · Os serviços usam esse tempo · Reinicia: {at}',
+  day_left: 'Trabalho hoje: restam {left} de {cap} · Para serviços · Reinicia: {at}',
   day_done: 'Sem mais trabalho na cidade hoje · Reinicia: {at}',
   job_now: '{name} · Pronto em {left} · Os itens vão para o Depósito',
   jobs_one: 'Um serviço por herói · Pare este primeiro',

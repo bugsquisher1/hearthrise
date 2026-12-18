@@ -68,7 +68,7 @@ function sections(M, o = {}) {
   const done = o.done === true;
   return {
     name: 'Odalys',
-    level: { xp: done ? 500 : 0, level: 1, into: 0, need: 100 },
+    level: { xp: done ? 500 : 0, level: o.lv || 1, into: 0, need: 100 },
     state: { level_xp: done ? 500 : 0 },
     hunt: o.hunt === undefined ? null : o.hunt,
     tally: { held: o.held || (done ? [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 25, target: 25, done: true }] : []),
@@ -85,7 +85,7 @@ function hero(M, o = {}) {
   const sec = sections(M, o);
   const subs = new Set();
   const cs = {
-    slot: o.slot || 0, status: 'open', record: { residue: Object.assign({}, o.residue || {}) }, writes: [],
+    slot: o.slot || 0, lv: o.lv, status: 'open', record: { residue: Object.assign({}, o.residue || {}) }, writes: [],
     read: (k) => sec[k],
     subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); },
     serverNow: () => 1_800_000_000_000,
@@ -101,7 +101,7 @@ function hero(M, o = {}) {
 }
 
 /** A reload: a new session built from the residue the server holds (what setResidue put), nothing else. */
-const reloaded = (M, cs, o = {}) => hero(M, Object.assign({}, o, { residue: cs.record.residue }));
+const reloaded = (M, cs, o = {}) => hero(M, Object.assign({ lv: cs.lv }, o, { residue: cs.record.residue }));
 
 /** The account: its heroes, the viewed one, a server that answers the chat's reads, a real ChatStore. */
 function account(M, heroes) {
@@ -326,7 +326,9 @@ async function pureRules(M) {
     const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_rats'] });
     const ctxOf = (cs, peers) => { if (!cs.accountCoach) cs.accountCoach = taught; for (const x of peers || []) if (!x.accountCoach) x.accountCoach = taught;
       return { character: cs, account: { characters: () => peers || [cs] }, wm: { openIds: () => [], rows: () => [], isOpen: () => false }, now: () => 1000 }; };
-    const cs = hero(M, { residue: { coach } });
+    /* past the first hour (src/shell/coach-rest.js firstHourOf: under the Thicket's floor a Got it quiets nothing, Tyler 2026-12-18): the
+       quiet below is the rule from there on, so the hero's Level reads as the Thicket's floor */
+    const cs = hero(M, { residue: { coach }, lv: 5 });
     const card = L.heldCard(ctxOf(cs));
     if (!card || card.gotIt) { fail('TC-7 the fresh hero past the two Got it cards holds no card a server fact finishes: ' + JSON.stringify(card && card.id)); }
     else {
@@ -343,7 +345,7 @@ async function pureRules(M) {
       /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute): the card the press would
          raise waits for this visit (it is there: the same hides without the quiet mark show it), and shows on the next visit (below) */
       const c0 = cs.record.residue.coach || {};
-      const loud = hero(M, { residue: { coach: { hid: c0.hid, hidIn: c0.hidIn } } });
+      const loud = hero(M, { residue: { coach: { hid: c0.hid, hidIn: c0.hidIn } }, lv: 5 });
       const raised = L.heldCard(ctxOf(loud));
       if (!raised || raised.id === card.id || c0.quiet !== raised.id) fail('TC-7 Got it kept no card quiet: ' + JSON.stringify([c0, raised && raised.id]));
       if (after) fail('TC-7 Got it raised the next tip at once: ' + JSON.stringify(after.id));
@@ -403,7 +405,7 @@ const MUTANTS = [
   ['the criers ignore Show tips', 'src/shell/town-criers.js', '|| !switchOn(account.characters(), TIPS)', '|| false'],
   ['the line loses its link', 'src/shell/town-criers.js', 'if (target) parts.push(', 'if (false) parts.push('],
   ['a hero who has hunted is told the gate', 'src/session/crier-facts.js', 'unhunted: lv.xp === 0,', 'unhunted: true,'],
-  ['Got it raises the next tip at once', 'src/shell/launcher-coach.js', '    if (!live || live.id === card.id) markCoachQuiet(cs, ctx.account);\n', ''],
+  ['Got it raises the next tip at once', 'src/shell/launcher-coach.js', '    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);\n', ''],
   ['the coach ignores its quiet card', 'src/shell/launcher-coach.js', 'if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }', ''],
   ['the coach ignores a hidden card','src/shell/launcher-coach.js', '    hid: coachHidOf(cs),\n', ''],
   ['the bag line comes at any bag (QA pass 16 B: 19 of 100)', 'src/session/crier-facts.js', '&& bag.length * 1000 >= cap * CRIER_BAG_FULL_PM,', '&& bag.length >= 0,'],

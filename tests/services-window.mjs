@@ -136,7 +136,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="stam-ask"]', 'SV-2');
         await page.waitForTimeout(150);
         if (sent(s, 'hr_time_buy').length) fails.push('SV-2 Buy sent a purchase before the confirmation');
-        if (!/1,400/.test(await txt(page, '.hw-confirm-q') || '')) fails.push('SV-2 the confirmation does not state the price');
+        if (!/1,400/.test(await txt(page, '.hw-confirm:not(.hw-bless-confirm) .hw-confirm-q') || '')) fails.push('SV-2 the confirmation does not state the price');
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="stam-yes"]', 'SV-2');
         await page.waitForTimeout(60);
         if (!(await off(page, '[data-hs-act="bless"][data-tier="2"]'))) fails.push('SV-2 a control stayed on while the purchase was in flight');

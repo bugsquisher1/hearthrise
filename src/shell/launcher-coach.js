@@ -191,7 +191,7 @@ export function markCoachHid(cs, card) {
    10 in 2 h 45 min, one visit): the quiet is this visit's at the server's Level, so a hunting day that climbs shows the card at the next Level */
 const quietKey = (cs) => { const lv = levelOf(cs); return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64); };
 /* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
-const quietOn = (cs, card) => { if ((card && card.paced) || firstHourOf(cs)) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
+const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
 /** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit at this Level. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
@@ -430,7 +430,8 @@ export function actCoach(ctx, el, action, ev) {
     const live = pointerCardOf(cs, coachFactsOf(cs, ctx.account || null));
     /* a card that teaches is read; one a server fact finishes is hidden until that fact (Tyler 2026-11-11: never mandatory) */
     if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);
-    if (!live || live.id === card.id) markCoachQuiet(cs, ctx.account);
+    /* the first hour talks (coach-rest.js firstHourOf, Tyler 2026-12-18): a Got it there quiets nothing */
+    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);
     return true;
   }
   /* DON'T SHOW TIPS: the player's switch off, into every open hero (src/data/tips.js); Settings > Interface turns it back on */

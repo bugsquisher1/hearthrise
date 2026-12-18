@@ -12,7 +12,7 @@
 // the hero's hunt open the button is off and the line says so (gear-gate.js):
 // the engine refuses every equip mid-hunt.
 // ════════════════════════════════════════════════════════════════════════
-import { bagOf, equipmentOf, skillsOf, roleOf } from '../../session/item-sections.js';
+import { bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
@@ -40,8 +40,9 @@ export function freeFor(cs) {
     (upgradeOf's own), with no free Rare (the company's Start wears the `equip` delta only). Shared with ../loot-for.js. */
 export function wearInput(cs, over) {
   const lv = levelOf(cs), t = tallyOf(cs), s = settingsOf(cs);
-  const eq = (over && over.equipment) || equipmentOf(cs) || {};
-  return { bag: (over && over.bag) || bagOf(cs) || [], equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
+  const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs);
+  /* a stack the player locked is never on the pick, as the server's own read leaves it (upgrade-pick.js wearInputOf) */
+  return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
     free: over ? [] : freeFor(cs), chosen: t ? t.weight : null, prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };
 }
 

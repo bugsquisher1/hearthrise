@@ -516,7 +516,7 @@ function startApp(win) {
     else if (what === 'play') play(slot);
     else if (what === 'show') goTo(slot, null);
     else if (what === 'open-hero') openHero(slot);
-    else if (what === 'all') { if (pane) pane.shell.toggle('characters'); }
+    else if (what === 'all') { if (pane && e.detail < 2) pane.shell.toggle('characters'); }
     /* the strip's Recruit (character-strip.js recruitsReady): All characters, opened, never closed by the press */
     else if (what === 'recruit') { if (pane) pane.shell.open('characters'); }
     else if (what === 'create') showCreate(slot);

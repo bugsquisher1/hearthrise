@@ -183,6 +183,7 @@ function pressesControl(ev) {
  * @param {(fn:Function, ms:number) => any} [o.schedule]
  * @param {(id:string) => ({w:number,h:number}|null)} [o.sizeOf]  a resizable window's saved size
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
+ * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
  */
 export function createWindowManager(o) {
@@ -206,6 +207,7 @@ export function createWindowManager(o) {
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
+  const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
   const mine = new Set();        // startsOpen rows the player opened: Esc closes them
   let starting = false;          // openAtStart is opening: no pick, no caret
@@ -369,8 +371,13 @@ export function createWindowManager(o) {
     return true;
   }
 
+  /* A window's icon and key SHOW it: shut, it opens; under another window, it comes to the front; only one in plain view closes
+     (Tyler 2026-12-18: with Hunts under Character, one press on Hunts closed the window he could not see). */
   function toggle(id) {
-    return isOpen(id) ? close(id) : openWindow(id);
+    if (!isOpen(id)) return openWindow(id);
+    const seen = !covered(hostOf(id) || id);
+    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
+    return seen ? close(id) : focus(id);
   }
 
   /** Open (or raise) `id` on `tab`: its renderer takes the wish on its next patch (takeTab). */

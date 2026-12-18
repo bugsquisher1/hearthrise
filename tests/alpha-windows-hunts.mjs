@@ -690,6 +690,7 @@ async function checks(overrides, shots, opts) {
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
           'wickstead::Levels 10–18:above:Above level::No record yet:Players: 1 to 4',
           'mosslight_glade::Levels 16–31:far:Far above level::No record yet:Players: 1 to 4',
+          'bellstone_cut::Levels 24–35:far:Far above level::No record yet:Players: 1 to 4',
           'coppercap_warrens::Levels 32–50:far:Far above level::No record yet:Players: 1 to 4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */

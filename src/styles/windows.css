@@ -393,6 +393,8 @@
 .hw-slot.is-empty { background: var(--bg-0); }
 .hw-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hw-slot.is-open { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* a gear choice waits here (inventory/doll.js): the bag's own "new" mark, in the same corner */
+.hw-slot.is-choice::after { content: ""; position: absolute; right: 1px; top: 1px; width: 6px; height: 6px; background: var(--gold-2); box-shadow: 0 0 0 1px var(--bg-0); }
 .hw-ghost { display: none; color: var(--ink-3); opacity: .45; }
 .hw-ghost .hs-glyph { width: round(down, clamp(18px, 18px + (100vw - 1024px) / 64, 22px), 2px); height: round(down, clamp(18px, 18px + (100vw - 1024px) / 64, 22px), 2px); }
 .hw-slot.is-empty .hw-ghost { display: block; }

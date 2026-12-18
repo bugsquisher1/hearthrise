@@ -302,11 +302,11 @@ async function pure(base) {
     if (yes !== 'in') fails.push('B-7 once admitted, Check again reads ' + JSON.stringify(yes));
   }
 
-  { // B-7d the beta's doors: a day before to an hour past names itself, the rest of time is the plain notice, and the front page holds the same instant
+  { // B-7d the beta's doors: a day before to a day past names itself (late doors never read "Invite only"), the rest of time is the plain notice, and the front page holds the same instant
     const { DOORS_OPEN_AT, doorsAt } = await import(pathToFileURL(join(base, 'src/data/beta-doors.js')).href);
     const at = Date.parse(DOORS_OPEN_AT), H = 3600e3;
-    const got = [at - 24 * H - 1, at - 24 * H, at - 1, at, at + H - 1, at + H].map(doorsAt).join();
-    if (got !== ',soon,soon,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
+    const got = [at - 24 * H - 1, at - 24 * H, at - 1, at, at + H, at + 24 * H - 1, at + 24 * H].map(doorsAt).join();
+    if (got !== ',soon,soon,late,late,late,') fails.push('B-7d the doors read ' + JSON.stringify(got));
     if (!(await readFile(join(ROOT, 'index.html'), 'utf8')).includes('data-until="' + DOORS_OPEN_AT + '" hidden')) fails.push('B-7d the front page\'s day is not the doors\' instant, or its line is not hidden in the markup');
   }
   return fails;
@@ -316,6 +316,7 @@ async function pure(base) {
    on the hero-slot offer left with the offer (FB-5, 2026-11-21), two on the line that replaced it took their place. */
 const MUTANTS = [
   ['the doors stay "soon" past the hour (B-7d)', 'src/data/beta-doors.js', "return now < AT ? 'soon' : 'late';", "return 'soon';"],
+  ['doors an hour late read "Invite only" again (B-7d)', 'src/data/beta-doors.js', 'now < AT + DAY_MS', 'now < AT + 3600000'],
   ['the doors open on another day than the front page says (B-7d)', 'src/data/beta-doors.js', "DOORS_OPEN_AT = '2026-12-19T18:00:00Z'", "DOORS_OPEN_AT = '2026-12-20T18:00:00Z'"],
   ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });", "  return t('slots.play_up_to', { most });"],
   ['the line counts a made hero as one to make (B-11)', 'src/app/slot-offer.js', '.filter((r) => r && !r.exists).length', '.length'],

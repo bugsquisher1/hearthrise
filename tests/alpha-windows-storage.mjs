@@ -31,6 +31,7 @@
 //         moves ONE, Shift-press the whole stack, and a right-click asks how many
 //         (Enter confirms); each is ONE hr_bank_move naming exactly that count, and
 //         store 3 of 10 reads bag 7 / storage 3 from the envelope, before and after a reload
+//   AW-113 A PRESS MOVES ONE OR ALL: the switch beside Sort, One by default, remembered (storeView `press`) over a reload
 //   AW-23 SORT AND FILTER (Tyler 10-22, "storage doesn't have a way to sort or filter"):
 //         a kind chip and the search narrow both Storage grids, Count orders by the
 //         stack, Newest puts the stack just stored first, and the chip and sort are
@@ -244,7 +245,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-18', 'AW-19', 'AW-18b', 'AW-23', 'AW-20')) { // AW-18 amounts in Storage; AW-19 bury — a stateful stub: the server's answer moves its own counts
+    if (runs('AW-18', 'AW-19', 'AW-18b', 'AW-23', 'AW-113', 'AW-20')) { // AW-18 amounts in Storage; AW-19 bury — a stateful stub: the server's answer moves its own counts
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });
@@ -348,6 +349,27 @@ async function checks(overrides, shots, opts) {
             const sortNow = await page.evaluate(() => document.querySelector('[data-hs-win="storage"] [data-hs-act="sort"]').value);
             if (sortNow !== 'count' || (await grid('bank')) !== 'copper_ore,iron_bar') fails.push('AW-23 after a reload the sort is ' + sortNow + ' and storage shows ' + (await grid('bank')));
             await page.click(W + '.hw-cat[data-cat="all"]');
+            /* AW-113 PRESS MOVES ONE OR ALL (2026-12-18: a thumb had no way to move a stack): one by default; on Move all a plain press names the whole
+               stack, the note says so, and it is remembered (storeView `press`) over a reload */
+            const pressSays = () => page.evaluate((w) => [document.querySelector(w + '[data-hs-act="press-moves"]').value, document.querySelector(w + '.hw-store-note').textContent], W);
+            const first = await pressSays();
+            if (first[0] !== 'one' || !/^Press: move one/.test(first[1])) fails.push('AW-113 Storage opens on ' + JSON.stringify(first));
+            await page.selectOption(W + '[data-hs-act="press-moves"]', 'all');
+            await page.waitForTimeout(1900);
+            const now = await pressSays();
+            if (now[0] !== 'all' || !/^Press: move all/.test(now[1])) fails.push('AW-113 after Move all it reads ' + JSON.stringify(now));
+            const had = await sc('bank', 'oak_logs'), n0 = sent(s, 'hr_bank_move').length;
+            await page.click(W + '[data-side="bank"] .hw-pocket[data-item="oak_logs"]');
+            await page.waitForTimeout(700);
+            const moves = sent(s, 'hr_bank_move').slice(n0).map((c) => c.body.p_qty);
+            if (moves.join() !== had || (await sc('bank', 'oak_logs')) !== null) fails.push('AW-113 a press on Move all sent ' + JSON.stringify(moves) + ' of ' + had);
+            if (shots) await shot(page, 'storage-move-all-1440x900');
+            if (!(await reloadAndPlay(page))) fails.push('AW-113 the reload did not come back');
+            else {
+              await openWin(page, 't', 'storage');
+              await page.waitForTimeout(300);
+              if ((await pressSays())[0] !== 'all') fails.push('AW-113 Move all is not remembered over a reload: ' + JSON.stringify(await pressSays()));
+            }
           }
           if (shots) await shot(page, 'alpha-1440x900-storage');
         }
@@ -480,7 +502,8 @@ const MUTANTS = [
   ['AW-65 a press mid-hunt says nothing', 'src/shell/windows/storage.js', 'if (off || !row) { sayAway(cs, sc, repaint); return true; }', 'if (off || !row) return true;'],
   ['AW-65 a right-click mid-hunt says nothing', 'src/shell/windows/storage.js', '    else sayAway(cs, sc, repaint);\n', ''],
   ['AW-65 the why stays up in town', 'src/shell/windows/storage.js', "  if (!away && (sc.msg === STORE_AWAY || sc.msg === STORE_TRAINING)) sc.msg = '';   // back in town, it no longer holds\n", ''],
-  ['a press in Storage moves the whole stack', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey ? 'all' : 1 }", "{ id, dir: action, qty: 'all' }"],
+  ['AW-113 Move all moves one', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", "{ id, dir: action, qty: ev.shiftKey ? 'all' : 1 }"],
+  ['a press in Storage moves the whole stack', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", "{ id, dir: action, qty: 'all' }"],
   ['AW-18q a press while another is out is dropped again (audit A8)', 'src/shell/windows/storage.js', '  sc.queue = queuePress(sc.queue, p);\n  if (sc.pending) {', '  if (sc.pending) return;\n  sc.queue = queuePress(sc.queue, p);\n  if (sc.pending) {'],
   ['AW-18q the queued whole stacks go one ask each (audit A8)', 'src/shell/windows/storage.js', '    const r = live.length > 1 && account ?', '    const r = false ?'],
   ['AW-18m Deposit all materials sends nothing (audit A8)', 'src/shell/windows/storage.js', "ids.length && ctx.account) then(moveMany(ctx.account, cs, sc, repaint, ids, 'deposit'));", 'ids.length && ctx.account) void ids;'],

@@ -18,7 +18,7 @@
 // chests; Expand); under both, the bulk moves. A phone's sheet is too narrow for
 // two: there the bag comes first (its head, Expand and the bulk moves in view as
 // the sheet opens), the storage under it, and the sheet scrolls as one. A press on a stack moves ONE
-// across; Shift moves all of it; a right-click (or a long press) asks how many
+// across, or all of it once the switch beside the sort says "Move all"; Shift moves all of it; a right-click (or a long press) asks how many
 // (src/shell/widgets/amount.js: Store X / Take X). Tyler 10-18: "it's all or
 // nothing." Each is ONE hr_bank_move naming that exact count (the server moves
 // exactly it, under its own lock and stack fuses), every control is off
@@ -26,7 +26,7 @@
 // envelope (`bank` and `inventory`, replaced, never merged). The search, the
 // kind chips and the sort are the Inventory's own (bag-model.js `view`; Tyler
 // 10-22: "storage doesn't have a way to sort or filter"): they apply to both
-// grids, and the chip and sort are remembered in the residue `storeView`. The
+// grids, and the chip, sort and switch are remembered in the residue `storeView`. The
 // Newest sort reads `storeSeen` (storage-model.js markStored): when each
 // storage stack was last added to, kept by this character. Display only.
 // While a hunt runs the chest is at home and the hero is not: the window says
@@ -82,7 +82,10 @@ export function renderStorage(ctx) {
   const g = ctx.glyphs;
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
-    + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
+    + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label>'
+    /* what a plain press moves: one, or the stack (a thumb has no Shift). Its options say it whole: a phone's row hides the labels */
+    + '<label class="hw-sort hw-store-press"><span>' + t('bag.store_press') + '</span><select class="hh-select" data-hs-act="press-moves" aria-label="' + t('bag.store_press') + '">'
+    + '<option value="one">' + t('bag.store_press_one') + '</option><option value="all">' + t('bag.store_press_all') + '</option></select></label></div>'
     + kindRowHtml('cat')
     + '<p class="hs-note hw-store-note"></p>'
     /* the two containers: their heads on one line, their wells on the next (windows.css lays them out; a phone stacks them, the bag first).
@@ -205,7 +208,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const away = !!(h && !h.ended);
   /* a press while another is out is queued, never dropped: the stacks stay pressable then (the window is is-pending) */
   const off = away || !bank || !bag;
-  const prefs = storePrefsOf(residueOf(cs));
+  const prefs = storePrefsOf(residueOf(cs)), all = prefs.press === 'all';
   /* "Recently added": mark the stacks in storage now; one residue put only when a mark changed. */
   const marks = bank ? markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX) : null;
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
@@ -213,9 +216,10 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const input = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
+  prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
   patchKinds(root, prefs.cat);
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
-    : !bank ? t('bag.store_reading') : (keylessOn(ctx) ? t('bag.store_help_touch') : t('bag.store_help_mouse')));
+    : !bank ? t('bag.store_reading') : (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
   const depot = depotOf(cs);
   const phone = !!(ctx.isPhone && ctx.isPhone());
   patchSide(root, ctx, 'bank', bank || [], view(bank || [], Object.assign({ seen: marks || residueOf(cs).storeSeen || {} }, o)), off, depot, null,
@@ -258,7 +262,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
 
 renderStorage.events = Object.freeze(['input', 'mouseover', 'mouseout', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel']);
 
-/* The chip or the sort, remembered (residue `storeView`, display only). */
+/* The chip, the sort or what a press moves, remembered (residue `storeView`, display only). */
 function setPref(cs, key, value) {
   const p = storePrefsOf(residueOf(cs));
   p[key] = value;
@@ -339,6 +343,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   const repaint = () => renderStorage.patch(body, ctx);
   if (action === 'search' && ev.type === 'input') { sc.query = el.value.slice(0, 40); repaint(); return false; }
   if (action === 'sort' && ev.type === 'change') { setPref(cs, 'sort', el.value); repaint(); return false; }
+  if (action === 'press-moves' && ev.type === 'change') { setPref(cs, 'press', el.value); repaint(); return false; }
   if (action === 'cat-pick' && ev.type === 'change') { setPref(cs, 'cat', el.value); repaint(); return false; }
   if (action === 'cat' && ev.type === 'click') { setPref(cs, 'cat', el.getAttribute('data-cat')); repaint(); return true; }
   /* a stack pressed while one of these is out waits in the queue: sent once its answer is in */
@@ -375,6 +380,6 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   if (sc.pressed) { sc.pressed = false; return true; }
   if (off || !row) { sayAway(cs, sc, repaint); return true; }
   hideTip(ctx.doc);
-  press(ctx.account, cs, sc, repaint, { id, dir: action, qty: ev.shiftKey ? 'all' : 1 });
+  press(ctx.account, cs, sc, repaint, { id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 });
   return true;
 };

@@ -118,10 +118,11 @@ function sanitizeBagView(v) {
   return out;
 }
 
-/** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids). */
+/** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), and `press: 'all'` when a plain press moves a whole stack. */
 function sanitizeStoreView(v) {
   const out = sanitizeBagView(v);
   delete out.advanced;
+  if (isObj(v) && v.press === 'all') out.press = 'all';
   return out;
 }
 
@@ -310,7 +311,7 @@ const SANITIZERS = Object.freeze({
   combatLog: sanitizeCombatLog,     // display preference: the combat log's filters; gates and spends nothing
   bagSeen: sanitizeBagSeen,         // display state: which bag stacks carry the "new" mark; gates and spends nothing
   bagView: sanitizeBagView,         // display preference: the Inventory's category, sort and Advanced view; gates and spends nothing
-  storeView: sanitizeStoreView,     // display preference: the Storage window's category and sort; gates and spends nothing
+  storeView: sanitizeStoreView,     // display preference: the Storage window's category, sort and what a press moves; gates and spends nothing
   storeSeen: sanitizeStoreSeen,     // display state: when each storage stack was last added to, for the Newest sort; gates and spends nothing
   alerts: sanitizeAlerts,           // display state: which alert kinds show and which events were shown; gates and spends nothing
   huntSummaries: sanitizeSummaries, // display state: the last few hunts' summary cards (src/hunt-view/summary-model.js); gates and spends nothing

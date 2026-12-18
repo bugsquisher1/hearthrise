@@ -5,6 +5,26 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.20 — 2026-12-18 (Six New Hunting Grounds)
+
+There is now somewhere new to hunt all the way to Level 168.
+
+**The Tanyards, Levels 95 to 104.** Leather tanners hold the river crossing under Krell's Hold, and they skin whatever comes through. Mother Brannock carries a hornbow worth taking.
+
+**The Lime Kilns, Levels 104 to 112.** The old kilns are lit again, and the dead burners walled up inside them walk out. The Burnmaster drops his maul.
+
+**Sallow Moss, Levels 118 to 127.** Krell's soldiers dumped their dead in this swamp, and Old Sallow grew out of them. His lantern is a healer's weapon.
+
+**Cobalt Delvings, Levels 136 to 150.** Kobolds took the cobalt mines back, and blue fungus grows on the old timbers. Gaffer Nibb drops a sword made from his pick.
+
+**Charwood, Levels 136 to 150.** The colliers burn the wood to charcoal, and the soot and smoke get up and kill. Smolder's Poker and the Collier's Hood drop here.
+
+**Gallowgate, Levels 157 to 168.** Body-takers dig up the hanged outside Havora's north gate. Hangman Crale drops a crossbow.
+
+**Bring a party to the deepest three.** A lone hero can spend more on supplies than they earn in Cobalt Delvings, Charwood and Gallowgate.
+
+**The way up is smoother.** The Ash Gardens are a little easier to start in, and Krell's Hold pays a little less XP and loot for each kill than before.
+
 ## v0.3.19 — 2026-12-18 (Inspect)
 
 **Inspect other players.** Press another hero in town, or a name on the Leaderboards, to see their outfit, Levels, stats, worn gear and Traits. Nobody can see your bag, your bank or your gold.

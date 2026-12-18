@@ -253,7 +253,7 @@ async function doSend(ctx, body, st) {
   st.missing = !r.ok && wh ? wh.name : null;
   if (r.ok && r.tab) st.tab = r.tab;
   if (r.ok) { social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 }; st.jump = true; }
-  else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? SLOW_MODE_WORDS.wait(r.waitS) : refusalWords(r.error);
+  else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? SLOW_MODE_WORDS.wait(r.waitS) : refusalWords(r.error, 'chat');
   renderChat.patch(body, ctx);
 }
 

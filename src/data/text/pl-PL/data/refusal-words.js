@@ -519,4 +519,5 @@ export const REFUSAL_WORDS = {
   'Too late to keep this account': 'Za późno, aby zachować to konto',
   'This account has already been deleted': 'To konto zostało już usunięte',
   'Daily limit reached, try tomorrow': 'Dzienny limit osiągnięty, spróbuj jutro',
+  'Too many messages, try again': 'Za dużo wiadomości, spróbuj ponownie',
 };

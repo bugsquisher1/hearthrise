@@ -37,8 +37,6 @@ export const HUNTING_TEXT = Object.freeze({
   remove_this_condition: 'Remove this condition',
   lower: 'Lower',
   higher: 'Higher',
-  earlier: 'Earlier',
-  later: 'Later',
   loading_action_bar: 'Loading action bar…',
   kind_of_action: 'Kind of action',
   choose_what_this_slot_does: 'Choose what this slot does',

@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { LAUNCHER_GROUPS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
+import { again, HOLD_END_MS } from './top-press.js';
 
 /* ── THE BAR'S GROUPS (Tyler 2026-11-16: "Our top menu bar is starting to get long again"; src/data/shell-windows.js LAUNCHER_GROUPS) ──
    A grouped row's icon lives in its group's menu, one press under the group's own icon. The menu is display scratch per shell (its
@@ -82,7 +83,7 @@ function watchOutside(doc) {
     const view = doc.defaultView;
     let done = false;
     const go = () => { if (done) return; done = true; doc.removeEventListener('click', go); doc.removeEventListener('pointerup', later, true); doc.removeEventListener('pointercancel', go, true); shut(false); };
-    const later = () => view.setTimeout(go, 0);
+    const later = () => view.setTimeout(go, HOLD_END_MS);   // a press with no click; a touch's click comes after its pointerup
     doc.addEventListener('click', go);
     doc.addEventListener('pointerup', later, true);
     doc.addEventListener('pointercancel', go, true);
@@ -103,6 +104,7 @@ function watchOutside(doc) {
 export function actMenu(ctx, el, action, ev, hit, draw) {
   if (action === 'launch-group') {
     const id = hit.getAttribute('data-hs-group');
+    if (ev.type === 'click' && again(ev)) return true;   // a double-click opens the menu, never opens and shuts it
     if (ev.type === 'click') { setMenu(ctx, el, menuOpenOf(ctx) === id ? null : id, draw); focusIn(el, '[data-hs-group="' + id + '"]'); return true; }
     if (ev.type === 'keydown' && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
       if (menuOpenOf(ctx) !== id) setMenu(ctx, el, id, draw);

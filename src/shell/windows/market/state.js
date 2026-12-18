@@ -16,6 +16,7 @@ import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
 import { refusalText } from '../../intent-words.js';
+import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks } from '../../armed-ask.js';
 
 const SCRATCH = new WeakMap();
@@ -43,16 +44,14 @@ export function marketScratch(cs) {
   return s;
 }
 
-const residueOf = (cs) => (cs && cs.record && cs.record.residue) || {};
-
-/** The remembered view (residue `marketView`): the category, the sort, where a purchase goes, which stack it sells from. */
-export function viewOf(cs) { return Object.assign({ cat: 'all', sort: 'price', deliver: 'storage', source: 'bag' }, residueOf(cs).marketView || {}); }
+/** The remembered view (residue `marketView`, one for every hero): the category, the sort, where a purchase goes, which stack it sells from. */
+export function viewOf(cs) { return Object.assign({ cat: 'all', sort: 'price', deliver: 'storage', source: 'bag' }, sharedView(cs, 'marketView') || {}); }
 
 /** One remembered choice. Display only: the server decides each press. */
 export function setView(cs, key, value) {
   const v = viewOf(cs);
   v[key] = value;
-  cs.setResidue('marketView', v);
+  setSharedView(cs, 'marketView', v);
 }
 
 /* ...and the bag's List on market reads the same answer (../market-door.js tradingShut) */

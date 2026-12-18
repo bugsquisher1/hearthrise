@@ -43,8 +43,6 @@ export const HUNTING = {
   remove_this_condition: 'Usuń ten warunek',
   lower: 'Niżej',
   higher: 'Wyżej',
-  earlier: 'Wcześniej',
-  later: 'Później',
   loading_action_bar: 'Wczytywanie paska akcji…',
   kind_of_action: 'Rodzaj akcji',
   choose_what_this_slot_does: 'Wybierz, co robi to miejsce',

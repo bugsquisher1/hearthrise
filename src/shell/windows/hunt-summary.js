@@ -178,13 +178,13 @@ export function renderHuntSummary() {
        figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
+    /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
+       the first open one is the card's one gold press, and a done one stays, ticked. Right after the result, over Top loot
+       (2026-12-18: it is the first time the game says what to do next, and it opened under the fold at 1366x657). */
+    + '<section class="hsum-town"><h4 class="hw-ledger-head hsum-h-town is-on">' + esc(t('summary.town_head')) + '</h4><ul class="hsum-steps"></ul></section>'
     /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight). Each list's first class is its
        own: window-fit.js reads boxes of one tag and first class side by side as rows, so it dropped the whole loot list as one cut row */
     + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-loot hsum-list"></ul><ul class="hsum-mates hsum-falls"></ul>'
-    /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
-       the first open one is the card's one gold press, and a done one stays, ticked. After the result and the loot (UI audit 2026-11-18 #1);
-       the window grows to its content, so they are in view as it opens. */
-    + '<section class="hsum-town"><h4 class="hw-ledger-head hsum-h-town is-on">' + esc(t('summary.town_head')) + '</h4><ul class="hsum-steps"></ul></section>'
     /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24,
        2026-12-13: on a 900 px screen it pushed Back in town out of the first view), with the details */
     + riskHtml()

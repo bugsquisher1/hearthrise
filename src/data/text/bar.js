@@ -234,6 +234,11 @@ export const BAR_TEXT = Object.freeze({
   /* a locked row's skill wait, after its lock (action-facts.js rowNeed): "Melee 10" */
   row_need_level: '{skill} {level}',
   /* the same wait on a bar slot too small for the skill's name (action-bar.js .hb-cap-short) */
+  /* Configure action: the two presses that swap this slot with the one before or after it, and the press under a list that shows only
+     what this hero can use now ({n}: every row of the list) */
+  move_up: 'Move up',
+  move_down: 'Move down',
+  show_all: 'Show all {n}',
   slot_need_level: 'Lv {level}',
   /* the details pane of an empty slot, by tab, until a row is pointed at or picked (action-table.js pickHint) */
   pick_spells: 'Select a spell for details',

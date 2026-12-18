@@ -83,7 +83,7 @@ export const HUD = {
   online_town: 'W mieście: {n}',
   tally_aria: 'Zlecenia',
   tally_open: 'Otwórz Zlecenia (przeciągnij, aby przesunąć)',
-  tally_none: 'Zlecenia na potwory: tablica Tamsin, {board}',
+  tally_none: 'Za zlecenia na potwory dostaniesz złoto i pancerz',
   tally_done_row: 'gotowe',
   tally_not_here_row: 'nie tutaj',
   tally_counts_in: 'Liczy się tylko {ground:w}',
@@ -109,7 +109,7 @@ export const HUD = {
   leave_failed: 'Polowanie trwa dalej · {why}',
   task_line: '{label}: {n} z {of}',
   task_done: '{label}: gotowe',
-  steps_level: 'Poz. {n}',
+  steps_level: 'Koniec: Poziom {n}',
   steps_level_aria: 'Poziom {at} z {n}. Poziom {n} kończy to polowanie',
   leave_twice: 'Opuścić polowanie? Backspace jeszcze raz · Esc, aby zostać',
   an_skill: 'Umiejętność',
@@ -162,4 +162,5 @@ export const HUD = {
   an_own: '(własne)',
   an_store: '(sklep)',
   leave_again: 'Kliknij znowu, aby wyjść',
+  tally_none_open: 'Otwórz tablicę Tamsin',
 };

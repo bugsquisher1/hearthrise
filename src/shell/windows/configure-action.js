@@ -45,8 +45,8 @@ import { t } from '../../render/player-text.js';
 
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 const options = (pairs) => pairs.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
-const VIEW = new WeakMap();   // CharacterSession -> { tab, hover } (display scratch)
-const viewOf = (cs) => { let v = VIEW.get(cs); if (!v) { v = { tab: null, hover: null }; VIEW.set(cs, v); } return v; };
+const VIEW = new WeakMap();   // CharacterSession -> { tab, hover, all: every row shown } (display scratch)
+const viewOf = (cs) => { let v = VIEW.get(cs); if (!v) { v = { tab: null, hover: null, all: false }; VIEW.set(cs, v); } return v; };
 const keyOf = (a) => (a && a.id ? a.type + ':' + a.id : '');
 /* Markup written only when it changed (paint.js's rule for text): the warning's lines carry the dot's spans. */
 const SAID = new WeakMap();
@@ -80,7 +80,7 @@ function condHtml(i) {
 export function renderConfigureAction(ctx) {
   let conds = '';
   for (let i = 0; i < MAX_CONDITIONS; i++) conds += condHtml(i);
-  const move = '<span class="ca-move">' + tool('up', t('hunting.earlier')) + tool('down', t('hunting.later')) + '</span>';
+  const move = '<span class="ca-move">' + tool('up', t('bar.move_up')) + tool('down', t('bar.move_down')) + '</span>';
   /* The phone sheet has no title band: its close is the window's own square steel close. */
   const close = glyphSvg(ctx && ctx.glyphs, 'uiClose') || '×';
   return '<div class="ca">'
@@ -102,13 +102,13 @@ export function renderConfigureAction(ctx) {
     + tool('add', t('hunting.add_a_condition'), ' ca-add')
     + '<p class="ca-warn" role="note"></p></div>'
     + '<div class="ca-pick">'
-    + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="' + t('hunting.choose_what_this_slot_does') + '"></div><p class="ca-empty"></p></div>'
+    + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="' + t('hunting.choose_what_this_slot_does') + '"></div>' + tool('all', '', ' ca-all') + '<p class="ca-empty"></p></div>'
     + '<div class="ca-detail" aria-live="polite">'
     + '<p class="ca-d-none"></p><div class="ca-d-head"><span class="ca-d-icon"></span><b class="ca-d-name"></b></div>'
     + '<p class="ca-vs"></p><ul class="ca-cmp"></ul><p class="ca-waste"></p>'
     + '<p class="ca-src"></p><p class="ca-eff"></p><p class="ca-req"></p><p class="ca-d-warn"></p>'
     + runesHtml()
-    + '<div class="ca-move-phone">' + tool('up', t('hunting.earlier')) + tool('down', t('hunting.later')) + '</div>'
+    + '<div class="ca-move-phone">' + tool('up', t('bar.move_up')) + tool('down', t('bar.move_down')) + '</div>'
     + '</div></div></div>'
     /* the answer stands in the foot, beside the presses: this window is centered, and a row that came with the answer moved every line of the list */
     + '<div class="hc-foot ca-foot"><p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p><p class="ca-self hw-phone-only">' + t('hunting.fires_automatically_set_when_below') + '</p>' + tool('clear', t('hunting.empty_slot')) + tool('cancel', t('controls.cancel')) + tool('save', t('hunting.save'), ' is-primary') + '</div>'
@@ -268,7 +268,14 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* On a phone the sentence's warning is one line with an ellipsis; the detail pane says it whole. */
   markup(root.querySelector('.ca-d-warn'), warn);
   /* THE TABLE: runs of rows, the pick pinned at the top of the well */
-  rows(root.querySelector('.ca-runs'), table.runs, {
+  /* ...what this hero can use now (and the slot's own pick), the rest behind "Show all 26" (2026-12-18: a Level 1 hero read 23 locked moves) */
+  const all = table.runs.reduce((n, run) => n + run.rows.length, 0);
+  const now = table.runs.map((run) => Object.assign({}, run, { rows: run.rows.filter((r) => !r.locked || r === picked) }));
+  const more = !v.all && now.some((run) => run.rows.length) && now.reduce((n, run) => n + run.rows.length, 0) < all;
+  const every = root.querySelector('.ca-all');
+  prop(every, 'hidden', !more);
+  text(every, more ? t('bar.show_all', { n: all }) : '');
+  rows(root.querySelector('.ca-runs'), more ? now : table.runs, {
     key: (run) => tab + ':' + run.kind,
     /* The run's name heads its name column (Food, Drink), one line over the list instead of two (UI audit 2026-11-18: a phone
        sheet's list showed its heads and no row); the section keeps it for a reader (aria-label). */
@@ -372,6 +379,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, t
          (nothing hidden behind it). Conditions the player changed are theirs and stay (bar-draft.js conditionsAfterPick). */
       d.conditions = conditionsAfterPick(d.conditions, was, d.action);
     }
+    else if (x === 'all') v.all = true;
     else if (x === 'find') {
       /* The item token names the pick: bring its row into view. */
       const row = body.querySelector('.ca-runs .ca-row[aria-selected="true"]');

@@ -73,6 +73,8 @@
 //   HR-20 A PHONE'S SHEET NEVER HIDES THE HERO (QA pass 14, 844x390: in a hunt the camera framed it 196 px right, behind the sheet): at 844x390
 //        and 667x375, in a hunt and in town, with Inventory open the hero's tile as the World draws it ends left of the sheet, and the hero moved no
 //        nearer it (camera.js keep-only cover, hud-room.js sheetKeep)
+//   HR-21 CHAT ALWAYS SHOWS LINES (new-player playthrough 2026-12-18: in a hunt at 1280x720 the messages had 0 px and Send was cut): 72 px of messages and the
+//        whole of Send in a hunt, in a hunt of 4 and in town, at 1280x720, 1366x657, 1536x730, 1920x1080 and 844x390, never over the bar
 //   HR-13 THE CARD'S ONE PRESS IN VIEW ON A PHONE (v0.2.141 visual gate: Open Training lay under the sticky OK; Tyler 2026-12-07: one press): at
 //        922x423 on a hunt's screen, the card's one gold press is the hero's, and every press it shows is whole in view as it opens
 // ════════════════════════════════════════════════════════════════════════
@@ -329,8 +331,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       /* the hero as the World draws it, Chat's right edge at its home (null: not at its home), past the camera's ease (camera.js INSET_EASE_MS) */
       const drawn = async (page) => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const h = window.__world.heroAt(), c = document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)');
         const q = c && c.getBoundingClientRect();
-        return { x: Math.round(h.x), right: q ? Math.round(q.right) : null, wide: q ? Math.round(q.width) : 0, world: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().width) }; }); };
-      const under = (at, r) => { if (r.right === null) fails.push('HR-19 CONTROL ' + at + ': Chat is not at its home'); else if (r.right > r.x - 24) fails.push('HR-19 ' + at + ': Chat ends at ' + r.right + ', on the hero drawn at ' + r.x); };
+        return { x: Math.round(h.x), left: q ? Math.round(q.left) : 0, right: q ? Math.round(q.right) : null, wide: q ? Math.round(q.width) : 0, world: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().width) }; }); };
+      const under = (at, r) => { if (r.right === null) fails.push('HR-19 CONTROL ' + at + ': Chat is not at its home'); else if (r.right > r.x - 24 && r.left < r.x + 24) fails.push('HR-19 ' + at + ': Chat stands at ' + r.left + '..' + r.right + ', on the hero drawn at ' + r.x); };
       const blur = (page) => page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
       for (const [w, h] of [[1024, 768], [1280, 720], [1366, 768]]) {
         const at = w + 'x' + h;
@@ -351,7 +353,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         }
         await ctx.close();
       }
-      /* A hunt at 1024x768 with Chat the player opened: the hunt view keeps the hero in the middle of the World, clear of it */
+      /* A hunt at 1024x768 with Chat the player opened: the hero stands clear of it, at its home or (no room for its lines there, HR-21) at the far end */
       const { ctx, page, up } = await open(null, { width: 1024, height: 768 });
       if (!up) fails.push('HR-19 CONTROL in a hunt: the screen did not mount');
       else {
@@ -380,6 +382,34 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (four.errors.length) fails.push('HR-19 1366x768 four seats: page errors: ' + four.errors.slice(0, 2).join(' | '));
       }
       await four.ctx.close();
+    }
+
+    if (run('HR-21')) { // HR-21 Chat always shows lines: at least 72 px of them and the whole of Send, in a hunt and in town; a phone's sheet the same
+      for (const [w, h] of [[1280, 720], [1366, 657], [1536, 730], [1920, 1080], [844, 390]]) for (const where of ['a hunt', 'a hunt of 4', 'town']) {
+        const at = w + 'x' + h + ' ' + where;
+        const { ctx, page } = await open((env) => {
+          if (where === 'a hunt of 4') partyOf4(env);
+          if (where === 'town') { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.atHearth = true; }
+        }, { width: w, height: h });
+        await page.waitForTimeout(800);   // a Chat left open in town slides out of a hunt first
+        await settle(page);
+        if (!(await page.$('[data-hs-win="chat"]:not(.is-leaving)'))) {
+          await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+          await pressBar(page, 'chat').catch(() => null);
+        }
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-pane.is-talk.is-on'), null, 5000))) { fails.push('HR-21 CONTROL ' + at + ': no Chat'); await ctx.close(); continue; }
+        await settle(page);
+        const r = await page.evaluate(() => {
+          const win = document.querySelector('[data-hs-win="chat"]'), q = win.getBoundingClientRect(), send = win.querySelector('.hc-send').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
+          const list = win.querySelector('.hc-pane.is-talk.is-on').getBoundingClientRect(), body = win.querySelector('.hs-win-body').getBoundingClientRect();
+          return { list: Math.round(Math.min(list.bottom, body.bottom) - list.top), send: Math.round(body.bottom - send.bottom), win: [q.left, q.top, q.right, q.bottom].map(Math.round), over: q.left < bar.right && q.right > bar.left && q.bottom > bar.top + 1, barTop: Math.round(bar.top) };
+        });
+        if (shots) await page.screenshot({ path: join(shots, 'chat-' + at.replace(/ /g, '-') + '.png') });
+        if (r.list < 72) fails.push('HR-21 ' + at + ': the messages have ' + r.list + ' px');
+        if (r.send < 0) fails.push('HR-21 ' + at + ': Send is cut ' + -r.send + ' px at the window\'s foot');
+        if (w > 1024 && (r.over || r.win[0] < 0 || r.win[1] < 0)) fails.push('HR-21 ' + at + ': Chat ' + r.win + ' leaves the World or lies over the bar at ' + r.barTop);
+        await ctx.close();
+      }
     }
 
     if (run('HR-20')) { // HR-20 a phone's sheet never hides the hero
@@ -1019,6 +1049,7 @@ const MUTANTS = [
   ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
   ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-site-notice .app { position: relative; flex: 1;', '.client-page.has-site-notice .app { flex: 1;'],
+  ['Chat in a hunt has no line of messages (HR-21)', 'src/shell/window-manager.js', 'RESIZE_MIN = Object.freeze({ w: 280, h: 240 })', 'RESIZE_MIN = Object.freeze({ w: 280, h: 160 })'],
   ['Chat opened in a hunt slides out over the fight (HR-19, QA pass 16)', 'src/shell/shell.js', 'RESIZE_MIN.h, !hunting);', 'RESIZE_MIN.h, true);'],
 ];
 
@@ -1027,7 +1058,8 @@ async function main() {
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'hud-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
   if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null, shots);
+    const rule = (process.argv.find((a) => a.startsWith('--rule=')) || '').slice(7);   // one rule's blocks, while working on it
+    const fails = await checks(null, shots, rule ? { rules: [rule] } : {});
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'hud-reachable: ' + fails.length + ' rule(s) RED' : 'hud-reachable: every panel and window in reach at ' + SIZES.length + ' desktop sizes, solo and in a party of 4; the away card follows the server and blocks nothing');
     process.exit(fails.length ? 1 : 0);

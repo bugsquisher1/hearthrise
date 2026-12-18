@@ -12,7 +12,7 @@
 //
 //   node tests/first-screen.mjs
 // mutant-anchors: none — plain test, no --mutate
-// ci-step: client-guards | First screen - Chat small, Hero list and Sign out in the Menu
+// ci-step: client-guards | First screen - Chat small, Character list and Sign out in the Menu
 // ci-run: node tests/first-screen.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { LAUNCHER_GROUPS, MENU_ACCOUNT, SHELL_WINDOWS } from '../src/data/shell-windows.js';

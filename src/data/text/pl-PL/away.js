@@ -196,4 +196,5 @@ export const AWAY = {
   needs_empty_bag: 'Opróżnij torbę',
   needs_storage_full: '{name}: Magazyn pełny',
   needs_open_storage: 'Otwórz Magazyn',
+  went_job: 'Znów przy pracy ({doing})',
 };

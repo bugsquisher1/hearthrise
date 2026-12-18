@@ -39,6 +39,16 @@
 //         desktop card's places: docked in the World's right column (1440x900, hud-room.js dockTownCoach), and hung under the row when
 //         the column has no room for it (1440x420 under a full Tally): each steps left of the open menu by its own rule (shell.css)
 //
+//   TB-10 ONE PRESS SHOWS THE WINDOW (Tyler 2026-12-18: "when i'm in the Character screen, i can't click into the hunt tab"; 1366x657 in a hunt, a
+//         real pointer, as TB-11 to TB-14): Hunts, then Character over it, then one press on Hunts (and on H) brings Hunts to the front, both
+//         ways round and for All characters; a window showing a page of its own goes back to itself; one in plain view still closes
+//   TB-11 A DOUBLE-CLICK IS ONE PRESS: on Hunts, on Town and on All characters it leaves the thing open
+//   TB-12 HUNT DETAILS SHOWS ITS PANEL: pressed with Character docked over the panel's place, the analyzer is on screen; so is one the
+//         window hid after it was switched on
+//   TB-13 A ROW REDRAWN UNDER A HELD PRESS KEEPS THE CLICK: the button goes down on Hunts, a window opens, the button comes up, Hunts opens
+//   TB-14 EVERY ICON SAYS ITS NAME (1280x720): the word is its window's own label, whole inside its press, 12 px or more, no two touch; the tip is the
+//         key alone and stays inside the row, off the hunt bar
+//
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-19, step "Top bar (play.html)"):
 //  THE TOP BAR STAYS SHORT (Tyler 2026-11-16: "our top menu bar is starting to get long again"): at most 8 buttons;
 //  every window two presses from the row and one by its key at 1440x900, 922x423 and 667x375; the group menus shut
@@ -175,6 +185,53 @@ async function checks(overrides, shots, firstRed = false) {
   const sayAgain = (page, s) => { const env = Object.assign(withServerLevel(clone(s.env)), { version: ++s.version, ok: true, client_state: clone(s.residue) });
     return page.evaluate(([uid, e]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: e.version, env: e }), [UID, env]); };
   try {
+    { // TB-10 to TB-14
+      const { ctx, page, up } = await open({ width: 1366, height: 657 }, () => {}, { chatOpen: { on: false, at: 1 } });
+      if (!up || !(await wait(page, () => document.querySelector('.ht-bar [data-hs-act="details"]')))) fails.push('TB-10 the hunt never came up');
+      else {
+        const icon = (id) => '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]', ALL = '.char-tool.is-all';
+        const mouse = async (q, how = 'click') => { const b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse[how](b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
+        /* the window on top at its own head and middle: 'front', 'behind' or 'shut' */
+        const at = (id) => page.evaluate((w) => { const e = document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving)'); if (!e) return 'shut'; const r = e.getBoundingClientRect();
+          return [[.5, .04], [.95, .5], [.5, .5]].every(([x, y]) => { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return h && e.contains(h); }) ? 'front' : 'behind'; }, id);
+        const want = async (rule, what, id, is) => { const got = await at(id); if (got !== is) fails.push(rule + ' ' + what + ': ' + id + ' is ' + got + ', want ' + is); };
+        for (const [a, qa, b, qb] of [['hunts', icon('hunts'), 'character', icon('character')], ['character', icon('character'), 'hunts', icon('hunts')], ['characters', ALL, 'hunts', icon('hunts')]]) {
+          await closeAll(page); await mouse(qa); await mouse(qb); await want('TB-10', a + ' then ' + b, b, 'front');
+          await mouse(qa); await want('TB-10', a + ', ' + b + ', then ' + a + ' again', a, 'front');
+          await mouse(qa); await want('TB-10', a + ' pressed in plain view', a, 'shut');
+        }
+        await closeAll(page); await mouse(icon('hunts')); await mouse(icon('character')); await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('h'); await page.waitForTimeout(220); await want('TB-10', 'H with Hunts under Character', 'hunts', 'front');
+        await closeAll(page); await mouse(icon('hunts')); await wait(page, () => document.querySelector('[data-hs-win="hunts"] [data-hs-built]'));
+        const paged = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"] [data-hs-body]'), b = document.createElement('button'); b.setAttribute('data-hs-open', 'monster'); b.className = 'tb-page'; w.appendChild(b); b.click(); return !!document.querySelector('[data-hs-win="hunts"] .hs-win-crumb:not([hidden])'); });
+        if (!paged) fails.push('TB-10 CONTROL: Hunts never showed its own page'); else { await mouse(icon('hunts')); await want('TB-10', 'Hunts on a page of its own', 'hunts', 'front'); }
+        for (const [what, q, id] of [['Hunts', icon('hunts'), 'hunts'], ['All characters', ALL, 'characters']]) { await closeAll(page); await mouse(q, 'dblclick'); await want('TB-11', 'a double-click on ' + what, id, 'front'); }
+        await closeAll(page); await mouse('[data-hs-group="town"]', 'dblclick');
+        if (!(await page.$('.hs-launch-menu'))) fails.push('TB-11 a double-click on Town left no menu');
+        const DETAILS = '.ht-bar [data-hs-act="details"]';
+        const panel = () => page.evaluate(() => { const e = document.querySelector('[data-hs-widget="analyzer"]'); return e ? getComputedStyle(e).visibility : 'off'; });
+        const pressed = () => page.getAttribute(DETAILS, 'aria-pressed');
+        await page.keyboard.press('Escape'); await closeAll(page); if ((await pressed()) === 'true') await mouse(DETAILS);
+        for (const first of ['off', 'on']) {
+          await closeAll(page); if ((await pressed()) === (first === 'on' ? 'false' : 'true')) await mouse(DETAILS);
+          await mouse(icon('character')); await mouse(DETAILS);
+          if ((await panel()) !== 'visible') fails.push('TB-12 Hunt details from Character (the panel ' + first + ' before) left the panel ' + (await panel()));
+        }
+        await closeAll(page);
+        { const b = await page.locator(icon('hunts')).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.keyboard.press('c'); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(250); await want('TB-13', 'a window opened while Hunts was held down', 'hunts', 'front');
+          if (!(await page.evaluate((q) => document.querySelector(q).classList.contains('is-open'), icon('hunts')))) fails.push('TB-13 the row never caught up after the press'); }
+        await closeAll(page); await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(300);
+        const names = Object.fromEntries(SHELL_WINDOWS.map((r) => [r.id, r.label]).concat(LAUNCHER_GROUPS.map((g) => [g.id, g.label])));
+        const words = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-launchers .hs-launch')).map((b) => { const w = b.querySelector('.hs-launch-word'), r = b.getBoundingClientRect(), q = w && w.getBoundingClientRect();
+          const c = getComputedStyle(b, '::before'), row = b.closest('.hs-launchers').getBoundingClientRect();
+          return { id: b.getAttribute('data-hs-open') || b.getAttribute('data-hs-group'), word: w ? w.textContent : '', px: w ? parseFloat(getComputedStyle(w).fontSize) : 0, whole: !!q && q.width > 0 && q.left >= r.left && q.right <= r.right && q.bottom <= r.bottom,
+            tip: c.display === 'none' ? '' : c.content, key: b.getAttribute('data-key'), under: c.display !== 'none' && r.top + parseFloat(c.top) + parseFloat(c.height) > row.bottom }; }));
+        for (const w of words) {
+          if (w.word !== names[w.id] || !w.whole || w.px < 12) fails.push('TB-14 ' + w.id + ' does not read its name whole: ' + JSON.stringify(w));
+          if (w.under) fails.push('TB-14 ' + w.id + ': its tip hangs under the row, over the hunt bar');
+        }
+      }
+      await ctx.close();
+    }
     { // TB-4
       const { ctx, page, up, s } = await open(SIZES[0], town);
       if (!up) fails.push('TB-4 the World never came up');
@@ -487,6 +544,16 @@ const MUTANTS = [
   ['Esc over the menu opens Settings too', 'src/shell/launcher-menu.js', '    e.preventDefault(); e.stopPropagation();\n    shut(true);', '    shut(true);'],
   ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
   ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
+  ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? close(id) : focus(id);', '    return close(id);'],
+  ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
+  ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],
+  ['a double-click opens a group\'s menu and shuts it (TB-11)', 'src/shell/launcher-menu.js', "    if (ev.type === 'click' && again(ev)) return true;", ''],
+  ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
+  ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],
+  ['the row redrawn under a held press loses the click (TB-13)', 'src/shell/shell.js', 'else if (!pressHold.holds(el)) markup(', 'else markup('],
+  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', label: 'Hunts', named: true,", "id: 'hunts', label: 'Hunts',"],
+  ['a group\'s icon has no word (TB-14)', 'src/shell/launcher.js', "glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label)", 'glyphSvg(ctx.glyphs, g.glyph)'],
+  ['a named icon\'s tip hangs over the hunt bar again (TB-14)', 'src/styles/shell.css', "content: attr(data-key); top: 2px;", 'content: attr(data-key);'],
   ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],
   ['the ticks are the browser\'s blue again (TB-9, UI audit 2026-11-18)', 'src/styles/app.css', ':where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); color-scheme: dark; }\n', ''],
   ['the arrows do not walk the menu', 'src/shell/launcher-menu.js', '      items[to].focus();', '      void to;'],
@@ -495,7 +562,7 @@ const MUTANTS = [
   ['the ring\'s way never reaches the group', 'src/shell/launcher-coach.js', "group ? ['.hs-launchers [data-hs-group=\"' + group + '\"]'] : []", '[]'],
   ['the phone\'s menu is a dropdown, not a sheet', 'src/styles/shell.css', '    position: fixed; top: 40px; right: 0; bottom: 0; width: min(400px, 48vw);', '    width: min(400px, 48vw);'],
   ['the phone\'s menu lines lose a thumb\'s height', 'src/styles/shell.css', '  .hs-launch-item { grid-template-columns: 20px 1fr; gap: 8px; min-height: var(--tap); padding: 0 6px; }', '  .hs-launch-item { grid-template-columns: 20px 1fr; gap: 8px; min-height: 30px; padding: 0 6px; }'],
-  ['every paint rebuilds the row, so an envelope takes the keyboard off the open menu', 'src/shell/shell.js', '      else markup(el, render(ctx));', "      else { const html = render(ctx); if (el.innerHTML !== html) el.innerHTML = html; }"],
+  ['every paint rebuilds the row, so an envelope takes the keyboard off the open menu', 'src/shell/shell.js', '      else if (!pressHold.holds(el)) markup(el, render(ctx));', "      else { const html = render(ctx); if (el.innerHTML !== html) el.innerHTML = html; }"],
   ['the menu opens past the row\'s record, so the next paint rebuilds it', 'src/shell/launcher-menu.js', '  if (el.isConnected) markup(el, draw(ctx));', '  if (el.isConnected) el.innerHTML = draw(ctx);'],
   /* the card hung under the row (1440x420, the column full under the Tally) */
   ['the coach card stays under the open menu', 'src/styles/shell.css', '.hs-launchers:where(:has(> .hs-launch-group.is-menu)) > .hs-pointer { right: max(calc(100% - 46px), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],

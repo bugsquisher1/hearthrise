@@ -620,4 +620,5 @@ export const MORE_WORDS = {
   'Your Farmstead': 'Twoje Gospodarstwo',
   'Your Keep': 'Twoja Twierdza',
   'Your Manor': 'Twój Dwór',
+  'slot order': 'kolejność miejsc',
 };

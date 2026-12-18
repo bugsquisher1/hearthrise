@@ -104,11 +104,13 @@ export const HUD_TEXT = Object.freeze({
   online_hearth: 'Feeding the Hearth {n}',
   online_town: 'In town {n}',
 
-  /* THE TALLY WIDGET. {board} where her board stands; {ground} a hunt's name. */
+  /* THE TALLY WIDGET. {ground} a hunt's name. tally_none is the press on an empty tally in town: what a task pays (gold, and a piece of armor
+     while one is owed), and the board it opens. */
   tally_aria: 'Tallies',
   tally_open: 'Open the Tally (drag to move)',
   tally: 'Tally',
-  tally_none: 'Kill tasks: Tamsin\'s board, {board}',
+  tally_none: 'Kill tasks pay gold and armor',
+  tally_none_open: 'Open Tamsin\'s board',
   tally_done_row: 'done',
   tally_not_here_row: 'not here',
   tally_counts_in: 'Counts only in {ground}',
@@ -140,7 +142,7 @@ export const HUD_TEXT = Object.freeze({
   /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
   task_line: '{label} {n} of {of}',
   task_done: '{label} done',
-  steps_level: 'Lv {n}',
+  steps_level: 'Ends at Level {n}',
   steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
   steps_depth_aria: 'Depth {depth} of {of}',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */

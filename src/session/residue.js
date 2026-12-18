@@ -109,6 +109,9 @@ function sanitizeSeen(v, max) {
 const sanitizeBagSeen = (v) => sanitizeSeen(v, BAG_SEEN_MAX);
 const sanitizeStoreSeen = (v) => sanitizeSeen(v, STORE_SEEN_MAX);
 
+/* When a view was picked (shared-view.js: the newest of the account's heroes shows). */
+const stampView = (v, out) => { if (Number.isSafeInteger(v.at) && v.at >= 0) out.at = v.at; return out; };
+
 /** The bag's remembered view: the category row and the sort (src/shell/bag-model.js ids). */
 function sanitizeBagView(v) {
   const out = {};
@@ -116,7 +119,7 @@ function sanitizeBagView(v) {
   if (typeof v.cat === 'string' && ID.test(v.cat)) out.cat = v.cat;
   if (typeof v.sort === 'string' && ID.test(v.sort)) out.sort = v.sort;
   if (v.advanced === true) out.advanced = true;
-  return out;
+  return stampView(v, out);
 }
 
 /** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), and `press: 'all'` when a plain press moves a whole stack. */
@@ -135,7 +138,7 @@ function sanitizeMarketView(v) {
   if (typeof v.sort === 'string' && ID.test(v.sort)) out.sort = v.sort;
   if (v.deliver === 'storage' || v.deliver === 'bag') out.deliver = v.deliver;
   if (v.source === 'storage' || v.source === 'bag') out.source = v.source;
-  return out;
+  return stampView(v, out);
 }
 
 /** How many of each job kind this player has seen finish, up to JOBS_DONE_CAP (the Work window's "Why do this?" folds at the cap,

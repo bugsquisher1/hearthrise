@@ -46,4 +46,10 @@ export const GLOSSARY = {
   tip_tally: 'Tablica Tamsin ze zleceniami na potwory. Zabij, ile trzeba, i odbierz złoto.',
   word_trait: 'Cecha',
   tip_trait: 'Premia na Rzadkim sprzęcie. Każde łowisko daje własne Cechy, a karta przedmiotu mówi, co robią.',
+  word_slot_order: 'Kolejność miejsc',
+  tip_slot_order: 'Bohater najpierw sprawdza miejsce 1, potem 2, i używa pierwszego, które jest gotowe. Ataki, zaklęcia i jedzenie wybiera osobno.',
+  word_condition: 'Warunek',
+  tip_condition: 'Kiedy miejsce może zadziałać. Jeśli ma kilka warunków, wszystkie muszą być spełnione.',
+  word_runes: 'Runy',
+  tip_runes: 'Niektóre zaklęcia zużywają runy, a zaznaczone idą pierwsze. Gdy się skończą, miejsce kupuje w sklepie z runami albo bohater opuszcza polowanie.',
 };

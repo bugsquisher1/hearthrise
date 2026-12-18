@@ -43,7 +43,7 @@ import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
-import { mountClickShield } from './click-shield.js';
+import { mountClickShield } from './click-shield.js'; import { again, windowCovered, pressDetails, createPressHold } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
@@ -123,13 +123,13 @@ export function mountShell(root, o) {
     isPhone: () => phoneMq.matches,
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
-    schedule: (fn, ms) => host.setTimeout(fn, ms),
+    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     keyable: (id) => pathShows(ctx.peers())(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });
-  const insetListeners = new Set(); let passAt = null;
+  const insetListeners = new Set(), pressHold = createPressHold(doc, () => paintWidgets()); let passAt = null;
   const ctx = {
     wm, hud, refresh, doc, get glyphs() { return host.HR_GLYPHS || {}; }, character: opts.character || null,
     peers: () => (opts.peers ? opts.peers() : (opts.character ? [opts.character] : [])),
@@ -222,7 +222,7 @@ export function mountShell(root, o) {
         if (render.patch) el.innerHTML = render(ctx);
       }
       if (render.patch) render.patch(el, ctx);
-      else markup(el, render(ctx));
+      else if (!pressHold.holds(el)) markup(el, render(ctx));
       const L = hud.layoutOf(row.id);
       el.style.setProperty('--hs-op', String(L.opacity));
       /* A folded widget is its title's width, or its empty box would still take presses and the camera's room (at 1024 px a folded analyzer
@@ -358,7 +358,7 @@ export function mountShell(root, o) {
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
       const v = at.max === null ? '' : Math.max(at.max, RESIZE_MIN.h) + 'px';
-      if (w.style.maxHeight !== v) w.style.maxHeight = v;
+      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < RESIZE_MIN.h);   // it lies on a panel: no panel's words read through it (hunt.css)
     }
   }
   /* A widget the dock moved -> its home left: the camera inset reads it there (windows never move the World). */
@@ -503,10 +503,10 @@ export function mountShell(root, o) {
     /* the coach's fold and open inside a window (the window's own renderer does not know them) */
     const fold = e.target.closest('.hs-win-coach [data-hs-act]');
     if (fold) { actCoach(ctx, fold.closest('.hs-win-coach'), fold.getAttribute('data-hs-act'), e); return; }
-    if (followGoto(ctx, e.target.closest('[data-hs-goto]')) || onAct(e) || pressHead(ctx, e.target.closest('[data-hs-back],[data-hs-help],[data-gloss]'))) return;
+    if (followGoto(ctx, e.target.closest('[data-hs-goto]')) || pressDetails(e, { wm, layer, worldHud }, () => onAct(e)) || pressHead(ctx, e.target.closest('[data-hs-back],[data-hs-help],[data-gloss]'))) return;
     const t = e.target.closest('[data-hs-open],[data-hs-close],[data-hs-wreset]');
     if (!t) return;
-    if (t.hasAttribute('data-hs-open')) wm.toggle(t.getAttribute('data-hs-open'));
+    if (t.hasAttribute('data-hs-open')) { if (!again(e)) wm.toggle(t.getAttribute('data-hs-open')); }
     else if (t.hasAttribute('data-hs-close')) wm.close(t.getAttribute('data-hs-close'));
     else hud.reset();
   }
@@ -589,7 +589,7 @@ export function mountShell(root, o) {
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);
-      doc.removeEventListener('keydown', onKey); offShield();
+      doc.removeEventListener('keydown', onKey); offShield(); pressHold.destroy();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);
       clearPanelAlpha(ctx.doc);

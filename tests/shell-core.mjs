@@ -1331,10 +1331,10 @@ async function runTests(mods) {
     ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town: 5 h 56 min'), 'the wait is the record\'s now');
     /* the server put the hero back on its gathering job at the walk home's end (active_since = ended_at + travel): it says so, no wait, no advice */
     const went = AR.awayRecapOf(wrenna(NOW, mining(END)));
-    ok(went && went.text.includes('Out of stamina · Then: back to training') && !/Waited|Start mining/.test(went.text),
+    ok(went && went.text.includes('Out of stamina · Back to training') && !/Waited|Start mining/.test(went.text),
       'a resumed job: ' + JSON.stringify(went && went.text));
     const fuel = (AR.awayRecapOf(wrenna(NOW, fueling(END))) || {}).text || '';
-    ok(/Out of stamina/.test(fuel) && !/Waited in town|Then: |Great Hearth/.test(fuel), 'a retired fuel run\'s pointer is said as nothing: ' + fuel);
+    ok(/Out of stamina/.test(fuel) && !/Waited in town|Back to |Great Hearth/.test(fuel), 'a retired fuel run\'s pointer is said as nothing: ' + fuel);
     /* one next thing per end reason, by the rules (hunt-sessions.js RESUME_AFTER_END) */
     const nextOf = (reason) => (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason)) || {}).text || '';
     ok(nextOf('hours').includes('Tip: longer hunt (up to stamina left)'), 'a set limit: ' + nextOf('hours'));
@@ -1346,18 +1346,18 @@ async function runTests(mods) {
     ok(nextOf('outgrown').includes('Next: recruit your party, then take it to the Sewer') && !nextOf('outgrown').includes('Recommended'), 'an outgrown ground points at the party: ' + nextOf('outgrown'));
     ok(nextOf('died').includes(PT.t('away.next_died')) && !nextOf('died').includes(PT.t('away.next_gather')), 'a death points at a safer Risk (QA pass 6): ' + nextOf('died'));
     /* never a guess: the player's own end, a pointer moved since the end, a job started later, a state that has not said */
-    ok(!/Waited in town|Then: /.test(nextOf('left')), 'leaving is the player\'s own choice and resumes nothing: ' + nextOf('left'));
-    ok(!/Waited in town|Then: /.test((AR.awayRecapOf(wrenna(NOW, idleSince(END + 2 * H))) || {}).text || ''), 'idle since long after the end: something happened between');
-    ok(!/Waited in town|Then: /.test((AR.awayRecapOf(wrenna(NOW, mining(END + 2 * H))) || {}).text || ''), 'a job started later was not a resume');
+    ok(!/Waited in town|Back to /.test(nextOf('left')), 'leaving is the player\'s own choice and resumes nothing: ' + nextOf('left'));
+    ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, idleSince(END + 2 * H))) || {}).text || ''), 'idle since long after the end: something happened between');
+    ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, mining(END + 2 * H))) || {}).text || ''), 'a job started later was not a resume');
     const unsaid = (AR.awayRecapOf(wrenna(NOW, { gold: 5 })) || {}).text || '';
-    ok(/Hunt ended 5 h 46 min ago · /.test(unsaid) && !/Waited in town|Then: /.test(unsaid), 'no pointer from the server: the old line, nothing guessed: ' + unsaid);
+    ok(/Hunt ended 5 h 46 min ago · /.test(unsaid) && !/Waited in town|Back to /.test(unsaid), 'no pointer from the server: the old line, nothing guessed: ' + unsaid);
   });
   t('R3d the hunt viewed: the summary card says what came after, from the server\'s pointer', () => {
     const atEnd = AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1');
     eq(atEnd, STAMINA_NEXT, 'watched as it ends: the one next thing, no wait yet');
     const leftOpen = AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000)), 's-1');
     eq(leftOpen, 'Waited in town: 2 h 0 min · ' + STAMINA_NEXT, 'a page left open on the card');
-    eq(AH.endCardAfter(wrenna(END + MIN, mining(END)), 's-1'), 'Then: back to training', 'a resumed job');
+    eq(AH.endCardAfter(wrenna(END + MIN, mining(END)), 's-1'), 'Back to training', 'a resumed job');
     eq(AH.endCardAfter(wrenna(END + MIN, fueling(END)), 's-1'), '', 'a retired fuel run\'s pointer says nothing');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END), 'stamina', { session: 's-2' }), 's-1'), '', 'an older summary says nothing of today');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END), 'stamina', { open: true }), 's-1'), '', 'a hunt still open: nothing came after');
@@ -1400,7 +1400,7 @@ async function runTests(mods) {
     const yard = (reason) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason, { hunt: 'training_yard_melee' }), 's-1');
     eq(yard('hours'), 'Tip: start training again', 'the 12-hour cap');
     eq([yard('gold_out'), yard('server')], ['', ''], 'the purse or the server: the reason says it all');
-    eq(AH.endCardAfter(wrenna(END + MIN, mining(END), 'hours', { hunt: 'training_yard_melee' }), 's-1'), 'Then: back to training', 'a resumed job is still said');
+    eq(AH.endCardAfter(wrenna(END + MIN, mining(END), 'hours', { hunt: 'training_yard_melee' }), 's-1'), 'Back to training', 'a resumed job is still said');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'hours'), 's-1'), 'Tip: longer hunt (up to stamina left)', 'a hunt\'s own limit keeps its line');
   });
   /* R3e (Barrow March play-through 2026-11-14): each card's next line fits its end. A boss room is one fight: the Krell win card
@@ -1462,16 +1462,16 @@ async function runTests(mods) {
       '[{"choice":"train","skill":"melee"},{"choice":"wait","skill":null},null,null,null]', 'afterPick');
     /* the running hunt's own plan */
     const run = (choice, skill, job) => HA.thenWords(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
-    eq(run('job', null, ROCK), 'Then: wait in town', 'then: a retired fuel run is no job');
-    eq(run('job', null, null), 'Then: wait in town', 'then: no job is waiting');
-    eq(run('train', 'melee', ROCK), 'Then: train Melee at the yard', 'then: the yard');
+    eq(run('job', null, ROCK), 'After this: wait in town', 'then: a retired fuel run is no job');
+    eq(run('job', null, null), 'After this: wait in town', 'then: no job is waiting');
+    eq(run('train', 'melee', ROCK), 'After this: train Melee at the yard', 'then: the yard');
     eq(HA.thenWords(hero({ choice: 'job', skill: null, job: ROCK })), '', 'no hunt running: no plan line');
     /* a training session never reads as a hunt (lane/a-training-leftovers: the yard's analyzer read "After this hunt ..."): the plan is a label
        that names no session (lane/c-training-gear-arm), the same for the yard, the house dummy and a hunt */
     const on = (huntId) => HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'wait', skill: null, job: null, now: { session: 's-9', choice: 'wait', skill: null } },
       training: TR, hunt: { session_id: 's-9', hunt_id: huntId } })[k] });
     eq([on('training_yard_melee'), on('training_house_defense'), on('mill_cellar')],
-      ['Then: wait in town', 'Then: wait in town', 'Then: wait in town'], 'then: no session word, so never "hunt" for a training session');
+      ['After this: wait in town', 'After this: wait in town', 'After this: wait in town'], 'then: no session word, so never "hunt" for a training session');
     /* what came of the ended hunt's choice */
     const came = (done, id = 's-1') => HA.afterDoneWords(hero({ choice: 'job', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done } }), id, 'Wrenna');
     eq(came({ state: 'started', skill: 'melee', place: 'yard', fee: 122 }), 'Wrenna: training Melee at the yard', 'started');

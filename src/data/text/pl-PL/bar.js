@@ -213,4 +213,7 @@ export const BAR = {
   tip_distance_melee: 'Dla strzelców i magów · Wręcz walczy się tuż obok celu',
   tip_distance_away: 'Za daleko na walkę wręcz · Ustaw 1 albo włącz Pościg',
   slot_need_level: 'Poz. {level}',
+  move_up: 'Przesuń wyżej',
+  move_down: 'Przesuń niżej',
+  show_all: 'Pokaż wszystkie: {n}',
 };

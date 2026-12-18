@@ -74,12 +74,13 @@ async function pure(base) {
     const PANE = await imp('src/shell/windows/company-pane.js');
     const el = (a = {}) => ({ a, textContent: '', hidden: false, disabled: false, getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
     const line = (risk, level) => {
-      const note = el(), box = Object.assign(el(), { querySelectorAll: () => [], querySelector: (q) => (q === '.hw-stance-note' ? note : null) });
+      const small = [el(), el()], press = Object.assign(el({ 'data-risk': risk }), { querySelectorAll: () => small });
+      const box = Object.assign(el(), { querySelectorAll: () => [press], querySelector: (q) => (/note|depth|gold|die/.test(q) ? el() : null) });
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
-      return note.textContent;
+      return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, 'Backs off early · No deaths'], ['careful', 55, 'Backs off early · No deaths · Lower pay'], ['bold', 30, 'Pushes deeper · Can die'], ['bold', 60, 'Pushes deeper · Better pay · Can die'],
-      ['steady', 30, 'Holds a safe depth · No deaths'], ['careful', null, 'Backs off early · No deaths · Lower pay']];
+    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Low pay"], ['bold', 30, 'Can die · Goes deeper'], ['bold', 60, 'Can die · High pay'],
+      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Mid pay"], ['careful', null, "Can't die · Low pay"]];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 

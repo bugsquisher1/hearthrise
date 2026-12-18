@@ -3,12 +3,12 @@
 // tests/hunt-list-traits.mjs — EVERY HUNT LINE NAMES THE TRAITS ITS RARES MAY CARRY, AS THE SERVER ROLLS THEM.
 //   (lane/recruit-traits, 2026-12-11; the newcomer audit: Traits are a core chase, and no hunting ground line ever said which drop there.)
 //
-// The Hunts window's line for a ground (src/shell/windows/hunts.js lineHtml) carries "Rare gear bonuses: <names>" from
+// The Hunts window's line for a ground (src/shell/windows/hunts.js lineHtml) carries "Rare bonuses: <names>" from
 // src/render/source-names.js groundTraits, never a typed list. Held here against the SERVER's own catalogue: the committed trait-piece SQL
 // (tools/gen-trait-pieces.mjs OUT_NAME): a Trait rolls on its home ground (hr_piece_traits.source) when that ground is served
 // (hr_piece_grounds, max_rank 1 or more) and holds a base in the Trait's slot (hr_piece_bases).
 //   HLT-1  for every hunting ground, groundTraits names exactly the server's cells there, by slot then name, and the line reads
-//          "Rare gear bonuses: a, b" (or nothing where none rolls)
+//          "Rare bonuses: a, b" (or nothing where none rolls)
 //   HLT-2  non-vacuity: at least three grounds of the Hunts list name Traits, the first-hour Cellar among them (lane loot-choices 2026-12-12:
 //          every ground rolls a Rare from Level 1), and a ground the server does not serve names none
 //   HLT-4  the Hunts window's ? explains the word Trait (src/data/glossary.js), so the names above are never the only thing said of them
@@ -66,7 +66,7 @@ function check(read, words) {
   for (const id of Object.keys(HUNT_GROUNDS)) {
     const want = serverNames(id), got = read(id);
     if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('HLT-1 ' + id + ' names ' + JSON.stringify(got) + ', the server rolls ' + JSON.stringify(want));
-    const line = words(id), said = want.length ? 'Rare gear bonuses: ' + want.join(', ') : '';
+    const line = words(id), said = want.length ? 'Rare bonuses: ' + want.join(', ') : '';
     if (line !== said) fails.push('HLT-1 ' + id + ' line reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(said));
   }
   return fails;
@@ -100,7 +100,7 @@ async function main() {
   if (process.argv.includes('--mutate')) {
     let missed = 0;
     for (const [name, read] of MUTANTS) {
-      const fails = check(read, (id) => { const n = read(id); return n.length ? 'Rare gear bonuses: ' + n.join(', ') : ''; });
+      const fails = check(read, (id) => { const n = read(id); return n.length ? 'Rare bonuses: ' + n.join(', ') : ''; });
       const caught = fails.some((f) => f.startsWith('HLT-1'));
       console.log((caught ? '  ✓ ' : '  ✗ MISSED ') + name);
       if (!caught) missed++;

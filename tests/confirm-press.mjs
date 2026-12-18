@@ -43,7 +43,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
-import { ROOT, waitWin } from './_client-harness.mjs';
+import { ROOT, waitWin, openFar } from './_client-harness.mjs';
 
 const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN = 'mosslight_glade';
 const UID_ME = 'eeeeeeee-0000-4000-8000-00000000f001', UID_KELL = 'eeeeeeee-0000-4000-8000-00000000f002';   // CP-HAND's clan: this account leads, Kell is a member
@@ -190,6 +190,7 @@ async function checks(overrides, shots, opts = {}) {
         /* Hunts: Enter, and Set as next hunt, each asked by name, neither answering the other */
         if (await openWin(page, 'h', 'hunts')) {
           const before = entered();
+          await openFar(page);
           await press(page, H + '.hw-hunt[data-hunt="' + FAR + '"] .hw-hunt-name', 'CP-GO');
           const enter = () => says(page, H + '.hw-hunt-enter', H + '.hh-intent-msg'), plan = () => says(page, H + '[data-hs-act="plan-here"]', H + '.hh-intent-msg');
           await press(page, H + '.hw-hunt-enter', 'CP-TWICE', { dbl: true, ms: 700 });
@@ -199,7 +200,7 @@ async function checks(overrides, shots, opts = {}) {
           /* (the plan's press shows on a ground the hero did not hunt last) */
           await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
           await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
-          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anyway | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayWhen you Carry on | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
           if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');

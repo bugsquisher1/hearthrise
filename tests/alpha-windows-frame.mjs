@@ -58,7 +58,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture, openFar } from './_client-harness.mjs';
 import { wait, reloadAndPlay, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
 import { wordsOf } from '../src/data/glossary.js';
 
@@ -456,6 +456,7 @@ async function checks(overrides, shots, opts) {
           await pushEnvelope(page, s);
           await page.waitForTimeout(300);
           if (await openWin(page, 'h', 'hunts')) {
+            await openFar(page);
             await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="coppercap_warrens"]').catch(() => fails.push('AW-63 could not press ' + "'[data-hs-win=\"hunts\"] .hw-hunt[data-hunt=\"coppercap_warrens\"]'"));
             await page.waitForTimeout(200);
             const far = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'), e = w.querySelector('.hw-hunt-enter'); return { off: e.disabled, why: w.querySelector('.hw-enter-why').textContent, warn: w.querySelector('.hw-hunt-warn').textContent, label: e.textContent }; });

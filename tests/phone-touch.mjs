@@ -1240,6 +1240,8 @@ const WHOLE_LINES = Object.freeze({ '667x375': 1, '844x390': 2, '922x423': 3 });
 async function huntsWholeRows(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt b').length > 3, null, 4000))) { fails.push('PH-34 [' + tag + '] CONTROL: no list in Hunts'); return; }
+  /* the whole road, as long as the list gets: the grounds far above stand behind one line until it is pressed (hunts.js foldRows) */
+  await page.evaluate(() => { const f = document.querySelector('[data-hs-win="hunts"] [data-hs-act="far"]'); if (f) f.click(); });
   await page.waitForTimeout(400);
   /* the lines the list shows whole, and how far its first shown line starts above the list's top (> 0: cut) */
   const read = () => page.evaluate(() => { const l = document.querySelector('[data-hs-win="hunts"] .hw-hunt-list'), b = l.getBoundingClientRect(), top = b.top + l.clientTop, foot = top + l.clientHeight;
@@ -1969,6 +1971,8 @@ async function huntsSheetFull(o, tag, fails) {
   const { page } = o;
   await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt b').length > 3, null, 4000))) { fails.push('PH-40 [' + tag + '] CONTROL: no list in Hunts'); return; }
+  /* the whole road, as long as the list gets: the grounds far above stand behind one line until it is pressed (hunts.js foldRows) */
+  await page.evaluate(() => { const f = document.querySelector('[data-hs-win="hunts"] [data-hs-act="far"]'); if (f) f.click(); });
   await page.waitForTimeout(700);
   const l = await page.evaluate(() => {
     const list = document.querySelector('[data-hs-win="hunts"] .hw-hunt-list'), r = list.getBoundingClientRect(), foot = r.bottom - list.clientTop, cols = window.__r('[data-hs-win="hunts"] .hw-hunts-cols');

@@ -116,7 +116,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
-import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, waitWin, openFar } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -2675,6 +2675,7 @@ async function pageRules(overrides, shots) {
         const W = '[data-hs-win="hunts"] ';
         /* UI-5 (Tyler 10-19, 2026-12-12): the PICKED ground's note, never a player count. */
         for (const hunt of ['millrace_sewer', 'coppercap_warrens', 'millrace_sewer']) {
+          await openFar(page);
           await page.click(W + '.hw-hunt[data-hunt="' + hunt + '"] .hw-hunt-name');
           const got = await page.evaluate((q) => { const n = document.querySelector(q); return n && !n.hidden ? n.textContent : ''; }, W + '.hw-hunt-detail .hw-hunt-party');
           if (PLAYER_COUNT.test(got)) fails.push('UI-5 [' + tag + '] with ' + hunt + ' picked the note says a player count: ' + JSON.stringify(got));
@@ -2754,6 +2755,7 @@ async function pageRules(overrides, shots) {
         const HARD = W + '.hw-hunt[data-hunt="krells_hold"] .hw-hunt-name';
         const ask = () => page.evaluate((q) => [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent].join('|'), W);
         const starts = sent(s, 'hr_hunt_party_start').length;
+        await openFar(page);
         await page.click(HARD);
         await page.waitForTimeout(150);
         if ((await ask()) !== 'Enter with party|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));

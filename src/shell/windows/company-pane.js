@@ -43,13 +43,17 @@ export const stanceName = (id) => t('hunts.stance_' + id);
     DEFAULT_RISK, Steady: 1057-danger-falls.sql hr_danger_freeze plays it with no verb first). Null until the section has come. */
 const planRisk = (d) => (!d ? null : d.risk || DEFAULT_RISK);
 
+/** One Risk's own line: what it costs and pays; `under` the ground's entry the pay is left out (patchStance), at the `top` Depth Bold goes no deeper. Pure. */
+export const stanceWords = (id, under, top) => t(top && id === 'bold' ? 'hunts.stance_top_bold' : (under ? 'hunts.stance_under_' : 'hunts.stance_line_') + id);
+
 /** The stance pick (built once, beside the tier row; hidden off the scale). */
 export function stanceHtml() {
   /* its name in view (R7 art pass: three bare words under The packs, and the line under them said "Pick a Risk" with no Risk on screen), as a
      section head like its siblings Packs and Go as (QA pass 9: an inline label under Packs read as part of Packs) */
   return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('hunts.head_stance') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '">'
+    /* ALL THREE SAID AT ONCE, each on its own press (2026-12-18: only the picked one's line showed, so a player had to press Bold to learn Bold can kill) */
     + '<span class="hh-segs">'
-    + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="stance" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
+    + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="stance" data-risk="' + id + '"><b>' + stanceName(id) + '</b> <small></small> <small></small></button>').join('')
     + '</span></span><p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
 }
 
@@ -77,12 +81,17 @@ export function patchStance(det, ctx, o) {
      section comes the pick is being read; a press out says Sending… on the page's line. A plan with no Risk reads the default's line (R5). */
   /* UNDER THE ENTRY NEITHER RISK'S PAY IS WHAT ITS LINE SAYS (QA pass 12: "Lower pay" on Careful, which made 2,927 an hour where Steady made 1,638;
      12-targets section 22: Careful out-earned Steady in 358 of 402 cells, and Bold dies): the line leaves the pay out, the warning says it */
-  const lv = goldEstimateLevelOf(ctx.character), under = lv && risk !== 'steady' && lv < DANGER_GROUNDS[o.hunt].entryLevel;
+  const lv = goldEstimateLevelOf(ctx.character), under = !!lv && lv < DANGER_GROUNDS[o.hunt].entryLevel;
   /* THE TOP HELD (critics 2026-12-13 C1-F11, C2-F16: Bold on a ground already held at Depth 20 of 20 added nothing and nobody said so): the engine
      climbs no step past the band's top, so there Bold goes no deeper, the server's held step (or the open hunt's) against the ground's own top */
   const top = !!d && (live ? live.step >= DANGER_GROUNDS[o.hunt].topStep : heldAtTop(d, o.hunt));
+  for (const b of box.querySelectorAll('[data-risk]')) {
+    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · ');
+    attr(b, 'aria-label', stanceName(id) + ': ' + words);
+    b.querySelectorAll('small').forEach((e, i) => text(e, parts[i] || ''));
+  }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
-    : t(top && risk === 'bold' ? 'hunts.stance_top_bold' : (under ? 'hunts.stance_under_' : 'hunts.stance_line_') + risk) + (live && live.from !== live.risk ? ' · ' + t('hunts.stance_after') : '') + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
+    : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' · '));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
@@ -104,10 +113,10 @@ export const goAsOf = (cs, hunt) => groundSetupOf(cs, hunt);
 
 /** The press (built once). */
 export function planHtml() {
-  return '<button type="button" class="hh-tool hw-plan-here" data-hs-act="plan-here" aria-pressed="false"></button>';
+  return '<button type="button" class="hh-tool hw-plan-here" data-hs-act="plan-here" aria-pressed="false"><span></span><small></small></button>';
 }
 
-/** Its words: "Go here at the next Start", or, once the plan holds this ground, "Next Start goes here" (pressed: undo). Off until the server's
+/** Its words: "Hunt here next", or, once the plan holds this ground, "Undo next hunt" (pressed: undo), over when ("When you Carry on"). Off until the server's
     section has come, while a press is out, and while this hero hunts here already (its last hunt is what the Start repeats). */
 export function patchPlan(det, ctx, o) {
   const b = det.querySelector('[data-hs-act="plan-here"]');
@@ -119,7 +128,9 @@ export function patchPlan(det, ctx, o) {
   attr(b, 'data-hunt', o.hunt);
   attr(b, 'aria-pressed', here ? 'true' : 'false');
   cls(b, 'is-on', here);
-  text(b, here ? t('hunts.plan_set') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
+  text(b.querySelector('span'), here ? t('hunts.plan_set') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
+  /* what the press does, in view: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
+  text(b.querySelector('small'), t(here ? 'hunts.plan_goes' : 'hunts.plan_when'));
   prop(b, 'disabled', !co || o.pending);
 }
 

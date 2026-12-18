@@ -349,6 +349,7 @@ try {
        can die (RD-Q3 a). Not The Slake (entry 50): Bold died there in the seconds before the close, so the death was watched, not away. The
        player's own press picks Bold, then Enter and each confirm it asks. */
     await p.page.click('[data-hs-open="hunts"]');
+    await p.page.click('[data-hs-act="far"]');   // over 10 Levels above him, so behind the list's one line
     await p.page.click('.hw-hunt[data-hunt="coppercap_warrens"]');
     await p.page.waitForSelector('.hw-stance:not([hidden]) [data-hs-act="stance"][data-risk="bold"]:not([disabled])', { timeout: 30000 });
     await p.page.click('.hw-stance [data-hs-act="stance"][data-risk="bold"]');

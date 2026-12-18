@@ -90,6 +90,10 @@ export const HUNTS_TEXT = Object.freeze({
   best_line: 'Best {xp} Level XP/h',
   best_line_none: 'No record yet',
 
+  /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
+  far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
+  far_hide: { one: 'Hide {count} ground from Level {level}', other: 'Hide {count} grounds from Level {level}' },
+
   /* Where the hero stands, and who may come. */
   fit_above: 'Above level',
   fit_far: 'Far above level',
@@ -113,7 +117,10 @@ export const HUNTS_TEXT = Object.freeze({
   head_best: 'Best here',
   head_go_as: 'Go as',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
-  plan_here: 'Set as next hunt',
+  plan_here: 'Hunt here next',
+  /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
+  plan_when: 'When you Carry on',
+  plan_goes: 'Carry on goes here',
   plan_set: 'Undo next hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
@@ -128,7 +135,7 @@ export const HUNTS_TEXT = Object.freeze({
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      "Traits: Full Wick" told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
-  traits_line: 'Rare gear bonuses: {names}',
+  traits_line: 'Rare bonuses: {names}',
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',
@@ -186,14 +193,16 @@ export const HUNTS_TEXT = Object.freeze({
   stance_bold: 'Bold',
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
-  stance_line_careful: 'Backs off early · No deaths · Lower pay',
-  stance_line_steady: 'Holds a safe depth · No deaths',
-  stance_line_bold: 'Pushes deeper · Better pay · Can die',
+  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
+  stance_line_careful: 'Can\'t die · Low pay',
+  stance_line_steady: 'Can\'t die · Mid pay',
+  stance_line_bold: 'Can die · High pay',
   /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'Backs off early · No deaths',
-  stance_under_bold: 'Pushes deeper · Can die',
+  stance_under_careful: 'Can\'t die · Backs off',
+  stance_under_steady: 'Can\'t die · Safe depth',
+  stance_under_bold: 'Can die · Goes deeper',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Top Depth held · Goes no deeper · Can die',
+  stance_top_bold: 'Can die · Top Depth',
   bold_no_deeper: 'Bold goes no deeper',
   stance_saved: 'Risk saved: {stance} (from next hunt)',
   stance_saved_now: 'Risk saved: {stance}',

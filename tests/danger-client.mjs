@@ -125,18 +125,23 @@ check('DC-8', /\.ht-mark \{[^}]*font-family: var\(--f-ui\)/.test(huntCss), 'the 
 // so the pick shows Steady pressed with Steady's line, never "Pick a Risk"; the server's own stance still wins
 const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,
   getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
+/* one Risk's press: its two words under its name (the two `small`), and what a reader hears */
+const pressEl = (id) => { const small = [el(), el()]; return Object.assign(el({ 'data-risk': id }), { small, querySelectorAll: () => small }); };
 const pickOf = (danger, extra = {}) => {
-  const btns = STANCE_IDS.map((id) => el({ 'data-risk': id })), note = el(), depth = el();
+  const btns = STANCE_IDS.map(pressEl), note = el(), depth = el();
   const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
   pane.patchStance({ querySelector: () => box }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
-  return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']), note: note.textContent, depth: depth.textContent };
+  return { lines: btns.map((b) => b.small.map((e) => e.textContent).join(' · ')), heard: btns.map((b) => b.a['aria-label']), pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']), note: note.textContent, depth: depth.textContent };
 };
 const none = pickOf({ risk: null, held: {}, playing: null });
-check('DC-9', none.pressed.join() === DEFAULT_RISK && DEFAULT_RISK === 'steady' && none.note === HUNTS_TEXT.stance_line_steady && !/Pick a Risk/.test(none.note),
+check('DC-9', none.pressed.join() === DEFAULT_RISK && DEFAULT_RISK === 'steady' && !/Pick a Risk/.test(none.note),
   'no stance shows the default pressed: ' + JSON.stringify(none));
 const bold = pickOf({ risk: 'bold', held: {}, playing: null });
-check('DC-9', bold.pressed.join() === 'bold' && bold.note === HUNTS_TEXT.stance_line_bold, 'the server\'s stance wins: ' + JSON.stringify(bold));
+check('DC-9', bold.pressed.join() === 'bold', 'the server\'s stance wins: ' + JSON.stringify(bold));
 check('DC-9', pickOf(undefined).pressed.length === 0, 'no section, nothing pressed');
+/* ...and all three lines stand at once, whatever is picked (2026-12-18: a first-hour player had to press Bold to learn Bold can kill) */
+const THREE = ['careful', 'steady', 'bold'].map((id) => HUNTS_TEXT['stance_line_' + id]);
+for (const p of [none, bold, pickOf(undefined)]) check('DC-9', p.lines.join('|') === THREE.join('|') && p.heard[2] === 'Bold: ' + THREE[2] && /^Can die/.test(p.lines[2]) && p.lines.slice(0, 2).every((x) => /^Can't die/.test(x)), 'the three Risks do not all say what they do: ' + JSON.stringify(p.lines));
 
 // DC-10 (visual pass 2: 'Held depth: Depth 1 of 20' said depth twice; Tyler's label rule): the depth this hero last held, one short label
 const held = pickOf({ risk: null, held: { [M]: 590 }, playing: null }).depth;
@@ -146,8 +151,8 @@ check('DC-10', /^Last held Depth \d+ of 20$/.test(held) && !/depth\W+depth/i.tes
 const topStep = DANGER_GROUNDS[M].topStep;
 const atTop = pickOf({ risk: 'steady', held: { [M]: topStep }, playing: null }), boldTop = pickOf({ risk: 'bold', held: { [M]: topStep }, playing: null });
 const belowTop = pickOf({ risk: 'steady', held: { [M]: topStep - 1 }, playing: null });
-check('DC-10', /^Last held Depth 20 of 20 · Bold goes no deeper$/.test(atTop.depth) && boldTop.note === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
-  'the top held reads ' + JSON.stringify([atTop.depth, boldTop.note, belowTop.depth]));
+check('DC-10', /^Last held Depth 20 of 20 · Bold goes no deeper$/.test(atTop.depth) && boldTop.lines[2] === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
+  'the top held reads ' + JSON.stringify([atTop.depth, boldTop.lines, belowTop.depth]));
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_line_careful', 'stance_line_steady', 'stance_line_bold', 'stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
@@ -160,7 +165,7 @@ check('DC-12', savedTown === 'Risk saved: Bold' && /from next hunt/.test(savedOu
 
 // DC-13 (QA pass 6): after a Bold death the server notches the open hunt to Steady; the pick and depth on that ground are the hunt's now
 const notched = pickOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 590, step: 590 } });
-check('DC-13', notched.pressed.join() === 'steady' && / · Safer after a death, this hunt only · Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
+check('DC-13', notched.pressed.join() === 'steady' && /^Safer after a death, this hunt only · Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
   'the hunted ground reads the server current Risk and depth: ' + JSON.stringify(notched));
 
 // DC-15 / DC-16 (newcomer audit 2026-12-11 #3, played: a leader of four own heroes left the Sewer alone, picked Bold and read "Risk saved:
@@ -193,12 +198,12 @@ const companyOf = (foreign) => {
   const saved = pane.stanceSavedWords(dangerOf(lead), 'bold', out);
   check('DC-15', saved === 'Risk saved: Bold (from next hunt)', 'a leader home beside its hunting party reads ' + JSON.stringify(saved));
   const pick = (() => {
-    const btns = STANCE_IDS.map((id) => el({ 'data-risk': id })), note = el(), depth = el();
+    const btns = STANCE_IDS.map(pressEl), note = el(), depth = el();
     const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
     pane.patchStance({ querySelector: () => box }, { character: lead }, { hunt: M, pending: false, follower: false, out });
     return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']).join(), note: note.textContent };
   })();
-  check('DC-15', pick.pressed === 'steady' && / · Next hunt: Bold$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
+  check('DC-15', pick.pressed === 'steady' && /^Next hunt: Bold$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
   const party = { isLeader: true, seats: [{}, {}, {}, {}] };
   const restart = moveOf({ party, follower: false, out, hunt: M, risk: 'bold' });
   const there = moveOf({ party, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });

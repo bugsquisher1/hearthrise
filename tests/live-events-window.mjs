@@ -35,7 +35,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -133,6 +133,7 @@ async function checks(overrides) {
   });
   const hunts = async (page, hunt = 'millrace_sewer') => {
     if (!await page.$('.hw-hunts')) await page.click('[data-hs-open="hunts"]');
+    await openFar(page);
     await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
     await page.waitForTimeout(500);
   };
@@ -253,7 +254,6 @@ async function checks(overrides) {
       if (errors.length) fails.push('LW-NEXT console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
     }
-    /* LW-BOSS: a world boss's weekend (no dial) names him on the plate, never as a gain, and writes no Hunts line */
     /* ...under Level 10, or more than a week off, it is not news yet: no plate (2026-12-18: "in 28 days" over a Level 1 hero's first hunt) */
     for (const [who, level, days] of [['a Level 9 hero, 6 days off', 9, 6], ['a Level 10 hero, 8 days off', 10, 8]]) {
       const { ctx, page } = await open([XP({ starts: iso(NOW + days * 24 * H - 6 * H), ends: iso(NOW + (days + 3) * 24 * H - 6 * H), live: false, lit: false, pm: 1100 })], QUOTE({}), level);
@@ -261,6 +261,7 @@ async function checks(overrides) {
       if (r.plates.length) fails.push('LW-NEXT ' + who + ' reads ' + JSON.stringify(r.plates));
       await ctx.close();
     }
+    /* LW-BOSS: a world boss's weekend (no dial) names him on the plate, never as a gain, and writes no Hunts line */
     {
       const { ctx, page } = await open([BOSS()], QUOTE({}));
       await hunts(page);

@@ -3,10 +3,11 @@
 //
 // When the company's purse first holds 3 days of its pay, the server puts `time_blocks.offer` in the envelope (1071-work-blocks.sql
 // hr_time_offer_of; src/session/time-sections.js timeOfferOf). The coach shows ONE card in the coach's own box (src/shell/launcher-
-// coach.js pointerFor draws it before any tip): "Your purse is filling up", then [Up to 1 a day] [Up to 2 a day] [Not now]. A press sends
-// ONE hr_time_offer_answer naming the card's kind (src/session/time-intents.js answerTimeOffer; 1102-hall-works-plan.sql), so a stale
-// card never answers the one that replaced it: a choice sets every hero's standing "buy daily" rule (or, on the works card, the account's
-// works rule) and Not now sets none. The works card is answered once. The block card comes back, reading as it did, when the server offers
+// coach.js pointerFor draws it before any tip): "Your purse is filling up", then [Open Services] [Not now]. THE CARD NEVER SETS A SPENDING
+// RULE (new-player playthrough 2026-12-18: one press on "Up to 1 a day" bought every hero a block daily, 219,664 gp the next day): its press
+// opens the place the rule is set (the Shop's Services, "Blocks to buy daily"; the works card: the House, "Save for the next work"). Either
+// press sends ONE hr_time_offer_answer of 0 naming the card's kind (src/session/time-intents.js answerTimeOffer; 1102-hall-works-plan.sql),
+// so a stale card never answers the one that replaced it, and 0 sets no rule. The works card is answered once. The block card comes back, reading as it did, when the server offers
 // it again (12-targets 26.5 SG-2, 1174-block-card-again.sql: an answer under the top choice, 7 server days on, the purse doubled); the card
 // shows whatever the envelope offers, so nothing here decides that.
 //
@@ -14,7 +15,7 @@
 // the answer's envelope (rule 11) no longer carries it, never on the press. While the answer is in flight every button is off. A refusal
 // says why and the buttons come back (a refused answer re-reads the hero first, so an offer already answered elsewhere just goes).
 // The card is a DECISION, not a tip: it shows with tips off too, and it has no Got it (Not now is its way out). Only the hunting offer
-// has words (the one 9.3 designs) and the hall's works (9.5: "Save for the next work" or Not now, the next work's price from the server's
+// has words (the one 9.3 designs) and the hall's works (9.5: Open House or Not now, the next work's price from the server's
 // `hall_works` quote): an offer of another kind shows nothing. Display only: the answer is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
@@ -25,6 +26,7 @@ import { nextWorkPrice, worksOpen } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
 import { hoursWords, gold } from '../render/format.js';
 import { runIntent } from './intent-words.js';
+import { targetOf } from './goto.js';
 import { t } from '../render/player-text.js';
 
 /** The card's id on screen (data-tutorial): never a tutorial card's. */
@@ -73,13 +75,11 @@ export function offerCardHtml(cs) {
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : '') + '">'
     + '<b>' + esc(title) + '</b> ' + (block ? '<small class="hs-coach-sub hs-coach-price">' + esc(block) + '</small>' : '')
     + '<span class="hs-coach-text">' + esc(works ? t('coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))
-    + (q ? '<small class="hs-coach-sub">' + esc(t('coach.offer_block_when')) + '</small>' : '')
     + (works ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
     + (sc.msg ? '<small class="hs-coach-sub hs-coach-say" role="status">' + esc(sc.msg) + '</small>' : '') + '</span>'
     + '<span class="hs-coach-foot hs-coach-answers" role="group" aria-label="' + esc(title) + '">'
-    + o.choices.map((n) => '<button type="button" class="hs-coach-got" data-hs-act="time-offer" data-n="' + n + '"' + off + '>'
-      + esc(works ? t('coach.offer_works_save') : t('coach.offer_up_to', { n })) + '</button>').join('')
-    + '<button type="button" class="hs-coach-off" data-hs-act="time-offer" data-n="0"' + off + '>' + esc(t('coach.offer_not_now')) + '</button>'
+    + '<button type="button" class="hs-coach-got" data-hs-act="time-offer" data-go="1"' + off + '>' + esc(t(works ? 'coach.offer_works_open' : 'coach.offer_open')) + '</button>'
+    + '<button type="button" class="hs-coach-off" data-hs-act="time-offer"' + off + '>' + esc(t('coach.offer_not_now')) + '</button>'
     + '</span></p>';
 }
 
@@ -94,16 +94,21 @@ function repaintCards(doc, cs) {
 }
 
 /**
- * The answer `n` (a choice the server offered, or 0 for Not now): ONE hr_time_offer_answer while none is out, the card's buttons off
- * until it lands. Resolves with the answer; a press the card cannot send resolves { ok: false } and sends nothing.
+ * The card's one answer, 0 (no rule): ONE hr_time_offer_answer while none is out, the card's buttons off until it lands. `go`: the window
+ * the rule is set in opens first. Resolves with the answer; a press the card cannot take resolves { ok: false }, opens and sends nothing.
  * @returns {Promise<{ ok: boolean, error?: string }>}
  */
-export function answerOffer(ctx, n, doc = null) {
+export function answerOffer(ctx, go = false, doc = null) {
   const cs = ctx.character, o = offerShown(cs);
-  if (!o || !(n === 0 || o.choices.includes(n))) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  if (!o) return Promise.resolve({ ok: false, error: 'bad_intent' });
   const sc = scratchOf(cs);
+  if (sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   if (sc.answered && sc.answered.kind !== o.kind && Date.now() - sc.answered.at < SWAP_GUARD_MS) return Promise.resolve({ ok: false, error: 'busy' });
-  return runIntent(sc, () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, n, o.kind), t('coach.offer_saving'), () => '', cs)
+  if (go) {
+    const at = targetOf({ kind: o.kind === 'works' ? 'house' : 'services' });
+    if (ctx.wm.goTo(at.win, at) && typeof ctx.refresh === 'function') ctx.refresh(at.win);
+  }
+  return runIntent(sc, () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, 0, o.kind), t('coach.offer_saving'), () => '', cs)
     .then((r) => { if (r && r.ok) sc.answered = { kind: o.kind, at: Date.now() }; return r; });
 }
 
@@ -112,6 +117,6 @@ export function actTimeOffer(ctx, el, action, ev) {
   if (action !== 'time-offer') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-hs-act="time-offer"]') : null;
-  if (b) answerOffer(ctx, Number(b.getAttribute('data-n')), (el && el.ownerDocument) || ctx.doc || null);
+  if (b) answerOffer(ctx, b.hasAttribute('data-go'), (el && el.ownerDocument) || ctx.doc || null);
   return true;
 }

@@ -13,15 +13,14 @@
 // ci-run: node tools/mutant-gate.mjs node tests/time-offer-card.mjs --mutate
 //
 //   OC-PLAY    THE CARD, PLAYED: an empty purse shows no card; once the server offers (a purse of 3 days' pay) the coach's own box
-//              (launcher-coach.js pointerFor) shows the card before any tip, with the server's choices and Not now, and no gold ring
-//              marks a tip's control while it owns the box (ringCoach, rowRing; it comes back after the answer); a press on "Up to
-//              2 a day" goes through the coach's act, every button is off while the answer is out and a second press sends nothing;
-//              the answer lands, the server holds the rule, the card is gone, and A RELOAD (a new CharacterSession) shows none; a
-//              choice the server did not offer is never sent; with the House deed covered its words name the House first (C1-F26)
+//              (launcher-coach.js pointerFor) shows the card before any tip, with Open Services and Not now, and no gold ring
+//              marks a tip's control while it owns the box (ringCoach, rowRing; it comes back after the answer); a press on "Open
+//              Services" opens the Shop there through the coach's act, every button is off while the answer is out and a second press sends nothing;
+//              the answer lands, NO HERO HOLDS A RULE, the card is gone, and A RELOAD (a new CharacterSession) shows none; with the House deed covered its words name the House first (C1-F26)
 //   OC-NOT-NOW Not now on another account: the card goes, no rule is set, and a reload with a fuller purse the same day does not offer it
 //   OC-AGAIN   THE CARD AGAIN (12-targets 26.5 SG-2, 1174-block-card-again.sql): after Not now at P nothing inside the week (3P) and a
-//              forged answer is offer_answered; 8 server days on it comes back at 3P, not at 1.5P, reading as it did; "Up to 1 a day"
-//              through the coach (buttons off while out) sets the rule, keeps the hero's own ceiling, moves the server's row to 3P today
+//              forged answer is offer_answered; 8 server days on it comes back at 3P, not at 1.5P, reading as it did; an older card's
+//              "Up to 1 a day" (the server's verb) sets the rule, keeps the hero's own ceiling, moves the server's row to 3P today
 //              and journals `again`; a reload shows none and a second answer is refused; next time 6P, not 5P; Up to 2 (the top) ends it,
 //              even after the hero turns its own rule down in Services.
 //              Its mutants are SQL, planted in the live bodies
@@ -78,8 +77,9 @@ async function client(base, db, uid) {
   const cs = new CharacterSession({ slot: 0, uid, server, viewed: true, setTimer: () => 0, clearTimer: () => {}, now: () => Date.now() });
   await cs.load();
   const account = { server, characters: () => [cs] };
-  const wm = { openIds: () => [], rows: () => [], isOpen: () => false };
-  return { cs, calls, ctx: { character: cs, account, wm, now: null, doc: null } };
+  const went = [];
+  const wm = { openIds: () => [], rows: () => [], isOpen: () => false, goTo: (id, o) => { went.push(id + '/' + (o && o.tab)); return true; } };
+  return { cs, calls, went, ctx: { character: cs, account, wm, now: null, doc: null } };
 }
 /* A shell box whose every control is on screen (ringCoach's roots): the ring lands on the first selector of the card's way. */
 const ringRoot = () => {
@@ -87,7 +87,11 @@ const ringRoot = () => {
   return { querySelector: () => el, querySelectorAll: () => [] };
 };
 /* A press on one of the card's buttons, as the shell hands it to the coach's act. */
-const pressOn = (n) => ({ type: 'click', target: { closest: (q) => (q === '[data-hs-act="time-offer"]' ? { getAttribute: (a) => (a === 'data-n' ? String(n) : null) } : null) } });
+const pressOn = (go) => ({ type: 'click', target: { closest: (q) => (q === '[data-hs-act="time-offer"]' ? { hasAttribute: (a) => a === 'data-go' && go } : null) } });
+/* A choice as a card from before 2026-12-18 sends it (the server's verb still takes one), then the hero read again */
+const chose = async (db, uid, n, cs) => { const r = await as(db, uid, 'select public.hr_time_offer_answer(0, $1, $2::uuid, null) as r', [n, crypto.randomUUID()]); await cs.load(); return r; };
+const BUTTONS = /<button[^>]*data-hs-act="time-offer"[^>]*>([^<]+)</g;
+const buttonsOf = (html) => [...html.matchAll(BUTTONS)].map((m) => m[1]);
 const settle = async (card, cs) => { for (let i = 0; i < 400 && /time_offer:wait/.test(card.offerCardHtml(cs)); i++) await new Promise((r) => setTimeout(r, 5)); };
 
 const ARMS = {
@@ -103,25 +107,24 @@ const ARMS = {
     await setPurse(db, X, 10000000000);
     await c.cs.load();
     const html = card.offerCardHtml(c.cs);
-    const buttons = [...html.matchAll(/data-hs-act="time-offer" data-n="(\d+)"/g)].map((m) => Number(m[1]));
-    if (js(buttons) !== js([1, 2, 0]) || !/Up to 2 a day/.test(html) || !/Not now/.test(html)) p.push('the offered card reads ' + html.slice(0, 200));
+    const buttons = buttonsOf(html);
+    if (js(buttons) !== js(['Open Services', 'Not now'])) p.push('the offered card reads ' + html.slice(0, 200));
     /* critic 2026-12-13 C1-F26: the purse covers the House (gold alone, the server's home section), so the card names it before the block */
     if (!/Your purse covers the House\. Gold can also buy extra hunting time every day\./.test(html) || /filling up/.test(html)) p.push('the card pushes the block over the House: ' + html.slice(0, 300));
     if (!coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) p.push('the coach box shows a tip, not the offer: ' + coach.pointerFor(c.ctx).slice(0, 120));
     /* while the offer owns the coach's box no ring marks a tip's control: neither the icon row's (rowRing) nor the shell's (ringCoach) */
     const tip = HUNT_TUTORIAL.find((k) => k.id === 'to_the_cellar');
     if (coach.ringCoach(c.ctx, tip, [ringRoot()]) || coach.rowRing(c.ctx, new Set()) !== null) p.push('a tip\'s control is ringed while the offer is up');
-    /* a choice the server did not offer is never sent */
-    const bad = await card.answerOffer(c.ctx, 3);
-    if (bad.ok || c.calls.includes('hr_time_offer_answer')) p.push('a choice of 3 was sent: ' + js(bad));
     /* the press, through the coach's own act */
-    if (!coach.actCoach(c.ctx, null, 'time-offer', pressOn(2))) p.push('the coach did not take the card\'s press');
+    if (!coach.actCoach(c.ctx, null, 'time-offer', pressOn(true))) p.push('the coach did not take the card\'s press');
     const wait = card.offerCardHtml(c.cs);
-    if (!/time_offer:wait/.test(wait) || (wait.match(/ disabled>/g) || []).length !== 3) p.push('the buttons are not all off while the answer is out: ' + wait.slice(0, 200));
-    const twice = await card.answerOffer(c.ctx, 1);
+    if (!/time_offer:wait/.test(wait) || (wait.match(/ disabled>/g) || []).length !== 2) p.push('the buttons are not all off while the answer is out: ' + wait.slice(0, 200));
+    const twice = await card.answerOffer(c.ctx, true);
     await settle(card, c.cs);
     if (twice.ok || c.calls.filter((n) => n === 'hr_time_offer_answer').length !== 1) p.push('a second press while the first was out was sent: ' + js(c.calls));
-    if (js(await rulesOf(db, X)) !== js([{ slot: 0, up_to: 2 }])) p.push('the server holds the rule ' + js(await rulesOf(db, X)));
+    /* ONE PRESS BUYS NOTHING AND SETS NOTHING (2026-12-18): it opened the Shop's Services, once, and no hero holds a rule */
+    if ((await rulesOf(db, X)).length) p.push('one press on the card set the rule ' + js(await rulesOf(db, X)));
+    if (js(c.went) !== js(['shop/services'])) p.push('the press opened ' + js(c.went));
     if (card.offerCardHtml(c.cs) || /time_offer/.test(coach.pointerFor(c.ctx))) p.push('the card stays after the answer: ' + card.offerCardHtml(c.cs).slice(0, 120));
     /* the offer gone, the tip's ring comes back (the control the card names) */
     if (!coach.ringCoach(c.ctx, tip, [ringRoot()])) p.push('the tip\'s ring did not come back after the answer');
@@ -139,7 +142,7 @@ const ARMS = {
     await setPurse(db, Y, 10000000000);
     let c = await client(base, db, Y);
     if (!card.offerCardHtml(c.cs)) { p.push('a full purse shows no card'); return p; }
-    coach.actCoach(c.ctx, null, 'time-offer', pressOn(0));
+    coach.actCoach(c.ctx, null, 'time-offer', pressOn(false));
     await settle(card, c.cs);
     if (card.offerCardHtml(c.cs)) p.push('Not now left the card up');
     if ((await rulesOf(db, Y)).length) p.push('Not now set a rule ' + js(await rulesOf(db, Y)));
@@ -164,7 +167,7 @@ const ARMS = {
     await setPurse(db, Z, P);
     let c = await client(base, db, Z);
     if (!shown(c)) { p.push('a full purse shows no card'); return p; }
-    coach.actCoach(c.ctx, null, 'time-offer', pressOn(0));
+    coach.actCoach(c.ctx, null, 'time-offer', pressOn(false));
     await settle(card, c.cs);
     const first = await rowOf();
     if (shown(c) || !first || first.up_to !== 0 || Number(first.purse) !== P) p.push('Not now left the card ' + (shown(c) ? 'up' : 'down') + ' and the row ' + js(first));
@@ -182,8 +185,8 @@ const ARMS = {
     await setPurse(db, Z, 3 * P);
     c = await client(base, db, Z);
     const html = shown(c);
-    const buttons = [...html.matchAll(/data-hs-act="time-offer" data-n="(\d+)"/g)].map((m) => Number(m[1]));
-    if (js(buttons) !== js([1, 2, 0]) || !/Up to 1 a day/.test(html) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
+    const buttons = buttonsOf(html);
+    if (js(buttons) !== js(['Open Services', 'Not now']) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
       p.push('a week on at 3x the card reads ' + html.slice(0, 200));
       return p;
     }
@@ -192,9 +195,7 @@ const ARMS = {
     if (!ceil || ceil.ok !== true) p.push('the hero\'s own rule answered ' + js(ceil));
     c = await client(base, db, Z);
     if (!shown(c)) p.push('a hero at Up to 1 hides the card again');
-    if (!coach.actCoach(c.ctx, null, 'time-offer', pressOn(1))) p.push('the coach did not take the card\'s press');
-    if ((shown(c).match(/ disabled>/g) || []).length !== 3) p.push('the buttons are not all off while the answer again is out');
-    await settle(card, c.cs);
+    await chose(db, Z, 1, c.cs);
     const again = await rowOf();
     const rule = (await db.query("select up_to, max_price from public.hero_time_rules where user_id = $1 and kind = 'hunt'", [Z])).rows;
     const led = (await db.query("select meta from public.player_ledger where user_id = $1 and intent = 'time_offer:hunt:1' and gold = 0", [Z])).rows;
@@ -213,8 +214,7 @@ const ARMS = {
     await setPurse(db, Z, 6 * P);
     c = await client(base, db, Z);
     if (!shown(c)) { p.push('a week on, 6P after a 3P answer shows no card'); return p; }
-    coach.actCoach(c.ctx, null, 'time-offer', pressOn(2));
-    await settle(card, c.cs);
+    await chose(db, Z, 2, c.cs);
     if (js((await rulesOf(db, Z)).map((r) => r.up_to)) !== js([2])) p.push('Up to 2 again set ' + js(await rulesOf(db, Z)));
     /* the top choice: never again, even once the hero turns its own rule down in Services (the account's answer is what is asked again) */
     const down = await as(db, Z, "select public.hr_time_auto_set('hunt', 0, 1, null, $1::uuid) as r", [crypto.randomUUID()]);
@@ -252,13 +252,14 @@ const CARD = 'src/shell/time-offer-card.js', COACH = 'src/shell/launcher-coach.j
 const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the buttons stay on while the answer is out', over: () => swap(CARD, "const off = sc.pending ? ' disabled' : '';", "const off = '';") },
   { arm: 'OC-PLAY', why: 'a card with no offer from the server', over: () => swap(CARD, "return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;", "return o && (o.kind === 'hunt' || o.kind === 'works') ? o : { kind: 'hunt', choices: [1, 2], threshold: null };") },
-  { arm: 'OC-PLAY', why: 'a choice the server did not offer is sent', over: () => swap(CARD, 'if (!o || !(n === 0 || o.choices.includes(n)))', 'if (!o)') },
+  { arm: 'OC-PLAY', why: 'one press sets the daily buy for every hero', over: () => swap(CARD, 'answerTimeOffer(ctx.account, cs, 0, o.kind)', 'answerTimeOffer(ctx.account, cs, go ? 1 : 0, o.kind)') },
+  { arm: 'OC-PLAY', why: 'the press opens nothing', over: () => swap(CARD, "  if (go) {\n", "  if (false) {\n") },
   { arm: 'OC-PLAY', why: 'a tip takes the offer\'s place', over: () => swap(COACH, '  if (offer) return offer;\n', '') },
   { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (actTimeOffer(ctx, el, action, ev)) return true;\n', '') },
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
   { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
   { arm: 'OC-PLAY', why: 'the card pushes the block over a covered House (C1-F26)', over: () => swap(CARD, "goldFirstWords(cs) || t('coach.offer')", "t('coach.offer')") },
-  { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(ctx, Number(b.getAttribute(\'data-n\'))', 'if (b && b.getAttribute(\'data-n\') !== \'0\') answerOffer(ctx, Number(b.getAttribute(\'data-n\'))') },
+  { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(', "if (b && b.hasAttribute('data-go')) answerOffer(") },
   /* THE CARD AGAIN, planted in the live bodies of 1174-block-card-again.sql */
   { arm: 'OC-AGAIN', why: 'the card comes back inside the week', sql: { fn: 'public.hr_time_offer_of(uuid)', find: '>= c_again_days, false);', repl: '>= 0, false);' } },
   { arm: 'OC-AGAIN', why: 'the card comes back before the purse doubles', sql: { fn: 'public.hr_time_offer_of(uuid)',

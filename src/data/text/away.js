@@ -255,6 +255,9 @@ export const AWAY_TEXT = Object.freeze({
   needs_top_max: '{name}: Max depth reached',
   needs_top_go: 'Go',
   needs_bag_full: '{name}: bag full',
+  needs_empty_bag: 'Empty bag',
+  needs_storage_full: '{name}: Storage full',
+  needs_open_storage: 'Open Storage',
   needs_ran_out: '{name}: out of {thing}',
   /* gold_out is the gold to keep reached, not an empty purse (src/shell/needs-you/cannot-start.js): {gold} the hero's reserve, the server's */
   needs_gold_out: '{name}: gold reserve reached ({gold})',

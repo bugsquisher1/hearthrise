@@ -15,6 +15,10 @@ Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard w
 
 **Hall Works.** The Hall sells the ten works you can see in your yard, and they stand in every home, from the cottage to the keep.
 
+**Fair pay for small parties.** I fixed pay for groups of one to three heroes. Near the top of some grounds, such as the Icehouse, they earned more per hero than a full group for the same fight. Each kill now pays its fair share.
+
+**The Coppercap Warrens pay more at their first Levels,** so moving up from Bellstone Cut at Level 36 no longer cuts your Level XP.
+
 **Bones burn sooner.** Bones, bone chips, big bones and grave dust can be burned from Level 24.
 
 ## v0.3.20 — 2026-12-18 (Six New Hunting Grounds)

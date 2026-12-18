@@ -102,6 +102,12 @@ export const AUTH_COPY = Object.freeze({
   network: 'Could not reach the server. Check your connection and try again.',
   signedOut: 'You were signed out. Sign in again.',
   loadFailed: 'Hearthrise could not finish loading. Check your connection and reload the page.',
+  /* the Reconnecting screen (src/app/boot.js showReconnecting) */
+  reconnecting: 'Reconnecting',
+  reconnectLine: "Can't reach the server. Trying again…",
+  signInAgain: 'Sign in again',
+  /* the sign-in screen's Credits page (src/app/legal-reader.js) */
+  credits: 'Credits',
 });
 
 const fail = (message) => ({ ok: false, message });

@@ -1,0 +1,241 @@
+{
+ "kobold_lamper/attack/east": {
+  "from": "kobold_lamper/attack-r2/east",
+  "lay": "re-rolled: the first roll turned the lamp into a pale paper lantern"
+ },
+ "kobold_lamper/attack/south-east": {
+  "from": "kobold_lamper/attack-r2/south-east",
+  "lay": "re-rolled: the first roll turned the lamp into a pale paper lantern"
+ },
+ "gaffer_nibb/attack/west": {
+  "from": "gaffer_nibb/attack-r2/west",
+  "lay": "re-rolled: the first roll turned the saw blade into a ladle"
+ },
+ "gaffer_nibb/attack/north-west": {
+  "from": "gaffer_nibb/attack-r2/north-west",
+  "lay": "re-rolled: the first roll turned the saw blade into a cream club"
+ },
+ "vein_creeper/attack/west": {
+  "from": "vein_creeper/attack-r2/west",
+  "lay": "re-rolled: the first roll lost the post and swung a plank"
+ },
+ "vein_creeper/attack/north": {
+  "from": "vein_creeper/attack-r2/north",
+  "lay": "re-rolled: the first roll lost the post mid-swing"
+ },
+ "vein_creeper/attack/south-east": {
+  "from": "vein_creeper/attack-r2/south-east",
+  "lay": "re-rolled: the first roll drew a dark blue arm",
+  "arc": true
+ },
+ "blue_cap/attack/south": {
+  "from": "blue_cap/attack-lay/south",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/south-west": {
+  "from": "blue_cap/attack-lay/south-west",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/west": {
+  "from": "blue_cap/attack-lay/west",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/north-west": {
+  "from": "blue_cap/attack-lay/north-west",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/north": {
+  "from": "blue_cap/attack-lay/north",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/north-east": {
+  "from": "blue_cap/attack-lay/north-east",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/east": {
+  "from": "blue_cap/attack-lay/east",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/attack/south-east": {
+  "from": "blue_cap/attack-lay/south-east",
+  "lay": "script-laid by lay-lunge.mjs glow (LUNGE_SNAP=plain): the rolls lost or darkened the cap in 6 of 8 facings; dips into the target and the cap flares pale (the spore puff)"
+ },
+ "blue_cap/death/north-west": {
+  "mirror": "blue_cap/death/north-east",
+  "lay": "mirror of north-east: the roll lost the stalk for 3 frames"
+ },
+ "kobold_lamper/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kobold_lamper/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "blue_cap/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "cobalt_beetle/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "vein_creeper/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gaffer_nibb/walk/north-west": {
+  "steady": true,
+  "lay": "steady walk for anim-audit [box] (12 px)"
+ },
+ "vein_creeper/walk/north-east": {
+  "steady": true,
+  "lay": "steady walk for anim-audit [box] (12 px)"
+ },
+ "gaffer_nibb/walk/east": {
+  "stride": true
+ },
+ "vein_creeper/walk/east": {
+  "stride": true
+ }
+}

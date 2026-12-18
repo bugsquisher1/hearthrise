@@ -314,9 +314,7 @@ export const DANGER_GROUNDS = Object.freeze({
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
      the C-target cells in grounds/c-targets). The Glade's fresh four holds step 8, so its floor is the scale's first step */
-  /* coinPm 7900 -> 9300 (the designer, lane/levels-19-31 2026-12-17; audit 2026-12-17 finding 2): measured on ground-pay.mjs (given bar, mid kit)
-     the four back at its hold made 521 permille net at 19 where Wickstead's band top made 640, so moving on cut a company's gold by a fifth.
-     x1.18 meets it. The XP drop (911 against 1310) is Wickstead's own outlier: every other iron and steel ground holds near 900 */
+  /* coinPm 9300 by hand (the designer, lane/levels-19-31 2026-12-17): the reason is the pin's "hand" (tests/danger-band-pins.json) */
   mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 140, refHeld: 105, coinPm: 9300, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
   /* BELLSTONE CUT (the designer, 2026-12-13; one-hunt-ladder.md section 4): the second iron ground, 24-35, between the Glade and the Warrens.
      Iron (item Level 20, ladder tier 2) as the Glade: steel at 24 could not be worn until 30. Band, kill rate and coin level by
@@ -325,26 +323,10 @@ export const DANGER_GROUNDS = Object.freeze({
      8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold. x1.83 puts its coin at 1.1x the Glade's at the same Levels.
      fadeSteps 14 (after lane/ladder-10-30's fade): at PAY.levelSteps the Warrens paid the four only 1.02x the Cut's XP from 35 to 43; at 14 one Level past
      (36) reads about 1.15x XP and 1.4x gold, 38 1.32x and 1.76x (C7 four, 3 seeds x 3 h). Inside 24-35 nothing moves */
-  /* fadeSteps 14 -> 60 (the designer, lane/levels-19-31 2026-12-17, the day it opened): measured on ground-pay.mjs (given bar, 3 seeds) the four
-     back at its hold past 35 still read 896, 811 and 725 at 36-38 against the Warrens' 740, so a four that had outgrown the Cut was told to stay
-     (tests/ground-advice.mjs GA-STEP). 48 read 685 at 36, 1.08x, under GA-STEP's 1.10. Inside 24-35 nothing moves.
-     coinPm 11300 -> 12500 the same day: the Glade's coin went 7900 -> 9300 (above), and at 24 the Cut then paid the four 620 permille net to the
-     Glade's 648, so moving on was a cut again. x1.11 keeps the 2026-12-13 reading (the Cut's coin over the Glade's at the same Levels) */
-  /* hpPm 1450, refStep 85, floorStep 80, topStep 190, coinPm 12000 (the designer, lane/levels-19-31 2026-12-17, Security S-124 C-1 and the
-     Level XP follow-up). A LONE HERO FARMED THE CUT. At topStep 245 every lone role held the top while the four held 140 to 170: at Level 24
-     a lone hammer was paid 1598 permille net of the wage to the four's 703 a head (2.3x). THE CAUSE is the pull: a lone hero's grows from 2
-     to 3 monsters at about step 197 (round(2 x 1.00175^(step - formulaStep))) while a four's is held at DANGER.pullMax 8, so a top past it
-     pays a lone hero most (205 read 1442, 200 1471, one seed each). formulaStep cannot part them: strength and pull both read step -
-     formulaStep. The monsters' health (hpPm, the Mill Cellar's dial) can, and the top stays by hand at 190 (measured 225), under the
-     3-monster pull. THEN THE FOUR LEVELLED SLOWER: at hpPm 1750 (hold 161.7) and refStep 110 the four's Level XP read 670 of the hours
-     table at 24 to the Glade's 915, since its kills a head sit near 85 while a kill pays on PAY.refKillsHead 120. At 1450 the depth four
-     holds 174.9 at Level 29 (tools/new-ground.mjs --write, 4 seeds x 12 h: refStep 140, floorStep 100, topStep 225, refHeld 175, coinPm
-     10100), and the reference comes down by hand to 85 so the starter four sits over it from the floor (a four under the reference is paid
-     coinBelow and the XP floor while a lone hero sits over it, which read the pair 1.43x the four at 130); the floor by hand to 80 so it
-     stays under the reference. Six seeds (ground-pay.mjs, given bar): the four's Level XP 988 at 24, 973 at 27, 1093 at 32 (the Glade 915,
-     900, 1030 at 31); every lone role and the pair at most 1.18x the four a head, the best 903; no deaths for the arriving four. coinPm by
-     hand 12000 (measured 10100): the four's gold reads 1046 at most (limit 1150), its net at 24 746 to the Glade's 638.
-     tests/ground-advice.mjs GA-SOLO holds the limit */
+  /* hpPm 1450, refStep 85, floorStep 80, topStep 190, coinPm 12000, fadeSteps 60 (the designer, lane/levels-19-31 2026-12-17, Security
+     S-126 C-1): a lone hero's pull grows to 3 monsters at about step 197, so the top sits under it; weaker monsters and a reference under
+     the starter four's hold keep its Level XP at or over the Glade's. The measured band and why each dial is by hand: the pin's "hand"
+     (tests/danger-band-pins.json); the limits: tests/ground-advice.mjs GA-SOLO and GA-STEP */
   bellstone_cut: ground({ refStep: 85, floorStep: 80, topStep: 190, refHeld: 175, coinPm: 12000, hpPm: 1450, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
   /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-70, between the Muster Barrows and the Pyre Field. Mithril (item
      Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on
@@ -389,19 +371,44 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE ICEHOUSE (the designer, 2026-12-15): the third steel ground, 45-54, between Hask's Ford and the Slake. Band, kill rate and coin
      level by tools/new-ground.mjs on the Steady four */
   the_icehouse: ground({ refStep: 160, floorStep: 125, topStep: 255, refHeld: 205, coinPm: 8500, fadeSteps: 20, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),
-  krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refHeld: 100, coinPm: 3600, fadeSteps: 3, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
+  /* refKillsHead 126 (the six grounds' opening, 2026-12-17): the Tanyards (95) put ember gear in reach of Krell's Level 97 four, which then held 61, not 45,
+     and earned 1.23x the hours table (1.08x before; C7's band is 1.2, 12 seeds). At 126: 1.19x at 97, 1.04x at 107, and 1.08x the Saltings' XP at 88
+     (6 seeds x 2 h). coinPm 3600 -> 3780 with rowsKillsHead 120 keeps a kill's coin and the rows' chances; a kill's drops pay 120/126.
+     fadeSteps 3 -> 14 (2026-12-18): with the Kilns and Sallow Moss open past it, a four at 111 was told the Kilns pay 1.04x Krell's Hold, and the
+     next ground is to pay 1.10x (tests/ground-advice.mjs GA-STEP). Nothing at 110 or under moves */
+  krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refKillsHead: 126, refHeld: 115, coinPm: 3780, rowsKillsHead: 120, fadeSteps: 14, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE ASH GARDENS (the designer, 2026-12-15): the rune ground at 90-99, beside Krell's Hold. Band, kill rate and coin level by
      tools/new-ground.mjs on the Steady four */
-  ash_gardens: ground({ refStep: 80, floorStep: 35, topStep: 135, refKillsHead: 140, refHeld: 110, coinPm: 3300, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
+  ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 3300, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
+  /* THE SIX GROUNDS' GEAR AND COIN (2026-12-17; the Tanyards, the Lime Kilns, Sallow Moss, the Delvings, the Charwood, Gallowgate): bands cut on
+     gear an open ground drops or the Shop sells (09-crafting 4.13 as re-ruled, tools/lib/open-gear.mjs), coinPm by hand on the first 2 h
+     from the floor, not new-ground's 12 h climb, which overpaid them by up to 1.48x the wage (tests/danger-band-pins.json says each) */
+  /* THE TANYARDS (the designer, 2026-12-15): the first Emberforged ground, 95-104, between Krell's Hold and the Lime Kilns. Emberforged
+     (item Level 100, ladder tier 6) as Carter's Rest: worn from 90. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
+  the_tanyards: ground({ refStep: 130, floorStep: 70, topStep: 220, refKillsHead: 125, refHeld: 160, coinPm: 4800, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
+  /* THE LIME KILNS (the designer, 2026-12-15): the second Emberforged ground, 104-112, between the Tanyards and Carter's Rest. Band, kill
+     rate and coin level by tools/new-ground.mjs on the Steady four */
+  lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refHeld: 145, coinPm: 4400, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
   carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 250, refKillsHead: 140, refHeld: 205, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
   ox_road: ground({ refStep: 100, floorStep: 0, topStep: 205, refKillsHead: 125, refHeld: 120, coinPm: 2400, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
   wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 220, refKillsHead: 140, refHeld: 125, coinPm: 2100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
+  /* SALLOW MOSS (the designer, 2026-12-15): the second Dawnsteel ground, 118-127, between the Ox Road and Wyvern Roost. Band, kill rate and
+     coin level by tools/new-ground.mjs on the Steady four */
+  sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 125, refHeld: 145, coinPm: 3700, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),
+  /* COBALT DELVINGS (the designer, 2026-12-15): the second cobalt ground, 136-148, between Wyvern Roost and the Flooded Wing. Band, kill
+     rate and coin level by tools/new-ground.mjs on the Steady four */
+  cobalt_delvings: ground({ refStep: 130, floorStep: 85, topStep: 240, refKillsHead: 125, refHeld: 170, coinPm: 3250, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
+  /* THE CHARWOOD (the designer, 2026-12-15): the Delvings' First Flame partner at the same Levels, so it starts on their row; measured at staged */
+  charwood: ground({ refStep: 50, floorStep: 20, topStep: 145, refKillsHead: 125, refHeld: 65, coinPm: 2300, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 133, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+  /* GALLOWGATE (the designer, 2026-12-15): the second wolfram ground, 157-168, between the Flooded Wing and the Bone Wing. Wolfram (item
+     Level 160) as the wings. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
+  gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 135, refHeld: 105, coinPm: 2850, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),
 });
 
 /* OPENING MOVES (the designer, 2026-12-14, lane/v0312-grounds-design): the band numbers a STAGED ground moves on the grounds players hunt the

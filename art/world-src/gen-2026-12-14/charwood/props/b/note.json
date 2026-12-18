@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "cw-props-b": {
+   "slots_n": 15,
+   "job": "ef9e2347-cdfb-4f66-9899-a50745b13aba",
+   "object": "ae49a401-aee0-47b1-8846-20697ba7e1f3",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "cw_ash_sieve",
+    "cw_turf_pile",
+    "cw_burned_log",
+    "cw_collier_hut",
+    "cw_ash_drift"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2169,
+   "balance_after_submit": 2169,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2158
+}

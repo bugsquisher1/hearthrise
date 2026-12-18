@@ -1,0 +1,23 @@
+// ground-spec.mjs <ground_id> <stage> [ids] : writes <gid>/spec-<stage>.json for d3run (outdir <gid>; note.json there is the ground's own
+// ledger, never shared). Stages: tiles-a (the base pair), tiles-chain (every other pair, chained on the base pair's terrain ids, read from
+// <gid>/tiles/<id>.json), pieces (2 signature pieces, 128 front-on, 4 candidates each), bodies (8-facing objects; [ids] limits), clips
+// (idle, walk, attack, hit in 8 facings + the fallen still), deaths (8 facings ending on the fallen still). Config: <gid>/cfg.json.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { palette } from './plx.mjs';
+const [G, stage, ids] = process.argv.slice(2), C = JSON.parse(readFileSync(`${G}/cfg.json`, 'utf8')), J = {}, pal = { colors: palette().colors };
+const D8 = ['south', 'south-west', 'west', 'north-west', 'north', 'north-east', 'east', 'south-east'], KS = process.env.KS || '';
+const tile = (lower, upper, extra = {}) => ({ path: '/tilesets', max: 20, body: { mode: 'pro', transition_size: 0, tile_size: { width: 32, height: 32 }, view: 'high top-down', target_palette: { max_colors: 12 }, lower_description: lower, upper_description: upper, style_image: { $file: 'styles/ford128.png' }, ...extra } });
+const note = () => JSON.parse(readFileSync(`${G}/note.json`, 'utf8')).calls;
+if (stage === 'tiles-a') J['tiles-a'] = { ...tile(C.tiles.a.lower, C.tiles.a.upper), out: 'tiles/a' };
+if (stage === 'tiles-chain') { const n = note(), A = JSON.parse(readFileSync(`${G}/tiles/${n['tiles-a'].tileset}.json`, 'utf8')).metadata.terrain_ids;
+  for (const c of C.tiles.chain) { const up = c.upper.startsWith('base:') ? C.tiles.a[c.upper.slice(5)] : c.upper, ex = { upper_base_tile_id: c.upper === 'base:upper' ? A.upper : A.lower };
+    if (c.lower_from && !n['tiles-' + c.lower_from]) continue; if (c.lower_from) { const L = JSON.parse(readFileSync(`${G}/tiles/${n['tiles-' + c.lower_from].tileset}.json`, 'utf8')).metadata.terrain_ids; ex.lower_base_tile_id = L.lower; }
+    J['tiles-' + c.key] = { ...tile(c.lower, up, ex), out: 'tiles/' + c.key }; } }
+if (stage === 'pieces') for (const [k, d] of Object.entries(C.pieces)) J[k + KS] = { path: '/generate-image-v2', max: 40, out: k + KS, body: { description: d, image_size: { width: 128, height: 128 }, no_background: true, style_options: { color_palette: false }, target_palette: pal, style_image: { image: { $file: '../../../art/world/cottage/neighbour_cottage.png' }, size: { width: 160, height: 138 } } } };
+const only = ids ? ids.split(',') : Object.keys(C.bodies);
+if (stage === 'bodies') for (const id of only) { const b = C.bodies[id]; J[id + KS] = { path: '/create-object-pro-flash', max: 30, out: id + KS, body: { description: `${b.desc}, single color black outline, nothing else appears in the frame`, name: id, view: 'high top-down', image_size: { width: b.size, height: b.size }, n_directions: 8, target_palette: pal, style_image: { image: { $file: b.ref }, size: { width: b.size, height: b.size }, usage_description: b.refnote } } }; }
+if (stage === 'clips' || stage === 'deaths') { const n = note(); for (const id of only) { const b = C.bodies[id], obj = n[id + (process.env.BK || '')].object, P = `/objects/${obj}/animations`, keep = ', it keeps facing the same way the whole time, the same colours throughout';
+  if (stage === 'clips') { const A = { idle: [`${b.subj} stands in place, alert, feet planted, only breathing, ${b.hold} the whole time`, 8], walk: [`${b.subj} walks forward at a steady pace, ${b.hold}`, 8], attack: [`${b.subj} ${b.atk}, then returns to its stance`, 8], hit: [`${b.subj} leans back by one pixel as if struck from the side it faces, then returns, feet planted`, 6] };
+    for (const [c, [a, k]] of Object.entries(A)) J[`${id}-${c}${KS}`] = { path: P, max: 16, out: `${id}/${c}${KS}`, body: { mode: 'v3', animation_description: a + keep, directions: D8, frame_count: k, keep_first_frame: true } };
+    J[`${id}-dead${KS}`] = { path: '/edit-image-pro-flash', max: 10, out: `${id}/dead${KS}`, body: { image: { $file: `${G}/${id}/c03.png` }, method: 'text', no_background: true, description: `${b.dead}, the same colours and size, nothing else appears in the frame` } }; }
+  else for (const d of D8) J[`${id}-death-${d}${KS}`] = { path: P, max: 4, out: `${id}/death${KS}/${d}`, body: { mode: 'v3', animation_description: `${b.subj} staggers, falls over and lies still, the same colours throughout`, directions: [d], frame_count: 8, keep_first_frame: true, end_frame: { $file: `${G}/${id}/dead/0.png` } } }; } }
+writeFileSync(`${G}/spec-${stage}.json`, JSON.stringify({ conc: stage === 'deaths' ? 8 : stage === 'clips' ? 2 : 4, jobs: J }, null, 1)); console.log(G, stage, Object.keys(J).length, 'jobs');

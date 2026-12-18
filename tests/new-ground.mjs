@@ -37,6 +37,8 @@
 //         one, never from the pay's mixed four (v0.3.12 did, and the given four stood at Depth 20 of 20 on Hask's Ford and Wickstead in its first
 //         sitting); the pay anchors stay the ref cell's and the floor's margin the mixed four's own band (`top`), so no opening step moves. A
 //         ground whose band ends under src/data/recruits.js RECRUITS.atLevel (the Mill Cellar) is the first hero's alone and keeps three reports
+//   NG-12 A HAND COIN IS A PLAYED COIN (the pay review, 2026-12-18): an open ground of gear band 5 or deeper whose pin is by hand names the first two
+//         hours it was played for (pin.firstHours), at the coin the row pays, paying the reference four 0.95 to 1.05 of the wage
 //   NG-10 THE OPENING (lane/v0312-grounds-design): tools/new-ground.mjs --open writes a staged ground's OPENING_MOVES (src/data/danger.js) onto
 //         the moved rows alone, each keeping its other band fields; a move onto no row, or of a field that is not a band field, writes nothing
 //
@@ -55,9 +57,10 @@ import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLeve
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { DANGER_GROUNDS, PAY, DEPTHS, BAND_RULE, OPENING_MOVES, DEPTH_FOUR } = await imp('src/data/danger.js');
+const { DANGER_GROUNDS, PAY, DEPTHS, BAND_RULE, OPENING_MOVES, DEPTH_FOUR, GEAR_STEPS } = await imp('src/data/danger.js');
 const { RECRUITS } = await imp('src/data/recruits.js');
 const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
+const { OPEN_HUNTS } = await imp('src/data/hunts.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
 const { bandAbs } = await imp('src/core/bands.js');
 const { SUSTAIN } = await imp('src/data/sustain.js');
@@ -97,6 +100,25 @@ for (const [g, pin] of Object.entries(PINS)) {
   const keys = pin.hand ? ['floorStep'] : BAND_KEYS;
   for (const k of keys) ok(c.band[k] === row[k], 'NG-1 ' + g + ' ' + k + ' cuts ' + c.band[k] + ' from its evidence, the row says ' + row[k]);
   ok(c.verdict === pin.verdict, 'NG-1 ' + g + ' verdict ' + c.verdict + ', its pin says ' + pin.verdict);
+}
+/* NG-12: a hand pin's coin is the coin its first hours were played at, and they paid the wage (the pay review, 2026-12-18: the Tanyards' coin
+   ten times over passed every guard, because a hand pin's coin was read by nothing). Every open ground of gear band 5 or deeper carries one */
+const coinProblems = (rows, pins, open) => Object.entries(pins).flatMap(([g, pin]) => {
+  const row = rows[g], h = pin.firstHours, out = [];
+  if (!row || !pin.hand || !open.has(g) || !(row.gearLevel >= 5 * GEAR_STEPS.tierSteps)) return out;
+  if (!h) return ['NG-12 ' + g + ' has its coin by hand and no first hours played at it'];
+  if (h.coinPm !== row.coinPm) out.push('NG-12 ' + g + ' pays coinPm ' + row.coinPm + ', its first hours were played at ' + h.coinPm);
+  if (!(h.wagePm >= 950 && h.wagePm <= 1050)) out.push('NG-12 ' + g + ' paid its four ' + h.wagePm + ' permille of the wage in its first hours (want 950 to 1050)');
+  return out;
+});
+const OPEN_IDS = new Set(OPEN_HUNTS.map((h) => h.id));
+for (const p of coinProblems(DANGER_GROUNDS, PINS, OPEN_IDS)) ok(false, p);
+{
+  const T = 'the_tanyards', rows = (coinPm) => ({ ...DANGER_GROUNDS, [T]: { ...DANGER_GROUNDS[T], coinPm } });
+  const { firstHours, ...bare } = PINS[T];
+  ok(coinProblems(rows(48000), PINS, OPEN_IDS).length === 1, 'NG-12 the coin ten times over passed');
+  ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: bare }, OPEN_IDS).length === 1, 'NG-12 a hand coin nobody played passed');
+  ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: { ...bare, firstHours: { ...firstHours, wagePm: 1480 } } }, OPEN_IDS).length === 1, 'NG-12 first hours over the wage passed');
 }
 /* NG-2 */
 const r10 = (g, refCell) => cut({ ref: json(R10 + g + '-' + refCell + '.json'), top: json(R10 + g + '-top.json'), floor: json(R10 + g + '-floor.json') });

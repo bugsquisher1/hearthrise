@@ -1,0 +1,24 @@
+{
+ "_why": "four-legged, many-legged, rooted or legless bodies are exempt from the stride rule",
+ "the_tanyards": {
+  "yard_bull": "four-legged"
+ },
+ "lime_kilns": {
+  "kiln_mote": "legless (a floating ember)"
+ },
+ "sallow_moss": {
+  "marsh_light": "legless (a wisp; its trailing tail is not legs)"
+ },
+ "cobalt_delvings": {
+  "blue_cap": "legless (a mushroom on one stem)",
+  "cobalt_beetle": "six-legged"
+ },
+ "gallowgate": {
+  "gravedigger_ox": "four-legged"
+ },
+ "charwood": {
+  "soot_devil": "legless (a soot whirl)",
+  "reek": "legless (a smoke column)",
+  "char_oak": "walks on a mass of roots"
+ }
+}

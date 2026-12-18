@@ -52,8 +52,9 @@ const cases = {
       runs.push(['the foreman on Normal, Defense ' + def, landedShare(M, 'hobgoblin_foreman', def, null), ruled(row.aim, def)]);
       runs.push(['the foreman on a 1330 dial, Defense ' + def, landedShare(M, 'hobgoblin_foreman', def, deadly), ruled((row.aim * 1330) / 1000, def)]);
     }
-    /* under his enrage line (a tenth of his HP left): his aim x the enrage */
-    runs.push([boss + ' enraged, Defense 20', landedShare(M, boss, 20, null, 100000), ruled((B.aim * B.phases.enrageAtkPm) / 1000, 20)]);
+    /* under his enrage line (a tenth of his HP left): his aim x the enrage, read at a Defense equal to his own aim. There the enrage moves the
+       ratio most; at Defense 20 a boss from Level 100 up lands nearly every blow either way and the case could not see it */
+    runs.push([boss + ' enraged, Defense ' + B.aim, landedShare(M, boss, B.aim, null, 100000), ruled((B.aim * B.phases.enrageAtkPm) / 1000, B.aim)]);
     for (const [what, got, want] of runs) {
       if (got.n < 900) return what + ': the fixture swung ' + got.n + ' times';
       if (Math.abs(got.share - want) > 0.035) return what + ': lands ' + (got.share * 100).toFixed(1) + '% of ' + got.n + ' blows, the ratio says ' + (want * 100).toFixed(1) + '%';

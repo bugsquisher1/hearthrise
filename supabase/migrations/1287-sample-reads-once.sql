@@ -181,7 +181,7 @@ do $chk$
 declare
   v_live boolean := to_regprocedure('extensions.pg_stat_statements(boolean)') is not null;
   v_was  record; v_now record; r hr_ops.capacity_samples%rowtype; r2 hr_ops.capacity_samples%rowtype;
-  v_ids  bigint[]; v_n int; v_md5 text; v_hunt text;
+  v_ids  bigint[]; v_n int; v_md5 text; v_hunt text; v_busy boolean;
   v_u    constant uuid := '00000000-0000-4000-8000-000001285001';
   v_i    constant uuid := '00000000-0000-4000-8000-000001285002';
   c_old  constant text := $q$
@@ -210,8 +210,7 @@ begin
         raise exception 'r1: the party read counts %, % calls (% ms) outside the old body''s % .. % (% ms)',
           r.settle_read_calls, r2.settle_read_calls, r2.settle_read_total, v_was.calls, v_now.calls, v_now.total; end if;
     else
-      if exists (select 1 from public.hunt_sessions where ended_at is null) then
-        raise exception 'k-fixture: a hunt is open where the extension is absent; k3 cannot read an idle minute'; end if;
+      v_busy := exists (select 1 from public.hunt_sessions where ended_at is null);   -- a populated replay: k3's idle minute cannot be made there
       create schema if not exists extensions;
       create table extensions.sc1285_rows (queryid bigint primary key, query text, calls bigint, ms double precision);
       create table extensions.sc1285_reads (texts int);
@@ -246,13 +245,15 @@ begin
          or (r.detail->>'db_exec_ms')::numeric is distinct from 60 or v_n <> 1 then
         raise exception 'k2: % calls at % ms, % ms of statements, the text read % times', r.settle_read_calls, r.settle_read_ms, r.detail->>'db_exec_ms', v_n; end if;
 
-      -- ── k3
+      -- ── k3 (a populated replay with a hunt open has no idle minute; every clean replay runs it)
+      if not v_busy then
       update hr_ops.capacity_samples set at = at - interval '60 seconds';
       perform hr_ops.capacity_sample('selfcheck-1287-', interval '1 hour');
       select * into r from hr_ops.capacity_samples order by id desc limit 1;
       select texts into v_n from extensions.sc1285_reads;
       if r.settle_read_calls is distinct from 160 or r.settle_read_ms is not null or v_n <> 1 then
         raise exception 'k3: an idle minute reads % calls at % ms and the text % times', r.settle_read_calls, r.settle_read_ms, v_n; end if;
+      end if;
 
       -- ── k4
       select g.hunt_id into v_hunt from public.hr_hunt_grounds g order by g.hunt_id limit 1;

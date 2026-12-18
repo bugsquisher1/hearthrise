@@ -5,7 +5,7 @@
 --   LEVEL_HOURS. Any hand edit FAILS `node tools/gen-danger.mjs --check`.
 --
 -- WHAT (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 04 sections 5 and 7): the scale's numbers the server reads, so
--- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (14 rows), rewritten whole;
+-- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (20 rows), rewritten whole;
 -- hr_danger_hours_for(level) and hr_danger_level_xp_max(level), internal (no client grant), the twins of danger.js hoursForLevel and
 -- levelShareXp at the gap ceiling, pinned to the JS values at Levels 1, 4, 5, 6, 8, 9, 40, 60, 75, 300, 1000 (§3).
 -- READERS: 1056-danger-scale.sql's freeze (the stance and the start step a hunt opens at), its bound (a window on the scale) and the
@@ -121,19 +121,25 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('ash_gardens', 80, 35, 1062, 3882),
+  ('ash_gardens', 80, 25, 1062, 3882),
   ('bellstone_cut', 85, 80, 1062, 19021),
+  ('charwood', 50, 20, 1062, 3438),
+  ('cobalt_delvings', 130, 85, 1062, 5348),
   ('coppercap_warrens', 80, 25, 1062, 7006),
+  ('gallowgate', 90, 40, 1062, 3477),
   ('hasks_ford', 590, 555, 1426, 8770),
   ('krells_hold', 40, 0, 1062, 8264),
+  ('lime_kilns', 130, 75, 1062, 5572),
   ('meadowbrook_thicket', 110, 0, 1062, 65145),
   ('mill_cellar', 120, 0, 1062, 78515),
   ('millrace_sewer', 60, 0, 1062, 10410),
   ('mosslight_glade', 60, 0, 1062, 14200),
   ('muster_barrows', 610, 520, 1426, 9116),
   ('pyre_field', 50, 0, 1062, 6517),
+  ('sallow_moss', 120, 65, 1062, 5050),
   ('the_icehouse', 160, 125, 1062, 12501),
   ('the_slake', 100, 45, 1062, 7612),
+  ('the_tanyards', 130, 70, 1062, 6801),
   ('wickstead', 80, 35, 1062, 23847);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
@@ -182,7 +188,7 @@ do $mig$
 declare v_r record;
 begin
   if (select count(*) from public.hr_danger_rules) <> 1 or (select count(*) from public.hr_danger_stances) <> 3
-     or (select count(*) from public.hr_danger_grounds) <> 14 then
+     or (select count(*) from public.hr_danger_grounds) <> 20 then
     raise exception 'VERIFY(a): the catalogue holds % rules, % stances, % grounds', (select count(*) from public.hr_danger_rules),
       (select count(*) from public.hr_danger_stances), (select count(*) from public.hr_danger_grounds); end if;
   if exists (select 1 from public.hr_danger_grounds d where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = d.hunt_id)) then
@@ -220,5 +226,5 @@ begin
     if abs(public.hr_danger_level_xp_max(v_r.l) - v_r.xp_max) > 1 then
       raise exception 'VERIFY(c): the most a kill pays Level % is % in SQL, % in the engine', v_r.l, public.hr_danger_level_xp_max(v_r.l), v_r.xp_max; end if;
   end loop;
-  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 14, 11;
+  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 20, 11;
 end $mig$;

@@ -978,7 +978,7 @@ async function planRules(base) {
     SEL.selectOutgrown(scO, ['bronze_helm', 'houndskin_cloak', 'iron_warhammer'], new Set(['iron_warhammer']));
     if ([...scO.sel].sort().join() !== 'bronze_helm,houndskin_cloak') fails.push('AW-70b Select outgrown leaves the selection ' + [...scO.sel].sort().join() + ' (a locked stack in, or the old one kept)');
     const ST = await imp('src/shell/windows/inventory/state.js');
-    const words = ST.confirmWords({ empty: false, plan: { ...p95, lines: Array.from({ length: 63 }, () => ({ item: 'bronze_helm', qty: 1 })).concat([{ item: 'houndskin_cloak', qty: 1 }]), kept: [], unpriced: [] } }).join(' | ');
+    const words = ST.confirmWords({}, { empty: false, plan: { ...p95, lines: Array.from({ length: 63 }, () => ({ item: 'bronze_helm', qty: 1 })).concat([{ item: 'houndskin_cloak', qty: 1 }]), kept: [], unpriced: [] } }).join(' | ');
     if (!/Remaining: 31 stacks/.test(words) || !/Rares: 1\b/.test(words)) fails.push('AW-70b the bag\'s confirmation reads ' + JSON.stringify(words) + ' (want Remaining: 31 stacks and Rares: 1)');
   }
   /* AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"; Andy: supplies that reached the bag mid-hunt sat unused): while the
@@ -1300,8 +1300,8 @@ async function panelLeftovers(base) {
        ran its price into the purse */
     if (CW.partiesLine(4, 4, false, true) !== 'In a party: 4 of 4 characters') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
-    const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)'].map(manyName).join(', ');
-    if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h)') fails.push('AW-63r more than one reads ' + many);
+    const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
+    if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());

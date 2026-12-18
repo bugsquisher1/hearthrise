@@ -29,7 +29,8 @@ const LONG_PRESS_MS = 500;
 const DONE_SHOWN_MS = 3000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The player an element names (data-hs-player-id / -name / -slot), or null. */
+/** The player an element names (data-hs-player-id / -name / -slot), or null; a chat line's name also carries its line
+    (data-hs-line, data-hs-line-kind chat | whisper), for Report. */
 export function playerTargetOf(el) {
   const at = el && el.closest ? el.closest('[data-hs-player]') : null;
   if (!at) return null;
@@ -37,7 +38,9 @@ export function playerTargetOf(el) {
   const name = (at.getAttribute('data-hs-player-name') || '').trim().slice(0, 24);
   const slot = Number(at.getAttribute('data-hs-player-slot'));
   if (!(id && UUID.test(id)) && !name) return null;
-  return { kind: 'player', id: id && UUID.test(id) ? id : null, name: name || 'Adventurer', slot: Number.isInteger(slot) && at.hasAttribute('data-hs-player-slot') ? slot : null };
+  const lineId = at.getAttribute('data-hs-line'), lineKind = at.getAttribute('data-hs-line-kind');
+  const line = lineId && UUID.test(lineId) && (lineKind === 'chat' || lineKind === 'whisper') ? { kind: lineKind, id: lineId } : null;
+  return { kind: 'player', id: id && UUID.test(id) ? id : null, name: name || 'Adventurer', slot: Number.isInteger(slot) && at.hasAttribute('data-hs-player-slot') ? slot : null, line };
 }
 
 /** Mark (or, for null, unmark) an element as naming a player, so the menu opens on it: { id?, name, slot? }. */
@@ -187,8 +190,16 @@ export function mountContextMenu(ctx, roots, providers) {
   for (const r of roots) attach(r, fromDom);
   doc.addEventListener('click', onClickCapture, true);
 
+  /** Run one entry on a target with no menu (a plain press on a hero in town inspects it); false when the target does not get it. */
+  function run(id, target) {
+    const e = entriesFor(target, providers()).find((x) => x.id === id && !x.off && !x.ask);
+    if (e) e.run(target, ui);
+    return !!e;
+  }
+
   return {
     open,
+    run,
     attach,
     destroy() {
       alive = false;

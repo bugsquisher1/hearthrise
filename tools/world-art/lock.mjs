@@ -119,15 +119,16 @@ export function snapTo(img, colours) {
  * (a Drain Rat's orange teeth stay orange) keep their value.
  * `into` { ramp: next }: a ramp that lifts on into the lighter steps of a neighbour of its own material (the Night Carter's coat
  * is drawn in the shadow ramp, which never lifts alone: { shadow: 'stone' } carries it on up the neutral greys), as shadeGround's
- * SHADES_INTO carries moss down into the leaf greens.
+ * SHADES_INTO carries moss down into the leaf greens. { shadow: ['stone', 4] } lifts that ramp its own 4 steps in place of `steps`.
  */
 const UNLIFTED = Object.freeze(['shadow', 'torch', 'blood', 'frost', 'venom', 'gold']);
 export function liftBody(img, steps, into = {}) {
   const at = {};
   for (const [name, ramp] of Object.entries(RAMPS)) {
     const top = lumHex(ramp[ramp.length - 1]);
-    const chain = into[name] ? [...ramp, ...RAMPS[into[name]].filter((c) => lumHex(c) > top)] : ramp;
-    ramp.forEach((c, k) => { at[c] = UNLIFTED.includes(name) && !into[name] ? c : chain[Math.min(chain.length - 1, k + steps)]; });
+    const [next, own = steps] = [into[name] || []].flat();
+    const chain = next ? [...ramp, ...RAMPS[next].filter((c) => lumHex(c) > top)] : ramp;
+    ramp.forEach((c, k) => { at[c] = UNLIFTED.includes(name) && !next ? c : chain[Math.min(chain.length - 1, k + own)]; });
   }
   const out = createImage(img.width, img.height);
   const on = (x, y) => x >= 0 && y >= 0 && x < img.width && y < img.height && img.data[(y * img.width + x) * 4 + 3] >= ALPHA_CUT;
@@ -137,6 +138,23 @@ export function liftBody(img, steps, into = {}) {
     const hex = '#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('');
     const c = on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1) ? hexRgb(at[hex]) : [img.data[i], img.data[i + 1], img.data[i + 2]];
     out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255;
+  }
+  return out;
+}
+
+/**
+ * A rim light: liftBody on the ring alone, the body pixels just inside the outline that ring-contrast.mjs measures, so a dark
+ * drawing (a peat brute, a charred oak) reads off a dark floor and keeps its own colours inside. `rim` { steps, into? } as liftBody.
+ */
+export function rimLight(img, { steps, into }) {
+  const up = liftBody(img, steps, into), out = createImage(img.width, img.height);
+  const on = (x, y) => x >= 0 && y >= 0 && x < img.width && y < img.height && img.data[(y * img.width + x) * 4 + 3] >= ALPHA_CUT;
+  const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const edge = (x, y) => on(x, y) && SIDES.some(([dx, dy]) => !on(x + dx, y + dy));
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+    const i = (y * img.width + x) * 4;
+    const from = on(x, y) && !edge(x, y) && SIDES.some(([dx, dy]) => edge(x + dx, y + dy)) ? up : img;
+    out.data.set(from.data.subarray(i, i + 4), i);
   }
   return out;
 }

@@ -1,0 +1,31 @@
+
+V1 on cobalt_delvings (4 seeds x 12 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
+base:steady       242.2 +- 1.6      0.1  46.3  86.5   12.3    1.9     0.9     49.3      0     0  8 (0/0/8)                       8  {"hold":1694,"climb":578,"fall":89}
+
+pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.3923x  sd 0.0094  n 4  window 8 h  seeds 1.3801 1.4021 1.3907 1.3964
+
+gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
+  base:steady       L150  coin 20830 +- 101  income 29582 +- 350  store 7697  kit share 0.26 (meal 167, drink 2841, charge 2028, shot 2660)  loot by band: common 292, uncommon 777, scarce 0, other 7684  n 4
+
+power moves (paired seeds): the held step at the changed power minus at base
+
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.825  bow 0.152  mage 0.007  healer 0.016
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:steady       tank dps 33.69 land 54.08% hit 76.41 (6607.25/h) | bow dps 55.9 land 85.78% hit 78.95 (1175.5/h) | mage dps 82.55 land 79.75% hit 74.2 (55.5/h) | healer dps 34.87 land 87.1% hit 110.26 (89.5/h)
+                    kobold_delver(swarm) 124.1/h 38.1 s 2123 | kobold_lamper(shooter) 70.9/h 46.1 s 1458 | blue_cap(stalker) 82.4/h 52.6 s 1215 | cobalt_beetle(stalker) 76.7/h 50.7 s 1150 | vein_creeper(brute) 17.8/h 46.1 s 3051 | gaffer_nibb(warder) 5.9/h 18.1 s 406
+                    broke off by: fall:kobold_delver@0 40, fall:kobold_lamper@0 19, fall:vein_creeper@0 8, fall:cobalt_beetle@2 6, fall:blue_cap@0 4, fall:blue_cap@2 4, fall:kobold_lamper@2 2, fall:cobalt_beetle@1 2, fall:cobalt_beetle@0 1, fall:blue_cap@1 1, fall:vein_creeper@2 1, fall:vein_creeper@1 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"stalker":405,"swarm":298,"shooter":204,"brute":69,"warder":24} taken {"none":1000} | bow dealt {"stalker":554,"swarm":223,"shooter":173,"brute":37,"warder":12} taken {"none":1000} | mage dealt {"stalker":457,"swarm":246,"shooter":238,"brute":43,"warder":16} taken {"none":1000} | healer dealt {"stalker":438,"swarm":285,"shooter":204,"brute":53,"warder":20} taken {"none":1000}
+
+held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
+that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
+  base:steady       abs 152.2 (depth 16)  free 75  spell 912  food 14  taken 24.21 pm/s
+
+wall 77 s

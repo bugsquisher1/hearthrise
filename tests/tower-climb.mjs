@@ -104,6 +104,8 @@ async function roomArm(db, M) {
   const mixAt = (F) => R.mixes[Math.floor((F - 1) / R.landingEvery) % R.mixes.length];
   const roles = { ...M.BS.MONSTER_ROLES, keeper: M.BO.bossRole(M.BS.MONSTER_ROLES[M.BO.BOSS_KINDS.keeper.role], 'keeper') };
   if (R.floorTop < 1000 || R.floorTop % R.landingEvery) bad.push(`TC-ROOM the Tower's top is floor ${R.floorTop} (want the scale's own, past 1000, a landing)`);
+  /* every floor of the open ladder has a full room: the samples below once missed three stretches between two bands */
+  for (let F = 1; F <= 200; F++) if (!towerRoom(F).monsters.length || towerRoom(F).monsters.some((id) => !M.MON.MONSTERS[id])) bad.push(`TC-ROOM floor ${F} stands empty`);
   for (const F of [1, 9, 10, 20, 25, 45, 50, 100, 101, 110, 147, 300, 301, 1000, R.floorTop, R.floorTop + 70]) {
     const room = towerRoom(F), tab = towerMonsters(F), L = levelAt(F), mix = mixAt(F), share = R.roomSize / mix.size;
     if (towerLevelOf(F) !== L) bad.push(`TC-ROOM floor ${F} reads Level ${towerLevelOf(F)}, not ${L}`);

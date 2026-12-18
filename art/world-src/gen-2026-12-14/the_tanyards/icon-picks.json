@@ -1,0 +1,14 @@
+{
+ "pit_rat": ["ty-heads", "c00", "pass", "huge tan-stained rat, yellow teeth", "head"],
+ "tanyard_flesher": ["ty-heads", "c01", "pass", "burly tanner, cloth cap, stubble", "head"],
+ "hide_slinger": ["ty-heads", "c02", "pass", "lean young man, messy brown hair", "head"],
+ "yard_bull": ["ty-heads", "c03", "pass", "dun bull, short horns, iron nose ring", "head"],
+ "mother_brannock": ["ty-heads", "c04", "pass", "stern grey-haired woman, fur collar", "head"],
+ "flesher_blade": ["ty-parts", "c00", "weak", "a long curved blade with a wooden handle; the second handle does not read", "part"],
+ "lime_ball": ["ty-parts", "c01", "pass", "white chalky ball", "part"],
+ "pit_rat_tail": ["ty-parts", "c02", "pass", "curled bald pink-brown tail", "part"],
+ "nose_ring": ["ty-parts", "c03", "pass", "heavy dark iron ring", "part"],
+ "brannocks_tallow": ["ty-parts", "c04", "pass", "bundle of tallow candles tied with string", "part"],
+ "oak_bark": ["ty-parts", "c05", "pass", "curled strip of brown bark", "part"],
+ "brannocks_hornbow": ["ty-parts", "c06", "pass", "pale horn recurve bow, dark red grip wrap", "item"]
+}

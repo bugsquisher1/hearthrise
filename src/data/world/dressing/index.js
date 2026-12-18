@@ -9,25 +9,32 @@
 import { dressObjects } from './dress.js';
 import ash_gardens from './ash_gardens.js';
 import burning_tower from './burning_tower.js';
+import charwood from './charwood.js';
+import cobalt_delvings from './cobalt_delvings.js';
 import coppercap_warrens from './coppercap_warrens.js';
+import gallowgate from './gallowgate.js';
 import hasks_ford from './hasks_ford.js';
 import hobbs_fell from './hobbs_fell.js';
 import krells_hold from './krells_hold.js';
+import lime_kilns from './lime_kilns.js';
 import meadowbrook_thicket from './meadowbrook_thicket.js';
 import mill_cellar from './mill_cellar.js';
 import millrace_sewer from './millrace_sewer.js';
 import mosslight_glade from './mosslight_glade.js';
 import muster_barrows from './muster_barrows.js';
 import pyre_field from './pyre_field.js';
+import sallow_moss from './sallow_moss.js';
 import the_icehouse from './the_icehouse.js';
 import the_saltings from './the_saltings.js';
 import the_slake from './the_slake.js';
+import the_tanyards from './the_tanyards.js';
 import wickstead from './wickstead.js';
 
 /** Dressing rows by ground (map) id. */
 export const DRESSING = Object.freeze({
-  ash_gardens, burning_tower, coppercap_warrens, hasks_ford, hobbs_fell, krells_hold, meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade,
-  muster_barrows, pyre_field, the_icehouse, the_saltings, the_slake, wickstead,
+  ash_gardens, burning_tower, charwood, cobalt_delvings, coppercap_warrens, gallowgate, hasks_ford, hobbs_fell, krells_hold, lime_kilns,
+  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, pyre_field, sallow_moss, the_icehouse, the_saltings,
+  the_slake, the_tanyards, wickstead,
 });
 
 /** `row` with its dressing laid among its objects (the same row when it has none); `laid` names the pieces it added. */

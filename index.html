@@ -6,8 +6,8 @@
      b124 kill-switch: an old service worker or cache from the previous client is
      purged and the page reloads once.
      THE FRONT PAGE (audit 2026-12-17 launch #14): only what is true today. The game is in open beta and anyone
-     can make an account (play.html), so it says that, shows one real screenshot and offers Play. No dates, no
-     price, no promise the build does not keep. -->
+     can make an account (play.html), so it says that, shows one real screenshot and offers Play. No price,
+     no promise the build does not keep. A day still to come stands in a data-until line, gone when it arrives (front-day.js). -->
 <script src="src/platform/https-upgrade.js"></script>
 <script src="src/platform/sw-killswitch.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -31,6 +31,7 @@
   <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384">
   <h1>Hearthrise</h1>
   <p>An online idle RPG, in open beta. Anyone can make an account and play in the browser.</p>
+  <p class="notice-day" data-until="2026-12-19T18:00:00Z" hidden>Everyone starts fresh on <time></time>. Heroes made before then are wiped.</p>
   <a class="notice-play" href="play.html">Play</a>
   <img class="front-shot" src="assets/brand/screen-hunt.jpg" alt="A hero with a bow fighting rats in the Mill Cellar" width="800" height="600">
   <nav class="front-links" aria-label="More">
@@ -39,5 +40,6 @@
     <a href="legal/TERMS_OF_SERVICE.md">Terms of Service</a>
   </nav>
 </main>
+<script src="src/platform/front-day.js"></script>
 </body>
 </html>

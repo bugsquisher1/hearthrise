@@ -368,7 +368,7 @@ const MUTANTS = [
   ['band 8 without its Temper kit (a rank on Catacomb gear is owed a kit)', 'KR-ROWS', 'src/data/trades.js', "    kitRow('temper_kit', 8, 'Mix Wolfram Tempering Salts'),\n", ''],
   ['band 7 fletches past the arrow ladder (no cobalt arrow is an item)', 'KR-ROWS', 'src/data/trades.js',
     "    kitRow('meal', 7, 'Cook Shark'),\n", "    kitRow('meal', 7, 'Cook Shark'),\n    kitRow('arrow', 7, 'Fletch Cobalt Arrows'),\n"],
-  ['band 7\'s binder is a good the Wyvern Roost never drops (Big Bones)', 'KR-BINDER', 'src/data/job-faces.js', "'dragon_bones', 'big_bones']", "'big_bones', 'big_bones']"],
+  ['band 8\'s binder is a good no ground of band 8 drops (Dragon Bones)', 'KR-BINDER', 'src/data/job-faces.js', "'dragon_bones', 'big_bones']", "'dragon_bones', 'dragon_bones']"],
   ['band 8 names no binder', 'KR-BINDER', 'src/data/job-faces.js', "'dragon_bones', 'big_bones']", "'dragon_bones']"],
   ['a binder named for a band with no ground (band 9)', 'KR-BINDER', 'src/data/job-faces.js', "'dragon_bones', 'big_bones']", "'dragon_bones', 'big_bones', 'big_bones']"],
   ['band 5 without its runewood planks (Emberhead Arrows have no shaft)', 'KR-CLOSED', 'src/data/trades.js', "    kitRow('shaft', 5, 'Saw Runewood Planks'),\n", ''],

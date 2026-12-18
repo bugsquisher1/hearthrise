@@ -928,6 +928,9 @@ async function check(M) {
     /* the scene's sets: a fetch that fails for a manifest-free sheet URL is the image's own failure */
     imgs.length = 0; timers.length = 0; t = 0;
     const { createSceneImages, SHEET_RETRY_MS } = M.atlasM;
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = () => Promise.reject(new TypeError('offline'));   // the sets' manifests: never the runner's own network (Node 20 waited on it and exited 13, run 50144285258)
+    try {
     /* a manifest the line lost is asked again, then answers */
     const asked = [];
     let manifestDown = 1;
@@ -962,6 +965,7 @@ async function check(M) {
     dead.retry(); await fail();
     ok('W7f', spent === LOAD_TRIES * (1 + SHEET_RETRY_MS.length) && quiet && imgs.length === spent + LOAD_TRIES,
       'a sheet that fails for good must be asked ' + (1 + SHEET_RETRY_MS.length) + ' times then rest, and retry() must ask it again (' + spent + ' request(s), quiet after: ' + quiet + ', retry asked ' + (imgs.length - spent) + ')');
+    } finally { globalThis.fetch = realFetch; }
   });
 
   /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new

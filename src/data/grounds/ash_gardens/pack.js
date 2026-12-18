@@ -71,7 +71,7 @@ export default definePack({
       role: 'swarm',
       drops: [{ id: 'pithwood', everyHours: 0.03, ch: 0.544, band: 'common' }, { id: 'grave_dust', everyHours: 0.08, ch: 0.204, band: 'common' }, { id: 'briar_hook', everyHours: 0.2, ch: 0.0816, band: 'uncommon' },
         { id: 'rune_platelegs', everyHours: 1.5, ch: 0.0109, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.5, ch: 0.0109, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.5, ch: 0.0109, band: 'scarce' }],
-      hp: 131, atk: 65, aim: 91, evasion: 33, def: 4, xp: 1138, gp: [19, 58], formula: true },
+      hp: 131, atk: 65, aim: 91, evasion: 35, def: 4, xp: 1138, gp: [19, 58], formula: true },
     seed_spitter: {
       name: 'Seed Spitter', icon: '🌰', tier: 5, level: 92, cls: 'plant', family: 'Plant', speed: 2800,
       /* the glass: a fat grey-green gourd plant that spits hard seeds from the beds. The swords and the helmets */
@@ -79,7 +79,7 @@ export default definePack({
       drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.163, ch: 0.3, band: 'common' }, { id: 'spitter_seed', everyHours: 0.4, ch: 0.122, band: 'uncommon' },
         { id: 'rune_sword', everyHours: 1, ch: 0.049, band: 'scarce' },
         { id: 'rune_helm', everyHours: 1.1, ch: 0.0445, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.1, ch: 0.0445, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.1, ch: 0.0445, band: 'scarce' }],
-      hp: 125, atk: 86, aim: 126, evasion: 34, def: 4, xp: 1315, gp: [18, 56], formula: true },
+      hp: 125, atk: 86, aim: 126, evasion: 35, def: 4, xp: 1315, gp: [18, 56], formula: true },
     ash_sower: {
       name: 'Ash Sower', icon: '🧑‍🌾', tier: 5, level: 94, cls: 'human', family: 'Human', speed: 3200,
       /* the caster the bow answers: one of Krell's lay gardeners in a grey smock dusted with ash, a seed bag on the hip. He scatters the ash
@@ -88,7 +88,7 @@ export default definePack({
       drops: [{ id: 'bones', everyHours: 0.05, ch: 0.571, band: 'common' }, { id: 'grave_dust', everyHours: 0.095, ch: 0.301, band: 'common' }, { id: 'sowers_bag', everyHours: 0.25, ch: 0.114, band: 'uncommon' },
         { id: 'rune_platebody', everyHours: 2.7, ch: 0.0106, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 2.7, ch: 0.0106, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 2.7, ch: 0.0106, band: 'scarce' },
         { id: 'sowers_apron', everyHours: 34, ch: 0.00084, band: 'rare' }],
-      hp: 128, atk: 88, aim: 129, evasion: 34, def: 4, xp: 1358, gp: [19, 56], formula: true },
+      hp: 128, atk: 88, aim: 129, evasion: 36, def: 4, xp: 1358, gp: [19, 56], formula: true },
     ash_carrier: {
       name: 'Ash Carrier', icon: '🧺', tier: 5, level: 96, cls: 'humanoid', family: 'Humanoid', speed: 2400,
       /* the tank: one of the Fell's hill ogres with a wicker ash basket on his back, grey to the elbows. Slow and heavy. The hatchets and the boots */
@@ -96,7 +96,7 @@ export default definePack({
       drops: [{ id: 'big_bones', everyHours: 0.06, ch: 0.816, band: 'common' }, { id: 'coal', everyHours: 0.16, ch: 0.306, band: 'common' }, { id: 'carrier_strap', everyHours: 0.5, ch: 0.098, band: 'uncommon' },
         { id: 'rune_hatchets', everyHours: 2.8, ch: 0.0175, band: 'scarce' },
         { id: 'rune_boots', everyHours: 2.8, ch: 0.0175, band: 'scarce' }, { id: 'wyvernhide_boots', everyHours: 2.8, ch: 0.0175, band: 'scarce' }, { id: 'sorcerer_boots', everyHours: 2.8, ch: 0.0175, band: 'scarce' }],
-      hp: 209, atk: 65, aim: 82, evasion: 51, def: 23, xp: 2049, gp: [31, 92], formula: true },
+      hp: 209, atk: 65, aim: 82, evasion: 54, def: 23, xp: 2049, gp: [31, 92], formula: true },
     sister_marl: {
       name: 'Sister Marl', icon: '🥀', tier: 5, level: 102, cls: 'plant', family: 'Plant', speed: 3000,
       /* THE BOSS: the gardener who planted the first ashes, now more root than woman, a thorn crown and two billhooks grown into her hands.
@@ -105,7 +105,7 @@ export default definePack({
       role: 'warder',
       drops: [{ id: 'pithwood', ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.68, ch: 0.504, band: 'common' }, { id: 'marls_thorn_crown', everyHours: 2.6, ch: 0.132, band: 'uncommon' },
         { id: 'marls_billhooks', everyHours: 82, ch: 0.00418, band: 'rare' }],
-      hp: 295, atk: 86, aim: 114, evasion: 61, def: 33, xp: 3098, gp: [43, 130], formula: true },
+      hp: 295, atk: 86, aim: 114, evasion: 63, def: 33, xp: 3098, gp: [43, 130], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   roster: {

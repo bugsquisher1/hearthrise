@@ -141,8 +141,18 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
-  /* the Icehouse's five and the Ash Gardens' five (the designer, 2026-12-15), the same promise */
+  /* the five grounds for the last art pool (the designer, 2026-12-15): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and
+     Gallowgate, five each, and the Tanyards' Oak Bark, the same promise */
+  'flesher_blade', 'pit_rat_tail', 'lime_ball', 'nose_ring', 'brannocks_tallow', 'oak_bark',
+  'burners_rake_tine', 'slag_core', 'lime_shroud', 'chalk_heart', 'kiln_door_hinge',
+  'peat_brick', 'soldiers_badge', 'wisp_glass', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton',
+  'candle_cap', 'beetle_shell', 'spore_sac', 'lamp_oil_flask', 'prop_root', 'nibbs_ore',
+  'oilskin_scarf', 'gibbet_feather', 'crossbow_bolt_bundle', 'ox_yoke_pin', 'crales_noose',
+  /* the Charwood's five (the designer, 2026-12-15), the same promise */
+  'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
+  /* the Icehouse's five (the designer, 2026-12-15), the same promise */
   'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
+  /* the Ash Gardens' five (the designer, 2026-12-15), the same promise */
   'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',

@@ -3,7 +3,7 @@
 //
 //   import { nightlyHealth } from './lib/nightly-health.mjs'   { state, loud, line, full } (tools/hooks/session-brief.mjs,
 //                                                             tools/release-check.local.mjs, tools/release-preflight.local.mjs)
-//   node tools/lib/nightly-health.mjs                         the line now (cached 30 min, like every caller)
+//   node tools/lib/nightly-health.mjs                         the line now, and the scheduled workflows' line (cached 30 min)
 //   node tools/lib/nightly-health.mjs --selftest              green / red / cancelled / stale / none / unreadable on planted sweeps
 //
 // WHY (lane/ci-speed, 2026-11-18). tools/mutant-gate.mjs runs EVERY proof of a job on every release push when the last
@@ -17,7 +17,7 @@
 // attempt each with an 8 s limit, kept in the temp folder for 30 min. A failed read says UNREADABLE and is not cached.
 // mutant-anchors: none — the selftest plants sweeps and copies of the verdict, never a file
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +27,9 @@ import { readNightly, STALE_MS } from './ci-history.mjs';
 export const REPO = 'bugsquisher1/hearthrise';
 const CACHE = join(tmpdir(), 'hr-nightly-health.json');
 const TTL_MS = 30 * 60000;
-/* Jobs with no proof in them: skipped on a sweep by design (smoke.yml's release-proven only runs on a push to main). */
-const NO_PROOFS = new Set(['release-proven']);
+/* Jobs with no proof in them: release-proven (the docs-only skip and the yield) and gate (the one required check, which only
+   reads the other jobs' results): neither is a job a release re-proves, whatever it ended. */
+const NO_PROOFS = new Set(['release-proven', 'gate']);
 const RED = new Set(['failure', 'timed_out']);
 /* GitHub lists at most 100 jobs a page, and every reader here (ci-history's readNightly, release-check's red jobs) reads one
    page: a job past it is never seen. The selftest holds smoke.yml under it (82 jobs at lane/ci-speed). */
@@ -100,6 +101,126 @@ export function nightlyHealth({ root = process.cwd(), get = githubGet, now = Dat
   return nightlyVerdict({ nightly, error, now, jobNames: workflowJobs(root) });
 }
 
+// ── EVERY OTHER SCHEDULED WORKFLOW ─────────────────────────────────────────
+// WHY (lane/release-safety, 2026-12-17, audit finding 8). The line above watched one scheduled workflow. Keep Supabase Warm
+// ran green every day for four months doing nothing: its secrets were never set, so it said "skipping" and exited 0 (and the
+// view it pinged was dropped 2026-08-13). daily-devlog skipped green the same way on a stale NOW.md. A scheduled job that
+// skips itself, goes red, stops running or is switched off now says so beside the nightly, every session.
+/** smoke.yml's sweep is the nightly line's; every other workflow with a schedule: [{ file, name, crons, text }]. */
+export function scheduledWorkflows(root) {
+  const dir = join(root, '.github', 'workflows');
+  let files = [];
+  try { files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && f !== 'smoke.yml').sort(); } catch { return []; }
+  return files.map((file) => {
+    const text = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
+    const crons = [...text.matchAll(/^\s*-\s*cron:\s*['"]([^'"]+)['"]/gm)].map((m) => m[1]);
+    return { file, name: (text.match(/^name:\s*(.+)$/m) || [])[1]?.trim() || file, crons, text };
+  }).filter((w) => w.crons.length && /^\s{2}schedule:/m.test(w.text));
+}
+/** Hours between two runs of a cron line: weekly when it names weekdays or days, else 24 over its hours (*: 1, /n: n). Pure. */
+export function cronPeriodH(cron) {
+  const [, hour = '*', dom = '*', mon = '*', dow = '*'] = String(cron).trim().split(/\s+/);
+  if (dom !== '*' || mon !== '*') return 24 * 31;
+  if (dow !== '*') return 24 * 7;
+  if (hour === '*') return 1;
+  const step = /^\*\/(\d+)$/.exec(hour);
+  if (step) return Number(step[1]);
+  return 24 / hour.split(',').length;
+}
+/**
+ * The secrets a script checks for and then exits 0 without: [NAME]. A missing secret is red, not a green skip. Pure.
+ * Reads `VAR: ${{ secrets.NAME }}` and an `exit 0` within three lines after a `-z "$VAR"` test.
+ */
+export function selfSkips(text) {
+  const vars = [...String(text).matchAll(/^\s*([A-Z_][A-Z0-9_]*):\s*\$\{\{\s*secrets\.([A-Z_][A-Z0-9_]*)\s*\}\}/gm)].map((m) => [m[1], m[2]]);
+  const lines = String(text).split('\n');
+  return [...new Set(vars.filter(([v]) => lines.some((l, i) => new RegExp(`-z\\s+"?\\$\\{?${v}(:-)?\\}?"?`).test(l)
+    && lines.slice(i, i + 4).some((x) => /\bexit 0\b/.test(x)))).map(([, s]) => s))];
+}
+const SCHED_RED = new Set(['failure', 'timed_out', 'cancelled', 'startup_failure', 'action_required']);
+/**
+ * One verdict for every scheduled workflow. Pure. workflows: scheduledWorkflows; state: { [file]: GitHub's state, 'active' when
+ * on }; last: { [file]: the newest scheduled run (or null) }; error: why GitHub could not be read. { loud, line, problems }.
+ */
+export function scheduledVerdict({ workflows, state = {}, last = {}, error = null, now }) {
+  const problems = [];
+  for (const w of workflows) {
+    const skips = selfSkips(w.text);
+    if (skips.length) problems.push(`${w.name}: SKIPS GREEN without ${skips.join(', ')} (a missing secret must be red)`);
+    if (error) continue;
+    if (state[w.file] && state[w.file] !== 'active') { problems.push(`${w.name}: OFF (${state[w.file]})`); continue; }
+    const r = last[w.file];
+    const period = Math.min(...w.crons.map(cronPeriodH));
+    if (!r) { problems.push(`${w.name}: NEVER RAN on its schedule`); continue; }
+    const age = now - Date.parse(r.created_at);
+    if (r.status === 'completed' && SCHED_RED.has(r.conclusion)) problems.push(`${w.name}: RED (${r.conclusion} ${hours(age)} ago, run ${r.id})`);
+    else if (r.status === 'completed' && r.conclusion !== 'success') problems.push(`${w.name}: SKIPPED (${r.conclusion} ${hours(age)} ago, run ${r.id})`);
+    else if (!(age <= (2 * period + 6) * 3600e3)) problems.push(`${w.name}: STALE (last ran ${hours(age)} ago, every ${period} h)`);
+  }
+  if (error) problems.push(`scheduled runs UNREADABLE (${String(error).slice(0, 80)})`);
+  return { loud: problems.length > 0, problems,
+    line: problems.length ? `SCHEDULED WORKFLOWS: ${problems.join('; ')}` : `scheduled: ${workflows.length} workflow(s) green on time (${workflows.map((w) => w.name).join(', ')})` };
+}
+const SCHED_CACHE = join(tmpdir(), 'hr-scheduled-health.json');
+/** The line, through the same 30-minute cache. get: GitHub (injectable). Never throws. */
+export function scheduledHealth({ root = process.cwd(), get = githubGet, now = Date.now(), fresh = false, cache = SCHED_CACHE } = {}) {
+  const workflows = scheduledWorkflows(root);
+  let read = null, error = null;
+  try { read = fresh ? null : JSON.parse(readFileSync(cache, 'utf8')); } catch { /* none */ }
+  if (!(read && now - read.readAt < TTL_MS && read.files === workflows.map((w) => w.file).join())) {
+    try {
+      const state = Object.fromEntries((get('/actions/workflows?per_page=100').workflows || []).map((w) => [String(w.path).split('/').pop(), w.state]));
+      const last = Object.fromEntries(workflows.map((w) => [w.file, (get(`/actions/workflows/${w.file}/runs?event=schedule&per_page=1`).workflow_runs || [])[0] || null]));
+      read = { readAt: now, files: workflows.map((w) => w.file).join(), state, last };
+      try { writeFileSync(cache, JSON.stringify(read)); } catch { /* the line still prints */ }
+    } catch (e) { read = null; error = e.message || String(e); }
+  }
+  return scheduledVerdict({ workflows, state: read?.state, last: read?.last, error, now });
+}
+
+function scheduledSelftest(now) {
+  const fails = [];
+  const at = (h) => new Date(now - h * 3600e3).toISOString();
+  const wf = (file, cron, body = '        run: echo hi') => ({ file, name: file, crons: [cron], text: `name: ${file}\non:\n  schedule:\n    - cron: '${cron}'\njobs:\n  a:\n    steps:\n${body}\n` });
+  const skipBody = `      - env:\n          URL: \${{ secrets.SUPABASE_URL }}\n        run: |\n          if [ -z "$URL" ]; then\n            echo skipping\n            exit 0\n          fi`;
+  const loudBody = `      - env:\n          URL: \${{ secrets.SUPABASE_URL }}\n        run: |\n          if [ -z "$URL" ]; then\n            echo "::error::no secret"\n            exit 1\n          fi`;
+  const daily = wf('daily.yml', '0 11 * * *');
+  const ok = { id: 1, status: 'completed', conclusion: 'success', created_at: at(3) };
+  const cases = (v) => [
+    [v({ workflows: [daily], state: { 'daily.yml': 'active' }, last: { 'daily.yml': ok }, now }), (r) => !r.loud && /1 workflow\(s\) green/.test(r.line), 'a daily one green 3 h ago: quiet'],
+    [v({ workflows: [daily], last: { 'daily.yml': { ...ok, conclusion: 'failure' } }, now }), (r) => r.loud && /RED \(failure/.test(r.line), 'a red run: RED, loud'],
+    [v({ workflows: [daily], last: { 'daily.yml': { ...ok, created_at: at(55) } }, now }), (r) => r.loud && /STALE/.test(r.line), 'a daily one 55 h old: STALE'],
+    [v({ workflows: [daily], last: { 'daily.yml': { ...ok, created_at: at(29) } }, now }), (r) => !r.loud, 'a daily one 29 h old (GitHub runs a schedule late): not stale'],
+    [v({ workflows: [daily], last: { 'daily.yml': { ...ok, conclusion: 'skipped' } }, now }), (r) => r.loud && /SKIPPED/.test(r.line), 'a run whose jobs were skipped: SKIPPED'],
+    [v({ workflows: [daily], last: { 'daily.yml': null }, now }), (r) => r.loud && /NEVER RAN/.test(r.line), 'no scheduled run at all: NEVER RAN'],
+    [v({ workflows: [daily], state: { 'daily.yml': 'disabled_inactivity' }, last: { 'daily.yml': ok }, now }), (r) => r.loud && /OFF \(disabled_inactivity\)/.test(r.line), 'a workflow GitHub switched off: OFF'],
+    [v({ workflows: [wf('warm.yml', '0 11 * * *', skipBody)], last: { 'warm.yml': ok }, now }), (r) => r.loud && /SKIPS GREEN without SUPABASE_URL/.test(r.line), 'a green run that exits 0 without its secret: SKIPS GREEN'],
+    [v({ workflows: [wf('warm.yml', '0 11 * * *', loudBody)], last: { 'warm.yml': ok }, now }), (r) => !r.loud, 'a script that fails without its secret: quiet'],
+    [v({ workflows: [daily], error: 'HTTP 502', now }), (r) => r.loud && /UNREADABLE \(HTTP 502/.test(r.line), 'GitHub unread: UNREADABLE, never green'],
+    [v({ workflows: [wf('weekly.yml', '0 4 * * 1')], last: { 'weekly.yml': { ...ok, created_at: at(150) } }, now }), (r) => !r.loud, 'a weekly one 150 h old: on time'],
+  ];
+  for (const [r, pass, label] of cases(scheduledVerdict)) { const g = pass(r); console.log(`  ${g ? 'ok      ' : 'FAILED  '} ${label}`); if (!g) fails.push(label); }
+  const mutants = [
+    ['a missing secret skip reads green', (o) => scheduledVerdict({ ...o, workflows: o.workflows.map((w) => ({ ...w, text: w.text.replace(/secrets\./g, 'vars.') })) })],
+    ['staleness is never checked', (o) => scheduledVerdict({ ...o, now: o.last && Object.values(o.last)[0] ? Date.parse(Object.values(o.last)[0].created_at) + 3600e3 : o.now })],
+    ['a switched-off workflow counts as on', (o) => scheduledVerdict({ ...o, state: {} })],
+    ['a failed read reads green', (o) => scheduledVerdict({ ...o, error: null })],
+    ['only failure is red', (o) => scheduledVerdict({ ...o, last: Object.fromEntries(Object.entries(o.last || {}).map(([k, r]) => [k, r && r.conclusion === 'failure' ? { ...r, conclusion: 'success' } : r])) })],
+    ['a skipped run reads green', (o) => scheduledVerdict({ ...o, last: Object.fromEntries(Object.entries(o.last || {}).map(([k, r]) => [k, r && r.conclusion === 'skipped' ? { ...r, conclusion: 'success' } : r])) })],
+    ['every cron counts as weekly', (o) => scheduledVerdict({ ...o, workflows: o.workflows.map((w) => ({ ...w, crons: w.crons.map(() => '0 4 * * 1') })) })],
+  ];
+  for (const [label, impl] of mutants) {
+    const missed = cases(impl).every(([r, pass]) => pass(r));
+    console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`);
+    if (missed) fails.push(`mutant missed: ${label}`);
+  }
+  /* the real tree: no scheduled workflow skips itself green */
+  const real = scheduledWorkflows(join(dirname(fileURLToPath(import.meta.url)), '..', '..')).filter((w) => selfSkips(w.text).length);
+  console.log(`  ${real.length ? 'FAILED  ' : 'ok      '} no scheduled workflow in .github/workflows skips itself green${real.length ? `: ${real.map((w) => `${w.file} (${selfSkips(w.text).join(', ')})`).join(', ')}` : ''}`);
+  if (real.length) fails.push('a real workflow skips itself green');
+  return { fails, mutants: mutants.length };
+}
+
 // ── --selftest ─────────────────────────────────────────────────────────────
 function selftest() {
   const now = Date.parse('2026-11-18T12:00:00Z');
@@ -150,11 +271,16 @@ function selftest() {
   const fits = n > 1 && n <= JOBS_PAGE;
   console.log(`  ${fits ? 'ok      ' : 'FAILED  '} smoke.yml's ${n} jobs fit one page of GitHub's jobs list (${JOBS_PAGE}); past it, a job is never read`);
   if (!fits) fails.push('jobs page');
-  console.log(fails.length ? `\nnightly-health --selftest: ${fails.length} failed` : `\nnightly-health --selftest: green, red, cancelled, stale, none and unreadable read right; ${mutants.length}/${mutants.length} mutants caught`);
+  console.log('  -- every other scheduled workflow');
+  const sched = scheduledSelftest(now);
+  fails.push(...sched.fails);
+  console.log(fails.length ? `\nnightly-health --selftest: ${fails.length} failed` : `\nnightly-health --selftest: green, red, cancelled, stale, none and unreadable read right; ${mutants.length}/${mutants.length} sweep mutants and ${sched.mutants}/${sched.mutants} scheduled-workflow mutants caught`);
   return fails.length ? 1 : 0;
 }
 
 if (isMain(import.meta.url)) {
   if (process.argv.includes('--selftest')) process.exit(selftest());
-  console.log(nightlyHealth({ fresh: process.argv.includes('--fresh') }).line);
+  const fresh = process.argv.includes('--fresh');
+  console.log(nightlyHealth({ fresh }).line);
+  console.log(scheduledHealth({ fresh }).line);
 }

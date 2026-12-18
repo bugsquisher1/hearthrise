@@ -21,7 +21,7 @@ import { bagOf, rulesOf } from '../session/item-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { whole, gold } from '../render/format.js';
 import { dispatchLoot } from '../session/loot-intents.js';
-import { runIntent, refusalWords } from './intent-words.js';
+import { runIntent, refusalWords, storeWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
 import { busyWords } from './training-words.js';
 
@@ -75,12 +75,16 @@ export function dispatchWords(a) {
   const did = [];
   if (stored) did.push('stored ' + stacks(stored));
   if (sold) did.push('sold ' + stacks(sold) + ' for ' + gold(g));
-  let line = did.length ? did.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.' : 'Nothing moved';
-  if (typeof a.sell_refused === 'string' && a.sell_refused) line += ' Nothing sold: ' + refusalWords(a.sell_refused, 'loot_dispatch');
-  if (unplaced) line += ' ' + whole(unplaced) + ' didn\'t fit: Storage is full.';
-  if (num(kept.locked)) line += ' ' + stacks(num(kept.locked)) + ' locked, so kept.';
-  if (num(kept.later)) line += ' ' + stacks(num(kept.later)) + ' more next press.';
-  return line;
+  const said = [did.length ? did.join(', ').replace(/^./, (c) => c.toUpperCase()) : 'Nothing moved'];
+  /* the store's day for town goods: spent by another hero's sale just before this one, or short of a stack */
+  const day = { left: num(a.store_left) }, beaten = a.sell_refused === 'store_budget';
+  if (beaten) said.push(t('shop.dispatch_unsold'), storeWords(day));
+  else if (typeof a.sell_refused === 'string' && a.sell_refused) said.push(t('shop.dispatch_unsold_why', { why: refusalWords(a.sell_refused, 'loot_dispatch') }));
+  if (unplaced) said.push(whole(unplaced) + ' didn\'t fit: Storage is full');
+  if (num(kept.locked)) said.push(stacks(num(kept.locked)) + ' locked, so kept');
+  if (num(kept.store) && !beaten) said.push(storeWords(day));
+  if (num(kept.later)) said.push(stacks(num(kept.later)) + ' more next press');
+  return said.join('. ') + '.';
 }
 
 /** ONE Dispatch loot for the window whose scratch is `sc`; the answer's line replaces the busy words. */

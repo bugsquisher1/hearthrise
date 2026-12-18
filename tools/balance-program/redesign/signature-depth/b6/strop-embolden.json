@@ -1,0 +1,16 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-strop-embolden",
+ "why": "Flesher's Strop as built read +2.2 pace steps (under); extra damage of its own barely moves pace. Reshaped: Precision Shot rallies the party: every hero deals 10% more for 6 s (Emboldened)",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/data/signatures.js",
+   "from": "reacts: [{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }]",
+   "to": "reacts: [{ on: 'hit', of: 'precision_shot', do: 'boon', to: 'party', status: 'emboldened' }]"
+  }
+ ],
+ "assumptions": [
+  "The rest of the tree as built"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "description": "a single game item icon, 32 px pixel art filling most of the frame, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "sig-last": {
+   "styles": [
+    "cairn_belt",
+    "drovers_hat",
+    "bannermans_pavise",
+    "lock_keepers_chain"
+   ],
+   "items": {
+    "fleshers_strop": "a tanner's leather honing strop worn as a belt: a long stained brown leather strap with a brass buckle and a small curved fleshing blade hooked on it",
+    "burnmasters_tally": "a necklace of a small charred wooden tally board on a cord, cut with rows of burn notches, glowing ember-orange in the notches",
+    "sallows_wreath": "a helmet-like wreath crown of woven green bog rushes and white fluffy bog-cotton tufts",
+    "kobold_idol": "a necklace on a leather cord holding a little carved cobalt-blue kobold idol figure with big ears and pale blue gem eyes",
+    "grave_lantern": "a shield-sized iron grave lantern with a heavy wolfram grey frame, pale cold green-white light in its glass, a hooked handle on top"
+   }
+  }
+ }
+}

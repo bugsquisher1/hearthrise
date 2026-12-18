@@ -8,10 +8,12 @@
 //                            (`last`, job-quotes.js, one read) with what it made and the XP, or just that it is done while that is unread.
 //   titleNewsOf(cs, told)    the titles the server says this hero has earned and not claimed (`titles`: its kills reached, not held),
 //                            those not told yet: one line for all of them, each title's id beside it, so each is told once.
+//   renameNewsOf(cs, told)   a Game Master took this hero's name back (the `rename` section says `moderated`,
+//                            1325-mod-force-rename-heroes.sql): one waiting line, Choose a name, told once a placeholder.
 // Pure readers of the envelope: nothing here gates, prices or spends.
 // ════════════════════════════════════════════════════════════════════════
 import { titlesOf } from '../session/character-sections.js';
-import { nameOf } from '../session/item-sections.js';
+import { nameOf, renameOf } from '../session/item-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { TITLES } from '../data/titles.js';
@@ -46,4 +48,13 @@ export function titleNewsOf(cs, told) {
   const text = more > 0 ? t('heroes.title_ready_more', { name, title, count: more })
     : t(first.price > 0 ? 'heroes.title_ready' : 'heroes.title_ready_free', { name, title, price: gold(first.price) });
   return { id: 'title:' + first.id, also: ready.slice(1).map((r) => 'title:' + r.id), kind: 'title', session: null, text };
+}
+
+/** The line asking for a new name when the server says a Game Master took this hero's back, or null. Its id carries the placeholder, so
+    a second reset asks again. */
+export function renameNewsOf(cs, told) {
+  const q = renameOf(cs), name = nameOf(cs);
+  if (!q || !q.moderated || !name) return null;
+  const id = 'rename:' + cs.slot + ':' + name;
+  return told(id) ? null : { id, kind: 'rename', session: null, text: t('heroes.rename_needed', { name }) };
 }

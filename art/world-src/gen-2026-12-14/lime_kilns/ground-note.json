@@ -1,0 +1,41 @@
+{
+ "ground": "lime_kilns",
+ "brief": "art/briefs/ground-lime_kilns.txt (806f87f18e)",
+ "balance_before": 4186,
+ "balance_after": 3773,
+ "note": "4186 - 3773 = 413, of which 12 were the Tanyards follow-up drawn mid-ground",
+ "generations_by_kind": {
+  "bodies": 30,
+  "clips": 185,
+  "deaths": 40,
+  "tiles": 60,
+  "pieces": 20,
+  "re-rolls": 26,
+  "icons": 20,
+  "props": 20
+ },
+ "total": 401,
+ "repour_saved": "none (no re-pour named in the brief)",
+ "tilesets": {
+  "tiles-a": "c3c7bc5a-703f-4ff6-9d35-df11be57e78a",
+  "tiles-scarp-rubble": "9d58075b-95d3-44c9-baa3-63042dc8bbd8",
+  "tiles-blocks-rubble": "ed3e8232-9382-4f7c-9d8c-39e618d0ba70",
+  "tiles-blocks-ash": "48c61348-379d-4502-9267-b7a51f110b56"
+ },
+ "objects": {
+  "lime_burner": "f4ecb45a-48dc-4168-a9b3-a399ccd77b5e",
+  "kiln_mote": "bb7d4aeb-4823-4946-a98e-2a0f44b1ee24",
+  "chalk_golem": "4bdbbac6-4f3d-497a-9471-e050ef387645",
+  "quicklime_wight": "76a1dd1d-5df7-41cb-a71e-ed70f81ca54c",
+  "the_burnmaster": "49592a7c-7768-4944-be94-5b290852fe5f"
+ },
+ "held": "burnmasters_tally icon (HOLD in the brief)",
+ "weak": [
+  "scarp tiles read as cracked chalk slabs, not a raised cliff face",
+  "lk_broken_kiln_door reads as a scorched board",
+  "kiln_mote attack is script-laid (a 5 px roll and a crack flare), no squash",
+  "the_burnmaster walk east is a 6-frame loop (the last 3 frames of the roll turned the shield)",
+  "lime_burner skin reads grey, not bleached white",
+  "no matte versions of the pieces"
+ ]
+}

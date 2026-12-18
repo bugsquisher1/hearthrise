@@ -1,0 +1,47 @@
+{
+ "conc": 3,
+ "jobs": {
+  "peat_brute-attack-r2-south": {
+   "path": "/objects/e693663d-3fc4-4397-a747-89bd7bea5e9c/animations",
+   "max": 8,
+   "out": "peat_brute/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the peat giant leans forward and falls into a heavy slam, both root arms crashing down in front, then pushes back up, the same dark peat colours throughout, nothing else appears around it, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "old_sallow-attack-r2-west": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 8,
+   "out": "old_sallow/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow stands tall with both feet planted and swings the iron lantern on its cord in a wide arc forward at arm height, then lets it swing back, the lantern stays a small dark iron lantern with a cold pale flame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "old_sallow-attack-r2-east": {
+   "path": "/objects/c9212f5d-dc0a-429c-a24d-b7fc778b7d3f/animations",
+   "max": 8,
+   "out": "old_sallow/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "old sallow stands tall with both feet planted and swings the iron lantern on its cord in a wide arc forward at arm height, then lets it swing back, the lantern stays a small dark iron lantern with a cold pale flame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

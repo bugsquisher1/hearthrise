@@ -21,7 +21,7 @@
 //             tier past it (before, the Thicket paid a Level 110 four most)
 //   GA-STEP   THE NEXT GROUND IS A STEP UP (lane/ladder-10-30, 12-targets C-11 at the same Level): past the band of a ground that fades (DANGER_GROUNDS fadeSteps), the
 //             starter four back at its hold is told MOVE_ON_PM of that ground's hour or more by the next tier's ground whose band holds it, at every Level it does
-//   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-124 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
+//   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-126 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
 //             hammer was told 1776 permille net of the wage, a four 701 a head): on SOLO_HELD, at every Level of its band, on both bars, from the hold, each
 //             lone role and the pair is told at most SOLO_MAX_PM net and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
 //             held to it yet (the Icehouse reads 1.7x to 2.0x in ground-pay.js; the Sewer, the Thicket and the Cellar up to 1.6x)
@@ -206,8 +206,8 @@ export function mutants(w, files) {
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
     ['a Level 20 is sent back to the Cellar (every played ground now pays a Level 20 four within PICK_OFF, 582-632, so a played one is no plant)', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mill_cellar' : advise(L, held)), w, files]],
     ['an outgrown ground keeps its band top\'s pay past it (no fade, lane/ladder-10-30)', 'GA-STEP', [(h, c) => (Number.isInteger((DANGER_GROUNDS[h] || {}).fadeSteps) && c.level > DANGER_GROUNDS[h].topLevel ? payPm(h, { ...c, level: DANGER_GROUNDS[h].topLevel }) : payPm(h, c)), advise, w, files]],
-    /* S-124 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
-    ['a lone hammer farms Bellstone Cut (S-124 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
+    /* S-126 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
+    ['a lone hammer farms Bellstone Cut (S-126 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
     ['a pair on Bellstone Cut is paid 1.5 of the four\'s head', 'GA-SOLO', [(h, c) => { const p = payPm(h, c); if (!p || h !== 'bellstone_cut' || c.size !== 2) return p; const f = payPm(h, { ...c, size: 4, own: c.own ? 4 : 0 }); return { ...p, net: Math.round(f.net * 1.5) }; }, advise, w, files]],
     ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],

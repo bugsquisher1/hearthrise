@@ -1,0 +1,38 @@
+ART LIST: THE LIME KILNS (lime_kilns, Levels 101-110). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
+pack lands; ids below are the pack's. Budget about 400-460 generations.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
+  REVISED 2026-12-15 after the rules review: Levels 104-112 (Emberforged at the reference Level); the Kilns are now the MAGE's ground
+  (no mage ground stood between 77 and 118): the Kiln Mote and the Chalk Golem are Elementals (14 heads in 24) and the burners and the
+  wights the hammer's half (10). The bodies' looks do not change.
+  THE WALK (six pockets): the Chalk Road, the Slaking Pans, the Draw Kilns (lk_draw_kiln), the Firing Tunnels, the Chalk Stacks
+  (lk_chalk_crane), the Burnmaster's Kiln.
+  NO DOGS anywhere (the owner, 2026-12-15): no hound, mastiff, lurcher or guard dog, and no re-pour of one. Wolves are fine early.
+
+  WHAT IT IS. A row of old lime kilns cut into a chalk scarp on the road up to the Morrow Hills, Levels 104-112, between the Tanyards (95)
+  and Carter's Rest (110). The kilns burned the lime for Krell's walls and the Tanyards' pits. The burners walled their own dead into the
+  kiln mouths for luck; the kilns are hot again and what comes out of them is lime and old men. Emberforged ground (item Level 100), the
+  MAGE seat's ground: slag and chalk elementals, with the walled-up dead for the hammer. One screenshot: white chalk and gray ash, round stone kiln towers with glowing mouths,
+  black firing tunnels, stacks of cut chalk. Cold white with hot orange points; the only white-and-fire ground.
+  TILES (3-4 pro tilesets, new family `kiln` in the barrow_march kit, ALL PAIRS CHAINED on one base tile): chalk rubble (the base,
+  white-gray, dim enough for 3:1), ash (gray), cut chalk blocks (paving round the kiln mouths), scarp (white cliff face, a raised mass
+  that meets rubble only).
+  SIGNATURE PIECES (2): lk_draw_kiln (a round stone kiln tower, a glowing arched draw-hole at its foot, front-on) and lk_chalk_crane (a
+  timber hoist with a chalk block on its chain).
+  PROPS (10, sample of 5): lk_chalk_stack, lk_lime_sacks, lk_coal_heap, lk_slaked_tub (steaming), lk_rake_and_shovel, lk_broken_kiln_door,
+  lk_burners_hut (lean-to, small), lk_cart_of_chalk, lk_quench_barrel, lk_white_footprints (decal-flat).
+  BODIES:
+    kiln_mote      vermin class, 30-36 px. A rolling lump of slag with a dark crust and cracks of orange light: a ROCK, never a flame
+                   silhouette (the Pan Fire and the Marsh Light are the flames). Elemental swarm, the common body (fire; frost cracks it).
+                   body_object. Attack: rolls into its target and flares.
+    lime_burner    character class, 38-40 px. A dead kiln burner, skin bleached white by lime, a leather hood, a long iron rake.
+                   Undead stalker, the hammer's half. Attack: a raking sweep.
+    chalk_golem    brute class, 46-50 px. A man-shape of stacked cut chalk blocks with a glowing kiln-mouth in its chest. Elemental
+                   heavy (cold chalk; fire breaks it). Slow. Attack: a two-fist hammer down.
+    quicklime_wight character class, 38-40 px. A gaunt dead man in a white-stained shroud throwing handfuls of quicklime.
+                   Undead shooter. Attack: an underarm throw (no projectile sprite).
+    the_burnmaster boss, brute class 50-52 px. The kilns' old master, half lime, half cinder, a firing door chained to his arm as a
+                   shield and a coal hammer (the Burnmaster's Maul). Attack: a heavy overhead hammer blow.
+  HEADS (5) and PART ICONS (7): slag_core (a glowing lump), burners_rake_tine, chalk_heart (a carved chalk block with a hot centre),
+    lime_shroud (folded white-stained cloth), kiln_door_hinge, burnmasters_tally (HOLD: kept for the ground's Signature), burnmasters_maul (the
+    named hammer: a square iron coal hammer, charred haft).
+  REJECT ON SIGHT: the Pyre Field's ash-and-bones look; the Saltings' salt crust; anything blue; smooth or blurred pixels.

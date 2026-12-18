@@ -1,0 +1,25 @@
+V1: 24 seed jobs (1 cells x 24 seeds x 8 h) on 4 workers; cobalt_delvings, Levels 142 / 145 / 70
+[1/24] base:steady#3 90 s, 91 s elapsed
+[2/24] base:steady#2 94 s, 94 s elapsed
+[3/24] base:steady#1 94 s, 95 s elapsed
+[4/24] base:steady#0 96 s, 96 s elapsed
+[5/24] base:steady#4 85 s, 176 s elapsed
+[6/24] base:steady#6 83 s, 178 s elapsed
+[7/24] base:steady#5 86 s, 180 s elapsed
+[8/24] base:steady#7 85 s, 181 s elapsed
+[9/24] base:steady#8 84 s, 260 s elapsed
+[10/24] base:steady#9 84 s, 262 s elapsed
+[11/24] base:steady#11 85 s, 266 s elapsed
+[12/24] base:steady#10 87 s, 267 s elapsed
+[13/24] base:steady#12 82 s, 342 s elapsed
+[14/24] base:steady#13 85 s, 347 s elapsed
+[15/24] base:steady#15 82 s, 350 s elapsed
+[16/24] base:steady#14 84 s, 350 s elapsed
+[17/24] base:steady#16 80 s, 421 s elapsed
+[18/24] base:steady#17 79 s, 426 s elapsed
+[19/24] base:steady#18 79 s, 429 s elapsed
+[20/24] base:steady#19 79 s, 429 s elapsed
+[21/24] base:steady#20 80 s, 502 s elapsed
+[22/24] base:steady#21 81 s, 507 s elapsed
+[23/24] base:steady#22 80 s, 509 s elapsed
+[24/24] base:steady#23 82 s, 511 s elapsed

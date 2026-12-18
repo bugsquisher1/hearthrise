@@ -1,0 +1,25 @@
+V1: 24 seed jobs (1 cells x 24 seeds x 8 h) on 4 workers; gallowgate, Levels 162 / 165 / 70
+[1/24] base:steady#1 82 s, 83 s elapsed
+[2/24] base:steady#3 83 s, 83 s elapsed
+[3/24] base:steady#0 83 s, 84 s elapsed
+[4/24] base:steady#2 87 s, 87 s elapsed
+[5/24] base:steady#5 68 s, 151 s elapsed
+[6/24] base:steady#4 69 s, 152 s elapsed
+[7/24] base:steady#6 70 s, 154 s elapsed
+[8/24] base:steady#7 68 s, 156 s elapsed
+[9/24] base:steady#9 73 s, 224 s elapsed
+[10/24] base:steady#8 75 s, 226 s elapsed
+[11/24] base:steady#10 73 s, 227 s elapsed
+[12/24] base:steady#11 74 s, 230 s elapsed
+[13/24] base:steady#12 74 s, 299 s elapsed
+[14/24] base:steady#13 73 s, 300 s elapsed
+[15/24] base:steady#14 75 s, 302 s elapsed
+[16/24] base:steady#15 74 s, 304 s elapsed
+[17/24] base:steady#16 71 s, 370 s elapsed
+[18/24] base:steady#18 70 s, 372 s elapsed
+[19/24] base:steady#17 73 s, 372 s elapsed
+[20/24] base:steady#19 71 s, 375 s elapsed
+[21/24] base:steady#21 70 s, 442 s elapsed
+[22/24] base:steady#20 73 s, 442 s elapsed
+[23/24] base:steady#22 73 s, 446 s elapsed
+[24/24] base:steady#23 72 s, 447 s elapsed

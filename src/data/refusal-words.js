@@ -323,6 +323,10 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
   }),
+  /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
+  inspect: Object.freeze({ no_character: 'That hero is gone' }),
+  /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
+  report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports, try again in a minute' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
   friend_link: Object.freeze({
     bad_code: 'Friend link not found',
@@ -346,6 +350,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_escrowed: 'Listed for sale',
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
+  store_budget: 'Town goods limit reached today',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
   not_giftable: 'Only a Rare or Very Rare can be given',
   piece_given: 'Already given once',
   not_shared: 'Not in that hunt',
@@ -399,6 +404,14 @@ export const REFUSAL_WORDS = Object.freeze({
   target_is_gm: 'Game Master account',
   already_there: 'Already at or past that Level',
   day_limit: 'Daily limit reached',
+  bad_reason: 'Pick a reason first',
+  bad_note: 'Note too long',
+  no_report: 'Report gone',
+  own_report: 'You are part of this report',
+  report_closed: 'Report already closed',
+  reason_required: 'Write a reason first',
+  no_user: 'No player by that name',
+  no_profile: 'No player by that name',
   /* The Weighhouse: market-words.js says these with the server's numbers. */
   market_closed: MARKET_WORDS.market_closed,
   market_locked: 'Requires a higher Level or bench skill',
@@ -609,6 +622,11 @@ export const REFUSAL_WORDS = Object.freeze({
   hunting: 'Not during a hunt',
   hunt_leaving: 'Already heading back to town',
   no_hunt: 'No hunt running',
+  db_busy: 'Server busy, trying again',
+  gm_account: 'A Game Master account is removed by the team',
+  purge_started: 'Too late to keep this account',
+  account_gone: 'This account has already been deleted',
+  export_limit: 'Daily limit reached, try tomorrow',
   /* An upgrade put on in a hunt (1175-hunt-equip.sql); the bag names the weapon type first (gear-gate.js huntSwapWords) */
   training_open: 'Stop training to change gear',
   hunt_weapon_type: 'Same weapon type only while hunting',

@@ -1,0 +1,34 @@
+{
+  "id": "ty_bark_mill",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "ty_bark_mill.png",
+  "frame": [
+    110,
+    96
+  ],
+  "anchor_px": [
+    55,
+    95
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "image": "gen-2026-12-14/the_tanyards/picks/pieces/ty_bark_mill"
+  },
+  "notes": "A ground prop (art/world-src/gen-2026-12-14/the_tanyards/picks/pieces/ty_bark_mill.png, import-list.json), the ground's signature piece, solid on its footprint, cut to its opaque box by tools/world-art/import-zone-props-2026-12-14.mjs; pixels unscaled."
+}

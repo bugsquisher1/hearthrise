@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/world-art/import-zones-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' BODIES, HEADS AND PART ICONS → art/world/<set>/ and the icon bundle.
+// tools/world-art/import-zones-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' BODIES, HEADS AND PART ICONS → art/world/<set>/ and the icon bundle;
+// and (2026-12-15) the Wyvern Roost's five wyverns and their heads (set roostfolk; zone-picks-2026-12-14.mjs ZONE_BODIES' last five rows).
 //
 //   node tools/world-art/import-zones-2026-12-14.mjs [--only bodies|heads|icons] [--id <body>]
 //
@@ -26,6 +27,7 @@ import { ROOT, ART_DIR } from './build.mjs';
 import { inPalette } from './lock.mjs';
 import { CLASSES } from '../../src/data/world/art-budget.js';
 import { ZONE_BODIES, ZONE_SHEETS, G14, FACING_NAMES, SHORT, sourcesOf } from './zone-picks-2026-12-14.mjs';
+import { holdLegs } from './idle-legs.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const abs = (p) => join(ROOT, p);
@@ -42,6 +44,12 @@ const pngs = (dir) => readdirSync(abs(dir)).filter((f) => /^\d+\.png$/.test(f)).
 function body(b) {
   const idle = sourcesOf(b, 'idle'), walk = sourcesOf(b, 'walk');
   const stage = mkdtempSync(join(tmpdir(), 'hr-zones-'));
+  /* THE STRIDE CUT (the owner 2026-12-15, "the splitting of the legs"; lane stride-check.mjs, 9a5d533/9164c40): a facing whose split frames
+     the lane dropped loops shorter than its siblings, and anim-audit [frames] wants one count a walk. Each facing's laid frames are stretched
+     in time to the longest facing's count by holding frames evenly (nearest frame, never a new pixel), so every facing keeps one cadence */
+  const laidOf = (d) => { const raw = pngs(walk[d]), wk = (b.walkKeep || {})[d]; return wk ? wk.map((i) => raw[i]) : raw.slice(1); };
+  const walkLen = Math.max(...FACING_NAMES.map((f) => (walk[SHORT[f]] ? laidOf(SHORT[f]).length : 0)));
+  const fit = (list) => (list.length === walkLen ? list : Array.from({ length: walkLen }, (_, i) => list[Math.floor((i * list.length) / walkLen)]));
   try {
     for (const f of FACING_NAMES) {
       const d = SHORT[f];
@@ -49,15 +57,25 @@ function body(b) {
       if (!walk[d]) throw new Error(b.id + ': no kept walk ' + d);
       copyFileSync(abs(b.flight ? `${b.all}/rot/${f}.png` : `${idle[d]}/0.png`), join(stage, f + '.png'));
       mkdirSync(join(stage, 'walk', f), { recursive: true });
-      pngs(walk[d]).slice(1).forEach((file, i) => copyFileSync(abs(`${walk[d]}/${file}`), join(stage, 'walk', f, i + '.png')));
+      // walkKeep: the raw frames (past the still) a facing's walk lays, in order; then stretched to the body's one count (above)
+      fit(laidOf(d)).forEach((file, i) => copyFileSync(abs(`${walk[d]}/${file}`), join(stage, 'walk', f, i + '.png')));
       if (!b.flight) {
         mkdirSync(join(stage, 'idle', f), { recursive: true });
-        pngs(idle[d]).forEach((file, i) => copyFileSync(abs(`${idle[d]}/${file}`), join(stage, 'idle', f, 'frame_' + String(i).padStart(3, '0') + '.png')));
+        const keep = (b.idleKeep || {})[d];
+        pngs(idle[d]).filter((_, i) => !keep || i === 0 || keep.includes(i)).forEach((file, i) => copyFileSync(abs(`${idle[d]}/${file}`), join(stage, 'idle', f, 'frame_' + String(i).padStart(3, '0') + '.png')));
       }
     }
     run('port-pixellab.mjs', ['unit', '--set', b.set, '--id', b.id, '--class', b.cls, '--dir', stage, '--object', b.object, '--name', b.name, '--hit', '3',
-      ...(b.ramps ? ['--ramps', b.ramps] : []), ...(b.hover ? ['--hover', String(b.hover)] : [])]);
+      ...(b.ramps ? ['--ramps', b.ramps] : []), ...(b.material ? ['--material', b.material] : []), ...(b.hover ? ['--hover', String(b.hover)] : [])]);
     run('port-pixellab.mjs', ['idle', '--set', b.set, '--id', b.id, ...(b.flight ? ['--flight'] : ['--clip', join(stage, 'idle')])]);
+    if (b.holdLegs) {
+      /* idle-legs.mjs holdLegs, as idle-feet.mjs holds a stepping sheet: every idle frame takes the still's pixels from the knee down */
+      const sc = JSON.parse(readFileSync(join(ART_DIR, b.set, b.id + '.json'), 'utf8'));
+      const file = join(ART_DIR, b.set, sc.source), img = decodePNG(readFileSync(file));
+      const [fw, fh] = CLASSES[sc.class].frame;
+      console.log('  ✓ ' + b.set + '/' + b.id + ': ' + holdLegs(img, sc, fw, fh) + ' idle leg channel(s) held on the still');
+      writeFileSync(file, encodePNG(img));
+    }
   } finally { rmSync(stage, { recursive: true, force: true }); }
 }
 
@@ -98,11 +116,42 @@ export const HEADS = Object.freeze([
   ...['foreman_hobb', 'ogre_bucker', 'ogre_hurler', 'pitch_pine'].map((id) => [id, `${G14}/fell-final/heads/${id}.png`]),
   ...['pan_gull', 'pan_priest_ancel'].map((id) => [id, `${G14}/salt-final/heads/${id}.png`]),
   ...['brine_spirit', 'pan_fire', 'salt_boiler'].map((id) => [id, `${G14}/salt-r2/heads/${id}.png`]),
+  /* the Wyvern Roost's five (lane/art-gen-2026-12-05 d3-heads picks) */
+  ...['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling'].map((id) => [id, `art/world-src/gen-2026-12-05/d3-heads/picks/${id}.png`]),
+  /* the last pool's grounds, each as its art lands (lane/art-gen-2026-12-14; <ground>/icon-picks.json reads every pick) */
+  ...['pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
+  /* the Lime Kilns' (a06170e): the five (a7aac9c: the four warmed heads snapped back on the palette) */
+  ...['kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
+  /* Sallow Moss's six (b52efeb; the marsh light's ice cast turned cold green on the lane) */
+  ...['marsh_light', 'turf_imp', 'moss_hag', 'bog_soldier', 'peat_brute', 'old_sallow'].map((id) => [id, `${G14}/sallow_moss/picks/icons/${id}.png`]),
+  /* the Cobalt Delvings' five drawn heads (efe6c99); the Delver's is a re-pour of the Tosher's, with its body */
+  ...['kobold_lamper', 'blue_cap', 'cobalt_beetle', 'vein_creeper', 'gaffer_nibb'].map((id) => [id, `${G14}/cobalt_delvings/picks/icons/${id}.png`]),
+  /* Gallowgate's four drawn heads (b1f45ba; the ox drawn new, black in harness); the Gibbet Crow's is a re-pour of the Carrion Crow's, with its body */
+  ...['body_taker', 'resurrection_woman', 'gravedigger_ox', 'hangman_crale'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
+  /* the Charwood's four drawn heads (lane f73f506); the Dead Collier's comes with its re-poured body */
+  ...['soot_devil', 'reek', 'char_oak', 'smolder'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
+  /* the Icehouse's five (lane 10a3fc2, pushed early ahead of the bodies) */
+  ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' five (lane a34d18b; the Ash Carrier's f8d8980, a crop of his drawn body until his drawn head lands) */
+  ...['ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl', 'ash_carrier'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
   ['hobbs_crosscut', `${G14}/fell-r2/parts/hobbs_crosscut.png`],
   ...['ancels_censer', 'ancels_ladle', 'boilers_rake', 'brine_crust', 'gull_quill', 'scald_salt'].map((id) => [id, `${G14}/salt-final/parts/${id}.png`]),
+  /* the Tanyards' seven (7e3e8fc; flesher_blade read weak, its second handle does not show, kept: one curved knife reads the part) */
+  ...['flesher_blade', 'lime_ball', 'pit_rat_tail', 'nose_ring', 'brannocks_tallow', 'oak_bark', 'brannocks_hornbow'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
+  /* the Lime Kilns' six (a06170e) */
+  ...['slag_core', 'burners_rake_tine', 'chalk_heart', 'lime_shroud', 'kiln_door_hinge', 'burnmasters_maul'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
+  /* Sallow Moss's seven (b52efeb; Sallow's Lantern the healer's staff, an iron lantern on a bog oak pole) */
+  ...['wisp_glass', 'peat_brick', 'soldiers_badge', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton', 'sallows_lantern'].map((id) => [id, `${G14}/sallow_moss/picks/icons/${id}.png`]),
+  /* the Cobalt Delvings' seven (efe6c99; Nibb's Pickblade a straight notched blade with blue rivets) */
+  ...['candle_cap', 'lamp_oil_flask', 'spore_sac', 'prop_root', 'nibbs_ore', 'beetle_shell', 'nibbs_pickblade'].map((id) => [id, `${G14}/cobalt_delvings/picks/icons/${id}.png`]),
+  /* Gallowgate's six (b1f45ba; Crale's Drop a black-wood crossbow with an iron stirrup and a knot on the string) */
+  ...['oilskin_scarf', 'crossbow_bolt_bundle', 'gibbet_feather', 'ox_yoke_pin', 'crales_noose', 'crales_drop'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
+  ...['soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal', 'smolders_poker', 'colliers_hood'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
+  /* the Icehouse's seven (lane 10a3fc2; Coldwell's Daybook a black daybook on an iron chain, Cutter's Mitts wool with leather palms) */
+  ...['ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' seven (lane a34d18b; Marl's Billhooks two crossed grey billhooks on green-stained handles) */
+  ...['briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown', 'marls_billhooks', 'sowers_apron'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

@@ -343,7 +343,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const nf = await page.request.get(base + '/404.html');
       const nfText = nf.status() === 200 ? await nf.text() : '';
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
-      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
+      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
       if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
       else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
@@ -776,6 +776,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           if (!(await wait(page, () => { const c = document.querySelector('.auth-doc-body [data-credits]'); return !!c && /Lorc/.test(c.innerText) && /CC BY 3\.0/.test(c.innerText); }, null, 15000)))
             fails.push('B-20 ' + tag + 'Credits did not open from the sign-in screen with the icons\' authors and license');
           await page.keyboard.press('Escape');
+          /* named here, then put right: the steps below press what Credits would leave covered or gone */
+          if (!(await wait(page, () => !document.querySelector('.auth-doc'), null, 3000))) fails.push('B-20 ' + tag + 'Credits did not close with Escape');
+          else if (!(await page.$('[data-auth-go="create"]'))) fails.push('B-20 ' + tag + 'Credits took the sign-in form away');
+          if ((await page.$('.auth-doc')) || !(await page.$('[data-auth-go="create"]'))) {
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+            await wait(page, () => document.querySelector('[data-auth-go="create"]'), null, 60000);
+          }
         }
         await page.click('[data-auth-go="create"]');
         const sheet = await page.evaluate(() => {
@@ -1618,7 +1625,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     }
 
     { // B-10 a refused refresh lands on sign-in, once, with no retry loop
-      const o = { revoked: false, dead: 0 };
+      const o = { revoked: false, dead: 0, asked: [] };
       const { ctx, page } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
@@ -1628,6 +1635,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
       await page.click('[data-app="play"][data-slot="0"]');
       await wait(page, () => document.querySelector('#panel-world[data-slot="0"]'));
+      /* the page's own opening reads are over first: a slow runner still had Chat's on its way and counted it as the dead session's (run 50144285258) */
+      for (let k = 0; k < 40 && !o.asked.some((n) => n.startsWith('hr_chat_recent')); k++) await page.waitForTimeout(200);
       await page.waitForTimeout(300);
       o.revoked = true;
       /* a re-join of the push topic makes the character ask the engine (one hello per join; a frame never does) */
@@ -1713,7 +1722,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     { // B-7
       const NOTICE = '[data-closed-notice]', CHECK = '[data-closed="check"]', COPY = '[data-closed="copy"]';
       /* No rule here is about how fast a page boots: DOMContentLoaded, never the `load` event, and the machine's time (alpha-windows' BOOTED note). */
-      const landOnNotice = async (page) => {
+      /* The notice has its own words in the day before the doors open (src/data/beta-doors.js), so each pass says when that is: long past, or soon. */
+      const landOnNotice = async (page, doors = '2000-01-01T00:00:00Z') => {
+        await page.route('**/src/data/beta-doors.js*', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/DOORS_OPEN_AT = '[^']+'/, "DOORS_OPEN_AT = '" + doors + "'") }); });
         await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000);
         await page.fill('input[name=email]', 'qa@example.test');
@@ -1766,15 +1777,19 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (bad.length) fails.push('B-7 console errors: ' + bad.slice(0, 3).join(' | '));
       await ctx.close();
 
-      if (notice) for (const vp of [{ width: 1366, height: 768 }, { width: 922, height: 423 }, { width: 667, height: 375 }]) {
+      if (notice) for (const [vp, doors] of [[{ width: 1366, height: 768 }], [{ width: 922, height: 423 }], [{ width: 667, height: 375 }], [{ width: 667, height: 375 }, new Date(Date.now() + 16 * 3600e3).toISOString()]]) {
         const s = await fresh({ closed: true }, vp);
-        if (!(await landOnNotice(s.page))) fails.push('B-7 no notice at ' + vp.width + 'x' + vp.height);
+        if (!(await landOnNotice(s.page, doors))) fails.push('B-7 no notice at ' + vp.width + 'x' + vp.height);
         else {
           const off = await s.page.evaluate(([q]) => Array.from(document.querySelectorAll(q + ' button, ' + q + ' a, ' + q + ' .auth-id-value')).filter((n) => { const r = n.getBoundingClientRect();
             return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map((n) => n.textContent.trim().slice(0, 16)), [NOTICE]);
           if (off.length) fails.push('B-7 at ' + vp.width + 'x' + vp.height + ' these run off the screen: ' + off.join(', '));
           const small = await s.page.evaluate((q) => Array.from(document.querySelectorAll(q + ' *')).filter((n) => n.childNodes.length && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 12).length, NOTICE);
           if (small) fails.push('B-7 at ' + vp.width + 'x' + vp.height + ': text under 12 px');
+          if (doors) {
+            const said = await s.page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
+            if (!/doors open \w+day.* \d/i.test(said) || /invite/i.test(said)) fails.push('B-7 the day before the doors open, the notice does not name the day and time: ' + JSON.stringify(said));
+          }
           await s.page.click('[data-closed-notice] [data-app="sign-out"]');
           if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign out did not work on the notice at ' + vp.width + 'x' + vp.height);
         }
@@ -1864,7 +1879,7 @@ const MUTANTS = [
   ['the strip offers Play at the play-at-once limit (B-9)', 'src/app/character-strip.js', "  cls(b, 'is-full', full);\n", "  cls(b, 'is-full', false);\n"],
   ['a press at the play-at-once limit says nothing (B-9)', 'src/app/boot.js', "    else if (strip) strip.refused(slot, r.reason === 'limit' ? 'full' : 'failed');\n", ''],
   ['the strip\'s line is under 12 px (B-9)', 'src/styles/app.css', "font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)", "font-family: var(--f-ui); font-size: 10px; line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)"],
-  ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') sessionEnded();", "else if (ev === 'signed-out') sessionEnded();"],
+  ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') { if (account)", "else if (ev === 'signed-out') { if (account)"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
   ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html">Play</a>', ''],
   ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
@@ -1872,7 +1887,8 @@ const MUTANTS = [
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],
   ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
   ['Check again stays lit while it asks (B-7)', 'src/app/closed-notice.js', "    check.disabled = true;\n", ''],
-  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['the day before the doors asks for an invite (B-7)', 'src/app/closed-notice.js', "const doors = doorsAt(now());", "const doors = null;"],
   ['an admitted account stays on the notice (B-7)', 'src/app/closed-notice.js', "if (answer === 'in') { o.win.location.reload(); return; }", ''],
   ['the account id runs off a phone (B-7)', 'src/styles/app.css', "flex: 1 1 18em; min-height: 36px;", "flex: 0 0 40em; min-height: 36px;"],
   ['the away stamp is not written on hide (B-17)', 'src/app/boot.js', 'if (alerts && doc.hidden) alerts.leaving({ hidden: true });', ''],
@@ -1902,7 +1918,7 @@ const MUTANTS = [
   ['a frame naming a sheet on its way is drawn anyway (B-21)', 'src/world/view-sheets.js', 'return miss.some((set) => t - asked.get(set) < SHEET_HOLD_MS);', 'return false;'],
   ['a first view waits on a sheet that never comes past the hold (B-21, report #81)', 'src/world/view-sheets.js', 'await Promise.race([sheets.ensure(missing(now.cast)), new Promise((done) => win.setTimeout(done, SHEET_HOLD_MS))]);', 'await sheets.ensure(missing(now.cast));'],
   ['a sheet that never comes holds the town forever (B-21, report #81)', 'src/world/view-sheets.js', 'return miss.some((set) => t - asked.get(set) < SHEET_HOLD_MS);', 'return miss.length > 0;'],
-  ['a failed sheet ends the town instead of drawing stubs (B-21)', 'src/world/atlas.js', "(e) => { console.warn('[world] atlas \"' + set + '\" did not load; its sprites draw as stubs', e && e.message); return false; })", '(e) => { throw e; })'],
+  ['a failed sheet ends the town instead of drawing stubs (B-21)', 'src/world/atlas.js', "}, (e) => {\n        console.warn('[world] atlas", "}, (e) => {\n        throw e;\n        console.warn('[world] atlas"],
   ['a scene shows before its sheets arrive', 'src/world/world-boot.js', "could not be prepared', e));\n      }\n      return null;",
     "could not be prepared', e));\n      }"],
   ['a closed pane still draws a sheet that lands late', 'src/world/world-boot.js', '    if (gone) return;\n    if (panel', '    if (panel'],

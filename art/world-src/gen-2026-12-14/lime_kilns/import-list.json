@@ -1,0 +1,2836 @@
+{
+ "rows": [
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/kiln_mote.png",
+   "verdict": "pass",
+   "size": "30x30",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c00"
+   },
+   "reason": "knobbly dark slag lump, orange cracks and eye-cracks"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/lime_burner.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c01"
+   },
+   "reason": "gaunt pale dead face under a brown leather hood; cool blue-grey skin warmed by script (no blue); then snapped to the locked palette onto non-blue colours (palette-snap-warm.mjs): 0 px off palette, 0 px blue"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/chalk_golem.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c02"
+   },
+   "reason": "square chalk-block head, slit eyes; cool grey tint warmed by script (no blue); then snapped to the locked palette onto non-blue colours (palette-snap-warm.mjs): 0 px off palette, 0 px blue"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/quicklime_wight.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c03"
+   },
+   "reason": "skull face in a lime-stained shroud hood; green tint greyed by script; then snapped to the locked palette onto non-blue colours (palette-snap-warm.mjs): 0 px off palette, 0 px blue"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/the_burnmaster.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c04"
+   },
+   "reason": "half chalk, half cinder face with orange cracks; cool blue-grey skin warmed by script (no blue); then snapped to the locked palette onto non-blue colours (palette-snap-warm.mjs): 0 px off palette, 0 px blue"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "slag_core",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/slag_core.png",
+   "verdict": "pass",
+   "size": "26x26",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c00"
+   },
+   "reason": "dark slag ball, bright orange core"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "burners_rake_tine",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/burners_rake_tine.png",
+   "verdict": "pass",
+   "size": "23x28",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c01"
+   },
+   "reason": "long dark hooked iron tine"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_heart",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/chalk_heart.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c02"
+   },
+   "reason": "carved chalk block, hot orange centre"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_shroud",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/lime_shroud.png",
+   "verdict": "pass",
+   "size": "27x26",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c03"
+   },
+   "reason": "folded grey lime-stained cloth"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_door_hinge",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/kiln_door_hinge.png",
+   "verdict": "pass",
+   "size": "28x27",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c04"
+   },
+   "reason": "black iron hinge strap with rivets"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "burnmasters_maul",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/burnmasters_maul.png",
+   "verdict": "pass",
+   "size": "28x29",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c05"
+   },
+   "reason": "square iron coal hammer, charred haft"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_a",
+   "clip": "tileset",
+   "tileset": "c3c7bc5a-703f-4ff6-9d35-df11be57e78a",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a.json",
+   "verdict": "pass",
+   "reason": "chalk rubble (lower) / ash (upper): the base pair"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_blocks-rubble",
+   "clip": "tileset",
+   "tileset": "ed3e8232-9382-4f7c-9d8c-39e618d0ba70",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/tiles/ed3e8232-9382-4f7c-9d8c-39e618d0ba70.json",
+   "verdict": "pass",
+   "reason": "cut chalk blocks / chalk rubble, chained on the rubble id; bases matched by lime_kilns/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_scarp-rubble",
+   "clip": "tileset",
+   "tileset": "9d58075b-95d3-44c9-baa3-63042dc8bbd8",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/tiles/9d58075b-95d3-44c9-baa3-63042dc8bbd8.json",
+   "verdict": "weak",
+   "reason": "chalk scarp / chalk rubble, chained on the rubble id; reads as cracked chalk slabs, not a raised cliff; bases matched by lime_kilns/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_blocks-ash",
+   "clip": "tileset",
+   "tileset": "48c61348-379d-4502-9267-b7a51f110b56",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/tiles/48c61348-379d-4502-9267-b7a51f110b56.json",
+   "verdict": "pass",
+   "reason": "cut chalk blocks / ash, chained on the blocks and ash ids; bases matched by lime_kilns/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_draw_kiln",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/pieces/lk_draw_kiln.png",
+   "candidate": "lime_kilns/lk_draw_kiln/1.png",
+   "job": "44234654-96bf-43b4-839d-86f36fe5eef0",
+   "verdict": "pass",
+   "reason": "squat round stone kiln, soot-stained, glowing arched draw-hole, a few loose stones; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_draw_kiln_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/pieces/lk_draw_kiln_alt.png",
+   "candidate": "lime_kilns/lk_draw_kiln/2.png",
+   "job": "44234654-96bf-43b4-839d-86f36fe5eef0",
+   "verdict": "pass",
+   "reason": "taller kiln, clean stone, a little grass at the foot; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_chalk_crane",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/pieces/lk_chalk_crane.png",
+   "candidate": "lime_kilns/lk_chalk_crane/1.png",
+   "job": "96d30174-e81b-4fee-bddd-675f5767d378",
+   "verdict": "pass",
+   "reason": "timber hoist on an A-frame, winch, chalk block on its chain; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_chalk_crane_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/pieces/lk_chalk_crane_alt.png",
+   "candidate": "lime_kilns/lk_chalk_crane/2.png",
+   "job": "96d30174-e81b-4fee-bddd-675f5767d378",
+   "verdict": "pass",
+   "reason": "lattice jib hoist, bigger block on its chain; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_chalk_stack",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_chalk_stack.png",
+   "job": "2a5bcbad-2235-48f9-bb9d-664dd2bee331",
+   "candidate": "lk-props-a/c00",
+   "verdict": "pass",
+   "reason": "neat pyramid of cut chalk blocks; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_lime_sacks",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_lime_sacks.png",
+   "job": "2a5bcbad-2235-48f9-bb9d-664dd2bee331",
+   "candidate": "lk-props-a/c01",
+   "verdict": "pass",
+   "reason": "three tied hessian sacks; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_coal_heap",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_coal_heap.png",
+   "job": "2a5bcbad-2235-48f9-bb9d-664dd2bee331",
+   "candidate": "lk-props-a/c02",
+   "verdict": "pass",
+   "reason": "low black coal heap; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_slaked_tub",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_slaked_tub.png",
+   "job": "2a5bcbad-2235-48f9-bb9d-664dd2bee331",
+   "candidate": "lk-props-a/c03",
+   "verdict": "pass",
+   "reason": "tub of white slaked lime, steam; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_rake_and_shovel",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_rake_and_shovel.png",
+   "job": "2a5bcbad-2235-48f9-bb9d-664dd2bee331",
+   "candidate": "lk-props-a/c04",
+   "verdict": "pass",
+   "reason": "rake and shovel crossed on a block; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_broken_kiln_door",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_broken_kiln_door.png",
+   "job": "76d2c014-9f87-44fa-b2ca-3139003e6130",
+   "candidate": "lk-props-b/c00",
+   "verdict": "weak",
+   "reason": "reads as a scorched board more than iron; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_burners_hut",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_burners_hut.png",
+   "job": "76d2c014-9f87-44fa-b2ca-3139003e6130",
+   "candidate": "lk-props-b/c01",
+   "verdict": "pass",
+   "reason": "plank lean-to on a chalk wall; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_cart_of_chalk",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_cart_of_chalk.png",
+   "job": "76d2c014-9f87-44fa-b2ca-3139003e6130",
+   "candidate": "lk-props-b/c02",
+   "verdict": "pass",
+   "reason": "hand cart of chalk blocks; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_quench_barrel",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_quench_barrel.png",
+   "job": "76d2c014-9f87-44fa-b2ca-3139003e6130",
+   "candidate": "lk-props-b/c03",
+   "verdict": "pass",
+   "reason": "barrel of dark water, ladle on the rim; read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lk_white_footprints",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/props/lk_white_footprints.png",
+   "job": "76d2c014-9f87-44fa-b2ca-3139003e6130",
+   "candidate": "lk-props-b/c04",
+   "verdict": "pass",
+   "reason": "faint chalky boot prints (decal); read at x2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/south",
+   "from": "lime_kilns/kiln_mote/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/south-west",
+   "from": "lime_kilns/kiln_mote/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/west",
+   "from": "lime_kilns/kiln_mote/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/north-west",
+   "from": "lime_kilns/kiln_mote/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/north",
+   "from": "lime_kilns/kiln_mote/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8; too still for the idle porter: a scripted breath (head and shoulders rise 1 px on frames 2-4)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/north-east",
+   "from": "lime_kilns/kiln_mote/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8; too still for the idle porter: a scripted breath (head and shoulders rise 1 px on frames 2-4)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/east",
+   "from": "lime_kilns/kiln_mote/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/idle/south-east",
+   "from": "lime_kilns/kiln_mote/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/south",
+   "from": "lime_kilns/kiln_mote/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/south-west",
+   "from": "lime_kilns/kiln_mote/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/west",
+   "from": "lime_kilns/kiln_mote/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/north-west",
+   "from": "lime_kilns/kiln_mote/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/north",
+   "from": "lime_kilns/kiln_mote/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/north-east",
+   "from": "lime_kilns/kiln_mote/walk-r2/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (the cracks went dark)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/east",
+   "from": "lime_kilns/kiln_mote/walk-r2/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (the cracks went dark)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/walk/south-east",
+   "from": "lime_kilns/kiln_mote/walk-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (the cracks went dark)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/south",
+   "from": "lime_kilns/kiln_mote/attack-lay/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/south-west",
+   "from": "lime_kilns/kiln_mote/attack-lay/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/west",
+   "from": "lime_kilns/kiln_mote/attack-lay/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/north-west",
+   "from": "lime_kilns/kiln_mote/attack-lay/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/north",
+   "from": "lime_kilns/kiln_mote/attack-lay/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/north-east",
+   "from": "lime_kilns/kiln_mote/attack-lay/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/east",
+   "from": "lime_kilns/kiln_mote/attack-lay/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/attack/south-east",
+   "from": "lime_kilns/kiln_mote/attack-lay/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/south",
+   "from": "lime_kilns/kiln_mote/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/south-west",
+   "from": "lime_kilns/kiln_mote/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/west",
+   "from": "lime_kilns/kiln_mote/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/north-west",
+   "from": "lime_kilns/kiln_mote/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/north",
+   "from": "lime_kilns/kiln_mote/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/north-east",
+   "from": "lime_kilns/kiln_mote/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/east",
+   "from": "lime_kilns/kiln_mote/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/hit/south-east",
+   "from": "lime_kilns/kiln_mote/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/south",
+   "from": "lime_kilns/kiln_mote/death-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (a bright flash)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/south-west",
+   "from": "lime_kilns/kiln_mote/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/west",
+   "from": "lime_kilns/kiln_mote/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/north-west",
+   "from": "lime_kilns/kiln_mote/death-r2/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (a bright flash)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/north",
+   "from": "lime_kilns/kiln_mote/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/north-east",
+   "from": "mirror of kiln_mote/death-r2/north-west",
+   "frames": 9,
+   "verdict": "laid",
+   "lay": "script-laid: mirror of the north-west death (both rolls flashed)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/east",
+   "from": "lime_kilns/kiln_mote/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/kiln_mote/death/south-east",
+   "from": "lime_kilns/kiln_mote/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/south",
+   "from": "lime_kilns/lime_burner/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,2,3,4,5,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/south-west",
+   "from": "lime_kilns/lime_burner/idle-r2/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,3,4,5,6,7"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/west",
+   "from": "lime_kilns/lime_burner/idle-r2/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/north-west",
+   "from": "lime_kilns/lime_burner/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,5"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/north",
+   "from": "lime_kilns/lime_burner/idle-r2/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/north-east",
+   "from": "lime_kilns/lime_burner/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/east",
+   "from": "lime_kilns/lime_burner/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/idle/south-east",
+   "from": "lime_kilns/lime_burner/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/south",
+   "from": "lime_kilns/lime_burner/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/south-west",
+   "from": "lime_kilns/lime_burner/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/west",
+   "from": "mirror of lime_burner/walk/east",
+   "frames": 9,
+   "verdict": "laid",
+   "lay": "importer [box]: width climbed 24 to 41 px; script-laid as a mirror of the steady east walk (the rake moves to the other hand, a monster has no weapon layer)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/north-west",
+   "from": "lime_kilns/lime_burner/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/north",
+   "from": "lime_kilns/lime_burner/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/north-east",
+   "from": "lime_kilns/lime_burner/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/east",
+   "from": "lime_kilns/lime_burner/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/south-east",
+   "from": "lime_kilns/lime_burner/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/south",
+   "from": "lime_kilns/lime_burner/attack-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (a gold swoosh); the pale arc left stripped by script"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/south-west",
+   "from": "lime_kilns/lime_burner/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/west",
+   "from": "lime_kilns/lime_burner/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/north-west",
+   "from": "lime_kilns/lime_burner/attack-r2/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (a gold swoosh); the pale arc left stripped by script"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/north",
+   "from": "lime_kilns/lime_burner/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/north-east",
+   "from": "lime_kilns/lime_burner/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/east",
+   "from": "lime_kilns/lime_burner/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/attack/south-east",
+   "from": "lime_kilns/lime_burner/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/south",
+   "from": "lime_kilns/lime_burner/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/south-west",
+   "from": "lime_kilns/lime_burner/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/west",
+   "from": "lime_kilns/lime_burner/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/north-west",
+   "from": "lime_kilns/lime_burner/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/north",
+   "from": "lime_kilns/lime_burner/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/north-east",
+   "from": "lime_kilns/lime_burner/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/east",
+   "from": "lime_kilns/lime_burner/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/hit/south-east",
+   "from": "lime_kilns/lime_burner/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/south",
+   "from": "lime_kilns/lime_burner/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/south-west",
+   "from": "lime_kilns/lime_burner/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/west",
+   "from": "lime_kilns/lime_burner/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/north-west",
+   "from": "lime_kilns/lime_burner/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/north",
+   "from": "lime_kilns/lime_burner/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/north-east",
+   "from": "lime_kilns/lime_burner/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/east",
+   "from": "lime_kilns/lime_burner/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/death/south-east",
+   "from": "lime_kilns/lime_burner/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/south",
+   "from": "lime_kilns/chalk_golem/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/south-west",
+   "from": "lime_kilns/chalk_golem/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/west",
+   "from": "lime_kilns/chalk_golem/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/north-west",
+   "from": "lime_kilns/chalk_golem/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/north",
+   "from": "lime_kilns/chalk_golem/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,7"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/north-east",
+   "from": "lime_kilns/chalk_golem/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/east",
+   "from": "lime_kilns/chalk_golem/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/idle/south-east",
+   "from": "lime_kilns/chalk_golem/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/south",
+   "from": "lime_kilns/chalk_golem/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/south-west",
+   "from": "lime_kilns/chalk_golem/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/west",
+   "from": "lime_kilns/chalk_golem/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/north-west",
+   "from": "lime_kilns/chalk_golem/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/north",
+   "from": "lime_kilns/chalk_golem/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/north-east",
+   "from": "lime_kilns/chalk_golem/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/east",
+   "from": "lime_kilns/chalk_golem/walk/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "importer [box]: width swung 15-17 px; steady walk from raw frames 0,1,4,5,6"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/south-east",
+   "from": "lime_kilns/chalk_golem/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/south",
+   "from": "lime_kilns/chalk_golem/attack-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (white horn-like arcs); dust wisps stripped by script; bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/south-west",
+   "from": "lime_kilns/chalk_golem/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/west",
+   "from": "lime_kilns/chalk_golem/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/north-west",
+   "from": "lime_kilns/chalk_golem/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/north",
+   "from": "lime_kilns/chalk_golem/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/north-east",
+   "from": "lime_kilns/chalk_golem/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/east",
+   "from": "lime_kilns/chalk_golem/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/attack/south-east",
+   "from": "lime_kilns/chalk_golem/attack-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (the chest glow turned green); bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/south",
+   "from": "lime_kilns/chalk_golem/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/south-west",
+   "from": "lime_kilns/chalk_golem/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/west",
+   "from": "lime_kilns/chalk_golem/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/north-west",
+   "from": "lime_kilns/chalk_golem/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/north",
+   "from": "lime_kilns/chalk_golem/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/north-east",
+   "from": "lime_kilns/chalk_golem/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/east",
+   "from": "lime_kilns/chalk_golem/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/hit/south-east",
+   "from": "lime_kilns/chalk_golem/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/south",
+   "from": "lime_kilns/chalk_golem/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/south-west",
+   "from": "lime_kilns/chalk_golem/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/west",
+   "from": "lime_kilns/chalk_golem/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/north-west",
+   "from": "lime_kilns/chalk_golem/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/north",
+   "from": "lime_kilns/chalk_golem/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/north-east",
+   "from": "lime_kilns/chalk_golem/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/east",
+   "from": "lime_kilns/chalk_golem/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/death/south-east",
+   "from": "lime_kilns/chalk_golem/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/south",
+   "from": "lime_kilns/quicklime_wight/idle-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,1"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/south-west",
+   "from": "lime_kilns/quicklime_wight/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,1,2,3,5"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/west",
+   "from": "lime_kilns/quicklime_wight/idle-r2/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/north-west",
+   "from": "lime_kilns/quicklime_wight/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,1,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/north",
+   "from": "lime_kilns/quicklime_wight/idle-r2/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/north-east",
+   "from": "lime_kilns/quicklime_wight/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/east",
+   "from": "lime_kilns/quicklime_wight/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,1,2,3,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/idle/south-east",
+   "from": "lime_kilns/quicklime_wight/idle-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]; green shroud stains recolored to lime-white and palette-snapped (warm, no blue); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/south",
+   "from": "lime_kilns/quicklime_wight/walk/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/south-west",
+   "from": "lime_kilns/quicklime_wight/walk/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/west",
+   "from": "lime_kilns/quicklime_wight/walk/west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue); stride: split frames 7 dropped, loop now 8 of 9 frames (raw 0,1,2,3,4,5,6,8)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/north-west",
+   "from": "lime_kilns/quicklime_wight/walk/north-west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue); stride: split frames 4 dropped, loop now 8 of 9 frames (raw 0,1,2,3,5,6,7,8)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/north",
+   "from": "lime_kilns/quicklime_wight/walk/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/north-east",
+   "from": "lime_kilns/quicklime_wight/walk/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/east",
+   "from": "lime_kilns/quicklime_wight/walk/east",
+   "frames": 5,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue); stride: split frames 2,3,4,8 dropped, loop now 5 of 9 frames (raw 0,1,5,6,7)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/south-east",
+   "from": "lime_kilns/quicklime_wight/walk/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/south",
+   "from": "lime_kilns/quicklime_wight/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/south-west",
+   "from": "lime_kilns/quicklime_wight/attack/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/west",
+   "from": "lime_kilns/quicklime_wight/attack/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/north-west",
+   "from": "lime_kilns/quicklime_wight/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/north",
+   "from": "lime_kilns/quicklime_wight/attack/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/north-east",
+   "from": "lime_kilns/quicklime_wight/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/east",
+   "from": "lime_kilns/quicklime_wight/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/attack/south-east",
+   "from": "lime_kilns/quicklime_wight/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/south",
+   "from": "lime_kilns/quicklime_wight/hit/south",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/south-west",
+   "from": "lime_kilns/quicklime_wight/hit/south-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/west",
+   "from": "lime_kilns/quicklime_wight/hit/west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/north-west",
+   "from": "lime_kilns/quicklime_wight/hit/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/north",
+   "from": "lime_kilns/quicklime_wight/hit/north",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/north-east",
+   "from": "lime_kilns/quicklime_wight/hit/north-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/east",
+   "from": "lime_kilns/quicklime_wight/hit/east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/hit/south-east",
+   "from": "lime_kilns/quicklime_wight/hit/south-east",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/south",
+   "from": "lime_kilns/quicklime_wight/death/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/south-west",
+   "from": "lime_kilns/quicklime_wight/death/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/west",
+   "from": "lime_kilns/quicklime_wight/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/north-west",
+   "from": "lime_kilns/quicklime_wight/death/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/north",
+   "from": "lime_kilns/quicklime_wight/death/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/north-east",
+   "from": "lime_kilns/quicklime_wight/death/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/east",
+   "from": "lime_kilns/quicklime_wight/death/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/death/south-east",
+   "from": "lime_kilns/quicklime_wight/death/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/south",
+   "from": "lime_kilns/the_burnmaster/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/south-west",
+   "from": "lime_kilns/the_burnmaster/idle/south-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/west",
+   "from": "lime_kilns/the_burnmaster/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/north-west",
+   "from": "lime_kilns/the_burnmaster/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/north",
+   "from": "lime_kilns/the_burnmaster/idle/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/north-east",
+   "from": "lime_kilns/the_burnmaster/idle/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/east",
+   "from": "lime_kilns/the_burnmaster/idle/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/idle/south-east",
+   "from": "lime_kilns/the_burnmaster/idle/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/south",
+   "from": "lime_kilns/the_burnmaster/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/south-west",
+   "from": "lime_kilns/the_burnmaster/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/west",
+   "from": "lime_kilns/the_burnmaster/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/north-west",
+   "from": "lime_kilns/the_burnmaster/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/north",
+   "from": "lime_kilns/the_burnmaster/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/north-east",
+   "from": "lime_kilns/the_burnmaster/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/east",
+   "from": "lime_kilns/the_burnmaster/walk/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "stride: split frames  dropped, loop now 9 of 9 frames (raw 0,1,2,3,4,5,6,7,8)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/south-east",
+   "from": "lime_kilns/the_burnmaster/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/south",
+   "from": "lime_kilns/the_burnmaster/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 1 frame(s)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/south-west",
+   "from": "lime_kilns/the_burnmaster/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/west",
+   "from": "lime_kilns/the_burnmaster/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/north-west",
+   "from": "lime_kilns/the_burnmaster/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "a white swoosh arc stripped by script; flash fix on 2 frame(s)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/north",
+   "from": "lime_kilns/the_burnmaster/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/north-east",
+   "from": "lime_kilns/the_burnmaster/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/east",
+   "from": "lime_kilns/the_burnmaster/attack/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/attack/south-east",
+   "from": "lime_kilns/the_burnmaster/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/south",
+   "from": "lime_kilns/the_burnmaster/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/south-west",
+   "from": "lime_kilns/the_burnmaster/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/west",
+   "from": "lime_kilns/the_burnmaster/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/north-west",
+   "from": "lime_kilns/the_burnmaster/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/north",
+   "from": "lime_kilns/the_burnmaster/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/north-east",
+   "from": "lime_kilns/the_burnmaster/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/east",
+   "from": "lime_kilns/the_burnmaster/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/hit/south-east",
+   "from": "lime_kilns/the_burnmaster/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/south",
+   "from": "lime_kilns/the_burnmaster/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/south-west",
+   "from": "lime_kilns/the_burnmaster/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/west",
+   "from": "lime_kilns/the_burnmaster/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/north-west",
+   "from": "lime_kilns/the_burnmaster/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/north",
+   "from": "lime_kilns/the_burnmaster/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/north-east",
+   "from": "lime_kilns/the_burnmaster/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/east",
+   "from": "lime_kilns/the_burnmaster/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/death/south-east",
+   "from": "lime_kilns/the_burnmaster/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "walk",
+   "facing": "east",
+   "candidate": "lime_kilns/quicklime_wight/walk-r1/east",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "walk",
+   "facing": "east",
+   "candidate": "lime_kilns/the_burnmaster/walk-r1/east",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
+  }
+ ]
+}

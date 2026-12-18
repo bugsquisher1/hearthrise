@@ -1,0 +1,40 @@
+ART LIST: SALLOW MOSS (sallow_moss, Levels 118-127). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
+pack lands; ids below are the pack's. Budget about 400-460 generations.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
+  REVISED 2026-12-15 after the owner's story and the rules review: the swamp where Krell's soldiers were dumped; the Bog Soldier is
+  added (Undead, the ground's second seat); the ground stands for the First Flame; Sallow's Lantern is the healer's staff.
+  THE WALK (six pockets): the Turf Track, the Cuttings, the Black Water, the Cotton Flats, the Turf Stacks (sm_turf_stacks), the Drowned
+  Stone (sm_drowned_stone; Sallow).
+  NO DOGS anywhere (the owner, 2026-12-15): no hound, mastiff, lurcher or guard dog, and no re-pour of one. Wolves are fine early.
+
+  WHAT IT IS. A raised peat bog on the Morrow Hills' high shoulder, Levels 118-127, between the Ox Road (112) and Wyvern Roost (128).
+  After Krell's Hold fell, his soldiers dumped their dead in this swamp; Old Sallow, a rotting bog spirit, grew out of them and drags
+  travelers under. Dawnsteel ground (item Level 120), the MAGE seat's ground: elementals and
+  demons, with Krell's drowned soldiers for the hammer. One screenshot: rust-red and olive sphagnum, black peat cuttings with straight cut walls, standing black water, pale cotton
+  grass, stacks of drying turf. Drab and wet, with cold green-white marsh lights the only bright thing.
+  TILES (3-4 pro tilesets, new family `moss` in the morrow_hills kit, ALL PAIRS CHAINED on one base tile; the Hills paint dim):
+  sphagnum (the base, rust and olive), peat (black-brown cut ground), bog water (black, blocks), cotton grass (pale tufted patches).
+  SIGNATURE PIECES (2): sm_turf_stacks (a long rank of drying turf bricks stacked in a lattice, front-on) and sm_drowned_stone (a
+  leaning standing stone half sunk in the bog, a ring of cold light at its foot).
+  PROPS (10, sample of 5): sm_turf_spade, sm_peat_barrow, sm_bog_oak (a black root stump), sm_cutters_cart, sm_rushlight_post,
+  sm_cotton_tufts (decal-flat), sm_sunk_boots, sm_willow_basket, sm_cutting_steps, sm_bog_myrtle.
+  BODIES:
+    marsh_light    vermin_flier class, 22-30 px. A floating cold flame, green-white, trailing wisps. Elemental swarm (frost-cold,
+                   weak to ember). body_object; it hovers. Attack: flares bright and lunges.
+    turf_imp       vermin class, 30-36 px. A squat demon made of a peat brick, moss on its back, two ember eyes, long arms.
+                   Demon swarm. Attack: a two-armed slap.
+    moss_hag       character class, 38-40 px. A bent old demon-woman of wet sphagnum and cotton grass, a cutting spade as a
+                   staff. Demon caster, shooter. Attack: raises the spade and casts (no projectile sprite).
+    bog_soldier    character class, 38-40 px. One of Krell's soldiers, dead, black with bog water: a rusted helmet, a torn red
+                   company tabard, a broken pike. Undead swarm, the hammer's half (5 heads in 24). Attack: a pike thrust. A fresh pour
+                   (not the Muster's barrow dead: wet, dark, weed on the helmet).
+    peat_brute     brute class, 46-50 px. A great slab of cut peat walking, bog oak roots for arms, water running off it.
+                   Elemental heavy (earth-dark; weak to frost). Attack: a falling slam.
+    old_sallow     boss, brute class 50-52 px. The bog's master: a tall demon of black peat and red moss, antlers of bog oak,
+                   a marsh light caught in a lantern at his belt (Sallow's Lantern, the named piece). Attack: swings the lantern.
+  HEADS (6) and PART ICONS (7): wisp_glass (a little bottle with a cold light), peat_brick, soldiers_badge (a tin company badge, green with bog water), hag_spade_head, bog_oak_root, sallows_cotton
+    (a tuft of cotton grass tied with red thread), sallows_lantern (the named piece, the healer's STAFF (2026-12-15): an old iron
+    lantern hung from the top of a tall bog oak pole, a cold green flame inside).
+  THE DEAD (2026-12-15 story): Krell's soldiers were dumped here. Let a few props show it without bones in the paint: a rusted helmet
+    half sunk, a broken pike in the water, a soldier's red cloth caught on the cotton grass.
+  REJECT ON SIGHT: the Glade's moss greens; the Saltings' Pan Fire; skulls; bright saturated green; smooth or blurred pixels.

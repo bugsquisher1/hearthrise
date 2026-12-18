@@ -28,6 +28,8 @@
 //         never wealth, clan power, renown, bosses or a skill no hero can have
 //   HP-8  the phone (922x423): the window is a sheet no wider than 400 px, nothing overflows sideways,
 //         and no text in it is under 12 px
+//   HP-9  A NAME OPENS THAT HERO (Tyler 2026-12-17), on the desktop and the phone: one press on Osric is ONE hr_inspect naming him, no slot and
+//         no account id, and his Inspect shows what he wears, nothing overflowing sideways and no text under 12 px
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Roll of Honor window (play.html)"):
 //  THE ROLL OF HONOR ON SCREEN (lane/b-leaderboards): Z opens it; the server's rows,
@@ -81,8 +83,32 @@ async function stub(page, s) {
     if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), () => load()));
     if (name === 'hr_load' || name === 'hr-accrue') return json(load());
     if (name === 'hr_leaderboard') return json(s.refuse ? { ok: false, error: 'rate_limited' } : s.boards[body.p_board] || { ok: false, error: 'unknown_board' });
+    if (name === 'hr_inspect') return json({ ok: true, id: 'aaaaaaaa-0000-4000-8000-0000000005c1', name: body.p_target, slot: 2, level: 9, title: 'the Wolfer', weapon: 'sword', role: null,
+      look: { outfit: 'knight', role: 'tank', colors: null, glow: null }, stats: { max_hp: 1245, max_mana: 90 }, skills: { melee: 52, ranged: 3, magic: 1, defense: 49 },
+      gear: [['helmet', 'steel_helm'], ['body', 'steel_platebody'], ['pants', 'steel_platelegs'], ['boots', 'steel_boots'], ['weapon', 'steel_sword'], ['shield', 'coppercap_shield']].map(([slot, item], i) => (
+        { slot, item, temper: i + 1, ...(i % 2 ? { piece: { rarity: 'very_rare', traits: [{ id: 'first_rank', rank: 2 }, { id: 'first_rank', rank: 1 }], signature: null, il: 40 } } : {}) })) });
     return json({ ok: true });
   });
+}
+
+/* HP-9: one press on Osric's name */
+async function pressName(page, s, shot) {
+  const out = [];
+  const asks = () => s.calls.filter((c) => c.name === 'hr_inspect').map((c) => c.body);
+  await page.locator('[data-hs-win="honor"] .hr-roll:not(.hr-near) .hr-who', { hasText: 'Osric' }).click({ timeout: 4000 }).catch(() => null);
+  if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="inspect"] .hi-item').length === 6, null, 5000))) out.push('HP-9 a press on Osric never showed what he wears');
+  await page.waitForTimeout(900);
+  if (shot) await page.screenshot({ path: shot });
+  if (asks().length !== 1 || asks()[0].p_target !== 'Osric' || asks()[0].p_slot !== null) out.push('HP-9 the press asked ' + JSON.stringify(asks()));
+  const m = await page.evaluate(() => {
+    const w = document.querySelector('[data-hs-win="inspect"]');
+    if (!w) return null;
+    const b = w.querySelector('[data-hs-body]');
+    const small = [...w.querySelectorAll('*')].find((e) => e.getClientRects().length && [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12);
+    return { who: w.querySelector('.hi-who').textContent, over: b.scrollWidth - b.clientWidth, right: w.getBoundingClientRect().right - innerWidth, small: small ? small.className : null };
+  });
+  if (!m || m.who !== 'Osric the Wolfer' || m.over > 1 || m.right > 0 || m.small) out.push('HP-9 the card reads ' + JSON.stringify(m));
+  return out;
 }
 
 async function signInAndPlay(page, base) {
@@ -204,6 +230,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (g.count !== '2 accounts on this board') fails.push('HP-GOLD the count reads ' + g.count);
       if (g.you !== 'Rank: 2nd of 2, led by Wennet' || g.next !== 'Next up: Osric\'s account, 3,000 gp ahead') fails.push('HP-GOLD the standing reads ' + JSON.stringify([g.you, g.next]));
       if (await page.evaluate(() => document.querySelector('[data-hs-win="honor"] .hr-you h3').textContent) !== 'Account standing') fails.push('HP-GOLD the section is not named for the account');
+      if (await pick(page, 'level')) fails.push(...await pressName(page, s, shots && join(shots, 'honor-inspect-desktop.png')));
       if (errors.length) fails.push('HP-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -221,7 +248,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     { // HP-8
-      const { ctx, page, errors } = await open({ width: 922, height: 423 }, true);
+      const { ctx, page, errors, s } = await open({ width: 922, height: 423 }, true);
       await page.keyboard.press('z');
       const drawn = await wait(page, () => document.querySelectorAll('[data-hs-win="honor"] .hr-roll:not(.hr-near) > .hr-line').length >= 4);
       await page.waitForTimeout(600);   // the 120 ms slide-in ends and the World makes room for the sheet
@@ -242,6 +269,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (m.small) fails.push('HP-8 text under 12 px on the phone: ' + JSON.stringify(m.small));
       if (errors.length) fails.push('HP-8 console errors: ' + errors.slice(0, 3).join(' | '));
       if (shots) await page.screenshot({ path: join(shots, 'honor-phone-922x423.png') });
+      fails.push(...await pressName(page, s, shots && join(shots, 'inspect-phone-922x423.png')));
       await ctx.close();
     }
   } catch (e) { if (e !== FIRST_RED) throw e; } finally {
@@ -253,6 +281,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
+  ['a press on a name opens nobody', 'src/shell/windows/honor.js', "return !!p && ctx.menu.run('inspect', p);", 'return !!p;'],
   ['every own hero reads as the viewed one', 'src/shell/windows/honor.js', '  const viewed = r.mine && (ofAccounts(st.b) || r.slot === st.slot);', '  const viewed = r.mine;'],
   ['a board of accounts reads as a board of heroes', 'src/shell/windows/honor.js', "const ofAccounts = (b) => b.reads === 'gold';", 'const ofAccounts = () => false;'],
   ['gold reads as a Level', 'src/shell/windows/honor.js', "const valueOf = (b, r) => (b.reads === 'gold' ? gold(r.score) : b.reads === 'total'", "const valueOf = (b, r) => (b.reads === 'total'"],

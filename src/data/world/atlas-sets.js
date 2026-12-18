@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'icefolk', 'ashfolk', 'icehouse', 'gardens']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -36,8 +36,19 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    the Pan Fire, the Pan Gull). `fell` and `saltings`: their painted floors and signature pieces (zone-grounds-2026-12-14.mjs). Staged like
    morrowfolk: nothing places them until the grounds ship. */
 
-/* `icefolk`, `icehouse`, `ashfolk`, `gardens` (the zones thread, 2026-12-15): the Icehouse's and the Ash Gardens' five bodies each (import-zones-2026-12-14.mjs) and
-   their painted floors, props and signature pieces (zone-grounds-2026-12-14.mjs, import-zone-props-2026-12-14.mjs), placed by their map rows. */
+/* `tanfolk` (the zones thread, 2026-12-15): the Tanyards' five (lane/art-gen-2026-12-14 dc33893; import-zones-2026-12-14.mjs, the Pit Rat a
+   re-pour of hunt/rat by tanyards-pit-rat-2026-12-15.mjs). Staged like morrowfolk: nothing places them until the ground ships. `tanyards`: its
+   painted floor (zone-grounds-2026-12-14.mjs), props and two signature pieces (import-zone-props-2026-12-14.mjs), placed by its map row. */
+
+/* `kilnfolk`, `kilns` (the zones thread, 2026-12-15): the Lime Kilns' five (lane/art-gen-2026-12-14 a7aac9c) and its floor, props and two
+   signature pieces, the Tanyards' pattern. Staged. `mossfolk`, `moss`: Sallow Moss's six (88b4d50) and its floor, props and pieces, the same.
+   `delvefolk`, `delving`: Cobalt Delvings' six (3df0f4b, the Kobold Delver a re-pour of hunt/kobold_tosher by
+   delvings-kobold-delver-2026-12-15.mjs) and its floor, props and pieces, the same. `gallowfolk`, `gallows`: Gallowgate's five
+   (8577fac, the Gibbet Crow a re-pour of glade/carrion_crow by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props and pieces. */
+
+/* `roostfolk` (the zones thread, 2026-12-15, import-zones-2026-12-14.mjs): the Wyvern Roost's five wyverns (lane/art-gen-2026-12-05 d3-b50).
+   Staged like morrowfolk: nothing places them until the Roost's map names them. `roost`: its painted floor (zone-grounds-2026-12-14.mjs),
+   its props and the nest-ledge signature piece (import-roost-2026-12-15.mjs), placed by the Roost's map row (staged). */
 
 /* `oxroadfolk` (lane/b-morrow-art 2026-11-19, batch 2): the Ox Road's five (the Dead Teamster, the Coal Runner, the Drover, the
    Wagonmaster, the Yoke Ox), their own set because morrowfolk's five trolls fill 2048x1348 of ATLAS_MAX and these five would take it past

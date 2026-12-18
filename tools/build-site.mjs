@@ -121,7 +121,6 @@ export const PUBLISH = Object.freeze([
   'assets/brand/hearthrise-crest.png',                       // the loading shell, the sign-in screens, the notice
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-icon.png',                        // the tab icon (64 px; SITE-13)
-  'assets/brand/hearthrise-mark.png',                        // the same mark at 512 px: no page of ours asks for it, an outside link may
   'assets/brand/og-image.png',                               // the link preview
   'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
   'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
@@ -156,8 +155,10 @@ export const LEFT_OUT = Object.freeze({
 /* Measured 2026-11-10: 10.2 MB. GitHub's limits are a 1 GB site and a 10-minute deploy; 253 MB took 77 s to 17 min
    and 472 MB never finished. Raise this only with the new size and a deploy time beside it.
    Raised 2026-12-15 to 28 MB: v0.3.12 is 25.71 MB (16 wardrobe looks and four new grounds' atlases, about 2 MB); v0.3.11's deploy step
-   took 7 s (run 49428713906), and a 5 min 20 s one on 12-13 was Pages-side at the same size. */
-export const SITE_BUDGET_BYTES = 28 * 1024 * 1024;
+   took 7 s (run 49428713906), and a 5 min 20 s one on 12-13 was Pages-side at the same size.
+   Raised 2026-12-18 to 32 MB: v0.3.20 is 30.66 MB as copied, 27.12 MB as served (six grounds' bodies and painted floors, 2.5 MB);
+   v0.3.17's deploy step took 7 s at 24.29 MB served (run 50151100489). */
+export const SITE_BUDGET_BYTES = 32 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read
@@ -758,7 +759,7 @@ async function selftest() {
     ['a quoted ?v= pin in the source (b511: a cache lock no release moves)', grown(host, "\nexport const PIN = BASE + '?v=88';\n"), facts, undefined, 'SITE-9', "'?v=88'"],
     ['build-info names two releases (cache is not version)', served('src/build-info.js', (t) => t.replace(/(cache:\s*')[^']*'/, "$10.0.1'")), facts, undefined, 'SITE-9', 'says cache'],
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
-    ['the tab icon is the 512 px mark again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/hearthrise-mark.png')), facts, undefined, 'SITE-13', 'hearthrise-mark.png'],
+    ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/og-image.png')), facts, undefined, 'SITE-13', 'og-image.png'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],
     ['CONTROL a comment that names the new file', grown(host, "\n// the horn is '" + HORN + "'\n/* under `assets/sfx/` */\n", withHorn), facts, undefined, null],

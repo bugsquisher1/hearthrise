@@ -1,0 +1,18 @@
+{
+ "description": "a single game item icon, 32 px pixel art filling most of the frame, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "sig-last-r2": {
+   "styles": [
+    "cairn_belt",
+    "drovers_hat",
+    "bannermans_pavise",
+    "lock_keepers_chain"
+   ],
+   "items": {
+    "burnmasters_tally": "a big charred wooden tally board filling the whole frame, cut with three rows of deep notches glowing ember-orange, hung on a short cord loop at the top",
+    "kobold_idol": "a big carved cobalt-blue kobold idol figure filling the whole frame, big pointed ears and pale blue gem eyes, a short leather cord loop on its head",
+    "grave_lantern": "a big wide heavy iron grave lantern filling the whole frame, a broad grey wolfram frame, pale cold green-white light in its glass panes, a hooked handle on top"
+   }
+  }
+ }
+}

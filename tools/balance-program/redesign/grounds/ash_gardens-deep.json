@@ -55,98 +55,98 @@
    "start": 0,
    "seedsRead": 4,
    "payX": {
-    "mean": 1.1989,
-    "sd": 0.0319,
+    "mean": 1.2081,
+    "sd": 0.0142,
     "n": 4,
     "perSeed": [
-     1.2049,
-     1.1634,
-     1.2393,
-     1.1879
+     1.1906,
+     1.2175,
+     1.2027,
+     1.2215
     ],
     "exact": [
-     1.2049,
-     1.1634,
-     1.23929,
-     1.18792
+     1.19059,
+     1.21748,
+     1.20269,
+     1.22149
     ],
     "fromH": 4,
     "windowH": 8
    },
    "held": {
-    "mean": 136.1,
-    "sd": 8.9,
-    "se": 4.5,
+    "mean": 137.2,
+    "sd": 3.7,
+    "se": 1.8,
     "perSeed": [
+     132,
+     139,
      138,
-     126,
-     147,
-     133
+     140
     ]
    },
-   "drift": 5.4,
-   "within10": 61.1,
-   "within20": 89.8,
-   "changesPerH": 11.8,
+   "drift": -1.9,
+   "within10": 63.6,
+   "within20": 96.2,
+   "changesPerH": 11.5,
    "fallsPerH": 0.9,
-   "reachH": 1.5,
-   "pullsPerH": 59.5,
+   "reachH": 1.6,
+   "pullsPerH": 59.3,
    "killsPerH": 467,
-   "xpPerHeroH": 692426,
+   "xpPerHeroH": 695071,
    "gold": {
     "coinPerHeroH": {
-     "mean": 14923,
-     "sd": 287,
+     "mean": 15005,
+     "sd": 81,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 17336,
-     "sd": 254,
+     "mean": 17303,
+     "sd": 142,
      "n": 4
     },
     "storePerHeroH": {
-     "mean": 5710,
-     "sd": 121,
+     "mean": 5703,
+     "sd": 29,
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 508,
-     "sd": 6,
+     "mean": 518,
+     "sd": 5,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 592,
-     "sd": 17,
+     "mean": 401,
+     "sd": 9,
      "n": 4
     },
     "scarcePerHeroH": {
-     "mean": 680,
-     "sd": 13,
+     "mean": 703,
+     "sd": 32,
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 634,
-     "sd": 65,
+     "mean": 678,
+     "sd": 68,
      "n": 4
     }
    },
    "kit": {
-    "meal": 373,
-    "drink": 2826,
-    "charge": 1303,
-    "shot": 1208
+    "meal": 371,
+    "drink": 2824,
+    "charge": 1302,
+    "shot": 1206
    },
    "kitIds": {
-    "plain_scored_fire_rune": 85.3,
-    "salted_lobster": 24.9,
-    "plain_rune_arrows": 402.6,
-    "plain_carved_fire_rune": 40.7,
-    "plain_carved_ice_rune": 85.9,
+    "plain_scored_fire_rune": 85.2,
+    "salted_lobster": 24.7,
+    "plain_rune_arrows": 402,
+    "plain_carved_fire_rune": 40.5,
+    "plain_carved_ice_rune": 85.8,
     "plain_earth_rune": 16.5,
-    "thin_carrot_juice": 282.6,
-    "plain_carved_poison_rune": 32.8,
-    "plain_carved_earth_rune": 35.4,
-    "plain_carved_water_rune": 177.2
+    "thin_carrot_juice": 282.4,
+    "plain_carved_poison_rune": 32.7,
+    "plain_carved_earth_rune": 35.5,
+    "plain_carved_water_rune": 177.3
    },
    "deaths": 0,
    "wipes": 0,
@@ -154,19 +154,19 @@
    "huntedH": 12,
    "fourH": 8,
    "firstDeathH": [],
-   "nearWipes": 0,
+   "nearWipes": 1,
    "nearWithDeath": 0,
    "nearWarned": 0,
-   "nearFellAfter": 0,
+   "nearFellAfter": 1,
    "whys": {
-    "hold": 2211,
+    "hold": 2210,
     "climb": 598,
-    "fall": 41
+    "fall": 38
    },
    "takenShare": [
     {
      "style": "tank",
-     "mean": 0.595
+     "mean": 0.596
     },
     {
      "style": "bow",
@@ -182,34 +182,36 @@
     }
    ],
    "causes": {
-    "fall:ash_sower@1": 4,
-    "fall:ash_sower@3": 9,
-    "fall:ash_sower@2": 16,
-    "fall:ash_briar@0": 7,
+    "fall:ash_briar@0": 9,
+    "fall:ash_sower@2": 13,
+    "fall:ash_sower@3": 7,
+    "fall:ash_sower@1": 2,
+    "fall:ash_sower@0": 2,
+    "fall:ash_carrier@0": 2,
     "fall:ash_carrier@3": 1,
-    "fall:ash_carrier@0": 3,
-    "fall:ash_sower@0": 1
+    "fall:ash_carrier@1": 1,
+    "fall:seed_spitter@0": 1
    },
    "seats": [
     {
      "style": "tank",
-     "dps": 20.24,
+     "dps": 20.25,
      "landedPct": 54.78,
-     "dmgPerSwing": 45.45,
-     "swingsPerH": 7236.25,
-     "takenPerH": 328885,
+     "dmgPerSwing": 45.41,
+     "swingsPerH": 7233.5,
+     "takenPerH": 328476.25,
      "healOutPerH": 0,
      "castsPerH": {
-      "challenge": 336.3,
-      "flame_strike": 414.2,
-      "power_strike": 403.1,
-      "mend": 90
+      "challenge": 336.6,
+      "flame_strike": 414.4,
+      "power_strike": 402.9,
+      "mend": 88
      },
      "dealtByRole": {
-      "swarm": 364,
-      "caster": 239,
+      "swarm": 363,
+      "caster": 241,
       "brute": 214,
-      "shooter": 160,
+      "shooter": 159,
       "warder": 23
      },
      "takenByElement": {
@@ -218,22 +220,22 @@
     },
     {
      "style": "bow",
-     "dps": 31.08,
-     "landedPct": 98.65,
-     "dmgPerSwing": 150.46,
-     "swingsPerH": 518,
-     "takenPerH": 77925.5,
+     "dps": 31.01,
+     "landedPct": 98.73,
+     "dmgPerSwing": 149.6,
+     "swingsPerH": 518.75,
+     "takenPerH": 77571.75,
      "healOutPerH": 0,
      "castsPerH": {
-      "flame_volley": 268.4,
-      "hunters_mark": 284.1,
-      "raking_shot": 197.9,
+      "flame_volley": 267,
+      "hunters_mark": 284.3,
+      "raking_shot": 197.7,
       "precision_shot": 417.7
      },
      "dealtByRole": {
-      "swarm": 349,
+      "swarm": 350,
       "caster": 309,
-      "shooter": 190,
+      "shooter": 189,
       "brute": 136,
       "warder": 16
      },
@@ -243,23 +245,23 @@
     },
     {
      "style": "mage",
-     "dps": 46.23,
-     "landedPct": 97.82,
-     "dmgPerSwing": 125.02,
-     "swingsPerH": 527,
-     "takenPerH": 65867.75,
+     "dps": 46.17,
+     "landedPct": 97.85,
+     "dmgPerSwing": 124.61,
+     "swingsPerH": 526.5,
+     "takenPerH": 65592.5,
      "healOutPerH": 0,
      "castsPerH": {
-      "fireball": 325.8,
-      "hoarfrost": 243.3,
-      "frost_lance": 443.6,
-      "arcane_barrier": 132.1
+      "fireball": 323.7,
+      "hoarfrost": 242.6,
+      "frost_lance": 443.5,
+      "arcane_barrier": 132.3
      },
      "dealtByRole": {
-      "swarm": 390,
+      "swarm": 389,
       "caster": 272,
       "shooter": 162,
-      "brute": 159,
+      "brute": 160,
       "warder": 17
      },
      "takenByElement": {
@@ -268,25 +270,25 @@
     },
     {
      "style": "healer",
-     "dps": 20.77,
+     "dps": 20.7,
      "landedPct": 98.7,
-     "dmgPerSwing": 153.48,
-     "swingsPerH": 519,
-     "takenPerH": 79667.5,
-     "healOutPerH": 393685.75,
+     "dmgPerSwing": 153.24,
+     "swingsPerH": 519.25,
+     "takenPerH": 79550.75,
+     "healOutPerH": 393865.5,
      "castsPerH": {
-      "green_sickness": 262.3,
-      "protective_ward": 283.2,
-      "spring_tide": 56,
+      "green_sickness": 261.5,
+      "protective_ward": 283.6,
+      "spring_tide": 56.2,
       "greater_mend": 1119.1,
-      "circle_of_renewal": 242.7,
-      "mend": 18.5
+      "circle_of_renewal": 243,
+      "mend": 18
      },
      "dealtByRole": {
-      "swarm": 353,
-      "caster": 285,
+      "swarm": 351,
+      "caster": 286,
       "brute": 190,
-      "shooter": 153,
+      "shooter": 154,
       "warder": 19
      },
      "takenByElement": {
@@ -297,49 +299,79 @@
    "kinds": {
     "ash_briar": {
      "role": "swarm",
-     "killsPerH": 211.8,
+     "killsPerH": 211.5,
      "ttkS": 25.8,
      "takenPerKill": 644
     },
     "ash_sower": {
      "role": "caster",
-     "killsPerH": 109.3,
-     "ttkS": 33.9,
-     "takenPerKill": 2936
+     "killsPerH": 109.5,
+     "ttkS": 33.8,
+     "takenPerKill": 2925
     },
     "ash_carrier": {
      "role": "brute",
      "killsPerH": 72.9,
      "ttkS": 32.4,
-     "takenPerKill": 857
+     "takenPerKill": 855
     },
     "seed_spitter": {
      "role": "shooter",
-     "killsPerH": 65.9,
-     "ttkS": 35.1,
-     "takenPerKill": 482
+     "killsPerH": 65.8,
+     "ttkS": 35.2,
+     "takenPerKill": 481
     },
     "sister_marl": {
      "role": "warder",
      "killsPerH": 7.3,
-     "ttkS": 12.5,
-     "takenPerKill": 110
+     "ttkS": 12.6,
+     "takenPerKill": 108
     }
    },
    "abs": {
-    "level": 85.1,
+    "level": 84.8,
     "depth": 20
    },
    "sustain": {
-    "freePm": 107,
-    "spellPm": 856,
+    "freePm": 105,
+    "spellPm": 858,
     "foodPm": 37,
-    "takenPmS": 31.73
+    "takenPmS": 31.66
    }
   }
  },
- "wallS": 35,
+ "wallS": 28,
  "candidate": "top-free",
+ "worn": [
+  "fang_studs",
+  "rune_belt",
+  "rune_boots",
+  "rune_gauntlets",
+  "rune_helm",
+  "rune_platebody",
+  "rune_platelegs",
+  "rune_sword",
+  "runebound_shield",
+  "seam_jasper_band",
+  "sorcerer_belt",
+  "sorcerer_body",
+  "sorcerer_boots",
+  "sorcerer_gloves",
+  "sorcerer_helmet",
+  "sorcerer_pants",
+  "warband_bulwark",
+  "wolfbone_torc",
+  "wyvernhide_belt",
+  "wyvernhide_body",
+  "wyvernhide_boots",
+  "wyvernhide_gloves",
+  "wyvernhide_helmet",
+  "wyvernhide_pants",
+  "yew_bow",
+  "yew_spellbook",
+  "yew_staff",
+  "yew_wand"
+ ],
  "moves": {
   "levels:careful": null,
   "weapon:careful": null,

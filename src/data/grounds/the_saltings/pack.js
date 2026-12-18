@@ -120,7 +120,7 @@ export default definePack({
         { id: 'rune_gauntlets', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'wyvernhide_gloves', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'sorcerer_gloves', everyHours: 54.5, ch: 0.00634, band: 'rare' },
         { id: 'rune_belt', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 54.5, ch: 0.00634, band: 'rare' },
         { id: 'ancels_censer', everyHours: 47, ch: 0.00735, band: 'rare' }],
-      hp: 256, atk: 103, aim: 101, evasion: 55, def: 28, xp: 2534, gp: [38, 113], formula: true },
+      hp: 256, atk: 103, aim: 101, evasion: 57, def: 28, xp: 2534, gp: [38, 113], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   roster: {

@@ -197,4 +197,5 @@ export const AWAY = {
   then_job_left: 'Depois: voltar a {doing} (faltam {n})',
   then_train: 'Depois: treinar {skill} no pátio',
   went_job: 'De volta a {doing}',
+  needs_under: { one: '{name}: {count} Nível abaixo de {ground}', other: '{name}: {count} Níveis abaixo de {ground}' },
 };

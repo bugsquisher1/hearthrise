@@ -118,4 +118,5 @@ export const FARM = {
   improving: 'Melhorando o solo…',
   improved: 'Canteiros agora na categoria {tier}',
   tier_next: 'A seguir: Categoria {tier} · Inclui {crops} · {price} · Requer Agricultura {level}',
+  water_does: 'Regar: cresce duas vezes mais rápido por 2 h',
 };

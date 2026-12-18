@@ -51,6 +51,7 @@ export const GLOSSARY = Object.freeze([
   row('blessing', ['blessing', 'bless'], ['shop'], { sec: 'formulas', id: 'death' },
     () => ({ pct: BLESSING.cutPm / 10, level: BLESSING.freeUntilLevel })),
   row('rare', ['rare', 'rares'], ['hunts']),
+  row('trait', ['trait', 'traits'], ['hunts']),
   row('remains', ['remains'], ['hearth', 'inventory']),
   row('storage', ['storage'], ['storage', 'inventory']),
   row('town_work', ['town work', 'work', 'job', 'jobs'], ['skills-trade']),

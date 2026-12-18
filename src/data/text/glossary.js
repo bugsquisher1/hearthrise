@@ -31,6 +31,8 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_blessing: 'Cuts what a death costs you by {pct}%. It is free under Level {level}.',
   word_rare: 'Rare',
   tip_rare: 'A drop that hardly ever falls. Luck from the Great Hearth makes them a little more likely.',
+  word_trait: 'Trait',
+  tip_trait: 'A bonus on a Rare piece of gear. Each ground drops its own, and the item\'s card says what it does.',
 
   /* your hero */
   word_level: 'Level',

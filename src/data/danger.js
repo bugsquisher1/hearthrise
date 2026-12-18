@@ -391,7 +391,9 @@ export const DANGER_GROUNDS = Object.freeze({
      from the floor, not new-ground's 12 h climb, which overpaid them by up to 1.48x the wage (tests/danger-band-pins.json says each) */
   /* THE TANYARDS (the designer, 2026-12-15): the first Emberforged ground, 95-104, between Krell's Hold and the Lime Kilns. Emberforged
      (item Level 100, ladder tier 6) as Carter's Rest: worn from 90. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
-  the_tanyards: ground({ refStep: 130, floorStep: 70, topStep: 220, refKillsHead: 125, refHeld: 160, coinPm: 4800, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
+  /* entrySteps 3 (lane/small-company-pay, 2026-12-18): a lone tank at 95 back at his hold earned 671 of the hours table here and 682 on the Ash Gardens (40 seeds),
+     so staying on the weaker ground levelled him faster. At 3 it is 687. Under Level 100 alone; from 100 up nothing moves. Pay only, as the Warrens' row */
+  the_tanyards: ground({ refStep: 130, floorStep: 70, topStep: 220, refKillsHead: 125, refHeld: 160, coinPm: 4800, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
   /* THE LIME KILNS (the designer, 2026-12-15): the second Emberforged ground, 104-112, between the Tanyards and Carter's Rest. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
   lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refHeld: 145, coinPm: 4400, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),

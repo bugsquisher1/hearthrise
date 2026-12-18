@@ -1825,17 +1825,19 @@ destructive, Tyler's explicit yes) is only for a file that wrote bad rows**, bec
 
 ---
 
-## 16. Opening day — Saturday 2026-12-19, doors at 12:00 PM Central (18:00 UTC)
+## 16. The wipe (Friday 2026-12-18, 8:00 PM Central) and the opening (Saturday 12:00 PM Central, 18:00 UTC)
 
-The wipe is permanent. `wipe --go` runs only after Tyler's own yes to what the last rehearsal lists. Every command runs from
+The wipe is permanent. Tyler gave the go for Friday on 2026-12-17, after reading what it deletes. Every command runs from
 the Coordinator's main checkout, at main's tip. Times are Central.
 
 | When | Do | Go on only if |
 |---|---|---|
-| Friday night | The last release is live. `node tools/launch-wipe.local.mjs rehearse`, then `check` | `rehearsal green`, and nothing on `unknown`. A release after this means rehearsing again: the copy must have production's schema |
-| Sat 10:30 | No more pushes to main, applies or engine deploys until 2:00 PM. `check` again | the only line left is `too early` |
-| 11:15 | `node tools/launch-wipe.local.mjs wipe --go`. It keeps a fresh copy first, then shuts the door, wipes, and puts the Market back on. The door stays shut | it ends without an error. A file that fails rolled back whole: fix the cause, run it again from the top |
-| 11:30 | On the allowlisted QA account: make a hero, hunt, loot, list one Market item. `node tools/hunt-health.local.mjs` | the hero starts from nothing and the hunt settles |
+| Fri 7:00 PM | Friday's last release before the wipe is live. `node tools/launch-wipe.local.mjs rehearse`, then `check` | `rehearsal green`, and nothing on `unknown`. A release after this means rehearsing again: the copy must have production's schema |
+| 7:30 | Nothing else is applying or deploying. `check` again | the only line left is `too early` |
+| 8:00 | `node tools/launch-wipe.local.mjs wipe --go`. It keeps a fresh copy first, then shuts the door, wipes, and puts the Market back on. The door stays shut | it ends without an error. A file that fails rolled back whole: fix the cause, run it again from the top |
+| 8:15 | On the allowlisted QA account: make a hero, hunt, loot, list one Market item. `node tools/hunt-health.local.mjs` | the hero starts from nothing and the hunt settles |
+| Overnight | Releases may ship behind the shut door, each tested on the clean game. QA plays on the QA account only, and its heroes are deleted in the game before noon | |
+| Sat 10:30 | No more pushes to main, applies or engine deploys until 2:00 PM | |
 | 12:00 | `node tools/launch-wipe.local.mjs open --go`, then a new account with no invite gets in | the front page lets it through |
 | 12:00 to 2:00 | `node tools/hunt-health.local.mjs --watch 30` | see the table below |
 
@@ -1845,7 +1847,7 @@ Accounts on `hr_access_allowlist` can play between the wipe and noon. Only the Q
 
 | Sign | Do |
 |---|---|
-| The wipe cannot finish by 11:55 | Leave the door shut. The closed screen says "Opening any minute" for an hour after noon and checks by itself. Post the delay in Discord |
+| The game is not ready by 11:55 AM Saturday | Leave the door shut. From Friday noon the closed screen names the opening day and time, then says "Opening any minute" for an hour after noon and checks by itself. Post the delay in Discord |
 | New accounts get no email | The confirmation mail is capped per hour for the whole project. Supabase, Authentication, Rate Limits, and the mail provider's own daily cap |
 | Hunts `FREEZING` or `STALLED`, connections near 90 | Shut the door to new arrivals (apply `1304-beta-close.sql`), and play is closed for everyone but the allowlist. Find the cause, then `open --go` |
 | About 500 open tabs | Realtime's concurrent limit. Live updates stop for the tabs over it. The limit is the plan's, in Supabase, Realtime settings |

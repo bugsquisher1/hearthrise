@@ -12,15 +12,21 @@
 import pack_ash_gardens from './ash_gardens/pack.js';
 import pack_bellstone_cut from './bellstone_cut/pack.js';
 import pack_carters_rest from './carters_rest/pack.js';
+import pack_charwood from './charwood/pack.js';
+import pack_cobalt_delvings from './cobalt_delvings/pack.js';
+import pack_gallowgate from './gallowgate/pack.js';
 import pack_hasks_ford from './hasks_ford/pack.js';
 import pack_hobbs_fell from './hobbs_fell/pack.js';
 import pack_krells_hold from './krells_hold/pack.js';
+import pack_lime_kilns from './lime_kilns/pack.js';
 import pack_muster_barrows from './muster_barrows/pack.js';
 import pack_ox_road from './ox_road/pack.js';
 import pack_pyre_field from './pyre_field/pack.js';
+import pack_sallow_moss from './sallow_moss/pack.js';
 import pack_the_icehouse from './the_icehouse/pack.js';
 import pack_the_saltings from './the_saltings/pack.js';
 import pack_the_slake from './the_slake/pack.js';
+import pack_the_tanyards from './the_tanyards/pack.js';
 import pack_unmarked_catacombs from './unmarked_catacombs/pack.js';
 import pack_wyvern_roost from './wyvern_roost/pack.js';
 
@@ -29,15 +35,21 @@ export const GROUND_PACKS = Object.freeze([
   pack_ash_gardens,
   pack_bellstone_cut,
   pack_carters_rest,
+  pack_charwood,
+  pack_cobalt_delvings,
+  pack_gallowgate,
   pack_hasks_ford,
   pack_hobbs_fell,
   pack_krells_hold,
+  pack_lime_kilns,
   pack_muster_barrows,
   pack_ox_road,
   pack_pyre_field,
+  pack_sallow_moss,
   pack_the_icehouse,
   pack_the_saltings,
   pack_the_slake,
+  pack_the_tanyards,
   pack_unmarked_catacombs,
   pack_wyvern_roost,
 ]);

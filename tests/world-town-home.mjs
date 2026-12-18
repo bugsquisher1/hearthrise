@@ -31,7 +31,10 @@
 //     set, the rung-3 set, then a signpost and no kitchen piece (also through a
 //     live walk scene, mask included); every room of ROOM_PERKS has one layout
 //     entry per rung; every template lints with everything placed at once;
-//     trophy mounts follow the server's claims and the Trophy Room
+//     trophy mounts follow the server's claims and the Trophy Room; HW-DRAWN (audit 2026-12-17: twenty hall works were sold for a look
+//     nothing drew): every work the server sells (src/data/hall-works.js HALL_WORKS.rows, which tools/gen-hall-works.mjs makes the
+//     catalogue) has its pieces in every home template's layout, in the same order, and the home stands exactly the works the
+//     server's `hall_works` section says are owned (read as world-boot reads it), each piece opening the House
 //   H THE HATCH ONLY NAVIGATES: tapping the mill hatch (or its tile) is ONE
 //     navigation to Adventures with mill_cellar; the anvil opens the Work window, a
 //     piece its room, a signpost the House screen (and the pane opens it,
@@ -82,6 +85,8 @@ async function load(base) {
   return { walk, town, home, steer, store, mapc, nullb, book, bookm, manifests, tables, rows, maps, terrain, stations, layouts, perks, camera, facing, choreo,
     residue: (await import(pathToFileURL(join(base, 'src/session/residue.js')).href)).RESIDUE_FIELDS,
     homeSec: await imp('src/session/home-sections.js'),
+    worksSec: await imp('src/session/hall-works-sections.js'),
+    hallWorks: await imp('src/data/hall-works.js'),
     tiers: await imp('src/data/homestead-tiers.js'),
     pane: await imp('src/app/world-pane.js'),
     bootSrc: readFileSync(join(base, 'src/world/world-boot.js'), 'utf8') };
@@ -281,6 +286,31 @@ function check(M) {
     ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Garden'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
     const none = M.home.homeEnv(M.homeSec.homeOf({ read: () => undefined }));
     ok('F', none.tier === null && Object.keys(none.rooms).length === 0, 'no home section is no rooms and an unknown property rung');
+    /* HW-DRAWN: a work is sold only once it is drawn */
+    const rowsW = M.hallWorks.HALL_WORKS.rows;
+    for (const t of M.layouts.HOUSE_TEMPLATES) {
+      const own = (M.layouts.ROOM_LAYOUTS[t.map] && M.layouts.ROOM_LAYOUTS[t.map].bought) || {};
+      const drawn = (own.works || []).map((w) => w.id);
+      ok('F', drawn.join() === rowsW.map((w) => w.id).join(), 'HW-DRAWN ' + t.map + ' draws the works ' + drawn.join() + ', the server sells ' + rowsW.map((w) => w.id).join());
+      for (const w of own.works || []) ok('F', w.pieces.length > 0 && w.pieces.every((p) => M.book.sprites[p.id]), 'HW-DRAWN ' + t.map + ': work ' + w.id + ' has no piece, or a piece with no art (' + w.pieces.map((p) => p.id).join() + ')');
+    }
+    const worksAt = (owned, map = 'home_cottage') => {
+      const sec = { owned, count: rowsW.length, open: true, missing: 0, level: 20, per_day: 5, bought_today: 0, available: owned < rowsW.length, why: owned < rowsW.length ? null : 'works_complete',
+        next: owned < rowsW.length ? { work: owned, price: 1000 } : null, last: null, rule: null };
+      const e = M.home.homeEnv(null, null, null, M.worksSec.hallWorksOf({ read: (k) => (k === 'hall_works' ? sec : undefined) }));
+      return M.home.boughtProps(map, e.bought).filter((p) => p.ref && p.ref.room === 'works');
+    };
+    /* every home template, the Manor's and the Keep's own cells too (lane/levels-homes): a bigger home never drops a bought work */
+    for (const t of M.layouts.HOUSE_TEMPLATES) {
+      const pieces = (n) => M.layouts.ROOM_LAYOUTS[t.map].bought.works.slice(0, n).flatMap((w) => w.pieces).map((p) => p.id + '@' + p.x + ',' + p.y).join();
+      const stood = (n) => worksAt(n, t.map).map((p) => p.id + '@' + p.x + ',' + p.y).join();
+      ok('F', stood(0) === '' && stood(1) === pieces(1) && stood(3) === pieces(3) && stood(rowsW.length) === pieces(rowsW.length) && stood(rowsW.length + 5) === pieces(rowsW.length)
+        && worksAt(rowsW.length, t.map).length === rowsW.reduce((n, w) => n + M.layouts.ROOM_LAYOUTS.home_cottage.bought.works.find((x) => x.id === w.id).pieces.length, 0),
+        'HW-DRAWN ' + t.map + ' stands exactly the owned works: 0 ' + stood(0) + ' | 1 ' + stood(1) + ' | 3 ' + stood(3) + ' | all ' + worksAt(rowsW.length, t.map).length);
+    }
+    ok('F', M.home.boughtProps('home_cottage', M.home.homeEnv(null).bought).every((p) => !p.ref || p.ref.room !== 'works'), 'HW-DRAWN no hall_works section stands no work');
+    ok('F', /read\('hall_works'\)/.test(M.bootSrc) && /hallWorksOf\(character\)/.test(M.bootSrc), 'HW-DRAWN world-boot reads the hall_works section into the home (its envelope replaces the works)');
+    ok('F', worksAt(2).every((p) => M.layouts.roomWindowOf(p.ref.room) === 'house'), 'HW-DRAWN a work\'s piece opens the House');
     const caption = (props) => props.filter((p) => p.plate && p.plate.text === M.home.EMPTY_WALL && p.ref && p.ref.room === 'trophy').length;
     ok('F', caption(fromServer) === 1 && caption(M.home.furnish('home_cottage', env.rooms, claims)) === 0 && caption(M.home.furnish('home_cottage', {}, null)) === 0,
       'a built Trophy Room with nothing to hang captions its wall as empty, once; hung trophies or no room: no caption');
@@ -523,7 +553,7 @@ function check(M) {
    src/data/training.js: hunts.js and the map index fold the training grounds in (lane/c-combat-training).
    Past those: every module a copied file imports, followed to the end (importClosure below), so a data module a pack or hunts.js
    starts to read is copied with it (release/v0.2.135 run 44066147612 missed src/data/tower.js, then special-attributes.js). */
-const HAND = ['src/app/world-pane.js', 'src/world', 'src/data/world', 'src/data/grounds', 'src/data/hunts.js', 'src/data/training.js', 'src/data/hunt-outfits.js', 'src/data/town-presence.js', 'src/data/perks.js', 'src/data/homestead-tiers.js', 'src/data/panel-alpha.js', 'src/data/fx-alpha.js', 'src/data/skills.js', 'src/build-info.js', 'assets/world', 'src/session'];
+const HAND = ['src/app/world-pane.js', 'src/world', 'src/data/world', 'src/data/grounds', 'src/data/hunts.js', 'src/data/training.js', 'src/data/hunt-outfits.js', 'src/data/town-presence.js', 'src/data/perks.js', 'src/data/homestead-tiers.js', 'src/data/panel-alpha.js', 'src/data/fx-alpha.js', 'src/data/skills.js', 'src/build-info.js', 'assets/world', 'src/session', 'src/data/hall-works.js'];
 /* Every .js under `seeds` (files or folders), then every relative module they import (static `from`, literal `import()`), followed. */
 function importClosure(seeds) {
   const todo = [], seen = new Set();
@@ -586,6 +616,9 @@ const MUTANTS = [
   ['F', 'furniture merged across envelopes', 'src/world/home-scene.js', [['export function furnish(mapId, rooms, trophies, nameOf) {', 'const KEPT = new Map();\nexport function furnish(mapId, rooms, trophies, nameOf) {\n  const out0 = furnish0(mapId, rooms, trophies, nameOf);\n  for (const p of out0) if (p.ref && p.ref.room) KEPT.set(p.id + p.x + "," + p.y, p);\n  return out0.filter((p) => !(p.ref && p.ref.room)).concat([...KEPT.values()]);\n}\nfunction furnish0(mapId, rooms, trophies, nameOf) {']]],
   ['F', 'the home reads no rungs from the server\'s section', 'src/world/home-scene.js', [['rooms[r.room] = r.level;', 'void r.level;']]],
   ['F', 'a built Trophy Room with nothing to hang says nothing', 'src/world/home-scene.js', [["if (first) first.plate = { text: EMPTY_WALL, kind: 'sign' };", 'void first;']]],
+  ['F', 'HW-DRAWN: a work sold with nothing drawn (audit 2026-12-17)', 'src/data/hall-works.js', [["    work('bread_oven', 'Bread Oven', 'a domed brick oven on the lane'),", "    work('bread_oven', 'Bread Oven', 'a domed brick oven on the lane'),\n    work('gate_tower', 'Gate Tower', 'a square stone tower beside the gate'),"]]],
+  ['F', 'HW-DRAWN: the home never stands a bought work', 'src/world/home-scene.js', [['for (const w of (own.works || []).slice(0, rungOf(bought.works)))', 'for (const w of [])']]],
+  ['F', 'HW-DRAWN: the home stands every work, bought or not', 'src/world/home-scene.js', [['for (const w of (own.works || []).slice(0, rungOf(bought.works)))', 'for (const w of (own.works || []))']]],
   ['F', 'a room with a rung missing from its layout', 'src/data/world/house-layouts.js', [[", [p('basket', 6, 3)]]),", ']),']]],
   ['H', 'the hatch also moves the hero', 'src/world/steer-local.js', [["if (act.kind === 'hunt') return nav.hunt(act.hunt);", "if (act.kind === 'hunt') { nav.walk([0, 0]); return nav.hunt(act.hunt); }"]]],
   ['H', 'a home tap opens nothing again (audit A4)', 'src/app/world-pane.js', [["  if (kind === 'room' || kind === 'house') return", '  if (false) return']]],

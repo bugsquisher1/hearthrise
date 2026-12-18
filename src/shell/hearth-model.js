@@ -14,6 +14,7 @@
 import { STOKE_KEEPS } from '../session/flame-sections.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import '../data/text/late/hearth.js';
 import { itemNameFor } from './widgets/bits.js';
 import { dec } from '../data/lang.js';
 

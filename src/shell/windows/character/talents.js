@@ -25,6 +25,7 @@ import { whole } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { dec } from '../../../data/lang.js';
+import '../../../data/text/late/talents.js';
 
 /* the tab's name and whether it is offered are its door's (./talents-door.js): this card loads the first time the tab is shown */
 

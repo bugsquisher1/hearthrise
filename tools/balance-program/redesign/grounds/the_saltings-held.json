@@ -56,19 +56,19 @@
    "seedsRead": 4,
    "payX": {
     "mean": 1.2506,
-    "sd": 0.0189,
+    "sd": 0.019,
     "n": 4,
     "perSeed": [
      1.2559,
      1.2277,
      1.2457,
-     1.2729
+     1.273
     ],
     "exact": [
      1.25591,
      1.22766,
      1.24571,
-     1.27292
+     1.27303
     ],
     "fromH": 4,
     "windowH": 8
@@ -92,7 +92,7 @@
    "reachH": 0.5,
    "pullsPerH": 58.6,
    "killsPerH": 451,
-   "xpPerHeroH": 566517,
+   "xpPerHeroH": 566525,
    "gold": {
     "coinPerHeroH": {
      "mean": 17744,
@@ -101,7 +101,7 @@
     },
     "incomePerHeroH": {
      "mean": 20269,
-     "sd": 330,
+     "sd": 331,
      "n": 4
     },
     "storePerHeroH": {
@@ -320,8 +320,8 @@
     }
    },
    "abs": {
-    "level": 81.4,
-    "depth": 19
+    "level": 80.5,
+    "depth": 18
    },
    "sustain": {
     "freePm": 73,
@@ -331,8 +331,38 @@
    }
   }
  },
- "wallS": 74,
+ "wallS": 29,
  "candidate": "top-free",
+ "worn": [
+  "fang_studs",
+  "rune_belt",
+  "rune_boots",
+  "rune_gauntlets",
+  "rune_helm",
+  "rune_platebody",
+  "rune_platelegs",
+  "rune_sword",
+  "runebound_shield",
+  "seam_jasper_band",
+  "sorcerer_belt",
+  "sorcerer_body",
+  "sorcerer_boots",
+  "sorcerer_gloves",
+  "sorcerer_helmet",
+  "sorcerer_pants",
+  "warband_bulwark",
+  "wolfbone_torc",
+  "wyvernhide_belt",
+  "wyvernhide_body",
+  "wyvernhide_boots",
+  "wyvernhide_gloves",
+  "wyvernhide_helmet",
+  "wyvernhide_pants",
+  "yew_bow",
+  "yew_spellbook",
+  "yew_staff",
+  "yew_wand"
+ ],
  "moves": {
   "levels:careful": null,
   "weapon:careful": null,

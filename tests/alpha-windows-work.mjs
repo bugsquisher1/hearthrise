@@ -484,7 +484,11 @@ async function jobWordRules(base) {
   if (raw.length) fails.push('AW-J2 a count beside an item\'s plain name in ' + raw.join(', ') + ': itemNameFor');
   const { ITEMS } = await imp('src/data/items.js');
   const BITS = await imp('src/shell/widgets/bits.js');
-  const plain = Object.keys(ITEMS).filter((id) => /(Bones|Runes|Arrows|Bolts|Feathers|Shards)$/.test(ITEMS[id].n || '') && BITS.itemNameFor(id, 1) === BITS.itemName(id) && /s$/.test(ITEMS[id].n));
+  /* a name "X of Ys" counts its X, so one is the name itself ("Bundle of Bolts"; plurals.js manyName, AW-63r) and only a name with no "of" is held here;
+     the rule still bites a plain plural, planted */
+  const pluralNamed = (n) => /(Bones|Runes|Arrows|Bolts|Feathers|Shards)$/.test(n || '') && !/ of /.test(n);
+  if (!pluralNamed('Big Bones') || pluralNamed('Bundle of Bolts')) fails.push('AW-J2 the plural-name rule misreads a planted name');
+  const plain = Object.keys(ITEMS).filter((id) => pluralNamed(ITEMS[id].n) && BITS.itemNameFor(id, 1) === BITS.itemName(id) && /s$/.test(ITEMS[id].n));
   if (plain.length) fails.push('AW-J2 a stack named in the plural has no one-form: ' + plain.slice(0, 4).join(', '));
   /* ...and a rune, named for one, takes its s beside any other count (QA pass 10: "2 Blank Rune") */
   const runes = [['rune_blank', 2], ['rune_blank', 1], ['chalked_earth_rune', 1500], ['rune_essence', 2]].map(([id, n]) => BITS.itemNameFor(id, n)).join(', ');

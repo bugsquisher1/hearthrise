@@ -202,9 +202,9 @@ export function rowWords(s, now) {
   return t('market.from_each_for_sale', { lowest: whole(s.lowest), forSale: whole(s.forSale), last });
 }
 
-/** "No one is selling this. Last sold 2 days ago for 12 each." */
+/** "No sellers · Last sold 2 days ago for 12 each": two labels, with the dot every label row uses between them (QA 2026-12-17). */
 export function noneWords(s, now) {
-  return t('market.no_sellers', { ageWords: s.lastEach !== null ? ' ' + t('market.last_sold_for_each', { lastAt: ageWords(s.lastAt, now), lastEach: whole(s.lastEach) }) : '' });
+  return t('market.no_sellers', { ageWords: s.lastEach !== null ? ' · ' + t('market.last_sold_for_each', { lastAt: ageWords(s.lastAt, now), lastEach: whole(s.lastEach) }) : '' });
 }
 
 /** The Sell tab's line for one stack: what the shop pays and what the market says, side by side. A closed Weighhouse

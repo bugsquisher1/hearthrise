@@ -1,0 +1,280 @@
+{
+ "conc": 10,
+ "jobs": {
+  "kiln_mote-attack-r2-south": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-south-west": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-west": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-north-west": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-north": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-north-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-attack-r2-south-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rocks back, then rolls forward a short way hard into the target and rocks back to where it was, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-walk-r2-north-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/walk-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rolls slowly forward, tumbling over the ground, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-walk-r2-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/walk-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rolls slowly forward, tumbling over the ground, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-walk-r2-south-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/walk-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump rolls slowly forward, tumbling over the ground, its glowing orange cracks stay lit and look the same in every frame, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "kiln_mote-death-r2-south": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/death-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump cracks and breaks apart into a few dark pieces that settle on the ground, the orange glow slowly going dull, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "lime_kilns/kiln_mote/dead/0.png"
+    }
+   }
+  },
+  "kiln_mote-death-r2-north-west": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/death-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump cracks and breaks apart into a few dark pieces that settle on the ground, the orange glow slowly going dull, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "lime_kilns/kiln_mote/dead/0.png"
+    }
+   }
+  },
+  "kiln_mote-death-r2-north-east": {
+   "path": "/objects/bb7d4aeb-4823-4946-a98e-2a0f44b1ee24/animations",
+   "max": 8,
+   "out": "kiln_mote/death-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slag lump cracks and breaks apart into a few dark pieces that settle on the ground, the orange glow slowly going dull, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "lime_kilns/kiln_mote/dead/0.png"
+    }
+   }
+  },
+  "the_burnmaster-walk-r2-east": {
+   "path": "/objects/49592a7c-7768-4944-be94-5b290852fe5f/animations",
+   "max": 8,
+   "out": "the_burnmaster/walk-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burnmaster walks forward at a heavy steady pace, the coal hammer held low in one hand and the iron door shield on the other arm, he never turns round, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-attack-r2-south": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 8,
+   "out": "lime_burner/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner swings the long iron rake in a wide low raking sweep across the front, then returns to his stance, the rake stays dark iron, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lime_burner-attack-r2-north-west": {
+   "path": "/objects/f4ecb45a-48dc-4168-a9b3-a399ccd77b5e/animations",
+   "max": 8,
+   "out": "lime_burner/attack-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead burner swings the long iron rake in a wide low raking sweep across the front, then returns to his stance, the rake stays dark iron, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "chalk_golem-attack-r2-south": {
+   "path": "/objects/4bdbbac6-4f3d-497a-9471-e050ef387645/animations",
+   "max": 8,
+   "out": "chalk_golem/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the chalk giant raises both big block fists together over its head and hammers them straight down in front, then straightens up, the kiln mouth in its chest stays glowing orange, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "chalk_golem-attack-r2-south-east": {
+   "path": "/objects/4bdbbac6-4f3d-497a-9471-e050ef387645/animations",
+   "max": 8,
+   "out": "chalk_golem/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the chalk giant raises both big block fists together over its head and hammers them straight down in front, then straightens up, the kiln mouth in its chest stays glowing orange, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

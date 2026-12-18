@@ -216,8 +216,28 @@ export const HEAD_ART_AHEAD = Object.freeze([
   'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'camp_boar', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull',
   /* Bellstone Cut's five (2026-12-15, tools/world-art/import-bellstone-2026-12-14.mjs) */
   'banded_deserter', 'cut_jackdaw', 'turncoat_bowman', 'pit_drowned', 'sergeant_brill',
-  /* the Icehouse's five (lane 10a3fc2) and the Ash Gardens' five (lane a34d18b, the Ash Carrier's f8d8980) */
+  /* the Wyvern Roost's five (import-zones-2026-12-14.mjs, 2026-12-15), staged with the Roost */
+  'brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling',
+  /* the Tanyards' five (lane/art-gen-2026-12-14 7e3e8fc, import-zones-2026-12-14.mjs), staged with the ground */
+  'pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock',
+  /* the Lime Kilns' five (a06170e, a7aac9c), staged with the ground */
+  'kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster',
+  /* Sallow Moss's six (b52efeb), staged with the ground */
+  'marsh_light', 'turf_imp', 'moss_hag', 'bog_soldier', 'peat_brute', 'old_sallow',
+  /* the Cobalt Delvings' five drawn heads (efe6c99) and the Delver's, the sewer kobold's head re-poured grey-blue
+     (delvings-kobold-delver-2026-12-15.mjs), staged with the ground */
+  'kobold_lamper', 'blue_cap', 'cobalt_beetle', 'vein_creeper', 'gaffer_nibb', 'kobold_delver',
+  /* Gallowgate's four drawn heads (b1f45ba), staged with the ground; the Gibbet Crow's comes with its re-poured body */
+  'body_taker', 'resurrection_woman', 'gravedigger_ox', 'hangman_crale',
+  /* the Gibbet Crow's head, re-poured from the carrion crow (gallowgate-gibbet-crow-2026-12-15.mjs) */
+  'gibbet_crow',
+  /* the Charwood's four drawn heads (f73f506), staged with the ground; the Dead Collier's comes with its re-poured body */
+  'soot_devil', 'reek', 'char_oak', 'smolder',
+  /* the Dead Collier's, the dead teamster's head sooted (charwood-dead-collier-2026-12-15.mjs) */
+  'dead_collier',
+  /* the Icehouse's five (lane 10a3fc2), staged with the ground */
   'ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell',
+  /* the Ash Gardens' five (lane a34d18b, the Ash Carrier's f8d8980), staged with the ground */
   'ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl', 'ash_carrier']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another

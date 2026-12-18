@@ -47,8 +47,8 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1063-trade-formulas-catalogue is APPLIED history; 1258-new-grounds-trade-formulas-catalogue (lane/v0312-grounds, 2026-12-14): the trade ground bands of Bellstone Cut,
    Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1250 and 1252, one file). */
-/* 1258-new-grounds-trade-formulas-catalogue is APPLIED history; 1283-two-grounds-trade-formulas-catalogue (v0.3.17, 2026-12-17): the Icehouse and the Ash Gardens open. */
-export const OUT_NAME = '1283-two-grounds-trade-formulas-catalogue.generated.sql';
+/* 1283-two-grounds-trade-formulas-catalogue is APPLIED history; 1299-six-grounds-trade-formulas-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
+export const OUT_NAME = '1299-six-grounds-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

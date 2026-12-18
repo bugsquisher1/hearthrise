@@ -25,6 +25,7 @@ import { blocksHtml, patchBlocks, actBlocks } from './block-list.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/clan.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
 
 const STATE = new WeakMap();

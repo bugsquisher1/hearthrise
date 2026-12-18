@@ -19,7 +19,8 @@
 //           price (src/session/piece-intents.js). Then every unlocked bag stack the
 //           shop bids on, loot first, one Sell per
 //           line and "Sell all junk" — each a confirmation with the total, then
-//           ONE `vendor_sell_many`. Locked stacks are listed as kept. The
+//           ONE `vendor_sell_many`. A town good sells up to what the store's day
+//           still pays for (sellFacts). Locked stacks are listed as kept. The
 //           confirmation stands right under Sell all junk and is brought into view
 //           inside the window as it opens (board 2026-10-25 #6: below the fold at
 //           1350x862 it looked as if the press did nothing).
@@ -43,11 +44,11 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
 import { shopGoalsOf } from '../next-buy.js';
 import { targetOf, gotoKey } from '../goto.js';
-import { kindOf, sellPlan, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
+import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
 import { spareOf as spareGear } from '../loot-for.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
-import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
+import { runIntent, offerNeedWords, storeWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
 import { gearLockWhy, rowNeed, withNeed } from '../gear-gate.js';
@@ -91,6 +92,14 @@ export function buyFacts(o, n, purse) {
   const need = offerNeedWords(o.needs);
   const short = purse !== null && purse < o.price * n ? o.price * n - purse : 0;
   return { need, short, off: !!need || short > 0, why: need || (short ? t('town.need_more', { short: gold(short) }) : null) };
+}
+/** A bag stack's Sell press: its words, whether it is off, and the why of a spent day. One sale takes up to the server's limit of a stack, and of a
+    town good what the store's day still pays for (sellPlan): a bigger stack's press says how many, so its price adds up. */
+export function sellFacts(r, locked, shop) {
+  if (locked) return { words: t('town.locked_2'), off: true, why: null };
+  const one = sellPlan([r], [r.id], saleTerms(null, shop)), take = one.lines.length ? one.lines[0].qty : 0, day = storeWords(shop && shop.store);
+  if (!take) return { words: day, off: true, why: day };
+  return { words: t('town.sell_for', { whole: take < r.qty ? whole(take) + ' ' : '', bids: gold(one.total) }), off: false, why: null };
 }
 /* A piece of gear is bought one or two at a time (two rings); tools by the stack. */
 const QTYS_BY_KIND = Object.freeze({ gear: Object.freeze([1, 2]) });
@@ -269,11 +278,10 @@ function patchSell(root, st, ctx) {
     patch: (li, r) => {
       const isLocked = locked.has(r.id);
       text(li.querySelector('small'), withNeed(st.cs, r.id, t('town.each_2', { qty: whole(r.qty), bids: gold(bids.get(r.id)), vt: isLocked ? t('town.locked') : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? t('town.spare') : '' })));
-      const b = li.querySelector('button');
-      /* One sale takes up to the server's limit of a stack: a bigger stack's button says how many, so its price adds up. */
-      const take = sellQty(r.qty);
-      text(b, isLocked ? t('town.locked_2') : t('town.sell_for', { whole: take < r.qty ? whole(take) + ' ' : '', bids: gold(bids.get(r.id) * take) }));
-      prop(b, 'disabled', sc.pending || isLocked);
+      const b = li.querySelector('button'), press = sellFacts(r, isLocked, st.shop);
+      text(b, press.words);
+      prop(b, 'disabled', sc.pending || press.off);
+      attr(b, 'data-off-why', press.why);
     },
   });
   cls(root.querySelector('.hw-sell-none'), 'is-on', !list.length && !sales.pieces.length);
@@ -288,7 +296,7 @@ function patchSell(root, st, ctx) {
   prop(sb, 'disabled', sc.pending);
   text(root.querySelector('.hw-sell-note'), sellNote(plan, kept, spare));
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
-  if (sc.confirm && !sc.pending && (sc.confirm.piece ? pieceMoved(sc.confirm, sales) : saleMoved(sc.confirm, st.items, bids))) sc.confirm = null;
+  if (sc.confirm && !sc.pending && (sc.confirm.piece ? pieceMoved(sc.confirm, sales) : saleMoved(sc.confirm, st.items, bids, st.shop ? st.shop.store : null))) sc.confirm = null;
   const cf = root.querySelector('[data-pane="sell"] .hw-confirm');
   const opening = !!sc.confirm && !cf.classList.contains('is-on');
   cls(cf, 'is-on', !!sc.confirm);
@@ -306,7 +314,7 @@ function patchSell(root, st, ctx) {
   } else if (sc.confirm && !sc.confirm.piece) {
     const p = sc.confirm;
     text(cf.querySelector('.hw-confirm-q'), p.lines.length === 1 ? t('town.sell', { item: itemName(p.lines[0].item), qty: whole(p.lines[0].qty) }) : t('town.sell_stacks', { lines: p.lines.length }));
-    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? t('town.locked_stacks_are_kept', { count: p.kept.length, kept: p.kept.length }) : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : ''].filter(Boolean).join(' '));
+    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? t('town.locked_stacks_are_kept', { count: p.kept.length, kept: p.kept.length }) : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : '', p.short.length ? storeWords(st.shop && st.shop.store) : ''].filter(Boolean).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, t('town.sell_for_2', { total: gold(p.total) }));
     prop(yes, 'disabled', sc.pending);
@@ -323,7 +331,7 @@ renderShop.patch = function patchShop(body, ctx) {
   const root = body.querySelector('.hw-shop');
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);
-  text(root.querySelector('.hw-gold'), t('farm.purse', { gold: gold(st.gold) }));
+  text(root.querySelector('.hw-gold'), t('town.purse', { gold: gold(st.gold) }));
   text(root.querySelector('.hw-shop-note'), st.shop ? '' : t('town.loading_prices'));
   if (st.sc.tab === 'buy') patchBuy(root, st, ctx);
   else if (st.sc.tab === 'sell') patchSell(root, st, ctx);
@@ -410,7 +418,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   if (action === 'sell' || action === 'sell-loot' || action === 'sell-spare') {
     const items = bagOf(cs) || [];
     const rules = rulesOf(cs);
-    const plan = action === 'sell' ? sellPlan(items, [el.getAttribute('data-item')], { locked: rules ? rules.locked : null, bids: shop ? shop.bids : null })
+    const plan = action === 'sell' ? sellPlan(items, [el.getAttribute('data-item')], saleTerms(rules, shop))
       : action === 'sell-spare' ? spareOf(cs, items, rules, shop)
         : lootSale(items, rules, shop, upgradeNeeds(homeOf(cs), chestsOf(cs)));
     sc.confirm = plan.lines.length ? plan : null;
@@ -435,7 +443,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'confirm-yes' && sc.confirm) {
-    if (saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null)) { sc.confirm = null; repaint(); return true; }
+    if (saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, shop ? shop.store : null)) { sc.confirm = null; repaint(); return true; }
     const lines = sc.confirm.lines;
     sc.confirm = null;
     sc.msgAt = null;

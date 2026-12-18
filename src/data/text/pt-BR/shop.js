@@ -226,4 +226,8 @@ export const SHOP = {
   swing_bow: 'arco',
   swing_axe: 'machado',
   swing_mace: 'maça',
+  store_spent: 'Limite de produtos da cidade atingido hoje',
+  dispatch_unsold: 'Nada foi vendido',
+  dispatch_unsold_why: 'Nada foi vendido: {why}',
+  store_left: 'Limite de produtos da cidade: restam {gold} hoje',
 };

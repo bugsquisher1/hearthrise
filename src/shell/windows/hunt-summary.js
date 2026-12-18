@@ -42,11 +42,13 @@ import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-town.js';
-import { crewOf, companyTown, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/tower.js';
+import '../../data/text/late/catacomb.js';
 import { skillWord } from '../training-words.js';
 import { trainingOf as trainedBy } from '../../data/training.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -97,8 +99,8 @@ const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.
 const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
 /* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
    the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-const ownTown = (h, sc, id) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id);
-const townOf = (ctx, cs, sc, id) => companyTown([cs, ...crewOf(ctx.peers(), cs)].map((h) => ({ slot: h.slot, name: nameOf(h) || '', town: ownTown(h, sc, id) })));
+const ownTown = (h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent);
+const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(h, sc, id, spent));
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it: a
    shorter hunt showed a bare "–" there, core-loop play 2026-10-30), Level XP per hour with no party or solo bonus (the analyzer's own

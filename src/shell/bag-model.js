@@ -299,8 +299,12 @@ export function lootToSell(items, needs) {
     reads (src/shell/launcher-coach.js coachFactsOf), ONE function so the card and the button never disagree. `rules` and
     `shop`: the server's sections (rulesOf, shopOf), or null. `needs`: upgradeNeeds. */
 export function lootSale(items, rules, shop, needs) {
-  return sellPlan(items || [], lootToSell(items, needs), { locked: rules ? rules.locked : null, bids: shop ? shop.bids : null });
+  return sellPlan(items || [], lootToSell(items, needs), saleTerms(rules, shop));
 }
+/** What every sale is planned against: the player's locks, the shop's bids, and what its day still has for town goods (shopOf `store`). */
+export const saleTerms = (rules, shop) => ({ locked: rules ? rules.locked : null, bids: shop ? shop.bids : null, store: shop ? shop.store : null });
+/** The store buys not one more of `id` today. */
+export const storeSpent = (shop, id) => !!(shop && shop.store && shop.store.goods.has(id) && shop.bids.get(id) > shop.store.left);
 
 /** The lines one sale may carry (edge-intents.js EDGE_LIMITS.sellLines, the engine's MAX_SELL_LINES); the summary's Sell step takes one sale's worth. */
 export const SELL_LINES_MAX = 64;
@@ -334,7 +338,7 @@ export function outgrownIds(items, worn, rules, o) {
  * with its total shown first: the outgrown gear (outgrownIds) with `o.isRare` (hunt-ground-facts.js isRareOnly) left out, and any stack the player locked. Pure.
  */
 export function spareSale(items, worn, rules, shop, o) {
-  return sellPlan(items || [], outgrownIds(items, worn, rules, o), { locked: rules ? rules.locked : null, bids: shop ? shop.bids : null });
+  return sellPlan(items || [], outgrownIds(items, worn, rules, o), saleTerms(rules, shop));
 }
 
 /**
@@ -361,31 +365,36 @@ export const sellQty = (qty) => Math.min(qty, SELL_LINE_MAX);
  * bids; a stack with no bid is `unpriced` and is not sold (the confirmation
  * cannot show what the player would get for it). `capped`: a stack held more than one sale takes. ONE SALE CARRIES AT MOST SELL_LINES_MAX
  * stacks (the engine refuses more, so a bigger plan sent whole sold nothing: audit F18, "Sell all gear" over a 145-stack bag): the first that many
- * go, `more` counts the priced stacks left for the next press.
+ * go, `more` counts the priced stacks left for the next press. The store pays so much a day for TOWN GOODS (`store`): they sell in order up to
+ * what is left, `town` their gold, `short` the stacks it does not take whole.
  */
 export function sellPlan(items, ids, o) {
   const want = new Set(ids);
   const locked = (o && o.locked) || new Set();
-  const bids = (o && o.bids) || new Map();
-  const lines = [], kept = [], unpriced = [];
-  let total = 0, capped = false, more = 0;
+  const bids = (o && o.bids) || new Map(), store = (o && o.store) || null;
+  const lines = [], kept = [], unpriced = [], short = [];
+  let total = 0, capped = false, more = 0, town = 0;
   for (const { id, qty } of items) {
     if (!want.has(id)) continue;
     if (locked.has(id)) { kept.push(id); continue; }
     if (!bids.has(id)) { unpriced.push(id); continue; }
     if (lines.length >= SELL_LINES_MAX) { more++; continue; }
-    lines.push({ item: id, qty: sellQty(qty) });
-    total += bids.get(id) * sellQty(qty);
+    const bid = bids.get(id), counts = !!store && bid > 0 && store.goods.has(id);
+    const n = counts ? Math.min(sellQty(qty), Math.floor((store.left - town) / bid)) : sellQty(qty);
+    if (n < sellQty(qty)) short.push(id);
+    if (n <= 0) continue;
+    lines.push({ item: id, qty: n });
+    total += bid * n; if (counts) town += bid * n;
     capped = capped || qty > SELL_LINE_MAX;
   }
-  return { lines, total, kept, unpriced, capped, more };
+  return { lines, total, kept, unpriced, capped, more, short, town };
 }
 
-/** A sale asked about is no longer that sale: a stack of it holds less than its line now, or the shop's bids come to another total. Pure. */
-export function saleMoved(plan, items, bids) {
+/** A sale asked about is no longer that sale: a stack holds less than its line, the bids come to another total, or the store's day has less left. Pure. */
+export function saleMoved(plan, items, bids, store) {
   const have = new Map((items || []).map((r) => [r.id, r.qty]));
   const total = plan.lines.reduce((n, l) => n + (bids && bids.has(l.item) ? bids.get(l.item) : NaN) * l.qty, 0);
-  return total !== plan.total || plan.lines.some((l) => !(have.get(l.item) >= l.qty));
+  return total !== plan.total || (!!store && plan.town > store.left) || plan.lines.some((l) => !(have.get(l.item) >= l.qty));
 }
 
 /** The bag's worth at the server's bids; `unpriced` counts the stacks it has no bid for. */

@@ -102,6 +102,12 @@ function linkPieceOf(el) {
   try { const piece = JSON.parse(raw); return piece && typeof piece === 'object' ? { piece } : {}; } catch { return {}; }
 }
 
+/* The server's line a name was pressed on, for the menu's Report (1326-player-reports.sql): its id and whether it is a whisper. A line
+   this page made itself carries no server id, and none. */
+const LINE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fromId
+  ? ' data-hs-line="' + esc(l.id) + '" data-hs-line-kind="' + (l.toId ? 'whisper' : 'chat') + '"' : '');
+
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {
   if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
@@ -113,7 +119,7 @@ function lineEl(ctx, l) {
     : '';
   const who = '<button type="button" class="hc-name' + (role ? ' is-' + esc(role) : '') + '" data-hs-act="name" data-hs-player'
     + (l.fromId ? ' data-hs-player-id="' + esc(l.fromId) + '"' : '') + ' data-hs-player-name="' + esc(l.name) + '"'
-    + (l.slot !== null ? ' data-hs-player-slot="' + esc(l.slot) + '"' : '') + '>' + esc(l.name) + '</button>';
+    + (l.slot !== null ? ' data-hs-player-slot="' + esc(l.slot) + '"' : '') + lineAttrs(l) + '>' + esc(l.name) + '</button>';
   const title = l.title ? ' <span class="hc-title">' + esc(l.title) + '</span>' : '';
   return element(ctx.doc, '<li class="hc-line' + (l.crier ? ' is-crier' : '') + '">' + (l.crier ? crierMarkHtml() + ' ' : '') + '<time class="hc-time">' + esc(l.time) + '</time> ' + who + title + tag + ': <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
 }

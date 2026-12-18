@@ -2,7 +2,7 @@
 // src/data/plurals.js — THE NAME OF MORE THAN ONE (QA pass 11 A14: "Uses 2 Bronze Bar per 30 Coarse Whetstone", "5 Mudlark Hook").
 //
 //   manyName(name)   an item's name beside any count but one: its last word's plural ("Bronze Bars", "Seam Jaspers", "Ledger Leaves"), a mass noun
-//                    ("Copper Ore", "Raw Shrimp") or a name already in the plural ("Big Bones") as it is
+//                    ("Copper Ore", "Raw Shrimp") or a name already in the plural ("Big Bones") as it is; in "X of Y" the X counts ("Bundles of Bolts")
 //
 // src/shell/widgets/bits.js itemNameFor is the one caller beside a count on a screen (it also knows the one-form of a name in the plural, text
 // row item.one_<id>); the data layer's own sentences (src/data/hunt-tutorial.js) call this. PURE ESM. Data and one pure reader.
@@ -21,6 +21,9 @@ const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', 
 export function manyName(name) {
   const other = manyIn(name);
   if (other !== null) return other;
+  /* "Bundle of Bolts": the counted word is the one before "of" ("Bundles of Bolts"), whatever the rest is */
+  const of = /^(.+?) of (.+)$/.exec(String(name));
+  if (of) return manyName(of[1]) + ' of ' + of[2];
   const m = /^(.* )?([A-Za-z'-]+)$/.exec(String(name));
   if (!m || MASS.has(m[2]) || /s$/.test(m[2])) return name;
   const w = m[2];

@@ -137,6 +137,12 @@ export const SETTINGS = {
   'Controls': 'Controles',
   'Keys.': 'Teclas.',
   'Account': 'Conta',
-  'Name, password and sign out': 'Nome, senha e sair da conta',
   'How Hearthrise works, and how to report a problem': 'Como o Hearthrise funciona e como relatar um problema',
+  'Credits': 'Créditos',
+  'Download my data': 'Baixar meus dados',
+  'Everything the game keeps about your account, as a file': 'Tudo o que o jogo guarda sobre sua conta, em um arquivo',
+  'Delete account': 'Excluir conta',
+  'Delete your account and every hero, with # days to change your mind': 'Exclui sua conta e todos os heróis, com # dias para mudar de ideia',
+  'Who made the icons, fonts and libraries': 'Quem fez os ícones, as fontes e as bibliotecas',
+  'Your data, and deleting your account': 'Seus dados e a exclusão da sua conta',
 };

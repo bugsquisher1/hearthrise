@@ -9,17 +9,29 @@
 // escapes everything first, and drops <!-- comments --> (the notes to the owner and the
 // lawyer that sit beside the claims they check).
 //
-//   openLegal(box, which, opener)   the reader over `box`; which: 'privacy' | 'terms'
+//   openLegal(box, which, opener)   the reader over `box`; which: 'privacy' | 'terms' | 'credits'
+// CREDITS (audit 2026-12-17 launch #9) is not a Markdown file: its body is src/render/credits.js, imported by URL when it is opened, so
+// the sign-in screen does not carry it (SITE-10). It comes through src/utils/late-import.js (itself the game half's, brought by a literal
+// import()), so a file lost once is asked again the next time Credits is opened.
 //   legalHtml(md, { dropTitle })    the pure Markdown reader (tested on its own)
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { AUTH_COPY } from '../net/auth.js';
 import { readLegal } from '../session/server.js';
 import { say } from '../data/lang.js';
 
 export const LEGAL_DOCS = Object.freeze({
   privacy: Object.freeze({ title: say('Privacy Policy'), file: say('legal/PRIVACY_POLICY.md') }),
   terms: Object.freeze({ title: say('Terms of Service'), file: say('legal/TERMS_OF_SERVICE.md') }),
+  credits: Object.freeze({ title: AUTH_COPY.credits, file: null }),
 });
+
+const FAILED_HTML = '<p>' + say('Page failed to load') + '</p>';
+const CREDITS_URL = new URL('../render/credits.js', import.meta.url).href + new URL(import.meta.url).search;
+/** The Credits body: HTML, or null when its module did not come. */
+function readCredits() {
+  return import('../utils/late-import.js').then((l) => l.lateImport(CREDITS_URL)).then((m) => m.creditsHtml(), () => null);
+}
 
 /* Inline marks on text that is already escaped: **bold** and [words](https://… or mailto:…); no other link ever becomes one. */
 function inline(text) {
@@ -102,9 +114,13 @@ export function openLegal(box, which, opener) {
   });
   close.focus();
   const win = doc.defaultView;
+  if (!d.file) {
+    readCredits().then((html) => { if (host.isConnected) body.innerHTML = html === null ? FAILED_HTML : html; });
+    return host;
+  }
   readLegal(d.file, win.location.href).then((text) => {
     if (!host.isConnected) return;
-    body.innerHTML = text === null ? '<p>' + say('Page failed to load') + '</p>' : legalHtml(text, { dropTitle: true });
+    body.innerHTML = text === null ? FAILED_HTML : legalHtml(text, { dropTitle: true });
   });
   return host;
 }

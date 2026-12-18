@@ -23,8 +23,9 @@
 // fixture is tests/fixtures/alpha-envelope.json):
 //   bag_rules     { locked: [item], loot: { item: deposit|sell|ignore } }  (the loot plan; keep = absent)   (its `restock` is not read:
 //                 restock targets drove the retired one-tap refill)
-//   shop          { offers: [{ offer, item, kind, price }], bids: { item: gold each } }
-//                   (offers: tools, gear and seeds; the Shop sells no supplies, Tyler 2026-10-20)
+//   shop          { offers: [{ offer, item, kind, price }], bids: { item: gold each }, store?: { limit, left, goods: [item] } }
+//                   (offers: tools, gear and seeds; the Shop sells no supplies, Tyler 2026-10-20; store: 1288-store-day-budget.sql, the gold
+//                   the ACCOUNT's UTC day still has for town goods and which of them this bag holds; absent with none held and none sold today)
 //   hunt.loot     [{ item, count }]  what this hunt has picked up (not premium-gated)
 //   hunt_presets  [{ preset, name, action_set, gear: { slot: item }, pieces?: { slot: piece id }, gone?: [slot] }]
 //   role          { id, weapon }      the hunt role the worn weapon gives
@@ -179,7 +180,24 @@ function needsOf(n) {
   return Object.keys(out).length ? Object.freeze(out) : Object.freeze({ unread: Object.freeze({ need: null, have: null }) });
 }
 
-/** `shop`: the server's offers and prices (each with what it still needs, or null) and its bid for each bag item. Null = no prices yet. */
+/* The store's day as this envelope stated it, { at, limit, left }, or null. */
+function storeDayOf(cs) {
+  const s = read(cs, 'shop'), d = isObj(s) ? s.store : null, at = serverMs(read(cs, 'now'));
+  return isObj(d) && count(d.limit) !== null && count(d.left) !== null && Number.isFinite(at) ? { at, limit: d.limit, left: d.left } : null;
+}
+/* What the store still pays today for the town goods this bag holds (`goods`): the newest any open hero was told, as another hero's sale takes
+   from the same day, and whole again in a later UTC day. Null: none stated (the server judges the sale). */
+function storeOf(cs, goods) {
+  const own = storeDayOf(cs), acct = cs && typeof cs.accountStorage === 'function' ? cs.accountStorage() : null;
+  const d = acct && acct.store && !(own && own.at >= acct.store.at) ? acct.store : own;
+  if (!d) return null;
+  const now = typeof cs.serverNow === 'function' ? cs.serverNow() : null, dayOf = (ms) => Math.floor(ms / 86400000);
+  return { limit: d.limit, left: Number.isFinite(now) && dayOf(now) > dayOf(d.at) ? d.limit : d.left,
+    goods: new Set((Array.isArray(goods) ? goods : []).filter((id) => ID.test(String(id)))) };
+}
+
+/** `shop`: the server's offers and prices (each with what it still needs, or null), its bid for each bag item, and what it still pays
+    today for town goods (`store`, or null). Null = no prices yet. */
 export function shopOf(cs) {
   const s = read(cs, 'shop');
   if (!isObj(s)) return null;
@@ -190,7 +208,7 @@ export function shopOf(cs) {
   }
   const bids = new Map();
   if (isObj(s.bids)) for (const [id, g] of Object.entries(s.bids)) if (ID.test(id) && count(g) !== null) bids.set(id, g);
-  return { offers, bids };
+  return { offers, bids, store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };
 }
 
 /** `hunt.loot`: what this hunt has picked up, or null (no hunt, or the server sends none). */
@@ -245,13 +263,13 @@ export function roleOf(cs) {
    showed stacks the server no longer held and every press on them was refused). REPLACED whole, never merged. */
 const serverMs = (v) => (typeof v === 'string' ? Date.parse(v) : NaN);
 
-/** This envelope's OWN account storage, { at, bank, depot, pieces } (at: the server's ms), or null without a `bank` or a clock.
+/** This envelope's OWN account storage, { at, bank, depot, pieces, store } (at: the server's ms), or null without a `bank` or a clock.
     `pieces` (the account's Trait pieces, 1072-piece-verbs.sql) rides along: one hero's wear or sale moves the list every open hero shows
-    (lane/piece-gear-fixes: another hero's list stayed stale until its own next envelope). */
+    (lane/piece-gear-fixes: another hero's list stayed stale until its own next envelope). So does `store`, the store's day (storeOf). */
 export function storageOf(cs) {
   const at = serverMs(read(cs, 'now')), bank = read(cs, 'bank');
   return Number.isFinite(at) && isObj(bank) ? { at, bank, depot: isObj(read(cs, 'depot')) ? read(cs, 'depot') : null,
-    pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null } : null;
+    pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null, store: storeDayOf(cs) } : null;
 }
 
 /** The account's copy of an account-wide section (AccountSession keeps the newest of every open hero's reads, this one's included), else
@@ -430,9 +448,13 @@ export function huntBlockOf(cs) {
 
 const RENAME_WHY = Object.freeze(['hunt_open', 'renamed_today']);
 
-/** `rename`: what changing this hero's name costs now and whether it may, or null (Rename stays off). */
+/** `rename`: what changing this hero's name costs now and whether it may, or null (Rename stays off). `moderated`: a Game Master took
+    the name back (1325-mod-force-rename-heroes.sql), so the next one is free (CharacterSession.nameHero), never the paid rename. */
 export function renameOf(cs) {
   const q = read(cs, 'rename');
+  if (isObj(q) && q.moderated === true && q.price === 0 && count(q.level) && q.available === true) {
+    return { price: 0, level: q.level, available: true, why: null, moderated: true };
+  }
   if (!isObj(q) || !count(q.price) || !count(q.level) || typeof q.available !== 'boolean') return null;
   return { price: q.price, level: q.level, available: q.available,
     why: q.available ? null : (RENAME_WHY.includes(q.why) ? q.why : 'unavailable') };

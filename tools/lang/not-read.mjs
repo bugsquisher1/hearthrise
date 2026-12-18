@@ -13,5 +13,6 @@ export const NOT_READ = Object.freeze([
   [/ NO_STORE_PARTNER\./, 'why a supply has no store row'],
   [/ HOTKEYS\.\d+\.code$/, 'a key\'s code'],
   [/ (DISTRICTS|WAYS)\./, 'the town map\'s own notes'],
+  [/^src\/data\/credits\.js /, 'names, licences and copyright lines: they stand as their owners write them (src/render/credits.js words the page)'],
   [/ SANDBOX|sandbox\.js |maps\/index\.js WORLD_MAPS\.sandbox/, 'the art team\'s map'],
 ]);

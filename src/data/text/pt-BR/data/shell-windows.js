@@ -33,4 +33,6 @@ export const SHELL_WINDOWS = {
   'Settings': 'Ajustes',
   'Share plan': 'Compartilhar plano',
   'Monster facts': 'Ficha do monstro',
+  'Report player': 'Denunciar jogador',
+  'Your account': 'Sua conta',
 };

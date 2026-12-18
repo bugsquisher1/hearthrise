@@ -1,0 +1,393 @@
+{
+ "conc": 2,
+ "jobs": {
+  "soot_devil-idle": {
+   "path": "/objects/d62b9cde-1b78-4257-8701-aa203f2d3959/animations",
+   "max": 16,
+   "out": "soot_devil/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the soot whirl stands in place, alert, feet planted, only breathing, spinning in place, its base touching the ground the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "soot_devil-walk": {
+   "path": "/objects/d62b9cde-1b78-4257-8701-aa203f2d3959/animations",
+   "max": 16,
+   "out": "soot_devil/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the soot whirl walks forward at a steady pace, spinning in place, its base touching the ground, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "soot_devil-attack": {
+   "path": "/objects/d62b9cde-1b78-4257-8701-aa203f2d3959/animations",
+   "max": 16,
+   "out": "soot_devil/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the soot whirl spins forward fast into the target and back, the funnel leaning forward, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "soot_devil-hit": {
+   "path": "/objects/d62b9cde-1b78-4257-8701-aa203f2d3959/animations",
+   "max": 16,
+   "out": "soot_devil/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the soot whirl leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "soot_devil-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "soot_devil/dead",
+   "body": {
+    "image": {
+     "$file": "charwood/soot_devil/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same soot whirl has collapsed into a low flat scatter of black soot on the ground across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "reek-idle": {
+   "path": "/objects/4e8f2f5e-fcf1-4a47-8210-b73de0298de0/animations",
+   "max": 16,
+   "out": "reek/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the smoke column stands in place, alert, feet planted, only breathing, hunched, the smoky arm hanging the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "reek-walk": {
+   "path": "/objects/4e8f2f5e-fcf1-4a47-8210-b73de0298de0/animations",
+   "max": 16,
+   "out": "reek/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the smoke column walks forward at a steady pace, hunched, the smoky arm hanging, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "reek-attack": {
+   "path": "/objects/4e8f2f5e-fcf1-4a47-8210-b73de0298de0/animations",
+   "max": 16,
+   "out": "reek/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the smoke column draws the long smoky arm back and throws overarm, then sinks back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "reek-hit": {
+   "path": "/objects/4e8f2f5e-fcf1-4a47-8210-b73de0298de0/animations",
+   "max": 16,
+   "out": "reek/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the smoke column leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "reek-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "reek/dead",
+   "body": {
+    "image": {
+     "$file": "charwood/reek/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same smoke column has sunk into a low flat drift of grey-brown smoke on the ground across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "char_oak-idle": {
+   "path": "/objects/21c7d472-17f0-4b55-a5ec-087913ca9a95/animations",
+   "max": 16,
+   "out": "char_oak/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burned oak stands in place, alert, feet planted, only breathing, standing on its roots, the broken limbs hanging the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "char_oak-walk": {
+   "path": "/objects/21c7d472-17f0-4b55-a5ec-087913ca9a95/animations",
+   "max": 16,
+   "out": "char_oak/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burned oak walks forward at a steady pace, standing on its roots, the broken limbs hanging, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "char_oak-attack": {
+   "path": "/objects/21c7d472-17f0-4b55-a5ec-087913ca9a95/animations",
+   "max": 16,
+   "out": "char_oak/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burned oak raises both broken limbs high and slams them down in front, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "char_oak-hit": {
+   "path": "/objects/21c7d472-17f0-4b55-a5ec-087913ca9a95/animations",
+   "max": 16,
+   "out": "char_oak/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the burned oak leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "char_oak-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "char_oak/dead",
+   "body": {
+    "image": {
+     "$file": "charwood/char_oak/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same burned oak has toppled and lies on its side across the bottom of the frame, the orange cracks gone dark, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "smolder-idle": {
+   "path": "/objects/5ab35d99-840a-4dbd-8ebb-7c5599dbd06c/animations",
+   "max": 16,
+   "out": "smolder/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the charcoal giant stands in place, alert, feet planted, only breathing, the long iron poker held low in one fist the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "smolder-walk": {
+   "path": "/objects/5ab35d99-840a-4dbd-8ebb-7c5599dbd06c/animations",
+   "max": 16,
+   "out": "smolder/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the charcoal giant walks forward at a steady pace, the long iron poker held low in one fist, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "smolder-attack": {
+   "path": "/objects/5ab35d99-840a-4dbd-8ebb-7c5599dbd06c/animations",
+   "max": 16,
+   "out": "smolder/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the charcoal giant swings the long iron poker in a heavy sweep forward, then draws it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "smolder-hit": {
+   "path": "/objects/5ab35d99-840a-4dbd-8ebb-7c5599dbd06c/animations",
+   "max": 16,
+   "out": "smolder/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the charcoal giant leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "smolder-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "smolder/dead",
+   "body": {
+    "image": {
+     "$file": "charwood/smolder/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same charcoal giant has collapsed into a heap of black charcoal lumps across the bottom of the frame, the orange cracks gone dark, the poker beside it, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

@@ -105,6 +105,8 @@ function scene(M, id) {
     target_is_boss: (on) => { s.mon = monU(on ? 'captain_hask' : 'barrow_pikeman'); },
     /* the hero's own target (conditions.js foeTarget): the monster in the scene, fresh or worn down (12-targets 8.4: First Rank, Early Start) */
     target_hp_pct: (on) => { s.w.target = s.mon.id; pctHp(s.mon, sides(c.op, c.value)[on ? 0 : 1]); },
+    /* a move still winding up on the hero's own target (conditions.js): Ash Walker */
+    target_winding_up: (on) => { s.w.target = s.mon.id; s.mon.cast = on ? { left: 500 } : null; },
     effect_missing: (on) => { s.mon.statuses = on ? [{ s: c.value }] : []; },
     item_qty: (on) => { s.h = { hs: { bag: { bronze_arrows: { loaded: 2 * c.value, left: on ? c.value : c.value + 20 } } }, ammo: 'bronze_arrows' }; },
   };

@@ -142,7 +142,7 @@ async function world() {
   for (const [en, f] of says) wants.set(en, f);
   for (const [en, places] of data) wants.set(en, places[0]);
   for (const en of bareSet) if (!wants.has(en)) wants.set(en, 'a loc() table');
-  const { TEXT } = await import(at('src/data/text/text-table.js'));
+  const { TEXT } = await import(at('tests/_text-table.mjs'));
   const { PACK } = await import(at('src/data/text/pt-BR/pack.js'));
   const { SIGN_IN } = await import(at('src/data/text/pt-BR/sign-in.js'));
   const { keyOf } = await import(at('src/data/lang.js'));

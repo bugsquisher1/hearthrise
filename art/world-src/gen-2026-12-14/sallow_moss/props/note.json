@@ -1,0 +1,54 @@
+{
+ "calls": {
+  "sm-props-a": {
+   "slots_n": 15,
+   "job": "051ec3e4-0007-43b4-b441-a1b7ead8bb51",
+   "object": "2534b556-8124-4326-93c0-3e7e8472f2fb",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "sm_turf_spade",
+    "sm_peat_barrow",
+    "sm_bog_oak",
+    "sm_cutters_cart",
+    "sm_rushlight_post",
+    "sm_cotton_tufts",
+    "sm_sunk_helmet"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 14, rest from the description",
+   "balance_before": 3717,
+   "balance_after_submit": 3717,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "sm-props-b": {
+   "slots_n": 15,
+   "job": "ac921fac-9d02-4fe8-b292-0121e6eae829",
+   "object": "cb291660-ba4e-4d06-8934-4e8335e5dce4",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "sm_sunk_boots",
+    "sm_willow_basket",
+    "sm_cutting_steps",
+    "sm_bog_myrtle",
+    "sm_broken_pike",
+    "sm_red_cloth"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 12, rest from the description",
+   "balance_before": 3717,
+   "balance_after_submit": 3717,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 3649
+}

@@ -359,10 +359,10 @@ function contract(R, cs, body, tl) {
   const tb = R.IS.huntBlockOf(cs);
   need('time_blocks', !!tb && isNum(tb.boughtToday) && isNum(tb.perDay) && isNum(tb.blockMs) && (tb.available ? isNum(tb.price) : typeof tb.why === 'string'),
     'huntBlockOf yields ' + JSON.stringify(tb) + ' from ' + JSON.stringify(body.time_blocks));
-  /* hall_works (1099-hall-work-buy.sql, 1103-works-rule-switch.sql): every hero reads its account's works, none owned, the server's 20 rows,
+  /* hall_works (1099-hall-work-buy.sql, 1103-works-rule-switch.sql): every hero reads its account's works, none owned, the server's rows (the data's, src/data/hall-works.js),
      the next one quoted (the House's Buy reads it through hallWorksOf, src/session/hall-works-sections.js) */
   const hwk = R.HW.hallWorksOf(cs);
-  need('hall_works', !!hwk && hwk.owned === 0 && hwk.count === 20 && hwk.count === body.hall_works.count && !!hwk.next && hwk.next.work === 0 && hwk.next.price === body.hall_works.next.price,
+  need('hall_works', !!hwk && hwk.owned === 0 && hwk.count === R.HWD.HALL_WORKS.rows.length && hwk.count === body.hall_works.count && !!hwk.next && hwk.next.work === 0 && hwk.next.price === body.hall_works.next.price,
     'hallWorksOf yields ' + JSON.stringify(hwk) + ' from ' + JSON.stringify(body.hall_works));
   /* The Game Master's section (2027-03-13-gm-tools.sql): the key stands on every envelope, and a real hero reads false. */
   need('gm', 'gm' in body && body.gm === null && R.CS.gmOf(cs) === false, 'gmOf yields ' + JSON.stringify(R.CS.gmOf(cs)) + ' from ' + JSON.stringify(body.gm));
@@ -582,7 +582,7 @@ async function readers(root) {
     TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
     TP: await import(u('src/session/tally-party.js')),
-    HW: await import(u('src/session/hall-works-sections.js')),
+    HW: await import(u('src/session/hall-works-sections.js')), HWD: await import(u('src/data/hall-works.js')),
     PC: await import(u('src/session/piece-sections.js')),
     HE: await import(u('src/session/hunt-equip-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),

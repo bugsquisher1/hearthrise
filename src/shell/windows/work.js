@@ -20,6 +20,7 @@ import { workDayOf, workDayLeftAt } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/wiki.js';
 import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
 import { jobsPaneHtml, patchJobsPane, actJobsPane, tradeNextLine, holdTyped, answerLine } from './work-jobs.js';

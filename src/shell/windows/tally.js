@@ -33,6 +33,7 @@ import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
 import { whole, gold, sepHtml, SEP_PART, withSeps, hoursWords } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/tally.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { headPathFor } from '../../data/monster-art.js';

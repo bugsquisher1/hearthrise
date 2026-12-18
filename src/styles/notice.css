@@ -1,4 +1,4 @@
-/* src/styles/notice.css — the static "back soon" page (index.html).
+/* src/styles/notice.css — the site's static pages: the front page (index.html) and the 404 (404.html).
    Reads tokens only (src/styles/tokens.css loads first); declares none. */
 .notice-page {
   margin: 0;
@@ -14,6 +14,7 @@
   padding: 2rem 1.5rem;
   text-align: center;
 }
+.notice.front { max-width: 52rem; }
 .notice-crest {
   width: 96px;
   height: auto;
@@ -23,38 +24,60 @@
   margin: 1rem 0 0.5rem;
   font-family: var(--f-display);
   font-size: var(--t-h1);
+  letter-spacing: 0.06em;
   color: var(--gold);
 }
 .notice p {
-  margin: 0 0 1.25rem;
+  margin: 0 auto 1.25rem;
+  max-width: 34rem;
   font-size: var(--t-body);
   line-height: 1.5;
   color: var(--ink-2);
 }
-.notice-discord {
+.notice-day[hidden] { display: none; }
+.notice p.notice-day { color: var(--gold); }
+/* The one primary on the page (ART_DIRECTION §9). */
+.notice-play {
   display: inline-block;
-  padding: 0.6rem 1.2rem;
+  min-width: 10rem;
+  padding: 0.65rem 1.6rem;
   border: 1px solid var(--gold);
   border-radius: var(--r);
-  color: var(--gold);
+  background: var(--gold);
+  color: var(--bg-0);
+  font-family: var(--f-display);
+  font-size: var(--t-body);
   font-weight: 700;
+  letter-spacing: 0.06em;
   text-decoration: none;
 }
-.notice-discord:hover,
-.notice-discord:focus-visible {
-  background: var(--gold-bg);
+.notice-play:hover,
+.notice-play:focus-visible {
+  background: var(--gold-2);
 }
-/* The quiet way in for someone invited who typed the bare domain. */
-.notice-signin {
+/* The game as it is: shown whole, at a size its pixels stay crisp enough to read. */
+.front-shot {
   display: block;
-  width: fit-content;
-  margin: 1.25rem auto 0;
-  font-size: var(--t-micro);
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  margin: 1.75rem auto 0;
+  border: 1px solid var(--line-soft);
+}
+.front-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  font-size: var(--t-small);
+}
+.front-links a {
   color: var(--ink-2);
   text-underline-offset: 3px;
 }
-.notice-signin:hover,
-.notice-signin:focus-visible {
+.front-links a:hover,
+.front-links a:focus-visible {
   color: var(--gold);
 }
 /* The language switch (src/platform/language.js): each language by its own name, the one shown plain. */
@@ -72,3 +95,8 @@
 .notice-tongue:hover,
 .notice-tongue:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .notice-tongue[aria-pressed="true"] { color: var(--ink-2); cursor: default; text-decoration: none; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .notice { padding: 1rem; }
+  .notice-crest { width: 64px; }
+  .front-shot { max-width: 520px; margin-top: 1.25rem; }
+}

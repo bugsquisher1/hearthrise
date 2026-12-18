@@ -1178,6 +1178,21 @@
         "bytes": 3903769,
         "on": "2026-12-17",
         "why": "v0.3.17: the two grounds on v0.3.16's hunt-fault ladder (3,867,796 B merged in): the sum of both, nothing new read"
+      },
+      {
+        "bytes": 3906054,
+        "on": "2026-12-17",
+        "why": "hr-accrue: one scrubbed log line for an unexpected error (edge-log.js) and a 503 db_busy for a transient database error (index.ts)"
+      },
+      {
+        "bytes": 4011724,
+        "on": "2026-12-18",
+        "why": "v0.3.20: the six grounds from the Tanyards to Gallowgate (Levels 95 to 168): their packs, maps, 32 monsters, 40 items, Traits and pay to Level 170"
+      },
+      {
+        "bytes": 4012343,
+        "on": "2026-12-18",
+        "why": "lane/levels-19-31 merged on v0.3.20: Bellstone Cut's re-cut band, hpPm and pay rows and the Glade's coin reach the settle, +619 B"
       }
     ]
   }

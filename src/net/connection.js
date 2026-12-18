@@ -12,6 +12,9 @@
 // `watch` hook (src/session/server.js). A failed ask counts for LOST_FOR_MS: a
 // hunt's polls keep renewing it, and a quiet town does not say "lost" for ever on
 // the strength of one old failure. mountConnectionLine draws the one line on screen.
+// "YOUR HEROES KEEP HUNTING" ONLY WHEN IT IS TRUE (audit 2026-12-17 launch #15): offline, the browser is the cause and the
+// server plays on. Online and still lost, the server itself may be down (a deploy, an outage), so the page's `words` hook
+// (./site-status.js lostWords, with the team's status.json) says that instead, and the waiting world's line follows it.
 // ════════════════════════════════════════════════════════════════════════
 
 import { say } from '../data/lang.js';
@@ -27,9 +30,11 @@ export const CONNECTION_WORDS = Object.freeze({
   loadingSlow: say('Still loading the world. The connection is slow, but your heroes keep hunting.'),
 });
 
-/** The waiting world's line, from the state and how long it has waited (ms); `first` until there is more to say. Pure. */
+let lostSaid = null;   // what the connection line says while lost, when it is not CONNECTION_WORDS.lost (mountConnectionLine)
+
+/** The waiting world's line, from the state and how long it has waited (ms); `first` until there is more to say. */
 export function loadingWords(state, waitedMs, first) {
-  if (state === 'lost') return CONNECTION_WORDS.loadingLost;
+  if (state === 'lost') return lostSaid || CONNECTION_WORDS.loadingLost;
   return state === 'slow' || waitedMs >= SLOW_MS ? CONNECTION_WORDS.loadingSlow : first;
 }
 
@@ -84,9 +89,11 @@ export const connection = createConnection({ online: () => typeof navigator === 
  * stops working. Display only.
  * @param {Document} doc
  * @param {object} [conn]
+ * @param {{words?: (state: string) => string|null, ask?: (state: string) => Promise<unknown>|null}} [o]   words: the page's own line for a
+ *   state (null: CONNECTION_WORDS); ask: something to learn first (the site's status), after which the line is painted again
  * @returns {{destroy(): void}}
  */
-export function mountConnectionLine(doc, conn) {
+export function mountConnectionLine(doc, conn, o = {}) {
   const c = conn || connection;
   const win = doc.defaultView;
   const line = doc.createElement('p');
@@ -94,9 +101,17 @@ export function mountConnectionLine(doc, conn) {
   line.setAttribute('role', 'status');
   line.setAttribute('aria-live', 'polite');
   doc.body.appendChild(line);
-  const paint = (s) => {
-    line.textContent = CONNECTION_WORDS[s] || '';
+  let gone = false;
+  const draw = (s) => {
+    const own = o.words ? o.words(s) : null;
+    lostSaid = s === 'lost' ? own : null;
+    line.textContent = own || CONNECTION_WORDS[s] || '';
     line.hidden = s === 'ok';
+  };
+  const paint = (s) => {
+    draw(s);
+    const learn = o.ask && s !== 'ok' ? o.ask(s) : null;
+    if (learn) learn.then(() => { if (!gone) draw(c.shown()); }, () => {});
   };
   const off = c.subscribe(paint);
   const check = () => c.check();
@@ -107,6 +122,8 @@ export function mountConnectionLine(doc, conn) {
   paint(c.shown());
   return {
     destroy() {
+      gone = true;
+      lostSaid = null;
       off();
       win.removeEventListener('online', back);
       win.removeEventListener('offline', check);

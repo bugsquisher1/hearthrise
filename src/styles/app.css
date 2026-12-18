@@ -552,10 +552,13 @@
 /* A NEW RELEASE (src/app/new-version.js): one calm line above the app, IN FLOW, so it pushes the
    game down and never covers the action bar or a window. Later hides it until the next check.
    The app is the box of the screen layer (.hs-screen, the launcher row), so the row comes down with it and never lies over Reload. */
-.client-page.has-new-version { display: flex; flex-direction: column; height: 100vh; }
-.client-page.has-new-version .app { position: relative; flex: 1; min-height: 0; height: auto; }
-.client-page.has-new-version .app.is-auth { overflow: auto; }
+/* The team's notice (src/app/site-notice.js: a planned update, the server down) is the same calm line, and can sit with it. */
+.client-page.has-new-version, .client-page.has-site-notice { display: flex; flex-direction: column; height: 100vh; }
+.client-page.has-new-version .app, .client-page.has-site-notice .app { position: relative; flex: 1; min-height: 0; height: auto; }
+.client-page.has-new-version .app.is-auth, .client-page.has-site-notice .app.is-auth { overflow: auto; }
+/* positioned over the account screens' fixed backdrop (.app.is-auth::before, a stacking context of its own), which covered it */
 .new-version {
+  position: relative; z-index: 1;
   flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px;
   padding: 6px 12px;
   background: var(--bg-1); border-bottom: 1px solid var(--line-strong);
@@ -577,3 +580,16 @@
   .new-version-reload { min-height: 28px; font-size: var(--t-micro); }
   .new-version-later { font-size: var(--t-micro); }
 }
+
+/* CREDITS (src/render/credits.js): one page in the sign-in reader (.auth-doc-body) and in its window. A plain list, name and note
+   on one line, no boxes (ART_DIRECTION §9: a border only where a box means something). */
+.credits { font-size: var(--t-small); line-height: 1.5; color: var(--ink); }
+.credits h2 { margin: 1em 0 .35em; font-family: var(--f-display); font-size: var(--t-body); font-weight: 700; letter-spacing: .06em; color: var(--gold-2); }
+.credits h2:first-child { margin-top: 0; }
+.credits p { margin: 0 0 .6em; }
+.credits a { color: var(--gold-2); }
+.credits ul.credits-list { margin: 0 0 .6em; padding: 0; list-style: none; }   /* over .auth-doc-body ul in the sign-in reader */
+.credits-list li { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 3px 0; }
+.credits-name { font-weight: 700; color: var(--ink); }
+.credits-note { font-size: var(--t-micro); color: var(--ink-2); }
+.hs-win .credits { padding: 4px 2px; }

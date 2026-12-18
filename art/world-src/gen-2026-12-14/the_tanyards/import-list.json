@@ -1,0 +1,2335 @@
+{
+ "rows": [
+  {
+   "set": "the_tanyards",
+   "id": "pit_rat",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/pit_rat.png",
+   "verdict": "pass",
+   "size": "31x30",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c00"
+   },
+   "reason": "huge tan-stained rat, yellow teeth"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/tanyard_flesher.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c01"
+   },
+   "reason": "burly tanner, cloth cap, stubble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/hide_slinger.png",
+   "verdict": "pass",
+   "size": "29x31",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c02"
+   },
+   "reason": "lean young man, messy brown hair"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/yard_bull.png",
+   "verdict": "pass",
+   "size": "31x31",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c03"
+   },
+   "reason": "dun bull, short horns, iron nose ring"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/mother_brannock.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c04"
+   },
+   "reason": "stern grey-haired woman, fur collar"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "flesher_blade",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/flesher_blade.png",
+   "verdict": "weak",
+   "size": "28x27",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c00"
+   },
+   "reason": "a long curved blade with a wooden handle; the second handle does not read"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "lime_ball",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/lime_ball.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c01"
+   },
+   "reason": "white chalky ball"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "pit_rat_tail",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/pit_rat_tail.png",
+   "verdict": "pass",
+   "size": "21x21",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c02"
+   },
+   "reason": "curled bald pink-brown tail"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "nose_ring",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/nose_ring.png",
+   "verdict": "pass",
+   "size": "24x23",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c03"
+   },
+   "reason": "heavy dark iron ring"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "brannocks_tallow",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/brannocks_tallow.png",
+   "verdict": "pass",
+   "size": "24x28",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c04"
+   },
+   "reason": "bundle of tallow candles tied with string"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "oak_bark",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/oak_bark.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c05"
+   },
+   "reason": "curled strip of brown bark"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "brannocks_hornbow",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/brannocks_hornbow.png",
+   "verdict": "pass",
+   "size": "28x30",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c06"
+   },
+   "reason": "pale horn recurve bow, dark red grip wrap"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_a",
+   "clip": "tileset",
+   "tileset": "7d0bb45c-751f-47de-992c-a04ea89e39cb",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb.json",
+   "verdict": "pass",
+   "reason": "wet cobble (lower) / trodden mud (upper): the base pair"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_liquor-cobble",
+   "clip": "tileset",
+   "tileset": "6bc8e1a2-c915-4496-878d-67d1d1fb168a",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/tiles/6bc8e1a2-c915-4496-878d-67d1d1fb168a.json",
+   "verdict": "pass",
+   "reason": "tan-liquor pit / wet cobble, chained on the cobble id; bases matched to the base sets by the_tanyards/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_lime-cobble",
+   "clip": "tileset",
+   "tileset": "67afca9e-9b73-4095-90cb-5f7a513875d7",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/tiles/67afca9e-9b73-4095-90cb-5f7a513875d7.json",
+   "verdict": "pass",
+   "reason": "lime slurry / wet cobble, chained on the cobble id; bases matched to the base sets by the_tanyards/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_liquor-mud",
+   "clip": "tileset",
+   "tileset": "961bce2b-c78e-46e9-b596-22081d8ba10f",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/tiles/961bce2b-c78e-46e9-b596-22081d8ba10f.json",
+   "verdict": "pass",
+   "reason": "tan-liquor pit / trodden mud, chained on the liquor and mud ids; bases matched to the base sets by the_tanyards/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_drying_frames",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/pieces/ty_drying_frames.png",
+   "candidate": "the_tanyards/ty_drying_frames/0.png",
+   "job": "9b1ab2d9-e3a4-4c11-973a-bbcad465eb96",
+   "verdict": "pass",
+   "reason": "long timber frame, four stretched hides (the brief asks five); front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_drying_frames_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/pieces/ty_drying_frames_alt.png",
+   "candidate": "the_tanyards/ty_drying_frames/2.png",
+   "job": "9b1ab2d9-e3a4-4c11-973a-bbcad465eb96",
+   "verdict": "pass",
+   "reason": "three hides, taller posts; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_bark_mill",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/pieces/ty_bark_mill.png",
+   "candidate": "the_tanyards/ty_bark_mill/0.png",
+   "job": "59014ffa-0e71-42ab-8e9d-091fe4d20c73",
+   "verdict": "pass",
+   "reason": "millstone on edge on a round bark-strewn bed, long sweep arm; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_bark_mill_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/pieces/ty_bark_mill_alt.png",
+   "candidate": "the_tanyards/ty_bark_mill/3.png",
+   "job": "59014ffa-0e71-42ab-8e9d-091fe4d20c73",
+   "verdict": "pass",
+   "reason": "tall post and sweep over a dark bed, stone leaning; front-on 128 canvas, no matte made"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_hide_stack",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_hide_stack.png",
+   "job": "f391463f-4f82-4c09-855a-2c3e3f844f45",
+   "candidate": "ty-props-a/c00",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_fleshing_beam",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_fleshing_beam.png",
+   "job": "f391463f-4f82-4c09-855a-2c3e3f844f45",
+   "candidate": "ty-props-a/c01",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_glue_pot",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_glue_pot.png",
+   "job": "f391463f-4f82-4c09-855a-2c3e3f844f45",
+   "candidate": "ty-props-a/c02",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_dye_tub",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_dye_tub.png",
+   "job": "f391463f-4f82-4c09-855a-2c3e3f844f45",
+   "candidate": "ty-props-a/c03",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_wet_skins",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_wet_skins.png",
+   "job": "f391463f-4f82-4c09-855a-2c3e3f844f45",
+   "candidate": "ty-props-a/c04",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_bark_heap",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_bark_heap.png",
+   "job": "ec8a2499-2e7a-487e-adb5-2a57dcedcd53",
+   "candidate": "ty-props-b/c00",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_lime_barrow",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_lime_barrow.png",
+   "job": "ec8a2499-2e7a-487e-adb5-2a57dcedcd53",
+   "candidate": "ty-props-b/c01",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_horn_pile",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_horn_pile.png",
+   "job": "ec8a2499-2e7a-487e-adb5-2a57dcedcd53",
+   "candidate": "ty-props-b/c02",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_scraper_rack",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_scraper_rack.png",
+   "job": "ec8a2499-2e7a-487e-adb5-2a57dcedcd53",
+   "candidate": "ty-props-b/c03",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "ty_tallow_cask",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/props/ty_tallow_cask.png",
+   "job": "ec8a2499-2e7a-487e-adb5-2a57dcedcd53",
+   "candidate": "ty-props-b/c04",
+   "verdict": "pass",
+   "reason": "read at x2 on the cobble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "pit_rat",
+   "clip": "all",
+   "verdict": "repour",
+   "source_id": "art/world/hunt/rat",
+   "change": "scripted recolor to tan-brown pit-stained fur (keep the bald pink tail) and scale up toward 32-38 px (vermin class, a rat the size of a calf); new clips only where the re-pour fails",
+   "gens": 0
+  },
+  {
+   "set": "the_tanyards",
+   "id": "bark_mastiff",
+   "clip": "all",
+   "verdict": "cut",
+   "reason": "no dogs (owner, 2026-12-15); never drawn"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/south",
+   "from": "the_tanyards/tanyard_flesher/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/south-west",
+   "from": "the_tanyards/tanyard_flesher/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/west",
+   "from": "the_tanyards/tanyard_flesher/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/north-west",
+   "from": "the_tanyards/tanyard_flesher/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/north",
+   "from": "the_tanyards/tanyard_flesher/idle-r3/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]; a glint lifted over the head cleared by script; calm loop from raw frames 0,1,2,3,5,6,7,8"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/north-east",
+   "from": "the_tanyards/tanyard_flesher/idle-r3/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]; loose glint pixels off the body dropped; calm loop from raw frames 0,1,2,7,8"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/east",
+   "from": "the_tanyards/tanyard_flesher/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/south-east",
+   "from": "the_tanyards/tanyard_flesher/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/south",
+   "from": "the_tanyards/tanyard_flesher/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/south-west",
+   "from": "the_tanyards/tanyard_flesher/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/west",
+   "from": "the_tanyards/tanyard_flesher/walk/west",
+   "frames": 5,
+   "verdict": "pass",
+   "lay": "stride: split frames 2,3,7,8 dropped, loop now 5 of 9 frames (raw 0,1,4,5,6)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/north-west",
+   "from": "the_tanyards/tanyard_flesher/walk/north-west",
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 7,8 dropped, loop now 7 of 9 frames (raw 0,1,2,3,4,5,6)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/north",
+   "from": "the_tanyards/tanyard_flesher/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/north-east",
+   "from": "the_tanyards/tanyard_flesher/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/east",
+   "from": "the_tanyards/tanyard_flesher/walk-r1/east",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule; stride: split frames 3 dropped, loop now 8 of 9 frames (raw 0,1,2,4,5,6,7,8)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/south-east",
+   "from": "the_tanyards/tanyard_flesher/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/south",
+   "from": "the_tanyards/tanyard_flesher/attack/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "the blade flashed gold on the down-scrape; recoloured to steel by script"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/south-west",
+   "from": "the_tanyards/tanyard_flesher/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/west",
+   "from": "the_tanyards/tanyard_flesher/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/north-west",
+   "from": "the_tanyards/tanyard_flesher/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/north",
+   "from": "the_tanyards/tanyard_flesher/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/north-east",
+   "from": "the_tanyards/tanyard_flesher/attack/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/east",
+   "from": "the_tanyards/tanyard_flesher/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/attack/south-east",
+   "from": "the_tanyards/tanyard_flesher/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/south",
+   "from": "the_tanyards/tanyard_flesher/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/south-west",
+   "from": "the_tanyards/tanyard_flesher/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/west",
+   "from": "the_tanyards/tanyard_flesher/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/north-west",
+   "from": "the_tanyards/tanyard_flesher/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/north",
+   "from": "the_tanyards/tanyard_flesher/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/north-east",
+   "from": "the_tanyards/tanyard_flesher/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/east",
+   "from": "the_tanyards/tanyard_flesher/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/hit/south-east",
+   "from": "the_tanyards/tanyard_flesher/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/south",
+   "from": "the_tanyards/tanyard_flesher/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/south-west",
+   "from": "the_tanyards/tanyard_flesher/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/west",
+   "from": "the_tanyards/tanyard_flesher/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/north-west",
+   "from": "the_tanyards/tanyard_flesher/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/north",
+   "from": "the_tanyards/tanyard_flesher/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/north-east",
+   "from": "the_tanyards/tanyard_flesher/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/east",
+   "from": "the_tanyards/tanyard_flesher/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/death/south-east",
+   "from": "the_tanyards/tanyard_flesher/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/south",
+   "from": "the_tanyards/hide_slinger/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/south-west",
+   "from": "the_tanyards/hide_slinger/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/west",
+   "from": "the_tanyards/hide_slinger/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/north-west",
+   "from": "the_tanyards/hide_slinger/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/north",
+   "from": "the_tanyards/hide_slinger/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/north-east",
+   "from": "the_tanyards/hide_slinger/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/east",
+   "from": "the_tanyards/hide_slinger/idle-r2/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,7,8"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/south-east",
+   "from": "the_tanyards/hide_slinger/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/south",
+   "from": "the_tanyards/hide_slinger/walk/south",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 1 dropped, loop now 8 of 9 frames (raw 0,2,3,4,5,6,7,8)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/south-west",
+   "from": "the_tanyards/hide_slinger/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/west",
+   "from": "the_tanyards/hide_slinger/walk/west",
+   "frames": 4,
+   "verdict": "pass",
+   "lay": "stride: split frames 1,2,3,6,7,8 dropped, loop now 4 of 9 frames (raw 0,4,5,4)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/north-west",
+   "from": "the_tanyards/hide_slinger/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/north",
+   "from": "the_tanyards/hide_slinger/walk/north",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 2 dropped, loop now 8 of 9 frames (raw 0,1,3,4,5,6,7,8)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/north-east",
+   "from": "the_tanyards/hide_slinger/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/east",
+   "from": "the_tanyards/hide_slinger/walk-r1/east",
+   "frames": 6,
+   "verdict": "pass",
+   "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule; stride: split frames 1,2,7 dropped, loop now 6 of 9 frames (raw 0,3,4,5,6,8)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/south-east",
+   "from": "the_tanyards/hide_slinger/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/south",
+   "from": "the_tanyards/hide_slinger/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/south-west",
+   "from": "the_tanyards/hide_slinger/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/west",
+   "from": "the_tanyards/hide_slinger/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/north-west",
+   "from": "the_tanyards/hide_slinger/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/north",
+   "from": "the_tanyards/hide_slinger/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/north-east",
+   "from": "the_tanyards/hide_slinger/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/east",
+   "from": "the_tanyards/hide_slinger/attack-r2/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled without the yellow sparkle (0 sparkle pixels by script)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/south-east",
+   "from": "the_tanyards/hide_slinger/attack/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "flash fix on 1 frame(s)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/south",
+   "from": "the_tanyards/hide_slinger/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/south-west",
+   "from": "the_tanyards/hide_slinger/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/west",
+   "from": "the_tanyards/hide_slinger/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/north-west",
+   "from": "the_tanyards/hide_slinger/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/north",
+   "from": "the_tanyards/hide_slinger/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/north-east",
+   "from": "the_tanyards/hide_slinger/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/east",
+   "from": "the_tanyards/hide_slinger/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/hit/south-east",
+   "from": "the_tanyards/hide_slinger/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/south",
+   "from": "the_tanyards/hide_slinger/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/south-west",
+   "from": "the_tanyards/hide_slinger/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/west",
+   "from": "the_tanyards/hide_slinger/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/north-west",
+   "from": "the_tanyards/hide_slinger/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/north",
+   "from": "the_tanyards/hide_slinger/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/north-east",
+   "from": "the_tanyards/hide_slinger/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/east",
+   "from": "the_tanyards/hide_slinger/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/death/south-east",
+   "from": "the_tanyards/hide_slinger/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/south",
+   "from": "the_tanyards/yard_bull/idle/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/south-west",
+   "from": "the_tanyards/yard_bull/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/west",
+   "from": "the_tanyards/yard_bull/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/north-west",
+   "from": "the_tanyards/yard_bull/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/north",
+   "from": "the_tanyards/yard_bull/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/north-east",
+   "from": "the_tanyards/yard_bull/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/east",
+   "from": "the_tanyards/yard_bull/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/idle/south-east",
+   "from": "the_tanyards/yard_bull/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/south",
+   "from": "the_tanyards/yard_bull/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/south-west",
+   "from": "the_tanyards/yard_bull/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/west",
+   "from": "the_tanyards/yard_bull/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/north-west",
+   "from": "the_tanyards/yard_bull/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/north",
+   "from": "the_tanyards/yard_bull/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/north-east",
+   "from": "the_tanyards/yard_bull/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/east",
+   "from": "the_tanyards/yard_bull/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/walk/south-east",
+   "from": "the_tanyards/yard_bull/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/south",
+   "from": "the_tanyards/yard_bull/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/south-west",
+   "from": "the_tanyards/yard_bull/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/west",
+   "from": "mirror of yard_bull/attack-r3/east",
+   "frames": 9,
+   "verdict": "laid",
+   "lay": "script-laid: mirror of the new east charge (the west roll turned to the viewer)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/north-west",
+   "from": "the_tanyards/yard_bull/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/north",
+   "from": "the_tanyards/yard_bull/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/north-east",
+   "from": "the_tanyards/yard_bull/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/east",
+   "from": "the_tanyards/yard_bull/attack-r3/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled: a lowered-horn lunge and toss in place of the head dip"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/south-east",
+   "from": "the_tanyards/yard_bull/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/south",
+   "from": "the_tanyards/yard_bull/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/south-west",
+   "from": "the_tanyards/yard_bull/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/west",
+   "from": "the_tanyards/yard_bull/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/north-west",
+   "from": "the_tanyards/yard_bull/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/north",
+   "from": "the_tanyards/yard_bull/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/north-east",
+   "from": "the_tanyards/yard_bull/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/east",
+   "from": "the_tanyards/yard_bull/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/hit/south-east",
+   "from": "the_tanyards/yard_bull/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/south",
+   "from": "the_tanyards/yard_bull/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/south-west",
+   "from": "the_tanyards/yard_bull/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/west",
+   "from": "the_tanyards/yard_bull/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/north-west",
+   "from": "the_tanyards/yard_bull/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/north",
+   "from": "the_tanyards/yard_bull/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/north-east",
+   "from": "the_tanyards/yard_bull/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/east",
+   "from": "the_tanyards/yard_bull/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/death/south-east",
+   "from": "the_tanyards/yard_bull/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/south",
+   "from": "the_tanyards/mother_brannock/idle-r2/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/south-west",
+   "from": "the_tanyards/mother_brannock/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/west",
+   "from": "the_tanyards/mother_brannock/idle/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/north-west",
+   "from": "the_tanyards/mother_brannock/idle/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/north",
+   "from": "the_tanyards/mother_brannock/idle-r2/north",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/north-east",
+   "from": "the_tanyards/mother_brannock/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/east",
+   "from": "the_tanyards/mother_brannock/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/south-east",
+   "from": "the_tanyards/mother_brannock/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/south",
+   "from": "the_tanyards/mother_brannock/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/south-west",
+   "from": "the_tanyards/mother_brannock/walk/south-west",
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "a stray red flame over the head stripped by script; steady walk from raw frames 0,1,2,3,4,5,6,8; stride: split frames 2 dropped, loop now 8 of 9 frames (raw 0,1,3,4,5,6,7,8)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/west",
+   "from": "the_tanyards/mother_brannock/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/north-west",
+   "from": "the_tanyards/mother_brannock/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/north",
+   "from": "the_tanyards/mother_brannock/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/north-east",
+   "from": "the_tanyards/mother_brannock/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/east",
+   "from": "the_tanyards/mother_brannock/walk-r2/east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (first roll turned to the viewer)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/south-east",
+   "from": "the_tanyards/mother_brannock/walk-r2/south-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (first roll turned to the viewer)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/south",
+   "from": "the_tanyards/mother_brannock/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/south-west",
+   "from": "mirror of mother_brannock/attack/south-east",
+   "frames": 9,
+   "verdict": "laid",
+   "lay": "script-laid: mirror of the south-east attack (two rolls shot the wrong way)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/west",
+   "from": "the_tanyards/mother_brannock/attack-r2/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (first roll shot backwards); flash fix on 1 frame(s)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/north-west",
+   "from": "the_tanyards/mother_brannock/attack/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "bright frames left (more than 2)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/north",
+   "from": "the_tanyards/mother_brannock/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/north-east",
+   "from": "the_tanyards/mother_brannock/attack-r2/north-east",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "re-rolled (first roll shot backwards)"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/east",
+   "from": "the_tanyards/mother_brannock/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/attack/south-east",
+   "from": "the_tanyards/mother_brannock/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/south",
+   "from": "the_tanyards/mother_brannock/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/south-west",
+   "from": "the_tanyards/mother_brannock/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/west",
+   "from": "the_tanyards/mother_brannock/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/north-west",
+   "from": "the_tanyards/mother_brannock/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/north",
+   "from": "the_tanyards/mother_brannock/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/north-east",
+   "from": "the_tanyards/mother_brannock/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/east",
+   "from": "the_tanyards/mother_brannock/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/hit/south-east",
+   "from": "the_tanyards/mother_brannock/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/south",
+   "from": "the_tanyards/mother_brannock/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/south-west",
+   "from": "the_tanyards/mother_brannock/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/west",
+   "from": "the_tanyards/mother_brannock/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/north-west",
+   "from": "the_tanyards/mother_brannock/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/north",
+   "from": "the_tanyards/mother_brannock/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/north-east",
+   "from": "the_tanyards/mother_brannock/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/east",
+   "from": "the_tanyards/mother_brannock/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/death/south-east",
+   "from": "the_tanyards/mother_brannock/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "east",
+   "candidate": "the_tanyards/tanyard_flesher/walk-r1/east",
+   "verdict": "used",
+   "reason": "short-step re-roll, laid with the stride rule"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "west",
+   "candidate": "the_tanyards/tanyard_flesher/walk-r1/west",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "east",
+   "candidate": "the_tanyards/hide_slinger/walk-r1/east",
+   "verdict": "used",
+   "reason": "short-step re-roll, laid with the stride rule"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "west",
+   "candidate": "the_tanyards/hide_slinger/walk-r1/west",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
+  }
+ ]
+}

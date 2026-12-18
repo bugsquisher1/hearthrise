@@ -1,0 +1,141 @@
+{
+ "conc": 8,
+ "jobs": {
+  "hide_slinger-death-south": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-south-west": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-west": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-north-west": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-north": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-north-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  },
+  "hide_slinger-death-south-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "max": 4,
+   "out": "hide_slinger/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the slinger staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_tanyards/hide_slinger/dead/0.png"
+    }
+   }
+  }
+ }
+}

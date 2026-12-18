@@ -16,15 +16,12 @@ on:
   push:
     # main deploys (Pages); release/** and next are GATE-ONLY branches — the same
     # six-job matrix runs there so a release never waits on a developer machine.
+    # EVERY PUSH STARTS A RUN (lane/release-safety, 2026-12-17). paths-ignore read
+    # 300 files of a push and started NO run past that, silently: v0.3.9 and
+    # v0.3.10 went live with no release run at all. A prose-only push (docs/**, a
+    # .md the site does not serve) over a proven commit is now skipped inside the
+    # run by release-proven, so it is green in about a minute and still has a gate.
     branches: [main, 'release/**', next]
-    # DOCS-ONLY COMMITS DO NOT GATE CODE. The ledger and the audit
-    # reports are updated many times a day; each one was starting a full
-    # ~40-minute run, which queues behind the real ones and delays the
-    # signal that actually matters. A release commit always touches
-    # src/ (the cache-buster bump), so it is never skipped by this.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -259,14 +256,16 @@ jobs:
   # fix-forward waited behind it. On a push to main this job asks GitHub for a smoke run of this very commit
   # that was a push to a release/** branch of this repository and ended in success (tools/release-proven.mjs,
   # the rule tools/mutant-gate.mjs already used to skip main's proofs). Found: every job below is skipped and
-  # the run is green in about a minute. Not found, a read that fails, or any other event or branch: proven is
-  # never set to true and every job runs exactly as before. The nightly sweep (schedule) and every dispatch
-  # always run in full. Every job `needs` this one, so it stays first; on every event but a push to main it
-  # is skipped at once and costs nothing.
+  # the run is green in about a minute. On any push, prose alone over such a commit is skipped the same way
+  # (what paths-ignore did). Not found, or a read that fails: proven is never true and every job runs.
+  # RELEASES GO FIRST (lane/release-safety, 2026-12-17, audit finding 8): the nightly, a dispatch off release/**
+  # and a main push its release has not proved yet wait HERE, before their jobs take the runners, while a
+  # release run is in flight; at most 120 min (WAIT_MAX_MS), then they run in full. The timeout sits above that.
+  # Every job `needs` this one, so it stays first; on a pull request it is skipped at once.
   release-proven:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 130
     outputs:
       proven: ${{ steps.look.outputs.proven }}
 
@@ -282,6 +281,46 @@ jobs:
       - name: A green release run of this very commit
         id: look
         run: node tools/release-proven.mjs
+
+  # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
+  # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
+  # 45923114056; its header's "about 20 s on 8 workers" was one ground). Here: setup 0.4 + the plain run 39.0 = 39.4 min;
+  # x2 = 79. ITS --mutate HAS NEVER RUN ON A RUNNER: V4-1 is red, so the step stops at the plain run. It calls measure()
+  # twice (the shipped game, then the one-style fours 40 Levels up), every cell again, about 2 x 39 = 78 min more, which no
+  # job fits. Before V4-1 goes green, tests/lineup-v4.mjs --mutate reuses the plain measure (only the mono cells move) or
+  # shards; until then a green plain run here is cancelled at 79 inside --mutate. Registered by the guard's own header.
+  # 2026-11-27 (lane/ci-reds-1127): timeout 79 -> 86. --mutate no longer measures the world twice more: the plain run hands its world over
+  # (--keep-world, --reuse-world) and the engine mutant plays only the one-style fours on two grounds (24 of the plain run's 324 cells).
+  # Here: setup 0.4 + the plain run 39.0 (45940237412, 3 workers) + the gate 1.2 + the engine mutant 2.2 (24 cells at the plain run's
+  # pace, not yet on a runner) = 42.8 min; x2 = 86. The plain run now has a worker a core (4, was 3): the next runs measure it, and the
+  # budget comes down with them.
+  # 2026-12-18: 18 scale grounds where there were 12 (v0.3.20). 50 min on v0.3.19 (run 50235337957), 58 min here (run 50254355841); x2 = 116.
+  client-guards-6:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/lineup-v4.mjs
+      - name: Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/lineup-v4.mjs --keep-world
+          node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
+      # ── END SELF-REGISTERED GUARDS ──
 
   # client-guards-7: the live hunt scene alone, out of client-guards-5 (2026-12-17, v0.3.17): on a full sweep its planted defects were still running
   # after 27.4 min when that job met its 48 (50102768812). Its whole time is not measured yet; 90 until a run says.
@@ -308,45 +347,6 @@ jobs:
         run: |
           node tests/hunt-scene-live.mjs --node
           node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate
-
-  # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
-  # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
-  # 45923114056; its header's "about 20 s on 8 workers" was one ground). Here: setup 0.4 + the plain run 39.0 = 39.4 min;
-  # x2 = 79. ITS --mutate HAS NEVER RUN ON A RUNNER: V4-1 is red, so the step stops at the plain run. It calls measure()
-  # twice (the shipped game, then the one-style fours 40 Levels up), every cell again, about 2 x 39 = 78 min more, which no
-  # job fits. Before V4-1 goes green, tests/lineup-v4.mjs --mutate reuses the plain measure (only the mono cells move) or
-  # shards; until then a green plain run here is cancelled at 79 inside --mutate. Registered by the guard's own header.
-  # 2026-11-27 (lane/ci-reds-1127): timeout 79 -> 86. --mutate no longer measures the world twice more: the plain run hands its world over
-  # (--keep-world, --reuse-world) and the engine mutant plays only the one-style fours on two grounds (24 of the plain run's 324 cells).
-  # Here: setup 0.4 + the plain run 39.0 (45940237412, 3 workers) + the gate 1.2 + the engine mutant 2.2 (24 cells at the plain run's
-  # pace, not yet on a runner) = 42.8 min; x2 = 86. The plain run now has a worker a core (4, was 3): the next runs measure it, and the
-  # budget comes down with them.
-  client-guards-6:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 86
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/lineup-v4.mjs
-      - name: Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/lineup-v4.mjs --keep-world
-          node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
-      # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-18: the leaderboard server source proof alone, out of db-replay-12 (2026-12-17, v0.3.16): each of its mutants replays the whole chain,
   # so it grows with every migration. It took 39 of that job's 57 min, and the nightly 50026241751 was cancelled at the 65 limit. 40 min with setup; x2 = 80.
@@ -1847,6 +1847,8 @@ jobs:
   # half (Hunt floor warning to Guard hygiene, 22.3 min) to client-guards-5. Here, each at its slowest of 12 runs: setup 0.4 +
   # World town and home 10.4 (nightly 45822566260) + World core 5.8 + World shell core 2.5 + World art 3.3 + the others 2.1 =
   # 24.5 min; x2 = 50.
+  # 2026-12-18 (v0.3.19): cancelled at 50 on the full sweep 50225244828. Plot-tier parity and the self-check guard (11.6 min, both
+  # about migrations) moved to economy-selftests-4, 16 min on that sweep.
   client-guards-2:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -1993,22 +1995,6 @@ jobs:
       - name: Settings registry - base run
         if: ${{ !cancelled() }}
         run: node tests/settings-registry.mjs
-
-      - name: Plot-tier price parity — client mirror vs server catalogue
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/plot-tier-parity.mjs
-          node tools/mutant-gate.mjs node tests/plot-tier-parity.mjs --selftest
-          node tools/mutant-gate.mjs node tests/plot-tier-parity.mjs --mutate
-
-      - name: Self-checks may not delete a row they did not create
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/selfcheck-no-global-dml.mjs --selftest
-          node tests/selfcheck-no-global-dml.mjs
-          node tests/names-selfcheck-collision.mjs
-          node tools/mutant-gate.mjs node tests/names-selfcheck-collision.mjs --mutate
-          node tests/selfcheck-no-global-dml.bypass.mjs
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/shelf-icons.mjs
@@ -3295,6 +3281,12 @@ jobs:
           node tools/mutant-gate.mjs node tests/hero-creation.mjs --mutate
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/account-privacy.mjs
+      - name: Account privacy - every account column classified, a deleted account leaves its party, the Market and its clan with nobody else losing anything, sign-up log hashed, signed-out reads closed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/account-privacy.mjs
+          node tools/mutant-gate.mjs node tests/account-privacy.mjs --mutate
       # tests/level-curve.mjs
       - name: Level hours, shard 3 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}
@@ -3747,6 +3739,22 @@ jobs:
         run: |
           node tests/field-salvage.mjs
           node tools/mutant-gate.mjs node tests/field-salvage.mjs --selftest
+
+      - name: Plot-tier price parity — client mirror vs server catalogue
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/plot-tier-parity.mjs
+          node tools/mutant-gate.mjs node tests/plot-tier-parity.mjs --selftest
+          node tools/mutant-gate.mjs node tests/plot-tier-parity.mjs --mutate
+
+      - name: Self-checks may not delete a row they did not create
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/selfcheck-no-global-dml.mjs --selftest
+          node tests/selfcheck-no-global-dml.mjs
+          node tests/names-selfcheck-collision.mjs
+          node tools/mutant-gate.mjs node tests/names-selfcheck-collision.mjs --mutate
+          node tests/selfcheck-no-global-dml.bypass.mjs
 
       - name: Hearthfind - hr_apply grants, journals, broadcasts, and clamps
         if: ${{ !cancelled() }}
@@ -4802,6 +4810,12 @@ jobs:
         run: |
           node tests/shop-seed-gate.mjs
           node tools/mutant-gate.mjs node tests/shop-seed-gate.mjs --mutate
+      # tests/store-day-budget.mjs
+      - name: The store's day for town goods - one gold past it refused, the account's heroes share it, a hunt's own loot at Dispatch stands outside (N-17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/store-day-budget.mjs
+          node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
@@ -4946,6 +4960,15 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/account-privacy-client.mjs
+      - name: Account privacy client (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/account-privacy-client.mjs
+          node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-24: Town stands and Phone touch, split out of in-page-13 (lane a-ci-speed, 2026-11-01). Run 41339988105
   # measured in-page-13 at 37.0 min: 23.6 stays, 13.3 + setup here, x2 = 30. 2026-11-17 (lane/fix135-ci-budget): Phone
@@ -5195,6 +5218,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/engine-db-bounds.mjs
+      - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/engine-db-bounds.mjs
+          node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
       # tests/hunt-engine-fault.mjs
       - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
         if: ${{ !cancelled() }}
@@ -6062,7 +6091,7 @@ jobs:
         run: |
           node tests/apt-mirror-pick.mjs
       # tests/boot-path-heavy.mjs
-      - name: Boot path - the hunt summary, the Tally and Storage load on their first open, never with the town
+      - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
         if: ${{ !cancelled() }}
         run: |
           node tests/boot-path-heavy.mjs
@@ -6090,6 +6119,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/coach-needs.mjs
+      # tests/credits.mjs
+      - name: Every shipped icon, font and library is credited (Credits page)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/credits.mjs
+          node tools/mutant-gate.mjs node tests/credits.mjs --selftest
       # tests/door-aware-waits.mjs
       - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
         if: ${{ !cancelled() }}
@@ -6132,6 +6167,18 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/home-tiers.mjs
+      - name: Home tiers - each property rung its own bigger home
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/home-tiers.mjs
+          node tools/mutant-gate.mjs node tests/home-tiers.mjs --selftest
+      # tests/hunt-door.mjs
+      - name: World - the hunting grounds load behind the town, and a lost file is asked for again
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-door.mjs
+          node tools/mutant-gate.mjs node tests/hunt-door.mjs --selftest
       # tests/hunt-event-names.mjs
       - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
         if: ${{ !cancelled() }}
@@ -6248,6 +6295,12 @@ jobs:
         run: |
           node tests/play-gate-words.mjs
           node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest
+      # tests/player-report-client.mjs
+      - name: Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/player-report-client.mjs
+          node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
       # tests/portrait-frame.mjs
       - name: Portrait frame - every creature portrait is its first idle frame facing front, standing, on its own sheet
         if: ${{ !cancelled() }}
@@ -6301,6 +6354,12 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/site-status.mjs
+      - name: The deploy and outage notice says what is true (status.json)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/site-status.mjs
+          node tools/mutant-gate.mjs node tests/site-status.mjs --mutate
       # tests/sound.mjs
       - name: Sound - effects for the big moments, only when switched on, heard and asked for
         if: ${{ !cancelled() }}
@@ -6356,6 +6415,11 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/launch-wipe.local.mjs
+      - name: Launch wipe tool - every refusal it makes before the wipe
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/launch-wipe.local.mjs --selftest
       # tools/lib/test-pool.mjs
       - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
         if: ${{ !cancelled() }}
@@ -6371,6 +6435,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs --nightly-gate
+      # tools/ship-release.local.mjs
+      - name: Ship and rollback - the release stops at its first failure and says what production holds
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/ship-release.local.mjs --selftest
+          node tools/mutant-gate.mjs node tools/rollback.local.mjs --selftest
       # tools/world-art/anim-audit.mjs
       - name: Anim audit - every hero and monster clip keeps its feet, facings, frames and weapon
         if: ${{ !cancelled() }}
@@ -7024,18 +7094,36 @@ jobs:
         run: |
           node tests/hearth-storage.mjs
           node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate
+      # tests/inspect-hero.mjs
+      - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1305)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/inspect-hero.mjs
+          node tools/mutant-gate.mjs node tests/inspect-hero.mjs --mutate
       # tests/lost-answers-db.mjs
       - name: Lost answers on the replayed chain - the reply dropped after the real RPC or engine verb acted is one charge under one key
         if: ${{ !cancelled() }}
         run: |
           node tests/lost-answers-db.mjs
           node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
+      # tests/mod-force-rename.mjs
+      - name: Forced rename - the name another player sees, held, journalled, idempotent, renamed free (1325)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/mod-force-rename.mjs
+          node tools/mutant-gate.mjs node tests/mod-force-rename.mjs --mutate
       # tests/piece-give-db.mjs
       - name: Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1267)
         if: ${{ !cancelled() }}
         run: |
           node tests/piece-give-db.mjs
           node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate
+      # tests/player-reports.mjs
+      - name: Player reports - the server's own line, one answer, capped, alerted, and the Game Master's list (1326)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/player-reports.mjs
+          node tools/mutant-gate.mjs node tests/player-reports.mjs --mutate
       # tests/players-online-db.mjs
       - name: Players online - the accounts of the heroes counted, from the one row (1114, OP-1)
         if: ${{ !cancelled() }}
@@ -7148,6 +7236,15 @@ jobs:
           node tools/mutant-gate.mjs node tools/qa/local-world.mjs --selftest
           node tools/mutant-gate.mjs node tools/race-test.mjs --selftest
           node tools/mutant-gate.mjs node tests/recipe-yield-guard.mjs --mutate
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/release-rollback.mjs
+      - name: Release rollback - saved bodies come back on the replayed chain
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/release-rollback.mjs
+          node tools/mutant-gate.mjs node tests/release-rollback.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-60: Return load's mutants, out of in-page-15 (lane/inpage-timeouts2, 2026-12-04). They registered themselves beside Hunt screen
   # shard 9 of 13 (21.2 min there on 47336044489, 25.6 on the nightly 47020384536), and in-page-15 was CANCELLED at its 34 with 28 of 34
@@ -7353,6 +7450,12 @@ jobs:
         run: |
           node tests/hunt-restock-race.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
+      # tests/market-race.mjs
+      - name: Market and store races - two buyers, a cancel, the sweep, a give, the day caps and the store's day at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-race.mjs
+          node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
       # tests/tally-party-race.mjs
       - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
         if: ${{ !cancelled() }}
@@ -7433,3 +7536,32 @@ jobs:
         run: |
           node tests/settle-carry-defer.mjs
           node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate
+
+  # ── gate ── ONE CHECK FOR THE WHOLE RUN (lane/release-safety, 2026-12-17, audit finding 1). A ruleset on main can require
+  # one status check, and this matrix reports one per job. This job needs every other job (tests/ci-shape.mjs --write writes
+  # the list; CI-SHAPE-18 holds it, and holds this job last) and runs whatever they ended with: always(), and every step
+  # always(), so a failed or cancelled run is a RED gate, never a skipped one (GitHub counts a skipped required check as
+  # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
+  # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
+  gate:
+    needs: [release-proven, client-guards-6, client-guards-7, db-replay-18, db-replay-12, artisan-selftest, in-page-2, db-replay-8, economy-selftests, in-page-3, in-page-25, in-page-10, economy-selftests-5, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, in-page-19, in-page-11, client-guards-2, in-page-46, economy-selftests-3, db-replay-10, in-page-9, in-page-8, client-guards-5, in-page-6, db-replay-2, in-page-7, in-page-41, in-page-42, in-page-43, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, client-guards-4, in-page-40, in-page-39, in-page-23, db-replay-6, economy-selftests-4, economy-selftests-2, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-45, db-replay-16, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, in-page-13, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-24, in-page-54, pg17-lt, in-page-57, db-replay-14, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, client-guards, client-guards-3, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ always() }}
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: ${{ always() }}
+        with:
+          node-version: '20'
+
+      - name: Every job ended as smoke.yml says it must
+        if: ${{ always() }}
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/release-proven.mjs --gate

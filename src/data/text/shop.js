@@ -114,6 +114,9 @@ export const SHOP_TEXT = Object.freeze({
   /* Why Dispatch loot is off in town (src/shell/loot-dispatch.js dispatchBlock): no plan yet, or a plan with nothing left in the bag to move. */
   dispatch_none_set: 'No loot plans set',
   dispatch_all_moved: 'Nothing left to move',
+  /* ...and its answer when the store refused the sale (dispatchWords): the day's town goods went first (store_left says what is left), or {why} */
+  dispatch_unsold: 'Nothing sold',
+  dispatch_unsold_why: 'Nothing sold: {why}',
   /* Blessings in the Services tab (src/shell/windows/services.js): all of them in one press, one server purchase each. */
   bless_all: 'Bless all',
   bless_all_busy: 'Blessing…',
@@ -176,6 +179,10 @@ export const SHOP_TEXT = Object.freeze({
   piece_sell_q: 'Sell {name}?',
   piece_sales_left: 'Store sales left today: {n}',
   piece_paid: 'The shop paid {gold}.',
+  /* the store buys an hour of pay in town goods a day (12-targets 25.3, 1288-store-day-budget.sql): its day is spent, or {gold} of it is left.
+     The label names the goods, since one sale holds others too ("Sell 3 stacks? The store buys 40 gp more today" stood over "Sell for 72 gp") */
+  store_spent: 'Town goods limit reached today',
+  store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
   spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',
   sale_cap: 'Max {n} per sale',

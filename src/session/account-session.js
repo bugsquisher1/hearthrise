@@ -58,7 +58,7 @@ import { CharacterSession } from './character-session.js';
 import { TownPresence } from './town-presence.js';
 import { ResiduePut } from './residue-put.js';
 import { TownHere } from './town-here.js';
-import { SCENE_MAPS } from '../data/world/maps/index.js';
+import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
@@ -265,8 +265,8 @@ export class AccountSession {
     if (!next || this._seenBanks.has(next.bank)) return;
     this._seenBanks.add(next.bank);
     if (this._storage && next.at < this._storage.at) return;
-    /* a GLANCE carries the Storage alone (1184-frame-slim.sql, when it moved): the depot and the pieces stay the newest a whole answer gave */
-    if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces });
+    /* a GLANCE carries the Storage alone (1184-frame-slim.sql, when it moved): the depot, the pieces and the store's day stay the newest a whole answer gave */
+    if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces, store: this._storage.store });
     this._storage = next;
     for (const other of this._chars.values()) if (other !== cs && typeof other.noteStorage === 'function') other.noteStorage();
   }

@@ -5,6 +5,68 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.21 — 2026-12-18 (Bellstone Cut)
+
+Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard whichever home you live in.
+
+**Bellstone Cut, Levels 24 to 35.** An old quarry between the Mosslight Glade and the Coppercap Warrens. A party of four levels a little faster here than in the Glade, and earns more gold. A hero on their own can hunt it too, but cannot farm it for far more than a party earns.
+
+**The Glade pays more gold.** Moving up from Wickstead no longer cuts what a party earns.
+
+**Hall Works.** The Hall sells the ten works you can see in your yard, and they stand in every home, from the cottage to the keep.
+
+**Bones burn sooner.** Bones, bone chips, big bones and grave dust can be burned from Level 24.
+
+## v0.3.20 — 2026-12-18 (Six New Hunting Grounds)
+
+There is now somewhere new to hunt all the way to Level 168.
+
+**The Tanyards, Levels 95 to 104.** Leather tanners hold the river crossing under Krell's Hold, and they skin whatever comes through. Mother Brannock carries a hornbow worth taking.
+
+**The Lime Kilns, Levels 104 to 112.** The old kilns are lit again, and the dead burners walled up inside them walk out. The Burnmaster drops his maul.
+
+**Sallow Moss, Levels 118 to 127.** Krell's soldiers dumped their dead in this swamp, and Old Sallow grew out of them. His lantern is a healer's weapon.
+
+**Cobalt Delvings, Levels 136 to 150.** Kobolds took the cobalt mines back, and blue fungus grows on the old timbers. Gaffer Nibb drops a sword made from his pick.
+
+**Charwood, Levels 136 to 150.** The colliers burn the wood to charcoal, and the soot and smoke get up and kill. Smolder's Poker and the Collier's Hood drop here.
+
+**Gallowgate, Levels 157 to 168.** Body-takers dig up the hanged outside Havora's north gate. Hangman Crale drops a crossbow.
+
+**Bring a party to the deepest three.** A lone hero can spend more on supplies than they earn in Cobalt Delvings, Charwood and Gallowgate.
+
+**The way up is smoother.** The Ash Gardens are a little easier to start in, and Krell's Hold pays a little less XP and loot for each kill than before.
+
+## v0.3.19 — 2026-12-18 (Inspect)
+
+**Inspect other players.** Press another hero in town, or a name on the Leaderboards, to see their outfit, Levels, stats, worn gear and Traits. Nobody can see your bag, your bank or your gold.
+
+**Bigger homes.** The House, Farmstead, Manor and Keep each have their own larger home to walk around. Before, they all looked like the cottage.
+
+**A daily limit on selling town goods to the store.** Goods your town jobs make, such as bars, planks and drinks, now sell to the store up to about one hour of pay a day, shared by all your heroes. The Shop shows how much is left. Loot you sell with Dispatch doesn't count, and the Market is not limited.
+
+**Windows open faster.** Seven windows that were slow to open the first time now open quickly.
+
+**Market fixes.** An item can no longer be listed at a price nobody is able to pay. On phones, the price warning is no longer covered up.
+
+**A new front page.** It shows the game, says what it is, and has one Play button.
+
+## v0.3.18 — 2026-12-17 (Your Account)
+
+**Download or delete your account.** Settings, then Account, now has both. Bring every hero home from hunting before you ask to delete. Deleting waits 7 days, and signing in again during that time lets you keep everything.
+
+**Report a player.** Pick Report from a player's name or from a chat line, choose a reason, and block them in the same step if you like. The player you report is never told.
+
+**Names the team takes back.** If a name breaks the rules, the new one now shows everywhere, and the player is asked to pick another for free.
+
+**Reconnecting.** When the server can't be reached at sign-in, the game says so and keeps trying. Before, it signed you out.
+
+**Missing pictures.** If part of the World fails to load, it now loads by itself once you're back online.
+
+**A Credits page.** Settings, Help lists the artists, fonts and tools the game uses. The front page also says plainly that the game is open to everyone.
+
+**A clearer privacy policy.** It now says what we keep, for how long, and what is removed when you delete your account.
+
 ## v0.3.17 — 2026-12-17 (Ice and Ash)
 
 **The Icehouse, Levels 45 to 54.** Krell's men cut ice from the river where Hask's soldiers died, and now the ice gets up and walks. Fire works well on the ice monsters and frost barely marks them, so bring a mage. The steel set drops here, along with Coldwell's Daybook, a spellbook that hits the Undead harder, and Cutter's Mitts for rangers.

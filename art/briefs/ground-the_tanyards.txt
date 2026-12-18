@@ -1,0 +1,41 @@
+ART LIST: THE TANYARDS (the_tanyards, Levels 95-104). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
+pack lands; ids below are the pack's. Budget about 400-460 generations.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view (docs/ART_DIRECTION.md).
+  REVISED 2026-12-15 after the rules review and the owner's no-dogs rule: Levels 95-104 (Emberforged at the reference Level). The first
+  cut was Gallowgate's line-up (tradesmen, a shooter, a dog, a bovine, a bow boss) after Krell's Hold's bow ground: now the Pit Rats are
+  the common body (hammer) and the Fleshers the quick one; the Bark Mastiff is cut. Brannock's Hornbow has Bane: Elemental (the Kilns).
+  THE WALK (six pockets): the Crossing, the Soaking Pits, the Bark Mill (ty_bark_mill), the Lime Yard, the Drying Frames
+  (ty_drying_frames), Brannock's Yard.
+  NO DOGS anywhere (the owner, 2026-12-15): no hound, mastiff, lurcher or guard dog, and no re-pour of one. Wolves are fine early.
+  ONE SAMPLE A KIND, read at x2 on its ground, before any batch (CLAUDE.md §10).
+
+  WHAT IT IS. The tanners' village on the river below Krell's Hold, Levels 95-104, the first step past Krell before the Morrow Hills
+  (Carter's Rest 110). The tanners cured hides and boiled glue for Krell's company; since the Hold's gates shut they hold the river crossing and skin
+  whatever comes through. Emberforged ground (item Level 100), the HAMMER's and the BOW's ground: the pit rats (hammer) and the tanners and their bulls (bow), 12 heads to 12. It must read as its own place from
+  one screenshot: square stone soaking pits of coloured liquor (oak-bark brown, lime white, a rust red dye vat), drying frames hung with
+  hides, wet cobbles, the river's dark edge. Warm browns and a dirty white; never bright. No bones in the paint.
+  TILES (3-4 pro tilesets in a new family `tanyard` in the barrow_march kit; PLEASE CHAIN every pair on one base tile id so the floor
+  paints from the pairs; the Fell's and the Saltings' pairs were not chained): wet cobble (the base), trodden mud, tan-liquor pit (a
+  square stone-lined pit of brown liquor: water-like, blocks), lime slurry (white, the lime pits). Dim enough that a body reads 3:1.
+  SIGNATURE PIECES (2): ty_drying_frames (a long timber frame hung with five stretched hides, front-on) and ty_bark_mill (a horse-gin
+  bark mill: a millstone on its edge on a round stone bed, a wooden sweep arm). Front-on like the shipped buildings.
+  PROPS (10, sample of 5 first): ty_hide_stack, ty_fleshing_beam (a curved beam on legs, a hide over it), ty_bark_heap, ty_glue_pot (a
+  kettle on a tripod), ty_dye_tub (a half barrel of red dye), ty_lime_barrow, ty_horn_pile (cow horns, the comb-maker's), ty_scraper_rack,
+  ty_tallow_cask, ty_wet_skins (a heap on the ground, decal-flat).
+  BODIES:
+    pit_rat           vermin class, 32-38 px. A rat the size of a calf, fat on hide scraps, fur stained tan-brown from the pits,
+                      a bald pink tail. The common body. RE-POUR the shipped rat (scripted recolor and scale where it reads; few gens),
+                      new clips only where the re-pour fails. Attack: a lunge and bite.
+    tanyard_flesher   character class, 38-40 px. A tanner in a long stained leather apron and clogs, sleeves rolled, forearms like a
+                      smith's, a two-handled curved fleshing knife. The quick body (stalker). body_character, all clips. Attack: a
+                      two-handed downward scrape.
+    hide_slinger      character class, 36-40 px. A lean young tanner with a sling and a pouch of lime balls. Shooter: attack a full
+                      overhead sling cast (no projectile sprite).
+    yard_bull         beast class, 44-48 px wide. A huge dun bull with a ring through its nose and a broken tether rope, scarred
+                      flanks. Slow. Attack: a head-down charge and toss.
+    mother_brannock   brute class 44-46 px (a boss must read at x1 among eight: a big woman, taller than her tanners): the tanyard's head, gray hair tied back, a
+                      tanned-hide cloak, a recurve bow of horn and sinew (Brannock's Hornbow). Attack: draw and loose.
+  HEADS (5) and PART ICONS (7, one icons call): flesher_blade (curved two-handled knife), lime_ball (a white chalky ball), pit_rat_tail
+    (a bald tail, stained brown), nose_ring (a heavy iron bull ring), brannocks_tallow (a dipped tallow candle bundle), oak_bark (a curled
+    strip of bark), brannocks_hornbow (the named bow: horn and sinew, recurved, dark red wrap at the grip).
+  REJECT ON SIGHT: anything reading as a farm (Wickstead) or an inn (Carter's Rest); skulls; bright greens; smooth or blurred pixels.

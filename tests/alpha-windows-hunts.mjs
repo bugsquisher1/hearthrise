@@ -699,7 +699,13 @@ async function checks(overrides, shots, opts) {
           'muster_barrows::Levels 55–75:far:Far above level::No record yet:Players: 1 to 4',
           'pyre_field::Levels 70–90:far:Far above level::No record yet:Players: 1 to 4',
           'krells_hold::Levels 85–110:far:Far above level::No record yet:Players: 1 to 4',
-          'ash_gardens::Levels 90–99:far:Far above level::No record yet:Players: 1 to 4'];
+          'ash_gardens::Levels 90–99:far:Far above level::No record yet:Players: 1 to 4',
+          'the_tanyards::Levels 95–104:far:Far above level::No record yet:Players: 1 to 4',
+          'lime_kilns::Levels 104–112:far:Far above level::No record yet:Players: 1 to 4',
+          'sallow_moss::Levels 118–127:far:Far above level::No record yet:Players: 1 to 4',
+          'charwood::Levels 136–150:far:Far above level::No record yet:Players: 1 to 4',
+          'cobalt_delvings::Levels 136–150:far:Far above level::No record yet:Players: 1 to 4',
+          'gallowgate::Levels 157–168:far:Far above level::No record yet:Players: 1 to 4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25 A SPACE BETWEEN THE PARTS (lane a-first-board-copy, the class of "Paid today 0 of 3resets"): a reader gets the words apart, the
            eye a dot between them (format.js sepHtml), and the picked ground's page reads its band the same way */

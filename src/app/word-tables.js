@@ -5,6 +5,7 @@ import * as core_talents from '../core/talents.js';
 import * as data_abilities from '../data/abilities.js';
 import * as data_alerts from '../data/alerts.js';
 import * as data_auras from '../data/auras.js';
+import * as data_beta_doors from '../data/beta-doors.js';
 import * as data_boss_calls from '../data/boss-calls.js';
 import * as data_boss_halls from '../data/boss-halls.js';
 import * as data_catacomb_armor from '../data/catacomb-armor.js';
@@ -32,6 +33,12 @@ import * as data_grounds_bellstone_cut_map from '../data/grounds/bellstone_cut/m
 import * as data_grounds_bellstone_cut_pack from '../data/grounds/bellstone_cut/pack.js';
 import * as data_grounds_carters_rest_map from '../data/grounds/carters_rest/map.js';
 import * as data_grounds_carters_rest_pack from '../data/grounds/carters_rest/pack.js';
+import * as data_grounds_charwood_map from '../data/grounds/charwood/map.js';
+import * as data_grounds_charwood_pack from '../data/grounds/charwood/pack.js';
+import * as data_grounds_cobalt_delvings_map from '../data/grounds/cobalt_delvings/map.js';
+import * as data_grounds_cobalt_delvings_pack from '../data/grounds/cobalt_delvings/pack.js';
+import * as data_grounds_gallowgate_map from '../data/grounds/gallowgate/map.js';
+import * as data_grounds_gallowgate_pack from '../data/grounds/gallowgate/pack.js';
 import * as data_grounds_hasks_ford_map from '../data/grounds/hasks_ford/map.js';
 import * as data_grounds_hasks_ford_pack from '../data/grounds/hasks_ford/pack.js';
 import * as data_grounds_hobbs_fell_map from '../data/grounds/hobbs_fell/map.js';
@@ -39,6 +46,8 @@ import * as data_grounds_hobbs_fell_pack from '../data/grounds/hobbs_fell/pack.j
 import * as data_grounds_index from '../data/grounds/index.js';
 import * as data_grounds_krells_hold_map from '../data/grounds/krells_hold/map.js';
 import * as data_grounds_krells_hold_pack from '../data/grounds/krells_hold/pack.js';
+import * as data_grounds_lime_kilns_map from '../data/grounds/lime_kilns/map.js';
+import * as data_grounds_lime_kilns_pack from '../data/grounds/lime_kilns/pack.js';
 import * as data_grounds_maps from '../data/grounds/maps.js';
 import * as data_grounds_muster_barrows_map from '../data/grounds/muster_barrows/map.js';
 import * as data_grounds_muster_barrows_pack from '../data/grounds/muster_barrows/pack.js';
@@ -46,12 +55,16 @@ import * as data_grounds_ox_road_map from '../data/grounds/ox_road/map.js';
 import * as data_grounds_ox_road_pack from '../data/grounds/ox_road/pack.js';
 import * as data_grounds_pyre_field_map from '../data/grounds/pyre_field/map.js';
 import * as data_grounds_pyre_field_pack from '../data/grounds/pyre_field/pack.js';
+import * as data_grounds_sallow_moss_map from '../data/grounds/sallow_moss/map.js';
+import * as data_grounds_sallow_moss_pack from '../data/grounds/sallow_moss/pack.js';
 import * as data_grounds_the_icehouse_map from '../data/grounds/the_icehouse/map.js';
 import * as data_grounds_the_icehouse_pack from '../data/grounds/the_icehouse/pack.js';
 import * as data_grounds_the_saltings_map from '../data/grounds/the_saltings/map.js';
 import * as data_grounds_the_saltings_pack from '../data/grounds/the_saltings/pack.js';
 import * as data_grounds_the_slake_map from '../data/grounds/the_slake/map.js';
 import * as data_grounds_the_slake_pack from '../data/grounds/the_slake/pack.js';
+import * as data_grounds_the_tanyards_map from '../data/grounds/the_tanyards/map.js';
+import * as data_grounds_the_tanyards_pack from '../data/grounds/the_tanyards/pack.js';
 import * as data_grounds_unmarked_catacombs_map from '../data/grounds/unmarked_catacombs/map.js';
 import * as data_grounds_unmarked_catacombs_pack from '../data/grounds/unmarked_catacombs/pack.js';
 import * as data_grounds_wyvern_roost_map from '../data/grounds/wyvern_roost/map.js';
@@ -88,6 +101,7 @@ import * as data_party_words from '../data/party-words.js';
 import * as data_privacy from '../data/privacy.js';
 import * as data_recruits from '../data/recruits.js';
 import * as data_refusal_words from '../data/refusal-words.js';
+import * as data_report_reasons from '../data/report-reasons.js';
 import * as data_rule_subjects from '../data/rule-subjects.js';
 import * as data_runes from '../data/runes.js';
 import * as data_server_words from '../data/server-words.js';
@@ -125,12 +139,17 @@ import * as data_world_hearth_moods from '../data/world/hearth-moods.js';
 import * as data_world_maps_burning_tower from '../data/world/maps/burning_tower.js';
 import * as data_world_maps_coppercap_warrens from '../data/world/maps/coppercap_warrens.js';
 import * as data_world_maps_home_cottage from '../data/world/maps/home_cottage.js';
+import * as data_world_maps_home_farmstead from '../data/world/maps/home_farmstead.js';
+import * as data_world_maps_home_homestead from '../data/world/maps/home_homestead.js';
+import * as data_world_maps_home_keep from '../data/world/maps/home_keep.js';
+import * as data_world_maps_home_manor from '../data/world/maps/home_manor.js';
 import * as data_world_maps_index from '../data/world/maps/index.js';
 import * as data_world_maps_meadowbrook_thicket from '../data/world/maps/meadowbrook_thicket.js';
 import * as data_world_maps_mill_cellar from '../data/world/maps/mill_cellar.js';
 import * as data_world_maps_millrace_sewer from '../data/world/maps/millrace_sewer.js';
 import * as data_world_maps_mosslight_glade from '../data/world/maps/mosslight_glade.js';
 import * as data_world_maps_sandbox_hd64 from '../data/world/maps/sandbox_hd64.js';
+import * as data_world_maps_town from '../data/world/maps/town.js';
 import * as data_world_maps_town_common from '../data/world/maps/town_common.js';
 import * as data_world_maps_wickstead from '../data/world/maps/wickstead.js';
 import * as data_world_monster_names from '../data/world/monster-names.js';
@@ -143,6 +162,7 @@ export const WORD_TABLES = [
   data_abilities,
   data_alerts,
   data_auras,
+  data_beta_doors,
   data_boss_calls,
   data_boss_halls,
   data_catacomb_armor,
@@ -170,6 +190,12 @@ export const WORD_TABLES = [
   data_grounds_bellstone_cut_pack,
   data_grounds_carters_rest_map,
   data_grounds_carters_rest_pack,
+  data_grounds_charwood_map,
+  data_grounds_charwood_pack,
+  data_grounds_cobalt_delvings_map,
+  data_grounds_cobalt_delvings_pack,
+  data_grounds_gallowgate_map,
+  data_grounds_gallowgate_pack,
   data_grounds_hasks_ford_map,
   data_grounds_hasks_ford_pack,
   data_grounds_hobbs_fell_map,
@@ -177,6 +203,8 @@ export const WORD_TABLES = [
   data_grounds_index,
   data_grounds_krells_hold_map,
   data_grounds_krells_hold_pack,
+  data_grounds_lime_kilns_map,
+  data_grounds_lime_kilns_pack,
   data_grounds_maps,
   data_grounds_muster_barrows_map,
   data_grounds_muster_barrows_pack,
@@ -184,12 +212,16 @@ export const WORD_TABLES = [
   data_grounds_ox_road_pack,
   data_grounds_pyre_field_map,
   data_grounds_pyre_field_pack,
+  data_grounds_sallow_moss_map,
+  data_grounds_sallow_moss_pack,
   data_grounds_the_icehouse_map,
   data_grounds_the_icehouse_pack,
   data_grounds_the_saltings_map,
   data_grounds_the_saltings_pack,
   data_grounds_the_slake_map,
   data_grounds_the_slake_pack,
+  data_grounds_the_tanyards_map,
+  data_grounds_the_tanyards_pack,
   data_grounds_unmarked_catacombs_map,
   data_grounds_unmarked_catacombs_pack,
   data_grounds_wyvern_roost_map,
@@ -226,6 +258,7 @@ export const WORD_TABLES = [
   data_privacy,
   data_recruits,
   data_refusal_words,
+  data_report_reasons,
   data_rule_subjects,
   data_runes,
   data_server_words,
@@ -263,12 +296,17 @@ export const WORD_TABLES = [
   data_world_maps_burning_tower,
   data_world_maps_coppercap_warrens,
   data_world_maps_home_cottage,
+  data_world_maps_home_farmstead,
+  data_world_maps_home_homestead,
+  data_world_maps_home_keep,
+  data_world_maps_home_manor,
   data_world_maps_index,
   data_world_maps_meadowbrook_thicket,
   data_world_maps_mill_cellar,
   data_world_maps_millrace_sewer,
   data_world_maps_mosslight_glade,
   data_world_maps_sandbox_hd64,
+  data_world_maps_town,
   data_world_maps_town_common,
   data_world_maps_wickstead,
   data_world_monster_names,

@@ -46,15 +46,16 @@ export function homeMapFor(tier) {
  * first template), { roomId: rung } and each room's server name. Fails safe:
  * no section is no rooms.
  * `depot` (home-sections.js chestsOf) and `training` (training-sections.js trainingOf) say the rest of what was bought: `bought` { deed: the
- * deed's name or null, chests: how many are built, dummy: a skill of it unlocked }.
+ * deed's name or null, chests: how many are built, dummy: a skill of it unlocked, works: how many of the hall's works the account owns }
+ * (`works` is hall-works-sections.js hallWorksOf, the server's `hall_works` section; none reads as none built).
  * @param {{tier: number, rooms: {room: string, name: string, level: number}[]}|null} home
  */
-export function homeEnv(home, depot = null, training = null) {
+export function homeEnv(home, depot = null, training = null, works = null) {
   const rooms = {}, names = {};
   for (const r of (home && Array.isArray(home.rooms) ? home.rooms : [])) { rooms[r.room] = r.level; names[r.room] = r.name; }
   return { tier: home && Number.isFinite(home.tier) ? home.tier : null, rooms, roomName: (id) => names[id] || roomWord(id),
     bought: { deed: home && PROPERTY_TIERS[home.tier] ? PROPERTY_TIERS[home.tier].name : null, chests: depot ? depot.chests.filter((c) => c.built).length : 0,
-      dummy: !!(training && training.dummy && training.dummy.owned.length) } };
+      dummy: !!(training && training.dummy && training.dummy.owned.length), works: works ? rungOf(works.owned) : 0 } };
 }
 
 /** The caption the Trophy Room's first piece carries while its wall has nothing to hang. */
@@ -107,8 +108,8 @@ export function furnish(mapId, rooms, trophies, nameOf) {
 
 /**
  * What the account bought outside the rooms (QA pass 11 F7, 12-targets section 19), as furnish's pieces: the deed's name on a signpost, a stack of
- * crates for each chest built and the dummy. None of it stands until the server has said.
- * @param {{deed: string|null, chests: number, dummy: boolean}} bought  homeEnv's
+ * crates for each chest built, the dummy and the pieces of each hall work built, in the works' order. None of it stands until the server has said.
+ * @param {{deed: string|null, chests: number, dummy: boolean, works?: number}} bought  homeEnv's
  */
 export function boughtProps(mapId, bought) {
   const own = ROOM_LAYOUTS[mapId] && ROOM_LAYOUTS[mapId].bought;
@@ -117,6 +118,7 @@ export function boughtProps(mapId, bought) {
   if (bought.deed) out.push({ id: own.deed.id, x: own.deed.x, y: own.deed.y, ref: { sign: 'deed' }, plate: { text: bought.deed, kind: 'sign' } });
   for (const c of own.chests.slice(0, rungOf(bought.chests))) out.push({ id: c.id, x: c.x, y: c.y, ref: { room: 'chest' } });
   if (bought.dummy) out.push({ id: own.dummy.id, x: own.dummy.x, y: own.dummy.y, ref: { room: 'dummy' } });
+  for (const w of (own.works || []).slice(0, rungOf(bought.works))) for (const p of w.pieces) out.push({ id: p.id, x: p.x, y: p.y, ref: { room: 'works' } });
   return out;
 }
 
@@ -152,7 +154,7 @@ export function lintLayout(row, tables) {
     if (!def.rungs.length || def.rungs.some((r) => !r.length)) out.push({ code: 'H-RUNG', msg: row.id + ': ' + room + ' has a rung that adds nothing' });
     for (const set of def.rungs) for (const piece of set) pieces.push({ id: piece.id, x: piece.x, y: piece.y });
   }
-  if (layout.bought) for (const piece of [layout.bought.deed, ...layout.bought.chests, layout.bought.dummy]) pieces.push({ id: piece.id, x: piece.x, y: piece.y });
+  if (layout.bought) for (const piece of [layout.bought.deed, ...layout.bought.chests, layout.bought.dummy, ...(layout.bought.works || []).flatMap((w) => w.pieces)]) pieces.push({ id: piece.id, x: piece.x, y: piece.y });
   const full = Object.assign({}, row, { objects: row.objects.concat(pieces) });
   for (const p of lintMap(full, tables)) if (p.code !== 'L-HASH') out.push({ code: 'H-' + p.code, msg: p.msg });
   const b = row.buildings.find((bd) => bd.id === layout.building);

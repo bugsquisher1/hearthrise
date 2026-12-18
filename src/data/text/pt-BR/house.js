@@ -83,9 +83,9 @@ export const HOUSE = {
   bought: 'Comprado: {name}',
   bought_opens: 'Comprado: {name} · Abre {rooms}',
   works_head: 'Obras do Salão',
-  works_lead: 'Muda a aparência do seu salão na cidade · Sem atributos',
   works_count: '{owned} de {count}',
   works_all: 'Todas as obras construídas',
   works_day_cap: 'Limite diário: {n} obras · Reinicia às 00:00 UTC',
   works_short: 'Custa {price} · Você tem {purse}',
+  works_lead: 'Cada uma fica no quintal da sua casa · Sem atributos',
 };

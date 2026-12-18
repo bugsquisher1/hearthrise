@@ -2308,7 +2308,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at <', to: '    if (next.at - was.at <' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;', to: '    if (!endedItself(h)) return false;' },
   /* R8: town news said once (audit 2026-11-18 A24; src/shell/town-news.js). R7's fuel run line retired with the runs (2026-12-05). */
-  { test: 'R8', file: 'src/shell/alerts.js', from: '    const titled = titleNewsOf(cs, (id) => wasSeen(cs, id));', to: '    const titled = null;' },
+  { test: 'R8', file: 'src/shell/alerts.js', from: '[titleNewsOf(cs, (id) => wasSeen(cs, id)), ', to: '[' },
   /* R3k-R3m: the post-patch audit's return findings (2026-11-18 v0.2.139 B4 B5 B3) */
   { test: 'R3k', file: 'src/shell/away-recap.js', from: '  const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);', to: '  const a = over ? null : analyzerOf(cs);' },
   /* R3k (post-140 audit C3): the yard that took over is out of the Gold; a fee the server has not said is no Gold, never a short figure */

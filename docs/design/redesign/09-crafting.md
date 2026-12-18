@@ -913,6 +913,13 @@ So the band 1 kit sits inside the 0.8 to 1.0 this page wants at 10 and 12 hours 
 - **The pool sits at or under the piece's band.** A Trait from a ground deeper than the setting or the hides is refused, as carry-over refuses a lower tier. A deep Trait never sits on a cheap base.
 - **They do not fit `KIT_RECIPES` as it is, so no row is built here.** A Trait craft lands a Trait piece (one row with its base, Trait, rank and escrow, T1's), not a stack. Its rare part is the player's pick among grounds, not one face a band. No `budget` for a worn piece exists in `KINDS` or `src/core/trades.js`. The roller is dark (`traitsLive` false). And `validateKitRecipes` refuses a kind that does not ship in v0.3.0. The kinds, the budget and the pick are the backend lane's, on this table.
 
+**Bands 5 to 8 may open before the Trait craft (re-ruled 2026-12-17, with the six grounds of v0.3.19; replaces the ruling of 2026-11-29 that shut every ground of band 5 or deeper until the craft shipped).** A ground of band 5 or deeper may open before the Trait craft if its band and pay were measured on gear a player can get: pieces an open ground drops, and the plain jewelry the Shop sells.
+
+- *Why it changed.* The old rule guarded one thing, a ground balanced on a kit no player can wear. It did that by shutting the ground. Measuring the ground on the right kit guards the same thing and lets the ground open.
+- *What it found.* The six grounds had been measured with the craft's jewelry and cloaks on, which nothing drops. In the gear a player can get no company died, and the deeper four paid 13 to 34% under the wage at their reference Levels. Their bands and coin are cut again on that gear.
+- *What checks it.* `tests/hunt-core/danger.mjs` traitorder reads what each measured company wore (`worn` in the five reports a ground's pin names) and refuses a piece with no such door. A Hearth Chest piece does not count, since few companies own one.
+- *Owed when the craft ships.* Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate are measured and tuned again with the craft's jewelry and cloaks on, in the same release, or they overpay. The Tanyards and the Lime Kilns are read again with them.
+
 **The cut's fates for the 27 jewelry pieces, the cloaks, `heartgarnet` and the two armor pieces** (v0.3.0, where no Trait craft ships):
 
 | Items | Fate | Why |
@@ -1015,7 +1022,7 @@ So band 2 sits in the 0.8 to 1.0 this page wants at 10 h and on its top edge at 
 | 4 | `verdite_bar` | Cut with the bench | The Deep Seam bridge, one bar a band (4.12) |
 | 5 | `ember_tart`, `fishers_pie`, `pumpkin_pie`, `river_chowder` | Cut with the bench | Second foods at band 5, whose meal is Cooked Swordfish |
 | 5 | `cooked_shark` | Band 7's meal, with its batch | Shark is band 7's fish in the order 4.14 set (Lobster, Swordfish, Frostfin, Shark, Moonfish). Its Kitchen 5 cost re-points to Cooked Swordfish, the cut's data lane's |
-| 5 | `ember_earrings`, `ember_necklace`, `ember_ring`, `archmage_cloak` | Held as the Trait craft's bases (4.13) | Artificing's Trait craft ships after v0.3.0 and no band 5 ground is open before it |
+| 5 | `ember_earrings`, `ember_necklace`, `ember_ring`, `archmage_cloak` | Held as the Trait craft's bases (4.13) | Artificing's Trait craft ships after v0.3.0, and a band 5 ground open before it is measured without them (4.13) |
 | 5 | `ember_axe`, `ember_pickaxe` | Cut with the bench | Gathering tools (4.12) |
 | 5 | `heartgarnet` | Cut with the bench | Ruled at the end of 4.13 |
 

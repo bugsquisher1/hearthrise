@@ -47,11 +47,13 @@ import { JOB_OPEN_CODE } from './refusal.js';
 
 export const CLOSED_CODE = 'hr_closed';
 export const BANNED_CODE = 'hr_banned';
+/* An account set to be deleted (1322-account-privacy.sql): refused everything but its Cancel, its request and its data. Its `details` is the date. */
+export const LEAVING_CODE = 'hr_account_leaving';
 export const CLOSED_STATUS = 403;
 
 /** Is this answer the closed-game refusal? Pure. */
 export function isClosedAnswer(status, body) {
-  return status === CLOSED_STATUS && !!body && typeof body === 'object' && (body.code === CLOSED_CODE || body.code === BANNED_CODE);
+  return status === CLOSED_STATUS && !!body && typeof body === 'object' && (body.code === CLOSED_CODE || body.code === BANNED_CODE || body.code === LEAVING_CODE);
 }
 
 /* THE WALL AND THE ROW LOCKS (2027-03-13-gm-tools.sql): a raise carries its code in the body, not in `error`. The word the refusal table reads, or null. */
@@ -135,6 +137,7 @@ export function createServerLink(o) {
   const offline = o.offline || (() => typeof navigator !== 'undefined' && navigator.onLine === false);
   const keys = o.press ? o.press({ hold: (on) => { if (o.watch) o.watch.hold(on); } }) : { wake() {}, press: (path, body, field, go) => go(body) };
   let banned = false;
+  let leavingAt = null;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
   const send = (path, payload, jwt, keep, signal) => {
     const body = JSON.stringify(payload || {});
@@ -179,6 +182,7 @@ export function createServerLink(o) {
     if (res.status < 500) keys.wake();
     const closed = isClosedAnswer(res.status, body);
     if (closed && body.code === BANNED_CODE) banned = true;
+    if (closed && body.code === LEAVING_CODE) leavingAt = typeof body.details === 'string' ? body.details : '';
     if (o.stale && !closed && looksStale(res.status, body)) { try { o.stale(); } catch (e) { /* the check reports itself */ } }
     return { ok: res.ok && !closed, status: res.status, body, closed, error: res.ok ? null : raisedCode(body) || (lostAnswer({ status: res.status, body }) ? 'network' : 'http_' + res.status) };
   }
@@ -197,6 +201,8 @@ export function createServerLink(o) {
     intents: createIntentLedger(),
     /** The server named this account banned (the door's own word): the closed screen says so instead of "not on the list yet". */
     banned: () => banned,
+    /** The server named this account set to be deleted: its date (ISO, maybe ''), else null. The closed screen becomes the way back. */
+    leaving: () => leavingAt,
     /** Something an answer HELD looks like a newer server's (the live view: a monster this build does not know): `o.stale`. */
     stale: () => { if (o.stale) { try { o.stale(); } catch (e) { /* the check reports itself */ } } },
   });

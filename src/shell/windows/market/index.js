@@ -43,7 +43,7 @@ export function renderMarket(ctx) {
 /* What stands between this account and a trade, in the server's own terms ('' = nothing). */
 export function blockWords(sc) {
   if (sc.closed) return t('shop.market_paused_line');
-  if (sc.locked && sc.rules && sc.rules.minLevel) return t('market.until_then_have_a_look_around', { minLevel: lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) });
+  if (sc.locked && sc.rules && sc.rules.minLevel) return t('market.browse_is_open', { minLevel: lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) });
   return '';
 }
 
@@ -55,7 +55,7 @@ renderMarket.patch = function patchMarket(body, ctx) {
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   const purse = goldOf(cs);
-  text(root.querySelector('.hw-mk-purse'), purse === null ? '' : t('farm.purse', { gold: gold(purse) }));
+  text(root.querySelector('.hw-mk-purse'), purse === null ? '' : t('town.purse', { gold: gold(purse) }));
   const why = blockWords(sc);
   const state = root.querySelector('.hw-mk-state');
   /* on Browse a closed Weighhouse is the page's own empty state (browse.js): the line would say it twice */

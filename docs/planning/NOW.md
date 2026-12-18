@@ -1,9 +1,10 @@
 # Now — what the team is working on
 
-<!-- PLAYER-FACING. This file is posted to Discord daily by
-     .github/workflows/daily-devlog.yml. Keep it 3-6 bullets, plain language,
-     no internal jargon, NO security/exploit details ever. The Coordinator
-     updates it alongside the priority board; the date line gates staleness. -->
+<!-- PLAYER-FACING, and no longer posted anywhere: .github/workflows/daily-devlog.yml,
+     which posted it to Discord, was retired 2026-12-17 (lane/release-safety) after
+     three months of skipping itself green on this stale copy. Each release's Discord
+     note (tools/post-changelog.mjs) is what players read now. If it is ever revived:
+     3-6 bullets, plain language, NO security/exploit details ever. -->
 <!-- updated: 2026-09-05 -->
 
 ✅ **The big one is fixed (b504, live now)**

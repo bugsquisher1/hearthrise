@@ -49,9 +49,10 @@ export function sellHtml() {
     + '<div class="hw-mk-field"><label for="hw-mk-ask">' + t('market.price_each') + '</label><span class="hw-mk-chips"><input id="hw-mk-ask" type="number" min="1" step="1" class="hh-num" data-hs-act="ms-ask">'
     + '<button type="button" class="hh-seg" data-hs-act="ms-chip" data-chip="suggested"></button><button type="button" class="hh-seg" data-hs-act="ms-chip" data-chip="last"></button></span></div>'
     + '</div></div>'
-    /* The terms and List stand at the foot OUTSIDE the scroller: what it costs is read right beside the press. */
-    + '<div class="hw-mk-foot hw-mk-sellfoot"><p class="hw-mk-terms"></p><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>'
-    + '<div class="hw-mk-do"><button type="button" class="hw-primary is-on" data-hs-act="ms-list"></button>'
+    /* The terms and List stand at the foot OUTSIDE the scroller: what it costs is read right beside the press.
+       The warning and the reason stand IN List's row, which a phone pins: above it, the row covered them (QA 2026-12-17). */
+    + '<div class="hw-mk-foot hw-mk-sellfoot"><p class="hw-mk-terms"></p>'
+    + '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><button type="button" class="hw-primary is-on" data-hs-act="ms-list"></button>'
     + '<button type="button" class="hh-tool hw-mk-forget" data-hs-act="ms-forget" hidden>' + t('controls.cancel') + '</button></div></div>'
     + '</section></div>' + sellPiecesHtml() + '</section>';
 }

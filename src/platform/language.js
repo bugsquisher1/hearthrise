@@ -7,7 +7,7 @@
 //                it was made: signed in, the newer of the device's and the account's wins (src/session/language-pick.js), so it
 //                follows the player to another device.
 //   the page     <html lang>, and the words written in the page: an element's data-pt is its Portuguese text, data-pt-content
-//                (a meta tag) its content. A [data-lang] element is a switch: its press keeps the pick and reloads.
+//                (a meta tag) its content, data-pt-href, -alt and -aria-label those attributes. A [data-lang] element is a switch: its press keeps the pick and reloads.
 //   the tables   data-tables on this script's tag: the game's tables are left open as they are made, so their words can be put
 //                in the language (src/data/lang.js openTables, done here because a module can't run first in a bundle).
 // English runs none of it but the switch. No game state.
@@ -39,8 +39,10 @@
     doc.documentElement.lang = PT;
     var each = doc.querySelectorAll('[data-pt]');
     for (var i = 0; i < each.length; i++) { each[i].textContent = each[i].getAttribute('data-pt'); each[i].removeAttribute('data-pt'); }
-    each = doc.querySelectorAll('[data-pt-content]');
-    for (i = 0; i < each.length; i++) each[i].setAttribute('content', each[i].getAttribute('data-pt-content'));
+    ['content', 'href', 'alt', 'aria-label'].forEach(function (name) {
+      each = doc.querySelectorAll('[data-pt-' + name + ']');
+      for (i = 0; i < each.length; i++) each[i].setAttribute(name, each[i].getAttribute('data-pt-' + name));
+    });
   }
   function ready() {
     words();

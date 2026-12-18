@@ -471,12 +471,24 @@ cases['harder-pays-more'] = async (M) => {
      ONE DIFFICULTY (Tyler 2026-11-08: "Either they are strong enough to do the harder content or they aren't"): a party-built ground is the
      same fight for a lone hero, who kills its 2.5x bodies slowest of all as a tank, and the Hunts window never sends a lone hero there (the pace
      careers never hunt the Muster), so its climb is the four's. */
+  /* A GROUND READ ON ITS DEPTHS (the designer, 2026-12-18). The half hour played here is the rows as written, at no depth, which no player meets. On it a
+     lone tank levels faster on the Ash Gardens than on the Tanyards; hunting, he is stopped at the Ash Gardens' last depth in minutes and goes on
+     climbing on the Tanyards. So these grounds' climb is read from the hour a lone tank makes once he is back at his own hold, as measured on the real settle
+     (src/data/ground-pay.js, whose cells tests/ground-advice.mjs plays again). */
+  const ON_DEPTHS = ['the_tanyards'];
+  const { payPm } = await imp('src/core/gold-estimate.js');
   const floorOf = (g) => M.hunts.HUNT_INDEX[M.grounds.OPEN_GROUNDS[g].hunt].band[0];
   const climbs = [...CLIMB, ...M.packs.filter((p) => M.grounds.OPEN_GROUNDS[p.id]).map((p) => {
     const below = Object.keys(M.grounds.OPEN_GROUNDS).filter((g) => g !== p.id && floorOf(g) < floorOf(p.id)).sort((a, b) => floorOf(b) - floorOf(a))[0];
     return below ? [floorOf(p.id), M.grounds.OPEN_GROUNDS[p.id].groupFit === 'party' ? FOUR : ['tank'], below, p.id, true] : null;
   }).filter(Boolean)];
   for (const [L, roles, low, high, fullSet] of climbs) {
+    if (ON_DEPTHS.includes(high)) {
+      const [a, b] = [low, high].map((g) => payPm(g, { level: L, size: 1, role: 'tank', own: 0, open: 4000 }));
+      console.log('    a lone tank at L' + L + ' back at his hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
+      if (!(a && b && b.xp > a.xp)) bad.push('a lone tank at L' + L + ' at his hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+      continue;
+    }
     const a = hour(low, L, roles, fullSet), b = hour(high, L, roles, fullSet), who = roles.length > 1 ? 'a party of ' + roles.length : 'a lone ' + roles[0];
     console.log('    ' + who + ' at L' + L + ', gold an hour, all sold | Level XP an hour: ' + low + ' ' + a.gold + ' | ' + a.xp + ' -> ' + high + ' ' + b.gold + ' | ' + b.xp);
     if (!(b.xp > a.xp)) bad.push(who + ' at L' + L + ' earns ' + a.xp + ' Level XP/h on ' + low + ', ' + b.xp + ' on ' + high + ': staying on the weaker ground levels faster');
@@ -570,6 +582,8 @@ const mutants = [
      about a fifth, 597k against 501k an hour, so a tenth off two rows no longer brings it under) */
   { name: "Krell's Hold's Farmhands and Grave Guards pay two fifths less XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
     edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
+  { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
+    edits: [['src/data/ground-pay.js', '[[95,520,640,-20,840,1100,110,161]', '[[95,520,640,-20,600,1100,110,161]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [1, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */

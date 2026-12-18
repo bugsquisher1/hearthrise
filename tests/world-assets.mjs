@@ -146,7 +146,7 @@ import { kitFindings } from '../tools/world-art/region-kit.mjs';
 /* NOBODY WADES (Tyler 2026-11-14): an open tile is never painted water with no bridge or stone under the feet */
 import { wetFootFindings, FOOTHOLD_IDS } from '../tools/world-art/crossings.mjs';
 import { MATERIALS } from '../src/data/world/terrain.js';
-import { lock, regradeFinding, paletteLocked } from '../tools/world-art/lock.mjs';
+import { lock, regradeFinding, paletteLocked, rimLight } from '../tools/world-art/lock.mjs';
 import { importTileset, wangTiles, tileRows, keyOf } from '../tools/world-art/tileset.mjs';
 import { REGRADE_KEPT } from '../tools/world-art/validate.mjs';
 
@@ -938,6 +938,13 @@ function selftest(atlases) {
     }
     if (shippedN && kept === shippedN && dropped === shippedN) console.log(`  ✓ ${shippedN} shipped restyles are in their atlases, and each one dropped would be drift`);
     else { escaped++; console.log(`  ✗ shipped restyles: ${shippedN} declared, ${kept} built into their atlas, ${dropped} that drift when dropped`); } }
+  /* a sidecar's `rim` (lock.mjs rimLight): only the ring just inside the outline lifts; the outline and the inside keep their colour */
+  { const S = RAMPS.shadow, T = RAMPS.stone, f = createImage(7, 7);
+    for (let i = 0; i < 49; i++) f.data.set([...hex(S[3]), 255], i * 4);
+    const r = rimLight(f, { steps: 1, into: { shadow: ['stone', 3] } });
+    const px = (x, y) => '#' + [0, 1, 2].map((k) => r.data[(y * 7 + x) * 4 + k].toString(16).padStart(2, '0')).join('');
+    if (px(0, 3) === S[3] && px(1, 3) === T[2] && px(3, 3) === S[3]) console.log('  ✓ a rim light on a planted black frame: the ring three steps into the greys, the outline and the inside untouched');
+    else { escaped++; console.log(`  ✗ a rim light on a planted black frame: outline ${px(0, 3)}, ring ${px(1, 3)}, inside ${px(3, 3)}`); } }
   const RESTYLE_MUTANTS = 4;   // the three above and the build's own refusal in the drift tree below
 
   // PAGES: a planted set too big for one sheet lands on pages, each ≤ 2048, each unit whole on one page, every rect inside its page;

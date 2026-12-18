@@ -4,35 +4,45 @@
 <meta charset="utf-8">
 <!-- An http visit moves to https first (src/platform/https-upgrade.js). Then the
      b124 kill-switch: an old service worker or cache from the previous client is
-     purged and the page reloads once. -->
+     purged and the page reloads once.
+     THE FRONT PAGE (audit 2026-12-17 launch #14): only what is true today. The game is in open beta and anyone
+     can make an account (play.html), so it says that, shows one real screenshot and offers Play. No price,
+     no promise the build does not keep. A day still to come stands in a data-until line, gone when it arrives (front-day.js). -->
 <script src="src/platform/https-upgrade.js"></script>
 <script src="src/platform/sw-killswitch.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="application-name" content="Hearthrise">
-<meta name="description" data-pt-content="Hearthrise é um jogo novo em desenvolvimento. O Discord fica sabendo da data de abertura primeiro." content="Hearthrise is a new game in development. Discord gets the opening date first.">
+<meta name="description" data-pt-content="Hearthrise é um RPG idle online em beta aberto. Qualquer pessoa pode criar uma conta e jogar no navegador." content="Hearthrise is an online idle RPG in open beta. Anyone can make an account and play in the browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hearthrise">
-<meta property="og:title" content="Hearthrise is coming soon">
-<meta property="og:description" content="Hearthrise is a new game in development. Discord gets the opening date first.">
+<meta property="og:title" content="Hearthrise">
+<meta property="og:description" content="Hearthrise is an online idle RPG in open beta. Anyone can make an account and play in the browser.">
 <meta property="og:url" content="https://hearthrise.net/">
-<meta property="og:image" content="https://hearthrise.net/assets/brand/og-image.png">
+<meta property="og:image" content="https://hearthrise.net/assets/brand/screen-hunt.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title data-pt="Hearthrise em breve">Hearthrise is coming soon</title>
-<link rel="icon" type="image/png" sizes="512x512" href="assets/brand/hearthrise-mark.png">
+<title>Hearthrise</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/brand/hearthrise-icon.png">
 <link rel="stylesheet" href="src/styles/tokens.css">
 <link rel="stylesheet" href="src/styles/notice.css">
 <script src="src/platform/storage.js"></script>
 <script src="src/platform/language.js"></script>
 </head>
 <body class="notice-page">
-<main class="notice">
-  <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="Hearthrise" width="311" height="384">
-  <h1 data-pt="Em breve.">Coming soon.</h1>
-  <p data-pt="Um jogo novo em desenvolvimento. O Discord fica sabendo da data de abertura primeiro.">A new game in development. Discord gets the opening date first.</p>
-  <a class="notice-discord" href="https://discord.gg/eJrUSUJM3M" rel="noopener" data-pt="Entrar no Discord">Join the Discord</a>
-  <a class="notice-signin" href="play.html" data-pt="Tem um convite? Entre aqui">Have an invite? Sign in</a>
+<main class="notice front">
+  <img class="notice-crest" src="assets/brand/hearthrise-crest.png" alt="" width="311" height="384">
+  <h1>Hearthrise</h1>
+  <p data-pt="Um RPG idle online, em beta aberto. Qualquer pessoa pode criar uma conta e jogar no navegador.">An online idle RPG, in open beta. Anyone can make an account and play in the browser.</p>
+  <p class="notice-day" data-until="2026-12-19T18:00:00Z" hidden><span data-pt="Todos começam do zero:">Everyone starts fresh on</span> <time></time>. <span data-pt="Os heróis criados antes disso serão apagados.">Heroes made before then are wiped.</span></p>
+  <a class="notice-play" href="play.html" data-pt="Jogar">Play</a>
+  <img class="front-shot" src="assets/brand/screen-hunt.jpg" data-pt-alt="Um herói com um arco enfrentando ratos no Porão do Moinho" alt="A hero with a bow fighting rats in the Mill Cellar" width="800" height="600">
+  <nav class="front-links" data-pt-aria-label="Mais" aria-label="More">
+    <a href="https://discord.gg/eJrUSUJM3M" rel="noopener">Discord</a>
+    <a data-pt-href="legal/pt-BR/PRIVACY_POLICY.md" href="legal/PRIVACY_POLICY.md" data-pt="Política de Privacidade">Privacy Policy</a>
+    <a data-pt-href="legal/pt-BR/TERMS_OF_SERVICE.md" href="legal/TERMS_OF_SERVICE.md" data-pt="Termos de Serviço">Terms of Service</a>
+  </nav>
   <p class="notice-lang"><button type="button" class="notice-tongue" lang="en" data-lang="en">English</button><button type="button" class="notice-tongue" lang="pt-BR" data-lang="pt-BR">Português (Brasil)</button></p>
 </main>
+<script src="src/platform/front-day.js"></script>
 </body>
 </html>

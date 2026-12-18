@@ -32,8 +32,8 @@ const DS = 'banded_deserter', JD = 'cut_jackdaw', BW = 'turncoat_bowman', DD = '
 
 export default definePack({
   id: 'bellstone_cut',
-  status: 'staged',
-  sql: null,
+  status: "open",
+  sql: "1331-pack-bellstone_cut.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Deserters, 6 Jackdaws, 5 Bowmen, 3 Drowned, Brill */
   hunt: {
     region: 'greenhaven',

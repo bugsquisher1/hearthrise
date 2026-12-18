@@ -27,7 +27,7 @@
 // The catalogue read is the GENERATED SQL itself (the file that applies: tools/gen-hunt-sessions.mjs OUT; a
 // mutant's, its planted generator's render()), parsed here, never the generator's in-memory rows.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, plant } from './hunt-core/fixtures/h1.js';
@@ -95,7 +95,8 @@ async function check(root, sql) {
       const top = Math.ceil(Number((MONSTERS[m].gp || [0, 0])[1]) || 0);   // the engine's top coin roll (hunt-rewards.js payKill)
       if (over((b) => b.gold) < top) out.push(`value-bound: ${g.id}: the settle's gold a kill (${over((b) => b.gold)}) is under ${m}'s top roll (${top})`);
       const per = {};
-      for (const d of (MONSTERS[m].drops || [])) if (d && d.id) per[d.id] = (per[d.id] || 0) + 1;
+      /* the ground's own rows (base-drops.js) roll on every kill there too */
+      for (const d of (MONSTERS[m].drops || []).concat(g.drops || [])) if (d && d.id) per[d.id] = (per[d.id] || 0) + 1;
       for (const [item, need] of Object.entries(per).sort()) {
         const bound = over((b) => Number(b.drops[item]) || 0);
         if (bound < need) out.push(`item-bound: ${g.id}: ${m} drops ${item} (${need} a kill), the settle's bound is ${bound} a kill (refused value_over)`);
@@ -125,6 +126,9 @@ const MUTANTS = [
      must not hide the loss: the tables are read as the settle reads them, last writer first) */
   { name: 'the whole file loses the folded Pyre Field\'s Charred Pikeman spawn row', want: /^reach: pyre_field: the engine spawns charred_pikeman/, committed: true,
     edits: [[WHOLE, "  ('pyre_field', 'charred_pikeman', 23),\n", '']] },
+  /* THE SIX GROUNDS, 2026-12-17 (not yet live): the packs' files named their monsters' drops and not the ground's base weapons and armor */
+  { name: 'a pack file whose bounds forget the ground\'s own base gear', want: /^item-bound: the_tanyards: .* drops ember_sword \(1 a kill\), the settle's bound is 0/, committed: true,
+    edits: [], strip: ['the_tanyards', /,"ember_sword":1/g] },
   { name: 'the gold bound read off the low roll', want: /^value-bound: /,
     edits: [['tools/gen-hunt-sessions.mjs', 'const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[1]) || 0));', 'const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[0]) || 0));']] },
 ];
@@ -142,6 +146,13 @@ if (process.argv.includes('--mutate')) {
   let missed = 0;
   for (const mu of MUTANTS) {
     const p = plant(mu.edits, TREES);
+    /* `strip`: every copy of one item out of a pack's own file (a row a monster, where plant() takes one anchor) */
+    if (mu.strip) {
+      const { packSqlOf } = await imp(ROOT, 'tools/pack/whole.mjs'), f = join(p.root, 'supabase', 'migrations', packSqlOf(mu.strip[0], ROOT)), src = readFileSync(f, 'utf8');
+      const cut = src.replace(mu.strip[1], '');
+      if (cut === src) throw new Error('strip: nothing to cut in ' + f);
+      writeFileSync(f, cut);
+    }
     let fails;
     try {
       const GEN = await imp(p.root, 'tools/gen-hunt-sessions.mjs');

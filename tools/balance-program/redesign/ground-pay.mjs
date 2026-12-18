@@ -27,14 +27,15 @@ import { GROUND_PAY, GROUND_PAY_OWN } from '../../../src/data/ground-pay.js';
 import { depthStep, wage, levelStep } from '../../../src/core/wage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const KNOTS = Object.freeze([2, 4, 5, 8, 10, 12, 14, 16, 18, 20, 23, 27, 32, 38, 45, 50, 55, 60, 70, 85, 110]);
+const KNOTS = Object.freeze([2, 4, 5, 8, 10, 12, 14, 16, 18, 20, 23, 27, 32, 38, 45, 50, 55, 60, 70, 85, 110, 125, 140, 157, 170]);
 const CELLAR_KNOTS = Object.freeze([1, 2, 4]);
 /* a ground's own band edges join the knots: its floor, its top and the Level past it, where a fade turns (2026-12-14: Hobb's Fell 62-70 was
    measured at 70 alone and the Saltings 77-88 at 85 alone, so 62-69 read the 70 row and 71 read halfway to 85 while the fade had already
    cut the hour, and tests/ground-advice.mjs GA-STEP told a four at 71 to stay) */
 export const knotsOf = (g) => { const [lo, hi] = HUNT_INDEX[g].band; return [...new Set([...KNOTS, lo, hi, hi + 1])].sort((a, b) => a - b); };
-/* past a band's top the pay moves slowly: these are enough */
-const PAST = Object.freeze([23, 32, 45, 60, 85, 110]);
+/* past a band's top the pay moves slowly: these are enough (to 170 since the six grounds opened to Gallowgate's 168, 2026-12-18: a four past Krell's
+   Hold was told nothing after 110, so no step up could be read) */
+const PAST = Object.freeze([23, 32, 45, 60, 85, 110, 125, 140, 157, 170]);
 export const SHAPE_STYLES = Object.freeze({ four: ['tank', 'bow', 'mage', 'healer'], pair: ['tank', 'healer'], melee_dps: ['hammer'], ranger: ['bow'], mage: ['mage'], healer: ['healer'], tank: ['tank'] });
 export const OPEN = Object.freeze(Object.keys(DANGER_GROUNDS).filter((g) => HUNT_INDEX[g] && HUNT_INDEX[g].staged !== true));
 

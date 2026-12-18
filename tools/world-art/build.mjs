@@ -51,13 +51,13 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSy
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodeSheetPNG, crop, pixelHash, createImage } from './png.mjs';
-import { lock, regradeFinding, liftBody, shadeGround } from './lock.mjs';
+import { lock, regradeFinding, liftBody, rimLight, shadeGround } from './lock.mjs';
 import { restyle, restyleProblems } from './restyle.mjs';
 import { measureFrame, contactSpans } from './measure.mjs';
 import { validateSprite, validateMask, validateTerrain, validateAtlasSize, referenceFrames, MASK_PALETTE, REGRADE_KEPT } from './validate.mjs';
 import { packPages } from './pack.mjs';
 import { FACINGS, MANIFEST_VERSION, atlasPaths, gridOf, sheetOf } from '../../src/data/world/art-budget.js';
-import { PALETTE_ID } from './palette.mjs';
+import { PALETTE_ID, RAMPS } from './palette.mjs';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
 import { KEY_SETS, ONE_SHEET_SETS } from '../../src/data/world/atlas-sets.js';
 import { VARIETY_COUNT } from '../../src/world/core/ground-variety.js';
@@ -97,10 +97,12 @@ export function keyFrame(img) {
 
 /** The lock, then a sidecar's `restyle` (restyle.mjs: whole-pixel repaints on the palette), then a body's `lift` (that many value
     steps up its ramps, lock.mjs liftBody) or a painted floor's `shade` (that many down, shadeGround): the readability steps a
-    sidecar declares (ART_DIRECTION section 4), done here so the source stays the drawing. */
+    sidecar declares (ART_DIRECTION section 4), done here so the source stays the drawing. A body's `rim`
+    { steps, into? } then lifts only the ring just inside its outline (lock.mjs rimLight). */
 export function lockOf(sc, img) {
   const locked = sc.restyle && !restyleProblems(sc.restyle).length ? restyle(lock(img, sc.material), sc.restyle) : lock(img, sc.material);
-  return sc.lift ? liftBody(locked, sc.lift) : sc.shade ? shadeGround(locked, sc.shade) : locked;
+  const lit = sc.lift ? liftBody(locked, sc.lift) : sc.shade ? shadeGround(locked, sc.shade) : locked;
+  return sc.rim ? rimLight(lit, sc.rim) : lit;
 }
 
 /** Slice and lock a sprite's frames from its source sheet (`prep` replaces the lock: keyFrame for a mask set). */
@@ -202,6 +204,7 @@ export function buildSet(root, set) {
     if (regrade) findings.push(regrade);
     /* a restyle the build cannot read is refused, never half-applied (restyle.mjs) */
     if (sc.restyle) for (const p of restyleProblems(sc.restyle)) findings.push({ rule: 'restyle', id: sc.id, detail: p });
+    if (sc.rim && (!Number.isInteger(sc.rim.steps) || sc.rim.steps < 1 || Object.entries(sc.rim.into || {}).some(([a, to]) => !RAMPS[a] || !RAMPS[[to].flat()[0]]))) findings.push({ rule: 'rim', id: sc.id, detail: 'rim is { steps: a whole number, into?: { ramp: ramp or [ramp, steps] } }' });
     if (sc.class === 'terrain') {
       const tiles = {};
       for (const [k, cells] of Object.entries(sc.tiles)) tiles[k] = cells.map(([c, r]) => lockOf(sc, crop(sheet, c * T, r * T, T, T)));

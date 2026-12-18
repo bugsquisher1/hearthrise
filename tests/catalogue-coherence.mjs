@@ -1013,10 +1013,12 @@ async function mutate() {
   run('the first Kitchen asks for Iron Bars again', 'C12d Kitchen — Hearthstone asks for iron_bar', cost('room.kitchen.1', 'iron_bar'));
   run('a room\'s second rung asks two bands past its gate', 'C12d Kitchen — Iron Stove asks for willow_plank', cost('room.kitchen.2', 'willow_plank'));
   run('a chest asks past its gate', 'C12d the Millrace Crate asks for oak_plank', () => { CHESTS_PLANT = STORAGE_CHESTS.map((c, i) => (i ? c : { ...c, cost: { ...c.cost, oak_plank: 1 } })); return { restore: () => { CHESTS_PLANT = null; } }; });
-  run('the Castle asks for Runewood again (no open ground is band 5)', 'C12a property.castle', cost('property.castle', 'runewood_plank'));
-  run('the fifth Kitchen asks for Emberforged Bars again', 'C12a room.kitchen.5', cost('room.kitchen.5', 'ember_bar'));
-  await planted('a job reads as open with no ground that opens its band', 'C11b', 'runewood_plank', [['src/data/catalogue-coherence.js', 'j.output && j.band <= deepest && !m.has', 'j.output && !m.has']]);
-  await planted('a band\'s job goods leave the staged list', 'C11a', 'cobalt_bar', [['src/data/catalogue-coherence.js', '    ...stagedJobGoods(),\n', '']]);
+  run('the Castle asks for a good only a staged ground drops (Carter\'s Rest)', 'C12a property.castle', cost('property.castle', 'troll_hide'));
+  run('the fifth Kitchen asks for a good only a staged ground drops', 'C12a room.kitchen.5', cost('room.kitchen.5', 'troll_hide'));
+  /* v0.3.20 opened a ground of every band, so the two band plants shut bands 5 to 8 again: the rule must hold the day a band is added ahead of its ground */
+  const SHUT = ['src/data/catalogue-coherence.js', '.map((g) => Math.floor(DANGER_GROUNDS[g].gearLevel / GEAR_STEPS.tierSteps)));', '.map((g) => Math.min(4, Math.floor(DANGER_GROUNDS[g].gearLevel / GEAR_STEPS.tierSteps))));'];
+  await planted('a job reads as open with no ground that opens its band', 'C11b', 'runewood_plank', [['src/data/catalogue-coherence.js', 'j.output && j.band <= deepest && !m.has', 'j.output && !m.has'], SHUT]);
+  await planted('a band\'s job goods leave the staged list', 'C11a', 'cobalt_bar', [['src/data/catalogue-coherence.js', '    ...stagedJobGoods(),\n', ''], SHUT]);
   /* C18 — Junk's rule, each clause */
   run('a Junk drop\'s words promise a smelter again', 'C18a gold_ore', () => { DESC_PLANT = { ...ITEM_DESC, gold_ore: 'Gleaming gold ore, smelted into bars for fine jewelry' }; return { restore: () => { DESC_PLANT = null; } }; });
   run('Raw Wolf Meat says cook it, and nothing cooks it', 'C18a raw_wolf_meat', () => { DESC_PLANT = { ...ITEM_DESC, raw_wolf_meat: 'A tough cut of raw wolf meat. Cook it first' }; return { restore: () => { DESC_PLANT = null; } }; });

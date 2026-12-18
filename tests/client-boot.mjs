@@ -19,7 +19,7 @@
 // into) and the two REST paths (/rest/v1/rpc/*, /functions/v1/hr-accrue).
 // Nothing reaches the network.
 //
-//   N-1  hearthrise.net/ (index.html) is the static notice: the Discord link, no app
+//   N-1  hearthrise.net/ (index.html) is the static front page: open beta, Play, a real screenshot, Discord and the legal links, no app
 //        script, one quiet way in that reaches the sign-in screen, and /prototypes/hunt-sim/ still serves
 //   B-16 a slow first visit paints a loading shell (crest, line, a bar that moves) before the page's modules run; the first
 //        screen takes over from it; a module that cannot load says so
@@ -52,6 +52,10 @@
 //        faction look fetches no file of the worn set (its manifest, sheet or masks) on the characters screen, in town, in the
 //        Character window or its Outfit tab; the same hero puts the Flamebearer on (an envelope) and the World fetches the set and
 //        draws the hero from it, no hero ever a stub box on the way (src/world/worn-sets.js, src/data/world/atlas-sets.js WORN_SETS)
+//   B-25 THE HUNTING GROUNDS COME BEHIND THE TOWN (lane/town-perf-1217: 34 manifests and every ground's map ahead of the town's own art): with
+//        one of the town's manifests held, no hunting ground's manifest or map is asked for; the town stands, they come; one the line
+//        loses holds the Mill Cellar (an envelope) until it is asked for again, and the cellar opens with no stub box (hunt-door.js;
+//        its rules one by one: tests/hunt-door.mjs)
 //   B-15 A SESSION THAT ENDS WHILE THE TOWN PREWARM RUNS STOPS IT (v0.2.71 merge; run 41045835796: 6 sheets):
 //        signed out with the atlas manifests still held, the page asks for no sheet afterwards
 //   B-17 "WHILE YOU WERE AWAY" IS WRITTEN ON THE WAY OUT (beta cost 11-01: a put a minute per hero): a hunt on screen with a young
@@ -108,6 +112,9 @@
 //        every call answers 401 and the refresh is refused -> the sign-in screen with
 //        "You were signed out. Sign in again.", no session copy left, and the dead
 //        session sends no more than a handful of calls
+//   B-25 A LOGIN THE AUTH SERVER CANNOT RENEW IS NOT A SIGN-OUT (audit 2026-12-17 client #1): an expired stored login with the auth
+//        server out of reach shows Reconnecting and never the sign-in form; the network back, it goes on to the characters with no
+//        password; a login the auth server refuses lands on sign-in with "You were signed out. Sign in again."
 // ════════════════════════════════════════════════════════════════════════
 // mutant-rule-functions: checks
 // mutant-runner-functions: main sweep bounded selftest
@@ -326,10 +333,19 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.goto(base + '/', { waitUntil: 'load' });
       const n = await page.evaluate(() => ({ link: !!document.querySelector('a[href="https://discord.gg/eJrUSUJM3M"]'),
         text: document.body.innerText, scripts: Array.from(document.scripts).map((s) => s.getAttribute('src')) }));
-      if (!n.link || !/Discord gets the [a-z ]*date first/i.test(n.text)) fails.push('N-1 the notice page lost its copy or Discord link');
-      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
+      if (!n.link || !/open beta/i.test(n.text) || !/Anyone can make an account/.test(n.text)) fails.push('N-1 the front page lost its copy or Discord link');
+      /* audit 2026-12-17 launch #14: sign-up is open, so the front page never says it is closed or coming */
+      if (/coming soon|have an invite|opening date|\$\d/i.test(n.text)) fails.push('N-1 the front page says something untrue (coming soon, invites, a date or a price): ' + JSON.stringify(n.text.slice(0, 200)));
+      const fp = await page.evaluate(() => ({ shot: (() => { const i = document.querySelector('img.front-shot'); return !!i && i.complete && i.naturalWidth > 0; })(),
+        legal: ['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md'].every((h) => !!document.querySelector('a[href^="' + h + '"]')) }));
+      if (!fp.shot) fails.push('N-1 the front page\'s screenshot of the game did not load');
+      if (!fp.legal) fails.push('N-1 the front page has no Privacy Policy or Terms link');
+      const nf = await page.request.get(base + '/404.html');
+      const nfText = nf.status() === 200 ? await nf.text() : '';
+      if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
+      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
-      if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone invited who typed the bare domain has no way in');
+      if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
       else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
       /* The client page itself answers; its boot is B-1's and B-16's rule, and how long 372 modules take on a busy disk is the machine's. */
       if (!(await wait(page, () => /\/play\.html$/.test(location.pathname) && document.querySelector('.boot-shell, form[data-auth="sign-in"]'), null, 30000))) fails.push('N-1 the way in does not reach the client page: ' + page.url());
@@ -389,6 +405,23 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         if (!(await atSignIn(s.page))) fails.push('B-19 [' + tag + '] one 503 on ' + file + ' stopped the page: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 120)));
         else if (docs.n !== 2) fails.push('B-19 [' + tag + '] the page took ' + docs.n + ' document load(s), want 2');
         if (!hits) fails.push('B-19 [' + tag + '] CONTROL: the route never answered');
+        await s.ctx.close();
+      }
+      /* A stylesheet, lost twice (QA 2026-12-17: one lost windows.css and every window stood unstyled until a reload by hand): asked for again in
+         its own place, the page never reloaded. */
+      {
+        const s = await fresh();
+        const docs = docsOf(s.page);
+        let hits = 0;
+        await s.page.route(FAILS('src/styles/windows.css'), (r) => (++hits === 1 ? answer503(r) : hits === 2 ? r.abort('connectionreset') : r.fallback()));
+        await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
+        const order = () => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => { let n = 0; try { n = l.sheet.cssRules.length; } catch (e) { /* not landed */ } return (n ? '' : '!') + l.href.replace(/^.*\/|\?.*$/g, ''); });
+        const back = await until(s.page, () => Array.from(document.querySelectorAll('link[href*="styles/windows.css"]')).some((l) => { try { return l.sheet.cssRules.length > 0; } catch (e) { return false; } }));
+        const got = (await s.page.evaluate(order)).join(' ');
+        if (!back) fails.push('B-19 [a stylesheet] a lost windows.css never comes back: ' + got);
+        else if (!/hunt\.css windows\.css tower\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
+        if (docs.n !== 1) fails.push('B-19 [a stylesheet] the page reloaded under the player (' + docs.n + ' document loads)');
+        if (hits < 2) fails.push('B-19 [a stylesheet] CONTROL: the route answered ' + hits + ' time(s)');
         await s.ctx.close();
       }
       /* A preload nothing has imported yet, failing with the shell up (the entry held, so the link's own error is the only word of it):
@@ -736,7 +769,21 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000);
         const onSignIn = await page.evaluate(() => [...document.querySelectorAll('.auth-legal [data-auth-legal]')].map((b) => b.getAttribute('data-auth-legal')).join());
-        if (onSignIn !== 'privacy,terms') fails.push('B-20 ' + tag + 'the sign-in screen does not offer the Privacy Policy and the Terms: ' + JSON.stringify(onSignIn));
+        if (onSignIn !== 'privacy,terms,credits') fails.push('B-20 ' + tag + 'the sign-in screen does not offer the Privacy Policy, the Terms and Credits: ' + JSON.stringify(onSignIn));
+        /* Credits (audit 2026-12-17 launch #9): the icons' authors under CC BY 3.0, loaded when opened */
+        else {
+          await page.click('[data-auth-legal="credits"]');
+          if (!(await wait(page, () => { const c = document.querySelector('.auth-doc-body [data-credits]'); return !!c && /Lorc/.test(c.innerText) && /CC BY 3\.0/.test(c.innerText); }, null, 15000)))
+            fails.push('B-20 ' + tag + 'Credits did not open from the sign-in screen with the icons\' authors and license');
+          await page.keyboard.press('Escape');
+          /* named here, then put right: the steps below press what Credits would leave covered or gone */
+          if (!(await wait(page, () => !document.querySelector('.auth-doc'), null, 3000))) fails.push('B-20 ' + tag + 'Credits did not close with Escape');
+          else if (!(await page.$('[data-auth-go="create"]'))) fails.push('B-20 ' + tag + 'Credits took the sign-in form away');
+          if ((await page.$('.auth-doc')) || !(await page.$('[data-auth-go="create"]'))) {
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+            await wait(page, () => document.querySelector('[data-auth-go="create"]'), null, 60000);
+          }
+        }
         await page.click('[data-auth-go="create"]');
         const sheet = await page.evaluate(() => {
           const l = document.querySelector('.auth-legal');
@@ -1049,6 +1096,63 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       else if (seen.hero !== 'outfit_flamebearer' || seen.stubbed.includes('outfit_flamebearer')) fails.push('B-22 the hero in the Flamebearer is not drawn from its sheet: ' + JSON.stringify(seen));
       else if (stub) fails.push('B-22 a hero was drawn as a stub box while the Flamebearer was on its way: ' + JSON.stringify(stub));
       if (errors.length) fails.push('B-22 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+
+    { // B-25 the hunting grounds come behind the town, and one lost on the way is asked for again (src/world/hunt-door.js)
+      const { ctx, page, errors } = await fresh({});
+      const { HUNT_SETS } = await import(pathToFileURL(join(ROOT, 'src/data/world/atlas-sets.js')).href);
+      const setOf = (url) => (/\/assets\/world\/atlas-([a-z0-9-]+)\.json/.exec(url) || [])[1];
+      const asked = [], LOST = 'hunt';   // the cellar's rats are in this one
+      page.on('request', (q) => { const u = q.url(), set = setOf(u); if (HUNT_SETS.includes(set)) asked.push(set); else if (/\/src\/world\/hunt-maps\.js/.test(u)) asked.push('hunt-maps.js'); });
+      let release = null, held = 0, lost = 0;
+      const gate = new Promise((r) => { release = r; });
+      await page.route('**/assets/world/atlas-*.json*', async (r) => {
+        const set = setOf(r.request().url());
+        if (set === 'townsfolk') { held++; await gate; }
+        if (set === LOST && !lost++) return r.abort('internetdisconnected');
+        return r.continue();
+      });
+      let exposed = false;
+      await page.route('**/src/app/world-pane.js*', async (r) => {
+        const res = await r.fetch(), body = await res.text(), out = body.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n');
+        exposed = out !== body;
+        return r.fulfill({ response: res, body: out });
+      });
+      await page.goto(base + '/play.html', { waitUntil: 'load' });
+      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+      await page.fill('input[name=email]', 'qa@example.test');
+      await page.fill('input[name=password]', 'not-a-real-password');
+      await page.click('.auth-submit');
+      await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+      await page.click('[data-app="play"][data-slot="0"]');
+      for (let i = 0; i < 200 && !held; i++) await page.waitForTimeout(50);
+      await page.waitForTimeout(1500);
+      const early = asked.slice();
+      release();
+      const inTown = await wait(page, () => window.__world && document.querySelector('#panel-world[data-slot="0"] .world-stage canvas')
+        && !document.querySelector('#panel-world[data-slot="0"] .world-status'), null, 20000);
+      for (let i = 0; i < 300 && !lost; i++) await page.waitForTimeout(50);
+      /* the hero goes into the cellar while that set is still missing: the town stays until it has come */
+      await page.evaluate(([uid, env]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: 20, env }, 'frame'), [UID, Object.assign({}, HUNT, { version: 20 })]);
+      let stub = null, seen = null;
+      for (let i = 0; i < 400; i++) {
+        seen = await page.evaluate(() => { const s = window.__world.stats(); return { scene: s.scene, stubbed: s.stubbed }; });
+        if (seen.scene === 'mill_cellar' && lost < 2) stub = stub || seen;
+        if (seen.scene === 'mill_cellar' && lost >= 2) break;
+        await page.waitForTimeout(50);
+      }
+      await page.waitForTimeout(500);
+      seen = await page.evaluate(() => { const s = window.__world.stats(); return { scene: s.scene, stubbed: s.stubbed }; });
+      const missing = [...HUNT_SETS, 'hunt-maps.js'].filter((s) => !asked.includes(s));
+      if (!exposed || !held || !lost) fails.push('B-25 harness: the World was not exposed (' + exposed + '), a town manifest not held (' + held + ') or the cellar\'s never asked for (' + lost + ')');
+      else if (early.length) fails.push('B-25 the town waits for the hunting grounds: ' + early.length + ' of their files were asked for before its own manifests were in (' + early.slice(0, 5).join(', ') + ')');
+      else if (!inTown) fails.push('B-25 the town never opened on its own sets');
+      else if (missing.length) fails.push('B-25 the town stood and these never came behind it: ' + missing.join(', '));
+      else if (stub) fails.push('B-25 the cellar opened while a manifest it draws from was missing: ' + JSON.stringify(stub));
+      else if (seen.scene !== 'mill_cellar' || seen.stubbed.length) fails.push('B-25 a manifest lost once and the cellar did not open whole: ' + JSON.stringify(seen) + ', asked for it ' + lost + ' time(s)');
+      const bad = errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e));
+      if (bad.length) fails.push('B-25 console errors: ' + bad.slice(0, 3).join(' | '));
       await ctx.close();
     }
 
@@ -1521,7 +1625,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     }
 
     { // B-10 a refused refresh lands on sign-in, once, with no retry loop
-      const o = { revoked: false, dead: 0 };
+      const o = { revoked: false, dead: 0, asked: [] };
       const { ctx, page } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
@@ -1531,6 +1635,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
       await page.click('[data-app="play"][data-slot="0"]');
       await wait(page, () => document.querySelector('#panel-world[data-slot="0"]'));
+      /* the page's own opening reads are over first: a slow runner still had Chat's on its way and counted it as the dead session's (run 50144285258) */
+      for (let k = 0; k < 40 && !o.asked.some((n) => n.startsWith('hr_chat_recent')); k++) await page.waitForTimeout(200);
       await page.waitForTimeout(300);
       o.revoked = true;
       /* a re-join of the push topic makes the character ask the engine (one hello per join; a frame never does) */
@@ -1541,6 +1647,48 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (o.dead > 3) fails.push('B-10 the dead session sent ' + o.dead + ' calls: ' + JSON.stringify(o.deadNames || []));
       const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k === 'hr-auth' || k === 'hr-tab-id'));
       if (out && left.length) fails.push('B-10 session copies left after the session ended: ' + left.join(', '));
+      await ctx.close();
+    }
+
+    { // B-25 a kept login the auth server cannot renew shows Reconnecting, never the form, and goes on by itself; a refused one signs in
+      const { ctx, page } = await fresh({});
+      /* the stored login whole and expired (supabase-js must renew it), the auth server down from the page's first script */
+      await ctx.addInitScript(() => {
+        if (sessionStorage.getItem('qa-auth') === 'down') window.__authDown = true;
+        if (sessionStorage.getItem('qa-auth') === 'refuse') window.__authRefuse = true;
+      });
+      /* the team's notice of a planned update (status.json, src/app/site-notice.js) reads above the account screen, not under its backdrop */
+      await page.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ kind: 'deploy', from: new Date(Date.now() - 60000).toISOString(),
+        at: new Date(Date.now() + 15 * 60000).toISOString(), until: new Date(Date.now() + 45 * 60000).toISOString() }) }));
+      await page.goto(base + '/play.html', { waitUntil: 'load' });
+      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+      if (!(await wait(page, () => { const n = document.querySelector('[data-site-notice]'); if (!n) return false; const b = n.getBoundingClientRect();
+        /* the backdrop is the account screen's fixed ::before inside its own stacking context, and takes no pointer, so a hit test passes through it:
+           the notice must be positioned above it */
+        const s = getComputedStyle(n);
+        return b.height > 0 && b.top >= 0 && s.position !== 'static' && Number(s.zIndex) >= 1 && /^Update at /.test(n.innerText); }, null, 15000)))
+        fails.push('B-25 a planned update\'s notice is missing or hidden under the account screen');
+      await page.unroute('**/status.json*');
+      const keep = ([how, uid]) => {
+        localStorage.setItem('hr-auth', JSON.stringify({ access_token: 'jwt-old', refresh_token: 'r-old', expires_at: Math.floor(Date.now() / 1000) - 60,
+          user: { id: uid, email: 'qa@example.test' } }));
+        sessionStorage.setItem('qa-auth', how);
+      };
+      await page.evaluate(keep, ['down', UID]);
+      await page.reload({ waitUntil: 'load' });
+      const held = await wait(page, () => document.querySelector('[data-reconnecting]'));
+      if (!held) fails.push('B-25 an expired login with the auth server down did not show Reconnecting: ' + (await page.evaluate(() => document.body.innerText.slice(0, 160))));
+      if (await page.evaluate(() => !!document.querySelector('form[data-auth]'))) fails.push('B-25 the sign-in form was drawn over a login that was kept');
+      /* the network back: the browser says so and the auth server answers with the login */
+      await page.evaluate(() => { window.__authDown = false; sessionStorage.removeItem('qa-auth'); window.dispatchEvent(new Event('online')); });
+      if (held && !(await wait(page, () => document.querySelector('[data-app="play"]') && !document.querySelector('[data-reconnecting]'))))
+        fails.push('B-25 the network came back and the page did not go on to the characters with no password');
+      await page.evaluate(keep, ['down', UID]);
+      await page.reload({ waitUntil: 'load' });
+      await wait(page, () => document.querySelector('[data-reconnecting]'));
+      await page.evaluate(() => { window.__authDown = false; window.__authRefuse = true; sessionStorage.setItem('qa-auth', 'refuse'); window.dispatchEvent(new Event('online')); });
+      if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]') && /You were signed out\. Sign in again\./.test(document.body.innerText))))
+        fails.push('B-25 a login the auth server refused did not land on sign-in with its line');
       await ctx.close();
     }
 
@@ -1574,7 +1722,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     { // B-7
       const NOTICE = '[data-closed-notice]', CHECK = '[data-closed="check"]', COPY = '[data-closed="copy"]';
       /* No rule here is about how fast a page boots: DOMContentLoaded, never the `load` event, and the machine's time (alpha-windows' BOOTED note). */
-      const landOnNotice = async (page) => {
+      /* The notice has its own words in the day before the doors open (src/data/beta-doors.js), so each pass says when that is: long past, or soon. */
+      const landOnNotice = async (page, doors = '2000-01-01T00:00:00Z') => {
+        await page.route('**/src/data/beta-doors.js*', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/DOORS_OPEN_AT = '[^']+'/, "DOORS_OPEN_AT = '" + doors + "'") }); });
         await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await wait(page, () => document.querySelector('form[data-auth="sign-in"]'), null, 60000);
         await page.fill('input[name=email]', 'qa@example.test');
@@ -1627,15 +1777,19 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (bad.length) fails.push('B-7 console errors: ' + bad.slice(0, 3).join(' | '));
       await ctx.close();
 
-      if (notice) for (const vp of [{ width: 1366, height: 768 }, { width: 922, height: 423 }, { width: 667, height: 375 }]) {
+      if (notice) for (const [vp, doors] of [[{ width: 1366, height: 768 }], [{ width: 922, height: 423 }], [{ width: 667, height: 375 }], [{ width: 667, height: 375 }, new Date(Date.now() + 16 * 3600e3).toISOString()]]) {
         const s = await fresh({ closed: true }, vp);
-        if (!(await landOnNotice(s.page))) fails.push('B-7 no notice at ' + vp.width + 'x' + vp.height);
+        if (!(await landOnNotice(s.page, doors))) fails.push('B-7 no notice at ' + vp.width + 'x' + vp.height);
         else {
           const off = await s.page.evaluate(([q]) => Array.from(document.querySelectorAll(q + ' button, ' + q + ' a, ' + q + ' .auth-id-value')).filter((n) => { const r = n.getBoundingClientRect();
             return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map((n) => n.textContent.trim().slice(0, 16)), [NOTICE]);
           if (off.length) fails.push('B-7 at ' + vp.width + 'x' + vp.height + ' these run off the screen: ' + off.join(', '));
           const small = await s.page.evaluate((q) => Array.from(document.querySelectorAll(q + ' *')).filter((n) => n.childNodes.length && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 12).length, NOTICE);
           if (small) fails.push('B-7 at ' + vp.width + 'x' + vp.height + ': text under 12 px');
+          if (doors) {
+            const said = await s.page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
+            if (!/doors open \w+day.* \d/i.test(said) || /invite/i.test(said)) fails.push('B-7 the day before the doors open, the notice does not name the day and time: ' + JSON.stringify(said));
+          }
           await s.page.click('[data-closed-notice] [data-app="sign-out"]');
           if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign out did not work on the notice at ' + vp.width + 'x' + vp.height);
         }
@@ -1656,6 +1810,7 @@ const MUTANTS = [
   /* The mutants planted in modules a page only hosts (the slot offer, the admission read, the server link, the legal Markdown) are proven
      in Node (tests/client-boot-pure.mjs, lane/c-rules-in-node 2026-11-20): a new one goes there, by the rule id that catches it here. */
   ['the loading shell stays over the first screen', 'src/app/boot.js', '    if (loading) loading.remove();\n', ''],
+  ['the town waits for every hunting ground\'s manifest again (B-25)', 'src/world/atlas.js', 'sets = TOWN_SETS', 'sets = FIRST_OPEN_SETS'],
   ['a key pressed as a hero\'s screen comes up is lost (QA pass 15, B-24)', 'src/app/world-pane.js', "  doc.addEventListener('keydown', holdKey, true);\n", ''],
   ['the loading bar never moves', 'src/platform/load-shell.js', '      paint();\n', ''],
   ['the loading bar reads full on the page\'s own files (QA pass 14, B-16)', 'src/platform/load-shell.js', 'var SIGN_IN_SHARE = 30;', 'var SIGN_IN_SHARE = 100;'],
@@ -1673,6 +1828,8 @@ const MUTANTS = [
   ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES } from './game-modules.js",
     "import './game-half.js';\nimport { GAME_MODULES } from './game-modules.js"],
   ['the World\'s module gets no second go (B-19)', 'src/app/world-pane.js', "reloading = typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad();", 'void win;'],
+  ['a lost stylesheet is never asked for again (B-19)', 'src/platform/load-shell.js', 'function askAgain() {', 'function askAgain() { return;'],
+  ['a stylesheet lost twice stays lost (B-19)', 'src/platform/load-shell.js', '    link.onerror = askAgain;\n', ''],
   ['a script that fails before the store is up is lost (B-19)', 'src/platform/load-shell.js', "if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();", 'failedNow();'],
   ['the page paints no loading shell', 'play.html', '<p class="boot-shell-line">Loading Hearthrise…</p>', ''],
   ['a made hero\'s press asks the server again', 'src/app/hero-create.js', "    if (made) { enter(); return; }\n", ''],
@@ -1722,14 +1879,16 @@ const MUTANTS = [
   ['the strip offers Play at the play-at-once limit (B-9)', 'src/app/character-strip.js', "  cls(b, 'is-full', full);\n", "  cls(b, 'is-full', false);\n"],
   ['a press at the play-at-once limit says nothing (B-9)', 'src/app/boot.js', "    else if (strip) strip.refused(slot, r.reason === 'limit' ? 'full' : 'failed');\n", ''],
   ['the strip\'s line is under 12 px (B-9)', 'src/styles/app.css', "font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)", "font-family: var(--f-ui); font-size: 10px; line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)"],
-  ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') sessionEnded();", "else if (ev === 'signed-out') sessionEnded();"],
+  ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') { if (account)", "else if (ev === 'signed-out') { if (account)"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
-  ['the bare domain strands an invited player (N-1)', 'index.html', '<a class="notice-signin" href="play.html">Have an invite? Sign in</a>', ''],
+  ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html">Play</a>', ''],
+  ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
   ['the closed notice shows no account id (B-7)', 'src/app/closed-notice.js', "esc(o.id || '')", "''"],
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],
   ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
   ['Check again stays lit while it asks (B-7)', 'src/app/closed-notice.js', "    check.disabled = true;\n", ''],
-  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['the day before the doors asks for an invite (B-7)', 'src/app/closed-notice.js', "const doors = doorsAt(now());", "const doors = null;"],
   ['an admitted account stays on the notice (B-7)', 'src/app/closed-notice.js', "if (answer === 'in') { o.win.location.reload(); return; }", ''],
   ['the account id runs off a phone (B-7)', 'src/styles/app.css', "flex: 1 1 18em; min-height: 36px;", "flex: 0 0 40em; min-height: 36px;"],
   ['the away stamp is not written on hide (B-17)', 'src/app/boot.js', 'if (alerts && doc.hidden) alerts.leaving({ hidden: true });', ''],
@@ -1740,6 +1899,9 @@ const MUTANTS = [
   ['the away stamp is written every minute again (B-17)', 'src/shell/away-recap.js', 'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60000;'],
   ['the town\'s sheets wait for Play again', 'src/app/boot.js', "    import('../world/prewarm.js", "    Promise.resolve({ prewarmTown() {} }, '../world/prewarm.js"],
   ["a signed-out account's prewarm runs on (B-15)", 'src/world/prewarm.js', 'live: () => !run.stopped && alive() };', 'live: () => !run.stopped };'],
+  ['a kept login the auth server cannot renew shows the sign-in form (B-25)', 'src/app/boot.js', '    else if (auth.unreachable()) showReconnecting(true);\n', ''],
+  ['the update notice sits under the account screen\'s backdrop (B-25)', 'src/styles/app.css', '  position: relative; z-index: 1;\n  flex: none; display: flex;', '  flex: none; display: flex;'],
+  ['Reconnecting never goes on when the network is back (B-25)', 'src/app/boot.js', '    if (auth.userId()) { startAccount(true); return true; }\n', ''],
   ['the World fetches a prewarmed sheet again', 'src/render/images.js', '  let ready = HELD.get(url);\n  if (ready) return ready;', '  let ready = null;'],
   ['the World downloads every sheet on Play', 'src/world/world-boot.js', '    const sets = await setsOf(id);\n    if (!viewSheets.opensOnView(id)) await sheets.ensure(sets);',
     '    await setsOf(id);\n    await sheets.ensure(Array.from(new Set(Object.keys(book.sprites).map((sid) => book.frame(sid).set))));'],
@@ -1747,7 +1909,7 @@ const MUTANTS = [
   ['every hero fetches the faction looks again (B-22)', 'src/world/world-boot.js', '    const own = worn.ensure([heroSprite(character)]);', "    const own = worn.ensure(['outfit_flamebearer']);"],
   ['a hero who puts on a faction look is drawn before its set is in (B-22)', 'src/world/world-boot.js', 'heroSprite: () => worn.hero(heroSprite(character)),', 'heroSprite: () => heroSprite(character),'],
   ['the first view asks before the server names its stand (B-21)', 'src/world/view-sheets.js', 'if (!waited && town && !town.placeOn(now.id)) {', 'if (false) {'],
-  ['the sheets behind the view are never asked for (B-21)', 'src/world/view-sheets.js', '    sheets.ensure(needs.get(id));\n', ''],
+  ['the sheets behind the view are never asked for (B-21)', 'src/world/view-sheets.js', '    sheets.ensure(needs.get(id)).then(whole);\n', ''],
   ['a frame asks for the sheets of the town start while the first view waits for its stand (B-21)', 'src/world/view-sheets.js', 'const held = (id, cast) => (opening ? opensOnView(id) : check(id, cast));', 'const held = check;'],
   ['the frame loop runs while the first view waits (B-21)', 'src/world/view-sheets.js', 'const wakeUp = () => { if (!opening) wake(); };', 'const wakeUp = () => { wake(); };'],
   ['a sheet whose decode never settles holds the town shut (B-21, live v0.2.106)', 'src/render/images.js', 'return Promise.race([img.decode(), new Promise((late) => win.setTimeout(late, DECODE_WAIT_MS))]);', 'return img.decode();'],
@@ -1756,7 +1918,7 @@ const MUTANTS = [
   ['a frame naming a sheet on its way is drawn anyway (B-21)', 'src/world/view-sheets.js', 'return miss.some((set) => t - asked.get(set) < SHEET_HOLD_MS);', 'return false;'],
   ['a first view waits on a sheet that never comes past the hold (B-21, report #81)', 'src/world/view-sheets.js', 'await Promise.race([sheets.ensure(missing(now.cast)), new Promise((done) => win.setTimeout(done, SHEET_HOLD_MS))]);', 'await sheets.ensure(missing(now.cast));'],
   ['a sheet that never comes holds the town forever (B-21, report #81)', 'src/world/view-sheets.js', 'return miss.some((set) => t - asked.get(set) < SHEET_HOLD_MS);', 'return miss.length > 0;'],
-  ['a failed sheet ends the town instead of drawing stubs (B-21)', 'src/world/atlas.js', "(e) => { console.warn('[world] atlas \"' + set + '\" did not load; its sprites draw as stubs', e && e.message); return false; })", '(e) => { throw e; })'],
+  ['a failed sheet ends the town instead of drawing stubs (B-21)', 'src/world/atlas.js', "}, (e) => {\n        console.warn('[world] atlas", "}, (e) => {\n        throw e;\n        console.warn('[world] atlas"],
   ['a scene shows before its sheets arrive', 'src/world/world-boot.js', "could not be prepared', e));\n      }\n      return null;",
     "could not be prepared', e));\n      }"],
   ['a closed pane still draws a sheet that lands late', 'src/world/world-boot.js', '    if (gone) return;\n    if (panel', '    if (panel'],

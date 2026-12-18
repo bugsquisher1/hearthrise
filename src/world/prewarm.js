@@ -19,7 +19,7 @@
 // the pass on CI and all six sheets were fetched for a signed-out account).
 // ════════════════════════════════════════════════════════════════════════
 import { BUILD } from '../build-info.js';
-import { WORLD_MAPS, SCENE_MAPS } from '../data/world/maps/index.js';
+import { TOWN_MAPS, SCENE_MAPS } from '../data/world/maps/town.js';
 import { compileMap } from './core/map-compile.js';
 import { createBook } from './core/book.js';
 import { loadManifests, loadAtlasImage, baseTables } from './atlas.js';
@@ -42,7 +42,7 @@ export function prewarmTown(win, opt = {}) {
   /* the World's own slicing (world-boot.js): the whole-map passes never hold the characters screen; a pass that is
      no longer live schedules nothing more (its promise is left unsettled and dropped with it) */
   const slices = { later: (fn) => { if (run.live()) win.setTimeout(() => { if (run.live()) fn(); }, 0); }, now: () => win.performance.now() };
-  const row = WORLD_MAPS.find((m) => m.id === SCENE_MAPS.town);
+  const row = TOWN_MAPS.find((m) => m.id === SCENE_MAPS.town);
   run.done = loadManifests(o).then((manifests) => {
     if (!run.live()) return [];
     const book = createBook(manifests), tables = baseTables(book);

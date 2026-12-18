@@ -2,7 +2,7 @@
   "about": "tests/text-home.mjs TH-1: player-visible string literals still written in code, per file. Only goes down (--write).",
   "counts": {
     "src/app/boot.js": 1,
-    "src/app/legal-reader.js": 2,
+    "src/app/legal-reader.js": 1,
     "src/app/live-overlay.js": 1,
     "src/app/sign-in.js": 2,
     "src/app/world-pane.js": 1,

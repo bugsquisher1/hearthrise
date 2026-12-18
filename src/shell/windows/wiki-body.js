@@ -19,6 +19,8 @@ import { prop, attr, text, cls, style } from '../../render/paint.js';
 import { whole, chance, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/chronicle.js';
+import '../../data/text/late/wiki.js';
 import { glyphSvg, itemIconHtml } from '../widgets/bits.js';
 import { skillPages, groundPages, formulaPages, levelXpRows, wordPages } from '../wiki-model.js';
 import { wordOf, tipOf } from '../../render/gloss.js';

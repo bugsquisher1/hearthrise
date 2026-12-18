@@ -106,10 +106,6 @@ export const SHELL = {
   stored: 'no Depósito: {stored}',
   sold_for: 'vendas: {sold} por {gold}',
   nothing_moved: 'Nada foi movido',
-  nothing_sold: 'Nada foi vendido: {sellrefused}',
-  didnt_fit_storage_is_full: '{unplaced} não couberam: o Depósito está cheio.',
-  locked_so_kept: '{locked} com tranca, então ficaram.',
-  more_next_press: 'Mais {later} na próxima vez.',
   dispatching_loot: 'Despachando espólios…',
   a_tier: '{monster}, {kind} de categoria {tier}.',
   weak_to: 'Fraqueza: {weaponwords}.',
@@ -179,4 +175,7 @@ export const SHELL = {
   upgrade: 'Melhoria',
   health_word: 'vida',
   mana_word: 'mana',
+  didnt_fit_storage_is_full: '{unplaced} não couberam: o Depósito está cheio',
+  locked_so_kept: '{locked} com tranca, então ficaram',
+  more_next_press: 'Mais {later} na próxima vez',
 };

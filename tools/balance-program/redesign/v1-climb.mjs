@@ -95,6 +95,9 @@ const { loadKits } = await imp('tools/balance-program/grid-kit.mjs');
 const { DANGER, CLIMB, RISKS: RISK_ROWS } = await imp('src/data/danger.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
 const D = await loadGridData(ROOT), K = await loadKits(ROOT);
+/* every piece any cell's company wore, for the report (tools/lib/open-gear.mjs: the Trait craft's gate reads it) */
+const { wornOf } = await imp('tools/lib/open-gear.mjs');
+const WORN = new Set();
 /* THE PAY FROM A HELD START (lane/r4, 2026-11-22): each hero's Level XP an hour read only from --pay-from hours (default the settle hour)
    to the end of the four, as a multiple of the hours table at the Level it stood at mid-window (danger.js hoursForLevel), so the opening
    climb never counts. Off the danger log's clock: cell.mjs `trace` keeps Level XP and paid hours a window */
@@ -210,6 +213,7 @@ for (const v of variants) for (const risk of v.risks) {
     ...(AS_LEVEL ? { startBySeat: asLevel(b.cell), gearBySeat: pinnedKits(b.cell, v.L) } : {}), ...(traitsBySeat ? { traitsBySeat } : {}),
     ...(SIGS ? { signatureBySeat: SIGS } : {}), ...(ADD_MOVES ? { addMovesBySeat: ADD_MOVES } : {}),
     ...(BORROWED ? { borrowedBySeat: BORROWED, addSlotsBySeat: await lentSlots(b.cell, BORROWED) } : {}) };
+  for (const it of wornOf(b.plans.map((p) => p.kit))) WORN.add(it);
   cells.push({ id, variant: v.id, risk, L: v.L, start, ...(traitsBySeat ? { traitsBySeat } : {}) });
   for (let s = 0; s < SEEDS; s++) jobs.push({ id: id + '#' + s, cell: id, job: { ...cell, id: 'V1:' + id + '#' + s, seedBase: 1000 + s } });
 }
@@ -359,7 +363,7 @@ process.stderr.write('V1: ' + jobs.length + ' seed jobs (' + cells.length + ' ce
 const { out, errors } = await playAll(jobs, WORKERS);
 if (errors.length) { console.error('V1 harness errors:\n' + errors.map((e) => '  ' + e.id + ': ' + e.error).join('\n')); }
 
-const report = { ground: GROUND, levels: [L, L + 3, L2], seeds: SEEDS, hours: HOURS, settleFromH: SETTLE_H, levers: { DANGER, CLIMB, RISKS: RISK_ROWS }, cells: {}, wallS: 0, candidate: CAND_ID };
+const report = { ground: GROUND, levels: [L, L + 3, L2], seeds: SEEDS, hours: HOURS, settleFromH: SETTLE_H, levers: { DANGER, CLIMB, RISKS: RISK_ROWS }, cells: {}, wallS: 0, candidate: CAND_ID, worn: [...WORN].sort() };
 TREE.done();
 for (const c of cells) {
   const seeds = [];

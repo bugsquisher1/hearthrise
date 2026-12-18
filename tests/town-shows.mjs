@@ -138,6 +138,9 @@ export const MUTANTS = {
   /* A BOUGHT POWDER PAYS NO XP */
   powder_pays_xp: { arm: 'TS-XP', why: 'a powder pays Inner Flame XP',
     db: [SHOW, "             'gold', -v_price,\n", "             'gold', -v_price, 'xp', jsonb_build_object('inner_flame', 500),\n"] },
+  /* the bench scan reads benches, not monsters (the Lime Kilns' Quicklime Wight, 2026-12-18): a real bench run still bites */
+  powder_is_a_bench: { arm: 'TS-XP', why: 'a powder is a bench run',
+    ddl: `insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, is_boss, level) values ('artisan', 'grind_quicklime', 'inner_flame', 1, null, false, null)` },
   /* A NAMED FUEL NEVER WAITS */
   push_removed: { arm: 'TS-NAMED', why: 'a named fuel burns over a powder, which loses those seconds',
     db: [BURN, "  perform public.hr_town_show_push(v_map, v_start, v_end);\n", ''] },
@@ -448,7 +451,7 @@ const ARMS = {
       const burn = await as(db, A, 'select public.hr_hearth_burn(0, $1, $2::uuid)', [offer, idem()]);
       if (burn.error !== 'not_a_fuel') out.push(`hr_hearth_burn on ${offer} answered ${JSON.stringify(burn)}`);
       if (await one(db, 'select exists (select 1 from public.hr_items where item_id = $1)', [offer])) out.push(offer + ' is an item, so it can be stocked or traded');
-      if (await one(db, "select exists (select 1 from public.hr_activities where activity_id like '%' || $1 || '%')", [offer])) out.push(offer + ' is a bench run');
+      if (await one(db, "select exists (select 1 from public.hr_activities where kind <> 'combat' and activity_id like '%' || $1 || '%')", [offer])) out.push(offer + ' is a bench run');
       if (await one(db, 'select exists (select 1 from public.hr_hearth_named where flame = $1)', [offer])) out.push(offer + ' is a named flame');
     }
     return out;

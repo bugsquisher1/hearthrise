@@ -1,0 +1,52 @@
+{
+ "calls": {
+  "cw-heads": {
+   "slots_n": 64,
+   "job": "d8bf271d-f02f-4941-93da-237cc438e62d",
+   "object": "d9bb2403-385a-407c-8b90-e1ae1d84e186",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/yoke_ox.png"
+   ],
+   "ids": [
+    "soot_devil",
+    "reek",
+    "char_oak",
+    "smolder"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 2567,
+   "balance_after_submit": 2567,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "cw-parts": {
+   "slots_n": 64,
+   "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+   "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "soot_knot",
+    "collier_rake_tine",
+    "reek_jar",
+    "char_oak_knot",
+    "smolder_coal",
+    "smolders_poker",
+    "colliers_hood"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 2567,
+   "balance_after_submit": 2567,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2523
+}

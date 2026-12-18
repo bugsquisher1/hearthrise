@@ -31,6 +31,8 @@ import { PIXEL_DIR } from '../../data/item-art.js';
 import { text, cls, attr, prop, rows, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/tower.js';
+import '../../data/text/late/catacomb.js';
 import { busyWords } from '../training-words.js';
 import { partyJobBlock, leaderJobHolds } from '../job-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';

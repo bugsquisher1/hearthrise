@@ -50,8 +50,8 @@ export const CHECKPOINTS = F([1, 3, 5, 7, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60
 export const GUARD_CHECKPOINTS = F([5, 10, 15, 30, 45, 60, 88, 110, 145, 185, 300, 400]);
 
 export const STRETCHES = deep([
-  { id: 'open', from: 1, to: 110, state: 'OPEN', label: 'MEASURED', how: 'the real engine on real rows' },
-  { id: 'staged', from: 110, to: 185, state: 'STAGED', label: 'MEASURED, STAGED', how: 'the real engine with the staged rows opened (gear.mjs openAlso, uniques)' },
+  { id: 'open', from: 1, to: 168, state: 'OPEN', label: 'MEASURED', how: 'the real engine on real rows' },
+  { id: 'staged', from: 168, to: 185, state: 'STAGED', label: 'MEASURED, STAGED', how: 'the real engine with the staged rows opened (gear.mjs openAlso, uniques)' },
   { id: 'projected', from: 185, to: 400, state: 'PROJECTED', label: 'PROJECTED', how: 'the real engine on placeholder grounds: STAT_FORMULA monsters at the floor, contract pay, the projected gear line',
     regionLevels: 55, groundsARegion: 6, floorEvery: 9, gearBandEvery: 20 },
 ]);

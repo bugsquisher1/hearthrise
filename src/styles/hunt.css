@@ -699,12 +699,26 @@ select.ca-token { field-sizing: content; }
 .hf-row.is-online .hf-doing { color: var(--ink-2); }
 .hf-acts { grid-column: 3; grid-row: 1 / 3; display: flex; gap: 4px; }
 .hf-list.is-in .hf-acts, .hf-list.is-out .hf-acts { grid-column: 2; }
-.hi-line { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
-.hi-gear { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
-.hi-item { display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; cursor: help; }
-.hi-item .hh-icon { grid-row: 1 / 3; width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
+.hi-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.hi-top:not(.is-on) .hi-portrait { display: none; }
+.hi-portrait { flex: none; width: calc(42 * var(--art-px)); height: calc(45 * var(--art-px)); background: var(--bg-1); box-shadow: var(--hw-well); image-rendering: pixelated; }
+.hi-id { flex: 1; min-width: 0; }
+.hi-who { margin: 0; overflow-wrap: anywhere; }
+.hi-line { margin: 0 0 6px; font-size: var(--t-small); color: var(--gold-2); }
+.hi-stats { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; font-size: var(--t-micro); }
+.hi-stats > div { display: contents; }
+.hi-stats dt { color: var(--ink-3); }
+.hi-stats dd { margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.hi-worn[hidden], .hi-act[hidden] { display: none; }
+.hi-gear { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.hi-item { display: grid; grid-template-columns: 36px 1fr; column-gap: 6px; align-items: start; cursor: help; }
 .hi-slot { font-size: var(--t-micro); color: var(--ink-3); }
-.hi-name { font-size: var(--t-small); font-weight: 400; color: var(--ink); }
+.hi-words { min-width: 0; display: flex; flex-direction: column; }
+.hi-name { font-size: var(--t-small); font-weight: 400; color: var(--ink); overflow-wrap: anywhere; }
+.hi-name.is-rare, .hi-name.is-very_rare { color: var(--rar-rare); }
+.hi-name.is-signature { color: var(--rar-unique); }
+.hi-more { font-size: var(--t-micro); color: var(--ink-2); }
+.hi-act { margin-top: 10px; }
 .hs-blocks { margin: 0; padding: 0; list-style: none; }
 .hs-block { display: flex; align-items: center; justify-content: space-between; padding: 3px 2px; color: var(--ink); }
 

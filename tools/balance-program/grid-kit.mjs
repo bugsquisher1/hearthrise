@@ -36,6 +36,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sourceQuery } from '../lib/version-stamp.mjs';
+import { TRAIT_CRAFT_BAND, craftMissing, gearBandOf, openGearIds } from '../lib/open-gear.mjs';
 import { GEAR_STATES, POWER_SOURCES, stretchOf } from './standards.mjs';
 import { PROJECTED, projectedTier, tierKit } from './grid-project.mjs';
 import { loadTraitKits } from './trait-kits.mjs';
@@ -68,6 +69,12 @@ export async function loadKits(root, opts = {}) {
   const { wage } = await import(u('src/data/wage.js') + v);
   const GT = await import(u('src/data/gear-tiers.js') + v);
   const G = await import(u('src/data/hunt-grounds.js') + v);
+  const { DANGER_GROUNDS } = await import(u('src/data/danger.js') + v);
+  const { KINDS } = await import(u('src/data/trades.js') + v);
+  /* AN OPEN GROUND OF BAND 5 OR DEEPER BEFORE THE TRAIT CRAFT (09-crafting 4.13, re-ruled 2026-12-17): its companies wear only what an open
+     ground drops or the Shop sells (no staged ground's piece, no Hearth Chest piece, no craft base), so its band and pay are read on gear a player can get */
+  const CRAFT_OUT = craftMissing(KINDS).length > 0;
+  const openGearOnly = (ground) => CRAFT_OUT && !!ground && Object.prototype.hasOwnProperty.call(G.OPEN_GROUNDS, ground) && gearBandOf(DANGER_GROUNDS, ground, GEAR_STEPS.tierSteps) >= TRAIT_CRAFT_BAND;
   const { HUNT_INDEX } = await import(u('src/data/hunts.js') + v);
   const { SHOP_OFFERS } = await import(u('src/data/shops.js') + v);
   /* the Shop's gold price of an item it sells one at a time (shops.js SHOP_OFFERS) */
@@ -153,7 +160,8 @@ export async function loadKits(root, opts = {}) {
     const exclude = Array.isArray(ctx.exclude) && ctx.exclude.length ? ctx.exclude : null, ex = exclude ? { exclude } : {};
     const reasons = {};
     let opts, base;
-    const staged = stretch.state === 'STAGED' ? stagedUpTo(L) : [];
+    const openGear = openGearOnly(ground);
+    const staged = stretch.state === 'STAGED' && !openGear ? stagedUpTo(L) : [];
     if (state === 'low' && L < 15) {
       opts = { starter: true };
       base = gear.kitOf(style, L, { ground, ...opts });
@@ -173,7 +181,7 @@ export async function loadKits(root, opts = {}) {
       for (const k of ['weapon', 'shield', ...ARMOR_SLOTS]) if (base[k]) reasons[k] = 'the previous band\'s MID piece (Level ' + back + ')';
     } else {
       const uniques = state === 'bis' || L >= UNIQUE_FROM;
-      opts = { ...(uniques ? { uniques: true } : {}), ...(state === 'bis' ? { chest: true } : {}), ...(staged.length ? { openAlso: staged } : {}) };
+      opts = { ...(uniques ? { uniques: true } : {}), ...(state === 'bis' && !openGear ? { chest: true } : {}), ...(staged.length ? { openAlso: staged } : {}) };
       base = gear.kitOf(style, L, { ground, accessories: true, ammoSkill: mainSkill, ...ex, ...opts });
       for (const k of ['weapon', 'shield', ...ARMOR_SLOTS]) if (base[k]) {
         const id = base[k], src = gear.reach.get(id) || (gear.staged.has(id) ? 'staged: drops on ' + gear.staged.get(id).ground : gear.CHEST_IDS.has(id) ? 'a Hearth Chest piece' : 'reachable with the staged grounds opened');
@@ -182,7 +190,7 @@ export async function loadKits(root, opts = {}) {
     }
     /* the accessories and the ammo, by the state's rule */
     const set = { ...base };
-    const reach = staged.length ? gear.reachWith(staged, { traitCraft: true }) : gear.reach;
+    const reach = staged.length ? gear.reachWith(staged, { traitCraft: true }) : openGear ? openGearIds(gear.reach) : gear.reach;
     for (const [slot, kind] of Object.entries(JEWEL_SLOTS)) {
       if (state === 'low') { set[slot] = null; reasons[slot] = 'none (LOW wears no jewelry or cloak)'; continue; }
       const id = accessory(kind, L, style, state, reach, exclude);

@@ -4,15 +4,15 @@
 // One row per atlas set built by tools/world-art/build.mjs. Each set is
 // assets/world/atlas-<set>.png + .json (paths: atlasPaths() in
 // src/data/world/art-budget.js, which also documents the manifest shape). The
-// renderer reads the manifest of every set listed here but the worn sets (FIRST_OPEN_SETS)
-// on the World pane's first open, and a set's image when a scene that draws from it shows
+// renderer reads the manifest of the town's sets (TOWN_SETS) on the World pane's first open and every
+// other set's but the worn and the place ones behind it (HUNT_SETS), and a set's image when a scene that draws from it shows
 // (src/world/scene-sets.js); a worn set's manifest and image come only when a hero in view
 // wears one of its looks (WORN_SETS below). A sprite id that no loaded set carries is drawn
 // as a stub box (src/world/stub-atlas.js), so a map can name art before it exists and a
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'icefolk', 'ashfolk', 'icehouse', 'gardens']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -36,8 +36,19 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    the Pan Fire, the Pan Gull). `fell` and `saltings`: their painted floors and signature pieces (zone-grounds-2026-12-14.mjs). Staged like
    morrowfolk: nothing places them until the grounds ship. */
 
-/* `icefolk`, `icehouse`, `ashfolk`, `gardens` (the zones thread, 2026-12-15): the Icehouse's and the Ash Gardens' five bodies each (import-zones-2026-12-14.mjs) and
-   their painted floors, props and signature pieces (zone-grounds-2026-12-14.mjs, import-zone-props-2026-12-14.mjs), placed by their map rows. */
+/* `tanfolk` (the zones thread, 2026-12-15): the Tanyards' five (lane/art-gen-2026-12-14 dc33893; import-zones-2026-12-14.mjs, the Pit Rat a
+   re-pour of hunt/rat by tanyards-pit-rat-2026-12-15.mjs). Staged like morrowfolk: nothing places them until the ground ships. `tanyards`: its
+   painted floor (zone-grounds-2026-12-14.mjs), props and two signature pieces (import-zone-props-2026-12-14.mjs), placed by its map row. */
+
+/* `kilnfolk`, `kilns` (the zones thread, 2026-12-15): the Lime Kilns' five (lane/art-gen-2026-12-14 a7aac9c) and its floor, props and two
+   signature pieces, the Tanyards' pattern. Staged. `mossfolk`, `moss`: Sallow Moss's six (88b4d50) and its floor, props and pieces, the same.
+   `delvefolk`, `delving`: Cobalt Delvings' six (3df0f4b, the Kobold Delver a re-pour of hunt/kobold_tosher by
+   delvings-kobold-delver-2026-12-15.mjs) and its floor, props and pieces, the same. `gallowfolk`, `gallows`: Gallowgate's five
+   (8577fac, the Gibbet Crow a re-pour of glade/carrion_crow by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props and pieces. */
+
+/* `roostfolk` (the zones thread, 2026-12-15, import-zones-2026-12-14.mjs): the Wyvern Roost's five wyverns (lane/art-gen-2026-12-05 d3-b50).
+   Staged like morrowfolk: nothing places them until the Roost's map names them. `roost`: its painted floor (zone-grounds-2026-12-14.mjs),
+   its props and the nest-ledge signature piece (import-roost-2026-12-15.mjs), placed by the Roost's map row (staged). */
 
 /* `oxroadfolk` (lane/b-morrow-art 2026-11-19, batch 2): the Ox Road's five (the Dead Teamster, the Coal Runner, the Drover, the
    Wagonmaster, the Yoke Ox), their own set because morrowfolk's five trolls fill 2048x1348 of ATLAS_MAX and these five would take it past
@@ -61,8 +72,31 @@ export const WORN_SETS = Object.freeze({
   wardrobe9: Object.freeze(['outfit_frost_reaver', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_frost_reaver_staff']),
 });
 
-/** The base-grid sets whose manifests the World reads on its first open: every set but the worn ones. */
-export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s)));
+/* THE PLACE SETS (lane/bigger-homes 2026-12-17): a set only the maps it names draw from, so nothing of it is fetched until one of them is
+   entered: its manifest joins the book and its sheet loads with that scene (src/world/world-boot.js placeSets). `homes`: the painted
+   grounds and yard pieces of every home past the cottage. Its own set because the town draws from `cottage`, which every sign-in fetches. */
+export const PLACE_SETS = Object.freeze({
+  homes: Object.freeze(['home_homestead', 'home_farmstead', 'home_manor', 'home_keep']),
+});
+/** The place sets map `id` draws from (none for most maps). */
+export const placeSetsOf = (id) => Object.keys(PLACE_SETS).filter((s) => PLACE_SETS[s].includes(id));
+/* A home that borrows a piece of a hunting ground's set: the Keep's gatehouse is Krell's Hold's. The set comes with the home, not with the town
+   (TOWN_SETS) nor when the hunting grounds do: the home can open first. Every home borrows `stead` for the Hall Works it stands (house-layouts.js
+   bought.works: the hen coop, the scarecrow and their kin are Wickstead's pieces), so the town does not wait for it (lane/levels-19-31). */
+const STEAD = Object.freeze(['stead']);
+const BORROWED_SETS = Object.freeze({ home_cottage: STEAD, home_homestead: STEAD, home_farmstead: STEAD, home_manor: STEAD, home_keep: Object.freeze(['hold', 'stead']) });
+/** Every set whose manifest map `id` needs in the book before it compiles, past the town's and its own ground's. */
+export const entrySetsOf = (id) => [...placeSetsOf(id), ...(BORROWED_SETS[id] || [])];
+
+/** Every base-grid set but the worn and the place ones: the sets of the town's scenes and of the hunting grounds. */
+export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s) && !Object.hasOwn(PLACE_SETS, s)));
+
+/* THE TOWN'S SETS (lane/town-perf-1217): the ones the town and a home draw from besides a place set (src/world/scene-sets.js), whose manifests the World
+   reads before its first frame. The other thirty-odd, the hunting grounds' (HUNT_SETS), are read behind the town, or first when the hero
+   is already in a hunt (src/world/hunt-door.js): they were 165 KB in 34 requests ahead of the town's own art. A town or home row that
+   names a sprite of another set adds that set here: tests/world-core.mjs A4 says which. */
+export const TOWN_SETS = Object.freeze(['heroes', 'farheroes', 'common', 'cottage', 'mill', 'yard', 'sewer', 'townlife', 'townsfolk', 'hearth', 'havora', 'havora-floor']);
+export const HUNT_SETS = Object.freeze(FIRST_OPEN_SETS.filter((s) => !TOWN_SETS.includes(s)));
 
 const WORN_OF = Object.freeze(Object.fromEntries(Object.entries(WORN_SETS).flatMap(([set, ids]) => ids.map((id) => [id, set]))));
 /** The worn set sprite `id` is drawn from, or null: a sprite of a set every first open reads. */

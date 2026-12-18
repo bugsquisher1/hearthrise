@@ -40,4 +40,6 @@ export const ALERTS = {
   'Town work done': 'Trabalho na cidade concluído',
   'Titles earned': 'Títulos ganhos',
   'Open Titles': 'Abrir Títulos',
+  'Name resets': 'Nomes redefinidos',
+  'Choose a name': 'Escolher um nome',
 };

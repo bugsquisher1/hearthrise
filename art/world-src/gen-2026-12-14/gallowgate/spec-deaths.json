@@ -1,0 +1,549 @@
+{
+ "conc": 8,
+ "jobs": {
+  "body_taker-death-south": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-south-west": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-west": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-north-west": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-north": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-north-east": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-east": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "body_taker-death-south-east": {
+   "path": "/objects/2566cbce-310d-4976-91c2-af1b1687c0ae/animations",
+   "max": 4,
+   "out": "body_taker/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the body-taker staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/body_taker/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-south": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-south-west": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-west": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-north-west": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-north": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-north-east": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-east": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "resurrection_woman-death-south-east": {
+   "path": "/objects/8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375/animations",
+   "max": 4,
+   "out": "resurrection_woman/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/resurrection_woman/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-south": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-south-west": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-west": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-north-west": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-north": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-north-east": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-east": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "gravedigger_ox-death-south-east": {
+   "path": "/objects/9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f/animations",
+   "max": 4,
+   "out": "gravedigger_ox/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ox staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/gravedigger_ox/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-south": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-south-west": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-west": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-north-west": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-north": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-north-east": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-east": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  },
+  "hangman_crale-death-south-east": {
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
+   "max": 4,
+   "out": "hangman_crale/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hangman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "gallowgate/hangman_crale/dead/0.png"
+    }
+   }
+  }
+ }
+}

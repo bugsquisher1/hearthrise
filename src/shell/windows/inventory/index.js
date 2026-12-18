@@ -74,7 +74,7 @@ function patchFoot(root, st) {
     box.querySelector('.hw-capbar').setAttribute('aria-valuenow', String(used));
     text(root.querySelector('.hw-over'), overBagWords(used, cap));
   } else text(root.querySelector('.hw-over'), '');
-  text(root.querySelector('.hw-gold'), st.gold === null ? '' : t('farm.purse', { gold: gold(st.gold) }));   // the ACCOUNT's purse, every hero's
+  text(root.querySelector('.hw-gold'), st.gold === null ? '' : t('town.purse', { gold: gold(st.gold) }));   // the ACCOUNT's purse, every hero's
   prop(root.querySelector('[data-hs-act="advanced"]'), 'checked', st.prefs.advanced);
 }
 

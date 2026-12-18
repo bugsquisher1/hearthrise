@@ -284,7 +284,7 @@ function askSell(st, ids, label, repaint) {
 function doSell(st, repaint) {
   const c = st.sc.confirm;
   if (!c || c.empty) return;
-  if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null)) { st.sc.confirm = null; repaint(); return; }
+  if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null)) { st.sc.confirm = null; repaint(); return; }
   const cs = st.cs;
   const lines = c.plan.lines;
   st.sc.confirm = null;

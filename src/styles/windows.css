@@ -92,14 +92,19 @@
 .gm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 .gm-field { flex: 1 1 8em; min-width: 0; width: auto; box-sizing: border-box; }
 .gm-why, .gm-grant-why { display: block; width: 100%; margin: 4px 0; }
-.gm-list, .gm-more { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
+.gm-list, .gm-more, .gm-reports { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
 .gm-pick { width: 100%; text-align: left; }
-.gm-facts { margin: 4px 0; color: var(--ink); }
-.gm-more { color: var(--ink-2); font-size: var(--t-micro); }
+.gm-facts, .gm-rfacts { margin: 4px 0; color: var(--ink); }
+.gm-more, .gm-rnote { color: var(--ink-2); font-size: var(--t-micro); }
 .gm-confirm { margin-top: 6px; }
-.gm-ask { margin: 4px 0; color: var(--gold-2); }
+.gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
 .gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
-.gm-none.is-on { display: block; }
+.gm-none.is-on, .gm-rnone.is-on { display: block; }
+/* A report's line and its context (1326-player-reports.sql): the reported line in gold, the reported player's others in ink. */
+.gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
+.gm-lines .is-subject { color: var(--ink); }
+.gm-lines .is-reported { color: var(--gold-2); }
+.gm-rown:empty { display: none; }
 .hw-primary { display: none; white-space: nowrap; cursor: pointer; }
 .hw-primary.is-on { display: inline-block; }
 .hw-primary:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
@@ -1203,9 +1208,29 @@
 .rp-said { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink-2); }
 .rp[data-state="sent"] .rp-said { color: var(--green); }
 .rp[data-state="failed"] .rp-said { color: var(--red); }
+/* Report a player (src/shell/windows/report-player.js): the reasons in two columns, the rest as Report a problem. */
+.rpp-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.rpp-reasons[hidden], .rpp .rp-foot[hidden], .rpp-block[hidden], .rpp-note[hidden] { display: none; }
+.rpp-note { min-height: 64px; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .rp-text { height: 96px; min-height: 96px; }
+  .rpp-note { height: 48px; min-height: 48px; }
 }
+
+/* ── Your account (src/shell/windows/account.js): a copy of your data, then Delete account, read top to bottom ── */
+.ac { display: flex; flex-direction: column; gap: 14px; }
+.ac-part { display: flex; flex-direction: column; gap: 6px; }
+.ac-delete { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.ac-lead { margin: 0; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.ac-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--ink-2); }
+.ac-field input { box-sizing: border-box; width: 100%; padding: 6px 8px; border: 0; border-radius: 0; font-family: var(--f-ui); font-size: var(--t-small);
+  background: var(--bg-0); box-shadow: var(--steel-well); }
+.ac-field input:focus { outline: 2px solid var(--gold); outline-offset: -1px; }
+.ac-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ac-said { margin: 0; font-size: var(--t-small); color: var(--ink-2); }
+.ac-said:empty { display: none; }
+.ac[data-data="done"] [data-said="data"] { color: var(--green); }
+.ac[data-data="failed"] [data-said="data"], .ac [data-said="delete"] { color: var(--red); }
 
 /* ── Share plan (src/shell/windows/plan-share.js): this hero's code to copy, a pasted code read into the plan editor ── */
 .hps { display: flex; flex-direction: column; gap: 6px; }
@@ -1361,7 +1386,9 @@
   padding: 4px 4px 4px 8px; border-top: 2px solid var(--steel-sep); }
 .hr-place { font-family: var(--f-label); font-weight: 700; color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hr-name { display: flex; flex-direction: column; min-width: 0; }
-.hr-name b { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-who { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.hr-who:hover b, .hr-who:focus-visible b { text-decoration: underline; }
+.hr-name b { display: block; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hr-name small:empty, .hr-val small:empty { display: none; }
 .hr-name small, .hr-val small { font-size: var(--t-micro); color: var(--ink-3); }
 .hr-val { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-variant-numeric: lining-nums tabular-nums; }

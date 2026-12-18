@@ -141,8 +141,18 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
-  /* the Icehouse's five and the Ash Gardens' five (the designer, 2026-12-15), the same promise */
+  /* the five grounds for the last art pool (the designer, 2026-12-15): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and
+     Gallowgate, five each, and the Tanyards' Oak Bark, the same promise */
+  'flesher_blade', 'pit_rat_tail', 'lime_ball', 'nose_ring', 'brannocks_tallow', 'oak_bark',
+  'burners_rake_tine', 'slag_core', 'lime_shroud', 'chalk_heart', 'kiln_door_hinge',
+  'peat_brick', 'soldiers_badge', 'wisp_glass', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton',
+  'candle_cap', 'beetle_shell', 'spore_sac', 'lamp_oil_flask', 'prop_root', 'nibbs_ore',
+  'oilskin_scarf', 'gibbet_feather', 'crossbow_bolt_bundle', 'ox_yoke_pin', 'crales_noose',
+  /* the Charwood's five (the designer, 2026-12-15), the same promise */
+  'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
+  /* the Icehouse's five (the designer, 2026-12-15), the same promise */
   'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
+  /* the Ash Gardens' five (the designer, 2026-12-15), the same promise */
   'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
@@ -244,8 +254,6 @@ export const UNREACHABLE = Object.freeze({
     'eggshell', 'gizzard_stone', 'tail_spur', 'fire_gland', 'stolen_fleece',
     /* UNMARKED CATACOMBS, staged (lane/d-catacombs, 2026-11-15): five imbuement items and the Vault Leech's Live Leech */
     'owing_tag', 'leech_jaw', 'lime_mortar', 'carters_hook', 'candle_snuffer', 'live_leech',
-    /* BELLSTONE CUT, staged until its art lands (the designer, 2026-12-13): five imbuement items and Sergeant Brill's named crossbow */
-    'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally', 'brills_crossbow',
     /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items and Hobb's Crosscut (the Warlord's
        Necklace stays `later`: no body drops a jewel, tests/jewelry-sources.mjs JS1, lane/v0312-grounds-design) */
     'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut',

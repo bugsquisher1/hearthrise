@@ -1,0 +1,75 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-water-sphagnum": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "still black bog water, flat and dark with a faint dull sheen and a few floating bits of moss, no waves, no bright reflections",
+    "upper_description": "wet sphagnum bog moss ground, soft lumpy cushions of rust-red and dull olive moss, dim and drab, low contrast, never bright green",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "12df281e-1dd4-44c6-a05f-7f14d433c930"
+   },
+   "out": "tiles/water-sphagnum"
+  },
+  "tiles-cotton-sphagnum": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "a patch of pale cotton grass, many small white fluffy tufts on thin stems over dull olive grass, drab, never bright",
+    "upper_description": "wet sphagnum bog moss ground, soft lumpy cushions of rust-red and dull olive moss, dim and drab, low contrast, never bright green",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "12df281e-1dd4-44c6-a05f-7f14d433c930"
+   },
+   "out": "tiles/cotton-sphagnum"
+  },
+  "tiles-water-peat": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "still black bog water, flat and dark with a faint dull sheen and a few floating bits of moss, no waves, no bright reflections",
+    "upper_description": "flat black-brown cut peat ground, dark and damp with fine fibres and a few cut spade marks, dim, low contrast",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "cb01dff4-c68d-4239-86db-ac932a7aa950",
+    "lower_base_tile_id": "de7ecff7-efff-4a02-9944-bec3d97a4a20"
+   },
+   "out": "tiles/water-peat"
+  }
+ }
+}

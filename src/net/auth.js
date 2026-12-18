@@ -103,6 +103,12 @@ export const AUTH_COPY = Object.freeze({
   network: say('Could not reach the server. Check your connection and try again.'),
   signedOut: say('You were signed out. Sign in again.'),
   loadFailed: say('Hearthrise could not finish loading. Check your connection and reload the page.'),
+  /* the Reconnecting screen (src/app/boot.js showReconnecting) */
+  reconnecting: say('Reconnecting'),
+  reconnectLine: say('Can\'t reach the server. Trying again…'),
+  signInAgain: say('Sign in again'),
+  /* the sign-in screen's Credits page (src/app/legal-reader.js) */
+  credits: say('Credits'),
 });
 
 const fail = (message) => ({ ok: false, message });
@@ -204,10 +210,22 @@ export function createAuth(o) {
     if (was && now && was !== now) tell('switched');
   }
 
+  /* THE AUTH SERVER OUT OF REACH AT BOOT (audit 2026-12-17 client #1): a stored login whose token has run out is renewed by
+     getSession, which answers no session and a retryable error when the network or the auth server is down, and keeps the login.
+     That is not a signed-out player: `unreachable` says so, and the boot waits and asks again instead of drawing the sign-in form.
+     Only the auth server's own refusal (supabase-js then forgets the stored login) is a login that is over. */
+  let unreachable = false;
+  const keptAfter = (kept, e) => !!kept && !!storedSession() && (!e || isRetryable(e) || e.__isAuthError !== true);
+
   async function refresh() {
     const kept = storedSession();
+    unreachable = false;
     if (lasts(kept)) { adopt(kept); return session; }
-    try { const { data } = await auth.getSession(); adopt((data && data.session) || null); } catch (e) { session = null; }
+    try {
+      const { data, error } = await auth.getSession();
+      adopt((data && data.session) || null);
+      unreachable = !session && !!error && isRetryable(error) && keptAfter(kept, error);
+    } catch (e) { session = null; unreachable = keptAfter(kept, e); }
     return session;
   }
 
@@ -272,6 +290,10 @@ export function createAuth(o) {
 
   return {
     refresh,
+    /** The last refresh() kept a stored login it could not renew because the auth server was not reached (see refresh). */
+    unreachable: () => unreachable && !session,
+    /** A whole login is stored on this device (read without supabase-js's lock): a returning player, signed in or not yet renewed. */
+    hasStoredLogin: () => !!storedSession(),
     session: () => session,
     userId: () => (session && session.user && session.user.id) || null,
     email: () => (session && session.user && session.user.email) || null,

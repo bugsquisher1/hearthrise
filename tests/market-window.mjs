@@ -25,6 +25,8 @@
 //   W14 the empty Browse page says what goes here: open and empty, how to list; being built, the Works' fund and the way there (UI audit 2026-11-18),
 //       and what it takes, plainly: the goal from all players together and the daily cap per player, the Works read's numbers (audit 2026-11-29 R-08)
 //   W16 a closed Market's Sell rows say trading is paused, never "Reading the market…" (audit 2026-11-30 P4-a)
+//   W17 no two labels run on: an item nobody sells, and an account under the Level (QA 2026-12-17)
+//   W18 both Sell sheets say their warning in the List row a phone pins, never under it (QA 2026-12-17)
 //   W15 a Market buy asks first at the server's asks; only the same plan pressed again buys; a moved price asks again (audit 2026-11-29b B-10)
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
@@ -56,7 +58,7 @@ async function load(base) {
   (await import(u('src/data/items.js'))).ITEMS.w4_premium_probe = { n: 'Hearth Token', v: 100, premium: true };
   await import(u(WORDS));   // parsed even when intent-words.js is the only caller
   return { M: await import(u(MODEL)), N: await import(u(NEWS)), I: await import(u(INTENTS)), G: await import(u(GESTURE)), C: await import(u(CATCH)),
-    F: await import(u(REFUSAL)), R: await import(u('src/session/residue.js')), T: await import(u('src/shell/intent-words.js')), S: await import(u(SELL)),
+    F: await import(u(REFUSAL)), R: await import(u('src/session/residue.js')), T: await import(u('src/shell/intent-words.js')), S: await import(u(SELL)), SP: await import(u('src/shell/windows/market/sell-pieces.js')),
     W: await import(u('src/shell/windows/market/index.js')), base };
 }
 
@@ -67,7 +69,7 @@ const ASKS = [
 ];
 const RULES = { feeBp: 100, feeMin: 1, cutBp: 400, ttlH: 168 };
 
-async function runTests({ M, N, I, G, C, F, R, T, S, W, base }) {
+async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const fails = [];
   const ok = (test, cond, msg) => { if (!cond) fails.push(test + ' ' + msg); };
 
@@ -227,8 +229,18 @@ async function runTests({ M, N, I, G, C, F, R, T, S, W, base }) {
     && B.buyStep({ buyAsk: { item: 'iron', qty: 3, total: 34 }, gesture: null }, 'coal', plan) === 'ask', 'a plan whose price or item moved buys on the old confirmation');
   ok('W15', B.buyStep({ buyAsk: null, gesture: { kind: 'buy', item: 'coal' } }, 'coal', plan) === 'go', 'a lost answer retry asks again');
 
+  /* W18 (QA 2026-12-17) THE WARNING STANDS IN THE LIST ROW on both Sell sheets: a phone pins that row, and it covered "Below shop price" */
+  for (const [what, html] of [['stack', S.sellHtml().split('hw-mk-sellfoot')[1]], ['Rare', SP.sellPiecesHtml().split('hw-mk-pfoot')[1]]]) {
+    const row = html.split('hw-mk-do"')[1] || '';
+    ok('W18', /hw-mk-warn/.test(row) && /hw-mk-why/.test(row), 'the ' + what + ' sheet says its warning outside the pinned List row');
+  }
+
   /* W16 (audit 2026-11-30 P4-a) A CLOSED MARKET'S SELL ROWS SAY SO: no price read ever comes back, so a row never waits on "Reading the market…" */
   const shutRow = M.sellRowWords(null, 5, 3, true), openRow = M.sellRowWords(null, 5, 3, false);
+  /* W17 (QA 2026-12-17, the label sweep dropped the stops) NO TWO LABELS RUN ON: each line holds a dot between what it says */
+  const none = M.noneWords({ lastEach: 12, lastAt: 0 }, 2 * 86400000), shutOut = W.blockWords({ locked: true, rules: { minLevel: 10, minSkillLevel: 30 } });
+  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
+  ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30 · Browse is open', 'an account under the Level reads ' + JSON.stringify(shutOut));
   ok('W16', !/Reading/.test(shutRow) && /Trading paused/.test(shutRow) && /Reading the market/.test(openRow), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
 
   /* W10 the residue */
@@ -257,6 +269,10 @@ const MUTANTS = [
   { test: 'W11', file: SELL, from: 'const book = jewelSuggestedAsk(id, ITEMS) ?? (ITEMS[id] && Number(ITEMS[id].v));', to: 'const book = ITEMS[id] && Number(ITEMS[id].v);', why: 'a Hallmarked ring suggests its 260 book' },
   { test: 'W12', file: 'src/styles/market.css', from: '.hw-mk-sell .hw-mk-head { position: sticky; top: 0; z-index: 1; background: var(--fill-1); }', to: '', why: 'the price field scrolls the picked name out of sight' },
   { test: 'W13', file: 'src/shell/windows/market/index.js', from: "  if (sc.closed) return t('shop.market_paused_line');", to: '  if (false) return null;', why: 'a closed Market says nothing, or a story the server does not hold' },
+  { test: 'W17', file: MODEL, from: "' · Last sold '", to: "' Last sold '", why: 'two labels run on with nothing between them' },
+  { test: 'W17', file: 'src/shell/windows/market/index.js', from: "' · Browse is open'", to: "' Browse is open'", why: 'the locked line runs on' },
+  { test: 'W18', file: SELL, from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the stack warning sits under a phone\'s List row' },
+  { test: 'W18', file: 'src/shell/windows/market/sell-pieces.js', from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the Rare warning sits under a phone\'s List row' },
   { test: 'W16', file: MODEL, from: "closed === true && !s ? t('shop.market_closed_head') : ", to: '', why: 'a closed Market Sell rows wait on a read that never comes' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: "plan.qty > 0 ? 'go' : 'ask'", to: "'go'", why: 'a Market buy goes through on one press (audit B-10)' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: 'a.total === plan.total && ', to: '', why: 'a moved price buys on the old confirmation' },

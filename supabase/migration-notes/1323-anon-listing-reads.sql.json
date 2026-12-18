@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-18 by the Coordinator (applied 2026-12-18 by tools/ship-release.local.mjs 0.3.18 (ship record ~/.hearthrise/rollback/ships/v0.3.18.json); self-checks passed; site serves 0.3.18, engine 3283da3849e5 live). Was: STAGED, NOT APPLIED (lane/privacy-deletion, backend-architect, 2026-12-17). Signed-out visitors (anon) lose SELECT, table and column grants alike (profiles holds a column grant), on the player and clan listing tables no anon path reads. Grants only; no body moves. EDGE: none (the edge reads with the service role or the player's token, never anon)."
+}

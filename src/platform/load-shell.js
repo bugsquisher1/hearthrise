@@ -116,4 +116,14 @@
     failed = true;
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();
   }, true);
+
+  /* A LOST STYLESHEET IS ASKED FOR AGAIN (QA 2026-12-17: windows.css never came, and every window stood unstyled until a reload by hand). The
+     modules do not wait on it, so the first screen comes up without it; a sheet, unlike a module, loads on a second asking, so the page stays.
+     The head's sheets hold this script back: each has landed or failed by now, and a failed one has no rule, or none that can be read.
+     It is asked for on its own link, so the order of the sheets holds. */
+  /** @type {NodeListOf<HTMLLinkElement>} */ (/** @type {unknown} */ (doc.querySelectorAll('link[rel="stylesheet"]'))).forEach(function (link) {
+    function askAgain() { win.setTimeout(function () { link.replaceWith(link); }, 2500); }   // put back in its place, it is asked for anew
+    link.onerror = askAgain;
+    try { if (!link.sheet.cssRules.length) askAgain(); } catch (e) { askAgain(); }
+  });
 })(window);

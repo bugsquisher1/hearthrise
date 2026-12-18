@@ -41,7 +41,6 @@ export const MARKET = {
   last_sold_for: '. Última venda por {lastEach}, {lastAt}',
   from_each_for_sale: 'A partir de {lowest} cada, {forSale} à venda{last}',
   no_sellers: 'Nenhum vendedor{ageWords}',
-  last_sold_for_each: 'Última venda {lastAt} por {lastEach} cada.',
   the_shop_does_not_buy_this: 'A loja não compra isto',
   the_shop_pays: 'A loja paga {bid}',
   market_from: 'Mercado: a partir de {lowest}',
@@ -107,7 +106,6 @@ export const MARKET = {
   canceled_back_in_storage: 'Cancelado, {qty} {item} de volta ao Depósito',
   canceled_back_in_storage_2: 'Cancelado, de volta ao Depósito',
   aldous_pell_weighmaster: 'Aldous Pell, mestre da balança',
-  until_then_have_a_look_around: '{minLevel} Até lá, dê uma olhada por aí.',
   listed_by: ', anúncio de {by}',
   nothing_listed: 'Nada anunciado',
   of_listings_up_of_listed_today: '{list} de {maxListings} anúncios no ar, {number} de {maxListsPerDay} feitos hoje',
@@ -140,4 +138,6 @@ export const MARKET = {
   fee: '. Taxa: {fee}',
   listed_for_each: 'Anunciado: {qty} {item} por {ask} cada{fee}',
   max: 'Máx.: {n}',
+  last_sold_for_each: 'Última venda {lastAt} por {lastEach} cada',
+  browse_is_open: '{minLevel} · Já dá para ver as ofertas',
 };

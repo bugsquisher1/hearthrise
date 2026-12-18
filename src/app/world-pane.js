@@ -126,6 +126,7 @@ export async function mountWorldPane(host, character, o) {
     /* The World's entity context (a right-click or long press on a unit): the shell's one player / monster menu. */
     if (kind === 'entity') { const tt = shell && worldTargetOf(detail); return !!tt && shell.menu.open(tt, { x: detail.x, y: detail.y }); }
     if (!shell) return false;
+    if (kind === 'person') return shell.menu.run('inspect', detail);
     /* a hunt's entrance picks its hunt, then opens Hunts; every other tap is tapWindowOf's (a keeper's window: only one a station names) */
     const to = kind === 'entrance' ? (pickHunt(character, (detail || {}).hunt), 'hunts') : tapWindowOf(kind, detail, character);
     if (!to) return false;
@@ -146,6 +147,9 @@ export async function mountWorldPane(host, character, o) {
   doc.defaultView.addEventListener('online', sayWait);
   sayWait();
 
+  /* another player's hero under a plain press: Inspect. This account's own heroes trail the viewed one, so a press on them walks. */
+  const personOf = (pick) => { const who = worldTargetOf(pick); return who && who.kind === 'player' && who.id && opts.account && who.id !== opts.account.userId ? who : null; };
+
   let runtime = null;
   let reloading = false;   // the World's module did not load and the page is about to try again by itself (src/platform/load-shell.js)
   try {
@@ -165,7 +169,7 @@ export async function mountWorldPane(host, character, o) {
       /* a place's windows stay at their place: Home closes the Shop (live audit 2026-12-07) */
       if (shell) for (const id of leavingFor(SHELL_WINDOWS, shell.wm.openIds(), choice === 'home' ? 'home' : 'town')) shell.close(id);
     };
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice });
+    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);

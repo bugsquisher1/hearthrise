@@ -1,0 +1,8 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "b6-strop-echo1000",
+ "why": "Flesher's Strop as built read +2.2 pace steps (under): Armor Break is the hammer four's own (combine strongest), so the Strop added little. Reshaped: Precision Shot on an armor-broken target hits again for 100% of its damage half a second later",
+ "base": "tree",
+ "edits": [{ "file": "src/data/signatures.js", "from": "reacts: [{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }]", "to": "reacts: [{ on: 'hit', of: 'precision_shot', has: 'armor_break', do: 'echo', pm: 1000, ms: 500 }]" }],
+ "assumptions": ["The rest of the tree as built"]
+}

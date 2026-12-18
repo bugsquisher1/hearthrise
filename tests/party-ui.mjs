@@ -2384,7 +2384,11 @@ async function pureRules(M, base) {
     /* The hunt-sessions catalogue the generator writes now (its newest forward file), not a dated copy. */
     const { OUT_NAME } = await import(pathToFileURL(join(ROOT, 'tools/gen-hunt-sessions.mjs')).href);
     /* the server catalogue is never under mutation (the mutants copy src/ only): read it from the tree */
-    const sql = readFileSync(join(ROOT, 'supabase/migrations', OUT_NAME), 'utf8');
+    const dir = join(ROOT, 'supabase/migrations');
+    const sql = readFileSync(join(dir, OUT_NAME), 'utf8');
+    /* A ground shipped by its own pack file since (Charwood's Smolder's Poker) has its weapon row there, applied after the whole file. */
+    const packSql = (id) => readdirSync(dir).filter((f) => f.endsWith(`-pack-${id}.generated.sql`)).map((f) => (/insert into public\.hr_hunt_weapons [^;]*;/.exec(readFileSync(join(dir, f), 'utf8')) || [''])[0]).join('\n');
+    const own = new Map((await import(M.U('src/data/grounds/index.js'))).GROUND_PACKS.flatMap((p) => Object.keys(p.items || {}).map((id) => [id, p.id])));
     /* A STAGED ground pack's weapon is served by no file yet (lane/v0312-grounds: the Saltings' Ancel's Censer, the first staged wand): the
        whole file carries the base and the folded packs only, and tools/pack.mjs ship re-renders it with the pack folded in
        (tools/pack/whole.mjs). From then on its weapon is checked here. An open pack is checked folded or not. */
@@ -2393,7 +2397,7 @@ async function pureRules(M, base) {
     const folded = new Set(foldedPacks(OUT_NAME, ROOT));
     const unserved = new Set(GROUND_PACKS.filter((p) => p.status === 'staged' && !folded.has(p.id)).flatMap((p) => Object.keys(p.items || {})));
     for (const id of [...wands, ...staves].filter((x) => !unserved.has(x))) {
-      const m = new RegExp(`\\('${id}', '([a-z_]+)'\\)`).exec(sql);
+      const m = new RegExp(`\\('${id}', '([a-z_]+)'\\)`).exec(own.has(id) && !folded.has(own.get(id)) ? packSql(own.get(id)) : sql);
       if (!m || m[1] !== R.roleWeaponOf(ITEMS[id])) return `hr_hunt_weapons says ${id} is ${m && m[1]}, the engine says ${R.roleWeaponOf(ITEMS[id])}`;
     }
     return true;

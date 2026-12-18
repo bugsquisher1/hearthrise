@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-17",
- "replay_ms": 7626,
+ "replay_ms": 6099,
  "counts": {
   "tracked_names": 1369,
   "entries": 1166
@@ -3274,7 +3274,8 @@
    "touched_by": [
     "1143-carry-over-catalogue.generated.sql",
     "1230-loot-choices-carry-over-catalogue.generated.sql",
-    "1285-two-grounds-carry-over-catalogue.generated.sql"
+    "1285-two-grounds-carry-over-catalogue.generated.sql",
+    "1301-six-grounds-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe6428fe6a2a3eca08901b23afe8e556",
@@ -3283,11 +3284,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "fe6428fe6a2a3eca08901b23afe8e556",
+    "md5": "43f09eb3e067417452b3ce22e1c791e6",
     "norm_len": 1273,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1301-six-grounds-carry-over-catalogue.generated.sql: the carry table is restated for Levels past 110. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -3535,7 +3537,8 @@
    "touched_by": [
     "1143-carry-over-catalogue.generated.sql",
     "1230-loot-choices-carry-over-catalogue.generated.sql",
-    "1285-two-grounds-carry-over-catalogue.generated.sql"
+    "1285-two-grounds-carry-over-catalogue.generated.sql",
+    "1301-six-grounds-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8cc41d27e38d2529628913cc3a980256",
@@ -3544,11 +3547,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8cc41d27e38d2529628913cc3a980256",
+    "md5": "1fccb5b086478edc0464da989e96f361",
     "norm_len": 766,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1301-six-grounds-carry-over-catalogue.generated.sql: the carry table is restated for Levels past 110. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -5875,7 +5879,8 @@
     "1226-wickstead-from-ten-danger-catalogue.generated.sql",
     "1251-new-grounds-danger-catalogue.generated.sql",
     "1272-depth-four-danger-catalogue.generated.sql",
-    "1280-two-grounds-danger-catalogue.generated.sql"
+    "1280-two-grounds-danger-catalogue.generated.sql",
+    "1296-six-grounds-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "38d95f733534caf7ecfbd0a27ee144fe",
@@ -5884,11 +5889,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "38d95f733534caf7ecfbd0a27ee144fe",
+    "md5": "2e8b9bcfa70fcc950f68eff773af9990",
     "norm_len": 1051,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1296-six-grounds-danger-catalogue.generated.sql: the Danger catalogue gains the six grounds. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -5907,7 +5913,8 @@
     "1226-wickstead-from-ten-danger-catalogue.generated.sql",
     "1251-new-grounds-danger-catalogue.generated.sql",
     "1272-depth-four-danger-catalogue.generated.sql",
-    "1280-two-grounds-danger-catalogue.generated.sql"
+    "1280-two-grounds-danger-catalogue.generated.sql",
+    "1296-six-grounds-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a7ea2fba7dee348ffe7a9fa649fcbf13",
@@ -5916,11 +5923,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a7ea2fba7dee348ffe7a9fa649fcbf13",
+    "md5": "bce708ab156eff5f5f6a1e2c35c1103e",
     "norm_len": 755,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1296-six-grounds-danger-catalogue.generated.sql: the Danger catalogue gains the six grounds. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",
@@ -8999,7 +9007,8 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1286-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql",
+    "1303-six-grounds-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "cef193dc63be031f6497a98afb16133b",
@@ -9008,11 +9017,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cef193dc63be031f6497a98afb16133b",
+    "md5": "43ebe63a58213d183b2255c552a5ce57",
     "norm_len": 3075,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1303-six-grounds-ground-pay.generated.sql: the pay tables gain the six grounds, to Level 170. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -9103,7 +9113,8 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1286-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql",
+    "1303-six-grounds-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "923741413e105956a27984502f8e2bc0",
@@ -9112,11 +9123,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "923741413e105956a27984502f8e2bc0",
+    "md5": "6041091d25199c4fdb8f63723ccaff22",
     "norm_len": 2796,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1303-six-grounds-ground-pay.generated.sql: the pay tables gain the six grounds, to Level 170. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -9134,7 +9146,8 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1286-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql",
+    "1303-six-grounds-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "e4e5b7c8840a7d0b501f121d84214e64",
@@ -9143,11 +9156,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e4e5b7c8840a7d0b501f121d84214e64",
-    "norm_len": 37516,
+    "md5": "dbc8fae1a56628385be40f8f75defcd9",
+    "norm_len": 56979,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1303-six-grounds-ground-pay.generated.sql: the pay tables gain the six grounds, to Level 170. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -18394,7 +18408,8 @@
     "1223-loot-choices-trait-pieces-catalogue.generated.sql",
     "1259-new-grounds-trait-pieces-catalogue.generated.sql",
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
-    "1284-two-grounds-trait-pieces-catalogue.generated.sql"
+    "1284-two-grounds-trait-pieces-catalogue.generated.sql",
+    "1300-six-grounds-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1cc730e619576b785b3e3f80b6de4944",
@@ -18403,11 +18418,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1cc730e619576b785b3e3f80b6de4944",
+    "md5": "690dc1626e8da36e023101daf1962b54",
     "norm_len": 495,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1300-six-grounds-trait-pieces-catalogue.generated.sql: the piece depth table gains the six grounds. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -18539,7 +18555,8 @@
     "1223-loot-choices-trait-pieces-catalogue.generated.sql",
     "1259-new-grounds-trait-pieces-catalogue.generated.sql",
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
-    "1284-two-grounds-trait-pieces-catalogue.generated.sql"
+    "1284-two-grounds-trait-pieces-catalogue.generated.sql",
+    "1300-six-grounds-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "00a5e91e22dc72662d7c6bb295a50239",
@@ -18548,11 +18565,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "00a5e91e22dc72662d7c6bb295a50239",
+    "md5": "9a1bd96a2a69e4f236022bf314e12430",
     "norm_len": 691,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1300-six-grounds-trait-pieces-catalogue.generated.sql: the piece depth table gains the six grounds. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
@@ -19975,7 +19993,8 @@
     "1240-ladder-fade-ground-pay.generated.sql",
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
-    "1286-two-grounds-ground-pay.generated.sql"
+    "1286-two-grounds-ground-pay.generated.sql",
+    "1303-six-grounds-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -21637,7 +21656,8 @@
     "1061-store-step-catalogue.generated.sql",
     "1081-bench-cut-store-terms-catalogue.generated.sql",
     "1255-new-grounds-store-terms-catalogue.generated.sql",
-    "1281-two-grounds-store-terms-catalogue.generated.sql"
+    "1281-two-grounds-store-terms-catalogue.generated.sql",
+    "1297-six-grounds-store-terms-catalogue.generated.sql"
    ],
    "live": {
     "md5": "3d43124b428f5be309c48fc0effc2684",
@@ -21646,11 +21666,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3d43124b428f5be309c48fc0effc2684",
+    "md5": "00a58447be520b80f57795c7cdd6b66b",
     "norm_len": 1118,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1297-six-grounds-store-terms-catalogue.generated.sql: the store terms gain the six grounds. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_store_step(p_instance uuid, p_user uuid, p_slot integer)",
@@ -25523,7 +25544,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4c633263d68f223523f5fef772038731",
@@ -25532,11 +25554,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4c633263d68f223523f5fef772038731",
+    "md5": "c76c3bf9dd2cf52e2f93d5ca03682394",
     "norm_len": 742,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -25548,7 +25571,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "340daadd25954de54f70103a63345220",
@@ -25557,11 +25581,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "340daadd25954de54f70103a63345220",
+    "md5": "cb96621f5a647d1e614cfa51b27a8ca1",
     "norm_len": 819,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -25573,7 +25598,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "74802d188eb5b33755124b7f37e752c0",
@@ -25582,11 +25608,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "74802d188eb5b33755124b7f37e752c0",
+    "md5": "2f84d3ccde06390b63ec05094d84b6a2",
     "norm_len": 656,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
@@ -25598,7 +25625,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "dacfda7a3941cd1ce8284c36ab42df01",
@@ -25607,11 +25635,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "dacfda7a3941cd1ce8284c36ab42df01",
+    "md5": "34d83c090e8c32c9af4e9141cb155b31",
     "norm_len": 1963,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_job_busy()",
@@ -25716,7 +25745,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5851187d2d90166a9943c97ec03f4afb",
@@ -25725,11 +25755,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5851187d2d90166a9943c97ec03f4afb",
+    "md5": "e447840e7df338592f3cddb705599045",
     "norm_len": 900,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -25942,7 +25973,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "df0736385a22db161d381ad8a28b7e6e",
@@ -25951,11 +25983,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "df0736385a22db161d381ad8a28b7e6e",
+    "md5": "f2aac017da7816207064216d5f973b78",
     "norm_len": 433,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -25989,7 +26022,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e0d048fbc40540542aed8008af9425ec",
@@ -25998,11 +26032,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e0d048fbc40540542aed8008af9425ec",
+    "md5": "0ff0f521f116a1c18a77abe8c4273cdf",
     "norm_len": 679,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_mulberry(p_a bigint)",
@@ -26014,7 +26049,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "47e0a90f6ae82f849893a46878e433d3",
@@ -26023,11 +26059,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "47e0a90f6ae82f849893a46878e433d3",
+    "md5": "032cb2cb72d8debf2213e9b455d6194d",
     "norm_len": 988,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -26085,7 +26122,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "400fbd7fa408576df5c5d61a1e4938b5",
@@ -26094,11 +26132,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "400fbd7fa408576df5c5d61a1e4938b5",
+    "md5": "1147d5f2798c3037aa1ce6ba0168f94e",
     "norm_len": 3484,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_speed_pm(p_level integer)",
@@ -26110,7 +26149,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "41f5d583a27015736f456a2e418923ec",
@@ -26119,11 +26159,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "41f5d583a27015736f456a2e418923ec",
+    "md5": "c0f72f5dbb49f048f8d4153756b2bcdd",
     "norm_len": 482,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -26135,7 +26176,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a7fda0cd87ba2df0af0bb110cccb6ff7",
@@ -26144,11 +26186,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a7fda0cd87ba2df0af0bb110cccb6ff7",
+    "md5": "a28c7c79eeafa30902d8c32336f4c857",
     "norm_len": 889,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -26160,7 +26203,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "55bc2dcba1854a08606c1a3fb7155b84",
@@ -26169,11 +26213,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "55bc2dcba1854a08606c1a3fb7155b84",
+    "md5": "cb4d98e57c3a4daef9e6c68d1c9b1426",
     "norm_len": 614,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -26185,7 +26230,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "286e5300013c99fb2b60d79698e479eb",
@@ -26194,11 +26240,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "286e5300013c99fb2b60d79698e479eb",
+    "md5": "e01c5fa888ff6ea3168c690e37a6efe9",
     "norm_len": 536,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -26210,7 +26257,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "13ff4e2799d2f63a951d2b436fbcc043",
@@ -26219,11 +26267,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "13ff4e2799d2f63a951d2b436fbcc043",
+    "md5": "a2538bc1a8e2cd02e315e6157f32fb5a",
     "norm_len": 546,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -26235,7 +26284,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "9a4c26c55f14b7f1e16e67cdac8d7eec",
@@ -26244,11 +26294,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9a4c26c55f14b7f1e16e67cdac8d7eec",
+    "md5": "a71040891ae842da76eda7eddb2f9ef4",
     "norm_len": 849,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -26260,7 +26311,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "22c32f14fe0d9194a549b223f7989b4e",
@@ -26269,11 +26321,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "22c32f14fe0d9194a549b223f7989b4e",
+    "md5": "7f823d4702000b59f786fd3695320d32",
     "norm_len": 605,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -26285,7 +26338,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "f8c0669b27d6904d782b093ad61714d4",
@@ -26294,11 +26348,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f8c0669b27d6904d782b093ad61714d4",
+    "md5": "835bb7f40b3fffc8fcaff4faa34925ae",
     "norm_len": 1111,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -26332,7 +26387,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "9dd648baa73fe880001a344bb9f0ea72",
@@ -26341,11 +26397,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9dd648baa73fe880001a344bb9f0ea72",
+    "md5": "1d1d19b348cc4075ffad9370a7978bfa",
     "norm_len": 751,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -26357,7 +26414,8 @@
    "touched_by": [
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
-    "1283-two-grounds-trade-formulas-catalogue.generated.sql"
+    "1283-two-grounds-trade-formulas-catalogue.generated.sql",
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e470db3d9bd4508dbbbc866a33a5b919",
@@ -26366,11 +26424,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e470db3d9bd4508dbbbc866a33a5b919",
+    "md5": "45cd722acd719bfe34d5eb2e8950cf7f",
     "norm_len": 1058,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.20 release by 1299-six-grounds-trade-formulas-catalogue.generated.sql: the trade formulas are restated with the new file header. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_training_fee(p_level integer)",

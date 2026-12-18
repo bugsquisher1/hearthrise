@@ -128,8 +128,8 @@ export const HEROES_TEXT = Object.freeze({
   create_region_part: '{region}: {part}',
   /* where the colors stand before a weapon is picked: the weapon sets the outfit they dye */
   colors_pick_first: 'Pick a weapon first',
-  name_short: 'Name: at least 3 letters',
-  name_long: 'Name: at most 20 letters',
+  name_short: 'Name: 3 to 20 characters',
+  name_long: 'Name: 3 to 20 characters',
   name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',
   name_reserved: 'Name reserved, try another',
   name_blocked: 'Name not allowed, try another',

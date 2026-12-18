@@ -61,7 +61,7 @@ export const HUD_WIDGETS = Object.freeze([
      opens it, standing on the players-online line in Chat's own corner (its home is bl), gone while the window is open. Off by default on
      a phone, as that line is (the action bar spans the corner; the Social menu holds Chat). */
   Object.freeze({
-    id: 'chat-peek', label: 'Chat, small', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
+    id: 'chat-peek', label: 'Small chat', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
     min: Object.freeze([96, 22]), opacity: 0.9, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ visible: false, dx: 4, dy: 30 }),
   }),

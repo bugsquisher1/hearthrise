@@ -234,7 +234,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] button').disabled))) fails.push('FW-2 carrot can be planted at Farming 1');
         /* the tier line agrees with the picker (playtest 2026-10-29 #12): the soil needs Farming 5, the carrot itself its own (CARROT_REQ) */
         const tier = await txt(page, W + '.hw-tier');
-        if (!new RegExp('^Tier 1: Turnip · Next: Tier 2 \\(\\+Carrot \\(Farming ' + CARROT_REQ + '\\)[^·]*\\) · .+ · Requires Farming 5$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
+        if (!new RegExp('^Tier 1: Turnip · Next: Tier 2 · Adds Carrot \\(Farming ' + CARROT_REQ + '\\)[^·]* · .+ · Requires Farming 5$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
         /* the tier is priced in gold only: the Farmer's Deed left the catalogue with its sources (2026-10-23) and its server
            payment with lane/c-dead-plot-deed (2026-11-07), so the line never offers one */
         if (/Deed/.test(tier || '')) fails.push('FW-2 the tier line offers a Farmer\'s Deed, which no player can get: ' + JSON.stringify(tier));

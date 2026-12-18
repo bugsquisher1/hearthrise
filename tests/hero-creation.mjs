@@ -117,7 +117,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     const s = text({ ok: false, reason: r });
     if (!s || /could not be made|did not go through/.test(s)) out.push(`H-C2 ${r} reads as the generic failure`);
   }
-  if (!/3 letters/.test(text({ ok: false, reason: 'bad_name', nameReason: 'short' }))) out.push('H-C2 a short name does not say why');
+  if (!/3 to 20/.test(text({ ok: false, reason: 'bad_name', nameReason: 'short' }))) out.push('H-C2 a short name does not say why');
   /* H-C10 (live audit 2026-12-07): 'Pick how this hero fights first' stayed on screen after a pick */
   if (afterPick(text({ ok: false, reason: 'bad_set' })) !== '') out.push('H-C10 the pick-first line stays after a pick');
   if (afterPick('That name is taken') !== 'That name is taken') out.push('H-C10 a pick clears an unrelated refusal');

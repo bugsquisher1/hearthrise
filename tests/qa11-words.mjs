@@ -157,6 +157,9 @@ async function pure(base) {
     const DT = await imp('src/shell/windows/character/deaths.js');
     const lost = [{ xp: 281201, xpLost: { level: 270536, melee: 10665 } }, { xp: 40, xpLost: { melee: 40 } }, { xp: 0, xpLost: {} }, { xp: null, xpLost: {} }].map(DT.lostWords);
     if (lost.join(' | ') !== '270,536 Level XP + skill XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
+    /* the pre-launch copy list (audit 2026-12-18): a hero's weapon by the word it was picked under, and one rule for a name */
+    const clubWhy = (await imp('src/shell/windows/character/outfit-looks.js')).versionWhy('grave_warden', { id: 'melee_dps', weapon: 'hammer' });
+    if (clubWhy !== "No Club version") fails.push('QW-UNIT a Club hero reads ' + JSON.stringify(clubWhy));
     const ON = await imp('src/social/players-online.js');
     if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */

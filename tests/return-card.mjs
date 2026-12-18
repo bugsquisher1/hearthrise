@@ -242,7 +242,7 @@ const hero = (slot, o = {}) => {
   const link = next ? cookLink(next) : null;
   check('RC-13', !!link && link.words === 'Cook 292 Raw Shrimp' && link.target && link.target.win === 'skills-trade' && link.target.find === cook.id,
     'its press reads Cook 292 Raw Shrimp and opens Work on the job (' + JSON.stringify(link) + ')');
-  check('RC-13', t('hud.food_cook_why', { item: 'Salted Shrimp' }) === 'Bar buys Salted Shrimp', 'the line it stands on names what the bar buys');
+  check('RC-13', t('hud.food_cook_why', { item: 'Salted Shrimp' }) === 'No cooked food left · Hunts buy Salted Shrimp with gold', 'the line it stands on says why, then what the hunts buy');
   check('RC-13', cookNextOf(heroAt({ shrimp: 292, cooked_shrimp: 5 })) === null, 'own food left on the bar: no line');
   check('RC-13', cookNextOf(heroAt({ shrimp: 292, cooked_shrimp: 5 }, ['salted_shrimp'])) === null, 'own food idle beside the bar (its own put-on-the-bar line): no line');
   check('RC-13', cookNextOf(heroAt({ shrimp: cook.inputs.shrimp - 1 })) === null || cook.inputs.shrimp === 1, 'raw short of one try: no line');

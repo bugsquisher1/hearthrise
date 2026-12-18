@@ -214,6 +214,11 @@ async function checks(overrides, shots, opts) {
     await wait(a, () => /Very Rare Steel Platebody/.test(document.querySelector('.hw-mk-mine').innerText), null, 6000);
     const c0 = sent(A.s, 'hr-accrue', 'market_cancel').length;
     if (!(await pressIn(a, W + '.hw-mk-mine', 'Very Rare Steel Platebody', 'mk-cancel'))) fails.push('MPW-BOOKS My listings offers no Cancel on a piece listing');
+    /* one press only asks, with the fee it loses (QoL audit 2026-12-18); the second sends */
+    const asks = await wait(a, () => /^Cancel this listing\? · Goods go back to Rares · .*not refunded$/.test(document.querySelector('.hw-mk-msg').textContent), null, 3000);
+    if (!asks || sent(A.s, 'hr-accrue', 'market_cancel').length !== c0) fails.push('MPW-BOOKS Cancel\'s first press did not only ask: ' + JSON.stringify(await textOf(a, W + '.hw-mk-msg')));
+    await a.waitForTimeout(600);
+    if (!(await pressIn(a, W + '.hw-mk-mine', 'Very Rare Steel Platebody', 'mk-cancel'))) fails.push('MPW-BOOKS the asked Cancel went');
     const said = await wait(a, () => /Canceled, Very Rare Steel Platebody back to Rares/.test(document.querySelector('.hw-mk-msg').textContent), null, 6000);
     const cancels = sent(A.s, 'hr-accrue', 'market_cancel').slice(c0);
     if (cancels.length !== 1 || !said) fails.push('MPW-BOOKS Cancel did not send ONE market_cancel and say the piece is back: ' + JSON.stringify([cancels.map((c) => c.body.market), await textOf(a, W + '.hw-mk-msg')]));

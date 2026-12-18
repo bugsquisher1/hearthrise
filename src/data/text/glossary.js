@@ -56,7 +56,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_storage: 'Storage',
   tip_storage: 'Your chest in town. Park stacks here to free up bag space.',
   word_town_work: 'Town work',
-  tip_town_work: 'What your heroes do in town once their stamina runs out. A job makes goods and trains its skill.',
+  tip_town_work: 'Jobs heroes do in town when they aren\'t hunting, each for a set number of hours a day. A job makes goods and trains its skill.',
   word_tally: 'Tally',
   tip_tally: 'Tamsin\'s board of hunting tasks. Kill the count, then collect the gold.',
 });

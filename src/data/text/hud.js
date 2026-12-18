@@ -142,7 +142,7 @@ export const HUD_TEXT = Object.freeze({
   /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
   task_line: '{label} {n} of {of}',
   task_done: '{label} done',
-  steps_level: 'Lv {n}',
+  steps_level: 'Ends at Level {n}',
   steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
   steps_depth_aria: 'Depth {depth} of {of}',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */

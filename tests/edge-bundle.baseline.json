@@ -1183,6 +1183,11 @@
         "bytes": 3906054,
         "on": "2026-12-17",
         "why": "hr-accrue: one scrubbed log line for an unexpected error (edge-log.js) and a 503 db_busy for a transient database error (index.ts)"
+      },
+      {
+        "bytes": 4011724,
+        "on": "2026-12-18",
+        "why": "v0.3.20: the six grounds from the Tanyards to Gallowgate (Levels 95 to 168): their packs, maps, 32 monsters, 40 items, Traits and pay to Level 170"
       }
     ]
   }

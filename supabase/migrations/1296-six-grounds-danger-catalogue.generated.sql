@@ -121,7 +121,7 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('ash_gardens', 80, 35, 1062, 3882),
+  ('ash_gardens', 80, 25, 1062, 3882),
   ('charwood', 50, 20, 1062, 3438),
   ('cobalt_delvings', 130, 85, 1062, 5348),
   ('coppercap_warrens', 80, 25, 1062, 7006),

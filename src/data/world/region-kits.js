@@ -223,6 +223,13 @@ export const REGION_KITS = Object.freeze({
         tilesets: ids('561ea2d8-0ca9-4f59-9116-86bfeffe706b 9fc58670-9a4a-47ac-9a5e-f89783ee38b9'),
         maps: ids(''),
       }),
+      /* THE MOSS FAMILY (Sallow Moss, 88b4d50): sphagnum (its rust turned toward olive on the painted floor), cut peat, black bog water and
+         cotton grass, chained on the sphagnum id; painted the same way. In the March kit: Sallow Moss is full of Krell's dead, at the March's north edge (FG-KIT) */
+      moss: Object.freeze({
+        terrains: Object.freeze({ sphagnum: '12df281e-1dd4-44c6-a05f-7f14d433c930', peat: 'cb01dff4-c68d-4239-86db-ac932a7aa950', water: 'de7ecff7-efff-4a02-9944-bec3d97a4a20' }),
+        tilesets: ids('6f30dec2-34df-4f9b-bc48-dc2354d57a0e 39fb4c4c-b881-4462-9c35-07622ec3de03 221cead2-8ac3-44b2-aa78-7690a6fb3925 00fee00f-705e-42ee-9239-aaf3494a95c7'),
+        maps: ids(''),
+      }),
       /* THE SALT FAMILY (the Saltings, batch 5 and r2, the script-dimmed copies so a body reads 3:1 on the crust): salt crust, standing
          brine, the marsh's black mud and the bleached plank walk, painted the same way. */
       salt: Object.freeze({
@@ -261,7 +268,9 @@ export const REGION_KITS = Object.freeze({
         maps: ids(''),
       }),
     }),
-    props: ids(`
+    /* sm_*: Sallow Moss's props (tools/world-art/import-zone-props-2026-12-14.mjs, set moss) */
+    props: ids(`sm_cotton_tufts sm_sunk_helmet sm_sunk_boots sm_broken_pike sm_red_cloth sm_bog_oak sm_cutters_cart
+      sm_cutting_steps sm_peat_barrow sm_willow_basket sm_bog_myrtle sm_rushlight_post sm_turf_spade
       sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
       kh_kitchen_cauldron kh_wine_rack kh_barracks_bunk kh_dog_kennel kh_target_butt
       pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_burnt_stakes pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
@@ -305,11 +314,12 @@ export const REGION_KITS = Object.freeze({
       ogre_bucker ogre_hurler foreman_hobb pitch_pine camp_boar salt_boiler pan_priest_ancel brine_spirit pan_fire pan_gull
       pit_rat tanyard_flesher hide_slinger yard_bull mother_brannock kiln_mote lime_burner chalk_golem quicklime_wight the_burnmaster
       ice_block ice_cutter sleet_sprite frozen_pikeman coldwell
-      ash_briar seed_spitter ash_sower sister_marl ash_carrier`),
+      ash_briar seed_spitter ash_sower sister_marl ash_carrier
+      turf_imp bog_soldier marsh_light moss_hag peat_brute old_sallow`),
     /* fellfolk, saltfolk: Hobb's Fell's and the Saltings' bodies (tools/world-art/import-zones-2026-12-14.mjs); fell, saltings: their painted floors and
        signature pieces (zone-grounds-2026-12-14.mjs). Staged with their grounds. tanfolk: the Tanyards' five (import-zones-2026-12-14.mjs, the Pit Rat
        tanyards-pit-rat-2026-12-15.mjs), staged with the Tanyards */
-    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings tanfolk tanyards kilnfolk kilns icefolk icehouse ashfolk gardens'),
+    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings tanfolk tanyards kilnfolk kilns mossfolk moss icefolk icehouse ashfolk gardens'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
       muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
@@ -326,6 +336,8 @@ export const REGION_KITS = Object.freeze({
       the_tanyards: Object.freeze({ family: 'tan', signature: ids('ty_drying_frames ty_bark_mill') }),
       /* the draw kiln and the chalk crane in the burners' yard */
       lime_kilns: Object.freeze({ family: 'kiln', signature: ids('lk_draw_kiln lk_chalk_crane') }),
+      /* the turf stacks and the drowned stone */
+      sallow_moss: Object.freeze({ family: 'moss', signature: ids('sm_turf_stacks sm_drowned_stone') }),
       /* STAGED (src/data/grounds/the_icehouse): the stone ice house and the ice plough on its scored pond */
       the_icehouse: Object.freeze({ family: 'icehouse', signature: ids('ih_ice_house ih_ice_plough') }),
       /* STAGED (src/data/grounds/ash_gardens): the great ash heap and the sowing chapel the roots pour out of */
@@ -370,13 +382,6 @@ export const REGION_KITS = Object.freeze({
         tilesets: ids('788f9e39-6b89-481e-9c54-985b0f837de0'),
         maps: ids(''),
       }),
-      /* THE MOSS FAMILY (Sallow Moss, 88b4d50): sphagnum (its rust turned toward olive on the painted floor), cut peat, black bog water and
-         cotton grass, chained on the sphagnum id; painted the same way. In the Hills kit: Sallow Moss stands in the Morrow Hills (FG-KIT) */
-      moss: Object.freeze({
-        terrains: Object.freeze({ sphagnum: '12df281e-1dd4-44c6-a05f-7f14d433c930', peat: 'cb01dff4-c68d-4239-86db-ac932a7aa950', water: 'de7ecff7-efff-4a02-9944-bec3d97a4a20' }),
-        tilesets: ids('6f30dec2-34df-4f9b-bc48-dc2354d57a0e 39fb4c4c-b881-4462-9c35-07622ec3de03 221cead2-8ac3-44b2-aa78-7690a6fb3925 00fee00f-705e-42ee-9239-aaf3494a95c7'),
-        maps: ids(''),
-      }),
       /* THE DELVING FAMILY (Cobalt Delvings, lane/art-gen-2026-12-14 3df0f4b): blue-grey mine grit, the cobalt ore spill, the dark plank
          walk and the raised crag, the plank and crag sets chained on the grit's id; painted the same way */
       delving: Object.freeze({
@@ -403,19 +408,16 @@ export const REGION_KITS = Object.freeze({
       mh_table_over mh_bench mh_inn_sign mh_lantern_post mh_gate_pillar mh_gate_broken mh_slate_stack mh_keg_spilt mh_round_table
       mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_slewed mh_yoked_one mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cr_troll_tracks cr_gnawed_tankard cr_torn_apron cr_smashed_slates ox_hoof_ruts ox_teamster_hat ox_spilled_coal ox_horn_shard cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block
       wr_boulder wr_twig_nest wr_fleece_tuft wr_eggshells wr_bone_pile wr_scree wr_dead_shrub wr_claw_rock pine
-      sm_cotton_tufts sm_sunk_helmet sm_sunk_boots sm_broken_pike sm_red_cloth sm_bog_oak sm_cutters_cart sm_cutting_steps sm_peat_barrow sm_willow_basket
-      sm_bog_myrtle sm_rushlight_post sm_turf_spade
       cd_spill_decal cd_rope_ladder cd_ore_sacks cd_ore_tub cd_rail_end cd_blue_caps cd_lamp_hook cd_pick_rack cd_pit_prop cd_powder_keg
       cw_ash_drift cw_burned_log cw_ash_sieve cw_coal_sacks cw_turf_pile cw_small_clamp cw_black_stump cw_coal_tin cw_collier_hut cw_collier_rake
       bones skull coins_scattered bone_pile pebbles mushrooms alder mb_stepping_stones cw_rubble cw_candle_stubs cw_snapped_pick pf_ash_mound pf_ember_pile pf_charred_beam
       square_decal_soot square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b`),
-    /* sm_*: Sallow Moss's props (import-zone-props-2026-12-14.mjs, set moss). cd_*: Cobalt Delvings' props (the same tool, set delving). wr_*: the Wyvern Roost's props (tools/world-art/import-roost-2026-12-15.mjs); pine (art/world/common): the Roost's crag pines */
+    /* cd_*: Cobalt Delvings' props (import-zone-props-2026-12-14.mjs, set delving). wr_*: the Wyvern Roost's props (tools/world-art/import-roost-2026-12-15.mjs); pine (art/world/common): the Roost's crag pines */
     /* the Wyvern Roost's five (roostfolk, 2026-12-15), staged with the Roost */
     units: ids(`troll_picker slate_thrower troll_brewer stable_troll the_landlord coal_runner dead_teamster drover wagonmaster yoke_ox brood_wyvern bull_wyvern crag_wyvern ledge_wyvern wyvern_fledgling
-      turf_imp bog_soldier marsh_light moss_hag peat_brute old_sallow
       kobold_delver kobold_lamper blue_cap cobalt_beetle vein_creeper gaffer_nibb
       soot_devil dead_collier reek char_oak smolder`),
-    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor roostfolk roost mossfolk moss delvefolk delving charfolk char'),
+    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor roostfolk roost delvefolk delving charfolk char'),
     grounds: Object.freeze({
       /* STAGED (src/data/grounds/carters_rest): the Brewhouse's small kettles (cr_brew_kettle and its lid-down variant) and its copper */
       carters_rest: Object.freeze({ family: 'morrow', signature: ids('cr_brew_kettle cr_brew_copper') }),
@@ -423,8 +425,6 @@ export const REGION_KITS = Object.freeze({
       ox_road: Object.freeze({ family: 'morrow', signature: ids('mh_ore_wagon_tipped mh_vigil_brazier') }),
       /* STAGED (src/data/grounds/wyvern_roost): the nest ledge on the east shelf (d3-b50 roost-ledge pick 0) */
       wyvern_roost: Object.freeze({ family: 'roost', signature: ids('wr_ledge_nest') }),
-      /* the turf stacks and the drowned stone */
-      sallow_moss: Object.freeze({ family: 'moss', signature: ids('sm_turf_stacks sm_drowned_stone') }),
       /* the ore tram on the Tram Line and Nibb's shrine */
       cobalt_delvings: Object.freeze({ family: 'delving', signature: ids('cd_ore_tram cd_kobold_shrine') }),
       /* the great clamp and the cordwood stack */

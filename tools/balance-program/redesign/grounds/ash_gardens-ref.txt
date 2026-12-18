@@ -28,4 +28,4 @@ held as absolute steps (src/core/bands.js: a Level of reference strength) and su
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
   base:steady       abs 83.2 (depth 7)  free 140  spell 810  food 50  taken 29 pm/s
 
-wall 29 s
+wall 26 s

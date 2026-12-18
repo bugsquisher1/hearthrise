@@ -55,6 +55,10 @@ export const GLOSSARY = Object.freeze([
   row('storage', ['storage'], ['storage', 'inventory']),
   row('town_work', ['town work', 'work', 'job', 'jobs'], ['skills-trade']),
   row('tally', ['tally', 'task'], ['tally']),
+  /* a bar slot (the owner's first hour, 2026-12-18: Configure action explained none of its three rules) */
+  row('slot_order', ['slot', 'slot order'], ['configure-action', 'hunt-prep']),
+  row('condition', ['condition', 'conditions'], ['configure-action', 'hunt-prep']),
+  row('runes', ['rune', 'runes'], ['configure-action', 'hunt-prep']),
 ]);
 
 /** The row of `id`, or undefined. */

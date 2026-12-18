@@ -337,6 +337,7 @@ async function configureDesk(page, tag, fails, discipline) {
   let spells = null;
   for (const tab of ['ammo', 'food', 'spells']) {
     await page.click('.ca-tab[data-tab="' + tab + '"]');
+    if (await page.evaluate((t) => { const b = document.querySelector('.ca-tab[data-tab="' + t + '"][aria-selected="true"]') && document.querySelector('.ca-all'); return !!b && !b.hidden; }, tab)) { await page.click('.ca-all'); await page.click('.ca-tab[data-tab="' + tab + '"]'); }
     if (!(await wait(page, (t) => document.querySelector('.ca-tab[data-tab="' + t + '"][aria-selected="true"]') && document.querySelectorAll('.ca-runs .ca-row').length > 3, tab, 4000))) { fails.push('PH-1 [' + tag + '] the ' + tab + ' tab shows no list'); continue; }
     const cut = await page.evaluate(WRAPPED);
     if (cut.length) fails.push('PH-1 [' + tag + '] ' + tab + ': a head or cell wraps or runs past its column: ' + cut.slice(0, 4).join(' | '));
@@ -392,6 +393,8 @@ async function configureFits(page, tag, fails) {
   await listGetsHeight(page, tag, { '922x423': 2, '844x390': 1, '667x375': 0 }[tag] || 0, fails);
   for (const tab of ['spells', 'food', 'ammo']) {
     await page.click('.ca-tab[data-tab="' + tab + '"]');
+    /* the whole list, locked rows too: it opens on what this hero can use now (fight-explains FE-3) */
+    if (await page.evaluate(() => { const b = document.querySelector('.ca-all'); return !!b && !b.hidden; })) { await page.click('.ca-all'); await page.click('.ca-tab[data-tab="' + tab + '"]'); }
     if (!(await wait(page, (t) => document.querySelector('.ca-tab[data-tab="' + t + '"][aria-selected="true"]') && document.querySelectorAll('.ca-runs .ca-row').length > 3, tab, 4000))) {
       fails.push('PH-1 [' + tag + '] the ' + tab + ' tab shows no list'); continue;
     }

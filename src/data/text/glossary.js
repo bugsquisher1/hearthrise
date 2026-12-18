@@ -57,4 +57,11 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_town_work: 'What your heroes do in town once their stamina runs out. A job makes goods and trains its skill.',
   word_tally: 'Tally',
   tip_tally: 'Tamsin\'s board of hunting tasks. Kill the count, then collect the gold.',
+  /* a bar slot: src/core/hunt/conditions.js pickSlot (a lane each for attacks, abilities and supplies) and runeSupplyOf */
+  word_slot_order: 'Slot order',
+  tip_slot_order: 'Your hero tries slot 1 first, then 2, and uses the first one that is ready. Attacks, spells and food are each picked on their own.',
+  word_condition: 'Condition',
+  tip_condition: 'When a slot may fire. If it has more than one, all of them must be true.',
+  word_runes: 'Runes',
+  tip_runes: 'Some spells spend runes, and the ones you tick are used first. When they run out, the slot buys from the rune shop or your hero leaves the hunt.',
 });

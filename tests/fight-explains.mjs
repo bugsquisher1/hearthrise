@@ -9,11 +9,13 @@
 // ci-step: in-page-60 | The fight screen explains itself
 // ci-run: node tests/fight-explains.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
-// mutant-anchors: src/shell/widgets/action-bar.js src/shell/widgets/fight-tips.js
+// mutant-anchors: src/shell/widgets/action-bar.js src/shell/widgets/fight-tips.js src/shell/windows/configure-action.js src/data/glossary.js
 //
 //   FE-1  a slot that waits for a skill level prints it on the slot ("Melee 5"; "Lv 5" on a phone), inside the slot and, on a desktop, under its icon
 //   FE-2  every fight control says what it does in the bar's tooltip: under the pointer, on the keyboard's focus, and on a phone by a hold
 //         (which changes nothing) or a tap (which also acts); the lines follow the server's settings and role
+//   FE-3  Configure action: its ? explains slot order, the condition and runes; Move down swaps the slot with the next one; the list opens on
+//         the moves this hero can use now, and "Show all N" (N the real count) brings the locked rest
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -25,7 +27,9 @@ import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { ABILITIES } from '../src/data/abilities.js';
 
+const MOVES = Object.values(ABILITIES).filter((a) => a.active).length;
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const LOAD_MS = 15000;
@@ -132,6 +136,40 @@ async function checks(overrides, shots) {
         await page.focus(CTL('stance', 'balanced'));
         if (!/Balanced/.test(await tipOf(page))) fails.push('FE-2 the keyboard\'s focus on Balanced says nothing');
       }
+      /* FE-3 */
+      if (!phone) await page.mouse.move(2, 200);
+      await page.click('.hb-slot[data-slot="1"]');
+      if (!(await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-row.is-on'), null, 5000))) { fails.push('FE-3 [' + tag + '] Configure action did not open: ' + await page.evaluate(() => JSON.stringify([...document.querySelectorAll('.hs-win')].map((w) => w.textContent.slice(0, 160))))); await shot(page, '7-closed-' + tag); await ctx.close(); continue; }
+      const list = () => page.evaluate(() => {
+        const r = Array.from(document.querySelectorAll('.ca-runs .ca-row')), b = document.querySelector('.ca-all'), has = (x, c) => x.classList.contains(c);
+        return { n: r.length, locked: r.filter((x) => has(x, 'is-locked') && !has(x, 'is-on')).length, pick: r.filter((x) => has(x, 'is-on')).length, all: b.getClientRects().length ? b.textContent : '' };
+      });
+      await page.waitForTimeout(300);
+      const short = await list();
+      await shot(page, '7-configure-' + tag);
+      if (short.locked || !short.pick || short.n < 2 || short.all !== 'Show all ' + MOVES) fails.push('FE-3 [' + tag + '] the list does not open on what this hero can use: ' + JSON.stringify(short));
+      else {
+        await page.click('.ca-all');
+        await wait(page, () => document.querySelectorAll('.ca-runs .ca-row.is-locked').length > 1, null, 3000);
+        const whole = await list();
+        if (whole.n !== MOVES || whole.all || !whole.locked) fails.push('FE-3 [' + tag + '] Show all shows ' + JSON.stringify(whole));
+      }
+      if (!phone) {
+        await page.click('[data-hs-win="configure-action"] .hs-help');
+        const said = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="configure-action"] .hs-win-help [data-gloss-row]')).filter((x) => x.getClientRects().length).map((x) => x.getAttribute('data-gloss-row')).join());
+        if (said !== 'slot_order,condition,runes') fails.push('FE-3 its ? explains ' + JSON.stringify(said));
+        await shot(page, '7-help-' + tag);
+      }
+      const seen = [];
+      for (const b of await page.$$('.ca [data-x="down"]')) if (await b.isVisible()) seen.push(b);
+      if (seen.length !== 1 || (await seen[0].textContent()) !== 'Move down') fails.push('FE-3 [' + tag + '] no one press reads Move down');
+      else {
+        await seen[0].click();
+        await wait(page, () => document.querySelector('.ca-rank').textContent.startsWith('Slot 3,'), null, 3000);
+        const rank = await page.textContent('.ca-rank');
+        const bar = s.calls.map((c) => c.body.p_opts && c.body.p_opts.slots).filter(Boolean).pop();
+        if (!rank.startsWith('Slot 3,') || !/turning_cut/.test(JSON.stringify((bar || [])[2] || ''))) fails.push('FE-3 [' + tag + '] Move down did not take slot 2 to slot 3: ' + rank + ' ' + JSON.stringify(s.calls.slice(-2)).slice(0, 300));
+      }
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }
@@ -142,6 +180,9 @@ const MUTANTS = [
   ['FE-1 the padlock says nothing again', 'src/shell/widgets/action-bar.js', "cap ? (cap.skill.length <= 7 ?", "cap ? (true ? '' : true ?"],
   ['FE-2 the fight controls say nothing', 'src/shell/widgets/fight-tips.js', "case 'mouseover': if (", "case 'mouseover': if (false && "],
   ['FE-2 a hold changes the setting', 'src/shell/widgets/fight-tips.js', '{ st.held = false; return true; }', '{ st.held = false; return false; }'],
+  ['FE-3 a new hero reads every locked move', 'src/shell/windows/configure-action.js', 'const more = !v.all &&', 'const more = false &&'],
+  ['FE-3 Move down moves the slot up', 'src/shell/windows/configure-action.js', "x === 'up' ? -1 : 1", "x === 'up' ? 1 : -1"],
+  ['FE-3 the ? says nothing of runes', 'src/data/glossary.js', "['rune', 'runes'], ['configure-action', 'hunt-prep']", "['rune', 'runes'], ['hunt-prep']"],
 ];
 
 async function main() {

@@ -632,6 +632,8 @@ select.ca-token { field-sizing: content; }
 /* a townsperson's line (a town crier, src/shell/town-criers.js): the name in gold, the words plain, its link under them */
 .hc-npc { font-weight: 700; color: var(--gold-2); }
 .hc-line.is-npc .hc-body .hs-goto { font-weight: 700; }
+/* a right-to-left name or line turns itself, never the words beside it */
+.hc-line .hc-name, .hc-line .hc-npc, .hc-line .hc-title, .hc-line .hc-tag, .hc-line .hc-body { unicode-bidi: isolate; }
 .hc-time { margin-right: 2px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .hc-name { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; }
 .hc-name:hover, .hc-name:focus-visible { text-decoration: underline; outline: none; }

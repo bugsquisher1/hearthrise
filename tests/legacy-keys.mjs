@@ -342,9 +342,9 @@ async function live() {
     } catch { return ''; }
   })();
   if (!LEGACY_ANON) problems.push(`the legacy anon key could not be read from ${LEGACY_SHA}: no history in this clone`);
-  const lb = (headers) => fetch(`${base}/rest/v1/rpc/hr_leaderboard`, {
+  const lb = (headers) => fetch(`${base}/rest/v1/rpc/hr_chat_history_floor`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
-    body: JSON.stringify({ p_board: 'total_level', p_limit: 1, p_span: 0 }),
+    body: '{}', // answers the public key and writes nothing; the boards are signed in only since 1342
   }).then((r) => r.status);
   const edge = (headers) => fetch(`${base}/functions/v1/hr-accrue`, { headers }).then((r) => r.status);
   const claim = (ok, line) => { console.log(`  ${ok ? 'ok ' : 'RED'} ${line}`); if (!ok) problems.push(line); };

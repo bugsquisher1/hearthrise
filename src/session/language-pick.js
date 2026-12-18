@@ -6,9 +6,11 @@
 // brings to any device. Both carry when they were made and the NEWER one counts:
 //   a hero holds a newer one    the device keeps it, and the page reloads when it is not the one it was drawn in
 //   the device's is newer       (picked on the sign-in screen) every open hero is given it
+// A pick stamped ahead of the clock (made on a device whose clock is fast) does not undo a press made here: the press is stamped after it.
+// What an account's language set on this device (at 1) is no press, and is told to no hero.
 // So a pick is settled after at most one reload. Display only: nothing reads it to gate or spend.
 //
-//   languageStep(heroes, page)   { keep, at, reload } | { tell, at } | null. Pure
+//   languageStep(heroes, page, now)   { keep, at, reload } | { tell, at } | null. Pure
 //   followLanguage(win)          watch every hero the page opens
 // ════════════════════════════════════════════════════════════════════════
 import { LANGUAGE_PICK } from '../data/lang.js';
@@ -19,12 +21,13 @@ import { observeSessions } from './session-observers.js';
 const lacks = (cs, at) => { const p = switchWord([cs], LANGUAGE_PICK); return !p || p.at < at; };
 
 /** What the newest pick asks of the page; `page`: { code, at } (window.HearthriseLanguage). Null while no hero has been read. */
-export function languageStep(heroes, page) {
+export function languageStep(heroes, page, now = Date.now()) {
   const read = heroes.filter((cs) => cs && cs.record);
   if (!read.length) return null;
   const held = switchWord(read, LANGUAGE_PICK);
+  if (held && page.at > 1 && held.v !== page.code && held.at > now + 60000 && held.at > page.at) return { tell: page.code, at: held.at + 1 };
   if (held && held.at > page.at) return { keep: held.v, at: held.at, reload: held.v !== page.code };
-  if (page.at && read.some((cs) => lacks(cs, page.at))) return { tell: page.code, at: page.at };
+  if (page.at > 1 && read.some((cs) => lacks(cs, page.at))) return { tell: page.code, at: page.at };
   return null;
 }
 
@@ -38,6 +41,7 @@ export function followLanguage(win) {
     const step = leaving || telling ? null : languageStep(Array.from(heroes), page);
     if (!step) return;
     if (step.tell) {
+      if (step.at > page.at) page.keep(step.tell, step.at);
       telling = true;   // each hero's change is heard here too
       for (const cs of heroes) if (cs.record && lacks(cs, step.at)) cs.setResidue(LANGUAGE_PICK.field, { v: step.tell, at: step.at });
       telling = false;

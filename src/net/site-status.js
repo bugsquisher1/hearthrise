@@ -14,7 +14,7 @@
 // and a ?n=<now> query, so neither the HTTP cache nor the service worker, which keeps only ?v= files (sw.js isKept), can answer it).
 // ════════════════════════════════════════════════════════════════════════
 
-import { say, LANG, whenLocale } from '../data/lang.js';
+import { say, pageLang } from '../data/lang.js';
 
 export const STATUS_FILE = 'status.json';
 export const STATUS_MAX_MS = 6 * 60 * 60 * 1000;
@@ -31,7 +31,7 @@ export const SITE_WORDS = Object.freeze({
 const ms = (v) => (typeof v === 'string' && v ? Date.parse(v) : NaN);
 
 /** A clock time in the player's own zone, short ("2:30 PM"). */
-export function clockOf(at, locale = whenLocale()) {
+export function clockOf(at, locale = pageLang() === 'en' ? undefined : pageLang()) {
   try { return new Date(at).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return new Date(at).toISOString().slice(11, 16) + ' UTC'; }
 }
 
@@ -45,7 +45,7 @@ export function readStatus(text, now, locale) {
   const at = s.kind === 'deploy' ? ms(s.at) : from;
   if (!(at >= from && at < until)) return null;
   const phase = now < at ? 'soon' : 'now';
-  const message = LANG() === 'en' && typeof s.message === 'string' && s.message.trim() && s.message.length <= STATUS_MESSAGE_MAX ? s.message.trim() : '';
+  const message = pageLang() === 'en' && typeof s.message === 'string' && s.message.trim() && s.message.length <= STATUS_MESSAGE_MAX ? s.message.trim() : '';
   const words = phase === 'soon' ? SITE_WORDS.soon.replace('{time}', clockOf(at, locale)) : message || SITE_WORDS[s.kind];
   return Object.freeze({ kind: s.kind, phase, at, until, words });
 }

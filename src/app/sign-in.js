@@ -31,9 +31,10 @@ const FIELD = {
 
 /** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between), and under them the
     language switch (its press is src/platform/language.js's: the pick kept, the page reloaded in it). */
+const TONGUES = '<p class="auth-lang">' + LANGUAGES.map((l) => '<button type="button" class="auth-link" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + l.label + '</button>').join('') + '</p>';
 export const AUTH_BRAND = '<header class="auth-brand"><img class="auth-crest" src="assets/brand/hearthrise-crest.png?v=' + BUILD.cache + '" alt="" width="311" height="384">'
   + '<p class="auth-name">Hearthrise</p>'
-  + '<p class="auth-lang">' + LANGUAGES.map((l) => '<button type="button" class="auth-link" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + l.label + '</button>').join('') + '</p></header>';
+  + TONGUES + '</header>';
 
 /* The two pages a player can read from here (legal-reader.js), as presses. */
 const legalLink = (which) => '<button type="button" class="auth-link" data-auth-legal="' + which + '">' + esc(LEGAL_DOCS[which].title) + '</button>';
@@ -65,7 +66,8 @@ const SCREENS = Object.freeze({
  */
 export function renderAuthScreen(box, auth, mode, on, email) {
   const s = SCREENS[mode] || SCREENS['sign-in'];
-  box.innerHTML = AUTH_BRAND.replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
+  /* no switch over a password reset: the link works once, and the reload would open the game with the old password */
+  box.innerHTML = (mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND).replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
     + '<h1 class="auth-title">' + esc(s.title) + '</h1>'
     + (s.lead ? '<p class="auth-lead">' + esc(s.lead) + '</p>' : '')
     + s.fields.map((f) => FIELD[f]).join('')

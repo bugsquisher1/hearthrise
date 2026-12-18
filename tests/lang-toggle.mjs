@@ -14,6 +14,7 @@
 //         page tells it only when the account's letters would come in another language.
 //   LT-4  tools/lang/mail.mjs: both languages in one letter, its English word for word, every {{ }} field and address kept, twice is once, and
 //         the way back gives the English alone; a sentence with no Portuguese is named.
+//   LT-5  THE REST: the search for an item elsewhere asks the server in words it knows; the server notice and the password reset screen.
 // The same pick played in a browser, on a second device too: tests/lang-world.mjs.
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language toggle - picked once, kept on the device and by the account, the emails follow
@@ -31,7 +32,7 @@ import { switchWord } from '../src/session/player-switch.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: src('src/session/language-pick.js'), auth: src('src/net/auth.js'), mail: src('tools/lang/mail.mjs') });
+const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: src('src/session/language-pick.js'), auth: src('src/net/auth.js'), mail: src('tools/lang/mail.mjs'), status: src('src/net/site-status.js'), sign: src('src/app/sign-in.js') });
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ── LT-1 ── */
@@ -68,7 +69,14 @@ function lt1(code) {
   want('a press on the standing one does nothing', en.press('en') === 0 && !('hr.lang' in en.kept));
   const t = Date.now();
   want('a press keeps the pick with its time and reloads', en.press('pt-BR') === 1 && /^pt-BR@\d+$/.test(en.kept['hr.lang'] || '') && Number(en.kept['hr.lang'].split('@')[1]) >= t && device(code, { saved: en.kept['hr.lang'] }).code === 'pt-BR');
-  want('a device nobody picked on follows the account', (() => { const d = device(code); return d.page.follow('pt-BR') === true && d.kept['hr.lang'] === 'pt-BR@1'; })());
+  want('a device nobody picked on follows the account', (() => { const d = device(code); d.page.mine('u1'); return d.page.follow('pt-BR') === true && d.kept['hr.lang'] === 'pt-BR@1@u1'; })());
+  const at = (saved, id, o) => { const d = device(code, { saved, ...o }); d.page.mine(id); return d; };
+  want('a pick made signed out is the next player’s', (() => { const d = at('pt-BR@50', 'u1'); return d.at === 50 && d.kept['hr.lang'] === 'pt-BR@50@u1' && d.page.tells(null); })());
+  want('another player’s pick is not this one’s', (() => { const d = at('pt-BR@50@u1', 'u2'); return d.code === 'pt-BR' && d.page.at === 0 && !d.page.tells(null) && !d.page.follow(null) && d.page.follow('en') === true && d.kept['hr.lang'] === 'en@1@u2'; })());
+  want('a press after a sign-out is nobody’s yet', (() => { const d = at('pt-BR@50@u1', 'u1'); d.page.mine(''); d.press('en'); return /^en@\d+$/.test(d.kept['hr.lang']); })());
+  want('the account is told a pick, or a browser’s language where it has none', at('pt-BR@50@u1', 'u1').page.tells('x') && !at('pt-BR@1@u1', 'u1').page.tells(null) && at(null, 'u1', { browser: 'pt-BR' }).page.tells(null) && !at(null, 'u1').page.tells('pt-BR'));
+  want('a refused save is no pick', (() => { const d = device(code, { blocked: true }); d.page.follow('pt-BR'); return d.page.at === 0; })());
+  want('a press is newer than a pick stamped ahead of the clock', (() => { const d = at('pt-BR@' + (Date.now() + 9e7) + '@u1', 'u1'); const was = d.page.at; d.press('en'); return d.page.at === was + 1; })());
   want('...a picked one does not, nor one already in it, nor an account with none', [device(code, { saved: 'en@5' }).page.follow('pt-BR'), device(code, { browser: 'pt-BR' }).page.follow('pt-BR'), device(code).page.follow(null), device(code).page.follow('xx')].every((v) => v === false));
   want('a browser that keeps nothing is never reloaded in circles', device(code, { blocked: true }).page.follow('pt-BR') === false && device(code, { blocked: true }).press('pt-BR') === 0);
   return bad;
@@ -87,6 +95,9 @@ function lt2(code) {
   want('the newest of two heroes’ picks', step([hero(pt), hero(en)], { code: 'pt-BR', at: 10 }), { keep: 'en', at: 20, reload: true });
   want('a newer pick made signed out goes to the heroes', step([hero(en)], { code: 'pt-BR', at: 30 }), { tell: 'pt-BR', at: 30 });
   want('...and to a hero that never had one', step([hero(en), hero()], { code: 'en', at: 20 }), { tell: 'en', at: 20 });
+  want('a hero’s pick from a fast clock does not undo a press', step([hero({ v: 'pt-BR', at: 9e6 })], { code: 'en', at: 1000 }, 2000), { tell: 'en', at: 9e6 + 1 });
+  want('...and is followed where nobody pressed', step([hero({ v: 'pt-BR', at: 9e6 })], { code: 'en', at: 1 }, 2000), { keep: 'pt-BR', at: 9e6, reload: true });
+  want('what the account set is told to no hero', step([hero()], { code: 'pt-BR', at: 1 }), null);
   want('a settled page asks for nothing', step([hero(en), hero(en)], { code: 'en', at: 20 }), null);
   return bad;
 }
@@ -142,7 +153,20 @@ async function lt4(code) {
   return bad;
 }
 
-const all = async (s, make = createAuth) => [...lt1(s.device), ...lt2(s.pick), ...(await lt3(make)), ...(await lt4(s.mail))];
+/* ── LT-5 ── */
+async function lt5(status, sign) {
+  const bad = [], want = (why, ok) => { if (!ok) bad.push('LT-5 ' + why); };
+  const { serverSearch } = await import('../src/shell/windows/inventory/elsewhere.js');
+  const s = serverSearch('sword'), wide = serverSearch('bronze');
+  want('the search for items elsewhere asks for the words its items share', s.ids.size > 3 && s.all && s.words[0] === 'sword' && wide.all && wide.words[0] === 'bronze');
+  want('...finds nothing for a name nothing has', serverSearch('zzqq').ids.size === 0 && serverSearch('zzqq').all);
+  want('...and covers every item it names', Array.from(s.ids).every((id) => s.words.some((w) => id.includes(w))));
+  want('a notice read before the tables are in the language is in it', !/\bLANG\(\)|whenLocale\(\)/.test(status));
+  want('a password reset shows no switch', sign.includes("(mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND)"));
+  return bad;
+}
+
+const all = async (s, make = createAuth) => [...(await lt5(s.status, s.sign)), ...lt1(s.device), ...lt2(s.pick), ...(await lt3(make)), ...(await lt4(s.mail))];
 
 /* the auth module with one edit, its imports written back as absolute addresses */
 async function authWith(from, to) {
@@ -160,16 +184,23 @@ async function selftest() {
     ['LT-1', 'the browser’s language is ignored', all(edit('device', "/^pt\\b/i.test(win.navigator.language || '') ? PT : 'en'", "'en'"))],
     ['LT-1', 'a press forgets to keep the pick', all(edit('device', 'win.HearthriseLanguage.keep(to)', 'true'))],
     ['LT-1', 'the account’s language is not followed', all(edit('device', 'this.keep(to, 1)', 'false'))],
+    ['LT-1', 'another player’s pick is taken for this one’s', all(edit('device', 'if (of) this.at = 0; else', ''))],
+    ['LT-1', 'a fast clock beats a press', all(edit('device', 'Math.max(Date.now(), this.at + 1)', 'Date.now()'))],
+    ['LT-1', 'a refused save counts as a pick', all(edit('device', "=== false) return false;", "=== false) { this.at = when; return false; }"))],
+    ['LT-2', 'a fast clock undoes a press', all(edit('pick', 'held.at > now + 60000', 'false'))],
+    ['LT-2', 'every player of a device is told its language', all(edit('pick', 'if (page.at > 1 && read', 'if (page.at && read'))],
     ['LT-1', 'a refused save reloads anyway', all(edit('device', 'if (win.HearthriseLanguage.keep(to)) win', 'win.HearthriseLanguage.keep(to); win'))],
     ['LT-1', 'the page keeps its English lang', all(edit('device', '    doc.documentElement.lang = PT;\n', ''))],
     ['LT-1', 'the tables are opened in English too', all(edit('device', "if (code === PT && tag && tag.hasAttribute('data-tables'))", "if (tag && tag.hasAttribute('data-tables'))"))],
-    ['LT-2', 'the older pick wins', all(edit('pick', 'held.at > page.at', 'held.at < page.at'))],
+    ['LT-2', 'the older pick wins', all(edit('pick', 'if (held && held.at > page.at)', 'if (held && held.at < page.at)'))],
     ['LT-2', 'every open reloads', all(edit('pick', 'reload: held.v !== page.code', 'reload: true'))],
-    ['LT-2', 'a pick made signed out is not told', all(edit('pick', 'if (page.at && read.some((cs) => lacks(cs, page.at)))', 'if (false)'))],
+    ['LT-2', 'a pick made signed out is not told', all(edit('pick', 'if (page.at > 1 && read.some((cs) => lacks(cs, page.at)))', 'if (false)'))],
     ['LT-3', 'the sign-up says nothing', authWith(", ...(mailWord() && { data: { language: mailWord() } })", '').then((m) => all(SOURCES, m))],
     ['LT-3', 'the account is told on every sign-in', authWith("this.mailLanguage() === want", "this.mailLanguage() === 'x'").then((m) => all(SOURCES, m))],
     ['LT-4', 'the English is dropped', all(edit('mail', 'OPEN + pt + MID + english + END', 'OPEN + pt + MID + END'))],
     ['LT-4', 'a second run lays it twice', all(edit('mail', '  if (a < 0) return s;\n', '  return s;\n'))],
+    ['LT-5', 'a password reset shows the switch', all(edit('sign', "(mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND)", 'AUTH_BRAND'))],
+    ['LT-5', 'the notice asks before the tables stand', all(edit('status', "pageLang() === 'en' && typeof", "LANG() === 'en' && typeof"))],
     ['LT-4', 'a missing sentence goes unnamed', all(edit('mail', 'missing.push(said); ', ''))],
   ];
   let red = 0;

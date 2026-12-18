@@ -16,9 +16,36 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { withNeed } from '../../gear-gate.js';
+import { ITEMS } from '../../../data/items.js';
+import { LANG, fold } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
 
 const WHERE = Object.freeze({ bag: t('satchel.in_the_bag'), worn: 'worn' });
+/* THE SERVER KNOWS THE ENGLISH NAMES: in another language the items whose name reads like the search are found here, and it is asked for the
+   words their ids share ("espada": sword), at most ASKS of them; the rows of any other item are dropped. */
+const ASKS = 5;
+export function serverSearch(q) {
+  const ids = new Set(Object.keys(ITEMS).filter((id) => fold(itemName(id)).includes(fold(q))));
+  const left = new Set(ids), words = [];
+  while (left.size && words.length < ASKS) {
+    const n = new Map();
+    for (const id of left) for (const w of new Set([id, ...id.split('_')])) if (w.length > 1) n.set(w, (n.get(w) || 0) + 1);
+    const best = Array.from(n).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+    words.push(best);
+    for (const id of left) if (id.includes(best)) left.delete(id);
+  }
+  return { words, ids, all: !left.size };
+}
+async function find(account, q) {
+  if (LANG() === 'en') return account.findItems(q);
+  const s = serverSearch(q), rows = new Map();
+  for (const w of s.words) {
+    const r = await account.findItems(w.slice(0, 40));
+    if (!r.ok) return r;
+    for (const x of r.rows) if (s.ids.has(x.item)) rows.set(x.slot + ':' + x.where + ':' + x.item, x);
+  }
+  return { ok: s.all || rows.size > 0, rows: Array.from(rows.values()) };
+}
 const DEBOUNCE_MS = 300;
 const MIN_QUERY = 2;
 const SEARCHING = t('satchel.searching');
@@ -66,7 +93,7 @@ export function askElsewhere(ctx, query, repaint) {
   sc.want = q;
   if (!ctx.account) { sc.asked = q; sc.rows = null; repaint(); return; }
   sc.timer = setTimeout(async () => {
-    const r = await ctx.account.findItems(q);
+    const r = await find(ctx.account, q);
     if (sc.want !== q) return;
     sc.asked = q;
     sc.rows = r.ok ? r.rows : null;

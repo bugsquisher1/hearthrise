@@ -331,8 +331,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       /* the hero as the World draws it, Chat's right edge at its home (null: not at its home), past the camera's ease (camera.js INSET_EASE_MS) */
       const drawn = async (page) => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const h = window.__world.heroAt(), c = document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)');
         const q = c && c.getBoundingClientRect();
-        return { x: Math.round(h.x), right: q ? Math.round(q.right) : null, wide: q ? Math.round(q.width) : 0, world: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().width) }; }); };
-      const under = (at, r) => { if (r.right === null) fails.push('HR-19 CONTROL ' + at + ': Chat is not at its home'); else if (r.right > r.x - 24) fails.push('HR-19 ' + at + ': Chat ends at ' + r.right + ', on the hero drawn at ' + r.x); };
+        return { x: Math.round(h.x), left: q ? Math.round(q.left) : 0, right: q ? Math.round(q.right) : null, wide: q ? Math.round(q.width) : 0, world: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().width) }; }); };
+      const under = (at, r) => { if (r.right === null) fails.push('HR-19 CONTROL ' + at + ': Chat is not at its home'); else if (r.right > r.x - 24 && r.left < r.x + 24) fails.push('HR-19 ' + at + ': Chat stands at ' + r.left + '..' + r.right + ', on the hero drawn at ' + r.x); };
       const blur = (page) => page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
       for (const [w, h] of [[1024, 768], [1280, 720], [1366, 768]]) {
         const at = w + 'x' + h;
@@ -353,7 +353,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         }
         await ctx.close();
       }
-      /* A hunt at 1024x768 with Chat the player opened: the hunt view keeps the hero in the middle of the World, clear of it */
+      /* A hunt at 1024x768 with Chat the player opened: the hero stands clear of it, at its home or (no room for its lines there, HR-21) at the far end */
       const { ctx, page, up } = await open(null, { width: 1024, height: 768 });
       if (!up) fails.push('HR-19 CONTROL in a hunt: the screen did not mount');
       else {

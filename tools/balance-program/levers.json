@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "712285e54174f139",
+ "authored": "156a94dab674c46f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 831,
-  "typed": 28824,
+  "bindings": 832,
+  "typed": 28825,
   "files": 326,
   "lever": 311,
-  "notLever": 520,
+  "notLever": 521,
   "unclaimed": 0
  },
  "problems": [],
@@ -17627,8 +17627,8 @@
  ],
  "notLevers": [
   {
-   "at": "src/data/beta-doors.js#AROUND_MS",
-   "why": "the hour either side of the beta's opening when the closed screen names its time (60 minutes of 60 seconds): words on a screen, no economy or pace"
+   "at": "src/data/beta-doors.js#*_MS",
+   "why": "the day before the beta's opening and the hour past it, when the closed screen names its time: words on a screen, no economy or pace"
   },
   {
    "at": "src/data/keep-going.js#KEEP_GOING",

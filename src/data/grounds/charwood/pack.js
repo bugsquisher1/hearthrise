@@ -37,7 +37,7 @@ export default definePack({
     region: 'morrow_hills', standingFor: 'first_flame',   // Holly carries the Hearth's fire north to put Gault's coal out; the Delvings are the Last Ember's
     name: 'Charwood', theme: 'Gault\'s colliers burn the wood to charcoal, and the soot and smoke get up and kill.',
     band: [136, 150],
-    spawns: [{ monster: S, w: 9, rarity: 'common' }, { monster: C, w: 7, rarity: 'common' }, { monster: R, w: 3, rarity: 'uncommon' },
+    spawns: [{ monster: S, w: 9, rarity: 'common' }, { monster: C, w: 7, rarity: 'common' }, { monster: R, w: 3, rarity: 'rare' },
       { monster: O, w: 4, rarity: 'uncommon' }],   // Smolder stands in his Pit only (P5's pack), as Captain Hask does: a boss with lines is never a spawn row
     family: 'Elemental', art: S, travelS: 0, pull: 4, respawnMs: 60000,
   },
@@ -148,6 +148,6 @@ export default definePack({
   /* valueToday is COMPUTED the Saltings' way, not a pre-conversion pin: the reference hour's expected coin (15,436 g/h) and commons (1,442) plus the
      gear-faucet's half of the coin, the most the hour's worn gear may sell for */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true }, valueToday: 24596 },
+    holders: [B], dropRef: { roles: ['tank'], full: true }, valueToday: 24596 },
   map,
 });

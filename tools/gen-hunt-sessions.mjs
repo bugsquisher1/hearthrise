@@ -770,8 +770,8 @@ export function catalogueRows(src = {}) {
      it). Derived, never typed. */
   /* THE GROUND'S OWN ROWS (hunt-grounds.js `drops`: the step tier's base weapons and armor, base-drops.js) ride every kill on it, so its
      monsters' bounds name them too; without them the settle refused every such piece value_over and ended the hunt (2026-12-17, six grounds
-     not yet live). Not on a boss: his row is also his keyed hall's daily prize (hr_boss_prize_take), and the settle reads the most over the
-     ground's rows, so its ordinary monsters carry the count. */
+     not yet live). Not on a row marked `boss` or `called`: a boss's can also be his keyed hall's daily prize (hr_boss_prize_take), and the settle
+     reads the most over the ground's rows, so its ordinary monsters carry the count (a named monster with no `boss` mark carries it too). */
   const groundDrops = {};
   for (const gr of Object.values(S.grounds)) {
     const per = {};

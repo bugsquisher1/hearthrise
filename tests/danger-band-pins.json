@@ -468,7 +468,14 @@
     "tools/balance-program/redesign/grounds/the_tanyards-held.json",
     "tools/balance-program/redesign/grounds/the_tanyards-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4800 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4800 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4800 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4800 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
+   "firstHours": {
+    "level": 100,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 4800,
+    "wagePm": 1038
+   }
   },
   "lime_kilns": {
    "refStep": 130,
@@ -491,7 +498,14 @@
     "tools/balance-program/redesign/grounds/lime_kilns-held.json",
     "tools/balance-program/redesign/grounds/lime_kilns-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
+   "firstHours": {
+    "level": 108,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 4400,
+    "wagePm": 1001
+   }
   },
   "sallow_moss": {
    "refStep": 120,
@@ -515,7 +529,14 @@
     "tools/balance-program/redesign/grounds/sallow_moss-held.json",
     "tools/balance-program/redesign/grounds/sallow_moss-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
+   "firstHours": {
+    "level": 123,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 3700,
+    "wagePm": 971
+   }
   },
   "cobalt_delvings": {
    "refStep": 130,
@@ -539,7 +560,14 @@
     "tools/balance-program/redesign/grounds/cobalt_delvings-held.json",
     "tools/balance-program/redesign/grounds/cobalt_delvings-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3250 by hand, not the measured 4900: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3250 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3250 by hand, not the measured 4900: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3250 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
+   "firstHours": {
+    "level": 142,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 3250,
+    "wagePm": 997
+   }
   },
   "gallowgate": {
    "refStep": 90,
@@ -563,7 +591,14 @@
     "tools/balance-program/redesign/grounds/gallowgate-held.json",
     "tools/balance-program/redesign/grounds/gallowgate-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
+   "firstHours": {
+    "level": 162,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 2850,
+    "wagePm": 1012
+   }
   },
   "charwood": {
    "refStep": 50,
@@ -587,7 +622,14 @@
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2300 by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2300 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured"
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2300 by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2300 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
+   "firstHours": {
+    "level": 142,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 2300,
+    "wagePm": 1001
+   }
   },
   "the_icehouse": {
    "refStep": 160,

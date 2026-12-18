@@ -32,9 +32,9 @@ insert into public.hr_hunts (hunt_id, band_min, band_max) values
   ('charwood', 136, 150)
 on conflict (hunt_id) do update set band_min = excluded.band_min, band_max = excluded.band_max;
 insert into public.hr_hunt_spawns (hunt_id, monster_id, w) values
-  ('charwood', 'soot_devil', 8),
+  ('charwood', 'soot_devil', 9),
   ('charwood', 'dead_collier', 7),
-  ('charwood', 'reek', 4),
+  ('charwood', 'reek', 3),
   ('charwood', 'char_oak', 4)
 on conflict (hunt_id, monster_id) do update set w = excluded.w;
 insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn_ms, seats, density_max, ends_at_level) values
@@ -114,9 +114,9 @@ begin
   if v_n <> 5 then raise exception 'pack charwood: hr_activities holds % of its 5 rows as written', v_n; end if;
   select count(*) into v_n from public.hr_hunts where (hunt_id = 'charwood' and band_min = 136 and band_max = 150);
   if v_n <> 1 then raise exception 'pack charwood: hr_hunts holds % of its 1 rows as written', v_n; end if;
-  select count(*) into v_n from public.hr_hunt_spawns where (hunt_id = 'charwood' and monster_id = 'soot_devil' and w = 8)
+  select count(*) into v_n from public.hr_hunt_spawns where (hunt_id = 'charwood' and monster_id = 'soot_devil' and w = 9)
     or (hunt_id = 'charwood' and monster_id = 'dead_collier' and w = 7)
-    or (hunt_id = 'charwood' and monster_id = 'reek' and w = 4)
+    or (hunt_id = 'charwood' and monster_id = 'reek' and w = 3)
     or (hunt_id = 'charwood' and monster_id = 'char_oak' and w = 4);
   if v_n <> 4 then raise exception 'pack charwood: hr_hunt_spawns holds % of its 4 rows as written', v_n; end if;
   select count(*) into v_n from public.hr_hunt_grounds where (hunt_id = 'charwood' and ground_id = 'charwood' and pockets = 6 and spawns = 16 and respawn_ms = 60000 and seats = 4 and density_max = '{8,8,8,8}'::int[] and ends_at_level is null);

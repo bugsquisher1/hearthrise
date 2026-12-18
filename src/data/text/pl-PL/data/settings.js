@@ -6,7 +6,7 @@ export const SETTINGS = {
   'Open Chat': 'Otwórz Czat',
   Language: 'Język',
   Polski: 'Polski',
-  'Idioma: Português (Brasil). Język: Polski. Or English': 'Language: English. Idioma: Português (Brasil). Albo Polski',
+  'Idioma: Português (Brasil). Język: Polski. Or English': 'Language: English. Idioma: Português (Brasil). Język: Polski',
   English: 'English',
   'Português (Brasil)': 'Português (Brasil)',
   'Show tips': 'Pokazuj porady',

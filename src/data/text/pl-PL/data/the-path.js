@@ -5,7 +5,7 @@ export const THE_PATH = {
   'Depth # of #. The deeper your hero goes, the more each kill pays.': 'Głębia # z #. Im głębiej schodzi twój bohater, tym więcej daje każde zabójstwo.',
   'Level #. A Talent point. Spend it as suggested.': 'Poziom #. Punkt Talentu. Wydaj go zgodnie z sugestią.',
   'Rats done. Tamsin has gear for you.': 'Szczury pokonane. Tamsin ma dla ciebie sprzęt.',
-  '{Name} has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.': 'Dla {Name} Piwnica Młyna jest już za łatwa. Trzech rekrutów chce dołączyć, a Kanały wymagają drużyny.',
+  '{Name} has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.': '{Name}: Piwnica Młyna jest już za łatwa. Trzech rekrutów chce dołączyć, a Kanały wymagają drużyny.',
   'Level #. Meadowbrook Thicket': 'Poziom #. Gąszcz Meadowbrook',
   'Level #. The Sewer, for a party': 'Poziom #. Kanały, dla drużyny',
   'Level #. Pick a Risk for the Sewer. Steady is set, and only Bold can die.': 'Poziom #. Wybierz Ryzyko dla Kanałów. Ustawione jest Zwykłe, a zginąć można tylko na Śmiałym.',

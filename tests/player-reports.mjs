@@ -30,6 +30,7 @@
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, chainFiles, closeReplays } from './schema-replay.mjs';
+import { pressMade } from './_slots.mjs';
 
 const FILE = '1326-player-reports.sql';
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
@@ -110,6 +111,7 @@ async function run({ patches, upTo } = {}) {
       }
     };
     const hero = async (u, slot, name) => {
+      if (slot > 0) await pressMade((sql) => db.query(sql), u);
       const v = await call(u, 'hr_create_hero', '$1,$2,$3::jsonb,gen_random_uuid(),$4', [slot, name, COLORS, 'club']);
       if (!v || v.ok !== true) throw harness(`hr_create_hero(${slot}) answered ${js(v)}`);
     };

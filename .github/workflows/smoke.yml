@@ -7120,6 +7120,12 @@ jobs:
         run: |
           node tests/players-online-db.mjs
           node tools/mutant-gate.mjs node tests/players-online-db.mjs --mutate
+      # tests/prelaunch-server.mjs
+      - name: Before the open beta - chat without invisible characters, staff names, the boards signed in, rate counters pruned, no avatar uploads, hero slots, the Game Master's own name (1340 to 1346)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/prelaunch-server.mjs
+          node tools/mutant-gate.mjs node tests/prelaunch-server.mjs --mutate
       # tests/removed-by.mjs
       - name: Removed by - a kicked hunter names its leader on its end card and its account's line, both paths
         if: ${{ !cancelled() }}
@@ -7534,7 +7540,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-7, client-guards-6, db-replay-18, db-replay-12, artisan-selftest, in-page-2, db-replay-8, economy-selftests, in-page-3, in-page-25, in-page-10, economy-selftests-5, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, in-page-19, in-page-11, client-guards-2, in-page-46, economy-selftests-3, db-replay-10, in-page-9, in-page-8, client-guards-5, in-page-6, db-replay-2, in-page-7, in-page-41, in-page-42, in-page-43, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, client-guards-4, in-page-40, in-page-39, in-page-23, db-replay-6, economy-selftests-4, economy-selftests-2, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-45, db-replay-16, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, in-page-13, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-24, in-page-54, pg17-lt, in-page-57, db-replay-14, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, client-guards, client-guards-3, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-6, client-guards-7, db-replay-18, db-replay-12, artisan-selftest, in-page-2, db-replay-8, economy-selftests, in-page-3, in-page-25, in-page-10, economy-selftests-5, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, in-page-19, in-page-11, client-guards-2, in-page-46, economy-selftests-3, db-replay-10, in-page-9, in-page-8, client-guards-5, in-page-6, db-replay-2, in-page-7, in-page-41, in-page-42, in-page-43, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, client-guards-4, in-page-40, in-page-39, in-page-23, db-replay-6, economy-selftests-4, economy-selftests-2, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-45, db-replay-16, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, in-page-13, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-24, in-page-54, pg17-lt, in-page-57, db-replay-14, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, client-guards, client-guards-3, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -32,6 +32,7 @@ import { topRankOf } from '../../src/core/piece-value.js';
 import { ITEMS } from '../../src/data/items.js';
 import { decodeStored } from '../../src/core/hunt/world-state.js';
 import { charXpForLevel, skillXpForLevel } from '../../src/core/xp.js';
+import { pressMade } from '../../tests/_slots.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1]; };
@@ -260,6 +261,7 @@ async function main() {
   await p.createHero('Walk_A');
   await rpc('hr_load', { p_slot: 0 });
   await purse(100000000);
+  await pressMade((sql) => q(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
   for (let s = 1; s < 4; s++) {
     const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Walk_' + 'ABCD'[s], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: idem() });
     let r = await hero();

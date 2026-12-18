@@ -51,6 +51,7 @@ import { bootReplay, ROOT } from './schema-replay.mjs';
    retirement, driven here by the fixture rows planted in the replayed catalogue and the loaded edge (tests/_fuel-runs.mjs). */
 import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
+import { pressMade } from './_slots.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const FN = 'supabase/functions/hr-accrue';
@@ -94,6 +95,7 @@ async function makeHero(db, uid = null, slot = 0) {
   const n = seq * 7 + slot;
   const name = 'Trader' + String.fromCharCode(97 + (n % 26)) + String.fromCharCode(97 + Math.floor(n / 26) % 26) + String.fromCharCode(97 + slot);
   await db.query('delete from public.hr_rate_counters');
+  if (slot > 0) await pressMade((sql) => db.query(sql), u);
   const h = await as(db, u, 'select public.hr_create_hero($1, $2, $3::jsonb, $4::uuid)', [slot, name, COLORS, idem()]);
   if (!h || h.ok !== true) throw Object.assign(new Error('hr_create_hero refused: ' + js(h)), { harness: true });
   await db.query('update public.player_state set premium_until = null where user_id = $1', [u]);

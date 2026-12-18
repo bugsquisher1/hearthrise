@@ -44,6 +44,7 @@ import { fileURLToPath } from 'node:url';
 import { charXpForLevel, skillXpForLevel } from '../../src/core/xp.js';
 import { openWorld, LOCAL_PASSWORD } from './local-world.mjs';
 import { kitOf } from '../lib/qa-kit.mjs';
+import { pressMade } from '../../tests/_slots.mjs';
 
 const arg = (name, d) => { const i = process.argv.indexOf(name); return i < 0 ? d : (typeof d === 'number' ? Number(process.argv[i + 1]) : process.argv[i + 1]); };
 const O = { viewed: arg('--viewed', 10), blurred: arg('--blurred', 10), hidden: arg('--hidden', 10), shown: arg('--shown', 2), level: arg('--level', 10),
@@ -265,6 +266,7 @@ try {
 
   // LOCAL FIXTURES (this in-memory database only): the purse, heroes 1-3, levels, gear, a full stamina bar
   await q(`insert into public.account_wallet (user_id, gold) values ($1, 50000000) on conflict (user_id) do update set gold = 50000000`, [uid]);
+  await pressMade((sql) => q(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
   for (let s = 1; s < 4; s++) {
     const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Wirra' + 'ABC'[s - 1], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: randomUUID() });
     let r = await hero();

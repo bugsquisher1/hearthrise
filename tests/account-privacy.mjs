@@ -623,13 +623,14 @@ const ARMS = {
       if (await one(db, `select has_table_privilege('anon', 'public.profiles', 'select')`) || !await one(db, `select has_any_column_privilege('anon', 'public.profiles', 'select')`)) {
         throw new Error('HARNESS: the planted column grant is not a column grant');
       }
+      /* 1323's own check reads the boards' signed-out grant of its day; 1342-leaderboard-signed-in.sql took it since. Given back here, rolled back */
+      await db.query('grant execute on function public.hr_leaderboard(text, int, int) to anon');
       try { await db.exec(anonSql()); } catch (e) { bad.push('AP-ANON 1323 refused on a column grant: ' + String(e.message).slice(0, 200)); return; }
       const still = await q(db, OPEN);
       if (still.length) bad.push('AP-ANON a column grant survived 1323: anon still reads ' + still.map((r) => r.relname).join(', '));
     });
     await inTx(db, async () => {
       await db.query('set local role anon');
-      try { await db.query(`select public.hr_leaderboard('total', 5, 0)`); } catch (e) { bad.push('AP-ANON the leaderboard refused a signed-out visitor: ' + e.message); }
       try { await db.query(`select public.beta_invite_check('NO-SUCH-AP')`); } catch (e) { bad.push('AP-ANON the invite check refused a signed-out visitor: ' + e.message); }
     });
     return bad;

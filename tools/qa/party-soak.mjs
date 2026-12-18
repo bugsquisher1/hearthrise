@@ -19,6 +19,7 @@ import { HUNTS } from '../../src/data/hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from '../../src/data/hunt-grounds.js';
 import { charXpForLevel, skillXpForLevel } from '../../src/core/xp.js';
 import { openWorld } from './local-world.mjs';
+import { pressMade } from '../../tests/_slots.mjs';
 
 const PASSWORD = 'local-world-password';   // local-world's own throwaway: these accounts die with the process
 const ROLES = ['tank', 'healer', 'ranger', 'mage'];
@@ -62,6 +63,7 @@ const rpc = async (fn, args) => (await post('/rest/v1/rpc/' + fn, args, token)).
 const fresh = () => q('delete from public.hr_rate_counters where user_id = $1', [uid]);
 const purse = (n) => q(`insert into public.account_wallet (user_id, gold) values ($1, $2) on conflict (user_id) do update set gold = $2`, [uid, n]);
 
+await pressMade((sql) => q(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
 for (let s = 0; s < 4; s++) {
   const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Soak_' + 'ABCD'[s], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: idem() });
   let r = await hero();

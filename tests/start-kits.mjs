@@ -35,6 +35,7 @@ import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_CURRENCY, START_BODY } from 
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
 import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
+import { pressMade } from './_slots.mjs';
 
 const KITS = '1038-start-kits.sql';
 /* the creation's last statement in the chain (1097 restates 1038's hr_create_character__as whole, with the body) */
@@ -91,6 +92,7 @@ export async function rules(db) {
   arm('K-ONCE', r0 && r0.ok === true, 'the first hero answered ' + JSON.stringify(r0));
   arm('K-ONCE', same(await bagOf(db, NEW, 0), { ...ACCOUNT_KIT, ...heroKit('mage'), ...practiceBag('mage') }), 'the first hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 0)));
   arm('K-ONCE', await purse(db, NEW) === START_CURRENCY.gold, 'the purse holds ' + await purse(db, NEW) + ', the kit pays ' + START_CURRENCY.gold);
+  await pressMade((sql) => db.query(sql), NEW);   // a hero past slot 0 needs the recruit press (1345)
   const r1 = await make(NEW, 1, 'tank', 'Kitguard Odo');
   arm('K-ONCE', r1 && r1.ok === true && same(await bagOf(db, NEW, 1), { ...heroKit('tank'), ...practiceBag('tank') }), 'the second hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 1)));
   arm('K-ONCE', await purse(db, NEW) === START_CURRENCY.gold, 'the second hero paid gold: the purse holds ' + await purse(db, NEW));

@@ -66,6 +66,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, manifest, ROOT } from './schema-replay.mjs';
+import { pressMade } from './_slots.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
@@ -153,6 +154,7 @@ async function world(db) {
   }
   await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'gm-tools guard')`, [GM]);
   const hero = async (u, slot, name) => {
+    if (slot > 0) await pressMade((sql) => db.query(sql), u);
     const r = await k.call(u, 'select public.hr_create_hero($1::int, $2, $3::jsonb, $4::uuid)', [slot, name, colors, key()]);
     if (!r || r.ok !== true) throw harness(`hr_create_hero(${name}): ${js(r)}`);
   };
@@ -347,6 +349,7 @@ const ARMS = {
     /* The account's own four hold for the walled account. */
     await k.db.query(`insert into public.player_progress (user_id, slot, kind, key, period_key, value) select $1, 0, 'flag', 'character_slot:' || s, '', 1 from generate_series(2, 4) s on conflict do nothing`, [GM]);
     const dye = await k.one('select min(idx) from public.hr_outfit_dyes');
+    await pressMade((sql) => k.db.query(sql), GM);
     for (let s = 2; s <= 4; s++) {
       const c = await k.call(GM, 'select public.hr_create_hero($1::int, $2, $3::jsonb, $4::uuid)', [s, 'Warden ' + 'abcd'[s - 1] + 'x', js({ head: dye, body: dye, legs: dye, feet: dye }), key()]);
       if (!c || c.ok !== true) throw harness('a walled hero: ' + js(c));

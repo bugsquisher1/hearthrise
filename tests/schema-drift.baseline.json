@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-18",
- "digest": "1df54a3e6532bc2b9702c05cb1e5b121fc17366526568eb961617a47e590f443",
+ "digest": "000619f73d872acefcdc02fa646470ad4d206e37c1ca4e9d9afa705d740c397a",
  "counts": {
   "relations": 429,
-  "functions": 1166,
+  "functions": 1168,
   "policies": 127,
   "indexes": 623,
   "triggers": 147,
@@ -875,6 +875,7 @@
    "hr_hero_colors_set(p_slot integer, p_colors jsonb, p_price bigint, p_idem uuid)",
    "hr_hero_colors_view(p_slot integer)",
    "hr_hero_ground_of(p_uid uuid, p_slot integer)",
+   "hr_hero_name_check(p_user uuid, p_name text)",
    "hr_hero_nudge(p_user uuid, p_slot integer)",
    "hr_hero_plan_set(p_slot integer, p_hunt text, p_idem uuid)",
    "hr_hero_rename(p_slot integer, p_name text, p_price bigint, p_idem uuid)",
@@ -1256,6 +1257,7 @@
    "hr_purse_of(p_user uuid)",
    "hr_put_client_states(p_puts jsonb, p_idem uuid)",
    "hr_put_client_states__ungated(p_puts jsonb, p_idem uuid)",
+   "hr_rate_counters_prune(p_limit integer)",
    "hr_rate_gate(p_user uuid, p_slot integer, p_bucket text)",
    "hr_rate_ok(p_user uuid, p_bucket text, p_limit integer, p_window interval)",
    "hr_rate_over(p_user uuid, p_bucket text)",

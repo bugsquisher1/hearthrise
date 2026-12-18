@@ -27,6 +27,7 @@
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, chainFiles, closeReplays } from './schema-replay.mjs';
+import { pressMade } from './_slots.mjs';
 
 const FILE = '1325-mod-force-rename-heroes.sql';
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
@@ -91,6 +92,7 @@ async function run({ patches, upTo } = {}) {
       }
     };
     const hero = async (u, slot, name, set) => {
+      if (slot > 0) await pressMade((sql) => db.query(sql), u);
       const v = await call(u, 'select public.hr_create_hero($1,$2,$3::jsonb,gen_random_uuid(),$4) v', [slot, name, COLORS, set]);
       if (!v || v.ok !== true) throw harness(`hr_create_hero(${slot}) answered ${JSON.stringify(v)}`);
     };
@@ -141,6 +143,7 @@ async function run({ patches, upTo } = {}) {
     for (const n of old) ok(!seen.includes(n), `FR-SEEN: B still reads the old name ${n}`);
 
     // FR-HELD
+    await pressMade((sql) => db.query(sql), B);
     v = await call(B, 'select public.hr_create_hero(1,$1,$2::jsonb,gen_random_uuid(),$3) v', [a0, COLORS, 'club']);
     ok(v && v.ok !== true, `FR-HELD: B took A's old name: ${JSON.stringify(v)}`);
     v = await call(A, 'select public.hr_character_name_set(0,$1,gen_random_uuid()) v', [a1]);

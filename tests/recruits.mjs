@@ -43,6 +43,7 @@ import { STARTER_SETS, HERO_KIT } from '../src/data/start-kit.js';
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
 import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
+import { pressMade } from './_slots.mjs';
 
 const ANY = '1136-recruit-any-count.sql';   // the offer's body as it stands (1053's, restated for any company under four)
 const FILE = '1214-recruit-way-pick.sql';   // the press's body as it stands (1136's, with a way picked for each recruit)
@@ -159,10 +160,13 @@ export async function rules(db) {
   for (const n of [1, 2, 3]) {
     const U = uidOf(10 + n);
     await account(db, U, 'recruits any ' + n);
+    /* a company made by hand before 1345 (hero-slots-recruits): the mark stands while it is made, then goes */
+    await pressMade((sql) => db.query(sql), U);
     for (let slot = 0; slot < n; slot++) {
       const h = await as(db, U, `select public.hr_create_hero($1, $2, '${COLORS}'::jsonb, gen_random_uuid(), $3)`, [slot, 'Anyguard ' + 'ABC'[n - 1] + 'abc'[slot], SETS[slot]]);
       arm('RC-ANY', h && h.ok === true, n + ' heroes: hero ' + slot + ' answered ' + JSON.stringify(h));
     }
+    await db.query("delete from public.account_kits where user_id = $1 and grant_key = 'recruits'", [U]);
     await atLevel(db, U, RECRUITS.atLevel);
     const want = Array.from({ length: 4 - n }, (_, i) => n + i);
     for (let slot = 0; slot < n; slot++) {
@@ -221,9 +225,11 @@ export async function rules(db) {
   arm('RC-WAY', mage === STARTER_SETS.mage[1], 'the Mage recruit wears ' + JSON.stringify(mage) + ' in its off hand, not the spellbook');
   const P = uidOf(17);
   await account(db, P, 'recruits way past');
+  await pressMade((sql) => db.query(sql), P);
   for (const [slot, set] of [[0, 'club'], [1, 'healer'], [2, 'ranger']]) {
     await as(db, P, `select public.hr_create_hero($1, $2, '${COLORS}'::jsonb, gen_random_uuid(), $3)`, [slot, 'Pastguard ' + 'abc'[slot], set]);
   }
+  await db.query("delete from public.account_kits where user_id = $1 and grant_key = 'recruits'", [P]);
   await atLevel(db, P, RECRUITS.atLevel);
   const past = await pressWays(db, P, null, '00000000-0000-4000-8000-0000000ca070', ['mage', 'mage']);
   arm('RC-WAY', past && past.error === 'bad_set' && past.count === 1 && (await heroes(db, P)).length === 3, 'a way past the one recruit answered ' + JSON.stringify(past));

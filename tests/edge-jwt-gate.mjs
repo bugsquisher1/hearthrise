@@ -232,13 +232,13 @@ async function main() {
 
   // ── THE CONTROL, FIRST. If this does not pass, nothing below means anything.
   const control = await post(
-    cfg.url + '/rest/v1/rpc/hr_leaderboard',
+    cfg.url + '/rest/v1/rpc/hr_chat_history_floor', // answers the public key and writes nothing; the boards are signed in only since 1342
     { apikey: cfg.publishableKey, Authorization: 'Bearer ' + cfg.publishableKey, 'Content-Type': 'application/json' },
-    JSON.stringify({ p_board: 'total_level', p_limit: 1, p_span: 0 }),
+    '{}',
   );
   const controlOk = control.status === 200;
   if (!controlOk) {
-    const msg = `CONTROL FAILED (hr_leaderboard → ${control.status}: ${control.text}). The project is `
+    const msg = `CONTROL FAILED (hr_chat_history_floor → ${control.status}: ${control.text}). The project is `
       + 'unreachable or paused, so "the gateway refused everything" below would be meaningless.';
     if (STRICT) {
       console.error('Edge JWT gate — ' + msg);

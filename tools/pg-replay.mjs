@@ -39,14 +39,15 @@ import { ROOT, chainFiles, manifest } from '../tests/schema-replay.mjs';
 /* THE REPLAY'S OWN PLATFORM SCAFFOLD AND AFTER-CHAIN SWITCHES, read out of tests/schema-replay.mjs's source rather than
    copied (one place says what a rebuilt database starts with) and rather than exported (an export there would make every
    replay guard's mutation proof re-run for a tool CI never runs: tools/mutant-gate.mjs keys on its importers). The
-   three pieces are: SCAFFOLD, and the two statements openTheGame / premiumPerCharacter execute. Missing -> a hard error. */
+   pieces are: SCAFFOLD, and the statements openTheGame / premiumPerCharacter / fixtureHeroDoor execute. Missing -> a hard error. */
 async function replayPieces() {
   const src = (await readFile(join(ROOT, 'tests', 'schema-replay.mjs'), 'utf8')).replace(/\r\n/g, '\n');
   const one = (re, what) => { const m = re.exec(src); if (!m) throw new Error(`pg-replay: tests/schema-replay.mjs no longer carries ${what}; update tools/pg-replay.mjs`); return m[1]; };
   return {
     scaffold: one(/\nconst SCAFFOLD = `([\s\S]*?)`;\n/, 'its SCAFFOLD'),
     after: [one(/\nasync function openTheGame\(db\) \{\n {2}await db\.exec\(`([\s\S]*?)`\);\n\}/, 'openTheGame'),
-      one(/\nasync function premiumPerCharacter\(db\) \{\n {2}await db\.exec\(`([\s\S]*?)`\);\n\}/, 'premiumPerCharacter')],
+      one(/\nasync function premiumPerCharacter\(db\) \{\n {2}await db\.exec\(`([\s\S]*?)`\);\n\}/, 'premiumPerCharacter'),
+      one(/\nasync function fixtureHeroDoor\(db\) \{\n {2}await db\.exec\(`([\s\S]*?)`\);\n\}/, 'fixtureHeroDoor')],
   };
 }
 

@@ -561,7 +561,7 @@ async function premiumPerCharacter(db) {
    a `raw` boot, which skips every switch here: tests/prelaunch-server.mjs PS-HERO. */
 async function fixtureHeroDoor(db) {
   await db.exec(`do $door$ begin
-    if to_regprocedure('public.hr_create_character(integer)') is not null and to_regclass('public.hr_client_rpc_baseline') is not null then
+    if to_regclass('public.hr_gm_wall_allow') is not null and not has_function_privilege('authenticated', 'public.hr_create_character(integer)', 'execute') then
       grant execute on function public.hr_create_character(integer) to authenticated;
       insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note)
         values ('hr_create_character', 'p_slot integer', 'authenticated', 'test harness only') on conflict do nothing;

@@ -54,6 +54,7 @@ import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { planted } from './_pure-guard.mjs';
+import { pressMade } from './_slots.mjs';
 
 const imp = (base, f) => import(pathToFileURL(join(base, f)).href);
 const U = (n) => `000000c0-0000-4000-a000-00000011${String(n).padStart(4, '0')}`;
@@ -98,6 +99,7 @@ const reserveAt = async (db, level) => BigInt(await one(db, `select ceil(s.reser
 /* A hero made through the real verb (it claims its name, so hr_load lets it into the world): slots 1 and 2, so the lowest is not 0 */
 async function hero(db, uid, slot, tag) {
   const name = 'Plan' + tag + String.fromCharCode(97 + slot) + 'x';
+  await pressMade((sql) => db.query(sql), uid);
   const h = await as(db, uid, 'select public.hr_create_hero($1, $2, $3::jsonb, $4::uuid)', [slot, name, COLORS, crypto.randomUUID()]);
   if (!h || h.ok !== true) throw Object.assign(new Error('HARNESS: hr_create_hero(' + slot + ') refused: ' + js(h)), { harness: true });
 }

@@ -34,6 +34,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { openWorld } from './local-world.mjs';
+import { pressMade } from '../../tests/_slots.mjs';
 
 const arg = (name, d) => { const i = process.argv.indexOf(name); return i < 0 ? d : (typeof d === 'number' ? Number(process.argv[i + 1]) : process.argv[i + 1]); };
 const O = { watch: arg('--watch', 40), every: arg('--every', 60), heroes: arg('--heroes', 4), skip: arg('--skip', 2), switches: arg('--switches', 10),
@@ -189,6 +190,7 @@ try {
   await p.createHero('Lumen');
   const login = await post('/auth/v1/token?grant_type=password', { email: p.email, password: PASSWORD });
   token = login.body.access_token; uid = login.body.user.id;
+  await pressMade((sql) => q(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
   for (let s = 1; s < O.heroes; s++) {
     const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Lumen' + 'ABC'[s - 1], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: randomUUID() });
     let r = await hero();

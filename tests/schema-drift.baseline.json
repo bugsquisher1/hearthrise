@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-18",
- "digest": "1df54a3e6532bc2b9702c05cb1e5b121fc17366526568eb961617a47e590f443",
+ "digest": "49370eb1a976b6e570915b833b5981cc1718f75523f47b57881f2c753a1b87da",
  "counts": {
   "relations": 429,
-  "functions": 1166,
+  "functions": 1167,
   "policies": 127,
   "indexes": 623,
   "triggers": 147,
@@ -1256,6 +1256,7 @@
    "hr_purse_of(p_user uuid)",
    "hr_put_client_states(p_puts jsonb, p_idem uuid)",
    "hr_put_client_states__ungated(p_puts jsonb, p_idem uuid)",
+   "hr_rate_counters_prune(p_limit integer)",
    "hr_rate_gate(p_user uuid, p_slot integer, p_bucket text)",
    "hr_rate_ok(p_user uuid, p_bucket text, p_limit integer, p_window interval)",
    "hr_rate_over(p_user uuid, p_bucket text)",

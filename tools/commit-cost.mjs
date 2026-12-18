@@ -28,6 +28,7 @@ import { writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { randomUUID } from 'node:crypto';
 import { isMain } from '../tests/_is-main.mjs';
+import { pressMade } from '../tests/_slots.mjs';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
@@ -182,6 +183,7 @@ export async function prepare({ door = 'fire', hunt = 'coppercap_warrens', level
   await q('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
   await q(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'commit-cost') on conflict (user_id) do nothing`, [uid]);
   await q(`insert into public.account_wallet (user_id, gold) values ($1, 100000000) on conflict (user_id) do update set gold = 100000000`, [uid]);
+  await pressMade((sql) => q(sql), uid);
   for (let s = 0; s < 4; s++) {
     const hero = async () => { await fresh(); await asMe(); return one('select public.hr_create_hero($1, $2, $3::jsonb, $4::uuid)', [s, 'Costhero ' + 'ABCD'[s], '{"head":0,"body":0,"legs":0,"feet":0}', idem()]); };
     let r = await hero();

@@ -114,6 +114,7 @@ import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
    drive the artisan channel, inert machinery until its own retirement: the fixture rows are planted in the main replay (the edge's
    index by HARNESS.loadEdge; tests/_fuel-runs.mjs). */
 import { plantFuelRuns } from './_fuel-runs.mjs';
+import { pressMade } from './_slots.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const MIN = 60000;
@@ -218,6 +219,7 @@ async function makeHero(db, uid = null, slot = 0) {
   const n = seq * 7 + slot;
   const name = 'Maker' + String.fromCharCode(97 + (n % 26)) + String.fromCharCode(97 + Math.floor(n / 26) % 26) + String.fromCharCode(97 + slot);
   await clear(db);
+  if (slot > 0) await pressMade((sql) => db.query(sql), u);
   const h = await as(db, u, 'select public.hr_create_hero($1, $2, $3::jsonb, $4::uuid)', [slot, name, COLORS, idem()]);
   if (!h || h.ok !== true) throw Object.assign(new Error('hr_create_hero refused: ' + js(h)), { harness: true });
   await db.query('update public.player_state set premium_until = null where user_id = $1', [u]);

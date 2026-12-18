@@ -16,11 +16,23 @@
 // ════════════════════════════════════════════════════════════════════════
 
 /**
+ * Mark an account's recruit press as made, so a fixture may make heroes past slot 0 by hand: hr_create_hero asks for it
+ * (supabase/migrations/1345-hero-slots-recruits.sql; graded by tests/prelaunch-server.mjs PS-HERO). Nothing on a scope before 1038.
+ * @param {(sql: string) => Promise<unknown>} query  runs one statement
+ */
+export async function pressMade(query, uid) {
+  if (!/^[0-9a-f-]{36}$/i.test(uid)) throw new Error('pressMade: not a user id: ' + uid);
+  await query("do $m$ begin if to_regclass('public.account_kits') is not null then "
+    + `insert into public.account_kits (user_id, grant_key, slot, set_id) values ('${uid}', 'recruits', 0, null) on conflict do nothing; end if; end $m$`);
+}
+
+/**
  * Give an account hero slots 1..`upTo` as bought (the flag row, no gold moved). Its slot-0 hero must exist first
- * (player_progress references player_state).
+ * (player_progress references player_state). Its recruit press counts as made (pressMade).
  * @param {(sql: string, params?: unknown[]) => Promise<unknown>} query  runs one statement
  */
 export async function ownHeroSlots(query, uid, upTo = 1) {
+  await pressMade(query, uid);
   for (let n = 1; n <= upTo; n++) {
     await query("insert into public.player_progress (user_id, slot, kind, key, value, period_key, state, updated_at) "
       + "values ($1, 0, 'flag', $2, 1, '', null, now()) on conflict do nothing", [uid, 'character_slot:' + n]);

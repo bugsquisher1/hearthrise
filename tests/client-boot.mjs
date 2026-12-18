@@ -343,7 +343,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const nf = await page.request.get(base + '/404.html');
       const nfText = nf.status() === 200 ? await nf.text() : '';
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
-      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
+      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|storage|language|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
       if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
       else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
@@ -1394,8 +1394,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const { ctx, page, errors } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-      /* The sign-in shows the crest, the name and the form, nothing else under the name (Tyler 2026-11-26). */
-      const pitch = await page.evaluate(() => { const b = document.querySelector('.auth-brand'); return b ? [...b.querySelectorAll('p')].filter((p) => p.getClientRects().length && !p.classList.contains('auth-name') && !p.classList.contains('auth-legal')).map((p) => p.textContent) : null; });
+      /* The sign-in shows the crest, the name and the form, nothing else under the name (Tyler 2026-11-26) but the language switch (his 2026-12-17). */
+      const pitch = await page.evaluate(() => { const b = document.querySelector('.auth-brand'); return b ? [...b.querySelectorAll('p')].filter((p) => p.getClientRects().length && !['auth-name', 'auth-legal', 'auth-lang'].some((c) => p.classList.contains(c))).map((p) => p.textContent) : null; });
       if (!pitch || pitch.length) fails.push('B-9 the sign-in screen shows a line under the name ' + JSON.stringify(pitch));
       /* THE PICK IS THE PLAYER'S (GR-24): a first hero comes with no way picked, Enter town sends nothing until one is, then the set goes with the name */
       const pick = await page.evaluate(async () => {

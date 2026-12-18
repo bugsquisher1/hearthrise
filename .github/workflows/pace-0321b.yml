@@ -1,0 +1,34 @@
+# One-off: level-curve C1's re-measure (tests/level-curve.mjs header) on GitHub runners. Lives on measure/pace-0321b only.
+name: pace-0321b
+on:
+  push:
+    branches: ['measure/pace-0321b']
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: tank, plan: pace, only: 'P:pace:tank:' }
+          - { name: hammer, plan: pace, only: 'P:pace:hammer:' }
+          - { name: sword, plan: pace, only: 'P:pace:sword:' }
+          - { name: axes, plan: pace, only: 'P:pace:axes:' }
+          - { name: bow, plan: pace, only: 'P:pace:bow:' }
+          - { name: crossbow, plan: pace, only: 'P:pace:crossbow:' }
+          - { name: mage, plan: pace, only: 'P:pace:mage:' }
+          - { name: healer, plan: pace, only: 'P:pace:healer:' }
+          - { name: ladder, plan: ladder, only: '.' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install --no-audit --no-fund
+      - run: node tools/balance-sim/sim.mjs --plan ${{ matrix.plan }} --only '${{ matrix.only }}' --workers 4 --out out-${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pace-${{ matrix.name }}', path: 'out-${{ matrix.name }}' }

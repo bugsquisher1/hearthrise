@@ -977,6 +977,11 @@
   .hw-skill-glyph, .hw-skill-name, .hw-skill-bar, .hw-skill-xp, .hw-skill-lv, .hw-skill-next, .hw-skill-all { grid-area: auto; }
   .hw-skill-top, .hw-skill-bar, .hw-skill-all { grid-column: 1 / -1; }
   .hw-skill-mid { display: contents; }
+  /* The trades' ledger: the XP beside its bar, and the next unlock the entry's whole width (audit 2026-12-18 at 844x390: "Lv 11: …") */
+  .hw-trades .hw-skill { grid-template-columns: minmax(24px, 1fr) auto; row-gap: 0; padding-bottom: 2px; }
+  .hw-trades .hw-skill-bar { grid-column: 1; }
+  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }
+  .hw-trades .hw-skill-more { display: none; }
   .hw-mi { min-height: 40px; }
   /* THE TOOLTIP ON A SHORT SCREEN (QA 10-24: an iron helm's was 411 px on a 390 px screen, its foot cut off): it
      runs wide, in two columns, and never past the screen's height. */
@@ -1016,13 +1021,17 @@
   .hw-hd-foot { flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px 8px; }
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
-  .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  .hw-hd-foot .hw-primary { padding: 0 10px; letter-spacing: .05em; }
   /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
   .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
-  /* ...the pick and Enter share the first row, Set as next hunt the next, the lines under them */
-  .hw-hd-foot .hw-plan-here { order: 1; }
+  /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
+     over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
+  .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
+  .hw-hd-foot .hw-primary { order: -1; }
+  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 96px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; }
+  .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }

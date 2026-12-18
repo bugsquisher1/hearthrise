@@ -421,6 +421,8 @@
 .conn-line[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .conn-line { top: 104px; font-size: var(--t-micro); }
+  /* a refusal's line makes the hunt bar a row taller: the connection's line stands under it, never on it */
+  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }
 }
 
 /* THE CREATION STEP (src/app/hero-create.js), in the account card: the hero in a sunk mirror on the left (drawn at

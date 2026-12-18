@@ -161,6 +161,7 @@ export const SHELL = {
   more_pieces: 'jeszcze {more} [przedmiot|przedmioty|przedmiotów]',
   set_bonus_lost_critical_chance: '. Utracona premia kompletu: +{math}% szansy na trafienie krytyczne',
   pick_on_the_doll: '. {left}: wybierz na postaci',
+  show_name: 'Pokaż: {name}',
   minimize: 'Zwiń: {name}',
   resize: 'Zmień rozmiar: {label}',
   drag_to_resize: 'Przeciągnij, aby zmienić rozmiar',

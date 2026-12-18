@@ -72,7 +72,7 @@ const IMPORTERS = Object.freeze({
   'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */
-const HOMES = new Set(['src/data/text/pt-BR/data/danger.js', 'src/data/gear-steps.js', 'src/data/traits.js']);
+const HOMES = new Set(['src/data/text/pt-BR/data/danger.js', 'src/data/text/pl-PL/data/danger.js', 'src/data/gear-steps.js', 'src/data/traits.js']);
 /* the doc's words for a ground and a slot heading */
 const DOC_GROUNDS = Object.freeze({
   'Muster Barrows': 'muster_barrows', 'Bellstone Cut': 'bellstone_cut', 'Hobb\'s Fell': 'hobbs_fell', 'The Saltings': 'the_saltings', 'Pyre Field': 'pyre_field', 'Krell\'s Hold': 'krells_hold', 'Carter\'s Rest': 'carters_rest',

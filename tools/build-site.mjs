@@ -160,8 +160,10 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-15 to 28 MB: v0.3.12 is 25.71 MB (16 wardrobe looks and four new grounds' atlases, about 2 MB); v0.3.11's deploy step
    took 7 s (run 49428713906), and a 5 min 20 s one on 12-13 was Pages-side at the same size.
    Raised 2026-12-18 to 32 MB: v0.3.20 is 30.66 MB as copied, 27.12 MB as served (six grounds' bodies and painted floors, 2.5 MB);
-   v0.3.17's deploy step took 7 s at 24.29 MB served (run 50151100489). */
-export const SITE_BUDGET_BYTES = 32 * 1024 * 1024;
+   v0.3.17's deploy step took 7 s at 24.29 MB served (run 50151100489).
+   Raised 2026-12-18 to 34 MB: 32.15 MB as copied with Portuguese and Polish (1.5 MB of texts, loaded only in that language);
+   v0.3.20's deploy step took 6 s at 27.11 MB served (run 50306991716). */
+export const SITE_BUDGET_BYTES = 34 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

@@ -6216,7 +6216,7 @@ jobs:
           node tests/job-whys.mjs
           node tools/mutant-gate.mjs node tests/job-whys.mjs --selftest
       # tests/lang-pack.mjs
-      - name: Language pack - the game reads in Portuguese, whole
+      - name: Language pack - the game reads in Portuguese and in Polish, whole
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs node tests/lang-pack.mjs --selftest

@@ -47,7 +47,7 @@ export function paintMove(el, L, moved) {
   if (!b) return;
   const name = b.getAttribute('data-hs-wfold');
   attr(b, 'aria-expanded', String(!L.folded));
-  attr(b, 'aria-label', L.folded ? t('controls.show') + ': ' + name : t('shell.minimize', { name }));
+  attr(b, 'aria-label', L.folded ? t('shell.show_name', { name }) : t('shell.minimize', { name }));
   attr(b, 'title', L.folded ? t('controls.show') : t('shell.minimize_2'));
 }
 

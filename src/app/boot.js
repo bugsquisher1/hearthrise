@@ -105,7 +105,7 @@ function loadGameHalf(doc) {
     doc.head.appendChild(link);
   }
   /* in another language the game's tables are read and put in it first (in-language.js), so every module of the game half finds its words */
-  const ready = pageLang() === 'en' ? Promise.resolve() : import(new URL(/^pl/.test(pageLang()) ? './in-polish.js' : './in-language.js', import.meta.url).href);
+  const ready = pageLang() === 'en' ? Promise.resolve() : import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href);
   return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
 }
 

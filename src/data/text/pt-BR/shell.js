@@ -161,6 +161,7 @@ export const SHELL = {
   more_pieces: { one: 'mais {more} peça', other: 'mais {more} peças' },
   set_bonus_lost_critical_chance: '. Bônus de conjunto perdido: +{math}% de chance de crítico',
   pick_on_the_doll: '. {left}: escolha no boneco',
+  show_name: 'Mostrar {name}',
   minimize: 'Minimizar {name}',
   resize: 'Redimensionar {label}',
   drag_to_resize: 'Arraste para redimensionar',

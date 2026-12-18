@@ -243,8 +243,7 @@ export function createCanvasBackend(o) {
     if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
     return p;
   }
-  /* `soft` (the glow layer): a thinner tone is the solid tone at n/16 opacity, never its dither. A torch's halo drawn as a 2-of-16 dither read as a
-     grid of dots round every candle (Tyler 2026-12-18, "this looks like crap"); its stacked rings now light the floor as a soft pool. */
+  /* `soft` (the glow layer, Tyler 2026-12-18: a 2-of-16 dither halo read as dots): a thinner tone is the solid tone at n/16 opacity. */
   function pixels(g, rects, view, soft) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
     for (const r of rects || []) {
       const col = tone(r.tone);

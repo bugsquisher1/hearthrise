@@ -282,6 +282,46 @@ jobs:
         id: look
         run: node tools/release-proven.mjs
 
+  # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
+  # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
+  # 45923114056; its header's "about 20 s on 8 workers" was one ground). Here: setup 0.4 + the plain run 39.0 = 39.4 min;
+  # x2 = 79. ITS --mutate HAS NEVER RUN ON A RUNNER: V4-1 is red, so the step stops at the plain run. It calls measure()
+  # twice (the shipped game, then the one-style fours 40 Levels up), every cell again, about 2 x 39 = 78 min more, which no
+  # job fits. Before V4-1 goes green, tests/lineup-v4.mjs --mutate reuses the plain measure (only the mono cells move) or
+  # shards; until then a green plain run here is cancelled at 79 inside --mutate. Registered by the guard's own header.
+  # 2026-11-27 (lane/ci-reds-1127): timeout 79 -> 86. --mutate no longer measures the world twice more: the plain run hands its world over
+  # (--keep-world, --reuse-world) and the engine mutant plays only the one-style fours on two grounds (24 of the plain run's 324 cells).
+  # Here: setup 0.4 + the plain run 39.0 (45940237412, 3 workers) + the gate 1.2 + the engine mutant 2.2 (24 cells at the plain run's
+  # pace, not yet on a runner) = 42.8 min; x2 = 86. The plain run now has a worker a core (4, was 3): the next runs measure it, and the
+  # budget comes down with them.
+  # 2026-12-18: 18 scale grounds where there were 12 (v0.3.20). 50 min on v0.3.19 (run 50235337957), so about 75 now; x2 and a little room = 160.
+  client-guards-6:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 160
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/lineup-v4.mjs
+      - name: Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/lineup-v4.mjs --keep-world
+          node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
+      # ── END SELF-REGISTERED GUARDS ──
+
   # client-guards-7: the live hunt scene alone, out of client-guards-5 (2026-12-17, v0.3.17): on a full sweep its planted defects were still running
   # after 27.4 min when that job met its 48 (50102768812). Its whole time is not measured yet; 90 until a run says.
   client-guards-7:
@@ -307,45 +347,6 @@ jobs:
         run: |
           node tests/hunt-scene-live.mjs --node
           node tools/mutant-gate.mjs node tests/hunt-scene-live.mjs --mutate
-
-  # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
-  # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
-  # 45923114056; its header's "about 20 s on 8 workers" was one ground). Here: setup 0.4 + the plain run 39.0 = 39.4 min;
-  # x2 = 79. ITS --mutate HAS NEVER RUN ON A RUNNER: V4-1 is red, so the step stops at the plain run. It calls measure()
-  # twice (the shipped game, then the one-style fours 40 Levels up), every cell again, about 2 x 39 = 78 min more, which no
-  # job fits. Before V4-1 goes green, tests/lineup-v4.mjs --mutate reuses the plain measure (only the mono cells move) or
-  # shards; until then a green plain run here is cancelled at 79 inside --mutate. Registered by the guard's own header.
-  # 2026-11-27 (lane/ci-reds-1127): timeout 79 -> 86. --mutate no longer measures the world twice more: the plain run hands its world over
-  # (--keep-world, --reuse-world) and the engine mutant plays only the one-style fours on two grounds (24 of the plain run's 324 cells).
-  # Here: setup 0.4 + the plain run 39.0 (45940237412, 3 workers) + the gate 1.2 + the engine mutant 2.2 (24 cells at the plain run's
-  # pace, not yet on a runner) = 42.8 min; x2 = 86. The plain run now has a worker a core (4, was 3): the next runs measure it, and the
-  # budget comes down with them.
-  client-guards-6:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 86
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/lineup-v4.mjs
-      - name: Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/lineup-v4.mjs --keep-world
-          node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
-      # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-18: the leaderboard server source proof alone, out of db-replay-12 (2026-12-17, v0.3.16): each of its mutants replays the whole chain,
   # so it grows with every migration. It took 39 of that job's 57 min, and the nightly 50026241751 was cancelled at the 65 limit. 40 min with setup; x2 = 80.

@@ -123,7 +123,7 @@ export function renderTower(ctx) {
     + '</div><button type="button" class="hh-tool is-link tt-story-link" data-hs-act="story" aria-expanded="false">' + esc(t('tower.story_link')) + '</button></div>'
     + '<section class="tt-story" hidden>' + STORY.map((k) => '<p>' + esc(t(k)) + '</p>').join('') + '</section>'
     + '<section class="hw-pane tt-pane" data-pane="climb">'
-    + '<p class="tt-now" hidden></p>'
+    + '<p class="tt-now" hidden></p><p class="hs-note tt-locked" hidden></p>'
     + '<div class="tt-climb">' + stageHtml('tt-climb-stage', true)
     + '<div class="tt-side">'
     + '<section class="tt-box tt-best-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.best_head')) + '</h3>'
@@ -207,6 +207,11 @@ function patchClimb(root, cs, tw, sc, peers) {
   const now = root.querySelector('.tt-now');
   prop(now, 'hidden', !run);
   text(now, run ? t(run.floor !== null ? 'tower.run_now' : 'tower.run_ready', { name, floor: run.floor !== null ? run.floor : run.start }) : '');
+  /* UNDER THE DOOR'S LEVEL (the server's gate): what the Tower is and when it opens, on top, and no door to dress for (2026-12-18) */
+  const door = towerGateOf(cs), locked = !run && !!door && door.level < door.need;
+  prop(root.querySelector('.tt-locked'), 'hidden', !locked);
+  text(root.querySelector('.tt-locked'), locked ? t('tower.locked', { level: door.need }) : '');
+  cls(root.querySelector('.tt-climb-foot'), 'is-locked', locked);
   const landing = landingPicked(sc, tw);
   /* the tower: the heroes on it, every landing to a little past the highest of them, the picked one's Start, the next key's */
   const heroes = climbHeroes(cs, tw);

@@ -2,7 +2,7 @@
 // src/data/text/talents.js — THE TALENTS TAB'S WORDS (src/shell/windows/character/talents.js, the Roads sample's card).
 //
 // One row per label, read by t('talents.<key>'). LABELS, NOT SENTENCES (Tyler 2026-11-14): genre-standard label and value
-// ("Points: 11", "Next Fork: Mend, Crossroads I"), never an explanation and never "you". Every number is the server's (the `talents`
+// ("Points: 11", "Next choice: Mend"), never an explanation and never "you". Every number is the server's (the `talents`
 // section). The options' own names and tips are the Roads' data (src/data/talents.js), not words of this tab.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -10,9 +10,8 @@ export const TALENTS_TEXT = Object.freeze({
   /* the points line: the server's points less its spent ones */
   points: 'Points: {count}',
   points_none: 'Points: 0',
-  /* the next fork on the suggested road, named by its move ("Mend, Crossroads I") */
-  fork: 'Next Fork: {move}{node}',
-  fork_move: '{move}, ',
+  /* the next fork on the suggested road, named by the move it changes (a fork of no move: by its own name) */
+  fork: 'Next choice: {move}',
   /* how far the fork is: the points still to spend on the way, itself included */
   fork_next: 'Next point',
   fork_away: '{count} points away',
@@ -122,7 +121,7 @@ export const TALENTS_TEXT = Object.freeze({
   not_on_bar: 'Not on bar',
   /* WHAT THE ROADS ARE, AND WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The explainer is
      the one sentence block on the tab, in Tyler's voice. The totals are labels and values: the numbers the hunt uses at the hero's Level. */
-  about: 'You get 1 point each Level from Level 2. A point left unspent costs a little power. A fork lets you pick 1 of 3. Every bonus grows with your Level until Level 200.',
+  about: 'You get 1 point each Level from Level 2. Unspent points make you a little weaker, so spend them all. At a choice you pick 1 of 3. Every bonus grows with your Level until Level 200.',
   total_head: 'Total gained at Level {level}',
   total_damage: 'Damage',
   total_taken: 'Damage taken',

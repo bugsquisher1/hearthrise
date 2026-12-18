@@ -48,7 +48,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -120,6 +120,7 @@ async function checks(overrides) {
     await stub(page, s);
     await signInAndPlay(page, 'http://127.0.0.1:' + port);
     await page.click('[data-hs-open="hunts"]');
+    await openFar(page);
     await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
     /* the quote is a server round-trip: on a loaded CI runner it landed after a fixed 600 ms (run 46359274089, BW-1 read "Checking…"), so wait on the
        line itself leaving "Checking…" when the stub serves a quote (8 s deadline; a quote that never lands still fails the rule that reads it) */

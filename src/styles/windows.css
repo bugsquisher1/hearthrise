@@ -492,11 +492,19 @@
 .hs-win[data-hs-win="hunts"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .hw-hunts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .hw-hunts-now { margin: 0 2px 4px; }
-.hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 286px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 12px; }
+.hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 298px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 10px; }
 /* The list: a steel panel of lines, one a ground; the picked one is lifted, outlined in gold, a gold bar at its left. */
 .hw-hunt-list { min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--fill-1); border: 2px solid var(--steel-edge); }
 .hw-hunt { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px 11px 14px; border-bottom: 2px solid var(--steel-sep); cursor: pointer; }
 .hw-hunt:last-child { border-bottom: 0; }
+.hw-hunt[hidden] { display: none; }
+/* the line the grounds far above the hero wait behind (hunts.js foldRows) */
+.hw-hunt-fold { border-bottom: 2px solid var(--steel-sep); scroll-snap-align: start; }
+/* ...shut, it stays in view at the list's foot, so the rest of the road is never a scroll nobody makes */
+.hw-hunt-fold:has([aria-expanded="false"]) { position: sticky; bottom: 0; z-index: 1; border-top: 2px solid var(--steel-sep); border-bottom: 0; margin-top: -2px; background: var(--bg-1); }
+.hw-hunt-fold > button { width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--gold-2); font-family: var(--f-ui); font-size: var(--t-small); font-weight: 700; text-align: left; cursor: pointer; }
+.hw-hunt-fold > button:hover { background: var(--fill-2); }
+.hw-hunt-fold > button:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hw-hunt:hover { background: var(--fill-2); }
 .hw-hunt.is-picked { background: var(--fill-3); box-shadow: inset 0 0 0 2px var(--gold), inset 6px 0 0 var(--gold), inset 8px 4px 0 var(--fill-0); }
 .hw-hunt:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
@@ -518,7 +526,7 @@
 .hw-hunt-detail { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--fill-1); border: 2px solid var(--steel-edge); border-left-color: var(--steel-rule); }
 .hw-hunt-detail[hidden] { display: none; }
 .hw-hd-page { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 18px 12px; }
-.hw-hd-head { margin-bottom: 8px; }
+.hw-hd-head { margin-bottom: 2px; }
 /* The ground's name, as a place is named: Cinzel in gold (ART_DIRECTION §10). */
 .hw-hd-name { margin: 0; font-family: var(--f-display); font-size: var(--t-num); font-weight: 700; line-height: 1.15; letter-spacing: .05em; color: var(--gold-2); }
 /* Under the level line, a dim gold rule with the small diamond at its middle (assets/ui/steel-diamond.png, x2). */
@@ -543,7 +551,7 @@
 /* Each section head is a Forged Steel head (shell.css): Cinzel in gold over a rule. */
 .hw-hd-h { margin: 18px 0 10px; }
 /* its first section follows the ground's facts closely: a 768 px screen shows its creatures whole above the bar (window-manager.js DOCK_ROOM_PX) */
-.hw-hd-head + .hw-hd-h { margin-top: 8px; }
+.hw-hd-head + .hw-hd-h { margin: 2px 0 0; }
 /* Who lives here: each creature as the world draws it (x2), in even columns, all standing at the tallest one's
    height (--stand-h, set from the drawn art) on a pixel ground shadow (assets/ui/ground-shadow.png, x2), its name
    and how common it is under it. */
@@ -597,6 +605,13 @@
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
 .hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
+/* each Risk says what it does under its name, the picked one bright (company-pane.js) */
+.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px 6px; line-height: 1.15; }
+.hw-stance .hh-seg small { font-size: var(--t-micro); font-weight: 400; white-space: nowrap; }
+/* the plan's press says what it plans under its name */
+.hw-hd-foot .hw-plan-here { min-height: 40px; padding: 2px 8px; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.hw-plan-here:not([hidden]) { display: inline-flex; }
+.hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
 .hw-hd-foot .hw-stance-gold { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
@@ -686,7 +701,11 @@
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
 .hw-hall-bars { margin-top: var(--gap); }
-.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
+/* a ground's players and who hunts it share a line at every size, so its creatures stand in view over the foot */
+.hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
+.hw-hd-head > .hw-hd-near { margin: 0; }
+.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 18px 6px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .hw-hd-foot .hh-intent-msg { flex: 1; min-width: 0; margin: 0; }
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
@@ -1027,7 +1046,7 @@
   /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
-  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
+  .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 4px; line-height: 1.05; }
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
@@ -1036,9 +1055,6 @@
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
-  .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
-  .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
-  .hw-hd-head > .hw-hd-near { margin: 0; }
   /* WHAT THE PICK MEANS FOR THIS HERO stands under the ground's name (critic audit 2026-12-11, 750x342: after a press on Bold its line lay at
      y 179, under the pinned foot, with 93 px of page over it): the page opens on it, the facts after. */
   .hw-hd-head > .hw-hd-name { order: -2; }
@@ -1074,6 +1090,13 @@
   /* ...and keeps its row's height: a kit's batch is said in its inputs line (work-jobs.js inputWords) */
   .hs-win .hw-job-unit { display: none; }
   .hs-win input[type="checkbox"] { width: 20px; height: 20px; }
+}
+/* the smallest phones: the three Risks and Enter still share a row, so the ground keeps its room to read (PH-25 at 667x375) */
+@media (max-width: 760px) and (max-height: 540px) {
+  .hw-hd-foot { gap: 4px 6px; }
+  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 2px; }
+  .hw-hd-foot .hw-primary { padding: 0 6px; letter-spacing: 0; }
+  .hw-hd-foot .hw-hunt-enter::after { content: none; }
 }
 
 /* ── The Party window (src/shell/windows/party.js): your party and invites; role glyphs ── */
@@ -1603,6 +1626,9 @@
 .tw-go, .tw-stop { display: block; width: 100%; min-height: 40px; margin: 6px 0; }
 .tw-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 4px 0 12px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .tw-foot .hw-why { margin: 4px 2px 0; }
+/* under the yard's Level only its one line shows (training.js opensAt) */
+.tw-train.is-locked > :not(.tw-lead, .tw-ended) { display: none; }
+.tw-train.is-locked > .tw-lead { color: var(--ink); }
 /* THE TRAINING ITEM (2027-04-23-training-gear.sql): the hours left, the switch, the sealed ones held and the Arms Master's rows, as ledger lines. */
 .tw-gear { margin: 0 0 8px; }
 .tw-gear-use { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0 2px; font-size: var(--t-small); color: var(--ink); cursor: pointer; }

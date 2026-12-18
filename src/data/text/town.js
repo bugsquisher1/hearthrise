@@ -51,7 +51,7 @@ export const TOWN_TEXT = Object.freeze({
     auto_spent_heroes: 'Talent points spent as suggested for {count} heroes',
   }),
   tally: Object.freeze({
-    follow: 'Auto-accept the party leader\'s choices',
+    follow: 'Auto-accept the party leader\'s Tally tasks',
     ask: '{who} took {task}. Take it too?',
     ask_someone: 'Your party',
     /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */

@@ -68,6 +68,7 @@ import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { planHtml, patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
+import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { moveOf } from '../party-move.js';
 
@@ -203,7 +204,7 @@ function carriedWords(lines) {
 /** The skeleton (built once per opening): the notes, then the list beside the picked ground's page. A fresh opening
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
 export function renderHunts(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; dropAsk(sc); }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.linked = sc.pick; dropAsk(sc); }
   return '<div class="hw-hunts">'
     + '<p class="hs-note hw-hunts-now"></p>'
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
@@ -235,19 +236,39 @@ function lineHtml(r, glyphs) {
     + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></span></li>';
 }
 
-/* The Traits a Rare found on a ground may carry, in one line ("Rare gear bonuses: " and their names); '' where none rolls. The server's cells
+/* The Traits a Rare found on a ground may carry, in one line ("Rare bonuses: " and their names); '' where none rolls. The server's cells
    (source-names.js groundTraits): the chase is said where it drops (the newcomer audit: no hunt line ever named a Trait). Pure. */
 export function traitsWords(hunt) {
   const names = groundTraits(hunt);
   return names.length ? t('hunts.traits_line', { names: names.join(', ') }) : '';
 }
 
+/* A ground whose first Level is more than this above the hero waits behind one line of the list (2026-12-18: a Level 1 hero read 18 grounds to
+   Level 150, 14 of them "Far above level"). Display only: a press opens them, and any hero may enter any ground. */
+export const FOLD_OVER_LEVELS = 10;
+/**
+ * THE LIST'S ORDER: { near, far, past }, each in band order. `near` what the hero hunts at (in range, a little above), the `advised` and every far
+ * ground in `keep` (the plan, where it hunts or has hunted); `past` the outgrown, after them, records or not, so a high hero's own grounds are
+ * never under every one it has left; `far` the ones behind the line at the list's foot. With no Level known nothing folds. Pure.
+ */
+export function foldRows(list, level, keep = new Set(), advised = new Set()) {
+  const out = { near: [], far: [], past: [] };
+  for (const r of list) {
+    const fit = advised.has(r.hunt) ? null : fitWords(r, level);
+    (fit && fit.tone === 'below' ? out.past : fit && r.band[0] - level > FOLD_OVER_LEVELS && !keep.has(r.hunt) ? out.far : out.near).push(r);
+  }
+  return out;
+}
+/** The line over the folded grounds: how many, from which Level; pressed again it hides them. Pure. */
+export const foldWords = (far, open) => t(open ? 'hunts.far_hide' : 'hunts.far_more', { count: far.length, level: Math.min(...far.map((r) => r.band[0])) });
+const FOLD = Object.freeze({ hunt: '~far' });
+
 renderHunts.patch = function patchHunts(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   /* a link that named a ground (src/shell/goto.js: "Dropped by Rat at Mill Cellar") picks it */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('hunts') : null;
-  if (want) pickHunt(cs, want);
+  if (want) { pickHunt(cs, want); sc.linked = want; }
   const root = body.querySelector('.hw-hunts');
   const list = huntRows();
   const h = huntOf(cs);
@@ -296,10 +317,17 @@ renderHunts.patch = function patchHunts(body, ctx) {
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
   const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? rec.row.hunt : null);
-  rows(root.querySelector('.hw-hunt-list'), list, {
+  /* WHAT STAYS OUT OF THE FOLD: the advice and the gear step, the ground the window opened on, the plan's, where the hero or its party is or was,
+     every ground it holds a record on, and a held tally's. A line pressed here never moves: the pick alone is no reason, it only stays shown */
+  const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
+    ...Object.keys(bests ? bests.grounds : {}), ...list.filter((r) => heldOn(tally, r.hunt).length).map((r) => r.hunt)]);
+  const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
+  rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
     key: (r) => r.hunt,
-    build: (r) => element(ctx.doc, lineHtml(r, ctx.glyphs)),
+    build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
     patch: (li, r) => {
+      if (r === FOLD) { const b = li.firstElementChild; text(b, foldWords(far, !shut)); attr(b, 'aria-expanded', String(!shut)); return; }
+      prop(li, 'hidden', shut && r.hunt !== sc.pick && far.includes(r));
       const on = sc.pick === r.hunt;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
@@ -436,6 +464,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; repage();
     return true;
   }
+  if (action === 'far') { sc.farOpen = !sc.farOpen; repaint(); return true; }
   if (action === 'back') { sc.paged = false; repage(); return true; }
   /* "+N more" under a ground's loot: the rest of its rows (display scratch, this ground's only) */
   if (action === 'loot-more') { sc.allLoot = sc.pick; repaint(); return true; }
@@ -549,7 +578,7 @@ function pickByKey(body, ev, el) {
     return true;
   }
   if (!(ev.key in STEP)) return false;
-  const lines = Array.from(body.querySelectorAll('.hw-hunt')), at = lines.indexOf(el);
+  const lines = Array.from(body.querySelectorAll('.hw-hunt:not([hidden])')), at = lines.indexOf(el);
   const to = lines[Math.max(0, Math.min(lines.length - 1, at + STEP[ev.key]))];
   if (to && to !== el) { to.click(); to.focus(); }
   return true;

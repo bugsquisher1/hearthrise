@@ -85,7 +85,7 @@ export function renderHavora(ctx) {
     + '<div class="hv-top"><div class="hw-tabs" role="tablist">' + TABS.map((t, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + esc(t.id) + '" aria-selected="' + (i === 0) + '">' + esc(t.label) + '</button>').join('') + '</div>'
     + '<span class="hv-gold"></span></div>'
     + '<section class="hw-pane hv-pane" data-pane="hearth">'
-    + '<p class="hv-lead">Lights the Great Hearth for ' + whole(SINK_RULES.powder.seconds) + ' s, thrower shown to all</p>'
+    + '<p class="hv-lead">Colors the Great Hearth for ' + whole(SINK_RULES.powder.seconds) + ' s · Adds no fuel · Thrower shown to all</p>'
     + '<div class="hv-powders" role="radiogroup" aria-label="Which powder">' + offers.map((id) => '<button type="button" role="radio" class="hv-powder is-' + esc(id) + '" data-hs-act="pick" data-show="' + esc(id) + '" aria-checked="false"><i class="hv-swatch" aria-hidden="true"></i>' + esc(SHOW_FLAMES[id].label) + '</button>').join('') + '</div>'
     /* why the buy is off stands over it: under it, a phone sheet's foot lay on the line */
     + '<p class="hw-why hv-why" data-of="hearth"></p>'

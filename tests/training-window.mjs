@@ -396,6 +396,9 @@ async function checks() {
       for (const [label, sec, check] of [
         ['under Level 10', SECTION(GEAR({ rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 5 } })), async (page) => {
           const r = await offWhy(page);
+          /* ...and the window is one line, what it is and when it opens: no price, no picker, no dead Start (2026-12-18) */
+          const seen = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="training"] .tw-train > *')).filter((e) => e.getClientRects().length).map((e) => e.textContent).join(' | '));
+          if (seen !== 'Pay gold to train a skill while not hunting · Opens at Level 10') return 'the window shows ' + JSON.stringify(seen);
           return r.off && r.why === 'Requires Level 10' ? null : 'Start ' + (r.off ? 'off' : 'ON') + ' with ' + JSON.stringify(r.why);
         }],
         /* 1201 (the designer, 2026-12-10): Defense trains at 15%, so its item's 9,000 is no other number the section carries; the quote's

@@ -95,6 +95,16 @@ async function huntsPure(imp) {
   const { residentsOf, scarceSetOf, raresOf, wornWeightOf, bigPullOf } = await imp('src/shell/hunt-ground-facts.js');
   const { MONSTERS } = await imp('src/data/monsters.js');
   const { huntRows, fitWords, bestLine, bestWords } = await imp('src/shell/hunt-list.js');
+  /* AW-25F THE LIST'S ORDER (hunts.js foldRows): at Level 40 the hero's own grounds come first and every outgrown one after them; a ground over 10 Levels above
+     folds, 10 above does not, and one the hero keeps (the plan's) never does, while an outgrown one it holds a record on stays last; with no Level nothing folds */
+  {
+    const { foldRows } = await imp('src/shell/windows/hunts.js'), all = huntRows(), at = foldRows(all, 40, new Set(['krells_hold', 'mill_cellar']), new Set(['mosslight_glade']));
+    const lo = (l) => l.map((r) => r.band[0]), own = at.near.filter((r) => r.hunt !== 'krells_hold' && r.hunt !== 'mosslight_glade');
+    if (!own.length || own.some((r) => r.band[1] < 40 || r.band[0] > 50) || at.far.some((r) => r.band[0] <= 50) || !at.far.length || at.past.some((r) => r.band[1] >= 40) || !at.past.length
+      || !at.near.some((r) => r.hunt === 'krells_hold') || !at.near.some((r) => r.hunt === 'mosslight_glade') || !at.past.some((r) => r.hunt === 'mill_cellar') || at.near.length + at.far.length + at.past.length !== all.length) fails.push('AW-25F at Level 40 the list folds as ' + JSON.stringify([lo(at.near), lo(at.far), lo(at.past)]));
+    const ten = { hunt: 'x', band: [50, 60] }, eleven = { hunt: 'y', band: [51, 60] }, edge = foldRows([ten, eleven], 40), blank = foldRows(all, null);
+    if (edge.near[0] !== ten || edge.far[0] !== eleven || blank.near.length !== all.length) fails.push('AW-25F the fold\'s edge is not 10 Levels, or it folds with no Level known');
+  }
   const { setupsOf, beforeLines, freeHeroes } = await imp('src/shell/hunt-go.js');
   const STORE = FIXTURE.hunt_settings.store;
   /* Who lives here: each creature's share of the ground's spawn points (Tyler 10-18: a common majority, some uncommon, a rare). */
@@ -708,6 +718,18 @@ async function checks(overrides, shots, opts) {
           'cobalt_delvings::Levels 136–150:far:Far above level::No record yet:Players: 1 to 4',
           'gallowgate::Levels 157–168:far:Far above level::No record yet:Players: 1 to 4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
+        /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
+           them all, the next answer keeps them open, a fresh opening folds them again */
+        const seen = () => page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="far"]'); return [Array.from(document.querySelectorAll(w + '.hw-hunt')).filter((li) => li.getClientRects().length).length, b ? b.textContent : null, b ? b.getAttribute('aria-expanded') : null].join('|'); }, W);
+        const behind = list.length - 4, folded = '4|' + behind + ' more grounds from Level 16|false', unfolded = list.length + '|Hide ' + behind + ' grounds from Level 16|true';
+        if (await seen() !== folded) fails.push('AW-25F a Level 1 hero\'s list shows ' + await seen() + ', want ' + folded);
+        await page.click(W + '[data-hs-act="far"]'); await page.waitForTimeout(150);
+        if (await seen() !== unfolded) fails.push('AW-25F the press on the line shows ' + await seen());
+        await pushEnvelope(page, s); await page.waitForTimeout(300);
+        if (await seen() !== unfolded) fails.push('AW-25F the next answer folded them again: ' + await seen());
+        await page.click(W + '[data-hs-close="hunts"]'); await page.waitForTimeout(300);
+        if (!(await openWin(page, 'h', 'hunts')) || await seen() !== folded) fails.push('AW-25F a fresh opening shows ' + await seen());
+        await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 3, W, 8000);
         /* AW-25 A SPACE BETWEEN THE PARTS (lane a-first-board-copy, the class of "Paid today 0 of 3resets"): a reader gets the words apart, the
            eye a dot between them (format.js sepHtml), and the picked ground's page reads its band the same way */
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');

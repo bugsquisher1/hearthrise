@@ -19,7 +19,7 @@
 //             answer's dial replaces the plate's percent (+22%); a reload with the switches off takes every piece away
 //   LW-FREE   A FREE CALL CAN BE PRESSED (Call out costs no gold since 2026-11-20): the line and the warning say no gold, the confirm
 //             sends ONE hr_boss_call at 0; quoteOf keeps a quote of 0 and callOut sends 0; a price under 0 is no quote and no ask
-//   LW-NEXT   A QUIET WEEKEND SAYS WHAT COMES NEXT (D-7): one quiet plate, "Next: Hearthrise in 9 days", and nothing in Hunts
+//   LW-NEXT   A QUIET WEEKEND SAYS WHAT COMES NEXT (D-7): one quiet plate, "Next: Hearthrise in 6 days" and what it gives, in its last week and from Level 10, and nothing in Hunts
 //   LW-BOSS   A WORLD BOSS'S WEEKEND (no dial) names him on the plate, never as a gain, and writes no Hunts line
 //   LW-CLOCK  THE SERVER'S CLOCK: an event starting within a day is a quiet "starts" plate and nothing in Hunts; in its last hour it
 //             counts down ("ends in 42 min"); when the window closes on the server's clock the plate goes at once
@@ -35,7 +35,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -94,7 +94,7 @@ async function checks(overrides) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   /* A hero in town, alone, with these events (`events`: the section, or undefined for none sent) and this quote. */
-  const open = async (events, view) => {
+  const open = async (events, view, level = null) => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC', locale: 'en-US' });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
@@ -103,6 +103,7 @@ async function checks(overrides) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const env = Object.assign(clone(BASE_ENV), { hunt: null, party: null, hunt_track: null, hunt_events: null, hunt_analyzer: null, hunt_server_now_ms: null });
     if (events !== undefined) env.live_events = events;
+    if (level) env.level = { ...env.level, level };
     env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
     const s = { env, version: 1, calls: [], view, t0: Date.now() };
     await stub(page, s);
@@ -132,6 +133,7 @@ async function checks(overrides) {
   });
   const hunts = async (page, hunt = 'millrace_sewer') => {
     if (!await page.$('.hw-hunts')) await page.click('[data-hs-open="hunts"]');
+    await openFar(page);
     await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
     await page.waitForTimeout(500);
   };
@@ -243,13 +245,20 @@ async function checks(overrides) {
     }
     /* LW-NEXT: a quiet weekend still says what comes next (D-7: the banner always does), and nothing else */
     {
-      const { ctx, page, errors } = await open([XP({ starts: iso(NOW + 9 * 24 * H - 6 * H), ends: iso(NOW + 12 * 24 * H - 6 * H), live: false, lit: false, pm: 1100 })], QUOTE({}));
+      const { ctx, page, errors } = await open([XP({ starts: iso(NOW + 6 * 24 * H - 6 * H), ends: iso(NOW + 9 * 24 * H - 6 * H), live: false, lit: false, pm: 1100 })], QUOTE({}), 10);
       await hunts(page);
       const r = await read(page);
-      if (r.plates.length !== 1 || r.plates[0].head !== 'Next: Hearthrise in 9 days' || !r.plates[0].soon || r.plates[0].gain || r.plates[0].when !== '')
+      if (r.plates.length !== 1 || r.plates[0].head !== 'Next: Hearthrise in 6 days' || !r.plates[0].soon || r.plates[0].gain || r.plates[0].when !== '+10–25% Level XP for 3 days')
         fails.push('LW-NEXT a quiet weekend reads ' + JSON.stringify(r.plates));
       if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-NEXT an event not on yet writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
       if (errors.length) fails.push('LW-NEXT console errors: ' + errors.join(' | ').slice(0, 300));
+      await ctx.close();
+    }
+    /* ...under Level 10, or more than a week off, it is not news yet: no plate (2026-12-18: "in 28 days" over a Level 1 hero's first hunt) */
+    for (const [who, level, days] of [['a Level 9 hero, 6 days off', 9, 6], ['a Level 10 hero, 8 days off', 10, 8]]) {
+      const { ctx, page } = await open([XP({ starts: iso(NOW + days * 24 * H - 6 * H), ends: iso(NOW + (days + 3) * 24 * H - 6 * H), live: false, lit: false, pm: 1100 })], QUOTE({}), level);
+      const r = await read(page);
+      if (r.plates.length) fails.push('LW-NEXT ' + who + ' reads ' + JSON.stringify(r.plates));
       await ctx.close();
     }
     /* LW-BOSS: a world boss's weekend (no dial) names him on the plate, never as a gain, and writes no Hunts line */

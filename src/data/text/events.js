@@ -19,4 +19,6 @@ export const EVENTS_TEXT = Object.freeze({
   sheet_where: 'in {where}',
   /* A quiet weekend's plate (D-7 section 1.5, the Week card's line): what the calendar holds next and in how many days. */
   next_in: Object.freeze({ one: 'Next: {event} in 1 day', other: 'Next: {event} in {count} days' }),
+  /* ...and beside it what it gives: {low} and {high} percent, {count} days long */
+  next_gives: Object.freeze({ one: '+{low}–{high}% Level XP for 1 day', other: '+{low}–{high}% Level XP for {count} days' }),
 });

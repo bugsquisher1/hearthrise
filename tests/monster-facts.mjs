@@ -45,7 +45,7 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -148,6 +148,7 @@ async function openFacts(page, hunt, id, how) {
   /* a monster opened from Hunts is a page of it (lane/b-window-header): its header's Back returns to the list */
   if (await page.evaluate(() => !!document.querySelector('.hs-win[data-hs-win="hunts"].has-page'))) await page.click('.hs-win[data-hs-win="hunts"] > .hs-win-head .hs-back');
   await wait(page, (h) => document.querySelector('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + h + '"]'), hunt);
+  await openFar(page);
   await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + hunt + '"]');
   const mon = '[data-hs-win="hunts"] .hw-hd-mon[data-monster="' + id + '"]';
   await wait(page, (m) => { const li = document.querySelector(m); return li && li.getClientRects().length > 0; }, mon);

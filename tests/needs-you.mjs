@@ -291,7 +291,7 @@ ARMS['NY-BLESS'] = async (X) => {
    Ford's is the Slake since it joined the scale, lane/scale-grounds-2); one step under the top is no row; a ground the server never named held is none. */
 ARMS['NY-TOP'] = async (X) => {
   const out = [];
-  const FORD = 'hasks_ford', SLAKE = 'the_slake', LAST = 'ash_gardens';
+  const FORD = 'hasks_ford', SLAKE = 'the_slake', LAST = 'gallowgate';
   const { DANGER_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/danger.js')).href);
   const top = DANGER_GROUNDS[FORD].topStep;
   /* the server's pays (the `gold_estimate` section): what the advice reads, and nothing else */

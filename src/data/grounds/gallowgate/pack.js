@@ -122,9 +122,9 @@ export default definePack({
   },
   itemText: {
     oilskin_scarf: 'A body-taker\'s oilskin scarf. It smells of the grave',
-    gibbet_feather: 'A long black feather off a gibbet crow',
+    gibbet_feather: 'A long, oily black feather off a gibbet crow',
     crossbow_bolt_bundle: 'A bundle of crossbow bolts tied with grave twine',
-    ox_yoke_pin: 'An iron pin out of a body cart\'s yoke',
+    ox_yoke_pin: 'A worn iron pin out of a body cart\'s yoke',
     crales_noose: 'A hangman\'s noose. Crale tied it himself',
     crales_drop: 'Hangman Crale\'s crossbow. The dead it puts down stay down',
   },

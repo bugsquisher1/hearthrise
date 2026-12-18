@@ -32,12 +32,12 @@ export default definePack({
   id: 'charwood',
   status: "open",
   sql: "1294-pack-charwood.generated.sql",
-  /* Weights are the pockets' head-count at density 4 (the first four of each box): 8 Soot Devils, 7 Colliers, 4 Reeks, 4 Char Oaks, Smolder */
+  /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Soot Devils, 7 Colliers, 3 Reeks, 4 Char Oaks, Smolder */
   hunt: {
     region: 'morrow_hills', standingFor: 'first_flame',   // Holly carries the Hearth's fire north to put Gault's coal out; the Delvings are the Last Ember's
     name: 'Charwood', theme: 'Gault\'s colliers burn the wood to charcoal, and the soot and smoke get up and kill.',
     band: [136, 150],
-    spawns: [{ monster: S, w: 8, rarity: 'common' }, { monster: C, w: 7, rarity: 'common' }, { monster: R, w: 4, rarity: 'uncommon' },
+    spawns: [{ monster: S, w: 9, rarity: 'common' }, { monster: C, w: 7, rarity: 'common' }, { monster: R, w: 3, rarity: 'uncommon' },
       { monster: O, w: 4, rarity: 'uncommon' }],   // Smolder stands in his Pit only (P5's pack), as Captain Hask does: a boss with lines is never a spawn row
     family: 'Elemental', art: S, travelS: 0, pull: 4, respawnMs: 60000,
   },
@@ -132,7 +132,7 @@ export default definePack({
   },
   itemText: {
     soot_knot: 'A hard black knot of soot and ash, still warm',
-    collier_rake_tine: 'A sooty iron tine off a collier\'s rake',
+    collier_rake_tine: 'A bent, sooty iron tine off a collier\'s rake',
     reek_jar: 'A stoppered jar of thick smoke. It pushes at the lid',
     char_oak_knot: 'A burned knot of oak with an orange crack still glowing in it',
     smolder_coal: 'A coal from Smolder\'s back. It never goes out',

@@ -4,7 +4,7 @@
 // `node tools/pack.mjs new sallow_moss --like hobbs_fell --band 118,127`; the stat lines are the formula's
 // (`node tools/pack.mjs propose sallow_moss --write`).
 //
-// WHY THIS GROUND. From the Ox Road (112) a four met nothing new until Wyvern Roost (128). Sallow Moss is the Mage's ground in the Hills:
+// WHY THIS GROUND. From the Ox Road (112) a four met nothing new until Wyvern Roost (128). Sallow Moss is the Mage's ground at the March's north edge:
 // elementals in opposed pairs and demons, the first demons on the ladder.
 //
 // HOW IT PLAYS. At 118 the four leaves the Ox Road onto the high swamp. At 127 the bog gives out on
@@ -34,7 +34,7 @@ export default definePack({
   sql: "1292-pack-sallow_moss.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 8 Imps, 5 Bog Soldiers, 4 Lights, 4 Hags, 2 Brutes, Sallow */
   hunt: {
-    region: 'morrow_hills', standingFor: 'first_flame',
+    region: 'barrow_march',   // Krell's dead fill it and his Hold is the March's, so it pays no side (faction-ground-balance FG-EVEN: the Hills open the Delvings and the Charwood, one a side)
     name: 'Sallow Moss', theme: 'Krell\'s soldiers dumped their dead in this swamp. Old Sallow grew out of them, and he drags travelers under.',
     band: [118, 127],
     spawns: [{ monster: TI, w: 8, rarity: 'common' }, { monster: BS, w: 5, rarity: 'common' }, { monster: ML, w: 4, rarity: 'common' }, { monster: MH, w: 4, rarity: 'uncommon' },

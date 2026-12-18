@@ -72,7 +72,7 @@ export default definePack({
       role: 'stalker',
       drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.106, ch: 0.314, band: 'common' }, { id: 'burners_rake_tine', everyHours: 0.265, ch: 0.126, band: 'uncommon' },
         { id: 'ember_platelegs', everyHours: 0.68, ch: 0.049, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.68, ch: 0.049, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.68, ch: 0.049, band: 'scarce' }],
-      hp: 153, atk: 103, aim: 104, evasion: 39, def: 4, xp: 1419, gp: [22, 68], formula: true },
+      hp: 153, atk: 103, aim: 104, evasion: 40, def: 4, xp: 1419, gp: [22, 68], formula: true },
     kiln_mote: {
       name: 'Kiln Mote', icon: '🔥', tier: 6, level: 104, cls: 'elemental', family: 'Elemental', speed: 3400,
       elements: { ember: 50, frost: -15 },
@@ -80,14 +80,14 @@ export default definePack({
       role: 'swarm',
       drops: [{ id: 'coal', everyHours: 0.04, ch: 0.455, band: 'common' }, { id: 'slag_core', everyHours: 0.25, ch: 0.0727, band: 'uncommon' },
         { id: 'ember_boots', everyHours: 1.5, ch: 0.0121, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.5, ch: 0.0121, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.5, ch: 0.0121, band: 'scarce' }],
-      hp: 150, atk: 101, aim: 102, evasion: 38, def: 4, xp: 1381, gp: [22, 66], formula: true },
+      hp: 150, atk: 101, aim: 102, evasion: 39, def: 4, xp: 1381, gp: [22, 66], formula: true },
     quicklime_wight: {
       name: 'Quicklime Wight', icon: '💀', tier: 6, level: 108, cls: 'undead', family: 'Undead', speed: 3400,
       /* the glass: a dead man in a lime-stained shroud who throws handfuls of quicklime. It burns */
       role: 'shooter',
       drops: [{ id: 'bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'grave_dust', everyHours: 0.127, ch: 0.315, band: 'common' }, { id: 'lime_shroud', everyHours: 0.4, ch: 0.1, band: 'uncommon' },
         { id: 'ember_helm', everyHours: 2.4, ch: 0.0167, band: 'scarce' }, { id: 'dragonhide_helmet', everyHours: 2.4, ch: 0.0167, band: 'scarce' }, { id: 'archmage_helmet', everyHours: 2.4, ch: 0.0167, band: 'scarce' }],
-      hp: 146, atk: 135, aim: 144, evasion: 40, def: 4, xp: 1637, gp: [21, 65], formula: true },
+      hp: 146, atk: 135, aim: 144, evasion: 41, def: 4, xp: 1637, gp: [21, 65], formula: true },
     chalk_golem: {
       name: 'Chalk Golem', icon: '🗿', tier: 6, level: 110, cls: 'elemental', family: 'Elemental', speed: 2400,
       elements: { frost: 50, ember: -15 },

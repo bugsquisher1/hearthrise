@@ -131,7 +131,7 @@ export default definePack({
   itemText: {
     candle_cap: 'A kobold\'s leather cap with a candle stub stuck on top',
     beetle_shell: 'A beetle\'s wing case, blue with the ore it ate',
-    spore_sac: 'A sac of blue spores. Do not squeeze it',
+    spore_sac: 'A soft sac of blue spores. Do not squeeze it',
     lamp_oil_flask: 'A flask of lamp oil. The lampers throw them lit',
     prop_root: 'A pale root that grew through a mine prop',
     nibbs_ore: 'A lump of blue cobalt ore. Nibb keeps the best for himself',

@@ -448,7 +448,7 @@ const ARMS = {
       const burn = await as(db, A, 'select public.hr_hearth_burn(0, $1, $2::uuid)', [offer, idem()]);
       if (burn.error !== 'not_a_fuel') out.push(`hr_hearth_burn on ${offer} answered ${JSON.stringify(burn)}`);
       if (await one(db, 'select exists (select 1 from public.hr_items where item_id = $1)', [offer])) out.push(offer + ' is an item, so it can be stocked or traded');
-      if (await one(db, "select exists (select 1 from public.hr_activities where activity_id like '%' || $1 || '%')", [offer])) out.push(offer + ' is a bench run');
+      if (await one(db, "select exists (select 1 from public.hr_activities where kind <> 'combat' and activity_id like '%' || $1 || '%')", [offer])) out.push(offer + ' is a bench run');
       if (await one(db, 'select exists (select 1 from public.hr_hearth_named where flame = $1)', [offer])) out.push(offer + ' is a named flame');
     }
     return out;

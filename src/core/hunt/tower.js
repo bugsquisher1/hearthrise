@@ -138,13 +138,18 @@ function ladder() {
 }
 
 /* The monsters room F may hold, sorted (a wing's: its roster, each id as many times as its weight). The Tower: every non-boss roster monster of
-   the grounds whose band holds its Level (past the top band, the top band's). */
+   the grounds whose band holds its Level (past the top band, the top band's; between two bands, the nearest under it). */
 function poolAt(floor, run) {
   checkRun(run);
   if (run.roster !== null) return Object.keys(run.roster).sort().flatMap((id) => Array(run.roster[id]).fill(id));
   const L = Math.min(towerLevelOf(floor, run), ladder().top);
   const ids = new Set();
   for (const b of ladder().bands) if (L >= b.floor && L <= b.top) for (const id of b.ids) ids.add(id);
+  /* a Level between two open bands: the nearest band under it lends its monsters, so no floor stands empty */
+  if (!ids.size) {
+    const under = Math.max(...ladder().bands.filter((b) => b.top < L).map((b) => b.top));
+    for (const b of ladder().bands) if (b.top === under) for (const id of b.ids) ids.add(id);
+  }
   return [...ids].sort();
 }
 

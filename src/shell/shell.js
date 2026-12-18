@@ -358,7 +358,7 @@ export function mountShell(root, o) {
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
       const v = at.max === null ? '' : Math.max(at.max, RESIZE_MIN.h) + 'px';
-      if (w.style.maxHeight !== v) w.style.maxHeight = v;
+      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < RESIZE_MIN.h);   // it lies on a panel: no panel's words read through it (hunt.css)
     }
   }
   /* A widget the dock moved -> its home left: the camera inset reads it there (windows never move the World). */

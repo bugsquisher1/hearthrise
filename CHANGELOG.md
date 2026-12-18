@@ -23,7 +23,7 @@ I played the first hours again as a new player and fixed what got in the way.
 
 **The top menu works in one press.** Open any window from any other, and every icon has its name.
 
-**A warning when a ground is above your Level.** The notice says who is under it and opens Hunts.
+**A warning when a ground is above your Level.** The notice says who, and points to a better ground.
 
 ## v0.3.21 — 2026-12-18 (Bellstone Cut)
 

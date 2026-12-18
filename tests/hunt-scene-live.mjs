@@ -1978,7 +1978,7 @@ async function nodeRules(M) {
         classList: { contains: (c) => cl.has(c), toggle(c, on) { if (on) cl.add(c); else cl.delete(c); } },
         hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, String(v)), removeAttribute: (k) => at.delete(k),
         replaceChildren(...c) { this.childNodes = c; this.firstChild = c[0] || null; },
-        querySelectorAll: () => [], querySelector(sel) { if (sel === '.hb-tip.is-on') return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
+        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on')) return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
     };
     const slot = stub(); slot.setAttribute('data-slot', '0');
     const el = stub(); el.querySelectorAll = (sel) => (sel === '.hb-slot' ? [slot] : []);

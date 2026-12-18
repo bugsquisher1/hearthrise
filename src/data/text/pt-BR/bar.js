@@ -213,4 +213,7 @@ export const BAR = {
   tip_distance_melee: 'Para heróis à distância · Corpo a Corpo luta ao lado do alvo',
   tip_distance_away: 'Longe demais para corpo a corpo · Use 1 ou ligue Perseguir',
   cmp_gold_use: '{diff} gp por uso',
+  move_up: 'Mover para cima',
+  move_down: 'Mover para baixo',
+  show_all: 'Mostrar todas ({n})',
 };

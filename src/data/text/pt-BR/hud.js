@@ -83,7 +83,6 @@ export const HUD = {
   online_town: 'Na cidade {n}',
   tally_aria: 'Contagens',
   tally_open: 'Abrir a Contagem (arraste para mover)',
-  tally_none: 'Tarefas de abate: quadro da Tamsin, {board}',
   tally_done_row: 'pronto',
   tally_not_here_row: 'não é aqui',
   tally_counts_in: 'Só conta em {ground}',
@@ -108,7 +107,6 @@ export const HUD = {
   leave_failed: 'A caçada não terminou · {why}',
   task_line: '{label} {n} de {of}',
   task_done: '{label}: pronto',
-  steps_level: 'Nv {n}',
   steps_level_aria: 'Nível {at} de {n}. O Nível {n} termina esta caçada',
   leave_twice: 'Sair da caçada? Backspace de novo · Esc para ficar',
   an_skill: 'Habilidade',
@@ -162,4 +160,7 @@ export const HUD = {
   an_store: '(loja)',
   leaving_in: 'Saindo em {s} s',
   leave_again: 'Pressione de novo para sair',
+  tally_none: 'Tarefas de abate pagam ouro e armadura',
+  tally_none_open: 'Abrir o quadro da Tamsin',
+  steps_level: 'Termina no Nível {n}',
 };

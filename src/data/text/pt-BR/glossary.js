@@ -44,6 +44,12 @@ export const GLOSSARY = {
   tip_town_work: 'O que seus heróis fazem na cidade quando o Vigor acaba. Um serviço produz itens e treina a habilidade dele.',
   word_tally: 'Contagem',
   tip_tally: 'O quadro de tarefas de caça da Tamsin. Complete os abates, depois receba o ouro.',
+  word_runes: 'Runas',
   word_trait: 'Traço',
   tip_trait: 'Um bônus em uma peça Rara de equipamento. Cada área dá os seus, e o cartão do item diz o que ele faz.',
+  word_slot_order: 'Ordem dos espaços',
+  tip_slot_order: 'Seu herói tenta o espaço 1 primeiro, depois o 2, e usa o primeiro que estiver pronto. Ataques, feitiços e comida são escolhidos cada um por sua conta.',
+  word_condition: 'Condição',
+  tip_condition: 'Quando um espaço pode disparar. Se houver mais de uma, todas precisam ser verdadeiras.',
+  tip_runes: 'Alguns feitiços gastam runas, e as que você marcar são usadas primeiro. Quando acabam, o espaço compra da loja de runas ou seu herói sai da caçada.',
 };

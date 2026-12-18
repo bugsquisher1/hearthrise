@@ -253,6 +253,7 @@ export const MORE_WORDS = {
   'hunting block': 'bloco de caça',
   'hunting time': 'tempo de caça',
   'town work': 'trabalho na cidade',
+  'slot order': 'ordem dos espaços',
   'Cinnabar': 'Cinábrio',
   'burns red': 'queima vermelho',
   'Quicklime': 'Cal viva',

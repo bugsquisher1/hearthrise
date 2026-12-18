@@ -153,6 +153,7 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .auth { flex-wrap: nowrap; gap: 40px; padding: 4px 16px; }
   .auth-crest { width: 156px; height: 192px; }
+  .auth:has([data-auth="create"]) .auth-lang { display: none; }   /* no height for it over the terms line; the sign-in screen before it has it */
   .auth-card { gap: 6px; padding: 0 16px 12px; }
   .auth-title { min-height: 40px; margin: 0 -16px 0; padding: 4px 16px; }
   .auth-field input { min-height: 36px; }

@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -74,7 +74,7 @@ async function main(argv) {
   const headers = { Authorization: 'Bearer ' + readFileSync(join(homedir(), '.supabase-token'), 'utf8').trim(), 'Content-Type': 'application/json' };
   const read = async () => { const r = await fetch(url, { headers }); if (!r.ok) throw new Error('the auth config did not open: ' + r.status); return r.json(); };
   const { patch, missing } = patchFor(await read(), { english: argv.includes('--english') });
-  if (missing.length) { console.error('✗ no words for:\n  ' + missing.join('\n  ')); return 1; }
+  if (missing.length && !argv.includes('--english')) { console.error('✗ no words for:\n  ' + missing.join('\n  ')); return 1; }
   const keys = Object.keys(patch);
   if (!keys.length) { console.log('✓ the letters are as they should be'); return 0; }
   console.log((argv.includes('--apply') ? 'writing ' : 'would write ') + keys.join(', '));

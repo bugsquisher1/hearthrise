@@ -192,6 +192,7 @@ function startApp(win) {
     const box = doc.createElement('main');
     box.className = 'auth';
     root.appendChild(box);
+    if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
     renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });
     raiseBackdrop(root, win);
   }
@@ -285,8 +286,12 @@ function startApp(win) {
     if (account || starting) return;
     /* THE ACCOUNT'S LANGUAGE (src/platform/language.js): a device nobody picked on opens the character list in it at once; a pick a hero
        holds is read later (src/session/language-pick.js). Any other page tells the auth server its own, for the next letter. */
-    if (win.HearthriseLanguage && win.HearthriseLanguage.follow(auth.mailLanguage())) { win.location.reload(); return; }
-    auth.tellMailLanguage();
+    const tongue = win.HearthriseLanguage;
+    if (tongue) {
+      tongue.mine(auth.userId());
+      if (tongue.follow(auth.mailLanguage())) { win.location.reload(); return; }
+      if (tongue.tells(auth.mailLanguage())) auth.tellMailLanguage();
+    }
     starting = true;
     try { await gameHalf; } catch (e) { gameFailed(e); return; } finally { starting = false; }
     if (account) return;

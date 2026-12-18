@@ -168,10 +168,12 @@ export const AWAY_TEXT = Object.freeze({
   after_hunting: 'Change this after the hunt',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
-  then_wait: 'Then: wait in town',
-  then_job: 'Then: back to {doing}',
-  then_job_left: 'Then: back to {doing} ({n} left)',
-  then_train: 'Then: train {skill} at the yard',
+  then_wait: 'After this: wait in town',
+  then_job: 'After this: back to {doing}',
+  then_job_left: 'After this: back to {doing} ({n} left)',
+  then_train: 'After this: train {skill} at the yard',
+  /* ...and once it happened: the hero is back at that job (src/shell/after-hunt.js), on the summary and the away card */
+  went_job: 'Back to {doing}',
   /* What came of the ended hunt's choice, on the summary and the away card. */
   done_pending: '{name}: heading to the yard ({skill})',
   done_started: '{name}: training {skill} at the yard',

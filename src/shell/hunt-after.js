@@ -8,7 +8,7 @@
 //                        (only when the server sends training, with its fee an hour and its longest stay). The picked one
 //                        is the server's choice; a hero with no job to go back to reads Wait in town, because that is
 //                        what will happen. `note` is the line under the control for the picked one.
-//   thenWords(cs)        the running hunt's own plan (frozen at Enter), for the analyzer: "Then: back to working on
+//   thenWords(cs)        the running hunt's own plan (frozen at Enter), for the analyzer: "After this: back to working on
 //                        Cooked Shrimp, 12 left."
 //   afterDoneWords(...)  what came of the ended hunt's choice, for the summary and the away card, or '' when the older
 //                        after-hunt words (src/shell/after-hunt.js) already say it.
@@ -86,7 +86,7 @@ export function afterChoices(cs) {
   return { options, picked, note };
 }
 
-/* A plan as a label ("Then: wait in town"), from a choice, its skill and the job it would go back to. A hunt and a training session read
+/* A plan as a label ("After this: wait in town"), from a choice, its skill and the job it would go back to. A hunt and a training session read
    the same: the label names no session, so a yard session never says "hunt" (lane/a-training-leftovers). */
 function planWords(choice, skill, job) {
   const row = AFTER_INDEX[choice];

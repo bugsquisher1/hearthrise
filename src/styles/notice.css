@@ -83,7 +83,7 @@
 .front .notice-crest { width: 112px; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--gold) 30%, transparent)); }
 .front h1 {
   margin: 0.75rem 0 0.75rem;
-  font-size: calc(var(--t-h1) * 1.6);
+  font-size: var(--t-front);
   letter-spacing: 0.1em;
   color: var(--gold-2);
   text-shadow: 0 2px 12px color-mix(in srgb, var(--bg-0) 80%, transparent);

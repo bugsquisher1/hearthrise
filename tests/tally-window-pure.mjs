@@ -78,7 +78,7 @@ const COPY_FILES = ['src/data/tally-tasks.js', 'src/data/text/tally.js', 'src/sh
    "HuntsMill Cellar"): a dot, arrow-between-words or label is markup. Allowed: '' (a box), ONE icon glyph standing alone on a control (a
    fold triangle, a page chevron), and the launcher's hover tip, which repeats its button's own label (CSS_CONTENT_OK). */
 const ICON_GLYPH = /^(?:\\(?:203[9A]|25B[48ACE]|25C[24])|[‹›▴▸▾◂])$/i;
-const CSS_CONTENT_OK = new Set(['src/styles/shell.css|attr(data-tip) "  " attr(data-key)']);
+const CSS_CONTENT_OK = new Set(['src/styles/shell.css|attr(data-tip) "  " attr(data-key)', 'src/styles/shell.css|attr(data-key)']);
 function cssWords(base) {
   const out = [];
   const dir = join(base, 'src/styles');

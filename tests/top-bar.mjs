@@ -96,7 +96,9 @@ function townFullTally(e) {
 }
 /* TB-7's sizes, each with where its card must stand (the 141 release run 44476966121: since the dock's mark moved to the row's widget, the
    card stays docked with a menu open, so a 1440x900 run never reached the rule for a card hung under the row); a phone's card is its own */
-const TB7 = [Object.assign({ prep: town, docked: true }, SIZES[0]), Object.assign({ prep: townFullTally, docked: false }, SIZES[0], { height: 420 }), Object.assign({ prep: town, docked: null }, SIZES[1])];
+const TB7 = [Object.assign({ prep: town, docked: true }, SIZES[0]), Object.assign({ prep: townFullTally, docked: false }, SIZES[0], { height: 420 }), Object.assign({ prep: town, docked: null }, SIZES[1]),
+  /* under 1081 px the icons drop their words, so the row is narrow and an open menu reaches the card */
+  Object.assign({ prep: townFullTally, docked: false }, SIZES[0], { width: 1024, height: 420 })];
 
 async function stub(page, s) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));

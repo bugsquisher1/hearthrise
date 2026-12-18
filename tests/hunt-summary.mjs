@@ -1135,7 +1135,7 @@ async function runTests(M) {
       'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
-    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Ground outgrown at Level 5', 'an outgrown Cellar names its Level');
+    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Your hero outgrew this ground at Level 5, so the hunt ended by itself', 'an outgrown Cellar names its Level');
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,

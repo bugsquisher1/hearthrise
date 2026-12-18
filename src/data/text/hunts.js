@@ -134,7 +134,7 @@ export const HUNTS_TEXT = Object.freeze({
   per_kill_party: 'chance per kill, party of {n} (one hero gets each drop)',
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
-     "Traits: Full Wick" told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
+     a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
   traits_line: 'Rare bonuses: {names}',
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',

@@ -275,6 +275,7 @@ body[data-theme="hearthlight"] {
   --t-h3:    calc(16.5px * var(--ui-scale, 1)); /* small-caps section label (+1 for the SC face) */
   --t-h2:    calc(22.5px * var(--ui-scale, 1)); /* panel title */
   --t-h1:    calc(31px   * var(--ui-scale, 1)); /* screen title */
+  --t-front: calc(50px   * var(--ui-scale, 1)); /* the game's name on the front page */
   --t-num:   calc(27px   * var(--ui-scale, 1)); /* hero value; a place's name on its page */
 
   /* ── 2. SHAPE ──────────────────────────────────────────────────────────

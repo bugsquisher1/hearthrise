@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-18",
- "replay_ms": 28059,
+ "replay_ms": 2965,
  "counts": {
   "tracked_names": 1371,
   "entries": 1168
@@ -3826,7 +3826,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1346-gm-own-name.sql: a name is judged by hr_hero_name_check (new), which lets a Game Master's own account hold a GM name (1346-gm-own-name.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_character_name_view(p_user uuid, p_slot integer)",
@@ -4036,7 +4036,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1340-chat-clean-invisible.sql: hr_chat_clean takes out invisible characters, oversized glyphs and towers of marks before a line is stored (1340-chat-clean-invisible.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_chat_epoch_forward()",
@@ -5564,7 +5564,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1346-gm-own-name.sql: hr_create_hero refuses a recruit slot until the Level 5 press has marked the account (1345-hero-slots-recruits.sql). a name is judged by hr_hero_name_check (new), which lets a Game Master's own account hold a GM name (1346-gm-own-name.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_crier_has_link(p_body text)",
@@ -10168,7 +10168,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1346-gm-own-name.sql: a name is judged by hr_hero_name_check (new), which lets a Game Master's own account hold a GM name (1346-gm-own-name.sql). Live has no such function yet; applied with the release, then re-measured."
   },
   {
    "sig": "hr_hero_nudge(p_user uuid, p_slot integer)",
@@ -10239,7 +10239,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1346-gm-own-name.sql: a name is judged by hr_hero_name_check (new), which lets a Game Master's own account hold a GM name (1346-gm-own-name.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_hero_rename_quote(p_user uuid, p_slot integer)",
@@ -15086,7 +15086,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1342-leaderboard-signed-in.sql: hr_leaderboard__ungated answers signed-in callers only (1342-leaderboard-signed-in.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_leaderboard_refresh(p_force boolean)",
@@ -16947,7 +16947,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1346-gm-own-name.sql: a name is judged by hr_hero_name_check (new), which lets a Game Master's own account hold a GM name (1346-gm-own-name.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_name_held_by_other(p_user uuid, p_slot integer, p_canon text)",
@@ -17018,7 +17018,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1341-staff-names-owner.sql: hr_name_reserved folds look-alike letters and holds the staff and owner words (1341-staff-names-owner.sql). Live is the body before it; applied with the release, then re-measured."
   },
   {
    "sig": "hr_name_restamp()",
@@ -19493,7 +19493,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-18: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED for the v0.3.22 release by 1343-rate-counters-prune.sql: hr_rate_counters_prune is new: the stale rate counters are cleared in batches (1343-rate-counters-prune.sql). Live has no such function yet; applied with the release, then re-measured."
   },
   {
    "sig": "hr_rate_gate(p_user uuid, p_slot integer, p_bucket text)",

@@ -190,7 +190,7 @@ export function entryOf(html) {
     blocking one before it: SITE-10 rounds), in page order, queries stripped. */
 export function classicOf(html) {
   const b = html.indexOf(END);
-  return [...html.slice(b < 0 ? 0 : b).matchAll(/<script (?:async )?src="([^"?]+)(?:\?v=[^"]*)?"><\/script>/g)].map((m) => m[1]);
+  return [...html.slice(b < 0 ? 0 : b).matchAll(/<script (?:async )?src="([^"?]+)(?:\?v=[^"]*)?"[^>]*><\/script>/g)].map((m) => m[1]);
 }
 
 /** The generated block for `modules` and the body's `classic` scripts at `query` (the source's: '?v=X.Y.Z' or ''). The entry is listed too, so its own
@@ -347,6 +347,7 @@ if (process.argv.includes('--selftest')) {
     ['late-import blind to a bare import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from)\s*(["'])(\.{1,2}\/[^"'\n]+)\1/g],
     ['late-import blind to a minified import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from|import)\s+(["'])(\.{1,2}\/[^"'\n]+)\1/g],
     ['a classic script added to the body, not preloaded', html.replace('<script type="module"', '<script src="src/platform/extra.js' + version + '"></script>\n<script type="module"'), readFile, list, sizeOf, 'MP-4'],
+    ['a classic script with an attribute of its own, not preloaded', html.replace('<script type="module"', '<script src="src/platform/extra.js' + version + '" data-x></script>\n<script type="module"'), readFile, list, sizeOf, 'MP-4'],
     ['a classic script preload dropped', html.replace(/<link rel="preload" as="script" href="[^"]*">\r?\n/, ''), readFile, list, sizeOf, 'MP-4'],
     /* MP-6: the class this lane removed, put back: the session's graph imported by the entry (block and list regenerated, so only the ceiling can see it) */
     ...(() => {

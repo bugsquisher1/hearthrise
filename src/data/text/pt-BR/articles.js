@@ -1,9 +1,6 @@
 // src/data/text/pt-BR/articles.js — THE ARTICLE A PLACE TAKES IN PORTUGUESE, so "em {ground}" reads "no Porão do Moinho" and "em O Esgoto"
 // "no Esgoto" (src/data/lang.js slotWord). A name that takes none ("Wickstead") is not here. tests/lang-pack.mjs: every hunting ground is, or is
 // listed there as one that takes none, and every key is a name the pack writes.
-/** Names that take none. */
-export const NO_ARTICLE = ['Wickstead'];
-
 export const ART = {
   'Porão do Moinho': 'o',
   'Beira do Espinheiro': 'a',

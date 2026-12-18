@@ -17,7 +17,8 @@
 // The same pick played in a browser, on a second device too: tests/lang-world.mjs.
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language toggle - picked once, kept on the device and by the account, the emails follow
-// ci-run: node tests/lang-toggle.mjs && node tests/lang-toggle.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tests/lang-toggle.mjs --selftest
+// ci-run: node tests/lang-toggle.mjs
 // mutant-anchors: none — every mutant edits source text in memory; LT-0 refuses one that does not apply
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';

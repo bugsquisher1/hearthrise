@@ -211,7 +211,7 @@ const MUTANTS = [
   ['RW1', 'the Iron Platelegs code loses its line and its family', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
   ['RW1', 'the bad_* family is gone', 'src/data/refusal-words.js', "  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'Invalid request, nothing changed'],\n", ''],
   ['RW1', 'a Talents spend problem loses its line (a code only hr_talent_spend_problem returns)', 'src/data/refusal-words.js', "  vow_slots: 'No free vow slot',\n", ''],
-  ['RW1', 'the old one-word fallback for every unlisted code','src/shell/intent-words.js', '  return (typeof code === \'string\' && familyWords(code)) || REFUSAL_FALLBACK;', '  return REFUSAL_FALLBACK;'],
+  ['RW1', 'the old one-word fallback for every unlisted code','src/shell/intent-words.js', '  return (typeof code === \'string\' && familyWords(code)) || say(REFUSAL_FALLBACK);', '  return say(REFUSAL_FALLBACK);'],
   ['RW2', 'the fallback says nothing about what changed', 'src/data/refusal-words.js', "export const REFUSAL_FALLBACK = 'Didn\\'t go through, nothing changed';", "export const REFUSAL_FALLBACK = 'Not done: the server refused it.';"],
   ['RW3', 'the requirement is not said with its numbers', 'src/shell/intent-words.js', '    const w = requirementWords(r.item, cs, r.counts);', '    const w = null;'],
   ['RW3', 'the refusal\'s own number is not read', 'src/shell/intent-words.js', '  if (it && it.reqSkill && counts && Number.isInteger(counts.have) && counts.need === it.reqLv) return said(', '  if (false) return said('],

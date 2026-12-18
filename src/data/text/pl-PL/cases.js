@@ -56,8 +56,6 @@ const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 export const bends = (name, kase) => own(kase === 'acc' ? PEOPLE : PLACES, name);
 /** Every name with a row here (the test asks). */
 export const NAMES = Object.freeze([...Object.keys(PLACES), ...Object.keys(PEOPLE)]);
-/** The forms a sentence may ask for. */
-export const CASES = Object.freeze([...Object.keys(PLACE_FORMS), 'acc']);
 
 /** `word` in the form `kase` asks for. Pure. */
 export function bend(word, kase) {

@@ -187,7 +187,7 @@ function partWords(p) {
   const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name + (p.own.stored > 0 ? ' (' + t('prep.plus_storage', { n: whole(p.own.stored) }) + ')' : '') : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
     : p.kind === 'rune' && p.store ? null : t(p.kind === 'rune' ? 'hunting.no_carried' : 'hunting.no_left', { item: name })) : null;
   const store = p.store ? t('hunting.gp_2', { name: p.store.name, store: useAt(p.store), each: p.store.each === 'each' ? '' : ' ' + p.store.each }) : null;
-  return [own, store].filter(Boolean).join(t('hunting.then') + ' ');
+  return [own, store].filter(Boolean).join(t('hunting.and_then') + ' ');
 }
 
 /* What casts, in slot order. "Then" is a fallback, and it stays inside one spell's own runes and its store rune (partWords): two spells
@@ -272,7 +272,7 @@ function shotLine(s, cs, carried) {
   const idle = plan.own.length && !plan.own[0].free ? []
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
-  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.then') + ' ') + (plan.own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
+  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (plan.own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
     + (spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: plan.store.length > 0 };
 }
 
@@ -340,7 +340,7 @@ export function supplyWords(s, cs, carried) {
     const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));
     /* ...and the store buys the food while the bag holds raw food a Cook job takes (cook-next.js; critic audit 2026-12-11 P1-2): `cook` its job */
     const cook = kind === 'food' && !spare && !take.length && !parts.some((p) => p.own && p.own.n > 0) && parts.some((p) => p.store) ? cookNextOf(cs) : null;
-    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? t('hunting.then') + ' ' : ', ') : t('hunting.nothing_this_bar_can_use')) + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : '')
+    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? t('hunting.and_then') + ' ' : ', ') : t('hunting.nothing_this_bar_can_use')) + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : '')
       + (cook ? '. ' + t('prep.go_cook', { n: whole(cook.n), item: itemNameFor(cook.raw, cook.n) }) : ''), short: false });
   }
   /* A kind the bar has no slot for at all, with a stack waiting. */

@@ -6,8 +6,9 @@
 //   dataWords(root, files)  Map: English text -> the places that hold it ("src/data/items.js ITEMS.bronze_sword.n")
 //   sayTexts(root, files)   Map: English text given to a say() in the code -> its file ({ one, other } forms are two texts)
 //   bareWords(root, files)   the words of the tables a module keeps to itself (loc()), asked for as the page asks: run it last, it fixes the tables
-//   tableFiles(words)       the modules whose words are put in place, from dataWords(): what src/app/word-tables.js imports
-//   tablesText(files)       that file's text (tests/lang-pack.mjs --write makes it and fails when it is stale)
+//   tableRows(words)        [module, its exports that hold a word], from dataWords(): what src/app/word-tables.js imports. Named, never
+//                           `import *`: a whole module asked for keeps every export of it in the English bundle too (30 KB gzip to the town)
+//   tablesText(rows)        that file's text (tests/lang-pack.mjs --write makes it and fails when it is stale)
 // mutant-anchors: none — a library; its proofs are tests/lang-pack.mjs --selftest
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -99,12 +100,19 @@ export async function bareWords(root, files) {
   return out;
 }
 
-export const tableFiles = (words) => Array.from(new Set(Array.from(words.values()).flat().map((p) => p.slice(0, p.indexOf(' '))))).sort();
+export function tableRows(words) {
+  const by = new Map();
+  for (const p of Array.from(words.values()).flat()) {
+    const [f, name] = /^(\S+) ([\w$]+)\./.exec(p)?.slice(1) || [];   // a word an export IS (no '.') can't be put in place: say() reads it
+    if (f) by.set(f, (by.get(f) || new Set()).add(name));
+  }
+  return Array.from(by, ([f, names]) => [f, Array.from(names).sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
 export const WORD_TABLES = 'src/app/word-tables.js';
-export function tablesText(files) {
+export function tablesText(rows) {
   const name = (f) => f.slice(4, -3).replace(/[^A-Za-z0-9]+/g, '_');
-  return '// src/app/word-tables.js — EVERY MODULE WHOSE TABLES HOLD A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).\n'
+  return '// src/app/word-tables.js — EVERY TABLE THAT HOLDS A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).\n'
     + '// Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.\n'
-    + files.map((f) => 'import * as ' + name(f) + ' from \'../' + f.slice(4) + '\';\n').join('')
-    + '\nexport const WORD_TABLES = [\n' + files.map((f) => '  ' + name(f) + ',\n').join('') + '];\n';
+    + rows.map(([f, names]) => 'import { ' + names.map((n) => n + ' as ' + name(f) + '_' + n).join(', ') + ' } from \'../' + f.slice(4) + '\';\n').join('')
+    + '\nexport const WORD_TABLES = [\n' + rows.map(([f, names]) => '  ' + names.map((n) => name(f) + '_' + n).join(', ') + ',\n').join('') + '];\n';
 }

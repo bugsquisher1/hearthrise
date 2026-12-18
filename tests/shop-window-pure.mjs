@@ -175,7 +175,7 @@ const MUTANTS = [
   ['a malformed need reads as open', 'src/session/item-sections.js', '  if (!isObj(n)) return Object.freeze({ unread: Object.freeze({ need: null, have: null }) });', '  if (!isObj(n)) return null;'],
   /* SH-2 */
   ['a row the server holds shut keeps Buy on (BR1)', 'src/shell/windows/shop.js', 'off: !!need || short > 0,', 'off: short > 0,'],
-  ['the why says only the gold', 'src/shell/windows/shop.js', "why: need || (short ? 'Need ' + gold(short) + ' more' : null)", "why: (short ? 'Need ' + gold(short) + ' more' : null)"],
+  ['the why says only the gold', 'src/shell/windows/shop.js', "why: need || (short ? t('town.need_more', { short: gold(short) }) : null)", "why: (short ? t('town.need_more', { short: gold(short) }) : null)"],
   ['two gates read as one', 'src/shell/intent-words.js', "  if (level !== null && tier !== null) return t('shop.seed_needs_both', { level, tier });\n", ''],
   /* SH-3 */
   ['a press on an off Buy says nothing (BR3)', 'src/shell/windows/shop.js', '    if (why) { sc.msgAt = null; sayOff(sc, repaint, why); }', '    if (false) { sc.msgAt = null; sayOff(sc, repaint, why); }'],

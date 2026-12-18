@@ -32,14 +32,15 @@
 //         is, and a data row that holds either is filled by a reader that knows them (say, fill, putIn: FILLED lists each), never by a bare replace().
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language pack - the game reads in Portuguese and in Polish, whole
-// ci-run: node tests/lang-pack.mjs && node tests/lang-pack.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tests/lang-pack.mjs --selftest
+// ci-run: node tests/lang-pack.mjs
 // mutant-anchors: none — every mutant edits an in-memory copy of the pack or the texts
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { pageFiles, isTable, dataWords, sayTexts, bareWords, tableFiles, tablesText, WORD_TABLES } from '../tools/lang/kit.mjs';
+import { pageFiles, isTable, dataWords, sayTexts, bareWords, tableRows, tablesText, WORD_TABLES } from '../tools/lang/kit.mjs';
 import { NOT_READ } from '../tools/lang/not-read.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -52,7 +53,7 @@ const ENGLISH = /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|
 const LANGS = {
   'pt-BR': { name: 'Portuguese', english: ENGLISH, glossary: 'glossary.json', page: 'src/app/in-language.js', legal: /vale a versão em inglês/,
     reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
-  'pl-PL': { name: 'Polish', forms: true, glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
+  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
     english: /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|will|when|every|each|of|for|is|are|at|an|hero|heroes|hunt|hunts|level|gold)(?![\p{L}’'])/iu,   // "to", "by", "on" and "was" are Polish words
     reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
 };
@@ -179,7 +180,7 @@ async function world(code) {
   const { PACK } = await import(at(text + 'pack.js'));
   const { SIGN_IN } = await import(at(text + 'sign-in.js'));
   const { keyOf } = await import(at('src/data/lang.js'));
-  const cases = lang.forms ? (await import(at(text + 'cases.js'))).CASES : [], filled = [...says.keys(), ...FILLED];
+  const cases = lang.forms ? lang.forms : [], filled = [...says.keys(), ...FILLED];
   return { code, lang, cases, filled, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
 }
 
@@ -231,7 +232,8 @@ async function nameFaults(w) {
   const out = [], names = new Set(Object.values(w.src));
   const { HUNT_INDEX } = await import(at('src/data/hunts.js'));
   if (!w.lang.forms) {
-    const { ART, NO_ARTICLE } = await import(at('src/data/text/pt-BR/articles.js'));
+    const NO_ARTICLE = ['Wickstead'];   // names that take none
+    const { ART } = await import(at('src/data/text/pt-BR/articles.js'));
     for (const h of Object.values(HUNT_INDEX)) { const n = w.src[h.name]; if (n && !own(ART, n) && !NO_ARTICLE.includes(n)) out.push('LP-8 ' + n + ' has no article in src/data/text/pt-BR/articles.js'); }
     for (const n of Object.keys(ART)) if (!names.has(n)) out.push('LP-8 no text is written ' + n);
     return out;
@@ -252,7 +254,7 @@ async function gate(code) {
   const w = await world(code), { lang } = w;
   const fails = faults(w);
   for (const f of pageFiles(ROOT)) if (f.endsWith('.js') && !/^src\/(core|vendor)\/|^src\/data\/glossary\.js$/.test(f)) fails.push(...pickedWords(f, readFileSync(join(ROOT, f), 'utf8')));
-  const tables = tablesText(tableFiles(w.data));
+  const tables = tablesText(tableRows(w.data));
   if (readFileSync(join(ROOT, WORD_TABLES), 'utf8').replace(/\r\n/g, '\n') !== tables) fails.push('LP-7 ' + WORD_TABLES + ' is stale: node tests/lang-pack.mjs --write');
   fails.push(...await nameFaults(w));
   const every = new Set();
@@ -291,7 +293,7 @@ async function allPlaces(tables) {
 
 if (process.argv.includes('--write')) {
   const files = pageFiles(ROOT).filter(isTable);
-  writeFileSync(join(ROOT, WORD_TABLES), tablesText(tableFiles(await dataWords(ROOT, files))));
+  writeFileSync(join(ROOT, WORD_TABLES), tablesText(tableRows(await dataWords(ROOT, files))));
   console.log('lang-pack: ' + WORD_TABLES + ' written');
 }
 

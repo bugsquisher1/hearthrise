@@ -20,7 +20,7 @@ export const HUNTING = {
   pick_on_the_slot: ', wybierz w tym miejscu: {x}',
   gp: '{name} ({x} gp)',
   gp_2: '{name} ({store} gp{each})',
-  then: ', potem',
+  and_then: ', potem',
   gp_3: '{names} ({x} gp {acast})',
   no_left: 'brak: {item}',
   ammo_no_attacks: 'Amunicja: {dry} (brak ataków){itemName}{waiting}',

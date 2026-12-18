@@ -207,6 +207,9 @@ function hitsOf(name, { byRun, runs, tri }) {
   return out;
 }
 
+/* Every table module, named by a generated list so their words can be put in a language (src/app/word-tables.js, tests/lang-pack.mjs): that
+   reads words, never an export, so it keeps none alive. */
+const WORD_TABLES = 'src/app/word-tables.js';
 /* A namespace import read whole: `import * as ns from './x.js'` where `ns` appears other than as `ns.` — every export of
    x.js is then reachable by a name the census cannot see. */
 function wholeNamespaceTargets(rel, code) {
@@ -225,7 +228,7 @@ export function census(files) {
   for (const [rel, text] of files) codes.set(rel, codeOf(rel, text));
   const live = reached(files, codes);
   const orphans = [...files.keys()].filter((r) => r.startsWith('src/') && /\.m?js$/.test(r) && !live.has(r)).sort();
-  const liveCodes = new Map([...codes].filter(([r]) => live.has(r)));
+  const liveCodes = new Map([...codes].filter(([r]) => live.has(r) && r !== WORD_TABLES));
   const index = wordIndex(liveCodes);
   const wholeNs = new Set([...liveCodes].flatMap(([r, c]) => wholeNamespaceTargets(r, c)));
   const dead = [];

@@ -294,7 +294,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const from = Number.isSafeInteger(was.lv) && was.lv >= 1 ? was.lv : null;
   /* a death in the absence can take both below the stamp's (QA pass 11: "Level 9 → 8" and no XP beside it) */
   if (from !== null && lv.level !== from) parts.push(t('shell.level_to', { from, level: lv.level }));
-  if (lv.xp !== was.xp) parts.push(signed(lv.xp - was.xp, t('shell.level_xp')));
+  if (lv.xp !== was.xp) parts.push(signed(lv.xp - was.xp, t('shell.xp_of_level')));
   /* the hunt's own tally (gold, kills, its best find) is the session's. Once the yard took over, the envelope's analyzer is the yard's: the
      hunt's is the server's answer for that session (src/session/past-hunt.js, audit 2026-11-18-139 B4), and until it has come nothing is guessed */
   const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);

@@ -97,7 +97,7 @@ export const MUTANTS = {
     sql: [FILE, '-- SETUPS-FREE (1049-setups-free.sql): saving a setup is free, so every hero holds the whole limit. Nothing bought, nothing read.',
       '-- (1049-setups-free.sql): saving a setup is free, so every hero holds the whole limit. Nothing bought, nothing read.'] },
   words_buy_back: { arm: 'SS-CLIENT', why: 'the full line offers a purchase again',
-    js: ['src/shell/setup-words.js', [["return held + ' Delete one to save a new setup.';", "return held + ' Delete one, or buy a sixth for 15,000 gp.';"]]] },
+    js: ['src/shell/setup-words.js', [["return t('shell.delete_one_to_save_a_new_setup', { held });", "return held + ' Delete one, or buy a sixth for 15,000 gp.';"]]] },
   words_full_lost: { arm: 'SS-CLIENT', why: 'the refusal drops the server\'s count', js: ['src/shell/intent-words.js', [['return setupFullWords(r.figures.slots);', 'return setupFullWords(5);']]] },
   figures_dropped: { arm: 'SS-CLIENT', why: 'the session drops the refusal\'s numbers', js: ['src/session/refusal.js', [["'min_skill_level', 'slots', 'price', 'per_day']", "'min_skill_level', 'price', 'per_day']"]]] },
   reader_invents: { arm: 'SS-CLIENT', why: 'a section with no count reads as the limit', js: ['src/session/item-sections.js', [["if (!isObj(s) || count(s.count) === null || count(s.max) === null) return null;", "if (!isObj(s)) return { count: 5, max: 5 };"]]] },

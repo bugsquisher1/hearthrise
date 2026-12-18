@@ -77,7 +77,7 @@ export const MUTANTS = {
   flame_merged: { arm: 'IF-4', why: 'an answer with no flame keeps the last one (merged upward, not replaced)',
     js: ['src/session/town-presence.js', [['    this._hearth = hearthOf(b.hearth, this._now());', '    this._hearth = hearthOf(b.hearth, this._now()) || this._hearth;']]] },
   named_blocked: { arm: 'IF-4', why: 'the bag blocks a named fuel behind a Level again (the retired skill\'s gate)',
-    js: ['src/shell/windows/inventory/bury.js', [["  if (!(heldOf(cs)[id] > 0)) return 'No ' + itemName(id) + ' in bag';\n", "  if (!(heldOf(cs)[id] > 0)) return 'No ' + itemName(id) + ' in bag';\n  return 'Requires Inner Flame 5';\n"]]] },
+    js: ['src/shell/windows/inventory/bury.js', [["  if (!(heldOf(cs)[id] > 0)) return t('satchel.no_in_bag', { item: itemName(id) });\n", "  if (!(heldOf(cs)[id] > 0)) return t('satchel.no_in_bag', { item: itemName(id) });\n  return 'Requires Inner Flame 5';\n"]]] },
   /* (fuel_not_at_hearth, bag_no_fuel_all and the eight errand_* mutants retired with IF-1, IF-5, IF-6 and the fuel run's display:
      lane/cloud-retire-flame-skill) */
 };

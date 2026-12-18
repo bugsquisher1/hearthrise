@@ -6219,12 +6219,14 @@ jobs:
       - name: Language pack - the game reads in Portuguese, whole
         if: ${{ !cancelled() }}
         run: |
-          node tests/lang-pack.mjs && node tests/lang-pack.mjs --selftest
+          node tools/mutant-gate.mjs node tests/lang-pack.mjs --selftest
+          node tests/lang-pack.mjs
       # tests/lang-toggle.mjs
       - name: Language toggle - picked once, kept on the device and by the account, the emails follow
         if: ${{ !cancelled() }}
         run: |
-          node tests/lang-toggle.mjs && node tests/lang-toggle.mjs --selftest
+          node tools/mutant-gate.mjs node tests/lang-toggle.mjs --selftest
+          node tests/lang-toggle.mjs
       # tests/lost-answers.mjs
       - name: Lost answers - one press is one key until the server says what it did, one charge, never "nothing changed" over a press that landed
         if: ${{ !cancelled() }}

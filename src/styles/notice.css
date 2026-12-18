@@ -155,7 +155,7 @@
   color: var(--gold);
 }
 /* The language switch (src/platform/language.js): each language by its own name, the one shown plain. */
-.notice p.notice-lang { margin: 1.25rem 0 0; }
+.notice p.notice-lang { margin: 1.25rem auto 0; text-align: center; }
 .notice-tongue {
   margin: 0 0.5rem;
   padding: 0.4rem;

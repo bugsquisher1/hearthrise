@@ -88,7 +88,7 @@ export const HUD = {
   tally_not_here_row: 'nie tutaj',
   tally_counts_in: 'Liczy się tylko {ground:w}',
   top_aria: 'Polowanie',
-  top_hunt_word: 'Polowanie',
+  top_hunt_word: 'Pokaż',
   top_clock: 'Czas na tym polowaniu',
   top_details_aria: 'Szczegóły polowania',
   top_details_word: 'szczegóły',

@@ -232,10 +232,11 @@ export class SocialSession {
   }
 
   async inspect(target) {
-    this.inspected = { pending: true, name: target.name || null };
+    const asked = this.inspected = { pending: true, name: target.name || null };
     this._changed();
     const r = await inspectOf(this._account.server, target.id || target.name, target.slot);
-    this.inspected = r.ok ? r.view : { error: r.error, name: target.name || null };
+    if (this.inspected !== asked) return r;   // another hero was picked meanwhile: an older answer never replaces it
+    this.inspected = r.ok ? { ...r.view, gm: target.gm === true } : { error: r.error, name: target.name || null };
     this._changed();
     return r;
   }

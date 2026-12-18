@@ -142,6 +142,7 @@ function createEnvReader(homeNow, town) {
  * @param {() => object[]} [opts.peers]  the account's open CharacterSessions (your other heroes' looks in a hunt)
  * @param {(kind: string, detail: object) => boolean} [opts.emit]  what a tap names: 'entrance' {hunt},
  *        'station' {skill}, 'room' {room}, 'house' {room}; true when the pane opened something
+ * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
@@ -509,11 +510,16 @@ export async function bootWorld(panel, opts) {
   function onPressEnd() { win.clearTimeout(press); }
   function onPressMove(e) { if (pressAt && Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) > 8) win.clearTimeout(press); }
 
+  /* ANOTHER PLAYER'S HERO UNDER A PLAIN PRESS (Tyler 2026-12-17: people in town can see what others wear): the pane says who; a station,
+     a keeper or an exit under the same press keeps it, so a crowd never walls a counter off. */
+  const personAt = (pick) => { const act = walk.peek(pick); return act && act.kind === 'walk' && typeof opts.personOf === 'function' ? opts.personOf(pick) : null; };
   function onTap(e) {
     if (Date.now() < swallowUntil) { swallowUntil = 0; return; }   // the click a long press leaves behind
     if (!walk || !scene || scene.kind === 'hunt' || !onWorld(e)) return;
     const pick = backend.pick(e.clientX, e.clientY);
     if (!pick) return;
+    const who = personAt(pick);
+    if (who && emit('person', who)) return;
     runAction(walk.tap(pick, Date.now()), nav);
   }
   function onHover(e) {
@@ -521,7 +527,7 @@ export async function bootWorld(panel, opts) {
     if (!onWorld(e)) { stage.classList.remove('is-hot'); return; }
     const pick = backend.pick(e.clientX, e.clientY);
     const act = pick && walk.peek(pick);
-    stage.classList.toggle('is-hot', !!act && act.kind !== 'walk');
+    stage.classList.toggle('is-hot', !!act && (act.kind !== 'walk' || !!personAt(pick)));
   }
 
   /* Held walk keys (e.code), and the direction they add up to. */

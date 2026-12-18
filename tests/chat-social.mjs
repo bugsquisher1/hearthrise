@@ -1700,7 +1700,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       });
       if (!scan) fails.push('CW-5 [' + tag + '] no world canvas');
       else {
-        if (scan.seen.Mira !== 'Inspect gear|Message|Add friend|Block|Report') fails.push('CW-5 [' + tag + '] right-click on Mira gave ' + JSON.stringify(scan.seen));
+        if (scan.seen.Mira !== 'Inspect|Message|Add friend|Block|Report') fails.push('CW-5 [' + tag + '] right-click on Mira gave ' + JSON.stringify(scan.seen));
         const looks = Object.entries(scan.seen).filter(([, v]) => v === 'Look');
         if (!looks.length) fails.push('CW-5 [' + tag + '] no monster answered Look: ' + JSON.stringify(scan.seen));
         if (!scan.ground) fails.push('CW-5 [' + tag + '] every point opened a menu (the ground must open nothing)');
@@ -1761,10 +1761,10 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       else {
         await nameBox.click({ button: 'right' });
         const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? { items: Array.from(m.querySelectorAll('.hw-mi')).map((b) => b.textContent), top: m.parentElement === document.body } : null; });
-        if (!menu || menu.items.join('|') !== 'Inspect gear|Message|Add friend|Block|Report' || !menu.top) fails.push('CW-4 [' + tag + '] the menu is ' + JSON.stringify(menu));
+        if (!menu || menu.items.join('|') !== 'Inspect|Message|Add friend|Block|Report' || !menu.top) fails.push('CW-4 [' + tag + '] the menu is ' + JSON.stringify(menu));
         if (shots) await page.screenshot({ path: join(shots, 'chat-menu-' + tag + '.png') });
         await page.evaluate(() => { window.__stage = 0; const st = document.querySelector('.world-stage'); if (st) st.addEventListener('click', () => { window.__stage++; }); });
-        await page.click('.hw-menu.is-on .hw-mi >> text=Inspect gear');
+        await page.click('.hw-menu.is-on .hw-mi >> text=Inspect');
         const insp = await wait(page, () => document.querySelector('[data-hs-win="inspect"] .hi-item[data-item="bronze_sword"]'), null, 3000);
         const reached = await page.evaluate(() => window.__stage);
         if (!insp) fails.push('CW-4 [' + tag + '] Inspect did not show the worn sword');
@@ -1833,7 +1833,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         /* Inspect from the row's menu asks for THAT hero (the server's slot), not the account's any one */
         const n0 = s.calls.filter((c) => c.name === 'hr_inspect').length;
         await page.click('[data-hs-win="friends"] .hf-list.is-friends .hf-row .hf-who', { button: 'right' });
-        await page.click('.hw-menu.is-on .hw-mi >> text=Inspect gear');
+        await page.click('.hw-menu.is-on .hw-mi >> text=Inspect');
         await page.waitForTimeout(500);
         const asked = s.calls.filter((c) => c.name === 'hr_inspect').slice(n0).map((c) => c.body);
         if (asked.length !== 1 || asked[0].p_target !== OTHER || asked[0].p_slot !== 1) fail2('Inspect from the row asked ' + JSON.stringify(asked));

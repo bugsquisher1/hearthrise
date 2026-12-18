@@ -519,7 +519,7 @@ export async function checks(overrides, shots, opts = {}) {
         else {
           const gone = await lose(page, 'src/shell/windows/inspect.js');
           await page.click(ROW, { button: 'right' });
-          await page.click('.hw-menu.is-on .hw-mi >> text=Inspect gear');
+          await page.click('.hw-menu.is-on .hw-mi >> text=Inspect');
           if (!(await says(page, 'inspect', LOST, 4000))) fails.push('WD-INSPECT a lost file reads ' + await bodyText(page, 'inspect'));
           if (!(await wait(page, () => document.querySelector('[data-hs-win="inspect"] .hs-win-body > .hi-inspect .hi-item[data-item="steel_sword"]'), null, 12000))) fails.push('WD-INSPECT the worn sword never came after inspect.js was lost once (' + gone.asks + ' asks)');
           else {

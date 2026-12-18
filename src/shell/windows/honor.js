@@ -20,6 +20,7 @@ import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { refusalText } from '../intent-words.js';
+import { markPlayer, playerTargetOf } from '../context-menu.js';
 
 /** Asked again while the window stays open, and after a read that did not land (ms of the shell's clock). */
 const REASK_MS = 120000;
@@ -56,7 +57,7 @@ const xpOf = (b, r) => (b.reads === 'total' || b.reads === 'gold' ? '' : whole(r
 const ofAccounts = (b) => b.reads === 'gold';
 
 function lineHtml() {
-  return '<li class="hr-line"><span class="hr-place"></span><span class="hr-name"><b></b><small></small></span>'
+  return '<li class="hr-line"><span class="hr-place"></span><span class="hr-name"><button type="button" class="hr-who" data-hs-act="who"><b></b></button><small></small></span>'
     + '<span class="hr-val"><b></b><small></small></span></li>';
 }
 
@@ -68,6 +69,7 @@ function patchLine(li, r, st) {
   attr(li, 'aria-current', viewed ? 'true' : null);
   text(li.querySelector('.hr-place'), ordinal(r.place));
   text(li.querySelector('.hr-name b'), r.name);
+  markPlayer(li, { name: r.name });   // a name opens that hero's Inspect: no account id crosses here, the server finds it by name
   text(li.querySelector('.hr-name small'), ofAccounts(st.b) ? (r.mine ? 'You' : '') : viewed ? 'You' : r.mine ? 'Same account' : '');
   text(li.querySelector('.hr-val b'), valueOf(st.b, r));
   text(li.querySelector('.hr-val small'), xpOf(st.b, r));
@@ -154,6 +156,7 @@ renderHonor.patch = function patchHonor(body, ctx) {
 };
 
 renderHonor.act = function actHonor(ctx, body, action, ev, t) {
+  if (action === 'who' && ev.type === 'click') { const p = playerTargetOf(t); return !!p && ctx.menu.run('inspect', p); }
   if (action !== 'board' || ev.type !== 'change' || !ctx.character) return false;
   const b = honorBoard(t.value);
   if (!b) return false;

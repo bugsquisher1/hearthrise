@@ -17,7 +17,7 @@
 
 /** @type {ReadonlyArray<MenuEntry>} */
 export const MENU_ENTRIES = Object.freeze([
-  Object.freeze({ id: 'inspect', label: 'Inspect gear', provider: 'inspect', targets: Object.freeze(['player']) }),
+  Object.freeze({ id: 'inspect', label: 'Inspect', provider: 'inspect', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'message', label: 'Message', provider: 'whispers', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'friend-add', label: 'Add friend', provider: 'friends', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'friend-remove', label: 'Remove friend', provider: 'friends', targets: Object.freeze(['player']), ask: 'Remove {name} from your friends?' }),

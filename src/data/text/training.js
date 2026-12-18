@@ -107,14 +107,14 @@ export const TRAINING_TEXT = Object.freeze({
   dummy_lead: 'Train a combat skill at home · No hourly fee · One per account',
   dummy_owned: 'Unlocked',
   dummy_locked: 'Locked',
-  dummy_next: 'Next unlock: {price} gold',
+  dummy_next: 'Next unlock: {price} gp',
   dummy_all: 'All skills unlocked',
   dummy_needs_home: 'Requires the {home}',
-  dummy_short: 'Next unlock: {price} gold · Gold: {purse}',
+  dummy_short: 'Next unlock: {price} gp · Gold: {purse}',
   /* under the House's own price line */
   dummy_need: 'Need {gold} more',
   dummy_in_use: 'In use: {who}',
-  dummy_confirm: 'Unlock {skill} on the dummy for {price} gold?',
+  dummy_confirm: 'Unlock {skill} on the dummy for {price} gp?',
   dummy_buying: 'Unlocking…',
   dummy_bought: 'Dummy now trains {skill}',
 

@@ -96,7 +96,7 @@ export function renderStorage(ctx) {
     /* Expand: the bag's next rung, at the server's price (hr_bag_expand_view); one unlock_buy naming the offer and the gold shown (another price refuses). */
     + '<div class="hw-tools hw-store-grow"><button type="button" class="hh-tool" data-hs-act="expand"></button><p class="hw-why"></p></div>'
     + '<div class="hw-tools hw-store-do"><button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><p class="hw-why"></p><p class="hw-why hw-store-mats-why"></p></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><button type="button" class="hh-tool" data-hs-act="plan-where" hidden>' + t('bag.store_plan_open') + '</button><p class="hw-why"></p><p class="hw-why hw-store-plan-what"></p><p class="hw-why hw-store-mats-why"></p></div>'
     /* The press's answer: "Putting it away…", then the result or the refusal. At the foot, it stands in view however the window is scrolled
        (windows.css, sticky), and its coming moves no stack from under the hand. Above the grids, a bag scrolled into reach left it out of sight, and a
        press read as nothing at all (Andy 10-26, a refused 12k-arrow press; 11-02, 14 presses in 25 s). */
@@ -239,7 +239,11 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const db = root.querySelector('[data-hs-act="dispatch"]');
   prop(db, 'disabled', sc.pending || !!dWhy);
   attr(db, 'title', dWhy || t('bag.store_dispatch_tip'));
+  /* no plan set: what a plan is and where one is set, and the press that goes there */
+  const unplanned = !away && dWhy === t('shop.dispatch_none_set');
   text(root.querySelector('.hw-store-do .hw-why'), away ? '' : dWhy);
+  text(root.querySelector('.hw-store-plan-what'), unplanned ? t('bag.store_plan_what') : '');
+  prop(root.querySelector('[data-hs-act="plan-where"]'), 'hidden', !unplanned);
   /* Deposit all materials: the bag's Material stacks that fit, counted on the press, and no press with none; what does not fit is said under it.
      Off only while a press is out, a hunt runs or Storage is loading: the note above says those. */
   const mats = materialsOf(cs);
@@ -343,6 +347,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   if (action === 'cat' && ev.type === 'click') { setPref(cs, 'cat', el.getAttribute('data-cat')); repaint(); return true; }
   /* a stack pressed while one of these is out waits in the queue: sent once its answer is in */
   const then = (p) => Promise.resolve(p).then(() => pump(ctx.account, cs, sc, repaint));
+  if (action === 'plan-where') { if (ev.type === 'click') ctx.show('inventory'); return ev.type === 'click'; }
   if (action === 'expand') { if (ev.type === 'click' && !sc.pending && !el.disabled) then(expand(cs, sc, repaint)); return ev.type === 'click'; }
   if (action === 'dispatch') { if (ev.type === 'click' && !sc.pending && !el.disabled) then(runDispatch(ctx.account, cs, sc, repaint)); return ev.type === 'click'; }
   if (action === 'deposit-materials') {

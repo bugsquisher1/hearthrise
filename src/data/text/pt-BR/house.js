@@ -18,6 +18,7 @@ export const HOUSE = {
   perk_rune_speed: 'entalhar runas {pct}% mais rápido',
   perk_buff_duration: 'efeitos de comida e bebida duram {pct}% mais',
   perk_farm_plots: { one: 'mais {count} canteiro compartilhado na fazenda', other: 'mais {count} canteiros compartilhados na fazenda' },
+  deed_beds: { one: 'mais {count} canteiro compartilhado na fazenda', other: 'mais {count} canteiros compartilhados na fazenda' },
   perk_trophy_mounts: 'uma parede de troféus com lugar para {count} troféus do bestiário',
   held_none: 'nada na bolsa',
   held_none_anywhere: 'nada na bolsa nem no Depósito',
@@ -88,4 +89,6 @@ export const HOUSE = {
   works_day_cap: 'Limite diário: {n} obras · Reinicia às 00:00 UTC',
   works_short: 'Custa {price} · Você tem {purse}',
   works_lead: 'Cada uma fica no quintal da sua casa · Sem atributos',
+  deed_opens_room_does: '{room} ({does} após a construção)',
+  room_opens_with_does: 'Abre com: {tier} · Primeiro: {does}',
 };

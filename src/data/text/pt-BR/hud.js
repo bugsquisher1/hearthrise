@@ -44,7 +44,6 @@ export const HUD = {
   food_idle: '{item} ×{n} em {where}, fora da barra',
   food_buys: 'A barra compra {item} ({price} cada)',
   food_cook: 'Cozinhe {n} {item}',
-  food_cook_why: 'A barra compra {item}',
   stam_ask: 'Comprar {hours} de Vigor por {price}?',
   stam_buy: 'Comprar Vigor',
   stam_now: '{left} de {cap}',
@@ -163,4 +162,5 @@ export const HUD = {
   tally_none: 'Tarefas de abate pagam ouro e armadura',
   tally_none_open: 'Abrir o quadro da Tamsin',
   steps_level: 'Termina no Nível {n}',
+  food_cook_why: 'Sem comida cozida · As caçadas compram {item} com ouro',
 };

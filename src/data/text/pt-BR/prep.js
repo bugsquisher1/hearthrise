@@ -51,7 +51,6 @@ export const PREP = {
   stance_balanced: 'Dano normal causado e sofrido',
   stance_more: '+{dealt}% de dano causado, +{taken}% de dano sofrido',
   stance_less: '−{dealt}% de dano causado, −{taken}% de dano sofrido',
-  target_line: 'Prioridade de alvo',
   chase: 'Perseguir',
   closer: 'Mais perto',
   farther: 'Mais longe',
@@ -149,5 +148,8 @@ export const PREP = {
   gold_spend_now: 'Ouro: {gold} gp, cerca de {hours} h a {spend} gp/h nesta caçada',
   gold_spend_last: 'Ouro: {gold} gp, cerca de {hours} h a {spend} gp/h na última caçada',
   ready_word: 'tudo pronto',
+  target_line: 'Qual monstro atacar primeiro',
   ready_loading: 'Carregando este herói…',
+  setups_what: 'Uma montagem salva equipamento, barra de ação e ajustes de luta',
+  use_equipped_none: 'Escolha primeiro uma montagem salva',
 };

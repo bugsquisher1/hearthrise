@@ -41,7 +41,6 @@ export const GLOSSARY = {
   word_storage: 'Depósito',
   tip_storage: 'Seu baú na cidade. Deixe pilhas aqui para liberar espaço na bolsa.',
   word_town_work: 'Trabalho na cidade',
-  tip_town_work: 'O que seus heróis fazem na cidade quando o Vigor acaba. Um serviço produz itens e treina a habilidade dele.',
   word_tally: 'Contagem',
   tip_tally: 'O quadro de tarefas de caça da Tamsin. Complete os abates, depois receba o ouro.',
   word_runes: 'Runas',
@@ -52,4 +51,5 @@ export const GLOSSARY = {
   word_condition: 'Condição',
   tip_condition: 'Quando um espaço pode disparar. Se houver mais de uma, todas precisam ser verdadeiras.',
   tip_runes: 'Alguns feitiços gastam runas, e as que você marcar são usadas primeiro. Quando acabam, o espaço compra da loja de runas ou seu herói sai da caçada.',
+  tip_town_work: 'Serviços que os heróis fazem na cidade quando não estão caçando, cada um por um número fixo de horas por dia. Um serviço produz itens e treina a habilidade dele.',
 };

@@ -57,7 +57,7 @@
 //  landing; the engine climbs floor after floor, a death costs nothing, no coin, item or Bestiary, XP at the mode's share, a room out of time
 //  ends floor_time; one hero from floor 1 browser closed and hunt viewed lands the same run, landing and best; forged windows refused; the
 //  one door behind its switch; the switch off before 2027-05-03-tower-arm.sql and on for everyone after it, a second apply moving nothing.
-//  --mutate (17): the stair, coin, the Bestiary, the split, the floor's time, the order check, the mode's pay, the bound's share, the
+//  --mutate (18): the stair, coin, the Bestiary, the split, the floor's time, the order check, the mode's pay, the bound's share, the
 //  checkpoints, the party's record and start, the ordinary door, the landing write, the arm's second apply, another switch, the re-apply.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -243,8 +243,13 @@ function floorTimeRun(M) {
    8 seeds, Level 110 tops 109 / 109 / 128 / 129 / 129 / 130 / 134 / 134, and both 109s fall to the floor-110 Keeper, the landing at the four's
    own Level. Losing to your own Level's Keeper on a bad roll is the Tower working, so the guard asks the typical climb (the lower median: half
    the climbs reach it) for L to L + 45 and lets no climb stop more than a band (landingEvery floors) under L. 2 seeds let one reshuffle flip
-   the verdict (it did twice, 097657e60 and 318e6d76d); 8 cost about 1 s a climb. Level 30 tops 59-69 (typical 59), Level 74 101-104 (102). */
-const CURVE = Object.freeze({ levels: Object.freeze([30, 74, 110]), party: Object.freeze(['tank', 'bow', 'mage', 'healer']), seeds: 8, minutes: 70, over: 45 });
+   the verdict (it did twice, 097657e60 and 318e6d76d); 8 cost about 1 s a climb. Level 30 tops 59-69 (typical 59), Level 74 101-104 (102).
+   THE SEATS ARE READ AS SHARES (v0.3.21, 2026-12-18). The verdict was each band's most-often-lowest seat, and the two bands that decide it are near
+   ties: over 112 climbs the tank is the lowest on 28% and 43% of floors 41-50 and 91-100 on v0.3.20 (bow 23% and 44%), 31% and 47% with Bellstone
+   Cut's bodies in the rooms of floors 24-35 (bow 24% and 39%), so blocks of 8 climbs read red 2 of 14 times before the Cut and 7 of 14 after, with
+   the curve unmoved (typical top 108 and 108). A Tower whose six bands are all the Line reads the tank on 62% to 75% of every band's floors (32
+   climbs), and the old verdict passed it 1 block in 4. `lead` sits between, permille; the all-Line Tower is a mutant below. */
+const CURVE = Object.freeze({ levels: Object.freeze([30, 74, 110]), party: Object.freeze(['tank', 'bow', 'mage', 'healer']), seeds: 8, minutes: 70, over: 45, lead: 450 });
 async function curveArm(_db, M) {
   const bad = [];
   const every = M.TD.TOWER_RULES.landingEvery;
@@ -264,10 +269,16 @@ async function curveArm(_db, M) {
     if (tops[0] < level - every) bad.push(`TC-CURVE a Level ${level} four topped out on ${tops[0]}, more than a band under its Level (each ${tops.join(' / ')}; want none under floor ${level - every})`);
     if (typical <= last) bad.push(`TC-CURVE a Level ${level} four's typical climb reached no higher than every climb of the Level below (${typical} against ${last})`);
     last = tops[tops.length - 1];
-    /* the bands it felt (a typical low under 95%) ask different seats: at least two seats are the lowest somewhere */
-    const felt = TCV.bandTable(climbs, every, Math.ceil((last + 1) / every) * every).filter((r) => r.low !== null && r.low < 95);
-    const seats = new Set(felt.map((r) => r.worstSeat));
-    if (level === 74 && seats.size < 2) bad.push(`TC-CURVE every band the Level 74 four felt hit seat ${[...seats]} hardest (want the mixes to ask different seats): ${felt.map((r) => r.band + ':' + r.worstSeat).join(' ')}`);
+    /* the bands it felt (a typical low under 95%) ask different seats: the seat that is lowest most (the tank) is lowest on under `lead` of the
+       floors of at least one band the climbs walked, so there the back row is what is asked (CURVE.lead) */
+    if (level === 74) {
+      const felt = TCV.bandTable(climbs, every, Math.ceil((last + 1) / every) * every).filter((r) => r.low !== null && r.low < 95);
+      const lows = felt.map((r) => climbs.flatMap((c) => [...c.floors].filter(([f]) => f > r.band - every && f <= r.band).map(([, x]) => x.seat)));
+      const all = lows.flat(), count = (list, s) => list.filter((x) => x === s).length;
+      const lead = [...new Set(all)].sort((a, b) => count(all, b) - count(all, a))[0];
+      const shares = felt.map((r, i) => ({ band: r.band, n: lows[i].length, pm: Math.round((1000 * count(lows[i], lead)) / lows[i].length) })).filter((r) => r.n >= CURVE.seeds * every / 2);
+      if (!shares.some((r) => r.pm < CURVE.lead)) bad.push(`TC-CURVE every band the Level 74 four felt hit seat ${lead} hardest (want the mixes to ask different seats: a band where it is the lowest on under ${CURVE.lead / 10}% of the floors): ${shares.map((r) => r.band + ':' + r.pm / 10 + '%').join(' ')}`);
+    }
   }
   return bad;
 }
@@ -733,6 +744,8 @@ const MUTANTS = [
   /* the other side of the band (lane/tower-curve): floors twice as steep stop every four under its own Level */
   { name: 'the floors are twice as steep', arm: 'curve', want: /^TC-CURVE a Level [0-9]+ four topped out/, file: 'src/data/tower.js',
     from: '  steps: Object.freeze({ levelPm: 1000, depthPm: 2300 }),', to: '  steps: Object.freeze({ levelPm: 1000, depthPm: 4600 }),' },
+  { name: 'a Tower of Lines hits one seat', arm: 'curve', want: /^TC-CURVE every band the Level 74 four felt hit seat 0 hardest/, file: 'src/data/tower.js',
+    from: 'mixes: TOWER_MIXES }),', to: "mixes: Object.freeze(TOWER_MIXES.map((m) => Object.freeze({ ...m, reach: 'brute', role: 'regular', size: 5 }))) })," },
   { name: 'the rooms never read the depth', arm: 'room', want: /^TC-ROOM/, file: 'src/core/hunt/tower.js',
     from: '  const k = stepRatio(towerDepthOf(floor, run)) * share;', to: '  const k = share;' },
   { name: 'every band is the Line', arm: 'room', want: /^TC-ROOM/, file: 'src/data/tower.js',

@@ -187,7 +187,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     }
     if (/\(hidden\)/.test(html)) out.push('H-C7 a legend still says (hidden): ' + (set || 'no pick'));
   }
-  if (!noColors('healer') || noColors('tank') || noColors(null)) out.push('H-C7 the no-colors line reads ' + JSON.stringify([noColors('healer'), noColors('tank'), noColors(null)]));
+  if (!noColors('healer') || noColors('tank') || !/weapon/i.test(noColors(null))) out.push('H-C7 the no-colors line reads ' + JSON.stringify([noColors('healer'), noColors('tank'), noColors(null)]));
   if (region('head', 'tank') !== 'Head: Plume' || region('body', 'tank') !== 'Body: Waist cloth') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('body', 'tank'));
   /* H-C8 (playtest 2026-12-01): every legend names its piece, before a pick too (it read "Legs: other outfits") */
   for (const set of [null, 'tank', 'healer', 'club']) for (const g of BASE_REGIONS) {

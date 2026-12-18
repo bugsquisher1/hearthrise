@@ -110,9 +110,11 @@ export function regionShown(g, set) {
   return !!row && row.regions.includes(g);
 }
 
-/** The line under the colors when the outfit shown dyes nothing (the Grove Robe): its own words (outfits.js `plain`), else ''. Pure. */
+/** The line where no color is offered: before a pick, what to do first (a phone's Pick colors showed an empty page, audit 2026-12-18); on an
+    outfit that dyes nothing (the Grove Robe) its own words (outfits.js `plain`); else ''. Pure. */
 export function noColorsWords(set) {
-  const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+  if (!set) return t('heroes.colors_pick_first');
+  const row = OUTFIT_ROWS[outfitFor(set)];
   return row && !row.regions.length ? row.plain || '' : '';
 }
 

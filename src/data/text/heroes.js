@@ -126,6 +126,8 @@ export const HEROES_TEXT = Object.freeze({
   /* a color region's legend: the part it dyes on the outfit shown (hero-create.js regionWords). A region that outfit leaves as drawn is not
      offered at all (QA pass 16 A: "Legs: Pants (hidden)"), as on the Outfit tab: regionShown */
   create_region_part: '{region}: {part}',
+  /* where the colors stand before a weapon is picked: the weapon sets the outfit they dye */
+  colors_pick_first: 'Pick a weapon first',
   name_short: 'Name: at least 3 letters',
   name_long: 'Name: at most 20 letters',
   name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',

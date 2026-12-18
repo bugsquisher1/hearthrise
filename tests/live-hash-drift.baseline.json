@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-18",
- "replay_ms": 2587,
+ "replay_ms": 2651,
  "counts": {
   "tracked_names": 1369,
   "entries": 1166
@@ -3318,7 +3318,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -3344,7 +3345,8 @@
     "1143-carry-over-catalogue.generated.sql",
     "1230-loot-choices-carry-over-catalogue.generated.sql",
     "1285-two-grounds-carry-over-catalogue.generated.sql",
-    "1301-six-grounds-carry-over-catalogue.generated.sql"
+    "1301-six-grounds-carry-over-catalogue.generated.sql",
+    "1336-bellstone-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "43f09eb3e067417452b3ce22e1c791e6",
@@ -3353,11 +3355,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "43f09eb3e067417452b3ce22e1c791e6",
-    "norm_len": 1273,
+    "md5": "c64bd6643532f01503584096ce822d3d",
+    "norm_len": 1271,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1336-bellstone-carry-over-catalogue.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -3606,7 +3609,8 @@
     "1143-carry-over-catalogue.generated.sql",
     "1230-loot-choices-carry-over-catalogue.generated.sql",
     "1285-two-grounds-carry-over-catalogue.generated.sql",
-    "1301-six-grounds-carry-over-catalogue.generated.sql"
+    "1301-six-grounds-carry-over-catalogue.generated.sql",
+    "1336-bellstone-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1fccb5b086478edc0464da989e96f361",
@@ -3615,11 +3619,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1fccb5b086478edc0464da989e96f361",
-    "norm_len": 766,
+    "md5": "20b03279d7fa9996d6dba33dcebff2a7",
+    "norm_len": 764,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1336-bellstone-carry-over-catalogue.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -5943,7 +5948,8 @@
     "1251-new-grounds-danger-catalogue.generated.sql",
     "1272-depth-four-danger-catalogue.generated.sql",
     "1280-two-grounds-danger-catalogue.generated.sql",
-    "1296-six-grounds-danger-catalogue.generated.sql"
+    "1296-six-grounds-danger-catalogue.generated.sql",
+    "1333-bellstone-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2e8b9bcfa70fcc950f68eff773af9990",
@@ -5952,11 +5958,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2e8b9bcfa70fcc950f68eff773af9990",
-    "norm_len": 1051,
+    "md5": "68da8abc301e6b7c6b912264e69132c3",
+    "norm_len": 1049,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1333-bellstone-danger-catalogue.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -5976,7 +5983,8 @@
     "1251-new-grounds-danger-catalogue.generated.sql",
     "1272-depth-four-danger-catalogue.generated.sql",
     "1280-two-grounds-danger-catalogue.generated.sql",
-    "1296-six-grounds-danger-catalogue.generated.sql"
+    "1296-six-grounds-danger-catalogue.generated.sql",
+    "1333-bellstone-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "bce708ab156eff5f5f6a1e2c35c1103e",
@@ -5985,11 +5993,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "bce708ab156eff5f5f6a1e2c35c1103e",
-    "norm_len": 755,
+    "md5": "8f5e518d164268daa9251df87d118f40",
+    "norm_len": 753,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1333-bellstone-danger-catalogue.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",
@@ -7384,7 +7393,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -7413,7 +7423,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -7442,7 +7453,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -7472,7 +7484,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -7525,7 +7538,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -7556,7 +7570,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -7610,7 +7625,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -7688,7 +7704,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7790,7 +7807,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -7844,7 +7862,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7873,7 +7892,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -9079,7 +9099,8 @@
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
-    "1303-six-grounds-ground-pay.generated.sql"
+    "1303-six-grounds-ground-pay.generated.sql",
+    "1337-bellstone-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "43ebe63a58213d183b2255c552a5ce57",
@@ -9088,11 +9109,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "43ebe63a58213d183b2255c552a5ce57",
-    "norm_len": 3075,
+    "md5": "6c80c2d8920bdf4d81904c9853c6d7b1",
+    "norm_len": 3073,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -9184,7 +9206,8 @@
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
-    "1303-six-grounds-ground-pay.generated.sql"
+    "1303-six-grounds-ground-pay.generated.sql",
+    "1337-bellstone-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "6041091d25199c4fdb8f63723ccaff22",
@@ -9193,11 +9216,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6041091d25199c4fdb8f63723ccaff22",
-    "norm_len": 2796,
+    "md5": "1d161d918a286d858a0f251b4ee31472",
+    "norm_len": 2794,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -9216,7 +9240,8 @@
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
-    "1303-six-grounds-ground-pay.generated.sql"
+    "1303-six-grounds-ground-pay.generated.sql",
+    "1337-bellstone-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "dbc8fae1a56628385be40f8f75defcd9",
@@ -9225,11 +9250,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "dbc8fae1a56628385be40f8f75defcd9",
-    "norm_len": 56979,
+    "md5": "eda5a65abd4576c53ec332d2c50a201d",
+    "norm_len": 59449,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1337-bellstone-ground-pay.generated.sql: Bellstone Cut's measured pay rows and the Glade's coin. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -9374,7 +9400,8 @@
     "restate"
    ],
    "touched_by": [
-    "1098-hall-works-catalogue.generated.sql"
+    "1098-hall-works-catalogue.generated.sql",
+    "1330-works-drawn-hall-works-catalogue.generated.sql"
    ],
    "live": {
     "md5": "de1092c4d72fc064cd68a9c696f170d2",
@@ -9383,11 +9410,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "de1092c4d72fc064cd68a9c696f170d2",
-    "norm_len": 720,
+    "md5": "c860ecac74da4f6283821c7675c1b787",
+    "norm_len": 732,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1330-works-drawn-hall-works-catalogue.generated.sql: the ten drawn Hall Works are priced. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_hall_work_quote(p_user uuid)",
@@ -9979,7 +10007,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -14151,7 +14180,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -14180,7 +14210,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -14208,7 +14239,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -18496,7 +18528,8 @@
     "1259-new-grounds-trait-pieces-catalogue.generated.sql",
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
     "1284-two-grounds-trait-pieces-catalogue.generated.sql",
-    "1300-six-grounds-trait-pieces-catalogue.generated.sql"
+    "1300-six-grounds-trait-pieces-catalogue.generated.sql",
+    "1335-bellstone-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "690dc1626e8da36e023101daf1962b54",
@@ -18505,11 +18538,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "690dc1626e8da36e023101daf1962b54",
-    "norm_len": 495,
+    "md5": "bb7749c5b7a617d6b7989943c7f014c1",
+    "norm_len": 493,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1335-bellstone-trait-pieces-catalogue.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -18642,7 +18676,8 @@
     "1259-new-grounds-trait-pieces-catalogue.generated.sql",
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
     "1284-two-grounds-trait-pieces-catalogue.generated.sql",
-    "1300-six-grounds-trait-pieces-catalogue.generated.sql"
+    "1300-six-grounds-trait-pieces-catalogue.generated.sql",
+    "1335-bellstone-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "9a1bd96a2a69e4f236022bf314e12430",
@@ -18651,11 +18686,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9a1bd96a2a69e4f236022bf314e12430",
-    "norm_len": 691,
+    "md5": "6a5005739d3b4d0656f78fc4b621dd55",
+    "norm_len": 689,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.21 release by 1335-bellstone-trait-pieces-catalogue.generated.sql: the catalogue is restated with Bellstone Cut, and only the generated file name inside the body differs. Live is the body before it; applied with the release."
   },
   {
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
@@ -18694,7 +18730,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -18723,7 +18760,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -20087,7 +20125,8 @@
     "1256-new-grounds-ground-pay.generated.sql",
     "1274-depth-four-ground-pay.generated.sql",
     "1286-two-grounds-ground-pay.generated.sql",
-    "1303-six-grounds-ground-pay.generated.sql"
+    "1303-six-grounds-ground-pay.generated.sql",
+    "1337-bellstone-ground-pay.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -22857,7 +22896,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -22912,7 +22952,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4e98a0ef0a72865e8d46d18ef2281f8e",
@@ -22941,7 +22982,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -22970,7 +23012,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -23023,7 +23066,8 @@
     "1187-levers-flame-fuel-ref-catalogue.generated.sql",
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
-    "1253-new-grounds-flame-temper-catalogue.generated.sql"
+    "1253-new-grounds-flame-temper-catalogue.generated.sql",
+    "1332-bellstone-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",

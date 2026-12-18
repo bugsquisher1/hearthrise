@@ -9,7 +9,7 @@
 //   the page     <html lang>, and the words written in the page: an element's data-pt is its Portuguese text, data-pt-content
 //                (a meta tag) its content, data-pt-href, -alt and -aria-label those attributes. A [data-lang] element is a switch: its press keeps the pick and reloads.
 //   the tables   data-tables on this script's tag: the game's tables are left open as they are made, so their words can be put
-//                in the language (src/data/lang.js openTables, done here because a module can't run first in a bundle).
+//                in the language (src/data/lang.js, step 0, done here because a module can't run first in a bundle).
 // English runs none of it but the switch. No game state.
 // ════════════════════════════════════════════════════════════════════════
 (function language(win) {

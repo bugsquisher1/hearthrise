@@ -238,7 +238,7 @@ export function runOutOf(cs, ev) {
     ? t('shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
     : t('shell.and_no_slot_takes_over_hunts_on', { name: who(cs) });
   return { id: 'out:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'low', session: h.sessionId, item: ev.item,
-    text: t('shell.s_ran_out', { name: who(cs), item: itemName(ev.item), then }) };
+    text: t('shell.s_ran_out', { name: who(cs), item: itemName(ev.item), next: then }) };
 }
 
 /**

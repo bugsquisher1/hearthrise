@@ -41,7 +41,7 @@ function rowWords(r, purse) {
   if (r.held) return { small: r.worn ? t('sheet.equipped') : t('sheet.owned'), press: r.worn ? t('controls.unequip') : t('controls.equip'), off: false };
   const count = t('sheet.of', { label, have: whole(r.have), kills: whole(r.kills) });
   /* THE WHOLE PRICE BEFORE THE KILLS (retention dive 2026-11-20: "Rats: 79 of 2,500" and the gold hidden until they were done): the server's price rides the count */
-  if (r.have < r.kills) return { small: count + (r.price ? t('sheet.then', { price: gold(r.price) }) : ''), press: null, off: true };
+  if (r.have < r.kills) return { small: count + (r.price ? t('sheet.and_then', { price: gold(r.price) }) : ''), press: null, off: true };
   const short = purse !== null && purse < r.price ? r.price - purse : 0;
   return { small: count + (short ? t('sheet.need_more_2', { short: gold(short) }) : ''), press: r.price ? t('sheet.claim_for', { price: gold(r.price) }) : t('sheet.claim'), off: short > 0 };
 }

@@ -932,7 +932,7 @@ const MUTANTS = [
   ['AW-66 the numbers read on under the summary\'s presses', 'src/styles/summary.css', 'position: sticky; bottom: -12px;', 'position: sticky; bottom: 0;'],
   ['AW-67 the Shop\'s last row reads on above its tabs', 'src/styles/windows.css', 'position: sticky; top: -10px; margin-top: -10px; padding-top: 10px;', 'position: sticky; top: 0;'],
   ['AW-67 a Shop tab keeps the last tab\'s scroll', 'src/shell/windows/shop.js', "sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }", "sc.wear = false; repaint(); return true; }"],
-  ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "+ (need ? ', ' + need : '')", "+ ''"],
+  ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "need: need ? ', ' + need : ''", "need: ''"],
   /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
   ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
   ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', "      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));\n", ''],
@@ -980,14 +980,14 @@ const MUTANTS = [
 const COMPANION = {
   /* today's Shop: the confirmation after the list AND no reveal (either alone keeps it in view) */
   'coach: the sale\'s confirmation sits under the list, out of view (AW-31)': ['src/shell/windows/shop.js',
-    `    + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
+    `    + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div><p class="hw-sell-note"></p>'
-    + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">Nothing to sell</p></section>'`,
+    + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p></section>'`,
     `    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div><p class="hw-sell-note"></p>'
-    + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">Nothing to sell</p>'
-    + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
+    + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p>'
+    + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div></section>'`] };
 

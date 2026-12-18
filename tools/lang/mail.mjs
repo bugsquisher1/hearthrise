@@ -17,7 +17,8 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../../tests/_is-main.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const WORDS = JSON.parse(readFileSync(join(HERE, 'mail.pt-BR.json'), 'utf8'));
@@ -85,6 +86,6 @@ async function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+if (isMain(import.meta.url)) {
   main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error('✗ ' + e.message); process.exitCode = 2; });
 }

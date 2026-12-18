@@ -83,7 +83,7 @@ export const SHEET = {
   shown_beside_the_name_in_town_and_chat: 'Aparece ao lado do nome na cidade e no chat',
   unlocked_by_kills_then_gold: 'Liberado por abates, depois ouro',
   of: '{label}: {have} de {kills}',
-  then: ', depois {price}',
+  and_then: ', depois {price}',
   need_more_2: '. Faltam {short}',
   claim_for: 'Receber por {price}',
   loading_titles: 'Carregando títulos…',

@@ -106,7 +106,7 @@ export function resetWords(dayEndsAt, nowMs) {
 
 /**
  * Why a DONE task is not paid yet, in the words the board and the HUD use.
- * @param {object} t        tallyOf()
+ * @param {object} tt       tallyOf()
  * @param {object} h        a held row with done = true
  * @param {boolean} hunting the hero's hunt section says it is hunting
  * @param {number} [nowMs]  the server clock: a day's pay used up names the reset her header counts down to (critic 1 F8: "tomorrow" beside "resets in 2 h")

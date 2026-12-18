@@ -712,7 +712,7 @@ const MUTANTS = [
   ['WD-CARD the card is never asked for', 'src/shell/windows/climb-card-door.js', '    card.load(again);\n', ''],
   ['WD-TRAIN the yard loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training.js';"],
   ['WD-TRAIN the yard\'s door fetches a file that is not there', 'src/shell/windows/training-door.js', "new URL('./training.js'", "new URL('./train.js'"],
-  ['WD-HAVORA the window forgets the tab it was opened on', 'src/shell/windows/havora/index.js', "  if (want && TABS.some((t) => t.id === want)) { sc.tab = want; sc.msg = ''; }\n", ''],
+  ['WD-HAVORA the window forgets the tab it was opened on', 'src/shell/windows/havora/index.js', "  if (want && TABS.some((tt) => tt.id === want)) { sc.tab = want; sc.msg = ''; }\n", ''],
   ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', "new URL('./havora/index.js'", "new URL('./havora/window.js'"],
   ['WD-HOUSE the House loads with the town', 'src/shell/renderers.js', "import { renderHouse } from './windows/house-door.js';", "import { renderHouse } from './windows/house.js';"],
   ['WD-HOUSE the House holds its asks under another window\'s name', 'src/shell/windows/house.js', "holdAsks('house', {", "holdAsks('home', {"],

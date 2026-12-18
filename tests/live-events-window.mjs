@@ -306,7 +306,7 @@ const MUTANTS = [
   { name: 'a free call is refused before it is sent (the P2)', file: 'src/session/boss-intents.js', from: '!Number.isSafeInteger(price) || price < 0 || ', to: '!Number.isSafeInteger(price) || price < 1 || ', want: /LW-FREE/ },
   { name: 'a count under one fight is sent', file: 'src/session/boss-intents.js', from: ' || !Number.isSafeInteger(fights) || fights < 1) return', to: ') return', want: /LW-FREE/ },
   { name: 'the plate takes room with nothing on', file: 'src/shell/widgets/event-plate.js', from: "cls(el, 'is-quiet', !lines.length);", to: "cls(el, 'is-quiet', false);", want: /LW-OFF/ },
-  { name: 'the percent is the data\'s, not the server\'s', file: 'src/shell/live-events-view.js', from: 'const vars = { pct: String(pctOf(x.e.pm)),', to: 'const vars = { pct: String(pctOf(1250)),', want: /LW-PLAY/ },
+  { name: 'the percent is the data\'s, not the server\'s', file: 'src/shell/live-events-view.js', from: 'const vars = { pct: dec(pctOf(x.e.pm)),', to: 'const vars = { pct: dec(pctOf(1250)),', want: /LW-PLAY/ },
   { name: 'an event not on yet reads as on', file: 'src/shell/live-events-view.js', from: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'soon' : 'later';", to: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'on' : 'later';", want: /LW-CLOCK/ },
   { name: 'a closed window stays until the next envelope', file: 'src/shell/live-events-view.js', from: '  if (now >= e.endsMs) return null;\n', to: '', want: /LW-CLOCK/ },
   { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && x.e.dial === 'xpPm' && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },

@@ -266,7 +266,8 @@ function chainSql(root) {
 
 /* opts.files: scan only these files (the selftest's plants). */
 export async function scan(root, opts = {}) {
-  const files = opts.files || walk(join(root, 'src'));
+  /* American spelling, articles and plurals are English's: a translation (src/data/text/<language>/) is tests/lang-pack.mjs's */
+  const files = opts.files || walk(join(root, 'src')).filter((f) => !/[\\/]data[\\/]text[\\/][a-z]{2}-[A-Z]{2}[\\/]/.test(f));
   const plurals = (await itemNames(root)).filter(isPluralName);
   const pluralRe = pluralArticleRe(plurals);
   const findings = [];

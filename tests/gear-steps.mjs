@@ -28,7 +28,7 @@
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
 //         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the only one that
-//         imports traits.js is gear-steps.js (the generated preload list src/app/game-modules.js may name both), and no other src
+//         imports traits.js is gear-steps.js (the generated lists src/app/game-modules.js, what to preload, and src/app/word-tables.js, whose words a language replaces, may name both), and no other src
 //         file names a Trait's id or name (no drop table, item, text or screen)
 //
 //   node tests/gear-steps.mjs            the guard
@@ -68,10 +68,11 @@ const IMPORTERS = Object.freeze({
   /* the roller (lane/drop-formula) reads the Traits to roll them: tests/drop-formula.mjs DF-6 holds that only the server's switch hands it a
      roll. The engine's worn-Trait rules (lane/traits-in-engine) read them to play them and the hunt view's name resolver to name an event's
      `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live) */
-  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/app/game-modules.js']),
-  'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js']),
+  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
+  'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });
-const HOMES = new Set(['src/data/gear-steps.js', 'src/data/traits.js']);
+/* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */
+const HOMES = new Set(['src/data/text/pt-BR/data/danger.js', 'src/data/gear-steps.js', 'src/data/traits.js']);
 /* the doc's words for a ground and a slot heading */
 const DOC_GROUNDS = Object.freeze({
   'Muster Barrows': 'muster_barrows', 'Bellstone Cut': 'bellstone_cut', 'Hobb\'s Fell': 'hobbs_fell', 'The Saltings': 'the_saltings', 'Pyre Field': 'pyre_field', 'Krell\'s Hold': 'krells_hold', 'Carter\'s Rest': 'carters_rest',

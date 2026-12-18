@@ -81,7 +81,7 @@ export const SHEET_TEXT = Object.freeze({
   equipped: 'Equipped',
   owned: 'Owned',
   of: '{label}: {have} of {kills}',
-  then: ', then {price}',
+  and_then: ', then {price}',
   need_more_2: '. Need {short} more',
   claim_for: 'Claim for {price}',
   claim: 'Claim',

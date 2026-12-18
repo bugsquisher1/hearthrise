@@ -115,7 +115,7 @@ export function joinWords(list, conj = 'and') {
    The catalogue (items, monsters, Traits, tasks, ...) is built in English and stays English in the source: rows are made from
    other rows ("Bronze" + "Helm"), so a row may only be read in another language once every table stands. The page that reads one
    builds them in this order (src/app/in-language.js), before any screen's module runs:
-     0. openTables()        before the page's first module, a table is left open (not frozen) as it is made (language.js does it there)
+     0. language.js         before the page's first module, has a table left open (not frozen) as it is made
      1. the tables' modules run, in English: nothing but the sign-in screen's words is in the pack yet
      2. addPack(...), then wordsInPlace(...): every player word in them is put in the language, IN PLACE: each row is still the one
                             object every table that shares it holds. Then they freeze, and the readers answer in the language.
@@ -131,9 +131,6 @@ export function loc(table) {
   else kept.push(table);
   return table;
 }
-
-/** Step 0: what makes a table leaves it open; `was` is the real one, for step 2. */
-export function openTables() { Object.freeze = Object.assign((o) => o, { was: Object.freeze }); }
 
 /* An id, a class, a path: never a player's word. A world map's rows and a path's points hold none either. */
 const ID_LIKE = /^[a-z0-9_.:/#-]*$/;
@@ -152,14 +149,14 @@ function place(v, seen, word = put) {
   }
 }
 
-/** Step 2. `modules`: the tables' module namespaces. */
-export function wordsInPlace(modules) {
+/** Step 2. `tables`: the tables (src/app/word-tables.js). */
+export function wordsInPlace(tables) {
   const freeze = /** @type {any} */ (Object.freeze).was || Object.freeze;
   Object.freeze = freeze;
   standing = true;
   const seen = new Set();
   for (const x of kept) place(x, seen, find);
-  for (const m of modules) for (const k of Object.keys(m)) place(m[k], seen);
+  for (const v of tables) place(v, seen);
   for (const o of seen) if (!ArrayBuffer.isView(o)) freeze(o);
 }
 

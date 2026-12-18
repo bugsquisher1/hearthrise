@@ -10,7 +10,7 @@ export const HUNTING_TEXT = Object.freeze({
   pick_on_the_slot: ', pick {x} on the slot',
   gp: '{name} ({x} gp)',
   gp_2: '{name} ({store} gp{each})',
-  then: ', then',
+  and_then: ', then',
   gp_3: '{names} ({x} gp {acast})',
   no_left: 'no {item} left',
   ammo_no_attacks: 'Ammo: {dry} (no attacks){itemName}{waiting}',

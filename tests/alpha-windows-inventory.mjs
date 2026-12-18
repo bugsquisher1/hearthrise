@@ -1037,7 +1037,7 @@ const MUTANTS = [
   ['armor weight: the doll line never shows', 'src/shell/windows/inventory/doll.js', "  cls(p, 'is-on', !!eq);", "  cls(p, 'is-on', false);"],
   ['armor weight: the doll line counts the bag, not the worn set', 'src/shell/windows/inventory/doll.js', "for (const x of wornWeights(eq))", "for (const x of wornWeights(Object.fromEntries((bagOf(st.cs) || []).map((r, i) => [i, r.id]))))"],
   ['armor weight: the tooltip drops the weight line', 'src/shell/windows/item-tip.js', '  if (wt) h +=', '  if (wt && false) h +='],
-  ['armor weight: the share is not the server sum', 'src/data/armour-weights.js', "const pct = (pm) => '+' + (Math.round(pm) / 10) + '%';", "const pct = (pm) => '+' + (Math.round(pm) / 10 + 1) + '%';"],
+  ['armor weight: the share is not the server sum', 'src/data/armour-weights.js', "const pct = (pm) => '+' + dec(Math.round(pm) / 10) + '%';", "const pct = (pm) => '+' + dec(Math.round(pm) / 10 + 1) + '%';"],
   /* AW-77 the bag's selection: `select:` mutants are judged by selectRules on a temp copy of src. */
   ['select: Ctrl+A never clears', 'src/shell/windows/inventory/selection.js', '  if (ids.every((id) => sc.sel.has(id))) sc.sel.clear();\n  else for (const id of ids) sc.sel.add(id);', '  for (const id of ids) sc.sel.add(id);'],
   ['select: Escape leaves the selection', 'src/shell/windows/inventory/selection.js', "  if (key === 'Escape') { if (!sc.sel.size) return false; clearSelection(sc); return true; }\n", ''],

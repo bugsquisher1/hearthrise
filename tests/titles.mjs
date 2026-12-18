@@ -90,12 +90,12 @@ export const MUTANTS = {
   rules_drift: { arm: 'TT-RULES', why: 'the table no longer says what the data file says', ddl: `update public.hr_titles set price = price + 1 where ord = 0` },
   repin_lost: { arm: 'TT-AGAIN', why: 'a second apply refuses because the pin forgot this file\'s own image', sql: [FILE, /and v_md5 is distinct from '[0-9a-f]{32}' then/, "and v_md5 is distinct from '00000000000000000000000000000000' then"] },
   reader_keeps_junk: { arm: 'TT-CLIENT', why: 'a title that is not plain words reaches the sheet', js: ['src/session/character-sections.js', [["typeof r.words !== 'string' || !TITLE_WORDS.test(r.words) || nat(r.price) === null", 'nat(r.price) === null']]] },
-  words_no_numbers: { arm: 'TT-CLIENT', why: 'the refusal loses the server\'s count', js: ['src/shell/intent-words.js', [["' has ' + whole(r.figures.have) + '. Gold can\\'t skip kills.'", "'. Gold can\\'t skip kills.'"]]] },
+  words_no_numbers: { arm: 'TT-CLIENT', why: 'the refusal loses the server\'s count', js: ['src/shell/intent-words.js', [["have: whole(r.figures.have)", "have: ''"]]] },
   buy_own_price: { arm: 'TT-CLIENT', why: 'the press sends a price of its own', js: ['src/session/title-intents.js', [["p_title: title, p_price: price, p_idem: newIdem()", 'p_title: title, p_price: 1, p_idem: newIdem()']]] },
   stale_not_reread: { arm: 'TT-CLIENT', why: 'a stale quote stays on the row', js: ['src/session/title-intents.js', [['  await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)\n', '']]] },
   title_lost: { arm: 'TT-CLIENT', why: 'the refusal stops naming its title', js: ['src/session/title-intents.js', [["Object.assign(refusalOf(ans), { title: typeof b.title === 'string' && ID.test(b.title) ? b.title : null })", 'refusalOf(ans)']]] },
-  own_label_dropped: { arm: 'TT-CLIENT', why: 'the hero\'s own town label loses the title', js: ['src/app/world-view.js', [["view.playerTitle = worn && typeof worn.words === 'string' && TITLE_WORDS.test(worn.words) ? worn.words : null;", 'view.playerTitle = null;']]] },
-  inspect_keeps_junk: { arm: 'TT-CLIENT', why: 'markup reaches Inspect', js: ['src/social/inspect.js', [["title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? b.title : null,", 'title: b.title,']]] },
+  own_label_dropped: { arm: 'TT-CLIENT', why: 'the hero\'s own town label loses the title', js: ['src/app/world-view.js', [["view.playerTitle = worn && typeof worn.words === 'string' && TITLE_WORDS.test(worn.words) ? say(worn.words) : null;", 'view.playerTitle = null;']]] },
+  inspect_keeps_junk: { arm: 'TT-CLIENT', why: 'markup reaches Inspect', js: ['src/social/inspect.js', [["title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? say(b.title) : null,", 'title: b.title,']]] },
 };
 
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;

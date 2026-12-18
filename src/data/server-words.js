@@ -1,14 +1,14 @@
 // src/data/server-words.js — THE ENGLISH THE SERVER WRITES (System lines in chat, the rooms' names), read in the player's language (lane/pt-br).
 //
 // The server writes one English line for everyone (hr_town_show, hr_hearth_burn, hr_chest_open, hr_world_notice_rare, hr_boss_call_felled,
-// hr_town_works_give, hr_live_events_announce). Each is here as `its English: the words read`, the English a key, so it stays English while the
+// the Town Works' gift, hr_live_events_announce). Each is here as `its English: the words read`, the English a key, so it stays English while the
 // words are put in the language (src/data/lang.js). A line no row matches is read as the server wrote it. tests/lang-pack.mjs holds every
 // body those functions write to a row. PURE ESM.
-import { LANG, say, fill } from './lang.js';
+import { LANG, say, fill, loc } from './lang.js';
 import { ROOM_RUNGS } from './homestead-tiers.js';
 
 /** A room and its rung, as hr_home_view splits an offer's name ("Garden — Kitchen Garden"), read by src/session/home-sections.js. */
-export const ROOM_NAMES = Object.freeze(Array.from(new Set(Object.values(ROOM_RUNGS).flat().flatMap((r) => r.name.split(' — ')))));
+loc(Array.from(new Set(Object.values(ROOM_RUNGS).flat().flatMap((r) => r.name.split(' — ')))));
 
 /** A hero's line, read after its name. {boss}, {rarity}, {show} and {key} are the server's own names for them. */
 export const HERO_LINES = Object.freeze({
@@ -45,7 +45,7 @@ export const NOTICE_NAMES = Object.freeze({
 export const WHEN_WORDS = Object.freeze({ day: '{day} at {time} UTC', date: '{day} {n} {month} at {time} UTC' });
 
 /** The name the server gives a setup nobody has named ("Preset 1"); one a player typed stands as it is. */
-export const PRESET_NAMES = Object.freeze(['Preset 1']);
+loc(['Preset 1']);
 export const presetName = (name) => (/^Preset \d+$/.test(name) ? say(name) : name);
 
 /** A hero's name on a board, or the server's words where it hides one. */

@@ -70,8 +70,8 @@ export const DOCK_MAX = 0.6;
 export const DOCK_GAP = 8;
 export const DOCK_EDGE = 12;
 export const MOTION_MS = 120;
-/* The smallest a resizable window gets (its tabs and one line of field must still fit). */
-export const RESIZE_MIN = Object.freeze({ w: 280, h: 160 });
+/* The smallest a resizable window gets (Chat: its tabs, three lines and its field). */
+export const RESIZE_MIN = Object.freeze({ w: 280, h: 240 });   // Chat's head, tabs and input take 165: three lines of messages above them (2026-12-18)
 /* A home-bl window's bottom edge above the World's: clear of the bottom-left widgets (Players online). */
 export const HOME_BOTTOM = 44;
 /* A docked window ends above the bottom bar while that leaves it this tall; on a shorter World (1280x720, 1014x652) a window whose

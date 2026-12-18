@@ -6,7 +6,7 @@
 // lever's valid range (field 3), not listed as levers.
 
 export const NOT_LEVERS = Object.freeze([
-  { at: 'src/data/beta-doors.js#*_MS', why: 'the day before the beta\'s opening and the hour past it, when the closed screen names its time: words on a screen, no economy or pace' },
+  { at: 'src/data/beta-doors.js#*_MS', why: 'the day before the beta\'s opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace' },
   { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
   /* targets */

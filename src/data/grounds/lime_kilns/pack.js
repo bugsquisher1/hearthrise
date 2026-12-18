@@ -71,7 +71,7 @@ export default definePack({
       /* the swarm that runs: a dead burner bleached white by the lime, with his long iron rake. The hammer's half of the ground */
       role: 'stalker',
       drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.106, ch: 0.314, band: 'common' }, { id: 'burners_rake_tine', everyHours: 0.265, ch: 0.126, band: 'uncommon' },
-        { id: 'ember_platelegs', everyHours: 0.65, ch: 0.0513, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.65, ch: 0.0513, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.65, ch: 0.0513, band: 'scarce' }],
+        { id: 'ember_platelegs', everyHours: 0.68, ch: 0.049, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.68, ch: 0.049, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.68, ch: 0.049, band: 'scarce' }],
       hp: 153, atk: 103, aim: 104, evasion: 39, def: 4, xp: 1419, gp: [22, 68], formula: true },
     kiln_mote: {
       name: 'Kiln Mote', icon: '🔥', tier: 6, level: 104, cls: 'elemental', family: 'Elemental', speed: 3400,

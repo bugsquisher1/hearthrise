@@ -74,7 +74,7 @@ export default definePack({
       /* the swarm that runs: a tanner in a stained apron with a two-handled fleshing knife, arms like a smith's from the scraping */
       role: 'stalker',
       drops: [{ id: 'bones', everyHours: 0.03, ch: 1, band: 'common' }, { id: 'oak_bark', everyHours: 0.06, ch: 0.533, band: 'common' }, { id: 'flesher_blade', everyHours: 0.257, ch: 0.125, band: 'uncommon' },
-        { id: 'ember_platelegs', everyHours: 0.62, ch: 0.0516, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.62, ch: 0.0516, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.62, ch: 0.0516, band: 'scarce' }],
+        { id: 'ember_platelegs', everyHours: 0.65, ch: 0.0492, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 0.65, ch: 0.0492, band: 'scarce' }, { id: 'archmage_pants', everyHours: 0.65, ch: 0.0492, band: 'scarce' }],
       hp: 141, atk: 95, aim: 97, evasion: 34, def: 4, xp: 1262, gp: [21, 62], formula: true },
     pit_rat: {
       name: 'Pit Rat', icon: '🐀', tier: 6, level: 95, cls: 'vermin', family: 'Vermin', speed: 4400,

@@ -271,6 +271,10 @@ export class LiveLink {
           this._tl.setDelay(SESSION_CONFIG.liveDelayMs); this._tries = 0; this._joining = false;
           /* a monster's spell already winding up in the start point (a reload mid-windup) is drawn from the server's world */
           this._tl.ingest({ events: this.engine.openCasts() }, this._now());
+          /* NOBODY DEAD IS LEFT STANDING: the server went on while nothing was predicted here (out of seeds, joining). A start point an older commit
+             saved is caught up on by advance(), whose landing names who is alive; a FRESH one (a mate just saved) had nothing to catch up on, so each
+             monster killed meanwhile stood at full health for the rest of the hunt while the next pack walked (Tyler 12-18). It lands here. */
+          if (now !== null && this.engine.behindMs(now) <= this._tl.delayMs()) this._restart((at, ahead) => this.engine.catchUpSlice(at, ahead, () => true));
           this._emit('live');
         }
         return;

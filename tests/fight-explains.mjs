@@ -109,6 +109,7 @@ async function checks(overrides, shots) {
         if (!at) { fails.push('FE-2 ' + where + ' names no tooltip'); continue; }
         if (phone) {
           const b = await (id === 'setup' ? await page.$('.hb-set .hs-name') : id === 'distance' ? await page.$('.hb-dist .hb-label') : at).boundingBox();
+          if (!b) { fails.push('FE-2 ' + where + ' is off the screen'); continue; }   // (a hold that acted moved it away)
           const p = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, cdp = await ctx.newCDPSession(page);
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
           await page.waitForTimeout(650);

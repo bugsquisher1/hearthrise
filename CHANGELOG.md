@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.22 — 2026-12-18 (Clearer From the Start)
+
+I played the first hours again as a new player and fixed what got in the way.
+
+**The first hour explains itself.** Tips stay open while you read them, the Mill Cellar tells you when to move on, and Blessings say what they do before you buy one.
+
+**Windows say what things are.** Risk, Traits, fight settings, locked slots and the top menu now have plain words beside them.
+
+**Fewer wrong turns.** Leave hunt asks twice, Work remembers your last job, and the card after a death takes you back to your party.
+
+**Recruits wear what they find.** Empty armor slots fill when Wear upgrades is on.
+
+**Chat is back while hunting on smaller screens.**
+
 ## v0.3.21 — 2026-12-18 (Bellstone Cut)
 
 Bellstone Cut (Levels 24 to 35) is open, and Hall Works now stand in your yard whichever home you live in.

@@ -20,8 +20,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
-import { recruitCompany } from '../../session/recruit-intents.js';
-import { bringOwnHeroes, finishSeats } from '../../session/party-intents.js';
+import { recruitCompany, finishSeats } from '../../session/recruit-intents.js';
+import { bringOwnHeroes } from '../../session/party-intents.js';
 import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
@@ -131,6 +131,12 @@ export function nameRefusal(r, names) {
   return typed ? typed + ' · ' + refusalText(r) : null;
 }
 
+/** The load after a press cut short: the seats it owes are taken; a refused one is a Party line on the lead, whose press opens the party. */
+export async function finishRecruits(account, alerts) {
+  const r = await finishSeats(account);
+  if (!r.ok) alerts.say(r.lead, { id: 'seats:' + Date.now(), kind: 'party', session: null, text: refusalText(r, r.lead) });
+}
+
 /** The press: ONE intent with the typed names (empty: the server names that recruit) and the kept key. */
 export function actRecruits(ctx, body, action, repaint) {
   if (action !== 'recruit-go') return false;
@@ -154,16 +160,16 @@ export function actRecruits(ctx, body, action, repaint) {
      server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
      A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. Only in a party the hero leads, or
      none (seatsRecruits): never into another account's party. */
+  const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);
   const send = async () => {
-    /* the seats it will owe, written down first: a reload between the calls finishes them on the next load (party-intents.js finishSeats) */
+    /* the seats it will owe, written down first: a reload between the calls finishes them on the next load (recruit-intents.js finishSeats) */
     if (seatsRecruits(partyMembershipOf(x.cs))) noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);
     ans = await recruitCompany(ctx.account, x.cs, typed, sc.key, ways);
     if (ans && ans.ok && ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
-    if (seated && !seated.ok) { const more = await finishSeats(ctx.account); seated = { ok: true, joined: seated.joined.concat(more) }; }
-    if (ans && !ans.ok && ans.answered) forgetSeats(ctx.account.userId);
+    if (seated && !seated.ok) seated = { ok: true, joined: seated.joined.concat((await finishSeats(ctx.account)).joined) };
+    else if (ans && !ans.ok && ans.answered) forgetSeats(ctx.account.userId);
     return ans;
   };
-  const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);
   runIntent(sc, repaint, send, t('heroes.recruiting'),
     () => t(seated && seated.ok && seated.joined.length === ans.heroes.length ? 'heroes.recruits_partied' : 'heroes.recruits_done', { names: names() }), x.cs).then(() => {
     /* a lost answer keeps the key (the retry replays it); an answer, yes or no, ends it */

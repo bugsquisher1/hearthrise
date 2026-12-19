@@ -1161,7 +1161,7 @@
 .hw-rename .hw-add .hh-num { flex: 1; min-width: 0; }
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
-.hw-recruits[hidden], .hw-recruits-do[hidden] { display: none; }
+.hw-recruits[hidden] { display: none; }
 /* what the recruits are for, under the press (Tyler 2026-12-18) */
 .hw-recruits-guide { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; padding: 8px 10px 8px 26px; border-left: 2px solid var(--gold); background: var(--bg-1); font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-guide li::marker { color: var(--gold); }
@@ -1174,13 +1174,8 @@
 .hw-recruit-job b:empty, .hw-recruit-way[hidden] { display: none; }
 .hw-recruit-way { width: 100%; max-width: 14rem; }
 .hw-recruit .hw-recruit-name { flex: 0 1 9.5rem; min-width: 0; text-align: left; }
-/* the press never leaves the window while its rows or guide scroll; on a phone the rows close up so all three stand above it (beta audit 2026-12-18) */
-.hw-recruits-do { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; background: var(--bg-1); }
-@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  .hw-recruits > .hw-ledger-head { display: none; }
-  .hw-recruits-list { gap: 2px; margin-bottom: 2px; }
-  .hw-recruit-job { gap: 0; }
-}
+/* the press never leaves the window while its rows or guide scroll; on a phone the rows close up too, below (beta audit 2026-12-18) */
+.hw-recruits-do { position: sticky; bottom: 0; text-align: right; background: var(--bg-1); }
 .hw-alert-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
 .hw-alert-kinds .hs-glyph { width: 16px; height: 16px; vertical-align: -3px; }
 
@@ -1213,6 +1208,9 @@
 .hw-alert-follow { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-alert-follow[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* the recruits and their press in one view */
+  .hw-recruits > .hw-ledger-head { display: none; }
+  .hw-recruits-list { gap: 2px; }
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
      alert alone, on the coach card's own fill, and a count of what waits behind it; closing it shows the next. */

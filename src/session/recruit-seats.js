@@ -3,7 +3,7 @@
 //
 // "Recruit 3 heroes" makes the heroes in one server call and seats them in one call each. A page reloaded between those calls left two heroes in
 // town for good. So the press writes down, on this device, which seats it owes before it sends anything, and the next load finishes them by the
-// same server intent (party-intents.js finishSeats). A display aid, never authority: the server judges each seat, and a lost note loses nothing.
+// same server intent (recruit-intents.js finishSeats). A display aid, never authority: the server judges each seat, and a lost note loses nothing.
 //
 //   noteSeats(uid, lead, slots)   the press owes `slots` a seat beside `lead`
 //   seatsOwed(uid)                { lead, slots } still owed by this login, or null (none, another login's, older than OWED_MS)

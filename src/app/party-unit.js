@@ -10,6 +10,8 @@
 //   stripUnits(heroes, unopened, uid)  the strip's units, in slot order of their first own hero (pure)
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
+import { seatsOwed } from '../session/recruit-seats.js';
+import { lateImport } from '../utils/late-import.js';
 
 /**
  * @param {{cs: object, x: object}[]} heroes  the account's OPEN heroes: the session and its strip summary (`x.slot`)
@@ -51,4 +53,13 @@ export function stripUnits(heroes, unopened, uid) {
   for (const m of solo) units.push({ key: 'hero:' + m.slot, party: null, members: [{ ...m, leader: false }], first: m.slot });
   for (const x of unopened) if (!placed.has(x.slot)) units.push({ key: 'unopened:' + x.slot, party: null, members: [{ kind: 'unopened', x, slot: x.slot, leader: false }], first: x.slot });
   return units.sort((a, b) => a.first - b.first).map(({ first, ...u }) => u);
+}
+
+/* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one. At this module's own stamp. */
+const RECRUITS_URL = new URL('../shell/windows/characters.js', import.meta.url).href + new URL(import.meta.url).search;
+
+/** The load after a Recruit press cut short: the recruits' window takes the seats still owed (recruits-pane.js finishRecruits). Nothing
+    owed: nothing loads. A lost load leaves the note for the next one. */
+export function finishRecruits(account, alerts) {
+  if (seatsOwed(account.userId)) lateImport(RECRUITS_URL).then((m) => m.finishRecruits(account, alerts)).catch(() => {});
 }

@@ -381,8 +381,7 @@ export function mountShell(root, o) {
     const side = (r) => (r.left + r.width / 2 - b.left < b.width / 2 ? 'tl' : 'tr');
     const shown = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
     const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]');
-    const card = bar && (phoneMq.matches || bar.matches('.is-coach-docked:not(.is-coach-tight)')) ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;
-    /* ...a docked card a hair wider than its column (a tip's 260 px, the Party panel's 250) moves nothing: windows fold it, and the World hopped 10 px (HS-26) */
+    const card = bar && (phoneMq.matches || bar.matches('.is-coach-docked:not(.is-coach-tight)')) ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;   // a tip's 260 px past the Party panel's 250 moves nothing: windows fold it, and the World hopped (HS-26)
     if (card && (phoneMq.matches || card.right - b.left > hudInsetOf(widgets, box).left + 12)) widgets.push({ anchor: side(card), rect: rel(card) });
     const alert = alertToo && fightOn(opts) && (phoneMq.matches || onSpot()) ? shown(screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list')) : null;
     if (alert) {

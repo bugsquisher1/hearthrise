@@ -880,11 +880,14 @@ async function checks(overrides, shots, opts) {
         await wait(page, () => document.querySelector('.hw-shop .hw-upgrade.is-on'), null, 3000);
         const shopLine = await page.evaluate(() => document.querySelector('.hw-shop .hw-upgrade-q').textContent);
         if (!/^Upgrade: Copper Ring \(\+/.test(shopLine)) fails.push('AW-21 after a gear purchase the Shop offers ' + JSON.stringify(shopLine));
-        /* ...right under the answer, both in view with the list still at its top (beta audit 2026-12-18: the line stood 1,300 px down) */
-        const foot = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect();
+        /* ...right under the answer, both in view with the list still at its top (beta audit 2026-12-18: the line stood 1,300 px down; a window
+           this low holds the fixture's short list as the live one's long list stands in any) */
+        const foot = await page.evaluate(() => { const box = document.querySelector('[data-hs-win="shop"] .hs-win-body'); box.style.maxHeight = '220px'; box.scrollTop = 0;
+          const r = (q) => document.querySelector(q).getBoundingClientRect();
           const b = r('[data-hs-win="shop"] .hs-win-body'), m = r('.hw-shop-foot > .hh-intent-msg'), u = r('.hw-shop .hw-upgrade');
-          return { paid: m.height > 0, gap: Math.round(u.top - m.bottom), inView: m.top >= b.top && u.bottom <= b.bottom + 1 }; });
-        if (!foot.paid || foot.gap < 0 || foot.gap > 8 || !foot.inView) fails.push('AW-21 after a gear purchase Equip upgrades is not in view right under the answer: ' + JSON.stringify(foot));
+          return { paid: m.height > 0, gap: Math.round(u.top - m.bottom), inView: m.top >= b.top && u.bottom <= b.bottom + 1, long: box.scrollHeight > box.clientHeight + 40 }; });
+        if (!foot.long || !foot.paid || foot.gap < 0 || foot.gap > 8 || !foot.inView) fails.push('AW-21 after a gear purchase Equip upgrades is not in view right under the answer: ' + JSON.stringify(foot));
+        await page.evaluate(() => { document.querySelector('[data-hs-win="shop"] .hs-win-body').style.maxHeight = ''; });
         if (shots) await shot(page, 'alpha-1440x900-shop-upgrades');
       } else fails.push('AW-21 the town character did not mount');
       if (errors.filter((e) => !/status of 409/.test(e)).length) fails.push('AW-21 console errors: ' + errors.slice(0, 3).join(' | '));

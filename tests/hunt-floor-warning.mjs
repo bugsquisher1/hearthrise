@@ -513,7 +513,7 @@ const MUTANTS = [
   ['Carry on forgets the bags', 'src/shell/go-ask.js', "  if (!by.size) return withBags(null, full, 'go');", '  if (!by.size) return null;'],
   ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
   ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
-  ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', '  return soon === lv.level ? now : at(soon);', '  return now;'],
+  ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', 'firstFour(soon === lv.level ? now : at(soon), p', 'firstFour(now, p'],
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
   ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
   ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],

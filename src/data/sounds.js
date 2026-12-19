@@ -5,8 +5,9 @@
 // Every sound is made from code by tools/audio/make-sfx.mjs (no samples, no third-party audio; released CC0 in
 // assets/audio/CREDITS.md), so a sound is changed there and rebuilt, never edited as a file.
 //
-//   SOUNDS          id -> { file, gapMs, gain }
+//   SOUNDS          id -> { file, more, gapMs, gain }
 //                     file   under assets/audio/sfx/
+//                     more   other versions of it, played in turn after `file` (a sound heard all hunt never repeats itself)
 //                     gapMs  the least time between two plays of it (a pack of eight hitting at once is one sound)
 //                     gain   0..1 on top of the player's volume (the files are already levelled by loudness)
 //   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
@@ -17,7 +18,7 @@
 // Display only: nothing reads these to gate or spend (CLAUDE.md §6). PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-const row = (r) => Object.freeze(Object.assign({ gapMs: 60, gain: 1 }, r));
+const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
 
 export const SOUNDS = Object.freeze({
   click: row({ file: 'click.mp3', gapMs: 50 }),
@@ -28,7 +29,7 @@ export const SOUNDS = Object.freeze({
   levelup: row({ file: 'levelup.mp3', gapMs: 800 }),
   hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.8 }),
   crit: row({ file: 'crit.mp3', gapMs: 120 }),
-  kill: row({ file: 'kill.mp3', gapMs: 150 }),
+  kill: row({ file: 'kill.mp3', more: ['kill-2.mp3', 'kill-3.mp3'], gapMs: 150 }),
   death: row({ file: 'death.mp3', gapMs: 1500 }),
   boss: row({ file: 'boss.mp3', gapMs: 1500 }),
   work: row({ file: 'work.mp3', gapMs: 300 }),

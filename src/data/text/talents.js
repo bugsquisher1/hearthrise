@@ -110,6 +110,7 @@ export const TALENTS_TEXT = Object.freeze({
   reset: 'Reset',
   reset_at: 'Reset · {price}',
   reset_ask: 'Reset all? {price}',
+  reset_note: 'Unspent points cost power',
   reset_free: 'Free',
   reset_none: 'No resets left today',
   resetting: 'Resetting…',

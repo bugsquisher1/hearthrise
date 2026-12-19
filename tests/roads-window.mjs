@@ -63,6 +63,7 @@
 //         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
 //         points, headed Spent as suggested while the rule is on; while the hero hunts both
 //         are off with Not during a hunt beside them and a press sends nothing
+//   RW-31 THE RESET'S QUESTION says unspent points cost power (Level 50 Bow: 18% less XP an hour after a Reset left unspent)
 //   RW-30 A TIP SAYS WHAT THE HERO GETS AT ITS OWN LEVEL (club playthrough 2026-12-18: Reaping Turn read 50% at Level 5, where the engine
 //         gives 1.3%): src/shell/talent-tips.js tipAt, every growing number of every node; a rank stone's own line by the weapon
 //   RW-29 POINTS TO SPEND ARE SAID (Tyler 2026-12-18: "There is no indication that i have points to spend"): Character's icon in the top
@@ -99,7 +100,7 @@ const OWNED = { 'power_strike.r1': true, 'power_strike.r2': true };
 /* the hunt the hero's plan is for, as the server names it (the section's plan_hunt, 1073: src/session/company-sections.js planGroundOf) */
 const GROUND = 'millrace_sewer';
 const SECTION = (nodes = OWNED, level = LEVEL, points = pointsAt(level), extra = {}) => ({ live: true, level, points, spent: Object.keys(nodes).length, nodes,
-  auto: null, plan_hunt: GROUND, borrowed: [], vow_slots: 0, builds: {}, ...extra });
+  auto: null, plan_hunt: GROUND, borrowed: [], vow_slots: 0, builds: {}, reset: { available: true, price: 1200, free: null }, ...extra });
 /* a far plain stone, four points out: Power Strike's road past its first crossroads */
 const FAR = 'power_strike.r5';
 
@@ -490,6 +491,15 @@ async function checks(overrides, opts = {}) {
       await page.click(W + ' [data-hs-act="rd-home"]');
       await page.waitForTimeout(300);
 
+      /* RW-31: the asked Reset says what it leaves; another press takes the question, and nothing is sent */
+      {
+        const ask = () => page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-reset').textContent, document.querySelector(W + ' .rdw-reset-note').textContent], { W });
+        const before = await ask();
+        await page.click(W + ' .rdw-reset');
+        const asked = await ask();
+        if (before[1] !== '' || asked[0] !== 'Reset all? 1,200 gp' || asked[1] !== 'Unspent points cost power' || s.calls.some((c) => c.name === 'hr_talent_reset')) fails.push('RW-31 Reset reads ' + JSON.stringify([before, asked]));
+      }
+
       /* RW-6 */
       await page.click(W + ' [data-hs-act="rd-tier"][data-tier="country"]');
       await page.waitForTimeout(300);
@@ -831,6 +841,7 @@ async function checks(overrides, opts = {}) {
 
 /* each planted defect and the rule that must go red */
 const MUTANTS = [
+  { name: 'the Reset question says nothing of the points it leaves', file: 'src/shell/windows/talents/index.js', from: "text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');", to: "", want: /RW-31/ },
   /* RW-30 (club playthrough 2026-12-18): a tip at the hero's Level, a rank stone's own line */
   { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: "tipWords(n, o, level)", to: 'o.tip', want: /RW-30/ },
   { name: 'a tip is read at full size', file: 'src/shell/talent-tips.js', from: 'now = grownAt(n, pick, level)', to: 'now = grownAt(n, pick, FULL)', want: /RW-30/ },

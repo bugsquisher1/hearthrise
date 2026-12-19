@@ -316,3 +316,4 @@
 {"id":"23c50edf","on":"2026-12-19","move":{"sign-in":{"gzipBytes":142},"town":{"gzipBytes":1222}},"why":"v0.3.23: the beta audit's fixes (one-press menus, recruits seated after a reload, spare gear judged for every hero, the clan door, blocked site data) sit in the shell's own modules"}
 {"id":"fbc98ed9","on":"2026-12-19","move":{"town":{"gzipBytes":274}},"why":"the Inventory icon counts better gear waiting in the bag, and each HUD panel says what it shows"}
 {"id":"f054e55b","on":"2026-12-19","move":{"town":{"gzipBytes":260}},"why":"the open beta's What's new card, its words after the wipe"}
+{"id":"b43aeb1d","on":"2026-12-19","move":{"sign-in":{"gzipBytes":127},"town":{"gzipBytes":2428}},"why":"v0.3.26: the Mill Cellar's seven lessons and the bar and recruit cards after it, their words in the first text table, and top icons that answer on the press"}

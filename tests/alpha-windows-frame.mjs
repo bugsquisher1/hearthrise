@@ -777,7 +777,7 @@ const MUTANTS = [
   ['AW-93 a whole list of the Shop is cut as one row', 'src/shell/window-fit.js', '/^(SECTION|ARTICLE|UL|OL|DL)$/', '/^(SECTION|ARTICLE)$/'],
   ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],
   ['AW-94 a window shows two gold plates at once', 'src/shell/shell.js', "    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);\n", ''],
-  ['AW-94 a press inside a window is not remembered as where the next came from', 'src/shell/shell.js', 'function onClick(e) { inWin(e, () => press(e)); }', 'function onClick(e) { press(e); }'],
+  ['AW-94 a press inside a window is not remembered as where the next came from', 'src/shell/shell.js', 'if (!quick.took(e)) inWin(e, () => press(e)); }', 'if (!quick.took(e)) press(e); }'],
   ['AW-94 a page is never drawn in its host', 'src/shell/shell.js', '      if (showPage(el, page)) refresh(page);\n', ''],
   ['AW-94 the host\'s own body shows under its page', 'src/styles/shell.css', '.hs-shell .hs-win > .hs-win-body[hidden] { display: none; }\n', ''],
   ['AW-94 the header has no ?', 'src/shell/window-head.js', "    + (help ? '<button type=\"button\" class=\"hs-help\"", "    + (false ? '<button type=\"button\" class=\"hs-help\""],

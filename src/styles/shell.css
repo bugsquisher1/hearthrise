@@ -229,6 +229,11 @@
 .hs-coach-got:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
 .hs-coach-off { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink-3); font-family: var(--f-label); font-size: var(--t-micro); text-decoration: underline; cursor: pointer; pointer-events: auto; }
 .hs-coach-off:hover { color: var(--ink); }
+/* A LESSON'S FOOT (coach-lessons.js): its place, Back and Next on one row, Don't show tips on its own below (in one row Next ran off the card, in Polish by 30 px). */
+.hs-coach-foot:has(> .hs-coach-place) { flex-wrap: wrap; row-gap: 0; justify-content: flex-start; }
+.hs-coach-place { margin-right: auto; }
+.hs-coach-place ~ .hs-coach-got { margin: 0; }
+.hs-coach-foot:has(> .hs-coach-place) > [data-hs-act="coach-off"] { order: 1; flex: 1 0 100%; text-align: left; }
 .hs-coach-off:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
 /* The block rule's one offer (time-offer-card.js): no fold, its facts one to a line under the words, its answers left, Not now quiet at the right. */
 .hs-pointer.is-offer:not(.is-min) { padding-right: 12px; }
@@ -253,6 +258,9 @@
 .hs-win-coach > .hs-pointer.is-line > b { flex: none; }
 .hs-win-coach > .hs-pointer.is-line > .hs-coach-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .hs-win-coach > .hs-pointer.is-line > .hs-coach-foot { flex: none; margin: 0; }
+/* A lesson about the open window is read there, so its words wrap to their end, never cut behind More ("Change the ..." hid the − and + it taught). */
+.hs-win-coach > .hs-pointer.is-line:is(:has(.hs-coach-place), [data-tutorial="add_skill"]) > .hs-coach-text { white-space: normal; overflow: visible; padding-block: 4px; }
+.hs-win-coach > .hs-pointer.is-line > .hs-coach-foot:has(> .hs-coach-place) { width: 170px; }
 .hs-win-coach > .hs-pointer.is-line .hs-coach-got, .hs-win-coach > .hs-pointer.is-line .hs-coach-off { min-height: 24px; }
 .hs-coach-more { flex: none; min-height: 28px; padding: 0 6px; border: 0; background: none; color: var(--gold-2); font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); cursor: pointer; pointer-events: auto; }
 .hs-coach-more:hover { color: var(--ink); }
@@ -269,6 +277,8 @@
    box would cut an outer ring), inside the picked row's own gold outline. */
 [data-coach-ring] { outline: 2px solid var(--gold-2); outline-offset: 3px; animation: hs-coach-ring 400ms steps(1) 6; }
 :is(.hw-skill, .hb-slot)[data-coach-ring] { outline-offset: -4px; }
+/* A bar slot's ring stands on its edge, clear of the art and the cooldown drawn over it (a lesson says "Press slot 3", and the thin inner ring was lost on the icon). */
+.hb-bar .hb-slot[data-coach-ring] { outline-width: 3px; outline-offset: -1px; }
 /* ON THE TOP BAR (UI-10): an icon, a hero's tab or a press of the strip rings inside its own edge, so the ring is whole (an outer ring ran
    off the screen's top edge and read as the open icon's box) and never laps the bar's steel rule. */
 :is(.hs-launchers, .char-strip) [data-coach-ring] { outline-offset: -4px; }
@@ -695,6 +705,10 @@
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }
+  .hs-coach-foot:has(> .hs-coach-place) { flex-wrap: nowrap; }
+  .hs-win-coach > .hs-pointer.is-line:is(:has(.hs-coach-place), [data-tutorial="add_skill"]) > .hs-coach-text { white-space: nowrap; overflow: hidden; padding-block: 0; }
+  .hs-win-coach > .hs-pointer.is-line > .hs-coach-foot:has(> .hs-coach-place) { width: auto; }
+  .hs-coach-foot:has(> .hs-coach-place) > [data-hs-act="coach-off"] { order: 0; flex: none; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-text { line-height: 1.3; }

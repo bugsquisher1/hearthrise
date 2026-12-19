@@ -426,7 +426,7 @@ export function mountShell(root, o) {
     coachShown = id;
     ringCoach(ctx, card, ringRoots);
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
-    if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
+    if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card) && !(card.lesson && screen.querySelector('.hs-win-coach > .hs-pointer')));   // a lesson read inside its window is off the clock: the player is at work there
   }
   /* The ring's boxes: the World shell, the screen layer, then the whole screen around them (the character strip's
      Characters button and hero tabs, src/app/character-strip.js). */

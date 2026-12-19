@@ -200,6 +200,115 @@ export async function rules(base) {
     const tops = [S.tutorialFactsOf(csP, {}).partyTop, S.tutorialFactsOf(hero(0, null), {}).partyTop];
     if (tops[0] !== 5 || tops[1] !== null) fails.push('TO-PARTY the facts read the party\'s top Level as ' + JSON.stringify(tops));
   }
+  /* TO-15 (Tyler 2026-12-19: "no teaching of the game during the first sewer hunt ... it forces me to click got it"): alone in the Mill Cellar the
+     lessons play in order on the hunt's own clock with no press at all, each stated from the bar the server shows (a bar with no drink is
+     told of none); Next moves on at once, Back (the shell's pin) brings a lesson back, a party is not taught them, the card's foot is
+     "n of N" with Back and Next and no Got it, and the finished rat count says to stay, with nothing rung on Leave hunt */
+  {
+    const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
+    const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
+    const strike = { type: 'ability', id: 'power_strike', conditions: [], enabled: true, usable: true, count: null };
+    const read = new Set();
+    const at = (sec, more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 's15', inParty: false, name: 'Wren', self: 0, role: 'melee_dps', discipline: 'club',
+      skillXp: {}, slots: [strike, null, food, drink], read, huntMs: sec * 1000, tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 3, target: 18, done: false } }, paidTasks: [] }, ...more });
+    const lesson = (sec, more) => { const f = at(sec, more), c = T.currentCard(f); return c && c.lesson === 'cellar' ? T.cardFor(c, f) : null; };
+    const run = T.HUNT_TUTORIAL.filter((r) => r.lesson === 'cellar').map((r) => r.id);
+    if (run.length < 6) fails.push('TO-15 CONTROL: the Cellar holds ' + run.length + ' lessons');
+    /* the first waits for the hunt's clock; each later one for the READ of the one before, never the clock alone (the clock reaches the
+       client in coarse steps: a run timed on it skipped lessons unseen, played 2026-12-19) */
+    if (lesson(25)) fails.push('TO-15 a lesson stands before its moment on the hunt\'s clock');
+    const late = lesson(900);
+    if (!late || late.id !== run[0]) fails.push('TO-15 fifteen minutes in with nothing read the card is ' + JSON.stringify(late && late.id) + ': a lesson was passed unseen');
+    const walked = [], cards = {};
+    for (const id of run) { const c = lesson(31); walked.push(c ? c.id + ':' + c.place.n + '/' + c.place.of : null); if (c) cards[c.id] = c; read.add(id); }
+    const want = run.map((id, i) => id + ':' + (i + 1) + '/' + run.length);
+    if (walked.join() !== want.join()) fails.push('TO-15 the Cellar teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
+    if (lesson(31) || lesson(900)) fails.push('TO-15 with every lesson read one still stands');
+    read.clear();
+    const hp = cards.cellar_hp, mana = cards.cellar_mana, rule = cards.cellar_rule;
+    if (!hp || hp.text !== 'Your hero eats Cooked Shrimp from slot 3 when HP drops under 60%. Food is how a hero heals in a hunt.' || hp.barSlot !== 2) fails.push('TO-15 Food heals you reads ' + JSON.stringify(hp && [hp.text, hp.barSlot]));
+    if (!mana || mana.text !== 'Power Strike spends 6 mana each use. Your hero drinks Thin Turnip Juice from slot 4 when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
+    if (!rule || !/^Press slot 3 to see its rule/.test(rule.text) || !/HP under 60%/.test(rule.textIn || '') || rule.barSlot !== 2) fails.push('TO-15 Every slot has a rule reads ' + JSON.stringify(rule && [rule.text, rule.textIn]));
+    /* NOTHING TO PRESS: on screen its time, the shell reads a lesson for the player (coach-lessons.js); off screen the time starts again */
+    {
+      const marks = [], cs = { accountCoach: { mark: (k, ids) => { marks.push(k + ':' + ids.join()); return true; }, read: new Set(), taught: new Set() } };
+      let now = 0; const ctx = { character: cs, now: () => now };
+      const tick = (t, on) => { now = t; return L.noteCoachSight(ctx, hp, on); };
+      const SHOW = (await imp('src/shell/coach-lessons.js')).LESSON_SHOW_MS;
+      if (!(SHOW >= 20000 && SHOW <= 45000)) fails.push('TO-15 a lesson stands ' + SHOW + ' ms, want 20 to 45 s to read');
+      if (tick(0, true) || tick(SHOW - 1000, true) || marks.length) fails.push('TO-15 a lesson is read for the player before its time: ' + JSON.stringify(marks));
+      else if (!tick(SHOW + 1, true) || marks.join() !== 'read:cellar_hp') fails.push('TO-15 a lesson on screen its whole time is not read for the player: ' + JSON.stringify(marks));
+      marks.length = 0; tick(SHOW + 2, true); tick(SHOW + 10000, false);
+      if (tick(2 * SHOW + 5000, true) || marks.length) fails.push('TO-15 a lesson that left the screen is read on its old clock: ' + JSON.stringify(marks));
+    }
+    /* THE WHOLE CELLAR WITH NO PRESS AT ALL (the coordinator's play 2026-12-19: lesson 4 never showed for the club, 2, 5 and 6 never for the
+       mage; "Level up" stood twice): second by second with the hunt's clock arriving in steps of 15 to 20 s, the shell's own sight clock doing the
+       reading, a melee set and the mage both see lessons 1 to 7 in order, no card twice, all before the Cellar's end at about 7 minutes */
+    {
+      const SHOW = (await imp('src/shell/coach-lessons.js')).LESSON_SHOW_MS;
+      const ball = { type: 'ability', id: 'fireball', conditions: [], enabled: true, usable: true, count: null };
+      for (const [set, slots, step] of [['club', [strike, null, food, null, null, drink], 20], ['mage', [ball, null, null, null, food, null, null, drink], 15], ['club, a steady clock', [strike, null, food, drink], 1]]) {
+        const seenRead = new Set(), order = [];
+        const cs = { accountCoach: { mark: (k, ids) => { if (k !== 'read') return false; ids.forEach((id) => seenRead.add(id)); return true; }, read: seenRead, taught: new Set() } };
+        let now = 0, last = null, lastLessonAt = null; const ctx = { character: cs, now: () => now };
+        for (let sec = 0; sec <= 420; sec++) {
+          now = sec * 1000;
+          /* Level 2 lands at 18 s, as played; the clock the client holds is the last coarse step */
+          const f = at(Math.floor(sec / step) * step, { read: seenRead, slots, charLevel: sec < 18 ? 1 : sec < 200 ? 2 : 4, levelXp: sec < 3 ? 0 : 50, discipline: set === 'mage' ? 'staff' : 'club', role: set === 'mage' ? 'caster_dps' : 'melee_dps' });
+          const c = T.currentCard(f), id = c ? c.id : null;
+          if (id !== last) { if (id) order.push(id); if (c && c.lesson) lastLessonAt = sec; last = id; }
+          if (c) L.noteCoachSight(ctx, T.cardFor(c, f), true);
+        }
+        const lessons = order.filter((id) => run.includes(id));
+        if (lessons.join() !== run.join()) fails.push('TO-15 ' + set + ', no press: the lessons shown are ' + JSON.stringify(lessons) + ', want all ' + run.length + ' in order');
+        const twice = order.filter((id, i) => order.indexOf(id) !== i);
+        if (twice.length) fails.push('TO-15 ' + set + ', no press: shown twice: ' + JSON.stringify(twice) + ' in ' + JSON.stringify(order));
+        if (order.indexOf('first_level') > order.indexOf(run[0])) fails.push('TO-15 ' + set + ': Level up stands after the lessons began: ' + JSON.stringify(order));
+        if (!(lastLessonAt !== null && lastLessonAt + SHOW / 1000 <= 330)) fails.push('TO-15 ' + set + ', no press: the last lesson opens at ' + lastLessonAt + ' s, too late for a Cellar that ends at about 7 minutes');
+        if (set === 'mage') console.log('   (no press, mage: ' + order.join(' > ') + ')');
+      }
+    }
+    /* a bar the server shows no drink on (struck, or none): never "your hero drinks" */
+    read.add('cellar_hp');
+    const dry = lesson(61, { slots: [strike, null, food, Object.assign({}, drink, { usable: false })] });
+    read.clear();
+    if (!dry || /drinks/.test(dry.text) || !/gives mana back/.test(dry.text)) fails.push('TO-15 a bar with no drink it can use is told ' + JSON.stringify(dry && dry.text));
+    const bare = lesson(31, { slots: [strike] });
+    if (!bare || /slot \d/.test(bare.text)) fails.push('TO-15 a bar with no food slot is told ' + JSON.stringify(bare && bare.text));
+    /* Next (a read) brings the next lesson now; Back (the pin) brings one back however far the clock ran, read or not */
+    read.add('cellar_hp');
+    const early = lesson(32);
+    if (!early || early.id !== 'cellar_mana') fails.push('TO-15 Next on the first lesson shows ' + JSON.stringify(early && early.id) + ', want the second at once');
+    const back = lesson(250, { pin: 'cellar_hp' });
+    if (!back || back.id !== 'cellar_hp' || back.place.prev !== null) fails.push('TO-15 Back to the first lesson shows ' + JSON.stringify(back && back.id));
+    const pinnedTown = T.currentCard(at(250, { pin: 'cellar_rule', huntId: null }));
+    if (pinnedTown && pinnedTown.id === 'cellar_rule') fails.push('TO-15 a lesson stepped back to stands in town');
+    read.clear();
+    if (lesson(100, { inParty: true })) fails.push('TO-15 a party in the Cellar is taught the lone hero\'s lessons');
+    /* the foot: where it stands, Back and Next, never a Got it */
+    const reader = { read: () => null, record: { residue: { coach: {} } }, accountCoach: new AccountCoach(null) };
+    const html = L.coachHtml(reader, mana, false, false, false);
+    if (!/data-hs-act="coach-next"/.test(html) || !/data-hs-act="coach-back"/.test(html) || />2 of 7</.test(html) === false || /data-hs-act="coach-got"/.test(html)) fails.push('TO-15 a lesson\'s foot reads ' + html.replace(/<[^>]*>/g, '|').slice(-80));
+    if (/data-hs-act="coach-back"/.test(L.coachHtml(reader, hp, false, false, false))) fails.push('TO-15 the first lesson offers a Back');
+    /* the count done: stay to the Cellar's own end, and Leave hunt is not rung */
+    for (const id of run) read.add(id);   // (the run is over minutes before the count is: 4 against 5 to 9, measured)
+    const doneF = at(400, { tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] } });
+    const owes = T.cardFor(T.currentCard(doneF), doneF);
+    if (!owes || owes.id !== 'tamsin_owes' || !/Stay: this hunt ends by itself at Level 5/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
+      fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
+    /* home at Level 5: the recruits card explains itself in town, once the junk is sold */
+    const town = { charLevel: 5, levelXp: 3000, huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
+      recruits: { ready: true, count: 3 }, roster: [{ slot: 0, level: 5, name: 'Wren', open: true, hunting: false }], tally: { held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] } };
+    const seen = [];
+    let said = null;
+    for (let i = 0; i < 3; i++) { const c = T.currentCard(town); if (!c) break; seen.push(c.id); if (c.id === 'recruit_town') said = T.cardFor(c, town).text; town.read.add(c.id); town.hid.add(c.id); }
+    if (!/recruit 3 heroes/.test(said || '') || !/Later, any hero can stay in town/.test(said || '')) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
+    const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4 }));
+    if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
+    const later = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), recruits: null, visited: new Set(['mill_cellar', 'meadowbrook_thicket']) }));
+    if (later && later.id === 'add_skill') fails.push('TO-15 home from the Thicket the coach still asks for a first skill on the bar');
+    if (seen.indexOf('add_skill') < 0 || seen.indexOf('recruit_town') !== seen.indexOf('add_skill') + 1) fails.push('TO-15 home from the Cellar at Level 5 the coach walks ' + JSON.stringify(seen) + ', want the bar then the recruits');
+  }
   /* TO-10 (Tyler 2026-12-06: the first Sewer hunt was stand-and-watch; lane/teach-first-hunt): a party's first Sewer hunt plays its lessons in
      order on the hunt's own clock, each Got it once, naming the party's real heroes, and the one press the next card rings (a healer's tab);
      a lone hero in the Sewer, and a hero who picked its own Target, are not taught what is not true for them */

@@ -295,6 +295,7 @@ function walkChain(M, T, extra) {
     first_level: () => L(2),
     plant_land: () => set({ tradeXp: { ...(f.tradeXp || {}), farming: 28 }, landPlanted: true }),
     bar_intro: () => { read('bar_intro'); L(3); },
+    add_skill: () => read('add_skill'),
     why_it_waits: () => read('why_it_waits'),
     spell_runes: () => save(f.slots.map((s) => (s && s.type === 'ability' && s.usable === false
       ? { ...s, usable: true, store: (f.store.find((r) => r.partner === M.abilities.ABILITIES[s.id].rune) || {}).id } : s))),
@@ -623,7 +624,8 @@ const cases = {
     if (!reachedThicket) return 'fourteen Got its in town never reached Into the Thicket: ' + (M.tut.currentCard(t) || {}).id;
     /* the food sums wait until the hero has eaten; then they ask, and Got it moves on */
     if (seen.includes('food_when')) return 'Eat on time came before the hero ate';
-    const fed = (more) => fresh(floor - 1, { read: new Set(['first_eat', 'fight_settings', 'plant_land', 'bar_intro']), supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], ...(more || {}) });
+    /* (the Cellar's own run of lessons is read: it is over by minute 4, tests/tutorial-once.mjs TO-15, and these are heroes minutes past it) */
+    const fed = (more) => fresh(floor - 1, { read: new Set(['first_eat', 'fight_settings', 'plant_land', 'bar_intro', ...M.tut.HUNT_TUTORIAL.filter((r) => r.lesson === 'cellar').map((r) => r.id)]), supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], ...(more || {}) });
     if (id(fed()) !== 'food_when') return 'a hero who has eaten six times is on ' + id(fed());
     /* THE FOOD LESSON WAITS FOR A HERO SPENDING FOOD (the playthrough audit 2026-11-15, F5): three meals is not six, and the audit's own hunt,
        8 meals in 2 hours of the Thicket (4 an hour, in armor on Normal), is not twelve an hour; six in ten minutes is */
@@ -709,7 +711,8 @@ const cases = {
     if (id(at(3, { ...inCellar, tally: tallyFact([[RATS, 4]], []) })) !== 'rats_count') return 'her count running, the Cellar reads ' + id(at(3, { ...inCellar, tally: tallyFact([[RATS, 4]], []) }));
     /* 3. the count done: ahead of every lesson, even for a hero who pressed nothing; the server's done, never this build's count */
     const owed = said(tutAt(M, K, 3, { ...inCellar, read: new Set(), tally: tallyFact([[RATS, 25, true]], []) }));
-    if (!owed || owed.id !== 'tamsin_owes' || owed.anchor !== 'hunt_topbar' || !owed.holdOpen) return 'her count done, the Cellar reads ' + JSON.stringify(owed && [owed.id, owed.anchor, owed.holdOpen]);
+    /* (it says to stay: the Cellar ends itself a minute or two later, so nothing points at Leave hunt; Tyler 2026-12-19, one trip) */
+    if (!owed || owed.id !== 'tamsin_owes' || owed.anchor !== 'world' || !/Stay/.test(owed.text) || !owed.holdOpen) return 'her count done, the Cellar reads ' + JSON.stringify(owed && [owed.id, owed.anchor, owed.holdOpen]);
     const old = { held: 1, paid: 0, weight: true, paidTasks: [], tasks: { [RATS]: { kills: 40, target: 120, done: false } } };
     if (id(at(3, { ...inCellar, tally: old })) !== 'rats_count') return 'a row held at the old count of 120 with 40 kills reads ' + id(at(3, { ...inCellar, tally: old })) + ' (the card follows the server\'s done)';
     if (id(at(6, { huntId: 'meadowbrook_thicket', visited: new Set(['mill_cellar', 'meadowbrook_thicket']), tally: tallyFact([[RATS, 25, true]], []) })) === 'tamsin_owes') return 'a Level 6 hero in the Thicket is told to leave for her rats';
@@ -730,7 +733,7 @@ const cases = {
     const never = said(at(3, inCellar));
     if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Ends by itself at Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
     /* 6. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
-    const town5 = { visited: new Set(['mill_cellar']), read: new Set([...lessons, 'sell_loot']), blessings: { ...at(5).blessings, held: 3, prices: [] } };
+    const town5 = { visited: new Set(['mill_cellar']), read: new Set([...lessons, 'sell_loot', 'add_skill']), blessings: { ...at(5).blessings, held: 3, prices: [] } };
     if (id(at(5, { ...town5, tally: paid })) !== 'tamsins_task') return 'her rats paid, the wolves\' card is passed by: ' + id(at(5, { ...town5, tally: paid }));
     const thicket = { huntId: 'meadowbrook_thicket', visited: new Set(['mill_cellar', 'meadowbrook_thicket']), read: new Set([...lessons, 'food_when', 'food_order', 'first_spell', 'help_page', 'more_heroes', 'sell_loot']) };
     if (id(at(6, { ...thicket, tally: tallyFact([[WOLVES, 12]], [RATS]) })) !== 'tamsin_pays') return 'her rats paid, the wolves\' pay is not waited for: ' + id(at(6, { ...thicket, tally: tallyFact([[WOLVES, 12]], [RATS]) }));
@@ -848,7 +851,7 @@ const cases = {
        done, the helmet worn in town, then back down, and "Out to the brook" only on that second trip */
     /* PLANT YOUR LAND IN TOWN (audit 2026-11-18 A4): home from the first hunt, before back down, never two minutes into it */
     const want = ['tamsins_rats', 'to_the_cellar', 'first_kill', 'first_level', 'bar_intro', 'rats_count', 'tamsin_owes', 'styles', 'equip_upgrades', 'plant_land', 'back_down', 'earn_the_thicket',
-      'leave_cellar', 'sell_loot', 'tamsins_task', 'into_the_thicket', 'food_when', 'food_order', 'first_spell', 'help_page', 'tamsin_pays',
+      'leave_cellar', 'sell_loot', 'add_skill', 'tamsins_task', 'into_the_thicket', 'food_when', 'food_order', 'first_spell', 'help_page', 'tamsin_pays',
       'loot_rules', 'cook_catch', 'save_setup', 'own_runes', null];
     if (order.join() !== want.join()) return 'a sword-and-shield hero walks ' + order.join(' > ') + ', wanted ' + want.join(' > ');
     /* NO SOLO WALL: paid, a solo hero at the Sewer's floor is done (What next), at any Level up to the Sewer's top. */
@@ -1209,8 +1212,9 @@ const cases = {
     const root = (card) => ({ querySelector: (q) => (q.includes('data-hs-act="leave"') ? leave : q.startsWith('.hs-pointer') ? card : null), querySelectorAll: () => (leave.a['data-coach-ring'] !== undefined ? [leave] : []) });
     const env = { state: { level_xp: 0 }, level: srvLevel(M, 0), hunt_settings: { preset: 1, slots: [] } };
     const ctx = { character: { read: (k) => env[k] }, wm: { isOpen: () => false, openIds: () => ['tally'], rows: () => [] } };
-    if (ringCoach(ctx, card('tamsin_owes'), [root(null)]) || leave.hasAttribute('data-coach-ring')) return 'R-04: Leave hunt is rung while no card says why';
-    if (ringCoach(ctx, card('tamsin_owes'), [root({})]) !== leave) return 'R-04: with its card on screen Leave hunt is not rung';
+    /* (the card that rings Leave hunt is Cash in: the finished rat count says to stay since 2026-12-19, tests/tutorial-once.mjs TO-15) */
+    if (ringCoach(ctx, card('leave_cellar'), [root(null)]) || leave.hasAttribute('data-coach-ring')) return 'R-04: Leave hunt is rung while no card says why';
+    if (ringCoach(ctx, card('leave_cellar'), [root({})]) !== leave) return 'R-04: with its card on screen Leave hunt is not rung';
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
     const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
       wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
@@ -2831,7 +2835,7 @@ const mutants = [
   { name: 'Why it waits names the slot after the one that waits', case: 'why-it-waits',
     edits: [['src/data/hunt-tutorial.js', "t('coach.why_waits', { slot: slotWords([i]) })", "t('coach.why_waits', { slot: slotWords([i + 1]) })"]] },
   { name: 'Why it waits is asked of a second hero', case: 'why-it-waits',
-    edits: [['src/data/hunt-tutorial.js', "'action_bar', READ, { knowledge: true, gotIt: true, when: [LESSON, { kind: 'slot_waits' }] }),", "'action_bar', READ, { gotIt: true, when: [LESSON, { kind: 'slot_waits' }] }),"]] },
+    edits: [['src/data/hunt-tutorial.js', "'action_bar', READ, { knowledge: true, gotIt: true, when: [LESSON, { kind: 'slot_waits' }, { kind: 'untaught', card: 'cellar_end' }] }),", "'action_bar', READ, { gotIt: true, when: [LESSON, { kind: 'slot_waits' }, { kind: 'untaught', card: 'cellar_end' }] }),"]] },
   { name: 'the offer names the hero\'s own rune, not the store\'s', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', "spell: a.n, rune: name(st.id) })", "spell: a.n, rune: name(a.rune) })"]] },
   { name: 'the offer names a tab Configure action does not have', case: 'starter-bars',

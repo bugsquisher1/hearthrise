@@ -86,6 +86,8 @@ function shellFacts(sh) {
     roster, slotsOwned: nat(o.slotsOwned), playLimit: nat(o.playLimit), sellable: nat(o.sellable),
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
     back: typeof o.back === 'string' ? o.back : null,
+    /* the lesson the player stepped Back to (launcher-coach.js PIN, display scratch), or null */
+    pin: typeof o.pin === 'string' && ID.test(o.pin) ? o.pin : null,
     /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
     advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
     /* which windows the Path shows the account now (path-sections.js pathShows), or null: a card whose window is hidden is passed by */

@@ -191,6 +191,8 @@ export async function rules(base) {
     if (ids[0] !== 'back_down' || ids[1] !== 'back_down' || ids[2] === 'back_down') fails.push('TO-PARTY Back to the Cellar alone, beside a Level 4, beside a Level 5 reads ' + JSON.stringify(ids));
     const below = (advised) => T.currentCard({ charLevel: 6, levelXp: 50, huntId: null, self: 0, inParty: true, partyTop: 6, advised }, [row('go_below')]);
     const sewer = [below(null), below('millrace_sewer'), below('wickstead')].map((c) => (c ? c.id : null));
+    /* the Thicket shares the Sewer's floor: its better pay never sends a new four there while every other word says the Sewer (played 2026-12-19) */
+    if ((below('meadowbrook_thicket') || {}).id !== 'go_below') fails.push('TO-PARTY a new four the server would pay more in the Thicket is not sent to the Sewer');
     if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
     /* ...the facts carry the party's highest Level, the server's seats (a friend's included), and none out of a party */
     const S = await imp('src/session/tutorial-sections.js');
@@ -301,10 +303,15 @@ export async function rules(base) {
       recruits: { ready: true, count: 3 }, roster: [{ slot: 0, level: 5, name: 'Wren', open: true, hunting: false }], tally: { held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] } };
     const seen = [];
     let said = null;
-    for (let i = 0; i < 3; i++) { const c = T.currentCard(town); if (!c) break; seen.push(c.id); if (c.id === 'recruit_town') said = T.cardFor(c, town).text; town.read.add(c.id); town.hid.add(c.id); }
+    for (let i = 0; i < 3; i++) { const c = T.currentCard(town); if (!c) break; seen.push(c.id); if (c.id === 'recruit_town') { const r = T.cardFor(c, town); said = r.text + ' / ' + r.textIn; } town.read.add(c.id); town.hid.add(c.id); }
     if (!/recruit 3 heroes/.test(said || '') || !/Later, any hero can stay in town/.test(said || '')) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
     const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4 }));
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
+    /* the bar card names Mend and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
+    const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
+    if (!add || add.id !== 'add_skill' || !/Press slot 2, an empty one, and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'mend', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
+    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Mend on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
     const later = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), recruits: null, visited: new Set(['mill_cellar', 'meadowbrook_thicket']) }));
     if (later && later.id === 'add_skill') fails.push('TO-15 home from the Thicket the coach still asks for a first skill on the bar');
     if (seen.indexOf('add_skill') < 0 || seen.indexOf('recruit_town') !== seen.indexOf('add_skill') + 1) fails.push('TO-15 home from the Cellar at Level 5 the coach walks ' + JSON.stringify(seen) + ', want the bar then the recruits');

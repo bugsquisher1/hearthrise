@@ -468,7 +468,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      finding 1, lane/ux-next-step): played, "Sell junk" stood between the recruit press and the best hunt of the hour; the end card's Back in town keeps it. */
   step('go_below', 'Into the sewer, together',
     t('coach.go_below'),
-    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true }),
+    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, inWindow: t('coach.go_below_in') }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5), when "Risk Steady" has meant something in the
@@ -1077,8 +1077,11 @@ const secondHero = (f) => (heroesOn(f) || []).some((h) => h.slot !== f.self && N
    up to the top of the solo chain's last ground (a hero who out-levelled the Thicket is past the first hour; "What
    next" speaks to them). A reactive card: its own facts alone. Every card: its `when`, all of it. (A card that finishes
    on a read the shell cannot record judges `done` null, which passes it by: never a wall.) */
+/* only a ground FURTHER along the road passes a party's card by: the Thicket shares the Sewer's floor, and its better pay sent a new four there while the
+   summary, the Heroes window and Tyler's own path say the Sewer (played 2026-12-19) */
+const aheadOf = (a, b) => a !== b && (!HUNT_INDEX[a] || HUNT_INDEX[a].band[0] > HUNT_INDEX[b].band[0]);
 function onWay(r, f, caps) {
-  if (r.party) { if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && f.advised !== r.done.hunt)) return false; } else if ((!r.reactive || r.dayOne) && f.charLevel > caps.solo) return false;
+  if (r.party) { if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false; } else if ((!r.reactive || r.dayOne) && f.charLevel > caps.solo) return false;
   if (r.knowledge && secondHero(f)) return false;
   return (r.when || []).every((w) => judge(w, f, { id: r.id }) === true);
 }
@@ -1174,11 +1177,13 @@ const SAY = Object.freeze({
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {
-    if (!Array.isArray(f.slots)) return null;
+    /* MEND, the one skill every weapon can cast at Level 5 with no rune: a heal already on the bar (added now, or a healer's own) finishes the card */
+    const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && ABILITIES[s.id].lane === 'heal', m = ABILITIES.mend;
+    if (!Array.isArray(f.slots) || f.slots.some(heals)) return null;
     const gap = f.slots.findIndex((x) => !x), free = gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
-    return free < 0 ? null : { text: t('coach.add_skill_any'), textIn: t('coach.add_skill_in'), barSlot: free };
+    return free < 0 ? null : { text: t('coach.add_skill', { slot: slotWords([free]), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct: m.whenBelowPct }), barSlot: free };
   },
-  recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }) } : null),
+  recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
   cellar_end: () => (Number.isInteger(CELLAR_END) ? { text: t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }) } : null),
   bar_intro: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.bar_intro'), barSlot: 0 } : null),
   why_it_waits: (f) => {

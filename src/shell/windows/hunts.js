@@ -324,7 +324,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
   rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
     key: (r) => r.hunt,
-    build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
+    build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
     patch: (li, r) => {
       if (r === FOLD) { const b = li.firstElementChild; text(b, foldWords(far, !shut)); attr(b, 'aria-expanded', String(!shut)); return; }
       prop(li, 'hidden', shut && r.hunt !== sc.pick && far.includes(r));

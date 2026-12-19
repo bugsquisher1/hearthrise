@@ -502,9 +502,9 @@
 .hw-hunt-fold { border-bottom: 2px solid var(--steel-sep); scroll-snap-align: start; }
 /* ...shut, it stays in view at the list's foot, so the rest of the road is never a scroll nobody makes */
 .hw-hunt-fold:has([aria-expanded="false"]) { position: sticky; bottom: 0; z-index: 1; border-top: 2px solid var(--steel-sep); border-bottom: 0; margin-top: -2px; background: var(--bg-1); }
-.hw-hunt-fold > button { width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--gold-2); font-family: var(--f-ui); font-size: var(--t-small); font-weight: 700; text-align: left; cursor: pointer; }
-.hw-hunt-fold > button:hover { background: var(--fill-2); }
-.hw-hunt-fold > button:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hw-fold-go { width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--gold-2); font-family: var(--f-ui); font-size: var(--t-small); font-weight: 700; text-align: left; cursor: pointer; }
+.hw-fold-go:hover { background: var(--fill-2); }
+.hw-fold-go:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hw-hunt:hover { background: var(--fill-2); }
 .hw-hunt.is-picked { background: var(--fill-3); box-shadow: inset 0 0 0 2px var(--gold), inset 6px 0 0 var(--gold), inset 8px 4px 0 var(--fill-0); }
 .hw-hunt:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }

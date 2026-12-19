@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/cellar-pace, 2026-12-19): the Danger catalogue regenerated whole with the Mill Cellar kill rate 250 -> 120 (Tyler 2026-12-19: the first hunt 3 to 5 minutes), so its coin row reads 163572 for 78515. No table or column changes. EDGE: this file first, then the hr-accrue deploy (the old engine pays under the new bound). EDGE-ORDER: before."
+}

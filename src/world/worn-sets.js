@@ -5,7 +5,8 @@
 // not read on the pane's first open, so an account that never meets a faction look fetches none of it. The first time a hero drawn
 // from one is about to be on screen (yours, a walker in town, a seat in a hunt) its manifest joins the book (core/book.js add) and its
 // sheet loads beside the scene's (atlas.js createSceneImages); the pane draws it from the next frame after both land. Meanwhile:
-//   another hero  is left out of the frame (the World's rule for a unit whose sheet is on its way: never a stub box)
+//   in town       another hero is left out of the frame (the World's rule for a unit whose sheet is on its way: never a stub box)
+//   in a hunt     every hero keeps the look it was last drawn in, else its role's (src/hunt-view/wardrobe.js S15, asking through ready)
 //   your hero     keeps the look it was last drawn in (put on mid-session, the old look stays until the new one lands); the first
 //                 scene opens with your own look already in (world-boot.js prepareScene)
 // A set that fails settles as every failed set does: its sprites draw as stubs.

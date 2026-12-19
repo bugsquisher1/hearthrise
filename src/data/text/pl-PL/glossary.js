@@ -27,7 +27,7 @@ export const GLOSSARY = {
   word_defense: 'Obrona',
   tip_defense: 'Potwory częściej chybiają. Trenujesz ją, gdy obrywasz w pancerzu.',
   word_roads: 'Talenty',
-  tip_roads: 'Od Poziomu {level} dostajesz 1 punkt na każdym Poziomie i wydajesz go na mapie Dróg. Przy wyborze bierzesz 1 z 3.',
+  tip_roads: 'Od Poziomu {level} dostajesz 1 punkt na każdym Poziomie i wydajesz go na mapie talentów. Przy wyborze bierzesz 1 z 3.',
   word_vows: 'Przysięgi',
   tip_vows: 'Duża premia, gdy warunek jest spełniony, i mały koszt przez cały czas. Pierwszą Przysięgę otworzysz na Poziomie {level}.',
   word_temper: 'Hart',

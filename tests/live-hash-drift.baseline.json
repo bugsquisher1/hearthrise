@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-19",
- "replay_ms": 2923,
+ "replay_ms": 3036,
  "counts": {
   "tracked_names": 1371,
   "entries": 1168
@@ -5953,7 +5953,8 @@
     "1272-depth-four-danger-catalogue.generated.sql",
     "1280-two-grounds-danger-catalogue.generated.sql",
     "1296-six-grounds-danger-catalogue.generated.sql",
-    "1333-bellstone-danger-catalogue.generated.sql"
+    "1333-bellstone-danger-catalogue.generated.sql",
+    "1353-quick-cellar-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "68da8abc301e6b7c6b912264e69132c3",
@@ -5962,11 +5963,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "68da8abc301e6b7c6b912264e69132c3",
-    "norm_len": 1049,
+    "md5": "f67752e7c4f034d0623b5e499e7def0d",
+    "norm_len": 1052,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1353-quick-cellar-danger-catalogue.generated.sql, staged for v0.3.28, over 1333's copy. The only difference is a comment naming the generated file: the two files' function text was diffed 2026-12-19 and the code is the same. Agrees again once 1353 is applied and this record is re-measured."
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -5987,7 +5989,8 @@
     "1272-depth-four-danger-catalogue.generated.sql",
     "1280-two-grounds-danger-catalogue.generated.sql",
     "1296-six-grounds-danger-catalogue.generated.sql",
-    "1333-bellstone-danger-catalogue.generated.sql"
+    "1333-bellstone-danger-catalogue.generated.sql",
+    "1353-quick-cellar-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8f5e518d164268daa9251df87d118f40",
@@ -5996,11 +5999,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8f5e518d164268daa9251df87d118f40",
-    "norm_len": 753,
+    "md5": "7922743279c2fefe75533c160b0c7ab1",
+    "norm_len": 756,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1353-quick-cellar-danger-catalogue.generated.sql, staged for v0.3.28, over 1333's copy. The only difference is a comment naming the generated file: the two files' function text was diffed 2026-12-19 and the code is the same. Agrees again once 1353 is applied and this record is re-measured."
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",

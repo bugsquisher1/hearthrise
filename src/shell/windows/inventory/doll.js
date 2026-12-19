@@ -171,19 +171,21 @@ export function patchDoll(root, st, ctx) {
     const id = eq[s] || '';
     /* a Trait piece worn here draws in its standout frame (the server's `pieces` row; item-standing.js) */
     const piece = id ? wornPieceOf(st.cs, s) : null;
-    if (b.getAttribute('data-item') !== id || b.getAttribute('data-piece') !== (piece ? piece.id : null)) {
+    /* in a hunt, the piece on its way stands in its slot, faded, until it goes on: it has left the bag, and an empty slot read as lost (Tyler 2026-12-19) */
+    const coming = going.get(s);
+    if (b.getAttribute('data-item') !== id || b.getAttribute('data-piece') !== (piece ? piece.id : null) || b.getAttribute('data-coming') !== (coming || null)) {
+      attr(b, 'data-coming', coming || null);
       attr(b, 'data-item', id);
       attr(b, 'data-piece', piece ? piece.id : null);
-      b.querySelector('.hw-ico').innerHTML = id ? itemIconHtml(ctx.glyphs, piece || id) : '';
+      b.querySelector('.hw-ico').innerHTML = coming || id ? itemIconHtml(ctx.glyphs, coming || piece || id) : '';
       attr(b, 'draggable', id ? 'true' : 'false');
     }
-    cls(b, 'is-empty', !id);
+    cls(b, 'is-empty', !id && !coming);
     cls(b, 'is-open', sc.slot === s);
     cls(b, 'is-choice', choose.has(s));
     const waits = choose.has(s) ? t('bag.slot_choice') : '';
     /* The slot an equip is changing, from the press to the server's envelope (actions.js wear), or, in a hunt, until the piece the
        server holds on its way goes on (the `hunt_equip` section: it left the bag at the press and goes on at the seed horizon). */
-    const coming = going.get(s);
     const busy = (!!sc.wearing && sc.wearing.slots.includes(s)) || coming !== undefined;
     cls(b, 'is-wearing', busy);
     attr(b, 'aria-busy', busy ? 'true' : null);
@@ -226,7 +228,8 @@ export function patchSlotLine(root, st, ctx) {
   prop(wr.querySelector('button'), 'disabled', sc.pending || !worn || !!offWhy);
   attr(wr.querySelector('button'), 'data-off-why', offWhy || null);
   const said = sc.msgAt === 'slot' && !!sc.msg;
-  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy, said);
+  const coming = (huntEquipOf(st.cs).find((p) => p.slot === sc.slot) || {}).item;
+  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy || (coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : ''), said);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
   const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);

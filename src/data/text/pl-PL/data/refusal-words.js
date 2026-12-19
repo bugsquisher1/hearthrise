@@ -217,7 +217,7 @@ export const REFUSAL_WORDS = {
   'Requires the node before it': 'Wymaga poprzedniego węzła',
   'No points': 'Brak punktów',
   'No free vow slot': 'Brak wolnego miejsca na przysięgę',
-  'Requires a crossroads in both countries': 'Wymaga rozdroża w obu krainach',
+  'Requires a choice in both weapons': 'Wymaga wyboru w obu broniach',
   'Borrowed moves full': 'Pełno pożyczonych zdolności',
   'No plan for this hunt': 'Brak planu na to polowanie',
   'Plan changed': 'Plan zmieniony',

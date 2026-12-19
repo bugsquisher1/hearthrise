@@ -1208,6 +1208,11 @@
         "bytes": 4048613,
         "on": "2026-12-18",
         "why": "lane/pl-pl (both languages): the catalogue's words are made through src/data/lang.js (the language layer with Polish forms, and the sign-in words of two languages it carries); the edge answers in English and never opens a pack"
+      },
+      {
+        "bytes": 4048830,
+        "on": "2026-12-19",
+        "why": "lane/cellar-pace: the comments on the Mill Cellar's new kill rate, the early band and the rat count (217 bytes); no new module"
       }
     ]
   }

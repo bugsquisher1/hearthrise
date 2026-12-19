@@ -218,7 +218,7 @@ export async function rules(base) {
     if (run.length < 6) fails.push('TO-15 CONTROL: the Cellar holds ' + run.length + ' lessons');
     /* the first waits for the hunt's clock; each later one for the READ of the one before, never the clock alone (the clock reaches the
        client in coarse steps: a run timed on it skipped lessons unseen, played 2026-12-19) */
-    if (lesson(25)) fails.push('TO-15 a lesson stands before its moment on the hunt\'s clock');
+    if (lesson(5)) fails.push('TO-15 a lesson stands before its moment on the hunt\'s clock');
     const late = lesson(900);
     if (!late || late.id !== run[0]) fails.push('TO-15 fifteen minutes in with nothing read the card is ' + JSON.stringify(late && late.id) + ': a lesson was passed unseen');
     const walked = [], cards = {};
@@ -245,7 +245,7 @@ export async function rules(base) {
     }
     /* THE WHOLE CELLAR WITH NO PRESS AT ALL (the coordinator's play 2026-12-19: lesson 4 never showed for the club, 2, 5 and 6 never for the
        mage; "Level up" stood twice): second by second with the hunt's clock arriving in steps of 15 to 20 s, the shell's own sight clock doing the
-       reading, a melee set and the mage both see lessons 1 to 7 in order, no card twice, all before the Cellar's end at about 7 minutes */
+       reading, a melee set and the mage both see lessons 1 to 7 in order, no card twice, all read before the quickest Cellar's end (3.1 min) */
     {
       const SHOW = (await imp('src/shell/coach-lessons.js')).LESSON_SHOW_MS;
       const ball = { type: 'ability', id: 'fireball', conditions: [], enabled: true, usable: true, count: null };
@@ -266,7 +266,7 @@ export async function rules(base) {
         const twice = order.filter((id, i) => order.indexOf(id) !== i);
         if (twice.length) fails.push('TO-15 ' + set + ', no press: shown twice: ' + JSON.stringify(twice) + ' in ' + JSON.stringify(order));
         if (order.indexOf('first_level') > order.indexOf(run[0])) fails.push('TO-15 ' + set + ': Level up stands after the lessons began: ' + JSON.stringify(order));
-        if (!(lastLessonAt !== null && lastLessonAt + SHOW / 1000 <= 330)) fails.push('TO-15 ' + set + ', no press: the last lesson opens at ' + lastLessonAt + ' s, too late for a Cellar that ends at about 7 minutes');
+        if (!(lastLessonAt !== null && lastLessonAt + SHOW / 1000 <= 180)) fails.push('TO-15 ' + set + ', no press: the last lesson opens at ' + lastLessonAt + ' s, too late for a Cellar that ends at 3.1 to 5 minutes');
         if (set === 'mage') console.log('   (no press, mage: ' + order.join(' > ') + ')');
       }
     }

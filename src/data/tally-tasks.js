@@ -102,7 +102,7 @@ export const TALLY_TASKS = Object.freeze([
      18 SINCE lane/newcomer-1217 (2026-12-17): the first hour's quicker Levels (LEVEL_HOURS.firstS 36 -> 20) end the Cellar at 37 kills, 28 of them
      rats, whichever of the six ways to fight, so the 30 set on 12-08 was never finished and its 420 gp and helmet were lost. 18 lands at about 4 to 7
      minutes (tests/tally-hours.mjs TH-4). The gold stays the 90 hours-pm task's. */
-  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 18, hoursPm: 90, party: false, soloPm: null, timePm: 100 }),
+  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 9, hoursPm: 90, party: false, soloPm: null, timePm: 50 }),
   /* THE THICKET LADDER (designer 2026-12-09, lane/d-tally-pacing; live audit 12-07 P3: after the rats every task was 1.5 to 2.5 h alone). A new
      hero plays the Thicket from Level 5 to about 12 (tools/balance-sim/life.mjs --policy new, Steady: 8 h there), so her next three tasks stand
      on it, each a step longer than the last: the pups about a quarter hour, the wolves about an hour, the Briarcoats an hour and more. Played on

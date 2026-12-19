@@ -6,7 +6,7 @@ export const WINDOWS = {
   chat_peek_open: 'Otwórz Czat',
   chat_peek_none: 'Czat',
   help_hunts: 'Wybierz polowanie, potem kliknij Wejdź',
-  help_talents: 'Przeciągnij, aby przesunąć · Kółko lub dwa palce, aby przybliżyć · Kliknij kamień, aby zobaczyć trasę',
+  help_talents: 'Przeciągnij, aby przesunąć · Kółko lub dwa palce, aby przybliżyć · Kliknij kwadrat lub romb, aby przeczytać opis',
   help_inventory: 'Kliknij stos: Załóż, Użyj lub Sprzedaj',
   help_storage: 'Kliknij stos: przenieś do torby lub z powrotem',
   help_wiki: 'Kronika · Szukaj umiejętności, łowisk i wzorów',

@@ -11,6 +11,7 @@
 //   routeTo(nodes, level, id, left) the cheapest set of unowned nodes that makes `id` buyable and buys it, in buying order, with its cost,
 //                                   the Level it is reached at, what lies on the way and what it still needs
 //   nextSuggested(nodes, disc, plan) the first node of the suggested road the build does not own (where the map opens)
+//   stonesFor(disc, plan)          the stones of one weapon's own skills: what the map lights before a player asks for every weapon
 //   planRoute / planLeft / plannedOf / nextPlanStep   THE PLAN: a saved build (hr_talent_build_save, the server's) over the
 //                                   hero's build; a Plan route adds the path to a far node; its next step is one ordinary spend
 //
@@ -22,7 +23,7 @@
 // ============================================================
 
 import { TALENT_NODES, NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../data/talents.js';
-import { spendProblem, optionsOf, suggestedOrder, suggestedPick, normalize, vowSlotsAt, buildProblems, pointsSpent } from './talents.js';
+import { spendProblem, optionsOf, suggestedOrder, suggestedPick, roadsFor, normalize, vowSlotsAt, buildProblems, pointsSpent } from './talents.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const owns = (nodes, id) => id === 'hearth' || own(nodes, id);
@@ -38,6 +39,8 @@ function frontierProblem(nodes, id, level) {
   const n = own(NODE_INDEX, id) ? NODE_INDEX[id] : null;
   if (!n) return 'unknown_node';
   if (n.kind === 'start') return 'owned';
+  /* spendProblem asks for the point first: a vow with no slot is shut whether or not there is one */
+  if (n.kind === 'vow' && !own(nodes, id) && Object.keys(nodes).filter((k) => own(NODE_INDEX, k) && NODE_INDEX[k].kind === 'vow').length >= vowSlotsAt(level)) return vowSlotsAt(level) ? 'vow_slots' : 'vow_level';
   const picks = PICK_KINDS.includes(n.kind) ? optionsOf(n).map((o) => o.id) : [null];
   let first = null;
   for (const p of picks) {
@@ -134,6 +137,24 @@ export function routeTo(nodesIn, level, id, left) {
 }
 
 /** THE FIRST NODE OF THE SUGGESTED ROAD the build does not own (the map opens on it, 18 section 5: "open on where you are"), or null. */
+const STONES = new Map();
+/**
+ * THE STONES OF ONE WEAPON'S OWN SKILLS (the open beta's first feedback, 2026-12-19: 299 stones of every weapon at once): the start, every skill
+ * `discipline` casts with all its stones, the way to each, and its weapon's vows. No weapon in hand: null (the map lights everything).
+ * @returns {Set<string>|null}
+ */
+export function stonesFor(discipline, plan) {
+  if (!discipline) return null;
+  const key = discipline + '|' + plan;
+  let out = STONES.get(key);
+  if (out) return out;
+  const moves = new Set(roadsFor(discipline));
+  out = new Set(['hearth', ...suggestedOrder(discipline, plan).map(([id]) => id)]);
+  for (const n of TALENT_NODES) if ((n.move && moves.has(n.move)) || (n.kind === 'vow' && n.country === discipline && !n.countries)) out.add(n.id);
+  STONES.set(key, out);
+  return out;
+}
+
 export function nextSuggested(nodesIn, discipline, plan) {
   if (typeof discipline !== 'string') return null;
   const nodes = normalize(nodesIn);

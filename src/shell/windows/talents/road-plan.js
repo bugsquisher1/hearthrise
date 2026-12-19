@@ -64,17 +64,16 @@ export function planFor(tl, plan, id, pick, suggestPlan) {
 }
 
 /**
- * The card's plan rows when no stone is picked: the plan's ground (or None), what it still needs, its next step (`stepName`, the
+ * The card's plan rows when no stone is picked: the plan's ground (no rows while none is saved), what it still needs, its next step (`stepName`, the
  * card's name for plan.step), Spend on plan and Clear plan.
  */
 export function patchPlanNone(box, tl, plan, pending, stepName = '') {
   const has = !!plan.draft && plan.left > 0;
-  attr(box, 'hidden', tl ? null : '');
+  /* no plan saved: no rows (a far stone's Plan route makes one, and says there why it can't) */
+  attr(box, 'hidden', tl && plan.draft ? null : '');
   const r = box.querySelectorAll('.rdw-row');
   text(r[0].querySelector('span'), t('talents.plan_label'));
-  /* no plan saved: the row says so (a far stone's Plan route makes one), or that the hero has no planned hunt to keep one for */
-  text(r[0].querySelector('b'), !plan.ground ? t('talents.plan_no_ground') : !plan.draft ? t('talents.plan_none')
-    : own(HUNT_INDEX, plan.ground) ? HUNT_INDEX[plan.ground].name : '');
+  text(r[0].querySelector('b'), plan.ground && own(HUNT_INDEX, plan.ground) ? HUNT_INDEX[plan.ground].name : '');
   attr(r[1], 'hidden', plan.draft ? null : '');
   attr(r[2], 'hidden', has && stepName ? null : '');
   attr(box.querySelector('.rdw-do'), 'hidden', plan.draft ? null : '');

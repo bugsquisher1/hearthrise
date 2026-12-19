@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Hearthrise sound effects, synthesised from scratch (no samples, no third-party audio).
 // Every sound is defined below as code, so the output is ours outright (released CC0, see
-// assets/audio/CREDITS.md). Re-run to rebuild: node tools/audio/make-sfx.mjs [--out dir] [--wav]
-// Needs ffmpeg on PATH for the .mp3 encode.
+// assets/audio/CREDITS.md). Re-run to rebuild: node tools/audio/make-sfx.mjs [--out dir] [--wav | --wav-only] [name...]
+// Needs ffmpeg on PATH for the .mp3 encode (--wav-only writes the .wav files and encodes nothing).
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,8 @@ import { tmpdir } from 'node:os';
 const SR = 44100;
 const args = process.argv.slice(2);
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : 'assets/audio/sfx';
-const KEEP_WAV = args.includes('--wav');
+const WAV_ONLY = args.includes('--wav-only');
+const KEEP_WAV = WAV_ONLY || args.includes('--wav');
 
 // Deterministic noise so a rebuild is byte-stable.
 let seed = 0x9e3779b9;
@@ -58,8 +59,17 @@ function level(x, db) {
   for (let i = 0; i < x.length; i++) x[i] *= g; return x;
 }
 // Per-sound loudness: frequent sounds sit low, rare big moments sit high.
-const LEVEL = { click: -20, hit: -16, crit: -14, loot: -16, kill: -16, buy: -16, sell: -16, refuse: -18, work: -14, rare: -12, levelup: -12, boss: -11, death: -12 };
+const LEVEL = { click: -20, hit: -16, crit: -14, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -14, rare: -12, levelup: -12, boss: -11, death: -16 };
 function trim(x) { let e = x.length; while (e > 1 && Math.abs(x[e - 1]) < 1e-4) e--; const y = x.slice(0, e); const f = Math.min(y.length, Math.floor(0.004 * SR)); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; }
+
+// A body dropping: a low knock, a short scuff, a smaller second knock. `p` scales its pitch.
+function thud(p) {
+  const o = buf(0.34);
+  voice(o, { dur: 0.11, f0: 230 * p, f1: 88 * p, wave: 'tri', vol: 0.5, a: 0.004, d: 0.11, s: 0, r: 0.05 });
+  voice(o, { at: 0.002, dur: 0.06, f0: 4200, f1: 1200, wave: 'noise', vol: 0.5, a: 0.003, d: 0.06, s: 0, r: 0.02 });
+  voice(o, { at: 0.09, dur: 0.06, f0: 165 * p, f1: 85 * p, wave: 'tri', vol: 0.2, a: 0.004, d: 0.06, s: 0, r: 0.05 });
+  return lowpass(lowpass(o, 1100), 1800);
+}
 
 const SOUNDS = {
   // Soft wooden tick for buttons and tabs.
@@ -78,10 +88,10 @@ const SOUNDS = {
   hit: () => { const o = buf(0.18); voice(o, { dur: 0.06, f0: 180, f1: 60, wave: 'sine', vol: 0.6, d: 0.06, s: 0, r: 0.04 }); voice(o, { dur: 0.03, f0: 9000, f1: 2000, wave: 'noise', vol: 0.35, d: 0.03, s: 0, r: 0.03 }); return lowpass(o, 3500); },
   // A critical: harder hit with a metallic zing.
   crit: () => { const o = buf(0.35); voice(o, { dur: 0.08, f0: 220, f1: 55, wave: 'sine', vol: 0.6, d: 0.08, s: 0, r: 0.05 }); voice(o, { dur: 0.05, f0: 12000, f1: 3000, wave: 'noise', vol: 0.4, d: 0.05, s: 0, r: 0.03 }); voice(o, { at: 0.02, dur: 0.12, f0: note(91), f1: note(86), duty: 0.125, vol: 0.12, d: 0.12, s: 0, r: 0.12 }); return lowpass(o, 6000); },
-  // A creature falls: falling squelch.
-  kill: () => { const o = buf(0.45); voice(o, { dur: 0.28, f0: 400, f1: 70, wave: 'square', duty: 0.25, vol: 0.18, d: 0.28, s: 0.1, r: 0.08, crush: 4 }); voice(o, { dur: 0.2, f0: 3000, f1: 600, wave: 'noise', vol: 0.15, d: 0.2, s: 0, r: 0.05 }); return lowpass(o, 3000); },
-  // A hero dies: slow falling minor line.
-  death: () => { const o = buf(2.0); [[67, 0, 0.3], [63, 0.3, 0.3], [60, 0.6, 0.3], [55, 0.9, 0.7]].forEach(([n, at, dur]) => { voice(o, { at, dur, f0: note(n), f1: at > 0.8 ? note(n - 1) : note(n), wave: 'tri', vol: 0.35, a: 0.02, d: 0.2, s: 0.6, r: 0.3, vib: 0.01, vibHz: 4 }); voice(o, { at, dur, f0: note(n - 12), wave: 'square', duty: 0.5, vol: 0.06, a: 0.02, d: 0.2, s: 0.6, r: 0.3 }); }); return echo(lowpass(o, 2500), 0.2, 0.3, 0.3); },
+  // A creature falls: a soft body drop, low and short, under the fight's blows. Three versions, so a pack never repeats itself.
+  kill: () => thud(1), 'kill-2': () => thud(0.9), 'kill-3': () => thud(1.1),
+  // A hero dies: a heavier drop with one low tone that fades (owner 2026-12-19: the old two-second tune grated).
+  death: () => { const o = buf(1.3); voice(o, { dur: 0.22, f0: 190, f1: 75, wave: 'tri', vol: 0.6, a: 0.004, d: 0.22, s: 0, r: 0.1 }); voice(o, { dur: 0.08, f0: 2000, f1: 500, wave: 'noise', vol: 0.2, d: 0.08, s: 0, r: 0.04 }); voice(o, { at: 0.1, dur: 0.2, f0: note(50), wave: 'tri', vol: 0.26, a: 0.03, d: 0.2, s: 0.5, r: 0.8 }); voice(o, { at: 0.1, dur: 0.2, f0: note(57), wave: 'sine', vol: 0.14, a: 0.03, d: 0.2, s: 0.5, r: 0.7 }); return lowpass(o, 1400); },
   // A boss falls: drum roll into a big chord.
   boss: () => { const o = buf(2.2); for (let i = 0; i < 6; i++) voice(o, { at: i * 0.06, dur: 0.04, f0: 4000, wave: 'noise', vol: 0.12 + i * 0.03, d: 0.04, s: 0, r: 0.03 }); voice(o, { at: 0.36, dur: 0.15, f0: 120, f1: 45, wave: 'sine', vol: 0.7, d: 0.15, s: 0, r: 0.1 }); [[67, 0.36], [72, 0.48], [76, 0.6], [79, 0.72]].forEach(([n, at]) => voice(o, { at, dur: 0.9 - (at - 0.36), f0: note(n), duty: 0.5, vol: 0.14, d: 0.3, s: 0.5, r: 0.5, vib: 0.008 })); voice(o, { at: 0.72, dur: 0.6, f0: note(84), duty: 0.25, vol: 0.1, d: 0.3, s: 0.5, r: 0.5, vib: 0.01 }); voice(o, { at: 0.36, dur: 0.9, f0: note(43), wave: 'tri', vol: 0.35, s: 0.8, r: 0.4 }); return echo(lowpass(o, 6000), 0.16, 0.3, 0.3); },
   // Town work finished: an anvil ting (inharmonic partials).
@@ -104,9 +114,11 @@ const tmp = join(tmpdir(), 'hr-sfx'); mkdirSync(tmp, { recursive: true });
 const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--out');
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (only.length && !only.includes(name)) continue;
-  const w = wav(trim(level(make(), LEVEL[name] ?? -20)));
+  const x = trim(level(make(), LEVEL[name] ?? -20));
+  const w = wav(WAV_ONLY ? Float32Array.from([...x, ...buf(0.1)]) : x);   // a quiet tail: Windows' encoder drops the last frames
   const wp = join(KEEP_WAV ? OUT : tmp, `${name}.wav`);
   writeFileSync(wp, w);
+  if (WAV_ONLY) { console.log(`${name}.wav`); continue; }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-b:a', '96k', '-map_metadata', '-1', '-fflags', '+bitexact', join(OUT, `${name}.mp3`)]);
   console.log(`${name}.mp3`);
 }

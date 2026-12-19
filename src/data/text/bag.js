@@ -149,8 +149,8 @@ export const BAG_TEXT = Object.freeze({
   equipping: 'Equipping…',
   taking_off: 'Taking it off…',
   /* an upgrade put on in a hunt (src/session/hunt-equip-intents.js, 1175-hunt-equip.sql): it leaves the bag at once and goes on at the seed
-     horizon, a few seconds on; the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
-  hunt_goes_on: 'Goes on in a few seconds',
+     horizon, 32 s on, saved at the next settle (46 s on live 2026-12-19); the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
+  hunt_goes_on: 'Goes on within a minute',
   hunt_going_on: 'Going on: {item}',
   hunt_weapon_only: 'Only another {type} while hunting',
   hunt_weapon_town: 'Take up a weapon after the hunt',

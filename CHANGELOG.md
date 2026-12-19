@@ -5,6 +5,38 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.28 — 2026-12-19 (Who's Ahead)
+
+The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step at fixing it.
+
+**The map opens on your skills.** Only the skills for the weapon you hold are lit. Everything else is dim, and All weapons shows the whole map when you want it.
+
+**Every choice says what it does.** A diamond is a choice of 1 of 3 ways to change a skill, and each way now has a plain sentence above its numbers.
+
+**Plain words.** Small squares are steps, diamonds are choices, and a key beside the map says what each shape means. The map also says when your next point comes.
+
+**Vows look locked until you can take one.** They used to look ready long before Level 30. Your talents and points are the same as before, and no numbers changed.
+
+**A quicker first hunt.** The Mill Cellar now takes 3 to 5 minutes instead of 6 to 11, and Tamsin asks for 9 Giant Rats instead of 18.
+
+**Leaderboards from Level 1.** They used to stay hidden until Level 16. They're in the Social menu now, or press Z.
+
+**The party window holds still.** It keeps one size while you fight, and Chat opens where you last put it.
+
+**Quieter deaths.** Creatures fall with a soft thud now. The old sound was loud and the same every time. Your own hero's fall is shorter and quieter too.
+
+**Your market history stays fast.** My listings no longer slows down as your account's history grows.
+
+## v0.3.27 — 2026-12-19 (Dressed for the Hunt)
+
+Three fixes for what you see while you hunt.
+
+**A new outfit no longer freezes your hero.** Putting on a shop or faction look during a hunt left your hero standing at the entrance on screen, and nobody else in the party could see them. The hero was still fighting the whole time. Now everyone stays in view and changes as soon as the new look loads.
+
+**Gear you put on mid-hunt shows right away.** It still goes on within a minute, so no one can dodge a death they saw coming. The piece now waits in its slot, faded, instead of looking lost.
+
+**Old monsters leave the screen.** When the danger changed and a pack came back bigger or smaller, the old pack stayed standing next to the new one. Those were never in the fight. They go now.
+
 ## v0.3.26 — 2026-12-19 (Learn While You Fight)
 
 The first hunt teaches you the game now, while your hero fights.

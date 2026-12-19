@@ -44,7 +44,7 @@ const FB14_ON_CALL = ref('src/data/on-call.js', 'ON_CALL_RULES', undefined, ['li
 const HUNTS = (id) => ref('src/data/hunts.js', 'HUNTS', id, ['band', 0]);
 
 export const THE_PATH = Object.freeze([
-  row('start', event('start', 1), ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally', 'chat'], null, 'account',
+  row('start', event('start', 1), ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally', 'chat', 'honor'], null, 'account',
     'Open Hunts and pick the Mill Cellar.'),
   row('first_kill', event('first_kill', 1), ['action_bar'], null, 'account',
     'Your hero fights by itself. Open a slot on the bar to change how.'),
@@ -83,7 +83,7 @@ export const THE_PATH = Object.freeze([
     'Level 12. Grayjaw\'s Ruff. Old Grayjaw drops it in the Thicket.'),
   row('world_boss', level(ref('src/data/world-boss.js', 'WORLD_BOSS', undefined, ['minLevel'])), ['world_boss'], FB13_BOSS, 'hero', 'Level 13. {Boss name}'),
   row('iron_gear', level(ref('src/data/gear-tiers.js', 'MATERIAL_TIERS', 'iron', ['level'])), ['iron_gear'], null, 'hero', 'Level 10. Iron gear'),
-  row('mosslight', level(HUNTS('mosslight_glade')), ['hunts', 'honor'], null, 'hero', 'Level 16. Mosslight Glade'),
+  row('mosslight', level(HUNTS('mosslight_glade')), ['hunts'], null, 'hero', 'Level 16. Mosslight Glade'),
   row('talent_points', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['pointLevels'])), ['talent_point'], FB11_TALENTS, 'hero',
     'Level {N}. A Talent point'),
   row('houndskin_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'houndskin_cloak', ['reqLv'])), ['hunts'], null, 'hero',

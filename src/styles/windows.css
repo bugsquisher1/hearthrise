@@ -214,6 +214,7 @@
 /* An equip in flight (inventory/actions.js wear): the slot and the stack moving carry the press ring
    (shell.css .is-sending) from the press until the server's envelope lands. Nothing else changes early. */
 .hw-pocket.is-wearing, .hw-doll .hw-slot.is-wearing { cursor: progress; outline: 2px solid var(--gold-2); outline-offset: 1px; animation: hs-sending 900ms ease-in-out infinite; }
+.hw-doll .hw-slot[data-coming] .hw-ico { opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) { .hw-pocket.is-wearing, .hw-doll .hw-slot.is-wearing { animation: none; } }
 /* Gear is a plain pocket with a quiet rim (v0.3.0 A1: the catalogue's rarity is its metal's rung, not a find's, so it paints
    nothing). A Rare or Signature piece wears the standout frame its icon carries (hunt.css .hh-std), and the rim steps aside. */

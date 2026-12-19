@@ -90,6 +90,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/hunt-view/live-engine.js': 'src/session/live-link.js imports the hunt prediction\'s engine by URL when a viewed hero\'s hunt first opens',
   'src/shell/windows/house-works-body.js': 'src/shell/windows/house-works.js imports the hall works section by URL once the hall is whole or a return card names a work (lane/sw3-works-client)',
   'src/shell/windows/character/glow-body.js': 'src/shell/windows/character/glow.js imports the Weapon Glow row by URL once the server sends a hero its weapon_glow section (lane/gl3-glow-client)',
+  'src/shell/share-card.js': 'src/shell/widgets/alerts.js imports the rare find\'s card by URL when its Share is first pressed (lane/v0324-fix-flow)',
   'src/session/clan-intents.js': 'src/shell/widgets/alerts.js imports the clan\'s intents by URL when a clan invite\'s Accept is pressed; the Clan window shares them (lane/signin-weight)',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/index.js imports the Titles tab by URL the first time it is shown (lane/sound-fit)',
   'src/shell/sound-watch.js': 'src/shell/sound-door.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',

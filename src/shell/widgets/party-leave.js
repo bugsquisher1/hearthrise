@@ -20,8 +20,8 @@
 // row here and the line the rest read once (../alerts.js).
 //
 // ONE PRESS BRINGS THE ACCOUNT'S OWN HEROES HOME (PRIORITY_BOARD 2026-12-11 item 4, Part A; newcomer audit v0.3.10: "the leader's Leave
-// brought only the leader home, the other three kept hunting"). A Leave on the top bar still ends only its own hero (the 12-08 ruling,
-// src/data/hunt-sessions.js LEAVES_ALONE); under the switch, "Leave, both / all three / all four", on any seat while two or more of this
+// brought only the leader home, the other three kept hunting"). The server's Leave still ends only its own hero (the 12-08 ruling,
+// src/data/hunt-sessions.js LEAVES_ALONE), and so does the top bar's beside another account's seat (hunt-topbar.js); under the switch, "Leave, both / all three / all four", on any seat while two or more of this
 // account's own heroes hunt this party's hunt. The first press arms it ("Press again to confirm"), a second inside LEAVE_OWN_ARMED_MS sends
 // each own hero's own Leave (../../session/party-home.js bringPartyHome). Another account's seat is never touched: its player leaves it.
 // ════════════════════════════════════════════════════════════════════════
@@ -67,6 +67,8 @@ export function ruleHtml() {
 
 /* The press's word by how many of the account's own heroes are out in this party; none under two. */
 const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both', 3: 'party.leave_own_three', 4: 'party.leave_own_four' });
+/** "Leave, all four" for `n` own heroes going, or null under two: this press's word, and the hunt bar's in a party all the account's own. */
+export const leaveOwnWord = (n) => (OWN_WORDS[n] ? t(OWN_WORDS[n]) : null);
 /** How long the first press stands armed (the board's 3 s: a stray press ends nothing). */
 export const LEAVE_OWN_ARMED_MS = 3000;
 /** The press's part: { show, n }, n this account's own heroes hunting in the party of `cs` (party-home.js partyOutOf). Pure over the sections. */

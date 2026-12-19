@@ -29,6 +29,8 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { huntGains } from '../hud-predict.js';
+import { ownPartyOut, leaveOwnParty } from '../../session/party-home.js';
+import { leaveOwnWord } from './party-leave.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
@@ -75,6 +77,8 @@ export function renderHuntTopbar() {
     + '<button type="button" class="hh-tool" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
     + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_word') + '<span class="ht-wide"> ' + t('hud.top_leave_wide') + '</span></span>'
+    /* in a party of this account's heroes alone the press leaves with them all, and says so */
+    + '<span class="ht-leave-own" hidden></span>'
     + '<span class="ht-leave-sure" hidden>' + t('hud.leave_again') + '</span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + '<span class="ht-wide"> ' + t('training.bar_stop_wide') + '</span></span></button>'
     + '<span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
@@ -118,10 +122,13 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
   const sure = leave.hasAttribute('data-sure') && !train;
-  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || sure);
+  const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
+  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || sure || !!own);
+  text(leave.querySelector('.ht-leave-own'), own || '');
+  prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || sure);
   prop(leave.querySelector('.ht-leave-sure'), 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : t(sure ? 'hud.leave_again' : 'hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
   attr(leave, 'aria-label', says);
   attr(leave, 'title', keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
   attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
@@ -255,7 +262,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   track('leave_hunt_clicked');
   attr(btn, 'data-pending', true);
   renderHuntTopbar.patch(el, ctx);
-  const r = await ctx.character.leaveHunt();
+  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ? await leaveOwnParty(ctx.account, ctx.character) : await ctx.character.leaveHunt();
   attr(btn, 'data-pending', null);
   attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
   text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));

@@ -7,6 +7,8 @@
 // again until the server says each one is home. Home is only ever what the envelope says. A seat another account holds cannot be left from
 // here (the server takes a Leave from the hero's own player only): `partyOutOf` names it, and the press stays off while it hunts.
 //   partyOutOf(account, cs)            { own: [sessions out hunting], others: [names of other accounts' seats hunting], risk } or null
+//   ownPartyOut(account, cs)          the own heroes out when the party is this account's alone (no seat of another), else []
+//   leaveOwnParty(account, cs)         { ok } | { ok: false, error }: those heroes' Leaves, `cs` first, with no wait (the hunt bar's press)
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
 //   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
 //   homeThenJoin(account, cs, inv, o)  ONE intent (party-intents.js leaveThenJoin, 1268-leave-then.sql): the server sends those heroes
@@ -41,6 +43,17 @@ export function partyOutOf(account, cs) {
   return { own, others, hunt: playing ? playing.hunt : p.hunt, risk: playing ? playing.risk : null, playing };
 }
 
+/** The own heroes out hunting in a party that is this account's alone, `cs` first; [] while any seat is another account's (or not open here). Pure. */
+export function ownPartyOut(account, cs) {
+  const p = partyMembershipOf(cs), was = p ? partyOutOf(account, cs) : null;
+  if (!was || !was.own.includes(cs)) return [];
+  const mine = new Set(partyPeersOf(account, cs).filter((o) => o && o.status !== 'closed').map((o) => (partyMembershipOf(o) || {}).me));
+  return p.seats.every((s) => mine.has(s.seat)) ? [cs, ...was.own.filter((o) => o !== cs)] : [];
+}
+
+/** THE HUNT BAR'S LEAVE in such a party (beta audit 2026-12-18: it took one hero home and the rest hunted on unsaid): every own hero's own Leave. */
+export const leaveOwnParty = (account, cs) => sendLeaves(ownPartyOut(account, cs));
+
 /**
  * THE PRESS: a Leave for each own seated hero out hunting, in seat order, then the heroes read again (`o.pause` between reads, at most
  * `o.tries` reads) until none is out. A refused Leave stops there with the server's word; heroes still out after the reads say
@@ -57,13 +70,20 @@ export async function bringPartyHome(account, cs, o = {}) {
   return { ok: true };
 }
 
-/* A Leave for each of `heroes` out hunting (one already leaving is not asked twice), then their reads until the server says each is home. */
-async function leaveAll(heroes, o) {
+/* A Leave for each of `heroes` out hunting (one already leaving is not asked twice). */
+async function sendLeaves(heroes) {
   for (const h of heroes) {
     if (!out(h) || (typeof h.leaveAt === 'function' && h.leaveAt() !== null)) continue;
     const r = await h.leaveHunt();
     if (!r || r.ok !== true) return { ok: false, error: (r && r.error) || 'refused' };
   }
+  return { ok: true };
+}
+
+/* ...then their reads until the server says each is home. */
+async function leaveAll(heroes, o) {
+  const sent = await sendLeaves(heroes);
+  if (!sent.ok) return sent;
   const pause = typeof o.pause === 'function' ? o.pause : () => new Promise((res) => setTimeout(res, 2000));
   const tries = Number.isInteger(o.tries) && o.tries > 0 ? o.tries : 45;
   for (let i = 0; heroes.some(out); i++) {

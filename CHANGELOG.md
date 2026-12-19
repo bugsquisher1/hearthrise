@@ -17,6 +17,18 @@ You can now play Hearthrise in Brazilian Portuguese and in Polish.
 
 **Names stay as you wrote them.** Hero names, clan names and chat are never translated.
 
+**Menus open on one press.** Switching between the Work, Town and Social menus takes one click, and changing heroes keeps your windows open.
+
+**Clearer fights.** Fallen monsters fade in 3 seconds, the target ring marks only your target, and your hero stays in view on a phone.
+
+**Leave takes everyone home.** One press in the hunt bar ends the hunt for your whole party, and stopping a party's jobs takes one press too.
+
+**Safer selling.** Sell all gear skips upgrades, and Sell spare keeps what any of your heroes would wear.
+
+**Talents say what they do now.** Tips show the numbers at your hero's Level, and suggested points go to a move your hero can already use.
+
+**Friends and clans.** A new clan member can open the Clan window from Level 1, and a full party says what happens before you invite.
+
 ## v0.3.22 — 2026-12-18 (Clearer From the Start)
 
 I played the first hours again as a new player and fixed what got in the way.

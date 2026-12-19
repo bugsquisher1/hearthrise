@@ -2648,6 +2648,15 @@ async function pageRules(overrides, shots) {
         })).filter((x) => x && (x.cut || x.out));
       });
       if (seat.length) fails.push('PR-8b [' + tag + '] a seat\'s line is cut: ' + JSON.stringify(seat));
+      /* PR-8c THE PANEL KEEPS ONE SIZE (Tyler 2026-12-19: "the party window keeps growing and shrinking when things change"): whatever its seats say, or
+         with nothing said, and with the press's answer up, the panel's height is the same */
+      const tall = await page.evaluate(() => {
+        const panel = document.querySelector('.hp-party'), msg = panel.querySelector('.hp-msg'), all = (w) => { for (const e of panel.querySelectorAll('.hp-state')) e.textContent = w; return panel.getBoundingClientRect().height; };
+        const was = msg.textContent, out = { quiet: all(''), targeted: all('Targeted'), long: all('Away, seat kept 7 min · Offline') };
+        msg.textContent = 'Leave the party?'; out.said = all(''); msg.textContent = was;
+        return out;
+      });
+      if (new Set(Object.values(tall)).size !== 1 || !(tall.quiet > 0)) fails.push('PR-8c [' + tag + '] the party panel changes height with its words: ' + JSON.stringify(tall));
       await shot('party-panel');
       /* UI-2: each alert once; a re-read does not repeat them; dismiss removes one. */
       const lines = () => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert')).map((li) => li.getAttribute('data-kind')).sort().join(','));
@@ -3221,6 +3230,7 @@ const PAGE_MUTANTS = [
   /* QA pass 9 */
   ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);', 'const cut = () => false;'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
+  ['a quiet seat gives up its state\'s line and the panel shrinks (PR-8c)', 'src/styles/hunt.css', '.is-tight .hp-state { overflow: visible; }', '.is-tight .hp-state { overflow: visible; }\n.hp-state:empty { display: none; }'],
   ['a finished pick says nothing once its menu has left (UI-7)', 'src/shell/context-menu.js', "closeFloatMenu(doc, owner); told(r.done, at); return;", "closeFloatMenu(doc, owner); return;"],
   ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],

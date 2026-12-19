@@ -28,6 +28,10 @@
 // home" under the roster, read-only on every other seat, and a seat in town while
 // the party hunts on reads how its own hunt ended (./party-leave.js).
 //
+// IT KEEPS ONE SIZE (Tyler 2026-12-19: "the party window keeps growing and shrinking when things change"): a seat's state, a tank's turn, the
+// press's answer and the own heroes' Leave each have a line that is there whether or not it says anything (hunt.css), so only a seat
+// joining or leaving, or the player's own press, changes the panel's height.
+//
 // Built once; each member is a keyed row (src/render/paint.js rows), patched in
 // place. The expand toggle and the intent scratch live on the panel element.
 // ════════════════════════════════════════════════════════════════════════
@@ -76,15 +80,19 @@ function patchMember(el, m, party, glyphs) {
   }
   text(el.querySelector('.hp-name'), m.name);
   text(el.querySelector('.hp-role'), role ? role.label : t('widgets.no_weapon'));
+  attr(el.querySelector('.hp-role'), 'title', role ? role.label : null);
   text(el.querySelector('.hp-lv'), m.level === null ? '' : t('widgets.lv', { level: m.level }));
   /* the crown is the leader's alone, to a reader too (QA pass 16: every seat was read "Party leader", the crown hidden by its style only) */
   const lead = el.querySelector('.hp-lead');
   cls(lead, 'is-on', m.seat === party.leaderSeat);
   prop(lead, 'hidden', m.seat !== party.leaderSeat);
-  text(el.querySelector('.hp-state'), seatWords(m, !!party.offline && party.offline(m.seat)));
+  const words = seatWords(m, !!party.offline && party.offline(m.seat));
+  text(el.querySelector('.hp-state'), words);
   /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
-  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === t('widgets.targeted') ? t('party.targeted_why') : null);
+  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === t('widgets.targeted') ? t('party.targeted_why') : words || null);
   text(el.querySelector('.hp-turn'), m.turn || '');
+  attr(el.querySelector('.hp-turn'), 'title', m.turn || null);
+  cls(el, 'has-turn', !!party.turns && !!m.role && !!HUNT_ROLES[m.role].tank);   // its line is kept while the hunt has turns at all
   cls(el.querySelector('.hp-turn'), 'is-holding', m.holdIn === 'every' || m.holdIn === 'now');
   cls(el, 'is-self', m.seat === party.selfSeat);
   cls(el, 'is-away', m.away);
@@ -288,14 +296,14 @@ export function renderPartyPanel() {
     '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
-    + '<p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>' + t('widgets.supplies_each_hero_pays_their_own') + '</p>');
+    + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>' + t('widgets.supplies_each_hero_pays_their_own') + '</p></div>');
 }
 
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const r = liveRoster(ctx.character, rosterOf(ctx.character));
   const sc = scOf(el);
   const people = partyPeopleOf(ctx.character), social = ctx.account && ctx.account.social;
-  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people, offline: (seat) => seatOffline(people, social, seat) };
+  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people, turns: r.anyHunting && r.hold.show, offline: (seat) => seatOffline(people, social, seat) };
   cls(el.querySelector('.hp-party'), 'is-empty', !r.members.length);
   prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);   // ...and "Not in a party" is said to nobody beside seats
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
@@ -325,7 +333,15 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   patchHold(el, r.hold, sc.pending, ctx.doc);
   patchRule(el, ruleView(r), sc.pending);
   patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);
+  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up */
+  cls(el.querySelector('.hp-leave-own'), 'is-kept', r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
 };
+
+/* How many of this account's heroes sit in the party of `cs`. */
+function ownSeats(account, cs) {
+  const p = partyMembershipOf(cs), all = account && typeof account.characters === 'function' ? account.characters() : [];
+  return p ? all.filter((o) => (partyMembershipOf(o) || {}).id === p.id).length : 0;
+}
 
 renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;

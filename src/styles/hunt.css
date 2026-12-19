@@ -108,11 +108,17 @@
 .hp-role, .hp-lv, .hp-state { font-size: var(--t-micro); color: var(--ink-3); }
 .hp-role, .hp-lv { white-space: nowrap; }
 .hp-lv { margin-left: auto; }
-.hp-state:empty { display: none; }
 .hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }
 /* WHAT A SEAT IS DOING READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove in the 170 px column): the role and
    Remove keep their line, the state takes its own under them and wraps there */
 .hp-state { color: var(--ink-2); order: 1; flex: 1 0 100%; }
+/* A SEAT KEEPS ITS HEIGHT (Tyler 2026-12-19: the panel grew and shrank with every Targeted and Eating, and moved what stands under it): the
+   state's line, and a tank's turn while the hunt has turns, are there empty or not, one line each, the whole words on hover; Remove takes
+   no height of its own, so the viewer's row is as tall as the others */
+.hp-role { flex: 1 1 0; min-width: 0; }
+.hp-line.is-sub, .hp-state, .hp-turn { line-height: 16px; }
+.hp-state, .has-turn > .hp-main > .hp-turn { min-width: 0; min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-kick { min-height: 0; margin-block: -8px; padding: 8px 0; line-height: 16px; }
 /* THE BARS LEAD (Tyler 2026-12-06): a seat's health and mana read at a glance, taller than the HUD's other gauges, their numbers at the
    supporting size; the role, Level and state words stay the quiet micro size around them. */
 .hp-main > .hh-gauge { height: 22px; }
@@ -129,8 +135,8 @@
 /* The tank's turn at holding the pack (bug #59): its own line under the role; the holder's in the state gold. */
 .hp-turn { margin: 0; font-size: var(--t-micro); color: var(--ink-3); }
 .hp-turn.is-holding { color: var(--gold-2); }
-.hp-turn:empty { display: none; }
-.hp-tanks { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.4; }
+.hp-m:not(.has-turn) .hp-turn:empty { display: none; }
+.hp-tanks { margin: 8px 0 0; min-height: 2.8em; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.4; }
 .hp-tanks:empty { display: none; }
 /* Who holds the pack (party-hold.js): the leader's switch and its tanks; the others see it read-only, at full ink. */
 .hp-hold { margin: 8px 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -149,6 +155,12 @@
 .hp-kick { margin-left: auto; }
 .hp-m.is-away { opacity: .7; }
 .hp-msg:empty { display: none; }
+/* the press's answer stands in the supplies line's place, not over it */
+.hp-say { display: grid; }
+.hp-say > * { grid-area: 1 / 1; }
+.hp-say > .hp-msg:not(:empty) { margin: 8px 0 0; padding-top: 8px; }
+.hp-say > .hp-msg:not(:empty) + .hp-foot { color: transparent; }
+.hp-leave-own.is-kept[hidden] { display: inline-flex; visibility: hidden; }
 /* FOUR HEROES IN VIEW (QA pass 10, 844x390: two, the second's mana cut by a state line, Remove on a row of its own; QA pass 13, 1280x720: the fourth's
    mana and the party's presses cut): where the panel has no room for a seat's four lines (hud-room.js holdSeats; a phone's never has) a seat is its
    role mark, name, Level and Remove on one line, its HP with what it is doing on the bar, and its mana under it */
@@ -160,7 +172,8 @@
 .is-tight .hp-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 6px; line-height: 17px; }
 .is-tight .hp-line { padding-left: 20px; align-items: center; }
 .is-tight .hp-line.is-sub { display: contents; }
-.is-tight .hp-role { display: none; }
+.is-tight .hp-role, .is-tight .hp-state:empty { display: none; }
+.is-tight .hp-state { overflow: visible; }
 .is-tight .hp-kick { grid-area: 1 / 2; min-height: 0; margin: -9px 0; padding: 8px 0; line-height: 17px; }
 .is-tight .hp-main > .hh-gauge { grid-area: 2 / 1 / 3 / 3; height: 18px; }
 .is-tight .hp-main > .hh-gauge > .hh-gauge-text { line-height: 18px; font-size: var(--t-micro); }

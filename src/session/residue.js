@@ -226,6 +226,14 @@ function sanitizeWinSize(v) {
   return out;
 }
 
+/* Where the player put a home window (src/shell/window-sizes.js placeStore): { at, to: window id -> [x, y] } in CSS px, one for every hero, the
+   newest counts. The window manager holds it on screen on every read; this bounds only the shape and the count. */
+function sanitizeWinPlace(v) {
+  if (!isObj(v) || !isObj(v.to) || !Number.isSafeInteger(v.at) || v.at < 0) return undefined;
+  const ok = Object.entries(v.to).filter(([id, p]) => /^[a-z][a-z0-9_-]{0,31}$/.test(id) && Array.isArray(p) && p.length === 2 && p.every((n) => Number.isFinite(n)));
+  return { at: v.at, to: Object.fromEntries(ok.slice(0, WIN_SIZE.windows).map(([id, p]) => [id, p.map((n) => Math.max(0, Math.min(WIN_SIZE.max, Math.round(n))))])) };
+}
+
 /* The window opacity (src/shell/panel-alpha.js): a whole percent from the floor to solid, on the setting's steps.
    Anything else is no setting at all (the windows stay solid). */
 function sanitizePanelAlpha(v) {
@@ -325,6 +333,7 @@ const SANITIZERS = Object.freeze({
   awaySeen: sanitizeAwaySeen,       // display state: the away recap's last-seen stamp (src/shell/away-recap.js); gates and spends nothing
   huntStart: sanitizeHuntStart,     // display state: the server's Level and skill levels as the hunt began, for the end card (src/hunt-view/summary-recorder.js); gates and spends nothing
   winSize: sanitizeWinSize,         // display preference: a resizable window's size (src/shell/window-sizes.js); gates and spends nothing
+  winPlace: sanitizeWinPlace,       // display preference: where the player put Chat, one for every hero (src/shell/window-sizes.js); gates and spends nothing
   panelAlpha: sanitizePanelAlpha,   // display preference: the window opacity, a percent (src/shell/panel-alpha.js); gates and spends nothing
   coach: sanitizeCoach,             // display state: the coach line folded to its title, this visit's hides, the return mark (src/shell/launcher-coach.js); gates and spends nothing
   marketView: sanitizeMarketView,   // display preference: the market window's category, sort, delivery and source; the server still decides each press

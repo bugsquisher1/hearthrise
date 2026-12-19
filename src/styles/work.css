@@ -100,6 +100,7 @@
   /* ...and while none runs the work left stands whole, the last job's result taking what is left beside it (QA phone pass 2026-12-11, every phone
      size after a first job: "Town work left today: …" and "Last job: 2,044 Turnips in Storage …" each cut, the hours lost) */
   .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }
+  .hw-work-resets { display: none; }
   .hs-win .hw-jobs-now.is-on > .hw-burying-q { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 18px; }
   /* NOTHING CAN START (out hunting, or at other work; the why line under the day says so): the card, its quote and its off Start give their room
      to the list, which is what there is to do (QA phone pass 2026-12-11 in a hunt: at 922x423 a 17 px sliver of list, at 812x375 none and the

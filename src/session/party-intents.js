@@ -34,6 +34,7 @@
 //                                       own heroes `leave` come home and the SERVER joins once they are, page open or closed
 //   leaveThenInvite(account, cs, target)    an invite pressed on a hero out hunting (1268): the server brings it home first
 //                                       only when the invite needs it, then invites
+//   finishSeats(account)                the seats a Recruit press still owes (recruit-seats.js), finished on the next load
 //   leaveParty(account, cs)             Leave party: from a friend's party, this account's heroes there leave together
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
 //                                       the account's other partied characters
@@ -49,6 +50,9 @@ import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { takeWhole } from './join-read.js';
+import { seatsOwed, seatDone, forgetSeats } from './recruit-seats.js';
+import { huntOf } from './hunt-sections.js';
+import { openJobOf } from './trade-sections.js';
 
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -156,6 +160,7 @@ export async function dropPartyPick(account, cs) {
 /** The leader closes the party (in town only; the server refuses `party_hunting` otherwise). */
 export async function disbandParty(account, cs) {
   if (!usable(account, cs)) return { ok: false, error: 'bad_intent', seats: [] };
+  forgetSeats(account.userId);
   const peers = partyPeersOf(account, cs);
   return askVia(cs, 'hunt_party_disband', async () => settled(cs, await account.server.rpc('hr_hunt_party_disband', { p_slot: cs.slot, p_idem: newIdem() }), peers));
 }
@@ -168,7 +173,37 @@ export async function inviteOwn(account, cs, otherSlot) {
   const other = typeof account.character === 'function' ? account.character(otherSlot) : null;
   /* the joiner and, when Bring moves it out of another party of this account's own (1238), the heroes it leaves there */
   const peers = partyPeersOf(account, cs).concat(other ? partyPeersOf(account, other) : []);
-  return askVia(cs, 'hunt_party_invite_own', async () => settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), peers));
+  return askVia(cs, 'hunt_party_invite_own', async () => {
+    const r = await settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), peers);
+    if (r.ok) seatDone(account.userId, otherSlot);
+    return r;
+  });
+}
+
+/**
+ * FINISH A RECRUIT PRESS CUT SHORT (beta audit 2026-12-18: a reload a second after "Recruit 3 heroes" left two of them idle in town for good):
+ * each seat the press still owes (recruit-seats.js) is asked for again by the same server intent, one refused leaving the rest to go on.
+ * Never a hero the player placed: one in any party, one that has hunted or works a job, or any of them once the lead sits in a friend's
+ * party; a seat taken, a Leave, a Remove and a Disband end the note at once. Returns the slots that joined.
+ */
+export async function finishSeats(account) {
+  const owed = seatsOwed(account && account.userId);
+  if (!owed) return [];
+  const made = typeof account.lastRoster === 'function' ? account.lastRoster() : null;
+  await account.openOthers([owed.lead, ...owed.slots].filter((s) => !made || made.some((r) => r.slot === s && r.exists)));
+  const lead = account.character(owed.lead);
+  if (!lead) return [];
+  const joined = [];
+  for (const slot of owed.slots) {
+    const p = partyMembershipOf(lead);
+    if (p && !p.isLeader) { forgetSeats(account.userId); break; }
+    const cs = account.character(slot);
+    if (!cs) continue;
+    if (partyMembershipOf(cs) || huntOf(cs) || openJobOf(cs)) { seatDone(account.userId, slot); continue; }
+    const r = await inviteOwn(account, lead, slot);
+    if (r && r.ok) joined.push(slot);
+  }
+  return joined;
 }
 
 /**
@@ -342,6 +377,7 @@ export async function leaveParty(account, cs) {
  * account's other characters that sat in that party re-read too.
  */
 export async function afterLeave(account, cs, send) {
+  forgetSeats(account && account.userId);
   const peers = partyPeersOf(account, cs).filter((o) => o !== cs);
   return askVia(cs, 'party_reread', async () => {
     const r = await send();

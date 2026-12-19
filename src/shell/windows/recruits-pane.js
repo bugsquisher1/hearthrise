@@ -21,7 +21,8 @@ import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { recruitCompany } from '../../session/recruit-intents.js';
-import { bringOwnHeroes } from '../../session/party-intents.js';
+import { bringOwnHeroes, finishSeats } from '../../session/party-intents.js';
+import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
@@ -154,8 +155,12 @@ export function actRecruits(ctx, body, action, repaint) {
      A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. Only in a party the hero leads, or
      none (seatsRecruits): never into another account's party. */
   const send = async () => {
+    /* the seats it will owe, written down first: a reload between the calls finishes them on the next load (party-intents.js finishSeats) */
+    if (seatsRecruits(partyMembershipOf(x.cs))) noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);
     ans = await recruitCompany(ctx.account, x.cs, typed, sc.key, ways);
     if (ans && ans.ok && ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
+    if (seated && !seated.ok) { const more = await finishSeats(ctx.account); seated = { ok: true, joined: seated.joined.concat(more) }; }
+    if (ans && !ans.ok && ans.answered) forgetSeats(ctx.account.userId);
     return ans;
   };
   const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);

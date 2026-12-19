@@ -1365,6 +1365,79 @@ async function panelLeftovers(base) {
       if (!member.includes('hr_recruit_company') || seats(member) !== 0) fails.push('AW-63t a member of a friend\'s party seats its recruits there: ' + JSON.stringify(member));
       if (seats(leads) !== 2 || seats(alone) !== 2) fails.push('AW-63t a leader, or a hero in no party, does not seat its recruits: ' + JSON.stringify([leads, alone]));
     }
+    /* AW-63y A RELOAD INSIDE THE RECRUIT PRESS (beta audit 2026-12-18: two of three recruits stood in town through three reloads): the press owes
+       its seats on the device before it sends, the next load finishes them, and no hero the player placed is ever pulled in */
+    {
+      const RP = await imp('src/shell/windows/recruits-pane.js'), PI = await imp('src/session/party-intents.js'), RS = await imp('src/session/recruit-seats.js');
+      const was = globalThis.HearthriseStorage, kept = new Map();
+      globalThis.HearthriseStorage = { get: (k) => (kept.has(k) ? kept.get(k) : null), set: (k, v) => { kept.set(k, v); return true; }, remove: (k) => kept.delete(k) };
+      const PID = '00000000-0000-4000-8000-0000000063b1', tick = (ms) => new Promise((r) => setTimeout(r, ms));
+      /* a server that holds the party; `fate(slot, n)` is 'ok', 'lost' (the page never hears again) or 'no' for the nth seat call */
+      const world = (fate) => {
+        const w = { seated: [], calls: [], hunted: new Set(), made: false, dead: false };
+        w.page = () => {
+          w.dead = false;
+          const heroes = new Map(), st = {};
+          const seat = (s) => ({ seat: s, name: 'H' + s, weapon: 'club' });
+          const mk = (slot) => ({ slot, status: 'open', load: async () => { read(slot); }, read: (k) => (st[slot] || {})[k] || null });
+          const read = (slot) => { st[slot] = { name: 'H' + slot, recruits: slot === 0 && !w.made ? { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['staff', 'bow', 'club'] } : null,
+            party: w.seated.includes(slot) ? { id: PID, members: w.seated.map(seat), self_seat: slot, leader_seat: 0 } : null,
+            hunt: w.hunted.has(slot) ? { session_id: 'x' + slot, hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left' } } : null }; };
+          const open = async (slots) => { for (const s of slots) if (!heroes.has(s)) { heroes.set(s, mk(s)); read(s); } };
+          const account = { userId: 'u1', characters: () => [...heroes.values()], character: (s) => heroes.get(s) || null, openOthers: open, roster: async () => [],
+            lastRoster: () => [0, 1, 2, 3].map((slot) => ({ slot, exists: slot === 0 || w.made })),
+            server: { rpc: async (name, a) => {
+              if (w.dead) return new Promise(() => {});
+              w.calls.push(name === 'hr_hunt_party_invite_own' ? a.p_other_slot : name);
+              if (name === 'hr_recruit_company') { w.made = true; return { ok: true, body: { ok: true, level: 5, heroes: [1, 2, 3].map((slot) => ({ slot, name: 'H' + slot })) } }; }
+              if (name !== 'hr_hunt_party_invite_own') return { ok: true, body: { ok: true } };
+              const f = fate(a.p_other_slot, w.calls.filter((c) => c === a.p_other_slot).length);
+              if (f === 'no') return { ok: false, error: 'rate_limited', body: { ok: false, error: 'rate_limited' } };
+              for (const s of [0, a.p_other_slot]) if (!w.seated.includes(s)) w.seated.push(s);
+              if (f === 'lost') { w.dead = true; return new Promise(() => {}); }
+              return { ok: true, body: { ok: true } };
+            } } };
+          return { account, open };
+        };
+        return w;
+      };
+      const press = async (w) => { const p = w.page(); await p.open([0]); RP.actRecruits({ character: p.account.character(0), account: p.account, peers: () => [] }, { querySelectorAll: () => [] }, 'recruit-go', () => {}); await tick(60); return p; };
+      /* a reload after the first seat lands: the next load seats the other two, and the one after that asks nothing */
+      kept.clear();
+      const cut = world((s, n) => (s === 1 && n === 1 ? 'lost' : 'ok'));
+      await press(cut);
+      const before = cut.seated.join();
+      let p = cut.page(); await p.open([0]);
+      const joined = await PI.finishSeats(p.account);
+      const sent = cut.calls.length;
+      p = cut.page(); await p.open([0]); await PI.finishSeats(p.account);
+      if (before !== '0,1' || joined.join() !== '2,3' || cut.seated.join() !== '0,1,2,3' || cut.calls.length !== sent) fails.push('AW-63y a reload inside the press leaves ' + JSON.stringify([before, joined, cut.seated, cut.calls]));
+      /* one seat refused: the press asks for it again and the rest still sit */
+      kept.clear();
+      const no = world((s, n) => (s === 2 && n === 1 ? 'no' : 'ok'));
+      await press(no);
+      if (no.seated.join() !== '0,1,2,3') fails.push('AW-63y one refused seat leaves ' + JSON.stringify([no.seated, no.calls]));
+      /* refused for good: owed to the next load, unless that hero went hunting, or the player touched the party since */
+      for (const [label, touch, want] of [['owed', () => {}, '2'], ['hunted', (w) => w.hunted.add(2), ''], ['left', async (w, q) => { await PI.afterLeave(q.account, q.account.character(0), async () => ({ ok: true })); }, '']]) {
+        kept.clear();
+        let shut = true;
+        const w = world((s) => (s === 2 && shut ? 'no' : 'ok'));
+        const q = await press(w);
+        await touch(w, q);
+        shut = false;
+        const n = w.page(); await n.open([0]);
+        const got = (await PI.finishSeats(n.account)).join();
+        if (got !== want) fails.push('AW-63y the next load, ' + label + ': seats "' + got + '", want "' + want + '"');
+      }
+      /* another login's note, and an old one, are no one's */
+      RS.noteSeats('u2', 0, [1]);
+      const other = RS.seatsOwed('u1');
+      kept.set('hr-recruit-seats', JSON.stringify({ uid: 'u1', lead: 0, slots: [1], at: Date.now() - RS.OWED_MS - 1 }));
+      if (other !== null || RS.seatsOwed('u1') !== null) fails.push('AW-63y a note of another login, or an old one, is kept');
+      const boot = readFileSync(join(base, 'src/app/boot.js'), 'utf8');
+      if (!(boot.indexOf('G.finishSeats(a)') > boot.indexOf('a.openOthers(others)'))) fails.push('AW-63y the load never finishes the seats');
+      if (was === undefined) delete globalThis.HearthriseStorage; else globalThis.HearthriseStorage = was;
+    }
     /* AW-63w A MAGE RECRUIT (lane/recruit-traits, 1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): the way each
        recruit row picks is what the one press sends, in slot order, beside the names */
     {
@@ -1743,6 +1816,10 @@ const MUTANTS = [
   ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],
   ['qa9: AW-63x a refused name is not named', 'src/shell/windows/recruits-pane.js', "return typed ? typed + ' · ' + refusalText(r) : null;", 'return null;'],
   ['qa9: AW-63t the Recruit press seats recruits in a friend\'s party (FF round 3 pass I)', 'src/shell/windows/recruits-pane.js', 'ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated', 'ans.heroes.length) seated'],
+  ['qa9: AW-63y the press writes down no seat it owes', 'src/shell/windows/recruits-pane.js', 'noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);', ';'],
+  ['qa9: AW-63y a load pulls in a hero sent hunting', 'src/session/party-intents.js', 'if (partyMembershipOf(cs) || huntOf(cs) ||', 'if (partyMembershipOf(cs) ||'],
+  ['qa9: AW-63y a load refills a party the player left', 'src/session/party-intents.js', "  forgetSeats(account && account.userId);\n", ''],
+  ['qa9: AW-63y the load never finishes the seats', 'src/app/boot.js', 'G.finishSeats(a).catch(() => {});', ';'],
   ['qa9: AW-63t a leader\'s press seats nobody', 'src/shell/windows/recruits-pane.js', 'export const seatsRecruits = (party) => !party || party.isLeader === true;', 'export const seatsRecruits = (party) => !party;'],
   ['plans: AW-27 each store rune is said on its own', 'src/shell/hunt-go.js', "    if (same) same.names.push(p.store.name);\n    else spends.push(", "    spends.push("],
   ['plans: AW-27 a family\'s store rune said twice behind its own runes', 'src/shell/hunt-go.js', "    if (said.has(p.store.name)) continue;\n", ''],

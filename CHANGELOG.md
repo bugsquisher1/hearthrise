@@ -7,11 +7,13 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.27 — 2026-12-19 (Dressed for the Hunt)
 
-Two fixes for changing clothes while you hunt.
+Three fixes for what you see while you hunt.
 
 **A new outfit no longer freezes your hero.** Putting on a shop or faction look during a hunt left your hero standing at the entrance on screen, and nobody else in the party could see them. The hero was still fighting the whole time. Now everyone stays in view and changes as soon as the new look loads.
 
 **Gear you put on mid-hunt shows right away.** It still goes on within a minute, so no one can dodge a death they saw coming. The piece now waits in its slot, faded, instead of looking lost.
+
+**Old monsters leave the screen.** When the danger changed and a pack came back bigger or smaller, the old pack stayed standing next to the new one. Those were never in the fight. They go now.
 
 ## v0.3.26 — 2026-12-19 (Learn While You Fight)
 

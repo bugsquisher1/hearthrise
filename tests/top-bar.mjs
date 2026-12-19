@@ -60,7 +60,7 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, groupOf, barReach } from './_bar.mjs';
@@ -203,7 +203,7 @@ async function checks(overrides, shots, firstRed = false) {
           await mouse(qa); await want('TB-10', a + ' pressed in plain view', a, 'shut');
         }
         await closeAll(page); await mouse(icon('hunts')); await mouse(icon('character')); await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('h'); await page.waitForTimeout(220); await want('TB-10', 'H with Hunts under Character', 'hunts', 'front');
-        await closeAll(page); await mouse(icon('hunts')); await wait(page, () => document.querySelector('[data-hs-win="hunts"] [data-hs-built]'));
+        await closeAll(page); await mouse(icon('hunts')); await waitWin(page, 'hunts');
         const paged = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"] [data-hs-body]'), b = document.createElement('button'); b.setAttribute('data-hs-open', 'monster'); b.className = 'tb-page'; w.appendChild(b); b.click(); return !!document.querySelector('[data-hs-win="hunts"] .hs-win-crumb:not([hidden])'); });
         if (!paged) fails.push('TB-10 CONTROL: Hunts never showed its own page'); else { await mouse(icon('hunts')); await want('TB-10', 'Hunts on a page of its own', 'hunts', 'front'); }
         for (const [what, q, id] of [['Hunts', icon('hunts'), 'hunts'], ['All characters', ALL, 'characters']]) { await closeAll(page); await mouse(q, 'dblclick'); await want('TB-11', 'a double-click on ' + what, id, 'front'); }

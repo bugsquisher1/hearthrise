@@ -2103,7 +2103,7 @@ const PAGE_MUTANTS = [
   ['Enter closes the open Chat (CW-12)', 'src/shell/window-manager.js', 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', 'return toggle(r.id);'],
   ['the player\'s close of Chat is not kept (CW-12)', 'src/shell/window-manager.js', '    if (rows.get(id).startsOpen) keep(id, false);\n', ''],
   ['Esc closes Chat like any window (CW-12)', 'src/shell/window-manager.js', 'const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));', 'const l = live();'],
-  ['a slot\'s tip stays under Chat at home (CW-12)', 'src/styles/hunt.css', '.hs-shell:not(:has(.hs-win:not(.is-leaving):not(.is-home))) > .hs-hud:has(', '.hs-shell:not(:has(.hs-win:not(.is-leaving))) > .hs-hud:has('],
+  ['a slot\'s tip stays under Chat at home (CW-12)', 'src/styles/hunt.css', '.hs-shell:not(:has(.hs-win:not(.is-leaving):is(:not(.is-home), .is-over))) > .hs-hud:has(', '.hs-shell:not(:has(.hs-win:not(.is-leaving))) > .hs-hud:has('],
   ['the menu is drawn inside the World', 'src/shell/windows/float-menu.js', "  doc.body.appendChild(el);\n  return el;", "  (doc.querySelector('.world-stage') || doc.body).appendChild(el);\n  return el;"],
   /* QA pass 16: an action against another player asks once */
   ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],

@@ -11,27 +11,24 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-10-15",
+  "measured": "2026-12-19",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 35,
+      "count": 30,
       "files": {
-        "art-direction.css": 2,
-        "audit-overrides.css": 5,
-        "board-and-shop.css": 1,
-        "climb-marks.css": 1,
-        "coach.css": 1,
-        "combat-hud.css": 1,
-        "combat-screens.css": 2,
-        "homestead-rooms.css": 1,
-        "legacy.css": 1,
-        "lucky-finds.css": 1,
-        "market.css": 3,
-        "menu-journal.css": 1,
-        "primers.css": 1,
-        "spine-pointer.css": 1,
-        "theme-cozy.css": 12,
+        "app.css": 7,
+        "book.css": 1,
+        "character.css": 1,
+        "hunt.css": 1,
+        "market.css": 1,
+        "notice.css": 1,
+        "roads.css": 1,
+        "shell.css": 1,
+        "summary.css": 1,
+        "tower.css": 1,
+        "windows.css": 12,
+        "work.css": 1,
         "world.css": 1
       },
       "spellings": [
@@ -42,26 +39,32 @@
       "query": "(prefers-reduced-motion: reduce)",
       "count": 10,
       "files": {
-        "art-direction.css": 1,
-        "audit-overrides.css": 2,
-        "climb-marks.css": 1,
-        "coach.css": 1,
-        "combat-screens.css": 1,
-        "homestead-rooms.css": 1,
-        "legacy.css": 2,
-        "room-modal.css": 1
+        "app.css": 2,
+        "roads.css": 1,
+        "shell.css": 3,
+        "tower.css": 1,
+        "windows.css": 2,
+        "world.css": 1
       },
       "spellings": [
         "(prefers-reduced-motion: reduce)"
       ]
     },
     {
-      "query": "(max-height: 540px) and (orientation: landscape) and (max-width: 1024px)",
-      "count": 8,
+      "query": "(max-width: 900px)",
+      "count": 2,
       "files": {
-        "art-direction.css": 1,
-        "menu-journal.css": 1,
-        "theme-cozy.css": 5,
+        "hunt.css": 1,
+        "notice.css": 1
+      },
+      "spellings": [
+        "(max-width: 900px)"
+      ]
+    },
+    {
+      "query": "(max-height: 540px) and (orientation: landscape) and (max-width: 1024px)",
+      "count": 1,
+      "files": {
         "tokens.css": 1
       },
       "spellings": [
@@ -69,24 +72,9 @@
       ]
     },
     {
-      "query": "(max-width: 900px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 7,
-      "files": {
-        "board-and-shop.css": 1,
-        "combat-hud.css": 1,
-        "legacy.css": 5
-      },
-      "spellings": [
-        "(max-width: 900px), (max-height: 540px) and (max-width: 1024px)"
-      ]
-    },
-    {
       "query": "(max-width: 1180px)",
-      "count": 5,
+      "count": 1,
       "files": {
-        "art-direction.css": 2,
-        "combat-hud.css": 1,
-        "legacy.css": 1,
         "tokens.css": 1
       },
       "spellings": [
@@ -94,66 +82,19 @@
       ]
     },
     {
-      "query": "(max-height: 540px)",
-      "count": 4,
+      "query": "(max-width: 760px) and (max-height: 540px)",
+      "count": 1,
       "files": {
-        "art-direction.css": 1,
-        "audit-overrides.css": 1,
-        "room-modal.css": 2
+        "windows.css": 1
       },
       "spellings": [
-        "(max-height: 540px)"
-      ]
-    },
-    {
-      "query": "(max-width: 1100px)",
-      "count": 3,
-      "files": {
-        "combat-screens.css": 1,
-        "legacy.css": 2
-      },
-      "spellings": [
-        "(max-width: 1100px)"
-      ]
-    },
-    {
-      "query": "(max-height: 560px)",
-      "count": 2,
-      "files": {
-        "audit-overrides.css": 1,
-        "combat-screens.css": 1
-      },
-      "spellings": [
-        "(max-height: 560px)"
-      ]
-    },
-    {
-      "query": "(max-width: 380px)",
-      "count": 2,
-      "files": {
-        "audit-overrides.css": 1,
-        "legacy.css": 1
-      },
-      "spellings": [
-        "(max-width: 380px)"
-      ]
-    },
-    {
-      "query": "(max-width: 600px)",
-      "count": 2,
-      "files": {
-        "audit-overrides.css": 1,
-        "legacy.css": 1
-      },
-      "spellings": [
-        "(max-width: 600px)"
+        "(max-width: 760px) and (max-height: 540px)"
       ]
     },
     {
       "query": "(min-width: 1280px) and (max-height: 800px)",
-      "count": 2,
+      "count": 1,
       "files": {
-        "legacy.css": 1,
         "tokens.css": 1
       },
       "spellings": [
@@ -162,9 +103,8 @@
     },
     {
       "query": "(min-width: 1900px)",
-      "count": 2,
+      "count": 1,
       "files": {
-        "legacy.css": 1,
         "tokens.css": 1
       },
       "spellings": [
@@ -172,140 +112,10 @@
       ]
     },
     {
-      "query": "(max-height: 480px) and (orientation: landscape)",
-      "count": 1,
-      "files": {
-        "audit-overrides.css": 1
-      },
-      "spellings": [
-        "(max-height: 480px) and (orientation: landscape)"
-      ]
-    },
-    {
-      "query": "(max-height: 700px)",
-      "count": 1,
-      "files": {
-        "combat-hud.css": 1
-      },
-      "spellings": [
-        "(max-height: 700px)"
-      ]
-    },
-    {
-      "query": "(max-height: 820px)",
-      "count": 1,
-      "files": {
-        "combat-hud.css": 1
-      },
-      "spellings": [
-        "(max-height: 820px)"
-      ]
-    },
-    {
-      "query": "(max-height: 899px)",
-      "count": 1,
-      "files": {
-        "legacy.css": 1
-      },
-      "spellings": [
-        "(max-height: 899px)"
-      ]
-    },
-    {
-      "query": "(max-width: 400px)",
-      "count": 1,
-      "files": {
-        "theme-cozy.css": 1
-      },
-      "spellings": [
-        "(max-width: 400px)"
-      ]
-    },
-    {
-      "query": "(max-width: 420px)",
-      "count": 1,
-      "files": {
-        "theme-cozy.css": 1
-      },
-      "spellings": [
-        "(max-width: 420px)"
-      ]
-    },
-    {
-      "query": "(max-width: 640px)",
-      "count": 1,
-      "files": {
-        "combat-screens.css": 1
-      },
-      "spellings": [
-        "(max-width: 640px)"
-      ]
-    },
-    {
-      "query": "(max-width: 640px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 1,
-      "files": {
-        "room-modal.css": 1
-      },
-      "spellings": [
-        "(max-width: 640px), (max-height: 540px) and (max-width: 1024px)"
-      ]
-    },
-    {
-      "query": "(max-width: 768px)",
-      "count": 1,
-      "files": {
-        "audit-overrides.css": 1
-      },
-      "spellings": [
-        "(max-width: 768px)"
-      ]
-    },
-    {
-      "query": "(max-width: 780px)",
-      "count": 1,
-      "files": {
-        "legacy.css": 1
-      },
-      "spellings": [
-        "(max-width: 780px)"
-      ]
-    },
-    {
-      "query": "(max-width: 900px)",
-      "count": 1,
-      "files": {
-        "combat-screens.css": 1
-      },
-      "spellings": [
-        "(max-width: 900px)"
-      ]
-    },
-    {
-      "query": "(min-width: 1060px)",
-      "count": 1,
-      "files": {
-        "board-and-shop.css": 1
-      },
-      "spellings": [
-        "(min-width: 1060px)"
-      ]
-    },
-    {
-      "query": "(min-width: 1200px)",
-      "count": 1,
-      "files": {
-        "theme-cozy.css": 1
-      },
-      "spellings": [
-        "(min-width: 1200px)"
-      ]
-    },
-    {
       "query": "(orientation: portrait) and (max-width: 600px) and (hover: none) and (pointer: coarse)",
       "count": 1,
       "files": {
-        "legacy.css": 1
+        "app.css": 1
       },
       "spellings": [
         "(orientation: portrait) and (max-width: 600px) and (hover: none) and (pointer: coarse)"

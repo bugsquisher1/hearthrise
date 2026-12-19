@@ -3502,7 +3502,7 @@ const MUTANTS = [
   ['PH-52 the colors are 16 px again', 'src/styles/app.css', '.hero-dye { width: 100%; height: 32px; }', '.hero-dye { width: 16px; height: 16px; }'],
   ['PH-52 Pick colors before a weapon is an empty page', 'src/app/hero-create.js', "  if (!set) return t('heroes.colors_pick_first');", "  if (!set) return '';"],
   ['PH-52 the next unlock shares the XP\'s line', 'src/styles/windows.css', '  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }\n', ''],
-  ['PH-52 Set as next hunt takes a row of its own', 'src/styles/windows.css', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 68px;', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 0 100%;'],
+  ['PH-52 Set as next hunt takes a row of its own', 'src/styles/windows.css', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 60px;', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 0 100%;'],
   ['PH-52 the connection\'s line lies on the hunt bar', 'src/styles/app.css', '  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }\n', ''],
   ['PH-52 nothing sent stays on the hunt bar', 'src/shell/widgets/hunt-topbar.js', "attr(msg, 'data-lost', null); text(msg, '');", "attr(msg, 'data-lost', null);"],
   ['PH-52 Town and Home are 30 px', 'src/styles/app.css', '  .char-place .world-scene { min-height: 40px;', '  .char-place .world-scene { min-height: 30px;'],

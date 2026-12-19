@@ -319,14 +319,14 @@ async function jobWordRules(base) {
   want('rung_locked', no({ error: 'rung_locked', trade: 'smithing', need: 21, level: 3 }), 'Requires Smithing 21, now 3');
   want('short_inputs', no({ error: 'short_inputs', item: 'copper_ore' }), 'Not enough Copper Ore');
   want('quote_changed', no({ error: 'quote_changed' }), 'Price changed, check it again');
-  want('work_cap', no({ error: 'work_cap' }), 'No town work left today · Resets 00:00 UTC');
+  want('work_cap', no({ error: 'work_cap' }), 'No job time left today · Resets 00:00 UTC');
   want('a collect the sweep made first', IW.refusalText({ ok: false, error: 'no_job', verb: 'trade_job_end' }, at(null)), 'Already collected');
   want('a collect too early', IW.refusalText({ ok: false, error: 'not_due', verb: 'trade_job_end' }, at(null)), 'Not done yet');
   /* EVERY SHUT ROW SAYS WHY, with the hero's own number (QA 9, 10, 16): the Level now, the fee and what is missing, the good and where it comes from */
   const row = (quote, o) => ({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', band: 0, rLevel: 1, inputs: { copper_ore: 2 }, quote, ...o });
   const purse = (g) => at(null, { state: { active_kind: 'idle', gold: g, gold_v: 1 } });
   want('rung_locked row', JW.shutWords(purse(0), row({ ok: false, error: 'rung_locked', need: 21, level: 3 })), 'Requires Smithing 21, now 3');
-  want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No town work left today');
+  want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No job time left today');
   want('insufficient_gold row', JW.shutWords(purse(36), row({ ok: false, error: 'insufficient_gold', fee: 113, countCap: 10 })), 'Fee 113 gp · Need 77 gp more');
   want('an unknown refusal row', JW.shutWords(purse(0), row({ ok: false, error: 'bad_recipe' })), 'Not open yet');
   want('an open row', JW.shutWords(purse(0), row({ ok: true, count: 1, fee: 0 })), '');
@@ -631,7 +631,7 @@ async function checks(overrides, shots, opts) {
         if (titleLines !== 1) fails.push('AW-22T the Work band takes ' + titleLines + ' lines');
         /* the window: the work day, the Jobs list, the trades; no gathering node and no bench row anywhere */
         const day = await say(W + ' .hw-work-day');
-        if (!/^Town work left today: 8 h of 10 h · Jobs use it · Resets (\w{3} )?\d/.test(day || '')) fails.push('AW-22 the work day reads ' + JSON.stringify(day));
+        if (!/^Job time left today: 8 h of 10 h · Resets (\w{3} )?\d/.test(day || '')) fails.push('AW-22 the work day reads ' + JSON.stringify(day));
         const old = await page.evaluate((w) => document.querySelectorAll(w + ' .hw-work-row:not(.hw-job), ' + w + ' [data-hs-act="work-go"][data-kind], ' + w + ' [data-hs-act="open-skill"]').length, W);
         if (old) fails.push('AW-22 the Work window still draws ' + old + ' gathering or bench control(s)');
         await page.click(W + ' .hw-tab[data-tab="skills"]');

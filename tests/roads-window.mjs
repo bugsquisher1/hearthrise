@@ -9,7 +9,7 @@
 // ci-run: node tests/roads-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/character/talents.js src/shell/windows/talents/index.js src/shell/windows/talents/card.js src/shell/windows/talents/map.js src/shell/windows/talents/camera.js src/session/talent-sections.js src/shell/windows/talents/road-plan.js src/shell/windows/talents/find.js src/core/talent-route.js src/styles/roads.css src/session/company-sections.js
+// mutant-anchors: src/shell/launcher.js src/shell/windows/character/index.js src/shell/windows/character/talents-door.js src/shell/windows/character/talents.js src/shell/windows/talents/index.js src/shell/windows/talents/card.js src/shell/windows/talents/map.js src/shell/windows/talents/camera.js src/session/talent-sections.js src/shell/windows/talents/road-plan.js src/shell/windows/talents/find.js src/core/talent-route.js src/styles/roads.css src/session/company-sections.js
 //
 // docs/design/redesign/20-v030-the-roads.md section 4 (R-UI), 18-roads-review-ux.md sections 3 to 6. The pure half reads the layout,
 // the route and the camera in node; the page half is play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs),
@@ -63,6 +63,8 @@
 //         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
 //         points, headed Spent as suggested while the rule is on; while the hero hunts both
 //         are off with Not during a hunt beside them and a press sends nothing
+//   RW-29 POINTS TO SPEND ARE SAID (Tyler 2026-12-18: "There is no indication that i have points to spend"): Character's icon in the top
+//         row and its Talents tab hold the server's points less the spent, said to a screen reader too, and neither holds one at none
 //   RW-20 THE TOTAL GAINED (Tyler 2026-12-06, lane/teach-first-hunt): src/session/talent-sections.js totalsOf sums the build as the engine
 //         grants it at the hero's Level (core/talents.js grantsOf), and the Talents tab lists it under Total gained at Level N
 //
@@ -392,6 +394,18 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(300);
       const way = await page.evaluate(() => [...document.querySelectorAll('[data-hs-open="talents"]')].some((b) => b.offsetParent !== null));
       if (await tabShown(page) || way) fails.push('RW-4 the map is offered with no `talents` section from the server: ' + JSON.stringify({ tab: await tabShown(page), way }));
+      await ctx.close();
+    }
+    /* RW-29: three points to spend, then none, on a desktop and a phone */
+    for (const [spare, phone] of [[3, false], [0, false], [3, true]]) {
+      const spent = Object.keys(OWNED).length;
+      const { ctx, page } = await open(SECTION(OWNED, LEVEL, spent + spare), phone ? { width: 922, height: 423 } : undefined, phone);
+      await openCharacter(page);
+      const says = await page.evaluate(() => { const b = document.querySelector('.hs-launchers [data-hs-open="character"]'), c = b && b.querySelector('.hs-launch-count'), q = c && c.getBoundingClientRect(), r = b && b.getBoundingClientRect();
+        const tab = document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]');
+        return { icon: c ? c.textContent : null, inside: !c || (q.width > 0 && q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom), label: b && b.getAttribute('aria-label'), tab: (tab && tab.querySelector('.hw-tab-count').textContent) || null }; });
+      const want = spare ? String(spare) : null;
+      if (says.icon !== want || says.tab !== want || !says.inside || /points? to spend/.test(says.label) !== spare > 0) fails.push('RW-29 with ' + spare + ' points to spend' + (phone ? ' on a phone' : '') + ' the Character icon and its Talents tab read ' + JSON.stringify(says));
       await ctx.close();
     }
     /* RW-5 .. RW-8 on a desktop */
@@ -779,6 +793,8 @@ const MUTANTS = [
   { name: 'the total gained ignores the Level', file: 'src/session/talent-sections.js', from: '  const g = grantsOf(nodes, discipline, L);', to: '  const g = grantsOf(nodes, discipline, 200);', want: /RW-20/ },
   { name: 'the total gained hides the unspent points', file: 'src/session/talent-sections.js', from: 'extras, idle: g.idle };', to: 'extras, idle: 0 };', want: /RW-20/ },
   /* RW-19 (lane/talents-ux, QA pass 18 P2-1/P2-2): the one toggle, its state in its label, the press the setting's, off while hunting */
+  { name: 'no icon says there are points to spend', file: 'src/shell/launcher.js', from: "return tl ? tl.left : 0; };", to: "return 0; };", want: /RW-29/ },
+  { name: 'the Talents tab says nothing of points to spend', file: 'src/shell/windows/character/talents-door.js', from: "return tl && tl.left > 0 ? String(tl.left) : ''; };", to: "return ''; };", want: /RW-29/ },
   { name: 'the tab\'s toggle never says Off', file: 'src/shell/windows/character/talents.js', from: "text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));", to: "text(go, t('talents.auto_on'));", want: /RW-19/ },
   { name: 'the tab\'s press spends once instead of setting the rule', file: 'src/shell/windows/character/talents.js',
     from: "runIntent(sc, repaint, () => setTalentAuto(ctx.account, ctx.character, on ? PLAN : null),", to: "runIntent(sc, repaint, () => (ctx.account.server.rpc('hr_talent_spend_suggested', { p_slot: ctx.character.slot, p_plan: PLAN, p_idem: crypto.randomUUID() }), setTalentAuto(ctx.account, ctx.character, on ? PLAN : null)),", want: /RW-19/ },

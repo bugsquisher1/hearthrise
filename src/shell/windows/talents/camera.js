@@ -13,7 +13,7 @@
 
 export const TIERS = Object.freeze(['country', 'road', 'node']);
 /* where a tier ends (18 section 3: "snap between tiers at 0.7x and 1.8x") and each tier's own scale */
-export const TIER_AT = Object.freeze({ road: 0.7, node: 1.8 });
+export const TIER_AT = Object.freeze({ road: 0.5, node: 1.8 });
 export const TIER_SCALE = Object.freeze({ road: 1, roadPhone: 0.92, node: 2.5 });
 const S_MAX = 3.2;
 

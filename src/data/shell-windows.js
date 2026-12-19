@@ -93,7 +93,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* THE ROADS (lane/r-ui-roads, 18-roads-review-ux.md): the Talents map, a window wider than the dock (it lies over it, as Hunts does);
      offered only while the server sends the `talents` section (the Roads switch). Every letter is a window's or WASD's and the top bar
      holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own. */
-  Object.freeze({ id: 'talents', label: 'Talents', title: 'The Roads', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
+  Object.freeze({ id: 'talents', label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
     object: 'plain', over: true, help: 'windows.help_talents' }),
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections

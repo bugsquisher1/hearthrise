@@ -6,7 +6,6 @@ export const SHELL_WINDOWS = {
   'Heroes': 'Bohaterowie',
   Training: 'Trening',
   Hunts: 'Polowania',
-  'The Roads': 'Drogi',
   Havora: 'Havora',
   'Burning Tower': 'Płonąca Wieża',
   Chat: 'Czat',

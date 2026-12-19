@@ -23,7 +23,7 @@ import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { roadsLayout } from '../../../render/roads-layout.js';
-import { nodeStates, routeTo, nextSuggested, vowsOf } from '../../../core/talent-route.js';
+import { nodeStates, routeTo, nextSuggested, stonesFor, vowsOf } from '../../../core/talent-route.js';
 import { talentsOf } from '../../../session/talent-sections.js';
 import { setTalentAuto, spendTalent, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
@@ -35,9 +35,9 @@ import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
 import { mapHtml, mapOf, paintMap, bindGestures, nodeAt, countryAt } from './map.js';
 import { cardHtml, patchCard } from './card.js';
-import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierIn, TIERS } from './camera.js';
+import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierIn, TIER_SCALE } from './camera.js';
 import { roadPlanOf, actPlan } from './road-plan.js';
-import { findTalents, FILTERS, stoneToward } from './find.js';
+import { findTalents, stoneToward } from './find.js';
 import { keyBelongsToField } from '../../../utils/dom.js';
 
 /* the plan the map reads the suggested road for (the company joins at Level 5, 17 section 13): the card's and the tab's */
@@ -49,8 +49,8 @@ const scratchOf = (cs) => {
     s = { cam: null, sel: null, hover: null, pending: false, msg: '', memo: null, frame: 0,
       /* the stage as last painted ({ w, h, fit, phone }), the country list's measured width, and a pending Country fit */
       view: null, listW: 0, fitCountry: false,
-      /* Find talent's words and rows, and the filters on (find.js): display scratch */
-      find: '', found: [], filters: new Set(),
+      /* All weapons on (every stone bright, Find talent shown), else the hero's own skills; Find talent's words and rows: display scratch */
+      all: false, find: '', found: [],
       /* the phone's sheet held open with nothing picked */
       sheet: false,
       /* the reset price the first Reset press asked about (the second sends it), or null */
@@ -61,9 +61,12 @@ const scratchOf = (cs) => {
 };
 const roleKeyOf = (cs) => { const eq = /** @type {{ weapon?: string }} */ (equipmentOf(cs) || {}); return eq && eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null; };
 
+/* THE TWO VIEWS: the hero's own skills (where it opens; a press comes back to them), and every weapon's on the whole map */
+const VIEWS = Object.freeze(['mine', 'all']);
+
 /** The skeleton (built once per opening): an opening starts where the hero is (the camera is chosen at the first paint). */
 export function renderBody(ctx) {
-  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; }
+  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.all = false; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; }
   return '<div class="rdw">'
     + '<div class="rdw-band">'
     + '<p class="rdw-stat"><span></span><b class="rdw-points"></b></p><p class="rdw-stat"><span></span><b class="rdw-vows"></b></p>'
@@ -74,14 +77,12 @@ export function renderBody(ctx) {
     /* the phone's way to the sheet with nothing picked (the plan's rows): the desktop's card always stands beside the map */
     + '<button type="button" class="hh-tool rdw-sheet-open" data-hs-act="rd-sheet" aria-expanded="false"></button>'
     + '<span class="rdw-gap"></span>'
-    + '<div class="hw-tabs rdw-tiers" role="tablist">' + TIERS.map((k) => '<button type="button" role="tab" class="hw-tab" data-hs-act="rd-tier" data-tier="' + k + '"></button>').join('') + '</div>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="rd-home"></button>'
+    + '<div class="hw-tabs rdw-tiers" role="tablist">' + VIEWS.map((k) => '<button type="button" role="tab" class="hw-tab" data-hs-act="rd-view" data-view="' + k + '"></button>').join('') + '</div>'
     + '</div>'
     + '<div class="rdw-main"><div class="rdw-mapbox">' + mapHtml() + '<ul class="rdw-countries"></ul>'
-    /* Find talent and the filters, over the map's top left (find.js) */
+    /* Find talent, over the map's top left (find.js), with All weapons on */
     + '<div class="rdw-tools"><div class="rdw-findbox"><input type="search" class="rdw-find" data-hs-act="rd-find" autocomplete="off" spellcheck="false">'
     + '<ul class="rdw-found"></ul><p class="hs-note rdw-found-none"></p></div>'
-    + Object.keys(FILTERS).map((f) => '<button type="button" class="hh-tool rdw-filter" data-hs-act="rd-filter" data-filter="' + f + '" aria-pressed="false"></button>').join('')
     + '</div></div>' + cardHtml() + '</div>'
     + '</div>';
 }
@@ -90,6 +91,21 @@ export function renderBody(ctx) {
 function homeOf(cs, tl) {
   const disc = disciplineOf(roleKeyOf(cs));
   return (tl && nextSuggested(tl.nodes, disc, PLAN)) || 'hearth';
+}
+
+/* THE CAMERA ON THE HERO'S OWN SKILLS: all of them on the stage where they fit with their names readable, else the part with the next stone */
+const MINE_PAD = 46, MINE_MIN = Object.freeze({ desk: 0.75, phone: 0.75 });
+function homeCam(cs, tl, v) {
+  const pos = roadsLayout().pos, mine = stonesFor(disciplineOf(roleKeyOf(cs)), PLAN), next = pos[homeOf(cs, tl)] || pos.hearth;
+  if (mine) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const id of mine) { const p = pos[id]; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    const s = Math.min(TIER_SCALE.road, Math.max(v.phone ? MINE_MIN.phone : MINE_MIN.desk, Math.min((v.w - 2 * MINE_PAD) / Math.max(1, x1 - x0), (v.h - 2 * MINE_PAD) / Math.max(1, y1 - y0))));
+    /* a side that fits stands whole in the middle; one that does not shows the part with the next stone, never past the skills' own end */
+    const along = (lo, hi, at, room) => { const half = (room / 2 - MINE_PAD) / s; return hi - lo <= 2 * half ? (lo + hi) / 2 : Math.min(hi - half, Math.max(lo + half, at)); };
+    return { cx: along(x0, x1, next.x, v.w), cy: along(y0, y1, next.y, v.h), s };
+  }
+  return { cx: next.x, cy: next.y, s: scaleOf('road', v.fit, v.phone) };
 }
 
 /* one parse per server section: the states and the counts (the section object is replaced whole by each envelope) */
@@ -136,6 +152,8 @@ export function patchBody(body, ctx) {
   const vw = tl ? vowsOf(tl.nodes, tl.level) : { held: 0, open: 0 };
   text(bandStats[1].querySelector('span'), t('talents.vows_label'));
   text(root.querySelector('.rdw-vows'), t('talents.vows_of', { held: whole(vw.held), open: whole(vw.open) }));
+  /* no Vow slot open yet (Level 30): the count would be 0 of 0 */
+  prop(bandStats[1], 'hidden', !vw.open);
   /* Spend as suggested, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
      press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while the hero
      hunts (every Talents verb answers hunt_open then: the line beside it says so) and while a press is out (its busy line says so) */
@@ -161,10 +179,10 @@ export function patchBody(body, ctx) {
   prop(rn, 'hidden', sc.resetArm === null);
   prop(rb, 'disabled', hunting || sc.pending || !rq);
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');
-  text(sheet, t('talents.plan_label'));
+  text(sheet, t('talents.sheet'));
   attr(sheet, 'aria-expanded', String(sc.sheet && !sc.sel));
   cls(root, 'is-sheet', sc.sheet && !sc.sel);
-  text(root.querySelector('[data-hs-act="rd-home"]'), t('talents.recenter'));
+  cls(root, 'is-all', sc.all);
   patchTools(root, ctx, sc);
 
   /* the map: sized to its stage, opened where the hero is */
@@ -179,21 +197,21 @@ export function patchBody(body, ctx) {
   if (list.offsetWidth) sc.listW = list.offsetWidth;
   if (w > 0 && h > 0) {
     const fit = fitScale(L.bounds, Math.max(1, w - (sc.listW || 0)), h);
-    if (!sc.cam) { const p = L.pos[homeOf(cs, tl)] || L.pos.hearth; sc.cam = { cx: p.x, cy: p.y, s: scaleOf('road', fit, phone) }; }
-    /* a press on Country: the whole map, its middle in the room right of the list */
+    if (!sc.cam) sc.cam = homeCam(cs, tl, { w, h, fit, phone });
+    /* a press on All weapons: the whole map, its middle in the room right of the list */
     if (sc.fitCountry) { const b = L.bounds; sc.cam = { cx: (b.x0 + b.x1) / 2 - (sc.listW || 0) / 2 / fit, cy: (b.y0 + b.y1) / 2, s: fit }; sc.fitCountry = false; }
     sc.cam = clampCam(sc.cam, L.bounds, fit);
     sc.view = { w, h, fit, phone };
     const shown = sc.hover && NODE_INDEX[sc.hover] ? sc.hover : sc.sel;
     paintMap(M, { cam: sc.cam, w, h, states: memo.states, picks: memo.picks, route: routeOf(memo, tl, shown), sel: sc.sel, counts: memo.counts,
-      planned: plan.planned, filters: sc.filters });
+      planned: plan.planned, mine: sc.all ? null : stonesFor(disciplineOf(roleKeyOf(cs)), PLAN) });
   }
   const tier = sc.cam ? tierOf(sc.cam.s) : 'road';
   attr(root, 'data-tier', tier);
-  for (const b of root.querySelectorAll('.rdw-tiers [data-tier]')) {
-    const k = b.getAttribute('data-tier');
-    text(b, t('talents.tier_' + k));
-    attr(b, 'aria-selected', String(k === tier));
+  for (const b of root.querySelectorAll('.rdw-tiers [data-view]')) {
+    const k = b.getAttribute('data-view');
+    text(b, t('talents.view_' + k));
+    attr(b, 'aria-selected', String((k === 'all') === sc.all));
   }
   /* Country view: the countries as a list, each a press that flies there */
   attr(list, 'hidden', tier === 'country' ? null : '');
@@ -213,7 +231,7 @@ export function patchBody(body, ctx) {
     plan, suggest: PLAN });
 }
 
-/* Find talent's rows and the filters' toggles (find.js); the typed words are the input's own, never written back but to clear them */
+/* Find talent's rows (find.js); the typed words are the input's own, never written back but to clear them */
 function patchTools(root, ctx, sc) {
   const input = root.querySelector('.rdw-find');
   attr(input, 'placeholder', t('talents.find'));
@@ -225,11 +243,6 @@ function patchTools(root, ctx, sc) {
     patch: (li, r) => { text(li.querySelector('b'), r.label); text(li.querySelector('small'), r.sub); },
   });
   text(root.querySelector('.rdw-found-none'), sc.find.trim().length >= 2 && !sc.found.length ? t('talents.find_none') : '');
-  for (const b of root.querySelectorAll('[data-hs-act="rd-filter"]')) {
-    const f = b.getAttribute('data-filter');
-    text(b, t('talents.filter_' + f));
-    attr(b, 'aria-pressed', String(sc.filters.has(f)));
-  }
 }
 
 /* a size change repaints (the window docks, the phone turns, the card opens) */
@@ -357,12 +370,6 @@ export function actBody(ctx, body, action, ev, el) {
   const tlOf = () => talentsOf(cs, roleKeyOf(cs), PLAN);
   if (actPlan(ctx, sc, action, el, repaint, tlOf, PLAN)) return true;
   if (action === 'rd-sheet') { sc.sheet = !(sc.sheet && !sc.sel); sc.sel = null; sc.msg = ''; repaint(); return true; }
-  if (action === 'rd-filter') {
-    const f = el.getAttribute('data-filter');
-    if (Object.prototype.hasOwnProperty.call(FILTERS, f)) { if (sc.filters.has(f)) sc.filters.delete(f); else sc.filters.add(f); }
-    repaint();
-    return true;
-  }
   if (action === 'rd-found') {
     const id = el.getAttribute('data-node');
     sc.find = ''; sc.found = [];
@@ -391,18 +398,11 @@ export function actBody(ctx, body, action, ev, el) {
     }, t('talents.resetting'), () => t('talents.reset_done', { count: tl.spent }), cs);
     return true;
   }
-  if (action === 'rd-tier' && v && sc.cam) {
-    const tier = el.getAttribute('data-tier');
-    const s = scaleOf(tier, v.fit, v.phone);
-    const p = sc.sel && roadsLayout().pos[sc.sel];
-    /* Country view shows the whole map beside its list: fitted at the next paint, once the list stands (patch's fitCountry) */
-    if (tier === 'country') { sc.fitCountry = true; moveTo(body, ctx, sc, { ...sc.cam, s }); }
-    else if (p) flyTo(body, ctx, sc, p, s); else moveTo(body, ctx, sc, { ...sc.cam, s });
-    return true;
-  }
-  if (action === 'rd-home' && v) {
-    const tl = talentsOf(cs, roleKeyOf(cs), PLAN);
-    flyTo(body, ctx, sc, roadsLayout().pos[homeOf(cs, tl)], scaleOf('road', v.fit, v.phone));
+  if (action === 'rd-view' && v && sc.cam) {
+    sc.all = el.getAttribute('data-view') === 'all';
+    sc.find = ''; sc.found = [];
+    /* every weapon's: the whole map, fitted at the next paint once a phone's list stands (patch's fitCountry) */
+    if (sc.all) { sc.fitCountry = true; moveTo(body, ctx, sc, { ...sc.cam, s: v.fit }); } else moveTo(body, ctx, sc, homeCam(cs, tlOf(), v));
     return true;
   }
   if (action === 'rd-country' && v) { flyTo(body, ctx, sc, firstStone(el.getAttribute('data-country')), scaleOf('road', v.fit, v.phone)); return true; }

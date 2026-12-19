@@ -40,7 +40,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_defense: 'Defense',
   tip_defense: 'Makes monsters miss you more. It trains while you get hit wearing armor.',
   word_roads: 'Talents',
-  tip_roads: 'You get 1 point each Level from Level {level}, spent on the Roads map. At a choice you pick 1 of 3.',
+  tip_roads: 'You get 1 point each Level from Level {level}, spent on the talent map. At a choice you pick 1 of 3.',
   word_vows: 'Vows',
   tip_vows: 'A big bonus when its condition is met, with a small cost all the time. Your first Vow opens at Level {level}.',
   word_temper: 'Temper',

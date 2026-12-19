@@ -376,7 +376,7 @@ export const REFUSAL_WORDS = Object.freeze({
   no_points: 'No points',
   vow_level: 'Requires a higher Level',
   vow_slots: 'No free vow slot',
-  needs_crossroads: 'Requires a crossroads in both countries',
+  needs_crossroads: 'Requires a choice in both weapons',
   borrow_max: 'Borrowed moves full',
   /* Spend on plan (1073-talents-plan-server.sql hr_talent_spend_plan) */
   no_plan: 'No plan for this hunt',

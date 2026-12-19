@@ -23,16 +23,17 @@
 //         a zoom keeps the point under the pointer
 //   RW-4  NOT OFFERED while the server sends no `talents` section (the switch off): the Character window has no Talents tab and nothing
 //         opens the map; with the section, the tab's Open map opens it (the window has no icon: the top bar holds 8)
-//   RW-5  OPENS WHERE YOU ARE: Road view, the next stone of the hero's suggested road at the stage's middle; the owned stones owned, the
-//         frontier open, the rest locked, all from the server's section
-//   RW-6  THREE TIERS: Country (the countries named, no rank stones), Node (the signposts), Road; a wheel over the map zooms and
-//         lands on the next tier's own scale
+//   RW-5  OPENS ON YOUR SKILLS (Tyler 2026-12-19: the map was too hard to follow): the hero's own skills, the next stone of the suggested
+//         road on the stage; the weapon's own stones bright and every other weapon's dim, All weapons all bright; the owned stones owned,
+//         the frontier open, the rest locked, all from the server's section
+//   RW-6  THREE TIERS: All weapons opens Country (the countries named, no rank stones), Your skills is Road again; a wheel over the map
+//         zooms and lands on the next tier's own scale, Node (the signposts)
 //   RW-7  ROUTE PREVIEW: a press on a far stone draws its route (exactly the route's stones turn On route), the badge and the card
 //         say its cost and Level; nothing is sent
 //   RW-8  ONE SPEND FROM THE SERVER'S STATE: Next step picks the route's first stone; its Take sends ONE hr_talent_spend naming that node
 //         and no pick; while the answer is out the press is off and the stone is NOT owned (no prediction); the answer's envelope owns it
 //   RW-9  OFF WITH NO POINT: a server section with no point left keeps Take off with its words, and a press sends nothing
-//   RW-10 PHONE (922x423, touch): the sheet is the screen's width, a tap opens the card over the map, Country view lists the countries
+//   RW-10 PHONE (922x423, touch): the sheet is the screen's width, a tap opens the card over the map, All weapons lists the countries, Guide opens the empty card
 //   RW-11 THE SECTION'S SHAPE (src/session/talent-sections.js talentsSectionOf, lane/r-ui-roads-2): `borrowed` is the server's objects
 //         { move, opens_at, open } (1069 hr_talents_view), read as { move, opensAt, open }; `auto` the plan word or null; `builds` the
 //         saved builds per ground, a bad ground id dropped
@@ -45,14 +46,12 @@
 //         plan is ONE hr_talent_spend_plan naming that hunt (no hr_talent_spend): off while its answer is out and no stone owned
 //         before it; the answer's envelope owns the plan's steps in the map's order (the server's walk, nextPlanStep its twin), each
 //         choice at its planned option, and with no point left the press is off and says so
-//   RW-14 FIND TALENT AND THE FILTERS: typing an option's name finds its stone and Enter picks it and brings it on screen; a filter
-//         keeps its kind bright and dims the rest, and Vows shows every vow in Country view
+//   RW-14 FIND TALENT, shown with All weapons only: typing an option's name finds its stone and Enter picks it and brings it on screen
 //   RW-15 THE KEYS: an arrow picks the next stone that way (the suggested one first), Enter is the card's own Take (ONE spend), Escape
 //         lets go
 //   RW-16 THE CARD WITH NOTHING PICKED (visual read 2026-11-26: 450 px of empty floor on the desktop): the server's points, the next
-//         suggested stone and its rule, the plan (None when nothing is saved; else its ground, points to go and its next step, the
-//         server's walk: RW-13) and the key of the four states and Planned, drawn by the map's own classes; an open road's card says
-//         Open road once (its kind line) and names the stone by its move
+//         suggested stone and its rule, how the map works in a sentence, the plan only when one is saved (its rows: RW-13) and the key of
+//         the shapes and the two colours, drawn by the map's own classes; an open road's card names the stone by its move
 //   RW-17 ROAD VIEW'S COUNTRY NAMES (visual read: "CLUB" under "STAGGER", "AL AXE" cut at the edge): every one shown lies whole on the
 //         stage, under no other label and over no stone, where the map opens and after drags across it, desktop and phone
 //   RW-18 A LENT MOVE'S PRICE (DISCOVERIES 2026-11-27, lane/borrow-price-card): a border town's card says each lent move's opening
@@ -63,6 +62,8 @@
 //         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
 //         points, headed Spent as suggested while the rule is on; while the hero hunts both
 //         are off with Not during a hunt beside them and a press sends nothing
+//   RW-32 EVERY CHOICE SAYS WHAT IT DOES (Tyler 2026-12-19): every crossroads option has its sentence (src/data/talent-says.js), no sentence
+//         is left over, and the card shows it over the option's numbers
 //   RW-31 THE RESET'S QUESTION says unspent points cost power (Level 50 Bow: 18% less XP an hour after a Reset left unspent)
 //   RW-30 A TIP SAYS WHAT THE HERO GETS AT ITS OWN LEVEL (club playthrough 2026-12-18: Reaping Turn read 50% at Level 5, where the engine
 //         gives 1.3%): src/shell/talent-tips.js tipAt, every growing number of every node; a rank stone's own line by the weapon
@@ -81,13 +82,15 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, harnessFail } from './_mutant-verdict.mjs';
 import { roadsLayout, D } from '../src/render/roads-layout.js';
-import { nodeStates, routeTo, nextSuggested, planRoute, planLeft, plannedOf, nextPlanStep } from '../src/core/talent-route.js';
+import { nodeStates, stonesFor, routeTo, nextSuggested, planRoute, planLeft, plannedOf, nextPlanStep } from '../src/core/talent-route.js';
 import { spend, pointsAt, buildProblems, suggestedPick, borrowBand } from '../src/core/talents.js';
 import { tierOf, stepScale, zoomAbout, toMap, TIER_SCALE } from '../src/shell/windows/talents/camera.js';
 import { findTalents, stoneToward } from '../src/shell/windows/talents/find.js';
 import { talentsSectionOf, totalsOf } from '../src/session/talent-sections.js';
 import { rankCounts, tipAt } from '../src/shell/talent-tips.js';
 import { TALENT_NODES, NODE_INDEX } from '../src/data/talents.js';
+import { TALENT_SAYS } from '../src/data/talent-says.js';
+import { TALENTS_TEXT } from '../src/data/text/talents.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
@@ -103,6 +106,8 @@ const SECTION = (nodes = OWNED, level = LEVEL, points = pointsAt(level), extra =
   auto: null, plan_hunt: GROUND, borrowed: [], vow_slots: 0, builds: {}, reset: { available: true, price: 1200, free: null }, ...extra });
 /* a far plain stone, four points out: Power Strike's road past its first crossroads */
 const FAR = 'power_strike.r5';
+/* four points, the first choice made: the sword's vows hang from it */
+const PAST = { ...OWNED, 'power_strike.r3': true, 'power_strike.x1': suggestedPick(NODE_INDEX['power_strike.x1'], 'party') };
 
 /* RW-11: the section exactly as 1069's hr_talents_view builds it, read by a talentsSectionOf (node's, and the page's own module, which a
    mutant plants into): RW11_IN are its inputs, RW11_READ the readings, sectionFails the verdict */
@@ -152,6 +157,8 @@ function pure() {
   if (st.hearth !== 'owned' || st['power_strike.r2'] !== 'owned') fails.push('RW-2 the owned stones are not owned');
   if (st['power_strike.r3'] !== 'open' || st['challenge.r1'] !== 'open') fails.push('RW-2 the frontier is not open: ' + st['power_strike.r3'] + ' ' + st['challenge.r1']);
   if (st['power_strike.r4'] !== 'locked' || st['vow.single_combat'] !== 'locked') fails.push('RW-2 a far stone is not locked');
+  /* a vow with no slot is shut with no point left too: it stood white, "you can take it next", at Level 5 (2026-12-19) */
+  if (nodeStates(PAST, 5)['vow.single_combat'] !== 'locked' || nodeStates(PAST, 30)['vow.single_combat'] !== 'open') fails.push('RW-2 a vow opens by the points, not its slot');
   const r = routeTo(OWNED, LEVEL, 'power_strike.x2', 4);
   if (!r || r.cost !== 5 || r.path.join() !== 'power_strike.r3,power_strike.x1,power_strike.r4,power_strike.r5,power_strike.x2' || r.reachAt !== LEVEL + 1 || r.ranks !== 3 || r.picks !== 1) {
     fails.push('RW-2 the route to Power Strike crossroads II: ' + JSON.stringify(r));
@@ -203,6 +210,13 @@ function pure() {
     fails.push('RW-20 a Wide Turn and Reaping Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
+  /* RW-32 */
+  const said = TALENT_NODES.filter((n) => n.kind === 'crossroads').flatMap((n) => n.options.map((o) => o.id));
+  const mute = said.filter((id) => !TALENTS_TEXT['say_' + TALENT_SAYS[id]]);
+  if (mute.length) fails.push('RW-32 choices with no sentence: ' + mute.slice(0, 6).join(', '));
+  const rowsUsed = new Set(Object.values(TALENT_SAYS).map((x) => 'say_' + x));
+  const over = Object.keys(TALENT_SAYS).filter((id) => !said.includes(id)).concat(Object.keys(TALENTS_TEXT).filter((k) => k.startsWith('say_') && !rowsUsed.has(k)));
+  if (over.length) fails.push('RW-32 sentences no choice wears: ' + over.slice(0, 6).join(', '));
   fails.push(...tipFails());
   return fails;
 }
@@ -313,7 +327,8 @@ const look = (page) => page.evaluate(({ W }) => {
   const at = (id) => { const r = win.querySelector('[data-rd-node="' + id + '"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
   const hearth = win.querySelector('[data-rd-node="hearth"]').getAttribute('transform'), r1 = win.querySelector('[data-rd-node="power_strike.r1"]').getAttribute('transform');
   const badge = win.querySelector('.rdm-badge');
-  return { st, stage: { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2, w: stage.width, h: stage.height }, at: { r3: at('power_strike.r3') },
+  const bright = [...win.querySelectorAll('svg.rdm [data-rd-node]:not(.is-dim)')].map((g) => g.getAttribute('data-rd-node')).sort();
+  return { st, bright, stage: { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2, w: stage.width, h: stage.height }, at: { r3: at('power_strike.r3') },
     tier: win.querySelector('svg.rdm').getAttribute('data-tier'), hearth, r1,
     badge: badge && !badge.hasAttribute('hidden') ? badge.textContent : null, card: win.querySelector('.rdw-card').innerText.replace(/\s+/g, ' '),
     width: win.getBoundingClientRect().width, room: win.offsetParent ? win.offsetParent.getBoundingClientRect().width : 0,
@@ -453,7 +468,9 @@ async function checks(overrides, opts = {}) {
       let lk = await look(page);
       if (!lk) throw new Error('no window');
       if (lk.tier !== 'road') fails.push('RW-5 it opens at ' + lk.tier + ' view, not Road');
-      if (Math.abs(lk.at.r3.x - lk.stage.x) > 4 || Math.abs(lk.at.r3.y - lk.stage.y) > 4) fails.push('RW-5 it does not open on the next stone of the suggested road: ' + JSON.stringify([lk.at.r3, lk.stage]));
+      if (Math.abs(lk.at.r3.x - lk.stage.x) > lk.stage.w / 2 - 20 || Math.abs(lk.at.r3.y - lk.stage.y) > lk.stage.h / 2 - 20) fails.push('RW-5 it opens with the next stone of the suggested road off the stage: ' + JSON.stringify([lk.at.r3, lk.stage]));
+      const own = [...stonesFor('sword', 'party')].sort();
+      if (lk.bright.join() !== own.join() || own.length > TALENT_NODES.length / 3) fails.push('RW-5 ' + lk.bright.length + ' stones stand bright, not the sword\'s own ' + own.length);
       if (lk.st['power_strike.r1'] !== 'owned' || lk.st['power_strike.r2'] !== 'owned' || lk.st.hearth !== 'owned') fails.push('RW-5 the server\'s owned stones are not owned');
       if (lk.st['power_strike.r3'] !== 'open' || lk.st['power_strike.x1'] !== 'locked') fails.push('RW-5 the states are not the server\'s: ' + lk.st['power_strike.r3'] + ' ' + lk.st['power_strike.x1']);
       if (Object.values(lk.st).filter((v) => v === 'owned').length !== 3) fails.push('RW-5 more stones owned than the server holds');
@@ -464,31 +481,32 @@ async function checks(overrides, opts = {}) {
         /* each key stone as the map's stylesheet paints it: fill and edge */
         const paint = (k) => { const f = c.querySelector('[data-key="' + k + '"] .rdm-f'); if (!f) return null; const cs = getComputedStyle(f); return cs.fill + '/' + cs.stroke; };
         return { text: c.innerText.replace(/\s+/g, ' '), shown: c.offsetParent !== null,
-          key: [...c.querySelectorAll('.rdw-key [data-key]')].filter((li) => li.offsetParent !== null).map((li) => li.getAttribute('data-key') + ':' + li.textContent.trim()
+          key: [...c.querySelectorAll('.rdw-key [data-key]')].filter((li) => li.offsetParent !== null).map((li) => li.getAttribute('data-key') + ':' + li.lastElementChild.textContent
             + ':' + li.querySelector('.rdm-n').classList.contains('is-' + li.getAttribute('data-key'))),
-          paints: ['locked', 'open', 'route', 'plan', 'owned'].map(paint) };
+          paints: ['crossroads', 'open', 'owned'].map(paint) };
       }, { W });
-      const wantKey = ['locked:Locked:true', 'open:Can buy:true', 'route:On route:true', 'plan:Planned:true', 'owned:Owned:true'];
-      if (!none.shown || !/Points 4\b/.test(none.text) || !/Next Power Strike \+1 rank/.test(none.text) || !/Removes the penalty for 1 unspent point/.test(none.text) || !/Plan None/.test(none.text)) {
+      const wantKey = ['rank:Step: costs 1 point:true', 'crossroads:Choice: pick 1 of 3:true', 'waystone:Bonus: a small extra:true', 'vow:Vow: strong, with a cost:true', 'open:White edge: you can take it next:true', 'owned:Gold: you have it:true'];
+      if (!none.shown || !/^You get 1 point each Level\./.test(none.text) || !/Points 4\b/.test(none.text) || !/Next point Level 8/.test(none.text) || !/Next Power Strike step This leads to the next choice\./.test(none.text) || /Plan\b/.test(none.text)) {
         fails.push('RW-16 with nothing picked the card reads ' + JSON.stringify(none.text.slice(0, 240)));
       }
-      if (JSON.stringify(none.key) !== JSON.stringify(wantKey) || new Set(none.paints).size !== 5 || none.paints.includes(null)) fails.push('RW-16 the key reads ' + JSON.stringify(none));
+      if (JSON.stringify(none.key) !== JSON.stringify(wantKey) || new Set(none.paints).size !== 3 || none.paints.includes(null)) fails.push('RW-16 the key reads ' + JSON.stringify(none));
       /* RW-17: Road view's country names, here and after pans across the map */
       fails.push(...(await marksFails(page, 'the desktop')));
       /* RW-16: an open road's card names it once (its kind line), the stone by its move; picked by the card's own Next-step press */
       await page.evaluate(({ W }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', 'power_strike.open'); b.click(); }, { W });
       await page.waitForTimeout(400);
       const openCard = await page.evaluate(({ W }) => ({ kind: document.querySelector(W + ' .rdw-kind').textContent, name: document.querySelector(W + ' .rdw-name').textContent,
-        tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/open road/gi) || []).length }), { W });
-      if (openCard.kind !== 'Open road · Power Strike' || openCard.name !== 'Power Strike' || openCard.times !== 1 || openCard.tip !== '+1 Power Strike rank a point') fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
+        tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/spare points/gi) || []).length }), { W });
+      if (openCard.kind !== 'Spare points · Power Strike' || openCard.name !== 'Power Strike' || openCard.times !== 1 || !/^Put as many points here as you like/.test(openCard.tip)) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
       /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
-        return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent)], { W }); };
+        return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
       const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
-      const wantSaid = [['Removes the penalty for 1 unspent point'], ['No effect with this weapon'], ['Gets stronger every Level, up to 200', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip)]];
-      if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push('RW-30 the cards say ' + JSON.stringify(said));
+      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip),
+        ...NODE_INDEX['power_strike.x1'].options.map((o) => TALENTS_TEXT['say_' + TALENT_SAYS[o.id]])]];
+      if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push((JSON.stringify(said[2].slice(0, 4)) === JSON.stringify(wantSaid[2].slice(0, 4)) && said[2][4] !== wantSaid[2][4] ? 'RW-32' : 'RW-30') + ' the cards say ' + JSON.stringify(said));
       await page.click(W + ' [data-hs-act="rd-clear"]');
-      await page.click(W + ' [data-hs-act="rd-home"]');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
 
       /* RW-31: the asked Reset says what it leaves; another press takes the question, and nothing is sent */
@@ -501,25 +519,22 @@ async function checks(overrides, opts = {}) {
       }
 
       /* RW-6 */
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="country"]');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="all"]');
       await page.waitForTimeout(300);
       lk = await look(page);
-      if (lk.tier !== 'country' || lk.countries !== L.countries.length || lk.rankShown) fails.push('RW-6 Country view: ' + JSON.stringify({ tier: lk.tier, names: lk.countries, ranks: lk.rankShown }));
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="node"]');
+      if (lk.tier !== 'country' || lk.countries !== L.countries.length || lk.rankShown) fails.push('RW-6 All weapons: ' + JSON.stringify({ tier: lk.tier, names: lk.countries, ranks: lk.rankShown }));
+      if (lk.bright.length !== TALENT_NODES.length) fails.push('RW-5 All weapons leaves ' + (TALENT_NODES.length - lk.bright.length) + ' stones dim');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
       lk = await look(page);
-      if (lk.tier !== 'node' || !lk.postShown || Math.abs(scaleOfLook(L, lk) - TIER_SCALE.node) > 0.01) fails.push('RW-6 Node view: ' + JSON.stringify({ tier: lk.tier, posts: lk.postShown, s: scaleOfLook(L, lk) }));
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="road"]');
-      await page.waitForTimeout(300);
-      lk = await look(page);
+      if (lk.tier !== 'road') fails.push('RW-6 Your skills is at ' + lk.tier + ' view');
       await page.mouse.move(lk.stage.x, lk.stage.y);
       /* one notch at a time until the tier turns: it lands on Node's own scale, never past it */
       for (let i = 0; i < 12 && (await look(page)).tier === 'road'; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(120); }
       await page.waitForTimeout(200);
       lk = await look(page);
-      if (lk.tier !== 'node' || Math.abs(scaleOfLook(L, lk) - TIER_SCALE.node) > 0.01) fails.push('RW-6 the wheel did not land on Node\'s own scale: ' + lk.tier + ' ' + scaleOfLook(L, lk).toFixed(3));
-      await page.click(W + ' [data-hs-act="rd-home"]');
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="road"]');
+      if (lk.tier !== 'node' || !lk.postShown || Math.abs(scaleOfLook(L, lk) - TIER_SCALE.node) > 0.01) fails.push('RW-6 the wheel did not land on Node\'s own scale: ' + lk.tier + ' ' + scaleOfLook(L, lk).toFixed(3));
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
 
       /* RW-7: a far stone */
@@ -531,7 +546,7 @@ async function checks(overrides, opts = {}) {
       const want = routeTo(OWNED, LEVEL, 'power_strike.x2', 4);
       if (route.join() !== [...want.path].sort().join()) fails.push('RW-7 the route drawn is not the route: ' + route.join());
       if (lk.badge !== String(want.cost)) fails.push('RW-7 the badge reads ' + JSON.stringify(lk.badge) + ', not ' + want.cost);
-      if (!/Cost 5 points/.test(lk.card) || !/Reach at Level 8/.test(lk.card) || !/You have 4 points/.test(lk.card)) fails.push('RW-7 the card reads ' + lk.card.slice(0, 260));
+      if (!/Cost 5 points/.test(lk.card) || !/You get there at Level 8/.test(lk.card) || !/You have 4 points/.test(lk.card)) fails.push('RW-7 the card reads ' + lk.card.slice(0, 260));
       const takeFar = await page.evaluate(({ W }) => [...document.querySelectorAll(W + ' [data-hs-act="rd-take"]')].some((b) => !b.hidden && !b.disabled && b.offsetParent !== null), { W });
       if (takeFar) fails.push('RW-7 a stone 5 points away offers a Take');
       if (sent(s).length) fails.push('RW-7 a preview sent a spend');
@@ -561,9 +576,11 @@ async function checks(overrides, opts = {}) {
     }
     /* RW-9: no point left on the server */
     {
-      const { ctx, page, s } = await open(SECTION(OWNED, LEVEL, 2));
+      const { ctx, page, s } = await open(SECTION(PAST, 5));
       await openMap(page);
       await page.waitForTimeout(400);
+      const vow = (await look(page)).st['vow.single_combat'];
+      if (vow !== 'locked') fails.push('RW-9 at Level 5 with no point left a vow stands ' + vow);
       await page.click(W + ' .rdw-none-show');
       await page.waitForTimeout(300);
       const t = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' .rdw-take'); return { off: !b || b.hidden || b.disabled, why: document.querySelector(W + ' .rdw-why').textContent }; }, { W });
@@ -632,6 +649,9 @@ async function checks(overrides, opts = {}) {
       if (!one.card || one.card[0] !== 'Spent as suggested') fails.push('RW-19 with the rule on the map card\'s Spent reads ' + JSON.stringify(one.card));
 
       /* RW-14: Find talent, by an option's name */
+      if (await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-tools').offsetParent !== null, { W })) fails.push('RW-14 Find talent stands over the hero\'s own skills');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="all"]');
+      await page.waitForTimeout(300);
       await page.click(W + ' .rdw-find');
       await page.keyboard.type('long hold');
       await page.waitForTimeout(200);
@@ -640,9 +660,8 @@ async function checks(overrides, opts = {}) {
       /* the tools stand on one plate (no label shows between the presses), and the found list hangs under it, never stretching it */
       const plate = await page.evaluate(({ W }) => {
         const tools = document.querySelector(W + ' .rdw-tools'), r = tools.getBoundingClientRect(), list = document.querySelector(W + ' .rdw-found').getBoundingClientRect();
-        const f = document.querySelector(W + ' .rdw-filter').getBoundingClientRect();
         const field = document.querySelector(W + ' .rdw-find').getBoundingClientRect();
-        return { bg: getComputedStyle(tools).backgroundColor, tall: Math.round(r.height - f.height), under: list.top >= field.bottom && list.height > 0 };
+        return { bg: getComputedStyle(tools).backgroundColor, tall: Math.round(r.height - field.height), under: list.top >= field.bottom && list.height > 0 };
       }, { W });
       if (/rgba\(0, 0, 0, 0\)|transparent/.test(plate.bg) || plate.tall > 16 || !plate.under) fails.push('RW-14 the tools are not one plate over the map: ' + JSON.stringify(plate));
       await page.keyboard.press('Enter');
@@ -653,20 +672,7 @@ async function checks(overrides, opts = {}) {
           list: document.querySelectorAll(W + ' .rdw-found li').length, value: document.querySelector(W + ' .rdw-find').value };
       }, { W });
       if (!picked.sel || !picked.inside || picked.list || picked.value) fails.push('RW-14 Enter on a find did not pick it on screen: ' + JSON.stringify(picked));
-      /* RW-14: the filters */
-      await page.click(W + ' [data-hs-act="rd-filter"][data-filter="vow"]');
-      await page.waitForTimeout(200);
-      const dim = await page.evaluate(({ W }) => {
-        const op = (sel) => Number(getComputedStyle(document.querySelector(W + ' ' + sel)).opacity);
-        return { pressed: document.querySelector(W + ' [data-filter="vow"]').getAttribute('aria-pressed'), vow: op('.rdm-n.is-vow'), rank: op('.rdm-n.is-rank') };
-      }, { W });
-      if (dim.pressed !== 'true' || dim.vow !== 1 || !(dim.rank < 0.5)) fails.push('RW-14 the Vows filter: ' + JSON.stringify(dim));
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="country"]');
-      await page.waitForTimeout(300);
-      const vowShown = await page.evaluate(({ W }) => getComputedStyle(document.querySelector(W + ' .rdm-n.is-vow:not(.is-owned)')).display !== 'none', { W });
-      if (!vowShown) fails.push('RW-14 the Vows filter does not show the vows in Country view');
-      await page.click(W + ' [data-hs-act="rd-filter"][data-filter="vow"]');
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="road"]');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
 
       /* RW-15: the keys */
@@ -761,7 +767,7 @@ async function checks(overrides, opts = {}) {
         if (marks.join() !== [...plannedOf(OWNED, want)].sort().join()) fails.push('RW-13 the map marks ' + JSON.stringify(marks) + ' planned');
         /* with nothing picked the plan's rows say its next step, the server's walk's first (nextPlanStep: Power Strike's stone 3) */
         const planRows = await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-plan').innerText.replace(/\s+/g, ' '), { W });
-        if (!/To go 4 points Next step Power Strike \+1 rank/.test(planRows)) fails.push('RW-13 the plan\'s rows read ' + JSON.stringify(planRows));
+        if (!/To go 4 points Next step Power Strike step/.test(planRows)) fails.push('RW-13 the plan\'s rows read ' + JSON.stringify(planRows));
         const pay = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' [data-hs-act="rd-plan-pay"]'); return !!b && !b.hidden && !b.disabled; }, { W });
         if (!pay) fails.push('RW-13 Spend on plan is off: ' + (await look(page)).card.slice(0, 240));
         else {
@@ -795,7 +801,7 @@ async function checks(overrides, opts = {}) {
       await openMap(page);
       await page.waitForTimeout(400);
       fails.push(...(await marksFails(page, 'the phone')));
-      await page.click(W + ' [data-hs-act="rd-home"]');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(400);
       let lk = await look(page);
       if (!(lk.room > 800) || Math.abs(lk.width - lk.room) > 2) fails.push('RW-10 the phone sheet is ' + lk.width + ' px of the World\'s ' + lk.room);
@@ -803,25 +809,25 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(400);
       const card = await page.evaluate(({ W }) => { const r = document.querySelector(W + ' .rdw-card').getBoundingClientRect(); return { left: r.left, right: r.right }; }, { W });
       if (!(card.right <= 923 && card.left < 922 - 200)) fails.push('RW-10 the card did not slide in over the map: ' + JSON.stringify(card));
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="country"]');
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="all"]');
       await page.waitForTimeout(400);
       const list = await page.evaluate(({ W }) => [...document.querySelectorAll(W + ' .rdw-countries .rdw-country')].filter((b) => b.offsetParent !== null).length, { W });
       if (list !== L.countries.length) fails.push('RW-10 Country view lists ' + list + ' countries on the phone');
-      /* the band's Plan works in Country view too (visual read 2026-11-26: it lit and showed nothing there) */
+      /* the band's Guide works in Country view too (visual read 2026-11-26: it lit and showed nothing there) */
       await page.click(W + ' [data-hs-act="rd-sheet"]');
       await page.waitForTimeout(400);
       const countrySheet = await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-card').getBoundingClientRect().left, { W });
-      if (!(countrySheet < 922 - 200)) fails.push('RW-10 the band\'s Plan opens nothing in Country view: the card stands at ' + countrySheet);
+      if (!(countrySheet < 922 - 200)) fails.push('RW-10 the band\'s Guide opens nothing in Country view: the card stands at ' + countrySheet);
       await page.click(W + ' [data-hs-act="rd-sheet"]');
       await page.waitForTimeout(300);
-      /* the band's Plan opens the sheet with nothing picked: the plan's rows and Spend on plan, on the screen */
-      await page.click(W + ' [data-hs-act="rd-tier"][data-tier="road"]');
+      /* the band's Guide opens the sheet with nothing picked: the plan's rows and Spend on plan, on the screen */
+      await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
       await page.click(W + ' [data-hs-act="rd-sheet"]');
       await page.waitForTimeout(400);
       const sheet = await page.evaluate(({ W }) => { const r = document.querySelector(W + ' .rdw-card').getBoundingClientRect(), b = document.querySelector(W + ' [data-hs-act="rd-plan-pay"]').getBoundingClientRect();
         return { left: r.left, pay: b.width > 0 && b.left >= r.left && b.right <= 923 }; }, { W });
-      if (!(sheet.left < 922 - 200) || !sheet.pay) fails.push('RW-10 the band\'s Plan does not open the sheet with the plan on it: ' + JSON.stringify(sheet));
+      if (!(sheet.left < 922 - 200) || !sheet.pay) fails.push('RW-10 the band\'s Guide does not open the sheet with the plan on it: ' + JSON.stringify(sheet));
       /* RW-18 on the phone: the town's sheet holds Greater Mend's opening Level and price whole */
       await page.click(W + ' [data-hs-act="rd-sheet"]');
       await page.waitForTimeout(300);
@@ -845,6 +851,9 @@ const MUTANTS = [
   /* RW-30 (club playthrough 2026-12-18): a tip at the hero's Level, a rank stone's own line */
   { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: "tipWords(n, o, level)", to: 'o.tip', want: /RW-30/ },
   { name: 'a tip is read at full size', file: 'src/shell/talent-tips.js', from: 'now = grownAt(n, pick, level)', to: 'now = grownAt(n, pick, FULL)', want: /RW-30/ },
+  /* lane/talent-map-clear (Tyler 2026-12-19) */
+  { name: 'a choice says its numbers only', file: 'src/shell/windows/talents/card.js', from: "TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''", to: "''", want: /RW-32/ },
+  { name: 'a vow opens by the points again', file: 'src/core/talent-route.js', from: "if (n.kind === 'vow' && !own(nodes, id)", to: "if (n.kind === 'never' && !own(nodes, id)", want: /RW-9/ },
   { name: 'a rank stone says nothing', file: 'src/shell/windows/talents/card.js', from: "if (n.kind === 'rank') return t(", to: "if (n.kind === 'rank') return '' && t(", want: /RW-(16|30)/ },
   { name: 'a rank of another weapon\'s move says it counts', file: 'src/shell/windows/talents/card.js', from: "v.disc, level) ? 'talents.rank_tip'", to: "null, level) ? 'talents.rank_tip'", want: /RW-30/ },
   /* RW-20 (lane/teach-first-hunt): the total gained reads the engine's grant at the hero's Level */
@@ -862,7 +871,9 @@ const MUTANTS = [
   { name: 'the map card never says the rule spent them', file: 'src/shell/windows/talents/card.js', from: "t(tl && tl.auto ? 'talents.spent_auto' : 'talents.spent_label')", to: "t('talents.spent_label')", want: /RW-19/ },
   { name: 'Take on whatever the server holds', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', pending);", want: /RW-[79]/ },
   { name: 'the route not drawn', file: 'src/shell/windows/talents/map.js', from: "const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');", to: "const st = v.states[id] || 'locked';", want: /RW-7/ },
-  { name: 'it opens on Havora, not where the hero is', file: 'src/shell/windows/talents/index.js', from: 'const p = L.pos[homeOf(cs, tl)] || L.pos.hearth;', to: 'const p = L.pos.hearth;', want: /RW-5/ },
+  { name: 'it opens past the hero\'s next stone', file: 'src/shell/windows/talents/index.js', from: 'return { cx: along(x0, x1, next.x, v.w),', to: 'return { cx: x1 + 900,', want: /RW-5/ },
+  { name: 'every weapon stands bright again', file: 'src/shell/windows/talents/index.js', from: 'mine: sc.all ? null : stonesFor(disciplineOf(roleKeyOf(cs)), PLAN)', to: 'mine: null', want: /RW-5/ },
+  { name: 'All weapons stays dim', file: 'src/shell/windows/talents/index.js', from: 'mine: sc.all ? null : stonesFor(disciplineOf(roleKeyOf(cs)), PLAN)', to: 'mine: stonesFor(disciplineOf(roleKeyOf(cs)), PLAN)', want: /RW-5/ },
   { name: 'the wheel zooms past the tier\'s own scale', file: 'src/shell/windows/talents/camera.js', from: 'return scaleOf(TIERS[i + Math.sign(j - i)], fit, phone);', to: 'return want;', want: /RW-6/ },
   { name: 'the stone is owned before the answer', file: 'src/shell/windows/talents/index.js', from: "runIntent(sc, repaint, () => spendTalent(ctx.account, cs, node, pick || null),",
     to: "if (sc.memo) { sc.memo.states[node] = 'owned'; sc.memo.routes.set(node, null); } runIntent(sc, repaint, () => spendTalent(ctx.account, cs, node, pick || null),", want: /RW-8/ },
@@ -887,7 +898,6 @@ const MUTANTS = [
   { name: 'Spend on plan on with no point left', file: 'src/shell/windows/talents/road-plan.js', from: "const off = !tl || !(tl.left > 0) ? words('no_points') : !plan.step ? t('talents.plan_waiting') : '';",
     to: "const off = !tl ? words('no_points') : !plan.step ? t('talents.plan_waiting') : '';", want: /RW-13/ },
   { name: 'Find talent ignores the options\' names', file: 'src/shell/windows/talents/find.js', from: "if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') for (const o of optionsOf(n))", to: 'if (false) for (const o of optionsOf(n))', want: /RW-14/ },
-  { name: 'a filter dims nothing', file: 'src/shell/windows/talents/map.js', from: "cls(M.svg, 'is-filtered', filters.size > 0);", to: "cls(M.svg, 'is-filtered', false);", want: /RW-14/ },
   /* visual read 2026-11-26 */
   { name: 'the tools float over the map with no plate', file: 'src/styles/roads.css', from: 'padding: 6px; background: var(--bg-1);', to: 'padding: 6px;', want: /RW-14/ },
   { name: 'the found list stretches the plate', file: 'src/styles/roads.css', from: '.rdw-found { position: absolute; left: 0; top: calc(100% + 2px); z-index: 1; ', to: '.rdw-found { ', want: /RW-14/ },
@@ -896,8 +906,8 @@ const MUTANTS = [
   /* lane/roads-polish (visual read 2026-11-26) */
   { name: 'an open road\'s card says Open road twice', file: 'src/shell/windows/talents/card.js', from: ": n.kind === 'open' ? ABILITIES[n.move].n : n.n);", to: ': n.n);', want: /RW-16/ },
   { name: 'the empty card\'s line takes the picked stone\'s rule', file: 'src/shell/windows/talents/card.js', from: "+ '<p class=\"rdw-none-tip\"></p>'", to: "+ '<p class=\"rdw-tip rdw-none-tip\"></p>'", want: /RW-16/ },
-  { name: 'the empty card has no key', file: 'src/shell/windows/talents/card.js', from: "text(li.querySelector('span'), t('talents.state_' + li.getAttribute('data-key')))", to: 'null', want: /RW-16/ },
-  { name: 'the empty card hides the plan when none is saved', file: 'src/shell/windows/talents/road-plan.js', from: "attr(box, 'hidden', tl ? null : '');", to: "attr(box, 'hidden', plan.draft ? null : '');", want: /RW-16/ },
+  { name: 'the empty card has no key', file: 'src/shell/windows/talents/card.js', from: "text(li.querySelector('span'), t('talents.key_' + li.getAttribute('data-key')))", to: 'null', want: /RW-16/ },
+  { name: 'the empty card shows a plan of None', file: 'src/shell/windows/talents/road-plan.js', from: "attr(box, 'hidden', tl && plan.draft ? null : '');", to: "attr(box, 'hidden', tl ? null : '');", want: /RW-16/ },
   { name: 'the plan\'s next step is not said', file: 'src/shell/windows/talents/road-plan.js', from: "attr(r[2], 'hidden', has && stepName ? null : '');", to: "attr(r[2], 'hidden', '');", want: /RW-13/ },
   { name: 'a country\'s name lies under a stone\'s label again', file: 'src/shell/windows/talents/map.js', from: 'M.marksGot = placeLabels(want, plate.concat(M.stones.boxes), (M.boxes || []).slice());',
     to: 'M.marksGot = placeLabels(want.map((x) => ({ ...x, block: false, within: null, tries: x.tries.slice(0, 1) })), [], []);', want: /RW-17/ },

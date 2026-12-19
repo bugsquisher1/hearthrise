@@ -2,7 +2,7 @@
 // src/shell/windows/talents/marks.js — THE ROADS' NODE LANGUAGE: ONE MARK PER KIND, AND THE LABEL PLACER (lane/r-ui-roads).
 //
 // docs/design/redesign/18-roads-review-ux.md section 4: shape and size tell the kind, fill tells the state, in screen px that never
-// scale. Rank stone an 8 px square · waystone a 12 px ring with a dot · crossroads a 20 px diamond with a dot · hybrid crossroads the
+// scale. Rank stone an 8 px square · waystone a 12 px ring with a dot · crossroads (a choice) a 24 px diamond with a question mark, a tick once chosen · hybrid crossroads the
 // diamond with an inner diamond · border town a 20 px gabled house · vow a 14 x 24 menhir with one carved band (a border's vow split by
 // a line) · open road three dots · the Great Hearth a hearth house with its flame. The states are CSS classes (src/styles/roads.css):
 // is-locked, is-open (the frontier), is-route, is-owned. Colour is never the only cue: the kinds differ in silhouette first.
@@ -14,7 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 /* the radius a mark covers, px (for the label placer's obstacles and the tap's reach) */
-export const MARK_R = Object.freeze({ rank: 5, waystone: 7, crossroads: 11, hybrid: 11, crossing: 11, border: 11, vow: 12, open: 9, start: 26 });
+export const MARK_R = Object.freeze({ rank: 5, waystone: 7, crossroads: 13, hybrid: 11, crossing: 11, border: 11, vow: 12, open: 9, start: 26 });
 /* the kinds a label may not cover */
 export const BLOCKS = new Set(['crossroads', 'hybrid', 'crossing', 'border', 'vow', 'start']);
 
@@ -25,7 +25,7 @@ export function markOf(n) {
   switch (n.kind) {
     case 'rank': return '<rect class="rdm-f" x="-4" y="-4" width="8" height="8"/>';
     case 'waystone': return '<circle class="rdm-f" r="6"/><circle class="rdm-dot" r="2"/>';
-    case 'crossroads': return '<path class="rdm-f" d="' + diamond(10) + '"/><circle class="rdm-dot" r="2"/>';
+    case 'crossroads': return '<path class="rdm-f" d="' + diamond(12) + '"/><text class="rdm-q" y="4.5">?</text><path class="rdm-tick" d="M-4,0 L-1,3.5 L4.5,-3.5"/>';
     case 'hybrid': return '<path class="rdm-f" d="' + diamond(10) + '"/><path class="rdm-in" d="' + diamond(5) + '"/>';
     case 'crossing': return '<path class="rdm-f" d="' + diamond(10) + '"/><rect class="rdm-in" x="-3" y="-3" width="6" height="6"/>';
     case 'border': return '<path class="rdm-f" d="M-10,-2 L0,-11 L10,-2 L8,-2 L8,8 L-8,8 L-8,-2 Z"/><rect class="rdm-dot" x="-2" y="2" width="4" height="6"/>';
@@ -74,4 +74,6 @@ export function placeLabels(labels, obstacles, taken = null) {
 }
 
 /* the spots a label beside a stone of radius r tries: right, left, under, over */
-export const beside = (r) => [[r + 6, 5, 'start'], [-(r + 6), 5, 'end'], [0, r + 16, 'middle'], [0, -(r + 6), 'middle']];
+export const beside = (r) => [[r + 6, 5, 'start'], [-(r + 6), 5, 'end'], [0, r + 16, 'middle'], [0, -(r + 8), 'middle']];
+/* a skill's name and a made choice's go a line further out too before they are left off (the bow's road, fitted whole, is all diamonds) */
+export const around = (r) => [...beside(r), [0, -(r + 24), 'middle'], [0, r + 33, 'middle'], [0, -(r + 40), 'middle'], [0, r + 50, 'middle']];

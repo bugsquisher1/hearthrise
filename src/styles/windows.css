@@ -170,6 +170,10 @@
 .hs-win .hh-intent-msg:where(:not(.ca-msg)) { margin-top: 6px; font-size: var(--t-small); color: var(--ink); }
 .hs-win .hh-intent-msg:not(:empty, .ca-msg) { position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }
 .is-pending .hh-intent-msg { color: var(--ink-2); }
+/* The Shop's answer and the Equip upgrades line under it stay in view as one foot. */
+.hw-shop-foot { position: sticky; bottom: 0; z-index: 1; }
+.hs-win .hw-shop-foot > .hh-intent-msg:not(:empty) { position: static; }
+.hw-shop-foot > .hw-upgrade { margin-top: 0; }
 /* A sunk field (shell.css, Forged Steel), its magnifier inside. */
 .hw-search { flex: 1; display: flex; align-items: center; gap: 6px; padding-left: 8px; color: var(--ink-3); }
 .hw-search .hs-glyph { width: 16px; height: 16px; }

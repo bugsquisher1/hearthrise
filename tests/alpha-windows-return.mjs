@@ -423,7 +423,7 @@ async function checks(overrides, shots, opts) {
             rows: Array.from(pane.querySelectorAll('.hw-sell-pieces > li')).map((li) => ({ id: li.getAttribute('data-piece'), name: li.querySelector('b').textContent,
               words: li.querySelector('small').textContent, press: li.querySelector('button').textContent, off: li.querySelector('button').disabled })),
             ask: cf.classList.contains('is-on') ? [cf.querySelector('.hw-confirm-q').textContent, cf.querySelector('.hw-confirm-note').textContent, cf.querySelector('[data-hs-act="confirm-yes"]').textContent] : null,
-            line: (document.querySelector('.hw-shop > .hh-intent-msg') || {}).textContent || '' };
+            line: (document.querySelector('.hw-shop > .hw-shop-foot > .hh-intent-msg') || {}).textContent || '' };
         });
         const a = await look();
         const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', 'The store does not buy this', true]];

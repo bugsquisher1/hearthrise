@@ -390,9 +390,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const buy = '[data-hs-win="shop"] [data-pane="buy"] [data-hs-act="buy"][data-offer="tool.' + Object.keys(ITEMS)[1] + '"]';
       await wait(page, (q) => document.querySelector(q + ':not([disabled])'), buy, 4000);
       if (!(await pressAtFoot(page, buy))) fails.push('IP-7 [' + tag + '] HARNESS: no Buy to press at the foot');
-      await answered(page, '.hw-shop > .hh-intent-msg');
+      await answered(page, '.hw-shop > .hw-shop-foot > .hh-intent-msg');
       await sleep(50);
-      inViewRule(tag, 'a refused Buy', await readInView(page, 'shop', '.hw-shop > .hh-intent-msg', buy));
+      inViewRule(tag, 'a refused Buy', await readInView(page, 'shop', '.hw-shop > .hw-shop-foot > .hh-intent-msg', buy));
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'answer-buy-' + tag + '.png') });
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="play-cap"]'))) fails.push('IP-7 [' + tag + '] a refused Buy opened the play-cap popup');
       await openJobs(page);

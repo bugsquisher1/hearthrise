@@ -35,11 +35,14 @@
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { getHeapStatistics } from 'node:v8';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { paysFor, sectionFor } from './_ground-pays.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SELFTEST = process.argv.includes('--selftest');
+const HEAP_MB = 6144;
 
 async function run(base) {
   const red = [];
@@ -584,7 +587,12 @@ const MUTANTS = [
     "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],
 ];
 
-if (SELFTEST) {
+/* Each planted tree is a fresh module graph this process keeps, and together they outgrew Node 20's 2 GB heap (release run 50476154124, 2026-12-19:
+   "heap out of memory", 1983 MB held, no rule red): the proof runs in a child with room for them, its exit code this one's. */
+if (SELFTEST && getHeapStatistics().heap_size_limit < HEAP_MB * 0.9 * 1048576) {
+  const c = spawnSync(process.execPath, ['--max-old-space-size=' + HEAP_MB, ...process.argv.slice(1)], { stdio: 'inherit' });
+  process.exit(c.status === null ? 1 : c.status);
+} else if (SELFTEST) {
   const clean = await run(ROOT);
   if (clean.length) { console.error('hunt-floor-warning selftest: the CLEAN arm is red\n  ' + clean.join('\n  ')); process.exit(1); }
   /* a planted tree: each [rel, from, to] edit applied in turn; null when an anchor is missing */

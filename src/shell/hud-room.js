@@ -32,7 +32,7 @@ const ALERT_NARROW = 260;
 const BOTTOM_BAR = 'bc';
 const HUNT_BAR = 'hunt-topbar';
 /* The Party panel's head and pads, a seat of four lines with its gap, the party's rule and presses under the seats (hunt.css .hp-*). */
-const PARTY_FRAME_PX = 54, SEAT_PX = 105, SEAT_TIGHT_PX = 58, PARTY_FOOT_PX = 110;
+const PARTY_FRAME_PX = 54, SEAT_PX = 105, SEAT_TIGHT_PX = 58, PARTY_FOOT_PX = 150;
 /* On a phone a panel stacked under the hunt bar ends this far over the action bar, or over the World's foot (an overBar row) */
 const PHONE_BAR_GAP = 2;
 /* The least room the hunt's coach card docks into (its title, three lines and its foot), and a tip's width (shell.css .hs-pointer) when the
@@ -45,6 +45,8 @@ const COACH_TIP_IN = 18;
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
 export const BAR_PANELS = '.hb-buy, .hb-drop';
+/* ...and the Party panel's rows: a seat's line that comes or goes inside a panel at its cap moves no box of the panel, and the last line stood cut (holdSeats) */
+export const WATCHED = BAR_PANELS + ', .hp-party .hh-panel-body > *';
 /* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);

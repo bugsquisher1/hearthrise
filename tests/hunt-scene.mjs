@@ -452,6 +452,25 @@ async function rules(M) {
       ok('SC-33', seen.has('fx_target_lock'), 'the monster the viewed hero strikes must wear the target ring, drew ' + JSON.stringify(Array.from(seen)));
       if (shot) ok('SC-33', seen.has(shot) && !seen.has('fx_crossbow_bolt_projectile'), 'worn ' + ammo + ' must fly ' + shot + ', drew ' + JSON.stringify(Array.from(seen)));
     }
+    /* ...and it alone (owner 2026-12-18: a red bracket under every enemy of an area attack, every 8 s): an area skill on three and a swing's cleave ring
+       nothing, the swing's own target once, and never again when the hero turns back to it */
+    {
+      const body = envelope(7, S0);
+      body.equipment = { weapon: 'stone_maul' };
+      body.party.members[0].weapon = 'club';
+      const foes = [111, 112, 113];
+      body.hunt.pose.units = body.hunt.pose.units.concat(foes.map((u, i) => ({ u, side: 'monster', kind: 'rat', x: 8 + i, y: 11, hp: 900, hp_max: 900 })));
+      body.hunt_track = body.hunt_track.concat(foes.map((u, i) => ({ u, x: 8 + i, y: 11, atMs: S0 - 1000 })));
+      const blow = (id, ms, t, more) => Object.assign({ id, type: 'dmg', atMs: S0 + ms, u: 1, t, amount: 1, ability: 'basic', element: null }, more);
+      body.hunt_events = foes.map((t) => blow('ra:' + t, 600, t, { ability: 'whirlwind' }))
+        .concat([blow('rb:1', 2600, 111), blow('rb:2', 2600, 112, { follow: true }), blow('rc:1', 5000, 113), blow('rd:1', 7400, 111)]);
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      const v = viewer(M, cs), rings = [];
+      let up = 0;
+      for (let s = S0 + 500; s <= S0 + 9000; s += 20) { const n = v.at(at(s)).fx.filter((e) => e.id === M.X.TARGET_FX.fx).length; if (n > up) rings.push([s - S0, n - up]); up = n; }
+      ok('SC-33', rings.length === 2 && rings.every(([, n]) => n === 1) && rings[0][0] >= 2600 && rings[1][0] >= 5000, 'an area attack on three, a swing with a cleave, a turn and a turn back must set two rings, set [ms, how many] ' + JSON.stringify(rings));
+    }
     const vfx = M.manifests.vfx.sprites;
     for (const id of [...Object.values(M.X.HIT_FX.weapon), ...Object.values(M.X.PROJECTILE.ammo), M.X.TARGET_FX.fx]) ok('SC-33', !!(vfx[id] && vfx[id].anims.play), id + ' must ship in the vfx atlas');
   }
@@ -1210,6 +1229,9 @@ const MUTANTS = [
   ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
   ['the viewed hero\'s worn weapon and ammo are ignored (SC-33)', 'src/hunt-view/scene.js', 'const worn = ev.u === read.viewed && read.worn ? read.worn : null;', 'const worn = null;'],
   ['the struck monster wears no target ring (SC-33)', 'src/hunt-view/scene.js', '      addFx(TARGET_FX.fx, land,', '      void (land,'],
+  ['every monster of an area attack wears the target ring (SC-33)', 'src/hunt-view/scene.js', '!ev.follow && !isSkill(ev) && ', '!ev.follow && '],
+  ['a cleave\'s other monsters wear the target ring (SC-33)', 'src/hunt-view/scene.js', '!ev.follow && !isSkill(ev) && ', '!isSkill(ev) && '],
+  ['the target ring shows again on a turn back (SC-33)', 'src/hunt-view/scene.js', ' && !ringed.has(ev.t)) {', ') {'],
   ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'roleBolt || shot || null;', 'roleBolt || null;'],
   ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],

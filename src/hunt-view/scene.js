@@ -96,12 +96,12 @@ export function createHuntScene(o) {
   const tl = o.timeline, book = o.book;
   const keys = new Set();
   let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
-  const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map();
+  const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX)
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const aside = new Map();   // S12: unit -> the sideways shift it was last drawn standing with
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed];
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed, ringed];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
   const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
@@ -169,7 +169,6 @@ export function createHuntScene(o) {
     if (floats.length > MAX_FLOATS) floats.splice(0, floats.length - MAX_FLOATS);
   }
   const at = (u) => ({ follow: u });
-  let marked = { t: null, at: -Infinity };   // the viewed hero's last target ring (TARGET_FX)
   /* where a unit is DRAWN (S12: its tile, and the shift it stands aside with), so a spark or a bolt meets the body on screen */
   const fixed = (u, t) => { const p = tl.positionAt(u, t); return p ? { x: p.x + (aside.get(u) || 0), y: p.y } : null; };
 
@@ -198,9 +197,10 @@ export function createHuntScene(o) {
       || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
     /* the viewed hero's target: a ring under the monster its blow lands on, once, when the hero turns to a NEW monster (TARGET_FX). It was set
-       again every time it was half spent, so a red ring sat under every rat the hero fought (Tyler 2026-12-18: "kind of obnoxious") */
-    if (worn && !ev.dot && !isHero(ev.t) && marked.t !== ev.t) {
-      marked = { t: ev.t, at: land };
+       again every time it was half spent, so a red ring sat under every rat the hero fought (Tyler 2026-12-18: "kind of obnoxious"). Only its plain
+       blow (damage.js: the one that lands on its chosen target; `follow` is a cleave) sets one: an area attack marks nothing, and no monster twice */
+    if (worn && !ev.dot && !ev.follow && !isSkill(ev) && !isHero(ev.t) && !ringed.has(ev.t)) {
+      ringed.set(ev.t, land);
       addFx(TARGET_FX.fx, land, at(ev.t), TARGET_FX.lift, TARGET_FX.lifeMs, undefined, ev.u);
     }
     const chip = chipsOf(ev, isHero(ev.t)); if (chip) fx.push({ chip, start: land, life: SCENE_TIMING.floatMs, show: IMPACT_CHIPS.lifeMs, lift: HIT_FX.lift, follow: ev.t, by: ev.u });

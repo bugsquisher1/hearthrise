@@ -170,8 +170,8 @@ export const IMPACT_CHIPS = row({
   monster: 'blood', hero: 'spark', n: 5, reach: 7, drop: 3, lifeMs: 240,
 });
 
-/* THE VIEWED HERO'S TARGET (lane/art-gen-1209-combat): a ring under the feet of the monster its blows land on, `lifeMs` after
-   each one, set again when it strikes another or the ring is half spent. Its own, never a party member's. */
+/* THE VIEWED HERO'S TARGET (lane/art-gen-1209-combat): a ring under the feet of the monster its plain blow turns to, `lifeMs`
+   long and once a monster; an area attack sets none (owner 2026-12-18). Its own, never a party member's. */
 export const TARGET_FX = row({ fx: 'fx_target_lock', lift: FEET, lifeMs: 1600 });
 
 /* A MONSTER'S AIM (Tyler 12-06): a small pointer over each standing monster toward the hero the engine says it attacks,

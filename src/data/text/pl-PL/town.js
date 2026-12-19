@@ -83,6 +83,7 @@ export const TOWN = {
   s_account: ', {gap}',
   levels: ', {gap} [poziom|poziomy|poziomów]',
   xp: ', {gap} XP',
+  n_levels: '{n} [poziom|poziomy|poziomów]',
   reading_the_board: 'Odczytywanie rankingu…',
   account_standing: 'Miejsce konta',
   hero_standing: 'Miejsce bohatera',

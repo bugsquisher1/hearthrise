@@ -56,7 +56,10 @@ function freshWords(atMs, nowMs) {
 const valueOf = (b, r) => (b.reads === 'gold' ? gold(r.score) : b.reads === 'total' ? t('town.total_level', { level: whole(r.level) }) : t('town.level', { level: whole(r.level) }));
 const xpOf = (b, r) => (b.reads === 'total' || b.reads === 'gold' ? '' : t('shell.n_xp', { n: whole(r.score) }));
 /* A board of accounts: one row each, shown as its lead hero, whichever hero is on screen. */
-const ofAccounts = (b) => b.reads === 'gold';
+const ofAccounts = (b) => b.accounts === true;
+
+/* How far ahead the next account is, in the board's own unit. */
+const gapOf = (b, gap) => (b.reads === 'gold' ? gold(gap) : b.reads === 'total' ? t('town.n_levels', { count: gap, n: whole(gap) }) : t('shell.n_xp', { n: whole(gap) }));
 
 function lineHtml() {
   return '<li class="hr-line"><span class="hr-place"></span><span class="hr-name"><button type="button" class="hr-who" data-hs-act="who"><b></b></button><small></small></span>'
@@ -106,7 +109,7 @@ function standing(b, roll, slot) {
   const line = t('town.rank_of', { x: shared ? t('town.tied') + ' ' : '', place: ordinal(me.place), total: whole(roll.total), name: accounts ? t('town.led_by', { name: me.name }) : '' });
   const up = me.near.filter((r) => r.place < me.place).sort((x, y) => y.rank - x.rank)[0];
   const gap = up ? up.score - me.score : 0;
-  const next = !up ? '' : t('town.next_up_ahead', { name: up.name, gold: accounts ? t('town.s_account', { gap: gold(gap) }) : b.reads === 'total'
+  const next = !up ? '' : t('town.next_up_ahead', { name: up.name, gold: accounts ? t('town.s_account', { gap: gapOf(b, gap) }) : b.reads === 'total'
     ? t('town.levels', { count: gap, gap: whole(gap) }) : t('town.xp', { gap: whole(gap) }) });
   const inTop = roll.top.some((r) => r.rank === me.rank);
   return { line, next, near: inTop ? [] : me.near };

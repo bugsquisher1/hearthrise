@@ -38,7 +38,7 @@ export const REFUSAL_WORDS = {
   'Not available in a party': 'Niedostępne w drużynie',
   'Training item already active': 'Przedmiot treningowy już działa',
   'None in bag or Storage': 'Brak w torbie i Magazynie',
-  'No town work left today · Resets #:# UTC': 'Na dziś koniec pracy w mieście · Odnawia się o #:# UTC',
+  'No job time left today · Resets #:# UTC': 'Na dziś brak czasu pracy · Odnawia się o #:# UTC',
   'No job running': 'Żadna praca nie trwa',
   'Not enough materials': 'Za mało materiałów',
   'Shop doesn\'t buy starting kit': 'Sklep nie kupuje sprzętu na start',

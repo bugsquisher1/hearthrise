@@ -185,7 +185,7 @@
 //         action bar, never under it, the bar its slots alone; a sheet opened in the hunt (the Shop) runs to the screen's foot beside the bar
 //         (it ended over the bar); as either closes the fight panel is back
 //   PH-50 "EXTRA HUNTING TIME" SAYS ITS PRICE (fast-forward QA 2026-12-11 at 750x342: the price sat in the card's 46 px scroll box): the server's
-//         block price line whole on screen, cut by no box that clips it, and every answer pressable (750x342 in town and hunting, 667x375, 844x390 hunting)
+//         block price line whole on screen, cut by no box that clips it, and every answer pressable (750x342, 667x375 and 844x390 in town); in a hunt the card waits for town (750x342)
 //   PH-51 DETAILS SHOWS THE TOTALS (fast-forward QA 2026-12-11 at 750x342: the Totals head over one row or none, the frame cutting the list's
 //         floor; lane/drop-notice-phone's rule, kept over PH-49's column): open, the Totals head and at least three whole Totals rows inside the
 //         list's box, the panel's frame and the screen; the panel under the hunt bar's foot, its Details, Summary and Leave pressable on one line,
@@ -2932,11 +2932,15 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await placeholdersInTown(o.page, tag, fails);
       await done(o, tag);
     }
-    for (const [vp, where] of run('offer') ? [[{ width: 750, height: 342 }, ALPHA], [{ width: 750, height: 342 }, HUNT], [{ width: 667, height: 375 }, ALPHA], [{ width: 844, height: 390 }, HUNT]] : []) { // PH-50
+    for (const [vp, where] of run('offer') ? [[{ width: 750, height: 342 }, ALPHA], [{ width: 750, height: 342 }, HUNT], [{ width: 667, height: 375 }, ALPHA], [{ width: 844, height: 390 }, ALPHA]] : []) { // PH-50
       const tag = tagOf(vp) + (where === HUNT ? ' hunt' : ' town');
       const o = await open(vp, where, (env) => { offerOn(env); if (where === ALPHA) townOnly(env); });
       if (!o.up) { fails.push('PH-50 [' + tag + '] the page did not mount'); await o.ctx.close(); continue; }
-      await offerPrice(o.page, tag, fails);
+      if (where === HUNT) {
+        if (!(await wait(o.page, () => !!document.querySelector('.ht-bar')))) fails.push('PH-50 [' + tag + '] CONTROL: no hunt bar');
+        await o.page.waitForTimeout(1500);
+        if (await o.page.evaluate(() => !!document.querySelector('.hs-pointer.is-offer'))) fails.push('PH-50 [' + tag + '] the offer lies on the fight');
+      } else await offerPrice(o.page, tag, fails);
       await shot(o.page, 'offer-' + tag.replace(' ', '-'));
       await done(o, tag);
     }

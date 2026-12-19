@@ -123,7 +123,7 @@ function patchTab(li, x, viewed, glyphs, uid) {
   const name = li.querySelector('.char-tab-name');
   text(name, x.name);
   attr(name, 'title', x.name);
-  attr(b, 'title', x.doing.text + (x.alerts ? t('door.alerts', { count: x.alerts, alerts: x.alerts }) : ''));   // the whole line, which fitDoing writes, and what the badge counts
+  attr(b, 'title', x.doing.text);   // the whole line, which fitDoing writes
   const v = x.vitals;
   style(li.querySelector('.is-hp > i'), 'width', fill(v.hp, v.hpMax));
   style(li.querySelector('.is-mana > i'), 'width', fill(v.mana, v.manaMax));
@@ -131,6 +131,7 @@ function patchTab(li, x, viewed, glyphs, uid) {
   const badge = li.querySelector('.char-badge');
   text(badge, x.alerts ? String(x.alerts) : '');
   cls(badge, 'is-on', x.alerts > 0);
+  attr(badge, 'title', x.alerts ? t('door.alerts', { count: x.alerts, alerts: x.alerts }).replace(/^, /, '') : null);   // what the number counts
   attr(b, 'aria-label', x.name + ', ' + x.doing.text + (x.alerts ? t('door.alerts', { count: x.alerts, alerts: x.alerts }) : ''));
 }
 

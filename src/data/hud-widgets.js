@@ -15,8 +15,8 @@
 //   visible    the default
 //   removable  false: the widget can never be hidden
 //   when       'always' | 'hunt'
-//   phone      overrides of anchor/dx/dy/opacity/visible on the phone size class; folded: 'alone' starts the widget
-//              folded while the hero has no party, open in one, until the player presses its fold (hud.js layoutOf)
+//   phone      overrides of anchor/dx/dy/opacity/visible on the phone size class; folded: 'always' starts the widget
+//              folded until the player presses its fold, 'alone' only while the hero has no party (hud.js layoutOf)
 //   below      (optional) widget ids this one stacks under when it would overlap them (hud.js stackBelow)
 //   folded     (optional) the desktop's default fold: 'narrow' starts the widget folded on a screen narrower than
 //              --hud-fold-below (tokens.css), 'narrow-alone' only while the hero has no party too (hud.js FOLD_RULES)
@@ -84,8 +84,8 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'party', label: 'Party', layer: 'world', anchor: 'tl', dx: 12, dy: 12,
     min: Object.freeze([240, 80]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow-alone',
-    /* On a phone a hero with no party starts it folded (the World is 245 px tall; a party of one says nothing the bar does not). */
-    phone: Object.freeze({ dx: 4, dy: 4, folded: 'alone' }),
+    /* On a phone it starts folded, in a party too (owner 2026-12-18: the World is 245 px tall); the player's own press stays (hud.js setFolded). */
+    phone: Object.freeze({ dx: 4, dy: 4, folded: 'always' }),
   }),
   /* On a phone it shares the top-right corner with the hunt bar, so it STACKS under it (`below`): open, it never
      covers Hunt details, Summary or Leave hunt (QA phone playtest 10-24: one press on Hunt details hid all three). */

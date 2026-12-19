@@ -481,8 +481,9 @@ async function huntVoid(browser, base) {
 
 /* ── WC-13: THE FIGHT IN VIEW ON A PHONE (QA phone pass 2026-12-11: at 922x423 a Staff healer at Distance 5 watched an empty corridor, its
    fight under the hunt bar, the Party panel or the action bar). The Mill Cellar, a hero with a rat four tiles north, more than the phone's
-   World between its panels holds with the hero (3.4 tiles): at 922x423 the rat's figure (half a tile across, a tile up and half a tile down
-   from its tile's middle) stands in the uncovered World. On a 1280x800 desktop a rat seven tiles north leaves the WC-7 rules whole: a
+   World between its panels holds with the hero (3.4 tiles): at 922x423 the hero's figure (three quarters of a tile across, 1.25 up and half a tile
+   down from its tile's middle) stands whole in the uncovered World, at its foot, so the rat is as near as that allows (owner 2026-12-18: the rat
+   won, and the hero stood off the screen). On a 1280x800 desktop a rat seven tiles north leaves the WC-7 rules whole: a
    desktop's World holds a fight with the hero, so its camera never drops the hero for one (camera.js fightFit is the phone's). */
 /* [viewport, the hero's tile, the rat's, a phone?, the least it stands off the hero on y]: the desktop's rat inside the fight's reach (fight-framing.js
    FIGHT_RADIUS_TILES, 7), so a fit asked there would have a monster to frame */
@@ -505,11 +506,11 @@ async function fightInView(browser, base) {
       if (!r || Math.abs(r[1] - at[1]) < apart) { fails.push(tag + ' HARNESS: the rat stands at ' + JSON.stringify(r) + ', under ' + apart + ' tiles from the hero on ' + at); continue; }
       const v = await huntView(page, at, CELLAR);
       if (!phone) { fails.push(...framed(v, tag + ' a rat ' + Math.abs(r[1] - at[1]) + ' tiles north:')); continue; }
-      const q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), r);
-      for (const [ax, i, before, after] of [['x', 0, 0.5, 0.5], ['y', 1, 1, 0.5]]) {
+      for (const [ax, i, before, after] of [['x', 0, 0.75, 0.75], ['y', 1, 1.25, 0.5]]) {
         const lo = Math.max(v.open[i], v.canvas[i] + v.inset[i ? 'top' : 'left']), hi = Math.min(v.open[i + 2], v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right']);
-        const c = i ? q.y : q.x, lo2 = c - before * v.tile, hi2 = c + after * v.tile;
-        if (lo2 < lo - 2 || hi2 > hi + 2) fails.push(tag + ' the rat ' + Math.abs(r[1] - at[1]) + ' tiles north is off the World the panels leave on ' + ax + ': its figure ' + [lo2, hi2].map(Math.round) + ', the World ' + [lo, hi].map(Math.round));
+        const lo2 = v.p[i] - before * v.tile, hi2 = v.p[i] + after * v.tile;
+        if (lo2 < lo - 2 || hi2 > hi + 2) fails.push(tag + ' the hero is off the World the panels leave on ' + ax + ': its figure ' + [lo2, hi2].map(Math.round) + ', the World ' + [lo, hi].map(Math.round));
+        if (i && hi2 < hi - 4) fails.push(tag + ' the hero stands ' + Math.round(hi - hi2) + ' px over the World\'s foot, its fight ' + Math.abs(r[1] - at[1]) + ' tiles north no nearer than it was');
       }
     } finally {
       if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
@@ -979,6 +980,7 @@ const MUTANTS = [
   ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
   ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
+  ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 

@@ -30,11 +30,13 @@ const LAYERS = new Set(['world', 'screen']);
 const WHENS = new Set(['always', 'hunt']);
 const PHONE_KEYS = new Set(['anchor', 'dx', 'dy', 'opacity', 'visible', 'folded']);
 /* A row's default fold that follows the game or the screen (a press saves a boolean, which wins from then on):
-   'alone'         folded while the hero has no party (the phone's Party panel)
+   'always'        folded (the phone's Party panel)
+   'alone'         folded while the hero has no party
    'narrow'        folded while the screen is narrower than the fold width (--hud-fold-below, tokens.css), where the
                    analyzer and the Tally open would cover the fight (designer 2026-11-11, 1024x768)
    'narrow-alone'  both: the desktop Party panel of a hero with no party on that narrow screen */
 const FOLD_RULES = Object.freeze({
+  always: () => true,
   alone: (c) => c.alone(),
   narrow: (c) => c.narrow(),
   'narrow-alone': (c) => c.narrow() && c.alone(),

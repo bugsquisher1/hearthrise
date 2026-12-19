@@ -157,6 +157,12 @@ export function primaryOf(st, id) {
   return null;
 }
 
+/** What the category's Sell all names: the stacks shown, never one Equip upgrades would put on (bag-model.js upgradeWanted, as Select outgrown). */
+export function sellCatIds(st) {
+  const wanted = upgradeWanted(st.upgrade);
+  return st.shown.map((r) => r.id).filter((id) => !wanted.has(id));
+}
+
 /**
  * A confirmation for selling `ids` whole: { label, plan } (the server's bids,
  * locked stacks kept), or null when nothing could be sold.

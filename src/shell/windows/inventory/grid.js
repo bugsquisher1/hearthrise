@@ -28,7 +28,7 @@ import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
-import { primaryOf, confirmWords, huntLoot, eatBlock, sameAsWorn } from './state.js';
+import { primaryOf, confirmWords, sellCatIds, huntLoot, eatBlock, sameAsWorn } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
@@ -257,7 +257,8 @@ export function patchTools(root, st, ctx) {
   whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);
   patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
-  cls(cb, 'is-on', prefs.cat !== 'all');
+  /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */
+  cls(cb, 'is-on', prefs.cat !== 'all' && (!st.shown.length || sellCatIds(st).length > 0));
   text(cb, sellCatWords(prefs.cat));
   prop(cb, 'disabled', sc.pending || !st.shop || !st.shown.length);
   /* Select outgrown (audit F18): the outgrown gear becomes the selection, so Sell selected (or Deposit) takes it in one press */

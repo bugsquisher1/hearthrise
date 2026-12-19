@@ -49,7 +49,7 @@ import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
-import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey, foodToBar } from './state.js';
+import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, handsKey, foodToBar } from './state.js';
 import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
@@ -544,7 +544,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;
     case 'plan-copy': case 'plan-copy-yes': case 'plan-copy-no': return actPlanCopy(ctx, st, action, el, repaint);
-    case 'sell-cat': askSell(st, st.shown.map((r) => r.id), t('controls.sell_all'), repaint); return true;
+    case 'sell-cat': askSell(st, sellCatIds(st), t('controls.sell_all'), repaint); return true;
     case 'select-outgrown': selectOutgrown(sc, st.outgrown, st.rules ? st.rules.locked : null); sc.confirm = null; repaint(); return true;
     case 'confirm-yes': doSell(st, repaint); return true;
     case 'confirm-no': sc.confirm = null; repaint(); return true;

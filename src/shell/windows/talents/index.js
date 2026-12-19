@@ -70,7 +70,7 @@ export function renderBody(ctx) {
     /* the band's one toggle (18 section 8): the standing rule, as the server holds it */
     + '<button type="button" class="hh-tool rdw-auto" data-hs-act="rd-auto" aria-pressed="false"></button><span class="hs-note rdw-auto-why"></span>'
     /* RESET (fast-forward playtest 2026-12-06: points auto-spent with no way back): every point back at the server's price, asked once */
-    + '<button type="button" class="hh-tool rdw-reset" data-hs-act="rd-reset"></button>'
+    + '<button type="button" class="hh-tool rdw-reset" data-hs-act="rd-reset"></button><span class="hs-note rdw-reset-note" hidden></span>'
     /* the phone's way to the sheet with nothing picked (the plan's rows): the desktop's card always stands beside the map */
     + '<button type="button" class="hh-tool rdw-sheet-open" data-hs-act="rd-sheet" aria-expanded="false"></button>'
     + '<span class="rdw-gap"></span>'
@@ -155,6 +155,10 @@ export function patchBody(body, ctx) {
   const rb = root.querySelector('[data-hs-act="rd-reset"]');
   text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
   cls(rb, 'is-primary', sc.resetArm !== null);
+  /* what the asked Reset leaves: it turns Spend as suggested off, and idle points weaken the hero (talents.js UNSPENT_STEP_SHARE) */
+  const rn = root.querySelector('.rdw-reset-note');
+  text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');
+  prop(rn, 'hidden', sc.resetArm === null);
   prop(rb, 'disabled', hunting || sc.pending || !rq);
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');
   text(sheet, t('talents.plan_label'));
@@ -205,7 +209,7 @@ export function patchBody(body, ctx) {
   const card = root.querySelector('.rdw-card');
   cls(root, 'is-picked', !!sc.sel);
   const home = homeOf(cs, tl);
-  patchCard(card, ctx, { tl, sel: sc.sel, route: routeOf(memo, tl, sc.sel), states: memo.states, fork: home === 'hearth' ? null : home, pending: sc.pending, msg: sc.msg,
+  patchCard(card, ctx, { tl, disc: disciplineOf(roleKeyOf(cs)), sel: sc.sel, route: routeOf(memo, tl, sc.sel), states: memo.states, fork: home === 'hearth' ? null : home, pending: sc.pending, msg: sc.msg,
     plan, suggest: PLAN });
 }
 

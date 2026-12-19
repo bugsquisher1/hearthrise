@@ -1,0 +1,110 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/talent-tips.js — WHAT A TALENT GIVES A HERO AT ITS OWN LEVEL, IN WORDS (club playthrough 2026-12-18).
+//
+// Read by the Talents window's card and the Character window's Talents tab, both late: nothing here is on the town's load. Display only.
+//   tipAt(n, pick, level)      the tip with each growing number at its size there: { tip, from, ramps }
+//   tipWords(n, pick, level)   the same as one line
+//   rankCounts(...)            does a rank stone's point count for this hero's weapon
+// ════════════════════════════════════════════════════════════════════════
+import { grantsOf, suggestedPick } from '../core/talents.js';
+import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
+import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
+import { ABILITIES, DISCIPLINE_IDS } from '../data/abilities.js';
+import { tenth } from '../session/talent-sections.js';
+import { DANGER } from '../data/danger.js';
+import { t } from '../render/player-text.js';
+import '../data/text/late/talents.js';
+
+/* ── A TIP AT THE HERO'S LEVEL (club playthrough 2026-12-18: "Kills carry 50% of the overkill" at Level 5, where the engine gives 1.3%) ──
+   A node's tip is written at full size (Level 200). What it gives now is the engine's own grant of that one node (core/talents.js grantsOf,
+   the function the totals above read), so a tip and Total gained never say two numbers. A whole rule (tiles, targets, a status's seconds)
+   stands from the start and its words are left alone. */
+const FULL = POWER_LEDGER.rampLevel;
+const PM = /Pm$/;
+/* the node alone as a build the engine counts: beside a stone it touches (itself not reached, so it grants nothing) and, for a hybrid, a
+   crossroads in each country it asks for */
+function loneBuild(n, pick) {
+  const held = (m) => (PICK_KINDS.includes(m.kind) ? suggestedPick(m, 'party') : m.kind === 'open' ? 1 : true);
+  const near = NODE_INDEX[n.after[0]], out = near && near.kind !== 'start' ? { [near.id]: held(near) } : {};
+  for (const c of (n.needs && n.needs.crossroadsIn) || []) { const x = TALENT_NODES.find((m) => m.kind === 'crossroads' && m.country === c); if (x) out[x.id] = held(x); }
+  return { ...out, [n.id]: pick ? pick.id : held(n) };
+}
+/* the node's numbers that grow with the Level, by the engine's own field: a Map of key → value (percent, seconds or points of mana) */
+function grownAt(n, pick, level) {
+  const out = new Map(), k = ramp(level), build = loneBuild(n, pick);
+  const put = (key, unit, v) => { if (!out.has(key) || Math.abs(v) > Math.abs(out.get(key).v)) out.set(key, { unit, v }); };
+  const own = [n.country, ...(n.countries || []), ...((ABILITIES[n.move] || {}).disciplines || [])].filter((d) => DISCIPLINE_IDS.includes(d));
+  for (const d of new Set(own)) {
+    const g = grantsOf(build, d, level);
+    for (const [m, o] of Object.entries(g.mods)) for (const f of MOD_NUMBERS) {
+      if (Number.isInteger(o[f]) && !MOD_WHOLE.includes(f)) put(m + '.' + f, PM.test(f) ? '%' : f === 'mana' ? '' : 's', PM.test(f) ? o[f] / 10 : f === 'mana' ? o[f] : o[f] / 1000);
+    }
+    g.reacts.forEach((e, i) => { if (Number.isInteger(e.pm)) put('react.' + i, '%', e.pm / 10); });
+    g.healIn.forEach((e, i) => put('heal.' + i, '%', e.pm / 10));
+    for (const [f, v] of Object.entries(g.unit)) if (UNIT_FIELDS[f] === 'pm') put('unit.' + f, '%', v / 10);
+    /* a gain in defense is damage taken less, so its number is written with a minus */
+    for (const r of [...g.ledger, ...g.when]) if (r.slice === 'build') put('step.' + r.raises + '.' + r.key, '%', (r.raises === 'defense' ? -1 : 1) * r.steps * k * DANGER.powerStep * 100);
+  }
+  return out;
+}
+/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6 s (from 4 s)") */
+const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%| s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%| s)\))?/gu;
+const num = (s) => Number(String(s || 0).replace(',', '.'));
+/* the tip's words with each growing number at its size at `level`, or null when none of them is anything yet */
+function tipGrown(tip, n, pick, level) {
+  const full = grownAt(n, pick, FULL), now = grownAt(n, pick, level);
+  const spots = [...tip.matchAll(TIP_NUMBER)].map((m) => ({ at: m.index + m[1].length, sign: m[1], raw: m[2], v: num(m[2]), unit: (m[3] || '').trim(), base: num(m[4]), now: null }));
+  let any = full.size === 0;
+  for (const [key, f] of full) {
+    const v = now.has(key) ? now.get(key).v : 0, size = Math.abs(f.v);
+    if (tenth(v) !== 0) any = true;
+    const fits = (s) => s.unit === f.unit && (!s.sign || (s.sign === '+') === (f.v > 0))
+      && (key.startsWith('step.') ? Math.abs(s.v - size) <= 0.3 : s.base ? Math.abs(s.v - s.base - size) < 1e-9 || Math.abs(s.v / s.base - 1 - size / 100) < 1e-9 : Math.abs(s.v - size) < 1e-9);
+    const free = spots.filter((s) => s.now === null);
+    /* a number the tip says another way (a share of the move's own time, a rounded gain) is the one left of its sort, else the first percent */
+    const spot = free.find(fits) || spots.find(fits) || free.find((s) => s.unit === f.unit) || free.find((s) => s.unit === '%');
+    if (!spot) continue;
+    const exact = fits(spot);
+    spot.now = exact && !spot.base ? Math.abs(v) : spot.base + (spot.v - spot.base) * Math.abs(v) / size;
+    if (!exact && key.startsWith('step.')) spot.now = Math.abs(v);
+  }
+  if (!any) return null;
+  let out = '', i = 0;
+  for (const s of spots) {
+    if (s.now === null) continue;
+    const said = tenth(s.now);
+    out += tip.slice(i, said === 0 ? s.at - s.sign.length : s.at) + said;
+    i = s.at + s.raw.length;
+  }
+  return out + tip.slice(i);
+}
+const TIPS = new Map();
+/**
+ * THE TIP of node `n` (with option `pick`, an option row, or null) for a hero of Level `level`: { tip, from, ramps }. `from` a Level when
+ * nothing of it is felt yet (a mana point off rounds to none): the tip is then what it starts with there; else null. `ramps`: it still grows.
+ */
+export function tipAt(n, pick, level) {
+  const tip = (pick ? pick.tip : n && n.tip) || '', L = Math.max(1, Math.floor(Number(level) || 1));
+  if (!tip || L >= FULL) return { tip, from: null, ramps: false };
+  const key = n.id + ':' + (pick ? pick.id : '') + ':' + L;
+  let out = TIPS.get(key);
+  if (out) return out;
+  let at = L, words = tipGrown(tip, n, pick, at);
+  while (words === null && at < FULL) words = tipGrown(tip, n, pick, ++at);
+  out = Object.freeze({ tip: words === null ? tip : words, from: at > L ? at : null, ramps: words !== null && words !== tip });
+  if (TIPS.size < 2048) TIPS.set(key, out);
+  return out;
+}
+
+/** tipAt in words: "Kills carry 1.3% of the overkill to the nearest enemy", "Mend −1 mana · From Level 51" (the window loads the words). */
+export function tipWords(n, pick, level) {
+  const x = tipAt(n, pick, level);
+  return x.from ? [x.tip, t('talents.open_from', { level: x.from })].join(' · ') : x.tip;
+}
+
+/** Does a rank of `move` count for a hero of `discipline` with this build (core/talents.js grantsOf: a rank on a move the hero never casts
+    is an idle point still)? No discipline (no weapon in hand yet): it does. */
+export function rankCounts(nodes, move, discipline, level) {
+  if (!discipline || !ABILITIES[move]) return true;
+  return ABILITIES[move].disciplines.includes(discipline) || grantsOf(nodes, discipline, level).borrowed.includes(move);
+}

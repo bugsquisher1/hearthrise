@@ -13,11 +13,13 @@
 // with its line beside it.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf, spentByRoad, totalsOf } from '../../../session/talent-sections.js';
+import { tipWords } from '../../talent-tips.js';
 import { setTalentAuto, spendTalent } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
+import { NODE_INDEX } from '../../../data/talents.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, attr, cls, element } from '../../../render/paint.js';
@@ -101,7 +103,7 @@ export function patchTalents(body, ctx, sc) {
     patch: (li, o) => {
       cls(li, 'is-current', o.suggested);
       text(li.querySelector('b'), o.suggested ? t('talents.suggested', { name: o.n }) : o.n);
-      text(li.querySelector('small'), o.tip);
+      text(li.querySelector('small'), tipWords(NODE_INDEX[f.id], o, tl.level));
       const b = li.querySelector('button');
       text(b, t('talents.take'));
       prop(b, 'hidden', !now);
@@ -150,7 +152,7 @@ function patchTotals(root, ctx, tl, roleKey) {
     if (tot.defense) lines.push({ key: 'def', name: t('talents.total_taken'), value: t('talents.total_pct', { value: signed(-tot.defense) }) });
     for (const w of tot.when) lines.push({ key: 'w:' + w.when, name: whenWords(w.when), value: powerWords(w) });
     for (const o of tot.moves) lines.push({ key: 'm:' + o.move, name: ABILITIES[o.move] ? ABILITIES[o.move].n : o.move, value: moveWords(o) });
-    for (const x of tot.extras) lines.push({ key: 'x:' + x.n, name: x.n, value: x.tip });
+    for (const x of tot.extras) lines.push({ key: 'x:' + x.n, name: x.n, value: tipWords(x.node, x.pick, tot.level) });
     if (tot.idle > 0) lines.push({ key: 'idle', name: t('talents.total_idle'), value: whole(tot.idle) });
   }
   text(root.querySelector('.hw-tl-total-h'), tot ? t('talents.total_head', { level: whole(tot.level) }) : '');

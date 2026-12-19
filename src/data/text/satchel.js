@@ -91,7 +91,7 @@ export const SATCHEL_TEXT = Object.freeze({
   sell: 'Sell {itemName}?',
   stacks: '{n} stacks',
   locked_stacks_are_kept: Object.freeze({ one: '{kept} locked stack is kept.', other: '{kept} locked stacks are kept.' }),
-  stacks_have_no_shop_price_and_stays: Object.freeze({ one: '{unpriced} stack has no shop price and stays.', other: '{unpriced} stacks have no shop price and stays.' }),
+  stacks_have_no_shop_price_and_stays: Object.freeze({ one: '{unpriced} stack has no shop price and stays.', other: '{unpriced} stacks have no shop price and stay.' }),
   role_is: 'Role: {role}',
   worth_is: 'Worth: {gold}',
   slot_empty: 'empty',

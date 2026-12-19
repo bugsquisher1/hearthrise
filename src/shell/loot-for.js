@@ -79,13 +79,6 @@ export function topLoot(heroes, loot) {
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use }) => ({ it, n, use }));
 }
 
-/** The bag's pieces this hero has a use for that Equip upgrades would not put on: its sidegrades and what it grows into. A Set of ids. */
-export function keptChoices(cs, bag) {
-  const out = new Set();
-  for (const r of bag || []) { const j = r && r.id ? judgeFor(cs, r.id) : null; if (j && j.verdict !== 'upgrade') out.add(r.id); }
-  return out;
-}
-
 /** The bag's sidegrades for this hero (live v0.3.12), never a locked stack or one in `skip`: [{ id, words }]. Pure over the sections. */
 export function sidegradesOf(cs, bag, rules, skip) {
   const out = [];
@@ -101,9 +94,12 @@ export function sidegradesOf(cs, bag, rules, skip) {
 
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale), never what
- * Equip upgrades would put on, a sidegrade or a piece the hero grows into (keptChoices), a Rare or a locked stack. One sale's plan.
+ * Equip upgrades would put on, a sidegrade or a piece the hero grows into, a Rare or a locked stack. One sale's plan.
+ * `heroes`: the account's open heroes, `cs` among them (a hood the mage would wear is no spare of the tank's: 2026-12-18): a piece any of them has a use for
+ * stays. A hero the page does not have open is not read.
  */
-export function spareOf(cs, bag, rules, shop) {
-  const wanted = new Set([...upgradeWanted(upgradeOf(cs)), ...keptChoices(cs, bag)]);
+export function spareOf(cs, bag, rules, shop, heroes) {
+  const wanted = upgradeWanted(upgradeOf(cs));
+  for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted, isRare: isRareOnly });
 }

@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/prelaunch-server, 2026-12-18): drops the two policies that let a signed-in account write to the public avatars bucket; reads, the owner's delete and the files stay. Skips a database without Storage. Any order with 1340 to 1343. EDGE: none. CLIENT: none (nothing in src names the bucket)."
+  "note": "APPLIED 2026-12-19 by the Coordinator (ship-release v0.3.22, 2026-12-18 22:15 to 22:16 Central, landed bodies read back, rollback snapshot kept; engine 86268ce4a29b). Was: STAGED, NOT APPLIED (lane/prelaunch-server, 2026-12-18): drops the two policies that let a signed-in account write to the public avatars bucket; reads, the owner's delete and the files stay. Skips a database without Storage. Any order with 1340 to 1343. EDGE: none. CLIENT: none (nothing in src names the bucket)."
 }

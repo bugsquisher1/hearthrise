@@ -1,12 +1,11 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/talents/find.js — THE ROADS' WAYS TO A STONE: FIND TALENT, THE FILTERS, AND THE KEYS (lane/r-ui-roads-2, 2026-11-26).
+// src/shell/windows/talents/find.js — THE ROADS' WAYS TO A STONE: FIND TALENT AND THE KEYS (lane/r-ui-roads-2, 2026-11-26).
 //
 // docs/design/redesign/18-roads-review-ux.md section 3: "Find talent searches node, option and vow names, then pans to the result and
-// selects it"; "Filters (Vows, Crossroads, Towns) brighten their kind and dim everything else to 35%, at any tier". And the keys: an
+// selects it" (shown with All weapons on). And the keys: an
 // arrow picks the nearest stone that way, Enter takes the picked stone when its Take is on, Escape lets go of it, + and - change the
 // tier. All of it is display scratch: none of these is a server intent (a Take by Enter is the card's own press).
 //   findTalents(q)         up to FIND_MAX rows { id, label, sub } for the words typed, best first
-//   FILTERS                the filters and the node kinds each brightens
 //   stoneToward(pos, from, dx, dy)   the nearest stone from `from` in screen direction (dx, dy), or null
 // PURE but for the words (src/render/player-text.js): no DOM.
 // ════════════════════════════════════════════════════════════════════════
@@ -19,13 +18,6 @@ import '../../../data/text/late/talents.js';
 
 export const FIND_MAX = 8;
 
-/** The filters, each brightening its kinds (a crossroads, its hybrid and the Havora crossing are all choices; a town is a border town). */
-export const FILTERS = Object.freeze({
-  vow: Object.freeze(['vow']),
-  crossroads: Object.freeze(['crossroads', 'hybrid', 'crossing']),
-  town: Object.freeze(['border']),
-});
-
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 /* THE INDEX, built once: each move's road (found at its first stone), each named stone (a rank stone and an open road are named by their
@@ -37,12 +29,12 @@ function indexOf() {
   for (const moves of Object.values(COUNTRY_ROADS)) for (const m of moves) {
     if (own(ABILITIES, m) && TALENT_NODES.some((n) => n.id === m + '.r1')) out.push({ id: m + '.r1', label: ABILITIES[m].n, sub: t('talents.find_road') });
   }
-  /* a stone on a move's road is said with its move ("Crossroads I", Challenge), any other with its kind */
+  /* a stone on a move's road is said with its move, any other with its kind; a choice is found by its options, a town by what it lends */
   const whose = (n) => (n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : t('talents.kind_' + n.kind));
   for (const n of TALENT_NODES) {
     if (n.kind === 'start' || n.kind === 'rank' || n.kind === 'open') continue;
-    out.push({ id: n.id, label: n.n, sub: whose(n) });
-    if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') for (const o of optionsOf(n)) out.push({ id: n.id, label: o.n, sub: n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : n.n });
+    if (!PICK_KINDS.includes(n.kind)) out.push({ id: n.id, label: n.n, sub: whose(n) });
+    if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') for (const o of optionsOf(n)) out.push({ id: n.id, label: o.n, sub: n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : t('talents.kind_' + n.kind) });
   }
   INDEX = out.map((r) => ({ ...r, low: fold(r.label) }));
   return INDEX;

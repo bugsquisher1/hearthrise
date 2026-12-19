@@ -23,10 +23,12 @@ import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
 import { markOf, bracketsOf, placeLabels, beside, MARK_R, BLOCKS } from './marks.js';
 import { tierOf } from './camera.js';
-import { FILTERS } from './find.js';
 
 const TAP_PX = 22;
 const NO_SET = Object.freeze(new Set());
+/* does stone `id` stand bright: every stone with no `mine` (All weapons, or no weapon in hand); else the weapon's own, and any the hero holds, plans,
+   walks to or picked (the rest is dim: roads.css is-dim) */
+const bright = (v, id) => !v.mine || v.mine.has(id) || v.states[id] === 'owned' || id === v.sel || (v.planned || NO_SET).has(id) || (!!v.route && v.route.path.includes(id));
 const DRAG_PX = 5;
 const r1 = (v) => Math.round(v * 10) / 10;
 
@@ -37,6 +39,8 @@ function labelRows(L) {
   out.push({ id: 'havora', text: t('talents.havora'), cls: 'rdl-place', node: 'hearth', tiers: ['country', 'road', 'node'], pri: 0 });
   for (const n of TALENT_NODES) {
     if (n.kind === 'rank' && /\.r2$/.test(n.id) && ABILITIES[n.move]) out.push({ id: 'm:' + n.move, text: ABILITIES[n.move].n, cls: 'rdl-move', node: n.id, tiers: ['road', 'node'], pri: 2, move: n.move });
+    /* a choice made wears its option's name (an unmade one its question mark alone) */
+    else if (n.kind === 'crossroads') out.push({ id: 'x:' + n.id, text: '', cls: 'rdl-pick', node: n.id, tiers: ['road', 'node'], pri: 1, pick: true });
     else if (n.kind === 'vow') out.push({ id: 'v:' + n.id, text: n.n, cls: 'rdl-vow', node: n.id, tiers: ['country', 'road', 'node'], pri: 3 });
     else if (n.kind === 'waystone') out.push({ id: 'w:' + n.id, text: n.n, cls: 'rdl-way', node: n.id, tiers: ['node'], pri: 4 });
   }
@@ -152,7 +156,7 @@ function placeAll(M, s) {
 
 /**
  * PAINT THE MAP. `v`: { cam, w, h, states: {id: state}, route: null | { path, cost, id }, sel: id | null, counts: {country: [owned, total]},
- * planned: Set of the plan's stones not held (road-plan.js), filters: Set of find.js FILTERS keys }.
+ * planned: Set of the plan's stones not held (road-plan.js), mine: the stones that stand bright (talent-route.js stonesFor), or null: all }.
  * Writes only what changed (src/render/paint.js).
  */
 export function paintMap(M, v) {
@@ -166,23 +170,21 @@ export function paintMap(M, v) {
   /* the states object is replaced whole by each server section (index.js memoOf), so its identity, the route's stones and the pick are
      the key: an unchanged display tick writes nothing and builds no string of 299 states */
   const routeKey = v.route ? v.route.path.join() : '';
-  /* the filters (find.js FILTERS): the svg's classes, roads.css dims every other kind */
-  const filters = v.filters || NO_SET;
-  cls(M.svg, 'is-filtered', filters.size > 0);
-  for (const f of Object.keys(FILTERS)) cls(M.svg, 'is-f-' + f, filters.has(f));
   /* the plan's stones (road-plan.js, the server's saved build) the hero does not hold: a stone on the route preview shows the preview */
   const planned = v.planned || NO_SET;
-  if (v.states !== M.states || routeKey !== M.routeKey || v.sel !== M.pick || planned !== M.planned) {
-    M.states = v.states; M.routeKey = routeKey; M.pick = v.sel; M.planned = planned; M.key = (M.key || 0) + 1; M.labelKey = null;
+  if (v.states !== M.states || routeKey !== M.routeKey || v.sel !== M.pick || planned !== M.planned || v.mine !== M.mine) {
+    M.mine = v.mine; M.states = v.states; M.routeKey = routeKey; M.pick = v.sel; M.planned = planned; M.key = (M.key || 0) + 1; M.labelKey = null;
     for (const [id, g] of Object.entries(M.nodes)) {
       const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');
       for (const s of ['locked', 'open', 'route', 'owned']) cls(g, 'is-' + s, s === st);
       cls(g, 'is-plan', planned.has(id) && st !== 'route');
       cls(g, 'is-sel', id === v.sel);
+      cls(g, 'is-dim', !bright(v, id));
     }
     M.L.edges.forEach((e, i) => {
       const el = M.edges[i];
       const ownA = v.states[e.from] === 'owned', ownB = v.states[e.to] === 'owned';
+      cls(el, 'is-dim', !bright(v, e.from) || !bright(v, e.to));
       cls(el, 'is-owned', ownA && ownB);
       cls(el, 'is-route', onRoute.has(e.to) && (ownA || onRoute.has(e.from)));
       cls(el, 'is-plan', planned.has(e.to) && (ownA || planned.has(e.from)));
@@ -190,6 +192,7 @@ export function paintMap(M, v) {
     for (const [id, g] of Object.entries(M.posts)) {
       const pick = v.picks && v.picks[id];
       cls(g, 'is-sel', id === v.sel);
+      cls(g, 'is-dim', !bright(v, id));
       for (const o of g.querySelectorAll('.rdm-opt')) { const oid = o.getAttribute('data-rd-opt'); cls(o, 'is-owned', pick === oid); cls(o, 'is-passed', !!pick && pick !== oid); }
     }
   }
@@ -251,7 +254,7 @@ function placeMarks(M, v) {
   const want = M.rows.filter((r) => r.country && r.tiers.includes('road'))
     .map((r) => ({ id: r.id, x: r.at.x * s, y: r.at.y * s, w: widthOf(M, r.id), h: 26, tries: MARK_TRIES, pri: 0, within }));
   /* Find talent's plate over the map's corner hides what is under it: a watermark keeps off it too (measured once per stage size) */
-  const sz = v.w + 'x' + v.h;
+  const sz = v.w + 'x' + v.h + (v.mine ? '' : '|all');
   if (!M.tools || M.tools.sz !== sz) {
     const el = M.stage.parentElement && M.stage.parentElement.querySelector('.rdw-tools');
     const a = el ? el.getBoundingClientRect() : null, b = M.stage.getBoundingClientRect();
@@ -282,7 +285,13 @@ function placeMain(M, v, tier) {
   for (const r of M.rows) {
     if (!r.tiers.includes(tier)) continue;
     if (tier === 'country' && r.id.startsWith('v:') && v.states[r.node] !== 'owned') continue;
+    if (r.node && !bright(v, r.node)) continue;
     const el = M.labels[r.id];
+    if (r.pick) {
+      const held = v.picks && v.picks[r.node], o = held ? optionsOf(NODE_INDEX[r.node]).find((x) => x.id === held) : null;
+      if (!o) continue;
+      if (el.textContent !== o.n) { text(el, o.n); delete M.widths[r.id]; }
+    }
     const owned = r.node ? v.states[r.node] === 'owned' || (r.move && v.states[r.move + '.r1'] === 'owned') : false;
     cls(el, 'is-owned', owned);
     cls(el, 'is-mark', tier !== 'country' && !!r.country);
@@ -300,6 +309,7 @@ function placeMain(M, v, tier) {
   }
   if (tier === 'node') {
     for (const [id, g] of Object.entries(M.posts)) {
+      if (!bright(v, id)) continue;
       for (const o of g.querySelectorAll('.rdm-opt')) {
         const lid = 'o:' + id + ':' + o.getAttribute('data-rd-opt');
         const cx = Number(o.getAttribute('cx')), cy = Number(o.getAttribute('cy'));

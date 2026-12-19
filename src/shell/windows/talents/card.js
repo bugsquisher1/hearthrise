@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../../data/talents.js';
 import { ABILITIES } from '../../../data/abilities.js';
+import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { optionsOf, spendProblem, borrowBand } from '../../../core/talents.js';
 import { spentByRoad } from '../../../session/talent-sections.js';
 import { rankCounts, tipAt, tipWords } from '../../talent-tips.js';
@@ -23,17 +24,17 @@ import '../../../data/text/late/talents.js';
 import { planFor, patchPlanNone, patchPlanPick, talentWords } from './road-plan.js';
 import { markOf } from './marks.js';
 
-/* the map's key (18 section 4): a stone's four states and the plan's mark, each drawn as a crossroads (the kind is the shape, the
-   state the fill) */
-const KEY = Object.freeze(['locked', 'open', 'route', 'plan', 'owned']);
-const KEY_STONE = Object.freeze({ kind: 'crossroads' });
+/* the map's key, [word row, kind, state]: what each shape is, then what its edge and fill say (the plan's only while a plan is saved) */
+const KEY = Object.freeze([['rank', 'rank', 'locked'], ['crossroads', 'crossroads', 'locked'], ['waystone', 'waystone', 'locked'], ['vow', 'vow', 'locked'],
+  ['open', 'crossroads', 'open'], ['plan', 'crossroads', 'locked is-plan'], ['owned', 'crossroads', 'owned']].map((r) => Object.freeze(r)));
 
 /** The card's skeleton. */
 export function cardHtml() {
   return '<aside class="rdw-card" aria-live="polite">'
     /* NOTHING PICKED (visual read 2026-11-26: the desktop column held three rows over 450 px of floor): the points, the next suggested
        stone and its rule, the plan, and the map's key */
-    + '<div class="rdw-none"><p class="rdw-row"><span></span><b class="rdw-none-points"></b></p>'
+    + '<div class="rdw-none"><p class="rdw-guide"></p><p class="rdw-row"><span></span><b class="rdw-none-points"></b></p>'
+    + '<p class="rdw-row"><span></span><b class="rdw-none-when"></b></p>'
     /* WHERE THE POINTS WENT (lane/talents-ux, QA pass 18 P2-1: "Points 0" said nothing of the rule that spent them): each road the server's
        build holds points on, its points and picks, headed Spent as suggested while the rule is on */
     + '<div class="rdw-spent"><h4 class="hs-sub"></h4><ul></ul></div>'
@@ -45,11 +46,11 @@ export function cardHtml() {
     + '<div class="rdw-do"><button type="button" class="hh-tool" data-hs-act="rd-plan-pay"></button>'
     + '<button type="button" class="hh-tool is-link" data-hs-act="rd-plan-clear"></button><p class="hs-note rdw-plan-why"></p></div></div>'
     /* the key: one stone in each state, in the map's own marks and classes (src/styles/roads.css), so it can never draw them otherwise */
-    + '<div class="rdw-key"><h4 class="hs-sub"></h4><ul>' + KEY.map((k) => '<li data-key="' + k + '"><svg class="rdw-key-mark" width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">'
-      + '<g class="rdm-n is-crossroads ' + (k === 'plan' ? 'is-locked is-plan' : 'is-' + k) + '">' + markOf(KEY_STONE) + '</g></svg><span></span></li>').join('') + '</ul></div></div>'
+    + '<div class="rdw-key"><h4 class="hs-sub"></h4><ul>' + KEY.map(([k, kind, state]) => '<li data-key="' + k + '"><svg class="rdw-key-mark" width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true">'
+      + '<g class="rdm-n is-' + kind + ' is-' + state + '">' + markOf({ kind }) + '</g></svg><span></span></li>').join('') + '</ul></div></div>'
     + '<div class="rdw-sel">'
     + '<div class="rdw-card-head"><p class="rdw-kind"></p><button type="button" class="hh-tool is-link rdw-x" data-hs-act="rd-clear"></button></div>'
-    + '<h3 class="rdw-name"></h3><p class="rdw-tip"></p><p class="rdw-state"></p><p class="rdw-state rdw-planned"></p>'
+    + '<h3 class="rdw-name"></h3><p class="rdw-tip"></p><p class="rdw-tip rdw-vow"></p><p class="rdw-tip rdw-grows"></p><p class="rdw-state"></p><p class="rdw-state rdw-planned"></p>'
     + '<ul class="rdw-opts"></ul>'
     + '<div class="rdw-route"><h4 class="hs-sub rdw-route-h"></h4>'
     + '<p class="rdw-row" data-row="cost"><span></span><b></b></p><p class="rdw-row" data-row="have"><span></span><b></b></p>'
@@ -62,9 +63,10 @@ export function cardHtml() {
 }
 
 const COUNTRY = (c) => t('talents.country_' + c);
-/* a stone's name as the card says it: a rank stone by its move ("Greater Mend +1 rank"), an open road by its move alone (its kind line
-   says Open road, so the card never says it twice: visual read 2026-11-26), any other by its own */
-const nameOf = (n) => (!n.move || !ABILITIES[n.move] ? n.n
+/* a stone's name as the card says it: a rank stone and a choice by the skill they change ("Power Strike choice 1"), an open road by its skill
+   alone (its kind line says Spare points), a town and a hybrid by what they are, any other by its own */
+const nameOf = (n) => (n.kind === 'border' || n.kind === 'hybrid' ? t('talents.kind_' + n.kind) : !n.move || !ABILITIES[n.move] ? n.n
+  : n.kind === 'crossroads' ? t('talents.choice_name', { move: ABILITIES[n.move].n, n: whole(/x2$/.test(n.id) ? 2 : 1) })
   : n.kind === 'rank' ? t('talents.rank_name', { move: ABILITIES[n.move].n }) : n.kind === 'open' ? ABILITIES[n.move].n : n.n);
 const kindWords = (n) => {
   const k = t('talents.kind_' + n.kind);
@@ -78,6 +80,9 @@ const kindWords = (n) => {
 const tipOf = (n, v) => {
   const level = v.tl ? v.tl.level : 1;
   if (n.kind === 'rank') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.rank_tip' : 'talents.rank_tip_idle');
+  if (n.kind === 'open') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.open_tip' : 'talents.rank_tip_idle');
+  if (n.kind === 'crossroads' && ABILITIES[n.move]) return t('talents.choice_tip', { move: ABILITIES[n.move].n });
+  if (n.kind === 'border') return t('talents.borrow_tip');
   return tipWords(n, null, level);
 };
 /* the server's words for a spend problem (src/data/refusal-words.js, the same the press's refusal reads) */
@@ -104,6 +109,8 @@ export function patchCard(root, ctx, v) {
   if (!n) {
     const ps = none.querySelectorAll(':scope > .rdw-row');
     text(ps[0].querySelector('span'), t('talents.points_label')); text(ps[0].querySelector('b'), whole(tl ? tl.left : 0));
+    text(none.querySelector('.rdw-guide'), t('talents.guide'));
+    text(ps[1].querySelector('span'), t('talents.next_point')); text(ps[1].querySelector('b'), t('talents.level', { level: whole((tl ? tl.level : 1) + 1) }));
     const spent = tl ? spentByRoad(tl.nodes) : [];
     const set = ctx.character ? settingsOf(ctx.character) : null, bar = set ? movesOnBar(set) : null;
     const sp = none.querySelector('.rdw-spent');
@@ -118,10 +125,10 @@ export function patchCard(root, ctx, v) {
       },
     });
     const f = v.fork && NODE_INDEX[v.fork];
-    text(ps[1].querySelector('span'), t('talents.next_label')); text(ps[1].querySelector('b'), f ? nameOf(f) : '');
-    attr(ps[1], 'hidden', f ? null : '');
-    /* the next suggested stone's rule (a choice: its options) */
-    text(none.querySelector('.rdw-none-tip'), !f ? '' : PICK_KINDS.includes(f.kind) ? optionsOf(f).map((o) => o.n).join(' · ') : tipOf(f, v));
+    text(ps[2].querySelector('span'), t('talents.next_label')); text(ps[2].querySelector('b'), f ? nameOf(f) : '');
+    attr(ps[2], 'hidden', f ? null : '');
+    /* the next suggested stone's rule */
+    text(none.querySelector('.rdw-none-tip'), f ? tipOf(f, v) : '');
     const show = none.querySelector('.rdw-none-show');
     text(show, t('talents.show')); attr(show, 'hidden', f ? null : '');
     /* the plan's next step is the server's walk's (nextPlanStep, 1073's twin): a choice by the option the plan holds */
@@ -130,7 +137,10 @@ export function patchCard(root, ctx, v) {
     patchPlanNone(none.querySelector('.rdw-plan'), tl, v.plan, pending, step ? (opt ? opt.n : nameOf(step)) : '');
     const key = none.querySelector('.rdw-key');
     text(key.querySelector('h4'), t('talents.key'));
-    for (const li of key.querySelectorAll('[data-key]')) text(li.querySelector('span'), t('talents.state_' + li.getAttribute('data-key')));
+    for (const li of key.querySelectorAll('[data-key]')) {
+      text(li.querySelector('span'), t('talents.key_' + li.getAttribute('data-key')));
+      if (li.getAttribute('data-key') === 'plan') attr(li, 'hidden', v.plan.draft ? null : '');
+    }
     return;
   }
   text(root.querySelector('.rdw-x'), t('talents.close'));
@@ -138,7 +148,9 @@ export function patchCard(root, ctx, v) {
   text(root.querySelector('.rdw-name'), nameOf(n));
   /* its rule, and that a number in it or in its options still grows */
   const growing = (PICK_KINDS.includes(n.kind) ? optionsOf(n) : [null]).some((o) => tipAt(n, o, v.tl ? v.tl.level : 1).ramps);
-  text(root.querySelector('.rdw-tip'), [tipOf(n, v), growing ? t('talents.total_full') : ''].filter(Boolean).join(' · '));
+  text(root.querySelector('.rdw-tip'), tipOf(n, v));
+  text(root.querySelector('.rdw-vow'), n.kind === 'vow' ? t('talents.vow_tip') : '');
+  text(root.querySelector('.rdw-grows'), growing ? t('talents.total_full') : '');
   const st = v.states[sel] || 'locked';
   const owned = st === 'owned';
   const held = tl && tl.nodes ? tl.nodes[sel] : undefined;
@@ -153,7 +165,7 @@ export function patchCard(root, ctx, v) {
   const isPick = PICK_KINDS.includes(n.kind);
   rows(root.querySelector('.rdw-opts'), isPick ? optionsOf(n) : [], {
     key: (o) => sel + ':' + o.id,
-    build: (o) => element(ctx.doc, '<li class="rdw-opt"><span class="rdw-opt-name"><b></b><small></small><small class="rdw-opt-at"><span class="rdw-opt-lv"></span>' + sepHtml('rdw-opt-sep', true)
+    build: (o) => element(ctx.doc, '<li class="rdw-opt"><span class="rdw-opt-name"><b></b><em class="rdw-opt-says"></em><small></small><small class="rdw-opt-at"><span class="rdw-opt-lv"></span>' + sepHtml('rdw-opt-sep', true)
       + '<span class="rdw-opt-price"></span></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="rd-take" data-pick="' + o.id + '"></button>'
       + '<button type="button" class="hh-tool rdw-opt-plan" data-hs-act="rd-plan" data-pick="' + o.id + '"></button></li>'),
@@ -164,6 +176,8 @@ export function patchCard(root, ctx, v) {
       /* the option the server's saved plan holds here, while the hero does not hold this choice yet */
       const inPlan = !held && !!v.plan.draft && v.plan.draft[sel] === o.id;
       text(li.querySelector('b'), picked ? t('talents.picked', { name: o.n }) : inPlan ? t('talents.planned_pick', { name: o.n }) : o.n);
+      /* what it does in one sentence, then its numbers at the hero's Level */
+      text(li.querySelector('.rdw-opt-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : '');
       text(li.querySelector('small'), tipWords(n, o, level));
       /* a lent move's band here (17 section 3, by value): the Level it opens at and its price, the power it lands with. Both are the
          catalogue's: src/core/talents.js borrowBand, the one function the server's engine prices a borrow by (grantsOf's penalty) and

@@ -20,6 +20,7 @@ import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
+import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, attr, cls, element } from '../../../render/paint.js';
@@ -98,12 +99,13 @@ export function patchTalents(body, ctx, sc) {
   const now = !!f && f.cost === 1 && left > 0 && !hunting;
   rows(root.querySelector('.hw-tl-options'), f ? f.options : [], {
     key: (o) => f.id + ':' + o.id,
-    build: (o) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span>'
+    build: (o) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small class="hw-tl-says"></small><small class="hw-tl-nums"></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="tl-take" data-node="' + f.id + '" data-pick="' + o.id + '"></button></li>'),
     patch: (li, o) => {
       cls(li, 'is-current', o.suggested);
       text(li.querySelector('b'), o.suggested ? t('talents.suggested', { name: o.n }) : o.n);
-      text(li.querySelector('small'), tipWords(NODE_INDEX[f.id], o, tl.level));
+      text(li.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : '');
+      text(li.querySelector('.hw-tl-nums'), tipWords(NODE_INDEX[f.id], o, tl.level));
       const b = li.querySelector('button');
       text(b, t('talents.take'));
       prop(b, 'hidden', !now);

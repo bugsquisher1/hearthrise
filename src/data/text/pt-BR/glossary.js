@@ -51,5 +51,5 @@ export const GLOSSARY = {
   tip_condition: 'Quando um espaço pode disparar. Se houver mais de uma, todas precisam ser verdadeiras.',
   tip_runes: 'Alguns feitiços gastam runas, e as que você marcar são usadas primeiro. Quando acabam, o espaço compra da loja de runas ou seu herói sai da caçada.',
   tip_town_work: 'Serviços que os heróis fazem na cidade quando não estão caçando, cada um por um número fixo de horas por dia. Um serviço produz itens e treina a habilidade dele.',
-  tip_roads: 'Você ganha 1 ponto por Nível a partir do Nível {level}, gasto no mapa dos Caminhos. Em uma escolha, você fica com 1 de 3.',
+  tip_roads: 'Você ganha 1 ponto por Nível a partir do Nível {level}, gasto no mapa de talentos. Em uma escolha, você fica com 1 de 3.',
 };

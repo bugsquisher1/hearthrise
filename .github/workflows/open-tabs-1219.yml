@@ -1,0 +1,29 @@
+# One-off: the opening hour, every tab open (tools/beta-load.mjs, mixed shape, --online 1). Lives on measure/open-tabs-1219 only.
+name: open-tabs-1219
+on:
+  push:
+    branches: ['measure/open-tabs-1219']
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        accounts: [80, 120, 160]
+    env:
+      HR_PG_BIN: /usr/lib/postgresql/17/bin
+      HR_PG_MAX_CONNECTIONS: '100'
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install --no-audit --no-fund
+      - uses: ./.github/actions/postgres-17
+      - run: node tools/beta-load.mjs --accounts=${{ matrix.accounts }} --heroes=1 --online=1 --minutes=5 --warm=120 --workers=3 --json=open-tabs-${{ matrix.accounts }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'open-tabs-${{ matrix.accounts }}', path: 'open-tabs-${{ matrix.accounts }}.json' }

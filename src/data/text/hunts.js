@@ -196,7 +196,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
   stance_line_careful: 'Can\'t die · Low pay',
   stance_line_steady: 'Can\'t die · Mid pay',
-  stance_line_bold: 'Can die · High pay',
+  stance_line_bold: 'Can die · Goes deeper',
   /* under the ground's entry: the same without the pay (company-pane.js) */
   stance_under_careful: 'Can\'t die · Backs off',
   stance_under_steady: 'Can\'t die · Safe depth',

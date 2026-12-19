@@ -25,7 +25,7 @@ export const WORK = {
   works_give_needed: 'Daj brakujące {gold}',
   works_give_left_today: 'Daj pozostałe na dziś {gold}',
   company_trades: 'Poziomy Profesji wspólne dla wszystkich bohaterów',
-  day_left: 'Praca w mieście na dziś: zostało {left} z {cap} · Zużywają ją prace · Odnowienie: {at}',
+  day_left: 'Praca w mieście: zostało {left} z {cap} · Odnowienie: {at}',
   day_done: 'Na dziś koniec pracy w mieście · Odnowienie: {at}',
   block_quote: '+{hours} na dziś za {price} · Dzisiejsze bloki: {n} z {max} · Każdy następny jest droższy',
   block_quote_short: '+{hours} na dziś za {price} · Brakuje {short} · Dzisiejsze bloki: {n} z {max}',

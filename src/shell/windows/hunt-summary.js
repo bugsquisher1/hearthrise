@@ -98,8 +98,8 @@ const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.
 const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
 /* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
    the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-const ownTown = (h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent);
-const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(h, sc, id, spent));
+const ownTown = (ctx, h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent, ctx.peers());
+const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(ctx, h, sc, id, spent));
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it: a
    shorter hunt showed a bare "–" there, core-loop play 2026-10-30), Level XP per hour with no party or solo bonus (the analyzer's own
@@ -439,7 +439,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
-    companyPress(ctx, cs, sc, repaint, s, (h, id) => (ownTown(h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
+    companyPress(ctx, cs, sc, repaint, s, (h, id) => (ownTown(ctx, h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
       /* the junk each hero's sale took with no plan is what its own "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && Object.keys(r.fresh).length) sc.sold = { id: cur.id, bySlot: r.fresh };
       mark(r);
@@ -450,7 +450,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   /* Sell, and Sell spare gear (the outgrown pieces: nothing to plan after, a piece is never junk), each sold on until its stacks are gone */
   if (step === 'sell' || step === 'spare') {
     const lines = s.lines, fresh = s.fresh || [];
-    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(cs, sc, cur.id).steps.find((x) => x.id === step && !x.done) || {}).lines, lines), t('summary.selling'),
+    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(ctx, cs, sc, cur.id).steps.find((x) => x.id === step && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && fresh.length) sc.sold = { id: cur.id, bySlot: { [cs.slot]: fresh.slice() } };

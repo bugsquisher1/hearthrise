@@ -16,6 +16,8 @@
 //         company folds it into ONE row with each hero's count; the bag's sidegrades are a row of their own (opens the bag, never the gold
 //         press, a locked stack is no row); a find's words say whose it is: "Upgrade for X", "Sidegrade for X · +n ...",
 //         "X grows into it"
+//   GC-7  SPARE FOR THE WHOLE ACCOUNT (playtest 2026-12-18: a tank's Sell spare gear took the hood the mage would wear): a piece any open
+//         hero has a use for is never in the sale (loot-for.js spareOf), and one no hero wants still is
 //   GC-6  TOP LOOT NEVER HEADS WITH JUNK (blind playthrough 2026-12-13, C1-F17, C2-F22; loot-for.js topLoot): a find a hero can use first,
 //         with whose it is, then the card's order, Junk last; and the bag files a sell-only Rare drop under Valuables, never "Rare", the
 //         word a Trait piece stands as
@@ -35,9 +37,10 @@ import { judgePiece } from '../src/core/upgrade-pick.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
-import { lootForWords, topLoot, sidegradesOf } from '../src/shell/loot-for.js';
+import { lootForWords, topLoot, sidegradesOf, spareOf } from '../src/shell/loot-for.js';
 import { BAG_CATS } from '../src/shell/bag-model.js';
 
+const HOOD = 'apprentice_helmet';
 const HERO = { bag: [], equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, skills: { defense: { level: 15, xp: 0 }, melee: { level: 15, xp: 0 } }, level: 15, pieces: [], chosen: 'heavy', prefer: 'heavy' };
 
 /* A counting rng over a seeded stream: how many numbers a roll drew */
@@ -144,13 +147,21 @@ export function check(o) {
   if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
   const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
   if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
+  /* GC-7: Hollis in plate, Ysolde the mage with a bare head; the bag holds a light hood, outgrown by Hollis's Iron Helm, and a Bronze Helm */
+  const hero = (slot, name, equipment, level) => { const s = { name, equipment, level: { xp: 1, level, into: 0, need: 100 }, skills: HERO.skills }; return { slot, status: 'ready', read: (k) => s[k], record: { residue: {} } }; };
+  const tank = hero(0, 'Hollis', { weapon: 'iron_sword', helmet: 'iron_helm' }, 15), mage = hero(1, 'Ysolde', { weapon: 'practice_wand', body: 'apprentice_robe' }, 15);
+  const bag7 = [{ id: HOOD, qty: 1 }, { id: 'bronze_helm', qty: 1 }], shop7 = { bids: new Map([[HOOD, 9], ['bronze_helm', 10]]), store: null };
+  const sale = (heroes) => o.spare(tank, bag7, { locked: new Set(), loot: {} }, shop7, heroes).lines.map((l) => l.item).join();
+  if (sale([tank]) !== HOOD + ',bronze_helm') out.push('GC-7 (CONTROL) Hollis alone sells ' + sale([tank]));
+  if (sale([tank, mage]) !== 'bronze_helm') out.push('GC-7 with the mage on the account the tank sells ' + sale([tank, mage]) + ', want bronze_helm alone');
   return out;
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords, sides: sidegradesOf,
-  top: topLoot, cats: BAG_CATS });
+  top: topLoot, cats: BAG_CATS, spare: spareOf });
 
 const MUTANTS = [
+  ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
   ['GC-1', 'the die bent toward the standard piece', (o) => { o.cutOfDrop = (id, u) => cutOfDrop(id, u * u); }],
   ['GC-2', 'a second draw for the cut', (o) => { o.roll = (t, m, rng) => { const r = rollDropTable(t, m, rng); if (Object.keys(r.dropped).length) rng.next(); return r; }; }],

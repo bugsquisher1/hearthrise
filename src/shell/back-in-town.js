@@ -271,15 +271,15 @@ export function townSteps(o) {
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
-/** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps'. */
-export function townStepsOf(cs, did, sold, card, spent) {
+/** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps', `heroes`: the account's open heroes (Sell spare gear keeps what any of them would wear). */
+export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const tied = new Set(((plan && plan.choices) || []).flatMap((c) => c.ids || []));
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, side: sidegradesOf(cs, bag || [], rules, tied), blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, side: sidegradesOf(cs, bag || [], rules, tied), blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 

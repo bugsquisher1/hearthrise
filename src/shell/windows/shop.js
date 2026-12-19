@@ -39,7 +39,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { shopOf, bagOf, rulesOf, goldOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
 import { shopGoalsOf } from '../next-buy.js';
@@ -206,9 +206,12 @@ function patchBuy(root, st, ctx) {
 }
 
 /* Sell spare gear, as its button shows and sends it: what Equip upgrades would put on, a sidegrade and a piece the hero grows into stay (../loot-for.js spareOf, the end card's own rule). */
-function spareOf(cs, items, rules, shop) {
-  return { ...spareGear(cs, items, rules, shop), spare: true };
+function spareOf(ctx, items, rules, shop) {
+  const heroes = typeof ctx.peers === 'function' ? ctx.peers() : [];
+  return { ...spareGear(ctx.character, items, rules, shop, heroes), spare: true };
 }
+/* The spare sale's question names its pieces, so a piece kept for a hero not open here is seen before the yes (playtest 2026-12-18: "Sell 4 stacks?") */
+export const spareNames = (lines) => (lines.length > 1 ? listWords(lines.map((l) => itemName(l.item)), 4) + '.' : '');
 /* What Sell all junk leaves out and why, so its price and the list under it add up (say-why). */
 function sellNote(plan, kept, spare) {
   const parts = [];
@@ -268,7 +271,7 @@ function patchSell(root, st, ctx) {
   const plan = lootSale(st.items, st.rules, st.shop, needs);
   const kept = lootKept(st.items, st.rules, st.shop, needs);
   const keptLoot = new Set(kept.ids);
-  const spare = spareOf(st.cs, st.items, st.rules, st.shop);
+  const spare = spareOf(ctx, st.items, st.rules, st.shop);
   const spares = new Set(spare.lines.map((l) => l.item));
   const list = st.items.filter((r) => bids.has(r.id)).sort((a, b) => (kindOf(b.id) === 'junk') - (kindOf(a.id) === 'junk') || bids.get(b.id) * b.qty - bids.get(a.id) * a.qty);
   rows(root.querySelector('.hw-sell-list'), list, {
@@ -315,7 +318,7 @@ function patchSell(root, st, ctx) {
   } else if (sc.confirm && !sc.confirm.piece) {
     const p = sc.confirm;
     text(cf.querySelector('.hw-confirm-q'), p.lines.length === 1 ? 'Sell ' + itemName(p.lines[0].item) + ' ×' + whole(p.lines[0].qty) + '?' : 'Sell ' + p.lines.length + ' stacks?');
-    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : '', p.short.length ? storeWords(st.shop && st.shop.store) : ''].filter(Boolean).join(' '));
+    text(cf.querySelector('.hw-confirm-note'), [p.spare ? spareNames(p.lines) : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : '', p.short.length ? storeWords(st.shop && st.shop.store) : ''].filter(Boolean).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, 'Sell for ' + gold(p.total));
     prop(yes, 'disabled', sc.pending);
@@ -420,7 +423,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     const items = bagOf(cs) || [];
     const rules = rulesOf(cs);
     const plan = action === 'sell' ? sellPlan(items, [el.getAttribute('data-item')], saleTerms(rules, shop))
-      : action === 'sell-spare' ? spareOf(cs, items, rules, shop)
+      : action === 'sell-spare' ? spareOf(ctx, items, rules, shop)
         : lootSale(items, rules, shop, upgradeNeeds(homeOf(cs), chestsOf(cs)));
     sc.confirm = plan.lines.length ? plan : null;
     repaint();

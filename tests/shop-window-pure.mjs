@@ -11,7 +11,7 @@
 // ci-run: node tests/shop-window-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/shop.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js
+// mutant-anchors: src/shell/windows/shop.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // THE AUDIT (2026-11-29, tools/qa/audit-2026-11-29/RANKED.md R-14). Breaker BR1: a Farming 1 hero's Carrot Seed row said "Requires
@@ -159,6 +159,26 @@ async function pure(base) {
     if (JSON.stringify(sent) !== '[["vendor_sell_many",[{"item":"iron_bar","qty":10}]]]') fails.push('SH-6 asked again, the yes sent ' + JSON.stringify(sent));
   }
 
+  /* SH-7 SPARE FOR THE WHOLE ACCOUNT (playtest 2026-12-18): the Shop's press and the end card's row read every open hero, so a helmet the mage
+     would wear is never in the tank's sale (loot-for.js spareOf, its rule tests/gear-cuts.mjs GC-7) */
+  {
+    const { townStepsOf } = await imp('src/shell/back-in-town.js');
+    const skills = { defense: { level: 15, xp: 0 }, melee: { level: 15, xp: 0 }, magic: { level: 15, xp: 0 } }, level = { xp: 1, level: 15, into: 0, need: 100 };
+    const hero = (slot, env) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ skills, level, state: { gold: 5 }, bag_rules: { locked: [], loot: {} }, ...env })[k] });
+    const tank = hero(0, { name: 'Hollis', equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, inventory: { apprentice_helmet: 1, bronze_helm: 1 }, shop: { offers: [], bids: { apprentice_helmet: 9, bronze_helm: 10 } } });
+    const mage = hero(1, { name: 'Ysolde', equipment: { weapon: 'practice_wand', body: 'apprentice_body' }, inventory: {} });
+    const press = (peers) => { renderShop.act({ character: tank, doc: null, peers: () => peers }, {}, 'sell-spare', { type: 'click' }, { getAttribute: () => null }); const c = scratchOf(tank).confirm; return c ? c.lines.map((l) => l.item).join() : ''; };
+    if (press([tank]) !== 'apprentice_helmet,bronze_helm') fails.push('SH-7 CONTROL: the tank alone sells ' + press([tank]));
+    if (press([tank, mage]) !== 'bronze_helm') fails.push('SH-7 with the mage open the Shop sells ' + press([tank, mage]));
+    const { spareNames } = await imp('src/shell/windows/shop.js');
+    const asked = [spareNames(['bronze_helm', 'leather_boots'].map((item) => ({ item }))), spareNames(['bronze_helm', 'leather_boots', 'bronze_boots', 'iron_helm', 'iron_boots', 'iron_sword'].map((item) => ({ item })))].join(' | ');
+    if (asked !== 'Bronze Helm and Leather Boots. | Bronze Helm, Leather Boots, Bronze Boots, Iron Helm and 2 more.') fails.push('SH-7 the spare question names ' + asked);
+    const { rulesOf } = await imp('src/session/item-sections.js');
+    const row = (townStepsOf(tank, new Map(), [], null, undefined, [tank, mage]).steps.find((x) => x.id === 'spare') || {}).lines || [];
+    if (rulesOf(tank) && row.map((l) => l.item).join() !== 'bronze_helm') fails.push('SH-7 the end card sells ' + JSON.stringify(row));
+    if (!rulesOf(tank)) fails.push('SH-7 CONTROL: the tank\'s item rules are not read');
+  }
+
   /* SH-4 the server's refusal of the same press */
   const locked = refusalText(refusalOf({ ok: false, status: 409, body: { ok: false, verb: 'shop_buy', error: 'offer_locked', offer: CARROT.offer, needs: BOTH } }));
   const unserved = refusalText(refusalOf({ ok: false, status: 409, body: { ok: false, verb: 'shop_buy', error: 'offer_not_served', offer: CARROT.offer } }));
@@ -170,6 +190,10 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  /* SH-7 */
+  ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "const heroes = typeof ctx.peers === 'function' ? ctx.peers() : [];", 'const heroes = [];'],
+  ['the spare question names no piece', 'src/shell/windows/shop.js', "listWords(lines.map((l) => itemName(l.item)), 4) + '.'", "''"],
+  ['the end card\'s spare reads its own hero alone', 'src/shell/back-in-town.js', 'spareOf(cs, bag || [], rules, shop, heroes)', 'spareOf(cs, bag || [], rules, shop)'],
   /* SH-1 */
   ['the reader drops the server\'s needs', 'src/session/item-sections.js', 'price: o.price, needs: needsOf(o.needs) });', 'price: o.price, needs: null });'],
   ['a malformed need reads as open', 'src/session/item-sections.js', '  if (!isObj(n)) return Object.freeze({ unread: Object.freeze({ need: null, have: null }) });', '  if (!isObj(n)) return null;'],

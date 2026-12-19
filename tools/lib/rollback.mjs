@@ -22,7 +22,7 @@ const NAME = '[a-z_][a-z0-9_]*';
 const QNAME = `(?:"?(${NAME})"?\\s*\\.\\s*)?"?(${NAME})"?`;
 
 /**
- * The functions a migration's text creates, replaces, alters or drops: [{ schema, name }], schema 'public' when unqualified.
+ * The functions a migration's text creates, replaces, alters, drops, or grants or revokes the use of: [{ schema, name }], schema 'public' when unqualified.
  * Read from the raw text, comments and EXECUTE strings included: a name too many is one more body saved, a name too few is a
  * body that cannot come back. Pure.
  */
@@ -35,6 +35,13 @@ export function touchedFunctions(sql) {
   }
   /* `drop function a(int), b(text)`: the names after the first */
   for (const m of String(sql).matchAll(/\bdrop\s+(?:function|procedure)(?:\s+if\s+exists)?\s+([^;]+);/gi)) {
+    for (const part of m[1].split(/\)\s*,/)) {
+      const n = new RegExp(`^\\s*${QNAME}\\s*\\(`, 'i').exec(part);
+      if (n) out.set(`${(n[1] || 'public').toLowerCase()}.${n[2].toLowerCase()}`, { schema: (n[1] || 'public').toLowerCase(), name: n[2].toLowerCase() });
+    }
+  }
+  /* `revoke execute on function a(int), b(text) from anon`: who may call it comes back with the body (1342, 1345 move only that) */
+  for (const m of String(sql).matchAll(/\b(?:grant|revoke)\s+(?:all|execute)(?:\s+privileges)?\s+on\s+(?:function|procedure|routine)\s+([^;]+?)\s+(?:to|from)\s/gi)) {
     for (const part of m[1].split(/\)\s*,/)) {
       const n = new RegExp(`^\\s*${QNAME}\\s*\\(`, 'i').exec(part);
       if (n) out.set(`${(n[1] || 'public').toLowerCase()}.${n[2].toLowerCase()}`, { schema: (n[1] || 'public').toLowerCase(), name: n[2].toLowerCase() });

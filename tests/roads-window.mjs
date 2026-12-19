@@ -403,7 +403,7 @@ async function checks(overrides, opts = {}) {
       await openCharacter(page);
       const says = await page.evaluate(() => { const b = document.querySelector('.hs-launchers [data-hs-open="character"]'), c = b && b.querySelector('.hs-launch-count'), q = c && c.getBoundingClientRect(), r = b && b.getBoundingClientRect();
         const tab = document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]');
-        return { icon: c ? c.textContent : null, inside: !c || (q.width > 0 && q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom), label: b && b.getAttribute('aria-label'), tab: tab && tab.getAttribute('data-count') }; });
+        return { icon: c ? c.textContent : null, inside: !c || (q.width > 0 && q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom), label: b && b.getAttribute('aria-label'), tab: (tab && tab.querySelector('.hw-tab-count').textContent) || null }; });
       const want = spare ? String(spare) : null;
       if (says.icon !== want || says.tab !== want || !says.inside || /points? to spend/.test(says.label) !== spare > 0) fails.push('RW-29 with ' + spare + ' points to spend' + (phone ? ' on a phone' : '') + ' the Character icon and its Talents tab read ' + JSON.stringify(says));
       await ctx.close();
@@ -794,7 +794,7 @@ const MUTANTS = [
   { name: 'the total gained hides the unspent points', file: 'src/session/talent-sections.js', from: 'extras, idle: g.idle };', to: 'extras, idle: 0 };', want: /RW-20/ },
   /* RW-19 (lane/talents-ux, QA pass 18 P2-1/P2-2): the one toggle, its state in its label, the press the setting's, off while hunting */
   { name: 'no icon says there are points to spend', file: 'src/shell/launcher.js', from: "return tl ? tl.left : 0; };", to: "return 0; };", want: /RW-29/ },
-  { name: 'the Talents tab says nothing of points to spend', file: 'src/shell/windows/character/talents-door.js', from: "return tl && tl.left > 0 ? String(tl.left) : null; };", to: "return null; };", want: /RW-29/ },
+  { name: 'the Talents tab says nothing of points to spend', file: 'src/shell/windows/character/talents-door.js', from: "return tl && tl.left > 0 ? String(tl.left) : ''; };", to: "return ''; };", want: /RW-29/ },
   { name: 'the tab\'s toggle never says Off', file: 'src/shell/windows/character/talents.js', from: "text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));", to: "text(go, t('talents.auto_on'));", want: /RW-19/ },
   { name: 'the tab\'s press spends once instead of setting the rule', file: 'src/shell/windows/character/talents.js',
     from: "runIntent(sc, repaint, () => setTalentAuto(ctx.account, ctx.character, on ? PLAN : null),", to: "runIntent(sc, repaint, () => (ctx.account.server.rpc('hr_talent_spend_suggested', { p_slot: ctx.character.slot, p_plan: PLAN, p_idem: crypto.randomUUID() }), setTalentAuto(ctx.account, ctx.character, on ? PLAN : null)),", want: /RW-19/ },

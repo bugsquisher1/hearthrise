@@ -159,7 +159,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     busy: 'This hero is busy',
     rung_locked: 'Trade Level too low',
     band_locked: 'Hunt a ground of this metal first',
-    work_cap: 'No town work left today · Resets 00:00 UTC',
+    work_cap: 'No job time left today · Resets 00:00 UTC',
     count_cap: 'More than one work day',
     quote_changed: 'Price changed, check it again',
     short_inputs: 'Not enough materials',
@@ -564,7 +564,7 @@ export const REFUSAL_WORDS = Object.freeze({
   offer_answered: 'Already answered',
   offer_closed: 'Not offered yet',
   /* Town work (1059-company-trades.sql hr_apply): the hero's town work for the day is used up (Tyler 2026-11-22 CR-Q3 b). */
-  work_cap: 'No town work left today · Resets 00:00 UTC',
+  work_cap: 'No job time left today · Resets 00:00 UTC',
   /* a kit-trade job (1073-k1-job-slice.sql): more attempts than one work day, and materials short across the bag and Storage */
   count_cap: 'More than one work day',
   short_inputs: 'Not enough materials',

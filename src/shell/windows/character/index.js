@@ -28,7 +28,7 @@ import { lookColors } from '../../../data/outfits.js';
 import { outfitOf } from '../../../session/character-sections.js';
 import { factionOf } from '../../../session/faction-sections.js';
 import { heroSprite } from '../../../session/hero-look.js';
-import { attr, cls, prop } from '../../../render/paint.js';
+import { attr, cls, prop, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../../render/outfit-sprite.js';
 import { heroSetsFor, maskSetsFor } from '../../../data/world/atlas-sets.js';
@@ -84,7 +84,7 @@ export function renderCharacter(ctx) {
   wantArt(ctx.doc);
   if (ctx.character) { const sc = scratchOf(ctx.character); sc.opening = 'due'; sc.sheetAsked = null; sc.price = null; sc.priceAskedAt = 0; }
   return '<div class="hw-cs">'
-    + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + '</button>').join('') + '</div>'
+    + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + (id === 'talents' ? '<span class="hw-tab-count"></span>' : '') + '</button>').join('') + '</div>'
     + '<div class="hw-cs-pane" data-pane="sheet">' + sheetHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="outfit">' + OUTFIT.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="titles">' + TITLES.html() + '</div>'
@@ -122,7 +122,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   const tl = talentsShown(cs);
   if (!tl && sc.tab === 'talents') sc.tab = 'sheet';
   prop(root.querySelector('.hw-tab[data-tab="talents"]'), 'hidden', !tl);
-  attr(root.querySelector('.hw-tab[data-tab="talents"]'), 'data-count', talentsLeft(cs));
+  text(root.querySelector('.hw-tab-count'), talentsLeft(cs));
   for (const b of root.querySelectorAll('.hw-tab[data-tab]')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-cs-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   askSheet(cs, sc);

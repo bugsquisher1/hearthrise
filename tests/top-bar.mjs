@@ -192,7 +192,7 @@ async function checks(overrides, shots, firstRed = false) {
       if (!up || !(await wait(page, () => document.querySelector('.ht-bar [data-hs-act="details"]')))) fails.push('TB-10 the hunt never came up');
       else {
         const icon = (id) => '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]', ALL = '.char-tool.is-all';
-        const mouse = async (q, how = 'click') => { const b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse[how](b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
+        const mouse = async (q, how = 'click') => { const b = await page.locator(q).first().boundingBox(); if (!b) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse[how](b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
         /* the window on top at its own head and middle: 'front', 'behind' or 'shut' */
         const at = (id) => page.evaluate((w) => { const e = document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving)'); if (!e) return 'shut'; const r = e.getBoundingClientRect();
           return [[.5, .04], [.95, .5], [.5, .5]].every(([x, y]) => { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return h && e.contains(h); }) ? 'front' : 'behind'; }, id);

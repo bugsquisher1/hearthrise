@@ -15,8 +15,8 @@ export const TALENTS_TAB = t('talents.tab');
 
 /** Is the tab offered: the section is the server's (talentsOf is null only while the server sends none, whatever the worn road). */
 export const talentsShown = (cs) => talentsOf(cs, null, 'party') !== null;
-/** The points still to spend, said on the tab as on Character's icon (src/shell/launcher.js), or null for none. */
-export const talentsLeft = (cs) => { const tl = talentsOf(cs, null, 'party'); return tl && tl.left > 0 ? String(tl.left) : null; };
+/** The points still to spend, said on the tab as on Character's icon (src/shell/launcher.js), or '' for none. */
+export const talentsLeft = (cs) => { const tl = talentsOf(cs, null, 'party'); return tl && tl.left > 0 ? String(tl.left) : ''; };
 
 /** The tab's place: the card is drawn into it the first time the tab is shown. */
 export const talentsHtml = () => '<div class="hw-cs-tl-host">' + CARD.html() + '</div>';

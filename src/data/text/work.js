@@ -20,8 +20,8 @@ export const WORK_TEXT = Object.freeze({
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels shared by all heroes',
   /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
-  day_left: 'Town work left today: {left} of {cap} · Jobs use it · Resets {at}',
-  day_done: 'No town work left today · Resets {at}',
+  day_left: 'Job time left today: {left} of {cap} · Resets {at}',
+  day_done: 'No job time left today · Resets {at}',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: '+{hours} today for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',
@@ -108,7 +108,7 @@ export const WORK_TEXT = Object.freeze({
   job_fee_short: 'Fee {fee} · Need {short} more',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
   jobs_one: 'One job per hero · Stop this one first',
-  job_day_used: 'No town work left today',
+  job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
   /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */

@@ -489,6 +489,17 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (b.analyzer && b.analyzer.top < 0) fails.push('HR-4 1024x600: the moved analyzer, opened, starts off the top');
       } else fails.push('HR-4 the screen did not mount');
       await ctx.close();
+      /* ...and one moved higher in Chat's own column, where the World is tall enough that Chat stands at home: Chat leaves it uncovered */
+      const high = await open((env) => { env.client_state = Object.assign({}, env.client_state, { hudLayout: { desktop: { analyzer: { anchor: 'bl', dx: 12, dy: 260, folded: true } } } }); });
+      if (high.up) {
+        await size(high.page, 1920, 1080);
+        await high.page.keyboard.press('Enter');
+        if (!(await wait(high.page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000))) fails.push('HR-4 CONTROL: Chat did not open over the moved panel\'s column');
+        await size(high.page, 1920, 1080);
+        const t = await presses(high.page, '.ha-analyzer .hs-wfold');
+        if (!t.length || !t[0].ok) fails.push('HR-4 1920x1080: Chat lies over the panel moved into its column: ' + JSON.stringify(t[0] || null));
+      } else fails.push('HR-4 the screen did not mount');
+      await high.ctx.close();
     }
 
     if (run('HR-5')) { // HR-5 a wide saved Chat beside a four-seat panel at the smallest size: no column clears, its head stays in reach

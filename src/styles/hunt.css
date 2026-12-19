@@ -189,7 +189,7 @@
 /* ── Analyzer ── */
 /* --hs-room (shell.js roomForStack): the height that leaves the Tally stacked under it clear of the action bar. */
 .ha-analyzer { width: 290px; max-height: min(560px, calc(100vh - 200px), var(--hs-room, 100vh)); }
-/* Its close is the phone's (no HUD panel carries one on a desktop, where Hunt details and HUD layout hide it). */
+/* Its close is the phone's (no HUD panel carries one on a desktop, where Hunt analyzer and HUD layout hide it). */
 .ha-close { display: none; }
 /* Folded (widget-move.js; it starts so below --hud-fold-below): the title row alone, its fold a plus, the width of those,
    so it sits beside the hunt bar rather than stepping under it into the fight; the stacked Tally rises under it. */

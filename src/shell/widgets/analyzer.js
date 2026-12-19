@@ -145,7 +145,7 @@ function sectionHtml(s) {
 }
 
 /** The skeleton (built once). Its title row is the name, the fold and the close (shown on a phone only, hunt.css),
- *  which hides the panel and Hunt details brings it back (QA phone playtest 10-24: with no close, a phone's only way
+ *  which hides the panel and Hunt analyzer brings it back (QA phone playtest 10-24: with no close, a phone's only way
  *  out was the 13 px box in Settings). The hero / party switch is the body's, under the clocks: beside the name and
  *  the fold it wrapped the name onto two lines at 290 px (2026-10-25). */
 export function renderAnalyzer(ctx) {

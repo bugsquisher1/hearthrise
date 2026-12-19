@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/widgets/hunt-topbar.js — THE HUNT'S TOP BAR (parity TB-01, TB-02).
 //
-// Hunt details (shows or hides the analyzer panel, pressed while it shows), the session clock from the
+// Hunt analyzer (shows or hides the analyzer panel, pressed while it shows), the session clock from the
 // analyzer's server session_ms on the server's clock (sessionClockMs), and Leave hunt — an INTENT (hr_hunt_leave),
 // the button off from the press until the hunt is over, and beside it, in
 // gold, how long is left: "Leaving…" for the one round trip of the press,
@@ -61,7 +61,7 @@ export const lastHuntOnly = (h, train) => !train && !!h && !!h.ended;
 export function renderHuntTopbar() {
   return '<div class="ht-bar" role="group" aria-label="' + t('hud.top_aria') + '">'
     /* A TRAINING SESSION (../training-now.js; lane/a-training-display) says what it does and where ("Training Melee", and on a wide bar
-       "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt details reads Details and Leave hunt
+       "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt analyzer reads Details and Leave hunt
        Stop training. */
     /* THE BURNING TOWER: the floor standing and its time left (./tower-bar.js), quiet off the Tower. It is the place's state, as a hunt's
        Risk and depth are, so it stands beside the name, and on a phone on the line under it (QA phone pass 2026-12-11 at 667x375: beside
@@ -72,7 +72,7 @@ export function renderHuntTopbar() {
     + '<span class="ht-task" hidden></span><span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + '<span class="ht-clock" title="' + t('hud.top_clock') + '"></span>'
     + '<span class="ht-wide ht-fee" hidden></span>'
-    /* The phone's bar has the width beside the Party panel only: "Details" and "Leave" there (hunt.css .ht-wide). */
+    /* The phone's bar has the width beside the Party panel only: "Analyzer" and "Leave" there (hunt.css .ht-wide). */
     + '<button type="button" class="hh-tool" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-wide ht-hunt-word">' + t('hud.top_hunt_word') + ' </span><span class="ht-det-word">' + t('hud.top_details_word') + '</span></button>'
     + '<button type="button" class="hh-tool" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
     + '<span class="ht-leaving" role="timer" hidden></span>'
@@ -150,7 +150,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   attr(leave, 'data-leaving', leaving);
   prop(leave, 'disabled', over || leaving);
   /* A hunt that is over (the hero is back in town) keeps only the way back to its summary (Tyler 10-19):
-     no Leave hunt, no Hunt details, no clock. Follows the server's hunt section, replaced each envelope. */
+     no Leave hunt, no Hunt analyzer, no clock. Follows the server's hunt section, replaced each envelope. */
   prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));
   const details = el.querySelector('[data-hs-act="details"]');
   attr(details, 'aria-label', t(train ? 'training.bar_details' : 'hud.top_details_aria'));
@@ -229,7 +229,7 @@ function patchSteps(el, cs, hunt) {
   }
 }
 
-/** Hunt details is pressed while the analyzer shows open: shown, and not folded to its title. */
+/** Hunt analyzer is pressed while the analyzer shows open: shown, and not folded to its title. */
 function analyzerOpen(ctx) {
   return !!ctx.hud && ctx.hud.isShown('analyzer') && !ctx.hud.layoutOf('analyzer').folded;
 }

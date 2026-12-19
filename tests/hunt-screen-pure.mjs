@@ -11,7 +11,7 @@
 // ci-run: node tests/hunt-screen-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-screen-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/action-facts.js src/shell/bar-draft.js src/shell/action-table.js src/session/hunt-sections.js src/hunt-view/summary-model.js src/session/character-session.js src/shell/hunt-go.js src/shell/hunt-list.js src/data/combat-text.js
+// mutant-anchors: src/shell/action-facts.js src/shell/bar-draft.js src/shell/action-table.js src/session/hunt-sections.js src/hunt-view/summary-model.js src/session/character-session.js src/shell/hunt-go.js src/shell/hunt-list.js src/data/combat-text.js src/data/text/hud.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // WHY (architecture audit item 8, "rules proven in Node, not the browser"; lane/c-rules-in-node 2026-11-20). tests/hunt-screen.mjs
@@ -115,6 +115,7 @@ async function modulesOf(base) {
     FP: await imp('src/hunt-view/float-prefs.js'),
     CT: await imp('src/data/combat-text.js'),
     ST: await imp('src/data/settings.js'),
+    HUDS: [(await imp('src/data/text/hud.js')).HUD_TEXT, (await imp('src/data/text/pt-BR/hud.js')).HUD, (await imp('src/data/text/pl-PL/hud.js')).HUD],
     BAR_MS: (await imp('src/data/hunt-hud.js')).BAR_ANSWER_MS,
   };
 }
@@ -166,6 +167,8 @@ async function pure(base) {
     if (!foodRow || pinF.includes('ca-head')) fails.push('HS-27b a pinned food repeats the Food head over the Food run: ' + pinF);
   }
 
+  /* HS-4 ITS BUTTON IS NAMED AS THE PANEL IT OPENS, in every language (Tyler 2026-12-19: "hunt details" hid where the analyzer was) */
+  for (const h of M.HUDS) if (h.top_details_aria !== h.an_title || !h.an_title.toLowerCase().startsWith(h.top_details_word) && h.top_hunt_word + ' ' + h.top_details_word !== h.an_title) fails.push('HS-4 the hunt bar\'s button "' + h.top_hunt_word + ' ' + h.top_details_word + '" (' + h.top_details_aria + ') is not named as its panel, "' + h.an_title + '"');
   { // HS-4 THE ANALYZER RENDERS ONLY SERVER DATA (the section's numbers; none without it; free and premium; no rate under 10 min)
     const cs = characterOf(FIXTURE);
     const an = M.HS.analyzerOf(cs);
@@ -506,6 +509,7 @@ async function pure(base) {
 /* The 21 mutants of tests/hunt-screen.mjs planted in modules with no DOM, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each one's page rule (tests/hunt-screen.mutant-rules.json) is the rule that catches it here. */
 const MUTANTS = [
+  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'analyzer'", "top_details_word: 'details'"],
   /* Tyler 10-25: ammo on its own tab (HS-27, HS-7). */
   ['ammo mixed back into Food & drink (HS-27, HS-7)', 'src/shell/action-table.js', [["    return { runs, empty: runs.length ? null : t('bar.no_food') };\n", ''], ["  if (tab !== 'ammo') return { runs, empty: null };\n", '']]],
   ['the struck reason of a food slot ignores the server', 'src/shell/action-facts.js', "    if (sl.why === 'none_left') {", "    if (false) {"],

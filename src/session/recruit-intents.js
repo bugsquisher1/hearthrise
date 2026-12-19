@@ -111,7 +111,5 @@ export async function finishSeats(account) {
     const r = await inviteOwn(account, lead, slot);
     if (r && r.ok) joined.push(slot); else no = r;
   }
-  /* the pay of every ground is the COMPANY's: the lead reads itself again as four, or Hunts recommends the lone hero's ground (played 2026-12-19) */
-  if (joined.length && typeof lead.load === 'function') await lead.load(null);
   return no ? { ...no, ok: false, joined, lead } : { ok: true, joined };
 }

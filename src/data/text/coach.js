@@ -74,7 +74,7 @@ export const COACH_TEXT = Object.freeze({
   add_skill_in: 'Pick {skill}. Its rule is HP under {pct}%, and you can add more conditions. Then press Save.',
   recruit_town_title: 'Recruit your party',
   recruit_town: { one: 'Open Heroes and recruit 1 hero. It joins at your Level.', other: 'Open Heroes and recruit {count} heroes. One holds the monsters, one heals, the rest deal damage.' },
-  recruit_town_in: 'One hero holds the monsters, one heals, the rest deal damage. Pick a weapon for each recruit, then press Recruit. Later, any hero can stay in town to gather and craft.',
+  recruit_town_in: 'One hero holds the monsters, one heals, the rest deal damage. Pick a weapon for each one, then recruit them. Later, any hero can stay in town to gather and craft.',
   next_recruit_town: 'Get your recruits',
   go_below: 'Hunts → The Sewer → Enter with party. Harder monsters, made for a party of four.',
   go_below_in: 'Press Enter with party. Harder monsters, made for a party of four.',

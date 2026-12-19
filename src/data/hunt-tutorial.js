@@ -1300,7 +1300,8 @@ const SAY = Object.freeze({
     const out = (outsideParty(f) || []).filter((x) => x.name);
     if (!out.length) return null;
     const lv = f.charLevel, sewer = HUNT_INDEX[SEWER];
-    const g = typeof f.advised === 'string' && Object.hasOwn(HUNT_INDEX, f.advised) ? f.advised
+    /* heroes just recruited, still taking their seats: the four's first ground, as go_below says a moment later */
+    const g = sewer && out.length > 1 && f.visited instanceof Set && !f.visited.has(SEWER) && lv >= sewer.band[0] && lv <= sewer.band[1] ? SEWER : typeof f.advised === 'string' && Object.hasOwn(HUNT_INDEX, f.advised) ? f.advised
       : sewer && lv >= sewer.band[0] && lv <= sewer.band[1] ? SEWER : null;
     const bring = out.length > 1 ? t('hunts.party_bring_all') : t('hunts.party_bring', { name: out[0].name });
     return { text: g ? t('coach.party_own_at', { ground: HUNT_INDEX[g].name, bring }) : t('coach.party_own', { bring }), other: out[0].slot,

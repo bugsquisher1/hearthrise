@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.26 — 2026-12-19 (Learn While You Fight)
+
+The first hunt teaches you the game now, while your hero fights.
+
+**Seven short lessons in the Mill Cellar.** Food heals you. Drinks raise your mana. How the action bar picks a skill, how to change a slot's rule, why a slot waits, where loot goes, and when the hunt ends. Each one points at the real thing and moves on by itself. Next and Back are there if you want them.
+
+**One clear path after it.** Stay until the Cellar ends at Level 5 and Tamsin pays you in town. Then wear your new gear, add Mend to your bar, recruit your party and take all four into the Sewer, where it gets harder.
+
+**Menus open the moment you press.** The icons at the top are wider and answer on the press. An item's details no longer cover your bag.
+
+**Talents read plainly.** A talent that grows with your Level now just says so.
+
 ## v0.3.25 — 2026-12-19 (Open Beta)
 
 The open beta starts today at noon Central.

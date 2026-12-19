@@ -157,6 +157,11 @@ async function run(base) {
   const firstFloor = (a) => ['meadowbrook_thicket', 'millrace_sewer'].filter((h) => Object.hasOwn(a.pays, h)).sort((x, y) => a.pays[y] - a.pays[x])[0];
   ok('G8', (await advice(10, 4)).row.hunt === 'wickstead' && (await advice(9, 4)).row.hunt === firstFloor(await advice(9, 4)) && (await advice(5, 4)).row.hunt === firstFloor(await advice(5, 4)),
     'a four at 10, at 9 and a fresh four at 5 are sent to ' + [10, 9, 5].map((l) => l).join('/') + ': ' + JSON.stringify(await Promise.all([10, 9, 5].map(async (l) => (await advice(l, 4)).row.hunt))));
+  /* ...and a NEW new4, never below, is sent to the Sewer whichever of the two pays it more: the tag said the Thicket beside a coach that said the Sewer (played 2026-12-19) */
+  const rowAt = (h) => rows.find((r) => r.hunt === h), paid1 = { row: rowAt('meadowbrook_thicket'), said: true, levels: [5, 5, 5, 5], pays: { meadowbrook_thicket: 1000, millrace_sewer: 800 } };
+  const new4 = { seats: [0, 1, 2, 3] }, go1 = (a, p, seen) => HL.firstFour(a, p, seen, rows).row.hunt;
+  ok('G8', go1(paid1, new4, new Set(['mill_cellar'])) === 'millrace_sewer' && go1(paid1, new4, new Set(['millrace_sewer'])) === 'meadowbrook_thicket' && go1(paid1, null, new Set()) === 'meadowbrook_thicket'
+    && go1(paid1, { seats: [0, 1] }, new Set()) === 'meadowbrook_thicket' && go1({ ...paid1, row: rowAt('wickstead') }, new4, new Set()) === 'wickstead', 'a new new4 is not sent to the Sewer first, or somebody else is');
   /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
   const mute = { ...HL.recommendation([20, 20], rows, null), levels: [20, 20], pays: null };
   ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)

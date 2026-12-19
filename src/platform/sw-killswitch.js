@@ -22,7 +22,8 @@
   var WORKER_ORIGIN = 'https://hearthrise.net';
   var OUR_WORKER = /\/sw\.js\?v=\d+\.\d+\.\d+$/;
   var OUR_CACHE = /^hearthrise-\d+\.\d+\.\d+$/;
-  var purged = sessionStorage.getItem('hr-sw-purged') === '1';
+  var purged;
+  try { purged = sessionStorage.getItem('hr-sw-purged') === '1'; } catch (e) { return; }   // site data blocked: no worker, no caches either
   var BUILD = (function () {
     var tags = document.querySelectorAll('link[href*="?v="], script[src*="?v="]');
     for (var i = 0; i < tags.length; i++) {

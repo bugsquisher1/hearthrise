@@ -106,6 +106,13 @@
 
   var device = createStore(function () { return root.localStorage; });
   var tab = createStore(function () { return root.sessionStorage; });
+  /* SITE DATA BLOCKED IN THE BROWSER (bugs audit 2026-12-18: "Loading Hearthrise…" forever). The vendored auth client reads
+     window.sessionStorage as it is made, and there that read throws: it gets an empty stand-in, this page only. The stores above stay
+     refused, so nothing here claims to be kept. */
+  try { void root.sessionStorage; } catch (e) {
+    tab = createStore(function () { throw e; });
+    try { Object.defineProperty(root, 'sessionStorage', { configurable: true, value: { length: 0, key: function () { return null; }, getItem: function () { return null; }, setItem: function () {}, removeItem: function () {}, clear: function () {} } }); } catch (e2) { /* it stays blocked */ }
+  }
   device.backend = 'localStorage';
   tab.backend = 'sessionStorage';
   device.session = tab;

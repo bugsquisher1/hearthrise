@@ -187,6 +187,13 @@ function ps4(src, problems) {
       R.remove('pref');
       if (R.get('pref') !== null) bad(`${label}: remove() left the stand-in behind`);
     }
+    /* Site data blocked: the vendored client's own read of the tab store answers empty, and the stores claim nothing. */
+    const insecure = { configurable: true, get() { const e = new Error('insecure'); e.name = 'SecurityError'; throw e; } };
+    const shut = Object.defineProperties({}, { localStorage: insecure, sessionStorage: insecure });
+    const T = bootSeam(src, shut);
+    let raw; try { raw = shut.sessionStorage.getItem('x'); } catch (e) { raw = e.name; }
+    if (raw !== null) bad(`site data blocked: window.sessionStorage still answers ${raw} to the vendored client`);
+    if (T.session.available !== false || T.session.set('id', 'x', { durable: true }) !== false) bad('site data blocked: the TAB store claims to keep a value');
   } catch (e) {
     bad(`the seam could not be executed: ${e.message}`);
   }
@@ -229,6 +236,8 @@ function selftest() {
     ['a durable write keeps its refused value', swap(SEAM, 'if (!(opts && opts.durable)) standIn[key] = s;', 'standIn[key] = s;'), 'PS-4'],
     ['the seam throws into its caller', swap(SEAM, 'if (!(opts && opts.durable)) standIn[key] = s;\n        return false;', 'throw e;'), 'PS-4'],
     ['the tab store wired to localStorage', swap(SEAM, 'return root.sessionStorage;', 'return root.localStorage;'), 'PS-4'],
+    ['a blocked tab store still throws at the vendored client', swap(SEAM, 'void root.sessionStorage;', ''), 'PS-4'],
+    ['a blocked tab store reads as kept', swap(SEAM, 'tab = createStore(function () { throw e; });', ''), 'PS-4'],
     ['keys() misses backend entries', swap(SEAM, 'for (var i = 0; i < b.length; i++)', 'for (var i = 0; i < Math.min(1, b.length); i++)'), 'PS-4'],
     ['most of the tree gone', (t) => ({ ...t, files: Object.fromEntries(Object.entries(t.files).filter(([p], i) => i < 10 || p === SEAM || p === SYNC || p === BOOT)) }), 'PS-5'],
   ];

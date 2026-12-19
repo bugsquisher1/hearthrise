@@ -3039,6 +3039,7 @@ async function rules(M) {
       ['weak_password, leaked', weak(['pwned']), 'leakedPassword'],
       ['same_password', { code: 'same_password', status: 422, message: 'refused' }, 'samePassword'],
       ['an unknown code', { code: 'session_expired', status: 401, message: 'refused' }, 'passwordFailed'],
+      ['a sign-in server in trouble', { code: 'unexpected_failure', status: 500, message: 'Internal Server Error' }, 'network'],
     ];
     for (const [name, err, key] of NEW_PW) {
       const r = await rig(err).setNewPassword(pw, pw);
@@ -3650,7 +3651,8 @@ const MUTANTS = [
   ["email limit: the short wait reads as an hour","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailLimit';"],
   ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
   ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
-  ["a new password refusal reads as an expired link","src/net/auth.js","if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, 'passwordFailed')]);","if (error) return fail(AUTH_COPY.passwordFailed);"],
+  ["a sign-in server in trouble reads as an expired link","src/net/auth.js","NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed'","NEW_PASSWORD_SAYS, 'passwordFailed'"],
+  ["a new password refusal reads as an expired link","src/net/auth.js","if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed')]);","if (error) return fail(AUTH_COPY.passwordFailed);"],
   ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp("],
   ["a sign-up the server signed in still says check your email (playtest 2026-12-01)","src/net/auth.js","if (!error && data && data.session) {","if (false) {"],
   ["the form does not say the rule","src/app/sign-in.js","\n    + '<p class=\"auth-lead\" id=\"auth-password-rule\">' + esc(AUTH_COPY.passwordRule) + '</p>',",","],

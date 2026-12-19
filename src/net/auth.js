@@ -387,7 +387,7 @@ export function createAuth(o) {
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
         const { error } = await auth.updateUser({ password });
-        if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, 'passwordFailed')]);
+        if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed')]);
         await refresh();
         return { ok: true, message: AUTH_COPY.passwordSet };
       } catch (err) { return fail(AUTH_COPY.network); }

@@ -18,7 +18,9 @@ import { huntOf } from '../session/hunt-sections.js';
 import { sceneOfResidue } from '../session/residue.js';
 import { mountShell } from '../shell/shell.js';
 import { leavingFor } from '../shell/window-manager.js';
+import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
+import { passSeen } from '../hunt-view/summary-recorder.js';
 import { pickHunt } from '../shell/windows/hunts.js';
 import { worldTargetOf } from '../shell/menu-providers.js';
 import { TAP_WINDOWS } from '../data/world/stations.js';
@@ -86,6 +88,7 @@ function scratchOf(character) {
  * @param {object} [o.account]          the AccountSession
  * @param {object} [o.alerts]           the account's alert centre
  * @param {Function} [o.goTo]           (slot, window?) show another open character
+ * @param {object[]|null} [o.standing]  a switch of the hero on screen: the windows the last one's screen had open (../shell/start-open.js); null as the game opens
  * @returns {Promise<{runtime: object|null, shell: object, destroy(): void}>}
  */
 export async function mountWorldPane(host, character, o) {
@@ -182,8 +185,13 @@ export async function mountWorldPane(host, character, o) {
   }
 
   const inHunt = () => !!character.read('hunt') || !!view()._huntId;
+  if (opts.standing) passSeen(character);
   shell = mountShell(stage, { character, screen: opts.screen || doc.body, inHunt, peers: opts.peers, account: opts.account,
     alerts: opts.alerts, goTo: opts.goTo, heroAt: () => runtime && runtime.heroAt() });
+  if (opts.standing) {
+    const left = leavingFor(SHELL_WINDOWS, opts.standing.map((w) => w.id), scratch.choice === 'home' ? 'home' : 'town');
+    standAgain(shell.wm, opts.standing, (id) => rowOffered(ROW_OF.get(id), character) && !left.includes(id));
+  }
   doc.removeEventListener('keydown', holdKey, true);
   for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
   const offInset = shell.onInset((inset) => { if (runtime) runtime.setInset(inset); });
@@ -198,6 +206,7 @@ export async function mountWorldPane(host, character, o) {
   return {
     runtime,
     shell,
+    standing: () => standing(shell.wm, stage),
     destroy() {
       gone = true;
       offChar();

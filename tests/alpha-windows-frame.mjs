@@ -563,6 +563,33 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
       if (!trimmedSeen) fails.push('AW-93 CONTROL: no window opened with a trimmed region, so the still pass proved nothing');
+      /* THE SHOP GIVES UP ONE ROW AT MOST, ON EVERY OPENING (2026-12-18: 621 px of it at first, 397 on every later open, each of its lists cut as one
+         row): the stall's gear, tools and seeds, and three Rares over the bag's stacks */
+      const stocked = (e) => { lv36(e);
+        const of = (kind, pre, ids) => ids.map((item) => ({ offer: pre + item, item, kind, price: 100 }));
+        e.shop = Object.assign({}, e.shop, { offers: [...of('gear', 'gear.', ['bronze_sword', 'iron_helm', 'leather_belt', 'iron_platebody', 'wooden_shield']),
+          ...of('tool', 'supply.', ['bronze_axe', 'bronze_pickaxe', 'bronze_sickle']), ...of('seed', 'supply.', ['turnip_seed', 'carrot_seed', 'potato_seed', 'onion_seed'])] });
+        e.pieces = { sell_left: 19, pieces: [1, 2, 3].map((n) => ({ id: 'aaaaaaaa-0000-4000-8000-00000000011' + n, base: 'mithril_sword', slot: 'weapon', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 1 }],
+          signature: null, il: 60, ground: 'muster_barrows', depth: 3, found_by: 0, session: null, at_ms: 1_700_000_000_000, worn: null, escrow: null, sell: 15109 })) }; };
+      const full = await open({ mutateEnv: stocked });
+      if (!full.up) fails.push('AW-93 the stocked town did not mount');
+      else for (let n = 1; n <= 3; n++) {
+        if (!(await openWin(full.page, 'v', 'shop'))) { fails.push('AW-93 the Shop did not open, time ' + n); break; }
+        for (const tab of ['sell', 'buy']) {
+          await full.page.click('.hw-shop .hw-tab[data-tab="' + tab + '"]');
+          await full.page.waitForTimeout(350);
+          const m = await full.page.evaluate(() => {
+            const b = document.querySelector('[data-hs-win="shop"] .hs-win-body'), css = b.style.cssText, now = b.clientHeight;
+            b.style.maxHeight = '';
+            const room = b.clientHeight;
+            b.style.cssText = css;
+            return { now, room, row: Math.max(...Array.from(b.querySelectorAll('.hw-pane.is-on li')).map((li) => li.offsetHeight)), more: b.scrollHeight > now };
+          });
+          if (!m.more || !(m.row > 0)) fails.push('AW-93 CONTROL: the stocked Shop\'s ' + tab + ' does not scroll: ' + JSON.stringify(m));
+          else if (m.room - m.now > m.row) fails.push('AW-93 the Shop\'s ' + tab + ' tab, opened ' + n + ' time(s), shows ' + m.now + ' px of the ' + m.room + ' it has, more than one row (' + m.row + ') given up');
+        }
+      }
+      await full.ctx.close();
       /* THE EMPTY MARKET ON THE SHORTEST PHONE (667x340: a 375-tall phone under its browser bar). Since the short invite (v0.2.135) it fits
          every screen above, so only a World this short proves the invite scrolls in its own box and its press is never lost under the window's foot. */
       {
@@ -747,6 +774,7 @@ const MUTANTS = [
     '  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n',
     '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n'],
   ['AW-93 a scroll region ends on a cut row again', 'src/shell/window-fit.js', "  if (!frame || frame.classList.contains('is-sized')) return;", '  return;'],
+  ['AW-93 a whole list of the Shop is cut as one row', 'src/shell/window-fit.js', '/^(SECTION|ARTICLE|UL|OL|DL)$/', '/^(SECTION|ARTICLE)$/'],
   ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],
   ['AW-94 a window shows two gold plates at once', 'src/shell/shell.js', "    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);\n", ''],
   ['AW-94 a press inside a window is not remembered as where the next came from', 'src/shell/shell.js', 'function onClick(e) { inWin(e, () => press(e)); }', 'function onClick(e) { press(e); }'],

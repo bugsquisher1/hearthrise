@@ -175,7 +175,8 @@ function fitNow(root) {
 }
 
 renderInventory.patch = function patchInventory(body, ctx) {
-  const st = stateOf(ctx);
+  const st = stateOf(ctx), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('inventory') : null;
+  if (want === 'bag' || want === 'hunt') st.sc.tab = want;   // the tab the last hero's bag stood on (../../start-open.js)
   if (st.unmarked && st.loaded && st.items.length) commitSeen(st.cs, st.items.map((r) => r.id));
   const root = body.querySelector('.hw-inv');
   patchToolbar(root, st, ctx);

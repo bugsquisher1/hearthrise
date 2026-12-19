@@ -57,7 +57,7 @@ import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
 import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
-import { takeFresh, takeStarted, summaryDone, summaryClosedBy } from '../hunt-view/summary-recorder.js';
+import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
 import { sizeStore, gripHtml, pressGrip } from './window-sizes.js';
 import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
@@ -404,7 +404,7 @@ export function mountShell(root, o) {
     /* the player closed an ended hunt's summary: its hunt bar leaves town with it (huntUp) */
     const so = wm.isOpen('hunt-summary'); focus.left();   // ...and the window closing with the focus in it gives it back (./window-focus.js)
     if (summaryWasOpen && !so) { summaryClosedBy(ctx.character); if (ctx.alerts) ctx.alerts.rescan(ctx.character); }
-    summaryWasOpen = so;
+    if (so && !summaryWasOpen) summarySeen(ctx.character); summaryWasOpen = so;
     paintWindows();
     /* an open window asked to show another tab (R on an open Shop: window-manager.js openTab) shows it at once */
     for (const id of wm.openIds()) if (wm.wantsTab(id) || wm.wantsFind(id) || wm.wantsCaret(id)) refresh(id);   // ...and Enter on an open Chat takes the caret now, not a tick later

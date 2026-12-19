@@ -23,7 +23,8 @@
 //         the menu shuts behind the pick; every window with a key opens by that key in one press (Esc: Settings; Enter: Chat); Hunt
 //         prep opens from the bar's setup press, the Hunts page's door and P; the bar's press is named Hunt prep (P) with the window's
 //         glyph, never the tick, and its hover chip stands above the bar; the Hunts door reads Hunt prep (Tyler 2026-11-17); zero console errors
-//   TB-4  THE MENU BEHAVES (1440x900): a press opens it (aria-expanded), a second press shuts it; Esc shuts it and opens nothing;
+//   TB-4  THE MENU BEHAVES (1440x900): a press opens it (aria-expanded), a second press shuts it; a press on another
+//         group's icon opens that one's menu in its place, by mouse and by touch (922x423); Esc shuts it and opens nothing;
 //         a press on the World shuts it; a key that opens a window shuts it; a pick of the window already on top shuts it and
 //         leaves that window open; the arrows walk its lines; an envelope that changes nothing, and a row redrawn for a reason under
 //         the open menu (its card read), both leave the keyboard on the same line
@@ -245,6 +246,12 @@ async function checks(overrides, shots, firstRed = false) {
         await tryPress(page, '[data-hs-group="social"]');
         await page.waitForTimeout(100);
         if ((await menu()) !== null) fails.push('TB-4 a second press left the menu open');
+        for (const id of ['town', 'social', 'menu', 'town']) {
+          await tryPress(page, '[data-hs-group="' + id + '"]');
+          await page.waitForTimeout(250);
+          if ((await menu()) !== id) fails.push('TB-4 one press on ' + id + ' with another menu open left ' + JSON.stringify(await menu()) + ', want its own menu');
+        }
+        await tryPress(page, '[data-hs-group="town"]');
         await tryPress(page, '[data-hs-group="town"]');
         /* Chat stands open from the start (chat-social CW-12): Esc over the menu shuts the menu and leaves the windows as they were */
         const was = JSON.stringify(await openWins(page));
@@ -318,6 +325,19 @@ async function checks(overrides, shots, firstRed = false) {
       await ctx.close();
       if (firstRed && fails.length) return fails;
     }
+    { // TB-4 by touch: one tap on another group's icon changes the menu
+      const { ctx, page, up } = await open(SIZES[1], town);
+      if (!up) fails.push('TB-4 [touch] the World never came up');
+      else for (const id of ['town', 'social', 'menu', 'town']) {
+        await tryPress(page, '[data-hs-group="' + id + '"]', true);
+        await page.waitForTimeout(400);
+        const now = await page.evaluate(() => { const b = document.querySelector('.hs-launch-group.is-menu'); return b && b.getAttribute('data-hs-group-box'); });
+        if (now !== id) fails.push('TB-4 [touch] one tap on ' + id + ' with another menu open left ' + JSON.stringify(now) + ', want its own menu');
+      }
+      await ctx.close();
+      if (firstRed && fails.length) return fails;
+    }
+
     for (const size of SIZES.slice(0, 2)) { // TB-5
       const { ctx, page, up, s } = await open(size, fresh, { coach: { read: ['styles'] } });
       if (!up) { fails.push('TB-5 [' + tag(size) + '] the World never came up'); await ctx.close(); continue; }
@@ -546,6 +566,7 @@ const MUTANTS = [
   ['Esc over the menu opens Settings too', 'src/shell/launcher-menu.js', '    e.preventDefault(); e.stopPropagation();\n    shut(true);', '    shut(true);'],
   ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
   ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
+  ['a press on another group\'s icon only shuts the first menu (TB-4)', 'src/shell/launcher-menu.js', 'shut(false, was); };', 'shut(false); };'],
   ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? close(id) : focus(id);', '    return close(id);'],
   ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
   ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],

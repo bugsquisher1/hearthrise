@@ -69,8 +69,10 @@ const WATCHED = new WeakSet();
 function watchOutside(doc) {
   if (!doc || WATCHED.has(doc)) return;
   WATCHED.add(doc);
-  const shut = (focusBack) => {
+  const openId = () => { const box = doc.querySelector('.hs-launch-group.is-menu'); return box && box.getAttribute('data-hs-group-box'); };
+  const shut = (focusBack, only) => {
     for (const box of doc.querySelectorAll('.hs-launch-group.is-menu')) {
+      if (only && box.getAttribute('data-hs-group-box') !== only) continue;
       const host = box.closest('[data-hs-widget]');
       if (host) host.dispatchEvent(new CustomEvent('hs-menu-shut', { detail: { id: box.getAttribute('data-hs-group-box'), focusBack } }));
     }
@@ -79,10 +81,12 @@ function watchOutside(doc) {
      itself, and the icon pressed (Work, Hunts) never opened (play pass 11-28: "the first click is often ignored"). */
   doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);
   function shutAfterPress() {
-    if (!doc.querySelector('.hs-launch-group.is-menu')) return;
+    /* the menu open as the press began, never the one this press opens (2026-12-18: with Town open, a press on Social opened it and shut it again) */
+    const was = openId();
+    if (!was) return;
     const view = doc.defaultView;
     let done = false;
-    const go = () => { if (done) return; done = true; doc.removeEventListener('click', go); doc.removeEventListener('pointerup', later, true); doc.removeEventListener('pointercancel', go, true); shut(false); };
+    const go = () => { if (done) return; done = true; doc.removeEventListener('click', go); doc.removeEventListener('pointerup', later, true); doc.removeEventListener('pointercancel', go, true); shut(false, was); };
     const later = () => view.setTimeout(go, HOLD_END_MS);   // a press with no click; a touch's click comes after its pointerup
     doc.addEventListener('click', go);
     doc.addEventListener('pointerup', later, true);

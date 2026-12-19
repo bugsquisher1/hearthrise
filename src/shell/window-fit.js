@@ -50,8 +50,9 @@ const ROW_SHARE = 0.5;
 const READ_MIN_PX = 200;
 const FLOW_OUT = /sticky|absolute|fixed/;
 /* A part of the window (a pane, a box of the Tower's column, a page of the Book) is looked into, never a row (QA pass 11: the Tower at 1366x768, a
-   pane among its hidden ones, was cut to its tabs, the Book at 1440x900 to its contents). */
-const PART = /SECTION|ARTICLE/;
+   pane among its hidden ones, was cut to its tabs, the Book at 1440x900 to its contents). Nor is a whole list beside another: its lines are the
+   rows (2026-12-18: the Shop's gear, tool and seed lists, its Rares and its stacks each went as one row, 130 px of the window and more). */
+const PART = /^(SECTION|ARTICLE|UL|OL|DL)$/;
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {

@@ -160,6 +160,7 @@ function startApp(win) {
   let strip = null;
   let paneSeq = 0;
   let openAfter = null;
+  let standing = null;   // the windows open on the hero being left, for the one shown next (world-pane.js)
   let creating = null;
   let rosterSlots = [];   // the account's existing characters, as the roster last read them
   let roster = [];        // the roster rows the characters screen shows (the server's, as last read)
@@ -181,6 +182,7 @@ function startApp(win) {
     if (creating) { creating.destroy(); creating = null; }
     if (reconnect) { reconnect.stop(); reconnect = null; }
     if (pane) { pane.destroy(); pane = null; }
+    standing = null;
     if (strip) { strip.destroy(); strip = null; }
     root.innerHTML = '';
   }
@@ -484,10 +486,11 @@ function startApp(win) {
        gates on it (glance.js whenCurrent: at once when it holds nothing newer). A later switch supersedes this one. */
     if (typeof cs.whenCurrent === 'function') await cs.whenCurrent();
     if (seq !== paneSeq || acc !== account) return;
-    if (pane) { pane.destroy(); pane = null; }
-    const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo,
+    if (pane) { standing = pane.standing(); pane.destroy(); pane = null; }
+    const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo, standing,
       peers: () => (acc ? acc.characters() : [cs]) });
     if (seq !== paneSeq) { p.destroy(); return; }
+    standing = null;
     pane = Object.assign(p, { slot: cs.slot });
     /* The strip's tabs open the viewed shell's one player menu (Invite to party / Leave party for own characters). */
     const nav = root.querySelector('nav.char-strip');

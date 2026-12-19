@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1353-boards-show-play-account.sql — THE OLD PLAY-GATE ACCOUNT RANKS LIKE ANY OTHER
+-- supabase/migrations/1355-boards-show-play-account.sql — THE OLD PLAY-GATE ACCOUNT RANKS LIKE ANY OTHER
 --   (lane/boards-open, 2026-12-19; Tyler: "yes to all", asked to take the test mark off the account he plays on).
 --
--- STATUS: supabase/migration-notes/1353-boards-show-play-account.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1355-boards-show-play-account.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). One row goes; no function, grant or schema changes. Applied as ONE
 --   transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -20,9 +20,9 @@ delete from public.hr_lb_hidden
 do $chk$
 begin
   if exists (select 1 from public.hr_lb_hidden where user_id = '0a47ba77-3a6d-495d-8a95-07480a9d90cf'::uuid) then
-    raise exception '1353 §4: the boards still hide the account'; end if;
+    raise exception '1355 §4: the boards still hide the account'; end if;
   if exists (select 1 from public.hr_gm_accounts g
               where not exists (select 1 from public.hr_lb_hidden h where h.user_id = g.user_id and h.slot is null)) then
-    raise exception '1353 §4: a Game Master would rank'; end if;
-  raise notice '1353: the account ranks at the next rebuild; the Game Master stays off the boards';
+    raise exception '1355 §4: a Game Master would rank'; end if;
+  raise notice '1355: the account ranks at the next rebuild; the Game Master stays off the boards';
 end $chk$;

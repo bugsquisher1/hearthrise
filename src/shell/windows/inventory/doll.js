@@ -229,7 +229,7 @@ export function patchSlotLine(root, st, ctx) {
   attr(wr.querySelector('button'), 'data-off-why', offWhy || null);
   const said = sc.msgAt === 'slot' && !!sc.msg;
   const coming = (huntEquipOf(st.cs).find((p) => p.slot === sc.slot) || {}).item;
-  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : offWhy, said);
+  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy || (coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : ''), said);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
   const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);

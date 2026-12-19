@@ -6,7 +6,7 @@
 // ROLE_KEYS) and the server projects (hunt_settings.discipline). One row per discipline:
 //   role    the role rule set its moves come from (rule-subjects.js ROLE_RULES): the moves the server already plays
 //           for a bar left empty, in that order, each with its own measured trigger, keeping only the rows this
-//           discipline holds (a sword alone gets Power Strike and Turning Cut from the Melee set, never Cleave)
+//           discipline holds (a sword alone gets Power Strike and Turning Blow from the Melee set, never Cleave)
 //   heal    the heal added after the moves (Mend, every loadout's self-heal), or null when the rule set heals already
 //           (the Healer's Greater Mend comes first in its own set)
 //   food    the store food behind the hero's own food (bought each bite once the hero's own runs out)

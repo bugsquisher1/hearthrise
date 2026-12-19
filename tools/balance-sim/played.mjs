@@ -59,8 +59,8 @@ export function playedBar(role, o) {
   const spell = (id, family, tier, conditions = []) => spellOn(id, family, tier || tierOf(family), conditions);
   const food = [o.food ? eat(o.food, 45) : null, o.storeFood ? eat(o.storeFood, 45, 'p_food_store') : null, o.storeDrink ? drink(o.storeDrink, 30) : null].filter(Boolean);
   if (role === 'tank' || role === 'melee_dps') {
-    /* THE SPELL RULE (lane/c-spell-rule, Tyler 2026-11-21): Cleave merged into Turning Cut (32-2), so the recorded heroes' two-monster
-       button is Turning Cut at 2; the axes lost Power Strike (32-3), so their strike is Rend on its own Rupture runes. */
+    /* THE SPELL RULE (lane/c-spell-rule, Tyler 2026-11-21): Cleave merged into Turning Blow (32-2), so the recorded heroes' two-monster
+       button is Turning Blow at 2; the axes lost Power Strike (32-3), so their strike is Rend on its own Rupture runes. */
     return [move('challenge'), move('turning_cut', AOE(2)), spell('flame_strike', 'fire', t), spell('rend', 'rupture', t), move('power_strike'),
       move('mend', [{ op: 'lt', value: 50, metric: 'self_hp_pct' }]), ...food];
   }

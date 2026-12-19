@@ -280,10 +280,10 @@ const cases = {
     const set = (id, c) => M.W.setupNote({ action: { type: 'ability', id }, conditions: [c], join: 'and' }, 1);
     if (!/^Waits under 3 monsters/.test(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }))) return 'three on the area reads ' + JSON.stringify(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }));
     if (!/^Never fires: reaches 1 monster at most, condition needs 2$/.test(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a strike wanting 2 reads ' + JSON.stringify(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
-    /* Turning Cut (Cleave merged into it, Tyler 32-2) hits up to eight beside its hero (abilities.js maxHits, its ring's eight tiles): two is
+    /* Turning Blow (Cleave merged into it, Tyler 32-2) hits up to eight beside its hero (abilities.js maxHits, its ring's eight tiles): two is
        a crowd it can see, nine never comes. */
-    if (/Never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Turning Cut wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
-    if (!/^Never fires: reaches 8 monsters at most, condition needs 9$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Cut wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
+    if (/Never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Turning Blow wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
+    if (!/^Never fires: reaches 8 monsters at most, condition needs 9$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
     return /never happens/.test(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 })) ? null : 'below 0% HP reads ' + JSON.stringify(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 }));
   },
 };

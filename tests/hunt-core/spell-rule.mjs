@@ -1,5 +1,5 @@
 // tests/hunt-core/spell-rule.mjs — EVERY CAST IS A SHARE OF ITS CASTER'S OWN BLOW, PLAYED (balance program plan lane L17, engine batch 2;
-// Tyler 2026-11-21: 21-5 every cast a share of the caster's blow, 21-6 the bar budget, 32-2 Cleave merges into Turning Cut, 32-3 the axes
+// Tyler 2026-11-21: 21-5 every cast a share of the caster's blow, 21-6 the bar budget, 32-2 Cleave merges into Turning Blow, 32-3 the axes
 // lose Power Strike, 32-4 Mend heals 11% of max HP, 32-5 the hammer's Earth rune strike, 32-8 sized at Level 10 and Level 60). Run by
 // run-all.mjs. The rule is TYPED here, never asked of the engine, so the engine can't agree with itself:
 //   top = floor(maxHit x share / 1000); a hit rolls max(ceil(top / 2), base lo)..max(top, base hi), loses the monster's defence, then
@@ -24,7 +24,7 @@
 //   borrowed-reads-the-native-blow  18-roads-review-design R4 (lane/bar-metrics): a borrowed move reads its native weapon's reference
 //                             blow at the hero's Level (typed here), never the holder's; the bar keeps it only when the server lists it
 //   bar-budget                G23: every family's offense rows fill at most its cap (0.85, the tank 0.6, the Healer 0.3) of the 2 s lane
-//   both-paths                BOTH PATHS (CLAUDE.md §4): a lone axes hero on its default bar (Turning Cut, Rend and its bleed, whose stacks
+//   both-paths                BOTH PATHS (CLAUDE.md §4): a lone axes hero on its default bar (Turning Blow, Rend and its bleed, whose stacks
 //                             ride the world between settles) for an hour of the world tick, watched (10 s settles) and with the browser
 //                             closed (10 min settles): the same kills, Level XP, damage taken, deaths, Rend casts and store bill, to the unit
 //
@@ -180,10 +180,10 @@ const cases = {
       if (['enemy', 'area', 'line', 'ring'].includes(r.target) && !A.landsBlow(r) && !r.status) return r.id + ' strikes with no share of the blow';
     }
     if (JSON.stringify(M.runes.RUNE_TIERS.map((t) => t.stepPm)) !== JSON.stringify(STEP)) return 'the version steps are ' + M.runes.RUNE_TIERS.map((t) => t.stepPm);
-    if (A.ABILITIES.cleave) return 'Cleave is still a row (32-2: merged into Turning Cut)';
+    if (A.ABILITIES.cleave) return 'Cleave is still a row (32-2: merged into Turning Blow)';
     if (A.ABILITIES.power_strike.disciplines.includes('dual_axe')) return 'the two axes still hold Power Strike (32-3)';
     const tc = A.suggestedTrigger(A.ABILITIES.turning_cut);
-    if (JSON.stringify(tc) !== JSON.stringify([{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])) return 'a new Turning Cut slot starts ' + JSON.stringify(tc) + ', want 2 in its ring';
+    if (JSON.stringify(tc) !== JSON.stringify([{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])) return 'a new Turning Blow slot starts ' + JSON.stringify(tc) + ', want 2 in its ring';
     /* (Quarry Blow reworked into Stagger, 23-spell-audit.md wave 3: still the club's Earth rune strike from Level 1, at 60% of its share) */
     const q = A.ABILITIES.stagger;
     if (A.ABILITIES.quarry_blow || !q || JSON.stringify(q.disciplines) !== '["club"]' || q.rune !== 'chalked_earth_rune' || !A.landsBlow(q) || q.unlock || q.hitPm !== 840) return 'Stagger is no club-only Earth rune strike from Level 1 at 840: ' + JSON.stringify(q);

@@ -7,13 +7,13 @@
 //   node tests/area-spells-server.mjs --mutate   the proof: each planted defect turns it red
 //
 // THE MEASURE: the shipped world tick and the viewed hello (tools/settle-cost.mjs), a party of four on the Coppercap Warrens' own rows: a shield
-// tank, a sword alone with Turning Cut, a wand with Hoarfrost on the shop's Plain Ice Rune, a staff with Spring Tide "when the fight is on".
+// tank, a sword alone with Turning Blow, a wand with Hoarfrost on the shop's Plain Ice Rune, a staff with Spring Tide "when the fight is on".
 //   AS-1 BOTH PATHS, A MONSTER'S SPELL ON A PARTY: the Goblin Diggers' Blasting Charge (whole-group) and the Chief's Slag Toss (marked) land with the
 //        browser closed (the tick's `fire` door) and the hunt viewed (the `viewed` hello) from one anchor: every window lands and nothing is refused,
 //        every hero of the four took the spell's element, the two doors store the same world and the same tallies, and the viewer's answers carry
 //        the spell's warning marks (`spell` events naming a row of src/data/monster-spells.js).
 //   AS-2 BOTH PATHS, THE HERO AREA ABILITIES: the bars are saved through the real verb (hr_action_set_options: the server's own bar check); on both
-//        doors Turning Cut and Hoarfrost deal damage, Hoarfrost buys only the Plain Ice Rune it names, Spring Tide heals.
+//        doors Turning Blow and Hoarfrost deal damage, Hoarfrost buys only the Plain Ice Rune it names, Spring Tide heals.
 //   AS-3 THE DEFENSE BOUND HAS ROOM: each hero's Defense XP over the hunt is inside the Defense term hr_hunt_apply_member allows for the same span
 //        (computed from the chain's own rows), a shield tank standing in every spell included; the largest share is printed.
 //   AS-4 ONLY THE AREA ROWS DIFFER: on the chain as it stands before the three files (Phase 0's 2027-03-27 files its end), every table, constraint and function is read, the three files
@@ -32,7 +32,7 @@
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Area spells — both paths, only the area rows differ, the Defense bound"):
 //  AREA SPELLS, THE SERVER HALF (the three 2027-03-28-area-* files, lane/b-area-set): a monster's whole-group spell and a marked one
-//  land on a party of four with the browser closed and the hunt viewed, the same world and tallies; Turning Cut, Hoarfrost and
+//  land on a party of four with the browser closed and the hunt viewed, the same world and tallies; Turning Blow, Hoarfrost and
 //  Spring Tide are saved through the real bar check and cast on both doors; the Defense bound has room; against the chain as one
 //  difficulty leaves it only the area rows differ (nothing an apply could roll back); a second apply moves nothing.
 //  Measured locally 2026-11-10 on a cached chain: plain 18 s, --mutate 108 s (8 mutants).
@@ -193,7 +193,7 @@ async function bothPaths(boot, only, noStaggerAt) {
     const dry = r.seats.filter((s) => !(ember(s) > 0));
     if (dry.length) problems.push('AS-1 ' + name + ': a whole-group spell missed seat(s) ' + dry.map((s) => s.seat).join() + ' (ember taken ' + r.seats.map(ember).join() + ')');
     if (r.seats.some((s) => s.ended)) problems.push('AS-1 ' + name + ': a hunt ended: ' + r.seats.map((s) => s.ended).join());
-    if (!(by(r.seats[1], 'turning_cut') > 0)) problems.push('AS-2 ' + name + ': the sword dealt nothing with Turning Cut: ' + short(r.seats[1].dealt));
+    if (!(by(r.seats[1], 'turning_cut') > 0)) problems.push('AS-2 ' + name + ': the sword dealt nothing with Turning Blow: ' + short(r.seats[1].dealt));
     if (!(by(r.seats[2], 'hoarfrost') > 0)) problems.push('AS-2 ' + name + ': the wand dealt nothing with Hoarfrost: ' + short(r.seats[2].dealt));
     const ice = Object.keys(r.seats[2].bought).filter((k) => /_rune$/.test(k));
     if (ice.join() !== 'plain_ice_rune') problems.push('AS-2 ' + name + ': Hoarfrost bought ' + short(r.seats[2].bought) + ', its slot names plain_ice_rune');
@@ -356,11 +356,11 @@ const swap = (file, find, repl) => (f, sql) => {
   if (sql.split(find).length !== 2) throw new Error('HARNESS: ' + file + ' holds ' + (sql.split(find).length - 1) + ' of ' + JSON.stringify(find.slice(0, 70)));
   return sql.replace(find, () => repl);
 };
-/* (Turning Cut's row as the area batch's catalogue wrote it, read off that file: the file is history, and today's row lists more weapons, every
+/* (Turning Blow's row as the area batch's catalogue wrote it, read off that file: the file is history, and today's row lists more weapons, every
    melee one without a shield, Tyler 2026-11-16) */
 const TC = ABILITIES.turning_cut;
 const TURNING_ROW = (sqlOf(CAT).match(new RegExp("\\n( {2}\\('turning_cut', array\\[[^\\]]*\\]::text\\[\\], '" + TC.lane + "', " + TC.cdMs + ', ' + TC.mana + ', null, ' + (TC.ammo || 0) + ', )true, ')) || [])[1]
-  || 'HARNESS: no Turning Cut row in ' + CAT;
+  || 'HARNESS: no Turning Blow row in ' + CAT;
 const MUTANTS = [
   { name: 'the catalogue rolls the death share back to 2%', patch: swap(CAT, "  ('death_xp_permille', " + DEATH_PM + '),', "  ('death_xp_permille', 20),"), want: /AS-4 the limits that moved|AS-4 the death share/ },
   { name: 'the catalogue loses runes_out', patch: swap(CAT, "  ('runes_out', ", "  ('runes_gone', "), want: /AS-4/ },
@@ -373,7 +373,7 @@ const MUTANTS = [
   }, want: /AS-4 an apply moved hr_hunt_kill_bounds|AS-4 a kill bound/ },
   { name: 'a spell may wind up faster than the Defense bound covers', patch: swap(CAT, "  ('spell_windup_min_ms', " + SPELL_BOUNDS.windupMs[0] + '),', "  ('spell_windup_min_ms', 900),"), want: /AS-4 .* does not apply: .*Defense bound/ },
   /* (the row's numbers are the data's today, never typed: a re-tune moves the anchor with it) */
-  { name: 'the catalogue forgets Turning Cut', patch: swap(CAT, TURNING_ROW + 'true, ', TURNING_ROW + 'false, '), want: /AS-4 .* does not apply: .*turning_cut/ },
+  { name: 'the catalogue forgets Turning Blow', patch: swap(CAT, TURNING_ROW + 'true, ', TURNING_ROW + 'false, '), want: /AS-4 .* does not apply: .*turning_cut/ },
   /* the harness finds the three by name: one missing, two swapped or a file between them is refused */
   { name: 'the catalogue file is missing from the chain', reorder: (o) => o.filter((f) => f !== CAT), want: /AS-4 HARNESS/ },
   { name: 'the conditions apply after the catalogue', reorder: (o) => { const i = o.indexOf(COND); [o[i], o[i + 1]] = [o[i + 1], o[i]]; return o; }, want: /AS-4 HARNESS/ },

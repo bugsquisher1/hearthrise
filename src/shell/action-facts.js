@@ -62,7 +62,7 @@ const MELEE = DISCIPLINE_IDS.filter((d) => DISCIPLINE_SKILL[d] === 'melee');
 const SHIELDED = new Set(Object.values(SHIELD_ARM).map((k) => ROLE_KEYS[k].discipline));
 
 /* The worn sets that cast row `r`, in words, from EVERY discipline it names (a move's first one alone said Shield for Power Strike):
-   "Melee weapon" when every melee weapon casts it, "Melee weapon (no shield)" when every one but the tank's does (Turning Cut,
+   "Melee weapon" when every melee weapon casts it, "Melee weapon (no shield)" when every one but the tank's does (Turning Blow,
    Tyler 2026-11-16), else each worn set's word once ("Shield or Sword"): every role key playing one of them (ROLE_KEYS). */
 function weaponsFor(r) {
   const ds = r.disciplines;

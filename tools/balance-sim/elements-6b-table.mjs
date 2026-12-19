@@ -15,7 +15,7 @@
 //   a four       tank, healer, Mage, sword at the same two bands on Dangerous: the sword and the Mage take each band's new spells
 // Updraft and Blight go right after Hoarfrost (the bar's spell of the same shape, on its "at least 2 under it" trigger). Brand and Reave
 // STAND IN FOR a strike (abilities.js `replaces`, the designer's ruling 2 of 2026-11-20): they share Flame Strike's and Power Strike's
-// cooldowns, so a slot after Flame Strike would only ever take Power Strike's turn. They go right after Turning Cut, AHEAD of Flame
+// cooldowns, so a slot after Flame Strike would only ever take Power Strike's turn. They go right after Turning Blow, AHEAD of Flame
 // Strike: Brand in place of the family's best strike (the audit's change 3 budget), Reave on the turn Brand leaves.
 //
 // --neutral   the class layer off for the new two (src/data/monster-classes.js newElementLayer returns the profile as built), so every

@@ -3,7 +3,7 @@ export const SIGNATURES = {
   'Cairn Belt': 'Cinto do Dólmen',
   'Below #% health: gain a shield for #% of max health (# s cooldown)': 'Abaixo de #% de vida: ganha um escudo de #% da vida máxima (# s de recarga)',
   'Barrow Knight\'s Blade': 'Lâmina do Cavaleiro do Túmulo',
-  'Turning Cut hits: gain a shield for #% of max health': 'Golpes do Corte Giratório: ganha um escudo de #% da vida máxima',
+  'Turning Blow hits: gain a shield for #% of max health': 'Golpes do Golpe Giratório: ganha um escudo de #% da vida máxima',
   'Ash Wolf\'s Fang': 'Presa do Lobo das Cinzas',
   'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every # s)': 'Marca do Caçador: seus golpes no alvo marcado somam uma carga de Sangramento (uma vez a cada # s)',
   'The Wood Book': 'O Livro da Lenha',

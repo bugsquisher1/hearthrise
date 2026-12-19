@@ -10,8 +10,8 @@
 //                     role, its ground a Danger scale ground, its slot and weapon kind real; the rows are the sample and batch 2
 //   low-health-shield Cairn Belt: a blow that leaves the wearer under 30% shields it for 25% of its max health, once a 60 s clock; a blow
 //                     that leaves it over the line shields nothing; another hero's line is not the wearer's
-//   reset-per-kill    Barrow Knight's Blade: a Turning Cut hit offers a 6% shield, one shell never added up; another move's hit nothing;
-//                     the reset piece (a planted row): a Turning Cut kill takes 1 s off Turning Cut, at most 4 s a cast
+//   reset-per-kill    Barrow Knight's Blade: a Turning Blow hit offers a 6% shield, one shell never added up; another move's hit nothing;
+//                     the reset piece (a planted row): a Turning Blow kill takes 1 s off Turning Blow, at most 4 s a cast
 //   pass-on-death     the pass piece (a planted row: the sample's Collar, re-written in batch 2): a marked monster's death (any hero's blow)
 //                     moves its Mark, time left, to the nearest engaged monster not marked; an unmarked death moves nothing; it moves a
 //                     status the wearer laid (a Bleed, scale and time)
@@ -313,7 +313,7 @@ const cases = {
     if (u.shield) return 'another move\'s hit gave the Blade\'s shield: ' + u.shield;
     for (const m of ms.slice(1)) blowAt(M, inst, sc, u, m, 5, 'turning_cut');
     M.RX.drainReactions(inst, sc);
-    if (u.shield !== want) return 'five Turning Cut hits left a shield of ' + u.shield + ' (want one 6% shell, ' + want + ', never added up)';
+    if (u.shield !== want) return 'five Turning Blow hits left a shield of ' + u.shield + ' (want one 6% shell, ' + want + ', never added up)';
     /* the reset piece the Blade used to carry stays the Roads' (Ready Mark, talents.js mark_reset): a planted row, capped a cast */
     u.reacts = [{ kind: 'react', id: 'reset_test', on: 'kill', of: 'turning_cut', do: 'reset', move: 'turning_cut', ms: 1000, capMs: 4000 }];
     u.cds = { turning_cut: 8000 };
@@ -321,7 +321,7 @@ const cases = {
     inst.world.units.push(...more);
     for (const m of more) blowAt(M, inst, sc, u, m, 5, 'turning_cut');
     M.RX.drainReactions(inst, sc);
-    if (u.cds.turning_cut !== 4000) return 'five Turning Cut kills left its cooldown at ' + u.cds.turning_cut + ' (want 8000 less the 4 s cap)';
+    if (u.cds.turning_cut !== 4000) return 'five Turning Blow kills left its cooldown at ' + u.cds.turning_cut + ' (want 8000 less the 4 s cap)';
     return null;
   },
   'pass-on-death': (M) => {
@@ -1475,7 +1475,7 @@ const cases = {
     };
     const w = play(true, 'power_strike'), p = play(false, 'power_strike'), o = play(true, 'turning_cut');
     if (!w.cast || !p.cast || !(p.first >= 500) || p.first !== p.second) return 'CONTROL: ' + JSON.stringify([w, p]);
-    if (w.braced !== 1 || p.braced || o.braced) return 'Braced after a Power Strike, a plain one and a Turning Cut: ' + [w.braced, p.braced, o.braced] + ' (want 1, 0, 0)';
+    if (w.braced !== 1 || p.braced || o.braced) return 'Braced after a Power Strike, a plain one and a Turning Blow: ' + [w.braced, p.braced, o.braced] + ' (want 1, 0, 0)';
     if (w.ticked !== 1) return 'a tick spent the Brace';
     if (Math.abs(w.first - Math.floor(p.first / 2)) > 1 || w.second !== p.second || w.left) return 'the blows at the Braced hero landed ' + [w.first, w.second] + ' where the plain hero took ' + [p.first, p.second] + ' (want the first at half, the Brace spent, the second whole)';
     return null;
@@ -1803,7 +1803,7 @@ const cases = {
     return null;
   },
   'idol-cast-embolden': (M) => {
-    /* #52 Kobold Idol (batch 6 read: the cooldown cut it was drafted with read -1.6 pace steps, Turning Cut already as often as its lane
+    /* #52 Kobold Idol (batch 6 read: the cooldown cut it was drafted with read -1.6 pace steps, Turning Blow already as often as its lane
        lets it): a Flame Strike cast Emboldens every living hero of the party for 4 s; another move's cast nothing */
     const play = (move) => {
       const u = H(M, 1, 12, 3, 'melee_dps', { hp: 1000, maxHp: 1000, mana: 900, maxMana: 900, maxHit: 40 }), a = H(M, 2, 11, 3, 'healer');

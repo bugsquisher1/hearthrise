@@ -74,7 +74,7 @@ const METRICS_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
 const VIEW_MIGRATION = 'supabase/migrations/1181-prep-bar-one-rule.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
-   (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
+   (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Blow, Rend the axes'
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8). */
 const BAR_MIGRATION = 'supabase/migrations/1153-sickness-alone-gate.sql';
@@ -395,11 +395,11 @@ const cases = {
       return [1, 2, 3, 4, 5].filter(n).length;
     };
     const four = [[7, 6], [5, 6], [6, 5], [6, 7]];
-    if (cleaveCount(four) !== 4) return 'a Turning Cut beside four reads ' + cleaveCount(four) + ', want all four';
-    if (cleaveCount([[7, 6]]) !== 1) return 'a Turning Cut beside one reads ' + cleaveCount([[7, 6]]);
-    if (cleaveCount([[7, 6], [6, 5]]) !== 2) return 'a Turning Cut beside two reads ' + cleaveCount([[7, 6], [6, 5]]);
-    if (cleaveCount([[7, 6], [9, 9]]) !== 1) return 'a Turning Cut counted a monster out of its ring';
-    if (cleaveCount([[7, 6]], ['rat']) !== 0) return 'a Turning Cut with nothing it may swing at read a crowd';
+    if (cleaveCount(four) !== 4) return 'a Turning Blow beside four reads ' + cleaveCount(four) + ', want all four';
+    if (cleaveCount([[7, 6]]) !== 1) return 'a Turning Blow beside one reads ' + cleaveCount([[7, 6]]);
+    if (cleaveCount([[7, 6], [6, 5]]) !== 2) return 'a Turning Blow beside two reads ' + cleaveCount([[7, 6], [6, 5]]);
+    if (cleaveCount([[7, 6], [9, 9]]) !== 1) return 'a Turning Blow counted a monster out of its ring';
+    if (cleaveCount([[7, 6]], ['rat']) !== 0) return 'a Turning Blow with nothing it may swing at read a crowd';
     /* An aim out of sight does not count: wall the plus off. */
     return null;
   },
@@ -524,7 +524,7 @@ const cases = {
       return sc.events.filter((e) => e.type === 'cast').map((e) => e.ability + '@' + e.t).join();
     };
     const off = Object.assign(ab('power_strike'), { enabled: false });
-    if (fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10) !== 'turning_cut@10') return 'an Off Power Strike above Turning Cut: ' + fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10);
+    if (fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10) !== 'turning_cut@10') return 'an Off Power Strike above Turning Blow: ' + fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10);
     if (fight([off], [[10, 13, 3, 'rat']], 10) !== '') return 'a bar whose only ability is Off cast ' + fight([off], [[10, 13, 3, 'rat']], 10) + ' (a role default stood in)';
     const ign = Object.assign(ab('power_strike'), { ignore: ['rat'] });
     if (fight([ign, ab('turning_cut')], [[10, 13, 3, 'rat']], 10) !== 'turning_cut@10') return 'Power Strike ignoring rats fired at a rat: ' + fight([ign, ab('turning_cut')], [[10, 13, 3, 'rat']], 10);

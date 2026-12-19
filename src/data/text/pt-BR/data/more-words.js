@@ -185,7 +185,7 @@ export const MORE_WORDS = {
   'Flame Strike': 'Golpe Flamejante',
   'Power Strike': 'Golpe Poderoso',
   'Parry': 'Aparar',
-  'Turning Cut': 'Corte Giratório',
+  'Turning Blow': 'Golpe Giratório',
   'Rend': 'Dilacerar',
   'Gash': 'Talho',
   'Stagger': 'Desequilibrar',

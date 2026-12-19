@@ -143,7 +143,7 @@ export function lineOf(ev, n) {
     }
     /* A kill's XP is LEVEL XP (xp-share.js); a skill's own level-up names the skill (Tyler 2026-10-22: say which XP). */
     case 'xp': return line('xp', t('battle.gains_level_xp', { a, amount: ev.amount }));
-    /* A skill level that unlocks a move (abilities.js unlock) says so: nothing else told a player Turning Cut was ready (lane/d-area-playtest). */
+    /* A skill level that unlocks a move (abilities.js unlock) says so: nothing else told a player Turning Blow was ready (lane/d-area-playtest). */
     case 'level': return line('xp', t('battle.reaches', { a, skillName: ev.skill === 'level' ? t('battle.level') + ' ' : t('battle.level_2', { skill: skillName(ev.skill) }) + ' ', level: ev.level, skill: unlockedBy(ev.skill, ev.level) }));
     case 'eat': case 'drink':
       return line('supply', t(ev.type === 'eat' ? 'battle.eats' : 'battle.drinks', { who: a, item: itemName(ev.item) }) + (ev.source === 'store' ? t('battle.bought_from_the_store') : ' ' + t('battle.from_the_bag')));

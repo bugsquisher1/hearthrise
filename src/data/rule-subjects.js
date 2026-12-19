@@ -101,7 +101,7 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
 /* THE AREA MOVES (playtest v0.2.127, P1: a Level 14 sword, a Level 24 mage and a Level 36 party never saw one): each style's
    area move stands LAST on its default set, so a bar the player never edited holds it. Each waits for its skill level
    (abilities.js `unlock`: the engine skips it and the bar strikes it until then) and fires on its own trigger; the server keeps
-   only the slots of the hero's discipline (Turning Cut is every melee weapon's but the tank's). Hoarfrost waits on Fireball's mana like Frost Lance. */
+   only the slots of the hero's discipline (Turning Blow is every melee weapon's but the tank's). Hoarfrost waits on Fireball's mana like Frost Lance. */
 /* Raking Shot spends two shots, so a default bar looses it only at 3+ in its line (designer 2026-11-13, measured: at 2+ the
    crossbow + shield Ranger at the Sewer floor read +18.2% over its bill, under drop-tables' +25%, and a Thicket full mix
    32% over alone against the Party window's 45%; at 3+ +27.5% and both green). */
@@ -110,9 +110,9 @@ const HOARFROST_WHEN = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', val
 export const ROLE_RULES = Object.freeze({
   tank: Object.freeze([slot('challenge'), slot('power_strike')]),
   /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds): a sword alone
-     and a club or hammer cast Power Strike and Turning Cut (roadmap p15; Turning Cut on every melee weapon without a shield, Tyler
-     2026-11-16), two axes Turning Cut and REND (THE SPELL RULE, lane/c-spell-rule: Tyler 2026-11-21, call 32-3, the axes lose Power
-     Strike and Cleave merges into Turning Cut, call 32-2, so Rend is the axes' one strike at one target and an unedited axes bar holds
+     and a club or hammer cast Power Strike and Turning Blow (roadmap p15; Turning Blow on every melee weapon without a shield, Tyler
+     2026-11-16), two axes Turning Blow and REND (THE SPELL RULE, lane/c-spell-rule: Tyler 2026-11-21, call 32-3, the axes lose Power
+     Strike and Cleave merges into Turning Blow, call 32-2, so Rend is the axes' one strike at one target and an unedited axes bar holds
      it, on its Plain Rupture Rune, own runes first; the hammer's Quarry Blow stays the player's pick, as the sword's Flame Strike).
      WAVE 3'S ANSWERS (23-spell-audit.md section 4: Stagger, Quarry Blow reworked; the sword's Parry; the axes' Gash) are the player's picks
      too, each starting on its own condition (abilities.js `trigger`, or the area rule): no default bar moves, so no bar a player never

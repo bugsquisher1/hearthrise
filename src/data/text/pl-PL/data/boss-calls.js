@@ -81,7 +81,7 @@ export const BOSS_CALLS = {
   'Tip: Bring a healer': 'Porada: Weź uzdrowiciela',
   'Tip: Bring a tank': 'Porada: Weź tanka',
   'Tip: Bring a tank and a healer': 'Porada: Weź tanka i uzdrowiciela',
-  'Tip: Turning Cut, Fireball or Target on Lowest HP clears adds': 'Porada: Cięcie Obrotowe, Kula Ognia albo Cel: najmniej HP usuwa sługi',
+  'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds': 'Porada: Cios Obrotowy, Kula Ognia albo Cel: najmniej HP usuwa sługi',
   'Tip: Kill his adds first, heal whoever they attack': 'Porada: Najpierw zabij jego sługi i lecz tych, których atakują',
   'Tip: Eat earlier and heal sooner below #% HP': 'Porada: Jedz wcześniej i lecz szybciej poniżej #% HP',
   'Tip: Better tank armor, earlier food, faster heals': 'Porada: Lepszy pancerz tanka, wcześniejsze jedzenie, szybsze leczenie',

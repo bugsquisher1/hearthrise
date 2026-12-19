@@ -99,7 +99,7 @@
 //         slime that mends its pull, and two Melee heroes that name a kind first. Browser closed: the server's commits show each (most wasp
 //         blows from range, mends landed, the wasp-first hero on a wasp). Viewed: every commit matches, every mend and wasp blow is the
 //         browser's, and a peer's kind first reaches the browser in its frozen row. Each rule's mutants: tests/hunt-core/monster-kinds.mjs.
-//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a sword alone with Turning Cut beside a tank, watched by
+//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a sword alone with Turning Blow beside a tank, watched by
 //         the TANK, so the caster is the browser's frozen peer. Browser closed: the server's commits cast it and it strikes for a share of
 //         the caster's own blow; a hero under its unlock level never casts it. Viewed: every commit matches the prediction both ways (the
 //         peer's level and its largest blow reach the browser in its frozen row). Every melee weapon without a shield casts it (Tyler
@@ -198,7 +198,7 @@ async function load(base) {
     ENGINE_DIAL: await import(pathToFileURL(join(base, 'src/core/hunt/dial.js')).href + V),
     ENGINE_DANGER: await import(pathToFileURL(join(base, 'src/core/hunt/danger.js')).href + V),
     ENGINE_PLAY: await import(pathToFileURL(join(base, 'src/core/hunt/play-rows.js')).href + V),
-    /* the engine's own ability rows (LV-AREA reads Turning Cut's unlock and share off them) */
+    /* the engine's own ability rows (LV-AREA reads Turning Blow's unlock and share off them) */
     ENGINE_ABILITIES: (await import(pathToFileURL(join(base, 'src/data/abilities.js')).href + V)).ABILITIES,
     /* the engine's own blow and to-hit (deadlyRows builds its rows with them) */
     ENGINE_COMBAT: await import(pathToFileURL(join(base, 'src/core/combat.js')).href + V),
@@ -2224,7 +2224,7 @@ function rules(M) {
   }
 
   { // LV-AREA: A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08: "our heros some more aoe spells"; lane/b-area-set). A sword alone
-    // with Turning Cut on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
+    // with Turning Blow on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
     // level in its skill) beside a tank, WATCHED BY THE TANK: the caster is the browser's frozen peer, so its level (the unlock) and its
     // largest blow (the share) reach the prediction only through its frozen row (member.js frozenOf: lv, snap.maxHit).
     const row = M.ENGINE_ABILITIES.turning_cut;
@@ -2235,7 +2235,7 @@ function rules(M) {
       b.hero = M.SPAWN.heroSetup({ weaponType: 'sword', options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };
-    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Turning Cut is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
+    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Turning Blow is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
     for (const [name, level, casts] of [['at its unlock', row.unlock, true], ['under its unlock', row.unlock - 1, false]]) {
       const mis = pair(level);
       const r = withoutSpells(M, () => run(M, mis, 96000, { viewer: { user: 'a', slot: 0 } }));
@@ -2244,13 +2244,13 @@ function rules(M) {
       const cast = server.filter((e) => e.type === 'cast' && e.ability === 'turning_cut' && e.u === caster);
       const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut' && e.u === caster);
       const off = r.verdicts.filter((x) => x.v !== 'match');
-      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Turning Cuts on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Turning Blows on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
       if (casts) ok('LV-AREA', cast.length >= 3 && hits.length >= cast.length, `${name}: browser closed: ${cast.length} casts struck ${hits.length} monsters in 96 s (the rule needs some)`);
-      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Turning Cut ${cast.length} time(s) under its unlock ${row.unlock}`);
+      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Turning Blow ${cast.length} time(s) under its unlock ${row.unlock}`);
       ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `${name}: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
     }
     // THE CLUB AND THE TANK (Tyler 2026-11-16, from Andy: "Give it to all melee that doesn't have a shield on"): a Practice Club at Melee 10,
-    // its unlock, with Turning Cut on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
+    // its unlock, with Turning Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
     // slot, in the Thicket's full box (8 a pull), watched by the TANK (the club is the browser's frozen peer). Browser closed: the club casts
     // it and every cast strikes 2 or more; the tank never casts it. Viewed: every commit matches the prediction.
     const rule = { action: { type: 'ability', id: 'turning_cut' }, conditions: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and' };
@@ -2268,9 +2268,9 @@ function rules(M) {
     const castBy = (u) => server.filter((e) => e.type === 'cast' && e.ability === 'turning_cut' && e.u === u);
     const struck = castBy(mis[1].unitId).map((c) => server.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut' && e.u === c.u && e.atMs === c.atMs).length);
     const off = r.verdicts.filter((x) => x.v !== 'match');
-    console.log(`  LV-AREA a club (Melee ${row.unlock}) beside a sword and shield: ${struck.length} Turning Cuts striking ${JSON.stringify(struck)}, the tank ${castBy(mis[0].unitId).length}; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
-    ok('LV-AREA', struck.length >= 2 && struck.every((n) => n >= 2), `a club at Melee ${row.unlock}: browser closed: ${struck.length} Turning Cuts striking ${JSON.stringify(struck)} (want some, each on 2 or more)`);
-    ok('LV-AREA', castBy(mis[0].unitId).length === 0, `a sword and shield: browser closed: cast Turning Cut ${castBy(mis[0].unitId).length} time(s)`);
+    console.log(`  LV-AREA a club (Melee ${row.unlock}) beside a sword and shield: ${struck.length} Turning Blows striking ${JSON.stringify(struck)}, the tank ${castBy(mis[0].unitId).length}; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+    ok('LV-AREA', struck.length >= 2 && struck.every((n) => n >= 2), `a club at Melee ${row.unlock}: browser closed: ${struck.length} Turning Blows striking ${JSON.stringify(struck)} (want some, each on 2 or more)`);
+    ok('LV-AREA', castBy(mis[0].unitId).length === 0, `a sword and shield: browser closed: cast Turning Blow ${castBy(mis[0].unitId).length} time(s)`);
     ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `a club beside a sword and shield: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
   }
 
@@ -2388,8 +2388,8 @@ const MUTANTS = [
   ['a pack opens with every cast at once (LV-STAGGER)', 'src/core/hunt/monster-spells.js', '    if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);', '    if (!u.spellCds) u.spellCds = {};', /^LV-STAGGER: browser closed: \d+ casters/],
   ['every caster waits the same, the wait is not drawn (LV-STAGGER)', 'src/core/hunt/monster-spells.js', 'const wait = steps > 0 ? sc.rng.int(0, steps) * sc.dtMs : 0;', 'const wait = steps > 0 ? Math.floor(steps / 2) * sc.dtMs : 0;', /^LV-STAGGER: browser closed: \d+ casters/],
   ['a frozen peer row drops the levels its abilities read (LV-AREA)', 'src/core/member.js', '  for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);\n', '', /^LV-AREA: at its unlock: viewed/],
-  ["Turning Cut a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
-  ["Turning Cut the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
+  ["Turning Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
+  ["Turning Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
   ['an ability casts under its unlock (LV-AREA)', 'src/core/hunt/abilities.js', "    if (row.unlock && h.skills && skillLevel(h, row) < row.unlock) return { why: 'level' };\n", '', /^LV-AREA: under its unlock: browser closed/],
   ['a frozen peer row drops its kind first (LV-KINDS)', 'src/core/member.js', '    shield: m.shield === true, hero: m.hero, session, lv, shots };',
     '    shield: m.shield === true, hero: Object.assign({}, m.hero, { settings: m.hero.settings && Object.assign({}, m.hero.settings, { tkind: undefined }) }), session, lv, shots };', /^LV-KINDS: viewed/],

@@ -1116,12 +1116,12 @@ const cases = {
     const at = reasonOf(sl, set, bag, null, 'bronze_arrows', { ranged: { level: 5, xp: 0 } }, null);
     if (at && at.code === 'unlock') return 'a slot at its unlock still waits: ' + JSON.stringify(at);
     if (reasonOf(sl, set, bag, null, 'bronze_arrows', null, null)) return 'with no skills read the slot claims a wait: ' + JSON.stringify(reasonOf(sl, set, bag, null, 'bronze_arrows', null, null));
-    /* a new pick takes its own starting rule when the slot still holds the last pick's untouched (Turning Cut, then a food), never
+    /* a new pick takes its own starting rule when the slot still holds the last pick's untouched (Turning Blow, then a food), never
        the player's own edits */
     const { conditionsAfterPick, startConditions } = M.shell.draft;
     const cutA = { type: 'ability', id: 'turning_cut' }, fish = { type: 'consume', id: 'cooked_shrimp' };
     const after = conditionsAfterPick(startConditions(cutA), cutA, fish), mine = [{ metric: 'enemies_in_aoe', op: 'gte', value: 4 }];
-    if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Turning Cut keeps ' + JSON.stringify(after);
+    if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Turning Blow keeps ' + JSON.stringify(after);
     if (conditionsAfterPick(mine, cutA, fish) !== mine) return 'a pick threw away the player’s own conditions';
     /* the area conditions, picked: each starts on a test that can hold, in plain words */
     const said = ['party_hp_pct', 'enemy_casting', 'in_fight', 'target_weak', 'target_resists'].map((id) => conditionWords(conditionFor(id)));
@@ -1150,7 +1150,7 @@ const cases = {
     const setupOf = (key) => M.spawn.heroSetup({ weaponType: key, options: {}, bar: [slot], partyRoles: [] });
     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
-      if (keeps !== row.roles.includes('melee_dps')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Cut';
+      if (keeps !== row.roles.includes('melee_dps')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
     }
     const fight = (key, lv) => {
       const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
@@ -1163,19 +1163,19 @@ const cases = {
     const hits = club.events.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut');
     const [lo, top] = M.AD.blowShare(20, tc);
     if (JSON.stringify(casts(club)) !== '["turning_cut"]' || JSON.stringify(hits.map((e) => e.t).sort()) !== '[10,11,12]') return 'a club at Melee ' + tc.unlock + ' cast ' + JSON.stringify(casts(club)) + ', struck ' + JSON.stringify(hits.map((e) => e.t));
-    if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Turning Cut hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
+    if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Turning Blow hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
     const under = fight('hammer', tc.unlock - 1);
     if (casts(under).length || !under.events.some((e) => e.type === 'rule_wait' && e.why === 'level')) return 'a club under its unlock cast or did not wait: ' + JSON.stringify(casts(under));
-    if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Turning Cut';
+    if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Turning Blow';
     if (!M.shell) return null;
     const { factsOf, reasonOf } = M.shell.facts;
     const req = (id) => factsOf({ type: 'ability', id }).requires;
-    if (!req('turning_cut').includes('Melee weapon (no shield)') || /sword/i.test(req('turning_cut'))) return 'Turning Cut reads ' + JSON.stringify(req('turning_cut'));
+    if (!req('turning_cut').includes('Melee weapon (no shield)') || /sword/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
     /* (Power Strike is every melee weapon's but the two axes', Tyler 32-3: the card names the weapons that cast it) */
     if (/axe/i.test(req('power_strike')) || !/sword/i.test(req('power_strike')) || !/hammer/i.test(req('power_strike'))) return 'Power Strike, every melee weapon\'s but the axes\', reads ' + JSON.stringify(req('power_strike'));
     if (!/shield/i.test(req('flame_strike')) || !/sword/i.test(req('flame_strike'))) return 'Flame Strike, a shield\'s and a sword\'s, reads ' + JSON.stringify(req('flame_strike'));
     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
-    return struck && struck.code === 'weapon' && struck.text.includes('Melee weapon (no shield)') ? null : 'a sword and shield\'s Turning Cut slot reads ' + JSON.stringify(struck);
+    return struck && struck.code === 'weapon' && struck.text.includes('Melee weapon (no shield)') ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
   },
   /* HERO AREA ABILITIES BY SHAPE (lane/b-area-engine; Tyler 2026-11-08 "our heros some more aoe spells"): a LINE from the hero
      through its best aim, a RING round the hero up to maxHits, a hitPm row hitting for a share of the hero's own largest blow,

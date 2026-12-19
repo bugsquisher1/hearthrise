@@ -123,7 +123,7 @@ const mutants = [
     edits: [[AB, ", { metric: 'self_mana_pct', op: 'gte', value: 50 }],\n    versions: [120,", "],\n    versions: [120,"]] },
   { name: 'Spring Tide is as cheap as Circle of Renewal', case: 'hero-area-rows',
     edits: [[AB, "lane: 'heal', cdMs: 60000, mana: 120,", "lane: 'heal', cdMs: 60000, mana: 50,"], [AB, 'versions: [120, 144,', 'versions: [50, 144,']] },
-  /* (Turning Cut's own rule of 3 went with the spell rule's merge, Tyler 32-2: a party shield's rule is the row's own one now) */
+  /* (Turning Blow's own rule of 3 went with the spell rule's merge, Tyler 32-2: a party shield's rule is the row's own one now) */
   { name: "Shelter's rule names a metric the server does not know", case: 'hero-area-rows',
     edits: [[AB, "    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_80' }],", "    trigger: [{ metric: 'allies_under', op: 'gte', value: 2, subject: 'under_80' }],"]] },
 ];

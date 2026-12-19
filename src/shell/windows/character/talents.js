@@ -135,7 +135,7 @@ function moveWords(o) {
   if (o.penaltyPm) out.push(t('talents.total_borrowed', { value: pctOf(-o.penaltyPm) }));
   return out.join(' · ');
 }
-/* a condition's label: "In a party", "After Turning Cut (4 s)" */
+/* a condition's label: "In a party", "After Turning Blow (4 s)" */
 function whenWords(w) {
   const m = /^cast:([a-z_]+):(\d+)$/.exec(w);
   if (m) return t('talents.total_when_cast', { move: ABILITIES[m[1]] ? ABILITIES[m[1]].n : m[1], sec: whole(Number(m[2]) / 1000) });

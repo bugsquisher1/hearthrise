@@ -61,14 +61,14 @@ A hero can pick up any weapon. The weapon decides the hero's "way" (the game's w
 |---|---|---|---|
 | **Flame Strike** | Offense · 8 s · 10 · Fire rune | Known | A strong fire hit |
 | **Power Strike** | Offense · 6 s · 6 | Known | A heavy hit |
-| **Turning Cut** | Offense · 8 s · 8 | Melee 10 | Spins and hits every monster around you (shared with Dual Axe and Club) |
+| **Turning Blow** | Offense · 8 s · 8 | Melee 10 | Spins and hits every monster around you (shared with Dual Axe and Club) |
 
 ### Dual Axe
 
 | Move | Lane · cooldown · mana · supply | Unlock | What it does |
 |---|---|---|---|
 | **Rend** | Offense · 6 s · 8 · Rupture rune | Known | Two quick hits that leave Bleed |
-| **Turning Cut** | Offense · 8 s · 8 | Melee 10 | Hits every monster around you |
+| **Turning Blow** | Offense · 8 s · 8 | Melee 10 | Hits every monster around you |
 
 ### Club
 
@@ -76,7 +76,7 @@ A hero can pick up any weapon. The weapon decides the hero's "way" (the game's w
 |---|---|---|---|
 | **Power Strike** | Offense · 6 s · 6 | Known | A heavy hit |
 | **Quarry Blow** | Offense · 8 s · 10 · Earth rune | Known | A strong earth hit. **[Changed]** reworked into Stagger in wave 3 |
-| **Turning Cut** | Offense · 8 s · 8 | Melee 10 | Hits every monster around you |
+| **Turning Blow** | Offense · 8 s · 8 | Melee 10 | Hits every monster around you |
 
 ### Ranged
 

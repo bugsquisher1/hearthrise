@@ -126,7 +126,7 @@ export const DECLARED_SHIFTS = Object.freeze([
   Object.freeze({ after: '2026-11-21', grounds: Object.freeze(['krells_hold']), why: 'to-hit as a ratio (Tyler 21-1, 21-2): src/data/to-hit.js toHitRatio',
     mult: Object.freeze({ killsPerH: 1.089, levelXpPerH: 1.089, coinPerH: 1.087, dealtPerH: 1.083, takenPerH: 0.852, healedPerH: 0.83, storePerH: 0.534 }) }),
   /* (2) THE SPELL RULE (Tyler 21-5, 32-2..32-8; lane/c-spell-rule, plan L17): every cast a share of the caster's blow on a version step,
-     the axes' Rend for Power Strike, Turning Cut, Quarry Blow. Krell's fours kill x1.13; the lone Warrens hero x0.92. Measured
+     the axes' Rend for Power Strike, Turning Blow, Quarry Blow. Krell's fours kill x1.13; the lone Warrens hero x0.92. Measured
      16a533a02 -> 45e08b217. */
   Object.freeze({ after: '2026-11-21', grounds: Object.freeze(['coppercap_warrens']), why: 'the spell rule: every cast a share of the caster\'s blow (Tyler 21-5, 32-x)',
     mult: Object.freeze({ killsPerH: 0.924, levelXpPerH: 0.925, coinPerH: 0.97, dealtPerH: 0.925, takenPerH: 1.014, healedPerH: 1.131, storePerH: 0.867 }) }),

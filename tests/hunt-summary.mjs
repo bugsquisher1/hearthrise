@@ -1093,7 +1093,7 @@ async function runTests(M) {
     const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
     const { sectionFor } = await import(pathToFileURL(join(ROOT, 'tests/_ground-pays.mjs')).href);
     /* the hero home from `hunt` at the SERVER's Level `lv` (its level block; level_xp left as the fixture's, so a Level read off it is wrong) */
-    const home = async (hunt, lv, party) => {
+    const home = async (hunt, lv, party, been) => {
       const e = clone(FIX);
       e.version = 9;
       /* the server's hunt section (hr_hunt_view) for a session it holds ended */
@@ -1102,6 +1102,7 @@ async function runTests(M) {
       delete e.hunt_events;
       e.level = levelBlock(charXpForLevel(lv));
       e.party = party || null;
+      if (been) e.hunt_bests = { min_ms: 600000, grounds: { [been]: {} } };   // a ground the server has seen this hero hunt
       /* what the server says each ground pays this company (12-targets 22.5): its lowest Level, its seats */
       e.gold_estimate = await sectionFor(M.ROOT, { level: party ? Math.min(...party.members.map((m) => m.level)) : lv, me: lv, size: party ? party.members.length : 1 });
       const cs = sessionOn([], () => e);
@@ -1131,7 +1132,10 @@ async function runTests(M) {
        of 6 within TIE_PM on one floor, so the name decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
-    eq(ground(await home('mill_cellar', 7, party)), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
+    /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
+    eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
+      'a new party of four at 6 and 7: the Sewer first');
+    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
       'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */

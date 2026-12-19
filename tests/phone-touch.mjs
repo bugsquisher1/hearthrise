@@ -2216,7 +2216,7 @@ async function offlineBar(page, s, ctx, tag, fails) {
   s.cutLeave = true;
   await ctx.setOffline(true);
   await wait(page, () => { const l = document.querySelector('.conn-line'); return l && !l.hidden; }, null, 4000);
-  await page.click('.ht-bar [data-hs-act="leave"]', { timeout: 2500 }).catch(() => null);
+  for (let k = 0; k < 2; k++) await page.click('.ht-bar [data-hs-act="leave"]', { timeout: 2500 }).catch(() => null);   // Leave hunt asks first (HS-15)
   if (!(await wait(page, () => /nothing sent/.test(document.querySelector('.ht-bar .hh-intent-msg').textContent), null, 9000))) { fails.push('PH-52 [' + tag + '] CONTROL: an offline Leave gave no reason'); await ctx.setOffline(false); return; }
   const b = await page.evaluate(() => ({ bar: window.__r('.ht-bar'), line: window.__r('.conn-line') }));
   if (window_cross(b.bar, b.line)) fails.push('PH-52 [' + tag + '] the connection\'s line lies on the hunt bar: ' + JSON.stringify([b.bar.bottom, b.line.top]));

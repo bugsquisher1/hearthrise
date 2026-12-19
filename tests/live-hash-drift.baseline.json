@@ -5968,7 +5968,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-19: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "The replay runs 1353-quick-cellar-danger-catalogue.generated.sql, staged for v0.3.28, over 1333's copy. The only difference is a comment naming the generated file: the two files' function text was diffed 2026-12-19 and the code is the same. Agrees again once 1353 is applied and this record is re-measured."
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -6004,7 +6004,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-19: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "The replay runs 1353-quick-cellar-danger-catalogue.generated.sql, staged for v0.3.28, over 1333's copy. The only difference is a comment naming the generated file: the two files' function text was diffed 2026-12-19 and the code is the same. Agrees again once 1353 is applied and this record is re-measured."
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",

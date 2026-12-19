@@ -196,9 +196,9 @@ async function run(base) {
   ok('G5', exitOpen(5) === 'exit' && exitOpen(6) === 'low', 'a company home from a ground with an exit at 6 opens at Level 5 on ' + exitOpen(5) + ', at 6 on ' + exitOpen(6));
   /* beta audit 2026-12-18: the ground the coach's card names wins over the advice and the last hunt, never one the company has outgrown */
   const LC = await import(pathToFileURL(join(base, 'src/shell/launcher-coach.js')).href);
-  const coached = (card, lv) => HL.openingPick({ row: exitRows[0], levels: [lv] }, exitRows, null, LC.coachGround(card)).hunt;
+  const coached = (card, lv, near = lv) => HL.openingPick({ row: exitRows[0], levels: [near] }, exitRows, null, LC.coachGround(card), lv).hunt;
   const back = { anchor: 'hunt_picker', done: { kind: 'in_hunt', hunt: 'exit' } };
-  ok('G5', coached(back, 5) === 'exit' && coached(back, 6) === 'low' && coached({ ...back, anchor: 'tally' }, 5) === 'low' && coached(null, 5) === 'low', 'under a card that names a ground Hunts opens on ' + [coached(back, 5), coached(back, 6), coached({ ...back, anchor: 'tally' }, 5), coached(null, 5)].join());
+  ok('G5', coached(back, 5) === 'exit' && coached(back, 5, 6) === 'exit' && coached(back, 6) === 'low' && coached({ ...back, anchor: 'tally' }, 5) === 'low' && coached(null, 5) === 'low', 'under a card that names a ground Hunts opens on ' + [coached(back, 5), coached(back, 6), coached({ ...back, anchor: 'tally' }, 5), coached(null, 5)].join());
   /* G6: the list's two tags, on the advice and the ground whose gear beats it. */
   /* the lines below are the BASE world's advice (the literal anchor); a ground pack (src/data/grounds) is read without, so a new
      ground above the top can't turn "nothing above" red outside its lane (lane/b-ground-pack phase 2) */
@@ -506,7 +506,8 @@ const MUTANTS = [
   ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
   ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
   ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', '  return soon === lv.level ? now : at(soon);', '  return now;'],
-  ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt))', 'r.hunt === hunt)'],
+  ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
+  ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
   ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */

@@ -994,7 +994,7 @@ label.st-line { cursor: pointer; }
   /* ...and so does its Risk and depth (QA pass 10: "sk Steady"); the coach card, with no room for its words under that bar, waits for the sheet to close. */
   .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }
   .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }
-  .ht-bar .hh-tool { padding: 0 8px; }
+  .ht-bar .hh-tool { padding: 0 6px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).
      It keeps the World's width less the panel's column (240 px, its 4 px inset, 8 px clear: at 224 px, cut for a 200 px panel,
      a full bar at 667x375 lay 24 px over it); the ground's name

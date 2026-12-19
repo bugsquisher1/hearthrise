@@ -107,7 +107,7 @@ export const BAG = {
   key_lock: 'L para trancar',
   equipping: 'Equipando…',
   taking_off: 'Tirando…',
-  hunt_goes_on: 'Entra em uso em alguns segundos',
+  hunt_goes_on: 'Entra em uso em até um minuto',
   hunt_going_on: 'Entrando em uso: {item}',
   hunt_weapon_only: 'Durante a caçada, só outra arma do tipo {type}',
   hunt_weapon_town: 'Pegue uma arma depois da caçada',

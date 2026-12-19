@@ -47,6 +47,9 @@
 //         units held stay those drawn; a forgotten corpse never stands up from a restated past, and nothing still to play is lost.
 //   LV-60 ONE BODY A MONSTER (owner 2026-12-18, "a duplicate body staying there"): a four on the Sewer and the Pyre Field, every frame of two
 //         minutes: a monster's corpse is gone in about 3 s, and no two living monsters are drawn under half a tile apart for more than a moment.
+//   LV-61 A LOOK WHOSE ART IS STILL ON ITS WAY NEVER TAKES A HERO OFF HIS FEET (Tyler 2026-12-19): an outfit put on mid-hunt, a party-mate already in
+//         one, and the same two on another tab's fresh pane: each is drawn every frame where the timeline has it, in its old look (else its
+//         role's) until the set lands, then in the new one. Nobody else asks for that set, so the scene must.
 //   LV-21 A LEVEL-UP MID-HUNT RAISES THE BAR'S MAX HP: each batch's unit book re-sizes a unit (Brannoc 10-22).
 //   LV-34 A LIVING HERO NEVER READS 0 HP, AND THE BAR IS THE ENGINE'S HP (Andy 11-06, "my tank at 0 hp"): regen moves HP
 //         with no event, so the book spreads it between bases and a living unit reads at least 1; a bleed tick is booked
@@ -143,6 +146,7 @@ async function load(base) {
     S: await u('src/hunt-view/scene.js'),
     TL: await u('src/hunt-view/timeline.js'),
     B: await u('src/world/core/book.js'),
+    W: await u('src/world/worn-sets.js'),
     SETS: await u('src/data/world/atlas-sets.js'),
     ROLES: await u('src/data/hunt-roles.js'),
     GRID: await u('src/core/hunt/grid.js'),
@@ -205,6 +209,7 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      hunt        the ground the server plays (default Mill Cellar; the members' huntId must name it)
      people      the party_people section (seat -> user, slot); peers: the account's other sessions
      outfits     { seat: outfit }: the party section's member `outfit` ({ id, colors }) by seat
+     pane        () => { book, wear }: the art of the World pane showing the hunt now, read at each frame's mount (LV-61; default every set in)
      fps         frames drawn per second (default 60; a long hunt draws fewer to stay quick)
      tamper      (body) => void: every hr-accrue answer's body, changed in place before the session reads it (LV-28)
      onStale     told when the session asks the server link's stale() (LV-28: the reload banner's check)
@@ -286,10 +291,10 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
     if (b && Array.isArray(b.track) && now !== null && b.track.some((st) => st.atMs < now - 2 * LM.CB.tickMs)) sources.past++;
     return ingest(b, t);
   };
-  const mount = () => M.S.liveSceneOf(cs, { key: 'mill_cellar|live', book, peers: o.peers });
-  let scene = o.switchAt || o.unview ? mount() : M.S.createHuntScene({ timeline: cs.timeline, book, read: () => M.S.readHunt(cs, o.peers) });
+  const mount = () => M.S.liveSceneOf(cs, Object.assign({ key: 'mill_cellar|live', book, peers: o.peers }, o.pane ? o.pane() : null));
+  let scene = o.switchAt || o.unview || o.pane ? mount() : M.S.createHuntScene({ timeline: cs.timeline, book, read: () => M.S.readHunt(cs, o.peers) });
   const played = [];
-  cs.timeline.subscribe((ev) => { played.push(ev.atMs); if (!o.switchAt && !o.unview) scene.onEvent(ev, cs.now()); });
+  cs.timeline.subscribe((ev) => { played.push(ev.atMs); if (!o.switchAt && !o.unview && !o.pane) scene.onEvent(ev, cs.now()); });
   let away = false, quiet = false;
   for (let s = entered; s < T0 + spanMs; s += 1000 / (o.fps || 60)) {
     clock.t = s - OFF;
@@ -317,7 +322,8 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
     if (o.pause && s >= o.pause[0] && s < o.pause[1]) continue;
     if (o.switchAt && s >= o.switchAt[0] && s < o.switchAt[1]) { away = true; continue; }
     if (unviewed) continue;
-    if (away) { away = false; scene = mount(); }   // viewed again: a new pane, the character's scene
+    if (o.pane) await new Promise((r) => setImmediate(r));   // a set that landed joins the book between frames, as in a browser
+    if (away || o.pane) { away = false; scene = mount(); }   // viewed again: a new pane, the character's scene
     cs.liveAdvance(clock.t);
     /* a catch-up still running in slices: the last frame stays on screen (world-boot.js liveState), nothing is drawn */
     if (typeof cs.liveLink.catchingUp === 'function' && cs.liveLink.catchingUp()) continue;
@@ -1814,6 +1820,51 @@ async function nodeRules(M) {
     ok('LV-20', frames[2] > 0 && dressed[2] === frames[2], `another player's hero (seat 2) was drawn as ${[...ids[2]].join('/')} in ${frames[2] - dressed[2]} of ${frames[2]} frames (want outfit_ranger, its party-section outfit)`);
   }
 
+  { // LV-61 A LOOK WHOSE ART IS STILL ON ITS WAY: the real worn sets (src/world/worn-sets.js) over a book of the first-open sets, as a pane has
+    const LOOK = 'outfit_flamebearer', UID = '11111111-2222-3333-4444-555555555555', THEM = '99999999-8888-4777-8666-555555555555';
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8'));
+    const newPane = () => {
+      const m = {}; let land = null;
+      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+      const b = M.B.createBook(m), p = { book: b, asked: false, land: () => land && land(manifest) };
+      const worn = M.W.createWornSets({ book: b, sheets: { ensure: async () => true }, wake: () => {}, manifest: () => { p.asked = true; return new Promise((k) => { land = k; }); } });
+      return Object.assign(p, { wear: worn.ready });
+    };
+    const first = newPane(), second = newPane();
+    let pane = first, worn = null, put = false;
+    const who = { you: { n: 0, gone: 0, off: 0, before: new Set(), after: new Set() }, mate: { n: 0, gone: 0, off: 0, before: new Set(), after: new Set() } };
+    const back = { you: new Set(), mate: new Set() };
+    await playLive(M, LM, book, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'tank', 6)], 60000, ({ s, f, T0, cs: c }) => {
+      const at = s - T0;
+      if (at >= 5000) worn = 'flamebearer';
+      if (at >= 30000) first.land();
+      if (at >= 40000) pane = second;
+      if (at >= 50000) second.land();
+      if (at < 2000) return;
+      const read = c.read('outfit');
+      if (read && read.worn === 'flamebearer') put = put || at;
+      for (const [k, seat] of [['you', 0], ['mate', 1]]) {
+        const u = (c.live.heroUnits().find((x) => x.seat === seat) || {}).unit, w = who[k];
+        const d = seat === 0 ? f.hero : f.units.find((x) => x.unit === u), p = c.timeline.positionAt(u, c.now());
+        if (!p) continue;
+        w.n++;
+        if (!d) { w.gone++; continue; }
+        if (!d.under && Math.hypot(d.x - p.x, d.y - p.y) > 0.01) w.off++;
+        if (at < 30000) w.before.add(d.id); else if (at > 31000 && at < 40000) w.after.add(d.id); else if (at > 51000) back[k].add(d.id);
+      }
+    }, { pane: () => pane, env: (e) => { e.outfit = { worn, base: null, owned: worn ? [worn] : [] }; },
+      people: [{ seat: 0, user: UID, slot: 0, name: 'Hero 1' }, { seat: 1, user: THEM, slot: 0, name: 'Mira' }], outfits: { 1: { id: 'flamebearer', colors: {} } } });
+    ok('LV-61', put !== false && put < 30000, `CONTROL: the outfit put on at 5 s reached the hero at ${put} ms (want before its art, 30 s)`);
+    ok('LV-61', first.asked && second.asked, `the look's set was never asked for (first pane ${first.asked}, the other tab's ${second.asked})`);
+    for (const [k, w] of Object.entries(who)) {
+      ok('LV-61', w.n > 1000 && w.gone === 0, `${k}: not drawn in ${w.gone} of ${w.n} frames while the look's art was on its way`);
+      ok('LV-61', w.off === 0, `${k}: drawn off its place in ${w.off} of ${w.n} frames (stood at the entrance)`);
+      ok('LV-61', !w.before.has(LOOK), `${k}: drawn in the look before its art was in`);
+      ok('LV-61', w.after.size === 1 && w.after.has(LOOK), `${k}: drawn as ${[...w.after].join('/')} once the art was in (want ${LOOK})`);
+      ok('LV-61', back[k].size === 1 && back[k].has(LOOK), `${k}: on the other tab's pane drawn as ${[...back[k]].join('/')} once its art was in (want ${LOOK})`);
+    }
+  }
+
   { // LV-14 A SETUP CHANGED MID-HUNT, VIEWED (r10, Andy 10-20: "only takes effect for the next hunt"). The
     // server reads the action set afresh at every settle (hunt-settle.js memberInput), so the change reaches
     // the next commit; the browser kept predicting with the old setup until a later commit diverged.
@@ -2308,7 +2359,7 @@ const MUTANTS = [
     '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));', '        dead.set(u, tt);', /^LV-23/],
   ['the last frame never goes stale (LV-23)', 'src/hunt-view/scene.js',
     'const onScreen = drawnAt !== null && tt - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
-  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '  if (had && had.key === o.key) return had.scene;\n', '', /^LV-18/],
+  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '    if (had && had.key === o.key) { had.scene.show(o); return had.scene; }\n', '', /^LV-18/],
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
   ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
   ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
@@ -2321,7 +2372,9 @@ const MUTANTS = [
   ['a corpse with a step still to play is forgotten (LV-25)', 'src/hunt-view/timeline.js', '    if (last.atMs + (last.dur || cfg.tileMs) > t) return false;\n', '', /^LV-25/],
   ['a corpse with an event still to play is forgotten (LV-25)', 'src/hunt-view/timeline.js', '    for (const ev of queue) if (ev.u === u || ev.t === u) return false;\n', '', /^LV-25/],
   ['another player\'s party outfit is not read (LV-20)', 'src/session/hunt-sections.js', 'outfit: outfitIdOf(m.outfit),', 'outfit: null,', /^LV-20/],
-  ['your other hero in the party wears the role\'s outfit (LV-20)', 'src/hunt-view/scene.js', 'return (m && m.look) || outfitSprite(m && m.outfit, (m && m.role) || roleKind(u));', 'return outfitSprite(m && m.outfit, (m && m.role) || roleKind(u));', /^LV-20/],
+  ['your other hero in the party wears the role\'s outfit (LV-20)', 'src/hunt-view/scene.js', '|| (m && m.look) || outfitSprite(m && m.outfit, role), role)', '|| outfitSprite(m && m.outfit, role), role)', /^LV-20/],
+  ['a look whose art is on its way is drawn at once (LV-61)', 'src/hunt-view/wardrobe.js', 'if (drawable(id)) { worn.set(u, id); return id; }', 'return id;', /^LV-61/],
+  ['the scene keeps the closed pane\'s art (LV-61)', 'src/hunt-view/live-scene.js', 'had.scene.show(o); ', '', /^LV-61/],
   ['a waiting prediction takes the server window too (LV-10)', 'src/session/character-session.js', '    if (this.live.running() || this.live.stalled() || this.liveLink.joining()) {', '    if (this.live.running() || this.liveLink.joining()) {', /^LV-10/],
   ["the last hunt's units are kept (LV-9)", 'src/session/character-session.js', 'if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }', '', /^LV-9/],
   /* LV-43 (QA pass 11 B): the HUD before the first save */

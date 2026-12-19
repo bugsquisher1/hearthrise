@@ -1262,7 +1262,7 @@ const MUTANTS = [
   ['a cleave\'s other monsters wear the target ring (SC-33)', 'src/hunt-view/scene.js', '!ev.follow && !isSkill(ev) && ', '!isSkill(ev) && '],
   ['the target ring shows again on a turn back (SC-33)', 'src/hunt-view/scene.js', ' && !ringed.has(ev.t)) {', ') {'],
   ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'roleBolt || shot || null;', 'roleBolt || null;'],
-  ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
+  ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', 'wearing(u, (u === read.viewed && read.look) || ', 'wearing(u, '],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],

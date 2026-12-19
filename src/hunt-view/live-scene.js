@@ -7,8 +7,9 @@
  * liveSceneOf(cs, o): THE CHARACTER'S ONE LIVE SCENE for the hunt `o.key` names (its map and session): made on the first view,
  * subscribed to the character's timeline from then on, and handed to every World pane that shows the character, so a switch
  * away and back keeps every death, bleed stack and effect it played (S5). A new key (another hunt) replaces it.
+ * Each pane has its own sprite book, so the scene draws from the one showing it now (wardrobe.js S15).
  * endLiveScene(cs): the character's hunt is over (or shows no live scene): its scene stops listening and is forgotten.
- * @param {(cs: object, o: {key: string, book: object, peers?: () => object[]}) => object} make
+ * @param {(cs: object, o: {key: string, book: object, wear?: (id: string) => boolean, peers?: () => object[]}) => object} make
  */
 export function liveScenes(make) {
   /* CharacterSession -> { key, scene, off }. Weak: a closed character takes its scene with it. */
@@ -21,7 +22,7 @@ export function liveScenes(make) {
   }
   function liveSceneOf(cs, o) {
     const had = SCENES.get(cs);
-    if (had && had.key === o.key) return had.scene;
+    if (had && had.key === o.key) { had.scene.show(o); return had.scene; }
     endLiveScene(cs);
     const scene = make(cs, o);
     SCENES.set(cs, { key: o.key, scene, off: cs.timeline.subscribe((ev) => scene.onEvent(ev, cs.now())) });

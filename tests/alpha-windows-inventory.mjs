@@ -923,6 +923,23 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    { // AW-21 ON ITS WAY (Tyler 2026-12-19: boots put on in a hunt left the bag and the slot stood empty for 46 s): the server's `hunt_equip` piece shows in its
+      // slot from the first envelope that lists it, marked as on its way, and the open slot says so; the worn set stays the server's
+      const going = (e) => { e.equipment = Object.assign({}, e.equipment); delete e.equipment.boots; e.hunt_equip = { pending: [{ equip_slot: 'boots', item: 'bronze_boots', lands_at_ms: Date.now() + 32000 }] }; };
+      const { ctx, page, errors, up } = await open({ mutateEnv: going });
+      if (up) {
+        await openWin(page, 'b', 'inventory');
+        await page.waitForTimeout(250);
+        await page.click('[data-hs-win="inventory"] .hw-doll .hw-slot[data-slot="boots"]');
+        await page.waitForTimeout(150);
+        const r = await page.evaluate(() => { const q = (x) => document.querySelector('[data-hs-win="inventory"] ' + x), b = q('.hw-doll .hw-slot[data-slot="boots"]');
+          return { icon: b.querySelector('.hw-ico').innerHTML !== '', empty: b.classList.contains('is-empty'), busy: b.getAttribute('aria-busy'), worn: b.getAttribute('data-item'), why: q('.hw-slot-why').textContent }; });
+        if (!r.icon || r.empty || r.busy !== 'true' || r.worn || r.why !== 'Going on: Bronze Boots') fails.push('AW-21 boots on their way in a hunt read ' + JSON.stringify(r));
+      } else fails.push('AW-21 the hunting character (a piece on its way) did not mount');
+      if (errors.length) fails.push('AW-21 on-its-way console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+
     { // AW-100 every worn slot in view, no scroll (Tyler 2026-11-17: "why am i scrolling to see my belt/ammo slots?")
       const inTown = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
       const SIZES = [[1280, 720, 'town', 52], [1518, 845, 'town', 52], [1920, 1080, 'town', 52], [922, 423, 'town', 36], [1280, 720, 'hunt', 36], [1366, 768, 'hunt', 36], [922, 423, 'hunt', 36]];

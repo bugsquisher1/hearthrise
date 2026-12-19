@@ -5,6 +5,14 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.27 — 2026-12-19 (Dressed for the Hunt)
+
+Two fixes for changing clothes while you hunt.
+
+**A new outfit no longer freezes your hero.** Putting on a shop or faction look during a hunt left your hero standing at the entrance on screen, and nobody else in the party could see them. The hero was still fighting the whole time. Now everyone stays in view and changes as soon as the new look loads.
+
+**Gear you put on mid-hunt shows right away.** It still goes on within a minute, so no one can dodge a death they saw coming. The piece now waits in its slot, faded, instead of looking lost.
+
 ## v0.3.26 — 2026-12-19 (Learn While You Fight)
 
 The first hunt teaches you the game now, while your hero fights.

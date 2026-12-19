@@ -318,3 +318,4 @@
 {"id":"f054e55b","on":"2026-12-19","move":{"town":{"gzipBytes":260}},"why":"the open beta's What's new card, its words after the wipe"}
 {"id":"b43aeb1d","on":"2026-12-19","move":{"sign-in":{"gzipBytes":127},"town":{"gzipBytes":2428}},"why":"v0.3.26: the Mill Cellar's seven lessons and the bar and recruit cards after it, their words in the first text table, and top icons that answer on the press"}
 {"id":"ecc63196","on":"2026-12-19","move":{"sign-in":{"gzipBytes":77},"town":{"gzipBytes":360}},"why":"v0.3.26: the recruit card's words inside Heroes, the Sewer card's inside Hunts, and the new four's first ground, over the first raise of the same release"}
+{"id":"1e6624b2","on":"2026-12-19","move":{"town":{"gzipBytes":303}},"why":"v0.3.27: the hunt view's wardrobe (S15), so a hero in a look whose art is on its way is always drawn"}

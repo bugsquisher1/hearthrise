@@ -107,7 +107,7 @@ export const BAG = {
   key_lock: 'L blokuje',
   equipping: 'Zakładanie…',
   taking_off: 'Zdejmowanie…',
-  hunt_goes_on: 'Zostanie założone za kilka sekund',
+  hunt_goes_on: 'Zostanie założone w ciągu minuty',
   hunt_going_on: 'Zakładanie: {item}',
   hunt_weapon_only: 'Podczas polowania tylko inny przedmiot tego rodzaju: {type}',
   hunt_weapon_town: 'Weź broń po polowaniu',

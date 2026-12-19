@@ -237,6 +237,15 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     if ((await at(page)).inside) fails.push('WF-3 a mouse press on the bag\'s icon moved the focus into the bag: ' + JSON.stringify(await at(page)));
     await page.click('.hs-launchers > [data-hs-open="inventory"]');
     await shut(page, 'inventory');
+    /* a menu's line still opens on the click (an icon opens on the press down, top-press.js createQuickPress), so it is judged too */
+    await drop(page);
+    await page.click('.hs-launchers [data-hs-group="town"]');
+    await page.click('.hs-launch-menu [data-hs-open="' + line + '"]');
+    await opened(page, line);
+    await page.waitForTimeout(250);
+    if ((await at(page)).inside) fails.push('WF-3 a mouse press on the ' + line + ' line of the Town menu moved the focus into its window: ' + JSON.stringify(await at(page)));
+    await page.keyboard.press('Escape');
+    await shut(page, line);
 
     /* ── WF-5 ── */
     await drop(page);

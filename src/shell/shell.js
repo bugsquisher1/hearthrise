@@ -47,7 +47,7 @@ import { mountClickShield } from './click-shield.js'; import { again, windowCove
 import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
-import { createHudRoom, homeKeep, sheetKeep, WATCHED } from './hud-room.js';
+import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
@@ -233,7 +233,7 @@ export function mountShell(root, o) {
       const floor = row.min[1] + 'px';
       el.style.minHeight = L.folded ? '' : phoneMq.matches ? 'min(' + floor + ', var(--hs-room, ' + floor + '))' : floor;
       paintMove(el, L, hud.isMoved(row.id));
-      if (sized && !sized.watched.has(el)) { sized.watched.add(el); sized.ro.observe(el, { box: 'border-box' }); for (const p of el.querySelectorAll(WATCHED)) sized.ro.observe(p); }
+      if (sized && !sized.watched.has(el)) { sized.watched.add(el); sized.ro.observe(el, { box: 'border-box' }); for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }
     }
     placeWidgets();
   }

@@ -91,7 +91,7 @@ export function spentByRoad(nodes) {
    build grants a hero of `discipline` at `level`, read by the same function the engine fights with (core/talents.js grantsOf), so every number
    is the one the hunt uses at this Level (every talent number grows with Level to full size at Level 200). Display only. Percent values are
    tenths rounded: { level, offense, defense, when: [{ when, offense, defense }], moves: [{ move, ...numbers }], extras: [{ n, node, pick }] (shell/talent-tips.js says each), idle }. */
-export const STEP_PCT = DANGER.powerStep * 100;
+const STEP_PCT = DANGER.powerStep * 100;
 export const tenth = (v) => Math.round(v * 10) / 10;
 const EXTRA_KINDS = new Set(['react', 'heal_in', 'unit', 'borrow']);
 /* the mod numbers the sum states in words (the rest of a pick reads by its own tip, `extras`) */
@@ -120,8 +120,8 @@ export function totalsOf(nodesIn, discipline, level) {
     if (!Object.prototype.hasOwnProperty.call(nodes, n.id)) continue;
     const v = nodes[n.id];
     const pick = typeof v === 'string' ? optionOf(n, v) : null;
-    const fx = pick ? pick.effects : n.effects;
-    if ((fx || []).some((e) => EXTRA_KINDS.has(e.kind))) extras.push({ n: pick ? pick.n : n.n, node: n, pick });
+    const at = pick || n;
+    if ((at.effects || []).some((e) => EXTRA_KINDS.has(e.kind))) extras.push({ node: n, n: at.n, pick });
   }
   return { level: L, offense: sumOf(build, 'offense'), defense: sumOf(build, 'defense'), when: whens, moves, extras, idle: g.idle };
 }

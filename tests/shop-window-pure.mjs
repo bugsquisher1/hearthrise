@@ -191,7 +191,7 @@ async function pure(base) {
 
 const MUTANTS = [
   /* SH-7 */
-  ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "const heroes = typeof ctx.peers === 'function' ? ctx.peers() : [];", 'const heroes = [];'],
+  ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],
   ['the spare question names no piece', 'src/shell/windows/shop.js', "listWords(lines.map((l) => itemName(l.item)), 4) + '.'", "''"],
   ['the end card\'s spare reads its own hero alone', 'src/shell/back-in-town.js', 'spareOf(cs, bag || [], rules, shop, heroes)', 'spareOf(cs, bag || [], rules, shop)'],
   /* SH-1 */

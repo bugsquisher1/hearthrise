@@ -207,8 +207,7 @@ function patchBuy(root, st, ctx) {
 
 /* Sell spare gear, as its button shows and sends it: what Equip upgrades would put on, a sidegrade and a piece the hero grows into stay (../loot-for.js spareOf, the end card's own rule). */
 function spareOf(ctx, items, rules, shop) {
-  const heroes = typeof ctx.peers === 'function' ? ctx.peers() : [];
-  return { ...spareGear(ctx.character, items, rules, shop, heroes), spare: true };
+  return { ...spareGear(ctx.character, items, rules, shop, ctx.peers && ctx.peers()), spare: true };
 }
 /* The spare sale's question names its pieces, so a piece kept for a hero not open here is seen before the yes (playtest 2026-12-18: "Sell 4 stacks?") */
 export const spareNames = (lines) => (lines.length > 1 ? listWords(lines.map((l) => itemName(l.item)), 4) + '.' : '');

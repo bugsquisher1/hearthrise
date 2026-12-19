@@ -95,13 +95,11 @@ export function sidegradesOf(cs, bag, rules, skip) {
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale), never what
  * Equip upgrades would put on, a sidegrade or a piece the hero grows into, a Rare or a locked stack. One sale's plan.
- * `heroes`: the account's open heroes (a hood the mage would wear is no spare of the tank's: 2026-12-18): a piece any of them has a use for
+ * `heroes`: the account's open heroes, `cs` among them (a hood the mage would wear is no spare of the tank's: 2026-12-18): a piece any of them has a use for
  * stays. A hero the page does not have open is not read.
  */
 export function spareOf(cs, bag, rules, shop, heroes) {
   const wanted = upgradeWanted(upgradeOf(cs));
-  for (const r of bag || []) {
-    if (r && r.id && [cs, ...(heroes || [])].some((h) => { const j = judgeFor(h, r.id); return j && (h !== cs || j.verdict !== 'upgrade'); })) wanted.add(r.id);
-  }
+  for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted, isRare: isRareOnly });
 }

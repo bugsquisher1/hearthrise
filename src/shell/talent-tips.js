@@ -10,7 +10,8 @@ import { grantsOf, suggestedPick } from '../core/talents.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
 import { ABILITIES, DISCIPLINE_IDS } from '../data/abilities.js';
-import { STEP_PCT, tenth } from '../session/talent-sections.js';
+import { tenth } from '../session/talent-sections.js';
+import { DANGER } from '../data/danger.js';
 import { t } from '../render/player-text.js';
 import '../data/text/late/talents.js';
 
@@ -42,7 +43,7 @@ function grownAt(n, pick, level) {
     g.healIn.forEach((e, i) => put('heal.' + i, '%', e.pm / 10));
     for (const [f, v] of Object.entries(g.unit)) if (UNIT_FIELDS[f] === 'pm') put('unit.' + f, '%', v / 10);
     /* a gain in defense is damage taken less, so its number is written with a minus */
-    for (const r of [...g.ledger, ...g.when]) if (r.slice === 'build') put('step.' + r.raises + '.' + r.key, '%', (r.raises === 'defense' ? -1 : 1) * r.steps * k * STEP_PCT);
+    for (const r of [...g.ledger, ...g.when]) if (r.slice === 'build') put('step.' + r.raises + '.' + r.key, '%', (r.raises === 'defense' ? -1 : 1) * r.steps * k * DANGER.powerStep * 100);
   }
   return out;
 }

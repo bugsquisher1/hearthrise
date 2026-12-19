@@ -911,7 +911,7 @@ async function pureRules(M) {
       acct.social = soc;
       const watch = M.watch.mountSocialWatch(acct, { list: () => [], dismiss: () => {}, say: () => {} });
       soc.start();
-      for (let i = 0; i < 8; i++) await tick();
+      for (let i = 0; i < 40; i++) await tick();
       const ctx = { account: acct, character: cs, peers: () => [cs], wm: { rows: () => [{ id: 'hunts' }, { id: 'clan' }, { id: 'market' }] } };
       return { acct, soc, rt, rows: () => M.bar.launcherRows(ctx).map((r) => r.id).join(), asks: () => calls.filter((x) => x.name === 'hr_clan_roster').length, end: () => { watch.destroy(); soc.destroy(); } };
     };
@@ -2060,10 +2060,10 @@ const PURE_MUTANTS = [
     "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, nudged, this._gate.wrap(nudged));\n", ''],
   ['the inbox drops the clan word (CN-1)', 'src/social/realtime.js', 'if (w) for (const fn of Array.from(box.clan)) fn(w);', ''],
   ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "    if (w.kind === 'removed') this.chat.refresh();\n", ''],
-  ['a Level 1 member has no Clan door (CN-4)', 'src/social/social-session.js', 'return this.chat.clan || this.clanInvites.size ?', 'return this.clanInvites.size ?'],
+  ['a Level 1 member has no Clan door (CN-4)', 'src/social/social-session.js', 'return !!this.chat.clan || ', 'return '],
   ['an invite pushed opens no Clan door (CN-4)', 'src/social/social-session.js', "    if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);\n", ''],
   ['an invite from before the load opens no Clan door (CN-4)', 'src/shell/social-watch.js', '    askClans();\n', ''],
-  ['the icon row drops the Clan door (CN-4)', 'src/session/path-sections.js', '(!!held && held.has(id)) || ', ''],
+  ['the icon row drops the Clan door (CN-4)', 'src/session/path-sections.js', "(id === 'clan' && !!account?.social?.clanDoor) || ", ''],
   ['a clan word is counted by nobody (CN-3)', 'src/social/social-session.js', '    this.clanWords += 1;\n', ''],
   ['the open Clan window reads its roster once (CN-3)', 'src/shell/windows/clan.js', '  if (rosterDue(st, words, now)) {', '  if (!st.read) {'],
   ['the open Clan window reads on its clock alone (CN-3)', 'src/shell/windows/clan.js', 'return words !== st.words || (now', 'return (now'],

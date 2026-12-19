@@ -14,6 +14,10 @@
 
 import { pathShows } from '../session/path-sections.js';
 import { t } from '../render/player-text.js';
+import { lateImport } from '../utils/late-import.js';
+
+/* the clan's reads load on need, by URL, as the alerts' Accept asks for them (widgets/alerts.js CLAN_INTENTS; SITE-10) */
+const CLAN_INTENTS = new URL('../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /** A clan's word in the alert's own words (1127-clan-nudge.sql's payload). Pure. */
 export function clanAlertWords(w) {
@@ -29,13 +33,12 @@ export function mountSocialWatch(account, alerts) {
   const viewed = () => (account.viewed !== null && account.viewed !== undefined ? account.character(account.viewed) : null);
 
   /* AN INVITE MADE WHILE THIS PAGE WAS CLOSED (first-hour audit 2026-12-18): while the Path keeps the Clan window shut and nothing here opens it,
-     the server is asked once a page which clans invite this account (social-session.js doors). */
+     the server is asked once a page which clans invite this account (clan-intents.js readRoster, social-session.js clanDoor). */
   let clansAsked = false;
   function askClans() {
-    if (clansAsked || typeof social.readClanInvites !== 'function' || social.chat.loading) return;
-    if (pathShows(account.characters(), social.doors())('clan')) return;
+    if (clansAsked || !social.chat || social.chat.loading || pathShows(account.characters(), account)('clan')) return;
     clansAsked = true;
-    social.readClanInvites().catch(() => {});
+    lateImport(CLAN_INTENTS).then((m) => m.readRoster(account)).catch(() => {});
   }
 
   function check() {

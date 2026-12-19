@@ -90,10 +90,10 @@ export function windowShownFor(id, facts) {
   return by.some((rid) => rowReached(ROW_BY_ID.get(rid), facts));
 }
 
-/** The one reader the icon row, All characters and the keys use: (id) => shown, for the open heroes `heroes`. `held`: the window ids the
- *  account's social side opens whatever the Path says (src/social/social-session.js doors: a clan joined or inviting it), or none. */
-export function pathShows(heroes, held = null) {
+/** The one reader the icon row, All characters and the keys use: (id) => shown, for the open heroes `heroes`. `account`:
+ *  a clan it is in or is invited to opens the Clan window whatever the Path says (src/social/social-session.js clanDoor). */
+export function pathShows(heroes, account) {
   if (switchOn(heroes || [], SHOW_EVERY_WINDOW)) return () => true;
   const facts = pathFactsOf(heroes);
-  return (id) => (!!held && held.has(id)) || windowShownFor(id, facts);
+  return (id) => (id === 'clan' && !!account?.social?.clanDoor) || windowShownFor(id, facts);
 }

@@ -125,7 +125,7 @@ export function mountShell(root, o) {
     reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
-    keyable: (id) => pathShows(ctx.peers(), opts.account && opts.account.social && opts.account.social.doors ? opts.account.social.doors() : null)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
+    keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });

@@ -98,5 +98,20 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   check('FS-4', chat.peek === 'chat-peek', 'the Chat row names it as its small form');
 }
 
+/* FS-5 BETTER GEAR IN THE BAG IS COUNTED ON INVENTORY'S ICON, in town alone (a hunt lets no gear on) */
+{
+  const badge = (bag, hunt) => {
+    const at = { level: { xp: 5000, level: 10, into: 0, need: 500 }, inventory: bag, equipment: {}, hunt,
+      skills: Object.fromEntries(['attack', 'strength', 'defense', 'ranged', 'magic'].map((k) => [k, { xp: 5000, level: 10 }])) };
+    const h = { slot: 0, read: (k) => at[k] ?? null, record: { residue: {} } };
+    const html = renderLaunchers({ wm: { openIds: () => [], rows: () => SHELL_WINDOWS }, peers: () => [h], character: h, glyphs: {}, hud: { isShown: () => true } });
+    const b = (/<button[^>]*data-hs-open="inventory"[^]*?<\/button>/.exec(html) || [''])[0];
+    return [(/hs-launch-count"[^>]*>(\d+)</.exec(b) || [])[1] || null, (/aria-label="([^"]*)"/.exec(b) || [])[1]];
+  };
+  const on = badge({ iron_helm: 1 }), none = badge({}), out = badge({ iron_helm: 1 }, { session_id: 's', hunt_id: 'mill_cellar', ended: false });
+  check('FS-5', on[0] === '1' && /Equip 1 better piece/.test(on[1]), 'a better piece in the bag is counted and said (' + JSON.stringify(on) + ')');
+  check('FS-5', none[0] === null && out[0] === null, 'nothing better, or a hunt on: no count (' + JSON.stringify([none, out]) + ')');
+}
+
 if (fails) { console.log('first-screen: ' + fails + ' red'); process.exit(1); }
 console.log('first-screen: green');

@@ -187,9 +187,7 @@ const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
   id: 'panel.' + w.id,
   category: 'interface',
   label: w.label,
-  help: w.when === 'hunt'
-    ? 'Show the ' + inSentence(w.label) + ' panel in hunts'
-    : 'Show the ' + inSentence(w.label) + ' panel',
+  help: w.about,
   type: 'toggle',
   default: w.visible,
   bind: Object.freeze({ store: 'hud', id: w.id }),

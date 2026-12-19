@@ -28,7 +28,7 @@ async function check(base) {
   must(D.SETTINGS.length > 0 && D.SETTINGS.every((r) => r.category && r.help && r.label), 'every row needs a category, a label and a help line');
   /* Search finds a row by its help text (not its label). */
   const probe = D.SETTINGS.find((r) => r.id === 'panel.analyzer');
-  must(probe && !/panel/i.test(probe.label) && M.search(D.SETTINGS, 'panel in hunts').some((r) => r.id === probe.id) && !M.search(D.SETTINGS, 'zzqx').length, 'search must find a row by its help text and nothing for nonsense');
+  must(probe && !/loot/i.test(probe.label) && M.search(D.SETTINGS, 'gold and loot').some((r) => r.id === probe.id) && !M.search(D.SETTINGS, 'zzqx').length, 'search must find a row by its help text and nothing for nonsense');
   /* A display row persists: written to residue, read back, and the field is allowlisted. */
   const rec = { residue: {} };
   const character = {
@@ -183,7 +183,7 @@ const MUTANTS = [
   { name: 'a row with no help', file: 'src/data/settings.js', from: "help: 'Keys open windows, hunts play themselves'", to: "help: ''", want: 'help' },
   { name: 'a display toggle that does not persist', file: 'src/shell/settings-model.js', from: "ctx.character.setResidue('combatText'", to: "ctx.character.setResidue('zzText'", want: 'persist' },
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },
-  { name: 'search that ignores help text', file: 'src/shell/settings-model.js', from: "(r.label + ' ' + r.help)", to: 'r.label', want: 'search' },
+  { name: 'search that ignores help text', file: 'src/shell/settings-model.js', from: "(r.label + ' ' + r.help)", to: '(r.label)', want: 'search' },
   { name: 'Help forgets how the game works', file: 'src/data/settings.js', from: '[...HELP_NOTES.map(', to: '[...[].map(', want: 'help notes' },
   { name: 'empty categories shown', file: 'src/shell/settings-model.js', from: 'return cats.filter((c) => have.has(c.id));', to: 'return cats.slice();', want: 'would render empty' },
   { name: 'the recording switch writes one hero only', file: 'src/shell/settings-model.js', from: 'setSwitch(peersOf(ctx), b.sw, value,', to: 'setSwitch([ctx.character], b.sw, value,', want: 'every open hero' },

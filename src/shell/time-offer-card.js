@@ -22,6 +22,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { timeOfferOf } from '../session/time-sections.js';
 import { huntBlockOf, goldOf } from '../session/item-sections.js';
 import { homeOf } from '../session/home-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { nextWorkPrice, worksOpen } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
 import { hoursWords, gold } from '../render/format.js';
@@ -40,9 +41,10 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: fa
    lands, a press on a card of ANOTHER kind is dropped (nothing sent). Display timing only: the answer is the server's. */
 const SWAP_GUARD_MS = 700;
 
-/** The offer the card answers, or null: the server's hunting offer while the envelope carries it. */
+/** The offer the card answers, or null: the server's offer while the envelope carries it. Never in a hunt, where it lay on the fight and its
+    windows wait for town (audit 2026-12-18): the envelope still carries it at the gate. */
 export function offerShown(cs) {
-  const o = cs ? timeOfferOf(cs) : null;
+  const h = cs ? huntOf(cs) : null, o = cs && !(h && !h.ended) ? timeOfferOf(cs) : null;
   return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;
 }
 

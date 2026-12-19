@@ -142,6 +142,10 @@ const ARMS = {
     await setPurse(db, Y, 10000000000);
     let c = await client(base, db, Y);
     if (!card.offerCardHtml(c.cs)) { p.push('a full purse shows no card'); return p; }
+    /* never in a hunt, where it lay on the fight; back once the hunt has ended */
+    const inHunt = (ended) => { const o = Object.create(c.cs); o.read = (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended } : c.cs.read(k)); return card.offerCardHtml(o); };
+    if (inHunt(false)) p.push('the card lies on an open hunt');
+    if (!inHunt(true)) p.push('the card never comes back once the hunt has ended');
     coach.actCoach(c.ctx, null, 'time-offer', pressOn(false));
     await settle(card, c.cs);
     if (card.offerCardHtml(c.cs)) p.push('Not now left the card up');
@@ -259,6 +263,7 @@ const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
   { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
   { arm: 'OC-PLAY', why: 'the card pushes the block over a covered House (C1-F26)', over: () => swap(CARD, "goldFirstWords(cs) || t('coach.offer')", "t('coach.offer')") },
+  { arm: 'OC-NOT-NOW', why: 'the card lies on the fight again', over: () => swap(CARD, 'cs && !(h && !h.ended) ? timeOfferOf(cs)', 'cs ? timeOfferOf(cs)') },
   { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(', "if (b && b.hasAttribute('data-go')) answerOffer(") },
   /* THE CARD AGAIN, planted in the live bodies of 1174-block-card-again.sql */
   { arm: 'OC-AGAIN', why: 'the card comes back inside the week', sql: { fn: 'public.hr_time_offer_of(uuid)', find: '>= c_again_days, false);', repl: '>= 0, false);' } },

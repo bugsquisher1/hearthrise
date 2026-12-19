@@ -786,7 +786,7 @@
   .st-body { display: block; }
   .st-tab { min-height: 44px; border-left: 0; border-top: 1px solid var(--line-soft); }
   .st[data-view="list"] .st-pages, .st[data-view="page"] .st-tabs { display: none; }
-  .st-row .st-help { display: block; }
+  .st-row.st-row .st-help { display: block; }
   .hs-hudset-row { min-height: 32px; gap: 6px; }
   .hs-hudset-show small { display: none; }
   .hs-hudset-row input[type="range"] { width: 72px; }

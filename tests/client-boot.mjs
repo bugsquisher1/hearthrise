@@ -1852,7 +1852,7 @@ const MUTANTS = [
   ['the World\'s module gets no second go (B-19)', 'src/app/world-pane.js', "reloading = typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad();", 'void win;'],
   ['a lost stylesheet is never asked for again (B-19)', 'src/platform/load-shell.js', 'function askAgain() {', 'function askAgain() { return;'],
   ['a stylesheet lost twice stays lost (B-19)', 'src/platform/load-shell.js', '    link.onerror = askAgain;\n', ''],
-  ['a script that fails before the store is up is lost (B-19)', 'src/platform/load-shell.js', "if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();", 'failedNow();'],
+  /* The wait for the parse (load-shell.js failedNow) has no planted defect since the language layer put storage.js ahead of load-shell.js in play.html: the store is always up. */
   ['the page paints no loading shell', 'play.html', '<p class="boot-shell-line" data-pt="Carregando Hearthrise…" data-pl="Wczytywanie Hearthrise…">Loading Hearthrise…</p>', ''],
   ['a made hero\'s press asks the server again', 'src/app/hero-create.js', "    if (made) { enter(); return; }\n", ''],
   ['Enter town comes back live under a slow town', 'src/app/hero-create.js', "    hold(t('heroes.entering'));\n", ''],

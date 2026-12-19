@@ -6,6 +6,7 @@
 //
 //   id         stable id; the renderer key and the [data-hs-widget] attribute
 //   label      the name in Settings -> HUD layout
+//   about      what it shows, in a line (Settings, under its switch); every removable widget has one
 //   layer      'world'  inside the World, shifted clear of the docked windows
 //              'screen' anywhere on screen, the strip included
 //   anchor     t|m|b + l|c|r
@@ -40,7 +41,7 @@ export const HUD_WIDGETS = Object.freeze([
   /* QoL 7: what happened to which character, with the next action (src/shell/alerts.js). Its column is the left one, on
      Chat's head (src/shell/hud-room.js places it over the windows and off the hero); a screen widget, on the panels' left edge. */
   Object.freeze({
-    id: 'alerts', label: 'Alerts', layer: 'screen', anchor: 'ml', dx: 21, dy: 0,
+    id: 'alerts', label: 'Alerts', about: 'What just happened to each hero, with the press that answers it', layer: 'screen', anchor: 'ml', dx: 21, dy: 0,
     min: Object.freeze([240, 8]), opacity: 1, visible: true, removable: true, when: 'always',
     /* On a phone the stack docks above the bottom bar on the RIGHT (at most 96 px tall, tests/hunt-screen.mjs
        HS-22): that strip is clear world (the Party panel holds the left), and it grows upward, never over the
@@ -53,7 +54,7 @@ export const HUD_WIDGETS = Object.freeze([
      clear of the bar, the party and the alerts.
      Off by default on a phone, where the action bar spans that corner (HUD layout can show it). */
   Object.freeze({
-    id: 'online', label: 'Players online', layer: 'screen', anchor: 'bl', dx: 21, dy: 196,
+    id: 'online', label: 'Players online', about: 'How many players are online now', layer: 'screen', anchor: 'bl', dx: 21, dy: 196,
     min: Object.freeze([96, 22]), opacity: 0.85, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
@@ -61,7 +62,7 @@ export const HUD_WIDGETS = Object.freeze([
      opens it, standing on the players-online line in Chat's own corner (its home is bl), gone while the window is open. Off by default on
      a phone, as that line is (the action bar spans the corner; the Social menu holds Chat). */
   Object.freeze({
-    id: 'chat-peek', label: 'Small chat', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
+    id: 'chat-peek', label: 'Small chat', about: 'The last two chat lines while Chat is closed', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
     min: Object.freeze([96, 22]), opacity: 0.9, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ visible: false, dx: 4, dy: 30 }),
   }),
@@ -70,19 +71,19 @@ export const HUD_WIDGETS = Object.freeze([
      With no event, or every server switch off, the whole box goes: it takes no room and never moves the camera. `section`: its
      line in Settings, HUD layout, is listed only while the server sends `live_events` (switched off, nothing of it shows). */
   Object.freeze({
-    id: 'events', label: 'Live events', layer: 'world', anchor: 'tl', dx: 4, dy: 12,
+    id: 'events', label: 'Live events', about: 'Events on now or starting soon', layer: 'world', anchor: 'tl', dx: 4, dy: 12,
     min: Object.freeze([120, 26]), opacity: 1, visible: true, removable: true, when: 'always',
     below: Object.freeze(['party']), section: 'live_events',
     phone: Object.freeze({ dx: 12, dy: 12 }),
   }),
   /* The hunt screen (HUNT_SCREEN_SPEC §1.4): built once, patched in place. */
   Object.freeze({
-    id: 'hunt-topbar', label: 'Hunt bar', layer: 'world', anchor: 'tc', dx: 0, dy: 8,
+    id: 'hunt-topbar', label: 'Hunt bar', about: 'Where you hunt, how far along you are, and Leave hunt', layer: 'world', anchor: 'tc', dx: 0, dy: 8,
     min: Object.freeze([300, 40]), opacity: 1, visible: true, removable: true, when: 'hunt', keepClear: true,
     phone: Object.freeze({ anchor: 'tr', dx: 4, dy: 4 }),
   }),
   Object.freeze({
-    id: 'party', label: 'Party', layer: 'world', anchor: 'tl', dx: 12, dy: 12,
+    id: 'party', label: 'Party', about: 'Each party member\'s HP and mana in a hunt', layer: 'world', anchor: 'tl', dx: 12, dy: 12,
     min: Object.freeze([240, 80]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow-alone',
     /* On a phone it starts folded, in a party too (owner 2026-12-18: the World is 245 px tall); the player's own press stays (hud.js setFolded). */
     phone: Object.freeze({ dx: 4, dy: 4, folded: 'always' }),
@@ -90,7 +91,7 @@ export const HUD_WIDGETS = Object.freeze([
   /* On a phone it shares the top-right corner with the hunt bar, so it STACKS under it (`below`): open, it never
      covers Hunt details, Summary or Leave hunt (QA phone playtest 10-24: one press on Hunt details hid all three). */
   Object.freeze({
-    id: 'analyzer', label: 'Hunt analyzer', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
+    id: 'analyzer', label: 'Hunt analyzer', about: 'XP, gold and loot of the hunt you are on', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
     min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true,
     below: Object.freeze(['hunt-topbar']),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
@@ -101,20 +102,20 @@ export const HUD_WIDGETS = Object.freeze([
      right corner. With nothing to show it takes no room (widgets/tally-hud.js), so it never moves the camera.
      Off by default on a phone, where it stacks under the hunt bar (HUD layout shows it). */
   Object.freeze({
-    id: 'tally', label: 'Tally', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
+    id: 'tally', label: 'Tally', about: 'Kills counted for Tamsin\'s tasks', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
     min: Object.freeze([180, 32]), opacity: 0.9, visible: true, removable: true, when: 'always', folded: 'narrow',
     below: Object.freeze(['analyzer', 'hunt-topbar']),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
   /* A boss's bar, under the hunt bar: a called boss's, or a ground's boss with lines while he is fought. Otherwise it is quiet and takes no room (widgets/boss-bar.js). */
   Object.freeze({
-    id: 'boss-bar', label: 'Boss bar', layer: 'world', anchor: 'tc', dx: 0, dy: 56,
+    id: 'boss-bar', label: 'Boss bar', about: 'A boss\'s HP while you fight it', layer: 'world', anchor: 'tc', dx: 0, dy: 56,
     min: Object.freeze([320, 40]), opacity: 1, visible: true, removable: true, when: 'hunt',
     below: Object.freeze(['hunt-topbar']), phone: Object.freeze({ dy: 44 }),
   }),
   Object.freeze({
     /* Shown in town too, so the bar is set up before leaving (its vitals show only in a hunt). */
-    id: 'action-bar', label: 'Action bar', layer: 'world', anchor: 'bc', dx: 0, dy: 8,
+    id: 'action-bar', label: 'Action bar', about: 'What your hero uses in a hunt, and when', layer: 'world', anchor: 'bc', dx: 0, dy: 8,
     min: Object.freeze([320, 64]), opacity: 1, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ dy: 2 }),
   }),

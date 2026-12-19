@@ -5,6 +5,16 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.24 — 2026-12-19 (Small Things Made Plain)
+
+A few small things from the last check before the doors open.
+
+**Settings explain themselves.** Every switch for a panel or a window says what it does, in plain sight.
+
+**Better gear in your bag is counted.** In town, the Inventory icon shows how many pieces are better than what you wear.
+
+**Offers wait for town.** The cards for extra hunting time and hall works no longer show over a fight.
+
 ## v0.3.23 — 2026-12-19 (Portuguese and Polish)
 
 You can now play Hearthrise in Brazilian Portuguese and in Polish.

@@ -45,7 +45,9 @@ function rowHtml(r) {
   const head = '<span class="st-label">' + (r.type === 'action' ? '' : esc(r.label)) + '</span>';
   /* A note (Help: how the game works) is read, not set: its label heads it and its help is the text. */
   if (r.type === 'note') return '<div class="st-row is-note" data-row="' + esc(r.id) + '"><h4 class="st-label">' + esc(r.label) + '</h4>' + r.help.split('\n').map((l) => '<p class="st-help">' + esc(l) + '</p>').join('') + '</div>';
-  return '<div class="st-row" data-row="' + esc(r.id) + '" title="' + esc(r.help) + '">' + open + head + control(r)
+  /* a key's row and a combat number's say it in their label: their help comes on a hover (hunt.css) */
+  const said = r.type === 'hotkey' || r.bind.store === 'float';
+  return '<div class="st-row' + (said ? ' is-said' : '') + '" data-row="' + esc(r.id) + '" title="' + esc(r.help) + '">' + open + head + control(r)
     + (set ? '</label>' : '</div>') + '' + r.help.split('\n').map((l) => '<p class="st-help">' + esc(l) + '</p>').join('') + '</div>';
 }
 

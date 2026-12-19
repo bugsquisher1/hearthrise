@@ -205,7 +205,7 @@ export function patchBody(body, ctx) {
   const card = root.querySelector('.rdw-card');
   cls(root, 'is-picked', !!sc.sel);
   const home = homeOf(cs, tl);
-  patchCard(card, ctx, { tl, sel: sc.sel, route: routeOf(memo, tl, sc.sel), states: memo.states, fork: home === 'hearth' ? null : home, pending: sc.pending, msg: sc.msg,
+  patchCard(card, ctx, { tl, disc: disciplineOf(roleKeyOf(cs)), sel: sc.sel, route: routeOf(memo, tl, sc.sel), states: memo.states, fork: home === 'hearth' ? null : home, pending: sc.pending, msg: sc.msg,
     plan, suggest: PLAN });
 }
 

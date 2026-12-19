@@ -63,6 +63,9 @@ export const TALENTS_TEXT = Object.freeze({
   kind_final: 'Final form',
   kind_milepost: 'Milepost',
   rank_name: '{move} +1 rank',
+  /* a rank stone's rule (core/talents.js grantsOf: an idle point costs a third of a step; a rank of a move the hero casts is not idle) */
+  rank_tip: 'Removes the penalty for 1 unspent point',
+  rank_tip_idle: 'No effect with this weapon',
   /* the map's key (the card with nothing picked): a stone's states, as roads.css draws them */
   key: 'Key',
   state_locked: 'Locked',

@@ -63,6 +63,8 @@
 //         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
 //         points, headed Spent as suggested while the rule is on; while the hero hunts both
 //         are off with Not during a hunt beside them and a press sends nothing
+//   RW-30 A TIP SAYS WHAT THE HERO GETS AT ITS OWN LEVEL (club playthrough 2026-12-18: Reaping Turn read 50% at Level 5, where the engine
+//         gives 1.3%): src/shell/talent-tips.js tipAt, every growing number of every node; a rank stone's own line by the weapon
 //   RW-29 POINTS TO SPEND ARE SAID (Tyler 2026-12-18: "There is no indication that i have points to spend"): Character's icon in the top
 //         row and its Talents tab hold the server's points less the spent, said to a screen reader too, and neither holds one at none
 //   RW-20 THE TOTAL GAINED (Tyler 2026-12-06, lane/teach-first-hunt): src/session/talent-sections.js totalsOf sums the build as the engine
@@ -83,6 +85,7 @@ import { spend, pointsAt, buildProblems, suggestedPick, borrowBand } from '../sr
 import { tierOf, stepScale, zoomAbout, toMap, TIER_SCALE } from '../src/shell/windows/talents/camera.js';
 import { findTalents, stoneToward } from '../src/shell/windows/talents/find.js';
 import { talentsSectionOf, totalsOf } from '../src/session/talent-sections.js';
+import { rankCounts, tipAt } from '../src/shell/talent-tips.js';
 import { TALENT_NODES, NODE_INDEX } from '../src/data/talents.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -199,7 +202,40 @@ function pure() {
     fails.push('RW-20 a Wide Turn and Reaping Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
+  fails.push(...tipFails());
   return fails;
+}
+
+/* RW-30 (pure): every node's tip at Level 100 carries each number that grows at half its size, from the node's own data row (never the reader's
+   way to it), at Level 200 its own words, and a whole rule never moves */
+function tipFails() {
+  const out = [], half = (v) => String(Math.round(v * 10) / 10), STEP = 0.35;
+  const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
+  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
+    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike: −3.2% damage taken for 4 s · +1.4% damage taken'],
+    ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
+    if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
+  }
+  const mana = at('turning_cut.w2', null, 5);
+  if (mana.tip !== 'Turning Cut −1 mana' || mana.from !== 51) out.push('RW-30 a mana stone that gives nothing yet says ' + JSON.stringify(mana));
+  for (const n of TALENT_NODES) for (const o of n.options || [null]) {
+    const tip = (o ? o.tip : n.tip) || '', fx = (o ? o.effects : n.effects) || [];
+    if (!tip) continue;
+    const h = tipAt(n, o, 100), where = n.id + (o ? ':' + o.id : '');
+    if (tipAt(n, o, 200).tip !== tip) out.push('RW-30 ' + where + ' at Level 200 is not its own tip');
+    const nums = (h.tip.match(/\d+(\.\d+)?/g) || []).map(Number);
+    const want = [];
+    for (const e of fx) {
+      if (e.kind === 'step') want.push(half(Math.abs(e.steps) * STEP / 2));
+      else if ((e.kind === 'react' || e.kind === 'heal_in') && e.pm) want.push(half(e.pm / 20));
+      else if (e.kind === 'mod') for (const f of ['outPm', 'cdPm', 'manaPm', 'nearFallPm', 'alsoPm', 'frontPm', 'selfPm', 'tankPm']) if (e[f]) want.push(half(Math.abs(e[f]) / 20));
+    }
+    const gone = want.filter((w) => !nums.some((x) => Math.abs(x - Number(w)) < 0.11));   // a tie of the round (1.05) may go either way
+    if (gone.length) out.push('RW-30 ' + where + ' at Level 100 says ' + JSON.stringify(h.tip) + ' and never ' + gone.join(', '));
+    if (!want.length && !fx.some((e) => e.kind === 'mod' || e.kind === 'unit') && h.tip !== tip) out.push('RW-30 ' + where + ' holds whole rules only and its tip moved: ' + h.tip);
+  }
+  if (!rankCounts(OWNED, 'power_strike', 'sword', LEVEL) || rankCounts(OWNED, 'rend', 'sword', LEVEL) || !rankCounts(OWNED, 'mend', 'sword', LEVEL)) out.push('RW-30 a sword hero\'s rank counts wrong');
+  return out;
 }
 
 // ── the page half ─────────────────────────────────────────────────────────
@@ -432,7 +468,7 @@ async function checks(overrides, opts = {}) {
           paints: ['locked', 'open', 'route', 'plan', 'owned'].map(paint) };
       }, { W });
       const wantKey = ['locked:Locked:true', 'open:Can buy:true', 'route:On route:true', 'plan:Planned:true', 'owned:Owned:true'];
-      if (!none.shown || !/Points 4\b/.test(none.text) || !/Next Power Strike \+1 rank/.test(none.text) || !/\+1 Power Strike rank\b/.test(none.text) || !/Plan None/.test(none.text)) {
+      if (!none.shown || !/Points 4\b/.test(none.text) || !/Next Power Strike \+1 rank/.test(none.text) || !/Removes the penalty for 1 unspent point/.test(none.text) || !/Plan None/.test(none.text)) {
         fails.push('RW-16 with nothing picked the card reads ' + JSON.stringify(none.text.slice(0, 240)));
       }
       if (JSON.stringify(none.key) !== JSON.stringify(wantKey) || new Set(none.paints).size !== 5 || none.paints.includes(null)) fails.push('RW-16 the key reads ' + JSON.stringify(none));
@@ -444,6 +480,12 @@ async function checks(overrides, opts = {}) {
       const openCard = await page.evaluate(({ W }) => ({ kind: document.querySelector(W + ' .rdw-kind').textContent, name: document.querySelector(W + ' .rdw-name').textContent,
         tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/open road/gi) || []).length }), { W });
       if (openCard.kind !== 'Open road · Power Strike' || openCard.name !== 'Power Strike' || openCard.times !== 1 || openCard.tip !== '+1 Power Strike rank a point') fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
+      /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
+      const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
+        return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent)], { W }); };
+      const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
+      const wantSaid = [['Removes the penalty for 1 unspent point'], ['No effect with this weapon'], ['Full size at Level 200', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip)]];
+      if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push('RW-30 the cards say ' + JSON.stringify(said));
       await page.click(W + ' [data-hs-act="rd-clear"]');
       await page.click(W + ' [data-hs-act="rd-home"]');
       await page.waitForTimeout(300);
@@ -789,6 +831,11 @@ async function checks(overrides, opts = {}) {
 
 /* each planted defect and the rule that must go red */
 const MUTANTS = [
+  /* RW-30 (club playthrough 2026-12-18): a tip at the hero's Level, a rank stone's own line */
+  { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: "tipWords(n, o, level)", to: 'o.tip', want: /RW-30/ },
+  { name: 'a tip is read at full size', file: 'src/shell/talent-tips.js', from: 'now = grownAt(n, pick, level)', to: 'now = grownAt(n, pick, FULL)', want: /RW-30/ },
+  { name: 'a rank stone says nothing', file: 'src/shell/windows/talents/card.js', from: "if (n.kind === 'rank') return t(", to: "if (n.kind === 'rank') return '' && t(", want: /RW-(16|30)/ },
+  { name: 'a rank of another weapon\'s move says it counts', file: 'src/shell/windows/talents/card.js', from: "v.disc, level) ? 'talents.rank_tip'", to: "null, level) ? 'talents.rank_tip'", want: /RW-30/ },
   /* RW-20 (lane/teach-first-hunt): the total gained reads the engine's grant at the hero's Level */
   { name: 'the total gained ignores the Level', file: 'src/session/talent-sections.js', from: '  const g = grantsOf(nodes, discipline, L);', to: '  const g = grantsOf(nodes, discipline, 200);', want: /RW-20/ },
   { name: 'the total gained hides the unspent points', file: 'src/session/talent-sections.js', from: 'extras, idle: g.idle };', to: 'extras, idle: 0 };', want: /RW-20/ },

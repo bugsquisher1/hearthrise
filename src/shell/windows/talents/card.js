@@ -13,6 +13,7 @@ import { NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../../data/talents.js';
 import { ABILITIES } from '../../../data/abilities.js';
 import { optionsOf, spendProblem, borrowBand } from '../../../core/talents.js';
 import { spentByRoad } from '../../../session/talent-sections.js';
+import { rankCounts, tipAt, tipWords } from '../../talent-tips.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
@@ -72,6 +73,13 @@ const kindWords = (n) => {
   if (n.kind === 'vow' && n.country) return t('talents.kind_of', { kind: k, of: COUNTRY(n.country) });
   return k;
 };
+/* a stone's rule at the hero's Level (tipWords: the engine's own numbers there). A rank stone's is what the engine pays for it: its point is
+   no longer idle, on a move this hero casts */
+const tipOf = (n, v) => {
+  const level = v.tl ? v.tl.level : 1;
+  if (n.kind === 'rank') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.rank_tip' : 'talents.rank_tip_idle');
+  return tipWords(n, null, level);
+};
 /* the server's words for a spend problem (src/data/refusal-words.js, the same the press's refusal reads) */
 const why = talentWords;
 const row = (root, k, label, value, on = true) => {
@@ -84,7 +92,7 @@ const row = (root, k, label, value, on = true) => {
 /**
  * Patch the card. `v`: { tl (the section), sel (node id | null), route (talent-route routeTo | null), states, fork (the next suggested
  * node id | null), pending, msg, plan (./road-plan.js roadPlanOf: the server's saved build for the hero's hunt), suggest (the plan word a
- * choice on a planned route takes its suggested option for) }.
+ * choice on a planned route takes its suggested option for), disc (the hero's weapon's discipline, or null) }.
  */
 export function patchCard(root, ctx, v) {
   const { tl, sel, pending } = v;
@@ -113,7 +121,7 @@ export function patchCard(root, ctx, v) {
     text(ps[1].querySelector('span'), t('talents.next_label')); text(ps[1].querySelector('b'), f ? nameOf(f) : '');
     attr(ps[1], 'hidden', f ? null : '');
     /* the next suggested stone's rule (a choice: its options) */
-    text(none.querySelector('.rdw-none-tip'), !f ? '' : PICK_KINDS.includes(f.kind) ? optionsOf(f).map((o) => o.n).join(' · ') : f.tip || '');
+    text(none.querySelector('.rdw-none-tip'), !f ? '' : PICK_KINDS.includes(f.kind) ? optionsOf(f).map((o) => o.n).join(' · ') : tipOf(f, v));
     const show = none.querySelector('.rdw-none-show');
     text(show, t('talents.show')); attr(show, 'hidden', f ? null : '');
     /* the plan's next step is the server's walk's (nextPlanStep, 1073's twin): a choice by the option the plan holds */
@@ -128,8 +136,9 @@ export function patchCard(root, ctx, v) {
   text(root.querySelector('.rdw-x'), t('talents.close'));
   text(root.querySelector('.rdw-kind'), kindWords(n));
   text(root.querySelector('.rdw-name'), nameOf(n));
-  /* a rank stone's name says it all ("Greater Mend +1 rank"); every other stone's tip is its rule */
-  text(root.querySelector('.rdw-tip'), n.kind === 'rank' ? '' : n.tip || '');
+  /* its rule, and that a number in it or in its options still grows */
+  const growing = (PICK_KINDS.includes(n.kind) ? optionsOf(n) : [null]).some((o) => tipAt(n, o, v.tl ? v.tl.level : 1).ramps);
+  text(root.querySelector('.rdw-tip'), [tipOf(n, v), growing ? t('talents.total_full') : ''].filter(Boolean).join(' · '));
   const st = v.states[sel] || 'locked';
   const owned = st === 'owned';
   const held = tl && tl.nodes ? tl.nodes[sel] : undefined;
@@ -155,7 +164,7 @@ export function patchCard(root, ctx, v) {
       /* the option the server's saved plan holds here, while the hero does not hold this choice yet */
       const inPlan = !held && !!v.plan.draft && v.plan.draft[sel] === o.id;
       text(li.querySelector('b'), picked ? t('talents.picked', { name: o.n }) : inPlan ? t('talents.planned_pick', { name: o.n }) : o.n);
-      text(li.querySelector('small'), o.tip);
+      text(li.querySelector('small'), tipWords(n, o, level));
       /* a lent move's band here (17 section 3, by value): the Level it opens at and its price, the power it lands with. Both are the
          catalogue's: src/core/talents.js borrowBand, the one function the server's engine prices a borrow by (grantsOf's penalty) and
          gen-talents writes hr_talent_options.opens_at from. A move this town never lends says so (borrowBand null: not_offered) */

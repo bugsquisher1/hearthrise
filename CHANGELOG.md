@@ -5,6 +5,12 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.28 — 2026-12-19 (Who's Ahead)
+
+**Leaderboards from Level 1.** They used to stay hidden until Level 16. They're in the Social menu now, or press Z.
+
+**Your market history stays fast.** My listings no longer slows down as your account's history grows.
+
 ## v0.3.27 — 2026-12-19 (Dressed for the Hunt)
 
 Two fixes for changing clothes while you hunt.

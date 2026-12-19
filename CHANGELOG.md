@@ -7,6 +7,16 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.28 — 2026-12-19 (Who's Ahead)
 
+The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step at fixing it.
+
+**The map opens on your skills.** Only the skills for the weapon you hold are lit. Everything else is dim, and All weapons shows the whole map when you want it.
+
+**Every choice says what it does.** A diamond is a choice of 1 of 3 ways to change a skill, and each way now has a plain sentence above its numbers.
+
+**Plain words.** Small squares are steps, diamonds are choices, and a key beside the map says what each shape means. The map also says when your next point comes.
+
+**Vows look locked until you can take one.** They used to look ready long before Level 30. Your talents and points are the same as before, and no numbers changed.
+
 **Leaderboards from Level 1.** They used to stay hidden until Level 16. They're in the Social menu now, or press Z.
 
 **The party window holds still.** It keeps one size while you fight, and Chat opens where you last put it.

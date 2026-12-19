@@ -62,6 +62,12 @@ function chatAgain(account) {
   if (chat && typeof chat.refresh === 'function') chat.refresh();
 }
 
+/* The Clan window's door follows the invites the server holds (social-session.js doors). */
+function invitesAre(account, cards) {
+  const s = account && account.social;
+  if (s && typeof s.setClanInvites === 'function') s.setClanInvites(cards);
+}
+
 /**
  * The account's clan: { ok, clan: card|null, role, me, members: [member], invited: [person], invites: [card], price } or a refusal.
  * `price` is the server's founding price (shown only while the account is in no clan).
@@ -71,6 +77,7 @@ export async function readRoster(account) {
   if (!r.ok) return r;
   const b = r.body;
   const list = (v) => (Array.isArray(v) ? v : []);
+  invitesAre(account, list(b.invites));
   return { ok: true, clan: cardOf(b.clan), role: CLAN_RANKS.includes(b.role) ? b.role : null, me: str(b.me),
     members: list(b.members).map(memberOf).filter(Boolean),
     invited: list(b.invited).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, expiresMs: int(p.expires_ms) } : null)).filter(Boolean),
@@ -133,6 +140,8 @@ export const join = change('clan_join', (server, id) => server.rpc('clan_join', 
     moves, so the chat's channels are not read again. */
 export async function decline(account, id) {
   const r = await ask(account, 'clan_invite_decline', (server) => server.rpc('hr_clan_invite_decline', { p_clan: id }));
+  const held = r.ok && account.social && account.social.clanInvites;
+  if (held) invitesAre(account, Array.from(held).filter((c) => c !== id).map((c) => ({ id: c })));
   return r.ok ? { ok: true } : r;
 }
 /** Leave the clan (a leader passes it on; the last one out disbands it). */

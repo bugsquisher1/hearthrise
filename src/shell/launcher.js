@@ -40,7 +40,7 @@ export function rowOffered(r, cs) {
 /** The rows the icon row offers the hero on screen, in the catalogue's order (a grouped row inside its group's menu): offered by the server,
  *  and reached on the Path by the open heroes (src/session/path-sections.js; Settings Show every window lists them all). All characters reads it too. */
 export function launcherRows(ctx) {
-  const shown = pathShows(ctx.peers ? ctx.peers() : [ctx.character]);
+  const shown = pathShows(ctx.peers ? ctx.peers() : [ctx.character], ctx.account && ctx.account.social && ctx.account.social.doors ? ctx.account.social.doors() : null);
   return ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character) && shown(r.id));
 }
 

@@ -38,6 +38,10 @@ import { inspectOf } from './inspect.js';
 import { reportTargetOf } from './report-target.js';
 import { PlayersOnline } from './players-online.js';
 
+/* THE CLAN'S DOOR (first-hour audit 2026-12-18: a Level 1 account joined a clan by its invite and had no Clan icon, so no roster and no Leave):
+   the window ids doors() holds open, with a clan or an invite to one, and without. */
+const CLAN_DOOR = Object.freeze(new Set(['clan'])), NO_DOOR = Object.freeze(new Set());
+
 /* How long heroes opening together wait for each other before the one poll that stamps them. */
 const OPEN_STAMP_MS = 400;
 
@@ -78,6 +82,7 @@ export class SocialSession {
     this._nudgeFns = new Set();   // onNudge: who else answers the burst
     this._clanFns = new Set(); this._offClan = null;   // onClan: a clan's invite or removal of this account (1127-clan-nudge.sql)
     this.clanWords = 0;   // how many clan words arrived: an open Clan window reads its roster again when this moves (windows/clan.js)
+    this.clanInvites = new Set();   // the clans inviting this account, as the server last said (its ids): the Clan window's door (doors)
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
     this._gate = new JoinGate(); this._subscribed = false;   // the joins' catch-ups (JoinGate); the topics subscribed (prejoin or start)
     this._stamped = null;   // the open heroes the start read's poll stamped, until the next poll of this page's own (_stampOpened)
@@ -175,7 +180,27 @@ export class SocialSession {
     if (this._dead || !w) return;
     this.clanWords += 1;
     if (w.kind === 'removed') this.chat.refresh();
+    if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);
     for (const fn of Array.from(this._clanFns)) { try { fn(w); } catch (e) { console.error('[social] a clan listener failed', e); } }
+  }
+
+  /** The windows this account's clan opens ahead of the Path (src/session/path-sections.js pathShows `held`): in a clan (the server's chat
+      channel says so) or invited to one. Display only. */
+  doors() { return this.chat.clan || this.clanInvites.size ? CLAN_DOOR : NO_DOOR; }
+
+  /** The clans inviting this account now (hr_clan_roster): a push tells an open page, this one read a page that loads later. */
+  async readClanInvites() {
+    const ans = await this._account.server.rpc('hr_clan_roster', {});
+    const b = ans && ans.ok && ans.body;
+    if (this._dead || !b || b.ok !== true) return false;
+    this.setClanInvites(b.invites);
+    return true;
+  }
+
+  /** The invites a roster read answered (cards with an id), replaced whole. */
+  setClanInvites(cards) {
+    this.clanInvites = new Set((Array.isArray(cards) ? cards : []).map((c) => c && c.id).filter((id) => typeof id === 'string'));
+    this._changed();
   }
 
   /** A clan's invite of this account or removal of it: fn({ kind, clan, tag, clanId, by }). @returns {() => void} */

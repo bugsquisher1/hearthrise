@@ -16,6 +16,8 @@
 //   PR-8  a party invite waiting at Level 2 shows the Party window, where it is answered, and only while it waits (fit bar C7)
 //   PR-9  the Market opens where the server's gate does (hr_market_eligible): a hero under Level 10 whose company holds a MAKING trade at its
 //         bench level (30) sees the Weighhouse; one level short, or a gathering trade however high, does not (EA fit pass, lane/market-reach)
+//   PR-10 a clan joined or inviting the account (`held`, social-session.js doors) shows the Clan at Level 1 and nothing else; without it the
+//         Path's own reveal stands (first-hour audit 2026-12-18). Its planted defects are tests/chat-social.mjs CN-4's
 //
 //   node tests/path-reveal.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -116,6 +118,13 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
   const at = (trades) => shownSet([hero({ level: 3, trades })]).has('market');
   check('PR-9', at({ cooking: { xp: 1, level: 30 } }), 'a Level 3 hero with Cooking 30 (a making trade at the bench gate) sees the Market');
   check('PR-9', !at({ cooking: { xp: 1, level: 29 } }) && !at({ mining: { xp: 1, level: 60 } }), 'Cooking 29, or Mining 60 (gathering), opens nothing');
+}
+/* PR-10 */
+{
+  const one = [hero({ level: 1 })], s = pathShows(one, new Set(['clan'])), base = shownSet(one);
+  const got = launchers.filter(s).filter((w) => !base.has(w));
+  check('PR-10', got.join() === 'clan', 'a Level 1 account in a clan, or invited to one, gets exactly the Clan (got ' + got.join() + ')');
+  check('PR-10', !pathShows(one, new Set())('clan') && !pathShows(one)('clan'), 'with neither, the Clan waits for its row');
 }
 
 if (fails) { console.log('path-reveal: ' + fails + ' red'); process.exit(1); }

@@ -89,6 +89,9 @@ const SNAP = JSON.parse(readFileSync(join(ROOT, 'tools/balance-sim/level-pace.js
    Ford 590 at 45 to 55 in its own tier's kit (held 573 and 594; at 62 the four wears Muster's tier and holds deeper), each wing 480 / 440 at 175) */
 export const REF_LEVEL = { muster_barrows: 60, catacomb_bone_wing: 175, catacomb_flooded_wing: 160 };   // Hask's Ford reads its row (refLevel 46, re-cut 40-52 2026-12-13)   // the Flooded Wing 150-170, reference 160 (12-targets 8.4)
 const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 3, C7_HOURS = 2;
+/* a ground a ruling pays over the table, held both ways round ITS multiple: the Mill Cellar's 250 -> 120 kills a head (Tyler 2026-12-19, the first hunt
+   in 3 to 5 minutes; it ends itself at Level 5, so no hero farms it) */
+const C7_RULED = Object.freeze({ mill_cellar: 250 / 120 });
 /* (lane/scale-early-grounds, 27 K-5: "REF_LEVEL ... then reads the row") a ground with no entry above reads its row's refLevel; the Level over
    it is C7_OVER higher, or the band's last Level where that is lower (the Mill Cellar's hunt ends at 5, the Thicket's band tops at 15), and
    each cell holds its Level (held-four.mjs holdLevel), so its pay reads that Level's table */
@@ -211,7 +214,8 @@ function judge(w) {
   for (const { ground: g, L } of cellsOf(w.scaleGrounds, w.shard)) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
-    if (!(Math.abs(m.ratio - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND})`);
+    const want = C7_RULED[g] || 1;
+    if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND}${want === 1 ? '' : ' of its ruled ' + want.toFixed(2) + 'x'})`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */
   {

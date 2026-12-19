@@ -12,7 +12,7 @@ export const lessonPinOf = (cs) => PIN.get(cs) || null;
 
 /* HOW LONG A LESSON STANDS BEFORE THE NEXT ONE (Tyler: a steady run, time to read each, nothing to press). On screen this long, open or
    folded, the shell reads it for the player; a lesson drawn inside the window it points into is not on the clock (the player is at work). */
-export const LESSON_SHOW_MS = 28000;
+export const LESSON_SHOW_MS = 22000;
 const SIGHT = new WeakMap();
 /** The display tick's clock for a lesson card (launcher-coach.js noteCoachSight): true when it wrote the read. */
 export function noteLessonSight(cs, card, onScreen, now, markRead) {

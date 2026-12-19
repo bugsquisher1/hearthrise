@@ -131,7 +131,7 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     hunting().forEach((s, i) => {
       for (let q = XP.charLevelFromXp(before[i]) + 1; q <= lv(s); q++) {
         const need = XP.charXpForLevel(q), f = s.levelXp > before[i] ? (need - before[i]) / (s.levelXp - before[i]) : 1;
-        if (miles[i + ':' + q] === undefined) miles[i + ':' + q] = { h: Math.round((hours + f * h) * 100) / 100, bank: { ...bank[i] }, ground, tier,
+        if (miles[i + ':' + q] === undefined) miles[i + ':' + q] = { h: Math.round((hours + f * h) * 100) / 100, exactH: hours + f * h, bank: { ...bank[i] }, ground, tier,
           skills: Object.fromEntries(R.COMBAT_SKILLS.map((k) => [k, R.XP.skillLevelFromXp(k, s.skills[k] || 0)])) };
       }
     });

@@ -124,7 +124,7 @@ export const LEVEL_CURVE = Object.freeze({
    hours (coverage bot run 48822780971, the four-life sim) against the 2.3 h target. This lever owns that band: on 20 the same four meets
    Level 5 at 0.17 h and Level 10 at 2.3 h. The TABLE now reads Level 10 at 1.46 h (the reference four's, never played that fast).
    Level 10 on is the formula's, unchanged; a kill's coin never read this lever.
-   MEASURED (tests/early-pace.mjs): Level 5 at 0.17 h alone (band 0.15-0.35), no Level cheaper than the one before, from Level 6 none
+   MEASURED (tests/early-pace.mjs): Level 5 at 0.077 h alone (band 0.05-0.085; 0.17 on the Cellar's refKillsHead 250), no Level cheaper than the one before, from Level 6 none
    over twice; the lone tank's tier path (tests/start-kit-pace.mjs, LEVEL_PACE.newPlayer) Level 10 at 6.07 h. The combat skills follow it.
    hours(L) = min(formula, firstS x 2^(L-1) / 3600), the power L-2 from pauseAt on; past Level 40 the ramp is never the smaller. */
 export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 20, pauseAt: 5 });
@@ -153,8 +153,8 @@ export function paceTargetsOf(k = LEVEL_HOURS) {
               the 2026-10-25 hand table is retired; its readers keep their shape)
    tolerance  every target within this share (the ruling's targets are benchmarks)
    early      Level `level` within `hours` (the fit aims at `aim`): the tutorial's
-              "about a quarter of an hour" in the Mill Cellar before the Thicket opens
-              (hunt-tutorial.js earn_the_thicket); the guard checks the careers
+              "3 to 5 minutes" in the Mill Cellar (Tyler 2026-12-19, its seven lessons seen;
+              0.15-0.35 h until then), by the Cellar's refKillsHead; the guard checks the careers
    smooth     from Level `from` to the ceiling, no Level takes more than `ratio` times the
               hours of the Level before it at the reference rate (no wall: the 10-27
               curve's Level 6 took 7x Level 5's); a ground that pays more may make the
@@ -171,7 +171,7 @@ export function paceTargetsOf(k = LEVEL_HOURS) {
 export const LEVEL_PACE = Object.freeze({
   targets: paceTargetsOf(),
   tolerance: 0.1,
-  early: Object.freeze({ level: 5, hours: Object.freeze([0.15, 0.35]), aim: 0.25 }),
+  early: Object.freeze({ level: 5, hours: Object.freeze([0.05, 0.085]), aim: 0.077 }),
   /* RE-PINNED 2026-11-08 (lane/b-one-difficulty) to the measured ladder on the re-tuned rows (plan ladder: the Cellar at 4.5 8,774, the Thicket at
      10 24,883, Wickstead at 13 33,760, the Glade at 23.5 84,781, the Warrens at 47.5 222,774): was 1019 x L^1.365, which read the Glade's and the
      Warrens' band middles 1.12x and the Cellar's 1.10x (C5: -10.6% against the ladder at Level 100). Each now reads 0.93-1.05x.

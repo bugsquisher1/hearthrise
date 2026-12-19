@@ -15,10 +15,16 @@
 //                                            up to the server's at-once limit. { ok, level, heroes: [{ slot, name, set }] } or
 //                                            { ok:false, error, answered, index, reason, at, level } (`index`: the name a refusal is
 //                                            about, `reason` the name rule it broke).
+//   finishSeats(account)                     the seats that press still owes (recruit-seats.js), finished: { ok, joined, error?, lead? }
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { recruitsOf } from './recruit-sections.js';
+import { inviteOwn } from './party-intents.js';
+import { partyMembershipOf } from './party-sections.js';
+import { seatsOwed, seatDone, forgetSeats } from './recruit-seats.js';
+import { huntOf } from './hunt-sections.js';
+import { openJobOf } from './trade-sections.js';
 
 const VERB = 'recruit_company';
 const SET = /^[a-z][a-z0-9_]{0,31}$/;
@@ -79,4 +85,31 @@ export function recruitCompany(account, cs, names, key, sets) {
     if (typeof account.openOthers === 'function') await account.openOthers(heroes.map((h) => h.slot));
     return { ok: true, verb: VERB, level: lv(b.level), heroes };
   });
+}
+
+/**
+ * FINISH A RECRUIT PRESS CUT SHORT (beta audit 2026-12-18: a reload a second after "Recruit 3 heroes" left two of them idle in town for good):
+ * each seat the press still owes is asked for again by the same server intent, one refused leaving the rest to go on (the last refusal is the
+ * answer, its seat still owed). Never a hero the player placed: one in any party, one that has hunted or works a job, or any of them once the
+ * lead sits in a friend's party; a seat taken, a Leave, a Remove and a Disband end the note at once.
+ * @returns {Promise<{ ok: boolean, joined: number[], error?: string, lead?: object }>}
+ */
+export async function finishSeats(account) {
+  const owed = seatsOwed(account && account.userId), joined = [];
+  if (!owed) return { ok: true, joined };
+  const made = typeof account.lastRoster === 'function' ? account.lastRoster() : null;
+  await account.openOthers([owed.lead, ...owed.slots].filter((s) => !made || made.some((r) => r.slot === s && r.exists)));
+  const lead = account.character(owed.lead);
+  if (!lead) return { ok: true, joined };
+  let no = null;
+  for (const slot of owed.slots) {
+    const p = partyMembershipOf(lead);
+    if (p && !p.isLeader) { forgetSeats(account.userId); break; }
+    const cs = account.character(slot);
+    if (!cs) continue;
+    if (partyMembershipOf(cs) || huntOf(cs) || openJobOf(cs)) { seatDone(account.userId, slot); continue; }
+    const r = await inviteOwn(account, lead, slot);
+    if (r && r.ok) joined.push(slot); else no = r;
+  }
+  return no ? { ...no, ok: false, joined, lead } : { ok: true, joined };
 }

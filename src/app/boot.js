@@ -433,7 +433,7 @@ function startApp(win) {
     timing.drawn('game');
     /* the account's other characters play too (in town for everyone), unviewed */
     if (account === a) await a.openOthers(others);
-    if (account === a) G.finishSeats(a).catch(() => {});   // the seats a Recruit press cut short by a reload still owes
+    if (account === a) G.finishRecruits(a, alerts);   // seats a Recruit press still owes
     /* any it could not open (the server's limit, a failed load) now show in the strip as not open, with Play */
     if (soon === next) { soon = new Set(); if (strip) strip.patch(); }
     /* The game screen is reported only now, with every hero this page opens read: the player's choice about being recorded

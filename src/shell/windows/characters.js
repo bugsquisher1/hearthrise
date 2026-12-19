@@ -41,6 +41,7 @@ import { menuProvidersOf } from '../menu-providers.js';
 import { t } from '../../render/player-text.js';
 import { launcherRows } from '../launcher.js';
 import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
+export { finishRecruits } from './recruits-pane.js';   // ../../app/party-unit.js calls it on a load that owes a recruit its seat
 import { holdAsks } from '../armed-ask.js';
 
 /* The rename panel's scratch, per viewed character: which hero, the typed name, the confirm step. */

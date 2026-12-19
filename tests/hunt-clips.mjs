@@ -199,7 +199,7 @@ async function rules(M) {
 
     const K = S0 + 1500;
     const death = fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'kill', atMs: K, u: 1, t: 101 }]);
-    const pre = unit(death.at(K - 10), 101), fell = unit(death.at(K + 10), 101), lay = unit(death.at(K + 5000), 101);
+    const pre = unit(death.at(K - 10), 101), fell = unit(death.at(K + 10), 101), lay = unit(death.at(K + 2000), 101);   // a corpse lies 3 s (scene.js corpseMs)
     const dclip = M.book.sprite('rat').anims;
     ok('HC-3', pre && pre.anim !== 'death' && fell && fell.anim === 'death' && fell.frame === 0 && dclip.death.dirs[drawn(fell)]
       && lay && lay.anim === 'corpse' && dclip.corpse.dirs[drawn(lay)] && drawn(lay) === drawn(fell),

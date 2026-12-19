@@ -79,6 +79,7 @@ const QUIET = Object.freeze({
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
   'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
+  'm.readRoster(account)': 'the clan invites\' background read (social-watch.js, once a page while the Clan door is shut); a refusal leaves the door as it is',
   /* THE FIRST MINUTE (src/app/first-hunt.js, lane/first-minute): sent once for a hero just made, not for a press of these verbs */
   'const r = await takeTask(account, cs, FIRST_TASK': 'the first minute\'s courtesy take of Tamsin\'s rat task: the hunt goes on without it, and her card in town offers the task again with its own Take, which speaks',
   'startFirstHunt(account, cs).then(done': 'the first minute\'s Enter for a hero just made: a refusal opens the hero in town on the coach\'s card, whose Enter is the press that says why',

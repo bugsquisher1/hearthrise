@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "c6124e3a326112ca",
+ "authored": "64e409ffa63c6a57",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 859,
-  "typed": 36538,
-  "files": 351,
+  "bindings": 860,
+  "typed": 36545,
+  "files": 353,
   "lever": 317,
-  "notLever": 542,
+  "notLever": 543,
   "unclaimed": 0
  },
  "problems": [],
@@ -3146,7 +3146,7 @@
    "sites": [
     {
      "file": "src/data/runes.js",
-     "line": 49,
+     "line": 50,
      "text": "Object.freeze({ tier: 2, name: 'Scored', level: 15, stepPm: 1100 }),",
      "binding": "RUNE_TIERS"
     }
@@ -4459,7 +4459,7 @@
    "sites": [
     {
      "file": "src/data/monster-classes.js",
-     "line": 62,
+     "line": 63,
      "text": "export const MONSTER_CLASSES = Object.freeze({",
      "binding": "MONSTER_CLASSES"
     }
@@ -4903,13 +4903,13 @@
    "sites": [
     {
      "file": "src/data/jewelry.js",
-     "line": 46,
+     "line": 47,
      "text": "second_wind: Object.freeze({ name: 'Second Wind', pm: Object.freeze({ 2: 7, 3: 10 }), what: '{pct} of your max HP back on each kill' }),",
      "binding": "JEWEL_PERKS"
     },
     {
      "file": "src/data/jewelry.js",
-     "line": 60,
+     "line": 61,
      "text": "focus: Object.freeze({ name: 'Focus', pm: Object.freeze({ 2: 20, 3: 30 }), what: '{pct} of your max mana back on each kill' }),",
      "binding": "JEWEL_PERKS"
     }
@@ -6792,10 +6792,11 @@
      "tests/entry-gates.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/mode-death.mjs",
+     "tests/return-card.mjs",
      "tests/tower-chest.mjs",
      "tests/tower-climb.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6905,7 +6906,7 @@
    "sites": [
     {
      "file": "src/data/boss-halls.js",
-     "line": 38,
+     "line": 39,
      "text": "limitMs: 10 * 60000,",
      "binding": "BOSS_HALL_RULES"
     },
@@ -11227,43 +11228,43 @@
    "sites": [
     {
      "file": "src/data/gear-tiers.js",
-     "line": 122,
+     "line": 123,
      "text": "export const MATERIAL_TIERS = [",
      "binding": "STEP_TIERS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 154,
+     "line": 155,
      "text": "export const ARMOUR_SLOTS = [",
      "binding": "ARMOUR_SLOTS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 296,
+     "line": 297,
      "text": "{ key: 'plate', vmul: 1.00, icon: '🛡️',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 299,
+     "line": 300,
      "text": "{ key: 'leather', vmul: 0.70, icon: '🎽', craftMat: 'plank',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 310,
+     "line": 311,
      "text": "{ key: 'cloth', vmul: 0.70, icon: '🧥', craftMat: 'plank',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 59,
+     "line": 60,
      "text": "const SHIPPED_TIERS = [",
      "binding": "SHIPPED_TIERS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 172,
+     "line": 173,
      "text": "const SHIPPED_FAMILIES = [",
      "binding": "SHIPPED_FAMILIES"
     }
@@ -11536,19 +11537,19 @@
    "sites": [
     {
      "file": "src/data/jewelry.js",
-     "line": 41,
+     "line": 42,
      "text": "keen: Object.freeze({ name: 'Keen', pm: Object.freeze({ 2: 40, 3: 60 }), what: '{pct} more chance that a basic blow lands critical' }),",
      "binding": "JEWEL_PERKS"
     },
     {
      "file": "src/data/jewelry.js",
-     "line": 59,
+     "line": 60,
      "text": "steady: Object.freeze({ name: 'Steady', pm: Object.freeze({ 2: 200, 3: 300 }), what: '{pct} of your basic blows that would miss land anyway' }),",
      "binding": "JEWEL_PERKS"
     },
     {
      "file": "src/data/jewelry.js",
-     "line": 64,
+     "line": 65,
      "text": "export const SURGE_MULT_PM = 1500;",
      "binding": "SURGE_MULT_PM"
     }
@@ -11816,7 +11817,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 132,
+    "mentionCount": 133,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11914,7 +11915,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 132,
+    "mentionCount": 133,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14384,7 +14385,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 132,
+    "mentionCount": 133,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15937,19 +15938,19 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 39,
+     "line": 40,
      "text": "lineShare: Object.freeze({ draught: 0.2, imbuement: 0.1 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 42,
+     "line": 43,
      "text": "stageShare: Object.freeze({ gather: 0.5, refine: 0.2, make: 0.3 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 45,
+     "line": 46,
      "text": "rungs: Object.freeze({ count: 10, span: 10 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16004,31 +16005,31 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 48,
+     "line": 49,
      "text": "yield: Object.freeze({ atReq: 0.75, noFailSpan: 15, cap: 1.25, masteryReturn: 0.1, benchMax: 0.1 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 54,
+     "line": 55,
      "text": "quality: Object.freeze({ fineBase: 0.1, fineTop: 0.6, masterTop: 0.5, steps: 5, live: false }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 56,
+     "line": 57,
      "text": "speedAt99: 1.25,",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 64,
+     "line": 65,
      "text": "masteryCap: 3,",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 49,
+     "line": 50,
      "text": "sureRungs: 1,",
      "binding": "TRADE_LEVERS"
     }
@@ -16085,13 +16086,13 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 59,
+     "line": 60,
      "text": "table: Object.freeze({ hoursTo99: 1000, curve: 1.045, xpPerHour: 3600, maxLevel: 99 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 62,
+     "line": 63,
      "text": "xp: Object.freeze({ windowLevels: 20, floor: 0.25 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16146,7 +16147,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 66,
+     "line": 67,
      "text": "jobFee: 0.25,",
      "binding": "TRADE_LEVERS"
     }
@@ -16199,7 +16200,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 71,
+     "line": 72,
      "text": "perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16260,7 +16261,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 74,
+     "line": 75,
      "text": "store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16321,7 +16322,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 77,
+     "line": 78,
      "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16375,7 +16376,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 80,
+     "line": 81,
      "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16428,7 +16429,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 166,
+     "line": 167,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -17285,13 +17286,13 @@
    "sites": [
     {
      "file": "src/data/jewelry.js",
-     "line": 82,
+     "line": 83,
      "text": "export const JEWEL_TIERS = Object.freeze({",
      "binding": "JEWEL_TIERS"
     },
     {
      "file": "src/data/jewelry.js",
-     "line": 100,
+     "line": 101,
      "text": "export const HALLMARK_DAY_LIMIT = 10;",
      "binding": "HALLMARK_DAY_LIMIT"
     }
@@ -18055,8 +18056,12 @@
    "why": "the store rows' validator: its bounds (1 to 500 rows, perDay 1 to 100) are the valid range of the non-lever tables above"
   },
   {
-   "at": "src/data/boss-halls.js#namedWaveOf",
-   "why": "a words builder"
+   "at": "src/data/lang.js#formFor",
+   "why": "the plural rule of a language (words)"
+  },
+  {
+   "at": "src/data/server-words.js#whenWords",
+   "why": "the parts of a date as the server writes it (words)"
   },
   {
    "at": "src/data/clans.js#*",

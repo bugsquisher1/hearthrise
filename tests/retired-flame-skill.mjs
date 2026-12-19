@@ -81,7 +81,7 @@ async function pure(base) {
   }
   /* RF-6 (the Coordinator's fast-forward playtest, 2026-12-06: the sheet's Regeneration still said "Source: Inner Flame"): no screen names
      the old skill as a source; the company flame is the account's, and recovery is every hero's alike */
-  for (const p of walk(join(base, 'src', 'shell'))) {
+  for (const p of [...walk(join(base, 'src', 'shell')), ...walk(join(base, 'src', 'data', 'text'))]) {   // the screens, and their words (v0.3.23)
     if (/Source: Inner Flame/.test(readFileSync(p, 'utf8'))) out.push('RF-6 ' + relative(base, p).replace(/\\/g, '/') + ' names the old Inner Flame skill as a source');
   }
   return out;

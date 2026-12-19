@@ -1053,12 +1053,12 @@
   /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
-  .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 4px; line-height: 1.05; }
+  .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 2px; line-height: 1.05; }
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
   .hw-hd-foot .hw-primary { order: -1; }
-  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 60px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; }
+  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; }
   .hw-hd-foot .hw-plan-here small { display: none; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */

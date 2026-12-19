@@ -458,7 +458,7 @@ const MUTANTS = [
   ['the answer covers the press', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', ''],
   /* IP-7's job Start: Work's answer stands under its own list, so the press is moved back up in that list, never the body (QA pass 13) */
   ['the answer under a list of its own hides the press at that list\'s foot', 'src/shell/press-ack.js', '  let box = el.parentElement;', '  let box = body;'],
-  ['the answer to a press scrolls away', 'src/styles/windows.css', '{ position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }', '{ padding: 6px 10px; }'],
+  ['the answer to a press scrolls away', 'src/styles/windows.css', '.hw-shop-foot { position: sticky; bottom: 0; z-index: 1; }\n', ''],
 ];
 
 async function main() {

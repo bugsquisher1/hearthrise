@@ -58,7 +58,8 @@ import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
-import { sizeStore, gripHtml, pressGrip } from './window-sizes.js';
+import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
@@ -117,9 +118,10 @@ export function mountShell(root, o) {
   const layer = shell.querySelector('[data-hs-layer]');
 
   const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
+  const places = placeStore(() => ctx.peers(), () => serverNowOf(opts.character)), keepPlace = (id) => { const at = wm.placedAt(id); if (at) places.write(id, at); };   // Chat, where the player put it
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
-    sizeOf: (id) => sizes.read(id),
+    sizeOf: (id) => sizes.read(id), placeOf: (id) => places.read(id),
     isPhone: () => phoneMq.matches,
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
@@ -507,7 +509,7 @@ export function mountShell(root, o) {
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) { if (!again(e)) wm.toggle(t.getAttribute('data-hs-open')); }
     else if (t.hasAttribute('data-hs-close')) wm.close(t.getAttribute('data-hs-close'));
-    else hud.reset();
+    else { hud.reset(); for (const r of wm.rows()) if (r.home) places.write(r.id, null); wm.goHome(); }
   }
   /* A range reports on `input` (live), a checkbox on `change`: one write per gesture. */
   function onInput(e) {
@@ -531,7 +533,7 @@ export function mountShell(root, o) {
     if (e.target.closest('[data-hs-close],[data-hs-back],[data-hs-help]')) return;
     const id = win.getAttribute('data-hs-win');
     wm.focus(id);
-    if (!phoneMq.matches && pressGrip(e, { wm, store: sizes, host })) return;
+    if (!phoneMq.matches && pressGrip(e, { wm, store: { write(i, s) { sizes.write(i, s); keepPlace(i); } }, host })) return;
     const head = e.target.closest('[data-hs-drag]');
     if (!head || e.button !== 0 || phoneMq.matches) return;
     const b = shell.getBoundingClientRect(), r = win.getBoundingClientRect();
@@ -545,7 +547,7 @@ export function mountShell(root, o) {
       dragging = true;
       wm.float(id, { x: m.clientX - b.left - ox, y: m.clientY - b.top - oy, h });
     };
-    const up = () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); };
+    const up = () => { if (dragging) keepPlace(id); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); };
     host.addEventListener('pointermove', move);
     host.addEventListener('pointerup', up);
   }

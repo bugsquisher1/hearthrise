@@ -863,6 +863,46 @@ async function runTests(mods) {
       { left: 12, bottom: 146, max: 79 }, 'no room to slide: it stays home, under the panel, however short');
     eq(HUD.homeAt({ left: 12, width: 400 }, [], [], 12, 44, { width: 1422, height: 829 }, 160), { left: 12, bottom: 44, max: null }, 'nothing near: home, uncapped');
   });
+  t('W15c Chat opens where the player put it (Tyler 2026-12-19: Enter opened it bottom right): after a close, a reload and a phone turn, held on screen; Reset sends it home', () => {
+    const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', startsOpen: 'chatOpen', typing: true }, { id: 'bag', label: 'Bag', key: 'b', width: 400 }];
+    let kept = null, phone = false, size = { width: 1920, height: 1000 };
+    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept });
+    const at = (wm, id = 'chat') => { const e = wm.layout().find((x) => x.id === id); return [e.x, e.y, e.bottom]; };
+    const wm = make();
+    wm.handleKey(key('Enter'));
+    eq([wm.placedAt('chat'), at(wm)[2]], [null, WM.HOME_BOTTOM], 'never moved: at its home');
+    wm.float('chat', { x: 260, y: 600 });
+    kept = wm.placedAt('chat');
+    eq(kept, { x: 260, y: 600 }, 'the place to keep');
+    wm.close('chat'); wm.handleKey(key('Enter'));
+    eq(at(wm), [260, 600, undefined], 'Enter after a close');
+    const back = make();
+    back.handleKey(key('Enter'));
+    eq(at(back), [260, 600, undefined], 'Enter after a reload');
+    const start = make(); start.openAtStart(() => false);
+    eq(at(start), [260, 600, undefined], 'open from the start');
+    phone = true; back.resize(); phone = false; back.resize();
+    eq(at(back), [260, 600, undefined], 'back from the phone size');
+    size = { width: 600, height: 500 };
+    eq(at(back), [200, 452, undefined], 'a smaller World holds it on screen');
+    back.open('bag');
+    eq(back.placedAt('bag'), null, 'another window keeps no place');
+    kept = null; back.goHome();
+    eq(at(back)[2], WM.HOME_BOTTOM, 'Reset sends it home');
+  });
+  t('R4c winPlace is an allowlisted residue field, bounded both ways; its store keeps one place for every hero, the newest', () => {
+    ok(CS.RESIDUE_FIELDS.includes('winPlace'), 'winPlace must be in RESIDUE_FIELDS');
+    eq(CS.sanitizeResidueField('winPlace', { at: 5, to: { chat: [260.4, 1e9], 'BAD ID': [1, 1], bag: [1], inv: ['a', 2] } }), { at: 5, to: { chat: [260, 4096] } }, 'shaped and clamped');
+    eq([CS.sanitizeResidueField('winPlace', { to: {} }), CS.sanitizeResidueField('winPlace', [1])], [undefined, undefined], 'no stamp or no map: nothing');
+    const hero = (winPlace) => ({ record: { residue: winPlace ? { winPlace } : {} }, setResidue(f, v) { this.record.residue[f] = v; return true; } });
+    const a = hero({ at: 9, to: { chat: [1, 2] } }), b = hero({ at: 4, to: { chat: [7, 8] } });
+    const store = WS.placeStore(() => [b, a], () => 3);
+    eq(store.read('chat'), { x: 1, y: 2 }, 'the newest hero\'s');
+    store.write('chat', { x: 30.6, y: 40 });
+    eq([a.record.residue.winPlace, b.record.residue.winPlace], [{ at: 10, to: { chat: [31, 40] } }, { at: 10, to: { chat: [31, 40] } }], 'one pick, newer than any held, in every hero');
+    store.write('chat', null);
+    eq(store.read('chat'), null, 'forgotten');
+  });
   t('R4 winSize is an allowlisted residue field, bounded both ways', () => {
     ok(CS.RESIDUE_FIELDS.includes('winSize'), 'winSize must be in RESIDUE_FIELDS');
     eq(CS.sanitizeResidueField('winSize', { chat: [480.4, 340], 'BAD ID': [1, 1], bag: [1, 2, 3], inv: ['a', 2], big: [1e9, -5] }), { chat: [480, 340], big: [4096, 120] }, 'shaped and clamped');
@@ -2153,6 +2193,8 @@ const MUTANTS = [
   { test: 'PS1', file: 'src/shell/presence-strip.js', from: ' && m.anyHunting;', to: ';' },
   { test: 'PS1', file: 'src/shell/presence-strip.js', from: 's.parties.filter((p) => p.name !== lead)', to: 's.parties.slice()' },
   /* R4b: Chat's open-at-start pick is a residue field the allowlist keeps (lane/a-chat-opens) */
+  { test: 'W15c', file: WM_FILE, from: '      const was = lastAt.get(id) || placeOf(id);', to: '      const was = lastAt.get(id);' },
+  { test: 'R4c', file: 'src/session/residue.js', from: '  winPlace: sanitizeWinPlace,', to: '  winPlaceGone: sanitizeWinPlace,' },
   { test: 'R4b', file: 'src/session/residue.js', from: '  chatOpen: sanitizeSwitch,', to: '  chatOpenGone: sanitizeSwitch,' },
   /* R3f: when the hunt ends (lane/c-hunt-itinerary) */
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "      if (!doing) continue;\n", to: '' },

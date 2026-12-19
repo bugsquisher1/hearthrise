@@ -1951,6 +1951,24 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(300);
           const c2 = await chatBox();
           if (!c2 || c2.w !== c1.w || c2.h !== c1.h || c2.left !== 12 || c2.bottom !== c2.home || c2.overBar) fails.push('CW-7 [' + tag + '] after a reload the chat is ' + JSON.stringify(c2) + ', not ' + JSON.stringify(c1));
+          /* CW-7b (Tyler 2026-12-19): dragged off its home by its head, Enter opens it there after a reload */
+          const head = await page.locator('[data-hs-win="chat"] [data-hs-drag]').first().boundingBox();
+          await page.mouse.move(head.x + 60, head.y + 10);
+          await page.mouse.down();
+          await page.mouse.move(head.x + 360, head.y - 70, { steps: 6 });
+          await page.mouse.up();
+          await page.waitForTimeout(2200);
+          const c3 = await chatBox();
+          await page.reload({ waitUntil: 'load' });
+          await wait(page, () => document.querySelector('[data-hs-shell]') || document.querySelector('[data-app="play"][data-slot="0"]'));
+          if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]');
+          await wait(page, () => document.querySelector('[data-hs-shell]'));
+          await page.waitForTimeout(400);
+          if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'))) await page.keyboard.press('Enter');
+          await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), null, 3000);
+          await page.waitForTimeout(300);
+          const c4 = await chatBox();
+          if (!c3 || !c4 || c3.left !== c2.left + 300 || c4.left !== c3.left || c4.bottom !== c3.bottom) fails.push('CW-7b [' + tag + '] dragged to ' + JSON.stringify(c3) + ', after a reload Enter opened the chat at ' + JSON.stringify(c4));
         }
       }
       if (shots) await page.screenshot({ path: join(shots, 'chat-home-' + tag + '.png') });
@@ -2115,6 +2133,7 @@ const PAGE_MUTANTS = [
   ['the bag\'s repaint closes every menu', 'src/shell/windows/inventory/index.js', 'closeFloatMenu(ctx.doc, st.sc.menuOwner || null);', 'closeFloatMenu(ctx.doc);'],
   ['the chat docks on the right', 'src/data/shell-windows.js', "height: 280, home: 'bl', resizable: true,", "height: 280, resizable: true,"],
   ['the chat is opaque', 'src/styles/hunt.css', '.hs-win[data-hs-win="chat"] { background: var(--chat-bg); }', '.hs-win[data-hs-win="chat"] { background: var(--modal-bg); }'],
+  ['where the player put the chat is not kept (CW-7b)', 'src/shell/shell.js', 'if (dragging) keepPlace(id);', 'void dragging;'],
   ['the chat size is not kept', 'src/shell/window-sizes.js', "      character.setResidue('winSize',", "      void character; void ("],
   ['the level is dropped from a line', 'src/shell/windows/chat.js', "(l.level !== null ? esc(l.level) : '')", "''"],
   ['no unread dot', 'src/shell/windows/chat.js', "cls(b, 'is-unread', tt.unread > 0 && tt.id !== tab);", "cls(b, 'is-unread', false);"],

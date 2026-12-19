@@ -182,6 +182,7 @@ function pressesControl(ev) {
  * @param {() => boolean} [o.reducedMotion]
  * @param {(fn:Function, ms:number) => any} [o.schedule]
  * @param {(id:string) => ({w:number,h:number}|null)} [o.sizeOf]  a resizable window's saved size
+ * @param {(id:string) => ({x:number,y:number}|null)} [o.placeOf]  where the player last put a home window (kept across a reload)
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
@@ -201,6 +202,7 @@ export function createWindowManager(o) {
   const lastAt = new Map();      // id -> { right } | { x, y }: where it was when it last closed
   const sized = new Map();       // id -> {w, h} set live by setSize (else o.sizeOf's saved one)
   const sizeOf = o.sizeOf || (() => null);
+  const placeOf = (id) => (isHome(id) && o.placeOf ? o.placeOf(id) : null);
   const tabWanted = new Map();   // id -> the tab a press asked it to show (openTab), until its renderer takes it
   const findWanted = new Map();  // id -> the row a link asked it to bring into view (goTo), until the shell finds it
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
@@ -335,7 +337,7 @@ export function createWindowManager(o) {
     if (caret) caretWanted.add(id);   // after drop(id), which forgets every wish
     if (!reducedMotion() && !starting) entering.add(id);   // open at start, it is part of the screen as it comes up: no slide in (a plate placed mid-slide moved on a hover)
     if (!isPhone() && !isModal(id)) {
-      const was = lastAt.get(id);
+      const was = lastAt.get(id) || placeOf(id);
       if (was && was.home) floating.set(id, { home: true });
       else if (was && Number.isFinite(was.x)) {
         const w = world();
@@ -498,6 +500,14 @@ export function createWindowManager(o) {
     return now;
   }
 
+  /** Where the player put home window `id`, or null while it stands at its home (or is no home window). */
+  function placedAt(id) { const f = isHome(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
+  /** Every home window back to its home, open or not. */
+  function goHome() {
+    for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); }
+    emit();
+  }
+
   function dock(id) {
     if (!floating.delete(id)) return false;
     if (!isModal(id)) place(id, null);   // a modal "docks" back to the centre
@@ -512,7 +522,7 @@ export function createWindowManager(o) {
       while (sheets.length > 1) drop(sheets.shift());
       floating.clear();
       slot.clear();
-    } else for (const id of docked()) if (!slot.has(id)) { if (isHome(id)) floating.set(id, { home: true }); else place(id, null); }
+    } else for (const id of docked()) if (!slot.has(id)) { if (isHome(id)) floating.set(id, placeOf(id) || { home: true }); else place(id, null); }
     emit();
   }
 
@@ -549,7 +559,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, toggle, focus, float, dock, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
+    open: openWindow, close, toggle, focus, float, dock, placedAt, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

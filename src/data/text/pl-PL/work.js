@@ -122,4 +122,6 @@ export const WORK = {
   why_feeds: 'Służy do: {list}',
   why_hunt: '100 starcza na około {hunt} polowania',
   day_resets: ' · Odnowienie: {at}',
+  block_members: 'Przy pracy: {list} · Najpierw przerwij ich prace',
+  block_stop: 'Przerwij {count} [pracę|prace|prac]',
 };

@@ -161,9 +161,9 @@ export const HUNTS = {
   traits_line: 'Bônus Raros: {names}',
   stance_line_careful: 'Não morre · Ganho baixo',
   stance_line_steady: 'Não morre · Ganho médio',
-  stance_line_bold: 'Pode morrer · Ganho alto',
   stance_under_careful: 'Não morre · Recua',
   stance_under_steady: 'Não morre · Profundidade segura',
   stance_under_bold: 'Pode morrer · Vai mais fundo',
+  stance_line_bold: 'Pode morrer · Vai mais fundo',
   stance_top_bold: 'Pode morrer · Profundidade máxima',
 };

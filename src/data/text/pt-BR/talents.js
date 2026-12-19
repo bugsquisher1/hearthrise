@@ -143,4 +143,7 @@ export const TALENTS = {
   filter_town: 'Vilas',
   fork: 'Próxima escolha: {move}',
   about: 'Você ganha 1 ponto por Nível a partir do Nível 2. Pontos sem gastar deixam você um pouco mais fraco, então gaste todos. Em uma escolha, você fica com 1 de 3. Todos os bônus crescem com seu Nível até o Nível 200.',
+  rank_tip: 'Remove a penalidade de 1 ponto sem gastar',
+  rank_tip_idle: 'Sem efeito com esta arma',
+  reset_note: 'Pontos sem gastar custam poder',
 };

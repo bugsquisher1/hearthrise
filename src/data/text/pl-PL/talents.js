@@ -143,4 +143,7 @@ export const TALENTS = {
   find: 'Znajdź talent',
   find_none: 'Brak wyników',
   filter_town: 'Miasta',
+  rank_tip: 'Usuwa karę za 1 niewydany punkt',
+  rank_tip_idle: 'Z tą bronią nie działa',
+  reset_note: 'Niewydane punkty osłabiają bohatera',
 };

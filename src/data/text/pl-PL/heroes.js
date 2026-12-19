@@ -112,7 +112,7 @@ export const HEROES = {
   rename_free: 'Zapisz imię',
   colors_pick_first: 'Najpierw wybierz broń',
   recruits_why: 'Czteroosobowa drużyna poluje razem i radzi sobie na łowiskach, na których jeden bohater nie da rady. Następne łowisko, Kanały, jest właśnie dla drużyny.',
-  recruits_roles: 'W silnej drużynie jeden bohater trzyma potwory (Miecz i tarcza), jeden leczy (Kostur), a dwóch zadaje obrażenia. Poniżej wybierz, czym walczy każdy rekrut.',
+  recruits_roles: 'W silnej drużynie jeden bohater trzyma potwory (Miecz i tarcza), jeden leczy (Kostur), a dwóch zadaje obrażenia. Wybierz, czym walczy każdy rekrut.',
   recruits_work: 'Między polowaniami każdy bohater może pracować w mieście (Praca): wydobywać rudę, łowić ryby, uprawiać ziemię, gotować i nie tylko. Poziomy Profesji są wspólne dla wszystkich twoich bohaterów.',
   recruits_next: 'Potem otwórz Polowania i weź drużynę do Kanałów.',
   recruits_change: 'Broń decyduje o tym, jak bohater walczy. Zmienisz to później, zakładając w mieście inną broń.',

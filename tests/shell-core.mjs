@@ -207,6 +207,10 @@ async function runTests(mods) {
       ok(!wm.handleKey(key('Enter', { target })), 'Enter on a focused ' + JSON.stringify(target) + ' must press it, not open Chat');
     }
     eq(wm.openIds(), [], 'Enter on a button opened ' + wm.openIds().join());
+    /* ...unless a pointer left the focus there (Tyler 2026-12-19: Enter after a press on a hero's tab) */
+    const tab = { tagName: 'BUTTON' }, hw = WM.createWindowManager({ windows: wm.rows(), isPhone: () => false, world: () => ({ width: 1440, height: 860 }), reducedMotion: () => true, byHand: (el) => el === tab });
+    ok(hw.handleKey(key('Enter', { target: tab })) && hw.isOpen('chat'), 'Enter on a button the mouse pressed must open Chat');
+    ok(!hw.handleKey(key('Enter', { target: { tagName: 'BUTTON' } })), 'another focused button keeps its Enter');
     ok(wm.handleKey(key('b', { target: { tagName: 'BUTTON' } })), 'a focused button must not swallow B');
     wm.close('bag');
     ok(wm.handleKey(key('Enter', { target: { tagName: 'DIV' } })), 'Enter on the page must still open Chat');
@@ -2267,8 +2271,8 @@ const MUTANTS = [
   { test: 'H13', file: HUD_FILE, from: '      const under = Math.ceil(q.top + q.height + gap);', to: '      const under = Math.round(q.top + q.height + gap);' },
   { test: 'W13', file: WM_FILE, from: 'else if (slot.has(id)) lastAt.set(id, { right: slot.get(id) });', to: ';' },
   { test: 'W8', file: WM_FILE, from: 'return keyBelongsToField(ev.target, ev.key);', to: 'return false;' },
-  { test: 'W8', file: WM_FILE, from: '  if (pressesControl(ev) && !gone(ev.target)) return true;\n', to: '' },
-  { test: 'W8', file: WM_FILE, from: '  if (pressesControl(ev) && !gone(ev.target)) return true;\n', to: '  if (pressesControl(ev)) return true;\n' },
+  { test: 'W8', file: WM_FILE, from: '  if (pressesControl(ev) && !gone(ev.target) && !byHand(ev.target)) return true;\n', to: '' },
+  { test: 'W8', file: WM_FILE, from: '  if (pressesControl(ev) && !gone(ev.target) && !byHand(ev.target)) return true;\n', to: '  if (pressesControl(ev)) return true;\n' },
   { test: 'W8', file: 'src/utils/dom.js', from: "  if (tag === 'select') return /^Arrow/.test(String(key || ''));", to: "  if (tag === 'select') return true;" },
   { test: 'W8', file: 'src/utils/dom.js', from: '  return TEXT_TYPES.has(type);', to: '  return true;' },
   { test: 'W9', file: WM_FILE, from: 'if (reducedMotion()) { drop(id); emit(); return true; }', to: '' },

@@ -64,7 +64,7 @@ import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
-import { createWindowFocus } from './window-focus.js';
+import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { startShut, createHomeAside } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 import { settledObserver } from './settled-observer.js';
@@ -123,7 +123,7 @@ export function mountShell(root, o) {
     sizeOf: (id) => sizes.read(id), placeOf: (id) => places.read(id),
     isPhone: () => phoneMq.matches,
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
-    reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
+    reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
@@ -522,7 +522,7 @@ export function mountShell(root, o) {
       hud.setVisible(t.getAttribute('data-hs-wshow'), t.checked);
     }
   }
-  function onKey(e) { if (!ownsKey(e) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
+  function onKey(e) { if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
   /* A press on a window raises it (z only: the dock never moves, window-manager.js slots); a press on
      its head (desktop) drags it off the dock. The X is a button: its press raises nothing and drags
      nothing, so the click lands on the same X and closes. */
@@ -559,7 +559,7 @@ export function mountShell(root, o) {
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown); screen.addEventListener('mousedown', quick.down);
-  doc.addEventListener('keydown', onKey);
+  doc.addEventListener('keydown', onKey); watchHand(doc);
   phoneMq.addEventListener('change', onSizeClass);
   host.addEventListener('resize', onResize);
   followSummary();

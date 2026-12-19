@@ -148,10 +148,11 @@ export function validateWindowRows(rows) {
 }
 
 /** True when a key event must not reach the shell: typing (the one key rule), IME, or a modifier chord.
+ *  `byHand(el)`: a pointer left the focus on el (window-focus.js handHeld), so Enter is the shell's.
  *  `gone(el)`: is el inside a window sliding out (its controls are closed, whatever still holds focus). */
-function isTypingEvent(ev, gone) {
+function isTypingEvent(ev, gone, byHand) {
   if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return true;
-  if (pressesControl(ev) && !gone(ev.target)) return true;
+  if (pressesControl(ev) && !gone(ev.target) && !byHand(ev.target)) return true;
   return keyBelongsToField(ev.target, ev.key);
 }
 
@@ -183,6 +184,7 @@ function pressesControl(ev) {
  * @param {(fn:Function, ms:number) => any} [o.schedule]
  * @param {(id:string) => ({w:number,h:number}|null)} [o.sizeOf]  a resizable window's saved size
  * @param {(id:string) => ({x:number,y:number}|null)} [o.placeOf]  where the player last put a home window (kept across a reload)
+ * @param {(el:Element) => boolean} [o.byHand]  did a pointer press, not a key, leave the focus on this control?
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
@@ -208,6 +210,7 @@ export function createWindowManager(o) {
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
+  const byHand = o.byHand || (() => false);
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
   const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
@@ -456,7 +459,7 @@ export function createWindowManager(o) {
 
   /** Route a keydown. Returns true when the shell consumed it (the host then preventDefaults). */
   function handleKey(ev) {
-    if (isTypingEvent(ev, inLeaving)) return false;
+    if (isTypingEvent(ev, inLeaving, byHand)) return false;
     const k = String(ev.key || '').toLowerCase();
     if (k === 'escape') return onEscape();
     /* a typing row's key while it is open hands its field the caret (Enter starts a line); anything else toggles */

@@ -1190,9 +1190,9 @@ async function pureRules(M, base) {
   await t('UI-LEAVE-OWN', async () => {
     const PID = '66666666-0000-4000-8000-000000000020', FRIEND = '99999999-0000-4000-8000-000000000021';
     const log = [];
-    const mk = (slot, out, people) => {
+    const mk = (slot, out, people, together = true) => {
       const h = { slot, status: 'open', out };
-      h.read = (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: slot, leader_seat: 0, hold_seat: null,
+      h.read = (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: slot, leader_seat: 0, hold_seat: null, leave_together: together,
         members: [0, 1, 2, 3].map((n) => ({ seat: n, hunting: true, name: 'H' + n, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) }
         : k === 'party_people' ? people : k === 'hunt' ? { session_id: 's' + slot, hunt_id: 'millrace_sewer', ended: !h.out } : k === 'name' ? 'H' + slot : undefined);
       h.leaveAt = () => null;
@@ -1251,7 +1251,10 @@ async function pureRules(M, base) {
     const again = [0, 1, 2, 3].map((n) => mk(n, true, own));
     const mineAgain = [mk(0, true, mixed), mk(1, true, mixed)];
     const bars = [await bar({ userId: UID, characters: () => again }, again[2]), await bar({ userId: UID, characters: () => mineAgain }, mineAgain[0])];
-    if (bars[0] !== 'Leave, all four|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
+    /* ...and on the line "The rest hunt on" it takes its one hero, as the coach's "Send one to cook" teaches */
+    const rest = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
+    bars.push(await bar({ userId: UID, characters: () => rest }, rest[0]));
+    if (bars[0] !== 'Leave, all four|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
     return true;
   });
 
@@ -3102,6 +3105,7 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
   ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', '  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ?', '  const r = false ?'],
+  ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);\n', ''],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */

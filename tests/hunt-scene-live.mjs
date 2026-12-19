@@ -45,6 +45,8 @@
 //   LV-24 A CORPSE NEVER MOVES (Andy a16): from its first dead frame it lies on the spot it fell on, whatever steps follow.
 //   LV-25 A LONG HUNT HOLDS ONLY WHAT IS ON SCREEN: a finished corpse is forgotten by the scene and the timeline, so the
 //         units held stay those drawn; a forgotten corpse never stands up from a restated past, and nothing still to play is lost.
+//   LV-60 ONE BODY A MONSTER (owner 2026-12-18, "a duplicate body staying there"): a four on the Sewer and the Pyre Field, every frame of two
+//         minutes: a monster's corpse is gone in about 3 s, and no two living monsters are drawn under half a tile apart for more than a moment.
 //   LV-21 A LEVEL-UP MID-HUNT RAISES THE BAR'S MAX HP: each batch's unit book re-sizes a unit (Brannoc 10-22).
 //   LV-34 A LIVING HERO NEVER READS 0 HP, AND THE BAR IS THE ENGINE'S HP (Andy 11-06, "my tank at 0 hp"): regen moves HP
 //         with no event, so the book spreads it between bases and a living unit reads at least 1; a bleed tick is booked
@@ -1535,12 +1537,39 @@ async function nodeRules(M) {
     ok('LV-30', unnamed.size === 0, `${unnamed.size} monster(s) of the snapshot reached the scene with no kind (${[...unnamed].slice(0, 6).join(', ')}): drawn nowhere`);
   }
 
+  { // LV-60 ONE BODY A MONSTER (owner 2026-12-18): see the list at the top. A four on the real engine, drawn a frame at a time.
+    const GAP = 0.5, HELD_MS = 300, FPS = 20, HERO = /^outfit_/;
+    for (const [hunt, level] of [['millrace_sewer', 20], ['pyre_field', 80]]) {
+      const mis = ['tank', 'ranger', 'mage', 'healer'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv60' + i, i, role, level), { huntId: hunt }));
+      const runs = new Map(), fell = new Map();
+      let frames = 0, pairs = 0, corpses = 0, longest = 0, worst = null, lain = 0;
+      await playLive(M, LM, book, mis, 120000, ({ s, f, cs, T0 }) => {
+        if (s < T0) return;
+        frames++;
+        const up = f.units.filter((d) => !d.under && !HERO.test(d.id) && d.alpha > 0.3), near = new Set();
+        for (const d of f.units) if (d.under && !HERO.test(d.id)) { if (!fell.has(d.unit)) fell.set(d.unit, s); lain = Math.max(lain, s - fell.get(d.unit)); }
+        for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) {
+          if (Math.hypot(up[i].x - up[j].x, up[i].y - up[j].y) >= GAP - 1e-6) continue;
+          const k = up[i].unit + '+' + up[j].unit, from = runs.get(k) ?? s;
+          near.add(k); pairs++; runs.set(k, from);
+          if (s - from > longest) { longest = s - from; const raw = (u) => { const p = cs.timeline.positionAt(u, cs.now()); return [p.x, p.y, p.moving]; }; worst = [up[i], up[j]].map((d) => [d.id, d.x, d.y, raw(d.unit)]); }
+        }
+        for (const k of [...runs.keys()]) if (!near.has(k)) runs.delete(k);
+      }, { hunt, fps: FPS });
+      corpses = fell.size;
+      ok('LV-60', frames > 0 && corpses >= 5, `CONTROL ${hunt}: ${frames} frames and ${corpses} corpses in 2 minutes (want 5+)`);
+      ok('LV-60', lain <= 3100, `${hunt}: a monster's corpse was drawn for ${Math.round(lain)} ms among its living twins (want about 3 s)`);
+      ok('LV-60', longest <= HELD_MS, `${hunt}: two living monsters were drawn under ${GAP} tile apart for ${Math.round(longest)} ms: ${JSON.stringify(worst)}`);
+      console.log(`  LV-60 ${hunt} four, 2 min: ${frames} frames, ${corpses} corpses lying ${Math.round(lain)} ms at most; ${pairs} frame(s) with two living monsters under ${GAP} tile apart, ${Math.round(longest)} ms the longest ${JSON.stringify(worst)}`);
+    }
+  }
+
   { // LV-18 SWITCHED AWAY AND BACK MID-HUNT (Andy 10-21: "When you tab away to another character while
     // monsters are dead in the pull (and had disappeared), they jump back"). The World pane is remounted on
     // every switch; the scene must be the character's, so a monster drawn dead before the switch is never
     // drawn standing after it, no corpse plays its fall a second time, and a corpse that has not lain its time
     // still lies on the way back (a new scene forgot the deaths it played: the restart's a17 rule hid them all).
-    const SW = [LIVE_H.T0 + 40000, LIVE_H.T0 + 46000];
+    const SW = [LIVE_H.T0 + 39500, LIVE_H.T0 + 41000];   // a corpse from 39.1 s still lies on the return (it lies 3 s)
     const fell = new Map();   // unit -> 'before' | 'after': first drawn dead before or after the switch
     const lies = new Map();   // unit -> { anim, frame, dir } last drawn dead
     const firstDead = new Map();   // unit -> the frame it was first drawn dead
@@ -1751,7 +1780,7 @@ async function nodeRules(M) {
     const sc = M.S.createHuntScene({ timeline: tl, book, read });
     tl.subscribe((ev) => sc.onEvent(ev, T - OFF));
     const seen = [];
-    for (let t = T + 400; t <= T + 4000; t += 50) { tl.advance(t - OFF); const d = sc.frame(t - OFF).units.find((x) => x.unit === 7); seen.push(d ? d.anim + ':' + d.frame + ':' + d.dir : 'gone'); }
+    for (let t = T + 400; t < T + 400 + M.S.SCENE_TIMING.corpseMs; t += 50) { tl.advance(t - OFF); const d = sc.frame(t - OFF).units.find((x) => x.unit === 7); seen.push(d ? d.anim + ':' + d.frame + ':' + d.dir : 'gone'); }
     const dirs = new Set(seen.filter((x) => x !== 'gone').map((x) => x.split(':')[2]));
     let again = 0;
     for (let i = 1; i < seen.length; i++) { const [a0, f0] = seen[i - 1].split(':'), [a1, f1] = seen[i].split(':'); if ((a0 === 'corpse' && a1 === 'death') || (a0 === 'death' && a1 === 'death' && Number(f1) < Number(f0))) again++; }
@@ -2272,15 +2301,17 @@ const MUTANTS = [
   ['a monster born in a swing is booked at its HP after it (LV-5/LV-12, report #69)', 'src/core/combat-sim.js', '      seen(r.events);', '      seen();', /^LV-(5|12):/],
   ['a dropped event stays remembered (LV-12)', 'src/hunt-view/timeline.js', '{ seen.delete(queue[i].key); queue.splice(i, 1); }', '{ queue.splice(i, 1); }', /^LV-12/],
   ['a revived monster pops up (LV-13)', 'src/hunt-view/scene.js', '        if (tt !== null) risen.set(u, tt);\n', '', /^LV-13/],
-  ['a monster the restart no longer has keeps standing (LV-13)', 'src/hunt-view/scene.js', '        dead.set(u, onScreen && standing.has(u) ? tt : tt - SCENE_TIMING.corpseMs);\n', '', /^LV-13/],
+  ['a monster the restart no longer has keeps standing (LV-13)', 'src/hunt-view/scene.js', '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));\n', '', /^LV-13/],
   ['a monster drawn standing that the restart no longer has vanishes (LV-13)', 'src/hunt-view/scene.js',
-    '        dead.set(u, onScreen && standing.has(u) ? tt : tt - SCENE_TIMING.corpseMs);', '        dead.set(u, tt - SCENE_TIMING.corpseMs);', /^LV-13/],
+    '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));', '        dead.set(u, tt - liesMs(u));', /^LV-13/],
   ['a monster killed while the scene was away falls anew on the way back (LV-23, Andy a17)', 'src/hunt-view/scene.js',
-    '        dead.set(u, onScreen && standing.has(u) ? tt : tt - SCENE_TIMING.corpseMs);', '        dead.set(u, tt);', /^LV-23/],
+    '        dead.set(u, onScreen && standing.has(u) ? tt : tt - liesMs(u));', '        dead.set(u, tt);', /^LV-23/],
   ['the last frame never goes stale (LV-23)', 'src/hunt-view/scene.js',
     'const onScreen = drawnAt !== null && tt - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
   ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '  if (had && had.key === o.key) return had.scene;\n', '', /^LV-18/],
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
+  ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
+  ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
   ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],
   ['a finished corpse is never forgotten: a long hunt holds every unit it spawned (LV-25)', 'src/hunt-view/scene.js',

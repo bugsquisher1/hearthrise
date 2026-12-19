@@ -120,7 +120,7 @@
 //         card's corner shows the gold tip until its words end; at 1440x900 no title of three words or more ends on one word
 //   PH-28 HOW THIS HERO FIGHTS (GR-24, the six pick cards since FB-5): the lead and the first way (at twice their English) whole with no scroll,
 //        "More below" while a way is under the fold and gone at its end, every way reachable; a refusal keeps Enter town on screen
-//   PH-29 THE PARTY PANEL: alone, folded to its name and plus, and a press opens it for good; in a party, open; a desktop from 1280 px starts open with its dash (narrower: HS-28)
+//   PH-29 THE PARTY PANEL: folded to its name and plus, alone and in a party (owner 2026-12-18), and a press opens it for good; a desktop from 1280 px starts open with its dash (narrower: HS-28)
 //   PH-30 THE BAR'S PRESSES: the slots' page at least 36 px wide, the setup's name 36 px tall and clear of its neighbour
 //   PH-31 AFTER CREATE ACCOUNT: only the answer and the way back, no word left from the form
 //   PH-32 A KEYED HALL'S DOOR (922x423; the Krell hall check 2026-11-14: its red food line under the fold, Open Krell's Hall half under
@@ -2559,7 +2559,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     /* A HUNT PAGE HERE IS A PLAYER WATCHING: the stamp a page writes on the hunt it shows, a minute old. With none, a hunt past 10 min reads as a return (away-recap.js
        backWithNoStamp), and every card folds to its tab, so PH-6, 10, 15 and 27 would see no open card. `o.back`: the return itself. */
+    /* A PARTY'S PANEL STANDS OPEN HERE AS A PLAYER LEFT IT (it starts folded since 2026-12-18, PH-29): every rule about the open panel reads it so. `o.unpressed`: the default. */
     const s = scripted(fixture, (env) => { if (prep) prep(env);
+      if (!o.unpressed && (o.crew || 2) > 1 && env.hunt && !(env.client_state && env.client_state.hudLayout)) env.client_state = Object.assign({}, env.client_state, { hudLayout: { phone: { party: { folded: false } } } });
       if (!o.back && env.hunt && !env.hunt.ended && !(env.client_state && env.client_state.awaySeen)) env.client_state = Object.assign({}, env.client_state, { awaySeen: { s: env.hunt.session_id, at: Date.parse(env.now) - 60000, xp: env.state.level_xp } }); });
     await stub(page, s, !!shots);
     if (o.route) await o.route(page);
@@ -2995,8 +2997,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await o.ctx.close();
       const c = await open(vp, HUNT, (env) => { env.hunt.session = Object.assign({}, env.hunt.session, { id: env.hunt.session_id, leave_at: new Date(env.hunt_server_now_ms + 90000).toISOString(), phase: 'leaving' }); });
       if (!c.up) { fails.push('PH-16 [' + tag + '] the leaving hunt did not mount'); await c.ctx.close(); continue; }
-      const why = await c.page.evaluate(() => { const w = document.querySelector('.ht-why'), r = window.__r(w), bar = window.__r('.ht-bar'); return { text: w.textContent, on: !!r && window.__onScreen(r), clear: !!r && r.top >= bar.bottom - 0.5, sized: !!r && parseFloat(getComputedStyle(w).fontSize) >= 12 }; });
-      if (!why.text || !why.on || !why.clear || !why.sized) fails.push('PH-16 [' + tag + '] a counting leave does not say what the wait is for: ' + JSON.stringify(why));
+      const why = await c.page.evaluate(() => { const w = document.querySelector('.ht-why'), r = window.__r(w), bar = window.__r('.ht-bar'); return { text: w.textContent, on: !!r && window.__onScreen(r), clear: !!r && r.top >= bar.bottom - 0.5, sized: !!r && parseFloat(getComputedStyle(w).fontSize) >= 12,
+        over: !!r && [r.left + 3, (r.left + r.right) / 2, r.right - 3].every((x) => document.elementFromPoint(x, (r.top + r.bottom) / 2) === w) }; });   // ...and nothing lies on it (2026-12-18: the analyzer did)
+      if (!why.text || !why.on || !why.clear || !why.sized || !why.over) fails.push('PH-16 [' + tag + '] a counting leave does not say what the wait is for: ' + JSON.stringify(why));
       await shot(c.page, 'leave-why-' + tag);
       await done(c, tag);
     }
@@ -3151,8 +3154,8 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, aloneInHunt, { crew: 1 });
       if (o.up) { await shot(o.page, 'party-folded-' + tag); await partyFolds(o, base, tag, fails); await done(o, tag); } else fails.push('PH-29 [' + tag + '] the hunt did not mount');
-      const two = await open(vp, HUNT);
-      if (two.up) { const f = await two.page.evaluate(PARTY_NOW); if (f.folded || !f.member) fails.push('PH-29 [' + tag + '] a party\'s panel starts folded'); await done(two, tag); } else fails.push('PH-29 [' + tag + '] the hunt did not mount');
+      const two = await open(vp, HUNT, null, { unpressed: true });
+      if (two.up) { const f = await two.page.evaluate(PARTY_NOW); if (!f.folded || f.member || !f.fold) fails.push('PH-29 [' + tag + '] a party\'s panel starts open, or its plus cannot be pressed: ' + JSON.stringify(f)); await done(two, tag); } else fails.push('PH-29 [' + tag + '] the hunt did not mount');
     }
     if (run('partyfold')) { // PH-29: a desktop at or past the fold width (tokens.css --hud-fold-below) keeps a lone hero's panel open; its dash folds it (2026-11-11)
       const o = await open({ width: 1366, height: 768 }, HUNT, aloneInHunt, { crew: 1 });
@@ -3387,6 +3390,7 @@ const MUTANTS = [
   ['PH-16 the connection line never clears', 'src/net/connection.js', "    line.hidden = s === 'ok';\n", '    if (s !== \'ok\') line.hidden = false;\n'],
   ['PH-16 a leave with no answer stays on "Leaving"', 'src/shell/widgets/hunt-topbar.js', "return t(waitedMs >= WAIT_WORDS_MS ? LEAVE_WAIT.slow : LEAVING", "return t(LEAVING"],
   ['PH-16 a leave does not know the connection went', 'src/shell/widgets/hunt-topbar.js', "  if (state === 'lost') return t(LEAVE_WAIT.lost);\n", ''],
+  ['PH-16 the analyzer lies on a counting leave\'s why', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar:has(.ht-why:not([hidden])) { z-index: 1; }', ''],
   ['PH-16 a counting leave does not say why', 'src/shell/widgets/hunt-topbar.js', "prop(el.querySelector('.ht-why'), 'hidden', over || !cd || cd.phase !== 'counting');", ''],
   ['PH-17 the email box throws the keyboard up', 'src/app/sign-in.js', "if (!win || !win.matchMedia('(pointer: coarse), ' + MOBILE_QUERY).matches) input.focus();", 'input.focus();'],
   ['PH-17 a desktop loses its focus', 'src/app/sign-in.js', "if (!win || !win.matchMedia('(pointer: coarse), ' + MOBILE_QUERY).matches) input.focus();", 'void win;'],
@@ -3451,8 +3455,8 @@ const MUTANTS = [
   ['PH-28 the lead lies on the name\'s field', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px;', '  .hero-how-lead { position: absolute; left: 0; top: 42px;'],
   ['PH-28 a refusal pushes Enter town off the screen', 'src/styles/app.css', '  .auth-card.is-create:has(.auth-message:not(:empty)) .hero-body { height: min(calc(100vh - 176px), 246px); }\n', ''],
   ['PH-28 nothing says the column runs on', 'src/app/hero-create.js', '    if (more.hidden !== hide) more.hidden = hide;\n', ''],
-  ['PH-29 a hero alone keeps the panel open', 'src/data/hud-widgets.js', "phone: Object.freeze({ dx: 4, dy: 4, folded: 'alone' }),", 'phone: Object.freeze({ dx: 4, dy: 4 }),'],
-  ['PH-29 a party\'s panel folds as well', 'src/shell/shell-hud.js', 'alone: () => heroIsAlone(opts.character),', 'alone: () => true,'],
+  ['PH-29 a hero alone keeps the panel open', 'src/data/hud-widgets.js', "phone: Object.freeze({ dx: 4, dy: 4, folded: 'always' }),", 'phone: Object.freeze({ dx: 4, dy: 4 }),'],
+  ['PH-29 a party\'s panel starts open', 'src/data/hud-widgets.js', "phone: Object.freeze({ dx: 4, dy: 4, folded: 'always' }),", "phone: Object.freeze({ dx: 4, dy: 4, folded: 'alone' }),"],
   ['PH-29 a folded panel keeps its empty box', 'src/shell/shell.js', "el.style.setProperty('--hs-min-w', L.folded ? '' : row.min[0] + 'px');", "el.style.setProperty('--hs-min-w', row.min[0] + 'px');"],
   ['PH-29 a wide desktop folds a lone hero\'s panel', 'src/data/hud-widgets.js', "folded: 'narrow-alone',", "folded: 'alone',"],
   ['PH-30 More slots stays 24 px', 'src/styles/hunt.css', 'align-self: center; width: 36px; height: 74px;', 'align-self: center; width: 24px; height: 74px;'],

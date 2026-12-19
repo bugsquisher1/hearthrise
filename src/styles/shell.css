@@ -619,6 +619,7 @@
    "Leaving in 32s" with no reason), the card aside. */
 .ht-why:not([hidden]) { display: block; position: absolute; top: 100%; right: 0; width: max-content; max-width: 100%; margin: 4px 0 0; padding: 2px 8px; background: var(--bg-2); font-size: var(--t-micro); color: var(--ink-2); }
 .hs-widget.is-hunt-topbar:has(.ht-why:not([hidden])) > .hs-pointer { display: none; }
+.hs-widget.is-hunt-topbar:has(.ht-why:not([hidden])) { z-index: 1; }   /* over the analyzer stepped under the bar */
 /* ── Phone, landscape: a scaled desktop with ONE full-height side sheet ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* The row gives 60 px back at the left for the strip's one word (app.css): at 667 px each icon gives up its last 4 px,

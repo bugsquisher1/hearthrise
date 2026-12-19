@@ -126,7 +126,7 @@ function shown(c, u, k, s, hold) {
 /*
  * THE FIGHT IN VIEW ON ONE AXIS (axis's `fit`, a hunt): `c` (where the uncovered part starts, `u` long) moved the least that frames
  * both the fight's middle [f.lo, f.hi] and the hero's figure [k - f.h0, k + f.h1], clear of the keep-only strips `ea` / `eb`; where
- * the two cannot both be framed, the fight's middle stands at the edge nearest the hero. A fight already framed leaves `c` where it is.
+ * the two cannot both be framed, the hero's figure stays whole at the edge away from the fight. A fight already framed leaves `c` where it is.
  */
 function fitted(c, u, k, f, ea, eb) {
   if (!f || k == null) return c;
@@ -136,7 +136,8 @@ function fitted(c, u, k, f, ea, eb) {
   if (w0 > w1) return c;
   const lo = Math.max(w0, h0), hi = Math.min(w1, h1);
   if (lo <= hi) return Math.min(hi, Math.max(lo, c));
-  return w0 > h1 ? w0 : w1;
+  if (h0 > h1) return c;
+  return w0 > h1 ? h1 : h0;   // the hero first: its figure never leaves the uncovered part for a fight
 }
 
 /*
@@ -225,16 +226,18 @@ export function fightLook(hero, fight) {
    hunt bar, the Party panel or the action bar; a phone's World between its panels is under four tiles tall). The lean frames most fights.
    Where it leaves the fight's middle (a monster's figure round the mean of its monsters, FIT_FOE: the party members standing back are no
    fight) outside the uncovered World, the camera moves on just far enough to bring it in, the viewed hero's figure (FIT_HERO, its bar and
-   name over its head) kept in too; where the two cannot both be framed, the fight wins and the hero stands at the edge nearest it (axis
-   fitted). The backend asks it on a phone only: a desktop's World holds the fight with the hero (tests/window-camera.mjs WC-7). Tiles
+   name over its head) kept in too; where the two cannot both be framed, the hero stays whole and the fight comes as near as that allows (axis
+   fitted; owner 2026-12-18 on 844x390: the fight won, and the hero stood under the hunt bar or off the screen). The backend asks it on a phone only: a desktop's World holds the fight with the hero (tests/window-camera.mjs WC-7). Tiles
    before and after a tile's middle, across and down. */
 const FIT_FOE = Object.freeze({ x: [0.5, 0.5], y: [1, 0.5] });
 const FIT_HERO = Object.freeze({ x: [0.75, 0.75], y: [1.25, 0.5] });
 
 /* ...asked of a hero STANDING BACK only: its monsters' middle FIT_BACK_TILES or more from it, across or down (a healer at Distance 5). A hero
    in its own fight keeps the hold, its party round it (PH-10 at 844x390: a hero in melee, the fight's far side moved into view under the
-   first coach card, pushed the party member beside it under the Party panel). */
+   first coach card, pushed the party member beside it under the Party panel). Up and down the World is under three tiles, so there
+   FIT_BACK_Y_TILES is enough (owner 2026-12-18: a Ranger two tiles off watched its whole fight under the hunt bar). */
 const FIT_BACK_TILES = 3;
+const FIT_BACK_Y_TILES = 1.5;
 
 /** follow's `o.fit` for a hunt's monsters (`foes`, [{x, y}] tiles) at tile T (art px): each axis's fight middle and hero figure; null with none,
     or with the viewed hero (`hero`, {x, y} tiles) standing in its fight. */
@@ -242,9 +245,11 @@ function fightFit(foes, T, hero) {
   if (!foes || !foes.length) return null;
   let sx = 0, sy = 0;
   for (const p of foes) { sx += p.x; sy += p.y; }
-  if (hero && Number.isFinite(hero.x) && Number.isFinite(hero.y) && Math.max(Math.abs(sx / foes.length - hero.x), Math.abs(sy / foes.length - hero.y)) < FIT_BACK_TILES) return null;
+  const off = (ax, m) => (hero && Number.isFinite(hero[ax]) ? Math.abs(m / foes.length - hero[ax]) : Infinity);
+  const dx = off('x', sx), dy = off('y', sy), back = Math.max(dx, dy) >= FIT_BACK_TILES;
+  if (!back && dy < FIT_BACK_Y_TILES) return null;
   const at = (m, ax) => ({ lo: (m + 0.5 - FIT_FOE[ax][0]) * T, hi: (m + 0.5 + FIT_FOE[ax][1]) * T, h0: FIT_HERO[ax][0] * T, h1: FIT_HERO[ax][1] * T });
-  return { x: at(sx / foes.length, 'x'), y: at(sy / foes.length, 'y') };
+  return { x: back ? at(sx / foes.length, 'x') : null, y: at(sy / foes.length, 'y') };
 }
 
 /* THE HUNT'S AUTO ZOOM (no pick): whole steps only (ART_DIRECTION: integer scales, never smooth). x3 is the close-up,

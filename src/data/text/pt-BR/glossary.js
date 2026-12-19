@@ -27,7 +27,6 @@ export const GLOSSARY = {
   word_defense: 'Defesa',
   tip_defense: 'Faz os monstros errarem mais você. Treina enquanto você leva golpes usando armadura.',
   word_roads: 'Talentos',
-  tip_roads: 'Você ganha 1 ponto por Nível a partir do Nível {level}, gasto no mapa dos Caminhos. Uma bifurcação deixa você escolher 1 de 3.',
   word_vows: 'Juramentos',
   tip_vows: 'Um bônus grande quando a condição é cumprida, com um pequeno custo o tempo todo. Seu primeiro Juramento abre no Nível {level}.',
   word_temper: 'Têmpera',
@@ -52,4 +51,5 @@ export const GLOSSARY = {
   tip_condition: 'Quando um espaço pode disparar. Se houver mais de uma, todas precisam ser verdadeiras.',
   tip_runes: 'Alguns feitiços gastam runas, e as que você marcar são usadas primeiro. Quando acabam, o espaço compra da loja de runas ou seu herói sai da caçada.',
   tip_town_work: 'Serviços que os heróis fazem na cidade quando não estão caçando, cada um por um número fixo de horas por dia. Um serviço produz itens e treina a habilidade dele.',
+  tip_roads: 'Você ganha 1 ponto por Nível a partir do Nível {level}, gasto no mapa dos Caminhos. Em uma escolha, você fica com 1 de 3.',
 };

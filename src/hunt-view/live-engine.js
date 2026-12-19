@@ -37,6 +37,7 @@
 import { simulateHuntInstance, fightItems } from '../core/combat-sim.js';
 import { memberSide, frozenSide, frozenKey } from '../core/member.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
+import { goneOf } from './gone-units.js';
 import { huntTimeline, worldHash } from '../core/hunt-track.js';
 import { encode as encodeWorldRow, decodeStored as decodeWorldRow } from '../core/hunt/world-state.js';
 import { COMBAT_BALANCE } from '../core/combat.js';
@@ -272,9 +273,8 @@ export function createLiveEngine(o) {
       return v;
     };
     if (!seeded(s)) { const e = new Error('live: no combat seed for the next swing'); e.starved = true; throw e; }
-    const at = s.next;
-    const speeds = new Map();
-    for (const u of (s.world ? s.world.units : [])) speeds.set(u.id, u.speed);
+    const at = s.next, speeds = new Map(), before = s.world ? s.world.units.slice() : [];
+    for (const u of before) speeds.set(u.id, u.speed);
     const sim = simulateHuntInstance({ world: s.world, nextSwingAtMs: at, members: s.sides.map((x) => x.member),
       worldSwing: s.worldSwing },
     { toMs: at + 1, tickMs: COMBAT_BALANCE.tickMs, seed, ground: s.where.ground, grid: s.where.grid, monsters, items: s.items,
@@ -302,7 +302,8 @@ export function createLiveEngine(o) {
     /** @type {Record<number, [string, number, number]>} */
     const endUnits = {};
     for (const u of (s.world ? s.world.units : [])) endUnits[u.id] = [u.kind, u.maxHp, u.hp];
-    const tl = Object.assign(huntTimeline(sim.track, sim.events.filter(predicted), at, sim.nextSwingAtMs, at, sim.units), { endUnits });
+    const tl = Object.assign(huntTimeline(sim.track, sim.events.filter(predicted), at, sim.nextSwingAtMs, at, sim.units), { endUnits, gone: /** @type {{u: number, atMs: number}[]} */ ([]) });
+    tl.gone = goneOf(before, s.world ? s.world.units : [], tl.hunt_track, tl.hunt_events, s.next);
     const alive = new Set();
     for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); }
     timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);
@@ -366,6 +367,7 @@ export function createLiveEngine(o) {
           const r = hp[ev.t];
           if (r && d !== null) r[2] = Math.max(0, Math.min(r[1], r[2] + d));
         }
+        for (const g of tl.gone) pos.delete(g.u);   // not in the world any more: never placed again (a killed one lies by its kill)
         last = { from: tl.hunt_from_ms, to: st.next, start: tl.hunt_units || {}, moved, end: tl.endUnits || {} };
         if (more && !more()) return !due();
       }
@@ -479,7 +481,7 @@ export function createLiveEngine(o) {
         let tl;
         try { tl = swing(st); } catch (e) { if (e && e.starved) st.starved = true; if (e && (e.starved || e.ended)) break; fail(reasonOf(e)); return n; }
         n++;
-        feed({ track: tl.hunt_track, events: tl.hunt_events, units: tl.hunt_units, fromMs: tl.hunt_from_ms, endUnits: tl.endUnits, toMs: st.next });
+        feed({ track: tl.hunt_track, events: tl.hunt_events, units: tl.hunt_units, fromMs: tl.hunt_from_ms, endUnits: tl.endUnits, toMs: st.next, gone: tl.gone });
       }
       return n;
     },

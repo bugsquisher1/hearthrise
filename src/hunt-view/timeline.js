@@ -69,6 +69,8 @@
 //      floor. The pose (the hunt section, replaced by every envelope) holds every unit's HP at `at_ms`, the instant the
 //      window ends at, so reconcile() books it as a base for each unit the book holds: the window's end is known the
 //      moment it lands, and a hero nobody views (plain reads, no windows) reads each read's HP, not its last viewed one.
+//   T16 GONE WITH NO DEATH: a batch's `gone` ([{ u, atMs }], gone-units.js) names the monsters the world dropped without a kill (a pack
+//      stood up again at another size). Each is forgotten, as T11, once the screen reaches its instant; one with a kill lies as a corpse.
 //   T15 upcoming(now, aheadMs): the queued events of the next moments, read-only (a swing winds up before its blow).
 //
 // Rendering, simulation and persistence run on independent clocks: the caller
@@ -111,6 +113,7 @@ export function createTimeline(o) {
   const arrivals = new Set();        // told of each NEW event at ingest (the alerts), before playback
   const book = new Map();            // unit -> { kind, maxHp, maxAt, bases: [[atMs, hp, maxHp]], deltas: [[atMs, d]], kills: [atMs] } (T6, T13)
   const gone = new Map();            // T11: unit -> the server instant it was forgotten at (bounded: maxEvents)
+  const leaves = new Map();          // T16: unit -> the server instant it left the world at
   /* T11: is this (unit, server instant) the past of a unit already forgotten? */
   const past = (u, atMs) => gone.has(u) && atMs <= gone.get(u);
 
@@ -168,7 +171,7 @@ export function createTimeline(o) {
 
   /**
    * One settle response's timeline.
-   * @param {{track?: object[], events?: object[], serverNowMs?: number}} batch
+   * @param {{track?: object[], events?: object[], gone?: {u: number, atMs: number}[], serverNowMs?: number}} batch
    * @param {number} clientNowMs  the caller's clock
    * @returns {{steps: number, events: number}} what was new
    */
@@ -222,6 +225,7 @@ export function createTimeline(o) {
       ne++;
       for (const fn of Array.from(arrivals)) fn(fresh);
     }
+    for (const g of b.gone || []) { const r = book.get(g.u); if (steps.has(g.u) && !(r && r.kills.length)) leaves.set(g.u, g.atMs); }   // T16
     return { steps: ns, events: ne };
   }
 
@@ -312,6 +316,7 @@ export function createTimeline(o) {
       n++;
       for (const fn of Array.from(listeners)) fn(ev);
     }
+    for (const [u, at] of leaves) if (at <= t) drop(u, at);   // T16
     return n;
   }
 
@@ -335,6 +340,7 @@ export function createTimeline(o) {
       for (let i = r.bases.length - 1; i > 0; i--) if (r.bases[i][0] > atMs) r.bases.splice(i, 1);
       r.kills = r.kills.filter((k) => k <= atMs);
     }
+    for (const [u, at] of leaves) if (at > atMs || positions.has(u)) leaves.delete(u);   // T16: the restarted prediction says again
     let n = 0;
     for (const [u, xy] of positions) {
       const a = steps.get(u);
@@ -357,12 +363,14 @@ export function createTimeline(o) {
     const last = a[a.length - 1];
     if (last.atMs + (last.dur || cfg.tileMs) > t) return false;
     for (const ev of queue) if (ev.u === u || ev.t === u) return false;
-    steps.delete(u);
-    book.delete(u);
-    gone.delete(u);
-    gone.set(u, t);
-    if (gone.size > cfg.maxEvents) gone.delete(gone.keys().next().value);
+    drop(u, t);
     return true;
+  }
+  function drop(u, atMs) {
+    steps.delete(u); book.delete(u); leaves.delete(u);
+    gone.delete(u);
+    gone.set(u, atMs);
+    if (gone.size > cfg.maxEvents) gone.delete(gone.keys().next().value);
   }
 
   /**
@@ -405,7 +413,7 @@ export function createTimeline(o) {
 
   /** T10: a new hunt session is a new instance whose unit ids start again at 1: forget every step,
       queued event and book entry (the clock offset is kept: it is the server's, not the hunt's). */
-  function clear() { steps.clear(); queue.length = 0; book.clear(); gone.clear(); }
+  function clear() { steps.clear(); queue.length = 0; book.clear(); gone.clear(); leaves.clear(); }
 
   return {
     ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, serverNowAt, serverClockAt, rebase, clear, forget, upcoming,

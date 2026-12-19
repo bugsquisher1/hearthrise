@@ -50,6 +50,8 @@
 //   LV-61 A LOOK WHOSE ART IS STILL ON ITS WAY NEVER TAKES A HERO OFF HIS FEET (Tyler 2026-12-19): an outfit put on mid-hunt, a party-mate already in
 //         one, and the same two on another tab's fresh pane: each is drawn every frame where the timeline has it, in its old look (else its
 //         role's) until the set lands, then in the new one. Nobody else asks for that set, so the scene must.
+//   LV-62 NO GHOST PACK (Tyler 2026-12-19, "i'm still seeing old dead mobs"): a four on the Danger scale, whose step moves and whose packs are stood up
+//         again at another size: no monster the engine's world no longer holds is drawn standing, and no two stand on one tile.
 //   LV-21 A LEVEL-UP MID-HUNT RAISES THE BAR'S MAX HP: each batch's unit book re-sizes a unit (Brannoc 10-22).
 //   LV-34 A LIVING HERO NEVER READS 0 HP, AND THE BAR IS THE ENGINE'S HP (Andy 11-06, "my tank at 0 hp"): regen moves HP
 //         with no event, so the book spreads it between bases and a living unit reads at least 1; a bleed tick is booked
@@ -1865,6 +1867,32 @@ async function nodeRules(M) {
     }
   }
 
+  { // LV-62 NO GHOST PACK: the Sewer four on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
+    /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
+    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
+    const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12), { huntId: 'millrace_sewer' });
+      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
+    });
+    const steps = new Set(), since = new Map();
+    let frames = 0, longest = 0, who = null, most = 0;
+    await playLive(M, LM, book, mis, 150000, ({ s, f, cs, T0, srv }) => {
+      const w = srv.inst.world ? LM.WS.decodeStored(JSON.parse(srv.inst.world)) : null;
+      if (s < T0 || !w) return;
+      frames++; steps.add(w.danger);
+      /* the server's world at its last commit: a monster drawn standing that is older than its newest unit and not in it has left the world */
+      const held = new Set(w.units.map((u) => u.id)), top = Math.max(...held);
+      const ghosts = f.units.filter((d) => !d.under && !/^outfit_/.test(d.id) && d.unit < top && !held.has(d.unit)).map((d) => d.unit);
+      most = Math.max(most, ghosts.length);
+      for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
+      for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
+    }, { hunt: 'millrace_sewer', fps: 10, ...opt });
+    ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
+    console.log(`  LV-62 Sewer four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
+    }
+  }
+
   { // LV-14 A SETUP CHANGED MID-HUNT, VIEWED (r10, Andy 10-20: "only takes effect for the next hunt"). The
     // server reads the action set afresh at every settle (hunt-settle.js memberInput), so the change reaches
     // the next commit; the browser kept predicting with the old setup until a later commit diverged.
@@ -2303,7 +2331,7 @@ const MUTANTS = [
   ["the book never takes a window's end (LV-34)", 'src/hunt-view/timeline.js', '    noteUnits(b.endUnits, b.toMs);', '', /^LV-34: the tank read/],
   ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((next[1] - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
   ['a bleed tick is booked twice (LV-34)', 'src/hunt-view/timeline.js', "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill') noteDelta(fresh);", "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill' || ev.type === 'status_tick') noteDelta(fresh);", /^LV-34: a bleed tick/],
-  ['the live engine feeds no swing end (LV-34)', 'src/hunt-view/live-engine.js', 'endUnits: tl.endUnits, toMs: st.next });', '});', /^LV-34: viewed/],
+  ['the live engine feeds no swing end (LV-34)', 'src/hunt-view/live-engine.js', 'endUnits: tl.endUnits, toMs: st.next, gone: tl.gone });', '});', /^LV-34: viewed/],
   ["a catch-up drops the swing's silent HP (LV-34)", 'src/hunt-view/live-engine.js', '        r[2] += Math.round((e[2] - s0[2] - (last.moved[u] || 0)) * f);\n', '', /^LV-34: a catch-up/],
   /* Andy #65 (live v0.2.45): a hero viewed again mid-hunt shows the server's snapshot at once and eases forward (LV-27). */
   ['a hero viewed again plays a poll behind until its start point (LV-27)', 'src/session/character-session.js', "this.liveLink.join(this.read('hunt').pose);", 'void 0;', /^LV-27: \(first ask a (commit|start point)\) a frame after the switch moved/],
@@ -2373,6 +2401,8 @@ const MUTANTS = [
   ['a corpse with an event still to play is forgotten (LV-25)', 'src/hunt-view/timeline.js', '    for (const ev of queue) if (ev.u === u || ev.t === u) return false;\n', '', /^LV-25/],
   ['another player\'s party outfit is not read (LV-20)', 'src/session/hunt-sections.js', 'outfit: outfitIdOf(m.outfit),', 'outfit: null,', /^LV-20/],
   ['your other hero in the party wears the role\'s outfit (LV-20)', 'src/hunt-view/scene.js', '|| (m && m.look) || outfitSprite(m && m.outfit, role), role)', '|| outfitSprite(m && m.outfit, role), role)', /^LV-20/],
+  ['a restart places the monsters a pack lost (LV-62)', 'src/hunt-view/live-engine.js', 'for (const g of tl.gone) pos.delete(g.u);', '', /^LV-62.*drawn standing/],
+  ['a pack stood up again leaves its old monsters standing (LV-62)', 'src/hunt-view/timeline.js', 'if (at <= t) drop(u, at);', 'if (false) drop(u, at);', /^LV-62.*drawn standing/],
   ['a look whose art is on its way is drawn at once (LV-61)', 'src/hunt-view/wardrobe.js', 'if (drawable(id)) { worn.set(u, id); return id; }', 'return id;', /^LV-61/],
   ['the scene keeps the closed pane\'s art (LV-61)', 'src/hunt-view/live-scene.js', 'had.scene.show(o); ', '', /^LV-61/],
   ['a waiting prediction takes the server window too (LV-10)', 'src/session/character-session.js', '    if (this.live.running() || this.live.stalled() || this.liveLink.joining()) {', '    if (this.live.running() || this.liveLink.joining()) {', /^LV-10/],

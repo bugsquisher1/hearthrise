@@ -761,7 +761,7 @@ async function apartArm(db, M) {
         }
         r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [CELLAR, idem()]);
         if (!r || r.ok !== true) throw new Error('party start: ' + JSON.stringify(r));
-        await backdate(db, A, 6, 60000);
+        await backdate(db, A, 3, 60000);   /* 3 min: the Cellar is outgrown in 3 to 5 (lane/cellar-pace) */
         /* the member has stamina for the whole window, the leader for one minute of it */
         await db.query('update public.player_state set stamina_ms = 3600000 where user_id = $1 and slot = 1', [A]);
         const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [A]);
@@ -1290,7 +1290,7 @@ async function pendingArm(db, M) {
       /* Bryn's Enter with party while Wren hunts: Bryn goes, Wren stays planned (no hunting hero is moved) */
       r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
       if (!r || r.ok !== true || r.entered !== 1 || await planOf(db, 0) !== 1) b.push(`CO-PENDING closed/${door}: Enter with party while the joiner hunts answered ${JSON.stringify(r && r.error)}, plan ${await planOf(db, 0)}`);
-      await backdate(db, A, 6, 60000);
+      await backdate(db, A, 3, 60000);
       if (door === 'own') {
         /* (a) Wren's hunt ends; Bryn's party hunts on (rested); Wren's own Enter on that ground walks her into it */
         await db.query('update public.player_state set stamina_ms = 36000000 where user_id = $1 and slot = 1', [A]);

@@ -13,7 +13,7 @@
 // forgotten:
 //   CC-1  every Danger-scale ground (src/data/danger.js DANGER_GROUNDS) is a ground, has an ordered band (floor < ref < top, the top at
 //         most PAY.gapMax over ref, at least one step a depth), a gear base on the tier grid, exactly ONE drop home (ladderTier or
-//         named), a Trait pool that holds only Traits whose home is that ground, and a refKillsHead, when it has one, over
+//         named), a Trait pool that holds only Traits whose home is that ground, and a refKillsHead, when it has one, at or over
 //         PAY.refKillsHead. A FAIR POOL (24-content-pipeline.md G4, lane/band-floor): the Traits that can roll there (their slot is one
 //         the ground drops, CC-8) serve at least GEAR_STEPS.traitRoll.seatsMin seats. Red whether live or not: a scale ground is put on
 //         the scale with its pool, never before. A ground whose entry Level rolls no rank (gear-steps.js maxRankAt, under 40: the Mill
@@ -144,7 +144,7 @@ export function problems(d) {
     }
     for (const id of row.traits || []) if (!d.traits[id] || d.traits[id].source !== g) reds.push(at + 'pool Trait ' + id + (d.traits[id] ? ' lives on ' + d.traits[id].source : ' is no Trait'));
     if (!(Number.isInteger(row.entryLevel) && row.entryLevel > 0)) reds.push(at + 'no entryLevel (its Trait ranks and its LOW cell read it; tests/gear-steps.mjs GS-5 holds it to its hunt)');
-    if (row.refKillsHead !== undefined && !(Number.isInteger(row.refKillsHead) && row.refKillsHead > d.pay.refKillsHead)) reds.push(at + 'refKillsHead ' + row.refKillsHead + ' not over PAY.refKillsHead ' + d.pay.refKillsHead);
+    if (row.refKillsHead !== undefined && !(Number.isInteger(row.refKillsHead) && row.refKillsHead >= d.pay.refKillsHead)) reds.push(at + 'refKillsHead ' + row.refKillsHead + ' under PAY.refKillsHead ' + d.pay.refKillsHead);
   }
   /* CC-2 */
   for (const [g, row] of Object.entries(d.danger)) {

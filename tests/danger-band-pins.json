@@ -100,9 +100,10 @@
    "refStep": 120,
    "floorStep": 75,
    "topStep": 170,
-   "refKillsHead": 250,
+   "refKillsHead": 120,
    "coinPm": 120000,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "hand": "lane/cellar-pace 2026-12-19: Tyler ruled the first hunt 3 to 5 minutes; refKillsHead 250 -> 120 ends the Cellar in 2.9 to 5.0 min over the six start sets (local world). The band steps stand as measured",
    "print": "fc1c09eab1dc8185",
    "verdict": "OPEN",
    "levels": {

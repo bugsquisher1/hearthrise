@@ -44,8 +44,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    THE ROAD FOLLOWS THE BAR (lane/talents-ux, 2026-12-05, QA pass 18 P2-4): 1154-talents-bar-road-catalogue, hr_talent_suggest walking the roads
    of each weapon's default bar first (src/core/talents.js roadsFor and barMovesOf).
    SPARE MANA LAST (lane/playtest-fixes, 2026-12-06, fast-forward playtest P1-3): 1168-talents-spare-road-catalogue, a bar move held back for
-   spare mana walked after the bar's others (a mage: Fireball first). */
-export const OUT_NAME = '1168-talents-spare-road-catalogue.generated.sql';
+   spare mana walked after the bar's others (a mage: Fireball first).
+   THE OPEN MOVE FIRST (lane/v0324-fix-gear, 2026-12-18): 1351-talents-open-move-first-catalogue, the first road is never a move with an
+   unlock Level (a club: Power Strike before Turning Cut, locked until Melee 5). */
+export const OUT_NAME = '1351-talents-open-move-first-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 
@@ -135,7 +137,7 @@ export function buildSql(r) {
 --   hr_talent_nodes        ${r.nodes.length} nodes (the whole map: the Great Hearth, seven countries, nine borders)
 --   hr_talent_options      ${r.options.length} options, each lent move with the Level it opens at
 --   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow; the roads of
---                          the moves each weapon's default bar casts first, one held back for spare mana last of them (src/core/talents.js roadsFor), then the rest in map order
+--                          the moves each weapon's default bar casts first, led by one with no unlock Level, one held back for spare mana last of them (src/core/talents.js roadsFor), then the rest in map order
 --   hr_talent_open         ${r.open.length} open roads, hr_talent_disciplines ${r.disciplines.length} role keys
 -- HELD: ${r.held.length} rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 ${heldText}

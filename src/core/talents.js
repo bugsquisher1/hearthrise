@@ -177,14 +177,15 @@ export function barMovesOf(discipline, spare) {
     .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 
-/** The roads a hero of `discipline` walks (17 section 1): its country's, then other countries' roads of moves its weapon casts, in map
-    order, then the Great Hearth's; its bar's moves first, one held back for spare mana last of those (playtest 2026-12-06). */
+/** The roads `discipline` walks (17 section 1), in map order: its country's, others its weapon casts, the Hearth's; its bar's moves
+    first, an open one leading, spare mana's last. */
 export function roadsFor(discipline) {
   const shared = Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH)
     .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
   const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
   const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
-  return [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);
+  const r = [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);
+  return [...new Set([r.find((m) => !ABILITIES[m].unlock)].concat(r))];
 }
 
 /**

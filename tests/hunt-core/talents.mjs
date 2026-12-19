@@ -6,6 +6,7 @@
 //   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
 //   road-follows-bar QA pass 18 P2-4: every weapon's suggested road walks the roads of the bar the engine gives it before any other
 //                    (lane/talents-ux), and its open road is a bar move's
+//   road-open-first  playtest 2026-12-18: the first road walked is never of a move with an unlock Level (a club: Power Strike first)
 //   road-spare-last  fast-forward playtest P1-3: a bar move held back for spare mana (Frost Lance, Hoarfrost) is walked after the bar's
 //                    others and is never the open road; a mage's points go to Fireball first (lane/playtest-fixes)
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
@@ -175,6 +176,18 @@ const cases = {
     const mage = T.spendSuggested({}, 'destruction', 'party', 14);
     if (!mage['fireball.w2'] || mage['frost_lance.w1'] || T.suggestedOpen('destruction') !== 'fireball.open') return 'a Level 14 mage\'s suggested build: ' + Object.keys(mage).join(', ');
     if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance no longer waits on spare mana (rule-subjects.js SPARE_MANA): re-read this rule';
+    return null;
+  },
+  /* THE OPEN MOVE FIRST (playtest 2026-12-18: a new club hero's points went to Turning Cut, locked until Melee 5, and bought nothing). For every
+     weapon the first road walked is of a move with no unlock Level. */
+  'road-open-first': (M) => {
+    const T = M.T, A = M.AB.ABILITIES;
+    for (const d of M.AB.DISCIPLINE_IDS) {
+      const m = M.TD.NODE_INDEX[T.suggestedOrder(d, 'party')[0][0]].move;
+      if (!A[m] || A[m].unlock > 1) return d + ': "Spend as suggested" starts on ' + m + ', locked until Level ' + (A[m] && A[m].unlock);
+    }
+    const club = T.spendSuggested({}, 'club', 'party', 4);
+    if (!club['power_strike.r1'] || club['turning_cut.r1'] || !(A.turning_cut.unlock > 1)) return 'a Level 4 club hero\'s suggested build: ' + Object.keys(club).join(', ');
     return null;
   },
   'ramp-and-caps': (M) => {
@@ -624,7 +637,9 @@ const mutants = [
     edits: [[T, '].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);', '].concat(COUNTRY_ROADS[HEARTH]);']] },
   /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
   { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
-    edits: [[T, '  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);', '  const rank = (m) => (bar.includes(m) ? 0 : 2);']] },
+    edits: [[T, 'bar.includes(m) ? +late.includes(m) : 2);', 'bar.includes(m) ? 0 : 2);']] },
+  /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Cut, locked until Melee 5 */
+  { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, 'r.find((m) => !ABILITIES[m].unlock)', 'r[0]']] },
   { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
     edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
   { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',

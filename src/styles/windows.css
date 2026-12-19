@@ -22,6 +22,7 @@
 /* ...up to the body's edge: stuck below its padding, the row it had scrolled past read on above the tabs (door panel 2026-11-04). */
 .hw-shop > .hw-tabs { position: sticky; top: -10px; margin-top: -10px; padding-top: 10px; z-index: 1; background: var(--bg-1); }
 .hw-tab { margin-bottom: -2px; border: 0; background: none; padding: 4px 10px; min-height: 32px; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; }
+.hw-tab[data-count]::after { content: attr(data-count); margin-left: 4px; padding: 0 4px; background: var(--gold); color: var(--bg-0); }
 .hw-tab:hover { color: var(--ink); }
 .hw-tab[aria-selected="true"] { color: var(--gold-2); border-bottom-color: var(--gold); }
 .hw-tab:focus-visible, .hw-cat:focus-visible, .hw-mi:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }

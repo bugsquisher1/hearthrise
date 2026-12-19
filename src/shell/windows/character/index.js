@@ -37,7 +37,7 @@ import { sheetHtml, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 /* the Talents tab's card loads the first time it is shown (./talents-door.js) */
-import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents-door.js';
+import { talentsHtml, patchTalents, actTalents, talentsShown, talentsLeft, TALENTS_TAB } from './talents-door.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
@@ -122,6 +122,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   const tl = talentsShown(cs);
   if (!tl && sc.tab === 'talents') sc.tab = 'sheet';
   prop(root.querySelector('.hw-tab[data-tab="talents"]'), 'hidden', !tl);
+  attr(root.querySelector('.hw-tab[data-tab="talents"]'), 'data-count', talentsLeft(cs));
   for (const b of root.querySelectorAll('.hw-tab[data-tab]')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-cs-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   askSheet(cs, sc);

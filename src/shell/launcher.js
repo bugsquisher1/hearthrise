@@ -10,6 +10,7 @@
 import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
 import { pathShows } from '../session/path-sections.js';
+import { talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing } from './launcher-coach.js';
@@ -44,14 +45,19 @@ export function launcherRows(ctx) {
 }
 
 
+/* TALENT POINTS TO SPEND, ON CHARACTER'S ICON (Tyler 2026-12-18: "There is no indication that i have points to spend"): the server's points
+   less the spent (talent-sections.js), for the hero on screen. The coach's card says it once, and only with tips on. */
+const pointsFor = (ctx, r) => { const tl = r.id === 'character' ? talentsOf(ctx.character, null, 'party') : null; return tl ? tl.left : 0; };
+const pointsWords = (n) => t('away.card_talent_left', { count: n, n: String(n) });
+
 /* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
 const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
 const iconHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(r.key);
+  const key = keyLabel(r.key), n = pointsFor(ctx, r);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
-    + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
-    + ' data-tip="' + esc(r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
-    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + '</button>';
+    + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(pointsWords(n)) : '') + '"'
+    + ' data-tip="' + esc(n ? r.label + ' · ' + pointsWords(n) : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
+    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
 };
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed) => {

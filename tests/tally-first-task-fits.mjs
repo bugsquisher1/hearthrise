@@ -23,16 +23,16 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* re-measured 2026-12-17 (lane/newcomer-1217, the replayed chain and shipped engine): 37 kills, 28 of them rats, for each of the six start sets, in 7 to 11 min. It
+/* re-measured 2026-12-19 (lane/cellar-pace, the replayed chain and shipped engine): 18 kills for a fresh hero in 3.1 to 5.0 min over the six start sets (37 in 6.5 to 10.7 until the Cellar's refKillsHead went 250 -> 120). It
    was 59 until LEVEL_HOURS.firstS went 36 -> 20 and nothing here noticed, so TF-2 holds the Level XP those kills were measured at. */
-const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 37 });
-const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 400 } });
+const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 18 });
+const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 400, refKillsHead: 120 } });
 const MARGIN = 0.9;
 
 export function check(tasks, grounds, now) {
   const bad = [];
   for (const [id, was] of Object.entries(MEASURED_AT)) {
-    const at = { exitXp: now.charXpForLevel(grounds[id].endsAtLevel), hpPm: now.DANGER_GROUNDS[id].hpPm };
+    const at = { exitXp: now.charXpForLevel(grounds[id].endsAtLevel), hpPm: now.DANGER_GROUNDS[id].hpPm, refKillsHead: now.DANGER_GROUNDS[id].refKillsHead };
     if (JSON.stringify(at) !== JSON.stringify(was)) bad.push('TF-2 ' + id + '\'s kills to its exit were measured at ' + JSON.stringify(was) + ', the game is at ' + JSON.stringify(at) + ': measure KILLS_TO_EXIT again');
   }
   for (const t of tasks) {

@@ -231,11 +231,11 @@ const AT_MOMENT = (fact) => [{ kind: 'in_party' }, HUNTING, fact];
    with, one short lesson at a time, each on the real control. The first opens once the server's hunt clock passes CELLAR_LESSONS_FROM; each
    later one opens when the one before is READ, and never on the clock alone: the hunt clock reaches the client in coarse steps, and a run
    timed on it skipped whole lessons unseen (played 2026-12-19). NOTHING IS FORCED: the shell reads a lesson for the player once it has stood
-   on screen its time (src/shell/coach-lessons.js LESSON_SHOW_MS, about half a minute), Next moves on at once and Back steps to the one before
-   (the shell's pin, facts.pin). Measured on the local world: Tamsin's count is done at 5 to 9 minutes and the Cellar ends itself at Level 5 a
-   minute or two later; seven lessons of half a minute from 30 s are over by about 4 minutes. */
+   on screen its time (src/shell/coach-lessons.js LESSON_SHOW_MS, 22 seconds), Next moves on at once and Back steps to the one before
+   (the shell's pin, facts.pin). Measured on the local world (Tyler 2026-12-19: "3-5 minutes ish",
+   "enough to get through all of the steps"): the Cellar ends itself at Level 5 in 3.1 to 5.0 minutes, and seven lessons of 22 s from 10 s are over before it. */
 const CELLAR_LESSONS = Object.freeze(['cellar_hp', 'cellar_mana', 'cellar_bar', 'cellar_rule', 'cellar_waits', 'cellar_loot', 'cellar_end']);
-const CELLAR_LESSONS_FROM = 30;
+const CELLAR_LESSONS_FROM = 10;
 const cellarLesson = (id) => {
   const i = CELLAR_LESSONS.indexOf(id);
   return { done: READ, more: { lesson: 'cellar', gotIt: true, paced: true, holdOpen: true,

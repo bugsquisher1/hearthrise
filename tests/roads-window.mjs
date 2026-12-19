@@ -106,6 +106,8 @@ const SECTION = (nodes = OWNED, level = LEVEL, points = pointsAt(level), extra =
   auto: null, plan_hunt: GROUND, borrowed: [], vow_slots: 0, builds: {}, reset: { available: true, price: 1200, free: null }, ...extra });
 /* a far plain stone, four points out: Power Strike's road past its first crossroads */
 const FAR = 'power_strike.r5';
+/* four points, the first choice made: the sword's vows hang from it */
+const PAST = { ...OWNED, 'power_strike.r3': true, 'power_strike.x1': suggestedPick(NODE_INDEX['power_strike.x1'], 'party') };
 
 /* RW-11: the section exactly as 1069's hr_talents_view builds it, read by a talentsSectionOf (node's, and the page's own module, which a
    mutant plants into): RW11_IN are its inputs, RW11_READ the readings, sectionFails the verdict */
@@ -156,8 +158,7 @@ function pure() {
   if (st['power_strike.r3'] !== 'open' || st['challenge.r1'] !== 'open') fails.push('RW-2 the frontier is not open: ' + st['power_strike.r3'] + ' ' + st['challenge.r1']);
   if (st['power_strike.r4'] !== 'locked' || st['vow.single_combat'] !== 'locked') fails.push('RW-2 a far stone is not locked');
   /* a vow with no slot is shut with no point left too: it stood white, "you can take it next", at Level 5 (2026-12-19) */
-  const past = { ...OWNED, 'power_strike.r3': true, 'power_strike.x1': suggestedPick(NODE_INDEX['power_strike.x1'], 'party') };
-  if (nodeStates(past, 5)['vow.single_combat'] !== 'locked' || nodeStates(past, 30)['vow.single_combat'] !== 'open') fails.push('RW-2 a vow opens by the points, not its slot');
+  if (nodeStates(PAST, 5)['vow.single_combat'] !== 'locked' || nodeStates(PAST, 30)['vow.single_combat'] !== 'open') fails.push('RW-2 a vow opens by the points, not its slot');
   const r = routeTo(OWNED, LEVEL, 'power_strike.x2', 4);
   if (!r || r.cost !== 5 || r.path.join() !== 'power_strike.r3,power_strike.x1,power_strike.r4,power_strike.r5,power_strike.x2' || r.reachAt !== LEVEL + 1 || r.ranks !== 3 || r.picks !== 1) {
     fails.push('RW-2 the route to Power Strike crossroads II: ' + JSON.stringify(r));
@@ -575,9 +576,11 @@ async function checks(overrides, opts = {}) {
     }
     /* RW-9: no point left on the server */
     {
-      const { ctx, page, s } = await open(SECTION(OWNED, LEVEL, 2));
+      const { ctx, page, s } = await open(SECTION(PAST, 5));
       await openMap(page);
       await page.waitForTimeout(400);
+      const vow = (await look(page)).st['vow.single_combat'];
+      if (vow !== 'locked') fails.push('RW-9 at Level 5 with no point left a vow stands ' + vow);
       await page.click(W + ' .rdw-none-show');
       await page.waitForTimeout(300);
       const t = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' .rdw-take'); return { off: !b || b.hidden || b.disabled, why: document.querySelector(W + ' .rdw-why').textContent }; }, { W });
@@ -850,7 +853,7 @@ const MUTANTS = [
   { name: 'a tip is read at full size', file: 'src/shell/talent-tips.js', from: 'now = grownAt(n, pick, level)', to: 'now = grownAt(n, pick, FULL)', want: /RW-30/ },
   /* lane/talent-map-clear (Tyler 2026-12-19) */
   { name: 'a choice says its numbers only', file: 'src/shell/windows/talents/card.js', from: "TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''", to: "''", want: /RW-32/ },
-  { name: 'a vow opens by the points again', file: 'src/core/talent-route.js', from: "if (n.kind === 'vow' && !own(nodes, id)", to: "if (n.kind === 'never' && !own(nodes, id)", want: /RW-2/ },
+  { name: 'a vow opens by the points again', file: 'src/core/talent-route.js', from: "if (n.kind === 'vow' && !own(nodes, id)", to: "if (n.kind === 'never' && !own(nodes, id)", want: /RW-9/ },
   { name: 'a rank stone says nothing', file: 'src/shell/windows/talents/card.js', from: "if (n.kind === 'rank') return t(", to: "if (n.kind === 'rank') return '' && t(", want: /RW-(16|30)/ },
   { name: 'a rank of another weapon\'s move says it counts', file: 'src/shell/windows/talents/card.js', from: "v.disc, level) ? 'talents.rank_tip'", to: "null, level) ? 'talents.rank_tip'", want: /RW-30/ },
   /* RW-20 (lane/teach-first-hunt): the total gained reads the engine's grant at the hero's Level */

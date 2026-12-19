@@ -84,8 +84,8 @@ export const WORDS = Object.freeze({
 
 /* WHEN THE PLATE SHOWS (display only, the mocks' decision, .claude/coordination/mocks/2026-11-10/SPEC.md §2): an event on now, or
    starting within `soonMs`; its last `endingMs` counts down. The server lists one cycle ahead (the Week card's "Next" line reads it), so
-   the plate keeps to a day. Neither moves a number: every window is the server's. */
-export const LIVE_EVENT_SHOWN = Object.freeze({ soonMs: 24 * 3600000, endingMs: 3600000 });
+   the plate keeps to a day; with none on, what comes next shows from `nextDays` out and `nextLevel` up. None moves a number: every window is the server's. */
+export const LIVE_EVENT_SHOWN = Object.freeze({ soonMs: 24 * 3600000, endingMs: 3600000, nextDays: 7, nextLevel: 10 });
 
 /* THE SCHEDULE (D-7 section 1.2): a window starts `offsetDays` after CALENDAR_ANCHOR and lasts `hours`. With `everyDays` it starts again
    that many days after each start, until `until` (null: for good). Mossback stands from the anchor (his pool is sized by weekly active

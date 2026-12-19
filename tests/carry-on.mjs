@@ -577,6 +577,8 @@ async function wordsArm() {
     const ctx = { character: hero, peers: () => [hero], account: { characters: () => [hero], character: () => null, server: { rpc: async () => ({ ok: true, body: { ok: true, go: 3, gold: 0, heroes: plan.heroes } }) } } };
     await new Promise((done) => S.followCarry(ctx, done, true));
     if (S.carryPressOf(ctx).label !== 'Carry on (3 of 4)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
+    /* ...AND WHERE IT SENDS WHOM (QoL audit 2026-12-18: four heroes sent off, no ground named): one ground once, the one who stays unnamed */
+    if (!/^H0: Mill Cellar \(Steady\) · /.test(S.carryPressOf(ctx).to) || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar (Steady)' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
   }
   /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
   const scale = I.planOf({ go: 2, gold: 0, heroes: [
@@ -1868,6 +1870,7 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },
   { name: 'the press hides who stays in town', arm: 'words', want: /^CO-WORDS the (press|card's press) reads/, src: ['src/shell/carry-on.js',
     'plan.go < free', 'false'] },
   /* QA pass 11 B: a member's own Risk inside its leader's party */

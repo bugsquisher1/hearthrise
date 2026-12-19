@@ -105,4 +105,5 @@ export const TRAINING = {
   coach_next: 'Następne: {skill} {level}, najwyżej {hours}',
   world_line: 'Trening na Placu Treningowym: {skill}',
   world_line_house: 'Trening na manekinie w domu: {skill}',
+  lead_locked: 'Płać złotem, aby trenować umiejętność, gdy bohater nie poluje · Otwiera się na Poziomie {level}',
 };

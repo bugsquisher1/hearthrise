@@ -494,7 +494,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await openTower(page);
       let v = await climbView(page);
       if (!v || v.go !== 'off' || v.why !== 'Requires Level 10' || v.gate.length) fails.push('TW-10 one hero under the Level reads ' + JSON.stringify(v && [v.go, v.why, v.gate]));
-      await page.click('[data-hs-win="tower"] .tt-go', { force: true }).catch(() => {});
+      /* ...and what the Tower is and when it opens stands on top, with no foot to dress for a door that is shut (2026-12-18) */
+      const shutDoor = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="tower"]'), seen = (q) => { const e = w.querySelector(q); return !!e && e.getClientRects().length > 0; }; return [seen('.tt-locked') ? w.querySelector('.tt-locked').textContent : '', seen('.tt-climb-foot')].join('|'); });
+      if (await shutDoor() !== 'Climb floors for keys to the Hearth Chest · Opens at Level 10|false') fails.push('TW-10 under the Level the window leads with ' + await shutDoor());
+      await page.evaluate(() => document.querySelector('[data-hs-win="tower"] .tt-go').click());
       await page.waitForTimeout(300);
       if (verbs(s).length) fails.push('TW-10 an Enter held off by the Level sent ' + verbs(s).map((c) => c.name));
       /* AFTER A RELOAD, a seat under the Level: still off, the seat named with the server's Level */
@@ -512,6 +515,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page);
       v = await climbView(page);
       if (!v || v.go !== 'on' || v.gate.length) fails.push('TW-10 at the Level Enter reads ' + JSON.stringify(v && [v.go, v.why, v.gate]));
+      if (await shutDoor() !== '|true') fails.push('TW-10 at the Level the window still leads with ' + await shutDoor());
       /* WITH THE WINDOW OPEN: the server refuses a seat that fell under (tower_party_level), the answer names it, the character is re-read and
          the window shuts Enter on the new gate without being reopened */
       s.answer = (name) => (name === 'hr_tower_start' ? { ok: false, error: 'tower_party_level', who: 'Bran', need: 10, have: 8 } : { ok: true });

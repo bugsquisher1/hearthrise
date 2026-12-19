@@ -192,7 +192,7 @@ export const AWAY = {
   regear_dress: 'Zakładanie sprzętu i powrót · Nie zamykaj tej strony',
   needs_recruits: '{count} [rekrut gotowy|rekrutów gotowych|rekrutów gotowych] · {name}: [dołączy|dołączą|dołączy] na Poziomie {level}',
   needs_recruits_go: 'Rekrutuj',
-  carry_press_some: 'Kontynuuj ({n} z {free})',
+  carry_press_some: 'Dalej ({n} z {free})',
   needs_empty_bag: 'Opróżnij torbę',
   needs_storage_full: '{name}: Magazyn pełny',
   needs_open_storage: 'Otwórz Magazyn',

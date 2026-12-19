@@ -50,6 +50,8 @@ export const TOWER_TEXT = Object.freeze({
   story_5: 'Keeper Rowe says any key you can reach is yours. Harry says he\'s hauled wood to that Hearth for years and never seen anybody carry a stick of it up there, so he\'d like to know what\'s burning.',
 
   /* THE CLIMB. */
+  /* under the door's Level: what it is and when it opens, over the tower */
+  locked: 'Climb floors for keys to the Hearth Chest · Opens at Level {level}',
   start_head: 'Start Floor',
   week_resets: 'Week resets: {when}',
   run_now: 'Climbing: {name}, floor {floor}',

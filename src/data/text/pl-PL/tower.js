@@ -121,4 +121,5 @@ export const TOWER = {
   fell_blow: 'Ostatni cios',
   alert_spat: '{name}: powalenie w Płonącej Wieży · Bez utraty XP',
   alert_home: 'Drużyna wróciła do domu · Powalenie: {member} · Bez utraty XP',
+  locked: 'Zdobywaj piętra, aby dostać klucze do Skrzyni Paleniska · Otwiera się na Poziomie {level}',
 };

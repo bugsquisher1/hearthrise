@@ -150,7 +150,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pathToFileURL } from 'node:url';
 import { scopeMutants, gateScope, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { judge, report, exitOf, cleanControl, guardLines } from './_mutant-verdict.mjs';
@@ -1702,6 +1702,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* One ground: its list line's best, and its page's best lines (picked first, as a player would). */
         const card = async (hunt) => {
           /* Bounded: a picker that stops drawing is this rule's red (null below), not a harness throw. */
+          await openFar(page);
           if (!(await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + hunt + '"]', { timeout: 4000 }).then(() => true, () => false))) return null;
           return page.evaluate((h) => {
             const li = document.querySelector('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + h + '"]');
@@ -2064,6 +2065,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* a ground of the Danger scale (src/data/danger.js DANGER_GROUNDS): its page shows the Risk */
         const picked = 'mosslight_glade';
         await wait(page, () => document.querySelector('.hw-hunt[data-hunt="mosslight_glade"]'), null);
+        await openFar(page);
         await page.click('.hw-hunt[data-hunt="' + picked + '"]');
         const read = () => page.evaluate(() => {
           const box = document.querySelector('.hw-hunt-detail .hw-stance');

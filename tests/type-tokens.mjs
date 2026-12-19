@@ -30,7 +30,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const GUARD = 'tests/type-tokens.mjs';
-const ORDER = ['micro', 'small', 'h3', 'body', 'lead', 'h2', 'num', 'h1'];
+const ORDER = ['micro', 'small', 'h3', 'body', 'lead', 'h2', 'num', 'h1', 'front'];
 const FLOOR = 14.5;
 
 async function pure(base) {

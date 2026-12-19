@@ -7,4 +7,5 @@ export const EVENTS = {
   ends_in: 'Koniec za {mins} min',
   sheet_where: '{where}',
   next_in: 'Następne: {event} za {count} [dzień|dni|dni]',
+  next_gives: '+{low}–{high}% XP Poziomu przez {count} [dzień|dni|dni]',
 };

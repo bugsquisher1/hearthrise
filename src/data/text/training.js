@@ -11,6 +11,8 @@
 export const TRAINING_TEXT = Object.freeze({
   /* What the yard is, said once at the top. */
   lead: 'Skill XP only, no stamina cost',
+  /* under the yard's Level: what it is and when it opens, alone in the window */
+  lead_locked: 'Pay gold to train a skill while not hunting · Opens at Level {level}',
   purse: 'Gold: {gold}',
 
   /* The choices. */

@@ -349,6 +349,7 @@ try {
        can die (RD-Q3 a). Not The Slake (entry 50): Bold died there in the seconds before the close, so the death was watched, not away. The
        player's own press picks Bold, then Enter and each confirm it asks. */
     await p.page.click('[data-hs-open="hunts"]');
+    await p.page.click('[data-hs-act="far"]');   // over 10 Levels above him, so behind the list's one line
     await p.page.click('.hw-hunt[data-hunt="coppercap_warrens"]');
     await p.page.waitForSelector('.hw-stance:not([hidden]) [data-hs-act="stance"][data-risk="bold"]:not([disabled])', { timeout: 30000 });
     await p.page.click('.hw-stance [data-hs-act="stance"][data-risk="bold"]');
@@ -412,7 +413,7 @@ try {
     /* a fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053; back-in-town.js `party`): the summary's foot
        leads with Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
     step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt again',
-      !!summary && /Ground outgrown at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
+      !!summary && /outgrew this ground at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
       && await q.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w.querySelector('[data-hs-act="again"]'), go = w.querySelector('[data-hs-act="next-ground"]');
         return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit your party'
           && !!w.querySelector('.hsum-step[data-step="ground"] [data-hs-act="town"]'); }),

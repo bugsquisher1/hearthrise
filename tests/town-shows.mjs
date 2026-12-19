@@ -219,7 +219,7 @@ export const MUTANTS = {
   show_is_a_moment: { arm: 'TS-SHOW', why: 'a paid round is over in a few seconds', js: ['src/data/gold-sinks.js', [['  ].map(Object.freeze)),\n});\n\n/** One row per sink', '  ].slice(0, 6).map(Object.freeze)),\n});\n\n/** One row per sink']]] },
   show_in_one_place: { arm: 'TS-SHOW', why: 'every shell bursts on one spot', js: ['src/world/town-shows.js', [['x: fire.x + dx, y: fire.y + dy }); continue; }', 'x: fire.x, y: fire.y + dy }); continue; }']]] },
   show_every_frame: { arm: 'TS-SHOW', why: 'a shell moves on every frame, so a show repaints the town at the screen\'s rate', js: ['src/world/town-shows.js', [['const t = Math.floor((now - round.startedAt) / beatMs) * beatMs;', 'const t = now - round.startedAt;']]] },
-  hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/data/text/town-windows.js', [["Lights the Great Hearth for {seconds} s, thrower shown to all", "Fills the square for {seconds} s, thrower shown to all"]]] },
+  hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/data/text/town-windows.js', [["Colors the Great Hearth for {seconds} s · Adds no fuel · Thrower shown to all", "Fills the square for {seconds} s · Adds no fuel · Thrower shown to all"]]] },
   powder_over_purse_on: { arm: 'TS-WINDOW', why: 'a powder the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/index.js', [["prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);", "prop(buyPowder, 'disabled', sc.pending || pPrice === null);"]]] },
   show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));\n", '']]] },
   visit_job_write_moves: { arm: 'TS-VISIT', why: 'a gather tick\'s pointer write takes the woodcutter off the fire mid-walk',
@@ -891,7 +891,7 @@ const ARMS = {
     /* ONLY THE FLAME CHANGES COLOR, so the Hearth tab says so, with the rules row's own seconds */
     const lead = (/data-pane="hearth"><p class="hv-lead">([^<]*)</.exec(html) || [])[1] || '';
     if (/fills|square/i.test(lead)) out.push('the Hearth tab promises the square a color: ' + lead);
-    if (!lead.includes('Great Hearth for ' + X.GS.SINK_RULES.powder.seconds + ' s') || !lead.includes('thrower shown to all')) out.push('the Hearth tab reads: ' + lead);
+    if (!lead.includes('Great Hearth for ' + X.GS.SINK_RULES.powder.seconds + ' s') || !lead.includes('Adds no fuel') || !lead.includes('Thrower shown to all')) out.push('the Hearth tab reads: ' + lead);
     /* THE DAY'S LINE AND THE ANSWER STAND IN THE FOOT, one line per tab: a short window scrolls the pane under them */
     const foot = (/<div class="hv-foot">(.*)<\/div><\/div>$/.exec(html) || [])[1] || '';
     for (const id of ['hearth', 'round', 'works']) if (!foot.includes('hv-count" data-of="' + id + '"')) out.push('the foot has no line for ' + id + ': ' + foot);

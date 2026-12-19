@@ -43,8 +43,8 @@ export function cropMakes(id) {
 export function tendHtml() {
   return '<section class="hw-tend"><h3 class="hw-ledger-head is-on">' + esc(t('farm.tend_head')) + '</h3>'
     + '<label class="hw-tend-pick">' + esc(t('farm.tend_pick')) + ' <select class="hh-select" data-hs-act="tendcrop"></select></label>'
-    + '<ul class="hw-tend-bill"></ul>'
-    + '<div class="hw-tools"><button type="button" class="hh-tool is-primary" data-hs-act="tend"></button></div></section>';
+    + '<div class="hw-tools"><button type="button" class="hh-tool is-primary" data-hs-act="tend"></button></div>'
+    + '<ul class="hw-tend-bill"></ul></section>';
 }
 
 /* The bill on screen: the server's default, or its compact bill for the crop picked (dropped when the server no longer offers it). */

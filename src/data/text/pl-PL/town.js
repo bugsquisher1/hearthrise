@@ -39,7 +39,7 @@ export const TOWN = {
   queued_after: 'W kolejce za: {items}',
   named_fuel: 'opał z imieniem',
   the_hearths_powders_are_booked_for: 'Proszki Paleniska są zajęte jeszcze przez {bookedS} [minutę|minuty|minut].',
-  lights_the_great_hearth_for_s_thrower: 'Rozświetla Wielkie Palenisko na {seconds} s, wszyscy widzą, kto rzucił',
+  lights_the_great_hearth_for_s_thrower: 'Barwi Wielkie Palenisko na {seconds} s · Nie dodaje opału · Wszyscy widzą, kto rzucił',
   which_powder: 'Który proszek',
   fireworks_over_hearth_square_for_s: 'Fajerwerki nad Placem Paleniska przez {seconds} s, wszyscy widzą, kto zapłacił',
   no_more_powders_today: 'Na dziś koniec proszków',

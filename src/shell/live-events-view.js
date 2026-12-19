@@ -17,7 +17,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { liveEventsOf, fireOf } from '../session/live-event-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
-import { LIVE_EVENTS, LIVE_EVENT_SHOWN } from '../data/live-events.js';
+import { levelOf } from '../session/character-sections.js';
+import { LIVE_EVENTS, LIVE_EVENT_SHOWN, LIVE_EVENT_TYPES } from '../data/live-events.js';
 import { FIRE_WORDS } from '../data/hearthrise.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { localWhen, whole } from '../render/format.js';
@@ -75,9 +76,18 @@ const ending = (x) => x.state === 'ending' && x.now !== null;
 /* The ground a press on the plate opens Hunts on: the first an XP event names, or null (the window as it was). */
 const groundOf = (e) => (e.dial === 'xpPm' ? e.scope.find((s) => s !== 'world') || null : null);
 
+/* What an event still days off will give, from its type's own range (the fire sets the size as it is lit) and its own window: "+10–25% Level
+   XP for 3 days". '' for one that moves no number (a world boss: its name is what it is). */
+function givesWords(e) {
+  const type = LIVE_EVENT_TYPES[e.type];
+  if (!type || type.dial !== 'xpPm' || !type.range) return '';
+  return t('events.next_gives', { low: String(pctOf(type.range[0])), high: String(pctOf(type.range[1])), count: Math.max(1, Math.round((e.endsMs - e.startsMs) / DAY_MS)) });
+}
+
 /**
  * The plate: [{ id, head, when, title, soon, gain, ending, hunt }] for each event on now or starting within a day, in the server's
- * order; with none, ONE quiet line for what comes next ("Next: Hearthrise in 9 days"), so the calendar never reads as nothing.
+ * order; with none, ONE quiet line for what comes next and what it gives ("Next: Hearthrise in 6 days", "+10–25% Level XP for 3 days"),
+ * in its last week and from Level 10: 28 days out it told a new hero nothing (2026-12-18). The Great Hearth lists it always.
  * `hunt` is the ground a press opens Hunts on (null: the window as it was).
  */
 export function plateLines(cs) {
@@ -96,7 +106,9 @@ export function plateLines(cs) {
   const next = all.filter((x) => x.state === 'later').sort((a, b) => a.e.startsMs - b.e.startsMs)[0];
   if (!next) return out;
   const days = Math.max(1, Math.ceil((next.e.startsMs - next.ref) / DAY_MS));
-  return [{ id: next.e.id, head: t('events.next_in', { event: next.w.name, count: days }), when: '', title: fill(next.w.soon, next),
+  const lv = levelOf(cs);
+  if (days > LIVE_EVENT_SHOWN.nextDays || !lv || !(lv.level >= LIVE_EVENT_SHOWN.nextLevel)) return out;
+  return [{ id: next.e.id, head: t('events.next_in', { event: next.w.name, count: days }), when: givesWords(next.e), title: fill(next.w.soon, next),
     soon: true, gain: false, ending: false, hunt: null }];
 }
 

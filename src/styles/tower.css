@@ -119,6 +119,9 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-foot.is-running { display: block; padding-bottom: 4px; }
 .tt-foot.is-running > :is(.tt-before-box, .tk-before-box, .tt-start-row, .tt-go, .tk-go), .tt-foot.is-running .hw-after-pick, .tt-now:not([hidden]) ~ .tt-foot.is-running > .hw-why { display: none; }
 .tt-foot .hw-why { margin: 0 2px 6px; }
+/* under the door's Level its line stands over the tower and the foot goes (tower.js patchClimb) */
+.tt-locked { color: var(--ink); }
+.tt-foot.is-locked { display: none; }
 .tt-foot .hw-why:empty { display: none; }
 /* Before entering and When the hunt ends on the foot (./hunt-after-pane.js): the Tower's head spacing, not the Hunts page's */
 .tt-foot .tt-before-box, .tt-foot .hw-after { margin: 0 0 8px; }

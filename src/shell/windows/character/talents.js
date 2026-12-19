@@ -88,9 +88,9 @@ export function patchTalents(body, ctx, sc) {
     },
   });
   const f = tl && tl.fork;
-  /* the road's move names the fork ("Mend, Crossroads I"): every move's road has a Crossroads I */
-  const move = f && f.move && ABILITIES[f.move] ? t('talents.fork_move', { move: ABILITIES[f.move].n }) : '';
-  text(root.querySelector('.hw-tl-fork'), f ? t('talents.fork', { move, node: f.n }) : '');
+  /* the road's move names the fork: every move's road has a Crossroads I, so its own name says nothing */
+  const move = f && f.move && ABILITIES[f.move] ? ABILITIES[f.move].n : f ? f.n : '';
+  text(root.querySelector('.hw-tl-fork'), f ? t('talents.fork', { move }) : '');
   text(root.querySelector('.hw-tl-cost'), f ? (f.cost === 1 ? t('talents.fork_next') : t('talents.fork_away', { count: whole(f.cost) })) : '');
   /* the fork is the hero's very next point: each option can be taken here (one intent), else the card only reads ahead */
   const now = !!f && f.cost === 1 && left > 0 && !hunting;

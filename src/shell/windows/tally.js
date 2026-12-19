@@ -78,6 +78,10 @@ export function sharedPieces(board) {
   return both;
 }
 
+/** A time or a span of them from thousandths of an hour, "15–30 m" to an hour and "1.5–2.5 h" past it: nobody plans a quarter of an hour as
+    "0.25 h" (2026-12-18). Pure. */
+const spanWords = (pm) => (Math.max(...pm) <= 1000 ? pm.map((x) => Math.round(x * 0.06)).join('–') + ' m' : pm.map((x) => x / 1000).join('–') + ' h');
+
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
     beside 200 wolves read as random sizes), alone, from the quickest way to fight to the slowest, and in a four (tally-tasks.js soloPm, fourPm; QA pass 12).
     As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
@@ -86,9 +90,9 @@ export function rowLevelParts(r, /** @type {{level?: number, capped?: boolean}} 
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
-  const time = both ? t('tally.board_times', { solo: row.soloPm.map((x) => dec(x / 1000)).join('–'), four: row.fourPm / 1000 })
-    : row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
-  return [lvl, time, farAbove(r, o.level) ? t('tally.board_far') : '', o.capped ? t('tally.board_after_reset') : ''].filter(Boolean);
+  const time = !both && row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
+  const spans = both ? [t('tally.board_alone', { time: spanWords(row.soloPm) }), t('tally.board_four', { time: spanWords([row.fourPm]) })] : [];
+  return [lvl, time, ...spans, farAbove(r, o.level) ? t('tally.board_far') : '', o.capped ? t('tally.board_after_reset') : ''].filter(Boolean);
 }
 
 /** A task FAR above the hero's Level, by the server's Level and the row's floor (the Hunts list's own rule, hunt-list.js FAR_UNDER_LEVELS).

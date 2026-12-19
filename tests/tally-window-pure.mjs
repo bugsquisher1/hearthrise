@@ -78,7 +78,7 @@ const COPY_FILES = ['src/data/tally-tasks.js', 'src/data/text/tally.js', 'src/sh
    "HuntsMill Cellar"): a dot, arrow-between-words or label is markup. Allowed: '' (a box), ONE icon glyph standing alone on a control (a
    fold triangle, a page chevron), and the launcher's hover tip, which repeats its button's own label (CSS_CONTENT_OK). */
 const ICON_GLYPH = /^(?:\\(?:203[9A]|25B[48ACE]|25C[24])|[‹›▴▸▾◂])$/i;
-const CSS_CONTENT_OK = new Set(['src/styles/shell.css|attr(data-tip) "  " attr(data-key)']);
+const CSS_CONTENT_OK = new Set(['src/styles/shell.css|attr(data-tip) "  " attr(data-key)', 'src/styles/shell.css|attr(data-key)']);
 function cssWords(base) {
   const out = [];
   const dir = join(base, 'src/styles');
@@ -223,7 +223,7 @@ async function pure(base) {
     const once = M.TW.onceWords(new Set(['adept_helmet']));
     if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · ');
-    if (rats !== 'Level 1 · 6 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
+    if (rats !== 'Level 1 · 6 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h alone · 30 m in a party of 4') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
   }
 
   { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as

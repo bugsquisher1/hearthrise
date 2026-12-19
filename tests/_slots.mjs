@@ -17,12 +17,13 @@
 
 /**
  * Mark an account's recruit press as made, so a fixture may make heroes past slot 0 by hand: hr_create_hero asks for it
- * (supabase/migrations/1345-hero-slots-recruits.sql; graded by tests/prelaunch-server.mjs PS-HERO). Nothing on a scope before 1038.
+ * (supabase/migrations/1345-hero-slots-recruits.sql; graded by tests/prelaunch-server.mjs PS-HERO). Nothing on a scope before 1053,
+ * whose press writes the mark (a mutant that stops at 1039 has no such grant_key).
  * @param {(sql: string) => Promise<unknown>} query  runs one statement
  */
 export async function pressMade(query, uid) {
   if (!/^[0-9a-f-]{36}$/i.test(uid)) throw new Error('pressMade: not a user id: ' + uid);
-  await query("do $m$ begin if to_regclass('public.account_kits') is not null then "
+  await query("do $m$ begin if to_regclass('public.hr_recruit_rules') is not null then "
     + `insert into public.account_kits (user_id, grant_key, slot, set_id) values ('${uid}', 'recruits', 0, null) on conflict do nothing; end if; end $m$`);
 }
 

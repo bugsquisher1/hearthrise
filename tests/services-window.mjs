@@ -29,7 +29,7 @@
 //   SV-7 to SV-10 (the smith's old Tempering rungs, their material, the phone answer, where a salt's input drops) retired with the rungs
 //         (lane/tp-im-steps, 2026-11-26): Temper on steps has its own verbs, and its tab is the client follow-up (HANDOFFS)
 //   SV-12 A PAID BLESSING ASKS FIRST (audit 2026-11-29b B-10): Bless and Bless all open a confirmation with the server's price; nothing is sent until it
-//   SV-13 TEMPER KEEPS ITS ROOM (qa-mid-1211 f): at 1440x900 the Temper section stands 12 px or more under Bless all
+//   SV-13 TEMPER KEEPS ITS ROOM (qa-mid-1211 f): at 1440x900 the Temper section stands 12 px or more under the section over it
 //   SV-14 THE DAILY BLOCKS ARE WHOLE PRESSES (qa-phone-1211 b: Off, 1 and 2 were 39, 25 and 27 px wide at 922x423): each 40 px or more
 //         wide at the desk, 40 by 40 or more at 922x423
 //   SV-11 BLESS ALL (designer re-read 2026-11-11: three presses to bless again after every death): one press sends one hr_blessing_buy per
@@ -205,9 +205,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!tv.opened) fails.push('SV-13 the Services tab did not open');
       else {
         const shown = await wait(tv.page, () => { const h = document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-temper-host'); return !!h && !h.hidden && h.getClientRects().length > 0; }, null, 4000);
-        const gap = await tv.page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', a = document.querySelector(p + '[data-hs-act="bless-all"]'), h = document.querySelector(p + '.hw-temper-host');
+        const gap = await tv.page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', h = document.querySelector(p + '.hw-temper-host'); let a = h && h.previousElementSibling; while (a && !a.getClientRects().length) a = a.previousElementSibling;
           return a && h && a.getClientRects().length && h.getClientRects().length ? Math.round(h.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
-        if (!shown || gap === null || gap < 12) fails.push('SV-13 the Temper section stands ' + gap + ' px under Bless all' + (shown ? '' : ' (not shown)'));
+        if (!shown || gap === null || gap < 12) fails.push('SV-13 the Temper section stands ' + gap + ' px under the section over it' + (shown ? '' : ' (not shown)'));
       }
       await tv.ctx.close();
     }

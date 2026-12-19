@@ -768,6 +768,18 @@ async function checks(overrides, shots, opts) {
         } else fails.push('AW-32 the ' + viewport.width + 'x' + viewport.height + ' screen did not mount');
         await ph.ctx.close();
       }
+      { // ...and with no plan set Storage says what a plan is and where one is set, beside a press that goes there (2026-12-18)
+        const ph = await open({ viewport: { width: 844, height: 390 }, mutateEnv: (e) => { town(e); e.bag_rules.loot = {}; } });
+        if (ph.up) {
+          await openWin(ph.page, 't', 'storage');
+          await ph.page.waitForTimeout(150);
+          const why = await ph.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] .hw-store-do .hw-why')).filter((e) => e.getClientRects().length && e.textContent).map((e) => e.textContent).join(' | '));
+          if (why !== 'No loot plans set | A plan deposits or sells an item on Dispatch loot · Set it in the item\'s menu in the Inventory') fails.push('AW-32 Storage with no plan reads ' + JSON.stringify(why));
+          const went = await ph.page.click('[data-hs-win="storage"] [data-hs-act="plan-where"]', { timeout: 2000 }).then(() => ph.page.waitForSelector('[data-hs-win="inventory"] .hw-tools', { timeout: 2000 })).then(() => true, () => false);
+          if (!went) fails.push('AW-32 Storage\'s Open Inventory does not open it');
+        } else fails.push('AW-32 the unplanned screen did not mount');
+        await ph.ctx.close();
+      }
     }
 
     { // AW-21 EQUIP UPGRADES (gold-sinks designer + 10-22 playtest: four menus per piece): ONE equip intent naming

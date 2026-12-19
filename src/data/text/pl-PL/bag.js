@@ -176,4 +176,6 @@ export const BAG = {
   store_press_all: 'Przenosi wszystko',
   store_help_touch_all: 'Dotknij: przenieś wszystko · Przytrzymaj: wybierz ilość',
   store_help_mouse_all: 'Kliknij: przenieś wszystko · Prawy przycisk lub przytrzymanie: wybierz ilość',
+  store_plan_what: 'Plan odkłada lub sprzedaje przedmiot przy „Rozdziel łupy” · Ustawisz go w menu przedmiotu w Ekwipunku',
+  store_plan_open: 'Otwórz Ekwipunek',
 };

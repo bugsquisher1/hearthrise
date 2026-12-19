@@ -30,7 +30,6 @@ export const TALENTS = {
   points: 'Pontos: {count}',
   points_none: 'Pontos: 0',
   fork: 'Próxima Bifurcação: {move}{node}',
-  fork_move: '{move}, ',
   fork_next: 'Próximo ponto',
   fork_away: 'a {count} pontos',
   away: { one: 'a {count} ponto', other: 'a {count} pontos' },

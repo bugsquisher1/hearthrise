@@ -45,7 +45,6 @@ export const TALLY = {
   board_hunting: 'Pegue mais na cidade',
   board_full: 'Máximo de tarefas: {n} · Conclua ou abandone uma',
   board_time: '{time} de caça',
-  board_times: '{solo} h ({four} h em grupo)',
   board_after_reset: 'Paga depois do reinício',
   far_ask: 'Muito acima do nível · Pressione de novo para aceitar',
   take_held_why: 'Você já tem esta tarefa',

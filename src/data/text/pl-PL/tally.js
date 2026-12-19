@@ -45,7 +45,6 @@ export const TALLY = {
   board_hunting: 'Więcej weźmiesz w mieście',
   board_full: 'Maks. zleceń: {n} · Ukończ lub porzuć jedno',
   board_time: '{time} polowania',
-  board_times: '{solo} h ({four} h w drużynie)',
   board_after_reset: 'Zapłata po odnowieniu',
   far_ask: 'Znacznie powyżej poziomu · Kliknij jeszcze raz, aby wziąć',
   take_held_why: 'To zlecenie już masz',
@@ -68,7 +67,7 @@ export const TALLY = {
   slot_boots: 'Stopy',
   slot_gloves: 'Dłonie',
   slot_belt: 'Talia',
-  follow: 'Automatycznie przyjmuj wybory przywódcy drużyny',
+  follow: 'Automatycznie przyjmuj zlecenia przywódcy drużyny',
   follow_on: 'Przyjmujesz zlecenia przywódcy',
   follow_off: 'Pytanie o zlecenia przywódcy',
   ask: '{who} bierze: {task}. Też bierzesz?',
@@ -83,4 +82,6 @@ export const TALLY = {
   paid_row: '{task} · {gold} i {pick}',
   taking: 'Przyjmowanie…',
   giving_up: 'Porzucanie…',
+  board_alone: '{time} solo',
+  board_four: '{time} w drużynie 4 osób',
 };

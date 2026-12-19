@@ -138,3 +138,10 @@ export const SDK_STUB = `(function () {
   } };
 })();`;
 
+
+/** Open the Hunts list's far grounds (hunts.js foldRows: the ones more than 10 Levels above the hero wait behind one line), as a player's press does.
+    Nothing to do when none is folded. */
+export async function openFar(page) {
+  await page.evaluate(() => { const b = document.querySelector('[data-hs-act="far"][aria-expanded="false"]'); if (b) b.click(); });
+  await page.waitForFunction(() => !document.querySelector('[data-hs-act="far"][aria-expanded="false"]'), null, { timeout: 4000 }).catch(() => {});
+}

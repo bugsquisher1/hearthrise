@@ -60,9 +60,10 @@ export const TALLY_TEXT = Object.freeze({
   board_hunting: 'Take more in town',
   board_full: 'Max tasks: {n} · Finish or abandon one',
   board_level: 'Level {level}',
-  /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ({solo}: "1.5–2.5") and in a party of four */
+  /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ("1.5–2.5 h") and in a party of four ("30 m"), each its own piece */
   board_time: '{time} hunt',
-  board_times: '{solo} h ({four} h party)',
+  board_alone: '{time} alone',
+  board_four: '{time} in a party of 4',
   /* on every board row while her day's pay is used up: a task taken now is paid after the reset (critic 1 F8) */
   board_after_reset: 'Paid after reset',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */

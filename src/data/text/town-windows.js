@@ -23,7 +23,7 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   queued_after: 'Queued after: {items}',
   named_fuel: 'named fuel',
   the_hearths_powders_are_booked_for: Object.freeze({ one: 'The Hearth\'s powders are booked for {bookedS} minute.', other: 'The Hearth\'s powders are booked for {bookedS} minutes.' }),
-  lights_the_great_hearth_for_s_thrower: 'Lights the Great Hearth for {seconds} s, thrower shown to all',
+  lights_the_great_hearth_for_s_thrower: 'Colors the Great Hearth for {seconds} s · Adds no fuel · Thrower shown to all',
   which_powder: 'Which powder',
   fireworks_over_hearth_square_for_s: 'Fireworks over Hearth Square for {seconds} s, payer shown to all',
   no_more_powders_today: 'No more powders today',

@@ -328,7 +328,8 @@ export function createAuth(o) {
       try {
         const { data, error } = await auth.signInWithPassword({ email: e, password });
         if (error) {
-          const key = copyFor(error, SIGN_IN_SAYS, 'signInFailed');
+          /* a sign-in server in trouble (5xx) never blames the password (bugs audit 2026-12-18) */
+          const key = copyFor(error, SIGN_IN_SAYS, error.status >= 500 ? 'network' : 'signInFailed');
           return { ok: false, message: AUTH_COPY[key], unconfirmed: key === 'notConfirmed' };
         }
         adopt(data.session || null);

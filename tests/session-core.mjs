@@ -3015,6 +3015,8 @@ async function rules(M) {
       ['invalid_credentials', { code: 'invalid_credentials', status: 400, message: 'Invalid login credentials' }, 'signInFailed'],
       ['over_request_rate_limit', { code: 'over_request_rate_limit', status: 429, message: 'refused' }, 'rateLimited'],
       ['an existing-email message', { status: 400, message: 'User already registered' }, 'signInFailed'],
+      ['a sign-in server in trouble', { code: 'unexpected_failure', status: 500, message: 'Internal Server Error' }, 'network'],
+      ['a gateway timeout', { name: 'AuthRetryableFetchError', status: 504, message: '{}' }, 'network'],
     ];
     for (const [name, err, key] of SIGN_IN) {
       const r = await rig(err).signIn('a@b.co', pw);
@@ -3641,7 +3643,8 @@ const MUTANTS = [
   ["a leaked password reads as a weak one","src/net/auth.js","[['length', 'shortPassword'], ['pwned', 'leakedPassword']]","[['length', 'shortPassword']]"],
   ["a 429 with no code reads as generic","src/net/auth.js","  if (error.status === 429) return 'rateLimited';\n",""],
   ["every sign-up refusal reads as generic","src/net/auth.js","const key = error ? copyFor(error, SIGN_UP_SAYS, 'signUpFailed') : 'signUpSent';","const key = error ? (/already (registered|exists)/i.test(String(error.message || '')) || error.code === 'user_already_exists' || error.code === 'email_exists' ? 'signUpSent' : 'signUpFailed') : 'signUpSent';"],
-  ["sign-in tells apart more than it may","src/net/auth.js","const key = copyFor(error, SIGN_IN_SAYS, 'signInFailed');","const key = authErrorCopy(error) || 'signInFailed';"],
+  ["sign-in tells apart more than it may","src/net/auth.js","const key = copyFor(error, SIGN_IN_SAYS, error.status >= 500 ? 'network' : 'signInFailed');","const key = authErrorCopy(error) || (error.status >= 500 ? 'network' : 'signInFailed');"],
+  ["a sign-in server in trouble blames the password","src/net/auth.js","error.status >= 500 ? 'network' : 'signInFailed'","'signInFailed'"],
   ["a new link is offered on any refusal","src/net/auth.js","unconfirmed: key === 'notConfirmed' };","unconfirmed: true };"],
   ["email limit: the hour reads as a wait of seconds","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailSoon';"],
   ["email limit: the short wait reads as an hour","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailLimit';"],

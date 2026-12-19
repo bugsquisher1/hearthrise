@@ -46,6 +46,10 @@ export const SHARE = {
   news_031_carry: 'Przenoszenie · Przenieś Cechę na lepszy przedmiot',
   news_031_temper: 'Hart · Sklep, Usługi, od Poziomu 40',
   news_031_imbue: 'Nasycenie · Założona broń, napierśnik i hełm',
+  news_beta_fresh: 'Na otwartą betę wszyscy bohaterowie zostali usunięci. Twoje konto przetrwało. Twoje łupy nie.',
+  news_beta_lead: 'Wszyscy zaczynają od Poziomu 1 i piwnicy pełnej szczurów. Szczurów nikt nie usunął.',
+  news_beta_languages: 'Języki · English, Português i Polski',
+  news_beta_bugs: 'Błędy · Ustawienia, Pomoc, Zgłoś problem',
   news_031_loot: 'Łupy · Każdy bohater losuje własne',
   months: 'sty lut mar kwi maj cze lip sie wrz paź lis gru',
 };

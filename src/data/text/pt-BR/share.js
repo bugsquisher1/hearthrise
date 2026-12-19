@@ -46,6 +46,10 @@ export const SHARE = {
   news_031_carry: 'Transferir · Passe um Traço para uma base melhor',
   news_031_temper: 'Têmpera · Loja, Serviços, a partir do Nível 40',
   news_031_imbue: 'Imbuir · Arma, corpo e elmo em uso',
+  news_beta_fresh: 'Apaguei todos os heróis para o beta aberto. Sua conta sobreviveu. Seus espólios, não.',
+  news_beta_lead: 'Todo mundo começa no Nível 1 com um porão cheio de ratos. Os ratos ninguém apagou.',
+  news_beta_languages: 'Idiomas · English, Português e Polski',
+  news_beta_bugs: 'Erros · Ajustes, Ajuda, Relatar um problema',
   news_031_loot: 'Espólios · Cada herói sorteia os próprios itens',
   months: 'jan fev mar abr mai jun jul ago set out nov dez',
 };

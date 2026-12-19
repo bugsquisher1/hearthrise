@@ -34,6 +34,13 @@ export const WHATS_NEW = Object.freeze([
       'share.news_031_imbue', 'share.news_031_loot']),
     since: '2026-12-06', forNew: false,
   }),
+  /* the open beta (Tyler 2026-12-19: after the Friday wipe the 0.3.1 card still said "Your heroes came with you"): for the accounts the wipe kept */
+  Object.freeze({
+    version: '0.3.25', card: 'whats_new_0_3_25',
+    fresh: 'share.news_beta_fresh', lead: 'share.news_beta_lead',
+    lines: Object.freeze(['share.news_030_recruits', 'share.news_beta_languages', 'share.news_beta_bugs']),
+    since: '2026-12-19', forNew: false,
+  }),
 ]);
 
 /** -1, 0 or 1 as semver `a` is under, at or over `b`. Pure. */

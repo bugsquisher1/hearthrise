@@ -110,6 +110,9 @@ const ARMS = {
       const seen = whatsNewOf({ version: r.version, buildDate: d, read: new Set(), createdAtMs: made });
       if (seen !== null) p.push(`a brand-new account sees the ${r.version} card: ` + JSON.stringify(seen));
     }
+    /* after a wipe no card says the heroes came along (Tyler 2026-12-19, the 0.3.1 card on the open beta's morning) */
+    const beta = whatsNewOf({ version: '0.3.25', read: new Set(['whats_new_0_3_1']), createdAtMs: Date.parse('2026-12-18T12:00:00Z') });
+    if (!beta || /came with you/.test(beta.fresh) || !/wiped/.test(beta.fresh)) p.push('the open beta\'s card does not say the heroes were wiped: ' + JSON.stringify(beta));
     if (of({ version: '0.3.0', createdAtMs: at - DAY, read: new Set(['whats_new_0_3_0']) }) !== null) p.push('a read card shows again');
     /* a forNew row: a new account sees it with no fresh line; a later build with no date on the row still shows it, its fresh line
        waiting on the row's own date */
@@ -186,6 +189,7 @@ const MUTANTS = [
   { arm: 'WN-CARD', why: 'the version gate is gone', over: () => swap('src/app/whats-new.js', '.filter((r) => semverCmp(r.version, version) <= 0)', '') },
   { arm: 'WN-ROWS', why: 'the lead with a semicolon', over: () => swap('src/data/text/share.js', "'Hunts now run on Risk. Three recruits", "'Hunts now run on Risk; three recruits") },
   { arm: 'WN-ROWS', why: 'a feature line written as a sentence', over: () => swap('src/data/text/share.js', "Only Bold can die',", "Only Bold can die.',") },
+  { arm: 'WN-CARD', why: 'the open beta\'s card says the heroes came along', over: () => swap('src/data/whats-new.js', "fresh: 'share.news_beta_fresh'", "fresh: 'share.news_030_fresh'") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.0 card', over: () => swap('src/data/whats-new.js', "since: '2026-12-05', forNew: false,", "since: '2026-12-05', forNew: true,") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.1 card (newcomer audit 2026-12-05)', over: () => swap('src/data/whats-new.js', "since: '2026-12-06', forNew: false,", "since: '2026-12-06', forNew: true,") },
 ];

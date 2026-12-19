@@ -5,6 +5,12 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.25 — 2026-12-19 (Open Beta)
+
+The open beta starts today at noon Central.
+
+**A welcome that tells the truth.** The card on the hero list still said your heroes came with you. They did not, I wiped them. It now says so, and lists what's here for the open beta.
+
 ## v0.3.24 — 2026-12-19 (Small Things Made Plain)
 
 A few small things from the last check before the doors open.

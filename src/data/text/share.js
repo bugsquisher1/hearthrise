@@ -64,5 +64,10 @@ export const SHARE_TEXT = Object.freeze({
   news_031_temper: 'Temper · Shop, Services, from Level 40',
   news_031_imbue: 'Imbue · Worn weapon, body and helmet',
   news_031_loot: 'Loot · Each hero rolls its own drops',
+  /* the open beta's card, after the wipe of 2026-12-18 */
+  news_beta_fresh: 'I wiped every hero for the open beta. Your account made it. Your loot did not.',
+  news_beta_lead: 'Everyone starts at Level 1 with a cellar full of rats. Nobody wiped the rats.',
+  news_beta_languages: 'Languages · English, Português and Polski',
+  news_beta_bugs: 'Bugs · Settings, Help, Report a problem',
   months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
 });

@@ -157,6 +157,12 @@ export function primaryOf(st, id) {
   return null;
 }
 
+/** What the category's Sell all names: the stacks shown, never one Equip upgrades would put on (bag-model.js upgradeWanted, as Select outgrown). */
+export function sellCatIds(st) {
+  const wanted = upgradeWanted(st.upgrade);
+  return st.shown.map((r) => r.id).filter((id) => !wanted.has(id));
+}
+
 /**
  * A confirmation for selling `ids` whole: { label, plan } (the server's bids,
  * locked stacks kept), or null when nothing could be sold.
@@ -176,7 +182,7 @@ export function confirmWords(st, c) {
   if (c.empty) lines.push(p.kept.length ? 'All selected are locked · Nothing sold' : p.short.length ? storeWords(day) : 'No shop price yet');
   else lines.push('Sell ' + (n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : n + ' stacks') + '?');
   if (p.kept.length) lines.push(p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.');
-  if (p.unpriced.length) lines.push(p.unpriced.length + (p.unpriced.length === 1 ? ' stack has' : ' stacks have') + ' no shop price and stays.');
+  if (p.unpriced.length) lines.push(t('bag.confirm_unpriced', { count: p.unpriced.length }));
   /* a Rare in the sale is said before the press (never sold unasked, Tyler 2026-10-14), and so is what one sale's 64 stacks leave (audit F18) */
   const rares = c.empty ? 0 : p.lines.filter((l) => isRareOnly(l.item)).length;
   /* ...and a chest's super-rare (the Key Warden bundle, chests.js CHEST_OUTFITS), named so a 0.2% find is never sold on one glance */

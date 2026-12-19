@@ -1015,6 +1015,20 @@ async function planRules(base) {
     const ST = await imp('src/shell/windows/inventory/state.js');
     const words = ST.confirmWords({}, { empty: false, plan: { ...p95, lines: Array.from({ length: 63 }, () => ({ item: 'bronze_helm', qty: 1 })).concat([{ item: 'houndskin_cloak', qty: 1 }]), kept: [], unpriced: [] } }).join(' | ');
     if (!/Remaining: 31 stacks/.test(words) || !/Rares: 1\b/.test(words)) fails.push('AW-70b the bag\'s confirmation reads ' + JSON.stringify(words) + ' (want Remaining: 31 stacks and Rares: 1)');
+    /* THE CATEGORY'S SELL ALL (club playthrough 2026-12-18: "Sell all gear" offered the Bronze Helm the same tab called an upgrade): the press
+       names every gear stack shown but what Equip upgrades wants, and says the stacks the shop prices nothing in plain grammar */
+    {
+      const { actInventory } = await imp('src/shell/windows/inventory/actions.js');
+      const env = { inventory: { bronze_helm: 1, bronze_platelegs: 2 }, equipment: { ...IRON, helmet: null }, shop: { offers: [], bids: { bronze_helm: 10, bronze_platelegs: 10 } }, state: { gold: 5 } };
+      const cs = { read: (k) => env[k], record: { residue: { bagView: { cat: 'gear', sort: 'type' } } } };
+      const want = ST.stateOf({ character: cs }).upgrade.picks.map((p) => p.id).join();
+      if (want !== 'bronze_helm') fails.push('AW-70b CONTROL: Equip upgrades wants ' + want + ', not the Bronze Helm');
+      actInventory({ character: cs }, {}, 'sell-cat', { type: 'click' }, null, () => {});
+      const ask = ST.scratchOf(cs).confirm, sold = ask && ask.plan.lines.map((l) => l.item).join();
+      if (sold !== 'bronze_platelegs') fails.push('AW-70b Sell all gear would sell ' + sold + ', want bronze_platelegs (the Bronze Helm is an upgrade)');
+      const unpriced = (n) => ST.confirmWords({}, { empty: false, plan: { lines: [{ item: 'bronze_helm', qty: 1 }], kept: [], short: [], unpriced: Array(n).fill('x') } })[1];
+      if (unpriced(1) !== '1 stack has no shop price and stays.' || unpriced(8) !== '8 stacks have no shop price and stay.') fails.push('AW-70b the unpriced stacks read ' + JSON.stringify([unpriced(1), unpriced(8)]));
+    }
   }
   /* AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"; Andy: supplies that reached the bag mid-hunt sat unused): while the
      hunt runs and is not on its way home, every hunt supply in the BAG is a row with the server's two counts, what the bar
@@ -1752,6 +1766,8 @@ const MUTANTS = [
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],
   ['plans: AW-70 spare gear overrides a Keep plan', 'src/shell/bag-model.js', "    && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);", "    ).map((r) => r.id);"],
+  ['plans: AW-70b Sell all gear sells an upgrade', 'src/shell/windows/inventory/actions.js', "askSell(st, sellCatIds(st), 'Sell all', repaint)", "askSell(st, st.shown.map((r) => r.id), 'Sell all', repaint)"],
+  ['plans: AW-70b many unpriced stacks "stays"', 'src/data/text/bag.js', "no shop price and stay.' },", "no shop price and stays.' },"],
   ['plans: AW-70 a sale past the engine\'s line cap', 'src/shell/bag-model.js', '    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n', ''],
   ['plans: AW-21 a better weapon stays in the bag', 'src/core/upgrade-pick.js', "const STYLE_SLOTS = new Set(['shield', 'ammo']);", "const STYLE_SLOTS = new Set(['weapon', 'shield', 'ammo']);"],
   ['plans: AW-21 Equip upgrades changes the style', 'src/core/upgrade-pick.js', "      && !(slot === 'weapon' && !sameHands(id, cur, worn)) && ", "      && "],

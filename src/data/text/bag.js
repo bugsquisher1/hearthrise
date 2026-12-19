@@ -55,6 +55,7 @@ export const BAG_TEXT = Object.freeze({
   select_outgrown: 'Select outgrown ({count})',
   select_outgrown_tip: 'Gear below the worn tier',
   /* A sale's confirmation: the Rares in it, and the stacks one sale leaves for the next press (64 a sale). */
+  confirm_unpriced: { one: '{count} stack has no shop price and stays.', other: '{count} stacks have no shop price and stay.' },
   confirm_rares: 'Rares: {count}',
   confirm_super_rares: 'Super Rare: {count}',
   confirm_remaining: { one: 'Remaining: {count} stack', other: 'Remaining: {count} stacks' },

@@ -556,7 +556,8 @@ export function createHuntScene(o) {
   }
 
   return {
-    onEvent, frame,
+    onEvent,
+    frame(now) { const f = frame(now); wardrobe.rest(); return f; },
     show: wardrobe.show,   // the World pane showing this scene now: its sprite book and its `wear` (S15)
     /**
      * A restart of the live view (live-link.js _restart) found these units standing at `now`. The

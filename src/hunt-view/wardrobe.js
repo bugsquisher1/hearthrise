@@ -7,7 +7,8 @@ import { outfitSprite } from '../data/hunt-outfits.js';
 
 /**
  * One scene's wardrobe, over the art of the World pane showing it. The scene outlives the pane it was made in, and each pane has its own
- * sprite book, so `show` hands it the newest pane's.
+ * sprite book, so `show` hands it the newest pane's, each frame. `rest` lets go of the pane once the frame is drawn: its `wear` reaches the
+ * pane's whole DOM, and a hero nobody is viewing must not keep a closed pane alive (tests/perf-budget.mjs PB-LEAK).
  * @param {{book: object, wear?: (id: string) => boolean}} pane
  *   wear  (sprite id) => can it be drawn now? A worn set's look is asked for here (src/world/worn-sets.js ready); none: every look is in
  */
@@ -18,7 +19,8 @@ export function createWardrobe(pane) {
   const drawable = (id) => { if (art.wear && !art.wear(id)) return false; const s = art.book.sprite(id); return !!s && !s.stub; };
   return {
     worn,
-    show(p) { art = p; },
+    show(p) { art = { book: p.book, wear: p.wear }; },
+    rest() { if (art.wear) art = { book: art.book }; },
     book: { sprite: (id) => art.book.sprite(id), frames: (id, anim, dir) => art.book.frames(id, anim, dir) },
     /** The sprite hero `u` is drawn in now: its look `id`, else its last one, else its role's. */
     wearing(u, id, role) {

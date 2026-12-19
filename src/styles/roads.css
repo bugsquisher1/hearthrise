@@ -60,7 +60,7 @@
 /* a stone of a weapon the hero does not hold (map.js bright): there to see, never in the way */
 .rdm-n.is-dim, .rdm-e.is-dim { opacity: .2; }
 /* a choice: its question mark, a tick once chosen */
-.rdm-q { fill: var(--ink-2); font: 700 13px var(--f-ui); text-anchor: middle; pointer-events: none; }
+.rdm-q { fill: var(--ink-2); font: 700 var(--t-micro) var(--f-ui); text-anchor: middle; pointer-events: none; }
 .rdm-n.is-open .rdm-q { fill: var(--ink); }
 .rdm-n.is-route .rdm-q { fill: var(--gold-2); }
 .rdm-n.is-owned .rdm-q { display: none; }

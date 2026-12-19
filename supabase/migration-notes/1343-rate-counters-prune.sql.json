@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/prelaunch-server, 2026-12-18): NEW hr_rate_counters_prune and the hourly job hr-rate-counters-prune: a counter whose window opened over two days ago goes (the longest window is one day). Any order with 1340 to 1344. EDGE: none. CLIENT: none."
+  "note": "APPLIED 2026-12-19 by the Coordinator (ship-release v0.3.22, 2026-12-18 22:15 to 22:16 Central, landed bodies read back, rollback snapshot kept; engine 86268ce4a29b). Was: STAGED, NOT APPLIED (lane/prelaunch-server, 2026-12-18): NEW hr_rate_counters_prune and the hourly job hr-rate-counters-prune: a counter whose window opened over two days ago goes (the longest window is one day). Any order with 1340 to 1344. EDGE: none. CLIENT: none."
 }

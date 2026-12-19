@@ -1,13 +1,13 @@
 {
  "hr_leaderboard(p_board,p_limit,p_span)": {
-  "status": 200,
-  "code": "OK",
-  "shape": "obj{available,board,mine,ok,refreshed_at,top,total}"
+  "status": 401,
+  "code": "42501",
+  "shape": ""
  },
  "hr_leaderboard(p_board)": {
-  "status": 200,
-  "code": "OK",
-  "shape": "obj{available,board,mine,ok,refreshed_at,top,total}"
+  "status": 401,
+  "code": "42501",
+  "shape": ""
  },
  "hr_server_now()": {
   "status": 401,

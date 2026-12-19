@@ -295,7 +295,7 @@ async function checks() {
     /* TR-3 */
     for (const [label, o, want, pick] of [
       ['hunting', { hunt: clone(BASE_ENV.hunt) }, /^Not available while hunting$/, null],
-      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^Not available in a party$/, null],
+      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^Social → Party → Leave party to train this hero$/, null],
       ['short', { gold: 100 }, /^Not enough gold \(need 272, have 100\)$/, null],
       ['busy', { training: SECTION({ dummy: DUMMY({ busy: 'Mira' }) }) }, /^Dummy in use by Mira$/, 'defense'],
     ]) {

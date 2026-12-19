@@ -150,6 +150,10 @@ export const WORK_TEXT = Object.freeze({
   block_job_on: 'Already at a job',
   block_job_any: 'A hero is at a job · Stop the job first',
   block_member: '{who} is working: {name} · Stop the job first',
+  /* two or more of them, and the press beside the line that stops every job on it (windows/hunts.js): a Stop loses nothing, the goods made stay and
+     the rest comes back with its fee (1073 hr_trade_job_close) */
+  block_members: '{list} are working · Stop their jobs first',
+  block_stop: { one: 'Stop job', other: 'Stop {count} jobs' },
   /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
   block_leader: 'Party leader {who} is working: {name} · Leave party to go alone',
   block_hunt: 'Leave the hunt first',

@@ -65,7 +65,9 @@ import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
+import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
+import { patchStopJobs, actStopJobs } from '../stop-jobs.js';
 import { planHtml, patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
@@ -217,6 +219,7 @@ export function renderHunts(ctx) {
     + '<p class="hw-enter-why"></p>' + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
     /* the leader's one press for the whole party (party-home.js), shown while an own hero of it is out */
     + '<button type="button" class="hh-tool" data-hs-act="party-home" hidden>' + t('hunts.party_home') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="stop-jobs" hidden></button>'
     /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
     + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
     + '<button type="button" class="hw-primary is-on hw-hunt-enter" data-hs-act="enter">' + t('controls.enter') + '</button></div>'
@@ -299,7 +302,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
      as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
   if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null).hunt; sc.auto = true; }
+  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coachGround(heldCard(ctx)), level).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -429,6 +432,7 @@ function patchPage(det, ctx, sc, v) {
   const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? '' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
+  patchStopJobs(det, ctx, !back, !!job && off === job);
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
@@ -529,6 +533,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     if (!sc.pending) runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('hunts.moving'), () => t('hunts.party_home_done'), cs);
     return true;
   }
+  if (action === 'stop-jobs') { actStopJobs(ctx, sc, repaint, rejoinOf(partyMembershipOf(cs), null) !== sc.pick); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
   /* a member going back into its party's running hunt enters as a hero does (hr_hunt_enter takes a member into a hunt the party is on) */

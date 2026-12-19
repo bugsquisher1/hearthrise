@@ -194,6 +194,11 @@ async function run(base) {
   const exitRows = [{ hunt: 'low', band: [1, 20] }, { hunt: 'exit', band: [3, 9], endsAt: 6 }];
   const exitOpen = (lv) => HL.openingPick({ row: exitRows[0], levels: [lv] }, exitRows, { huntId: 'exit', endReason: 'left' }).hunt;
   ok('G5', exitOpen(5) === 'exit' && exitOpen(6) === 'low', 'a company home from a ground with an exit at 6 opens at Level 5 on ' + exitOpen(5) + ', at 6 on ' + exitOpen(6));
+  /* beta audit 2026-12-18: the ground the coach's card names wins over the advice and the last hunt, never one the company has outgrown */
+  const LC = await import(pathToFileURL(join(base, 'src/shell/launcher-coach.js')).href);
+  const coached = (card, lv, near = lv) => HL.openingPick({ row: exitRows[0], levels: [near] }, exitRows, null, LC.coachGround(card), lv).hunt;
+  const back = { anchor: 'hunt_picker', done: { kind: 'in_hunt', hunt: 'exit' } };
+  ok('G5', coached(back, 5) === 'exit' && coached(back, 5, 6) === 'exit' && coached(back, 6) === 'low' && coached({ ...back, anchor: 'tally' }, 5) === 'low' && coached(null, 5) === 'low', 'under a card that names a ground Hunts opens on ' + [coached(back, 5), coached(back, 6), coached({ ...back, anchor: 'tally' }, 5), coached(null, 5)].join());
   /* G6: the list's two tags, on the advice and the ground whose gear beats it. */
   /* the lines below are the BASE world's advice (the literal anchor); a ground pack (src/data/grounds) is read without, so a new
      ground above the top can't turn "nothing above" red outside its lane (lane/b-ground-pack phase 2) */
@@ -501,7 +506,9 @@ const MUTANTS = [
   ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
   ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
   ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', '  return soon === lv.level ? now : at(soon);', '  return now;'],
-  ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === last.huntId && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt))', 'r.hunt === last.huntId)'],
+  ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
+  ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
+  ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
   ['past a band the road sends a four down to a ground it has outgrown too (C-11, lane/ladder-10-30)', 'src/shell/hunt-list.js', 'r.band[1] > best.band[1] && (r.band[0] >= best.band[0] || r.band[1] >= lo) && pays', 'r.band[1] > best.band[1] && pays'],
@@ -514,7 +521,7 @@ const MUTANTS = [
     "const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt) && !(lv.length === 1 && r.hunt === 'coppercap_warrens' && lo < 45)), on = open.length ? open : rows;"],
   ['the list rows say who a ground is for again', 'src/shell/hunt-list.js', 'heroes: PARTY.maxSize,', "heroes: PARTY.maxSize, groupFit: g.groupFit || 'both',"],
   ['the window forgets the harder ground the hero chose', 'src/shell/hunt-list.js', 'return was && advised && was.band[0] > advised.band[0] ? was : advised;', 'return advised;'],
-  ['the window re-opens on the ground that killed the hero', 'src/shell/hunt-list.js', "const was = last && last.endReason !== 'died' ? list.find(", 'const was = last ? list.find('],
+  ['the window re-opens on the ground that killed the hero', 'src/shell/hunt-list.js', "const was = last && last.endReason !== 'died' ? open(", 'const was = last ? open('],
   ['a party is recommended by its own hero\'s level', 'src/shell/windows/hunts.js', 'const rec = adviceOf(cs, list) ||', 'const rec ='],
   ['a ground says who it is for again (Tyler 2026-11-08: no ground is solo or party)', 'src/shell/hunt-list.js', "  return r.heroes > 1 ? t('hunts.heroes_up_to', { max: r.heroes }) : t('hunts.heroes_one');", "  return r.band[0] >= 32 ? t('hunts.heroes_one') : r.heroes > 1 ? t('hunts.heroes_up_to', { max: r.heroes }) : t('hunts.heroes_one');"],
   ['the warning words are dropped', 'src/shell/hunt-list.js', "  if (!Number.isInteger(level) || level >= r.band[0]) return null;\n  const gap", "  return null;\n  const gap"],

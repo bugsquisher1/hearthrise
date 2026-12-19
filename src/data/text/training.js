@@ -70,7 +70,8 @@ export const TRAINING_TEXT = Object.freeze({
   busy_storage: 'Stop training to use Storage',
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at} · Stop training to pick a hunt',
-  in_party: 'Not available in a party',
+  /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
+  in_party: 'Social → Party → Leave party to train this hero',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',

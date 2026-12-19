@@ -7,6 +7,7 @@
 //                                                   moved price is refused (quote_changed), never paid
 //   endTradeJob(account, cs, early)                 ONE hr_trade_job_end(p_slot, p_early, p_idem): collect a finished job (early false: the
 //                                                   server answers not_due until its own clock says it is done) or stop it now (early true)
+//   stopTradeJobs(account, heroes)                  that Stop for each of `heroes`, one after another: the press that frees a party to hunt
 // The goods, their quality, the XP and every time are the server's (its seed, its clock). On ok the hero is taken from the answer's
 // envelope (rule 11); a refusal re-reads once (A20).
 // ════════════════════════════════════════════════════════════════════════
@@ -48,4 +49,13 @@ export function endTradeJob(account, cs, early) {
   if (!ready(account, cs) || typeof early !== 'boolean') return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'trade_job_end', () => press(cs, 'trade_job_end', () => account.server.rpc('hr_trade_job_end',
     { p_slot: cs.slot, p_early: early, p_idem: newIdem() })));
+}
+
+/** Stop the job of each of `heroes`, one Stop each, in order; a job already settled is no refusal, any other stops there with the server's word. */
+export async function stopTradeJobs(account, heroes) {
+  for (const h of heroes) {
+    const r = await endTradeJob(account, h, true);
+    if (!r.ok && r.error !== 'no_job') return r;
+  }
+  return { ok: true };
 }

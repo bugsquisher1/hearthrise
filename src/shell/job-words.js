@@ -6,6 +6,7 @@
 // it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
 //   jobBlock(cs)             why this hero can't go anywhere: its job, or ''
 //   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
+//   jobHolders(cs, peers, party) the own heroes whose jobs hold that press, this one first: Hunts' one press stops them
 //   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
 //   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
@@ -85,17 +86,20 @@ export function jobBlock(cs) {
   return job ? t('work.block_job', { name: job.name }) : '';
 }
 
-/** The same for a party's start: this hero's job, else the job of the own hero beside it (another account's is the server's to say). */
+/** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
+export function jobHolders(cs, peers, party) {
+  const mine = party ? partyMembershipOf(cs) : null;
+  const beside = mine ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id) : [];
+  return [cs, ...beside].filter((h) => openJobOf(h));
+}
+
+/** The same for a party's start: this hero's job, else the job of the own hero beside it (another account's is the server's to say); a leader
+    held by two or more reads all their names. */
 export function partyJobBlock(cs, peers) {
-  const own = jobBlock(cs);
-  const mine = partyMembershipOf(cs);
-  if (own || !mine) return own;
-  for (const p of peers || []) {
-    const job = p !== cs ? openJobOf(p) : null;
-    const m = job ? partyMembershipOf(p) : null;
-    if (m && m.id === mine.id) return t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member', { who: nameOf(p) || t('away.your_hero'), name: job.name });
-  }
-  return '';
+  const mine = partyMembershipOf(cs), held = jobHolders(cs, peers, true), who = (h) => nameOf(h) || t('away.your_hero');
+  if (mine && mine.isLeader && held.length > 1) return t('work.block_members', { list: listWords(held.map(who), held.length) });
+  if (!held.length || held[0] === cs) return jobBlock(cs);
+  return t(!mine.isLeader && partyMembershipOf(held[0]).isLeader ? 'work.block_leader' : 'work.block_member', { who: who(held[0]), name: openJobOf(held[0]).name });
 }
 
 /** Is `block`, why a door is off, the party's job holding a MEMBER there ("Leave party to go alone")? Both run doors offer Leave party beside it. */

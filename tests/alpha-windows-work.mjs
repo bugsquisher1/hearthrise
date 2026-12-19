@@ -276,6 +276,18 @@ async function jobWordRules(base) {
   const lead = at(null, { party: party('22222222-2222-4222-8222-222222222222') });
   const mate = at(job(), { name: 'Wren', party: party('22222222-2222-4222-8222-222222222222') }), other = at(job(), { name: 'Oren', party: party('33333333-3333-4333-8333-333333333333') });
   want('a party start with an own hero at work', JW.partyJobBlock(lead, [lead, other, mate]), 'Wren is working: Catch Shrimp · Stop the job first');
+  /* beta audit 2026-12-18: every worker is named, and one press stops each job with its own Stop */
+  const third = at(job(), { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222') });
+  want('a party start with two own heroes at work', JW.partyJobBlock(lead, [lead, mate, other, third]), 'Wren and Tibb are working · Stop their jobs first');
+  want('the heroes the press stops', JW.jobHolders(lead, [lead, mate, other, third], true).map((h) => h.sections.name).join(), 'Wren,Tibb');
+  want('the heroes a lone press stops', JW.jobHolders(lead, [lead, mate, third], false).length, 0);
+  const TI = await imp('src/session/trade-intents.js');
+  const ends = [], refuse = {};
+  const acct = { server: { rpc: async (name, a) => { ends.push(name + ':' + a.p_slot + ':' + a.p_early); return { ok: true, body: refuse[a.p_slot] ? { ok: false, error: refuse[a.p_slot] } : { ok: true } }; } } };
+  const three = [1, 2, 3].map((slot) => ({ slot, status: 'open', load: async () => ({ ok: true }) }));
+  want('the press over three jobs', JSON.stringify([await TI.stopTradeJobs(acct, three), ends.splice(0)]), JSON.stringify([{ ok: true }, [1, 2, 3].map((s) => 'hr_trade_job_end:' + s + ':true')]));
+  refuse[1] = 'no_job'; refuse[2] = 'rate_limited';
+  want('the press with one job settled and one refused', JSON.stringify([(await TI.stopTradeJobs(acct, three)).error, ends.length]), JSON.stringify(['rate_limited', 2]));
   want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
   /* QA pass 8: a member held by the LEADER's job is told it is the leader's, and the way out */
   const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
@@ -975,11 +987,13 @@ const MUTANTS = [
   /* AW-J2 (jobWordRules), judged the same way */
   ['jobs: a hero at work reads idle', 'src/session/party-sections.js', "? openJobOf(cs) : null;", '? null : null;'],
   ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t('work.block_job', { name: job.name }) : '';", "  return '';"],
-  ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (false) return'],
-  ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (m) return'],
-  ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],
+  ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'return [cs, ...beside].filter(', 'return [cs].filter('],
+  ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', '(partyMembershipOf(p) || {}).id === mine.id)', '(partyMembershipOf(p) || {}).id)'],
+  ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && partyMembershipOf(held[0]).isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],
   /* QA pass 9: a member's Rejoin and Hunt again walk it in alone, so the leader's job never holds them */
   ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back);", "  return now ? '' : pressJobBlock(cs, peers, true);"],
+  ['jobs: the press that frees a party stops only the first job', 'src/session/trade-intents.js', "    if (!r.ok && r.error !== 'no_job') return r;", '    return r;'],
+  ['jobs: a party held by two jobs names one', 'src/shell/job-words.js', 'held.length > 1) return', 'held.length > 9) return'],
   ['jobs: a press that walks one hero in is held by the party\'s jobs', 'src/shell/job-words.js', '  return party ? partyJobBlock(cs, peers) : jobBlock(cs);', '  return partyJobBlock(cs, peers);'],
   ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
   ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  return job ? targetOf(', '  const job = null;\n  return job ? targetOf('],

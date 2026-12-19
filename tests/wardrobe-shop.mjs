@@ -110,7 +110,7 @@ const pane = (page) => page.evaluate(() => {
   const keep = root.querySelector('[data-hs-act="wd-keep"]');
   return { tiles, heads: Array.from(root.querySelectorAll('.hw-wd-head')).map((h) => h.textContent), text: root.textContent,
     equipOff: root.querySelector('[data-hs-act="wd-equip"]').disabled, keepShown: getComputedStyle(keep).display !== 'none', keepText: keep.textContent,
-    keepOff: keep.disabled, crowns: root.querySelector('.hw-wd-crowns').textContent, msg: document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg').textContent };
+    keepOff: keep.disabled, crowns: root.querySelector('.hw-wd-crowns').textContent, msg: document.querySelector('[data-hs-win="shop"] .hw-shop > .hw-shop-foot > .hh-intent-msg').textContent };
 });
 
 async function checks(overrides) {

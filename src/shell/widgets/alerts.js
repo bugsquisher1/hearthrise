@@ -37,7 +37,6 @@ import { ALERTS_SHOWN, ALERT_INDEX } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { glyphSvg } from '../launcher.js';
 import { refusalWords, refusalText, playCapOf, withNote } from '../intent-words.js';
-import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
@@ -55,6 +54,8 @@ import { gold } from '../../render/format.js';
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
    pressed, the same module the window then shares (tools/lib/site-delivery.mjs RUNTIME_MODULES; lane/signin-weight). */
 const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
+/* ...and so does the rare find's card, on the first Share. */
+const SHARE_CARD = new URL('../share-card.js', import.meta.url).href + new URL(import.meta.url).search;
 
 const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents', hunts: 'hunts', bless: 'shop', rename: 'characters' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
@@ -188,7 +189,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       text(no, a.decline || '');
       prop(no, 'disabled', a.pending);
       const share = li.querySelector('.hw-alert-share');
-      prop(share, 'hidden', !cardFacts(a) || !a.share);
+      prop(share, 'hidden', !a.item || !a.share);
       text(share, a.share || '');
       prop(share, 'disabled', a.pending);
       const fb = followBox(ctx, a), follow = li.querySelector('.hw-alert-follow'), box = follow.querySelector('input');
@@ -232,11 +233,10 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (action === 'alert-x') { close(); return; }
   /* A rare find's card: made here, copied or saved; the line stays (the player may share it again). */
   if (action === 'alert-share') {
-    const facts = cardFacts(a);
-    if (!facts || a.pending) return;
+    if (!a.item || a.pending) return;
     ctx.alerts.mark(a.key, true, '');
     renderAlerts.patch(el, ctx);
-    const r = await shareCard(ctx.doc, facts);
+    const r = await lateImport(SHARE_CARD).then((m) => m.shareCard(ctx.doc, m.cardFacts(a))).catch(() => ({ ok: false, error: 'card_failed' }));
     ctx.alerts.mark(a.key, false, SHARE_WORDS[r.ok ? r.how : r.error] || SHARE_WORDS.card_failed);
     renderAlerts.patch(el, ctx);
     return;

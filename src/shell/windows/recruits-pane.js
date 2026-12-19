@@ -17,11 +17,12 @@ import { rows, text, prop, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { recruitCompany } from '../../session/recruit-intents.js';
-import { bringOwnHeroes } from '../../session/party-intents.js';
+import { bringOwnHeroes, finishSeats } from '../../session/party-intents.js';
+import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
@@ -52,13 +53,14 @@ function sayWay(li, set) {
 /** The ways the press sends, in slot order: each row's pick. */
 export const pickedWays = (body) => Array.from(body.querySelectorAll('.hw-recruits .hw-recruit-way')).map((s) => (s.hidden ? null : s.value || null));
 
-/** The block (built once). */
+/** The block (built once): the rows and the press first, what recruits are for under them (beta audit 2026-12-18: the guide pushed the press off
+    the screen). */
 export function recruitsHtml() {
   return '<section class="hw-recruits" hidden><h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
-    + '<ul class="hw-recruits-guide">' + ['why', 'roles', 'change', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul>'
     + '<p class="hs-note hw-recruits-lead"></p><ol class="hw-recruits-list"></ol>'
     + '<div class="hw-recruits-do"><button type="button" class="hh-tool is-primary" data-hs-act="recruit-go"></button></div>'
-    + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p></section>';
+    + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p>'
+    + '<ul class="hw-recruits-guide">' + ['why', 'roles', 'change', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul></section>';
 }
 
 /** Is the press on screen? Only once the server says the offer is ready: before that the line says when (live audit 2026-12-07: an
@@ -123,6 +125,12 @@ export function sameTyped(names) {
   return seen.findIndex((n, i) => n !== '' && seen.indexOf(n) < i);
 }
 
+/** WHICH OF THE NAMES a refusal is about (the server's `index`): "Brannoc · Name taken", its words alone with no name typed there. Pure. */
+export function nameRefusal(r, names) {
+  const typed = r && !r.ok && Number.isInteger(r.index) ? String(names[r.index] || '').trim() : '';
+  return typed ? typed + ' · ' + refusalText(r) : null;
+}
+
 /** The press: ONE intent with the typed names (empty: the server names that recruit) and the kept key. */
 export function actRecruits(ctx, body, action, repaint) {
   if (action !== 'recruit-go') return false;
@@ -140,14 +148,19 @@ export function actRecruits(ctx, body, action, repaint) {
   }
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
   const ways = pickedWays(body);
+  const typed = fields.map((f) => f.value);
   let ans = null, seated = null;
   /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
      server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
      A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. Only in a party the hero leads, or
      none (seatsRecruits): never into another account's party. */
   const send = async () => {
-    ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key, ways);
+    /* the seats it will owe, written down first: a reload between the calls finishes them on the next load (party-intents.js finishSeats) */
+    if (seatsRecruits(partyMembershipOf(x.cs))) noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);
+    ans = await recruitCompany(ctx.account, x.cs, typed, sc.key, ways);
     if (ans && ans.ok && ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
+    if (seated && !seated.ok) { const more = await finishSeats(ctx.account); seated = { ok: true, joined: seated.joined.concat(more) }; }
+    if (ans && !ans.ok && ans.answered) forgetSeats(ctx.account.userId);
     return ans;
   };
   const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);
@@ -155,6 +168,8 @@ export function actRecruits(ctx, body, action, repaint) {
     () => t(seated && seated.ok && seated.joined.length === ans.heroes.length ? 'heroes.recruits_partied' : 'heroes.recruits_done', { names: names() }), x.cs).then(() => {
     /* a lost answer keeps the key (the retry replays it); an answer, yes or no, ends it */
     if (ans && (ans.ok || ans.answered)) sc.key = null;
+    const which = nameRefusal(ans, typed);
+    if (which) { sc.msg = which; repaint(); }
     if (ans && !ans.ok && Number.isInteger(ans.index) && fields[ans.index]) fields[ans.index].focus();
   });
   return true;

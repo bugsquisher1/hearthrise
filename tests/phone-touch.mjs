@@ -2331,7 +2331,7 @@ async function townPick(page, tag, fails) {
 /* PH-47: the Shop's answer to a Buy ("Paid 8 gp.") lies over no Buy the list shows, wherever the list is scrolled. Each Buy is judged by the part
    of it its own scroll box shows (a row the box clips is not on show). */
 const COVERED_BUYS = () => {
-  const msg = document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg');
+  const msg = document.querySelector('[data-hs-win="shop"] .hw-shop > .hw-shop-foot > .hh-intent-msg');
   if (!msg || !msg.textContent || !msg.getClientRects().length) return null;
   const m = msg.getBoundingClientRect(), out = [];
   for (const b of document.querySelectorAll('[data-hs-win="shop"] [data-hs-act="buy"]')) {
@@ -2349,7 +2349,7 @@ async function shopAnswer(page, tag, fails) {
   await page.waitForTimeout(400);
   const buy = '[data-hs-win="shop"] [data-hs-act="buy"]:not([disabled])';
   if (!(await page.click(buy, { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-47 [' + tag + '] CONTROL: no Buy to press'); return; }
-  if (!(await wait(page, () => { const m = document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg'); return m && m.textContent.trim(); }, null, 4000))) { fails.push('PH-47 [' + tag + '] CONTROL: the Buy got no answer on the Shop\'s line'); return; }
+  if (!(await wait(page, () => { const m = document.querySelector('[data-hs-win="shop"] .hw-shop > .hw-shop-foot > .hh-intent-msg'); return m && m.textContent.trim(); }, null, 4000))) { fails.push('PH-47 [' + tag + '] CONTROL: the Buy got no answer on the Shop\'s line'); return; }
   /* the list from its top to its end, a step at a time, the answer standing */
   const seen = [];
   for (let i = 0; i < 80; i++) {

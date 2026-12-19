@@ -54,6 +54,7 @@ import { cookNextOf, cookLink } from '../src/shell/cook-next.js';
 import { supplyWords } from '../src/shell/hunt-go.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
 import { jobRecipes } from '../src/core/trades.js';
+import { TOWER_RULES } from '../src/data/tower.js';
 
 let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
@@ -63,7 +64,7 @@ const H = 3600000;
 /* a hero as the card reads it: its hunt (the line's session, ended for `reason` or running), its stamina (ms left, cap), its talents */
 const hero = (slot, o = {}) => {
   const sec = {
-    hunt: { session_id: 's' + slot, hunt_id: 'meadowbrook_thicket', ended: o.reason !== undefined, ...(o.reason !== undefined ? { session: { end_reason: o.reason } } : {}) },
+    hunt: { session_id: 's' + slot, hunt_id: o.hunt || 'meadowbrook_thicket', ended: o.reason !== undefined, ...(o.reason !== undefined ? { session: { end_reason: o.reason } } : {}) },
     stamina: { ms: o.ms ?? 0, at: '2026-12-07T10:00:00.000Z', max_ms: 12 * H, hunting: o.reason === undefined },
     talents: o.talents,
   };
@@ -145,6 +146,13 @@ const hero = (slot, o = {}) => {
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died', 'a death beside another end is never hidden (critic audit 2026-12-11)');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died · The rest hunt on', 'a death while the rest hunt on: named, with the rest');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting', 'still hunting');
+  /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP) */
+  const fell = { reason: 'died', hunt: TOWER_RULES.hunt };
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, fell) })) === 'Knocked out, no XP lost', 'the whole party down in the Tower: nobody died');
+  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, fell) })) === 'Hale · Knocked out, no XP lost', 'one hero down in the Tower, by its name');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'party_member_died', hunt: TOWER_RULES.hunt }) })) === 'Hale · Knocked out, no XP lost', 'one fell, the rest came home with it');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'died' }) })) === 'Yeva died', 'a real death beside a Tower fall names the dead alone');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'died' }), 1: hero(1, { reason: 'died' }) })) === 'Your heroes died', 'real deaths still say so (CONTROL)');
   check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'left' }) })) === 'Hale\'s hunt ended', 'a reason with no words of its own: the hunt ended');
   const work = { slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Corwen', gone: 86460000, body: 'Corwen at work: Cook Shrimp · Job done · 292 Cooked Shrimp, +502 Cooking XP', job: 'Cook Shrimp' } };
   check('RC-6', endedLineOf([work], () => null) === '', 'a day of town work: no hero\'s job as the card\'s head (' + JSON.stringify(endedLineOf([work], () => null)) + ')');

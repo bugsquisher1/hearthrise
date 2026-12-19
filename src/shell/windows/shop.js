@@ -117,7 +117,7 @@ export function renderShop() {
     + BUY_GROUPS.map(([kind, head, note]) => '<h3 class="hw-ledger-head hw-buy-head" data-kind="' + kind + '">' + esc(head) + '</h3>'
       + (note ? '<p class="hw-cap hw-buy-note" data-kind="' + kind + '">' + esc(note) + '</p>' : '')
       + '<ul class="hw-ledger hw-buy-list" data-kind="' + kind + '"></ul>').join('')
-    + '<p class="hh-empty hw-buy-none">' + t('town.no_prices_yet') + '</p>' + upgradeLineHtml() + '</section>'
+    + '<p class="hh-empty hw-buy-none">' + t('town.no_prices_yet') + '</p></section>'
     + '<section class="hw-pane" data-pane="sell">'
     /* the account's free Rares first, each its own sale (pieceSales); the bag's head stands only under them */
     + '<h3 class="hw-ledger-head hw-sell-pieces-head">' + esc(t('shop.pieces_head')) + '</h3><ul class="hw-ledger hw-sell-pieces" aria-label="' + esc(t('shop.pieces_head')) + '"></ul>'
@@ -131,7 +131,8 @@ export function renderShop() {
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p></section>'
     + '<section class="hw-pane" data-pane="wardrobe">' + WARDROBE.html() + '</section>'
     + '<section class="hw-pane" data-pane="services">' + servicesPaneHtml() + '</section>'
-    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
+    /* the answer, and right under it what the piece just bought would put on (beta audit 2026-12-18: Equip upgrades stood 1,300 px down the list) */
+    + '<div class="hw-shop-foot"><p class="hh-intent-msg" role="status" aria-live="polite"></p>' + upgradeLineHtml() + '</div></div>';
 }
 
 function offerRow(ctx, o) {
@@ -199,9 +200,6 @@ function patchBuy(root, st, ctx) {
     });
   }
   cls(root.querySelector('.hw-buy-none'), 'is-on', !offers.length);
-  /* Right after a gear purchase: put on what is now better, without four menus (designer, gold-sinks 2026-10-22). */
-  patchUpgradeLine(root, st.sc.wear ? upgradeOf(st.cs) : { picks: [] }, st.sc.wear, st.sc.pending,
-    { locked: gearLockWhy(st.cs, 'upgrades'), msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '' });
 }
 
 /* Sell spare gear, as its button shows and sends it: what Equip upgrades would put on, a sidegrade and a piece the hero grows into stay (../loot-for.js spareOf, the end card's own rule). */
@@ -343,10 +341,14 @@ renderShop.patch = function patchShop(body, ctx) {
     if (w) w.patchWardrobe(root.querySelector('.hw-pane[data-pane="wardrobe"]'), ctx, st.sc, again);
   }
   else patchServicesPane(root, ctx);
-  /* the Shop's OWN line, a child of .hw-shop: the Services pane above it has its own (services.js), and a plain
+  /* the Shop's OWN line, in the Shop's foot: the Services pane above it has its own (services.js), and a plain
      querySelector found that one first, so a Buy/Sell answer was written into the hidden pane and every Shop repaint
      wiped the Services refusal (v0.2.46 run 40171591445, IP-3) */
-  text(root.querySelector(':scope > .hh-intent-msg'), st.sc.msgAt ? '' : st.sc.msg);   // an Equip upgrades press says it on its line
+  text(root.querySelector(':scope > .hw-shop-foot > .hh-intent-msg'), st.sc.msgAt ? '' : st.sc.msg);   // an Equip upgrades press says it on its line
+  /* Right after a gear purchase: put on what is now better, without four menus (designer, gold-sinks 2026-10-22), on the Buy tab alone. */
+  const wear = st.sc.wear && st.sc.tab === 'buy';
+  patchUpgradeLine(root, wear ? upgradeOf(cs) : { picks: [] }, wear, st.sc.pending,
+    { locked: gearLockWhy(cs, 'upgrades'), msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '' });
   cls(root, 'is-pending', st.sc.pending);
 };
 

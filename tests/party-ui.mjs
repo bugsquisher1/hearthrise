@@ -184,6 +184,7 @@ async function load(base, gen = 0) {
     PW: await import(u('src/data/party-words.js')),
     HGO: await import(u('src/shell/hunt-go.js')),
     PL: await import(u('src/shell/widgets/party-leave.js')),
+    TB: await import(u('src/shell/widgets/hunt-topbar.js')),
     PEL: await import(u('src/shell/party-end-lines.js')),
     PH: await import(u('src/session/party-home.js')),
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
@@ -1224,12 +1225,13 @@ async function pureRules(M, base) {
   await t('UI-LEAVE-OWN', async () => {
     const PID = '66666666-0000-4000-8000-000000000020', FRIEND = '99999999-0000-4000-8000-000000000021';
     const log = [];
-    const mk = (slot, out, people) => {
+    const mk = (slot, out, people, together = true) => {
       const h = { slot, status: 'open', out };
-      h.read = (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: slot, leader_seat: 0, hold_seat: null,
+      h.read = (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: slot, leader_seat: 0, hold_seat: null, leave_together: together,
         members: [0, 1, 2, 3].map((n) => ({ seat: n, hunting: true, name: 'H' + n, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) }
         : k === 'party_people' ? people : k === 'hunt' ? { session_id: 's' + slot, hunt_id: 'millrace_sewer', ended: !h.out } : k === 'name' ? 'H' + slot : undefined);
       h.leaveAt = () => null;
+      h.leaveCountdown = () => null;
       h.leaveHunt = async () => { log.push('leave:' + slot); h.out = false; return { ok: true }; };
       h.load = async () => true;
       return h;
@@ -1269,6 +1271,25 @@ async function pureRules(M, base) {
     for (let i = 0; i < 50 && sc.pending !== false; i++) await new Promise((res) => setTimeout(res, 5));
     if (log.join() !== 'leave:0,leave:1') return 'the second press sent ' + JSON.stringify(log);
     if (M.PL.leaveOwnAct({ account: macct }, mine[0], sc, repaint, 'rule-all-home') !== false) return 'the press answers for another control';
+    /* THE HUNT BAR'S LEAVE (beta audit 2026-12-18: it took one of four home, the rest hunted on unsaid): all of an own party, by its word, on the
+       second press; beside a friend's seat the hero on screen alone, as ever */
+    const bar = async (account, cs) => {
+      log.length = 0;
+      const dom = fakeDom(), btn = dom.el.querySelector('.is-leave'), ctx = { character: cs, account, now: () => 0, wm: { openIds: () => [], rows: () => [] } };
+      M.TB.renderHuntTopbar.patch(dom.el, ctx);
+      const own = btn.querySelector('.ht-leave-own'), word = own.hidden ? '-' : own.textContent;
+      await M.TB.renderHuntTopbar.act(ctx, dom.el, 'leave', { type: 'click' }, btn);
+      const first = log.length;
+      await M.TB.renderHuntTopbar.act(ctx, dom.el, 'leave', { type: 'click' }, btn);
+      return word + '|' + first + '|' + log.join();
+    };
+    const again = [0, 1, 2, 3].map((n) => mk(n, true, own));
+    const mineAgain = [mk(0, true, mixed), mk(1, true, mixed)];
+    const bars = [await bar({ userId: UID, characters: () => again }, again[2]), await bar({ userId: UID, characters: () => mineAgain }, mineAgain[0])];
+    /* ...and on the line "The rest hunt on" it takes its one hero, as the coach's "Send one to cook" teaches */
+    const rest = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
+    bars.push(await bar({ userId: UID, characters: () => rest }, rest[0]));
+    if (bars[0] !== 'Leave, all four|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
     return true;
   });
 
@@ -3121,6 +3142,9 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave sends on the first press', 'src/shell/widgets/party-leave.js', '  if (!sc.leaveOwnArmed) {\n', '  if (false) {\n'],
   ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
+  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', '  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ?', '  const r = false ?'],
+  ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
+  ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);\n', ''],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
@@ -3221,8 +3245,8 @@ const PAGE_MUTANTS = [
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],
-  ['the rare line hides its Share', 'src/shell/widgets/alerts.js', "prop(share, 'hidden', !cardFacts(a) || !a.share);", "prop(share, 'hidden', true);"],
-  ['Share makes no card', 'src/shell/widgets/alerts.js', '    const r = await shareCard(ctx.doc, facts);', "    const r = { ok: false, error: 'card_failed' };"],
+  ['the rare line hides its Share', 'src/shell/widgets/alerts.js', "prop(share, 'hidden', !a.item || !a.share);", "prop(share, 'hidden', true);"],
+  ['Share makes no card', 'src/shell/widgets/alerts.js', "    const r = await lateImport(SHARE_CARD).then((m) => m.shareCard(ctx.doc, m.cardFacts(a))).catch(() => ({ ok: false, error: 'card_failed' }));", "    const r = { ok: false, error: 'card_failed' };"],
   ['the toast stays on while in flight', 'src/shell/widgets/alerts.js', "  ctx.alerts.mark(a.key, true, '');\n  renderAlerts.patch(el, ctx);\n", "  ctx.alerts.mark(a.key, true, '');\n"],
   ['the Party window opens on no tab with an invite waiting', 'src/shell/windows/party.js', "  const tab = picked || (mine ? 'party' : 'invites');", "  const tab = picked || (mine ? 'party' : 'none');"],
   /* UI-9 (Tyler live v0.2.53): a party formed in town has a screen */

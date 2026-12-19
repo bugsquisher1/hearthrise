@@ -78,6 +78,7 @@ export class SocialSession {
     this._nudgeFns = new Set();   // onNudge: who else answers the burst
     this._clanFns = new Set(); this._offClan = null;   // onClan: a clan's invite or removal of this account (1127-clan-nudge.sql)
     this.clanWords = 0;   // how many clan words arrived: an open Clan window reads its roster again when this moves (windows/clan.js)
+    this.clanInvites = new Set();   // the clans inviting this account, as the server last said (its ids): the Clan window's door (clanDoor)
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
     this._gate = new JoinGate(); this._subscribed = false;   // the joins' catch-ups (JoinGate); the topics subscribed (prejoin or start)
     this._stamped = null;   // the open heroes the start read's poll stamped, until the next poll of this page's own (_stampOpened)
@@ -175,8 +176,16 @@ export class SocialSession {
     if (this._dead || !w) return;
     this.clanWords += 1;
     if (w.kind === 'removed') this.chat.refresh();
+    if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);
     for (const fn of Array.from(this._clanFns)) { try { fn(w); } catch (e) { console.error('[social] a clan listener failed', e); } }
   }
+
+  /** THE CLAN'S DOOR (first-hour audit 2026-12-18: a Level 1 account joined a clan by its invite and had no Clan icon, so no roster and no
+      Leave): in a clan (the server's chat channel says so) or invited to one, the Clan window shows ahead of the Path. Display only. */
+  get clanDoor() { return !!this.chat.clan || this.clanInvites.size > 0; }
+
+  /** The clans inviting this account, by id, as a roster read or a decline left them (src/session/clan-intents.js). */
+  setClanInvites(ids) { this.clanInvites = new Set(ids); this._changed(); }
 
   /** A clan's invite of this account or removal of it: fn({ kind, clan, tag, clanId, by }). @returns {() => void} */
   onClan(fn) { this._clanFns.add(fn); return () => this._clanFns.delete(fn); }

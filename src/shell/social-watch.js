@@ -12,7 +12,12 @@
 // with Accept (the account's ordinary join, the server's to decide), a removal naming the clan and who removed this account. Each push is news.
 // ════════════════════════════════════════════════════════════════════════
 
+import { pathShows } from '../session/path-sections.js';
 import { t } from '../render/player-text.js';
+import { lateImport } from '../utils/late-import.js';
+
+/* the clan's reads load on need, by URL, as the alerts' Accept asks for them (widgets/alerts.js CLAN_INTENTS; SITE-10) */
+const CLAN_INTENTS = new URL('../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /** A clan's word in the alert's own words (1127-clan-nudge.sql's payload). Pure. */
 export function clanAlertWords(w) {
@@ -27,12 +32,22 @@ export function mountSocialWatch(account, alerts) {
   const told = new Set();
   const viewed = () => (account.viewed !== null && account.viewed !== undefined ? account.character(account.viewed) : null);
 
+  /* AN INVITE MADE WHILE THIS PAGE WAS CLOSED (first-hour audit 2026-12-18): while the Path keeps the Clan window shut and nothing here opens it,
+     the server is asked once a page which clans invite this account (clan-intents.js readRoster, social-session.js clanDoor). */
+  let clansAsked = false;
+  function askClans() {
+    if (clansAsked || !social.chat || social.chat.loading || pathShows(account.characters(), account)('clan')) return;
+    clansAsked = true;
+    lateImport(CLAN_INTENTS).then((m) => m.readRoster(account)).catch(() => {});
+  }
+
   function check() {
     const asked = new Set(social.friends.incoming().map((p) => 'friend:' + p.id));
     const unread = new Set(social.whispers.conversations().filter((c) => c.unread > 0).map((c) => c.id));
     for (const a of alerts.list()) if ((a.kind === 'friend' && !asked.has(a.id)) || (a.kind === 'whisper' && !unread.has(a.peer))) alerts.dismiss(a.key);
     const cs = viewed();
     if (!cs) return;
+    askClans();
     const up = alerts.list();
     for (const c of social.whispers.conversations()) {
       const last = c.unread > 0 ? social.whispers.lines(c.tab).at(-1) : null;

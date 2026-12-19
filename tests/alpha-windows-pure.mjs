@@ -1460,6 +1460,7 @@ async function panelLeftovers(base) {
       const html = RP.recruitsHtml();
       const order = ['hw-recruits-list', 'data-hs-act="recruit-go"', 'hw-recruits-guide'].map((x) => html.indexOf(x));
       if (order.some((n) => n < 0) || order[0] > order[1] || order[1] > order[2]) fails.push('AW-63x the guide stands before the rows or the press: ' + order.join());
+      if (!/\.hw-recruits-do \{ position: sticky; bottom: 0;/.test(readFileSync(join(base, 'src/styles/windows.css'), 'utf8'))) fails.push('AW-63x the press scrolls out of a low window (844x390)');
       const refused = async (body, names) => {
         let offered = true, focused = null;
         const cs = { slot: 0, status: 'open', load: async () => {}, read: (k) => (k === 'recruits' && offered ? { ready: true, at: 5, level: 5, first: 0, slots: [1, 2], sets: ['healer', 'ranger'] } : k === 'name' ? 'Brannoc' : null) };
@@ -1814,6 +1815,7 @@ const MUTANTS = [
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
   ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],
+  ['qa9: AW-63x the press scrolls out of a phone\'s window', 'src/styles/windows.css', '.hw-recruits-do { position: sticky; bottom: 0; z-index: 1; display', '.hw-recruits-do { display'],
   ['qa9: AW-63x a refused name is not named', 'src/shell/windows/recruits-pane.js', "return typed ? typed + ' · ' + refusalText(r) : null;", 'return null;'],
   ['qa9: AW-63t the Recruit press seats recruits in a friend\'s party (FF round 3 pass I)', 'src/shell/windows/recruits-pane.js', 'ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated', 'ans.heroes.length) seated'],
   ['qa9: AW-63y the press writes down no seat it owes', 'src/shell/windows/recruits-pane.js', 'noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);', ';'],

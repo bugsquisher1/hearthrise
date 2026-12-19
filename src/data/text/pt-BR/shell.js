@@ -161,7 +161,6 @@ export const SHELL = {
   more_pieces: { one: 'mais {more} peça', other: 'mais {more} peças' },
   set_bonus_lost_critical_chance: '. Bônus de conjunto perdido: +{math}% de chance de crítico',
   pick_on_the_doll: '. {left}: escolha no boneco',
-  show_name: 'Mostrar {name}',
   minimize: 'Minimizar {name}',
   resize: 'Redimensionar {label}',
   drag_to_resize: 'Arraste para redimensionar',
@@ -179,4 +178,5 @@ export const SHELL = {
   didnt_fit_storage_is_full: '{unplaced} não couberam: o Depósito está cheio',
   locked_so_kept: '{locked} com tranca, então ficaram',
   more_next_press: 'Mais {later} na próxima vez',
+  show_name: 'Mostrar {name}',
 };

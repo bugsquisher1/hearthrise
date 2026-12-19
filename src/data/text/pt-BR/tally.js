@@ -66,7 +66,6 @@ export const TALLY = {
   slot_boots: 'Pés',
   slot_gloves: 'Mãos',
   slot_belt: 'Cintura',
-  follow: 'Aceitar sozinho as escolhas do líder do grupo',
   follow_on: 'Aceitando as tarefas do líder',
   follow_off: 'Perguntando sobre as tarefas do líder',
   ask: '{who} aceitou {task}. Aceitar também?',
@@ -82,4 +81,7 @@ export const TALLY = {
   taking: 'Aceitando…',
   giving_up: 'Abandonando…',
   task_count: '{n} {task}',
+  board_alone: '{time} a sós',
+  board_four: '{time} em um grupo de 4',
+  follow: 'Aceitar sozinho as tarefas da Contagem do líder do grupo',
 };

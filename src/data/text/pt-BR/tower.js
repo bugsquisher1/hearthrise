@@ -121,4 +121,5 @@ export const TOWER = {
   fell_blow: 'O último golpe',
   alert_spat: '{name}: queda na Torre Ardente · Nenhum XP perdido',
   alert_home: 'O grupo voltou para casa · Queda de {member} · Nenhum XP perdido',
+  locked: 'Suba andares para ganhar chaves do Baú da Fogueira · Abre no Nível {level}',
 };

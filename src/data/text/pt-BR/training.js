@@ -105,4 +105,5 @@ export const TRAINING = {
   dummy_next: 'Próxima liberação: {price} gp',
   dummy_short: 'Próxima liberação: {price} gp · Ouro: {purse}',
   dummy_confirm: 'Liberar {skill} no boneco por {price} gp?',
+  lead_locked: 'Pague ouro para treinar uma habilidade enquanto não caça · Abre no Nível {level}',
 };

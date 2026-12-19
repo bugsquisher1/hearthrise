@@ -39,7 +39,6 @@ export const TOWN = {
   queued_after: 'Na fila depois de: {items}',
   named_fuel: 'combustível especial',
   the_hearths_powders_are_booked_for: { one: 'Os pós da Fogueira estão reservados por {bookedS} minuto.', other: 'Os pós da Fogueira estão reservados por {bookedS} minutos.' },
-  lights_the_great_hearth_for_s_thrower: 'Ilumina a Grande Fogueira por {seconds} s, todos veem quem jogou',
   which_powder: 'Qual pó',
   fireworks_over_hearth_square_for_s: 'Fogos sobre a Praça da Fogueira por {seconds} s, todos veem quem pagou',
   no_more_powders_today: 'Sem mais pós hoje',
@@ -136,4 +135,5 @@ export const TOWN = {
   heroes_on_board: { one: '{n} herói neste quadro', other: '{n} heróis neste quadro' },
   accounts_on_board: { one: '{n} conta neste quadro', other: '{n} contas neste quadro' },
   price_free: 'grátis',
+  lights_the_great_hearth_for_s_thrower: 'Dá cor à Grande Fogueira por {seconds} s · Não dá combustível · Todos veem quem jogou',
 };

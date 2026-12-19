@@ -29,7 +29,6 @@ export const TALENTS = {
   loading: 'Carregando o mapa…',
   points: 'Pontos: {count}',
   points_none: 'Pontos: 0',
-  fork: 'Próxima Bifurcação: {move}{node}',
   fork_next: 'Próximo ponto',
   fork_away: 'a {count} pontos',
   away: { one: 'a {count} ponto', other: 'a {count} pontos' },
@@ -106,7 +105,6 @@ export const TALENTS = {
   spent_auto: 'Gastos como sugerido',
   spent_none: 'Nada gasto',
   not_on_bar: 'Fora da barra',
-  about: 'Você ganha 1 ponto por Nível a partir do Nível 2. Um ponto sem gastar custa um pouco de poder. Uma bifurcação deixa você escolher 1 de 3. Todos os bônus crescem com seu Nível até o Nível 200.',
   total_head: 'Total ganho no Nível {level}',
   total_taken: 'Dano sofrido',
   total_pct: '{value}%',
@@ -143,4 +141,6 @@ export const TALENTS = {
   find: 'Buscar talento',
   find_none: 'Nada encontrado',
   filter_town: 'Vilas',
+  fork: 'Próxima escolha: {move}',
+  about: 'Você ganha 1 ponto por Nível a partir do Nível 2. Pontos sem gastar deixam você um pouco mais fraco, então gaste todos. Em uma escolha, você fica com 1 de 3. Todos os bônus crescem com seu Nível até o Nível 200.',
 };

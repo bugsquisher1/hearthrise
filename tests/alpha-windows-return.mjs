@@ -288,9 +288,9 @@ async function checks(overrides, shots, opts) {
 
     if (runs('AW-99')) { // AW-99 THE FIRST RISK PICK (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
       /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 10 hero home from the Sewer with no Risk picked, every other card read, meets the
-         one card in town; in Hunts its ring stands on the line of the first ground of the scale at its Level (the Thicket, band 5 to 15, from the
-         recruits' Level 5), never on the page the window opened on (the advice's); pressed, that ground's page holds after the hunt (never the
-         advice's or the list's first) and the ring moves to its Enter. (Level 10, was 8: Wickstead opens at 10 since 2026-12-12, so at 8 the advice
+         one card in town; Hunts opens on the first ground of the scale at its Level (the Thicket, band 5 to 15, from the recruits' Level 5), the
+         card's and never the advice's (beta audit 2026-12-18), its ring on that page's Enter; another ground pressed, the ring moves to the Thicket's
+         line. (Level 10, was 8: Wickstead opens at 10 since 2026-12-12, so at 8 the advice
          is the Thicket itself and the page and the ground would be one.) */
       const TUT = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL;
       const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
@@ -321,13 +321,13 @@ async function checks(overrides, shots, opts) {
               on: Array.from(document.querySelectorAll('[data-hs-win="hunts"] [data-coach-ring]')).map((e) => (e.classList.contains('hw-hunt-enter') ? 'enter:' : e.classList.contains('hw-hunt') ? 'line:' : e.className + ':') + (e.getAttribute('data-hunt') || '')) };
           });
           const first = await ringed();
-          if (JSON.stringify(first.on) !== '["line:meadowbrook_thicket"]') fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want the Thicket\'s line');
+          if (JSON.stringify(first.on) !== '["enter:meadowbrook_thicket"]' || first.page !== 'meadowbrook_thicket') fails.push('AW-99 in Hunts the ring stands on ' + JSON.stringify(first) + ', want the Thicket\'s page, the ring on its Enter');
           if (shots) await shot(page, 'alpha-1440x900-first-risk-hunts');
-          const other = 'meadowbrook_thicket';
+          const other = 'wickstead';
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
           await page.waitForTimeout(500);
           const picked = await ringed();
-          if (picked.page !== other || JSON.stringify(picked.on) !== '["enter:' + other + '"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on its Enter');
+          if (picked.page !== other || JSON.stringify(picked.on) !== '["line:meadowbrook_thicket"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on the Thicket\'s line');
         }
         if (errors.length) fails.push('AW-99 console errors: ' + errors.join(' | ').slice(0, 300));
       }

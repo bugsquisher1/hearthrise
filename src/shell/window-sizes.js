@@ -15,6 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 
 /** The residue adapter for ONE character: { read(id) -> {w, h}|null, write(id, {w, h}) }. */
 export function sizeStore(character) {
@@ -29,14 +30,14 @@ export function sizeStore(character) {
 }
 
 /** The residue adapter for the places, over every open hero: the newest one held counts.
-    { read(id) -> {x, y}|null, write(id, {x, y}|null) (null forgets it) }. `now`: the server's clock, ms. */
-export function placeStore(heroes, now) {
+    { read(id) -> {x, y}|null, write(id, {x, y}|null) (null forgets it) }. Stamped by the server's clock. */
+export function placeStore(heroes) {
   const held = (cs) => { const p = cs && cs.record && cs.record.residue && cs.record.residue.winPlace; return p && Number.isSafeInteger(p.at) && p.to ? p : { at: 0, to: {} }; };
   const newest = () => heroes().map(held).reduce((a, b) => (b.at > a.at ? b : a), { at: 0, to: {} });
   return {
     read(id) { const p = newest().to[id]; return Array.isArray(p) && p.length === 2 ? { x: p[0], y: p[1] } : null; },
     write(id, at) {
-      const was = newest(), to = Object.assign({}, was.to), t0 = now();
+      const was = newest(), to = Object.assign({}, was.to), t0 = serverNowOf(heroes()[0]);
       if (!at && !to[id]) return;
       if (at) to[id] = [Math.round(at.x), Math.round(at.y)]; else delete to[id];
       const pick = { at: Math.max(Number.isFinite(t0) ? Math.floor(t0) : 0, was.at + 1), to };

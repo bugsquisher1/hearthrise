@@ -88,7 +88,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -896,7 +896,7 @@ async function runTests(mods) {
     eq([CS.sanitizeResidueField('winPlace', { to: {} }), CS.sanitizeResidueField('winPlace', [1])], [undefined, undefined], 'no stamp or no map: nothing');
     const hero = (winPlace) => ({ record: { residue: winPlace ? { winPlace } : {} }, setResidue(f, v) { this.record.residue[f] = v; return true; } });
     const a = hero({ at: 9, to: { chat: [1, 2] } }), b = hero({ at: 4, to: { chat: [7, 8] } });
-    const store = WS.placeStore(() => [b, a], () => 3);
+    const store = WS.placeStore(() => [b, a]);
     eq(store.read('chat'), { x: 1, y: 2 }, 'the newest hero\'s');
     store.write('chat', { x: 30.6, y: 40 });
     eq([a.record.residue.winPlace, b.record.residue.winPlace], [{ at: 10, to: { chat: [31, 40] } }, { at: 10, to: { chat: [31, 40] } }], 'one pick, newer than any held, in every hero');
@@ -2143,6 +2143,7 @@ async function load(base) {
     HUNT_CSS: readFileSync(join(base, 'src/styles/hunt.css'), 'utf8'),
     PS: await import(u('src/shell/presence-strip.js')),
     WM: await import(u(WM_FILE)),
+    WS: await import(u('src/shell/window-sizes.js')),
     HUD: await import(u(HUD_FILE)),
     CS: await import(u('src/session/residue.js')),
     AR: await import(u('src/shell/away-recap.js')),

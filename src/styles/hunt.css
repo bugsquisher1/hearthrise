@@ -118,7 +118,7 @@
 .hp-role { flex: 1 1 0; min-width: 0; }
 .hp-line.is-sub, .hp-state, .hp-turn { line-height: 16px; }
 .hp-state, .has-turn > .hp-main > .hp-turn { min-width: 0; min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-kick { min-height: 0; margin-block: -8px; padding-block: 8px; line-height: 16px; }
+.hp-kick { min-height: 0; margin-block: -8px; padding: 8px 0; line-height: 16px; }
 /* THE BARS LEAD (Tyler 2026-12-06): a seat's health and mana read at a glance, taller than the HUD's other gauges, their numbers at the
    supporting size; the role, Level and state words stay the quiet micro size around them. */
 .hp-main > .hh-gauge { height: 22px; }

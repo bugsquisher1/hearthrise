@@ -147,7 +147,6 @@ export const TALENTS_TEXT = Object.freeze({
   plan_label: 'Plan',
   plan_to_go: 'To go',
   plan_next: 'Next step',
-  plan_none: 'None',
   plan_done: 'Done',
   plan_spend: 'Spend on plan',
   plan_clear: 'Clear plan',

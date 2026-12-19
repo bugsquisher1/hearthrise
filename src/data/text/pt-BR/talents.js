@@ -1,7 +1,6 @@
 // src/data/text/pt-BR/talents.js — src/data/text/talents.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const TALENTS = {
   planning: 'Salvando…',
-  plan_none: 'Nenhum',
   total_damage: 'Dano',
   level: 'Nível {level}',
   vow_need: 'Nível {level}',

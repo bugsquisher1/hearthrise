@@ -1,7 +1,6 @@
 // src/data/text/pl-PL/talents.js — src/data/text/talents.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const TALENTS = {
   planning: 'Zapisywanie…',
-  plan_none: 'Brak',
   total_damage: 'Obrażenia',
   level: 'Poziom {level}',
   vow_need: 'Poziom {level}',

@@ -178,7 +178,7 @@ export function createTimeline(o) {
       const u = Number(k);
       if (!isInt(u) || !Array.isArray(v) || typeof v[0] !== 'string' || !isInt(v[1]) || v[1] <= 0) continue;
       let r = book.get(u);
-      if (!r && past(u, fromMs)) continue;
+      if (!r && (past(u, fromMs) || (gone.has(u) && v[2] === 0))) continue;   // T11: the engine lists a corpse longer than the screen draws it
       if (!r) { r = { kind: v[0], maxHp: v[1], maxAt: fromMs, bases: [], deltas: [], kills: [] }; book.set(u, r); }
       /* Max HP is each batch's, never the first one's: a Level-up mid-hunt raises it (Brannoc 10-22:
          150/150 in the hunt through Level 5 while the server held 190). The newest batch sizes the bar. */

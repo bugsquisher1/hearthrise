@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -86,6 +86,8 @@
 //         is named; turned on in Settings it is put with the residue, and after a reload every LIVING monster wears its name
 //         (bits.js monsterName) as a plate that gives way in a crowd (core/plates.js), the boss keeps its own; a corpse is
 //         never named; turned off, no name from the next frame
+//   SC-36 ONE BODY A MONSTER (owner 2026-12-18): no two living monsters drawn under half a tile apart (src/hunt-view/stand-aside.js); a monster's
+//         corpse is dimmed and gone in about 3 s
 //   SC-21 SIDE BY SIDE (lane/hunt-overlap 12-06): a monster on the tile straight north of the standing hero is drawn
 //         0.3-0.5 tile aside (scene.js S12), never stacked on his head
 //   SC-22 ON THE DRAWN BODY (lane/hunt-polish 12-06): a blow on that monster sparks and floats where it is drawn, and the painted
@@ -288,6 +290,29 @@ async function rules(M) {
     const f = v.at(clock.t), h = unitOf(f, 1), q = unitOf(f, 103);
     ok('SC-21', h && q && h.x === 13 && h.y === 9 && q.y === 8 && Math.abs(q.x - h.x) >= 0.3 && Math.abs(q.x - h.x) <= 0.5,
       'a monster straight above the hero must stand aside 0.3-0.5 tile, got ' + JSON.stringify({ hero: h && [h.x, h.y], foe: q && [q.x, q.y] }));
+    /* SC-36 ONE BODY A MONSTER (owner 2026-12-18): two neighbours straight above two heroes, whose own sides point at each other (0.2 tile apart), and two
+       the timeline puts on one tile, are drawn half a tile apart or more, the first pair still off the heroes' heads or on its tile */
+    {
+      const b2 = envelope(7, S0), pu = b2.hunt.pose.units, put = (u, side, x, y) => { const e = Object.assign({}, pu.find((z) => z.u === (side === 'hero' ? 1 : 103)), { u, side, x, y }); const i = pu.findIndex((z) => z.u === u); if (i < 0) pu.push(e); else pu[i] = e;
+        b2.hunt_track = b2.hunt_track.filter((z) => z.u !== u).concat([{ u, x, y, atMs: S0 }]); };
+      put(2, 'hero', 14, 9); put(103, 'monster', 13, 8); put(104, 'monster', 14, 8); put(201, 'monster', 5, 5); put(202, 'monster', 5, 5);
+      const ck = { t: C0 }, s2 = session(M, ck, [b2]);
+      await s2.load();
+      const v2 = viewer(M, s2);
+      let g;
+      for (let i = 0; i < 60; i++) { ck.t = C0 + DELAY + 60000 + i * 16; g = v2.at(ck.t); }
+      const [a, b, c, d] = [103, 104, 201, 202].map((u) => unitOf(g, u));
+      ok('SC-36', a && b && unitOf(g, 1) && unitOf(g, 2) && Math.abs(a.x - 13) > 0.3, 'CONTROL: two heroes side by side with a monster straight above each, the first aside, got ' + JSON.stringify([a, b, unitOf(g, 2)].map((q) => q && [q.x, q.y])));
+      ok('SC-36', a && b && Math.hypot(a.x - b.x, a.y - b.y) >= 0.5, 'two monsters stand aside onto each other: ' + JSON.stringify([a, b].map((q) => q && [q.x, q.y])));
+      ok('SC-36', c && d && Math.hypot(c.x - d.x, c.y - d.y) >= 0.5, 'two monsters on one tile are drawn as one: ' + JSON.stringify([c, d].map((q) => q && [q.x, q.y])));
+      /* A CORPSE READS AS DEAD AND IS SOON GONE: dimmed once it has fallen, gone in about 3 s; a monster beside it keeps its full colour */
+      const died = ck.t;
+      v2.scene.onEvent({ key: 'i:sc36', id: 'sc36', type: 'kill', atMs: S0 + 60500, u: 1, t: 201 }, died);
+      const look = (ms) => { let f; for (let k = 100; k <= ms; k += 100) { ck.t = died + k; f = v2.at(ck.t); } return f; };
+      const mid = look(2000), body2 = unitOf(mid, 201), late = look(3300);
+      ok('SC-36', body2 && body2.under && body2.alpha <= 0.7 && unitOf(mid, 202).alpha === 1, 'a fallen monster is as bright as a living one: ' + JSON.stringify(body2 && [body2.under, body2.alpha]));
+      ok('SC-36', !unitOf(late, 201) && unitOf(late, 202), 'a corpse still lies 3.3 s after its death');
+    }
     /* SC-22: a blow on it sparks and floats where it is DRAWN, never at its server tile */
     const hitAt = S0 + 60500;
     v.scene.onEvent({ key: 'i:sc22', id: 'sc22', type: 'dmg', atMs: hitAt, u: 1, t: 103, amount: 9, ability: 'basic', element: null }, clock.t);
@@ -1204,7 +1229,11 @@ const MUTANTS = [
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
   ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
   ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],
-  ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/scene.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
+  ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/stand-aside.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
+  ['two monsters stand aside onto each other (SC-36)', 'src/hunt-view/stand-aside.js', '        if (d > best) { best = d; to = c; }', '        if (best < 0) { best = d; to = c; }'],
+  ['two monsters on one tile are drawn as one (SC-36)', 'src/hunt-view/stand-aside.js', '[0, edge * MIN_GAP, -edge * MIN_GAP]', '[0]'],
+  ['a corpse is as bright as a living monster (SC-36)', 'src/hunt-view/scene.js', 'corpseDim: 0.45,', 'corpseDim: 0,'],
+  ['a corpse lies ten seconds (SC-36)', 'src/hunt-view/scene.js', 'corpseMs: 3000,', 'corpseMs: 10000,'],
   ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + (aside.get(u) || 0), y: p.y, dx, dy,', 'x: p.x, y: p.y, dx, dy,'],
   ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
   ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],

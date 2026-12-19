@@ -292,7 +292,7 @@ Spec: `docs/design/HUNT_SCREEN_SPEC.md`. Week plan step 19: a QA agent plays the
 | VW-02 | Integer scale x2, no smoothing | sim.js:6, :845-846 | view/scene.js | C | art-budget | visual hunt | TODO |
 | VW-03 | Y-sorted units, corpses first | sim.js:883 | view/scene.js | C | none | visual hunt | TODO |
 | VW-04 | Feet on tile centre from the manifest foot anchor; hover units float | sim.js:885-890 | view/scene.js | C | walk manifest `foot_anchor`, `hover` | hv/scene#foot-anchor | TODO |
-| VW-05 | Death: 0.4 s fade to grey corpse, fade out over the last 2 s | sim.js:891-896 | view/scene.js | C | `corpseSec` | visual hunt | TODO |
+| VW-05 | Death: the fall, then a dimmed corpse, gone at 3 s with a 0.4 s fade (a hero 10 s; owner 2026-12-18) | sim.js:891-896 | view/scene.js | C | `corpseSec` | visual hunt | TODO |
 | VW-06 | Shield bubble on a shielded unit | sim.js:899-902 | view/scene.js | C | vfx `arcane_barrier` | visual hunt | TODO |
 | VW-07 | Over-head HP bar (colour by %) + mana line for heroes, shown when not full | sim.js:903-908 | view/scene.js | C | none | visual hunt | TODO |
 | VW-08 | Bleed stack badge "xN" by the HP bar | sim.js:909-914 | view/scene.js | C | none | visual hunt | TODO |

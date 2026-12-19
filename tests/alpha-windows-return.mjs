@@ -997,7 +997,7 @@ const MUTANTS = [
   ['AW-67 the column fights the player', 'src/shell/windows/inventory/index.js', '  if (st.sc.clearSig === sig) return;\n', ''],
   ['AW-67 the Shop\'s tabs slice', 'src/styles/windows.css', '.hw-shop > .hw-tabs { position: sticky; top: -10px; margin-top: -10px; padding-top: 10px; z-index: 1; background: var(--bg-1); }\n', ''],
   /* lane/b-back-in-town (AW-78): one gold press on the way home */
-  ['AW-95 the loot list is cut as one row of three lists', 'src/shell/windows/hunt-summary.js', '<ul class="hsum-loot hsum-list"></ul>', '<ul class="hsum-list hsum-loot"></ul>'],
+  /* the loot list cut as one row of three lists: no class order can do it since window-fit.js looks into a list (PART), which tests/alpha-windows-frame.mjs's AW-93 mutant proves */
   ['AW-78 the steps home stand under Top loot again', 'src/styles/summary.css', '.hsum-town.is-on { display: block; }', '.hsum-town.is-on { display: block; }\n.hsum-card.is-on { display: flex; flex-direction: column; }\n.hsum-card > * { order: 1; }\n.hsum-card > .hsum-town { order: 2; }'],
   ['AW-78 Hunt again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again');", "cls(go, 'is-primary', true);"],
   ['AW-78 the coach takes the gold press again', 'src/shell/windows/hunt-summary.js', '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden>', '<button type="button" class="hh-tool is-primary" data-hs-act="coach-next" hidden>'],

@@ -21,7 +21,7 @@ import { attr, cls, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
-import { markOf, bracketsOf, placeLabels, beside, MARK_R, BLOCKS } from './marks.js';
+import { markOf, bracketsOf, placeLabels, beside, around, MARK_R, BLOCKS } from './marks.js';
 import { tierOf } from './camera.js';
 
 const TAP_PX = 22;
@@ -303,7 +303,7 @@ function placeMain(M, v, tier) {
     const p = r.node ? L.pos[r.node] : r.at;
     const kr = r.node ? (MARK_R[NODE_INDEX[r.node].kind] || 6) : 0;
     const tries = r.country ? [0, 1, -1, 2, -2].map((k) => [0, k * 26, 'middle'])
-      : r.id === 'havora' ? [[0, 44, 'middle']] : beside(kr);
+      : r.id === 'havora' ? [[0, 44, 'middle']] : r.move || r.pick ? around(kr) : beside(kr);
     want.push({ id: r.id, x: p.x * s, y: p.y * s, w: widthOf(M, r.id), h: big ? 26 : 16, tries, pri: (owned ? r.pri - 0.5 : r.pri),
       force: big || r.id === 'havora' });
   }

@@ -105,6 +105,8 @@
 /* ── what each tier shows (18 section 3) ── */
 .rdm[data-tier="country"] :is(.rdm-n.is-rank, .rdm-n.is-waystone, .rdm-n.is-open, .rdm-n.is-vow:not(.is-owned)),
 .rdm[data-tier="country"] :is(.rdm-e.is-side, .rdm-e.is-vow) { display: none; }
+.rdm[data-tier="country"] :is(.rdm-q, .rdm-od, .rdm-n.is-owned .rdm-tick) { display: none; }
+.rdm[data-tier="country"] .rdm-n.is-crossroads .rdm-f { transform: scale(.6); }
 .rdm[data-tier="node"] .rdm-post:not(.is-dim) { display: inline; }
 
 /* ── Find talent, over the map's top left, with All weapons on ── */

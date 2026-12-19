@@ -39,6 +39,8 @@ function frontierProblem(nodes, id, level) {
   const n = own(NODE_INDEX, id) ? NODE_INDEX[id] : null;
   if (!n) return 'unknown_node';
   if (n.kind === 'start') return 'owned';
+  /* spendProblem asks for the point first: a vow with no slot is shut whether or not there is one */
+  if (n.kind === 'vow' && !own(nodes, id) && Object.keys(nodes).filter((k) => own(NODE_INDEX, k) && NODE_INDEX[k].kind === 'vow').length >= vowSlotsAt(level)) return vowSlotsAt(level) ? 'vow_slots' : 'vow_level';
   const picks = PICK_KINDS.includes(n.kind) ? optionsOf(n).map((o) => o.id) : [null];
   let first = null;
   for (const p of picks) {

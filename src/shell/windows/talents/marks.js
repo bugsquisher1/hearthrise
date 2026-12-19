@@ -74,4 +74,6 @@ export function placeLabels(labels, obstacles, taken = null) {
 }
 
 /* the spots a label beside a stone of radius r tries: right, left, under, over */
-export const beside = (r) => [[r + 6, 5, 'start'], [-(r + 6), 5, 'end'], [0, r + 16, 'middle'], [0, -(r + 6), 'middle']];
+export const beside = (r) => [[r + 6, 5, 'start'], [-(r + 6), 5, 'end'], [0, r + 16, 'middle'], [0, -(r + 8), 'middle']];
+/* a skill's name and a made choice's go a line further out too before they are left off (the bow's road, fitted whole, is all diamonds) */
+export const around = (r) => [...beside(r), [0, -(r + 24), 'middle'], [0, r + 33, 'middle'], [0, -(r + 40), 'middle'], [0, r + 50, 'middle']];

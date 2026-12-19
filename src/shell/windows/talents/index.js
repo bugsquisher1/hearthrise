@@ -35,7 +35,7 @@ import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
 import { mapHtml, mapOf, paintMap, bindGestures, nodeAt, countryAt } from './map.js';
 import { cardHtml, patchCard } from './card.js';
-import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierIn, TIER_AT, TIER_SCALE } from './camera.js';
+import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierIn, TIER_SCALE } from './camera.js';
 import { roadPlanOf, actPlan } from './road-plan.js';
 import { findTalents, stoneToward } from './find.js';
 import { keyBelongsToField } from '../../../utils/dom.js';
@@ -93,15 +93,17 @@ function homeOf(cs, tl) {
   return (tl && nextSuggested(tl.nodes, disc, PLAN)) || 'hearth';
 }
 
-/* THE CAMERA ON THE HERO'S OWN SKILLS: all of them on the stage where they fit with their names readable, else the next stone in the middle */
-const MINE_PAD = 46, MINE_MIN = Object.freeze({ desk: TIER_AT.road * 1.04, phone: 0.75 });
+/* THE CAMERA ON THE HERO'S OWN SKILLS: all of them on the stage where they fit with their names readable, else the part with the next stone */
+const MINE_PAD = 46, MINE_MIN = Object.freeze({ desk: 0.75, phone: 0.75 });
 function homeCam(cs, tl, v) {
   const pos = roadsLayout().pos, mine = stonesFor(disciplineOf(roleKeyOf(cs)), PLAN), next = pos[homeOf(cs, tl)] || pos.hearth;
   if (mine) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const id of mine) { const p = pos[id]; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-    const s = Math.min(TIER_SCALE.road, (v.w - 2 * MINE_PAD) / Math.max(1, x1 - x0), (v.h - 2 * MINE_PAD) / Math.max(1, y1 - y0));
-    if (s >= (v.phone ? MINE_MIN.phone : MINE_MIN.desk)) return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s };
+    const s = Math.min(TIER_SCALE.road, Math.max(v.phone ? MINE_MIN.phone : MINE_MIN.desk, Math.min((v.w - 2 * MINE_PAD) / Math.max(1, x1 - x0), (v.h - 2 * MINE_PAD) / Math.max(1, y1 - y0))));
+    /* a side that fits stands whole in the middle; one that does not shows the part with the next stone, never past the skills' own end */
+    const along = (lo, hi, at, room) => { const half = (room / 2 - MINE_PAD) / s; return hi - lo <= 2 * half ? (lo + hi) / 2 : Math.min(hi - half, Math.max(lo + half, at)); };
+    return { cx: along(x0, x1, next.x, v.w), cy: along(y0, y1, next.y, v.h), s };
   }
   return { cx: next.x, cy: next.y, s: scaleOf('road', v.fit, v.phone) };
 }

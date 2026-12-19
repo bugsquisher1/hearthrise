@@ -1095,7 +1095,6 @@
 }
 /* the smallest phones: the three Risks and Enter still share a row, so the ground keeps its room to read (PH-25 at 667x375) */
 @media (max-width: 760px) and (max-height: 540px) {
-  .hw-work-resets { display: none; }
   .hw-hd-foot { gap: 4px 6px; }
   .hw-hd-foot .hw-tiers .hh-seg { padding: 0 2px; }
   .hw-hd-foot .hw-primary { padding: 0 6px; letter-spacing: 0; }

@@ -68,7 +68,7 @@ renderWork.patch = function patchWork(body, ctx) {
   /* the day ends at the server's next UTC midnight (src/core/work-day.js), said in the player's own clock */
   const nowAt = Number.isFinite(srv) ? srv : Date.now(), at = localWhen((Math.floor(nowAt / DAY_MS) + 1) * DAY_MS, nowAt);
   text(dayEl.firstElementChild, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
-  text(dayEl.lastElementChild, day ? t('work.day_resets', { at }) : '');   // the smallest phone has no room for it (windows.css)
+  text(dayEl.lastElementChild, day ? t('work.day_resets', { at }) : '');   // a phone has no room for it (work.css)
   cls(dayEl, 'is-off', !day);
   /* the bought work stands under the picked job's card, beside the Start it feeds (lane/work-tab) */
   cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);

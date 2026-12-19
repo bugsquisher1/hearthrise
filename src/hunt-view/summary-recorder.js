@@ -293,6 +293,19 @@ export function takeStarted(cs) {
   return f;
 }
 
+/** The ended hunt's summary is on screen: kept on its card, so a switch back to this hero on a later page does not open it again. */
+export function summarySeen(cs) {
+  const h = huntOf(cs), all = summariesOf(cs);
+  if (h && h.ended && all.some((x) => x.id === h.sessionId && x.seen !== true)) cs.setResidue('huntSummaries', all.map((x) => (x.id === h.sessionId ? Object.assign({}, x, { seen: true }) : x)));
+}
+
+/** A switch of the hero on screen: a summary already seen does not open by itself again (2026-12-18: an old one popped up at a press on a hero's
+    tab); its hunt bar's Summary is the way back, and a reload on this hero opens it still. */
+export function passSeen(cs) {
+  const a = attach(cs);
+  if (a.fresh !== null && summariesOf(cs).some((x) => x.id === a.fresh && x.seen === true)) a.fresh = null;
+}
+
 /** True once per freshly ended hunt: the shell opens the window when it is. */
 export function takeFresh(cs) {
   const a = attach(cs);

@@ -11,6 +11,8 @@
 //
 //   startShut(ctx, row)        is this startsOpen row shut by the player's pick?
 //   keepStart(ctx, row, open)  the player opened or closed it: their pick, written only when it changes
+//   standing(wm, layer)        the windows the player has open now, each with its tab and where it was dragged
+//   standAgain(wm, was, may)   ...opened again on the hero switched to (2026-12-18: a press on another hero's tab shut every window)
 //   createHomeAside(of, later) a home window never stands over the fight by itself (QA pass 9, 10): in a hunt one the player has not opened steps
 //                              aside (shut, not their pick) and comes back at its home in town; one the player opened stays, hunt after hunt,
 //                              unless its home has no room (a four-seat party panel over it): then only one opened in this hunt stands
@@ -34,6 +36,26 @@ export function keepStart(ctx, row, open) {
   const heroes = peersOf(ctx), sw = switchOf(row);
   if (switchOn(heroes, sw) === (open === true)) return false;
   return setSwitch(heroes, sw, open === true, serverNowOf(ctx.character));
+}
+
+/* Windows about one hunt or one thing picked, which the next hero has not picked: they stay behind. A modal and a startsOpen row have rules of their own. */
+const OWN = new Set(['hunt-summary', 'monster']);
+
+/** The windows open now, the oldest first: [{ id, tab, at }], `tab` the one shown (data-tab) or null, `at` { x, y } for one dragged off the dock. */
+export function standing(wm, layer) {
+  return wm.layout().filter((w) => !w.leaving && !w.modal && !OWN.has(w.id) && !wm.row(w.id).startsOpen).map((w) => {
+    const tab = layer.querySelector('[data-hs-win="' + w.id + '"] [role="tab"][data-tab][aria-selected="true"]');
+    return { id: w.id, tab: tab && tab.getAttribute('data-tab'), at: w.docked || !Number.isFinite(w.y) ? null : { x: w.x, y: w.y } };
+  });
+}
+
+/** Open them again on another hero's shell; `may(id)`: does that hero have this window? */
+export function standAgain(wm, was, may) {
+  for (const w of was) {
+    if (!may(w.id)) continue;
+    if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);
+    if (w.at) wm.float(w.id, w.at);
+  }
 }
 
 /* The startsOpen row the player opened themselves, by account: it stays in every hunt and on every hero's screen until they shut it. */

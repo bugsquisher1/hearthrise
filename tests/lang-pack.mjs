@@ -108,7 +108,7 @@ async function shapeOf(code) {
   };
   process.stdout.write(JSON.stringify({ strings, frozen, says }));
 }
-if (process.argv[2] === '--as') { await shapeOf(process.argv[3]); process.exit(0); }
+if (process.argv[2] === '--as') { await shapeOf(process.argv[3]); await new Promise((done) => process.stdout.write('', done)); process.exit(0); }
 
 /* ── THE RULES ── */
 const HOLDS = /\{([a-z][A-Za-z0-9_]*)(?::[a-z]+)?\}/g;

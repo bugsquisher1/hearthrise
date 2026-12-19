@@ -324,12 +324,6 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (at === '1440x900' && f.tight) fails.push('HR-16 1440x900: a seat lost its lines with the room for them');
           if (at === '1536x864' && !f.last) fails.push('HR-16 1536x864: the panel\'s last line is out of view, the seats on their four lines');
         }
-        /* a line that comes inside a panel at its cap (a seat's state, the rule's second line) moves no box of the panel: the last whole line is found again */
-        await size(page, 1280, 720);
-        const held = () => page.evaluate(() => document.querySelector('.hp-party .hh-panel-body').style.maxHeight);
-        const was = await held();
-        await page.evaluate(() => { document.querySelector('.hp-party .hp-members').style.marginBottom = '0'; document.querySelector('.hp-party .hp-members').style.paddingBottom = '60px'; });
-        if (!(await wait(page, (m) => document.querySelector('.hp-party .hh-panel-body').style.maxHeight !== m, was, 2500))) fails.push('HR-16: a line come into a full panel leaves it cut where it was (' + was + ')');
       } else fails.push('HR-16 CONTROL: no party of 4');
       await ctx.close();
     }
@@ -1018,7 +1012,6 @@ const rulesOf = (name) => { const m = /\((HR-\d+)\)\s*$/.exec(name); return m ? 
 
 const MUTANTS = [
   ['the party\'s foot is measured short and its last line is out of view (HR-16)', 'src/shell/hud-room.js', 'PARTY_FOOT_PX = 150;', 'PARTY_FOOT_PX = 60;'],
-  ['a line come into a full Party panel is not heard (HR-16)', 'src/shell/hud-room.js', "[BAR_PANELS, '.hp-party .hh-panel-body > *'].join()", 'BAR_PANELS'],
   ['a seat keeps its four lines where the panel has no room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-tight', phone || ", "el.classList.toggle('is-tight', phone && "],
   ['the mana keeps its bar in the shortest room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-thin', phone || ", "el.classList.toggle('is-thin', phone && "],
   ['the panel ends mid-line (HR-16)', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],

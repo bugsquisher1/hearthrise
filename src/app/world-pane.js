@@ -89,7 +89,7 @@ function scratchOf(character) {
  * @param {object} [o.alerts]           the account's alert centre
  * @param {Function} [o.goTo]           (slot, window?) show another open character
  * @param {object[]|null} [o.standing]  a switch of the hero on screen: the windows the last one's screen had open (../shell/start-open.js); null as the game opens
- * @returns {Promise<{runtime: object|null, shell: object, destroy(): void}>}
+ * @returns {Promise<{runtime: object|null, shell: object, standing(): object[]|null, destroy(): void}>}
  */
 export async function mountWorldPane(host, character, o) {
   const opts = o || {};

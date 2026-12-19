@@ -127,4 +127,4 @@ Pedimos que você primeiro mande uma mensagem a um moderador no Discord para ten
 ## 16. Contato
 
 * **Suporte e avisos legais:** mande uma mensagem a um moderador no Discord.
-* **Nosso servidor do Discord:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Nosso servidor do Discord:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

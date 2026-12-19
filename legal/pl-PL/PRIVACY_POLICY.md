@@ -22,7 +22,7 @@
 
 Hearthrise jest w otwartych testach. Grę tworzy i prowadzi jej twórca („my”, „nas”). Osobę lub firmę odpowiedzialną, wraz z adresem pocztowym, podamy na tej stronie przed Wczesnym Dostępem na Steam.
 
-Pytania o prywatność: napisz do moderatora na [naszym serwerze Discord](https://discord.gg/eJrUSUJM3M).
+Pytania o prywatność: napisz do moderatora na [naszym serwerze Discord](https://discord.gg/NH44eMUYDK).
 
 Jeśli mieszkasz w Europejskim Obszarze Gospodarczym, jesteśmy administratorem danych opisanych tutaj. Nie wyznaczyliśmy przedstawiciela w UE. Jeśli wolisz rozmawiać z przedstawicielem, napisz do moderatora, a skierujemy twoją prośbę we właściwe miejsce.
 
@@ -162,4 +162,4 @@ Gdy ta polityka zmieni się w istotny sposób, ogłosimy to na naszym serwerze D
 ## 13. Kontakt
 
 * **Pytania i prośby dotyczące prywatności:** napisz do moderatora na Discordzie.
-* **Nasz serwer Discord:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Nasz serwer Discord:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

@@ -127,4 +127,4 @@ Prosimy, aby przed sporem napisać do moderatora na Discordzie i spróbować roz
 ## 16. Kontakt
 
 * **Pomoc i pisma prawne:** napisz do moderatora na Discordzie.
-* **Nasz serwer Discord:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Nasz serwer Discord:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

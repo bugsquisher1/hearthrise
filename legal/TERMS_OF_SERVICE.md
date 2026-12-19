@@ -141,4 +141,4 @@ We ask you to message a moderator on Discord first to try to settle a dispute in
 ## 16. Contact
 
 * **Support and legal notices:** message a moderator on Discord.
-* **Our Discord server:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Our Discord server:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

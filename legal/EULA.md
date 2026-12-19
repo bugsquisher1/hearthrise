@@ -92,4 +92,4 @@ The governing law and courts for this EULA will be named here before Steam Early
 ## 13. Contact
 
 * **Support, business and legal:** message a moderator on Discord.
-* **Our Discord server:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Our Discord server:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

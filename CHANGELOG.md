@@ -11,6 +11,8 @@ The open beta starts today at noon Central.
 
 **A welcome that tells the truth.** The card on the hero list still said your heroes came with you. They did not, I wiped them. It now says so, and lists what's here for the open beta.
 
+**The Discord link works again.** The old invite had run out. The new one does not.
+
 ## v0.3.24 — 2026-12-19 (Small Things Made Plain)
 
 A few small things from the last check before the doors open.

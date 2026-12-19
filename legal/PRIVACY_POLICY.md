@@ -20,7 +20,7 @@
 
 Hearthrise is in an open test, made and run by its developer ("we", "us"). We will name the person or company responsible, with a postal address, on this page before Steam Early Access. <!-- OWNER: no legal name, address, mailbox or governing law yet (Tyler 2026-11-04). Fill these before Steam Early Access, with the lawyer. -->
 
-Privacy questions: message a moderator in [our Discord server](https://discord.gg/eJrUSUJM3M).
+Privacy questions: message a moderator in [our Discord server](https://discord.gg/NH44eMUYDK).
 
 If you are in the European Economic Area, we are the data controller for the information described here. We have not appointed an EU representative; if you would rather talk to one, message a moderator and we will point your request to the right place.
 
@@ -186,4 +186,4 @@ When this policy changes in a way that matters, we will post it in our Discord s
 ## 13. Contact
 
 * **Privacy questions and requests:** message a moderator on Discord.
-* **Our Discord server:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Our Discord server:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

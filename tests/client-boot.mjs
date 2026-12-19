@@ -333,7 +333,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     { // N-1
       const { ctx, page, errors } = await fresh();
       await page.goto(base + '/', { waitUntil: 'load' });
-      const n = await page.evaluate(() => ({ link: !!document.querySelector('a[href="https://discord.gg/eJrUSUJM3M"]'),
+      const n = await page.evaluate(() => ({ link: !!document.querySelector('a[href="https://discord.gg/NH44eMUYDK"]'),
         text: document.body.innerText, scripts: Array.from(document.scripts).map((s) => s.getAttribute('src')) }));
       if (!n.link || !/open beta/i.test(n.text) || !/Anyone can make an account/.test(n.text)) fails.push('N-1 the front page lost its copy or Discord link');
       /* audit 2026-12-17 launch #14: sign-up is open, so the front page never says it is closed or coming */

@@ -22,7 +22,7 @@
 
 Hearthrise está em teste aberto, feito e mantido pelo seu desenvolvedor ("nós"). Vamos informar nesta página a pessoa ou empresa responsável, com endereço postal, antes do Acesso Antecipado na Steam.
 
-Dúvidas sobre privacidade: mande uma mensagem a um moderador no [nosso servidor do Discord](https://discord.gg/eJrUSUJM3M).
+Dúvidas sobre privacidade: mande uma mensagem a um moderador no [nosso servidor do Discord](https://discord.gg/NH44eMUYDK).
 
 Se você está no Espaço Econômico Europeu, nós somos o controlador dos dados descritos aqui. Não nomeamos um representante na UE. Se você preferir falar com um, mande uma mensagem a um moderador e encaminharemos seu pedido ao lugar certo.
 
@@ -163,4 +163,4 @@ Quando esta política mudar de um jeito que importa, vamos publicar a mudança n
 ## 13. Contato
 
 * **Dúvidas e pedidos sobre privacidade:** mande uma mensagem a um moderador no Discord.
-* **Nosso servidor do Discord:** [https://discord.gg/eJrUSUJM3M](https://discord.gg/eJrUSUJM3M)
+* **Nosso servidor do Discord:** [https://discord.gg/NH44eMUYDK](https://discord.gg/NH44eMUYDK)

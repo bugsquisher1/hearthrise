@@ -13,6 +13,7 @@ import { ABILITIES, DISCIPLINE_IDS } from '../data/abilities.js';
 import { tenth } from '../session/talent-sections.js';
 import { DANGER } from '../data/danger.js';
 import { t } from '../render/player-text.js';
+import { dec } from '../data/lang.js';
 import '../data/text/late/talents.js';
 
 /* ── A TIP AT THE HERO'S LEVEL (club playthrough 2026-12-18: "Kills carry 50% of the overkill" at Level 5, where the engine gives 1.3%) ──
@@ -73,7 +74,7 @@ function tipGrown(tip, n, pick, level) {
   for (const s of spots) {
     if (s.now === null) continue;
     const said = tenth(s.now);
-    out += tip.slice(i, said === 0 ? s.at - s.sign.length : s.at) + said;
+    out += tip.slice(i, said === 0 ? s.at - s.sign.length : s.at) + dec(said);
     i = s.at + s.raw.length;
   }
   return out + tip.slice(i);

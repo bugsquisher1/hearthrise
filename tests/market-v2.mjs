@@ -31,6 +31,7 @@
 //   P6 packed supplies .. M30 (a hunt's bag is unreachable from list and Storage)
 //   P7 per-account caps . M18 (open + new-a-day across heroes) and M14 (gold a day)
 //   #3 lock order ....... M27 (source order on every body; the §9 copy refuses too)
+//   MKT-HISTORY-INDEX ... M31 (the account's history is read from its market rows alone, 1352; the same answer with and without)
 //   S-124 the ceiling ... M23b (no unit lists over what one account may spend, receive or trade in a day: it could never sell)
 //
 // ── WHAT THIS FILE DOES NOT PROVE ───────────────────────────────────────
@@ -44,7 +45,7 @@
 // A mutant the migration's own §9 refuses to install counts as CAUGHT (a broken
 // market that cannot be installed is the strongest outcome); every other mutant must
 // be caught by a leg here. A mutation nothing catches is SLIPPED and exits 1.
-// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1289-market-ceiling-day-cap.sql
+// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1289-market-ceiling-day-cap.sql supabase/migrations/1352-market-history-index.sql
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';
@@ -58,6 +59,7 @@ import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 const MIG = '2027-01-12-market-account.sql';
 const ELIGIBLE = '2027-02-13-market-eligibility.sql';
 const CEILING = '1289-market-ceiling-day-cap.sql';
+const HISTORY = '1352-market-history-index.sql';
 
 /* ── THE MUTATION CATALOGUE ─────────────────────────────────────────────────
    Each plants a real defect in the migration's text. `pairs` when a rule is stated
@@ -213,6 +215,12 @@ const MUTATIONS = {
     why: 'threat model #3: the buy takes the seller\'s hero lock again (a buy can wait on a seller\'s hunt settle)',
     pairs: [['  select * into v_row from public.market_listings where id = p_listing_id for update;\n  if v_row.id is null then',
       '  select * into v_row from public.market_listings where id = p_listing_id for update;\n  perform public.hr_hunt_lock(v_row.user_id, v_row.slot);\n  if v_row.id is null then']],
+  },
+  history_index_other_rows: {
+    file: HISTORY,
+    why: "the history's index holds the shop's rows, not the market's: every sign-in reads the account's whole month of ledger again",
+    pairs: [["  where kind = 'trade' and intent like 'market\\_%';", "  where kind = 'shop' and intent like 'market\\_%';"],
+      ['do $chk$\ndeclare v_def', 'create or replace function pg_temp.hr_history_check_off() returns void language plpgsql as $chk$\ndeclare v_def']],
   },
   ceiling_past_day_cap: {
     file: CEILING,
@@ -1182,6 +1190,28 @@ async function run(mutate) {
       ok(sold && sold.ok === true && BigInt(sold.bought.gold_gross) === CAP, `M23b: a unit at the day's cap does not sell: ${brief(sold)}`);
       conserved(s0, await snap(dear.item_id), 'M23b');
     } finally { await cfg(`max_spend_per_day = ${c.s}, max_proceeds_per_day = ${c.p}`); }
+  });
+
+  // ══ M31 · MKT-HISTORY-INDEX: A LONG LEDGER DOES NOT SLOW "MY LISTINGS" (1352, 2026-12-19: 90 ms a call on production) ════
+  await leg(async () => {
+    if (mutate && MUTATIONS[mutate].file !== HISTORY) return;   // an older file's mutant stops before 1352
+    await q(`insert into public.player_ledger (user_id, slot, kind, intent, gold, at)
+             select $1::uuid, 0, 'shop', 'm31_filler', 0, now() - (g * interval '2 minutes') from generate_series(1, 20000) g`, [A]);
+    await db.exec('analyze public.player_ledger');
+    const src = (await one("select prosrc s from pg_proc where oid = 'public.hr_market_mine(uuid,integer)'::regprocedure")).s;
+    const at = src.indexOf('from (select at, slot, intent'), end = src.indexOf(') h;', at);
+    ok(at > 0 && end > at, 'M31: the history read is not where this leg looks for it');
+    const plan = JSON.stringify(await q('explain ' + src.slice(at + 6, end).replace('v_uid', `'${A}'::uuid`)));
+    ok(/player_ledger_market_idx/.test(plan), `M31: the history is not read from the account's market rows: ${plan.slice(0, 400)}`);
+    const timed = async () => { await gate(); const t = performance.now(); const r = await mine(A); return { r, ms: performance.now() - t }; };
+    await timed();
+    const fast = await timed();
+    ok(fast.r && fast.r.ok === true && fast.r.history.length > 0, `M31: no history to compare ${brief(fast.r)}`);
+    await db.exec('begin; drop index public.player_ledger_market_idx;');
+    const slow = await timed();
+    await db.exec('rollback');
+    ok(JSON.stringify(fast.r) === JSON.stringify(slow.r), 'M31: the index changed what My listings says');
+    console.log(`  M31 My listings with 20,000 other ledger rows: ${fast.ms.toFixed(1)} ms with the index, ${slow.ms.toFixed(1)} ms without`);
   });
 
   await db.close?.();

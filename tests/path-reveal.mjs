@@ -3,9 +3,9 @@
 // tests/path-reveal.mjs — THE PATH DECIDES WHICH WINDOWS THE TOP BAR SHOWS (lane/ux-reveal; 02-architecture.md 8b.2 item 2, 8b.6 lane 3).
 //
 //   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Town menu's Shop and Tamsin's
-//         tally, and not Work, Storage, Market, Farm, House, Party, Clan or Leaderboards (Friends from the start: fit bar C7)
+//         tally, and not Work, Storage, Market, Farm, House, Party or Clan (Friends from the start: fit bar C7)
 //   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, a party gives Party and Clan,
-//         Level 6 gives Work, Farm and House, Level 10 gives the Market, Level 16 Leaderboards
+//         Level 6 gives Work, Farm and House, Level 10 gives the Market. Leaderboards from Level 1
 //   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
 //   PR-5  Settings Show every window shows them all, and its residue field is allowlisted
@@ -52,8 +52,8 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 /* PR-1 */
 {
   const s = shownSet([hero({ level: 1 })]);
-  const want = ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally', 'friends'];
-  const hidden = ['skills-trade', 'storage', 'market', 'farm', 'house', 'hunt-party', 'clan', 'honor'];
+  const want = ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally', 'friends', 'honor'];   // the Leaderboards from Level 1 (Tyler 2026-12-19, the open beta)
+  const hidden = ['skills-trade', 'storage', 'market', 'farm', 'house', 'hunt-party', 'clan'];
   check('PR-1', want.every((w) => s.has(w)) && hidden.every((w) => !s.has(w)), 'Level 1 shows ' + want.join(', ') + ' and hides ' + hidden.join(', ') + ' (shown: ' + [...s].join(', ') + ')');
 }
 /* PR-2 */
@@ -69,7 +69,7 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
   step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house']);
   step('a trade job at Level 3', hero({ level: 3, job: true }), ['skills-trade', 'farm', 'house', 'market']);
   step('Level 10', hero({ level: 10 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
-  step('Level 16', hero({ level: 16 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market', 'honor']);
+  step('Level 16', hero({ level: 16 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
   /* the account's Level is its highest hero's: a Level 1 hero beside a Level 10 one is not hidden from Work */
   check('PR-2', shownSet([hero({ level: 1 }), hero({ level: 10 })]).has('skills-trade'), 'a new hero beside a Level 10 one keeps Work');
 }

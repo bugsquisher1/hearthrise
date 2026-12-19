@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-19",
- "replay_ms": 3036,
+ "replay_ms": 4694,
  "counts": {
   "tracked_names": 1371,
   "entries": 1168
@@ -18565,7 +18565,8 @@
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
     "1284-two-grounds-trait-pieces-catalogue.generated.sql",
     "1300-six-grounds-trait-pieces-catalogue.generated.sql",
-    "1335-bellstone-trait-pieces-catalogue.generated.sql"
+    "1335-bellstone-trait-pieces-catalogue.generated.sql",
+    "1356-quick-cellar-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "bb7749c5b7a617d6b7989943c7f014c1",
@@ -18574,11 +18575,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "bb7749c5b7a617d6b7989943c7f014c1",
-    "norm_len": 493,
+    "md5": "4b74ba2d0df0c50675f6cdb90990c522",
+    "norm_len": 496,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1356-quick-cellar-trait-pieces-catalogue.generated.sql, staged for v0.3.28, over 1335's copy. The only difference is a comment naming the generated file: the two files were diffed 2026-12-19 and the one code or data change is the Mill Cellar's pity row. Agrees again once 1356 is applied and this record is re-measured."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -18712,7 +18714,8 @@
     "1273-depth-four-trait-pieces-catalogue.generated.sql",
     "1284-two-grounds-trait-pieces-catalogue.generated.sql",
     "1300-six-grounds-trait-pieces-catalogue.generated.sql",
-    "1335-bellstone-trait-pieces-catalogue.generated.sql"
+    "1335-bellstone-trait-pieces-catalogue.generated.sql",
+    "1356-quick-cellar-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6a5005739d3b4d0656f78fc4b621dd55",
@@ -18721,11 +18724,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6a5005739d3b4d0656f78fc4b621dd55",
-    "norm_len": 689,
+    "md5": "3bde5066f3179562759dc520d995e788",
+    "norm_len": 692,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1356-quick-cellar-trait-pieces-catalogue.generated.sql, staged for v0.3.28, over 1335's copy. The only difference is a comment naming the generated file: the two files were diffed 2026-12-19 and the one code or data change is the Mill Cellar's pity row. Agrees again once 1356 is applied and this record is re-measured."
   },
   {
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",

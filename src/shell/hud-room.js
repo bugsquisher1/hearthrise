@@ -46,7 +46,7 @@ const COACH_TIP_IN = 18;
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
 export const BAR_PANELS = '.hb-buy, .hb-drop';
 /* ...and the Party panel's rows: a seat's line that comes or goes inside a panel at its cap moves no box of the panel, and the last line stood cut (holdSeats) */
-export const WATCHED = BAR_PANELS + ', .hp-party .hh-panel-body > *';
+export const WATCHED = [BAR_PANELS, '.hp-party .hh-panel-body > *'].join();
 /* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);

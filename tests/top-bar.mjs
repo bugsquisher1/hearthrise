@@ -239,7 +239,7 @@ async function checks(overrides, shots, firstRed = false) {
         const slim = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-launchers .hs-launch')).map((b) => [b.textContent, Math.round(b.getBoundingClientRect().width)]).filter((x) => x[1] < 60));
         if (slim.length) fails.push('TB-16 icons under 60 px wide at 1440x900: ' + JSON.stringify(slim));
         await page.waitForTimeout(300); await mouse(icon('inventory')); await waitWin(page, 'inventory');
-        await page.locator('[data-hs-win="inventory"] .hw-pocket[data-hs-act="pocket"]').first().hover(); await page.waitForTimeout(250);
+        await page.locator('[data-hs-win="inventory"] .hw-pocket[data-hs-act="pocket"]').first().hover({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(250);
         const over = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); if (!t) return 'no card'; const a = t.getBoundingClientRect(), w = document.querySelector('[data-hs-win="inventory"]').getBoundingClientRect(); return a.right <= w.left || a.left >= w.right ? '' : 'the card covers ' + Math.round(a.right - w.left) + ' px of the bag'; });
         if (over) fails.push('TB-16 a hovered item: ' + over);
         await page.setViewportSize({ width: 1366, height: 657 });

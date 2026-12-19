@@ -65,6 +65,7 @@ import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
+import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { planHtml, patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
@@ -299,7 +300,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
      as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
   if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null).hunt; sc.auto = true; }
+  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coachGround(heldCard(ctx))).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;

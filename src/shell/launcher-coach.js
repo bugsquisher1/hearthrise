@@ -464,6 +464,9 @@ export function rowRing(ctx, open) {
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
 
+/** The ground a Hunts card names: the one it enters, or the one its words name (ring.hunt: the first Risk pick); null for another card. */
+export const coachGround = (card) => (card && !card.spent && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
+
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
    ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest
@@ -493,8 +496,8 @@ export function ringPlan(card, at) {
   }
   switch (card.anchor) {
     case 'hunt_picker': {
-      /* the ground the card enters, or the one its words name (ring.hunt: the first Risk pick); a card naming none rings nothing in the window */
-      const hunt = (card.done && card.done.hunt) || g.hunt || null;
+      /* a card naming no ground rings nothing in the window */
+      const hunt = coachGround(card);
       /* a card whose press is on the ground's page and is not Enter (Hunt together's Bring all): that press first, else the ground's line */
       if (card.hooksFirst) {
         return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);

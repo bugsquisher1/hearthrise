@@ -340,13 +340,18 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
 /**
  * THE LINE THE WINDOW OPENS ON, until a hand picks another: the advice's ground, or the harder ground this hero last hunted and came home from alive (first principle: a choice made once is
  * remembered; played 11-04, every opening at Level 22 put the pick back on the Glade after 5.6 h in the Warrens). The confirm press on that page still stands (Tyler 2026-11-04). Pure.
+ * `coach`: the ground the coach's card on screen names, or null: it wins, so the card and the page say one ground (beta audit 2026-12-18: "Mill Cellar,
+ * then Enter" over the Thicket, picked for a Level 4 hero minutes from Level 5).
  * `last`: { huntId, endReason } of the hero's latest hunt, or null. Null when there is no row at all.
  */
-export function openingPick(rec, list, last) {
+export function openingPick(rec, list, last, coach = null) {
   const advised = rec && rec.row ? rec.row : list[0] || null;
   /* ...and only one the company can still enter (QA pass 15: Hunts opened on the outgrown Mill Cellar, its Enter off) */
   const top = rec && Array.isArray(rec.levels) && rec.levels.length ? Math.max(...rec.levels) : null;
-  const was = last && last.endReason !== 'died' ? list.find((r) => r.hunt === last.huntId && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt)) : null;
+  const open = (hunt) => list.find((r) => r.hunt === hunt && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt));
+  const named = coach ? open(coach) : null;
+  if (named) return named;
+  const was = last && last.endReason !== 'died' ? open(last.huntId) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;
 }
 

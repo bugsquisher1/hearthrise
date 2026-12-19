@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/prelaunch-server, 2026-12-18): restates hr_chat_clean: invisible, direction and tag characters go, at most two marks a letter, one very wide glyph a line; accents and emoji stay. Any order with 1341 to 1344. EDGE: none. CLIENT: none; every client before and after works."
+  "note": "APPLIED 2026-12-19 by the Coordinator (ship-release v0.3.22, 2026-12-18 22:15 to 22:16 Central, landed bodies read back, rollback snapshot kept; engine 86268ce4a29b). Was: STAGED, NOT APPLIED (lane/prelaunch-server, 2026-12-18): restates hr_chat_clean: invisible, direction and tag characters go, at most two marks a letter, one very wide glyph a line; accents and emoji stay. Any order with 1341 to 1344. EDGE: none. CLIENT: none; every client before and after works."
 }

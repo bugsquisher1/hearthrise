@@ -1749,7 +1749,7 @@ const cases = {
       /* every slot a card names holds what it speaks of; "A spell costs runes" names the EMPTY slot to put its spell in */
       for (const [, n] of s.card.text.matchAll(/[Ss]lots? (\d+)/g)) {
         const held = !!(s.facts.slots && s.facts.slots[Number(n) - 1]);
-        if (s.id === 'first_spell' ? held : !held) return s.id + ' names slot ' + n + (held ? ', which is taken' : ', which is empty');
+        if (s.id === 'first_spell' || s.id === 'add_skill' ? held : !held) return s.id + ' names slot ' + n + (held ? ', which is taken' : ', which is empty');
       }
     }
     return null;

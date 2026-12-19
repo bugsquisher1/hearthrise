@@ -172,6 +172,9 @@
 .hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }
 .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-text { flex: 1 1 200px; min-width: 0; max-height: 3lh; overflow-y: auto; pointer-events: auto; }
 .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; gap: 12px; margin: 0 0 0 auto; }
+/* ...a lesson's foot stays one row in the strip: a second row reached the hero at 1024x600 (HR-11) */
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-coach-place) { flex-wrap: nowrap; }
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-coach-place) > [data-hs-act="coach-off"] { order: 0; flex: none; }
 /* IN TOWN IT HANGS TO THE ROW'S LEFT (the bar's groups, 2026-11-16: an 8-icon row put a card hung at its left edge over Town and Home
    at the World's top right): its right end under the first icon, its tip at that icon's middle. */
 .hs-launchers > .hs-pointer { left: auto; right: calc(100% - 46px); }

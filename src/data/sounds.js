@@ -10,6 +10,7 @@
 //                     more   other versions of it, played in turn after `file` (a sound heard all hunt never repeats itself)
 //                     gapMs  the least time between two plays of it (a pack of eight hitting at once is one sound)
 //                     gain   0..1 on top of the player's volume (the files are already levelled by loudness)
+//   ASK_LATE_MS     an answer slower than this plays nothing: the press it belongs to is over
 //   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
 //   REFUSE_QUIET    the refused answers that play nothing: not the server saying no (a closed session, a bad local ask)
 // The player's switch and volume and the cue event are src/data/sound-switches.js (read on the boot path; these rows load only
@@ -43,9 +44,11 @@ export const SOUND_ON = Object.freeze({ field: 'sfxOn', defaultOn: true });
 
 export const INTENT_SOUNDS = Object.freeze({
   shop_buy: 'buy', blessing_buy: 'buy', unlock_buy: 'buy', training_gear_buy: 'buy', market_buy: 'buy', time_buy: 'buy',
-  vendor_sell_many: 'sell', market_list: 'sell',
+  vendor_sell_many: 'sell', market_list: 'loot',   // a listing is no sale yet
   trade_job: 'work', storage_chest_build: 'work',
   tally_collect: 'loot',
 });
+
+export const ASK_LATE_MS = 1500;
 
 export const REFUSE_QUIET = Object.freeze(['closed', 'bad_intent']);

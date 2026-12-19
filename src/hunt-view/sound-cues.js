@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/hunt-view/sound-cues.js — THE HUNT SCENE'S SOUND CUE (which sound, and whether now: ./hunt-sounds.js).
 //
-//   huntCue(ev, at)   the scene's one call per new event (scene.js onEvent), at: { start, now, drawnAt, read, isHero, isBoss }
+//   huntCue(ev, at)   the scene's one call per new event (scene.js onEvent), at: { start, now, drawnAt, read, isHero, isBoss, kindOf } (start: a shot's landing)
 //                     in the scene's clock. Raises a SOUND_CUE event on the page, { ev, at, heavy } (heavy: combat-juice.js
 //                     weightOf on the target). The sound watch (src/shell/sound-watch.js) hears it and plays the row
 //                     ./hunt-sounds.js cueSoundOf gives, only while the scene is on screen and never for a catch-up replay.

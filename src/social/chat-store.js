@@ -17,6 +17,7 @@
 //   addLink(id)   put a catalogue item's link into the draft
 //   tell(tab, l)  a townsperson's line (a town crier): display-only, kept
 //                 through re-reads, never sent
+//   note(text, news)  a System line of this page's own (a chime's, src/shell/sound-lines.js): display-only, kept through re-reads
 //   hideFrom(id)  drop a blocked player's lines now (the history reads and the
 //                 party / whisper pushes stop at the server; a PUBLIC channel's
 //                 pushed line from a blocked player is dropped here, `blocked`)
@@ -264,6 +265,12 @@ export class ChatStore {
     this._push(tab, l, true);
     this._changed();
     return true;
+  }
+
+  /** A System line of this page's own, at the server's clock; `news`: it counts as unread off screen. */
+  note(text, news) {
+    this._push('system', systemLine('note:' + (this._notes = (this._notes || 0) + 1), text, this._serverNow()), news === true);
+    this._changed();
   }
 
   /** Put a catalogue item's link into the draft (from the bag's "Link in chat"). */

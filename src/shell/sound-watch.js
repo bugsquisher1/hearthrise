@@ -5,20 +5,23 @@
 //                                   and hears the account's asks (src/session/intent-ledger.js) and presses:
 //     a press on a control          click (a button, tab, link or summary that is not disabled)
 //     an ask accepted               its INTENT_SOUNDS row (buy, sell, work, loot)
-//     an ask the server refused     refuse, only for an ask the press itself started (begun while its event is handled, the
+//     an ask the server refused     refuse
+//                                   Both only for an ask the press itself started (begun while its event is handled, the
 //                                   way src/shell/press-ack.js binds a press to its ask): a background read or a follow-up the
-//                                   game chains on later is silent. A closed session or a bad local ask is quiet.
+//                                   game chains on later is silent, so one press is one sound; and only inside ASK_LATE_MS. A closed session or a bad local ask is quiet.
 //     a hunt cue                    the SOUND_CUE event src/hunt-view/sound-cues.js raises: its row (src/hunt-view/hunt-sounds.js),
 //                                   on the blow's instant
+//     a chime (boss, Level, rare, buy, sell) that played also leaves its line in the chat's System tab (./sound-lines.js)
 //                                   Loaded by an import() after sign-in (src/shell/sound-door.js), never on the boot path.
 //   soundLevelOf(heroes)           PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
 // Display only: nothing here gates, spends or writes a number (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { SOUND_ON, INTENT_SOUNDS, REFUSE_QUIET } from '../data/sounds.js';
+import { SOUND_ON, INTENT_SOUNDS, REFUSE_QUIET, ASK_LATE_MS } from '../data/sounds.js';
 import { SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
 import { switchOn, switchValue } from '../session/player-switch.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
+import { cueLine, askLine } from './sound-lines.js';
 
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
 
@@ -30,16 +33,18 @@ export function soundLevelOf(heroes) {
 
 /** The sound an ask's settle plays, or null. `pressed`: a press started it. Pure. */
 export function askSoundOf(entry, pressed) {
-  if (!entry) return null;
+  if (!entry || !pressed || entry.ms > ASK_LATE_MS) return null;
   const r = entry.result || {};
   if (r.ok) return INTENT_SOUNDS[entry.verb] || null;
-  return pressed && !REFUSE_QUIET.includes(r.error) ? 'refuse' : null;
+  return !REFUSE_QUIET.includes(r.error) ? 'refuse' : null;
 }
 
 /** @returns {{ destroy(): void }} */
 export function mountSoundWatch(win, account) {
-  mountSoundPlayer(win, () => soundLevelOf(account && typeof account.characters === 'function' ? account.characters() : []));
-  const onCue = (e) => { const d = e && e.detail; const id = cueSoundOf(d); if (id) playSound(id, d.at.start - d.at.now); };   // a hunt cue (sound-cues.js raises it, SITE-10)
+  const heroes = () => (account && typeof account.characters === 'function' ? account.characters() : []);
+  mountSoundPlayer(win, () => soundLevelOf(heroes()));
+  const say = (text, news) => { const chat = account && account.social && account.social.chat; if (text && chat && chat.note) chat.note(text, news); };
+  const onCue = (e) => { const d = e && e.detail; const id = cueSoundOf(d); if (id && playSound(id, d.at.start - d.at.now)) say(cueLine(id, d, heroes()), true); };   // a hunt cue (sound-cues.js raises it, SITE-10)
   win.addEventListener(SOUND_CUE, onCue);
   const doc = win.document;
   let armed = false;   // a press's event is being handled: an ask begun now is that press's
@@ -58,7 +63,7 @@ export function mountSoundWatch(win, account) {
       if (kind === 'begin') { if (armed) pressedAsks.add(entry.id); return; }
       const pressed = pressedAsks.delete(entry.id);
       const id = askSoundOf(entry, pressed);
-      if (id) playSound(id);
+      if (id && playSound(id)) say(askLine(id, entry), false);   // the window already answers a press: no unread dot
     })
     : () => {};
   return {

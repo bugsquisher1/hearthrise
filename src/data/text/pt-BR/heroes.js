@@ -111,9 +111,9 @@ export const HEROES = {
   colors_pick_first: 'Escolha uma arma primeiro',
   name_short: 'Nome: de 3 a 20 caracteres',
   name_long: 'Nome: de 3 a 20 caracteres',
-  recruits_roles: 'Um grupo forte tem um herói segurando os monstros (Espada e escudo), um curando (Cajado) e dois causando dano. Escolha abaixo como cada recruta luta.',
   recruits_work: 'Entre as caçadas, cada herói também exerce um ofício na cidade (Trabalho): mineração, pesca, agricultura, culinária e mais. Os Níveis de Ofício valem para todos os seus heróis.',
   recruits_why: 'Um grupo de quatro caça junto e enfrenta áreas que um herói só não consegue. A próxima área, o Esgoto, foi feita para um grupo.',
   recruits_change: 'A arma define como o herói luta. Você pode mudar depois, equipando outra arma na cidade.',
   recruits_next: 'Depois abra Caçadas e leve seu grupo ao Esgoto.',
+  recruits_roles: 'Um grupo forte tem um herói segurando os monstros (Espada e escudo), um curando (Cajado) e dois causando dano. Escolha como cada recruta luta.',
 };

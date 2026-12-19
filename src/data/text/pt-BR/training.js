@@ -50,7 +50,6 @@ export const TRAINING = {
   busy_upgrades: 'Pare o treino para equipar',
   busy_storage: 'Pare o treino para usar o Depósito',
   busy_hunts: '{doing} {at} · Pare o treino para escolher uma caçada',
-  in_party: 'Indisponível em grupo',
   short_gold: 'Ouro insuficiente (requer {fee}, você tem {purse})',
   low_level: 'Requer Nível {need}',
   dummy_busy: 'Boneco em uso por {who}',
@@ -106,4 +105,5 @@ export const TRAINING = {
   dummy_short: 'Próxima liberação: {price} gp · Ouro: {purse}',
   dummy_confirm: 'Liberar {skill} no boneco por {price} gp?',
   lead_locked: 'Pague ouro para treinar uma habilidade enquanto não caça · Abre no Nível {level}',
+  in_party: 'Social → Grupo → Sair do grupo para treinar este herói',
 };

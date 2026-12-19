@@ -47,4 +47,5 @@ export const PARTY = {
   invited_more: 'Líder: escolha uma caçada, depois Entrar com o grupo · Convidados: {names}',
   targeted_why: 'Um monstro está atacando este herói. Ele fica no herói até cair, até alguém bater nele ou até o tanque usar Desafio. Atiradores miram no herói mais distante.',
   you_tag: '(você)',
+  invite_full: 'Grupo cheio · Seus heróis mais novos saem quando um amigo entra',
 };

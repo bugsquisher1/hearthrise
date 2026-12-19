@@ -38,7 +38,6 @@ export const REFUSAL_WORDS = {
   'Not available in a party': 'Indisponível em grupo',
   'Training item already active': 'Já há um item de treino ativo',
   'None in bag or Storage': 'Nenhum na bolsa nem no Depósito',
-  'No job time left today · Resets #:# UTC': 'Sem mais tempo de serviço hoje · Reinicia às #:# UTC',
   'No job running': 'Nenhum serviço em andamento',
   'Not enough materials': 'Materiais insuficientes',
   'Shop doesn\'t buy starting kit': 'A loja não compra o kit inicial',
@@ -520,4 +519,5 @@ export const REFUSAL_WORDS = {
   'This account has already been deleted': 'Esta conta já foi excluída',
   'Daily limit reached, try tomorrow': 'Limite diário atingido, tente amanhã',
   'Too many messages, try again': 'Mensagens demais, tente de novo',
+  'No job time left today · Resets #:# UTC': 'Sem mais tempo de serviço hoje · Reinicia às #:# UTC',
 };

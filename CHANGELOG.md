@@ -17,6 +17,8 @@ The first piece of open beta feedback was that the talent map is too hard to fol
 
 **Vows look locked until you can take one.** They used to look ready long before Level 30. Your talents and points are the same as before, and no numbers changed.
 
+**A quicker first hunt.** The Mill Cellar now takes 3 to 5 minutes instead of 6 to 11, and Tamsin asks for 9 Giant Rats instead of 18.
+
 **Leaderboards from Level 1.** They used to stay hidden until Level 16. They're in the Social menu now, or press Z.
 
 **The party window holds still.** It keeps one size while you fight, and Chat opens where you last put it.

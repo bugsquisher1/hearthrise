@@ -27,7 +27,7 @@ let P = null;   // the page's player
 /** The page's player, made once. `level()` -> { on: boolean, volume: 0..100 }. Returns the player (tests drive its parts). */
 export function mountSoundPlayer(win, level) {
   if (P && P.win === win) { P.level = level; return P; }   // a sign-in again keeps the page's player; another page (a test) gets its own
-  P = { win, level, ctx: null, out: null, buffers: new Map(), last: new Map(), voices: 0, played: 0, loading: null };
+  P = { win, level, ctx: null, out: null, buffers: new Map(), turn: new Map(), last: new Map(), voices: 0, played: 0, loading: null };
   const Ctx = win && (win.AudioContext || win.webkitAudioContext);
   if (!Ctx) return P;
   const unlock = () => {
@@ -42,16 +42,19 @@ export function mountSoundPlayer(win, level) {
   return P;
 }
 
-/* Every row's file fetched (the site's own file, at the release's ?v= like every asset URL built at run time) and decoded once;
-   a failure leaves that row silent. */
+/* Every row's files (`file`, then `more`) fetched (the site's own file, at the release's ?v= like every asset URL built at run time) and decoded once;
+   a file that fails is left out, and a row with none is silent. buffers: id -> its decoded versions. */
 function loadAll(p) {
-  return Promise.all(Object.entries(SOUNDS).map(async ([id, r]) => {
+  const load = async (file) => {
     try {
-      const data = await siteBytes(p.win, SOUND_DIR + r.file + '?v=' + BUILD.cache);
-      if (!data) return;
-      const buf = await new Promise((ok, no) => { const q = p.ctx.decodeAudioData(data, ok, no); if (q && q.then) q.then(ok, no); });
-      p.buffers.set(id, buf);
-    } catch (e) { /* this row stays silent */ }
+      const data = await siteBytes(p.win, SOUND_DIR + file + '?v=' + BUILD.cache);
+      if (!data) return null;
+      return await new Promise((ok, no) => { const q = p.ctx.decodeAudioData(data, ok, no); if (q && q.then) q.then(ok, no); });
+    } catch (e) { return null; }   // this version stays silent
+  };
+  return Promise.all(Object.entries(SOUNDS).map(async ([id, r]) => {
+    const bufs = (await Promise.all([r.file, ...r.more].map(load))).filter(Boolean);
+    if (bufs.length) p.buffers.set(id, bufs);
   }));
 }
 
@@ -74,13 +77,15 @@ export function playSound(id, delayMs) {
   const wait = Math.max(0, Math.min(MAX_DELAY_MS, Number.isFinite(delayMs) ? delayMs : 0));
   const at = Date.now() + wait;
   if (!mayPlay(p, id, at)) return false;
-  const buf = p.buffers.get(id);
-  if (!buf) return false;
+  const bufs = p.buffers.get(id);
+  if (!bufs) return false;
+  const turn = p.turn.get(id) || 0;
   try {
     const src = p.ctx.createBufferSource();
     const g = p.ctx.createGain();
     g.gain.value = SOUNDS[id].gain * (p.level().volume / 100) ** 2;   // a slider reads even to the ear: loudness ~ the square
-    src.buffer = buf;
+    src.buffer = bufs[turn % bufs.length];
+    p.turn.set(id, turn + 1);
     src.connect(g); g.connect(p.out);
     p.voices++; p.last.set(id, at); p.played++;
     src.onended = () => { p.voices = Math.max(0, p.voices - 1); };

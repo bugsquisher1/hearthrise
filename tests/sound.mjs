@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/sound.mjs — THE SOUND EFFECTS PLAY FOR THE BIG MOMENTS, ONLY WHEN ASKED FOR AND HEARD (fit bar A4, 2026-12-12)
 //
-//   SND-1  every row of src/data/sounds.js has its file: an mp3 under 64 KB, named in assets/audio/CREDITS.md
+//   SND-1  every row of src/data/sounds.js has its files (`file` and every `more`): an mp3 under 64 KB, named in assets/audio/CREDITS.md
 //   SND-2  hunt events: a blow by the viewed hero hits (heavy: crit), one on him hits, someone else's is silent, a status
 //          tick is silent; a monster falls (kill), a boss falls (boss), the viewed hero falls (death), another hero's fall
 //          is silent; the viewed hero's Level plays levelup, a skill level and another hero's Level do not; a rare drop plays
@@ -12,7 +12,7 @@
 //          a closed session and a bad local ask are silent
 //   SND-5  the level is the player's two switches, the newest pick any open hero holds; defaults on at 60%
 //   SND-6  the player: silent until the page is used (autoplay rules), then each row decoded once; off, volume 0, a hidden
-//          page, a row inside its gap and a full set of voices are silent; volume follows the slider
+//          page, a row inside its gap and a full set of voices are silent; volume follows the slider; a row's versions take turns
 //   SND-4b the watch on a page: an ask the press itself began and the server refused buzzes; a refused ask the game chains on
 //          after the press (a later task) is silent; an accepted buy plays buy
 //   SND-7  the wiring: the hunt scene hands every new event to huntCue, boot mounts the watch, Settings lists Sound;
@@ -43,14 +43,14 @@ const ok = (cond, msg) => { if (!cond) { fails++; console.log('✗ ' + msg); } }
 
 /* SND-1 */
 const credits = readFileSync(join(ROOT, 'assets/audio/CREDITS.md'), 'utf8');
-for (const [id, r] of Object.entries(SOUNDS)) {
-  const p = join(ROOT, SOUND_DIR, r.file);
-  ok(existsSync(p), `SND-1 ${id}: ${r.file} is missing`);
+for (const [id, file] of Object.entries(SOUNDS).flatMap(([id, r]) => [r.file, ...r.more].map((f) => [id, f]))) {
+  const p = join(ROOT, SOUND_DIR, file);
+  ok(existsSync(p), `SND-1 ${id}: ${file} is missing`);
   if (!existsSync(p)) continue;
   const b = readFileSync(p);
   ok(b.length > 500 && b.length < 64 * 1024, `SND-1 ${id}: ${b.length} bytes (a sound is 0.5-64 KB)`);
   ok((b[0] === 0xff && (b[1] & 0xe0) === 0xe0) || b.slice(0, 3).toString() === 'ID3', `SND-1 ${id}: not an mp3`);
-  ok(credits.includes(id), `SND-1 ${id}: not named in assets/audio/CREDITS.md`);
+  ok(credits.includes(file.replace('.mp3', '')), `SND-1 ${file}: not named in assets/audio/CREDITS.md`);
 }
 
 /* SND-2 */
@@ -160,6 +160,12 @@ ok(!mayPlay(P, 'boss', Date.now() + 10000), 'SND-6 every voice busy: silent');
 P.voices = 0;
 ok(playSound('boss', 500) === true && page.started().at(-1).startedAt === 0.5, 'SND-6 a delayed cue starts on its own instant');
 ok(!mayPlay(P, 'nope', Date.now()), 'SND-6 an unknown row: silent');
+{
+  const want = 1 + SOUNDS.kill.more.length, heard = [];
+  ok(want === 3 && P.buffers.get('kill').length === want, 'SND-6 a creature\'s fall has three versions, each decoded');
+  for (let i = 0; i <= want; i++) { P.last.delete('kill'); ok(playSound('kill') === true, 'SND-6 kill plays'); heard.push(page.started().at(-1).buffer); }
+  ok(new Set(heard.slice(0, want)).size === want && heard[want] === heard[0], 'SND-6 the versions take turns, then start over');
+}
 ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === false, 'SND-6 no Web Audio at all: silence, no throw');
 
 

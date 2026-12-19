@@ -121,7 +121,7 @@ export const HUNTS = {
   stance_bold: 'Śmiałe',
   stance_line_careful: 'Nie zginie · Niska zapłata',
   stance_line_steady: 'Nie zginie · Średnia zapłata',
-  stance_line_bold: 'Może zginąć · Wysoka zapłata',
+  stance_line_bold: 'Może zginąć · Schodzi głębiej',
   stance_under_careful: 'Nie zginie · Cofa się',
   stance_under_bold: 'Może zginąć · Schodzi głębiej',
   stance_top_bold: 'Może zginąć · Największa Głębia',

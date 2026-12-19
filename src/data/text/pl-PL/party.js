@@ -47,4 +47,5 @@ export const PARTY = {
   invited_more: 'Przywódca: wybierz polowanie, potem Wejdź z drużyną · Zaproszeni: {names}',
   targeted_why: 'Potwór atakuje tego bohatera. Będzie go bił, dopóki bohater nie padnie, ktoś nie trafi potwora albo tank nie użyje Wyzwania. Strzelające potwory celują w bohatera, który stoi najdalej.',
   you_tag: '(ty)',
+  invite_full: 'Drużyna pełna · Gdy dołączy znajomy, miejsce zwolnią twoi najnowsi bohaterowie',
 };

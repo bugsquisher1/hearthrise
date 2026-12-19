@@ -54,7 +54,7 @@ export const TRAINING = {
   busy_upgrades: 'Zatrzymaj trening, aby coś założyć',
   busy_storage: 'Zatrzymaj trening, aby użyć Magazynu',
   busy_hunts: '{doing} {at} · Zatrzymaj trening, aby wybrać polowanie',
-  in_party: 'Niedostępne w drużynie',
+  in_party: 'Społeczność → Drużyna → Opuść drużynę, aby trenować tego bohatera',
   short_gold: 'Za mało gp (potrzeba {fee}, masz {purse})',
   low_level: 'Wymaga Poziomu {need}',
   dummy_busy: 'Manekina używa {who}',

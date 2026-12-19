@@ -127,7 +127,7 @@ export const TALENTS = {
   total_hold: 'Utrzymanie {value} s',
   total_borrowed: 'Pożyczone przy {value}%',
   total_idle: 'Niewydane punkty',
-  total_full: 'Pełna wartość na Poziomie 200',
+  total_full: 'Rośnie z każdym Poziomem, aż do 200',
   plan_route: 'Zaplanuj trasę',
   plan: 'Plan',
   plan_label: 'Plan',

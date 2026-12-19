@@ -125,7 +125,7 @@ export const TALENTS = {
   total_hold: 'Segura {value} s',
   total_borrowed: 'Emprestado a {value}%',
   total_idle: 'Pontos sem gastar',
-  total_full: 'Tamanho total no Nível 200',
+  total_full: 'Fica mais forte a cada Nível, até o 200',
   plan_route: 'Planejar rota',
   plan: 'Plano',
   plan_label: 'Plano',

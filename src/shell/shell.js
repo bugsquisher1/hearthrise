@@ -43,7 +43,7 @@ import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
-import { mountClickShield } from './click-shield.js'; import { again, windowCovered, pressDetails, createPressHold } from './top-press.js';
+import { mountClickShield } from './click-shield.js'; import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
@@ -498,7 +498,7 @@ export function mountShell(root, o) {
   function inWin(e, fn) { const w = e.target.closest && e.target.closest('.hs-win'); return w ? wm.from(w.getAttribute('data-hs-win'), fn) : fn(); }
 
   /* ── Input ── */
-  function onClick(e) { inWin(e, () => press(e)); }
+  const quick = createQuickPress((id) => wm.toggle(id)); function onClick(e) { if (!quick.took(e)) inWin(e, () => press(e)); }
   function press(e) {
     /* the coach's fold and open inside a window (the window's own renderer does not know them) */
     const fold = e.target.closest('.hs-win-coach [data-hs-act]');
@@ -558,7 +558,7 @@ export function mountShell(root, o) {
   for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); }
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);
-  layer.addEventListener('pointerdown', onPointerDown);
+  layer.addEventListener('pointerdown', onPointerDown); screen.addEventListener('mousedown', quick.down);
   doc.addEventListener('keydown', onKey);
   phoneMq.addEventListener('change', onSizeClass);
   host.addEventListener('resize', onResize);

@@ -485,7 +485,7 @@ async function checks(overrides, opts = {}) {
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent)], { W }); };
       const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
-      const wantSaid = [['Removes the penalty for 1 unspent point'], ['No effect with this weapon'], ['Full size at Level 200', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip)]];
+      const wantSaid = [['Removes the penalty for 1 unspent point'], ['No effect with this weapon'], ['Gets stronger every Level, up to 200', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip)]];
       if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push('RW-30 the cards say ' + JSON.stringify(said));
       await page.click(W + ' [data-hs-act="rd-clear"]');
       await page.click(W + ' [data-hs-act="rd-home"]');

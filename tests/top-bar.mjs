@@ -7,7 +7,7 @@
 //   node tests/top-bar.mjs --mutate --only=<name fragment>   just those mutants, after the clean control (a local re-check)
 //   node tests/top-bar.mjs --shots <dir>   also write the bar and each group's menu at each size
 //
-// mutant-anchors: src/data/shell-windows.js src/shell/launcher.js src/shell/launcher-coach.js src/shell/launcher-menu.js src/styles/shell.css src/styles/app.css src/shell/widgets/action-bar.js src/shell/shell.js src/render/paint.js src/styles/hunt.css src/shell/windows/hunt-detail.js
+// mutant-anchors: src/data/shell-windows.js src/shell/launcher.js src/shell/launcher-coach.js src/shell/launcher-menu.js src/styles/shell.css src/styles/app.css src/shell/widgets/action-bar.js src/shell/shell.js src/render/paint.js src/styles/hunt.css src/shell/windows/hunt-detail.js src/shell/top-press.js src/shell/windows/item-tip.js
 //
 // Tyler 2026-11-16: "Our top menu bar is starting to get long again, are there some things we can either combine or move to clean
 // it up? It's getting a bit overwhelming." The row had grown back to 19 icons (WORLD_SHELL.md §1 started at 8). The windows a player
@@ -46,9 +46,12 @@
 //   TB-11 A DOUBLE-CLICK IS ONE PRESS: on Hunts, on Town and on All characters it leaves the thing open
 //   TB-12 HUNT DETAILS SHOWS ITS PANEL: pressed with Character docked over the panel's place, the analyzer is on screen; so is one the
 //         window hid after it was switched on
-//   TB-13 A ROW REDRAWN UNDER A HELD PRESS KEEPS THE CLICK: the button goes down on Hunts, a window opens, the button comes up, Hunts opens
+//   TB-13 A ROW REDRAWN UNDER A HELD PRESS KEEPS THE CLICK: the button goes down on Town, a window opens, the button comes up, its menu opens
 //   TB-14 EVERY ICON SAYS ITS NAME (1280x720): the word is its window's own label, whole inside its press, 12 px or more, no two touch; the tip is the
 //         key alone and stays inside the row, off the hunt bar
+//   TB-15 THE PRESS ITSELF OPENS (Tyler 2026-12-19: "I still can't click into my inventory or hunts"): Hunts and Inventory are up with the button
+//         still down, and stay up when the pointer slides off the icon
+//   TB-16 (1440x900) every icon is 60 px wide or more, and a hovered item's card stands beside the bag, never over it
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-19, step "Top bar (play.html)"):
 //  THE TOP BAR STAYS SHORT (Tyler 2026-11-16: "our top menu bar is starting to get long again"): at most 8 buttons;
@@ -205,7 +208,7 @@ async function checks(overrides, shots, firstRed = false) {
         }
         await closeAll(page); await mouse(icon('hunts')); await mouse(icon('character')); await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('h'); await page.waitForTimeout(220); await want('TB-10', 'H with Hunts under Character', 'hunts', 'front');
         await closeAll(page); await mouse(icon('hunts')); await waitWin(page, 'hunts');
-        const paged = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"] [data-hs-body]'), b = document.createElement('button'); b.setAttribute('data-hs-open', 'monster'); b.className = 'tb-page'; w.appendChild(b); b.click(); return !!document.querySelector('[data-hs-win="hunts"] .hs-win-crumb:not([hidden])'); });
+        const paged = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"] [data-hs-body]'), b = document.createElement('button'); if (!w) return false; b.setAttribute('data-hs-open', 'monster'); b.className = 'tb-page'; w.appendChild(b); b.click(); return !!document.querySelector('[data-hs-win="hunts"] .hs-win-crumb:not([hidden])'); });
         if (!paged) fails.push('TB-10 CONTROL: Hunts never showed its own page'); else { await mouse(icon('hunts')); await want('TB-10', 'Hunts on a page of its own', 'hunts', 'front'); }
         for (const [what, q, id] of [['Hunts', icon('hunts'), 'hunts'], ['All characters', ALL, 'characters']]) { await closeAll(page); await mouse(q, 'dblclick'); await want('TB-11', 'a double-click on ' + what, id, 'front'); }
         await closeAll(page); await mouse('[data-hs-group="town"]', 'dblclick');
@@ -220,8 +223,26 @@ async function checks(overrides, shots, firstRed = false) {
           if ((await panel()) !== 'visible') fails.push('TB-12 Hunt details from Character (the panel ' + first + ' before) left the panel ' + (await panel()));
         }
         await closeAll(page);
-        { const b = await page.locator(icon('hunts')).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.keyboard.press('c'); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(250); await want('TB-13', 'a window opened while Hunts was held down', 'hunts', 'front');
-          if (!(await page.evaluate((q) => document.querySelector(q).classList.contains('is-open'), icon('hunts')))) fails.push('TB-13 the row never caught up after the press'); }
+        { const q = '[data-hs-group="town"]', b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.keyboard.press('c'); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(250);
+          if (!(await page.$('.hs-launch-menu'))) fails.push('TB-13 a window opened while Town was held down, and the press opened no menu');
+          if (!(await page.evaluate((q2) => document.querySelector(q2).classList.contains('is-open'), icon('character')))) fails.push('TB-13 the row never caught up after the press');
+          await page.keyboard.press('Escape'); }
+        /* A double tap's clicks, with no mouse under them, are one press still (TB-11) */
+        await closeAll(page); await page.evaluate((q) => { for (const detail of [1, 2]) document.querySelector(q).dispatchEvent(new MouseEvent('click', { bubbles: true, detail })); }, icon('hunts')); await page.waitForTimeout(220); await want('TB-11', 'two clicks of one double tap on Hunts', 'hunts', 'front');
+        /* TB-15: the press itself opens the window, so a click that never comes loses nothing; its own click then shuts nothing */
+        for (const id of ['hunts', 'inventory']) {
+          await closeAll(page); const b = await page.locator(icon(id)).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(200); await want('TB-15', 'the button down on ' + id, id, 'front');
+          await page.mouse.move(b.x + b.width / 2, b.y + 300, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(200); await want('TB-15', 'a press on ' + id + ' that slid off the icon', id, 'front');
+        }
+        /* TB-16: wide targets where there is room, and a hovered item's card beside the bag */
+        await closeAll(page); await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);
+        const slim = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-launchers .hs-launch')).map((b) => [b.textContent, Math.round(b.getBoundingClientRect().width)]).filter((x) => x[1] < 60));
+        if (slim.length) fails.push('TB-16 icons under 60 px wide at 1440x900: ' + JSON.stringify(slim));
+        await page.waitForTimeout(300); await mouse(icon('inventory')); await waitWin(page, 'inventory');
+        await page.locator('[data-hs-win="inventory"] .hw-pocket[data-hs-act="pocket"]').first().hover(); await page.waitForTimeout(250);
+        const over = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); if (!t) return 'no card'; const a = t.getBoundingClientRect(), w = document.querySelector('[data-hs-win="inventory"]').getBoundingClientRect(); return a.right <= w.left || a.left >= w.right ? '' : 'the card covers ' + Math.round(a.right - w.left) + ' px of the bag'; });
+        if (over) fails.push('TB-16 a hovered item: ' + over);
+        await page.setViewportSize({ width: 1366, height: 657 });
         await closeAll(page); await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(300);
         const names = Object.fromEntries(SHELL_WINDOWS.map((r) => [r.id, r.label]).concat(LAUNCHER_GROUPS.map((g) => [g.id, g.label])));
         const words = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-launchers .hs-launch')).map((b) => { const w = b.querySelector('.hs-launch-word'), r = b.getBoundingClientRect(), q = w && w.getBoundingClientRect();
@@ -570,6 +591,11 @@ const MUTANTS = [
   ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? close(id) : focus(id);', '    return close(id);'],
   ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
   ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],
+  ['a mouse double-click opens a window and shuts it (TB-11)', 'src/shell/top-press.js', "if (!again(e)) act(", 'act('],
+  ['an icon waits for a click that may never come (TB-15)', 'src/shell/shell.js', "screen.addEventListener('mousedown', quick.down);", ''],
+  ['the click of a press already answered shuts the window (TB-10)', 'src/shell/shell.js', 'if (!quick.took(e)) inWin(', 'inWin('],
+  ['the icons are narrow again (TB-16)', 'src/styles/shell.css', 'min-width: 64px; padding: 0 8px;', 'min-width: 40px; padding: 0 4px;'],
+  ['an item\'s card lies over the bag (TB-16)', 'src/shell/windows/item-tip.js', 'b && b.left - w - GAP >= 4 ?', 'false ?'],
   ['a double-click opens a group\'s menu and shuts it (TB-11)', 'src/shell/launcher-menu.js', "    if (ev.type === 'click' && again(ev)) return true;", ''],
   ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
   ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],

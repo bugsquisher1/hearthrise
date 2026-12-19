@@ -153,7 +153,10 @@ export function showTip(doc, anchor, id, o) {
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();
   const w = el.offsetWidth, h = el.offsetHeight;
-  let x = r.left - w - GAP;
+  /* BESIDE ITS WINDOW, NEVER OVER IT (Tyler 2026-12-19: "I still can't click into my inventory"): the card of a hovered item lay over the
+     worn gear and half the bag. Left of the window where it fits, else right of it, else beside the item as before. */
+  const win = anchor.closest('.hs-win'), b = win && !touch ? win.getBoundingClientRect() : null;
+  let x = b && b.left - w - GAP >= 4 ? b.left - w - GAP : b && b.right + GAP + w <= view.innerWidth - 4 ? b.right + GAP : r.left - w - GAP;
   if (x < 4) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   const y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));

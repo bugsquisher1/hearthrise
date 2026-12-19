@@ -149,7 +149,7 @@ export const TALENTS_TEXT = Object.freeze({
   total_borrowed: 'Borrowed at {value}%',
   total_idle: 'Unspent points',
   total_none: 'Nothing yet',
-  total_full: 'Full size at Level 200',
+  total_full: 'Gets stronger every Level, up to 200',
   /* THE PLAN (lane/r-ui-roads-2): a saved build for the hero's hunt, paid one point at a time */
   plan_route: 'Plan route',
   plan: 'Plan',

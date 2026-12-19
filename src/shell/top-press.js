@@ -6,6 +6,8 @@
 //   windowCovered  the window an icon names was open UNDER another, so the press closed what the player could not see; the
 //                  window manager asks this and raises it instead (window-manager.js toggle)
 //   again          the second half of a double-click shut what the first half opened; it is the same press
+//   createQuickPress  a window's icon acts as the button goes DOWN, so nothing between down and up (a redraw, a stall, the pointer
+//                  sliding off a narrow icon) can lose the press (Tyler 2026-12-19: "I still can't click into my inventory or hunts")
 //   createPressHold  the icon row was redrawn between the button going down and up, so the click had no icon to land on; the row
 //                  waits for the press to end
 //   pressDetails   Hunt details lit while its panel waited hidden beside the docked windows (hud.js clearOfDock); the press puts
@@ -20,6 +22,26 @@ export const HOLD_END_MS = 350;
 
 /** Is this click the rest of a double-click? A key's click (detail 0) never is. Pure. */
 export const again = (e) => !!e && e.detail > 1;
+
+/**
+ * A mouse press on a window's icon (`.hs-launch[data-hs-open]`) runs `act(id)` as the button goes down; the rest of a double-click is the
+ * same press. A touch waits for its click (a finger may be scrolling, or holding the icon for its name), and so does a key's.
+ * `down(e)` on mousedown; `took(e)` on the click: was that press answered already?
+ */
+export function createQuickPress(act) {
+  let done = false;
+  const iconOf = (e) => (e.target && e.target.closest ? e.target.closest('.hs-launch[data-hs-open]') : null);
+  return {
+    down(e) {
+      done = false;
+      const b = iconOf(e);
+      if (!b || e.button !== 0 || b.ownerDocument.documentElement.classList.contains('is-touch')) return;
+      done = true;
+      if (!again(e)) act(b.getAttribute('data-hs-open'));
+    },
+    took(e) { const was = done; done = false; return was && e.detail > 0 && !!iconOf(e); },
+  };
+}
 
 /** Does a live window higher in the stack lie over window `id` in `layer`? */
 export function windowCovered(layer, id) {

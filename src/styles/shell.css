@@ -295,6 +295,10 @@
 .hs-launch:has(> .hs-launch-word)::before { content: attr(data-key); top: 2px; right: 1px; padding: 0 3px; line-height: 1.15; border: 1px solid var(--steel-btn); border-image: none; }
 .hs-launch:has(> .hs-launch-word)[data-key=""]::before { display: none; }
 }
+/* WIDE TARGETS WHERE THERE IS ROOM (Tyler 2026-12-19: "The clickable part of Hunts needs fixed badly"): Hunts was 43 px of a 1920 px bar */
+@container hud (min-width: 1360px) {
+  .hs-launch:has(> .hs-launch-word) { min-width: 64px; padding: 0 8px; }
+}
 /* Narrower, four heroes' names need the words' room (phone-touch PH-36, 1024x768): Work's alone stays, and a tip says name and key */
 @container hud (max-width: 1080px) {
   .hs-launch:has(> .hs-launch-word) { padding: 0; }

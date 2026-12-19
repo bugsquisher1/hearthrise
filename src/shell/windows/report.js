@@ -14,15 +14,16 @@
 import { reportBody, worldSnapshot } from '../report-model.js';
 import { startDiagnostics } from '../../net/diagnostics.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
 
 /* What the player reads after the bridge answers, by its status (or the link's). */
 const SAID = Object.freeze({
-  sent: 'Report sent, thanks',
-  rate_limited: 'Too many reports, try again in {m}',
-  unauthenticated: 'Session expired, reload and sign in',
-  payload_too_large: 'Too large, untick the picture',
-  bad_request: 'Report unreadable, add a line and retry',
-  other: 'Send failed, text kept, try again',
+  sent: t('panes.report_sent_thanks'),
+  rate_limited: t('panes.report_too_many', { m: '{m}' }),
+  unauthenticated: t('panes.session_expired_reload_and_sign_in'),
+  payload_too_large: t('panes.too_large_untick_the_picture'),
+  bad_request: t('panes.report_unreadable_add_a_line_and_retry'),
+  other: t('panes.send_failed_text_kept_try_again'),
 });
 const SENT = new Set(['accepted', 'stored', 'duplicate']);
 
@@ -31,7 +32,7 @@ function reportWords(r) {
   if (r.ok || SENT.has(r.status)) return SAID.sent;
   if (r.status === 'rate_limited') {
     const m = Math.max(1, Math.ceil((r.retryAfterS || 60) / 60));
-    return SAID.rate_limited.replace('{m}', m === 1 ? 'a minute' : m + ' minutes');
+    return SAID.rate_limited.replace('{m}', m === 1 ? t('panes.a_minute') : t('panes.minutes', { m }));
   }
   if (r.status === 'no_token') return SAID.unauthenticated;
   return SAID[r.status] || SAID.other;
@@ -45,12 +46,12 @@ const newKey = () => {
 /** The skeleton (built once). */
 export function renderReport() {
   return '<div class="rp" data-state="edit">'
-    + '<p class="hs-note">Include: steps, expected result, actual result</p>'
-    + '<textarea class="rp-text" data-hs-act="type" rows="6" maxlength="4000" aria-label="What went wrong"'
-    + ' placeholder="I clicked Leave hunt and the screen froze for a few seconds..."></textarea>'
-    + '<label class="rp-shot"><input type="checkbox" class="rp-shot-on" checked> Include a picture of the game view</label>'
-    + '<p class="hs-note rp-what">Sent with it: version, character, hunt, errors, screen size</p>'
-    + '<div class="rp-foot"><button type="button" class="hw-primary is-on" data-hs-act="send">Send report</button>'
+    + '<p class="hs-note">' + t('panes.include_steps_expected_result_actual') + '</p>'
+    + '<textarea class="rp-text" data-hs-act="type" rows="6" maxlength="4000" aria-label="' + t('panes.what_went_wrong') + '"'
+    + ' placeholder="' + t('panes.i_clicked_leave_hunt_and_the_screen') + '"></textarea>'
+    + '<label class="rp-shot"><input type="checkbox" class="rp-shot-on" checked> ' + t('panes.include_a_picture_of_the_game_view') + '</label>'
+    + '<p class="hs-note rp-what">' + t('panes.sent_with_it_version_character_hunt') + '</p>'
+    + '<div class="rp-foot"><button type="button" class="hw-primary is-on" data-hs-act="send">' + t('panes.send_report') + '</button>'
     + '<p class="rp-said" role="status" aria-live="polite"></p></div></div>';
 }
 
@@ -64,7 +65,7 @@ renderReport.patch = function patchReport(body, ctx) {
   const btn = root.querySelector('[data-hs-act="send"]');
   attr(root.querySelector('.rp-shot'), 'hidden', ctx.isPhone());   // phones send text only (b316)
   prop(btn, 'disabled', state === 'sending' || !box.value.trim() || !ctx.account);
-  text(btn, state === 'sending' ? 'Sending…' : 'Send report');
+  text(btn, state === 'sending' ? t('panes.sending') : t('panes.send_report'));
   cls(btn, 'is-sending', state === 'sending');
   prop(box, 'readOnly', state === 'sending');
 };

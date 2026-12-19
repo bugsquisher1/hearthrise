@@ -49,6 +49,16 @@
         "runner": "by hand: node tests/recruits-world.mjs --shots DIR"
       }
     },
+    "lang-world.mjs": {
+      "reason": "A MANUAL WALK of the real game on tools/qa/local-world.mjs: the language picked in Settings, a reload, a second device, back to English, and every window measured in both languages for cut text at 1440x900 and 922x423. The rules are mutation-proven in CI by tests/lang-toggle.mjs and tests/lang-pack.mjs.",
+      "owner": "systems-engineer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/lang-world.mjs --shots DIR"
+      }
+    },
     "town-shows-world.mjs": {
       "reason": "A MANUAL WALK, like `node tools/qa/local-world.mjs smoke`: a browser plays the real play.html on the replayed chain: a fresh account throws a powder, stands a round, cries a line and finds itself on Gold Given. The rules are mutation-proven in CI by tests/town-shows.mjs and tests/town-crier.mjs.",
       "owner": "backend-architect",

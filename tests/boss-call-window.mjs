@@ -543,7 +543,7 @@ const MUTANTS = [
   /* WHAT A WIN EARNS AND WHAT THE ROOM RISKS (audit F24) */
   { name: 'the drops are the data\'s table, not the server\'s', file: 'src/shell/windows/boss-call-pane.js', from: 'const drops = !v.now && q ? q.drops : [];', to: 'const drops = !v.now && q ? MONSTERS[call.monster].drops.map((x) => ({ item: x.id, ppm: Math.round(x.ch * 1000000) })) : [];', want: /BW-9/ },
   { name: 'the page never says what a win can drop', file: 'src/shell/windows/boss-call-pane.js', from: 'const drops = !v.now && q ? q.drops : [];', to: 'const drops = [];', want: /BW-9/ },
-  { name: 'the odds are rounded to a whole percent', file: 'src/shell/windows/boss-call-pane.js', from: "String(Math.round(ppm / 100) / 100)", to: 'String(Math.round(ppm / 10000))', want: /BW-9/ },
+  { name: 'the odds are rounded to a whole percent', file: 'src/shell/windows/boss-call-pane.js', from: "dec(Math.round(ppm / 100) / 100)", to: 'dec(Math.round(ppm / 10000))', want: /BW-9/ },
   { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
   { name: 'a room with no tank is not told', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.tank) out.push(W.tank);\n', to: '', want: /BW-9/ },
   { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (d.under > 0 && d.lowest !== null) out.push(', to: 'if (false) out.push(', want: /BW-9/ },

@@ -30,6 +30,7 @@ import { towerRefusal } from './tower-words.js';
 import { jobRefusal } from './job-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, dropAsk } from './armed-ask.js';
 import { manyName } from '../data/plurals.js';
+import { say } from '../data/lang.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -70,7 +71,7 @@ export function refusalWords(code, verb) {
   const byVerb = typeof verb === 'string' && own(REFUSAL_VERB_WORDS, verb) ? REFUSAL_VERB_WORDS[verb] : null;
   if (byVerb && typeof code === 'string' && own(byVerb, code)) return byVerb[code];
   if (typeof code === 'string' && own(REFUSAL_WORDS, code)) return REFUSAL_WORDS[code];
-  return (typeof code === 'string' && familyWords(code)) || REFUSAL_FALLBACK;
+  return (typeof code === 'string' && familyWords(code)) || say(REFUSAL_FALLBACK);
 }
 
 /**
@@ -97,7 +98,7 @@ function requirementWords(item, cs, counts) {
  */
 export function skillShortWords(skill, need, have, doing) {
   const name = skillName(skill);
-  return 'Requires ' + name + ' ' + need + (Number.isInteger(have) ? ', now ' + have : '');
+  return t('shell.requires', { name, need, have: Number.isInteger(have) ? t('shell.now', { have }) : '' });
 }
 
 /**
@@ -125,11 +126,11 @@ export const noAnswer = (r) => !!r && NO_ANSWER.has(r.error);
 
 /* Why one seat held the party's start back, after its name. */
 const SEAT_WORDS = Object.freeze({
-  away: 'is away', no_stamina: 'has no stamina left', hunt_open: 'is still hunting', activity_running: 'is busy in town',
-  insufficient_item: 'is short of supplies', activity_locked: 'is too low a level for that hunt', hunts_paused: 'cannot go while hunts are paused',
-  too_many_playing: 'would be a fifth hero playing on that account',
+  away: t('shell.is_away'), no_stamina: t('shell.has_no_stamina_left'), hunt_open: t('shell.is_still_hunting'), activity_running: t('shell.is_busy_in_town'),
+  insufficient_item: t('shell.is_short_of_supplies'), activity_locked: t('shell.is_too_low_a_level_for_that_hunt'), hunts_paused: t('shell.cannot_go_while_hunts_are_paused'),
+  too_many_playing: t('shell.would_be_a_fifth_hero_playing_on_that'),
   /* 1205-full-bag-stays-home.sql: a bag with no free space starts no hunt (fast-forward round 3 pass G) */
-  bag_full: 'has a full bag',
+  bag_full: t('shell.has_a_full_bag'),
 });
 
 /** WHO HELD A PARTY'S START BACK, AND WHY ("Mira is away and Oren has no stamina left"), from the seats a `not_ready` refusal names, else ''. Every
@@ -138,8 +139,8 @@ export function seatsWhy(r) {
   const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];
   /* an outgrown seat names the ground it outgrew (blind playthrough 2026-11-19, P1: the leader's own `outgrown` read "Wren is not ready") */
   return listWords(seats.map((x) => x.name + ' ' + (x.error === 'hunt_open' && x.hunt && HUNT_INDEX[x.hunt]
-    ? 'is still hunting in ' + HUNT_INDEX[x.hunt].name : x.error === 'outgrown'
-      ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || 'is not ready')), Infinity);
+    ? t('shell.is_still_hunting_in', { name: HUNT_INDEX[x.hunt].name }) : x.error === 'outgrown'
+      ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || t('shell.is_not_ready'))), Infinity);
 }
 
 /**
@@ -173,18 +174,18 @@ export function refusalText(r, cs) {
   /* A sale past the store's day for town goods (another hero sold since this one was shown). */
   if (r && r.error === 'store_budget') return storeWords(r.figures);
   const waits = seatsWhy(r);
-  if (waits) return 'Nobody went in. ' + waits + '.';
+  if (waits) return t('shell.nobody_went_in', { waits });
   /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */
   if (r && r.verb === 'hunt_party_warn' && !noAnswer(r)) return t('hunts.party_not_warned', { why: refusalWords(r.error, r.verb) });
   /* A name the rules refuse for what it says, not its length (hr_validate_display_name reserved / blocked). */
   if (r && r.error === 'bad_name' && (r.reason === 'reserved' || r.reason === 'blocked')) return refusalWords('bad_name_rule');
-  if (r && r.error === 'member_hunting' && r.name) return r.name + ' is hunting, invite after the hunt';
+  if (r && r.error === 'member_hunting' && r.name) return t('shell.is_hunting_invite_after_the_hunt', { name: r.name });
   /* A friend's Join whose hero is still out after the Leave's reads (1238-party-join-with.sql names it): who, and the way on. */
   if (r && r.error === 'hunt_open' && r.verb === 'party_join' && typeof r.name === 'string' && r.name) return t('party.join_hunting', { name: r.name });
   /* An invite's `already_in_party` is the invitee's (the inviter's own party never refuses an invite): name who. */
   if (r && r.error === 'already_in_party' && r.verb === 'party_invite' && typeof r.invitee === 'string' && r.invitee) return t('party.invitee_partied', { name: r.invitee });
   if (r && r.error === 'hearth_busy' && Number.isInteger(r.waitS)) {
-    return 'Great Hearth busy, try again in ' + Math.max(1, Math.ceil(r.waitS / 60)) + ' min';
+    return t('shell.great_hearth_busy_try_again_in_min', { x: Math.max(1, Math.ceil(r.waitS / 60)) });
   }
   /* A new setup past this hero's limit (hr_setup_locked sends the count; nothing is for sale): "This hero's 5 setup slots are full. Delete one to save a new setup." */
   if (r && r.error === 'setup_locked' && r.figures && Number.isInteger(r.figures.slots)) {
@@ -192,21 +193,21 @@ export function refusalText(r, cs) {
   }
   /* A hero's colors past the row's cap (hr_hero_colors_set sends the number). */
   if (r && r.error === 'colors_limit' && r.figures && Number.isInteger(r.figures.per_day)) {
-    return 'Daily limit: ' + r.figures.per_day + ' color changes, resets at midnight UTC';
+    return t('shell.daily_limit_color_changes_resets_at', { perday: r.figures.per_day });
   }
   /* A title short of its kills (hr_title_buy counts them): "Wolfer takes 5,000 wolves. Marlow has 3,214. Gold can't skip kills." */
   const title = r && typeof r.title === 'string' && own(TITLES, r.title) ? TITLES[r.title] : null;
   if (title && r.error === 'title_kills' && r.figures && Number.isInteger(r.figures.need) && Number.isInteger(r.figures.have)) {
-    return title.name + ' takes ' + whole(r.figures.need) + ' ' + title.noun + '. ' + ((cs && nameOf(cs)) || 'This hero') + ' has ' + whole(r.figures.have) + '. Gold can\'t skip kills.';
+    return t('shell.takes_has_gold_cant_skip_kills', { name: title.name, need: whole(r.figures.need), noun: title.noun, cs: (cs && nameOf(cs)) || t('shell.this_hero'), have: whole(r.figures.have) });
   }
-  if (title && r.error === 'title_owned' && cs && nameOf(cs)) return nameOf(cs) + ' already has that title.';
+  if (title && r.error === 'title_owned' && cs && nameOf(cs)) return t('shell.already_has_that_title', { name: nameOf(cs) });
   /* The Hallmark step or the jewel reforge under its bench's level, or past the account's day (hr_hallmark and hr_jewel_reforge send the numbers and the bench). */
   if (r && (r.error === 'hallmark_level' || r.error === 'reforge_level') && r.figures && Number.isInteger(r.figures.need) && Number.isInteger(r.figures.have)) {
-    const bench = typeof r.bench === 'string' && own(SKILLS_DEF, r.bench) ? SKILLS_DEF[r.bench].name : 'Smithing';
-    return (r.error === 'hallmark_level' ? 'A Hallmark' : 'A reforge') + ' takes ' + bench + ' ' + r.figures.need + '. ' + ((cs && nameOf(cs)) || 'This hero') + ' has ' + r.figures.have + '.';
+    const bench = typeof r.bench === 'string' && own(SKILLS_DEF, r.bench) ? SKILLS_DEF[r.bench].name : t('shell.smithing');
+    return t('shell.takes_has', { x: r.error === 'hallmark_level' ? t('shell.a_hallmark') : t('shell.a_reforge'), bench, need: r.figures.need, cs: (cs && nameOf(cs)) || t('shell.this_hero'), have: r.figures.have });
   }
   if (r && (r.error === 'hallmark_limit' || r.error === 'reforge_limit') && r.figures && Number.isInteger(r.figures.limit)) {
-    return 'Daily limit: ' + r.figures.limit + (r.error === 'hallmark_limit' ? ' Hallmarks' : ' reforges') + ', resets at midnight UTC';
+    return t('shell.daily_limit_resets_at_midnight_utc', { limit: r.figures.limit, x: ' ' + t(r.error === 'hallmark_limit' ? 'shell.hallmarks' : 'shell.reforges') });
   }
   /* A town action above the server's skill level, its refusal naming the skill and both levels. */
   if (r && r.error === 'level_too_low' && r.skill && Number.isInteger(r.skill.need)) return skillShortWords(r.skill.id, r.skill.need, r.skill.have, r.skill.doing);
@@ -217,10 +218,10 @@ export function refusalText(r, cs) {
   /* A house build one material short across the bag and Storage (2027-01-10-house-from-storage.sql): the server's counts. */
   const c = r && r.error === 'insufficient_item' && r.item && own(ITEMS, r.item) ? r.counts : null;
   if (c && c.bag !== null && c.storage !== null) {
-    return 'Not enough ' + manyName(ITEMS[r.item].n) + ': ' + whole(c.bag) + ' in bag, ' + whole(c.storage) + ' in Storage, need ' + whole(c.need);
+    return t('shell.not_enough_in_bag_in_storage_need', { n: manyName(ITEMS[r.item].n), bag: whole(c.bag), storage: whole(c.storage), need: whole(c.need) });
   }
   /* "That many" of WHAT (blind playtest 2026-10-31): the item the server's refusal named. */
-  if (r && (r.error === 'insufficient_item' || r.error === 'bag_short') && r.item && own(ITEMS, r.item)) return 'Not enough ' + manyName(ITEMS[r.item].n) + ' left';
+  if (r && (r.error === 'insufficient_item' || r.error === 'bag_short') && r.item && own(ITEMS, r.item)) return t('shell.not_enough_left', { n: manyName(ITEMS[r.item].n) });
   /* The locked stack that stopped a bulk deposit (hr_bank_move_many names it): "Wolf Pelt is locked. Unlock it first." */
   if (r && r.error === 'item_locked' && r.item && own(ITEMS, r.item)) return t('item.locked_unlock_first', { item: ITEMS[r.item].n });
   return refusalWords(r && r.error, r && r.verb);

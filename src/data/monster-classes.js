@@ -37,6 +37,7 @@
 /* The element vocabulary is src/data/elements.js's, the one copy (re-exported). */
 import { ELEMENTS, elementProfileProblems } from './elements.js';
 import { NECROTIC_STORM } from './necrotic-storm.js';
+import { say } from './lang.js';
 export { ELEMENTS };
 
 /** The weapon triangle axis. NOTE: 'neutral' is deliberately absent. */
@@ -240,7 +241,7 @@ export function resolveMonsterProfile(mon) {
     // fight. It resolves to the monster's own literal fields, which is what
     // the pre-taxonomy engine did.
     return {
-      cls: m.cls || null, className: m.family || 'Monster',
+      cls: m.cls || null, className: m.family || say('Monster'),
       weaponWeak: m.weaponWeak || null, weaponResist: arr(m.weaponResist),
       elements: profileOf(m.elements), hiddenElement: false,
     };

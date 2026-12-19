@@ -334,6 +334,10 @@
 /* each its own width: three equal thirds cut "Offensive" and "Defensive" to an ellipsis at 216 px (first-hour play 2026-10-31) */
 .hb-stance .hh-seg { flex: 1 1 auto; min-width: 0; padding: 0 1px; font-size: var(--t-micro); font-size-adjust: var(--f-ui-aspect); letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hb-dist { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+/* In Portuguese the setup's own name says what it is ("Montagem 1"), and "Distância" takes the room two letters of it need. */
+:is(:lang(pt), :lang(pl)) .hb-pl-row.is-set > .hb-label { display: none; }
+:is(:lang(pt), :lang(pl)) .hb-pl-row.is-move, :is(:lang(pt), :lang(pl)) .hb-dist { gap: 3px; }
+:is(:lang(pt), :lang(pl)) .hb-dist .hb-label { letter-spacing: 0; }
 .hb-pl-row .hb-gold { flex: 1; min-width: 0; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 /* The status line floats above the panel: a message coming or going never shifts a control under the pointer. */
 .hb-plaque .hh-intent-msg { position: absolute; left: 0; right: 0; bottom: calc(100% + 20px); margin: 0; padding: 2px 6px; font-size: var(--t-micro); background: var(--world-hud-bg); pointer-events: none; }

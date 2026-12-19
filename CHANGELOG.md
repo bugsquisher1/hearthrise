@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.23 — 2026-12-19 (Portuguese and Polish)
+
+You can now play Hearthrise in Brazilian Portuguese and in Polish.
+
+**Three languages.** English, Português and Polski. Pick yours on the front page, on the sign-in screen or in Settings, and the whole game follows: windows, items, monsters, tips, and the terms and privacy pages.
+
+**Your pick stays with your account.** Sign in on another device and the game opens in the same language.
+
+**Polish reads like Polish.** Word endings and plurals follow the number and the sentence.
+
+**Names stay as you wrote them.** Hero names, clan names and chat are never translated.
+
 ## v0.3.22 — 2026-12-18 (Clearer From the Start)
 
 I played the first hours again as a new player and fixed what got in the way.

@@ -38,7 +38,7 @@ const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((
 /** The wardrobe's looks in shelf and row order. */
 export const WARDROBE_IDS = Object.freeze(SHELVES.flatMap(([shelf]) => OUTFIT_IDS.filter((id) => OUTFIT_ROWS[id].shop === shelf)));
 /* "Staff" from the look's swing (the glossary word, src/data/outfits.js WARDROBE_SWINGS) */
-const swingWord = (id) => { const w = OUTFIT_ROWS[id].swing || ''; return w.charAt(0).toUpperCase() + w.slice(1); };
+const swingWord = (id) => { const w = OUTFIT_ROWS[id].swing || ''; return w ? t('shop.swing_' + w) : ''; };
 
 /**
  * One look's facts for this hero, every one from the server's sections: { id, label, shelf, state, word, why, canEquip, canTakeOff, kept,

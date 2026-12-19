@@ -48,7 +48,7 @@ import { tradeLevelOf } from '../../session/trade-sections.js';
 import { CROPS } from '../../data/gathering.js';
 import { requiredPlotLevel, unlockedCrops, emptyPlotIndices } from '../../core/farm.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
-import { whole, gold, SEP_PART } from '../../render/format.js';
+import { whole, gold, hoursWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { runIntent, refusalText, paysFirst, payWord } from '../intent-words.js';
@@ -69,8 +69,7 @@ const cropName = (id) => (CROPS[id] && CROPS[id].name) || itemName(id);
 function left(ms) {
   const m = Math.ceil(ms / 60000);
   if (m <= 1) return t('farm.time_under_minute');
-  const h = Math.floor(m / 60), r = m % 60;
-  return h && r ? h + ' h ' + r + ' m' : h ? h + ' h' : r + ' m';
+  return hoursWords(m * 60000);
 }
 
 /** The server's empty plots inside the cap, in index order: the picker's next plot and "Plant N empty plots" read this one answer. */

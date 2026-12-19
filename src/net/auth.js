@@ -74,43 +74,44 @@
 
 import { SESSION_CONFIG } from '../session/config.js';
 import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
+import { say, pageLang } from '../data/lang.js';
 
 /** A token closer than this to its expiry is refreshed before it is sent. */
 export const TOKEN_MARGIN_MS = 60000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AUTH_COPY = Object.freeze({
-  badEmail: 'Enter the email address for your account.',
-  passwordRule: 'At least ' + PASSWORD_MIN_LENGTH + ' characters.',
-  shortPassword: 'Use at least ' + PASSWORD_MIN_LENGTH + ' characters.',
-  leakedPassword: 'That password has shown up in a data leak. Pick a different one.',
-  weakPassword: 'That password is too easy to guess. Pick a different one.',
-  samePassword: "That's the password you have now. Pick a new one.",
-  mismatch: 'The two passwords do not match.',
-  signInFailed: 'That email and password do not match an account.',
-  notConfirmed: "Your email isn't confirmed yet. Open the link I sent you, then sign in.",
-  signUpSent: 'Check your email for a link to finish creating your account. It can land in spam. If you already have an account, sign in instead.',
-  emailRefused: "That email address can't be used. Check it, or use a different one.",
-  rateLimited: "There've been too many tries just now. Try again in a minute.",
+  badEmail: say('Enter the email address for your account.'),
+  passwordRule: say('At least {passwordminlength} characters.', { passwordminlength: PASSWORD_MIN_LENGTH }),
+  shortPassword: say('Use at least {passwordminlength} characters.', { passwordminlength: PASSWORD_MIN_LENGTH }),
+  leakedPassword: say('That password has shown up in a data leak. Pick a different one.'),
+  weakPassword: say('That password is too easy to guess. Pick a different one.'),
+  samePassword: say('That\'s the password you have now. Pick a new one.'),
+  mismatch: say('The two passwords do not match.'),
+  signInFailed: say('That email and password do not match an account.'),
+  notConfirmed: say('Your email isn\'t confirmed yet. Open the link I sent you, then sign in.'),
+  signUpSent: say('Check your email for a link to finish creating your account. It can land in spam. If you already have an account, sign in instead.'),
+  emailRefused: say('That email address can\'t be used. Check it, or use a different one.'),
+  rateLimited: say('There\'ve been too many tries just now. Try again in a minute.'),
   /* the auth server's own limits on email: so many an hour for everyone, and a short wait between two to one address ({wait}, its own seconds) */
-  emailLimit: "A lot of people are joining right now, so I can't send your email yet. Try again in an hour.",
-  emailSoon: "It's too soon to send another email. Try again in {wait}.",
-  signUpsClosed: "New accounts can't be made right now. Sign-ups are closed.",
-  signUpFailed: "Your account couldn't be created. Try again.",
-  resetSent: 'If that email has an account, a link to reset your password is on its way. It can land in spam.',
-  linkExpired: "That email link has expired or was already used. Sign in below, and I'll offer a new one if you still need it. For a password reset, press Forgot your password.",
-  linkSent: 'A new link is on its way. It can land in spam.',
-  passwordSet: 'Your new password is saved. You are signed in.',
-  passwordFailed: 'That reset link has expired. Ask for a new one from the sign-in screen.',
-  network: 'Could not reach the server. Check your connection and try again.',
-  signedOut: 'You were signed out. Sign in again.',
-  loadFailed: 'Hearthrise could not finish loading. Check your connection and reload the page.',
+  emailLimit: say('A lot of people are joining right now, so I can\'t send your email yet. Try again in an hour.'),
+  emailSoon: say('It\'s too soon to send another email. Try again in {wait}.'),
+  signUpsClosed: say('New accounts can\'t be made right now. Sign-ups are closed.'),
+  signUpFailed: say('Your account couldn\'t be created. Try again.'),
+  resetSent: say('If that email has an account, a link to reset your password is on its way. It can land in spam.'),
+  linkExpired: say('That email link has expired or was already used. Sign in below, and I\'ll offer a new one if you still need it. For a password reset, press Forgot your password.'),
+  linkSent: say('A new link is on its way. It can land in spam.'),
+  passwordSet: say('Your new password is saved. You are signed in.'),
+  passwordFailed: say('That reset link has expired. Ask for a new one from the sign-in screen.'),
+  network: say('Could not reach the server. Check your connection and try again.'),
+  signedOut: say('You were signed out. Sign in again.'),
+  loadFailed: say('Hearthrise could not finish loading. Check your connection and reload the page.'),
   /* the Reconnecting screen (src/app/boot.js showReconnecting) */
-  reconnecting: 'Reconnecting',
-  reconnectLine: "Can't reach the server. Trying again…",
-  signInAgain: 'Sign in again',
+  reconnecting: say('Reconnecting'),
+  reconnectLine: say('Can\'t reach the server. Trying again…'),
+  signInAgain: say('Sign in again'),
   /* the sign-in screen's Credits page (src/app/legal-reader.js) */
-  credits: 'Credits',
+  credits: say('Credits'),
 });
 
 const fail = (message) => ({ ok: false, message });
@@ -146,7 +147,7 @@ function emailLimitCopy(error) {
   return waitOf(error) ? 'emailSoon' : 'emailLimit';
 }
 /* The line `key` as said for `error` (the wait in the server's own seconds). */
-const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n + (n === 1 ? ' second' : ' seconds')); };
+const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
 /** Between two emails to one address the auth server asks this many seconds: the sign-up screen's resend waits them out before it offers a press. */
 export const EMAIL_WAIT_S = 60;
 const WEAK_REASON_COPY = Object.freeze([['length', 'shortPassword'], ['pwned', 'leakedPassword']]);
@@ -188,6 +189,10 @@ const copyFor = (error, says, other) => { const key = authErrorCopy(error); retu
  * @param {object} [o.store]     the store supabase-js keeps the session in (default: config authStore's)
  * @param {object} [o.lock]      supabase-js's lock (src/net/auth-lock.js), told of a forced refresh
  */
+/* THE EMAILS SPEAK THE PLAYER'S LANGUAGE: the auth server's letters (confirm, reset) read the account's user_metadata.language
+   (tools/lang/mail.mjs). Only a language that is not English is written, so an English account's metadata stays as it was. */
+const mailWord = () => (pageLang() === 'en' ? null : pageLang());
+
 export function createAuth(o) {
   const cfg = o.config || SESSION_CONFIG;
   const auth = o.client.auth;
@@ -343,7 +348,7 @@ export function createAuth(o) {
       if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
-        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo } });
+        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, ...(mailWord() && { data: { language: mailWord() } }) } });
         /* A session in the answer means the auth server confirms no email: the player is signed in, so no "check your email"
            (playtest 2026-12-01). No session: the link is on its way. */
         if (!error && data && data.session) {
@@ -391,6 +396,16 @@ export function createAuth(o) {
         await refresh();
         return { ok: true, message: AUTH_COPY.passwordSet };
       } catch (err) { return fail(AUTH_COPY.network); }
+    },
+
+    /** The language the account's letters come in, as it was last told: 'pt-BR', 'pl-PL', or null for none told. */
+    mailLanguage: () => (session && session.user && session.user.user_metadata && session.user.user_metadata.language) || null,
+
+    /** Tell the auth server the language this page is read in, when the account's letters would come in another one. Never throws. */
+    async tellMailLanguage() {
+      const user = session && session.user, want = mailWord();
+      if (!user || this.mailLanguage() === want) return false;
+      try { return !(await auth.updateUser({ data: { language: want } })).error; } catch (e) { return false; }   // the next sign-in asks again
     },
 
     /** Forget the session everywhere on this device. Resolves after the copies are gone. */

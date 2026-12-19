@@ -39,6 +39,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { TOWER_KEY_FAMILY } from '../data/chests.js';
+import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const WORD = /^[a-z0-9_]{1,64}$/;
@@ -56,7 +57,7 @@ const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const pos = (v) => (Number.isSafeInteger(v) && v > 0 ? v : null);
 const at = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
 const sid = (v) => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : null);
-const name = (v) => (typeof v === 'string' && v.trim() && v.length <= 60 ? v.trim() : null);
+const name = (v) => (typeof v === 'string' && v.trim() && v.length <= 60 ? say(v.trim()) : null);
 
 function rulesOf(r) {
   if (!isObj(r)) return null;

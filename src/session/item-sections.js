@@ -40,6 +40,8 @@ import { huntBagOf } from './hunt-sections.js';
 import { SHOP_SOLD_KINDS } from '../data/supply-basics.js';
 import { IMBUE_RULES, IMBUE_SLOTS } from '../data/imbue-rules.js';
 import { BAG_NEAR_FULL_PM } from '../data/hunt-sessions.js';
+import { say } from '../data/lang.js';
+import { presetName } from '../data/server-words.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -230,7 +232,7 @@ export function presetsOf(cs) {
     const pieces = {};
     if (isObj(r.pieces)) for (const [slot, id] of Object.entries(r.pieces)) if (/^[a-z0-9_]{1,32}$/.test(slot) && typeof id === 'string' && UUID.test(id)) pieces[slot] = id;
     const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];
-    out.push({ preset: r.preset, name: r.name, actionSet: Number.isInteger(r.action_set) ? r.action_set : null, gear, pieces, gone,
+    out.push({ preset: r.preset, name: presetName(r.name), actionSet: Number.isInteger(r.action_set) ? r.action_set : null, gear, pieces, gone,
       /* What the setup fights as and that key's ability list (the server's hr_setup_fights_as), and whether its saved gear is the
          worn set (false on the setup in use after a mid-hunt swap moved only the bar). Null when the server sent none: no mid-hunt Use. */
       fightsAs: str(r.fights_as, 32) && ID.test(r.fights_as) ? r.fights_as : null,
@@ -311,7 +313,7 @@ export function drawsOnStorage(cs) {
 export function depotOf(cs) {
   const d = accountSection(cs, 'depot');
   if (!isObj(d) || count(d.used) === null || !count(d.cap)) return null;
-  const n = isObj(d.next) && str(d.next.name, 40) && count(d.next.stacks) ? { name: d.next.name, stacks: d.next.stacks } : null;
+  const n = isObj(d.next) && str(d.next.name, 40) && count(d.next.stacks) ? { name: say(d.next.name), stacks: d.next.stacks } : null;
   return { used: d.used, cap: d.cap, next: n, reserved: count(d.reserved) || 0 };
 }
 

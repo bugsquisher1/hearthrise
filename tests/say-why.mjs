@@ -289,13 +289,13 @@ export const REASONS = Object.freeze({
     { cond: '!!why || sc.pending || !!sc.hallmark', words: "text(li.querySelector('.hw-hallmark-need'), why ||", where: 'Hallmark: the line beside it says the first thing missing (the Crafting level, the day\'s limit, the gem and where to get one, the gold short); while the confirm is open it asks in the window' },
   ],
   'src/shell/windows/havora/works.js': [
-    { cond: 'off', words: 'Daily limit reached: ', where: 'Give: off while a gift is in flight, before the first read, and when today\'s allowance is spent; the line under them says so in the designer\'s words' },
-    { cond: 'short > 0', words: "'Need ' + gold(short) + ' more'", where: 'a gift over the envelope\'s purse: data-off-why says how much more on a press, and the line under the buttons says what the purse holds' },
-    { cond: 'poor', words: "'Not enough gold'", where: 'a purse under the smallest gift: the last button is hidden, Give is off, and the line under the buttons says why' },
+    { cond: 'off', words: "t('town.daily_limit_reached_resets_at_midnight'", where: 'Give: off while a gift is in flight, before the first read, and when today\'s allowance is spent; the line under them says so in the designer\'s words' },
+    { cond: 'short > 0', words: "t('town.need_more', { short: gold(short) })", where: 'a gift over the envelope\'s purse: data-off-why says how much more on a press, and the line under the buttons says what the purse holds' },
+    { cond: 'poor', words: "t('town.not_enough_gold')", where: 'a purse under the smallest gift: the last button is hidden, Give is off, and the line under the buttons says why' },
   ],
   'src/shell/windows/market/browse.js': [
-    { cond: '!plan.qty', words: "'Need ' + goldWords(-left) + ' more'", where: 'Buy: the line under it says what the purse is short of, and data-off-why says it on a press; with nothing to buy the page says none are for sale' },
-    { cond: 'v.off || !!g', words: "No answer, safe to press again", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
+    { cond: '!plan.qty', words: "t('market.need_more', { left: goldWords(-left) })", where: 'Buy: the line under it says what the purse is short of, and data-off-why says it on a press; with nothing to buy the page says none are for sale' },
+    { cond: 'v.off || !!g', words: "t('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
   /* Trade between players (1092-market-reserved.sql): the Weighhouse's Trade tab */
   'src/shell/windows/market/offers.js': [
@@ -306,7 +306,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/market/sell.js': [
     { cond: 'sug === null', words: "!s ? '…'", where: 'Suggested: off only until the server has said the item\'s floor and ceiling; the facts read … until then' },
     { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
-    { cond: 'v.off || !!g', words: "No answer, safe to press again", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
+    { cond: 'v.off || !!g', words: "t('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
   /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
   'src/shell/windows/market/sell-pieces.js': [
@@ -322,11 +322,11 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/grid.js': [
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
-    { cond: '!st.shop', words: "'Loading shop prices…'", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
+    { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
     { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, nothing planned, reading the bag)' },
     { cond: '!!why', words: "(offWhy ? '. ' + offWhy : '')", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row line' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
-    { cond: '!st.rules', words: "'Loading loot plans…'", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
+    { cond: '!st.rules', words: "t('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
   'src/shell/windows/inventory/key-ring.js': [
@@ -355,11 +355,11 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/shop.js': [
     /* 1089-shop-seed-gate.sql: an offer the server holds shut (a seed's planting gates, the section's `needs`) */
-    { cond: '!!need', words: "(need ? ', ' + need : '')", where: 'the offer row: "Requires Farming 11 and plot tier 2", the server\'s needs, and data-off-why says it on a press' },
-    { cond: 'short > 0', words: "', need ' + gold(short) + ' more'", where: 'the offer row: "You need 40 gp more."' },
+    { cond: '!!need', words: "need: need ? ', ' + need : ''", where: 'the offer row: "Requires Farming 11 and plot tier 2", the server\'s needs, and data-off-why says it on a press' },
+    { cond: 'short > 0', words: "t('town.need_more_2', { short: gold(short) })", where: 'the offer row: "You need 40 gp more."' },
     /* a bag stack's Sell (sellFacts): the press itself reads why it is off */
     { cond: 'sc.pending || press.off', words: 'text(b, press.words);', where: 'the button reads the why, one of the next two' },
-    { cond: 'press.off', words: "if (locked) return { words: 'Locked', off: true", where: 'the button reads Locked and the row says locked' },
+    { cond: 'press.off', words: "if (locked) return { words: t('town.locked_2'), off: true", where: 'the button reads Locked and the row says locked' },
     { cond: 'press.off', words: 'if (!take) return { words: day, off: true', where: 'the store\'s day for town goods has not one unit left (1288-store-day-budget.sql): the button reads what is left of it (storeWords), and data-off-why says it on a press' },
     { cond: '!plan.lines.length', words: "t('shop.sell_junk')", where: 'the label carries the total only when there is junk' },
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
@@ -374,7 +374,7 @@ export const REASONS = Object.freeze({
     /* a bought hunting block (1058-hunting-blocks.sql): the quote line's words live in the text home (shop.block_full, block_used, block_quote_short) */
     { cond: '!canStam', words: "q.why === 'stamina_full' ? t('shop.block_full') : t('shop.block_used', { max: whole(q.perDay) })", where: 'the stamina quote line: a full day banked, all of today\'s blocks bought, or how much more gold (shop.block_quote_short), else no price yet' },
     { cond: '!canStam', words: "t(purse !== null && purse < q.price ? 'shop.block_quote_short' : 'shop.block_quote'", where: 'the stamina quote line: how much more gold the next block needs' },
-    { cond: 'r.held || !next', words: "', need ' + gold(short) + ' more'", where: 'each blessing row: Owned, Needs I, or how much more gold' },
+    { cond: 'r.held || !next', words: "t('town.need_more_2', { short: gold(short) })", where: 'each blessing row: Owned, Needs I, or how much more gold' },
     { cond: '!shown || sc.pending || allShort', words: "!missing ? t('shop.bless_all_on', { count: b.tiers.length }) : !shown ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short')", where: 'Bless all: the line under it says all are on, a purchase is under way, or the gold is short for the next one; with one missing it is hidden and that row\'s own button says why' },
   ],
   /* lane/temper-pane: a slot's Temper or Re-seat (hr_temper_rank, hr_temper_seat): off mid-hunt, on a kit nobody makes yet, short of the band's
@@ -419,7 +419,7 @@ export const REASONS = Object.freeze({
     { cond: 'v.partyBlock.full', words: 'v.partyBlock.why', where: 'the party block says the party\'s size' },
   ],
   'src/shell/windows/hunt-summary.js': [
-    { cond: 'huntOpen || !again', words: "'Hunt again off: a hunt is already running'", where: 'the summary\'s line under its buttons' },
+    { cond: 'huntOpen || !again', words: "t('hunting.hunt_again_off_a_hunt_is_already')", where: 'the summary\'s line under its buttons' },
   ],
   /* THE HUNT PREP BUILDER (lane/b-hunt-prep-builder, 2026-11-11): the setups column and the builder's copy of one setup. */
   'src/shell/windows/hunt-prep/setups.js': [
@@ -439,7 +439,7 @@ export const REASONS = Object.freeze({
     { cond: 'off || !sc.draft || sc.stale || hunting', words: "t('prep.changed')", where: 'Save and use: the same, and the town-only note while hunting (setups.js)' },
   ],
   'src/shell/windows/character/titles.js': [
-    { cond: 'w.off', words: "'. Need ' + gold(short) + ' more'", where: 'the row\'s own line says how much more gold; a row short of its kills has no button, its line says the count' },
+    { cond: 'w.off', words: "t('sheet.need_more_2', { short: gold(short) })", where: 'the row\'s own line says how much more gold; a row short of its kills has no button, its line says the count' },
   ],
   'src/shell/windows/chat-crier.js': [
     { cond: '!q || q.price === null', words: "q && q.price === null ? CRIER.done", where: 'Cry it and Again: past the day\'s last line the button itself reads the Crier\'s day is done; before the first quote the line under them reads Asking the Crier…' },
@@ -447,8 +447,8 @@ export const REASONS = Object.freeze({
     { cond: 'purseShort(ctx.character, q.price)', words: "cryWords(q ? q.price : null), ctx.character)", where: 'Cry it and Again with a purse the server says is short of the price: Cry it reads "Need 1,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/havora/index.js': [
-    { cond: 'pPrice === null', words: "s && pPrice === null ? 'No more powders today'", where: 'the powder button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
-    { cond: 'rPrice === null', words: "s && rPrice === null ? 'No more rounds today'", where: 'the round button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
+    { cond: 'pPrice === null', words: "s && pPrice === null ? t('town.no_more_powders_today')", where: 'the powder button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
+    { cond: 'rPrice === null', words: "s && rPrice === null ? t('town.no_more_rounds_today')", where: 'the round button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
     { cond: '!!pWhy', words: "text(root.querySelector('.hv-why[data-of=\"hearth\"]'), pWhy)", where: 'a powder for a hero out hunting, or one the purse can\'t pay: the line over the button says where the Hearth is or how much more, and data-off-why on a press' },
     { cond: '!!rWhy', words: "text(root.querySelector('.hv-why[data-of=\"round\"]'), rWhy)", where: 'a round for a hero out hunting, or one the purse can\'t pay: the line over the button says where the Tavern is or how much more, and data-off-why on a press' },
   ],
@@ -458,9 +458,9 @@ export const REASONS = Object.freeze({
     { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
   ],
   'src/shell/windows/character/outfit.js': [
-    { cond: '!owned || !!noVersion || (o.worn || null) === d.outfit', words: "(noVersion ? ', ' + noVersion : o && !owned ? ', not owned' : '')", where: 'the picked outfit\'s name under the preview says not owned, or that this weapon has no version of the look ("No Sword version"; a tile so is dimmed and says so on the pointer); Equip needs another outfit' },
+    { cond: '!owned || !!noVersion || (o.worn || null) === d.outfit', words: "(noVersion ? ', ' + noVersion : o && !owned ? t('sheet.not_owned') : '')", where: 'the picked outfit\'s name under the preview says not owned, or that this weapon has no version of the look ("No Sword version"; a tile so is dimmed and says so on the pointer); Equip needs another outfit' },
     { cond: '!offer', words: "cls(save, 'is-on', offer)", where: 'with nothing to pay for the button isn\'t shown at all, and the line above the picker says what this outfit shows or why it has no colors' },
-    { cond: 'short > 0', words: "text(root.querySelector('.hw-of-why'), short ? 'Need ' + gold(short) + ' more' : '')", where: 'Save colors over the envelope\'s purse: the line under it says how much more, and data-off-why on a press' },
+    { cond: 'short > 0', words: "text(root.querySelector('.hw-of-why'), short ? t('sheet.need_more', { short: gold(short) }) : '')", where: 'Save colors over the envelope\'s purse: the line under it says how much more, and data-off-why on a press' },
     { cond: '!c.owned', words: "text(b.querySelector('small'), c.need)", where: 'a faction add-on not owned (the designer 2026-11-18) carries its requirement on the button itself, "Requires First Flame standing: 100 h", the server\'s number' },
   ],
   'src/shell/windows/wardrobe.js': [
@@ -754,7 +754,7 @@ const MUTANTS = [
   ['the loot plan greys Sell on a starting-kit item with a hover title only', 'src/shell/windows/inventory/menu.js',
     "' data-rule=\"' + v + '\" aria-pressed=\"' + (rule === v) + '\"', why);", "' data-rule=\"' + v + '\" aria-pressed=\"' + (rule === v) + '\" title=\"' + esc(why) + '\"');", true],
   ['a Shop buy short of gold is greyed with no words', 'src/shell/windows/shop.js',
-    "          + (short ? ', need ' + gold(short) + ' more' : ''));", "          + '');", true],
+    "gold: short ? t('town.need_more_2', { short: gold(short) }) : ''", "gold: ''", true],
   ['a Sell is off on a spent store day with no words', 'src/shell/windows/shop.js', 'if (!take) return { words: day, off: true', "if (!take) return { words: 'Sell', off: true"],
   ['a new rule-disabled control with no reason', 'src/shell/windows/services.js',
     "  prop(yes, 'disabled', sc.pending);\n  /* BLESSINGS */", "  prop(yes, 'disabled', sc.pending || purse === 0);\n  /* BLESSINGS */"],

@@ -61,9 +61,9 @@ function memberHtml(glyphs) {
     + '<div class="hp-line is-sub"><span class="hp-role"></span><span class="hp-state"></span>'
     + '<button type="button" class="hh-tool hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div>'
     + '<p class="hp-turn"></p>'
-    + gaugeHtml('hp', 'Health') + gaugeHtml('mana', 'Mana')
-    + '<dl class="hp-stats"><dt>DPS</dt><dd class="hp-dps"></dd><dt>Total</dt><dd class="hp-dealt"></dd>'
-    + '<dt>HPS</dt><dd class="hp-hps"></dd><dt>Total</dt><dd class="hp-healed"></dd></dl>'
+    + gaugeHtml('hp', t('widgets.health')) + gaugeHtml('mana', t('widgets.mana'))
+    + '<dl class="hp-stats"><dt>DPS</dt><dd class="hp-dps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-dealt"></dd>'
+    + '<dt>HPS</dt><dd class="hp-hps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-healed"></dd></dl>'
     + '</div></li>';
 }
 
@@ -75,15 +75,15 @@ function patchMember(el, m, party, glyphs) {
     attr(portrait, 'data-role', String(m.role));
   }
   text(el.querySelector('.hp-name'), m.name);
-  text(el.querySelector('.hp-role'), role ? role.label : 'No weapon');
-  text(el.querySelector('.hp-lv'), m.level === null ? '' : 'Lv ' + m.level);
+  text(el.querySelector('.hp-role'), role ? role.label : t('widgets.no_weapon'));
+  text(el.querySelector('.hp-lv'), m.level === null ? '' : t('widgets.lv', { level: m.level }));
   /* the crown is the leader's alone, to a reader too (QA pass 16: every seat was read "Party leader", the crown hidden by its style only) */
   const lead = el.querySelector('.hp-lead');
   cls(lead, 'is-on', m.seat === party.leaderSeat);
   prop(lead, 'hidden', m.seat !== party.leaderSeat);
   text(el.querySelector('.hp-state'), seatWords(m, !!party.offline && party.offline(m.seat)));
   /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
-  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === 'Targeted' ? t('party.targeted_why') : null);
+  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === t('widgets.targeted') ? t('party.targeted_why') : null);
   text(el.querySelector('.hp-turn'), m.turn || '');
   cls(el.querySelector('.hp-turn'), 'is-holding', m.holdIn === 'every' || m.holdIn === 'now');
   cls(el, 'is-self', m.seat === party.selfSeat);
@@ -126,13 +126,13 @@ export function seatOffline(people, social, seat) {
 export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
   if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
-  if (m.away) return m.seatMs === null ? 'Away' : 'Away, seat kept ' + Math.max(1, Math.ceil(m.seatMs / 60000)) + ' min';
+  if (m.away) return m.seatMs === null ? t('widgets.away') : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });
   /* The server says a seat's stamina only once it is low: their hunt ends with it, and the ticked boxes with theirs. */
-  if (Number.isFinite(m.staminaLowMs)) return 'Stamina ' + Math.max(1, Math.ceil(m.staminaLowMs / 60000)) + ' min';
-  if (m.eating) return 'Eating';
-  if (m.drinking) return 'Drinking';
-  if (m.aggro) return 'Targeted';
-  return m.hunting ? '' : 'In town';
+  if (Number.isFinite(m.staminaLowMs)) return t('widgets.stamina_min', { x: Math.max(1, Math.ceil(m.staminaLowMs / 60000)) });
+  if (m.eating) return t('widgets.eating');
+  if (m.drinking) return t('widgets.drinking');
+  if (m.aggro) return t('widgets.targeted');
+  return m.hunting ? '' : t('widgets.in_town');
 }
 
 /* The live engine's tank turns for this character's hunt (null: no engine, or it runs no world). */
@@ -203,19 +203,19 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   /* ...and asks first, as Disband and Remove do (friends playthrough 2026-12-13 F9: one press, no question, the hero out of a friend's party) */
   if (action === 'leave') {
     if (asksFirst(sc, { key: LEAVE_ASK, words: t('party.leave_ask') })) { repaint(); return true; }
-    runIntent(sc, repaint, () => leaveParty(ctx.account, cs), 'Leaving…', () => 'Left the party');
+    runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'));
   }
   else if (action === 'disband') {
     /* It asks twice, on every screen (panels 2026-11-01: one press, no question, party gone): the first press arms it, and its words say so. */
     if (!sc.disbandArmed) {
       sc.disbandArmed = true;
-      const said = sc.msg = 'Press Sure? to disband the party';
+      const said = sc.msg = t('widgets.press_sure_to_disband_the_party');
       repaint();
       setTimeout(() => { if (sc.disbandArmed || sc.msg === said) { sc.disbandArmed = false; sc.msg = ''; repaint(); } }, DISBAND_ARMED_MS);
       return true;
     }
     sc.disbandArmed = false;
-    runIntent(sc, repaint, () => disbandParty(ctx.account, cs), 'Disbanding…', () => 'Party disbanded');
+    runIntent(sc, repaint, () => disbandParty(ctx.account, cs), t('widgets.disbanding'), () => t('widgets.party_disbanded'));
   } else return false;
   return true;
 }
@@ -225,7 +225,7 @@ export const leaveWord = (sc) => t(askStands(sc, LEAVE_ASK) ? 'controls.sure' : 
 /* Sure? stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
 export const DISBAND_ARMED_MS = ASK_STANDS_MS;
 /** Disband's word: "Sure?" while a first press has armed it. */
-export const disbandWord = (sc) => (sc.disbandArmed ? 'Sure?' : 'Disband');
+export const disbandWord = (sc) => (sc.disbandArmed ? t('controls.sure') : t('controls.disband'));
 
 const scratch = new WeakMap();
 function scOf(el) {
@@ -244,7 +244,7 @@ export function removeSeat(ctx, cs, sc, repaint, btn) {
   const seat = Number(btn.getAttribute('data-seat')), m = rosterOf(cs).members.find((x) => x.seat === seat);
   if (!m) return;
   if (asksFirst(sc, { key: 'kick' + seat, words: t('party.kick_ask', { name: m.name }) })) { repaint(); return; }
-  runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.kickSeat(seat)), 'Removing…', () => 'Removed from party');
+  runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.kickSeat(seat)), t('widgets.removing'), () => t('widgets.removed_from_party'));
 }
 
 /** Why Leave party and Disband are off, '' when they are the server's to judge: a seat hunting in this party leaves the hunt first, and a party with a hero still out is
@@ -283,12 +283,12 @@ export function heroIsAlone(cs) {
 
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
 export function renderPartyPanel() {
-  return panelHtml('hp-party', 'Party',
-    '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>DPS and HPS</button>' + foldButtonHtml('Party'),
-    '<p class="hh-empty">Not in a party.</p><ol class="hp-members"></ol><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
+  return panelHtml('hp-party', t('widgets.party'),
+    '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>' + foldButtonHtml(t('widgets.party')),
+    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
-    + '<p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>Supplies: each hero pays their own</p>');
+    + '<p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>' + t('widgets.supplies_each_hero_pays_their_own') + '</p>');
 }
 
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {

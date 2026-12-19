@@ -25,6 +25,7 @@ import { outfitSprite } from '../data/hunt-outfits.js';
 import { createSteer, standOn, walkClip } from './steer-local.js';
 import { pickFacing } from './core/facing.js';
 import { GRIDS } from '../data/world/art-budget.js';
+import { say } from '../data/lang.js';
 
 /** A tile coordinate on the whole art pixel of a `T` px grid. */
 const onPixelOf = (T) => (v) => Math.round(v * T) / T;
@@ -32,7 +33,7 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 const sameSpot = (a, b) => a.x === b.x && a.y === b.y && a.gx === b.gx && a.gy === b.gy && a.dir === b.dir;
 /** A peer's plate, from what the server said: "Marlow · 18" with "the Wolfer" under it (Tyler 2026-11-08). A Game Master's
     plate says GM in words (once: "GM Tyler" already does), and its gold repeats it (ART_DIRECTION: color is never the only cue). */
-export const plateOf = (w) => ({ text: (w.gm && !/^GM\b/.test(w.name) ? 'GM ' : '') + w.name + (w.level !== null ? ' (' + w.level + ')' : ''), title: w.title || null, kind: w.gm ? 'gm' : 'peer' });
+export const plateOf = (w) => ({ text: (w.gm && !/^GM\b/.test(w.name) ? say('GM') + ' ' : '') + w.name + (w.level !== null ? ' (' + w.level + ')' : ''), title: w.title || null, kind: w.gm ? 'gm' : 'peer' });
 
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.

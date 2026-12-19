@@ -43,7 +43,7 @@ import { askedPressWords, carryAskOf, leadPlays } from './go-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
-const lower = (s) => (s && /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+const lower = (s) => (s && /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
 /* What a hero goes back on: on a Danger scale ground its Risk, the server's default where its plan names none (visual pass 2: "The Muster
    Barrows, Normal." on a ground that has no Normal); off the scale (a yard, a room) nothing. */

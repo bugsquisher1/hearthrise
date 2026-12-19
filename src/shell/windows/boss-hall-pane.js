@@ -31,15 +31,18 @@ import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
+import { dec, putIn } from '../../data/lang.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 
+/* How a hall's tip opens when it names a party (its pack's `bars`, data). */
+const PARTY_TIP = t('hunts.hall_party_tip');
 /** The hall's tip lines, then the party it would take as the server's seats say, each role from that hero's own kit (QA pass 5: a ranger
     read as "a hammer"). Pure; exported for tests. */
 export function tipLines(hall, party) {
   /* the measured four is advice, never a reading of this party: "Party: ..." reads "Recommended: ..." */
-  const out = ((hall && hall.bars) || []).map((x) => (x.startsWith('Party: ') ? t('hunts.hall_recommended', { who: x.slice(7) }) : x));
+  const out = ((hall && hall.bars) || []).map((x) => (x.startsWith(PARTY_TIP) ? t('hunts.hall_recommended', { who: x.slice(PARTY_TIP.length) }) : x));
   const roles = party && party.seats.length > 1 ? party.seats.map((s) => (HUNT_ROLES[s.role] || {}).label).filter(Boolean) : [];
   return roles.length ? out.concat(t('hunts.hall_your_party', { roles: roles.join(', ') })) : out;
 }
@@ -82,7 +85,7 @@ function lootLines(cs, st) {
 }
 
 /** A share of one roll as the page says it: "2.9", "3", "6.7" (one decimal, no trailing zero). */
-const pctWords = (ch) => String(Math.round(ch * 1000) / 10);
+const pctWords = (ch) => dec(Math.round(ch * 1000) / 10);
 /**
  * THE PRIZE TABLE of `hall`, one label a piece, in the rows' order: the numbers the server rolls (drops.js prizeSlices over the boss's own
  * rows, the data the engine is built from), never a number typed here. `first`: the server says this hero's first win is ahead, so each
@@ -143,7 +146,7 @@ export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   const lv = heroVitalsOf(cs).level;
   const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });
   prop(box.querySelector('.hw-hall-table'), 'hidden', !table.length);
-  text(box.querySelector('.hw-hall-table summary'), W.loot.table.replace('{n}', String(table.length)));
+  text(box.querySelector('.hw-hall-table summary'), putIn(W.loot.table, { n: table.length }));
   rows(box.querySelector('.hw-hall-drops'), table, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
   /* WHAT WINS HERE (the hall's measured food and bar line, boss-halls.js food and words.bars): said before the key is spent, red when this bar's food is under it */
   /* ...the food this hero needs here (weak-food.js hallFood: the stronger of the hall's own floor and its Level's, the one food every page names) */

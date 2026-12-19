@@ -15,6 +15,7 @@
 import { text, cls } from '../../render/paint.js';
 import { REFUSAL_WORDS } from '../../data/refusal-words.js';
 import { playCapOf, refusalText } from '../intent-words.js';
+import { t } from '../../render/player-text.js';
 
 /* What this shell's popup says now, by its window manager. */
 const SHOWN = new WeakMap();
@@ -29,7 +30,7 @@ function playCapWords(r) {
 export function renderPlayCap() {
   return '<div class="hplaycap"><section class="hdeath-card">'
     + '<p class="hplaycap-words" role="alert"></p><p class="hdeath-line hplaycap-seats"></p>'
-    + '<div class="hsum-actions hdeath-actions"><button type="button" class="hh-tool is-primary" data-hs-act="play-cap-ok">OK</button></div>'
+    + '<div class="hsum-actions hdeath-actions"><button type="button" class="hh-tool is-primary" data-hs-act="play-cap-ok">' + t('panes.ok') + '</button></div>'
     + '</section></div>';
 }
 

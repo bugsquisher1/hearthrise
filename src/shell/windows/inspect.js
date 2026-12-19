@@ -63,8 +63,8 @@ const inspectedOf = (ctx) => (ctx.account && ctx.account.social && ctx.account.s
 renderInspect.patch = function patchInspect(body, ctx) {
   const v = inspectedOf(ctx);
   const ready = !!(v && v.gear);
-  text(body.querySelector('.hi-who'), v ? (v.name || 'A player') + (v.title ? ' ' + v.title : '') : '');
-  text(body.querySelector('.hi-line'), ready ? 'Level ' + (v.level === null ? '?' : v.level) + (v.role && HUNT_ROLES[v.role] ? ', ' + HUNT_ROLES[v.role].label : '') : '');
+  text(body.querySelector('.hi-who'), v ? (v.name || t('panes.a_player')) + (v.title ? ' ' + v.title : '') : '');
+  text(body.querySelector('.hi-line'), ready ? t('panes.level_3', { level: v.level === null ? '?' : v.level, label: v.role && HUNT_ROLES[v.role] ? ', ' + HUNT_ROLES[v.role].label : '' }) : '');
   cls(body.querySelector('.hi-top'), 'is-on', ready && !!v.look);
   drawPortrait(ctx.doc, body.querySelector('.hi-portrait'), ready ? v.look : null);
   const stats = !ready ? [] : [['hp', t('heroes.inspect_hp'), v.stats.hp], ['mana', t('heroes.inspect_mana'), v.stats.mana]]

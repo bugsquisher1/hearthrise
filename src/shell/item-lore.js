@@ -51,6 +51,7 @@ import { castsOf, spellRow, mends } from '../data/monster-spells.js';
 import { huntName } from '../session/party-sections.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
 import { imbueOfItem, imbueSlotOf, imbueHours } from './imbue-words.js';
+import { dec } from '../data/lang.js';
 
 /* an equip slot's label, lower case ("weapon", "body", "helmet") */
 const slotLabel = (slot) => ((EQUIP_SLOT_META[slot] && EQUIP_SLOT_META[slot].label) || slot || '').toLowerCase();
@@ -240,7 +241,7 @@ export function saleWords(id) {
    `bane` or `resistPm` gets it, with no code. */
 const groundMonsters = (g) => [...monstersOn(g)].filter((m) => Object.prototype.hasOwnProperty.call(MONSTERS, m) && MONSTERS[m]);
 const monsterNames = (ids, all) => (ids.length === all.length && all.length > 1 ? t('item.ground_every') : listWords(ids.map((m) => MONSTERS[m].name || m), ids.length <= 6 ? 6 : 4));
-const pctOf = (pm) => (pm % 10 ? (pm / 10).toFixed(1) : String(pm / 10));
+const pctOf = (pm) => dec(pm % 10 ? (pm / 10).toFixed(1) : pm / 10);
 
 /** What item `id` does on the ground of hunt `hunt`, from that ground's monsters: { ground, lines } (the ground's name and one line
     for each bane and each resisted element that meets a monster there), or null when it does nothing special there or either is unknown.
@@ -269,7 +270,7 @@ export function rareSaleWords(lines) {
 }
 
 /* "A", "A, and B", "A, B, and C". */
-const jobListWords = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]);
+const jobListWords = (a) => (a.length <= 1 ? a.join('') : t('shell.and_2', { x: a.slice(0, -1).join(', '), a: a[a.length - 1] }));
 
 /** What it is for, in plain words. */
 export function usesOf(id) {

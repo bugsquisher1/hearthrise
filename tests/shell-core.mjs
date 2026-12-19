@@ -2258,7 +2258,7 @@ const MUTANTS = [
   { test: 'R2', file: HUD_FILE, from: "      if (now && typeof character.flushResidue === 'function') Promise.resolve(character.flushResidue()).catch(() => {});\n", to: '' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (gone < awayMinMsOf(cs, was)) return null;\n', to: '' },
   /* R3g-R3j: the return never lies or goes silent (full-game audit 2026-11-18 A6 A2 A22 A23) */
-  { test: 'R3g', file: 'src/shell/away-recap.js', from: "if (gold) parts.push(signed(gold.gold, 'gold'));", to: "if (gold) parts.push(signed(gold.looted, 'gold'));" },
+  { test: 'R3g', file: 'src/shell/away-recap.js', from: "if (gold) parts.push(signed(gold.gold, t('shell.gold_word')));", to: "if (gold) parts.push(signed(gold.looted, t('shell.gold_word')));" },
   { test: 'R3g', file: 'src/shell/away-recap.js', from: "if (!Number.isSafeInteger(was.gold) || !Number.isSafeInteger(was.sp) || coins === null", to: "if (!Number.isSafeInteger(was.gold) || coins === null" },
   { test: 'R3g', file: 'src/shell/result-block.js', from: "value: (kept.net < 0 ? '−' : '+') + gold(Math.abs(kept.net)),", to: "value: '+' + gold(kept.coins)," },
   { test: 'R3h', file: 'src/shell/away-recap.js', from: '  if (a && a.last && a.last.session === was.s) return true;\n', to: '' },

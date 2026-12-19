@@ -75,7 +75,7 @@ export function tipHtml(id, o) {
   /* A crafted piece's perks (src/data/jewelry.js), each in what a player sees; each counts once on a hero, however many pieces carry it. */
   const perks = ITEMS[id] && ITEMS[id].jewelPerks ? Object.entries(ITEMS[id].jewelPerks) : [];
   if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt>' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt><dd>' + esc(perkWords(p, pm)) + '</dd>').join('') + '</dl>'
-    + '<p class="hw-tip-line"><small>Perks</small>No stacking across pieces</p>';
+    + '<p class="hw-tip-line"><small>' + t('panes.perks') + '</small>' + t('panes.no_stacking_across_pieces') + '</p>';
   /* a plain crafted piece: the perks a gem set in it at its bench can add (item-lore.js possiblePerksOf) */
   const may = possiblePerksOf(id);
   if (may.length) h += '<p class="hw-tip-line"><small>' + esc(t('item.perks_possible')) + '</small>' + esc(may.join(', ')) + '</p>';
@@ -84,15 +84,15 @@ export function tipHtml(id, o) {
   const edge = groundEdgeWords(id, opt.ground);
   if (edge) h += '<p class="hw-tip-line hw-tip-ground"><small>' + esc(edge.ground) + '</small>' + esc(edge.lines.join('. ')) + '</p>';
   if (stats.length && opt.worn !== undefined) {
-    if (opt.worn === id) h += '<p class="hw-tip-cmp">Equipped</p>';
+    if (opt.worn === id) h += '<p class="hw-tip-cmp">' + t('panes.equipped') + '</p>';
     else {
       /* ONE BLOCK, so the short screen's two columns (windows.css .hw-tip > *: break-inside avoid) never leave "vs Iron Sword:" at the foot
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */
       const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null);
       /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up */
-      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? 'vs ' + esc(nameWithTraits(opt.worn)) : 'vs empty slot') + ':</p>';
+      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + ':</p>';
       h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + (x.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
-        : '<p class="hw-tip-cmp">No change.</p>') + '</div>';
+        : '<p class="hw-tip-cmp">' + t('panes.no_change') + '</p>') + '</div>';
     }
   }
   /* what its weight gives (Tyler 2026-10-25: players did not know heavy, medium and light differ) */
@@ -103,8 +103,8 @@ export function tipHtml(id, o) {
   /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
   const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
   const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
-  if (src.length) h += '<p class="hw-tip-line"><small>Comes from</small>' + esc(src.join('. ')) + '</p>';
-  h += '<p class="hw-tip-line"><small>Used for</small>' + esc(usesOf(id).join('. ')) + '</p>';
+  if (src.length) h += '<p class="hw-tip-line"><small>' + t('panes.comes_from') + '</small>' + esc(src.join('. ')) + '</p>';
+  h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
      item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what
      hr_piece_sell pays and the doll's Sell press sends, never the bid on a plain stack of its base (QA pass 18 P2-6: a Rare's card
@@ -113,11 +113,11 @@ export function tipHtml(id, o) {
   const bid = piece ? piece.sell : opt.bid;
   const sale = saleWords(id);
   if (bid !== undefined && bid !== null) {
-    h += '<p class="hw-tip-line"><small>Value</small>' + esc('The shop pays ' + gold(bid) + (piece ? '' : ' each' + (opt.qty > 1 ? ', ' + gold(bid * opt.qty) + ' for ' + whole(opt.qty) : ''))) + '</p>';
+    h += '<p class="hw-tip-line"><small>' + t('panes.value') + '</small>' + esc(t('panes.the_shop_pays', { bid: gold(bid), gold: piece ? '' : ' ' + t('panes.each', { gold: opt.qty > 1 ? t('panes.for', { bid: gold(bid * opt.qty), qty: whole(opt.qty) }) : '' }) })) + '</p>';
   }
-  if (sale) h += '<p class="hw-tip-line"><small>' + (bid === undefined || bid === null ? 'Value' : 'Market') + '</small>' + esc(sale) + '</p>';
-  if (opt.locked) h += '<p class="hw-tip-line"><small>Locked</small>Bulk sales never take it.</p>';
-  if (opt.rule) h += '<p class="hw-tip-line"><small>' + (opt.rule === 'ignore' ? 'On pickup' : 'Loot plan') + '</small>' + esc(planWords(opt.rule)) + '</p>';
+  if (sale) h += '<p class="hw-tip-line"><small>' + (bid === undefined || bid === null ? t('panes.value') : t('panes.market')) + '</small>' + esc(sale) + '</p>';
+  if (opt.locked) h += '<p class="hw-tip-line"><small>' + t('panes.locked') + '</small>' + t('panes.bulk_sales_never_take_it') + '</p>';
+  if (opt.rule) h += '<p class="hw-tip-line"><small>' + (opt.rule === 'ignore' ? t('panes.on_pickup') : t('panes.loot_plan')) + '</small>' + esc(planWords(opt.rule)) + '</p>';
   return h;
 }
 

@@ -71,7 +71,7 @@ function namer(cs) {
         const may = (p ? p.members : []).filter((m) => m.role === kind && !(m.unit !== null && m.unit !== u && tied.has(m.unit)));
         return may.length === 1 ? may[0].name : t('log.party_member');
       }
-      return (kind && monsterName(kind)) || 'Someone';
+      return (kind && monsterName(kind)) || t('battle.someone');
     },
     isHero: (u) => heroes.has(u) || (units.get(u) || {}).side === 'hero',
     /* Does monster `u` shoot (monsters.js monsterRangeOf: Hask's Lookout)? Its blow reads as a shot (the hand play 2026-11-14: "hits for 30" from 5 tiles off). */
@@ -119,14 +119,14 @@ export function lineOf(ev, n) {
     case 'dmg': {
       /* a Bodyguard's share (damage.js landOn): the guard takes part of a blow at a back-row ally */
       if (ev.ability === 'bodyguard') return line('taken', t('log.guard', { target: b, n: ev.amount }));
-      const how = ev.ability && ev.ability !== 'basic' ? ' with ' + abilityName(ev.ability) : '';
+      const how = ev.ability && ev.ability !== 'basic' ? ' ' + t('battle.with', { ability: abilityName(ev.ability) }) : '';
       /* a shooter's plain blow is a shot from range, not a hit at arm's length */
       if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot', { who: a, target: b, n: ev.amount }));
-      return line(n.isHero(ev.u) ? 'dealt' : 'taken', a + ' hits ' + b + ' for ' + ev.amount + how + '.');
+      return line(n.isHero(ev.u) ? 'dealt' : 'taken', t('battle.hits_for', { a, b, amount: ev.amount, how }));
     }
     /* The screen shows a miss as a spark and no word (hunt-vfx.js GLANCE_FX, Tyler 2026-11-04: "the combat log can still say blah blah missed you"). */
     case 'miss': if (!n.isHero(ev.u) && shot(n, ev.u)) return Object.assign(line('taken', t(ev.dodge === true ? 'log.shot_dodge' : 'log.shot_miss', { who: a, target: b })), { quiet: true });
-      return Object.assign(ev.dodge === true ? line('taken', b + ' dodges ' + a + '’s blow.') : line(n.isHero(ev.u) ? 'dealt' : 'taken', a + ' misses ' + b + '.'), { quiet: true });
+      return Object.assign(ev.dodge === true ? line('taken', t('battle.dodges_s_blow', { b, a })) : line(n.isHero(ev.u) ? 'dealt' : 'taken', t('battle.misses', { a, b })), { quiet: true });
     case 'heal': {
       /* A HEAL THAT HEALED NOTHING IS NO NEWS (QA pass 9: "Mirelle heals for 0 with Circle of Renewal", a party heal landing on a hero at full) */
       if (!(Number.isInteger(ev.amount) && ev.amount > 0)) return null;
@@ -142,11 +142,11 @@ export function lineOf(ev, n) {
       return line('heal', t('log.heal_with', { who: a, target: b, n: ev.amount, source: src }));
     }
     /* A kill's XP is LEVEL XP (xp-share.js); a skill's own level-up names the skill (Tyler 2026-10-22: say which XP). */
-    case 'xp': return line('xp', a + ' gains ' + ev.amount + ' Level XP.');
+    case 'xp': return line('xp', t('battle.gains_level_xp', { a, amount: ev.amount }));
     /* A skill level that unlocks a move (abilities.js unlock) says so: nothing else told a player Turning Cut was ready (lane/d-area-playtest). */
-    case 'level': return line('xp', a + ' reaches ' + (ev.skill === 'level' ? 'Level ' : skillName(ev.skill) + ' level ') + ev.level + '.' + unlockedBy(ev.skill, ev.level));
+    case 'level': return line('xp', t('battle.reaches', { a, skillName: ev.skill === 'level' ? t('battle.level') + ' ' : t('battle.level_2', { skill: skillName(ev.skill) }) + ' ', level: ev.level, skill: unlockedBy(ev.skill, ev.level) }));
     case 'eat': case 'drink':
-      return line('supply', a + (ev.type === 'eat' ? ' eats ' : ' drinks ') + itemName(ev.item) + (ev.source === 'store' ? ', bought from the store.' : ' from the bag.'));
+      return line('supply', t(ev.type === 'eat' ? 'battle.eats' : 'battle.drinks', { who: a, item: itemName(ev.item) }) + (ev.source === 'store' ? t('battle.bought_from_the_store') : ' ' + t('battle.from_the_bag')));
     /* A boss crossed a line (boss-phases.js; a room's boss or a ground's): the bar and the world say so too. */
     case 'boss_phase': {
       const guarded = ev.phase === 'adds' && n.guarded(ev.u);
@@ -160,23 +160,23 @@ export function lineOf(ev, n) {
     case 'spell': return line('status', t(ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
     case 'status_on': case 'status_off': return line('status', statusWords(ev, b));
     case 'death': {
-      const who = n.isHero(ev.u) ? a : 'Hero';
-      return line('death', n.fall ? n.fall.fell(who) + '.' : who + ' was killed by ' + monsterName(ev.monster) + '.');
+      const who = n.isHero(ev.u) ? a : t('battle.hero');
+      return line('death', n.fall ? n.fall.fell(who) + '.' : t('battle.was_killed_by', { who, monster: monsterName(ev.monster) }));
     }
-    case 'rare_drop': return line('loot', (Number.isInteger(ev.u) ? 'Rare drop for ' + a + ': ' : 'Rare drop: ') + itemName(ev.item) + '!');
+    case 'rare_drop': return line('loot', (Number.isInteger(ev.u) ? t('battle.rare_drop_for', { a }) + ' ' : t('battle.rare_drop') + ' ') + itemName(ev.item) + '!');
     case 'rare_roll': {
       /* the party's rare roll (party-split.js rareRoll): every eligible hero's roll, a tie's re-roll, the winner */
       const said = (r) => Object.entries(r && typeof r === 'object' ? r : {}).map(([u, roll]) => n.name(Number(u)) + ' ' + roll).join(', ');
       const first = said(ev.rolls);
-      if (!first) return line('loot', a + ' takes the ' + itemName(ev.item) + ': everyone else in the party has won a rare since ' + a + ' last did.');
-      const tie = ev.reroll ? ' Tie, so they roll again: ' + said(ev.reroll) + '.' : '';
-      return line('loot', 'Rare roll for the ' + itemName(ev.item) + ': ' + first + '.' + tie + ' ' + a + ' wins it.');
+      if (!first) return line('loot', t('battle.takes_the_everyone_else_in_the_party', { a, item: itemName(ev.item), a2: a }));
+      const tie = ev.reroll ? ' ' + t('battle.tie_so_they_roll_again', { reroll: said(ev.reroll) }) : '';
+      return line('loot', t('battle.rare_roll_for_the_wins_it', { item: itemName(ev.item), first, tie, a }));
     }
     case 'kill': {
-      if (n.isHero(ev.t)) return line('death', n.fall ? n.fall.fell(b) + '.' : b + ' dies.');
+      if (n.isHero(ev.t)) return line('death', n.fall ? n.fall.fell(b) + '.' : t('battle.dies', { b }));
       const loot = ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot) : [];
-      if (!loot.length) return line('dealt', a + ' defeats ' + b + '.');
-      return line('loot', b + ' dropped ' + loot.map(([id, q]) => itemName(id) + ' ×' + q).join(', ') + '.');
+      if (!loot.length) return line('dealt', t('battle.defeats', { a, b }));
+      return line('loot', t('battle.dropped', { b, x: loot.map(([id, q]) => itemName(id) + ' ×' + q).join(', ') }));
     }
     default: return null;
   }
@@ -217,7 +217,7 @@ export function logFor(cs) {
       const now = tally.held.filter((x) => x.done).map((x) => [x.task + '@' + x.doneAt, x]);
       const h = huntOf(cs);
       const me = h && Number.isInteger(h.hero.unit) ? [h.hero.unit] : [];
-      if (done) for (const [k, x] of now) if (!done.has(k)) push({ key: 'tally:' + k, type: 'tally', units: me, text: 'Task done: ' + tallyLine(x) + '. Collect from Tamsin in town' });
+      if (done) for (const [k, x] of now) if (!done.has(k)) push({ key: 'tally:' + k, type: 'tally', units: me, text: t('battle.task_done_collect_from_tamsin_in_town', { x: tallyLine(x) }) });
       done = new Set([...(done || []), ...now.map(([k]) => k)]);
     });
   }

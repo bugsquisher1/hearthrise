@@ -70,6 +70,7 @@ import { CATACOMB_WING_HUNTS } from './catacomb-wings.js';
 import { TRAINING_PLACES, TRAINING_SKILLS, trainingHuntId } from './training.js';
 import { SKILLS_DEF } from './skills.js';
 import { TOWER_RULES, CATACOMB_RULES, CATACOMB_WINGS } from './tower.js';
+import { say } from './lang.js';
 
 const BASE_HUNTS = Object.freeze([
   {
@@ -257,7 +258,7 @@ export const TRAINING_RESPAWN_MS = 10000;
 export function trainingHunt(monsterId, monster) {
   const m = monster || {};
   return {
-    id: monsterId, name: m.name || monsterId, theme: 'Training',
+    id: monsterId, name: m.name || monsterId, theme: say('Training'),
     band: [0, 99], spawns: [{ monster: monsterId, w: 1 }], family: m.family || null, art: monsterId,
     travelS: TRAINING_TRAVEL_S[m.tier] ?? TRAINING_TRAVEL_S[1],
     pull: 1, respawnMs: TRAINING_RESPAWN_MS,

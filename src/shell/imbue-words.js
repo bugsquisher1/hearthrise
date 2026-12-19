@@ -17,6 +17,7 @@ import { DANGER, GEAR_STEPS } from '../data/danger.js';
 import { imbueStepsAt, leechOf, lifeMs, imbueSlotOf } from '../core/imbue.js';
 import { ITEMS } from '../data/items.js';
 import { t } from '../render/player-text.js';
+import { dec } from '../data/lang.js';
 
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const LN_STEP = Math.log1p(DANGER.powerStep);
@@ -61,7 +62,7 @@ export function imbueEffect(id, band, level) {
   if (!own(IMBUE_RULES, id) || !Number.isInteger(level)) return '';
   const pct = imbuePct(id, band, level);
   if (pct === null) { const from = imbueWornFrom(id, band); return from === null ? '' : t('bag.imbue_needs_level', { level: from }); }
-  return IMBUE_RULES[id].tip.replace('{pct}', String(pct));
+  return IMBUE_RULES[id].tip.replace('{pct}', dec(pct));
 }
 
 /** The hunted hours a fresh one of `quality` lasts (plain 20, fine 25, master 30: src/core/imbue.js lifeMs, the server's hr_imbue_life_ms). */

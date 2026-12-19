@@ -47,7 +47,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT = /^[a-z0-9_]{1,64}$/;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
-const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : 'Adventurer');
+const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : t('link.adventurer'));
 const weapon = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(WEAPON_ROLES, v) ? v : null);
 /* A seat's own end as the server says it (1093-party-rule.sql): an end reason's word and its instant, else null. */
 /* ...on `hunt`, the ground its party still hunts (a seat says one only while the rest hunt on): a climb's fall is no death (summary-model.js runFallWords). */
@@ -169,7 +169,7 @@ export function noticesOf(cs) {
 }
 
 /** A hunt's player-facing name. */
-export function huntName(id) { return (id && HUNT_INDEX[id] && HUNT_INDEX[id].name) || 'a hunt'; }
+export function huntName(id) { return (id && HUNT_INDEX[id] && HUNT_INDEX[id].name) || t('link.a_hunt'); }
 
 /* A town activity in words, by the server pointer's kind. The one town pointer left is a training session: a job is the trade_jobs
    section's, never a pointer, and the Great Hearth's fuel runs (the last artisan pointer) retired with the old Inner Flame skill
@@ -185,7 +185,7 @@ export function townActivityWords(st) {
    hunt session, and its tab read "Hunting in Training Yard" (lane/a-training-display). */
 function fightWords(huntId) {
   const tr = trainingPhrase(huntId);
-  return tr ? tr.doing + ' ' + tr.at : 'Hunting in ' + huntName(huntId);
+  return tr ? tr.doing + ' ' + tr.at : t('link.hunting_in', { hunt: huntName(huntId) });
 }
 
 /**
@@ -196,16 +196,16 @@ export function assignmentOf(cs) {
   const h = huntOf(cs);
   if (h && !h.ended) return { kind: 'hunting', where: h.huntId, text: fightWords(h.huntId) };
   const st = read(cs, 'state');
-  if (!isObj(st)) return { kind: 'unknown', where: null, text: 'Not read yet' };
+  if (!isObj(st)) return { kind: 'unknown', where: null, text: t('link.not_read_yet') };
   if (st.active_kind === 'combat' && typeof st.active_id === 'string') return { kind: 'hunting', where: st.active_id, text: fightWords(st.active_id) };
   /* Idle is idle: "the hunt is over" stayed on a hero that had chopped or cooked since (board 2026-10-25 #10); the
      hunt's end is its summary's to say. */
   /* a hero at a job (09 4.17): its pointer is idle and the server refuses every other start, so the job is what it is doing */
   const job = !st.active_kind || st.active_kind === 'idle' ? openJobOf(cs) : null;
   if (job) return { kind: 'busy', where: null, text: job.due ? t('work.doing_due', { name: job.name }) : t('work.doing', { name: job.name }) };
-  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: 'In town, idle' };
+  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle') };
   const what = townActivityWords(st) || String(st.active_kind).replace(/_/g, ' ');
-  return { kind: 'busy', where: null, text: 'In town, ' + what };
+  return { kind: 'busy', where: null, text: t('link.in_town', { what }) };
 }
 
 /** HP, mana and stamina as the server says: HP and mana from character-sections.js heroVitalsOf (the

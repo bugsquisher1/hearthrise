@@ -82,5 +82,5 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
 
 /** "Ranger: 0 ammo, no stamina" or "Tyler: ready" (an empty food or drink slot is a heads-up, never short). */
 export function readinessLine(r) {
-  return r.name + ': ' + (r.ready ? 'ready' : r.short.join(', '));
+  return r.name + ': ' + (r.ready ? t('prep.ready_word') : r.short.join(', '));
 }

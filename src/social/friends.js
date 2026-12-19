@@ -19,11 +19,12 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { askVia } from '../session/intent-ledger.js';
+import { t } from '../data/player-text.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT = /^[a-z0-9_]{1,64}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const nameOf = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 24) : 'Adventurer');
+const nameOf = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 24) : t('social.adventurer'));
 
 /** One person as the server answered it, or null. `slot` is the character the name is (hr_social_person, 2027-01-17):
     the menu targets THAT hero, so the gear an Inspect shows is the hero the row names. */
@@ -80,9 +81,9 @@ export class FriendStore {
   }
 
   request(target) {
-    const t = String(target || '').trim().slice(0, 40);
-    if (!t) return Promise.resolve({ ok: false, error: 'no_player' });
-    return this._settled('friend_request', () => this._account.server.rpc('hr_friend_request', { p_target: t }));
+    const tt = String(target || '').trim().slice(0, 40);
+    if (!tt) return Promise.resolve({ ok: false, error: 'no_player' });
+    return this._settled('friend_request', () => this._account.server.rpc('hr_friend_request', { p_target: tt }));
   }
   answer(id, accept) { return this._settled('friend_answer', () => this._account.server.rpc('hr_friend_answer', { p_target: String(id), p_accept: accept === true })); }
   remove(id) { return this._settled('friend_remove', () => this._account.server.rpc('hr_friend_remove', { p_target: String(id) })); }

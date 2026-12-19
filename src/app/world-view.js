@@ -12,6 +12,7 @@
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { TITLE_WORDS } from '../data/titles.js';
+import { say } from '../data/lang.js';
 
 /**
  * @param {{data: object}|null} record   CharacterSession.record
@@ -36,6 +37,6 @@ export function worldViewOf(record, scratch) {
   view.playerName = name;
   const titles = d.titles && Array.isArray(d.titles.rows) ? d.titles.rows : [];
   const worn = titles.find((r) => r && r.worn === true);
-  view.playerTitle = worn && typeof worn.words === 'string' && TITLE_WORDS.test(worn.words) ? worn.words : null;
+  view.playerTitle = worn && typeof worn.words === 'string' && TITLE_WORDS.test(worn.words) ? say(worn.words) : null;
   return view;
 }

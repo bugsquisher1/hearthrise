@@ -585,9 +585,9 @@ const MUTANTS = [
   ['a monster hit reads as dealt', 'src/hunt-view/combat-log.js', "return line(n.isHero(ev.u) ? 'dealt' : 'taken',", "return line('dealt',"],
   ['the log says nothing of a miss (LOG-4)', 'src/hunt-view/combat-log.js', "    case 'miss': if (", "    case 'miss_': if ("],
   ['a shooter\'s miss reads as a plain miss (LOG-9)', 'src/hunt-view/combat-log.js', "    case 'miss': if (!n.isHero(ev.u) && shot(n, ev.u)) return", "    case 'miss': if (false) return"],
-  ['a monster\'s miss reads as dealt (LOG-4)', 'src/hunt-view/combat-log.js', ": line(n.isHero(ev.u) ? 'dealt' : 'taken', a + ' misses '", ": line('dealt', a + ' misses '"],
+  ['a monster\'s miss reads as dealt (LOG-4)', 'src/hunt-view/combat-log.js', ": line(n.isHero(ev.u) ? 'dealt' : 'taken', t('battle.misses', { a, b })", ": line('dealt', t('battle.misses', { a, b })"],
   ['a dodge reads as a plain miss (LOG-4)', 'src/hunt-view/combat-log.js', "Object.assign(ev.dodge === true ? line('taken',", "Object.assign(false ? line('taken',"],
-  ['a miss wears the red of damage taken (LOG-4)', 'src/hunt-view/combat-log.js', "a + ' misses ' + b + '.'), { quiet: true });", "a + ' misses ' + b + '.'), {});"],
+  ['a miss wears the red of damage taken (LOG-4)', 'src/hunt-view/combat-log.js', "t('battle.misses', { a, b })), { quiet: true });", "t('battle.misses', { a, b })), {});"],
   /* HUD-1..3 (lane/c-settle-flush): the HUD between saves */
   ['the ledger ignores the save (gains since the prediction began)', 'src/hunt-view/hud-ledger.js', '{ if (r.at <= atMs) base = r; else break; }', '{ break; }'],
   ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', 'analyzerOf(cs)?.settledMs ?? h.poseAtMs ?? h.huntFromMs;', '0;'],

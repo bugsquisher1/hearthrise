@@ -35,6 +35,7 @@ import { runIntent } from './intent-words.js';
 import { itemNameFor } from './widgets/bits.js';
 import { runeSupplyOf } from '../core/hunt/conditions.js';
 import { whole } from '../render/format.js';
+import { t } from '../render/player-text.js';
 
 /* The server's hunt is open and not on its way home: a session, not ended, no Leave or change pending. */
 function running(cs) {
@@ -89,23 +90,23 @@ export function carryFor(cs, action) {
 
 /** The press's words for a row: "Carry 40 into this hunt". */
 export function carryWords(row) {
-  return 'Carry ' + whole(row.max) + ' into this hunt';
+  return t('shell.carry_into_this_hunt', { max: whole(row.max) });
 }
 
 /** "Carry how many?" at `at` ({ x, y }), up to the stack the server last sent; its Carry sends ONE carry for the window
     `body` (its scratch `sc`: pending and the answer's line). */
 export function askCarry(ctx, body, sc, repaint, row, at) {
   const cs = ctx.character;
-  openFloatMenu(ctx.doc, amountHtml({ title: 'Carry how many ' + itemNameFor(row.id, 2) + ' into this hunt?', verb: 'Carry', max: row.max, value: row.max, act: 'amt-go' }), at, {
-    label: 'Carry how many',
+  openFloatMenu(ctx.doc, amountHtml({ title: t('shell.carry_how_many_into_this_hunt', { item: itemNameFor(row.id, 2) }), verb: t('shell.carry'), max: row.max, value: row.max, act: 'amt-go' }), at, {
+    label: t('shell.carry_how_many'),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');
       if (stepAmount(menu, action) || action !== 'amt-go') return;
       const n = amountOf(menu);
       closeFloatMenu(ctx.doc);
       if (!sc.pending) {
-        runIntent(sc, repaint, () => carryIntoHunt(ctx.account, cs, row.id, n), 'Carrying it in…',
-          (r) => 'Carried ' + whole(r.qty) + ' ' + itemNameFor(row.id, r.qty) + ' into this hunt.' + (row.wait ? ' ' + row.wait : ''), cs);
+        runIntent(sc, repaint, () => carryIntoHunt(ctx.account, cs, row.id, n), t('shell.carrying_it_in'),
+          (r) => t('shell.carried_into_this_hunt', { qty: whole(r.qty), item: itemNameFor(row.id, r.qty), wait: row.wait ? ' ' + row.wait : '' }), cs);
       }
     },
     onClose: () => {},

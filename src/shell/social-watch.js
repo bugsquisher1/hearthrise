@@ -40,12 +40,12 @@ export function mountSocialWatch(account, alerts) {
       const id = 'whisper:' + c.id + ':' + last.id, had = up.find((a) => a.kind === 'whisper' && a.peer === c.id);
       /* a line already up stands for the newest whisper too: closing it closes what it says, for good (QA pass 10) */
       if (had) had.id = id;
-      else alerts.say(cs, { id, kind: 'whisper', session: null, peer: c.id, tab: c.tab, transient: true, text: 'Whisper from ' + c.name });
+      else alerts.say(cs, { id, kind: 'whisper', session: null, peer: c.id, tab: c.tab, transient: true, text: t('shell.whisper_from', { name: c.name }) });
     }
     for (const p of social.friends.incoming()) {
       if (told.has(p.id)) continue;
       told.add(p.id);
-      alerts.say(cs, { id: 'friend:' + p.id, kind: 'friend', session: null, text: p.name + ' sent a friend request' });
+      alerts.say(cs, { id: 'friend:' + p.id, kind: 'friend', session: null, text: t('shell.sent_a_friend_request', { name: p.name }) });
     }
   }
 

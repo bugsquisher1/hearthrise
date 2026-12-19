@@ -23,6 +23,7 @@ import { lintMap } from './core/map-compile.js';
 import { onEdge, isCorner } from './core/grid.js';
 import { ROOM_PERKS } from '../data/perks.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, HELD_HOME_ROOMS } from '../data/homestead-tiers.js';
+import { t } from '../data/player-text.js';
 
 /* A room the server's section does not name yet reads its shop name ("Forge — Field Forge" -> "Forge"), never its raw id (QA pass 8:
    the signs read "Garden", "Cellar", "forge", "workshop") */
@@ -33,9 +34,9 @@ const roomWord = (id) => {
 
 /** The home map for a property rung (null = not stated yet → the first template). */
 export function homeMapFor(tier) {
-  const t = Number(tier);
+  const tt = Number(tier);
   let pick = HOUSE_TEMPLATES[0];
-  if (Number.isFinite(t)) for (const row of HOUSE_TEMPLATES) if (t >= row.fromTier) pick = row;
+  if (Number.isFinite(tt)) for (const row of HOUSE_TEMPLATES) if (tt >= row.fromTier) pick = row;
   return pick.map;
 }
 
@@ -58,7 +59,7 @@ export function homeEnv(home, depot = null, training = null, works = null) {
 }
 
 /** The caption the Trophy Room's first piece carries while its wall has nothing to hang. */
-export const EMPTY_WALL = 'Trophy wall: empty for now';
+export const EMPTY_WALL = t('world.trophy_wall_empty_for_now');
 
 /** A rung as a whole number ≥ 0 (garbage reads as not built). */
 const rungOf = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };

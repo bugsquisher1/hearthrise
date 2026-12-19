@@ -14,6 +14,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { TITLE_WORDS } from '../data/titles.js';
+import { t } from '../data/player-text.js';
+import { say } from '../data/lang.js';
 import { outfitSprite } from '../data/hunt-outfits.js';
 import { dyeKeyOf } from '../data/outfits.js';
 
@@ -43,9 +45,9 @@ function inspectView(b) {
   const weapon = typeof b.weapon === 'string' && ID.test(b.weapon) ? b.weapon : null;
   return {
     id: b.id,
-    name: typeof b.name === 'string' && b.name.trim() ? b.name.trim().slice(0, 24) : 'Adventurer',
+    name: typeof b.name === 'string' && b.name.trim() ? b.name.trim().slice(0, 24) : t('social.adventurer'),
     /* the title the hero wears: a catalogue's words (hr_title_of), and refused here if it ever isn't plain words */
-    title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? b.title : null,
+    title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? say(b.title) : null,
     slot: Number.isInteger(b.slot) ? b.slot : null,
     level: Number.isInteger(b.level) ? b.level : null,
     role: weapon ? roleForWeapon(weapon, typeof b.role === 'string' ? b.role : null) : null,

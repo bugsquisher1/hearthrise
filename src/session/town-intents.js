@@ -14,6 +14,8 @@
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { SHOW_FLAMES, ROUND_OFFER } from '../data/gold-sinks.js';
+import { say } from '../data/lang.js';
+import { shownName } from '../data/server-words.js';
 
 const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -91,7 +93,7 @@ export function standRound(account, cs, price) {
 function plaqueOf(rows) {
   if (!Array.isArray(rows)) return Object.freeze([]);
   return Object.freeze(rows.filter((r) => isObj(r) && int(r.place) !== null && typeof r.name === 'string' && int(r.gold) !== null)
-    .map((r) => Object.freeze({ place: r.place, name: r.name, gold: r.gold, mine: r.mine === true })));
+    .map((r) => Object.freeze({ place: r.place, name: shownName(r.name), gold: r.gold, mine: r.mine === true })));
 }
 
 /** The Works' answer, checked field by field and frozen; null when it is not the server's shape. Pure. */
@@ -99,7 +101,7 @@ export function parseWorks(b) {
   if (!isObj(b) || b.ok !== true || !word(b.project) || int(b.total) === null || int(b.goal) === null || int(b.stage) === null || !Array.isArray(b.stage_at)) return null;
   const stageAt = b.stage_at.map(int);
   if (stageAt.some((v) => v === null)) return null;
-  return Object.freeze({ project: b.project, name: typeof b.name === 'string' ? b.name : '', total: b.total, goal: b.goal, left: int(b.left) || 0, stage: b.stage, stageAt: Object.freeze(stageAt),
+  return Object.freeze({ project: b.project, name: typeof b.name === 'string' ? say(b.name) : '', total: b.total, goal: b.goal, left: int(b.left) || 0, stage: b.stage, stageAt: Object.freeze(stageAt),
     finished: b.finished === true, minGift: int(b.min_gift), perDay: int(b.per_day), givenToday: int(b.given_today) || 0, leftToday: int(b.left_today) || 0, maxGift: int(b.max_gift) || 0,
     lastGift: int(b.last_gift), gold: int(b.gold) || 0, place: int(b.place), plaque: plaqueOf(b.plaque) });
 }

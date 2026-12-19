@@ -27,6 +27,7 @@
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
 //   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
+//   play({ locale: 'pt-BR' }) is a browser set to that language: the page opens in it (src/platform/language.js).
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });
 //   await world.days(1);  world.now();                   // a day skip (0 < n <= 31, fractions too); the server's clock, ms (tests/day-skip-world.mjs)
 //   await p.shot('after');  p.text();  p.errors;  p.offsite;  p.page /* raw Playwright */;  await p.reload();  await world.close();
@@ -374,7 +375,7 @@ function createAuthShim({ db, issuer }) {
   const byEmail = new Map(), refresh = new Map();
   let nextIp = 10;
   const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
-    created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [{ id: u.id, provider: 'email' }] });
+    created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
   async function session(u) {
     const now = Math.floor(Date.now() / 1000), exp = now + 3600;
     const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID() });
@@ -393,7 +394,7 @@ function createAuthShim({ db, issuer }) {
       const had = byEmail.get(email);
       /* an email that already has an account answers like a new one (GoTrue with confirmation on) */
       if (had) return { status: 200, body: { ...userJson(had), id: randomUUID(), identities: [] } };
-      const u = { id: randomUUID(), email, password: String(body.password), at: new Date().toISOString(), ip: '198.51.100.' + (nextIp++ % 250) };
+      const u = { id: randomUUID(), email, password: String(body.password), at: new Date().toISOString(), ip: '198.51.100.' + (nextIp++ % 250), meta: body.data || {} };
       const ev = { user: { id: u.id, email, user_metadata: {}, app_metadata: {} }, metadata: { ip_address: u.ip } };
       const hook = (await db.query('select public.hr_signup_gate($1::jsonb) as r', [JSON.stringify(ev)])).rows[0].r;
       if (hook && hook.error) return refuse(hook.error.http_code || 400, 'hook_refused', hook.error.message || 'refused');
@@ -670,6 +671,7 @@ export async function openWorld(o = {}) {
       const u = sub && auth.shim.userOfToken(sub);
       if (!u) return send(res, 401, { code: 401, error_code: 'bad_jwt', msg: 'invalid JWT' });
       if (req.method === 'PUT' && body.password) u.password = String(body.password);
+      if (req.method === 'PUT' && body.data) u.meta = { ...u.meta, ...body.data };
       return send(res, 200, auth.shim.userJson(u));
     }
     return send(res, 404, { code: 404, error_code: 'not_found', msg: 'not in the local auth shim: ' + p });
@@ -873,14 +875,14 @@ function scaledBrowserOf(scale, viewport) {
   return driver.scaled.get(key);
 }
 
-async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1 } = {}) {
+async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US' } = {}) {
   if (!/^[a-z0-9_-]{1,40}$/i.test(String(account || ''))) throw new Error('local-world: play({ account }) wants a plain name');
   /* scale: the display's devicePixelRatio (Windows laptops run 125-150 %: viewport 1536x864 at scale 1.25 is a 1920x1080
      panel); a touch screen keeps the emulation, which its viewport and touch need */
   const dpr = Number(scale) > 0 ? Number(scale) : 1;
   const real = dpr !== 1 && !touch;
   const browser = real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
-  const ctx = await browser.newContext(real ? { viewport: null } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch });
+  const ctx = await browser.newContext(real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
   driver.contexts.add(ctx);
   const errors = [], offsite = [];
   const local = new URL(world.origin).host;
@@ -901,7 +903,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     await page.fill('input[name=password]', PASSWORD);
     await page.fill('input[name=confirm]', PASSWORD);
     await page.click('.auth-submit');
-    await page.waitForFunction(() => /Check your email/.test(document.querySelector('.auth-message')?.textContent || ''));
+    await page.waitForFunction(() => /Check your email|seu e-mail|Sprawdź pocztę/.test(document.querySelector('.auth-message')?.textContent || ''));
     await page.click('[data-auth-go="sign-in"]');
     known.add(email);
   }

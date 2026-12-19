@@ -32,6 +32,7 @@ import { HUNT_INDEX } from './hunts.js';
 import { HALL_GROUNDS } from './hunt-grounds.js';
 import { MONSTERS } from './monsters.js';
 import { GROUND_PACKS } from './grounds/index.js';
+import { joinWords } from './lang.js';
 
 export const BOSS_HALL_RULES = Object.freeze({
   /* The fight's limit from the first swing, the called rooms' ten minutes (the design: "a 10 minute limit"). */
@@ -68,7 +69,7 @@ export function namedWaveOf(huntId) {
   const adds = g ? g.pockets.flatMap((p) => p.adds || []) : [];
   const names = [...new Set(adds.filter((s) => isNamedAdd(MONSTERS[s.monster])).map((s) => MONSTERS[s.monster].name))];
   if (!names.length) return null;
-  return { names: names.length < 3 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1], others: adds.some((s) => !isNamedAdd(MONSTERS[s.monster])) };
+  return { names: joinWords(names), others: adds.some((s) => !isNamedAdd(MONSTERS[s.monster])) };
 }
 
 /**

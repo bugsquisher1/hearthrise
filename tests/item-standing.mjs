@@ -237,7 +237,7 @@ const MUTANTS = [
   /* (lane/tower-trait-reads) a Tower weapon read plain again: its standing, its name's Trait, its compare, its picked line, its worn slot */
   ['a Tower weapon stands plain', 'src/shell/item-standing.js', 'const n = itemTraits(item).length;', 'const n = 0;'],
   ['a named piece is named without its Trait', 'src/shell/piece-words.js', "return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');", "return typeof p === 'string' ? itemName(p) : pieceName(p);"],
-  ['the compare names a worn Tower weapon bare', 'src/shell/windows/item-tip.js', "'vs ' + esc(nameWithTraits(opt.worn))", "'vs ' + esc(itemName(opt.worn))"],
+  ['the compare names a worn Tower weapon bare', 'src/shell/windows/item-tip.js', "t('panes.vs', { worn: esc(nameWithTraits(opt.worn)) })", "t('panes.vs', { worn: esc(itemName(opt.worn)) })"],
   ['the picked line names a Tower weapon bare', 'src/shell/windows/inventory/grid.js', "const traitLead = cur ? traitWords(cur) : '';", "const traitLead = '';"],
   ['the Market\'s rows name a Tower weapon bare', 'src/shell/windows/market/browse.js', 'const lead = traitWords(s.id);', "const lead = '';"],
   ['a worn Tower weapon\'s slot says no step', 'src/shell/piece-words.js', "const std = typeof p === 'string' ? standingOf(p) :", "const std = typeof p === 'string' ? null :"],

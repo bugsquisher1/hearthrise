@@ -45,7 +45,7 @@ const pct = (f) => (Math.round(f * 1000) / 10) + '%';
 
 /** The bar's markup: the server's fill and, after it, a pending segment (the hunt analyzer's, widgets/analyzer.js). */
 export function skillBarHtml(label) {
-  return '<span class="hw-skill-bar" role="meter" aria-label="' + esc(label) + ' progress" aria-valuemin="0" aria-valuemax="100">'
+  return '<span class="hw-skill-bar" role="meter" aria-label="' + t('panes.progress', { label: esc(label) }) + '" aria-valuemin="0" aria-valuemax="100">'
     + '<i class="hw-skill-fill"></i><i class="hw-skill-ahead"></i></span>';
 }
 
@@ -64,7 +64,7 @@ export function patchSkillProgress(el, r, ahead) {
   style(seg, 'width', pct(g - f));
   attr(el.querySelector('.hw-skill-bar'), 'aria-valuenow', Math.round(f * 100));
   const xp = el.querySelector('.hw-skill-xp');
-  text(xp, mastered(r) ? 'Mastered' : whole(Math.max(0, r.need - r.into - a)) + ' XP to ' + (r.level + 1));
+  text(xp, mastered(r) ? t('panes.mastered') : t('panes.xp_to', { x: whole(Math.max(0, r.need - r.into - a)), level: r.level + 1 }));
   cls(xp, 'is-ahead', a > 0);
 }
 
@@ -99,7 +99,7 @@ function skillsWindow(groups) {
   const render = function renderSkills() {
     return '<div class="hw-skills">'
       + groups.map(([cat, label]) => '<section class="hw-skill-group"><h3 class="hw-skill-head">' + esc(label) + '</h3><ul class="hw-skill-list" data-cat="' + cat + '"></ul></section>').join('')
-      + '<p class="hh-empty hw-skill-none">Loading skills…</p></div>';
+      + '<p class="hh-empty hw-skill-none">' + t('panes.loading_skills') + '</p></div>';
   };
   render.patch = function patchSkills(body, ctx) {
     const sk = skillLevelsOf(ctx.character);
@@ -131,7 +131,7 @@ function skillsWindow(groups) {
 
 /* The combat ledger is the Character window's (src/shell/windows/character/sheet.js): the
    combat skills sit beside the numbers they make. */
-export const combatLedger = skillsWindow([['combat', 'Combat skills']]);
+export const combatLedger = skillsWindow([['combat', t('panes.combat_skills')]]);
 
 /* ── THE TRADES' LEDGER (the Work window's; 09-crafting 4.17) ───────────────────────────────────────────────────────────────────── */
 
@@ -211,7 +211,7 @@ tradeLedger.patch = function patchTradeLedger(body, ctx, nextLine = null) {
         const p = tradeProgress(r);
         cls(li, 'is-nobar', !p);
         if (p) patchSkillProgress(li, p, 0);
-        else text(li.querySelector('.hw-skill-xp'), whole(r.xp) + ' XP');
+        else text(li.querySelector('.hw-skill-xp'), t('shell.n_xp', { n: whole(r.xp) }));
         const u = nextLine ? nextLine(ctx.character, id, r.level) : tradeUnlockLine(id, r.level);
         const next = li.querySelector('.hw-skill-next');
         text(next.querySelector('.hw-skill-one'), u.one);

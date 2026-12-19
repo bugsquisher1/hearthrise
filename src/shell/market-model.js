@@ -24,14 +24,15 @@ import { itemName, itemNameFor } from './widgets/bits.js';
 import { int, count, whenMs, isObj, pieceTitle } from './market-news.js';
 import { traitWords } from './piece-words.js';
 import { t } from '../render/player-text.js';
+import { fold } from '../data/lang.js';
 
 /** n gold, as the design words it. */
-export const goldWords = (n) => whole(n) + ' gold';
+export const goldWords = (n) => t('market.gold', { n: whole(n) });
 
-export const MARKET_TABS = Object.freeze([['browse', 'Browse'], ['sell', 'Sell'], ['offers', t('shop.offer_tab')], ['mine', 'My listings'], ['history', 'History']]);
-export const MARKET_SORTS = Object.freeze([['price', 'Lowest price'], ['most', 'Most for sale'], ['recent', 'Recently sold'], ['name', 'Name']]);
+export const MARKET_TABS = Object.freeze([['browse', t('market.browse')], ['sell', t('controls.sell')], ['offers', t('shop.offer_tab')], ['mine', t('market.my_listings')], ['history', t('market.history')]]);
+export const MARKET_SORTS = Object.freeze([['price', t('market.lowest_price')], ['most', t('market.most_for_sale')], ['recent', t('market.recently_sold')], ['name', t('market.name')]]);
 /* The quantities one press picks on an item page; `afford` and `all` read the server's asks. */
-export const BUY_CHIPS = Object.freeze([[1, '1'], [10, '10'], [100, '100'], ['afford', t('controls.max_affordable')], ['all', 'All']]);
+export const BUY_CHIPS = Object.freeze([[1, '1'], [10, '10'], [100, '100'], ['afford', t('controls.max_affordable')], ['all', t('market.all')]]);
 
 /** The rules a client renders (hr_market_rules), or null when the server sent none: every control stays off. */
 export function rulesOf(raw) {
@@ -138,9 +139,9 @@ function tradeableIds() {
 
 /** A search over the catalogue's names (listed or not), at most `max` ids: the names that start with it first. */
 export function searchIds(query, max) {
-  const q = String(query || '').trim().toLowerCase();
+  const q = fold(query).trim();
   if (q.length < 2) return [];
-  const hits = tradeableIds().map((id) => [id, itemName(id).toLowerCase()]).filter(([, n]) => n.includes(q));
+  const hits = tradeableIds().map((id) => [id, fold(itemName(id))]).filter(([, n]) => n.includes(q));
   hits.sort((a, b) => (b[1].startsWith(q) - a[1].startsWith(q)) || a[1].localeCompare(b[1]));
   return hits.slice(0, max).map(([id]) => id);
 }
@@ -168,7 +169,7 @@ export function priceSample(page) {
   const days = page && Array.isArray(page.history) ? page.history : [];
   const week = days.filter((d) => isObj(d) && whenMs(d.day) !== null && now - whenMs(d.day) < 7.5 * 86400000);
   const sales7d = week.reduce((s, d) => s + count(d.trades), 0);
-  return { sales7d, line: sales7d === 1 ? '1 sale this week' : whole(sales7d) + ' sales this week' };
+  return { sales7d, line: sales7d === 1 ? t('market.t_1_sale_this_week') : t('market.sales_this_week', { sales7d: whole(sales7d) }) };
 }
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -177,47 +178,46 @@ const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export function ageWords(at, now) {
   if (!Number.isFinite(at)) return '';
   const d = Math.max(0, now - at);
-  if (d < MIN) return 'just now';
-  if (d < HOUR) return Math.floor(d / MIN) + ' min ago';
-  if (d < DAY) return Math.floor(d / HOUR) + ' h ago';
+  if (d < MIN) return t('market.just_now');
+  if (d < HOUR) return t('market.min_ago', { d: Math.floor(d / MIN) });
+  if (d < DAY) return t('market.h_ago', { d: Math.floor(d / HOUR) });
   const n = Math.floor(d / DAY);
-  return n + (n === 1 ? ' day ago' : ' days ago');
+  return t('market.days_ago', { count: n, n });
 }
 
 /* "7 days left" (a listing made a moment ago, as the sheet promised it), "3 h left", "under an hour left". */
 export function leftWords(at, now) {
   if (!Number.isFinite(at)) return '';
   const d = at - now;
-  if (d <= 0) return 'returning to storage';
-  if (d < HOUR) return 'under an hour left';
-  if (d < 2 * DAY) return Math.ceil(d / HOUR) + ' h left';
-  return Math.round(d / DAY) + ' days left';
+  if (d <= 0) return t('market.returning_to_storage');
+  if (d < HOUR) return t('market.under_an_hour_left');
+  if (d < 2 * DAY) return t('market.h_left', { d: Math.ceil(d / HOUR) });
+  return t('market.days_left', { d: Math.round(d / DAY) });
 }
 
 /** A Browse row's line: "From 13 each, 320 for sale. Last sold for 13, 2 h ago". */
 export function rowWords(s, now) {
   if (!s.forSale) return noneWords(s, now);
-  const last = s.lastEach !== null ? '. Last sold for ' + whole(s.lastEach) + ', ' + ageWords(s.lastAt, now) : '';
-  return 'From ' + whole(s.lowest) + ' each, ' + whole(s.forSale) + ' for sale' + last;
+  const last = s.lastEach !== null ? t('market.last_sold_for', { lastEach: whole(s.lastEach), lastAt: ageWords(s.lastAt, now) }) : '';
+  return t('market.from_each_for_sale', { lowest: whole(s.lowest), forSale: whole(s.forSale), last });
 }
 
 /** "No sellers · Last sold 2 days ago for 12 each": two labels, with the dot every label row uses between them (QA 2026-12-17). */
 export function noneWords(s, now) {
-  return 'No sellers' + (s.lastEach !== null ? ' · Last sold ' + ageWords(s.lastAt, now) + ' for ' + whole(s.lastEach) + ' each' : '');
+  return t('market.no_sellers', { ageWords: s.lastEach !== null ? ' · ' + t('market.last_sold_for_each', { lastAt: ageWords(s.lastAt, now), lastEach: whole(s.lastEach) }) : '' });
 }
 
 /** The Sell tab's line for one stack: what the shop pays and what the market says, side by side. A closed Weighhouse
     (`closed`) reads no prices, so its rows say it is paused rather than wait on a read that never comes. */
 export function sellRowWords(s, bid, qty, closed) {
-  const shop = bid === undefined || bid === null ? 'The shop does not buy this' : 'The shop pays ' + whole(bid);
-  const market = closed === true && !s ? t('shop.market_closed_head') : !s ? 'Reading the market…' : s.forSale ? 'Market: from ' + whole(s.lowest) : 'No one is selling these';
+  const shop = bid === undefined || bid === null ? t('market.the_shop_does_not_buy_this') : t('market.the_shop_pays', { bid: whole(bid) });
+  const market = closed === true && !s ? t('shop.market_closed_head') : !s ? t('market.reading_the_market') : s.forSale ? t('market.market_from', { lowest: whole(s.lowest) }) : t('market.no_one_is_selling_these');
   return '×' + whole(qty) + '. ' + shop + '. ' + market;
 }
 
 /** My listings' line: "2 of 3 left, 240 each, 6 days left, received 230". */
 export function listingWords(l, now) {
-  const rest = whole(l.qty) + ' of ' + whole(l.listed) + ' left, ' + whole(l.each) + ' each, ' + leftWords(l.expiresAt, now)
-    + (l.received ? ', received ' + whole(l.received) : '');
+  const rest = t('market.of_left_each', { qty: whole(l.qty), listed: whole(l.listed), each: whole(l.each), expiresAt: leftWords(l.expiresAt, now), whole: l.received ? t('market.received', { received: whole(l.received) }) : '' });
   return l.for ? t('shop.offer_listing', { name: l.for, rest }) : rest;
 }
 
@@ -241,11 +241,11 @@ export function historyWords(h, now) {
   if (h.piece) return { line: pieceHistory(h), when };
   const n = whole(h.qty) + ' ' + itemNameFor(h.item, h.qty);
   const lines = {
-    sold: 'Sold ' + n + ' for ' + goldWords((h.each || 0) * h.qty) + '. Received: ' + goldWords(h.gold),
-    bought: 'Bought ' + n + ' for ' + goldWords(Math.abs(h.gold)) + '.',
-    listed: 'Listed ' + n + ' at ' + whole(h.each || 0) + ' each, fee ' + goldWords(Math.abs(h.gold)),
-    cancelled: 'Canceled, ' + n + ' returned to storage',
-    returned: n + ' unsold, returned to storage',
+    sold: t('market.sold_for_received', { n, each: goldWords((h.each || 0) * h.qty), gold: goldWords(h.gold) }),
+    bought: t('market.bought_for', { n, math: goldWords(Math.abs(h.gold)) }),
+    listed: t('market.listed_at_each_fee', { n, each: whole(h.each || 0), math: goldWords(Math.abs(h.gold)) }),
+    cancelled: t('market.canceled_returned_to_storage', { n }),
+    returned: t('market.unsold_returned_to_storage', { n }),
     declined: t('shop.offer_history_declined', { what: n }),
   };
   return { line: lines[h.what] || n, when };

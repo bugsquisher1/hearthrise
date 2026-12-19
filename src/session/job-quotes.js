@@ -28,6 +28,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { goldOf, bankOf } from './item-sections.js';
 import { openJobOf, townFree, placesOf } from './trade-sections.js';
+import { say } from '../data/lang.js';
 
 const ASK_EVERY_MS = 5000;
 const MOVED_EVERY_MS = 10000;
@@ -63,7 +64,7 @@ function rowsOf(list, at) {
   const rows = [];
   for (const r of list) {
     if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;
-    rows.push({ id: r.id, name: typeof r.name === 'string' ? r.name : r.id, trade: r.trade, kind: id(r.kind), band: count(r.band) ?? 0, face: r.face,
+    rows.push({ id: r.id, name: typeof r.name === 'string' ? say(r.name) : r.id, trade: r.trade, kind: id(r.kind), band: count(r.band) ?? 0, face: r.face,
       rLevel: count(r.r_level) ?? 1, inputs: inputsOf(r.inputs), quote: quoteOf(r.quote, at) });
   }
   return rows;
@@ -73,7 +74,7 @@ function rowsOf(list, at) {
 function lastOf(l, rows) {
   const r = isObj(l) && isObj(l.result) ? l.result : null;
   if (!r || !id(l.recipe)) return null;
-  return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? l.name : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
+  return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? say(l.name) : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
     master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0,
     sets: count(r.sets), out: count(r.out) ?? 1, took: placesOf(r.took), back: placesOf(r.back) };

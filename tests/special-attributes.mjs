@@ -67,8 +67,8 @@ function srcFiles(dir, out = []) {
   return out;
 }
 /* an import of it, static or dynamic: a comment naming the file or the generated preload list (src/app/game-modules.js, which follows
-   the shipped pack's own import) reads no row */
-const importers = () => srcFiles(join(ROOT, 'src')).filter((p) => !p.endsWith('special-attributes.js')
+   the shipped pack's own import) reads no row, and the list of tables put in a language (src/app/word-tables.js) shows none */
+const importers = () => srcFiles(join(ROOT, 'src')).filter((p) => !p.endsWith('special-attributes.js') && !p.endsWith('word-tables.js')
   && /(?:\bfrom\s*|\bimport\s*\(\s*)['"][^'"]*special-attributes\.js/.test(readFileSync(p, 'utf8')));
 
 /* the monsters a player can meet today, by ground: an open ground's pockets, and an open hall's room under its ground's id */

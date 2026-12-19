@@ -62,9 +62,9 @@ export function sellCatWords(cat) {
 
 export function toolbarHtml(g) {
   return '<div class="hw-inv-head"><div class="hw-tabs" role="tablist">'
-    + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="bag" aria-selected="true">Bag</button>'
-    + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="hunt" aria-selected="false">This hunt</button>' + ringTabHtml() + '</div>'
-    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>'
+    + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="bag" aria-selected="true">' + t('satchel.bag') + '</button>'
+    + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="hunt" aria-selected="false">' + t('satchel.this_hunt') + '</button>' + ringTabHtml() + '</div>'
+    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('satchel.search_items') + '" aria-label="' + t('satchel.search_items') + '" autocomplete="off"></span>'
     + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div></div>'
     + kindRowHtml('cat');
@@ -73,11 +73,11 @@ export function toolbarHtml(g) {
 /** The grid column: the bag pane's pockets and the hunt pane's loot list. */
 export function gridHtml() {
   return '<section class="hw-pane" data-pane="bag">'
-    + '<ul class="hw-pockets" role="listbox" aria-label="Bag" aria-multiselectable="true"></ul>'
+    + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul>'
     + '<p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + '<section class="hw-pane" data-pane="hunt">'
     + '<p class="hw-cap"><span class="hw-loot-sum"></span></p>'
-    + '<ul class="hw-loot"></ul><p class="hh-empty hw-loot-none">Nothing picked up yet</p>'
+    + '<ul class="hw-loot"></ul><p class="hh-empty hw-loot-none">' + t('satchel.nothing_picked_up_yet') + '</p>'
     + '<p class="hw-loot-note"></p></section>' + ringPaneHtml();
 }
 
@@ -85,7 +85,7 @@ export function gridHtml() {
 export function toolsHtml(g) {
   return '<div class="hw-pick"><span class="hw-pick-ico"></span><span class="hw-pick-name"><b></b><small></small></span>'
     + '<button type="button" class="hw-primary" data-hs-act="primary"></button>'
-    + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="More for this item">' + glyphSvg(g, 'uiPlus') + '</button>'
+    + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="' + t('satchel.more_for_this_item') + '">' + glyphSvg(g, 'uiPlus') + '</button>'
     /* why its press is off stands IN the picked line, so it pins with it on a phone (QA pass 16, 844x390: Equip greyed mid-hunt, its reason under the fold) */
     + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p></div><p class="hw-pick-ways"></p>'
     + upgradeLineHtml()
@@ -98,7 +98,7 @@ export function toolsHtml(g) {
     + '<button type="button" class="hh-tool" data-hs-act="clear-sel">' + t('controls.clear') + '</button></div>'
     /* THE SALE'S CONFIRM STANDS UNDER THE PRESS THAT ASKED IT (QA pass 16: under the plan's copy buttons it opened below the fold at 1280x720): Sell selected
        just above it, Sell all just below */
-    + '<div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
+    + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('satchel.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div>'
     /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
@@ -109,7 +109,7 @@ export function toolsHtml(g) {
 }
 
 /* "1 more on the way" / "4 being used": a pending part of a count, in words (none since the bench cut: the server's count is the count). */
-const aheadWords = (d) => whole(Math.abs(d)) + (d > 0 ? ' more on the way' : ' being used');
+const aheadWords = (d) => whole(Math.abs(d)) + (d > 0 ? ' ' + t('satchel.more_on_the_way') : ' ' + t('satchel.being_used'));
 /** The picked stack's count: what is in hand, then the pending part. A stack being spent counts what is left, the same number as
     its pocket and the work line ("×15 · 14 being used" sat beside a pocket of 1, the panel 2026-11-01). Pure. */
 export const pickCountWords = (qty, ahead) => '×' + whole(qty + Math.min(0, ahead)) + (ahead ? ', ' + aheadWords(ahead) : '');
@@ -128,7 +128,7 @@ function patchPocket(li, r, st) {
   text(li.querySelector('.hw-barkey'), bi >= 0 ? barKeyLabel(bi) : '');
   const need = patchNeed(li, st.cs, r.id);
   attr(li, 'aria-label', nameWithTraits(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '')
-    + (locked ? ', locked' : '') + (fresh ? ', new' : '') + need);
+    + (locked ? t('satchel.locked') : '') + (fresh ? t('satchel.new') : '') + need);
   if (fresh) st.sc.shownNew.add(r.id);
 }
 
@@ -158,12 +158,12 @@ export function freeSpaces(st, phone) {
     under the grid, doll.js patchPieceStrip), it points at them (fast-forward round 3, pass G: "No matches" over the piece). Pure. */
 export function noneWords(st) {
   if (!st.loaded) return '';
-  if (!st.items.length && !(st.prefs.cat === 'rare' && rarePieces(st))) return 'Bag empty';
+  if (!st.items.length && !(st.prefs.cat === 'rare' && rarePieces(st))) return t('satchel.bag_empty');
   if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return t('bag.rares_below', { n: whole(rarePieces(st)) });
   /* a search keeps its category (the chip and the search narrow together), so one that finds nothing there names where it does find */
   const found = st.sc.query && st.prefs.cat !== 'all' ? /** @type {Set<string>} */ (new Set(bagView(st.items, { query: st.sc.query }).map((r) => kindOf(r.id)))) : null;
   const cats = found ? BAG_CATS.filter(([id]) => found.has(id)).map(([, label]) => label) : [];
-  return cats.length ? t('bag.none_found_in', { cats: cats.join(', ') }) : 'No matches';
+  return cats.length ? t('bag.none_found_in', { cats: cats.join(', ') }) : t('satchel.no_matches');
 }
 const rarePieces = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs).length : 0);
 
@@ -201,7 +201,7 @@ export function patchTools(root, st, ctx) {
   /* The count every action here spends is the server's. */
   /* a copy of the worn piece says so first (state.js sameAsWorn: its press is Sell, never Equip) */
   const lead = [cur && sameAsWorn(st, cur) ? t('bag.same_as_worn') : '', traitLead].filter(Boolean).join(' · ');
-  text(pick.querySelector('small'), cur ? (lead ? lead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
+  text(pick.querySelector('small'), cur ? (lead ? lead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? t('satchel.the_shop_pays_each', { bids: gold(st.shop.bids.get(cur)) }) : '')) : '');
   const prim = primaryOf(st, cur);
   const pb = pick.querySelector('[data-hs-act="primary"]');
   text(pb, prim ? prim[1] : '');
@@ -252,7 +252,7 @@ export function patchTools(root, st, ctx) {
   const dWhy = dispatchBlock(st.cs);
   const db = root.querySelector('[data-hs-act="dispatch"]');
   prop(db, 'hidden', !onBag);
-  attr(db, 'title', dWhy || 'Deposits every stack planned "Deposit" and sells every stack planned "Sell"');
+  attr(db, 'title', dWhy || t('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
   whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);
   patchPlanCopy(root, st, ctx, onBag);
@@ -269,8 +269,8 @@ export function patchTools(root, st, ctx) {
   const val = st.shop ? bagValue(st.items, st.shop.bids) : null;
   /* under the bag, one short label; the stacks the shop prices nothing are counted on the pointer */
   const valEl = root.querySelector('.hw-value');
-  text(valEl, !st.shop ? 'Loading shop prices…' : !val ? 'Value –' : 'Worth: ' + gold(val.total));
-  attr(valEl, 'title', val && val.unpriced ? 'Worth at the shop\'s prices, ' + val.unpriced + ' unpriced' : null);
+  text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : t('satchel.worth_is', { gold: gold(val.total) }));
+  attr(valEl, 'title', val && val.unpriced ? t('satchel.worth_at_the_shops_prices_unpriced', { unpriced: val.unpriced }) : null);
 
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
   if (sc.confirm && !sc.pending && saleMoved(sc.confirm.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null)) sc.confirm = null;
@@ -281,7 +281,7 @@ export function patchTools(root, st, ctx) {
     text(cf.querySelector('.hw-confirm-q'), words[0]);
     text(cf.querySelector('.hw-confirm-note'), words.slice(1).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
-    text(yes, sc.confirm.empty ? 'Nothing to sell' : 'Sell for ' + gold(sc.confirm.plan.total));
+    text(yes, sc.confirm.empty ? t('satchel.nothing_to_sell') : t('satchel.sell_for', { total: gold(sc.confirm.plan.total) }));
     prop(yes, 'disabled', sc.pending || sc.confirm.empty);
   }
   /* The window's own line: what was not pressed on a line of its own (a sale, a lock, a bury). */
@@ -296,17 +296,17 @@ function patchHuntPane(root, st, ctx) {
   for (const l of loot) if (bids && bids.has(l.item)) worth += bids.get(l.item) * l.count; else priced = false;
   const n = loot.reduce((s, l) => s + l.count, 0);
   const coin = new Set(lootToSell(loot.map((l) => ({ id: l.item, qty: l.count })), upgradeNeeds(homeOf(st.cs), chestsOf(st.cs))));
-  text(pane.querySelector('.hw-loot-sum'), loot.length ? 'This hunt: ' + whole(n) + (n === 1 ? ' item' : ' items') + (bids ? ', worth ' + gold(worth) + (priced ? '' : ' or more') : '') : '');
+  text(pane.querySelector('.hw-loot-sum'), loot.length ? t('satchel.this_hunt_items', { count: n, n: whole(n), gold: bids ? t('satchel.worth', { worth: gold(worth), x: priced ? '' : ' ' + t('satchel.or_more') }) : '' }) : '');
   rows(pane.querySelector('.hw-loot'), loot, {
     key: (l) => l.item,
     build: (l) => element(ctx.doc, '<li class="hw-loot-row" data-hs-act="loot-row" data-item="' + esc(l.item) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span>'
       + '<span class="hw-loot-name"><b>' + esc(itemName(l.item)) + '</b><small></small></span>'
-      + '<select class="hh-select" data-hs-act="rule" data-item="' + esc(l.item) + '" data-rule-item="' + esc(l.item) + '" aria-label="Loot plan">' + RULE_OPTIONS + '</select></li>'),
+      + '<select class="hh-select" data-hs-act="rule" data-item="' + esc(l.item) + '" data-rule-item="' + esc(l.item) + '" aria-label="' + t('satchel.loot_plan') + '">' + RULE_OPTIONS + '</select></li>'),
     patch: (li, l) => {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
       const offWhy = [...new Set(LOOT_CHOICES.map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
-      text(li.querySelector('small'), withNeed(st.cs, l.item, '×' + whole(l.count) + ' this hunt, ' + whole(inBag) + ' in the bag') + (offWhy ? '. ' + offWhy : ''));
+      text(li.querySelector('small'), withNeed(st.cs, l.item, t('satchel.this_hunt_in_the_bag', { vcount: whole(l.count), inBag: whole(inBag) })) + (offWhy ? '. ' + offWhy : ''));
       const sel = li.querySelector('select');
       if (st.rules) prop(sel, 'value', st.rules.loot[l.item] || 'keep');
       prop(sel, 'disabled', st.sc.pending || !st.rules);
@@ -317,8 +317,8 @@ function patchHuntPane(root, st, ctx) {
     },
   });
   cls(pane.querySelector('.hw-loot-none'), 'is-on', !loot.length);
-  text(pane.querySelector('.hw-loot-note'), st.rules ? 'Dispatch loot stores and sells by plan, in town'
-    : 'Loading loot plans…');
+  text(pane.querySelector('.hw-loot-note'), st.rules ? t('satchel.dispatch_loot_stores_and_sells_by_plan')
+    : t('satchel.loading_loot_plans'));
 }
 
 /** The grid column for the open tab. */

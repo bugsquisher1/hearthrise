@@ -66,7 +66,7 @@ async function pure(base) {
     const mute = walk('src/shell').filter((f) => f.endsWith('.js') && !NO_ROW[f]).filter((f) => { const s = readFileSync(join(base, f), 'utf8'); return s.includes('itemIconHtml(') && !/(withNeed|rowNeed|patchNeed|needOf)\(/.test(s.replace(/^import .*$/gm, '')); });
     is('QX-NEED', mute, [], 'a window that draws items and never says what one asks');
     const shop = readFileSync(join(base, 'src/shell/windows/shop.js'), 'utf8');
-    if (!shop.includes("(!need && mine ? ', ' + mine : '')") || !shop.includes("prop(b, 'disabled', st.sc.pending || !!need || short > 0)")) fails.push('QX-NEED the Shop\'s Buy row reads no need of the hero\'s, or its Buy is off for one');
+    if (!shop.includes("mine: !need && mine ? ', ' + mine : ''") || !shop.includes("prop(b, 'disabled', st.sc.pending || !!need || short > 0)")) fails.push('QX-NEED the Shop\'s Buy row reads no need of the hero\'s, or its Buy is off for one');
   }
 
   { // QX-REJOIN
@@ -190,7 +190,7 @@ const MUTANTS = [
   ['QX-NEED a piece the hero can wear says what it asks', 'src/shell/gear-gate.js', 'return need && need.short ? need.brief : \'\';', "return need ? need.brief : '';"],
   ['QX-NEED a row says what the hero has too', 'src/shell/gear-gate.js', 'return need && need.short ? need.brief', 'return need && need.short ? need.text'],
   ['QX-NEED a rune asks the hero\'s Level', 'src/shell/gear-gate.js', 'return needOf(id, skillsOf(cs), lv ? lv.level : null);', 'return needOf(id, null, lv ? lv.level : null);'],
-  ['QX-NEED the Shop\'s Buy row says nothing', 'src/shell/windows/shop.js', " + (!need && mine ? ', ' + mine : '')", ''],
+  ['QX-NEED the Shop\'s Buy row says nothing', 'src/shell/windows/shop.js', "mine: !need && mine ? ', ' + mine : ''", "mine: ''"],
   ['QX-NEED a window\'s rows say nothing', 'src/shell/windows/monster.js', 'withNeed(cs, d.id, bandWord(d.band))', 'bandWord(d.band)'],
   ['QX-REJOIN Rejoin opens the ground last seen', 'src/shell/windows/party-roster.js', "ctx.wm.goTo('hunts', { tab: rejoinOf(partyMembershipOf(ctx.character), h && !h.ended ? h : null) });", "ctx.wm.goTo('hunts', {});"],
   ['QX-REJOIN a member\'s other ground names its leader', 'src/shell/windows/hunts.js', 'if (party && rejoin && rejoin !== hunt) return', 'if (party && party.isLeader && rejoin && rejoin !== hunt) return'],
@@ -211,7 +211,7 @@ const MUTANTS = [
   ['QX-REGEAR back out reads coming home', 'src/shell/windows/away.js', 'st.home ? [] : heroes', 'heroes'],
   ['QX-CRIER a paid hero is called to the board', 'src/session/crier-facts.js', ' && tally.recent.length === 0', ''],
   ['QX-WORDS one fight counts itself', 'src/hunt-view/boss-loss.js', 'c.fight > 1 ? S.done.other :', 'true ? S.done.other :'],
-  ['QX-WORDS the slot is an amulet\'s', 'src/shell/windows/inventory/doll.js', "['necklace', 'Necklace',", "['necklace', 'Amulet',"],
+  ['QX-WORDS the slot is an amulet\'s', 'src/shell/windows/inventory/doll.js', "['necklace', t('satchel.necklace'),", "['necklace', 'Amulet',"],
   ['QX-WORDS a tank falls back at 31.5%', 'src/shell/room-death.js', 'Math.floor(RISKS[risk].fallPm * HOLDER.linePm / 10000)', 'RISKS[risk].fallPm * HOLDER.linePm / 10000'],
 ];
 

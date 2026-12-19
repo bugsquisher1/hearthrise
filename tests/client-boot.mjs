@@ -345,7 +345,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const nf = await page.request.get(base + '/404.html');
       const nfText = nf.status() === 200 ? await nf.text() : '';
       if (!/Page not found/.test(nfText) || !/href="\/play\.html"/.test(nfText)) fails.push('N-1 the site has no 404 page of its own with a way in (' + nf.status() + ')');
-      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
+      if (n.scripts.some((s) => !/^src\/platform\/(https-upgrade|sw-killswitch|storage|language|front-day)\.js\?v=\d[\d.]*$/.test(String(s)))) fails.push('N-1 the notice page loads an app script: ' + n.scripts.join(', '));
       /* the way in is read off the page (the rule); a press on a link that is there and still throws is the harness's */
       if (!(await page.isVisible('a[href="play.html"]'))) fails.push('N-1 someone who typed the bare domain has no Play button');
       else await page.click('a[href="play.html"]').catch((e) => fails.push(harnessFail('N-1 the press on the way in', e)));
@@ -1416,8 +1416,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const { ctx, page, errors } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-      /* The sign-in shows the crest, the name and the form, nothing else under the name (Tyler 2026-11-26). */
-      const pitch = await page.evaluate(() => { const b = document.querySelector('.auth-brand'); return b ? [...b.querySelectorAll('p')].filter((p) => p.getClientRects().length && !p.classList.contains('auth-name') && !p.classList.contains('auth-legal')).map((p) => p.textContent) : null; });
+      /* The sign-in shows the crest, the name and the form, nothing else under the name (Tyler 2026-11-26) but the language switch (his 2026-12-17). */
+      const pitch = await page.evaluate(() => { const b = document.querySelector('.auth-brand'); return b ? [...b.querySelectorAll('p')].filter((p) => p.getClientRects().length && !['auth-name', 'auth-legal', 'auth-lang'].some((c) => p.classList.contains(c))).map((p) => p.textContent) : null; });
       if (!pitch || pitch.length) fails.push('B-9 the sign-in screen shows a line under the name ' + JSON.stringify(pitch));
       /* THE PICK IS THE PLAYER'S (GR-24): a first hero comes with no way picked, Enter town sends nothing until one is, then the set goes with the name */
       const pick = await page.evaluate(async () => {
@@ -1853,7 +1853,7 @@ const MUTANTS = [
   ['a lost stylesheet is never asked for again (B-19)', 'src/platform/load-shell.js', 'function askAgain() {', 'function askAgain() { return;'],
   ['a stylesheet lost twice stays lost (B-19)', 'src/platform/load-shell.js', '    link.onerror = askAgain;\n', ''],
   ['a script that fails before the store is up is lost (B-19)', 'src/platform/load-shell.js', "if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();", 'failedNow();'],
-  ['the page paints no loading shell', 'play.html', '<p class="boot-shell-line">Loading Hearthrise…</p>', ''],
+  ['the page paints no loading shell', 'play.html', '<p class="boot-shell-line" data-pt="Carregando Hearthrise…" data-pl="Wczytywanie Hearthrise…">Loading Hearthrise…</p>', ''],
   ['a made hero\'s press asks the server again', 'src/app/hero-create.js', "    if (made) { enter(); return; }\n", ''],
   ['Enter town comes back live under a slow town', 'src/app/hero-create.js', "    hold(t('heroes.entering'));\n", ''],
   ['a lost answer\'s retry gets a new key', 'src/app/hero-create.js', "    if (!tried || tried.name !== name || tried.set !== picked) tried =", '    tried ='],
@@ -1863,7 +1863,7 @@ const MUTANTS = [
   ['the Hearth picture is let go after its load (B-23, a GC between load and draw asks again)', 'src/app/auth-backdrop.js', '      held = img;\n', ''],
   ['the Hearth is drawn at a fraction of a device px (B-23)', 'src/styles/app.css', 'calc(1024 * var(--art-px)) calc(640 * var(--art-px))', '2048px 1280px'],
   ['a sign-up sent keeps its fields', 'src/styles/app.css', '.auth-card.is-sent .auth-field, .auth-card.is-sent .auth-submit { display: none; }\n', ''],
-  ['a line comes back under the name on the sign-in', 'src/app/sign-in.js', `'<p class="auth-name">Hearthrise</p></header>'`, `'<p class="auth-name">Hearthrise</p><p class="auth-pitch">Hunts keep going with the game closed</p></header>'`],
+  ['a line comes back under the name on the sign-in', 'src/app/sign-in.js', `'<p class="auth-name">Hearthrise</p>'`, `'<p class="auth-name">Hearthrise</p><p class="auth-pitch">Hunts keep going with the game closed</p>'`],
   ['Enter town runs under the fold at 1366x768', 'src/styles/app.css', '.auth:has(.auth-card.is-create) .auth-brand { display: none; }\n', ''],
   ['the color strips are gone though the world draws them', 'src/data/outfits.js', 'export const HERO_DYES_SHOWN = true;', 'export const HERO_DYES_SHOWN = false;'],
   ['the characters screen draws no hero (B-11b)', 'src/app/boot.js', "G.drawRosterFaces(list, roster)", "Promise.resolve()"],
@@ -1905,13 +1905,13 @@ const MUTANTS = [
   ['the strip\'s line is under 12 px (B-9)', 'src/styles/app.css', "font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)", "font-family: var(--f-ui); font-size: 10px; line-height: 1.35; color: var(--ink); }\n.char-strip-note:not(.is-on)"],
   ['a dead session stays in the game', 'src/app/boot.js', "else if (ev === 'signed-out' || ev === 'expired') { if (account)", "else if (ev === 'signed-out') { if (account)"],
   ['the closed answer is ignored', 'src/app/boot.js', "if (why === 'closed-game') showClosed();", "if (why === 'never') showClosed();"],
-  ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html">Play</a>', ''],
+  ['the bare domain has no Play button (N-1)', 'index.html', '<a class="notice-play" href="play.html" data-pt="Jogar" data-pl="Graj">Play</a>', ''],
   ['the front page says the game is coming soon (N-1)', 'index.html', '<h1>Hearthrise</h1>', '<h1>Coming soon.</h1>'],
   ['the closed notice shows no account id (B-7)', 'src/app/closed-notice.js', "esc(o.id || '')", "''"],
   ['Copy copies something else (B-7)', 'src/app/closed-notice.js', "writeText(value)", "writeText('')"],
   ['a refused copy leaves nothing selected (B-7)', 'src/app/closed-notice.js', "  select();\n  try { return win.document.execCommand", "  try { return win.document.execCommand"],
   ['Check again stays lit while it asks (B-7)', 'src/app/closed-notice.js', "    check.disabled = true;\n", ''],
-  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "say(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "say(SAY.unanswered);"],
+  ['a no reads as no answer (B-7)', 'src/app/closed-notice.js', "tell(doors && answer === 'closed' ? DOORS_TEXT.shut : SAY[answer] || SAY.unanswered);", "tell(SAY.unanswered);"],
   ['the day before the doors asks for an invite (B-7)', 'src/app/closed-notice.js', "const doors = doorsAt(now());", "const doors = null;"],
   ['an admitted account stays on the notice (B-7)', 'src/app/closed-notice.js', "if (answer === 'in') { o.win.location.reload(); return; }", ''],
   ['the account id runs off a phone (B-7)', 'src/styles/app.css', "flex: 1 1 18em; min-height: 36px;", "flex: 0 0 40em; min-height: 36px;"],

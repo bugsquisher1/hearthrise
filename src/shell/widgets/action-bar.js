@@ -54,6 +54,7 @@ import { renameActionSet } from '../../session/preset-intents.js';
 import { fightTipEvent, patchFightTip, hideFightTip } from './fight-tips.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
 import { t } from '../../render/player-text.js';
+import { dec } from '../../data/lang.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const SLOT_DRAG = 'application/x-hr-bar-slot';
@@ -98,11 +99,11 @@ function patchCooldown(li, s, casts, now) {
   cls(li, 'is-cooling', on);
   if (!on) return;
   li.querySelector('.hb-cd-ember').style.height = (Math.round((1 - left / r.cdMs) * 1000) / 10) + '%';
-  text(li.querySelector('.hb-cd-s'), left < 10000 ? (left / 1000).toFixed(1) : String(Math.ceil(left / 1000)));
+  text(li.querySelector('.hb-cd-s'), left < 10000 ? dec((left / 1000).toFixed(1)) : String(Math.ceil(left / 1000)));
 }
 
 function slotHtml(i) {
-  return '<li class="hb-slot is-empty" data-slot="' + i + '" data-hs-act="slot" role="button" tabindex="0" aria-label="Slot ' + (i + 1) + '">'
+  return '<li class="hb-slot is-empty" data-slot="' + i + '" data-hs-act="slot" role="button" tabindex="0" aria-label="' + t('widgets.slot', { i: i + 1 }) + '">'
     + '<span class="hb-slot-ico"></span><small class="hb-n">' + (i + 1) + '</small><small class="hb-count"></small><b class="hb-warn" aria-hidden="true">!</b>'
     + '<span class="hb-why" aria-hidden="true"></span><small class="hb-cap" aria-hidden="true"><span class="hb-cap-wide"></span><span class="hb-cap-short"></span></small><span class="hb-plus" aria-hidden="true"></span>'
     + '<span class="hb-cd" aria-hidden="true"><i class="hb-cd-ember"></i><b class="hb-cd-s"></b></span></li>';
@@ -130,39 +131,39 @@ export function renderActionBar(ctx) {
   };
   /* The hub comes first and the slots after it in the markup: a desktop orders them slots | hub | slots (hunt.css),
      a phone keeps the hub at the bar's left and runs the twenty slots as one block of two rows (its own bar). */
-  return '<div class="hb-bar" role="group" aria-label="Action bar">'
+  return '<div class="hb-bar" role="group" aria-label="' + t('widgets.action_bar') + '">'
     + hubHtml(g)
     + '<div class="hb-grid">'
-    + '<ol class="hb-slots" aria-label="Slots 1 to 5 and 11 to 15, slot 1 tried first">' + side(false) + '</ol>'
-    + '<ol class="hb-slots" aria-label="Slots 6 to 10 and 16 to 20">' + side(true) + '</ol></div>'
-    + '<button type="button" class="hb-page" data-hs-act="slot-page" aria-label="More slots" hidden></button>'
+    + '<ol class="hb-slots" aria-label="' + t('widgets.slots_1_to_5_and_11_to_15_slot_1_tried') + '">' + side(false) + '</ol>'
+    + '<ol class="hb-slots" aria-label="' + t('widgets.slots_6_to_10_and_16_to_20') + '">' + side(true) + '</ol></div>'
+    + '<button type="button" class="hb-page" data-hs-act="slot-page" aria-label="' + t('widgets.more_slots') + '" hidden></button>'
     /* THE FIGHT PANEL (Tyler 10-19 and 10-25: "Not having it there is dangerous for the player"): the setup, its
        target, stance, chase and distance sit ON the bar's right, always in view; each control is ONE intent and
        stays off until the server answers (settings-intent.js). The sliders open what does not fit: the gold to
        keep on a desktop, the target too on a phone (hunt.css). */
-    + '<div class="hb-plaque" role="group" aria-label="Fight settings" data-coach-hook="fight-settings">'
+    + '<div class="hb-plaque" role="group" aria-label="' + t('widgets.fight_settings') + '" data-coach-hook="fight-settings">'
     /* The set's name renames in place (inline-name.js; ONE hr_action_set_rename, ruling C4). */
-    + '<div class="hb-pl-row is-set" data-hs-act="tip" data-tip-for="setup"><span class="hb-label">Setup</span><span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', 'New name for this setup') + '</span>'
+    + '<div class="hb-pl-row is-set" data-hs-act="tip" data-tip-for="setup"><span class="hb-label">' + t('widgets.setup') + '</span><span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('widgets.new_name_for_this_setup')) + '</span>'
     + prepDoorHtml(g)
-    + '<button type="button" class="hh-tool hb-more" data-hs-act="panel" data-tip-for="more" aria-expanded="false" aria-label="More fight settings">' + glyphSvg(g, 'uiSettings') + '</button></div>'
-    + '<div class="hb-pl-more" role="group" aria-label="More fight settings">'
-    + '<label class="hb-pl-row is-target" data-hs-act="tip" data-tip-for="target"><span class="hb-label">Target</span><select class="hh-select" data-opt="target_mode" data-hs-act="opt" aria-label="Target">' + targetOptionsHtml() + '</select></label>'
+    + '<button type="button" class="hh-tool hb-more" data-hs-act="panel" data-tip-for="more" aria-expanded="false" aria-label="' + t('widgets.more_fight_settings') + '">' + glyphSvg(g, 'uiSettings') + '</button></div>'
+    + '<div class="hb-pl-more" role="group" aria-label="' + t('widgets.more_fight_settings') + '">'
+    + '<label class="hb-pl-row is-target" data-hs-act="tip" data-tip-for="target"><span class="hb-label">' + t('widgets.target') + '</span><select class="hh-select" data-opt="target_mode" data-hs-act="opt" aria-label="' + t('widgets.target') + '">' + targetOptionsHtml() + '</select></label>'
     /* a phone keeps the target in this sheet, where the line has room to stand */
     + '<p class="hb-pl-note is-target">' + t('bar.tip_target_line') + '</p>'
-    + '<div class="hb-pl-fold"><div class="hb-pl-head"><b>More fight settings</b><button type="button" class="hh-tool" data-hs-act="panel" aria-label="Close">×</button></div>'
+    + '<div class="hb-pl-fold"><div class="hb-pl-head"><b>' + t('widgets.more_fight_settings') + '</b><button type="button" class="hh-tool" data-hs-act="panel" aria-label="' + t('controls.close') + '">×</button></div>'
     /* THE FIRST TARGET (first-target.js): the monster the hero goes for first on this ground, before the Target order */
     + firstTargetHtml()
     + goldReserveHtml()
     + effectsDoorHtml() + '</div></div>'
     + '<div class="hb-pl-row is-stance">' + stanceButtonsHtml('hb-stance') + '</div>'
-    + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false" data-coach-hook="chase">Chase</button>'
-    + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance" data-coach-hook="distance"><span class="hb-label">Distance</span>' + distanceHtml() + '</span></div>'
+    + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false" data-coach-hook="chase">' + t('widgets.chase') + '</button>'
+    + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance" data-coach-hook="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     + '<div class="hb-tip" role="tooltip"></div>' + staminaBuyHtml()
-    + '<div class="hb-drop" role="menu" aria-label="Drop the action"><b class="hb-drop-t"></b>'
+    + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="swap"></button>'
-    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">Insert here</button>'
-    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="cancel">Cancel</button></div>'
+    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">' + t('widgets.insert_here') + '</button>'
+    + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="cancel">' + t('controls.cancel') + '</button></div>'
     + '</div>';
 }
 
@@ -194,7 +195,7 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
   text(li.querySelector('.hb-cap-wide'), cap ? (cap.skill.length <= 7 ? t('bar.row_need_level', cap) : t('bar.slot_need_level', cap)) : '');
   text(li.querySelector('.hb-cap-short'), cap ? t('bar.slot_need_level', cap) : '');
   text(li.querySelector('.hb-count'), n ? whole(n) : (seen && seen.need) || '');
-  attr(li, 'aria-label', 'Slot ' + (li.getAttribute('data-slot') * 1 + 1) + ': ' + (s.empty ? 'empty, press to configure' : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? ', never fires' : '')));
+  attr(li, 'aria-label', t('widgets.slot_2', { li: li.getAttribute('data-slot') * 1 + 1, actionName: s.empty ? t('widgets.empty_press_to_configure') : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? t('widgets.never_fires') : '') }));
 }
 
 /* The bar's facts, the hero's stock as the screen plays it (../hud-predict.js: the saved bag less the uses played since; display only). */
@@ -207,11 +208,11 @@ function factsNow(cs) {
 function tipHtml(i, ctx) {
   const set = settingsOf(ctx.character);
   const s = set && set.slots[i];
-  if (!s || s.empty) return '<b>Slot ' + (i + 1) + '</b><p>Empty, press to set a spell, rune or item</p>';
+  if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
   const facts = factsNow(ctx.character);
   const lines = hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
-  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">Slot ' + (i + 1) + '</small>'
+  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + t('widgets.slot', { i: i + 1 }) + '</small>'
     + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('');
 }
 
@@ -230,7 +231,7 @@ function watchPage(el) {
     const over = grid.scrollWidth > grid.clientWidth + 1;
     prop(press, 'hidden', !over);
     cls(press, 'is-back', over && atEnd(grid));
-    attr(press, 'aria-label', over && atEnd(grid) ? 'Back to slot 1' : 'More slots');
+    attr(press, 'aria-label', over && atEnd(grid) ? t('widgets.back_to_slot_1') : t('widgets.more_slots'));
   };
   new win.ResizeObserver(sync).observe(grid);
   grid.addEventListener('scroll', sync, { passive: true });
@@ -283,7 +284,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   }
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
-  text(nm.querySelector('.hs-name-t'), set ? set.name : s ? 'Set ' + (s.preset + 1) : '–');
+  text(nm.querySelector('.hs-name-t'), set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
   if (set) tipName(nm, set.name);   // a long name is cut on the bar
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
@@ -318,7 +319,7 @@ function dropOnSlot(ctx, el, ev, hit) {
   }
   const id = ev.dataTransfer.getData(DRAG_TYPE);
   if (!barKind(id)) { text(msg, refusalWords('not_for_bar')); return true; }
-  text(msg, 'Putting it on the bar…');
+  text(msg, t('widgets.putting_it_on_the_bar'));
   answerWithin(() => assignToBar(ctx.character, id, to)).then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); repaint(); });
   return true;
 }
@@ -327,7 +328,7 @@ function dropOnSlot(ctx, el, ev, hit) {
    answer, its words on a refusal, a plain line on the timeout (bar-draft.js answerWithin never rejects). */
 function runDrop(ctx, el, plan) {
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
-  text(msg, 'Moving it…');
+  text(msg, t('widgets.moving_it'));
   sendPlan(ctx.character, plan, () => renderActionBar.patch(el, ctx))
     .then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); renderActionBar.patch(el, ctx); });
 }
@@ -368,7 +369,7 @@ function openDropMenu(ctx, el, li, from, to, bar) {
   closeDropMenu(el);
   const menu = el.querySelector('.hb-drop');
   text(menu.querySelector('.hb-drop-t'), actionName(bar[from].action));
-  text(menu.querySelector('[data-x="swap"]'), 'Swap with ' + actionName(bar[to].action));
+  text(menu.querySelector('[data-x="swap"]'), t('widgets.swap_with', { action: actionName(bar[to].action) }));
   menu.querySelector('[data-x="insert"]').disabled = !insertPlan(bar, from, to);
   const b = el.querySelector('.hb-bar').getBoundingClientRect(), r = li.getBoundingClientRect();
   menu.style.left = Math.round(Math.max(0, Math.min(b.width - 240, r.left - b.left - 90))) + 'px';
@@ -399,7 +400,7 @@ function renameSet(ctx, el, ev, hit) {
   if (k !== 'commit' || !s || !name || name === nm.querySelector('.hs-name-t').textContent) return true;
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
   RENAMING.add(el);
-  text(msg, 'Renaming…');
+  text(msg, t('widgets.renaming'));
   renderActionBar.patch(el, ctx);
   answerWithin(() => renameActionSet(ctx.account, ctx.character, s.preset, name)).then((r) => {
     RENAMING.delete(el);

@@ -12,6 +12,7 @@
 // way IN (envelope) and on the way OUT (put), so a malformed or oversized value
 // can never reach a renderer or the server.
 // ════════════════════════════════════════════════════════════════════════
+import { LANGUAGE_PICK } from '../data/lang.js';
 import { PANEL_ALPHA } from '../data/panel-alpha.js';
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
@@ -292,6 +293,9 @@ function sanitizeSwitch(v) {
   return isObj(v) && typeof v.on === 'boolean' && Number.isSafeInteger(v.at) && v.at >= 0 ? { on: v.on, at: v.at } : undefined;
 }
 
+/* The language's pick (src/data/lang.js LANGUAGE_PICK): { v, at }, one of its values and when it was picked, else none. */
+const sanitizeLanguage = (v) => (isObj(v) && LANGUAGE_PICK.values.includes(v.v) && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined);
+
 /* A value switch's pick (src/session/player-switch.js switchValue: the effect opacities, src/data/fx-alpha.js): { v, at }, a whole
    percent inside the row's range and on its step, and when it was picked (the newest any open hero holds is the pick), else none. */
 const valuePick = (sw) => (v) => (isObj(v) && Number.isSafeInteger(v.v) && v.v >= sw.min && v.v <= sw.max && (v.v - sw.min) % sw.step === 0
@@ -328,6 +332,7 @@ const SANITIZERS = Object.freeze({
   marketSeen: sanitizeMarketSeen,   // display state: the newest market sale already told (src/shell/market-watch.js); gates and spends nothing
   townZoom: sanitizeTownZoom,       // display preference: the viewer's town zoom, one for every hero (src/world/town-zoom.js); gates and spends nothing
   shareReplay: sanitizeSwitch,      // display preference: whether the screen may be recorded, one for every hero (src/session/replay-pref.js); gates and spends nothing
+  language: sanitizeLanguage,       // display preference: the language the screen is read in, one for every hero (src/session/language-pick.js); gates and spends nothing
   idleMotion: sanitizeSwitch,       // display preference: whether standing units breathe, one for every hero (src/world/idle-motion.js); gates and spends nothing
   monsterNames: sanitizeSwitch,     // display preference: whether every living monster in a hunt shows its name, one for every hero (src/data/world/monster-names.js); gates and spends nothing
   showEveryWindow: sanitizeSwitch,  // display preference: the top bar lists every window and the Path hides none, one for every hero (src/data/the-path.js); gates and spends nothing

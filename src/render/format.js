@@ -7,6 +7,8 @@
 // number must not read as a real one.
 // ════════════════════════════════════════════════════════════════════════
 
+import { say, dec, joinWords, locale, whenLocale } from '../data/lang.js';
+
 export const DASH = '–';
 /** THE DOT BETWEEN A LINE'S PARTS, as markup between two spans: never at a line's start or end (v0.2.130, v0.2.131 gates).
     Its text is glued to the part before it and drawn 0 px; the eye's dot is hunt.css .hh-sep's fill on the one space a break
@@ -23,13 +25,13 @@ export const MINUS = '\u2212';
 
 /* ONE formatter (perf lane 2026-10-29): toLocaleString('en-US') builds a new Intl.NumberFormat every call, 1.5% of a
    4x-CPU hunt's main thread from the party panel and the bar's display tick; the same rule, made once. */
-const EN_US = new Intl.NumberFormat('en-US');
+const NUM = new Intl.NumberFormat(locale());
 
 /** 1,234,567 */
 export function whole(v) {
   if (!ok(v)) return DASH;
   const n = Math.round(v);
-  return n < 0 ? MINUS + EN_US.format(-n) : EN_US.format(n || 0);   // (a -0 reads 0)
+  return n < 0 ? MINUS + NUM.format(-n) : NUM.format(n || 0);   // (a -0 reads 0)
 }
 
 /** 950 / 1.2k / 34.5k / 1.2kk (the Tibia-style million mark players read on hunts). */
@@ -40,7 +42,7 @@ export function short(v) {
   if (a < 1e6) return sign + trim(a / 1e3) + 'k';
   return sign + trim(a / 1e6) + 'kk';
 }
-const trim = (x) => (x >= 100 ? String(Math.round(x)) : x.toFixed(1).replace(/\.0$/, ''));
+const trim = (x) => (x >= 100 ? String(Math.round(x)) : dec(x.toFixed(1).replace(/\.0$/, '')));
 
 /** A phrase that stands alone capitalized, carried on after a comma: "Hunting in Mill Cellar" → "Level 10, hunting in Mill Cellar".
     Only for phrases that open on a plain word (a doing line), never on a name. */
@@ -50,9 +52,8 @@ export const lowerFirst = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s
     (copy 11-06: never "; "). */
 export function listWords(names, max = 3, conj = 'and') {
   const a = Array.from(new Set(names));
-  if (a.length <= 1) return a.join('');
-  if (a.length > max) return a.slice(0, max).join(', ') + ' ' + conj + ' ' + (a.length - max) + ' more';
-  return a.slice(0, -1).join(', ') + ' ' + conj + ' ' + a[a.length - 1];
+  if (a.length > 1 && a.length > max) return say(conj === 'or' ? '{list} or {n} more' : '{list} and {n} more', { list: a.slice(0, max).join(', '), n: a.length - max });
+  return joinWords(a, conj);
 }
 
 /** A heading's last two words held together by a no-break space, so a wrapped title of three words or more never leaves one
@@ -85,14 +86,14 @@ export function hoursWords(ms) {
   if (!ok(ms) || ms < 0) return DASH;
   const m = Math.floor(ms / 60000);
   const h = Math.floor(m / 60), r = m % 60;
-  return h && r ? h + ' h ' + r + ' m' : h ? h + ' h' : r + ' m';
+  return h && r ? say('{h} h {m} m', { h, m: r }) : h ? h + ' h' : say('{m} m', { m: r });
 }
 
 /* The player's own clock and language, made once (the HUD's display tick reads them several times a second). */
-const AT_TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const AT_DAY = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-const AT_DAY_LONG = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
-const AT_DATE = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const AT_TIME = new Intl.DateTimeFormat(whenLocale(), { hour: 'numeric', minute: '2-digit' });
+const AT_DAY = new Intl.DateTimeFormat(whenLocale(), { weekday: 'short' });
+const AT_DAY_LONG = new Intl.DateTimeFormat(whenLocale(), { weekday: 'long' });
+const AT_DATE = new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' });
 const DAY_MS = 86400000;
 const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 
@@ -116,5 +117,5 @@ export function chance(f) {
   if (!ok(f) || f < 0) return DASH;
   const p = Math.min(1, f) * 100;
   if (p === 0) return '0%';
-  return p < 0.01 ? 'under 0.01%' : Number(p.toPrecision(2)) + '%';
+  return p < 0.01 ? say('under 0.01%') : dec(Number(p.toPrecision(2))) + '%';
 }

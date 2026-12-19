@@ -34,6 +34,7 @@ import { itemIconHtml, itemName } from './bits.js';
 import { staminaPlusHtml } from './stamina-buy.js';
 import { t } from '../../render/player-text.js';
 import { vitalsNow, carriedNow } from '../hud-predict.js';
+import { dec } from '../../data/lang.js';
 
 /* THE RING on a 120-unit grid, centre (60, 60), drawn smooth (no crispEdges) at any size the stylesheet gives it.
    From the outside in: the steel bezel (r 59), the gauge channel (r 52, 10 wide) with HP on its left from the bottom
@@ -56,7 +57,7 @@ export function hubHtml(glyphs) {
     + '<svg class="hb-arcs" viewBox="0 0 120 120" aria-hidden="true">' + ring('bezel', 59) + ring('channel', 52)
     + '<path class="hb-arc-track" d="' + ARC_LEFT + '"/><path class="hb-arc-track" d="' + ARC_RIGHT + '"/>' + arc(ARC_LEFT, 'hp') + arc(ARC_RIGHT, 'mana')
     + ring('xp', 43) + arc(XP_RING, 'xp') + ring('disc', 40) + '</svg>'
-    + '<span class="hb-medal-in"><small class="hb-lv-k">' + t('hud.lv') + '</small><b class="hb-lv"></b><small class="hb-xp"><i class="hb-xp-k">XP </i><span class="hb-xp-v"></span></small></span></div>'
+    + '<span class="hb-medal-in"><small class="hb-lv-k">' + t('hud.lv') + '</small><b class="hb-lv"></b><small class="hb-xp"><i class="hb-xp-k">' + t('widgets.xp') + ' </i><span class="hb-xp-v"></span></small></span></div>'
     + '<div class="hb-read is-mana" title="' + t('hud.mana') + '"><span class="hb-read-k">' + t('hud.mana_k') + '</span><b class="hb-read-v" data-v="mana"></b><small class="hb-read-r" data-r="mana" title="' + t('hud.mana_rate') + '"></small></div>'
     + '<div class="hb-stam" title="' + t('hud.stamina') + '" data-coach-hook="stamina">' + glyphSvg(glyphs, 'uiHourglass') + '<b class="hb-stam-v"></b>' + staminaPlusHtml() + '</div>'
     + '<div class="hb-socket is-food"><span class="hb-socket-ico"></span><small class="hb-socket-k"></small></div>'
@@ -119,7 +120,7 @@ export function patchHub(el, ctx) {
   const xp = v.xpPct;
   const pair = (cur, max) => (ok(cur) && ok(max) ? whole(cur) + '/' + whole(max) : '–');
   /* Per second, one decimal (huntOf: manaPerS is the server's per-minute mana_regen over 60). */
-  const regen = (r) => (ok(r) && r > 0 ? (r < 0.05 ? '+<0.1' : '+' + r.toFixed(1)) + '/s' : '');
+  const regen = (r) => (ok(r) && r > 0 ? '+' + (r < 0.05 ? '<' + dec(0.1) : dec(r.toFixed(1))) + '/s' : '');
   text(el.querySelector('[data-v="hp"]'), pair(v.hp, v.hpMax));
   text(el.querySelector('[data-v="mana"]'), pair(v.mana, v.manaMax));
   /* HP SAYS THE RATE A WATCHER CAN SEE (designer 2026-10-31): the hero recovers twenty times faster between fights, and
@@ -127,7 +128,7 @@ export function patchHub(el, ctx) {
      the title's. Whole numbers from 5 up: it has to fit beside the medallion. */
   const rest = hero ? hero.hpRestPerS : null;
   const hpRate = el.querySelector('[data-r="hp"]');
-  text(hpRate, ok(rest) && rest > 0 ? t('hud.hp_rate_rest', { rate: rest >= 5 ? Math.round(rest) : rest.toFixed(1) }) : '');
+  text(hpRate, ok(rest) && rest > 0 ? t('hud.hp_rate_rest', { rate: rest >= 5 ? Math.round(rest) : dec(rest.toFixed(1)) }) : '');
   attr(hpRate, 'title', ok(rest) && rest > 0 ? t('hud.hp_rate_fight', { rate: regen(hero.hpPerS) }) : t('hud.hp_rate'));
   text(el.querySelector('[data-r="mana"]'), hero ? regen(hero.manaPerS) : '');
   fill(el.querySelector('.hb-arc.is-hp'), share(v.hp, v.hpMax));

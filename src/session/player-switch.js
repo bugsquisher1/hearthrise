@@ -18,10 +18,13 @@
 // A VALUE SWITCH (a slider: the effect opacities, src/data/fx-alpha.js) is the same with a number,
 // { field, min, max, step, initial }, its pick { v, at }; a value read back is snapped to its range and step.
 //
+// A WORD SWITCH (the language: src/data/lang.js LANGUAGE_PICK) holds one of its `values`, { field, values }, its pick { v, at }.
+//
 //   switchOn(heroes, sw, reduced)       the newest pick's answer, else the default
 //   setSwitch(heroes, sw, on, now)      the press: one pick, newer than any held, into every hero
 //   switchValue(heroes, sw)             a value switch's newest pick, else its initial value
 //   setSwitchValue(heroes, sw, v, now)  a value switch's press (a slider dragged), the same way
+//   switchWord(heroes, sw)              a word switch's newest pick { v, at }, or null; setSwitchWord(heroes, sw, v, now) its press
 // ════════════════════════════════════════════════════════════════════════
 
 const isOn = (p) => typeof p.on === 'boolean';
@@ -76,6 +79,12 @@ export function switchValue(heroes, sw) {
   const p = newestPick(heroes, sw.field, isValue);
   return p ? snapValue(sw, p.v) : sw.initial;
 }
+
+/** A word switch's newest pick, { v, at }, or null when no hero holds one. */
+export const switchWord = (heroes, sw) => newestPick(heroes, sw.field, (p) => sw.values.includes(p.v));
+
+/** A word switch's press, the same way; a word that is not one of its values is none. */
+export const setSwitchWord = (heroes, sw, v, now) => sw.values.includes(v) && press(heroes, sw.field, (p) => sw.values.includes(p.v), { v }, now);
 
 /** A value switch's press (a slider dragged): one pick { v, at } into every open hero, the same way as setSwitch. */
 export function setSwitchValue(heroes, sw, v, now) {

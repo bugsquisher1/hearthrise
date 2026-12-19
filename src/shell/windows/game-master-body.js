@@ -18,7 +18,7 @@ import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
 
-const MUTE_MINUTES = Object.freeze([[15, '15 minutes'], [60, '1 hour'], [1440, '1 day'], [10080, '1 week']]);
+const MUTE_MINUTES = Object.freeze([[15, t('panes.t_15_minutes')], [60, t('panes.t_1_hour')], [1440, t('panes.t_1_day')], [10080, t('panes.t_1_week')]]);
 const STATES = new WeakMap();
 /* Per account, not per open: closing the window keeps who was being looked at. */
 const stateOf = (ctx) => { if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { heroes: null, hero: null, reports: null, open: 0, report: null, pending: false, confirm: null, said: '' }, { confirm: null })); return STATES.get(ctx.account); };
@@ -33,35 +33,35 @@ const SKELETON = '<section class="gm-part"><h3 class="hs-sub">' + esc(t('moderat
   + '<p class="gm-rown"></p><div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-report-hero">' + esc(t('moderation.open_hero')) + '</button></div>'
   + '<div class="gm-row"><input class="hh-num gm-field gm-close-note" type="text" maxlength="200" aria-label="' + esc(t('moderation.close_note')) + '" placeholder="' + esc(t('moderation.close_note_hint')) + '">'
   + '<button type="button" class="hh-tool" data-hs-act="gm-report-close">' + esc(t('moderation.close')) + '</button></div></div></section>'
-  + '<section class="gm-part"><h3 class="hs-sub">Who\'s playing</h3>'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-online">Refresh</button>'
-  + '<ul class="gm-list"></ul><p class="hh-empty gm-none">Press Refresh to see who\'s playing.</p></section>'
-  + '<section class="gm-part"><h3 class="hs-sub">One hero</h3><div class="gm-row"><input class="hh-num gm-field gm-find" type="text" maxlength="20" aria-label="A hero\'s name" placeholder="A hero\'s name">'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-look">Look</button></div>'
+  + '<section class="gm-part"><h3 class="hs-sub">' + t('panes.whos_playing') + '</h3>'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-online">' + t('controls.refresh') + '</button>'
+  + '<ul class="gm-list"></ul><p class="hh-empty gm-none">' + t('panes.press_refresh_to_see_whos_playing') + '</p></section>'
+  + '<section class="gm-part"><h3 class="hs-sub">' + t('panes.one_hero') + '</h3><div class="gm-row"><input class="hh-num gm-field gm-find" type="text" maxlength="20" aria-label="' + t('panes.a_heros_name') + '" placeholder="' + t('panes.a_heros_name') + '">'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-look">' + t('panes.look') + '</button></div>'
   + '<div class="gm-hero" hidden><p class="gm-facts"></p><ul class="gm-more"></ul>'
-  + '<input class="hh-num gm-field gm-why" type="text" maxlength="200" aria-label="Why" placeholder="Reason, logged">'
-  + '<div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-stop">Stop</button>'
-  + '<select class="hh-select gm-minutes" aria-label="For how long">' + MUTE_MINUTES.map(([m, w]) => '<option value="' + m + '">' + w + '</option>').join('') + '</select>'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-mute">Mute</button><button type="button" class="hh-tool" data-hs-act="gm-unmute">Unmute</button>'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-ban">Ban</button><button type="button" class="hh-tool" data-hs-act="gm-unban">Unban</button>'
+  + '<input class="hh-num gm-field gm-why" type="text" maxlength="200" aria-label="' + t('panes.why') + '" placeholder="' + t('panes.reason_logged') + '">'
+  + '<div class="gm-row"><button type="button" class="hh-tool" data-hs-act="gm-stop">' + t('controls.stop') + '</button>'
+  + '<select class="hh-select gm-minutes" aria-label="' + t('panes.for_how_long') + '">' + MUTE_MINUTES.map(([m, w]) => '<option value="' + m + '">' + w + '</option>').join('') + '</select>'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-mute">' + t('panes.mute') + '</button><button type="button" class="hh-tool" data-hs-act="gm-unmute">' + t('panes.unmute') + '</button>'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-ban">' + t('panes.ban') + '</button><button type="button" class="hh-tool" data-hs-act="gm-unban">' + t('panes.unban') + '</button>'
   + '<button type="button" class="hh-tool" data-hs-act="gm-rename">' + esc(t('moderation.rename')) + '</button></div>'
   + '<div class="gm-confirm" hidden><p class="gm-ask"></p><div class="gm-row"><button type="button" class="hh-tool is-primary" data-hs-act="gm-yes"></button>'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-no">Cancel</button></div></div></div></section>'
-  + '<section class="gm-part"><h3 class="hs-sub">Say to everyone</h3><div class="gm-row"><input class="hh-num gm-field gm-say" type="text" maxlength="240" aria-label="A line to everyone" placeholder="Everyone reads this as the Game Master">'
-  + '<button type="button" class="hh-tool" data-hs-act="gm-say">Say</button></div></section>'
-  + '<section class="gm-part"><h3 class="hs-sub">This test hero</h3><p class="hs-note">Test account only, no trade, market or leaderboard, idle hero only</p>'
-  + '<input class="hh-num gm-field gm-grant-why" type="text" maxlength="200" aria-label="Why" placeholder="Reason, logged">'
-  + '<div class="gm-row"><input class="hh-num gm-field gm-gold" type="number" min="1" aria-label="Gold" placeholder="Gold"><button type="button" class="hh-tool" data-hs-act="gm-give-gold">Give gold</button></div>'
-  + '<div class="gm-row"><input class="hh-num gm-field gm-item" type="text" maxlength="64" aria-label="Item id" placeholder="Item id"><input class="hh-num gm-field gm-qty" type="number" min="1" aria-label="How many" placeholder="How many"><button type="button" class="hh-tool" data-hs-act="gm-give-item">Give item</button></div>'
-  + '<div class="gm-row"><input class="hh-num gm-field gm-level" type="number" min="2" aria-label="Level" placeholder="Level"><button type="button" class="hh-tool" data-hs-act="gm-give-level">Raise Level</button></div></section>'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-no">' + t('controls.cancel') + '</button></div></div></div></section>'
+  + '<section class="gm-part"><h3 class="hs-sub">' + t('panes.say_to_everyone') + '</h3><div class="gm-row"><input class="hh-num gm-field gm-say" type="text" maxlength="240" aria-label="' + t('panes.a_line_to_everyone') + '" placeholder="' + t('panes.everyone_reads_this_as_the_game_master') + '">'
+  + '<button type="button" class="hh-tool" data-hs-act="gm-say">' + t('panes.say') + '</button></div></section>'
+  + '<section class="gm-part"><h3 class="hs-sub">' + t('panes.this_test_hero') + '</h3><p class="hs-note">' + t('panes.test_account_only_no_trade_market_or') + '</p>'
+  + '<input class="hh-num gm-field gm-grant-why" type="text" maxlength="200" aria-label="' + t('panes.why') + '" placeholder="' + t('panes.reason_logged') + '">'
+  + '<div class="gm-row"><input class="hh-num gm-field gm-gold" type="number" min="1" aria-label="' + t('panes.gold') + '" placeholder="' + t('panes.gold') + '"><button type="button" class="hh-tool" data-hs-act="gm-give-gold">' + t('panes.give_gold') + '</button></div>'
+  + '<div class="gm-row"><input class="hh-num gm-field gm-item" type="text" maxlength="64" aria-label="' + t('panes.item_id') + '" placeholder="' + t('panes.item_id') + '"><input class="hh-num gm-field gm-qty" type="number" min="1" aria-label="' + t('panes.how_many') + '" placeholder="' + t('panes.how_many') + '"><button type="button" class="hh-tool" data-hs-act="gm-give-item">' + t('panes.give_item') + '</button></div>'
+  + '<div class="gm-row"><input class="hh-num gm-field gm-level" type="number" min="2" aria-label="' + t('panes.level') + '" placeholder="' + t('panes.level') + '"><button type="button" class="hh-tool" data-hs-act="gm-give-level">' + t('panes.raise_level') + '</button></div></section>'
   + '<p class="gm-said" role="status" aria-live="polite"></p>';
 
 const where = (h) => {
-  if (h.hunt) { const g = huntFor(h.hunt); return (g && g.name ? g.name : h.hunt) + (h.leaving ? ' (leaving)' : ''); }
-  if (h.job) return (h.job === 'gather' ? 'Gathering ' : 'Crafting ') + String(h.job_id || '').replace(/_/g, ' ');
-  return h.online ? 'In town' : 'Offline';
+  if (h.hunt) { const g = huntFor(h.hunt); return (g && g.name ? g.name : h.hunt) + (h.leaving ? ' ' + t('panes.leaving_tag') : ''); }
+  if (h.job) return (h.job === 'gather' ? t('panes.gathering') + ' ' : t('panes.crafting') + ' ') + String(h.job_id || '').replace(/_/g, ' ');
+  return h.online ? t('panes.in_town') : t('panes.offline');
 };
-const flags = (h) => [h.gm ? 'Game Master' : '', h.banned ? 'Banned' : '', h.muted || h.muted_until ? 'Muted' : ''].filter(Boolean).join(', ');
+const flags = (h) => [h.gm ? t('panes.game_master') : '', h.banned ? t('panes.banned') : '', h.muted || h.muted_until ? t('panes.muted') : ''].filter(Boolean).join(', ');
 const LINE = (v) => (v === null || v === undefined ? '' : String(v));
 /* A server time as the window reads it: date and minute, UTC. */
 const when = (at) => String(at || '').slice(0, 16).replace('T', ' ');
@@ -75,15 +75,15 @@ function reportFacts(r) {
 
 function factsOf(h) {
   const open = h.hunt ? { hunt: h.hunt.id, leaving: h.hunt.leaving } : { job: h.job, job_id: h.job_id, online: true };
-  return [h.name + ', Level ' + h.level, where(open), LINE(h.gold) + ' gold', flags(h)].filter(Boolean).join(', ');
+  return [t('panes.level_2', { name: h.name, level: h.level }), where(open), t('panes.gold_2', { gold: LINE(h.gold) }), flags(h)].filter(Boolean).join(', ');
 }
 function moreOf(h) {
   const out = [];
-  if (h.hunt) out.push('On this hunt ' + LINE(h.hunt.lag_s) + ' s behind the server, seat ' + LINE(h.hunt.seat));
-  if (h.party) out.push('Party: ' + h.party.map((m) => m.name).join(', '));
-  for (const s of h.hunts || []) out.push('Hunted ' + (huntFor(s.id) ? huntFor(s.id).name : s.id) + ', ended: ' + LINE(s.end_reason));
-  for (const r of h.refusals || []) out.push('Refused today: ' + r.intent + ' ' + r.code + ' x' + r.n);
-  for (const l of h.ledger || []) out.push('Ledger: ' + l.kind + ' ' + LINE(l.intent) + (l.gold ? ' ' + l.gold + ' gold' : '') + (l.item ? ' ' + l.item + ' x' + LINE(l.qty) : ''));
+  if (h.hunt) out.push(t('panes.on_this_hunt_s_behind_the_server_seat', { lags: LINE(h.hunt.lag_s), seat: LINE(h.hunt.seat) }));
+  if (h.party) out.push(t('panes.party_of', { names: h.party.map((m) => m.name).join(', ') }));
+  for (const s of h.hunts || []) out.push(t('panes.hunted_ended', { name: huntFor(s.id) ? huntFor(s.id).name : s.id, endreason: LINE(s.end_reason) }));
+  for (const r of h.refusals || []) out.push(t('panes.refused_today_x', { intent: r.intent, code: r.code, n: r.n }));
+  for (const l of h.ledger || []) out.push(t('panes.ledger') + ': ' + l.kind + ' ' + LINE(l.intent) + (l.gold ? ' ' + t('panes.gold_2', { gold: l.gold }) : '') + (l.item ? ' ' + l.item + ' x' + LINE(l.qty) : ''));
   return out;
 }
 
@@ -122,7 +122,7 @@ export function patchBody(el, ctx) {
     patch: (li, h) => { text(li.querySelector('button'), [h.name + ' (' + h.level + ')', where(h), flags(h)].filter(Boolean).join(', ')); },
   });
   cls(root.querySelector('.gm-none'), 'is-on', !st.heroes || !st.heroes.length);
-  if (st.heroes) text(root.querySelector('.gm-none'), 'Nobody is online or playing.');
+  if (st.heroes) text(root.querySelector('.gm-none'), t('panes.nobody_is_online_or_playing'));
   const h = st.hero;
   attr(root.querySelector('.gm-hero'), 'hidden', h ? null : '');
   if (h) {
@@ -163,9 +163,9 @@ async function reread(ctx, st, h) {
 }
 
 const CONFIRMS = Object.freeze({
-  'gm-stop': (h, m) => ({ ask: 'Stop ' + h.name + '? Rewards kept', yes: 'Stop ' + h.name, verb: 'stop', m }),
-  'gm-mute': (h, m) => ({ ask: 'Mute ' + h.name + '\'s account for ' + m[1] + '? Chat and whispers off', yes: 'Mute ' + h.name, verb: 'mute', m }),
-  'gm-ban': (h, m) => ({ ask: 'Ban ' + h.name + '\'s account and sign out its heroes?', yes: 'Ban ' + h.name, verb: 'ban', m }),
+  'gm-stop': (h, m) => ({ ask: t('panes.stop_rewards_kept', { name: h.name }), yes: t('panes.stop', { name: h.name }), verb: 'stop', m }),
+  'gm-mute': (h, m) => ({ ask: t('panes.mute_s_account_for_chat_and_whispers', { name: h.name, m: m[1] }), yes: t('panes.mute_2', { name: h.name }), verb: 'mute', m }),
+  'gm-ban': (h, m) => ({ ask: t('panes.ban_s_account_and_sign_out_its_heroes', { name: h.name }), yes: t('panes.ban_2', { name: h.name }), verb: 'ban', m }),
   'gm-rename': (h, m) => ({ ask: t('moderation.rename_ask', { name: h.name }), yes: t('moderation.rename_yes', { name: h.name }), verb: 'rename', m }),
 });
 
@@ -182,14 +182,14 @@ async function runConfirmed(ctx, el, root, c, st) {
   st.confirm = null;
   if (c.verb === 'stop') {
     const r = await gmStop(cs, h.id, h.slot, why);
-    said(st, r, r && r.kind === 'hunt' ? h.name + ' is leaving its hunt.' : h.name + ' stopped.', cs);
+    said(st, r, r && r.kind === 'hunt' ? t('panes.is_leaving_its_hunt', { name: h.name }) : t('panes.stopped', { name: h.name }), cs);
   } else if (c.verb === 'rename') {
     said(st, await gmRename(ctx.account, h.id, h.slot, why), t('moderation.renamed', { name: h.name }), cs);
   } else if (c.verb === 'mute') {
-    said(st, await gmMute(ctx.account, h.id, c.m[0], why), h.name + ' is muted.', cs);
+    said(st, await gmMute(ctx.account, h.id, c.m[0], why), t('panes.is_muted', { name: h.name }), cs);
   } else {
     const r = await gmBan(ctx.account, h.id, why);
-    said(st, r, h.name + '\'s account is banned.', cs);
+    said(st, r, t('panes.s_account_is_banned', { name: h.name }), cs);
     /* A town job needs the engine: each one the server named stops by the player's own path. */
     if (r && r.ok) for (const j of r.jobs || []) await gmStop(cs, h.id, j.slot, why);
   }
@@ -230,12 +230,12 @@ export function actBody(ctx, el, action, ev, btn) {
     'gm-online': async (s) => { const r = await gmOnline(account); if (r.ok) s.heroes = r.heroes; else said(s, r, '', cs); },
     'gm-look': (s) => readHero(ctx, s, root.querySelector('.gm-find').value.trim(), null),
     'gm-pick': (s) => readHero(ctx, s, btn.getAttribute('data-id'), Number(btn.getAttribute('data-slot'))),
-    'gm-unmute': async (s) => { const h = s.hero; said(s, await gmUnmute(account, h.id, root.querySelector('.gm-why').value), h.name + ' can chat again.', cs); await reread(ctx, s, h); },
-    'gm-unban': async (s) => { const h = s.hero; said(s, await gmUnban(account, h.id, root.querySelector('.gm-why').value), h.name + '\'s account can play again.', cs); await reread(ctx, s, h); },
-    'gm-say': async (s) => { const box = root.querySelector('.gm-say'); const r = await gmSay(account, box.value); said(s, r, 'Said.', cs); if (r.ok) box.value = ''; },
-    'gm-give-gold': async (s) => said(s, await gmGrantGold(account, cs, whole(root.querySelector('.gm-gold')), grantWhy()), 'Gold given.', cs),
-    'gm-give-item': async (s) => said(s, await gmGrantItem(account, cs, root.querySelector('.gm-item').value.trim(), whole(root.querySelector('.gm-qty')), grantWhy()), 'Item given.', cs),
-    'gm-give-level': async (s) => said(s, await gmGrantLevel(account, cs, whole(root.querySelector('.gm-level')), grantWhy()), 'Level raised.', cs),
+    'gm-unmute': async (s) => { const h = s.hero; said(s, await gmUnmute(account, h.id, root.querySelector('.gm-why').value), t('panes.can_chat_again', { name: h.name }), cs); await reread(ctx, s, h); },
+    'gm-unban': async (s) => { const h = s.hero; said(s, await gmUnban(account, h.id, root.querySelector('.gm-why').value), t('panes.s_account_can_play_again', { name: h.name }), cs); await reread(ctx, s, h); },
+    'gm-say': async (s) => { const box = root.querySelector('.gm-say'); const r = await gmSay(account, box.value); said(s, r, t('panes.said'), cs); if (r.ok) box.value = ''; },
+    'gm-give-gold': async (s) => said(s, await gmGrantGold(account, cs, whole(root.querySelector('.gm-gold')), grantWhy()), t('panes.gold_given'), cs),
+    'gm-give-item': async (s) => said(s, await gmGrantItem(account, cs, root.querySelector('.gm-item').value.trim(), whole(root.querySelector('.gm-qty')), grantWhy()), t('panes.item_given'), cs),
+    'gm-give-level': async (s) => said(s, await gmGrantLevel(account, cs, whole(root.querySelector('.gm-level')), grantWhy()), t('panes.level_raised'), cs),
   }[action];
   if (go) asking(ctx, el, go);
   return false;

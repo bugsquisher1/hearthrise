@@ -13,6 +13,7 @@
 // owner, which sends any intent.
 // ════════════════════════════════════════════════════════════════════════
 
+import { t } from '../../render/player-text.js';
 let OWNER = null;   // { onAct, onClose, alive }
 let WATCH = 0;
 
@@ -22,7 +23,7 @@ function menuEl(doc) {
   el = doc.createElement('div');
   el.className = 'hw-menu';
   el.setAttribute('role', 'menu');
-  el.setAttribute('aria-label', 'Item actions');
+  el.setAttribute('aria-label', t('panes.item_actions'));
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-hs-act]');
     if (b && !b.disabled && OWNER) OWNER.onAct(b.getAttribute('data-hs-act'), e, b);
@@ -60,7 +61,7 @@ export function openFloatMenu(doc, html, at, owner) {
   if (OWNER && OWNER !== owner) { const o = OWNER; OWNER = null; o.onClose(); }
   const el = menuEl(doc);
   el.innerHTML = html;
-  el.setAttribute('aria-label', owner.label || 'Item actions');
+  el.setAttribute('aria-label', owner.label || t('panes.item_actions'));
   el.classList.add('is-on');
   OWNER = owner;
   const view = doc.defaultView;

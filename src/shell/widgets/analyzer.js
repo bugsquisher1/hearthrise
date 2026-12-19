@@ -89,7 +89,7 @@ function patchTraining(box, tn, cs) {
   prop(level, 'hidden', !lv);
   if (lv) {
     text(box.querySelector('.ha-train-lv'), t('training.an_level', { skill: name, level: lv.level }));
-    attr(box.querySelector('.hw-skill-bar'), 'aria-label', name + ' progress');
+    attr(box.querySelector('.hw-skill-bar'), 'aria-label', t('widgets.progress', { name }));
     patchSkillProgress(level, lv, 0);
   }
   text(box.querySelector('.ha-train-xp-label'), t('training.an_xp_h', { skill: name }));
@@ -236,7 +236,7 @@ function patchView(root, v, ctx, premium, lasts = new Map()) {
       /* what the store was paid in all, its own row when the lines can't each say theirs (hunt-sections.js suppliesOf) */
       const lines = v.storePaid === null || v.storePaid === undefined ? v.supplies : v.supplies.concat({ item: null, source: 'paid', count: null, gold: v.storePaid });
       patchList(sec.querySelector('.ha-list'), lines, (it) => it.item + ':' + it.source, (li, it) => {
-        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + (it.source === 'own' ? ' (own)' : ' (store)'));
+        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + ' ' + t(it.source === 'own' ? 'hud.an_own' : 'hud.an_store'));
         text(li.querySelector('.ha-count'), it.source === 'paid' ? '' : '×' + whole(it.count));
         text(li.querySelector('.ha-val'), it.source === 'own' ? t('hud.an_from_bag') : orBlank(it.gold));
         text(li.querySelector('.ha-eta'), it.source === 'own' && lasts.has(it.item) ? t('hud.an_lasts', { time: hoursWords(lasts.get(it.item)) }) : '');

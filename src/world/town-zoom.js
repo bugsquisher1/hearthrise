@@ -16,6 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { serverNowOf } from '../session/hunt-sections.js';
+import { t } from '../data/player-text.js';
 
 /* deltaY a wheel turns into one step (a mouse notch is ~100 px; a trackpad's small deltas add up) */
 const WHEEL_STEP = 100;
@@ -50,9 +51,9 @@ export function createTownZoom(o) {
   const box = doc.createElement('div');
   box.className = 'world-zoom';
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', 'Zoom');
-  box.innerHTML = '<button type="button" class="world-zoom-btn" data-zoom="1" aria-label="Zoom in">+</button>'
-    + '<button type="button" class="world-zoom-btn" data-zoom="-1" aria-label="Zoom out">−</button>';
+  box.setAttribute('aria-label', t('world.zoom'));
+  box.innerHTML = '<button type="button" class="world-zoom-btn" data-zoom="1" aria-label="' + t('world.zoom_in') + '">+</button>'
+    + '<button type="button" class="world-zoom-btn" data-zoom="-1" aria-label="' + t('world.zoom_out') + '">−</button>';
   box.hidden = true;
   stage.appendChild(box);
 

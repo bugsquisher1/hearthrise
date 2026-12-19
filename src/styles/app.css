@@ -67,6 +67,8 @@
 .auth-legal { max-width: 311px; margin: 8px 0 0; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); text-align: center; }
 .auth-legal:not(.is-links) .auth-link { display: inline; min-height: 0; padding: 0; font-size: inherit; }
 .auth-legal.is-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
+/* THE LANGUAGE SWITCH (AUTH_BRAND; src/platform/language.js hears it): each language by its own name, the one shown plain (shell.css .auth-link). */
+.auth-lang { display: flex; justify-content: center; gap: 0 16px; margin: 4px 0 0; }
 /* THE READER (src/app/legal-reader.js): the Privacy Policy or the Terms over the screen, the card's own frame and title band, the text scrolling inside it. */
 .auth-doc { position: fixed; inset: 0; z-index: 40; box-sizing: border-box; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg-0) 92%, transparent); }
 .auth-card.auth-doc-card { width: min(46rem, 100%); max-height: 100%; min-height: 0; }
@@ -151,6 +153,7 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .auth { flex-wrap: nowrap; gap: 40px; padding: 4px 16px; }
   .auth-crest { width: 156px; height: 192px; }
+  .auth:has([data-auth="create"]) .auth-lang { display: none; }   /* no height for it over the terms line; the sign-in screen before it has it */
   .auth-card { gap: 6px; padding: 0 16px 12px; }
   .auth-title { min-height: 40px; margin: 0 -16px 0; padding: 4px 16px; }
   .auth-field input { min-height: 40px; }

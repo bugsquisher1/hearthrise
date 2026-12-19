@@ -9,6 +9,7 @@
 import { END_REASON_COPY, NO_KILL_END_MIN } from './hunt-sessions.js';
 import { RISKS } from './danger.js';
 import { t } from './player-text.js';
+import { say, loc, joinWords } from './lang.js';
 
 /* A notice's line: {who} the other player's hero, {name} this hero, {ground} the ground a warning names ("Mosslight Glade"). */
 export const PARTY_NOTICE_WORDS = Object.freeze({
@@ -28,16 +29,16 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
 /* ...and on the Danger scale, the Risk the leader picked ({risk}: the Hunts page's own word for it, hunts.stance_*; 12-targets 12, 1112-party-notice-risk.sql).
    A death is said on the one Risk that can kill, the one that never breaks a pull off (danger.js RISKS breakOff; RD-Q3 a). */
 const GROUND_WARN_RISK = '{who} picked {ground} on {risk}, above {name}’s Level';
-const RISK_KILLS = ' · Death risk';
+const RISK_KILLS = 'Death risk';
 /* A BOSS ROOM the leader is about to open on a Risk that can kill (BR-1, 12-targets 15.2 part 6; 1117-boss-room-risk.sql): {boss} as a sentence
    names him; a keyed hall is opened, a boss is called out. The other Risks fall back, so the server writes none. */
-const ROOM_WARN = Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' });
+const ROOM_WARN = loc(Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' }));
 
 /* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name; never a Leave or a change of ground, hunt-sessions.js
    LEAVES_ALONE). An unknown name keeps the plain line. Every one is
    the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
    home, "Party ended · Bramwell left the hunt" read as the party breaking up; the party stands, back in town). */
-const CAME_HOME_BECAUSE = Object.freeze({
+const CAME_HOME_BECAUSE = loc(Object.freeze({
   stamina: 'Party came home · {member} out of stamina',
   gold_out: 'Party came home · {member} reached the gold reserve',
   heals_out: 'Party came home · {member} out of healing food',
@@ -52,14 +53,14 @@ const CAME_HOME_BECAUSE = Object.freeze({
   /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
   bag_full: 'Party came home · {member}’s bag is full',
   server: 'Party came home · {member}’s hunt stopped by the server',
-});
+}));
 
 /** "Party came home · Mira out of stamina" for a hero a friend's end sent home; '' for any other end. Pure. */
 export function cameHomeWords(reason, by, why, hero) {
   if (reason !== 'party_member_left' && reason !== 'party_member_died') return '';
   const line = (reason === 'party_member_left' && typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])
     || END_REASON_COPY[reason].one;
-  return line.replace('{member}', (by && String(by)) || 'A party member').replace('{name}', (typeof hero === 'string' && hero) || 'the hero');
+  return line.replace('{member}', (by && String(by)) || say('A party member')).replace('{name}', (typeof hero === 'string' && hero) || say('the hero'));
 }
 
 /** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground, room: the boss room `n.hunt` is (boss-halls.js roomOfHunt) or null }. Pure.
@@ -68,13 +69,13 @@ export function cameHomeWords(reason, by, why, hero) {
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
   const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;
-  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : GROUND_WARN_RISK).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
+  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : say(GROUND_WARN_RISK)).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? ' · ' + say(RISK_KILLS) : '')
     : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
-  return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
+  return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || say('the hero')).replaceAll('{ground}', ctx.ground || say('a hunt'));
 }
 
 /** "Oren", "Oren and Tibb", "Oren, Tibb and Mira". Pure. */
-export const andWords = (names) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || '');
+export const andWords = (names) => joinWords(names);
 
 /** "Mira: 14 min of stamina left, then Oren comes home too" (`together`: this hero's own box). `member` is the low seat or every low seat of
     the party, `hero` one name or the account's own heroes in that party that are not low, each list in one line (QA pass 13: one line a seat,
@@ -82,8 +83,8 @@ export const andWords = (names) => (names.length > 1 ? names.slice(0, -1).join('
 export function staminaLowWords(member, ms, hero, together) {
   const min = Math.max(1, Math.ceil(ms / 60000));
   const names = [].concat(hero).filter(Boolean);
-  return andWords([].concat(member)) + ': ' + min + ' min of stamina left'
-    + (together && names.length ? ', then ' + andWords(names) + (names.length > 1 ? ' come' : ' comes') + ' home too' : '');
+  const low = say('{names}: {min} min of stamina left', { names: andWords([].concat(member)), min });
+  return low + (together && names.length ? say({ one: ', then {names} comes home too', other: ', then {names} come home too' }, { count: names.length, names: andWords(names) }) : '');
 }
 
 /** What a friend's Join did, in one line (1238-party-join-with.sql): "Bryn and Kip joined · Isa stays: out hunting". `r`: joinWith's
@@ -91,7 +92,6 @@ export function staminaLowWords(member, ms, hero, together) {
 export function joinedWords(r) {
   const joined = r && Array.isArray(r.joined) ? r.joined : [];
   const passed = r && Array.isArray(r.passed) ? r.passed : [];
-  const why = (e) => (e === 'hunt_open' ? 'out hunting' : 'in another party');
-  return (joined.length ? andWords(joined) + ' joined the party' : 'Joined the party')
-    + passed.map((x) => ' · ' + x.name + ' stays: ' + why(x.error)).join('');
+  return (joined.length ? say({ one: '{names} joined the party', other: '{names} joined the party' }, { count: joined.length, names: andWords(joined) }) : say('Joined the party'))
+    + passed.map((x) => ' · ' + (x.error === 'hunt_open' ? say('{name} stays: out hunting', { name: x.name }) : say('{name} stays: in another party', { name: x.name }))).join('');
 }

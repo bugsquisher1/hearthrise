@@ -33,6 +33,7 @@
 
 import { SLOT_ITEMS } from './slot-ladders.js';
 import { storeAsk } from './store-kit.js';
+import { dec } from './lang.js';
 
 /* ── THE PERKS. T3 numbers are the designer's measured sizes; T2 about two thirds (the spec). Permille. ──
    `what` is the player's sentence, with {pct} for the size. Each perk counts ONCE per hero, whatever it wears
@@ -117,7 +118,7 @@ export function jewelSkillOf(id) {
 }
 
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
-const fmtPct = (pm) => (Math.round(pm) / 10) + '%';
+const fmtPct = (pm) => dec(Math.round(pm) / 10) + '%';
 const plainOf = (id) => (own(SLOT_ITEMS, id) ? SLOT_ITEMS[id] : null);
 
 /** A grade's row id: the plain id, then its perks in the slot's own order (keen, then follow). */

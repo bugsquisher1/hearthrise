@@ -61,7 +61,7 @@ export function itemName(id) {
     (QA pass 10: "2 Blank Rune", pass 11: "2 Bronze Bar", "5 Mudlark Hook"): src/data/plurals.js manyName. */
 export function itemNameFor(id, n) {
   if (n === 1 && hasText('item.one_' + id)) return t('item.one_' + id);
-  return n === 1 || n === undefined ? itemName(id) : manyName(itemName(id));
+  return n === 1 || n === undefined ? itemName(id) : manyName(itemName(id), n);
 }
 
 /* A RUNE SPELL spends any tier of its family (src/data/runes.js; src/core/hunt/abilities.js runeFor), so the screen
@@ -70,7 +70,7 @@ const familyOf = (id) => (ITEMS[id] && RUNE_FAMILIES[ITEMS[id].family] ? ITEMS[i
 /** The family words of rune item `id` for `n` runes ("Fire rune" / "Fire runes"); a non-rune's item name. */
 export function runeWords(id, n) {
   const f = familyOf(id);
-  return f ? RUNE_FAMILIES[f].label + (n === 1 ? ' rune' : ' runes') : itemName(id);
+  return f ? t('widgets.runes', { count: n, label: RUNE_FAMILIES[f].label }) : itemName(id);
 }
 
 /** A monster's name from the bestiary rows. */
@@ -78,13 +78,13 @@ export function monsterName(id) { return (MONSTERS[id] && MONSTERS[id].name) || 
 
 /** An ability's name ('basic' is the weapon's basic attack): any source a hunt event names (a move, a monster's spell, a status, an
     engine piece, a Roads reaction: src/render/source-names.js). */
-export function abilityName(id) { return id === 'basic' ? 'Basic attack' : sourceName(id); }
+export function abilityName(id) { return id === 'basic' ? t('widgets.basic_attack') : sourceName(id); }
 
 /** A skill's name (Melee, Defense…) from the skill rows. */
 export function skillName(id) { return (SKILLS_DEF[id] && SKILLS_DEF[id].name) || (Object.hasOwn(TRADES, id) && TRADES[id].name) || spelled(id); }
 
 /** An element or damage type, as a word. */
-export function elementName(id) { return spelled(id); }
+export function elementName(id) { return hasText('monster.el_' + id) ? t('monster.el_' + id) : spelled(id); }
 
 /** True for a shop basic supply id (or one whose icon is drawn ahead of its row): its icon is under SUPPLY_DIR. */
 const hasSupplyArt = (id) => Boolean(BASIC_INDEX[id]) || SUPPLY_ART_AHEAD.includes(id);
@@ -130,7 +130,7 @@ export function actionIconHtml(glyphs, action) {
  *  the panel (src/shell/widget-move.js [data-hs-wdrag]). */
 export function panelHtml(cls, title, controls, body, move = false) {
   return '<section class="hh-panel ' + cls + '" aria-label="' + esc(title) + '">'
-    + '<header class="hh-panel-head"' + (move ? ' data-hs-wdrag title="Drag to move"' : '') + '><h2 class="hh-panel-title">' + esc(title) + '</h2>' + (controls || '') + '</header>'
+    + '<header class="hh-panel-head"' + (move ? ' data-hs-wdrag title="' + t('widgets.drag_to_move') + '"' : '') + '><h2 class="hh-panel-title">' + esc(title) + '</h2>' + (controls || '') + '</header>'
     + '<div class="hh-panel-body">' + body + '</div></section>';
 }
 

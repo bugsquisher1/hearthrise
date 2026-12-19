@@ -287,7 +287,7 @@ const MUTANTS = [
   ['MPC-4 a listing past its time reads days left', 'src/shell/market-pieces.js', 'l.expiresAt <= now ? t(\'shop.piece_returning\')', 'false ? t(\'shop.piece_returning\')'],
   ['MPC-4 the row forgets where it was found', 'src/shell/market-pieces.js', "[where ? t('shop.piece_found', { where }) : '',", "['',"],
   ['MPC-4 My listings forgets the hero', 'src/shell/windows/market/ledger.js', "return by ? t('shop.piece_mine_by'", "return false ? t('shop.piece_mine_by'"],
-  ['MPC-5 a piece\'s price reads each', 'src/shell/market-words.js', "const each = (r) => (r && r.verb === 'market_piece_list' ? '' : ' each');", "const each = (r) => ' each';"],
+  ['MPC-5 a piece\'s price reads each', 'src/shell/market-words.js', "const each = (r) => (r && r.verb === 'market_piece_list' ? '' : t('market.each_word'));", "const each = (r) => t('market.each_word');"],
   ['MPC-5 a moved price says no number', 'src/shell/market-words.js', "price_above_max: (f) => (f.ask === undefined ? null : t('shop.piece_price_moved', { price: whole(f.ask) })),", 'price_above_max: (f) => null,'],
   ['MPC-5 the listing\'s price is not read off a refusal', 'src/session/refusal.js', "'ask_each', 'ask', 'have',", "'ask_each', 'have',"],
   ['MPC-5 a piece\'s fee reads as a buy', 'src/shell/market-words.js', "r.verb === 'market_list' || r.verb === 'market_piece_list' ?", "r.verb === 'market_list' ?"],

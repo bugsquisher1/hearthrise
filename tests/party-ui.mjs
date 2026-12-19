@@ -882,7 +882,7 @@ async function pureRules(M, base) {
     const later = await M.PI.inviteOwn(acc, c0, 1);
     if (!later.ok || later.pending !== true) return 'a pending own invite answered ' + JSON.stringify(later);
     const mp = readFileSync(join(ROOT, 'src/shell/menu-providers.js'), 'utf8');
-    if (!mp.includes("r.pending ? say('party.joins_later'")) return 'the party menu toasts "joined" over a pending seat';
+    if (!mp.includes("r.pending ? t('party.joins_later'")) return 'the party menu toasts "joined" over a pending seat';
     return true;
   });
 
@@ -2966,14 +2966,14 @@ const PURE_MUTANTS = [
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
-  ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? 'Party full' : room.hunting ?", "return true ? 'Party full' : room.hunting ?"],
-  ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? say('party.invite_hunting') : null;", ': null;'],
+  ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? t('shell.party_full') : room.hunting ?", "return true ? t('shell.party_full') : room.hunting ?"],
+  ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? t('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
   ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-sections.js', "own.sort((a, b) => b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
   ['the Join brings no one (UI-FRIEND)', 'src/session/party-intents.js', 'bring: bringOrder(cs, others).slice(0, 3).map((o) => o.slot) };', 'bring: [] };'],
   ['the Join brings by slot, not by job (UI-FRIEND)', 'src/session/party-sections.js', "return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };", "return 0; };"],
   ['the Join re-reads only the invited hero (UI-FRIEND)', 'src/session/party-intents.js', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs].concat(others)));', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs]));'],
-  ['a hero passed over goes unsaid (UI-FRIEND)', 'src/data/party-words.js', "    + passed.map((x) => ' · ' + x.name + ' stays: ' + why(x.error)).join('');", "    + '';"],
+  ['a hero passed over goes unsaid (UI-FRIEND)', 'src/data/party-words.js', "    + passed.map((x) => ' · ' + (x.error", "    + [].map((x) => ' · ' + (x.error"],
   ['Leave party from a friend\'s party takes one hero (UI-FRIEND)', 'src/session/party-intents.js', "const own = ids.size > 1 ? peers.filter(", "const own = false ? peers.filter("],
   ['the heroes that left together are not regrouped (UI-FRIEND)', 'src/session/party-intents.js', "      try { await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: o.slot, p_idem: newIdem() }); } catch (e) { break; }\n", ''],
   ['Bring skips the company\'s own pair (UI-FRIEND)', 'src/session/party-sections.js', "  if (!p) return true;\n  const mine", "  if (!p) return true;\n  return false;\n  const mine"],
@@ -3036,7 +3036,7 @@ const PURE_MUTANTS = [
   ['a switched-off kind still alerts', 'src/shell/alerts.js', '    if (!alertShown(cs, c.kind)) return false;\n', ''],
   ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open your inventory', share: 'Share' })", ", button: 'Open your inventory' })"],
   ['the rare alert forgets where it was found', 'src/shell/alerts.js', 'place: huntName(h.huntId),', 'place: null,'],
-  ['the card names no hero', 'src/shell/share-card.js', "f.hero && { text: 'Found by ' + f.hero,", "false && { text: 'Found by ' + f.hero,"],
+  ['the card names no hero', 'src/shell/share-card.js', "f.hero && { text: t('shell.found_by', { hero: f.hero }),", "false && { text: t('shell.found_by', { hero: f.hero }),"],
   ['the icon is smoothed to a fractional scale', 'src/shell/share-card.js', 'size: icon * iconScale });', 'size: icon * iconScale + 3 });'],
   ['the card paints a literal colour', 'src/shell/share-card.js', "{ op: 'rect', x: 0, y: 0, w, h, fill: '--bg-2' },", "{ op: 'rect', x: 0, y: 0, w, h, fill: '#1a1d23' },"],
   ['a party intent changes the record before the server', 'src/session/character-session.js', "  async leaveParty() {\n    if (this._closed) return { ok: false, error: 'closed' };\n",
@@ -3059,10 +3059,10 @@ const PURE_MUTANTS = [
   /* UI-SEAT (audit 2026-11-29 P-10): the bug itself, then the panel's old name-only target */
   ['the Party window\'s seats name nobody (UI-SEAT, P-10)', 'src/shell/windows/party-roster.js', '      markPlayer(li, seatPlayer(people, m, r.selfSeat));\n', ''],
   ['a seat names its player by name only (UI-SEAT)', 'src/shell/widgets/party-panel.js', '  return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };', '  return { name: m.name };'],
-  ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? 'Away' : 'Away, seat kept ' + Math.max(1, Math.ceil(m.seatMs / 60000)) + ' min';\n", ''],
+  ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? t('widgets.away') : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });\n", ''],
   ['the party panel names no holder (bug #59)', 'src/shell/widgets/party-panel.js', '  const all = turnsOf(cs);', '  const all = null;'],
   ['the holder ignores the laps run (bug #59)', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: lap, hold: world.holdNext }'],
-  ['a tank too weak to hold reads as waiting its turn (bug #59)', 'src/shell/widgets/party-hold.js', "  if (turn === 'weak') return 'Too weak to hold';\n", ''],
+  ['a tank too weak to hold reads as waiting its turn (bug #59)', 'src/shell/widgets/party-hold.js', "  if (turn === 'weak') return t('widgets.too_weak_to_hold');\n", ''],
   ["a tank's turn is never drawn on its row (bug #59)", 'src/shell/widgets/party-panel.js', "  text(el.querySelector('.hp-turn'), m.turn || '');\n", ''],
   ['the rotation has no footer (bug #59)', 'src/shell/widgets/party-hold.js', "  text(el.querySelector('.hp-tanks'), v.show ? v.note : '');\n", ''],
   ['One tank holds ignores who pulls', 'src/shell/widgets/party-hold.js', '(tanks.find((m) => m.seat === r.pullSeat) || tanks[0] || {})', '(tanks[0] || {})'],
@@ -3071,7 +3071,7 @@ const PURE_MUTANTS = [
   ['the hold switch stays on while in flight', 'src/shell/widgets/party-hold.js', '  const off = !v.isLeader || pending;', '  const off = !v.isLeader;'],
   ['a press on what the server holds is sent again', 'src/shell/widgets/party-hold.js',
     "  if ((action === 'hold-one' && v.one) || seat === now || (seat !== null && !Number.isInteger(seat))) return true;\n", "  if (seat !== null && !Number.isInteger(seat)) return true;\n"],
-  ['the pick note never names who takes over', 'src/shell/widgets/party-hold.js', "(others.length === 1 ? others[0] + ' takes over if ' + name + ' leaves' : 'the others take turns if ' + name + ' leaves')", "'another tank takes over'"],
+  ['the pick note never names who takes over', 'src/shell/widgets/party-hold.js', "others: others.length === 1 ? t('widgets.takes_over_if_leaves', { others: others[0], name }) : t('widgets.the_others_take_turns_if_leaves', { name })", "others: 'another tank takes over'"],
   ['a hold press re-reads nobody', 'src/session/party-intents.js', "rpc('hr_party_hold_set', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), peers)", "rpc('hr_party_hold_set', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), [])"],
   ['not_a_tank has no words of its own', 'src/data/refusal-words.js', "  not_a_tank: 'Requires a sword and shield',\n", ''],
   ['the switch goes with the hunt', 'src/shell/widgets/party-hold.js', '  const show = r.inParty && tanks.length > 1;', '  const show = r.inParty && tanks.length > 1 && r.anyHunting;'],
@@ -3111,7 +3111,7 @@ const PURE_MUTANTS = [
   ['the way home from a climb wears the skull (QA pass 11)', 'src/shell/alerts.js', "out.push(runRulesOf(h.huntId) ? { id:", "out.push(false ? { id:"],
   ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runFallWords(hunt) : null", 'null'],
   ['the alert reads a climb\'s fall as a death (F11)', 'src/shell/party-end-lines.js', 'runHomeWords(h.endReason, h.endBy, h.huntId) ||', ''],
-  ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
+  ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || say('A party member')", "say('A party member')"],
   ['a warning that did not land does not say the party was not told (PI-2)', 'src/session/party-intents.js', "Object.assign({}, r, { verb: 'hunt_party_warn' })", 'r'],
   ['a burst of warnings does not say the wait (PI-2)', 'src/data/refusal-words.js', "hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes, try again in a minute' }),", 'hunt_party_warn: Object.freeze({}),'],
   ['a dropped far pick stands its two minutes (PR-TRUTH, 1115)', 'src/shell/party-end-lines.js', 'return far(a) && (!pick || pick.id !== a.id);', 'return !!pick && pick.id !== a.id;'],
@@ -3119,7 +3119,7 @@ const PURE_MUTANTS = [
   ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/party-end-lines.js', 'far(a) ? now.find(far) : null;', 'far(a) ? now.filter(far).pop() : null;'],
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
-  ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', '(RISKS[risk].breakOff === false ? RISK_KILLS : \'\')', 'RISK_KILLS'],
+  ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? ' · ' + say(RISK_KILLS) : '')", "' · ' + say(RISK_KILLS)"],
   /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
   ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Party came home · {member}’s bag is full',\n", ''],
   ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', '(p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason))', 'p.leaveTogether === true'],
@@ -3150,7 +3150,7 @@ const PURE_MUTANTS = [
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],
-  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return 'Nobody went in. ' + waits + '.';", "  if (waits) return 'Not everyone in the party is ready.';"],
+  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return t('shell.nobody_went_in', { waits });", "  if (waits) return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
   /* UI-5 is judged on the page alone (the Hunts window's ground page): this mutant sat in PURE_MUTANTS, where no rule reads that note,
@@ -3163,7 +3163,7 @@ const PAGE_MUTANTS = [
   ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
-  ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],
+  ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')]]);", "const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')], ['find', 'Find a party']]);"],
   ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (ask && !ask.tell && !askStands(sc, ask.key)) {'],
   ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/go-ask.js', "const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).join() + ':' + (risk || 'none');", "const warnKey = (hunt, seats, risk) => hunt + ':' + (risk || 'none');"],
   ['a warning that did not land arms Enter anyway (UI-TRUTH)', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],

@@ -16,20 +16,48 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { withNeed } from '../../gear-gate.js';
+import { ITEMS } from '../../../data/items.js';
+import { LANG, fold } from '../../../data/lang.js';
+import { t } from '../../../render/player-text.js';
 
-const WHERE = Object.freeze({ bag: 'in the bag', worn: 'worn' });
+const WHERE = Object.freeze({ bag: t('satchel.in_the_bag'), worn: 'worn' });
+/* THE SERVER KNOWS THE ENGLISH NAMES: in another language the items whose name reads like the search are found here, and it is asked for the
+   words their ids share ("espada": sword), at most ASKS of them; the rows of any other item are dropped. */
+const ASKS = 5;
+export function serverSearch(q) {
+  const ids = new Set(Object.keys(ITEMS).filter((id) => fold(itemName(id)).includes(fold(q))));
+  const left = new Set(ids), words = [];
+  while (left.size && words.length < ASKS) {
+    const n = new Map();
+    for (const id of left) for (const w of new Set([id, ...id.split('_')])) if (w.length > 1) n.set(w, (n.get(w) || 0) + 1);
+    const best = Array.from(n).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+    words.push(best);
+    for (const id of left) if (id.includes(best)) left.delete(id);
+  }
+  return { words, ids, all: !left.size };
+}
+async function find(account, q) {
+  if (LANG() === 'en') return account.findItems(q);
+  const s = serverSearch(q), rows = new Map();
+  for (const w of s.words) {
+    const r = await account.findItems(w.slice(0, 40));
+    if (!r.ok) return r;
+    for (const x of r.rows) if (s.ids.has(x.item)) rows.set(x.slot + ':' + x.where + ':' + x.item, x);
+  }
+  return { ok: s.all || rows.size > 0, rows: Array.from(rows.values()) };
+}
 const DEBOUNCE_MS = 300;
 const MIN_QUERY = 2;
-const SEARCHING = 'Searching…';
-const FROM_SERVER = 'All heroes';
-const NO_ANSWER = 'Search failed, try again';
+const SEARCHING = t('satchel.searching');
+const FROM_SERVER = t('satchel.all_characters');
+const NO_ANSWER = t('satchel.search_failed_try_again');
 const SCRATCH = new WeakMap();
 /* `want`: the search last sent; `asked` and `rows`: the search the server answered and its rows (null: refused or lost). */
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { rows: null, timer: null, asked: '', want: '' }; SCRATCH.set(cs, s); } return s; };
 
 /** The list's skeleton, inside the bag pane under the grid. */
 export function elsewhereHtml() {
-  return '<div class="hw-elsewhere"><h3 class="hw-ledger-head is-on">Also found</h3><p class="hw-cap"><span class="hw-find-from"></span></p>'
+  return '<div class="hw-elsewhere"><h3 class="hw-ledger-head is-on">' + t('satchel.also_found') + '</h3><p class="hw-cap"><span class="hw-find-from"></span></p>'
     + '<ul class="hw-ledger hw-found"></ul><p class="hh-empty hw-found-none"></p></div>';
 }
 
@@ -47,13 +75,13 @@ export function patchElsewhere(pane, ctx, query) {
   rows(box.querySelector('.hw-found'), list, {
     key: (r) => (r.slot === null ? 'account' : r.slot) + ':' + r.where + ':' + r.item,
     build: (r) => element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.item) + '</span><span class="hw-line-name"><b>' + esc(itemName(r.item)) + '</b><small></small></span></li>'),
-    patch: (li, r) => text(li.querySelector('small'), withNeed(cs, r.item, (r.where === 'bank' ? 'In storage, shared'
-      : (r.slot === cs.slot ? 'This hero' : (r.name || 'Hero ' + (r.slot + 1))) + ', ' + WHERE[r.where]) + (r.where === 'worn' ? '' : ', ×' + whole(r.qty)))),
+    patch: (li, r) => text(li.querySelector('small'), withNeed(cs, r.item, (r.where === 'bank' ? t('satchel.in_storage_shared')
+      : (r.slot === cs.slot ? t('satchel.this_character') : (r.name || t('satchel.character', { slot: r.slot + 1 }))) + ', ' + WHERE[r.where]) + (r.where === 'worn' ? '' : ', ×' + whole(r.qty)))),
   });
   /* "Nowhere else." comes only from the server's answer: never while it searches, never after a read that failed. */
   const none = box.querySelector('.hw-found-none');
   cls(none, 'is-on', answered && !!sc.rows && !list.length);
-  text(none, 'Nowhere else');
+  text(none, t('satchel.nowhere_else'));
 }
 
 /** The search text changed: ask the server's account-wide read once the typing pauses. Only the last search's answer is kept. */
@@ -65,7 +93,7 @@ export function askElsewhere(ctx, query, repaint) {
   sc.want = q;
   if (!ctx.account) { sc.asked = q; sc.rows = null; repaint(); return; }
   sc.timer = setTimeout(async () => {
-    const r = await ctx.account.findItems(q);
+    const r = await find(ctx.account, q);
     if (sc.want !== q) return;
     sc.asked = q;
     sc.rows = r.ok ? r.rows : null;

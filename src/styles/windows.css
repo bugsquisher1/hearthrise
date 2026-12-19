@@ -323,6 +323,7 @@
 /* ...and the search gives way to the sort, never the sort to the window's edge (it read "Sort Typ" at every desktop size). */
 [data-hs-win="inventory"] .hw-find > .hw-search { min-width: 0; }
 [data-hs-win="inventory"] .hw-cat { flex: none; padding: 0 6px; }
+:is(:lang(pt), :lang(pl)) [data-hs-win="inventory"] .hw-cat { padding: 0 4px; }
 .hw-inv:focus-visible { outline: 1px dashed var(--aqua-2); outline-offset: 2px; }
 .hw-inv-cols { display: flex; align-items: flex-start; gap: 10px; }
 .hw-inv-side { flex: 1; min-width: 0; }
@@ -560,7 +561,7 @@
 .hw-hd-mon { display: flex; flex-direction: column; align-items: center; padding: 0; text-align: center; min-width: 0; }
 .hw-hd-stand { display: flex; align-items: flex-end; justify-content: center; align-self: stretch; height: calc(var(--stand-h, 45px) + 6px); padding: 0 0 4px;
   background: url('../../assets/ui/ground-shadow.png') 50% 100% / calc(24 * var(--art-px)) calc(5 * var(--art-px)) no-repeat; image-rendering: pixelated; }
-.hw-hd-mon-name { margin-top: 6px; padding: 0 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+.hw-hd-mon-name { margin-top: 6px; padding: 0 4px; max-width: 100%; font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
 .hw-hd-mon-how { max-width: 100%; padding: 0 4px; font-size: var(--t-micro); line-height: 1.25; color: var(--ink-3); text-wrap: balance; }
 .hw-hd-sprite { display: block; image-rendering: pixelated; }
 .hw-hd-mon:not(.is-drawn) .hw-hd-sprite { width: 0; height: 0; }
@@ -1614,6 +1615,7 @@
 .tw-line { margin: 0 0 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .tw-line:empty { display: none; }
 .tw-skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+:is(:lang(pt), :lang(pl)) .tw-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tw-where { display: flex; gap: 6px; margin: 0 0 6px; }
 .tw-skill, .tw-place { min-height: 36px; border: 1px solid var(--steel-sep); background: var(--bg-0); color: var(--ink); font-family: var(--f-label); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; cursor: pointer; }
 .tw-skill { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; padding: 0 8px; }

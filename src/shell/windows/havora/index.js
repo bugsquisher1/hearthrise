@@ -26,10 +26,11 @@ import { holdAsks } from '../../armed-ask.js';
 import { busyWords } from '../../training-words.js';
 import { WORKS_TAB, worksHtml, patchWorks, actWorks } from './works.js';
 import { fireHtml, patchFire } from '../../hearth-fire.js';
+import { t } from '../../../render/player-text.js';
 
 const ASK_MS = 15000;
 const RETRY_MS = 5000;
-const TABS = Object.freeze([{ id: 'hearth', label: 'Hearth' }, { id: 'round', label: 'Round' }].concat(WORKS_TAB.shown ? [WORKS_TAB] : []));
+const TABS = Object.freeze([{ id: 'hearth', label: t('town.hearth') }, { id: 'round', label: t('town.round') }].concat(WORKS_TAB.shown ? [WORKS_TAB] : []));
 const SCRATCH = new WeakMap();
 /* Display scratch per CharacterSession: the tab, the server's last read, the powder picked (null: the server's last), the read in flight. */
 const scratchOf = (cs) => {
@@ -47,11 +48,11 @@ const pickedOf = (sc) => {
 
 /** "Throw Cinnabar: 2,000 gp". Pure. */
 export function throwWords(show, price) {
-  return 'Throw ' + SHOW_FLAMES[show].label + (Number.isSafeInteger(price) ? ': ' + gold(price) : '');
+  return t('town.throw', { label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
 }
 /** What the purse the envelope states is short of a price: 0 when it covers it, or when either isn't known (the server judges). Pure. */
 export const shortOf = (price, purse) => (Number.isSafeInteger(price) && Number.isSafeInteger(purse) && purse < price ? price - purse : 0);
-const needWords = (short) => (short ? 'Need ' + gold(short) + ' more' : '');
+const needWords = (short) => (short ? t('town.need_more', { short: gold(short) }) : '');
 /** Why a show's buy is off before the press (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): a hero out (the server's
     open session: hr_town_show answers `hunting`), said in that refusal's own words, then what the purse is short of. Pure. */
 export function showBlock(cs, verb, price) {
@@ -62,18 +63,18 @@ export function showBlock(cs, verb, price) {
 
 /** "Stand a round: 5,000 gp". Pure. */
 export function roundWords(price) {
-  return 'Stand a round' + (Number.isSafeInteger(price) ? ': ' + gold(price) : '');
+  return t('town.stand_a_round', { gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
 }
 
-const countLine = (q, noun) => (q.perDay === null ? '' : 'Today: ' + whole(q.n) + '/' + whole(q.perDay) + ' ' + noun + ', resets at midnight UTC');
+const countLine = (q, noun) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), noun }));
 
 /* "Queued after: Rat King's Knot" while a named flame holds the fire; what's booked otherwise. */
 function queueLine(sinks) {
   const m = sinks.mine;
-  if (m && m.behind) return 'Queued after: ' + ((ITEMS[m.behind] && ITEMS[m.behind].n) || 'named fuel');
-  if (m) return 'Booked: ' + SHOW_FLAMES[m.show].label;
+  if (m && m.behind) return t('town.queued_after', { items: (ITEMS[m.behind] && ITEMS[m.behind].n) || t('town.named_fuel') });
+  if (m) return t('town.booked', { label: SHOW_FLAMES[m.show].label });
   const q = sinks.powder;
-  return q.bookedS > 0 ? 'The Hearth\'s powders are booked for ' + whole(Math.ceil(q.bookedS / 60)) + (Math.ceil(q.bookedS / 60) === 1 ? ' minute.' : ' minutes.') : '';
+  return q.bookedS > 0 ? t('town.the_hearths_powders_are_booked_for', { count: Math.ceil(q.bookedS / 60), bookedS: whole(Math.ceil(q.bookedS / 60)) }) : '';
 }
 
 /** The skeleton (built once per opening): the quotes are asked for afresh. */
@@ -82,11 +83,11 @@ export function renderHavora(ctx) {
   const offers = SINK_RULES.powder.offers;
   return '<div class="hw-havora">'
     /* the purse shares the tabs' row: a window's height is the first thing a short screen runs out of */
-    + '<div class="hv-top"><div class="hw-tabs" role="tablist">' + TABS.map((t, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + esc(t.id) + '" aria-selected="' + (i === 0) + '">' + esc(t.label) + '</button>').join('') + '</div>'
+    + '<div class="hv-top"><div class="hw-tabs" role="tablist">' + TABS.map((tt, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + esc(tt.id) + '" aria-selected="' + (i === 0) + '">' + esc(tt.label) + '</button>').join('') + '</div>'
     + '<span class="hv-gold"></span></div>'
     + '<section class="hw-pane hv-pane" data-pane="hearth">'
-    + '<p class="hv-lead">Colors the Great Hearth for ' + whole(SINK_RULES.powder.seconds) + ' s · Adds no fuel · Thrower shown to all</p>'
-    + '<div class="hv-powders" role="radiogroup" aria-label="Which powder">' + offers.map((id) => '<button type="button" role="radio" class="hv-powder is-' + esc(id) + '" data-hs-act="pick" data-show="' + esc(id) + '" aria-checked="false"><i class="hv-swatch" aria-hidden="true"></i>' + esc(SHOW_FLAMES[id].label) + '</button>').join('') + '</div>'
+    + '<p class="hv-lead">' + t('town.lights_the_great_hearth_for_s_thrower', { seconds: whole(SINK_RULES.powder.seconds) }) + '</p>'
+    + '<div class="hv-powders" role="radiogroup" aria-label="' + t('town.which_powder') + '">' + offers.map((id) => '<button type="button" role="radio" class="hv-powder is-' + esc(id) + '" data-hs-act="pick" data-show="' + esc(id) + '" aria-checked="false"><i class="hv-swatch" aria-hidden="true"></i>' + esc(SHOW_FLAMES[id].label) + '</button>').join('') + '</div>'
     /* why the buy is off stands over it: under it, a phone sheet's foot lay on the line */
     + '<p class="hw-why hv-why" data-of="hearth"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="powder"></button>'
@@ -96,13 +97,12 @@ export function renderHavora(ctx) {
     + fireHtml()
     + '</section>'
     + '<section class="hw-pane hv-pane" data-pane="round">'
-    + '<p class="hv-lead">Fireworks over Hearth Square for ' + whole(SINK_RULES.round.seconds) + ' s, payer shown to all</p>'
+    + '<p class="hv-lead">' + t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }) + '</p>'
     + '<p class="hw-why hv-why" data-of="round"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="round"></button>'
     + '</section>'
     + (WORKS_TAB.shown ? '<section class="hw-pane hv-pane" data-pane="works">' + worksHtml() + '</section>' : '')
-    /* THE FOOT: what the server says of the day and its answer to a press, stuck to the window's foot, so a short window scrolls the pane under them and never cuts them off */
-    + '<div class="hv-foot">' + TABS.map((t) => '<p class="hw-cap hv-count" data-of="' + esc(t.id) + '"></p>').join('') + '<p class="hw-cap hv-queue"></p>'
+    + '<div class="hv-foot">' + TABS.map((tt) => '<p class="hw-cap hv-count" data-of="' + esc(tt.id) + '"></p>').join('') + '<p class="hw-cap hv-queue"></p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div></div>';
 }
 
@@ -112,21 +112,21 @@ renderHavora.patch = function patchHavora(body, ctx) {
   if (!cs || !root) return;
   const sc = scratchOf(cs);
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('havora') : null;
-  if (want && TABS.some((t) => t.id === want)) { sc.tab = want; sc.msg = ''; }
+  if (want && TABS.some((tt) => tt.id === want)) { sc.tab = want; sc.msg = ''; }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hv-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));
   patchFire(root, cs);
   const purse = goldOf(cs);
-  text(root.querySelector('.hv-gold'), purse === null ? '' : 'Gold: ' + gold(purse));
+  text(root.querySelector('.hv-gold'), purse === null ? '' : t('town.purse', { gold: gold(purse) }));
   const s = sc.sinks;
   const picked = pickedOf(sc);
   for (const b of root.querySelectorAll('.hv-powder')) attr(b, 'aria-checked', String(b.getAttribute('data-show') === picked));
   const buyPowder = root.querySelector('[data-hs-act="powder"]');
   const buyRound = root.querySelector('[data-hs-act="round"]');
   const pPrice = s ? s.powder.price : null, rPrice = s ? s.round.price : null;
-  text(buyPowder, s && pPrice === null ? 'No more powders today' : payWord(sc, 'powder', pPrice, throwWords(picked, pPrice)));
-  text(buyRound, s && rPrice === null ? 'No more rounds today' : payWord(sc, 'round', rPrice, roundWords(rPrice)));
+  text(buyPowder, s && pPrice === null ? t('town.no_more_powders_today') : payWord(sc, 'powder', pPrice, throwWords(picked, pPrice)));
+  text(buyRound, s && rPrice === null ? t('town.no_more_rounds_today') : payWord(sc, 'round', rPrice, roundWords(rPrice)));
   const pWhy = showBlock(cs, 'town_powder', pPrice), rWhy = showBlock(cs, 'town_round', rPrice);
   prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);
   prop(buyRound, 'disabled', sc.pending || rPrice === null || !!rWhy);
@@ -135,8 +135,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, 'powders') : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, 'rounds') : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, t('town.noun_powders')) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, t('town.noun_rounds')) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */
@@ -155,16 +155,16 @@ renderHavora.patch = function patchHavora(body, ctx) {
   }
 };
 
-renderHavora.act = function actHavora(ctx, body, action, ev, t) {
+renderHavora.act = function actHavora(ctx, body, action, ev, tt) {
   if (ev.type !== 'click' || !ctx.character) return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('havora');
   if (action === 'tower') { if (towerOf(cs)) ctx.show('tower'); return true; }
-  if (action === 'tab') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; body.scrollTop = 0; repaint(); return true; }
-  if (WORKS_TAB.shown && actWorks(ctx, body, action, ev, t)) return true;
+  if (action === 'tab') { sc.tab = tt.getAttribute('data-tab'); sc.msg = ''; body.scrollTop = 0; repaint(); return true; }
+  if (WORKS_TAB.shown && actWorks(ctx, body, action, ev, tt)) return true;
   if (action === 'pick') {
-    const id = t.getAttribute('data-show');
+    const id = tt.getAttribute('data-show');
     if (SINK_RULES.powder.offers.includes(id)) { sc.pick = id; sc.msg = ''; repaint(); }
     return true;
   }
@@ -174,15 +174,15 @@ renderHavora.act = function actHavora(ctx, body, action, ev, t) {
     const show = pickedOf(sc);
     const price = sc.sinks.powder.price;
     if (paysFirst(sc, cs, 'powder', price)) { repaint(); return true; }
-    runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), 'Throwing it…',
-      (r) => (r.behind ? 'Paid ' + gold(r.price) + '. Queued after: ' + ((ITEMS[r.behind] && ITEMS[r.behind].n) || 'named fuel') : 'Paid ' + gold(r.price) + ', heading to the fire'), cs);
+    runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), t('town.throwing_it'),
+      (r) => (r.behind ? t('town.paid_queued_after', { price: gold(r.price), items: (ITEMS[r.behind] && ITEMS[r.behind].n) || t('town.named_fuel') }) : t('town.paid_heading_to_the_fire', { price: gold(r.price) })), cs);
     return true;
   }
   if (action === 'round' && sc.sinks.round.price !== null) {
     const price = sc.sinks.round.price;
     if (paysFirst(sc, cs, 'round', price)) { repaint(); return true; }
-    runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), 'Calling for drinks…',
-      (r) => 'Paid ' + gold(r.price) + '. Look up over Hearth Square.', cs);
+    runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), t('town.calling_for_drinks'),
+      (r) => t('town.paid_look_up_over_hearth_square', { price: gold(r.price) }), cs);
     return true;
   }
   return false;

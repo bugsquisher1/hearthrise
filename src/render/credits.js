@@ -9,6 +9,7 @@
 //   creditsHtml()          the page; the files it links (the fonts' licenses, the notices file) are the site's own, relative to play.html
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { say, joinWords } from '../data/lang.js';
 import { GLYPH_SOURCES, MONSTER_GLYPH_SOURCES, ICON_AUTHORS, ICON_LICENSE, ICON_SITE, FONTS, FONT_LICENSE, LIBRARIES, NOTICES_FILE } from '../data/credits.js';
 
 /** Every author the atlas draws from, with how many distinct icons of theirs it uses. */
@@ -31,20 +32,20 @@ export function creditsHtml() {
   const at = (path) => path;
   const authors = iconCredits();
   const names = authors.map((a) => a.name);
-  const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join('');
+  const who = joinWords(names);
   return '<div class="credits" data-credits>'
-    + '<h2>Icons</h2>'
-    + '<p>Icons made by ' + esc(who) + '. Available on ' + link(ICON_SITE, 'game-icons.net') + ' under ' + link(ICON_LICENSE.url, ICON_LICENSE.name) + '. Recolored for the game.</p>'
+    + '<h2>' + say('Icons') + '</h2>'
+    + '<p>' + say('Icons made by {who}. Available on {site} under {license}. Recolored for the game.', { who: esc(who), site: link(ICON_SITE, 'game-icons.net'), license: link(ICON_LICENSE.url, ICON_LICENSE.name) }) + '</p>'
     + '<ul class="credits-list">' + authors.map((a) => '<li><span class="credits-name">' + esc(a.name) + '</span><span class="credits-note">'
-      + a.count + (a.count === 1 ? ' icon' : ' icons') + '</span></li>').join('') + '</ul>'
-    + '<h2>Fonts</h2>'
+      + (a.count === 1 ? say('1 icon') : say('{n} icons', { n: a.count })) + '</span></li>').join('') + '</ul>'
+    + '<h2>' + say('Fonts') + '</h2>'
     + '<ul class="credits-list">' + FONTS.map((f) => '<li><span class="credits-name">' + link(f.url, f.name) + '</span><span class="credits-note">'
       + esc(f.by) + ', ' + link(at(f.license), FONT_LICENSE) + '</span></li>').join('') + '</ul>'
-    + '<h2>Libraries</h2>'
+    + '<h2>' + say('Libraries') + '</h2>'
     + '<ul class="credits-list">' + LIBRARIES.map((l) => '<li><span class="credits-name">' + link(l.url, l.name + (l.version ? ' ' + l.version : '')) + '</span><span class="credits-note">'
       + esc(l.license) + '. ' + esc(l.copyright) + '</span></li>').join('') + '</ul>'
-    + '<p>' + link(at(NOTICES_FILE), 'Full license texts') + '</p>'
+    + '<p>' + link(at(NOTICES_FILE), say('Full license texts')) + '</p>'
     + '<h2>Hearthrise</h2>'
-    + '<p>The world art, sounds and every other icon are made for Hearthrise.</p>'
+    + '<p>' + say('The world art, sounds and every other icon are made for Hearthrise.') + '</p>'
     + '</div>';
 }

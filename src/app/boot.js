@@ -67,6 +67,7 @@ import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
+import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
 import { createSiteStatus, mountSiteNotice } from './site-notice.js';
 import { lostWords } from '../net/site-status.js';
@@ -103,7 +104,9 @@ function loadGameHalf(doc) {
     link.href = path + stamp;
     doc.head.appendChild(link);
   }
-  return import('./game-half.js').then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
+  /* in another language the game's tables are read and put in it first (in-language.js), so every module of the game half finds its words */
+  const ready = pageLang() === 'en' ? Promise.resolve() : import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href);
+  return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
 }
 
 /** A private broadcast topic on the shared client: (topic, onMessage, onStatus) => leave. */
@@ -189,6 +192,7 @@ function startApp(win) {
     const box = doc.createElement('main');
     box.className = 'auth';
     root.appendChild(box);
+    if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
     renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });
     raiseBackdrop(root, win);
   }
@@ -280,6 +284,14 @@ function startApp(win) {
   async function startAccount(resume) {
     if (!auth.userId()) { showAuth('sign-in'); return; }
     if (account || starting) return;
+    /* THE ACCOUNT'S LANGUAGE (src/platform/language.js): a device nobody picked on opens the character list in it at once; a pick a hero
+       holds is read later (src/session/language-pick.js). Any other page tells the auth server its own, for the next letter. */
+    const tongue = win.HearthriseLanguage;
+    if (tongue) {
+      tongue.mine(auth.userId());
+      if (tongue.follow(auth.mailLanguage())) { win.location.reload(); return; }
+      if (tongue.tells(auth.mailLanguage())) auth.tellMailLanguage();
+    }
     starting = true;
     try { await gameHalf; } catch (e) { gameFailed(e); return; } finally { starting = false; }
     if (account) return;
@@ -418,8 +430,8 @@ function startApp(win) {
     if (!r.ok) {
       openWhy = r.reason;
       const m = root.querySelector('.auth-message');
-      if (m) m.textContent = r.reason === 'limit' ? 'Heroes at once: ' + r.limit + '. Close one first.'
-        : r.reason === 'error' ? G.askWords('open') : 'Hero failed to load, try again soon';
+      if (m) m.textContent = r.reason === 'limit' ? say('Heroes at once: {limit}. Close one first.', { limit: r.limit })
+        : r.reason === 'error' ? G.askWords('open') : say('Hero failed to load, try again soon');
       return false;
     }
     if (a !== account) return false;

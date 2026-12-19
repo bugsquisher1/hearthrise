@@ -17,16 +17,17 @@
 // (./site-status.js lostWords, with the team's status.json) says that instead, and the waiting world's line follows it.
 // ════════════════════════════════════════════════════════════════════════
 
+import { say } from '../data/lang.js';
 const SLOW_MS = 8000;
 const LOST_FOR_MS = 20000;
 const RECHECK_EVERY_MS = 1000;
 
 export const CONNECTION_WORDS = Object.freeze({
-  held: 'No answer from the server. Checking your last press…',
-  lost: 'No connection. Your heroes keep hunting. Reconnecting…',
-  slow: 'Slow connection. Still trying…',
-  loadingLost: 'No connection. Your heroes keep hunting on the server, and the world loads by itself when you are back online.',
-  loadingSlow: 'Still loading the world. The connection is slow, but your heroes keep hunting.',
+  held: say('No answer from the server. Checking your last press…'),
+  lost: say('No connection. Your heroes keep hunting. Reconnecting…'),
+  slow: say('Slow connection. Still trying…'),
+  loadingLost: say('No connection. Your heroes keep hunting on the server, and the world loads by itself when you are back online.'),
+  loadingSlow: say('Still loading the world. The connection is slow, but your heroes keep hunting.'),
 });
 
 let lostSaid = null;   // what the connection line says while lost, when it is not CONNECTION_WORDS.lost (mountConnectionLine)

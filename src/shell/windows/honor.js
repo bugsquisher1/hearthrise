@@ -20,6 +20,8 @@ import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { refusalText } from '../intent-words.js';
+import { t } from '../../render/player-text.js';
+import { nthMark } from '../../data/lang.js';
 import { markPlayer, playerTargetOf } from '../context-menu.js';
 
 /** Asked again while the window stays open, and after a read that did not land (ms of the shell's clock). */
@@ -35,8 +37,8 @@ const scratchOf = (cs) => {
 
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
 function ordinal(n) {
-  const t = n % 100;
-  const sfx = t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th';
+  const tt = n % 100;
+  const sfx = nthMark() ?? (tt >= 11 && tt <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th');
   return whole(n) + sfx;
 }
 
@@ -44,15 +46,15 @@ function ordinal(n) {
 function freshWords(atMs, nowMs) {
   if (!Number.isFinite(atMs)) return '';
   const m = Math.max(0, Math.floor((nowMs - atMs) / 60000));
-  if (m < 1) return 'Updated just now';
-  if (m < 60) return 'Updated ' + m + (m === 1 ? ' minute ago' : ' minutes ago');
+  if (m < 1) return t('town.updated_just_now');
+  if (m < 60) return t('town.updated_minutes_ago', { count: m, m });
   const h = Math.floor(m / 60);
-  return 'Updated ' + h + (h === 1 ? ' hour ago' : ' hours ago');
+  return t('town.updated_hours_ago', { count: h, h });
 }
 
 /* The number on a line: "Level 8" with its XP under it, or "Total level 45". */
-const valueOf = (b, r) => (b.reads === 'gold' ? gold(r.score) : b.reads === 'total' ? 'Total level ' + whole(r.level) : 'Level ' + whole(r.level));
-const xpOf = (b, r) => (b.reads === 'total' || b.reads === 'gold' ? '' : whole(r.score) + ' XP');
+const valueOf = (b, r) => (b.reads === 'gold' ? gold(r.score) : b.reads === 'total' ? t('town.total_level', { level: whole(r.level) }) : t('town.level', { level: whole(r.level) }));
+const xpOf = (b, r) => (b.reads === 'total' || b.reads === 'gold' ? '' : t('shell.n_xp', { n: whole(r.score) }));
 /* A board of accounts: one row each, shown as its lead hero, whichever hero is on screen. */
 const ofAccounts = (b) => b.reads === 'gold';
 
@@ -70,7 +72,7 @@ function patchLine(li, r, st) {
   text(li.querySelector('.hr-place'), ordinal(r.place));
   text(li.querySelector('.hr-name b'), r.name);
   markPlayer(li, { name: r.name });   // a name opens that hero's Inspect: no account id crosses here, the server finds it by name
-  text(li.querySelector('.hr-name small'), ofAccounts(st.b) ? (r.mine ? 'You' : '') : viewed ? 'You' : r.mine ? 'Same account' : '');
+  text(li.querySelector('.hr-name small'), ofAccounts(st.b) ? (r.mine ? t('town.you') : '') : viewed ? t('town.you') : r.mine ? t('town.same_account') : '');
   text(li.querySelector('.hr-val b'), valueOf(st.b, r));
   text(li.querySelector('.hr-val small'), xpOf(st.b, r));
 }
@@ -85,13 +87,13 @@ export function renderHonor(ctx) {
   const options = honorGroups().map((g) => '<optgroup label="' + esc(g.group) + '">'
     + g.boards.map((b) => '<option value="' + esc(b.id) + '">' + esc(b.label) + '</option>').join('') + '</optgroup>').join('');
   return '<div class="hw-honor">'
-    + '<label class="hr-pick"><span>Board</span><select class="hh-select" data-hs-act="board" aria-label="Which leaderboard to read">' + options + '</select></label>'
+    + '<label class="hr-pick"><span>' + t('town.board') + '</span><select class="hh-select" data-hs-act="board" aria-label="' + t('town.which_leaderboard_to_read') + '">' + options + '</select></label>'
     + '<header class="hr-head"><span class="hr-glyph" aria-hidden="true"></span><span class="hr-head-words"><b class="hr-title"></b><small class="hr-why"></small></span></header>'
     + '<p class="hw-cap"><span class="hr-count"></span><span class="hr-fresh"></span></p>'
-    + '<ol class="hr-roll" aria-label="The leaderboard"></ol>'
+    + '<ol class="hr-roll" aria-label="' + t('town.the_leaderboard') + '"></ol>'
     + '<p class="hh-empty hr-empty"></p>'
-    + '<section class="hr-you"><h3 class="hw-ledger-head is-on">Standing</h3>'
-    + '<p class="hr-you-line"></p><ol class="hr-roll hr-near" aria-label="Nearby ranks"></ol><p class="hr-you-next"></p></section>'
+    + '<section class="hr-you"><h3 class="hw-ledger-head is-on">' + t('town.standing') + '</h3>'
+    + '<p class="hr-you-line"></p><ol class="hr-roll hr-near" aria-label="' + t('town.nearby_ranks') + '"></ol><p class="hr-you-next"></p></section>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
@@ -99,13 +101,13 @@ export function renderHonor(ctx) {
 function standing(b, roll, slot) {
   const accounts = ofAccounts(b);
   const me = (accounts ? roll.mine[0] : roll.mine.find((m) => m.slot === slot)) || null;
-  if (!me) return { line: 'Not ranked yet. ' + b.join, next: '', near: [] };
+  if (!me) return { line: t('town.not_ranked_yet', { join: b.join }), next: '', near: [] };
   const shared = roll.top.concat(me.near).some((r) => r.place === me.place && r.rank !== me.rank);
-  const line = 'Rank: ' + (shared ? 'tied ' : '') + ordinal(me.place) + ' of ' + whole(roll.total) + (accounts ? ', led by ' + me.name : '');
+  const line = t('town.rank_of', { x: shared ? t('town.tied') + ' ' : '', place: ordinal(me.place), total: whole(roll.total), name: accounts ? t('town.led_by', { name: me.name }) : '' });
   const up = me.near.filter((r) => r.place < me.place).sort((x, y) => y.rank - x.rank)[0];
   const gap = up ? up.score - me.score : 0;
-  const next = !up ? '' : 'Next up: ' + up.name + (accounts ? '\'s account, ' + gold(gap) : b.reads === 'total'
-    ? ', ' + whole(gap) + (gap === 1 ? ' level' : ' levels') : ', ' + whole(gap) + ' XP') + ' ahead';
+  const next = !up ? '' : t('town.next_up_ahead', { name: up.name, gold: accounts ? t('town.s_account', { gap: gold(gap) }) : b.reads === 'total'
+    ? t('town.levels', { count: gap, gap: whole(gap) }) : t('town.xp', { gap: whole(gap) }) });
   const inTop = roll.top.some((r) => r.rank === me.rank);
   return { line, next, near: inTop ? [] : me.near };
 }
@@ -125,16 +127,15 @@ renderHonor.patch = function patchHonor(body, ctx) {
   text(root.querySelector('.hr-title'), b.label);
   text(root.querySelector('.hr-why'), b.why);
   const n = roll ? roll.total : null;
-  const unit = ofAccounts(b) ? ['account', 'accounts'] : ['hero', 'heroes'];
-  text(root.querySelector('.hr-count'), !n ? '' : n === 1 ? '1 ' + unit[0] + ' on this board' : whole(n) + ' ' + unit[1] + ' on this board');   // an empty roll says so below
+  text(root.querySelector('.hr-count'), !n ? '' : t(ofAccounts(b) ? 'town.accounts_on_board' : 'town.heroes_on_board', { count: n, n: whole(n) }));   // an empty roll says so below
   text(root.querySelector('.hr-fresh'), roll ? freshWords(roll.refreshedAt, Date.now()) : '');
   lineRows(root.querySelector('.hr-roll:not(.hr-near)'), roll ? roll.top : [], st, ctx.doc);
   const empty = root.querySelector('.hr-empty');
   cls(empty, 'is-on', !roll || !roll.top.length);
-  text(empty, !roll ? (sc.asking ? 'Reading the board…' : sc.msg || 'Reading the board…') : b.empty);
+  text(empty, !roll ? (sc.asking ? t('town.reading_the_board') : sc.msg || t('town.reading_the_board')) : b.empty);
   const you = roll ? standing(b, roll, cs.slot) : null;
   cls(root.querySelector('.hr-you'), 'is-on', !!you);
-  text(root.querySelector('.hr-you h3'), ofAccounts(b) ? 'Account standing' : 'Hero standing');
+  text(root.querySelector('.hr-you h3'), ofAccounts(b) ? t('town.account_standing') : t('town.hero_standing'));
   text(root.querySelector('.hr-you-line'), you ? you.line : '');
   lineRows(root.querySelector('.hr-near'), you ? you.near : [], st, ctx.doc);
   text(root.querySelector('.hr-you-next'), you ? you.next : '');
@@ -155,10 +156,10 @@ renderHonor.patch = function patchHonor(body, ctx) {
   }
 };
 
-renderHonor.act = function actHonor(ctx, body, action, ev, t) {
-  if (action === 'who' && ev.type === 'click') { const p = playerTargetOf(t); return !!p && ctx.menu.run('inspect', p); }
+renderHonor.act = function actHonor(ctx, body, action, ev, tt) {
+  if (action === 'who' && ev.type === 'click') { const p = playerTargetOf(tt); return !!p && ctx.menu.run('inspect', p); }
   if (action !== 'board' || ev.type !== 'change' || !ctx.character) return false;
-  const b = honorBoard(t.value);
+  const b = honorBoard(tt.value);
   if (!b) return false;
   const sc = scratchOf(ctx.character);
   if (sc.board !== b.id) { sc.board = b.id; sc.stale = true; sc.msg = ''; }

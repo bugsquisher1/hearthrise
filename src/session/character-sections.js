@@ -28,6 +28,7 @@
 import { huntOf, liveHpOf, liveHeroOf, cappedAt, sessionModeOfHunt } from './hunt-sections.js';
 import { TITLE_WORDS } from '../data/titles.js';
 import { dyeKeyOf } from '../data/outfits.js';
+import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -77,7 +78,7 @@ export function titlesOf(cs) {
   const rows = [];
   for (const r of t.rows.slice(0, 500)) {
     if (!isObj(r) || !id(r.id) || typeof r.words !== 'string' || !TITLE_WORDS.test(r.words) || nat(r.price) === null || nat(r.kills) === null || nat(r.have) === null) continue;
-    rows.push({ id: r.id, words: r.words, price: r.price, kills: r.kills, have: r.have, held: r.held === true, worn: r.worn === true });
+    rows.push({ id: r.id, words: say(r.words), price: r.price, kills: r.kills, have: r.have, held: r.held === true, worn: r.worn === true });
   }
   return { rows };
 }

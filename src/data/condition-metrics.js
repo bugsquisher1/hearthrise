@@ -56,6 +56,7 @@
 import { HUNT_ROLES } from './hunt-roles.js';
 import { STATUSES } from './statuses.js';
 import { ABILITIES } from './abilities.js';
+import { loc } from './lang.js';
 
 /* Three, all of which must match (Tyler's ruling, 2026-10-19 audit C2; a stop rule may still join
    "any"). The `pass` bitmask is one bit a condition. Server: 2026-10-26-bar-three-conditions.sql. */
@@ -70,7 +71,7 @@ export const STOP_HOLD_MS = Object.freeze({ min: 0, max: 600000, step: 100 });
 /* The comparison in plain words, by what it compares (Tyler 2026-11-08): a percent after "is" ("my HP is at most 45%"), a
    count before its noun ("it would hit at least 2 monsters"), a yes/no or an effect by `say`. */
 /** @type {Readonly<Record<string, Readonly<{ say?: string, pct?: string, count?: string }>>>} */
-export const OPERATORS = Object.freeze({
+export const OPERATORS = loc(Object.freeze({
   eq: Object.freeze({ say: 'is', pct: 'is exactly', count: 'exactly' }),
   ne: Object.freeze({ say: 'is not', pct: 'is not', count: 'any number but' }),
   gt: Object.freeze({ pct: 'is above', count: 'more than' }),
@@ -79,7 +80,7 @@ export const OPERATORS = Object.freeze({
   lte: Object.freeze({ pct: 'is at most', count: 'at most' }),
   has_effect: Object.freeze({ say: 'has' }),
   lacks_effect: Object.freeze({ say: 'lacks' }),
-});
+}));
 
 const NUM = Object.freeze(['lt', 'lte', 'gt', 'gte', 'eq', 'ne']);
 /* "Whose": the lowest ally, YOURSELF (roadmap p23: a heal aimed at its own caster, ruling 10-18), or the first hero
@@ -88,7 +89,7 @@ const ALLY = Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 'you
   Object.fromEntries(Object.entries(HUNT_ROLES).map(([id, r]) => [id, 'the ' + r.label]))));
 
 const PCT = '%';
-const noun = (one, other) => Object.freeze([one, other]);
+const noun = (one, other) => loc(Object.freeze([one, other]));
 /* THE STATUSES THAT STACK (statuses.js maxStacks over 1: Bleed today): the subjects of "my target has at least 3 Bleed stacks", and the
    most any of them carries, its range's top. A new stacking status is a row there and is a subject here by itself. */
 const STACKING = Object.freeze(Object.values(/** @type {Record<string, any>} */ (STATUSES)).filter((s) => s.maxStacks > 1 && !s.hidden && !s.ground));

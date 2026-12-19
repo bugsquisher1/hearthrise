@@ -251,4 +251,5 @@ export const HUNTS_TEXT = Object.freeze({
   party_left: '{names}: away, seat kept',
   setting_off: 'Setting off for {ground}…',
   on_way: 'Heading to {ground}',
+  hall_party_tip: 'Party: ',
 });

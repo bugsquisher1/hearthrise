@@ -33,6 +33,7 @@ import { runeId, RUNE_FAMILIES } from './runes.js';
 import { IMBUE, IMBUE_SLOTS } from './imbue-rules.js';
 import { TEMPER_STEPS, TEMPER_KITS, TEMPER_KIT_NEW } from './temper.js';
 import { STREAM_FACES, streamFaceOf, IMBUE_JOBS, imbueJobId } from './job-faces.js';
+import { LANG } from './lang.js';
 
 export const TRADE_LEVERS = Object.freeze({
   /* 09 4.3: the two lines the store never sells (the meal and charge shares live in STORE_KIT.lineShare). The four sum to one */
@@ -534,7 +535,9 @@ export function madeAtLevel(id) {
 /* A BATCH OF 20 OR FEWER (CLAUDE.md section 10), each batch on its own. Band 0 holds at most one row a kind, only for a kind that ships
    and has a band 0 face, so the first band is the whole first day; every band past it lands as batches of its own. */
 const KIT_BATCH_MAX = 20;
-const LABEL = /^[A-Z][A-Za-z' ]{2,40}$/;
+const LABEL_EN = /^[A-Z][A-Za-z' ]{2,40}$/;
+const LABEL_IN = /^\p{Lu}[\p{L}’ -]{2,40}$/u;   // the same row in the player's language (src/data/lang.js): its accents and hyphens, the same length
+const labelled = (name) => (LANG() === 'en' ? LABEL_EN : LABEL_IN).test(name);
 
 /** Every problem with the named recipes, read batch by batch (the shipped ones by default), as sentences. Empty = valid. */
 export function validateKitRecipes(batches = KIT_BATCHES, kinds = KINDS, trades = TRADES, faces = KIT_FACES, fresh = NEW_FACES) {
@@ -559,7 +562,7 @@ export function validateKitRecipes(batches = KIT_BATCHES, kinds = KINDS, trades 
     /* one row a kind a band: the id is (kind, band), so a second row for a kind at a band is the same id twice */
     if (seenId.has(r.id)) out.push(r.id + ': twice');
     seenId.add(r.id);
-    if (!LABEL.test(r.name)) out.push(r.id + ': name ' + JSON.stringify(r.name) + ' is not a short label');
+    if (!labelled(r.name)) out.push(r.id + ': name ' + JSON.stringify(r.name) + ' is not a short label');
     const face = faces[r.kind] && faces[r.kind][r.band];
     if (!face) out.push(r.id + ': no face for ' + r.kind + ' at band ' + r.band);
     /* ONE GOOD, ONE RECIPE: a face shared by two bands (the rune's stone) is made by its first band's row alone, so no job is the same
@@ -574,7 +577,7 @@ export function validateKitRecipes(batches = KIT_BATCHES, kinds = KINDS, trades 
   }
   for (const [id, name] of Object.entries(fresh)) {
     if (!Object.values(faces).some((l) => l.includes(id))) out.push('new face ' + id + ' is no kind\'s face');
-    if (!LABEL.test(name)) out.push('new face ' + id + ' has no label');
+    if (!labelled(name)) out.push('new face ' + id + ' has no label');
   }
   return out;
 }

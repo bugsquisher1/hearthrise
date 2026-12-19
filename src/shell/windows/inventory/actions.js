@@ -219,7 +219,7 @@ function sellPieceAt(st, repaint, id) {
 function doEat(st, id, repaint) {
   const why = eatBlock(st.cs, id);
   if (why) say(st, repaint, why, 'pick:' + id);
-  else send(st, repaint, () => st.cs.edgeIntent('eat', { item: id }), 'Eating…');
+  else send(st, repaint, () => st.cs.edgeIntent('eat', { item: id }), t('satchel.eating'));
 }
 
 function doPrimary(st, id, repaint) {
@@ -232,7 +232,7 @@ function doPrimary(st, id, repaint) {
   /* loading ammo is wearing it in the quiver (state.js primaryOf) */
   else if (barKind(id) === 'ammo' && st.eq.ammo !== id) wear(st, repaint, 'ammo', id, 'pick:' + id);
   else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
-    send(st, repaint, () => assignToBar(cs, id), 'Putting it on the bar…');
+    send(st, repaint, () => assignToBar(cs, id), t('satchel.putting_it_on_the_bar'));
   } else if (namedFuelOf(id)) doNamed(st, id, repaint);
   /* the strip's press is the one it shows (state.js primaryOf): Use while the bundle can be used, Sell once the server says it is owned */
   else if (bundleOutfitOf(id) && !bundleUseBlock(cs, id)) doBundle(st, id, repaint);
@@ -290,14 +290,14 @@ function doSell(st, repaint) {
   st.sc.confirm = null;
   send(st, repaint, () => cs.edgeIntent('vendor_sell_many', { lines }), t('bag.selling'), (r) => {
     clearSelection(st.sc);   // the action is done with it
-    return r && Number.isSafeInteger(r.paid) ? 'The shop paid ' + gold(r.paid) + '.' : 'Sold.';
+    return r && Number.isSafeInteger(r.paid) ? t('satchel.the_shop_paid', { paid: gold(r.paid) }) : t('satchel.sold');
   });
 }
 
 function doLock(st, id, repaint) {
   if (!st.rules) { say(st, repaint, t('bag.locks_reading')); return; }
   const on = !st.rules.locked.has(id);
-  send(st, repaint, () => st.cs.lockItem(id, on), on ? 'Locking…' : 'Unlocking…');
+  send(st, repaint, () => st.cs.lockItem(id, on), on ? t('satchel.locking') : t('satchel.unlocking'));
 }
 
 /* ONE bulk ask over the selection (storage-intents.js): all of it went, or none did. On ok the selection is done with
@@ -333,12 +333,12 @@ function doRule(st, id, rule, repaint) {
   const now = st.rules.loot[id] || 'keep';
   const next = rule === 'ignore' && now === 'ignore' ? 'keep' : rule;
   if (next === now) { st.sc.menu = null; repaint(); return; }
-  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? 'Saving: don\'t pick it up…' : 'Saving the loot plan…');
+  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? t('satchel.saving_dont_pick_it_up') : t('satchel.saving_the_loot_plan'));
 }
 
 /* Dispatch loot: the server runs every plan on the bag; its one answer is the line. */
 function doDispatch(ctx, st, repaint) {
-  send(st, repaint, () => dispatchLoot(ctx.account, st.cs), 'Dispatching loot…', (r) => dispatchWords(r.dispatch));
+  send(st, repaint, () => dispatchLoot(ctx.account, st.cs), t('satchel.dispatching_loot'), (r) => dispatchWords(r.dispatch));
 }
 
 /* ── The context menu: built when it opens, beside the stack ── */
@@ -426,7 +426,7 @@ function onSlotDrag(st, ev, el, repaint) {
     /* the drop opens that slot's line: its words (and the server's answer) show there */
     st.sc.slot = slot;
     if (fitsSlot(id, slot)) wear(st, repaint, slot, id, 'slot');
-    else say(st, repaint, itemName(id) + ' does not go in that slot.', 'slot');
+    else say(st, repaint, t('satchel.does_not_go_in_that_slot', { item: itemName(id) }), 'slot');
   }
   return true;
 }
@@ -544,7 +544,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;
     case 'plan-copy': case 'plan-copy-yes': case 'plan-copy-no': return actPlanCopy(ctx, st, action, el, repaint);
-    case 'sell-cat': askSell(st, st.shown.map((r) => r.id), 'Sell all', repaint); return true;
+    case 'sell-cat': askSell(st, st.shown.map((r) => r.id), t('controls.sell_all'), repaint); return true;
     case 'select-outgrown': selectOutgrown(sc, st.outgrown, st.rules ? st.rules.locked : null); sc.confirm = null; repaint(); return true;
     case 'confirm-yes': doSell(st, repaint); return true;
     case 'confirm-no': sc.confirm = null; repaint(); return true;
@@ -562,7 +562,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-hearth': doNamed(st, id, repaint); return true;
     case 'm-cook': closeMenu(ctx, st); goCook(st, id); return true;
     case 'm-use': doBundle(st, id, repaint, el); return true;
-    case 'm-bar': send(st, repaint, () => assignToBar(st.cs, id), 'Putting it on the bar…'); return true;
+    case 'm-bar': send(st, repaint, () => assignToBar(st.cs, id), t('satchel.putting_it_on_the_bar')); return true;
     case 'm-sell': askSell(st, [id], t('controls.sell'), repaint); return true;
     case 'm-market': closeMenu(ctx, st); offerForSale(ctx, id, 'bag'); return true;
     case 'm-lock': doLock(st, id, repaint); return true;

@@ -52,15 +52,16 @@ import { weightOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
+import { dec, fold } from '../data/lang.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
    kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
    C1-F17: the Grate-Iron Sliver sat under Rare and read "Sell it at the shop"). */
 export const BAG_CATS = Object.freeze([
-  ['all', 'All'], ['gear', 'Gear'], ['food', 'Food'], ['drink', 'Drinks'], ['ammo', 'Ammo & runes'],
-  ['junk', 'Junk'], ['material', 'Materials'], ['rare', 'Valuables'], ['other', 'Other'],
+  ['all', t('shell.all')], ['gear', t('shell.gear')], ['food', t('shell.food')], ['drink', t('shell.drinks')], ['ammo', t('shell.ammo_runes')],
+  ['junk', t('shell.junk')], ['material', t('shell.materials')], ['rare', t('shell.valuables')], ['other', t('shell.other')],
 ]);
-export const BAG_SORTS = Object.freeze([['type', 'Type'], ['value', 'Value'], ['newest', 'Newest'], ['count', 'Count'], ['name', 'Name']]);
+export const BAG_SORTS = Object.freeze([['type', t('shell.type')], ['value', t('shell.value')], ['newest', t('shell.newest')], ['count', t('shell.count')], ['name', t('shell.name')]]);
 /* A non-gear item at these rungs, or a trophy / cosmetic / quest piece, files under Valuables (kind 'rare': it is kept, not spent). */
 const RARE_RUNGS = new Set(['epic', 'legendary', 'mythic']);
 const RARE_TAGS = new Set(['trophy', 'cosmetic', 'quest']);
@@ -214,7 +215,7 @@ export function markSeen(seen, items, ids) {
   return Object.fromEntries(keep);
 }
 
-const nameKey = (id) => itemName(id).toLowerCase();
+const nameKey = (id) => fold(itemName(id));
 
 /**
  * One view of the bag: category, search and sort.
@@ -223,7 +224,7 @@ const nameKey = (id) => itemName(id).toLowerCase();
  */
 export function view(items, o) {
   const cat = o.cat || 'all';
-  const q = String(o.query || '').trim().toLowerCase();
+  const q = fold(o.query).trim();
   const bids = o.bids || new Map();
   const seen = o.seen || {};
   const rows = items.filter((r) => (cat === 'all' || kindOf(r.id) === cat) && (!q || nameKey(r.id).includes(q) || kindOf(r.id).includes(q)));
@@ -407,24 +408,24 @@ export function bagValue(items, bids) {
 
 /* Stat keys in reading order, with their words; `pct` values are fractions. */
 const STATS = Object.freeze([
-  ['atkB', 'Melee accuracy'], ['strB', 'Melee damage'], ['defB', 'Defense'],
-  ['rangeAtkB', 'Ranged accuracy'], ['rangeStrB', 'Ranged damage'],
-  ['magicAtkB', 'Magic accuracy'], ['magicStrB', 'Magic damage'],
-  ['critB', 'Critical chance', 'pct'], ['steadyPm', 'Damage taken', 'cut'],
+  ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
+  ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
+  ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('shell.magic_damage')],
+  ['critB', t('shell.critical_chance'), 'pct'], ['steadyPm', t('shell.damage_taken'), 'cut'],
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's) */
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Dodge armor" on the plan). */
-const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shop.def_' + w) + ' armor'; };
+const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
    monster page's own element names (src/data/text/monster.js), so fire is called the same thing on both. */
 const resistValue = (it, k) => (it && it.resistPm && Number.isFinite(it.resistPm[k]) ? it.resistPm[k] : 0);
 const resistLabel = (k) => t('item.resist_taken', { element: t('monster.el_' + k) });
-const pctWords = (v) => (Math.round(v * 1000) / 10) + '%';
-const cutWords = (v) => Math.abs(v) / 10 + '%';
+const pctWords = (v) => dec(Math.round(v * 1000) / 10) + '%';
+const cutWords = (v) => dec(Math.abs(v) / 10) + '%';
 
 /** A monster kind's name as the Bestiary says it: bane.js keys "extra_dimensional", the class table "extradimensional". */
 export function baneKindName(cls) {
@@ -562,7 +563,7 @@ export function handsDropped(slot, ops, equipment) {
   return other && ops && ops[slot] && ops[other] === null && eq[other] ? eq[other] : null;
 }
 
-const STYLE_NAME = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee hero', ranger: 'a Ranger', mage: 'a Mage', healer: 'a Healer' });
+const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
 /**
  * What a press of Equip changed about how the hero fights, in words, or null when the style is the same: the bar's
  * moves follow the weapon with no other sign on screen (first-hour play 2026-10-31). `eq`: the worn set; `ops`: the delta.
@@ -570,7 +571,7 @@ const STYLE_NAME = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee he
 export function styleWords(eq, ops) {
   const before = roleOfSet(eq), now = roleOfSet(Object.assign({}, eq, ops));
   if (!now || now === before) return null;
-  return 'Style: ' + STYLE_NAME[now] + ', bar updated' + (ops.ammo ? '. ' + itemName(ops.ammo) + ' loaded' : '');
+  return t('shell.style_bar_updated', { stylename: STYLE_NAME[now], itemName: ops.ammo ? t('shell.loaded', { item: itemName(ops.ammo) }) : '' });
 }
 
 /** The role the worn set `gear` plays (the weapon and the shield beside it), or null. */

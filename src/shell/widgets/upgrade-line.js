@@ -23,7 +23,7 @@ import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
 import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
-import { t as tx } from '../../render/player-text.js';
+import { t } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
 import { whyLine } from './why-line.js';
 
@@ -59,8 +59,8 @@ export function upgradeOf(cs, over) {
 
 /** The line's skeleton. */
 export function upgradeLineHtml() {
-  return '<div class="hw-upgrade" role="group" aria-label="Equip upgrades"><p class="hw-upgrade-q"></p>'
-    + '<button type="button" class="hw-primary" data-hs-act="equip-upgrades">Equip upgrades</button>'
+  return '<div class="hw-upgrade" role="group" aria-label="' + t('widgets.equip_upgrades') + '"><p class="hw-upgrade-q"></p>'
+    + '<button type="button" class="hw-primary" data-hs-act="equip-upgrades">' + t('widgets.equip_upgrades') + '</button>'
     + '<p class="hw-why hw-upgrade-why" role="status" aria-live="polite"></p></div>';
 }
 
@@ -105,7 +105,7 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
   return runIntent(sc, repaint, async () => {
     if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
     try { return await wearPlan(account, cs, plan.ops, wear); } finally { sc.wearing = null; }
-  }, 'Putting it on…', () => { sc.msgAt = null; return hunt ? tx('bag.hunt_goes_on') : n === 1 ? 'Equipped 1 piece' : 'Put on ' + n + ' pieces.'; }, cs);
+  }, t('widgets.putting_it_on'), () => { sc.msgAt = null; return hunt ? t('bag.hunt_goes_on') : n === 1 ? t('widgets.equipped_1_piece') : t('widgets.put_on_pieces', { n }); }, cs);
 }
 
 /** A TOWN PLAN PUT ON: ONE `equip` intent for its plain picks (none when it has none), then ONE hr_piece_wear a free Rare it names

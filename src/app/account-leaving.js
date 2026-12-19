@@ -9,6 +9,7 @@
 // src/data/text/account.js.
 // Loaded with the game half (src/app/game-half.js): the sign-in screen never draws it.
 // ════════════════════════════════════════════════════════════════════════
+import { whenLocale } from '../data/lang.js';
 import { AUTH_BRAND } from './sign-in.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
@@ -16,7 +17,7 @@ import { t } from '../render/player-text.js';
 /** The server's instant as a date a person reads ("March 4, 2027"), in the player's own calendar, or null. Display only. */
 function leavingDate(iso) {
   const ms = Date.parse(String(iso || ''));
-  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : null;
+  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(whenLocale(), { year: 'numeric', month: 'long', day: 'numeric' }) : null;
 }
 
 /** The words for a refused Keep's code. Pure. */

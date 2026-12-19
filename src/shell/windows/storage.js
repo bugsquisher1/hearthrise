@@ -155,8 +155,8 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
     },
   });
   /* The storage's space is the ACCOUNT's (the server's used / cap); the bag counts its own stacks. */
-  text(root.querySelector('[data-n="' + side + '"]'), side === 'bank' && depot ? whole(depot.used) + ' of ' + whole(depot.cap) + ' stacks'
-    : grow ? t('bag.store_bag_of', { n: whole(list.length), cap: whole(grow.cap) }) : whole(list.length) + (list.length === 1 ? ' stack' : ' stacks'));
+  text(root.querySelector('[data-n="' + side + '"]'), side === 'bank' && depot ? t('town.of_stacks', { used: whole(depot.used), cap: whole(depot.cap) })
+    : grow ? t('bag.store_bag_of', { n: whole(list.length), cap: whole(grow.cap) }) : t('town.stacks', { count: list.length, list: whole(list.length) }));
   const none = root.querySelector('[data-none="' + side + '"]');
   /* a container drawn with its free room reads as empty by itself: the words stand only where no pocket does */
   cls(none, 'is-on', !shown.length && !spaces);

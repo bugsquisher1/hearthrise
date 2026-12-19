@@ -16,11 +16,12 @@ import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import '../data/text/late/hearth.js';
 import { itemNameFor } from './widgets/bits.js';
+import { dec } from '../data/lang.js';
 
 /** Milli-points as points to the tenth, floored ("20", "12.5"): the panel never shows more fire than the server holds. */
 export function tenth(mpts) {
   const d = Math.floor(Math.max(0, Number(mpts) || 0) / 100);
-  return d % 10 ? whole(Math.floor(d / 10)) + '.' + (d % 10) : whole(d / 10);
+  return d % 10 ? whole(Math.floor(d / 10)) + dec((d % 10) / 10).slice(1) : whole(d / 10);
 }
 
 export function hearthModel(flame, bag, pending) {

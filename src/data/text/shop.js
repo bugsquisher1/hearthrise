@@ -297,4 +297,10 @@ export const SHOP_TEXT = Object.freeze({
   /* "My listings" and History name an offer as one (the server's `for` and `declined`, hr_market_mine) */
   offer_listing: 'For {name}, {rest}',
   offer_history_declined: '{what} declined, returned to storage',
+  /* the weapon a look swings (src/data/outfits.js `swing`) */
+  swing_axe: 'Axe',
+  swing_bow: 'Bow',
+  swing_mace: 'Mace',
+  swing_staff: 'Staff',
+  swing_sword: 'Sword',
 });

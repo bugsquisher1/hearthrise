@@ -91,6 +91,7 @@ import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName } from './bag-model.js';
+import { dec, joinWords } from '../data/lang.js';
 
 export { meets, offWeight, weightFits, preferredWeight, threatsAt } from '../core/upgrade-pick.js';
 
@@ -110,7 +111,7 @@ function defGains(before, after, cost) {
     const label = t('shop.def_' + k);
     const d = cost ? b[k] - a[k] : a[k] - b[k];
     if (d < EPS) continue;
-    out.push({ label, text: (cost ? MINUS : '+') + Math.round(d) + (k === 'guard' ? ' Defense' : ' ' + label + ' armor') });
+    out.push({ label, text: (cost ? MINUS : '+') + Math.round(d) + (k === 'guard' ? ' ' + t('shell.defense') : ' ' + t('shell.armor_2', { label })) });
   }
   return out;
 }
@@ -119,7 +120,7 @@ function defGains(before, after, cost) {
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
 export function gainsOf(before, after, cost = false) {
   const style = t('shop.style_' + (STYLES.includes(after.style) ? after.style : 'melee'));
-  const label = { acc: style + ' accuracy', dmg: style + ' damage', def: 'Defense', steady: 'damage taken', crit: 'critical chance', hp: 'health', mana: 'mana' };
+  const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), crit: t('shell.critical_chance_2'), hp: t('shell.health_word'), mana: t('shell.mana_word') };
   const out = [];
   for (const k of DIMS) {
     /* QA pass 2: armor's def is not the sheet's Defense. Each weight's value feeds its own line (Heavy Absorb, Medium Dodge, Light
@@ -129,7 +130,7 @@ export function gainsOf(before, after, cost = false) {
     if (d < EPS) continue;
     /* less damage taken reads with a minus, so a cost there reads with a plus */
     const sign = (k === 'steady') === cost ? '+' : '-';
-    out.push({ label: label[k], text: sign + (k === 'steady' ? d / 10 + '%' : k === 'crit' ? (Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
+    out.push({ label: label[k], text: sign + (k === 'steady' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
   }
   if (cost) return out;
   /* a perk gained or raised, by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */
@@ -175,8 +176,6 @@ export function upgradePlan(o) {
 }
 
 
-const listWords = (parts, last = ' and ') => (parts.length < 2 ? parts.join('') : parts.slice(0, -1).join(', ') + last + parts[parts.length - 1]);
-
 /** The preview: "Upgrade: Leather Gloves +1 Melee accuracy and Bronze Belt +2 Defense" naming at most `names` pieces
     with `gains` gains each (the button's title passes more). A slot left for the player says so after it. With
     nothing to put on but a tie standing, the line says why the button is off and which pieces it is between (playtest
@@ -189,12 +188,12 @@ export function upgradeWords(plan, names = 2, gains = 1) {
     /* a worn bane against a plain stronger weapon: the plain one hits harder, the worn one's bane in the tooltip's own words (item.bane_more) */
     /* a worn resistance against a plain piece that adds a number: what the plain one adds, and what the worn one keeps off ("fire damage by 10%") */
     const tieOf = (c) => (c.keeps && !c.lost.some((l) => l.cls)
-      ? t('shop.upgrade_tie_resist', { plain: listWords(c.ids.map(itemName), ' or '), gain: c.gain || '', worn: itemName(c.keeps),
-        cuts: listWords(c.lost.filter((l) => l.resist).map((l) => t('shop.upgrade_resist_cut', { element: elementWord(l.resist).toLowerCase(), pct: l.pct }))) })
+      ? t('shop.upgrade_tie_resist', { plain: joinWords(c.ids.map(itemName), 'or'), gain: c.gain || '', worn: itemName(c.keeps),
+        cuts: joinWords(c.lost.filter((l) => l.resist).map((l) => t('shop.upgrade_resist_cut', { element: elementWord(l.resist).toLowerCase(), pct: l.pct }))) })
       : c.keeps
-        ? t('shop.upgrade_tie_bane', { plain: listWords(c.ids.map(itemName), ' or '), bane: itemName(c.keeps),
-          more: listWords(c.lost.filter((l) => l.cls).map((l) => t('item.bane_more', { pct: l.pct, kind: baneKindName(l.cls) }))) })
-        : ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), ' or '));
+        ? t('shop.upgrade_tie_bane', { plain: joinWords(c.ids.map(itemName), 'or'), bane: itemName(c.keeps),
+          more: joinWords(c.lost.filter((l) => l.cls).map((l) => t('item.bane_more', { pct: l.pct, kind: baneKindName(l.cls) }))) })
+        : ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + joinWords(c.ids.map(itemName), 'or'));
     /* A TIE OF UPGRADES IS AN UPGRADE (the header): with no `keeps`, every piece named beats what the slot wears, so the player picks one */
     const ups = plan.choices.filter((c) => !c.keeps), trades = plan.choices.filter((c) => c.keeps);
     return [ups.length ? t('shop.upgrade_pick', { ties: ups.map(tieOf).join('. ') }) : '',
@@ -210,12 +209,12 @@ export function upgradeWords(plan, names = 2, gains = 1) {
   /* the gains follow the name in a bracket, "Leather Hood (+2 Defense)"; a catalogue name with its own bracket takes a comma, "Banded Signet (Keen), +2 Defense" */
   const named = groups.slice(0, names).map(({ p, n }) => {
     const name = (p.name || itemName(p.id)) + (n > 1 ? ' ×' + n : '');
-    return said(p).length ? name + (name.includes('(') ? ', ' : ' (') + said(p).map((g) => g.text).join(', ') + (n > 1 ? ' each' : '') + (name.includes('(') ? '' : ')') : name;
+    return said(p).length ? name + (name.includes('(') ? ', ' : ' (') + said(p).map((g) => g.text).join(', ') + (n > 1 ? ' ' + t('shell.each') : '') + (name.includes('(') ? '' : ')') : name;
   });
   const more = groups.length - named.length;
-  if (more > 0) named.push(more + (more === 1 ? ' more piece' : ' more pieces'));
+  if (more > 0) named.push(t('shell.more_pieces', { count: more, more }));
   const left = plan.choices.map((c) => (EQUIP_SLOT_META[c.slot] || {}).label || c.slot);
   const ends = plan.picks.reduce((n, p) => n + num(p.ends), 0);
-  return 'Upgrade: ' + listWords(named) + (ends > EPS ? '. Set bonus lost: +' + (Math.round(ends * 1000) / 10) + '% critical chance' : '')
-    + (left.length ? '. ' + listWords(left) + ': pick on the doll' : '');
+  return t('shell.upgrade') + ': ' + joinWords(named) + (ends > EPS ? t('shell.set_bonus_lost_critical_chance', { math: Math.round(ends * 1000) / 10 }) : '')
+    + (left.length ? t('shell.pick_on_the_doll', { left: joinWords(left) }) : '');
 }

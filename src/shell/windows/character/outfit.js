@@ -33,6 +33,7 @@ import { gold } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import { fold } from '../../../data/lang.js';
 
 /* The turn order of the rotate button: clockwise from facing the viewer. */
 const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
@@ -41,22 +42,22 @@ export const PREVIEW_SCALE = 3;
 /** The Outfit tab's skeleton. */
 export function outfitHtml(g) {
   return '<section class="hw-cs-outfit">'
-    + '<div class="hw-of-left"><div class="hw-of-stage"><canvas class="hw-of-preview" width="192" height="192" aria-label="Outfit preview"></canvas>'
-    + '<button type="button" class="hh-tool hw-of-turn" data-hs-act="of-turn">Turn</button></div>'
+    + '<div class="hw-of-left"><div class="hw-of-stage"><canvas class="hw-of-preview" width="192" height="192" aria-label="' + t('sheet.outfit_preview') + '"></canvas>'
+    + '<button type="button" class="hh-tool hw-of-turn" data-hs-act="of-turn">' + t('sheet.turn') + '</button></div>'
     + '<p class="hw-of-name"></p>'
     + '<div class="hw-of-addons" role="radiogroup" aria-label="' + esc(t('factions.addon_head')) + '"><span class="hw-of-addons-head">' + esc(t('factions.addon_head'))
     + '</span><div class="hw-of-addon-list"></div></div>'
-    + '<p class="hw-of-shows"></p><p class="hs-note hw-of-looks">Cosmetic only</p>'
+    + '<p class="hw-of-shows"></p><p class="hs-note hw-of-looks">' + t('sheet.cosmetic_only') + '</p>'
     + '<div class="hw-of-dye"><div class="hw-of-regions" role="tablist"></div><div class="hw-of-swatches"></div></div>'
     + '<div class="hw-of-save"><button type="button" class="hh-tool" data-hs-act="of-save">' + t('controls.equip') + '</button>'
     + '<button type="button" class="hw-primary hw-of-colors" data-hs-act="of-colors"></button>'
-    + '<button type="button" class="hh-tool hw-of-undo" data-hs-act="of-undo">Undo colors</button>'
+    + '<button type="button" class="hh-tool hw-of-undo" data-hs-act="of-undo">' + t('sheet.undo_colors') + '</button>'
     + '<p class="hw-why hw-of-why"></p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div></div>'
     + '<div class="hw-of-right"><div class="hw-of-tools"><label class="hw-search">' + glyphSvg(g, 'uiSearch')
-    + '<input type="search" data-hs-act="of-search" placeholder="Search outfits" aria-label="Search outfits"></label>'
-    + '<label class="hw-of-owned"><input type="checkbox" data-hs-act="of-owned"> Owned only</label></div>'
-    + '<ul class="hw-of-grid"></ul><p class="hh-empty hw-of-none">No outfit matches.</p></div>'
+    + '<input type="search" data-hs-act="of-search" placeholder="' + t('sheet.search_outfits') + '" aria-label="' + t('sheet.search_outfits') + '"></label>'
+    + '<label class="hw-of-owned"><input type="checkbox" data-hs-act="of-owned"> ' + t('sheet.owned_only') + '</label></div>'
+    + '<ul class="hw-of-grid"></ul><p class="hh-empty hw-of-none">' + t('sheet.no_outfit_matches') + '</p></div>'
     + '</section>';
 }
 
@@ -81,7 +82,7 @@ export function showsWords(row, hiddenChange) {
   if (!row) return '';
   if (!row.regions.length) return row.plain;
   const parts = row.regions.map((g) => row.parts[g]).join(', ');
-  return 'Dyeable here: ' + parts + (hiddenChange ? '. Some changes show only on other outfits' : '');
+  return t('sheet.dyeable_here', { parts, x: hiddenChange ? t('sheet.some_changes_show_only_on_other') : '' });
 }
 
 /* Has the draft moved a region this outfit's art doesn't show, and no region it does? */
@@ -124,7 +125,7 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   /* a look with no row here (a staged add-on's, worn through a crafted call: the faction QA 2026-11-19 #11) reads as its outfit's name, never its id */
   const staged = !baseRow && STAGED_OUTFITS[d.outfit] ? OUTFIT_ROWS[STAGED_OUTFITS[d.outfit][0]] : null;
   const label = baseRow ? baseRow.label : staged ? staged.label : t('factions.look_unknown');
-  text(root.querySelector('.hw-of-name'), label + (baseRow && baseRow.premium ? ', Premium' : '') + (noVersion ? ', ' + noVersion : o && !owned ? ', not owned' : ''));
+  text(root.querySelector('.hw-of-name'), label + (baseRow && baseRow.premium ? t('sheet.premium') : '') + (noVersion ? ', ' + noVersion : o && !owned ? t('sheet.not_owned') : ''));
   /* THE ADD-ON PICKER: None, then each add-on; one not owned is greyed and says what it takes */
   const choices = addonChoices(base, o, f);
   cls(root.querySelector('.hw-of-addons'), 'is-on', choices.length > 0);
@@ -156,14 +157,14 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
     });
     rows(root.querySelector('.hw-of-swatches'), DYE_IDS, {
       key: (i) => String(i),
-      build: (i) => element(ctx.doc, '<button type="button" class="hw-of-swatch" data-hs-act="of-dye" data-dye="' + i + '" aria-label="Color ' + (i + 1) + '"></button>'),
+      build: (i) => element(ctx.doc, '<button type="button" class="hw-of-swatch" data-hs-act="of-dye" data-dye="' + i + '" aria-label="' + t('sheet.color', { i: i + 1 }) + '"></button>'),
       patch: (b, i) => { style(b, 'background-color', 'var(--dye-' + i + ')'); attr(b, 'aria-pressed', String(!!worn && worn[sc.region] === i)); },
     });
   }
   /* The grid: one card an outfit (./outfit-looks.js wardrobeIds), search and the owned filter; premium and not-owned marked. A find or
      an earning shows once the server says this hero owns it; a faction outfit shows locked, with its requirement, while the factions are on. */
-  const q = sc.query.trim().toLowerCase();
-  const ids = wardrobeIds(o, f).filter((id) => (!q || OUTFIT_ROWS[id].label.toLowerCase().includes(q)) && (!sc.ownedOnly || (o && o.owned.has(id))));
+  const q = fold(sc.query).trim();
+  const ids = wardrobeIds(o, f).filter((id) => (!q || fold(OUTFIT_ROWS[id].label).includes(q)) && (!sc.ownedOnly || (o && o.owned.has(id))));
   rows(root.querySelector('.hw-of-grid'), ids, {
     key: (id) => id,
     build: (id) => element(ctx.doc, '<li><button type="button" class="hw-of-card" data-hs-act="of-pick" data-outfit="' + esc(id) + '">'
@@ -179,8 +180,8 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
       cls(b, 'is-locked', (!!o && !have) || !!nv);
       /* the caption is one short word under the figure, or a locked faction outfit's requirement; a locked one is dimmed and says why on the pointer */
       const teaser = teaserWords(id, o, f);
-      text(b.querySelector('.hw-of-mark'), worn ? 'Worn' : nv || (OUTFIT_ROWS[id].premium ? 'Premium' : teaser));
-      attr(b, 'title', nv ? OUTFIT_ROWS[id].label + ', ' + nv : o && !have ? OUTFIT_ROWS[id].label + (OUTFIT_ROWS[id].premium ? ', Premium' : '') + ', ' + (teaser || 'not owned') : null);
+      text(b.querySelector('.hw-of-mark'), worn ? t('sheet.worn') : nv || (OUTFIT_ROWS[id].premium ? t('sheet.premium_2') : teaser));
+      attr(b, 'title', nv ? OUTFIT_ROWS[id].label + ', ' + nv : o && !have ? OUTFIT_ROWS[id].label + (OUTFIT_ROWS[id].premium ? t('sheet.premium') : '') + ', ' + (teaser || t('sheet.not_owned_2')) : null);
       drawTile(b.querySelector('canvas'), id);
     },
   });
@@ -195,13 +196,13 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   const offer = changedColors && !!row && row.regions.length > 0;
   const save = root.querySelector('[data-hs-act="of-colors"]');
   cls(save, 'is-on', offer);
-  text(save, !offer ? '' : sc.price !== null ? 'Save colors: ' + gold(sc.price) : 'Asking the price…');
+  text(save, !offer ? '' : sc.price !== null ? t('sheet.save_colors', { price: gold(sc.price) }) : t('sheet.asking_the_price'));
   /* the envelope's purse against the server's quote: short, the button stays off and says by how much */
   const purse = goldOf(cs);
   const short = offer && sc.price !== null && Number.isSafeInteger(purse) && purse < sc.price ? sc.price - purse : 0;
   prop(save, 'disabled', sc.pending || !offer || sc.price === null || short > 0);
-  attr(save, 'data-off-why', short ? 'Need ' + gold(short) + ' more' : null);
-  text(root.querySelector('.hw-of-why'), short ? 'Need ' + gold(short) + ' more' : '');
+  attr(save, 'data-off-why', short ? t('sheet.need_more', { short: gold(short) }) : null);
+  text(root.querySelector('.hw-of-why'), short ? t('sheet.need_more', { short: gold(short) }) : '');
   cls(root.querySelector('.hw-of-undo'), 'is-on', changedColors);
   prop(root.querySelector('.hw-of-undo'), 'disabled', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
@@ -246,7 +247,7 @@ export function actOutfit(ctx, sc, action, ev, el, repaint) {
   if (action === 'of-save') {
     const d = draftOf(cs, sc);
     if (versionWhy(d.outfit, roleOf(cs))) return true;
-    runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), 'Saving…', () => { sc.draft = d.colors ? { outfit: d.outfit, colors: d.colors } : null; return 'Saved.'; }, cs);
+    runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), t('sheet.saving'), () => { sc.draft = d.colors ? { outfit: d.outfit, colors: d.colors } : null; return t('sheet.saved'); }, cs);
     return true;
   }
   if (action === 'of-colors') {
@@ -254,8 +255,8 @@ export function actOutfit(ctx, sc, action, ev, el, repaint) {
     if (!d.colors || sc.price === null) return true;
     const price = sc.price;
     /* every answer re-reads the price: a Level may have moved it, and a refusal may be the reason */
-    runIntent(sc, repaint, () => saveHeroColors(ctx.account, cs, d.colors, price).then((r) => { sc.price = null; sc.priceAskedAt = 0; return r; }), 'Saving…',
-      () => { sc.draft = { outfit: d.outfit, colors: null }; return 'Saved'; }, cs);
+    runIntent(sc, repaint, () => saveHeroColors(ctx.account, cs, d.colors, price).then((r) => { sc.price = null; sc.priceAskedAt = 0; return r; }), t('sheet.saving'),
+      () => { sc.draft = { outfit: d.outfit, colors: null }; return t('sheet.saved_2'); }, cs);
     return true;
   }
   return false;

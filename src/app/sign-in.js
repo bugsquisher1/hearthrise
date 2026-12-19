@@ -18,39 +18,43 @@ import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { LEGAL_DOCS, openLegal } from './legal-reader.js';
 import { BUILD } from '../build-info.js';
+import { say, LANGUAGES, pageLang } from '../data/lang.js';
 
 const FIELD = {
-  email: '<label class="auth-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>',
-  password: '<label class="auth-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>',
+  email: '<label class="auth-field"><span>' + say('Email') + '</span><input name="email" type="email" autocomplete="email" required></label>',
+  password: '<label class="auth-field"><span>' + say('Password') + '</span><input name="password" type="password" autocomplete="current-password" required></label>',
   /* The auth server's rule, said before the press (src/data/account-rules.js); the server still decides. */
-  newPassword: '<label class="auth-field"><span>Password</span><input name="password" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" aria-describedby="auth-password-rule" required></label>'
+  newPassword: '<label class="auth-field"><span>' + say('Password') + '</span><input name="password" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" aria-describedby="auth-password-rule" required></label>'
     + '<p class="auth-lead" id="auth-password-rule">' + esc(AUTH_COPY.passwordRule) + '</p>',
-  confirm: '<label class="auth-field"><span>Type it again</span><input name="confirm" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" required></label>',
+  confirm: '<label class="auth-field"><span>' + say('Type it again') + '</span><input name="confirm" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" required></label>',
 };
 
-/** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between). */
+/** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between), and under them the
+    language switch (its press is src/platform/language.js's: the pick kept, the page reloaded in it). */
+const TONGUES = '<p class="auth-lang">' + LANGUAGES.map((l) => '<button type="button" class="auth-link" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + l.label + '</button>').join('') + '</p>';
 export const AUTH_BRAND = '<header class="auth-brand"><img class="auth-crest" src="assets/brand/hearthrise-crest.png?v=' + BUILD.cache + '" alt="" width="311" height="384">'
-  + '<p class="auth-name">Hearthrise</p></header>';
+  + '<p class="auth-name">Hearthrise</p>'
+  + TONGUES + '</header>';
 
 /* The two pages a player can read from here (legal-reader.js), as presses. */
 const legalLink = (which) => '<button type="button" class="auth-link" data-auth-legal="' + which + '">' + esc(LEGAL_DOCS[which].title) + '</button>';
 /* Under the pitch, where the crest's column has room (the card's own height is spent on a phone, app.css): the sign-up
    says what pressing the button means; the sign-in just offers the pages, for everyone who joined before it did. */
 const LEGAL_LINE = Object.freeze({
-  create: '<p class="auth-legal">Creating an account means agreeing to the ' + legalLink('terms') + ' and the ' + legalLink('privacy') + '.</p>',
+  create: '<p class="auth-legal">' + say('Creating an account means agreeing to the {x} and the {x2}.', { x: legalLink('terms'), x2: legalLink('privacy') }) + '</p>',
   'sign-in': '<p class="auth-legal is-links">' + legalLink('privacy') + legalLink('terms') + legalLink('credits') + '</p>',
 });
 
-const RESEND = 'Send the email again';
+const RESEND = say('Send the email again');
 
 const SCREENS = Object.freeze({
-  'sign-in': { title: 'Sign in', fields: ['email', 'password'], submit: 'Sign in',
-    links: [['create', 'Create an account'], ['forgot', 'Forgot password?']] },
-  create: { title: 'Create an account', fields: ['email', 'newPassword', 'confirm'], submit: 'Create account',
-    links: [['sign-in', 'Back to sign in']] },
-  forgot: { title: 'Reset your password', fields: ['email'], submit: 'Send reset link',
-    links: [['sign-in', 'Back to sign in']] },
-  'set-password': { title: 'Choose a new password', fields: ['newPassword', 'confirm'], submit: 'Save password', links: [] },
+  'sign-in': { title: say('Sign in'), fields: ['email', 'password'], submit: say('Sign in'),
+    links: [['create', say('Create an account')], ['forgot', say('Forgot password?')]] },
+  create: { title: say('Create an account'), fields: ['email', 'newPassword', 'confirm'], submit: say('Create account'),
+    links: [['sign-in', say('Back to sign in')]] },
+  forgot: { title: say('Reset your password'), fields: ['email'], submit: say('Send reset link'),
+    links: [['sign-in', say('Back to sign in')]] },
+  'set-password': { title: say('Choose a new password'), fields: ['newPassword', 'confirm'], submit: say('Save password'), links: [] },
 });
 
 
@@ -64,7 +68,8 @@ const SCREENS = Object.freeze({
  */
 export function renderAuthScreen(box, auth, mode, on, email) {
   const s = SCREENS[mode] || SCREENS['sign-in'];
-  box.innerHTML = AUTH_BRAND.replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
+  /* no switch over a password reset: the link works once, and the reload would open the game with the old password */
+  box.innerHTML = (mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND).replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
     + '<h1 class="auth-title">' + esc(s.title) + '</h1>'
     + (s.lead ? '<p class="auth-lead">' + esc(s.lead) + '</p>' : '')
     + s.fields.map((f) => FIELD[f]).join('')
@@ -74,7 +79,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     + '</form>';
   const form = box.querySelector('form');
   const msg = form.querySelector('.auth-message');
-  const say = (text, good) => { msg.textContent = text || ''; msg.classList.toggle('is-good', !!good); };
+  const tell = (text, good) => { msg.textContent = text || ''; msg.classList.toggle('is-good', !!good); };
   const val = (n) => { const el = form.elements.namedItem(n); return el ? el.value : ''; };
   const emailField = form.elements.namedItem('email');
   if (emailField && email) emailField.value = email;
@@ -111,25 +116,25 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     const resend = e.target.closest('[data-auth-resend]');
     if (resend && !resend.disabled) {
       resend.disabled = true;
-      say('');
+      tell('');
       const r = await auth.resendConfirmation(val('email'));
       resend.disabled = false;
       if (r.ok || r.wait) cool(resend, r.wait || EMAIL_WAIT_S);
-      say(r.message, r.ok);
+      tell(r.message, r.ok);
     }
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('.auth-submit');
     btn.disabled = true;
-    say('');
+    tell('');
     let r;
     if (mode === 'create') r = await auth.signUp(val('email'), val('password'), val('confirm'));
     else if (mode === 'forgot') r = await auth.requestReset(val('email'));
     else if (mode === 'set-password') r = await auth.setNewPassword(val('password'), val('confirm'));
     else r = await auth.signIn(val('email'), val('password'));
     btn.disabled = false;
-    say(r.message, r.ok);
+    tell(r.message, r.ok);
     const sent = mode === 'create' && !!r.ok && !r.signedIn;
     const again = offerResend(!!r.unconfirmed || sent);
     if (sent && again) cool(again, EMAIL_WAIT_S);

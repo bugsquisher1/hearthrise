@@ -10,6 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { foldWork, isWorkKind, workStateOf } from '../core/work-day.js';
+import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -21,7 +22,7 @@ function jobOf(j) {
   if (!isObj(j) || typeof j.id !== 'string' || !id(j.recipe) || !count(j.count)) return null;
   const startedAt = ms(j.started_at), endsAt = ms(j.ends_at);
   if (startedAt === null || endsAt === null) return null;
-  return { id: j.id, recipe: j.recipe, name: typeof j.name === 'string' ? j.name : j.recipe, face: id(j.face), trade: id(j.trade), band: count(j.band),
+  return { id: j.id, recipe: j.recipe, name: typeof j.name === 'string' ? say(j.name) : j.recipe, face: id(j.face), trade: id(j.trade), band: count(j.band),
     count: j.count, fee: count(j.fee), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true };
 }
 

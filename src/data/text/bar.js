@@ -273,7 +273,7 @@ export const BAR_TEXT = Object.freeze({
      own label (src/data/condition-metrics.js tip), {unit} a percent's % or nothing. */
   cond_who_target: 'my target',
   cond_who_ally: 'the ally I would heal',
-  cond_is_not: 'is not',
+  cond_is_not: '{is} not',
   cond_tip_lt: '{label} below {value}{unit}',
   cond_tip_lte: '{label} at most {value}{unit}',
   cond_tip_gt: '{label} above {value}{unit}',
@@ -283,4 +283,8 @@ export const BAR_TEXT = Object.freeze({
   cond_tip_count_plus: '{label} {value}+',
   cond_tip_named: '{label}: {name}',
   cond_tip_named_not: '{label}: not {name}',
+  cond_is: 'is',
+  cond_who_self: 'I',
+  cond_i_have: 'have',
+  cond_i_lack: 'lack',
 });

@@ -25,6 +25,9 @@ import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
 import { sessionModeOf } from '../data/session-modes.js';
 import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
+import { t } from '../data/player-text.js';
+import { say } from '../data/lang.js';
+import { presetName } from '../data/server-words.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -56,7 +59,7 @@ const POSE_UNITS_MAX = Math.max(...Object.values(HUNT_GROUNDS).map((g) => 2 * g.
 function unitsOf(pose) {
   const out = new Map();
   for (const u of isObj(pose) ? list(pose.units, (x) => x, POSE_UNITS_MAX) : []) {
-    if (isObj(u) && int(u.u) !== null) out.set(u.u, { kind: str(u.kind), side: u.side === 'hero' ? 'hero' : 'monster', boss: bool(u.boss), name: str(u.name),
+    if (isObj(u) && int(u.u) !== null) out.set(u.u, { kind: str(u.kind), side: u.side === 'hero' ? 'hero' : 'monster', boss: bool(u.boss), name: u.side !== 'hero' && str(u.name) ? say(u.name) : str(u.name),
       hp: num(u.hp), hpMax: num(u.hp_max), alive: u.alive !== false });
   }
   return out;
@@ -218,7 +221,7 @@ export function settingsView(s) {
        never the role (a sword alone and a club are both Melee, on their own lists). */
     role: str(s.role),
     discipline: str(s.discipline),
-    presets: list(s.presets, (p) => (isObj(p) && int(p.preset) !== null && str(p.name) ? { preset: p.preset, name: p.name } : null), 8),
+    presets: list(s.presets, (p) => (isObj(p) && int(p.preset) !== null && str(p.name) ? { preset: p.preset, name: presetName(p.name) } : null), 8),
     targetMode: str(s.target_mode), stance: str(s.stance), distance: int(s.distance),
     chase: typeof s.chase === 'boolean' ? s.chase : null,
     /* (the old eat-at / drink-at percentages are retired, Tyler 2026-10-23: a slot's own conditions decide) */
@@ -286,7 +289,7 @@ export function playedSince(cs, savedMs) {
 function memberOf(m) {
   if (!isObj(m) || int(m.seat) === null) return null;
   return {
-    unit: int(m.unit), seat: m.seat, name: str(m.name) || 'Hero', level: int(m.level), outfit: outfitIdOf(m.outfit),
+    unit: int(m.unit), seat: m.seat, name: str(m.name) || t('link.hero'), level: int(m.level), outfit: outfitIdOf(m.outfit),
     role: roleForWeapon(str(m.weapon), str(m.role_pick)),
     hp: cappedAt(num(m.hp), num(m.hp_max)), hpMax: num(m.hp_max), mana: num(m.mana), manaMax: num(m.mana_max), staminaMs: num(m.stamina_ms),
     dealt: num(m.dealt), healed: num(m.healed), dps: num(m.dps), hps: num(m.hps),
@@ -351,9 +354,9 @@ export function staminaOf(cs) {
 const total = (v) => {
   if (num(v) !== null) return v;
   if (!isObj(v)) return null;
-  let t = 0;
-  for (const n of Object.values(v)) if (num(n) !== null) t += n;
-  return t;
+  let tt = 0;
+  for (const n of Object.values(v)) if (num(n) !== null) tt += n;
+  return tt;
 };
 /* { item: count } as rows, largest first (ties by id). */
 const rowsOf = (o, fn) => Object.entries(counts(o)).filter(([k]) => str(k)).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 100).map(fn);

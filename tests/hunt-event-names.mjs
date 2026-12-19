@@ -415,7 +415,7 @@ const MUTANTS = [
   /* QA pass 15 B: a hero read as its role key */
   ['a hero reads as its role', 'EN-HERO', 'src/hunt-view/combat-log.js', '      if (kind && Object.hasOwn(HUNT_ROLES, kind)) {', '      if (false) {'],
   /* QA pass 11 B: a death in a called room, by its id */
-  ['the Deaths tab keeps its own names', 'EN-GROUND', 'src/shell/windows/character/deaths.js', "'Died in ' + huntName(row.hunt)", "'Died in ' + (String(row.hunt).endsWith('_called') ? row.hunt : huntName(row.hunt))"],
+  ['the Deaths tab keeps its own names', 'EN-GROUND', 'src/shell/windows/character/deaths.js', "t('sheet.died_in', { hunt: huntName(row.hunt) })", "t('sheet.died_in', { hunt: String(row.hunt).endsWith('_called') ? row.hunt : huntName(row.hunt) })"],
   ['a surface falls back to the id', 'EN-GROUND', 'src/shell/presence-strip.js', 'const ground = huntName(hunt);', 'const ground = (HUNT_INDEX[hunt] && HUNT_INDEX[hunt].name) || hunt;'],
   ['the catalogue leaves out the called rooms', 'EN-GROUND', 'src/data/hunts.js', '[...HUNTS, ...CALLED_HUNTS, ...HALL_HUNTS,', '[...HUNTS, ...HALL_HUNTS,'],
   ['the death card spells its killer', 'EN-GROUND', 'src/hunt-view/death-explain.js', '(Object.hasOwn(MONSTERS, fall.monster) ? MONSTERS[fall.monster].name : spell(fall.monster))', 'spell(fall.monster)'],

@@ -10,15 +10,15 @@
 // A placeholder's value is written as given (format it first: whole(), gold()).
 // A missing id or a missing value is a slip: a node run (the tests, the tools)
 // throws, the page logs it once and shows a blank, never a code token.
-// tests/text-home.mjs checks every call site against the table.
+// tests/text-home.mjs checks every call site against the table. A row is read in the player's language (src/data/lang.js rowIn).
 //
 // IN THE DATA LAYER (moved down from src/render/player-text.js 2026-11-19, lane/c-delivery): it reads only the text table,
 // and data rows build their sentences with it at load (src/data/hunt-tutorial.js), which made them import the render
 // layer, a breach in tests/layering.baseline.json. src/render/player-text.js re-exports it for the views.
 // ════════════════════════════════════════════════════════════════════════
 import { TEXT } from './text/text-table.js';
+import { rowIn, formOf, formsIn, wordOf, SLOT, slotWord } from './lang.js';
 
-const PLURAL = new Intl.PluralRules('en-US');
 const STRICT = typeof document === 'undefined';
 const told = new Set();
 const own = (o, k) => o !== null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
@@ -49,19 +49,20 @@ export function hasText(id) { return rowOf(id) !== undefined; }
 
 /** The sentence `id` with its {placeholders} filled from `vars`. */
 export function t(id, vars) {
-  const row = rowOf(id);
-  if (row === undefined) { slip('no row ' + id); return ''; }
+  const en = rowOf(id);
+  if (en === undefined) { slip('no row ' + id); return ''; }
+  const row = rowIn(id, en);
   let s = row;
-  if (typeof row === 'object') {
+  if (typeof en === 'object') {
     const n = vars ? vars.count : undefined;
     if (typeof n !== 'number' || !Number.isFinite(n)) slip(id + ' picks its form by a number {count}');
-    const form = typeof n === 'number' ? PLURAL.select(n) : 'other';
-    s = own(row, form) ? row[form] : row.other;
+    s = formOf(row, n);
   }
+  if (s !== en) s = formsIn(s, vars);
   if (s.indexOf('{') < 0) return s;
-  return s.replace(/\{([a-z][A-Za-z0-9_]*)\}/g, (_, k) => {
-    const v = own(vars, k) ? vars[k] : undefined;
-    if (v === undefined || v === null) { slip(id + ' has no value for {' + k + '}'); return ''; }
-    return String(v);
+  return s.replace(SLOT, (_, lead, prep, k1, k2, kase) => {
+    const k = k1 || k2, v = own(vars, k) ? vars[k] : undefined;
+    if (v === undefined || v === null) { slip(id + ' has no value for {' + k + '}'); return slotWord(lead, prep, '', kase); }
+    return slotWord(lead, prep, wordOf(v), kase);
   });
 }

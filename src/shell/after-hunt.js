@@ -75,7 +75,7 @@ export function spanWords(ms) {
   /* under a minute says seconds (QA pass 9 shot 48: a short hunt's summary read "Kills 5 in 0 min") */
   if (!(ms >= 60000)) return t('away.span_seconds', { count: Math.max(0, Math.floor(ms / 1000) || 0) });
   const m = Math.floor(ms / 60000);
-  return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min';
+  return m >= 60 ? t('shell.h_min', { m: Math.floor(m / 60), m2: m % 60 }) : t('shell.min', { m });
 }
 
 /**

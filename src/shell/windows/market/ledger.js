@@ -61,7 +61,7 @@ export function patchLedger(v) {
         + '<button type="button" class="hh-tool" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '">' + t('controls.cancel') + '</button></li>'),
       patch: (li, l) => {
         const by = heroName(ctx, l.hero);
-        text(li.querySelector('small'), l.isPiece ? pieceListingWords(l, now, by) : withNeed(v.cs, l.item, listingWords(l, now) + (by ? ', listed by ' + by : '')));
+        text(li.querySelector('small'), l.isPiece ? pieceListingWords(l, now, by) : withNeed(v.cs, l.item, listingWords(l, now) + (by ? t('market.listed_by', { by }) : '')));
         prop(li.querySelector('button'), 'disabled', sc.pending);
         text(li.querySelector('button'), cancelWord(sc, l.id));
       },
@@ -69,9 +69,9 @@ export function patchLedger(v) {
     const bare = !!mine && !list.length;
     cls(root.querySelector('.hw-mk-none'), 'is-on', bare);
     cls(root.querySelector('.hw-mk-none-p'), 'is-on', bare);
-    text(root.querySelector('.hw-mk-none-p'), 'Nothing listed');
+    text(root.querySelector('.hw-mk-none-p'), t('market.nothing_listed'));
     const today = mine ? mine.today : {};
-    text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : whole(list.length) + ' of ' + whole(sc.rules.maxListings) + ' listings up, ' + whole(Number(today.listed) || 0) + ' of ' + whole(sc.rules.maxListsPerDay) + ' listed today' + (list.length ? ' · ' + t('shop.cancel_note') : ''));
+    text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : t('market.of_listings_up_of_listed_today', { list: whole(list.length), maxListings: whole(sc.rules.maxListings), number: whole(Number(today.listed) || 0), maxListsPerDay: whole(sc.rules.maxListsPerDay) }) + (list.length ? ' · ' + t('shop.cancel_note') : ''));
     return;
   }
   const hist = mine ? mine.history : [];
@@ -96,7 +96,7 @@ export function patchLedger(v) {
     },
   });
   const none = root.querySelector('.hw-mk-hist-none');
-  text(none, mine && !hist.length ? 'No history yet, kept 30 days' : '');
+  text(none, mine && !hist.length ? t('market.no_history_yet_kept_30_days') : '');
   cls(none, 'is-on', !!(mine && !hist.length));
 }
 

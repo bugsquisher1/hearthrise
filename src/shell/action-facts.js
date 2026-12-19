@@ -35,9 +35,10 @@ import { storeOf, storeChoices, conditionWords } from './bar-draft.js';
 import { castOf, costLine, sharePct, floorWords } from './cast-facts.js';
 import { listWords, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { dec, joinWords } from '../data/lang.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const secs = (ms) => (ms % 1000 ? (ms / 1000).toFixed(1) : String(ms / 1000));
+const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
 
 /** The three tabs of the Configure action window: spells (a rune spell among them: Tyler 2026-11-08, "why bother having a
     'spells' and 'runes' section if rune selection already exists in the spells tab?"), food and drink, and ammo (Tyler
@@ -68,7 +69,7 @@ function weaponsFor(r) {
   const same = (list) => list.length === ds.length && list.every((d) => ds.includes(d));
   if (same(MELEE)) return t('bar.weapons_melee');
   if (same(MELEE.filter((d) => !SHIELDED.has(d)))) return t('bar.weapons_melee_no_shield');
-  return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline))) || ds.join(' or ');
+  return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline))) || joinWords(ds, 'or');
 }
 
 /* The worn sets that play any of `roles`, in words ("Bow or Crossbow"), each word once (ROLE_KEYS). */
@@ -85,13 +86,13 @@ function wordsOfKeys(keys) {
   const seen = new Set();
   const w = [];
   for (const k of keys) {
-    for (const word of String(LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(' or ')) {
+    for (const word of String(LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou|albo|lub) /)) {
       const low = word.toLowerCase();
       if (!seen.has(low)) { seen.add(low); w.push(low); }
     }
   }
   if (!w.length) return '';
-  const said = w.length === 1 ? w[0] : w.slice(0, -1).join(', ') + ' or ' + w[w.length - 1];
+  const said = joinWords(w, 'or');
   return said.charAt(0).toUpperCase() + said.slice(1);
 }
 

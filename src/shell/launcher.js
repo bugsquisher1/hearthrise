@@ -100,7 +100,7 @@ export function renderLaunchers(ctx) {
   const menu = menuOpenOf(ctx);
   const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
   const items = barPlan(rows).map((e) => (e.row ? iconHtml(ctx, e.row, open.has(e.row.id), ring === e.row.id) : groupHtml(ctx, e, open, ring, menu, too)));
-  return '<nav class="hs-launchers" aria-label="Windows">' + items.join('') + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
+  return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + items.join('') + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 
 /* The row's own controls: a group's icon (its menu), a menu's item (it opens its window), and the coach's fold and open (an icon

@@ -341,7 +341,7 @@ const MUTANTS = [
   ['boot leaves the press layer out (LA-10)', 'src/app/boot.js', ' press: G.createPressKeys,', ''],
   ['a word from the server wakes no press (LA-10)', 'src/session/server.js', '    if (res.status < 500) keys.wake();\n', ''],
   ['an unanswered press re-reads nothing (LA-11)', 'src/session/refusal.js', "  if (ans && ans.error === 'unanswered') return true;", '  if (!ans) return true;'],
-  ['a replayed gift says blanks (LA-11)', 'src/shell/windows/havora/works.js', "  if (r.total === null) return say('shop.works_gave', { gold: gold(r.amount) });", ''],
+  ['a replayed gift says blanks (LA-11)', 'src/shell/windows/havora/works.js', "  if (r.total === null) return t('shop.works_gave', { gold: gold(r.amount) });", ''],
   ['a replayed gift forgets its amount (LA-11)', 'src/session/town-intents.js', 'amount: int(b.amount) ?? amount,', 'amount: int(b.amount),'],
 ];
 

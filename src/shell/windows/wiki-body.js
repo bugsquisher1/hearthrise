@@ -31,6 +31,7 @@ import { linkHtml, targetOf, gotoAttr } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { LINEUP_SPRITE } from './hunt-detail.js';
 import { creatureArt, drawCreature } from '../../render/creature-sprite.js';
+import { dec, fold } from '../../data/lang.js';
 
 const VERSION = new URL(import.meta.url).searchParams.get('v') || '';
 /* The creature art loaded so far (null until the first lands) and the creatures already asked for: the Hunts window's own way. */
@@ -130,7 +131,7 @@ function formulaWords(f) {
       words: t('wiki.mon_hit_words', { base: T.base, min: pc(T.min), max: pc(T.max) }),
       example: t('wiki.mon_hit_example', { monster: I.monster, aim: whole(I.aim), def: I.defense, result: pc(r) }) };
     case 'mon_max': return { name: t('wiki.mon_max_name'),
-      words: t('wiki.mon_max_words', { scale: T.scale, list: factors(Object.values(T.byTier), String) }),
+      words: t('wiki.mon_max_words', { scale: T.scale, list: factors(Object.values(T.byTier), dec) }),
       example: t('wiki.mon_max_example', { monster: I.monster, atk: I.atk, result: whole(r) }) };
     case 'death': return { name: t('wiki.death_name'),
       words: t('wiki.death_words', { share: pc(T.share), hours: T.hours, cuts: listWords(T.cuts.map((pm, i) => t('wiki.death_cut', { pct: pm / 10, count: i + 1 })), Infinity) }),
@@ -220,7 +221,7 @@ function paintFigures(root, ctx) {
 }
 
 /* A page's words, lower-cased once, for the search. */
-const findText = (el) => { let s = el.getAttribute('data-wk-find'); if (s === null) { s = el.textContent.toLowerCase(); el.setAttribute('data-wk-find', s); } return s; };
+const findText = (el) => { let s = el.getAttribute('data-wk-find'); if (s === null) { s = fold(el.textContent); el.setAttribute('data-wk-find', s); } return s; };
 
 renderWiki.patch = function patchWiki(body, ctx) {
   const sc = scratchOf(ctx.character);
@@ -228,7 +229,7 @@ renderWiki.patch = function patchWiki(body, ctx) {
   if (!root) return;
   patchChronicle(root.querySelector('section.wk-sec[data-wk-sec="chronicle"]'), ctx);
   patchLevelTable(root, ctx);
-  const q = sc.query.trim().toLowerCase();
+  const q = fold(sc.query).trim();
   /* the count of pages found and their list read beside the pages, not over a search's matches */
   prop(root.querySelector('.ck-found'), 'hidden', !!q);
   prop(root.querySelector('.ck-toc'), 'hidden', !!q);

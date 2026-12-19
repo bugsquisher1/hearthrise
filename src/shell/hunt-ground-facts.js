@@ -52,6 +52,7 @@ import { armourLineWord } from '../data/gear-tiers.js';
 import { listWords } from '../render/format.js';
 import { huntName } from '../session/party-sections.js';
 import { isSpentMaterial, isRareRow, isRareItem, isRareOnly } from './bag-model.js';
+import { t } from '../render/player-text.js';
 
 /* How common a creature is, by its share of the ground's spawn points: at least `common` is common,
    under `rare` is rare, between is uncommon (Tyler 10-18: a common majority, some uncommon, one or two rare). */
@@ -74,7 +75,7 @@ export function residentsOf(hunt) {
   if (!g) return [];
   const points = new Map();
   for (const p of g.pockets) for (const s of p.spawns) points.set(s.monster, (points.get(s.monster) || 0) + 1);
-  const all = Array.from(points.values()).reduce((t, n) => t + n, 0);
+  const all = Array.from(points.values()).reduce((tt, n) => tt + n, 0);
   return Array.from(points, ([id, n]) => {
     const m = MONSTERS[id] || {};
     return { id, name: m.name || id, level: Number.isInteger(m.level) ? m.level : null, boss: m.boss === true, points: n, share: n / all, band: shareBand(n / all),
@@ -101,10 +102,10 @@ export function bigPullOf(hunt) {
 
 /* THE SUMMONS LINE (Tyler 2026-11-11: "just link the monster fact, don't do the parenthesis", then 'or say "summons" the brook bear'): one plain
    sentence, every name a link to its facts, no drop list. Normal is the room as built for every group, so only a harder hunt summons one. */
-const SUMMONS = 'A harder hunt summons ';
+const SUMMONS = t('hunting.a_harder_hunt_summons') + ' ';
 /** The ground page's line as words: "A harder hunt summons the Brook Bear.", or '' when no creature waits for a harder hunt. */
 export function bigPullLine(hunt) {
-  const said = bigPullOf(hunt).map((m) => 'the ' + m.name);
+  const said = bigPullOf(hunt).map((m) => t('hunting.the', { name: m.name }));
   return said.length ? SUMMONS + listWords(said, Infinity) + '.' : '';
 }
 /** The same line as patchParts pieces (src/shell/goto.js), each name { words, target: link(id) }: [] when there is none. */
@@ -112,7 +113,7 @@ export function bigPullParts(hunt, link) {
   const big = bigPullOf(hunt);
   if (!big.length) return [];
   /** @type {Array<string | { words: string, target: any }>} */ const out = [SUMMONS];
-  big.forEach((m, i) => out.push((i ? (i === big.length - 1 ? ' and ' : ', ') : '') + 'the ', { words: m.name, target: link ? link(m.id) : null }));
+  big.forEach((m, i) => out.push((i ? (i === big.length - 1 ? ' ' + t('hunting.and_word') + ' ' : ', ') : '') + t('hunting.the', { name: '' }), { words: m.name, target: link ? link(m.id) : null }));
   return out.concat(['.']);
 }
 
@@ -152,16 +153,16 @@ const pageOf = (g) => { const h = hallOfHunt(g.hunt); return h && HUNT_GROUNDS[h
  * rows for creatures no open ground spawns).
  */
 /** "Dropped by <names> at <place>": the one wording of a creature drop's source (dropWhereWords below; item-lore.js signatureSourceOf). */
-export const droppedByWords = (names, place) => 'Dropped by ' + listWords(names) + ' at ' + place;
+export const droppedByWords = (names, place) => t('hunting.dropped_by_at', { names: listWords(names), place });
 
 export function dropWhereWords(item) {
   const { standing, best } = dropsAt(item);
   if (standing.length) {
     const [first, ...more] = standing;
-    return droppedByWords(first.names, groundName(first.g)) + (more.length ? ', and at ' + listWords(more.map((x) => groundName(x.g))) : '');
+    return droppedByWords(first.names, groundName(first.g)) + (more.length ? t('hunting.and_at', { more: listWords(more.map((x) => groundName(x.g))) }) : '');
   }
   if (!best) return '';
-  return 'Only a harder hunt at ' + groundName(best.g) + ' summons the ' + MONSTERS[best.id].name;
+  return t('hunting.only_a_harder_hunt_at_summons_the', { hunt: groundName(best.g), name: MONSTERS[best.id].name });
 }
 
 /** Where dropWhereWords' link goes (src/shell/goto.js targetOf): the hunt it names first, { kind: 'hunt', hunt }; for a creature only a harder
@@ -182,7 +183,7 @@ const isRare = isRareRow;
 export { isRareItem, isRareOnly };
 const nameOf = (id) => (ITEMS[id] && ITEMS[id].n) || id;
 const WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
-const SLOT_WORDS = Object.freeze({ helmet: 'helmets', body: 'bodies', pants: 'legs', boots: 'boots' });
+const SLOT_WORDS = Object.freeze({ helmet: t('hunting.slot_helmets'), body: t('hunting.slot_bodies'), pants: t('hunting.slot_legs'), boots: t('hunting.slot_boots') });
 
 /** The armour weight an equipment map (slot -> item id) wears most among helmet, body, legs and boots; the heavier on a tie; null for none. */
 export { wornWeightOf };
@@ -199,7 +200,7 @@ const anyOf = (monster, rows) => 1 - rows.reduce((p, d) => p * (1 - rowChance(mo
 function killMixOf(g) {
   const n = new Map();
   for (const i of g.route) for (const s of g.pockets[i].spawns) n.set(s.monster, (n.get(s.monster) || 0) + 1);
-  const all = Array.from(n.values()).reduce((t, k) => t + k, 0);
+  const all = Array.from(n.values()).reduce((tt, k) => tt + k, 0);
   return new Map(Array.from(n, ([id, k]) => [id, k / all]));
 }
 
@@ -213,7 +214,7 @@ export function scarceSetOf(hunt, worn, equipment) {
   const g = groundOf(hunt), fits = fitRows(equipment);
   const order = worn && WEIGHTS.includes(worn) ? [worn, ...WEIGHTS.filter((w) => w !== worn)] : WEIGHTS;
   const tiers = new Map();
-  const at = (t) => { if (!tiers.has(t)) tiers.set(t, { tier: t, weights: new Set(), slots: new Set(), weapons: [], rows: new Map() }); return tiers.get(t); };
+  const at = (tt) => { if (!tiers.has(tt)) tiers.set(tt, { tier: tt, weights: new Set(), slots: new Set(), weapons: [], rows: new Map() }); return tiers.get(tt); };
   for (const r of residentsOf(hunt)) {
     for (const d of (MONSTERS[r.id] || {}).drops || []) {
       const it = d && d.band === 'scarce' && fits(d) && ITEMS[d.id];
@@ -234,7 +235,7 @@ export function scarceSetOf(hunt, worn, equipment) {
     weapons: e.weapons,
     /* one list, never "bodies, legs; Bramble Blade" (v0.2.100 played on Wickstead) */
     what: listWords([...slots, ...e.weapons], Infinity),
-    chance: Array.from(e.rows, ([id, rows]) => (mix.get(id) || 0) * anyOf(id, rows)).reduce((t, c) => t + c, 0),
+    chance: Array.from(e.rows, ([id, rows]) => (mix.get(id) || 0) * anyOf(id, rows)).reduce((tt, c) => tt + c, 0),
   }; });
 }
 

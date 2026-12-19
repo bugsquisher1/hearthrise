@@ -74,7 +74,7 @@ import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
 import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
-import { nextUnlock } from './skill-unlocks.js';
+import { nextUnlocks } from './skill-unlocks.js';
 import { reachableSources } from './catalogue-coherence.js';
 import { SKILLS_DEF } from './skills.js';
 import { CROPS } from './gathering.js';
@@ -97,6 +97,7 @@ import { manyName } from './plurals.js';
 import { DANGER_GROUNDS, DEPTHS } from './danger.js';
 import { BAR_TEXT } from './text/bar.js';
 import { t } from './player-text.js';
+import { locale, joinWords, say, loc } from './lang.js';
 
 /* The surfaces a card may point at: `window` the shell window (src/data/shell-windows.js) its controls live in (the
    card shows INSIDE it while it is open), `icon` its way starts at that window's icon, and what the coach rings
@@ -1060,13 +1061,13 @@ export function currentCard(facts, rows = HUNT_TUTORIAL) {
    gone, the server has not priced it): the card is then passed by, never shown with a false word (#2 of the
    2026-10-25 walk: the old bar card came back saying "Press the Cooked Shrimp slot" with no such slot). */
 const name = (id) => (ITEMS[id] && ITEMS[id].n) || (BASIC_INDEX[id] && BASIC_INDEX[id].n) || null;
-const listed = (words) => (words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1]);
+const listed = (words) => joinWords(words);
 /** "slot 4", "slots 4 and 5", "slots 1 to 3", "slots 1, 3 and 5" for 0-based slot indices. */
 export function slotWords(ix) {
   const n = ix.map((i) => i + 1);
-  if (n.length === 1) return 'slot ' + n[0];
-  if (n.length > 2 && n.every((v, k) => k === 0 || v === n[k - 1] + 1)) return 'slots ' + n[0] + ' to ' + n[n.length - 1];
-  return 'slots ' + listed(n.map(String));
+  if (n.length === 1) return say('slot {n}', { n: n[0] });
+  if (n.length > 2 && n.every((v, k) => k === 0 || v === n[k - 1] + 1)) return say('slots {from} to {to}', { from: n[0], to: n[n.length - 1] });
+  return say('slots {list}', { list: listed(n.map(String)) });
 }
 const priceOf = (f, id) => { const r = Array.isArray(f.store) ? f.store.find((x) => x && x.id === id) : null; return r && Number.isInteger(r.price) ? r.price : null; };
 const slotOf = (f, test) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => on(s) && test(s)) : -1);
@@ -1081,7 +1082,7 @@ export const ROLE_WORDS = Object.freeze({ tank: 'a shield tank', melee_dps: 'a M
    A builder fills its coach.js row from the facts (the slot, the item, the rune), rings what it names, and answers null when it cannot be stated truly. */
 const SAY = Object.freeze({
   /* THE SECOND TRIP (back from Tamsin's pay): the invitation leads. */
-  earn_the_thicket: (f) => ({ text: FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK }),
+  earn_the_thicket: (f) => ({ text: say(FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK) }),
   /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" stood beside a tally reading 200/200): once her
      task's row says done, the card says what is left to do. Read from each envelope's tally, like her rats' card (tamsin_owes). */
   tamsin_pays: (f) => {
@@ -1267,7 +1268,7 @@ const SAY = Object.freeze({
        list with the count still short set on the row (windows/work.js reads ring.count), and the job ends there with the hero waiting in town. */
     const job = jobFor(need.id);
     const n = need.qty - need.have;
-    if (job) return { text: t(f.endReason === 'stamina' ? 'coach.home_job' : 'coach.home_job_first', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id)) }), anchor: 'crafting', ring: { job: job.id, count: n } };
+    if (job) return { text: t(f.endReason === 'stamina' ? 'coach.home_job' : 'coach.home_job_first', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id), n) }), anchor: 'crafting', ring: { job: job.id, count: n } };
     return { text: t('coach.home_gather', { item: name(need.id), have: need.have, qty: need.qty }) };
   },
 });
@@ -1292,7 +1293,7 @@ export function cardFor(card, facts) {
   if (!said) return null;
   const at = (id) => (Array.isArray(f.slots) ? f.slots.findIndex((a) => !!a && a.type === 'consume' && a.id === id) : -1);
   /* {slot:<item>} becomes the server's slot, in the card's words and its words inside the window alike */
-  const slotted = (w) => w.replace(SLOT_TOKEN, (m, id) => (at(id) >= 0 ? 'slot ' + (at(id) + 1) : 'the ' + (name(id) || id) + ' slot'));
+  const slotted = (w) => w.replace(SLOT_TOKEN, (m, id) => (at(id) >= 0 ? slotWords([at(id)]) : say('the {item} slot', { item: name(id) || id })));
   const text = said.text;
   const item = card.ring && card.ring.item;
   const barSlot = Number.isInteger(said.barSlot) ? said.barSlot : item && at(item) >= 0 ? at(item) : null;
@@ -1368,7 +1369,7 @@ function readyWords(ready) {
   const crops = Object.keys(ready).filter((c) => Number.isInteger(ready[c]) && ready[c] > 0)
     .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
   return {
-    words: crops.map((c) => ready[c] + ' ' + (CROPS[c] ? CROPS[c].name : 'crop') + (ready[c] === 1 ? ' plot' : ' plots')),
+    words: crops.map((c) => say({ one: '{count} {crop} plot', other: '{count} {crop} plots' }, { count: ready[c], crop: CROPS[c] ? CROPS[c].name : say('crop') })),
     plots: crops.reduce((n, c) => n + ready[c], 0),
     ids: crops.flatMap((c) => [c, String(ready[c])]),
   };
@@ -1379,8 +1380,8 @@ function readyWords(ready) {
    A HALF (the ladder at 400,000 / 1,500,000 / 4,000,000 since Tyler 2026-11-20, one slot to start; no fifth slot since 2026-11-07): the second speaks from
    200,000 gp, the third from 750,000 gp and the fourth from 2,000,000 gp (the purse is the account's; the price is always the server's offer). */
 const SAVING_FROM = 0.5;
-const ORDINAL = Object.freeze(['', 'first', 'second', 'third', 'fourth', 'fifth']);
-const gp = (n) => n.toLocaleString('en-US') + ' gp';
+const ORDINAL = loc(Object.freeze(['', 'first', 'second', 'third', 'fourth', 'fifth']));
+const gp = (n) => n.toLocaleString(locale()) + ' gp';
 /* The hero slot on offer at the server's price, with the purse beside it, or null. No offer while a slot stands empty: that hero is free (freeHeroLine). */
 function heroOffer(f) {
   const purse = Number.isSafeInteger(f.gold) ? f.gold : null;
@@ -1405,7 +1406,7 @@ function deedLine(f, offer) {
   if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;
   const deed = f.home && f.home.next && Array.isArray(f.home.next.items) && !f.home.next.items.some((x) => !name(x.id)) ? f.home.next : null;
   /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
-  return deed && purse >= deed.gold ? t(deed.name === 'House' ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
+  return deed && purse >= deed.gold ? t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
 }
 /* THE HALL'S GOLD GOAL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named the House deed or the
    works): the purse's next gold goal, gated by the server's hall_works section (`works`, hall-works-sections.js hallWorksOf). While the works
@@ -1443,13 +1444,11 @@ export function gearStep(rows, level, advised) {
   return up.filter((r) => r.band[0] <= level).sort(by((x, y) => gearOf(y.hunt) - gearOf(x.hunt) || y.band[0] - x.band[0]))[0]
     || up.sort(by((x, y) => x.band[0] - y.band[0]))[0] || null;
 }
-/* "Iron Sword (sword), Ironbound Shield (shield) and 2 more" (skill-unlocks.js nextUnlock's list) as a card line says it: the first name, the rest
+/* The next Level's unlocks (skill-unlocks.js nextUnlocks) as a card line says them: the first name, the rest
    counted ("Iron Sword and 3 more"). A card is one short line (Tyler 2026-11-16); the item's own page says what each is. */
-function firstNamed(list) {
-  const more = / and (\d+) more$/.exec(list);
-  const names = list.slice(0, more ? more.index : list.length).split(', ').map((x) => x.replace(/ \([^)]*\)$/, ''));
-  const rest = names.length - 1 + (more ? Number(more[1]) : 0);
-  return { first: names[0], words: rest ? names[0] + ' and ' + rest + ' more' : names[0] };
+function firstNamed(all) {
+  const first = all[0].name, rest = all.length - 1;
+  return { first, words: rest ? say('{list} and {n} more', { list: first, n: rest }) : first };
 }
 /**
  * WHAT NEXT IS ONE GOAL (played 2026-11-04, Level 17, about 41k: eight sentences, the Farm first, the third hero not named at all; blind 20-hour panel: "What next is a five-sentence paragraph"):
@@ -1539,15 +1538,14 @@ export function nextGoal(facts) {
      of the family in the hero's hands, and the line names the ground that drops it */
   const worn = role ? (id) => wornByRole(id, role) : null;
   const keep = worn ? (id) => worn(id) && wieldsLike(id, facts.weapon) : null;
-  const gear = nextUnlock(LEVEL_REQ, facts.charLevel, keep);
-  const gat = /^Next at level (\d+): /.exec(gear);
-  if (gat) {
+  const gear = nextUnlocks(LEVEL_REQ, facts.charLevel, keep);
+  if (gear) {
     /* (gear drops: no bench makes a piece since the cut, so the line never says "made in") */
-    const named = firstNamed(gear.slice(gat[0].length));
+    const named = firstNamed(gear.all);
     const id = Object.keys(ITEMS).find((x) => ITEMS[x].n === named.first && ITEMS[x].reqSkill === LEVEL_REQ && (!keep || keep(x)));
     const where = id ? dropGroundOf(id) : null;
-    lines.push(where ? t('coach.goal_gear_at', { level: gat[1], gear: named.first, ground: where }) : t('coach.goal_gear', { level: gat[1], gear: named.words }));
-    ids.push('gear', gat[1]);
+    lines.push(where ? t('coach.goal_gear_at', { level: gear.level, gear: named.first, ground: where }) : t('coach.goal_gear', { level: gear.level, gear: named.words }));
+    ids.push('gear', String(gear.level));
   }
   /* The ground ahead, nearer than the better gear and not walked yet (QA pass 12: the list said the Glade, the coach Coppercap Warrens two floors past it). */
   const next = groundHunts().find((h) => HUNT_INDEX[h].band[0] > facts.charLevel && !visited(h) && (!better || HUNT_INDEX[h].band[0] < step.band[0]));
@@ -1569,12 +1567,11 @@ export function nextGoal(facts) {
   }
   const skill = ROLE_SKILL[facts.role];
   if (skill && Number.isInteger(facts.skillLevel)) {
-    const u = nextUnlock(skill, facts.skillLevel);
-    const at = /^Next at level (\d+): /.exec(u);
-    if (at) {
-      lines.push(t('coach.goal_skill', { skill: SKILLS_DEF[skill].name, level: at[1], unlock: firstNamed(u.slice(at[0].length)).words }));
-      ids.push(skill, at[1]);
+    const u = nextUnlocks(skill, facts.skillLevel);
+    if (u) {
+      lines.push(t('coach.goal_skill', { skill: SKILLS_DEF[skill].name, level: u.level, unlock: firstNamed(u.all).words }));
+      ids.push(skill, String(u.level));
     }
   }
-  return lines.length ? { id: ids.join('_'), title: 'What next', text: lines[0], also: lines.slice(1) } : null;
+  return lines.length ? { id: ids.join('_'), title: t('coach.what_next'), text: lines[0], also: lines.slice(1) } : null;
 }

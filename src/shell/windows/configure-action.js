@@ -63,16 +63,16 @@ function tool(x, label, extra) {
    so "when [my HP] [is at most] [− 50% +]", "when [it would hit] [at least] [− 2 +] monsters". */
 function condHtml(i) {
   const b = (x, label, body) => '<button type="button" class="hh-seg ca-step" data-hs-act="cfg" data-x="' + x + '" data-i="' + i + '" aria-label="' + label + '">' + body + '</button>';
-  const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="Whose"></select>';
+  const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="' + t('hunting.whose') + '"></select>';
   return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? 'and' : 'when') + '</span> '
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="Test ' + (i + 1) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
     + whose('ca-whose')
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="Comparison"></select>'
-    + '<span class="ca-num">' + b('dec', 'Lower', '−')
-    + '<input class="ca-token ca-val" type="number" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" aria-label="Value"><span class="ca-unit"></span>'
-    + b('inc', 'Higher', '+') + '</span><span class="ca-unit ca-noun" hidden></span>' + whose('ca-whose-after')
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="effect" data-i="' + i + '" aria-label="Effect"></select>'
-    + '<button type="button" class="hh-tool ca-drop" data-hs-act="cfg" data-x="drop" data-i="' + i + '" aria-label="Remove this condition">×</button></li>';
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="' + t('hunting.comparison') + '"></select>'
+    + '<span class="ca-num">' + b('dec', t('hunting.lower'), '−')
+    + '<input class="ca-token ca-val" type="number" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" aria-label="' + t('hunting.value') + '"><span class="ca-unit"></span>'
+    + b('inc', t('hunting.higher'), '+') + '</span><span class="ca-unit ca-noun" hidden></span>' + whose('ca-whose-after')
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="effect" data-i="' + i + '" aria-label="' + t('hunting.effect') + '"></select>'
+    + '<button type="button" class="hh-tool ca-drop" data-hs-act="cfg" data-x="drop" data-i="' + i + '" aria-label="' + t('hunting.remove_this_condition') + '">×</button></li>';
 }
 
 /** The skeleton (built once per opening). The sentence and the list share `.ca-mid`: one box on a desktop
@@ -84,12 +84,12 @@ export function renderConfigureAction(ctx) {
   /* The phone sheet has no title band: its close is the window's own square steel close. */
   const close = glyphSvg(ctx && ctx.glyphs, 'uiClose') || '×';
   return '<div class="ca">'
-    + '<p class="ca-loading">Loading action bar…</p>'
+    + '<p class="ca-loading">' + t('hunting.loading_action_bar') + '</p>'
     + '<div class="ca-form">'
     + '<div class="ca-top"><span class="ca-rank"></span>'
-    + '<span class="ca-tabs" role="tablist" aria-label="Kind of action">'
+    + '<span class="ca-tabs" role="tablist" aria-label="' + t('hunting.kind_of_action') + '">'
     + TABS.map(([k, l]) => '<button type="button" class="ca-tab" role="tab" data-hs-act="cfg" data-x="tab" data-tab="' + k + '" aria-selected="false">' + l + '</button>').join('')
-    + '</span>' + move + '<button type="button" class="hs-close ca-close" data-hs-act="cfg" data-x="cancel" aria-label="Close">' + close + '</button></div>'
+    + '</span>' + move + '<button type="button" class="hs-close ca-close" data-hs-act="cfg" data-x="cancel" aria-label="' + t('controls.close') + '">' + close + '</button></div>'
     + '<div class="ca-mid">'
     + '<p class="ca-why" role="note"></p>'
     + '<div class="ca-sentence">'
@@ -99,10 +99,10 @@ export function renderConfigureAction(ctx) {
     + '<p class="ca-weapon" role="note"></p>'
     /* CARRY IN (src/shell/carry-in.js): while this hero hunts, the slot's own supply waiting in the bag, and the press. */
     + '<p class="ca-carry" hidden><span class="ca-carry-t"></span> ' + tool('carry', '') + '</p>'
-    + tool('add', '+ Add a condition', ' ca-add')
+    + tool('add', t('hunting.add_a_condition'), ' ca-add')
     + '<p class="ca-warn" role="note"></p></div>'
     + '<div class="ca-pick">'
-    + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="Choose what this slot does"></div>' + tool('all', '', ' ca-all') + '<p class="ca-empty"></p></div>'
+    + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="' + t('hunting.choose_what_this_slot_does') + '"></div>' + tool('all', '', ' ca-all') + '<p class="ca-empty"></p></div>'
     + '<div class="ca-detail" aria-live="polite">'
     + '<p class="ca-d-none"></p><div class="ca-d-head"><span class="ca-d-icon"></span><b class="ca-d-name"></b></div>'
     + '<p class="ca-vs"></p><ul class="ca-cmp"></ul><p class="ca-waste"></p>'
@@ -111,7 +111,7 @@ export function renderConfigureAction(ctx) {
     + '<div class="ca-move-phone">' + tool('up', t('bar.move_up')) + tool('down', t('bar.move_down')) + '</div>'
     + '</div></div></div>'
     /* the answer stands in the foot, beside the presses: this window is centered, and a row that came with the answer moved every line of the list */
-    + '<div class="hc-foot ca-foot"><p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p><p class="ca-self hw-phone-only">Fires automatically, set when below</p>' + tool('clear', 'Empty slot') + tool('cancel', 'Cancel') + tool('save', 'Save', ' is-primary') + '</div>'
+    + '<div class="hc-foot ca-foot"><p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p><p class="ca-self hw-phone-only">' + t('hunting.fires_automatically_set_when_below') + '</p>' + tool('clear', t('hunting.empty_slot')) + tool('cancel', t('controls.cancel')) + tool('save', t('hunting.save'), ' is-primary') + '</div>'
     + '</div></div>';
 }
 
@@ -155,7 +155,7 @@ function patchCond(row, c, i, s, doc) {
   const eff = row.querySelector('[data-f="effect"]');
   const ids = VALUE_IDS[m.value] || null;
   fill(eff, ids ? ids.map((id) => [id, valueName(m, id)]) : []);
-  attr(eff, 'aria-label', m.value === 'move' ? 'Move' : 'Effect');
+  attr(eff, 'aria-label', m.value === 'move' ? t('hunting.move') : t('hunting.effect'));
   cls(eff, 'is-on', !!ids);
   if (ids) prop(eff, 'value', String(c.value));
 }
@@ -226,7 +226,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
-  text(root.querySelector('.ca-rank'), 'Slot ' + (s.open + 1) + (s.open === 0 ? ', tried first' : ', tried after slot ' + s.open));
+  text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
   /* Why this slot's action will not fire, as the bar's tooltip says it: a phone has no hover and a press on a slot opens
      this window, so the words are here, first (shown on a phone only, hunt.css). */
   const saved = hosted(cs) ? null : set.slots[s.open];
@@ -237,7 +237,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const cl = root.querySelector('.ca-carry');
   prop(cl, 'hidden', !carry);
   if (carry) {
-    text(cl.querySelector('.ca-carry-t'), whole(carry.have) + ' ' + itemNameFor(carry.id, carry.have) + ' in backpack, ' + whole(carry.inHunt) + ' in this hunt' + (carry.wait ? '. ' + carry.wait : ''));
+    text(cl.querySelector('.ca-carry-t'), t('hunting.in_backpack_in_this_hunt', { have: whole(carry.have), item: itemNameFor(carry.id, carry.have), inHunt: whole(carry.inHunt), wait: carry.wait ? '. ' + carry.wait : '' }));
     const b = cl.querySelector('[data-x="carry"]');
     text(b, carryWords(carry));
     attr(b, 'data-item', carry.id);
@@ -247,10 +247,10 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const say = sentenceOf(d.action);
   const lead = root.querySelector('.ca-lead');
   cls(lead, 'is-blank', !d.action.id);
-  text(root.querySelector('.ca-verb'), d.action.id ? say.verb : 'Choose an action');
+  text(root.querySelector('.ca-verb'), d.action.id ? say.verb : t('hunting.choose_an_action'));
   text(root.querySelector('.ca-item'), say.item);
   text(root.querySelector('.ca-note'), say.note ? ' ' + say.note : '');
-  text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length ? ' whenever it is ready.' : '');
+  text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length ? ' ' + t('hunting.whenever_it_is_ready') : '');
   root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc));
   text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs)));
   /* The heal warning: the hero's hunt (running, else the last one), its biggest blow for any party size (2026-11-08), the server's max HP. */
@@ -305,7 +305,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* an empty slot's pane says what fills it (UI audit 2026-11-18: a blank third of the window) */
   text(root.querySelector('.ca-d-none'), shown ? '' : pickHint(tab));
   const cmp = hover && picked && hover !== picked ? compareLines(hover, picked) : [];
-  text(root.querySelector('.ca-vs'), cmp.length ? 'vs ' + picked.name : '');
+  text(root.querySelector('.ca-vs'), cmp.length ? t('hunting.vs', { name: picked.name }) : '');
   rows(root.querySelector('.ca-cmp'), cmp, { key: (x) => x, build: () => element(ctx.doc, '<li></li>'), patch: (li, x) => text(li, x) });
   const max = shown && shown.kind === 'drink' ? vitalsOf(cs).manaMax : vitalsOf(cs).hpMax;
   text(root.querySelector('.ca-waste'), shown ? wasteLine(shown, threshold(d, shown.kind), max) : '');

@@ -55,10 +55,10 @@ export function renderSettings() {
   const pages = SETTING_CATEGORIES.map((c) => '<section class="st-page" data-page="' + esc(c.id) + '"><h3 class="hs-sub">' + esc(c.label) + '</h3>'
     + '<p class="hs-note">' + esc(c.blurb) + '</p>' + SETTINGS.filter((r) => r.category === c.id).map(rowHtml).join('') + '</section>').join('');
   return '<div class="st" data-view="list">'
-    + '<div class="st-find"><input type="search" class="st-search" data-hs-act="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off"></div>'
-    + '<div class="st-body"><nav class="st-tabs" aria-label="Setting categories">' + tabs + '</nav>'
+    + '<div class="st-find"><input type="search" class="st-search" data-hs-act="search" placeholder="' + t('panes.search_settings') + '" aria-label="' + t('panes.search_settings') + '" autocomplete="off"></div>'
+    + '<div class="st-body"><nav class="st-tabs" aria-label="' + t('panes.setting_categories') + '">' + tabs + '</nav>'
     + '<div class="st-pages">' + pages
-    + '<p class="hs-note st-none" hidden>No setting matches that.</p></div></div></div>';
+    + '<p class="hs-note st-none" hidden>' + t('panes.no_setting_matches_that') + '</p></div></div></div>';
 }
 
 renderSettings.events = ['input'];

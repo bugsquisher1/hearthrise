@@ -78,7 +78,7 @@ function namerOf(cs) {
       if (m) return m.name;
       if (h && h.hero.unit === u && h.hero.name) return h.hero.name;
       const x = h && h.units.get(u);
-      return (x && (x.name || (x.kind && monsterName(x.kind)))) || 'Someone';
+      return (x && (x.name || (x.kind && monsterName(x.kind)))) || t('battle.someone');
     },
   };
 }
@@ -98,7 +98,7 @@ function vitalsOf(cs, u) {
 
 export const whoOf = (u, fall) => {
   const v = fall.vitals || { self: null, others: [] };
-  return { name: fall.an || 'Someone', vitals: v.self || undefined, others: v.others };
+  return { name: fall.an || t('battle.someone'), vitals: v.self || undefined, others: v.others };
 };
 
 /* HOW A FALL IS SAID on a hunt: the default (death-explain.js "died", "The killing blow"), and on a run ground its own, since a death

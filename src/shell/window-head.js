@@ -45,7 +45,7 @@ export function helpLine(row, touch) {
     first " to " set apart as the key. The list wraps whole; the gap is the separator. Pure. */
 export function keysHtml(row, touch) {
   if (!row || !row.helpKeys || !row.helpKeys.length || touch) return '';
-  const hint = (h) => { const at = h.indexOf(' to '); return at < 0 ? esc(h) : '<kbd>' + esc(h.slice(0, at)) + '</kbd>' + esc(h.slice(at)); };
+  const hint = (h) => { const at = h.indexOf(' ' + t('windows.key_to') + ' '); return at < 0 ? esc(h) : '<kbd>' + esc(h.slice(0, at)) + '</kbd>' + esc(h.slice(at)); };
   return '<ul class="hs-help-keys">' + row.helpKeys.map((id) => '<li>' + hint(t(id)) + '</li>').join('') + '</ul>';
 }
 
@@ -68,7 +68,7 @@ export function headHtml(row, glyphs, touch) {
     + '<h2 class="hs-win-title"><span class="hs-win-crumb" hidden></span><span class="hs-win-name">' + esc(row.title || row.label) + '</span></h2>'
     + (help ? '<button type="button" class="hs-help" data-hs-help="' + id + '" aria-expanded="false" aria-label="' + esc(t('windows.help')) + '">?</button>' : '')
     + (row.key ? '<kbd class="hs-key">' + esc(keyLabel(row.key)) + '</kbd>' : '')
-    + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('controls.close') + ' ' + row.label) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
+    + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('coach.close_card', { title: row.label })) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
     + (keys || words ? '<div class="hs-win-help" hidden>' + (line ? '<p>' + esc(line) + '</p>' : '') + keys + words + '</div>'
       : line ? '<p class="hs-win-help" hidden>' + esc(line) + '</p>' : '');
 }

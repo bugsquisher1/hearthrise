@@ -30,7 +30,7 @@ export const LOOT_CHOICES = Object.freeze([
   Object.freeze(['keep', t('controls.keep'), 'plan']),
   Object.freeze(['deposit', t('controls.deposit'), 'plan']),
   Object.freeze(['sell', t('controls.sell'), 'plan']),
-  Object.freeze(['ignore', 'Don\'t pick up', 'pickup']),
+  Object.freeze(['ignore', t('shell.dont_pick_up'), 'pickup']),
 ]);
 const WORDS = new Map(LOOT_CHOICES.map(([v, w]) => [v, w]));
 /** The words for a rule the server holds (no rule = Keep in bag). */
@@ -45,17 +45,17 @@ const MOVES = new Set(['deposit', 'sell']);
     pass `held` false and the server's own refusal answers the press. */
 export function planBlock(id, plan, bids, held = true) {
   if (!MOVES.has(plan)) return '';
-  if (plan === 'sell' && isStartKit(id)) return 'Shop doesn\'t buy starting kit';
-  if (plan === 'sell' && held && bids && !bids.has(id)) return 'Shop won\'t buy this';
+  if (plan === 'sell' && isStartKit(id)) return t('shell.shop_doesnt_buy_starting_kit');
+  if (plan === 'sell' && held && bids && !bids.has(id)) return t('shell.shop_wont_buy_this');
   return '';
 }
 
 /** Why Dispatch loot is off for this hero now, or '' (from the server's bag, rules and hunt; nothing planned = off). */
 export function dispatchBlock(cs) {
   const h = huntOf(cs);
-  if (h && !h.ended) return busyWords(cs, 'Dispatch loot works in town');
+  if (h && !h.ended) return busyWords(cs, t('shell.dispatch_loot_works_in_town'));
   const rules = rulesOf(cs), bag = bagOf(cs);
-  if (!rules || !bag) return 'Loading bag…';
+  if (!rules || !bag) return t('shell.loading_bag');
   const planned = bag.some((r) => MOVES.has(rules.loot[r.id]) && !rules.locked.has(r.id) && !(rules.loot[r.id] === 'sell' && isStartKit(r.id)));
   if (planned) return '';
   /* A plan that has run is not "nothing set" (designer re-read 2026-11-11: that line stood right under "Sold 17 for 5,407 gp."). The words on the
@@ -63,31 +63,31 @@ export function dispatchBlock(cs) {
   return Object.values(rules.loot).some((v) => MOVES.has(v)) ? t('shop.dispatch_all_moved') : t('shop.dispatch_none_set');
 }
 
-const stacks = (n) => whole(n) + (n === 1 ? ' stack' : ' stacks');
+const stacks = (n) => t('shell.stacks', { count: n, n: whole(n) });
 const num = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
 /** The server's answer in one line. Every number is the answer's own. */
 export function dispatchWords(a) {
-  if (!a || typeof a !== 'object') return 'Done.';
+  if (!a || typeof a !== 'object') return t('shell.done');
   const stored = num(a.stored && a.stored.stacks), sold = num(a.sold && a.sold.stacks), g = num(a.sold && a.sold.gold);
   const unplaced = num(a.unplaced && a.unplaced.stacks);
   const kept = a.kept || {};
   const did = [];
-  if (stored) did.push('stored ' + stacks(stored));
-  if (sold) did.push('sold ' + stacks(sold) + ' for ' + gold(g));
-  const said = [did.length ? did.join(', ').replace(/^./, (c) => c.toUpperCase()) : 'Nothing moved'];
+  if (stored) did.push(t('shell.stored', { stored: stacks(stored) }));
+  if (sold) did.push(t('shell.sold_for', { sold: stacks(sold), gold: gold(g) }));
+  const said = [did.length ? did.join(', ').replace(/^./, (c) => c.toUpperCase()) : t('shell.nothing_moved')];
   /* the store's day for town goods: spent by another hero's sale just before this one, or short of a stack */
   const day = { left: num(a.store_left) }, beaten = a.sell_refused === 'store_budget';
   if (beaten) said.push(t('shop.dispatch_unsold'), storeWords(day));
   else if (typeof a.sell_refused === 'string' && a.sell_refused) said.push(t('shop.dispatch_unsold_why', { why: refusalWords(a.sell_refused, 'loot_dispatch') }));
-  if (unplaced) said.push(whole(unplaced) + ' didn\'t fit: Storage is full');
-  if (num(kept.locked)) said.push(stacks(num(kept.locked)) + ' locked, so kept');
+  if (unplaced) said.push(t('shell.didnt_fit_storage_is_full', { unplaced: whole(unplaced) }));
+  if (num(kept.locked)) said.push(t('shell.locked_so_kept', { locked: stacks(num(kept.locked)) }));
   if (num(kept.store) && !beaten) said.push(storeWords(day));
-  if (num(kept.later)) said.push(stacks(num(kept.later)) + ' more next press');
+  if (num(kept.later)) said.push(t('shell.more_next_press', { later: stacks(num(kept.later)) }));
   return said.join('. ') + '.';
 }
 
 /** ONE Dispatch loot for the window whose scratch is `sc`; the answer's line replaces the busy words. */
 export function runDispatch(account, cs, sc, repaint) {
-  return runIntent(sc, repaint, () => dispatchLoot(account, cs), 'Dispatching loot…', (r) => dispatchWords(r.dispatch), cs);
+  return runIntent(sc, repaint, () => dispatchLoot(account, cs), t('shell.dispatching_loot'), (r) => dispatchWords(r.dispatch), cs);
 }

@@ -27,4 +27,5 @@ export const WINDOWS_TEXT = Object.freeze({
   help_skills: 'Start a job, see the trades',
   help_configure: 'Pick what this slot does, then when it fires',
   help_prep: 'Pick a setup · Press Use before a hunt',
+  key_to: 'to',
 });

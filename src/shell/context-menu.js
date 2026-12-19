@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { MENU_ENTRIES } from '../data/social-menu.js';
 import { refusalWords } from './intent-words.js';
+import { ASK_STANDS_MS } from './armed-ask.js';
 import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
@@ -114,7 +115,13 @@ export function mountContextMenu(ctx, roots, providers) {
       el.textContent = text;
       el.hidden = false;
     };
-    let asked = '';   // the entry asked in this opening: its next press runs it (a closed menu forgets it)
+    let asked = '', age = 0;   // the entry asked in this opening: its next press runs it (a closed menu forgets it), for as long as any question stands (armed-ask.js)
+    const unask = () => {
+      view.clearTimeout(age);
+      const was = list.find((x) => x.id === asked), b = was && doc.querySelector('.hw-menu [data-hs-act="' + asked + '"]');
+      if (b) b.textContent = was.label;
+      asked = '';
+    };
     const owner = {
       label: 'Actions for ' + title,
       onAct: (action, ev, btn) => {
@@ -123,11 +130,14 @@ export function mountContextMenu(ctx, roots, providers) {
         ev.stopPropagation();
         /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Sure? on its button; a double-click answers nothing */
         if (e.ask && asked !== e.id) {
-          if (asked) { const was = list.find((x) => x.id === asked), b = doc.querySelector('.hw-menu [data-hs-act="' + asked + '"]'); if (was && b) b.textContent = was.label; }
+          unask();
           if (ev.detail > 1) return;
-          asked = e.id; btn.textContent = t('controls.sure'); say(e.ask); return;
+          asked = e.id; btn.textContent = t('controls.sure'); say(e.ask);
+          age = view.setTimeout(() => { unask(); const line = doc.querySelector('.hw-menu .hw-menu-say'); if (line) line.hidden = true; }, ASK_STANDS_MS);
+          return;
         }
         if (e.ask && ev.detail > 1) return;
+        unask();
         btn.disabled = true;
         /* The press answers at once (panel 2026-11-01: an invite on a slow signal read as nothing having happened). */
         say('Sending…');
@@ -140,7 +150,7 @@ export function mountContextMenu(ctx, roots, providers) {
           closeFloatMenu(doc);
         }, () => { say('Failed, try again'); btn.disabled = false; });
       },
-      onClose: () => {},
+      onClose: () => view.clearTimeout(age),
       alive: () => alive,
     };
     openFloatMenu(doc, html, at, owner);

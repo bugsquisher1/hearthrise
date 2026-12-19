@@ -1785,6 +1785,15 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
         if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] a menu opened again still asks its Block');
+        /* ...and a question nobody answers is asked no more (2026-12-18: the party's Remove read Sure? for good): as every other, armed-ask.js's
+           30 s, run here in 300 ms; the next press asks again and sends nothing */
+        await page.evaluate(() => { const real = window.setTimeout; window.__realTimeout = real; window.setTimeout = (fn, ms, ...a) => real(fn, ms === 30000 ? 300 : ms, ...a); });
+        await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
+        const aged = await wait(page, () => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="block"]'), q = document.querySelector('.hw-menu.is-on .hw-menu-say'); return b && b.textContent === 'Block' && q.hidden; }, null, 3000);
+        if (!aged) fails.push('CW-4 [' + tag + '] a Block nobody answered still reads ' + JSON.stringify(await blockSays()));
+        await page.evaluate(() => { window.setTimeout = window.__realTimeout; });
+        await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
+        if (!/^Sure\?/.test(await blockSays()) || blocks() !== b0) fails.push('CW-4 [' + tag + '] after its question aged, a press of Block reads ' + JSON.stringify(await blockSays()) + ' and sent ' + (blocks() - b0));
         await page.keyboard.press('Escape');
         }
       }
@@ -2106,6 +2115,7 @@ const PAGE_MUTANTS = [
   ['a slot\'s tip stays under Chat at home (CW-12)', 'src/styles/hunt.css', '.hs-shell:not(:has(.hs-win:not(.is-leaving):is(:not(.is-home), .is-over))) > .hs-hud:has(', '.hs-shell:not(:has(.hs-win:not(.is-leaving))) > .hs-hud:has('],
   ['the menu is drawn inside the World', 'src/shell/windows/float-menu.js', "  doc.body.appendChild(el);\n  return el;", "  (doc.querySelector('.world-stage') || doc.body).appendChild(el);\n  return el;"],
   /* QA pass 16: an action against another player asks once */
+  ['a menu question nobody answers stands for good (CW-4)', 'src/shell/context-menu.js', 'if (line) line.hidden = true; }, ASK_STANDS_MS);', 'if (line) line.hidden = true; }, 2147483647);'],
   ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],
   ['the menu\'s rows carry no question (CW-4, QA pass 16)', 'src/data/social-menu.js', "ask: 'Block {name}?' }", '}'],
 ];

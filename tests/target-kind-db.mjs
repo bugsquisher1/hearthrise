@@ -47,7 +47,7 @@ const FILE = '2027-04-22-target-kind.sql';
 const LEVER_FILE = '1005-lever-horizon.sql';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
 const CELLAR = 'mill_cellar', HEALER = 'slime', OTHER = 'hive_wasp';
-const WINDOW_MS = 5000, WINDOWS = 40;
+const WINDOW_MS = 5000, WINDOWS = 20;   // 100 s: the Cellar is outgrown in about 3 (lane/cellar-pace)
 /* A sword alone (a Melee hero, no shield): it swings at what the Target order and its First target give it. */
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword' });
 const idem = () => crypto.randomUUID();

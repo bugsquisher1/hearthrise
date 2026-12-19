@@ -20,8 +20,9 @@ export const WORK_TEXT = Object.freeze({
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels shared by all heroes',
   /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
-  day_left: 'Job time left today: {left} of {cap} · Resets {at}',
-  day_done: 'No job time left today · Resets {at}',
+  day_left: 'Job time left today: {left} of {cap}',
+  day_done: 'No job time left today',
+  day_resets: ' · Resets {at}',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: '+{hours} today for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',

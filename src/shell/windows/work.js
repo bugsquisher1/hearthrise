@@ -46,7 +46,7 @@ export function renderWork() {
     + jobsPaneHtml('<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>' + workBlocksPaneHtml(),
       '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>',
       /* THE WORK DAY (1059-company-trades.sql): today's town work left, in the job's line while no job runs; the server stops the work */
-      '<p class="hs-note hw-work-day" role="status"></p>')
+      '<p class="hs-note hw-work-day" role="status"><span></span><span class="hw-work-resets"></span></p>')
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -67,7 +67,8 @@ renderWork.patch = function patchWork(body, ctx) {
   const dayEl = root.querySelector('.hw-work-day');
   /* the day ends at the server's next UTC midnight (src/core/work-day.js), said in the player's own clock */
   const nowAt = Number.isFinite(srv) ? srv : Date.now(), at = localWhen((Math.floor(nowAt / DAY_MS) + 1) * DAY_MS, nowAt);
-  text(dayEl, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs), at }) : t('work.day_done', { at }));
+  text(dayEl.firstElementChild, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
+  text(dayEl.lastElementChild, day ? t('work.day_resets', { at }) : '');   // the smallest phone has no room for it (windows.css)
   cls(dayEl, 'is-off', !day);
   /* the bought work stands under the picked job's card, beside the Start it feeds (lane/work-tab) */
   cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);

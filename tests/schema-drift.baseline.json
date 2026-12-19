@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-19",
- "digest": "aa9e5c46f9e9aa2f591420de773391cfa122d63fcd4e8b2d20aed10e2a0f7131",
+ "digest": "cd236804cb5643de69726a489de6e0097baa75d63d28cdd16be1d7fb043a4bbf",
  "counts": {
   "relations": 429,
-  "functions": 1168,
+  "functions": 1169,
   "policies": 127,
   "indexes": 624,
   "triggers": 147,
@@ -1070,6 +1070,7 @@
    "hr_lb_num(p_obj jsonb, p_key text)",
    "hr_lb_row(r leaderboard_ranked, p_viewer uuid)",
    "hr_lb_skills()",
+   "hr_lb_trades()",
    "hr_lb_unsourced()",
    "hr_leaderboard(p_board text, p_limit integer, p_span integer)",
    "hr_leaderboard__ungated(p_board text, p_limit integer, p_span integer)",

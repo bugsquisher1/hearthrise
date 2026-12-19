@@ -1018,7 +1018,7 @@ const rulesOf = (name) => { const m = /\((HR-\d+)\)\s*$/.exec(name); return m ? 
 
 const MUTANTS = [
   ['the party\'s foot is measured short and its last line is out of view (HR-16)', 'src/shell/hud-room.js', 'PARTY_FOOT_PX = 150;', 'PARTY_FOOT_PX = 60;'],
-  ['a line come into a full Party panel is not heard (HR-16)', 'src/shell/hud-room.js', "BAR_PANELS + ', .hp-party .hh-panel-body > *'", 'BAR_PANELS'],
+  ['a line come into a full Party panel is not heard (HR-16)', 'src/shell/hud-room.js', "[BAR_PANELS, '.hp-party .hh-panel-body>*'].join()", 'BAR_PANELS'],
   ['a seat keeps its four lines where the panel has no room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-tight', phone || ", "el.classList.toggle('is-tight', phone && "],
   ['the mana keeps its bar in the shortest room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-thin', phone || ", "el.classList.toggle('is-thin', phone && "],
   ['the panel ends mid-line (HR-16)', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],

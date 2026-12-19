@@ -6,7 +6,7 @@
 //   node tests/town-stands.mjs --load     + the synthetic load: 60 viewers reading every 2 s over 240 bodies
 //   node tests/town-stands.mjs --mutate   every planted defect in the migration must turn a rule RED
 //
-// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql
+// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1357-job-walk-town-stations.generated.sql, supabase/migrations/1358-job-walk.sql
 //
 // supabase/migrations/2027-01-28-town-stands.sql proves its contract inside ONE
 // transaction (its §6, on every replay). This guard plays it the way the game
@@ -32,6 +32,10 @@
 //         `gone` from a delta read made with the real cursor; when the hunt ends it is
 //         set down on the arrival stand; once a cursor is more than the 5 s commit
 //         slack past the last change, a delta with nothing changed is empty
+//   TS-5  A JOB HAS A BODY (Tyler 2026-12-19: "so the characters don't walk to the stations when gathering/cooking/smithing etc
+//         anymore?"; 1358-job-walk.sql): a hero with an open trade job and no page walks to its trade's station from where it stood and
+//         another player sees it at work there; leaving the page keeps it; it comes back from a counter; a job that settles stops the work
+//         and lets an unseen body go; a new catalogue that lacks its stand notes it again
 // --load (the real-town plan's "Measure before L2 ships"): 120 accounts x 2 heroes =
 //   240 bodies in ONE instance of a probe town (players raised for the measure), 60
 //   viewers each reading every 2 s (30 reads/s) while 12 heroes walk a tick; prints
@@ -262,6 +266,53 @@ async function rules(db) {
   return fails;
 }
 
+/* TS-5: THE TRADE JOBS' BODIES. The job rows are the server's own shape (1073-k1-job-slice.sql), opened and settled as its verbs do. */
+async function jobs(db) {
+  const fails = [], fail = (m) => fails.push('TS-5 ' + m);
+  await people(db, 4);
+  const V = U(4), idle = await one(db, "select station_id from public.hr_town_stations where map_id = 'town_common' and role = 'idle'");
+  const open = (uid, trade) => db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+    select $1::uuid, 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 1, 1, 0, r.inputs, '{}'::jsonb, 1, now(), now() + interval '1 hour'
+      from public.hr_trade_recipes r where r.trade = $2 order by r.recipe limit 1`, [uid, trade]);
+  const notes = (uid) => one(db, 'select count(*)::int from public.town_moves where user_id = $1', [uid]);
+  const WANT = [['cooking', 'tavern_kitchen'], ['smithing', 'smithy_forges'], ['mining', 'mine']];
+  await as(db, U(1), "select public.hr_town_here(array[0], 'town_common')");   // the cook stood on the square first
+  const square = await standOf(db, U(1), 0);
+  if (!square || square.station_id !== idle) fail('CONTROL: an idle hero is not on the square: ' + JSON.stringify(square));
+  for (const [i, [trade, station]] of WANT.entries()) {
+    const W = U(i + 1);
+    await open(W, trade);
+    if (await notes(W) !== 1) fail('a job that opened is not noted once: ' + trade);
+    await db.query('delete from public.town_seen where user_id = $1', [W]);   // no page
+    const at = await tileOf(db, 'town_common', station, 1);
+    await view(db, V, 0, at.x, at.y);
+    const seen = await view(db, V, 0, at.x, at.y);
+    const w = ((seen && seen.walkers) || []).find((x) => x.id === W);
+    if (!w || w.station !== station || w.work !== true) fail('another player does not see the ' + trade + ' job worked at the ' + station + ': ' + JSON.stringify(w));
+  }
+  const cook = await standOf(db, U(1), 0), from = square && await tileOf(db, 'town_common', square.station_id, square.stand_no);
+  if (!cook || !from || cook.from_x !== from.x || cook.from_y !== from.y) fail('the cook did not walk from where it stood: ' + JSON.stringify([cook, from]));
+  await as(db, U(1), "select public.hr_town_move(0, null, null, null, null, null, null)");
+  const left = await standOf(db, U(1), 0);
+  if (!left || left.station_id !== 'tavern_kitchen') fail('closing the page took the cook off its job: ' + JSON.stringify(left));
+  const counter = await one(db, "select station_id from public.hr_town_stations where map_id = 'town_common' and role = 'visit' order by ord limit 1");
+  await as(db, U(1), 'select public.hr_town_go(0, $1)', [counter]);
+  const back = await as(db, U(1), 'select public.hr_town_go(0, null)');
+  if (!back || !back.me || back.me.station !== 'tavern_kitchen' || back.me.work !== true) fail('back from a counter the cook is not at its job: ' + JSON.stringify(back));
+  /* a catalogue that lacks its stand releases it and notes it again while the job is open */
+  await db.query('update public.town_bodies set stand_no = 901 where user_id = $1', [U(2)]);
+  const src = (await readFile(join(ROOT, 'supabase/migrations', NEXT), 'utf8')).replace(/\r\n/g, '\n');
+  await db.exec('begin;\n' + src + '\ncommit;');
+  if (await notes(U(2)) !== 1) fail('a job\'s released hero is not noted for the next read');
+  /* it settles: the work stops where it stands, and with no page the stand is free again */
+  await db.query("update public.trade_jobs set settled_at = now(), end_reason = 'done', result = '{}'::jsonb where user_id = $1 and settled_at is null", [U(3)]);
+  await one(db, "select public.hr_town_moves_settle('town_common', 1000)");
+  const done = await standOf(db, U(3), 0);
+  /* it stands idle where it worked until the next placement finds no page and frees the stand ('gone') */
+  if (!done || !(done.why === 'gone' || (done.why === 'idle' && done.station_id === 'mine')) || await one(db, 'select public.hr_town_live($1, 0)', [U(3)]) !== false) fail('a settled job still holds its hero at work: ' + JSON.stringify(done));
+  return fails;
+}
+
 const pct = (xs, p) => { const s = xs.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 
 async function load(db) {
@@ -318,10 +369,20 @@ const MUTANTS = [
 /* ...and in the next generated catalogue (TS-4): [name, file, from, to]. A regenerated catalogue keeps these lines
    (tools/gen-town-stations.mjs writes them); a new OUT_FILE moves the file named here (the harness refuses a mismatch). */
 const NEXT_MUTANTS = [
-  ['a released worker is not noted again', 'supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql',
-    "       where ps.active_kind in ('gather', 'artisan', 'training')", "       where false and ps.active_kind in ('gather', 'artisan', 'training')"],
-  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql',
+  ['a released worker is not noted again', 'supabase/migrations/1357-job-walk-town-stations.generated.sql',
+    "       where (ps.active_kind in ('gather', 'artisan', 'training')\n", "       where (false and ps.active_kind in ('gather', 'artisan', 'training')\n"],
+  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1357-job-walk-town-stations.generated.sql',
     '       where b.station_id is not null\n         and not exists', '       where false and b.station_id is not null\n         and not exists'],
+];
+/* ...and in 1358-job-walk.sql's bodies (TS-5): [name, function, from, to], planted in the replayed database (the file's own pins refuse a
+   moved body before any rule could) */
+const JOB_MUTANTS = [
+  ['an open job is not read', 'public.hr_town_doing(uuid,integer)', "then 'trade' else", "then 'idle' else"],
+  ['a job is never noted', 'public.hr_town_note_job()', 'insert into public.town_moves (user_id, slot, from_hunt, at) values (new.user_id, new.slot, null, now());', 'null;'],
+  ['a worker at a job needs a page', 'public.hr_town_bodies_at(text,integer,timestamp with time zone,uuid,integer)', "then 'trade' else", "then 'idle' else"],
+  ['closing the page drops the job\'s stand', 'public.hr_town_move(integer,text,integer,integer,integer,integer,text)', 'where public.hr_town_work_kind(d.kind)', 'where false'],
+  ['a settled job still works', 'public.hr_town_doing(uuid,integer)', 'and j.settled_at is null', 'and true'],
+  ['a trade is hosted nowhere', 'public.hr_town_station_for(text,text,text)', 'h.kind = p_kind', "h.kind = p_kind and h.kind <> 'trade'"],
 ];
 /* every mutant as [name, migration file, from, to] */
 const ALL_MUTANTS = MUTANTS.map(([n, f, t]) => [n, FILE, f, t]).concat(NEXT_MUTANTS.map(([n, p, f, t]) => [n, p.split('/').pop(), f, t]));
@@ -332,6 +393,17 @@ async function main() {
   if (NEXT_MUTANTS.some(([, p]) => !p.endsWith('/' + NEXT))) { console.log('harness: NEXT_MUTANTS name a file that is not the generator\'s OUT_FILE ' + NEXT); process.exit(2); }
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   /* ONE MUTANT, IN ITS OWN PROCESS (the parent's --mutate spawns this): exit 0 caught, 10 escaped, 20 a harness fault */
+  if (process.argv.includes('--mutant') && Number(process.argv[process.argv.indexOf('--mutant') + 1]) >= ALL_MUTANTS.length) {
+    const [name, fn, from, to] = JOB_MUTANTS[Number(process.argv[process.argv.indexOf('--mutant') + 1]) - ALL_MUTANTS.length];
+    const { db } = await bootReplay();
+    const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn]));
+    if (def.split(from).length !== 2) { console.log('harness: anchor matches ' + (def.split(from).length - 1) + ' times'); process.exit(20); }
+    await db.exec(def.replace(from, () => to));
+    let fails;
+    try { fails = await jobs(db); } catch (e) { fails = ['refused: ' + e.message]; }
+    console.log(fails.length ? fails[0].slice(0, 90) : 'NOT caught: ' + name);
+    process.exit(fails.length ? 0 : 10);
+  }
   if (process.argv.includes('--mutant')) {
     const [name, mig, from, to] = ALL_MUTANTS[Number(process.argv[process.argv.indexOf('--mutant') + 1])];
     const src = (await readFile(join(ROOT, 'supabase/migrations', mig), 'utf8')).replace(/\r\n/g, '\n');
@@ -351,14 +423,14 @@ async function main() {
     process.exit(fails.length ? 0 : 10);
   }
   if (process.argv.includes('--mutate')) {
-    const clean = await rules((await bootReplay()).db);
+    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db)];
     if (clean.length) { console.log('  ✗ clean control RED: ' + clean.join('; ')); process.exit(1); }
     console.log('  ✓ clean control green');
     /* the chain up to the migration under test, on disk once, so every mutant's process restores it instead of replaying it */
     await bootReplay({ upTo: '2027-01-26-town-stations.generated.sql' });
     const { spawnSync } = await import('node:child_process');
     let bad = 0, ran = 0;
-    for (const [i, [name]] of ALL_MUTANTS.entries()) {
+    for (const [i, [name]] of [...ALL_MUTANTS, ...JOB_MUTANTS].entries()) {
       if (only && !name.includes(only)) continue;
       ran++;
       const r = spawnSync(process.execPath, [join(ROOT, 'tests', 'town-stands.mjs'), '--mutant', String(i)], { encoding: 'utf8', timeout: 900000 });
@@ -371,7 +443,7 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   const { db } = await bootReplay();
-  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue()];
+  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db)];
   for (const f of fails) console.log('  ✗ ' + f);
   if (process.argv.includes('--load')) {
     const { db: ldb } = await bootReplay();
@@ -385,7 +457,7 @@ async function main() {
     console.log('  load: 60 viewers x every 2 s = 30 reads/s needs < 33 ms a read on one backend; measured mean ' + (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1) + ' ms (PGlite WASM, one backend)');
   }
   console.log(fails.length ? 'town-stands: ' + fails.length + ' rule(s) RED'
-    : 'town-stands: closed-browser workers on their stands, never two on one; the viewed hero placed, steered, moved and sent to a counter; a hunt out (gone) and back (the arrival); an empty delta is empty');
+    : 'town-stands: closed-browser workers on their stands, never two on one; the viewed hero placed, steered, moved and sent to a counter; a hunt out (gone) and back (the arrival); an empty delta is empty; a job worked at its trade\'s station');
   process.exit(fails.length ? 1 : 0);
 }
 

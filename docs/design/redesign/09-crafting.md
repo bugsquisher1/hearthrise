@@ -1147,6 +1147,8 @@ Band 6 sits under the 0.8 to 1.0 this page wants on a planned 12 hour day (0.72)
 
 **How it plays:** the Work window's Jobs list is the town work. A hero's trade Levels are its company's, and every trade starts at Level 1 the day the cut lights. The Great Hearth's fuel runs stay until the company flame lights (4.13 row 3). There is no recipe to learn, no bench fee and no bench queue.
 
+**The job has a body again (2026-12-19, lane/job-walk, Tyler asked):** the cut left a hero at a job standing idle. While its job is open a hero walks to and stands at its trade's station (`stations.js ACTIVITY_STATIONS.trade`, `1358-job-walk.sql`), for every player and with no page open. It is display only: no bench, no queue and no station has to be reached for the job to run.
+
 **The order.**
 
 1. This plan lands alone on the set. The Coordinator starts the other three lanes from that one tip.

@@ -1381,6 +1381,29 @@ async function panelLeftovers(base) {
       for (let i = 0; i < 50 && !sent; i++) await new Promise((r) => setTimeout(r, 5));
       if (!sent || JSON.stringify(sent.p_sets) !== '["mage","ranger"]' || JSON.stringify(sent.p_names) !== '["Morra",null]') fails.push('AW-63w the press sent ' + JSON.stringify(sent));
     }
+    /* AW-63x (beta audit 2026-12-18): the rows and the press stand before the guide, and a refused name is named */
+    {
+      const RP = await imp('src/shell/windows/recruits-pane.js');
+      const html = RP.recruitsHtml();
+      const order = ['hw-recruits-list', 'data-hs-act="recruit-go"', 'hw-recruits-guide'].map((x) => html.indexOf(x));
+      if (order.some((n) => n < 0) || order[0] > order[1] || order[1] > order[2]) fails.push('AW-63x the guide stands before the rows or the press: ' + order.join());
+      const refused = async (body, names) => {
+        let offered = true, focused = null;
+        const cs = { slot: 0, status: 'open', load: async () => {}, read: (k) => (k === 'recruits' && offered ? { ready: true, at: 5, level: 5, first: 0, slots: [1, 2], sets: ['healer', 'ranger'] } : k === 'name' ? 'Brannoc' : null) };
+        const ctx = { character: cs, peers: () => [], account: { characters: () => [cs], character: () => cs, server: { rpc: async () => ({ ok: true, body }) } } };
+        const fields = names.map((value) => ({ value, focus() { focused = value; } }));
+        RP.actRecruits(ctx, { querySelectorAll: (q) => (q.includes('hw-recruit-name') ? fields : []) }, 'recruit-go', () => {});
+        for (let i = 0; i < 50 && focused === null; i++) await new Promise((r) => setTimeout(r, 5));
+        /* the pane's line, as the patch draws it */
+        const parts = {}, part = (q) => parts[q] || (parts[q] = { textContent: '', hidden: false, disabled: false, children: [], querySelector: part });
+        offered = false;
+        RP.patchRecruits({ querySelector: part }, ctx);
+        return part('.hw-recruits-msg').textContent + '|' + focused;
+      };
+      const taken = await refused({ ok: false, error: 'name_taken', index: 1 }, ['Morra', 'Lark']);
+      const short = await refused({ ok: false, error: 'bad_name', index: 0, reason: 'length' }, ['Bo', '']);
+      if (taken !== 'Lark · Name taken|Lark' || short !== 'Bo · Names: 3 to 20 letters, numbers and spaces|Bo') fails.push('AW-63x a refused name reads ' + JSON.stringify([taken, short]));
+    }
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
        ended with nothing logged says the log is kept on screen only */
     const CC = await imp('src/shell/windows/chat-combat.js');
@@ -1717,6 +1740,8 @@ const MUTANTS = [
   ['qa9: AW-63r a full party is told how to invite', 'src/shell/windows/characters.js', '  return full ? count : count +', '  return count +'],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
+  ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],
+  ['qa9: AW-63x a refused name is not named', 'src/shell/windows/recruits-pane.js', "return typed ? typed + ' · ' + refusalText(r) : null;", 'return null;'],
   ['qa9: AW-63t the Recruit press seats recruits in a friend\'s party (FF round 3 pass I)', 'src/shell/windows/recruits-pane.js', 'ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated', 'ans.heroes.length) seated'],
   ['qa9: AW-63t a leader\'s press seats nobody', 'src/shell/windows/recruits-pane.js', 'export const seatsRecruits = (party) => !party || party.isLeader === true;', 'export const seatsRecruits = (party) => !party;'],
   ['plans: AW-27 each store rune is said on its own', 'src/shell/hunt-go.js', "    if (same) same.names.push(p.store.name);\n    else spends.push(", "    spends.push("],

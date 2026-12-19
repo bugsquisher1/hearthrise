@@ -146,9 +146,9 @@ export const HEROES_TEXT = Object.freeze({
      {level} the Level they arrive at, {at} the Level the press opens at, {names} the recruits made */
   recruits_head: 'Your recruits',
   /* WHAT THE RECRUITS ARE FOR (Tyler 2026-12-18, a fresh account on live: "the creation of your next 3 characters need to be HEAVILY
-     explained"): four lines under the head, the same whether they are ready or still to come (recruits-pane.js) */
+     explained"): under the press, the same whether they are ready or still to come (recruits-pane.js) */
   recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Sewer, is built for a party.',
-  recruits_roles: 'A strong party has one hero holding the monsters (Sword and shield), one healing (Staff) and two dealing damage. Pick how each recruit fights below.',
+  recruits_roles: 'A strong party has one hero holding the monsters (Sword and shield), one healing (Staff) and two dealing damage. Pick how each recruit fights.',
   /* any hero equips any weapon in town (how-to-play.js HOW_YOU_FIGHT_LEAD) */
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
   recruits_work: 'Between hunts every hero also works a trade in town (Work): mining, fishing, farming, cooking and more. Trade Levels are shared by all your heroes.',

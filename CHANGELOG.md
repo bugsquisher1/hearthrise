@@ -9,6 +9,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Leaderboards from Level 1.** They used to stay hidden until Level 16. They're in the Social menu now, or press Z.
 
+**The party window holds still.** It keeps one size while you fight, and Chat opens where you last put it.
+
+**Quieter deaths.** Creatures fall with a soft thud now. The old sound was loud and the same every time. Your own hero's fall is shorter and quieter too.
+
 **Your market history stays fast.** My listings no longer slows down as your account's history grows.
 
 ## v0.3.27 — 2026-12-19 (Dressed for the Hunt)

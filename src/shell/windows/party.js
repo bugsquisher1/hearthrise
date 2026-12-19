@@ -21,17 +21,17 @@
 // Every control is one intent, off from the press until the server answered;
 // the window changes only from the re-read envelope. Nothing is predicted.
 // ════════════════════════════════════════════════════════════════════════
-import { invitesOf, partyMembershipOf, huntName } from '../../session/party-sections.js';
+import { invitesOf, partyMembershipOf, friendRoomOf, huntName } from '../../session/party-sections.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { rosterHtml, patchRoster, actRoster } from './party-roster.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
 import { keylessOn } from '../key-words.js';
 import { homeThenJoin, joinHomeOf } from '../../session/party-home.js';
-import { joinedWords } from '../../data/party-words.js';
+import { joinedWords, andWords } from '../../data/party-words.js';
 
 const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);
 
@@ -82,6 +82,20 @@ function patchInvites(root, ctx, sc, inv) {
     : 'No invites · ' + (keylessOn(ctx) ? 'Hold a player’s name' : 'Right-click a player') + ' → Invite to party');
 }
 
+/** A FULL PARTY SAYS WHAT AN INVITE WILL DO BEFORE IT GOES OUT (first-hour audit 2026-12-18; 1238-party-join-with.sql): its own newest heroes make
+    room at the friend's Join, in town only; with none of its own to step out it is full. '' while a seat is free. Display only. Pure. */
+export function fullWords(account, cs) {
+  const room = friendRoomOf(account, cs);
+  if (!room.full) return '';
+  return !room.steppable ? refusalText({ error: 'party_full' }) : room.hunting ? refusalText({ error: 'party_hunting', verb: 'party_invite' }) : t('party.invite_full');
+}
+
+/** What a sent invite says: who makes room for the friend, as the right-click Invite says it (menu-providers.js), or that it went. Pure. */
+export function invitedWords(account, cs, who, own) {
+  const room = own ? [] : friendRoomOf(account, cs).names;
+  return room.length ? t(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: who, room: andWords(room) }) : 'Invite sent to ' + who + '.';
+}
+
 renderParty.patch = function patchParty(body, ctx) {
   const cs = ctx.character;
   const sc = partyScratch(cs);
@@ -109,7 +123,7 @@ renderParty.patch = function patchParty(body, ctx) {
   cls(root, 'is-pending', sc.pending);
   patchRoster(root, ctx, sc, mine);
   patchInvites(root, ctx, sc, inv);
-  text(root.querySelector('.hh-intent-msg'), sc.msg);
+  text(root.querySelector('.hh-intent-msg'), sc.msg || fullWords(ctx.account, cs));
 };
 
 /** Who an invite went to, as the server spells the hero (its answer's `invited`), else as the account's roster or the box had it (QA pass 15 B:
@@ -129,7 +143,7 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
     /* the invitee as the account's own roster spells it when it is one of this account's heroes (the server finds a name in any case) */
     const own = ctx.account && typeof ctx.account.characters === 'function'
       ? ctx.account.characters().map((o) => nameOf(o)).find((n) => typeof n === 'string' && n.toLowerCase() === name.toLowerCase()) : null;
-    runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), 'Inviting…', (r) => { box.value = ''; return 'Invite sent to ' + inviteeName(r, own || name) + '.'; });
+    runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), 'Inviting…', (r) => { box.value = ''; return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own); });
     return true;
   }
   if (action === 'accept' || action === 'decline') {

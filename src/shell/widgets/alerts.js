@@ -45,6 +45,7 @@ import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { homeThenJoin } from '../../session/party-home.js';
+import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
@@ -212,7 +213,13 @@ async function settle(ctx, el, a, send) {
   let r;
   try { r = await send(cs); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r.ok) ctx.alerts.dismiss(a.key);
-  else ctx.alerts.mark(a.key, false, playCapOf(r) ? '' : a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error));
+  const why = r.ok || playCapOf(r) ? '' : a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error);
+  const up = r.ok ? null : ctx.alerts.mark(a.key, false, why);
+  /* A JOIN ALWAYS SAYS WHAT CAME OF IT (first-hour audit 2026-12-18: a refused Join's line just went). The server drops a dead invite, so the
+     refusal's own re-read took the line down before its reason was on it: the reason stands on a line of its own. A Join that worked says who
+     joined, as the Party window does, or that the hero is still walking home for it. */
+  const said = a.action !== 'join' ? '' : up === false ? why && withNote(a.text, why) : !r.ok ? '' : r.pending ? t('party.join_coming_home') : Array.isArray(r.joined) ? joinedWords(r) : '';
+  if (said) ctx.alerts.say(cs, { id: 'joinsaid:' + a.invite + ':' + Date.now(), kind: 'party', session: null, transient: true, text: said });
   renderAlerts.patch(el, ctx);
 }
 

@@ -1145,6 +1145,41 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* UI-FULL (first-hour audit 2026-12-18: the Party window's Invite by name said "Invite sent" from a full four and no more): a full party says
+     before the invite that its own newest heroes make room, or that it can't now; the sent line names who steps out, as the menu's does. */
+  await t('UI-FULL', async () => {
+    const W = await import(M.U('src/shell/windows/party.js'));
+    const hero = (n, hunting, uid = UID) => ({ slot: 0, read: (k) => (k === 'party' ? { id: '77777777-0000-4000-8000-000000000001', hunt: null, max: 4, open: false, self_seat: 0, leader_seat: 0, hold_seat: null,
+      members: Array.from({ length: n }, (_, i) => ({ seat: i, unit: null, hunting, name: 'H' + i, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) }
+      : k === 'party_people' ? Array.from({ length: n }, (_, i) => ({ seat: i, user: i ? uid : UID, slot: i, name: 'H' + i })) : undefined) });
+    const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
+    const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
+      W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
+    const want = ['', 'Party full · Your newest heroes step out when a friend joins', 'Party out hunting · Invite when it comes home', 'Party full',
+      'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
+    return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
+  });
+
+  /* AL-JOIN-SAID (first-hour audit 2026-12-18: a Join the server refused made the toast vanish with no word, its invite gone with the refusal's own
+     re-read): the reason stands on a line of its own, every time; a Join that worked says who joined, one still walking home says so. */
+  await t('AL-JOIN-SAID', async () => {
+    const INV = '33333333-0000-4000-8000-0000000000d1';
+    const cs = { slot: 0, status: 'open', read: () => undefined, load: async () => true };
+    const press = async (body, gone) => {
+      const said = [], marks = [];
+      const alert = { key: 'k', kind: 'invite', action: 'join', slot: 0, invite: INV, text: 'Mira invites Wren to their party.' };
+      const ctx = { character: cs, account: { userId: UID, characters: () => [cs], server: { rpc: async () => ({ ok: true, body }) } }, peers: () => [cs],
+        alerts: { list: () => [alert], dismiss: () => true, mark: (k, pending, msg) => { if (!pending) marks.push(msg); return pending || !gone; }, say: (c, a) => said.push(a.text) } };
+      const keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};
+      try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => 'k' }); } finally { M.WA.renderAlerts.patch = keep; }
+      return marks.join() + '|' + said.join();
+    };
+    const got = [await press({ ok: false, error: 'invite_expired' }, true), await press({ ok: false, error: 'party_full' }, false), await press({ ok: true, joined: ['Wren'] }, true)];
+    const want = ['Invite expired|Mira invites Wren to their party. Invite expired', 'Party full|', '|Wren joined the party'];
+    return JSON.stringify(got) === JSON.stringify(want) || 'the toast\'s Join reads ' + JSON.stringify(got);
+  });
+
   /* UI-PRESENCE (friends playthrough 2026-12-13 F20: no online or offline mark for a friend): a friend's seat reads Offline while the friends list
      says its player is (the server's presence, already on the client); online, an own seat and a player who is no friend read as before. */
   await t('UI-PRESENCE', async () => {
@@ -2966,6 +3001,9 @@ const PURE_MUTANTS = [
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
+  ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],
+  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'const room = own ? [] : friendRoomOf(account, cs).names;', 'const room = [];'],
+  ['a refused Join whose invite is gone says nothing (AL-JOIN-SAID)', 'src/shell/widgets/alerts.js', 'up === false ? why && withNote(a.text, why) : ', ''],
   ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? 'Party full' : room.hunting ?", "return true ? 'Party full' : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? say('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],

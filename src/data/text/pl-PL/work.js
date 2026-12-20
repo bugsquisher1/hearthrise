@@ -123,7 +123,7 @@ export const WORK = {
   why_bid: 'Sklep płaci {price} za 100',
   why_feeds: 'Służy do: {list}',
   why_hunt: '100 starcza na około {hunt} polowania',
-  day_resets: ' Odnowi się {at}.',
+  day_resets: ' Następne odnowienie: {at}.',
   block_members: 'Przy pracy: {list}. Najpierw przerwij ich prace.',
   block_stop: 'Przerwij {count} [pracę|prace|prac]',
 };

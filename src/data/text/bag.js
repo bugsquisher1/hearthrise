@@ -150,16 +150,16 @@ export const BAG_TEXT = Object.freeze({
   taking_off: 'Taking it off…',
   /* an upgrade put on in a hunt (src/session/hunt-equip-intents.js, 1175-hunt-equip.sql): it leaves the bag at once and goes on at the seed
      horizon, 32 s on, saved at the next settle (46 s on live 2026-12-19); the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
-  hunt_goes_on: 'Goes on within a minute',
+  hunt_goes_on: 'It goes on within a minute.',
   hunt_going_on: 'Going on: {item}',
   hunt_weapon_only: 'Only another {type} while hunting',
   hunt_weapon_town: 'Take up a weapon after the hunt',
   hunt_type_axe: 'pair of axes',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
-  hunt_role: 'Changes your role, swap in town',
-  hunt_vitals_health: 'Lowers max health, swap in town',
-  hunt_vitals_mana: 'Lowers max mana, swap in town',
+  hunt_role: 'That would change your role. Swap it in town.',
+  hunt_vitals_health: 'That would lower your max health. Swap it in town.',
+  hunt_vitals_mana: 'That would lower your max mana. Swap it in town.',
   hunt_take_off: 'Take gear off in town',
   hunt_ammo: 'Ammo stays as it is while hunting',
   hunt_pending: 'Already going on',

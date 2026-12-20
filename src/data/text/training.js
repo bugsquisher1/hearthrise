@@ -10,7 +10,7 @@
 
 export const TRAINING_TEXT = Object.freeze({
   /* What the yard is, said once at the top. */
-  lead: 'Pay gold to train a skill while you\'re not hunting.',
+  lead: 'Pay gold to train a skill while not hunting.',
   lead_house: 'The home dummy trains {skill} with no fee.',
   lead_gold_out: '{name} ran out of gold while training {skill}.',
   lead_hours: '{name} trained {skill} for the full {hours}.',
@@ -33,10 +33,10 @@ export const TRAINING_TEXT = Object.freeze({
   xp: '{xp} {skill} XP/h',
   xp_item: '{xp} {skill} XP/h at 200%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
-  to_level: 'You\'ll reach {skill} {level} within {hours}.',
+  to_level: '{skill} {level} within {hours}',
   max_hours: 'Max session: {hours} h',
-  covers: 'Your gold covers {hours} of {max} h. You pay each hour in advance.',
-  covers_all: 'Your gold covers the full {max} h. You pay each hour in advance.',
+  covers: 'Gold covers {hours} of {max} h, paid hourly in advance',
+  covers_all: 'Gold covers the full {max} h, paid hourly in advance',
 
   /* The press and its answer. */
   press_start: 'Start training',

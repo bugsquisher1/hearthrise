@@ -375,7 +375,7 @@ async function checks(overrides, shots, opts = {}) {
         if (!/^Equip \|/.test(await prim())) fails.push('CP-WORDS CONTROL: the bow reads ' + JSON.stringify(await prim()));
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-TWICE', { dbl: true, ms: 500 });
         if (equips()) fails.push('CP-TWICE a double-click on Equip took the shield off');
-        if (!/^Sure\? \| Unequips .*Press Sure\? to equip$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
+        if (!/^Sure\? \| This unequips .*Press Sure\? to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
         for (const ms of [30, 500]) {
           await reopen(page, 'inventory', 'b', ms);
           await page.waitForTimeout(150);
@@ -499,7 +499,7 @@ async function checks(overrides, shots, opts = {}) {
           else {
             await press(page, HAND, 'CP-GOLD', { dbl: true, ms: 700 });
             const asked = await says2(HAND, K + '.hcl-msg');
-            if (ranks() !== 0 || asked !== 'Sure? | Make Kell the clan leader? You become an officer') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
+            if (ranks() !== 0 || asked !== 'Sure? | Make Kell the clan leader? You become an officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
             await apart(page);
             await press(page, HAND, 'CP-GOLD', { ms: 600 });
             const sent = s.calls.filter((c) => c.name === 'hr_clan_rank');

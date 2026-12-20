@@ -178,7 +178,7 @@ async function checks() {
       const { trainingRefusal } = await import('../src/shell/training-words.js');
       const want = [
         [{ verb: 'training_start', error: 'insufficient_gold', fee: 272, purse: 100 }, /^Not enough gold \(need 272, have 100\)$/],
-        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next unlock: 250,000 gp · Gold: 5,200 gp$/],
+        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^The next unlock costs 250,000 gp and you have 5,200 gp\.$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],
         [{ verb: 'training_gear_buy', error: 'buy_limit', max: 10 }, /^Daily limit reached \(10\/10\)$/],
@@ -221,10 +221,10 @@ async function checks() {
         if (fee !== 'Start training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
-        if (!/^You'll reach Melee 21 within 5 hours\.$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
+        if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
         /* TR-11: how long the purse lasts, said before the press */
         const covers = await q(page, '.tw-covers');
-        if (!/^Your gold covers (\d+ of 12|the full 12) h\. You pay each hour in advance\.$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
+        if (!/^Gold covers (\d+ of 12|the full 12) h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
         await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-stop'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');

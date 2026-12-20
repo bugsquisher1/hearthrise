@@ -368,7 +368,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (b) { b.click(); b.click(); } /* Leave party asks first (Sure?), the second press leaves */
         return { idle, busy };
       }, catSection());
-      if (JSON.stringify(held.busy) !== JSON.stringify(['Party leader Brenna is working: Catch Shrimp · Leave party to go alone', true])) fails.push('CT-3 a member held by its leader\'s job reads ' + JSON.stringify(held.busy));
+      if (JSON.stringify(held.busy) !== JSON.stringify(['Your party leader Brenna is at a job (Catch Shrimp). Leave the party to go alone.', true])) fails.push('CT-3 a member held by its leader\'s job reads ' + JSON.stringify(held.busy));
       if (JSON.stringify(held.idle) !== JSON.stringify(['Party leader only', false])) fails.push('CT-3 a member with nobody at a job reads ' + JSON.stringify(held.idle));
       for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_hunt_party_leave'); i++) await page.waitForTimeout(50);
       if (s.calls.filter((c) => c.name === 'hr_hunt_party_leave').length !== 1) fails.push('CT-3 Leave party sent ' + s.calls.filter((c) => c.name === 'hr_hunt_party_leave').length + ' leaves');

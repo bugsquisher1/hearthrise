@@ -164,7 +164,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('HW-1 console errors: ' + errors.join(' | ').slice(0, 300));
         const head = (await txt(page, '.hw-house-name')) + ' / ' + (await txt(page, '.hw-house-note'));
-        if (!/House/.test(head) || !/All your heroes share this house\. Building uses your gold, then materials from this hero's bag and from Storage\.$/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
+        if (!/House/.test(head) || !/All your heroes share this house\. Building uses your gold, then materials from your bag and from Storage\.$/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
         // HW-2
         const deed = await lines(page, '.hw-deed');
         /* the next size alone, under "Upgrade House", its button named for the house, never a room (Tyler 2026-12-07) */
@@ -213,7 +213,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await idle(page);
         const ub = sent(s, (c) => c.name === 'hr-accrue' && c.body.verb === 'unlock_buy');
         if (ub.length !== 1 || ub[0].body.offer !== 'room.garden.2' || Object.keys(ub[0].body).some((k) => /price|gold|cost/i.test(k))) fails.push('HW-5 Pay sent ' + JSON.stringify(ub.map((c) => c.body)));
-        if (!/^Needs a bigger home \(House → Deed\)/.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
+        if (!/^You need a bigger home\. Buy the next one on the Deed tab in House\./.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
         // HW-7 the confirmation names the order; HW-8 the server's shortfall in its own numbers
         await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';

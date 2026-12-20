@@ -967,7 +967,7 @@ async function runTests(M) {
     eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
-    eq(hg && [hg.title, hg.words.startsWith('Buy in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    eq(hg && [hg.title, hg.words.startsWith('Buy it in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
     const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
     eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */

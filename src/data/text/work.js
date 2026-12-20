@@ -22,7 +22,7 @@ export const WORK_TEXT = Object.freeze({
   /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
   day_left: 'You have {left} of job time left today.',
   day_done: 'No job time left today',
-  day_resets: ' It resets {at}.',
+  day_resets: ' Next reset: {at}.',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',

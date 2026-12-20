@@ -236,7 +236,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] button').disabled))) fails.push('FW-2 carrot can be planted at Farming 1');
         /* the tier line agrees with the picker (playtest 2026-10-29 #12): the soil needs Farming 5, the carrot itself its own (CARROT_REQ) */
         const tier = await txt(page, W + '.hw-tier');
-        if (!new RegExp('^Your soil grows Turnip\\. Better soil adds Carrot \\(Farming ' + CARROT_REQ + '\\).*\\. It needs Farming 5\\.$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
+        if (!new RegExp('^Your soil grows Turnip\\. Better soil adds Carrot \\(Farming ' + CARROT_REQ + '\\).*\\. Improving it needs Farming 5\\.$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
         /* the tier is priced in gold only: the Farmer's Deed left the catalogue with its sources (2026-10-23) and its server
            payment with lane/c-dead-plot-deed (2026-11-07), so the line never offers one */
         if (/Deed/.test(tier || '')) fails.push('FW-2 the tier line offers a Farmer\'s Deed, which no player can get: ' + JSON.stringify(tier));
@@ -313,13 +313,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (JSON.stringify(l1) !== JSON.stringify([['leave', 'Harvest (grows back 3 more times)'], ['clear', 'Harvest and clear']])) fails.push('FW-8 the ready tomato\'s buttons read ' + JSON.stringify(l1));
         const l2 = await labels(2);
         const by2 = await txt(page, W + '.hw-plot[data-plot="2"] .hw-plot-by');
-        if (JSON.stringify(l2) !== JSON.stringify([['harvest', 'Harvest and replant'], ['leave', 'Harvest and clear']]) || !/Last harvest \(withers after\)$/.test(by2 || '')) fails.push('FW-8 the last-harvest tomato reads ' + JSON.stringify([l2, by2]));
+        if (JSON.stringify(l2) !== JSON.stringify([['harvest', 'Harvest and replant'], ['leave', 'Harvest and clear']]) || !/Last harvest \(withers after\)\.$/.test(by2 || '')) fails.push('FW-8 the last-harvest tomato reads ' + JSON.stringify([l2, by2]));
         await press(page, W + '.hw-plot[data-plot="1"] [data-hs-act="clear"]', 'FW-8');
         await idle(page);
         const cl = s.calls.filter((c) => /harvest/.test(c.name));
         if (cl.length !== 1 || cl[0].name !== 'hr_farm_harvest_clear' || cl[0].body.p_plot_idx !== 1 || cl[0].body.p_slot !== 0) fails.push('FW-8 Harvest and clear sent ' + JSON.stringify(cl));
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/Harvested 3 Tomato/.test(line || '') || !/Plot cleared$/.test(line || '')) fails.push('FW-8 the line reads ' + JSON.stringify(line));
+        if (!/Harvested 3 Tomato/.test(line || '') || !/Plot cleared\.$/.test(line || '')) fails.push('FW-8 the line reads ' + JSON.stringify(line));
         await press(page, W + '.hw-plot[data-plot="1"] [data-hs-act="leave"]', 'FW-8');
         await idle(page);
         const hv = s.calls.filter((c) => /harvest/.test(c.name)).slice(1);
@@ -462,7 +462,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           return { press: [Math.round(q.top), Math.round(q.bottom)], body: [Math.round(w.top), Math.round(w.bottom)], whole: q.height > 0 && q.top >= w.top && q.bottom <= Math.min(w.bottom, innerHeight), hit };
         });
         if (!seen.whole || !seen.hit) fails.push('FW-14 at ' + at + ' Tend the field opens out of view: ' + JSON.stringify(seen));
-        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Water: grows twice as fast for 2 h') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
+        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Watering makes a crop grow twice as fast for 2 h.') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
       }
       await ctx.close();
     }

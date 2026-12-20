@@ -254,7 +254,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* W17 (QA 2026-12-17, the label sweep dropped the stops) NO TWO LABELS RUN ON: each line holds a dot between what it says */
   const none = M.noneWords({ lastEach: 12, lastAt: 0 }, 2 * 86400000), shutOut = W.blockWords({ locked: true, rules: { minLevel: 10, minSkillLevel: 30 } });
   ok('W17', none === 'No sellers · Last sold 2 days ago for 12 each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
-  ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30 · Browse is open', 'an account under the Level reads ' + JSON.stringify(shutOut));
+  ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30. You can still browse.', 'an account under the Level reads ' + JSON.stringify(shutOut));
   ok('W16', !/Reading|paused/i.test(shutRow) && /shop/i.test(shutRow) && /Reading the market/.test(openRow), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
 
   /* W10 the residue */
@@ -285,7 +285,7 @@ const MUTANTS = [
   { test: 'W12', file: 'src/styles/market.css', from: '.hw-mk-sell .hw-mk-head { position: sticky; top: 0; z-index: 1; background: var(--fill-1); }', to: '', why: 'the price field scrolls the picked name out of sight' },
   { test: 'W13', file: 'src/shell/windows/market/index.js', from: "  if (sc.closed) return t('shop.market_paused_line');", to: '  if (false) return null;', why: 'a closed Market says nothing, or a story the server does not hold' },
   { test: 'W17', file: MODEL, from: "' · ' + t('market.last_sold_for_each'", to: "' ' + t('market.last_sold_for_each'", why: 'two labels run on with nothing between them' },
-  { test: 'W17', file: 'src/data/text/market.js', from: "'{minLevel} · Browse is open'", to: "'{minLevel} Browse is open'", why: 'the locked line runs on' },
+  { test: 'W17', file: 'src/data/text/market.js', from: "'{minLevel}. You can still browse.'", to: "'{minLevel} You can still browse.'", why: 'the locked line runs on' },
   { test: 'W18', file: SELL, from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the stack warning sits under a phone\'s List row' },
   { test: 'W18', file: 'src/shell/windows/market/sell-pieces.js', from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the Rare warning sits under a phone\'s List row' },
   { test: 'W16', file: MODEL, from: "  if (closed === true && !s) return '×' + whole(qty) + '. ' + shop + '.';\n", to: '', why: 'a closed Market Sell rows wait on a read that never comes' },

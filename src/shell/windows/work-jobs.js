@@ -255,7 +255,7 @@ export function quoteWords(q, hours, per = 1, face = null) {
     : about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
   const n = about ? q.made : q.count;
   const words = t(key, { count: whole(q.count), made: whole(n), item: face ? itemNameFor(face, n) : '', hunt: kit ? keep(huntWords(q.made, per)) : '',
-    fee: keep(gold(q.fee)), hours: keep(hours) }).replace(/ {2,}/g, ' ');
+    fee: keep(gold(q.fee)), hours: keep(hours) }).replace(/ {2,}/g, ' ').replace(/ \./g, '.');
   return q.ruleMs > 0 ? words + ' ' + t('work.job_quote_rule') : words;
 }
 

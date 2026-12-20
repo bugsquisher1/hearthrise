@@ -73,7 +73,7 @@ export const SHOP_TEXT = Object.freeze({
   market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
   market_paused_line: 'Trading is paused and will be back soon. Your listings are safe.',
   bless_ask: 'Buy {name} for {price}? One death uses it up.',
-  bless_all_ask: 'Buy every Blessing? {cost} One death uses them up.',
+  bless_all_ask: 'Bless all? {cost} One death uses them up.',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
   bless_cost: 'The next one costs {price}. Each one has its own price.',
   /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
@@ -247,7 +247,7 @@ export const SHOP_TEXT = Object.freeze({
   terms_cut: 'Cut: {cut}% per sale',
   terms_net: 'Net: {net}',
   piece_terms_time: 'Listed: {days} days, unsold back to Rares',
-  piece_under: 'Below shop price, ask {ask}+ to match',
+  piece_under: 'That\'s below the shop\'s price. Ask {ask} or more to match it.',
   piece_list_for: 'List for {price}',
   piece_match: 'Match shop {ask}',
   piece_last: 'Last price {ask}',

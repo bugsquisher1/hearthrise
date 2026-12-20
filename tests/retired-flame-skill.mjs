@@ -152,8 +152,8 @@ const JS_MUTANTS = [
     "export const SKILLS_DEF = {\n  inner_flame: { name: 'Inner Flame', icon: 'x', cat: 'combat' },\n"],
   ['the edge indexes a fuel run again', 'supabase/functions/hr-accrue/catalogue.js', 'export const FUEL_RUNS = indexFuelRuns({});',
     "export const FUEL_RUNS = indexFuelRuns({ inner_flame: [{ id: 'fuel_bones', name: 'Bones', input: 'bones', output: null, xp: 40, req: 1, ms: 400 }] });"],
-  ['the sheet names the old skill as the recovery\'s source', 'src/data/text/sheet.js', 'Health and mana recovery · Every hero alike',
-    'Health and mana recovery · Source: Inner Flame'],
+  ['the sheet names the old skill as the recovery\'s source', 'src/data/text/sheet.js', "How fast health and mana come back. It\\'s the same for every hero.",
+    'How fast health and mana come back. Source: Inner Flame'],
   ['a client module imports the fixture', 'src/session/residue.js', "\nfunction sanitizeAwaySeen(v) {",
     "\nimport '../../tests/_fuel-runs.mjs';\nfunction sanitizeAwaySeen(v) {"],
 ];

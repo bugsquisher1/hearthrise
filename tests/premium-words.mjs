@@ -46,13 +46,13 @@ async function pure(base) {
   { // PW-STATUS
     const st = (active, untilMs) => W.premiumStatus({ active, untilMs }, NOW);
     is('PW-STATUS', [st(true, null), st(true, NOW + 23 * D + H), st(true, NOW + D + H), st(true, NOW + 5 * H - 60000), st(false, Date.UTC(2027, 5, 1, 12)), st(false, null), W.premiumStatus(null, NOW)],
-      ['Premium is on for every hero during the beta.', 'On · 23 days left · Ends Jul 13', 'On · 1 day left · Ends Jun 21', 'On · 5 h left · Ends Jun 20', 'Ended Jun 1 · Hunting day 10 h', 'Off · Hunting day 10 h', ''],
+      ['Premium is on for every hero during the beta.', 'On until Jul 13 (23 days left)', 'On until Jun 21 (1 day left)', 'On until Jun 20 (5 h left)', 'Ended Jun 1. Your hunting day is 10 h.', 'Off. Your hunting day is 10 h.', ''],
       'the beta, 23 days, 1 day, the last hours, ended, never, no read');
     is('PW-STATUS', [W.premiumStaminaLine({ active: true, untilMs: null }, NOW), W.premiumStaminaLine({ active: true, untilMs: NOW + 3 * D }, NOW), W.premiumStaminaLine({ active: false, untilMs: null }, NOW)],
       ['Premium: 12 h hunting day', 'Premium: 12 h hunting day (3 days left)', 'Premium: +2 h stamina cap'], 'the stamina panel\'s line, on, ending, off');
   }
   { // PW-GIVES
-    is('PW-GIVES', W.premiumGives(), ['Hunting day: 12 h (free: 10 h)', 'Town work: 10 h a day (free: 8 h)', 'First Talent reset each day: free', 'Hunt report: every figure',
+    is('PW-GIVES', W.premiumGives(), ['Hunting day: 12 h (free: 10 h)', 'Job time: 10 h a day (free: 8 h)', 'First Talent reset each day: free', 'Hunt report: every figure',
       'Outfits: Quarry Brute, Hedge Witch and Dawnward', 'Wardrobe: 21 Shop looks to wear'], 'what Premium gives');
   }
   return fails;

@@ -32,7 +32,7 @@ export function jobDoneOf(cs, saw, last) {
   /* and why it made fewer than its count, when it did (the server's misses and unstarted sets, job-words.js shortfallWords) */
   const short = shortfallWords(r);
   return { id: 'job:' + saw.id, kind: 'work', session: null, text: r && r.face && r.trade
-    ? t('work.done_job', { who, name: saw.name, made: whole(made), item: itemNameFor(r.face, made), xp: whole(r.xp), trade: skillName(r.trade) }) + (short ? ' · ' + short : '')
+    ? t('work.done_job', { who, name: saw.name, made: whole(made), item: itemNameFor(r.face, made), xp: whole(r.xp), trade: skillName(r.trade) }) + (short ? ' ' + short + '.' : '')
     : t('work.done_job_plain', { who, name: saw.name }) };
 }
 

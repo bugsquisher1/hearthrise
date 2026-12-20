@@ -426,7 +426,7 @@ async function checks(overrides, shots, opts) {
             line: (document.querySelector('.hw-shop > .hw-shop-foot > .hh-intent-msg') || {}).textContent || '' };
         });
         const a = await look();
-        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', 'The store does not buy this', true]];
+        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop won't buy this", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
         else if (a.rows[0].words !== 'File Breaker I · Item Level 60' || a.rows[1].words !== 'Item Level 60') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
@@ -453,7 +453,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(250);
         const d = await look();
-        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? 'The store does not buy this' : 'No more sales to the store today'))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
+        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? "The shop won't buy this" : "The shop won't buy more today"))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
         if (errors.length) fails.push('AW-112 console errors: ' + errors.join(' | ').slice(0, 300));
       } else fails.push('AW-112 the Shop did not open');
       await ctx.close();

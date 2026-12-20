@@ -123,7 +123,7 @@ export const WORK = {
   day_left: 'Você ainda tem {left} de tempo de serviço hoje.',
   day_done: 'Sem mais tempo de serviço hoje',
   job_day_used: 'Sem mais tempo de serviço hoje',
-  day_resets: ' Reinicia {at}.',
+  day_resets: ' Próximo reinício: {at}.',
   block_members: '{list} estão em serviços. Pare os serviços deles primeiro.',
   block_stop: { one: 'Parar serviço', other: 'Parar {count} serviços' },
 };

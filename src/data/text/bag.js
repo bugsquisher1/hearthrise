@@ -187,6 +187,12 @@ export const BAG_TEXT = Object.freeze({
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The shop won\'t buy this',
   piece_sales_spent: 'The shop won\'t buy more today',
+  /* BREAK DOWN (1408-break-down.sql; core/break-down.js): a free Rare destroyed for parts of its Trait's home ground. The second press names them */
+  break_down: 'Break down',
+  break_ask: 'Break down for {parts}?',
+  break_part: '{count} {name}',
+  breaking: 'Breaking down…',
+  broke: 'You got {parts}',
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',

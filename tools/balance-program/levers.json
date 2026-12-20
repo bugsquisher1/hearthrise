@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f892ef2f9e3ee75c",
+ "authored": "0220064925162ec2",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 871,
-  "typed": 36599,
-  "files": 356,
-  "lever": 323,
-  "notLever": 548,
+  "bindings": 875,
+  "typed": 36638,
+  "files": 357,
+  "lever": 325,
+  "notLever": 550,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1446,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -11950,7 +11950,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1446,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11958,7 +11958,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1446,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -12051,19 +12051,19 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
-      "carrying": 888,
+      "rows": 1446,
+      "carrying": 1106,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
-      "carrying": 545,
-      "distinct": 94,
+      "rows": 1446,
+      "carrying": 672,
+      "distinct": 108,
       "low": -1,
-      "high": 189
+      "high": 213
      }
     ]
    },
@@ -12161,35 +12161,47 @@
   {
    "id": "gear.cuts",
    "category": "equipment",
-   "name": "Gear cuts: how far a cut moves a plain piece, and how often a drop lands as one",
+   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops",
    "sites": [
     {
      "file": "src/data/gear-profiles.js",
-     "line": 132,
-     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 150, dropPm: 250 }),",
-     "binding": "GEAR_CUTS"
+     "line": 143,
+     "text": "export const FINE = Object.freeze({ dropPm: 200, levels: 3, salePm: 1500 });",
+     "binding": "FINE"
+    },
+    {
+     "file": "src/data/loot-bands.js",
+     "line": 59,
+     "text": "export const OFF_WEIGHT_PM = 250;",
+     "binding": "OFF_WEIGHT_PM"
     },
     {
      "file": "src/data/gear-profiles.js",
      "line": 133,
-     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 150, dropPm: 250 }),",
+     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
      "line": 134,
-     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 150, dropPm: 250 }),",
+     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
      "line": 135,
-     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 150, dropPm: 250 }),",
+     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),",
+     "binding": "GEAR_CUTS"
+    },
+    {
+     "file": "src/data/gear-profiles.js",
+     "line": 136,
+     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),",
      "binding": "GEAR_CUTS"
     }
    ],
-   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts leave (src/data/gear-cuts.js cutOfDrop)",
-   "range": "pm 0 to about 250 (30-gear-cuts.md section 4: a cut is a sidegrade, never a tier); dropPm whole permille, the cuts of one kind summing under 1000",
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance (src/core/prize-fit.js lootShareOf)",
+   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8); the shapes of one kind summing under 1000",
    "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
    "outcomes": [
     "dps",
@@ -12226,14 +12238,19 @@
       "what": "GC-1 every plain kind lands in its cuts",
       "reads": [
        "GEAR_CUTS",
+       "FINE",
+       "OFF_WEIGHT_PM",
        "cutOfDrop"
       ]
      }
     ],
     "mentions": [
-     "tests/gear-cuts.mjs"
+     "tests/gear-cuts.mjs",
+     "tests/gear-stats.mjs",
+     "tests/market-window.mjs",
+     "tests/personal-loot-play.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12243,7 +12260,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "JUDGMENT (30-gear-cuts.md section 4 starting values, not rulings)"
+   "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)"
   },
   {
    "id": "gear.slot-weights",
@@ -12333,30 +12350,36 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 96,
+     "line": 98,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 97,
+     "line": 99,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 98,
+     "line": 100,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 99,
+     "line": 97,
+     "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
+     "binding": "GEAR_STEPS"
+    },
+    {
+     "file": "src/data/gear-steps.js",
+     "line": 101,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
    ],
-   "definition": "a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait's average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; rank by depth from rankDepths",
+   "definition": "a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait's average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there",
    "range": "rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000) (GS-3)",
    "touches": "how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one",
    "outcomes": [
@@ -12562,14 +12585,14 @@
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 55,
+     "line": 54,
      "text": "chDigits: 3,",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
      "line": 63,
-     "text": "rare: Object.freeze({ everyHours: 15, valueHours: 40, band: Object.freeze([10, 24]) }),",
+     "text": "rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),",
      "binding": "DROP_HOURS"
     },
     {
@@ -12587,7 +12610,7 @@
     {
      "file": "src/data/drop-hours.js",
      "line": 73,
-     "text": "depthPm: Object.freeze([1000, 3000]),",
+     "text": "depthPm: Object.freeze([1000, 2000]),",
      "binding": "DROP_HOURS"
     },
     {
@@ -12603,8 +12626,8 @@
      "binding": "DROP_HOURS"
     }
    ],
-   "definition": "a Rare (one Trait) about every 15 hunted hours a hero (lane loot-choices 2026-12-12; its price reads valueHours 40, src/core/piece-value.js) at the ground's reference step, a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
-   "range": "each rung inside its band (rare 10 to 24, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x3; top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
+   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
+   "range": "each rung inside its band (rare 6 to 12, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
    "touches": "hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame's worth",
    "outcomes": [],
    "formulas": [],
@@ -12642,7 +12665,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (09-crafting 5.6 and 13-market 3.2: 40 and 400; 15: 30 to 60; 12-targets 3.3: x1 to x3; 21 D-4: the top rank)"
+   "evidence": "STATED (09-crafting 5.6 and 13-market 3.2: 400; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)"
   },
   {
    "id": "gear.trait-trade",
@@ -12888,7 +12911,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 105,
+     "line": 107,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -13777,7 +13800,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 132,
+     "line": 134,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     }
@@ -14662,7 +14685,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1446,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14670,7 +14693,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1446,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -15080,25 +15103,25 @@
    "sites": [
     {
      "file": "src/data/loot-bands.js",
-     "line": 89,
+     "line": 94,
      "text": "export const VENDOR_GEAR_RATES = Object.freeze([0.5, 0.5, 0.14, 0.075, 0.033, 0.015, 0.007]);",
      "binding": "VENDOR_GEAR_RATES"
     },
     {
      "file": "src/data/loot-bands.js",
-     "line": 98,
+     "line": 103,
      "text": "export const VENDOR_HOURLY_ARMOR_T2_RATE = 0.3;",
      "binding": "VENDOR_HOURLY_ARMOR_T2_RATE"
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 280,
+     "line": 281,
      "text": "export const VENDOR_RAW_RATE = 0.20;",
      "binding": "VENDOR_RAW_RATE"
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 297,
+     "line": 298,
      "text": "export const SHOP_BUYBACK_RATE = 0.5;",
      "binding": "SHOP_BUYBACK_RATE"
     }
@@ -18099,6 +18122,14 @@
    "why": "a unit: a Hearth Chest Signature's chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key's hours, lever gear.signatures)"
   },
   {
+   "at": "src/core/break-down.js#breakParts",
+   "why": "units: the last 6 hex digits (base 16) of a piece id pick its part (CARRY.partsBase is the lever of how many)"
+  },
+  {
+   "at": "src/data/gear-cuts.js#fineStatsOf",
+   "why": "a unit: a base-36 digit names the stat field (FINE.levels is the lever)"
+  },
+  {
    "at": "src/core/temper-steps.js#rankQuote",
    "why": "units: milli-hours x permille (TEMPER_STEPS is the lever)"
   },
@@ -20996,6 +21027,7 @@
     "ring1",
     "ring2",
     "shield",
+    "soloCellMax",
     "tierSteps",
     "tradeGain",
     "tradeSteps",
@@ -21004,7 +21036,25 @@
     "weapon",
     "wearAhead"
    ],
-   "typed": 34,
+   "typed": 35,
+   "bindings": 1
+  },
+  "src/data/gear-profiles.js#FINE": {
+   "pin": "count",
+   "keys": [
+    "dropPm",
+    "levels",
+    "salePm"
+   ],
+   "typed": 3,
+   "bindings": 1
+  },
+  "src/data/loot-bands.js#OFF_WEIGHT_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/gear-profiles.js#GEAR_CUTS": {

@@ -40,6 +40,7 @@ import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sect
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceSuits } from '../../piece-suits.js';
+import { breakParts } from '../../../core/break-down.js';
 import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over panel and a Rare's Give load when a line can show them (slot-doors.js) */
 import { carryLineHtml, patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
@@ -322,6 +323,15 @@ export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.
 
 /** Does piece `p` offer Reroll? A Rare with its one Trait (1368-trait-reroll.sql: the server refuses the rest, and judges the press). Pure. */
 export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 1;
+
+/** Break down's press on piece `p` (1408-break-down.sql): what it says, the parts named once asked, and why it is off (`away`: this hero is
+    hunting, whose bag the hunt holds). null for a piece that never breaks (a Signature, a Trait with no home parts). Pure. */
+export function breakWords(p, asking, away) {
+  const parts = carriesOver(p) ? breakParts(p) : null;
+  if (!parts) return null;
+  if (away) return { text: t('bag.break_down'), off: away };
+  return { text: asking ? t('bag.break_ask', { parts: parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ') }) : t('bag.break_down'), off: null };
+}
 function patchRerollPress(b, sc, id) {
   attr(b, 'data-piece', id);
   attr(b, 'aria-pressed', !!id && !!sc.reroll && sc.reroll.id === id ? 'true' : 'false');
@@ -338,6 +348,7 @@ export function pieceFitHtml(glyphs, p) {
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
+    + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */
     + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + t('controls.list_on_market') + '</button>'
     + giveHtml() + '</span></li>';
@@ -405,6 +416,15 @@ function patchPieceFits(line, st, ctx, o) {
       prop(carryB, 'disabled', sc.pending);
       const rerollB = li.querySelector('[data-hs-act="reroll-piece"]');
       if (rerollB) patchRerollPress(rerollB, sc, p.id);
+      const breakB = li.querySelector('[data-hs-act="break-piece"]');
+      if (breakB) {
+        const bw = breakWords(p, sc.breakPiece === p.id, o.locked ? o.lockWhy : null);
+        prop(breakB, 'hidden', !bw);
+        text(breakB, bw ? bw.text : '');
+        cls(breakB, 'is-primary', !!bw && !bw.off && sc.breakPiece === p.id);
+        prop(breakB, 'disabled', sc.pending || !bw || !!bw.off);
+        attr(breakB, 'data-off-why', bw ? bw.off : null);
+      }
       /* List on market: off, saying so, while the server's last market answer says trading is off (market-door.js tradingShut) */
       const mkB = li.querySelector('[data-hs-act="market-piece"]');
       const shut = tradingShut(st.cs);

@@ -463,6 +463,18 @@ body[data-theme="hearthlight"] {
   --rar-legendary:       #f2a03a;   /* torch 1 */
   --rar-mythic:          #c23a2a;   /* blood 2 */
   --rar-unique:          #e8c547;   /* gold */
+  /* WHAT A MATERIAL IS FOR (src/shell/item-use.js, Tyler 2026-12-20): the band on a bag pocket's foot and the banner on its card. World-palette
+     ramps lifted to read on the charcoal panel, never a rarity colour (frost is a Rare, gold a Signature), and never the only cue: the card's
+     banner names the use and carries its glyph. */
+  --use-carry:           #c08af0;   /* arcane 2: Carry over's parts */
+  --use-temper:          #b8c4d0;   /* steel 1: Tempering salts */
+  --use-hearth:          #f2a03a;   /* torch 1: Remains and named fuels for the Great Hearth */
+  --use-cook:            #e8735e;   /* ember 2: raw food that cooks */
+  --use-farm:            #8fcf5a;   /* leaf 2: seeds */
+  --use-craft:           #5fc0b0;   /* sage 2: a trade's input */
+  --use-house:           #c8a27a;   /* oak 3: the House's building goods */
+  --use-imbue:           #e07ad0;   /* orchid 2: an imbuement to put on */
+  --use-sell:            #6e6a64;   /* stone 6: junk nothing spends */
   /* THE CHAT'S ROLE INKS (src/shell/windows/chat.js): a name in chat is coloured
      by the role its weapon plays, so a party reads at a glance. World-palette
      ramps, each lifted to read on the charcoal panel (all >= 4.5:1 on --bg-1);

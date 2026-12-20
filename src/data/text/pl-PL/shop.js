@@ -108,7 +108,7 @@ export const SHOP = {
   goal_hall: 'Złota starczy na: {what}',
   goal_ready: 'Możesz kupić: {what}',
   goal_where_house: 'Kup w Domu',
-  temper_note: 'Każdy stopień dodaje 1 Poziom przedmiotu do miejsca na sprzęt na stałe, nawet gdy zmienisz w nim przedmiot.',
+  temper_note: 'Każda ranga dodaje 1 Poziom Przedmiotu do miejsca na sprzęt na stałe, nawet gdy zmienisz w nim przedmiot.',
   temper_none: 'Załóż sprzęt, aby go hartować',
   temper_opens: 'Otwiera się na Poziomie {level}.',
   temper_status: '{slot} · Hart {rank} / {max} · Poziom Przedmiotu {level}',

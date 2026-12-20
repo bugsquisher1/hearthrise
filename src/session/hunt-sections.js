@@ -118,6 +118,8 @@ export function huntOf(cs) {
     removedBy: str(h.removed_by) ? h.removed_by.trim().slice(0, 40) || null : null,
     /* When the hunt's engine starts (the end of the travel, hr_hunt_travel): before it the hero walks. */
     huntFromMs: isObj(h.session) && str(h.session.hunt_from) ? Date.parse(h.session.hunt_from) || null : null,
+    /* The hours a training session at the yard has paid (hunt_sessions.hours_limit; training-sections.js runLeftOf), or null. */
+    hoursLimit: isObj(h.session) ? int(h.session.hours_limit) : null,
     /* A CALL OUT SERIES (hr_hunt_view `call`, 2027-04-24-boss-call-series.sql): the server's own count of fights and wins and what it charged; null on every other hunt. */
     call: callOf(isObj(h.session) ? h.session.call : null),
     units: unitsOf(h.pose),

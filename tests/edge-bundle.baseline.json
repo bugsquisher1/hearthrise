@@ -1218,6 +1218,11 @@
         "bytes": 4048861,
         "on": "2026-12-19",
         "why": "lane/blunt-names: Turning Cut is Turning Blow and Keen Edge is Full Weight, a few letters longer in every tip that names them (Tyler 2026-12-19)"
+      },
+      {
+        "bytes": 4049103,
+        "on": "2026-12-20",
+        "why": "lane/dummy-faster: the comment on the yard's 36,000 XP an hour and why (242 bytes); no new module"
       }
     ]
   }

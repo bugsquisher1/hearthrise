@@ -145,6 +145,11 @@ ARMS['NY-GOLD'] = async (X) => {
   if (!kept || kept.text !== 'Brannick: gold reserve reached (100,000 gp)' || kept.go !== 'prep' || kept.label !== 'Change the plan') out.push('a gold_out end reads ' + JSON.stringify(kept));
   const plain = rowOf(hero(0, 'Brannick', 'gold_out', { hunt_settings: null }));
   if (!plain || plain.text !== 'Brannick: gold reserve reached') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
+  /* the yard bills no reserve (Tyler 2026-12-20: "gold reserve reached (300 gp)" over 1,038 gp and a 1,500 gp hour): its own words and door */
+  const yard = hero(0, 'Brannick', 'gold_out', keep(300)), read = yard.read;
+  yard.read = (k) => (k === 'hunt' ? Object.assign({}, read('hunt'), { hunt_id: 'training_yard_melee' }) : read(k));
+  const trained = rowOf(yard);
+  if (!trained || trained.text !== 'Brannick: Training ended (no gold for the next hour)' || trained.go !== 'train' || trained.label !== 'Train again') out.push('a yard out of gold reads ' + JSON.stringify(trained));
   const food = rowOf(hero(0, 'Brannick', 'heals_out', keep(100000)));
   if (!food || food.text !== 'Brannick: out of food') out.push('a heals_out end reads ' + JSON.stringify(food));
   return out;
@@ -396,6 +401,7 @@ const MUTANTS = [
   ['a full bag opens Hunt prep', 'NY-HEROES', 'src/shell/needs-you/cannot-start.js', "go: 'bag' }", "go: 'prep' }"],
   ['a full Storage reads as a full bag', 'NY-HEROES', 'src/shell/needs-you/cannot-start.js', 'storage_full: { text: \'away.needs_storage_full\'', 'storage_full: { text: \'away.needs_bag_full\''],
   ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = sessionFloorOf(cs, session);\n", "  const floor = sessionFloorOf(cs, session);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],
+  ['the yard out of gold reads as the reserve', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "if (trainedBy(h.huntId)) return", "if (false) return"],
   ['the reserve is not named', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "t('away.needs_gold_out', { name, gold: gold(floor) })", "t('away.needs_gold_out_plain', { name })"],
 ];
 

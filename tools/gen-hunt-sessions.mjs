@@ -439,7 +439,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    the drop needs name the BASE id only (S-110, security GO-WITH-CHANGES: the settle sums the family against it, 1249-gear-cuts-family-bound.sql),
    the shop's bid check covers each cut, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
    moves. EDGE: the hr-accrue carrying the same src/core/drops.js and catalogue.js right after the apply (it lands the cuts). */
-export const OUT_NAME = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
+/* 1360-faster-dummy-hunt-sessions-catalogue (lane/dummy-faster, 2026-12-20; Tyler: training on the dummy should be faster): 1245 is APPLIED
+   history and this forward file carries it whole. hr_training_rules and hr_training_grounds pay 36,000 skill XP an hour (Defense 5,400).
+   EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
+export const OUT_NAME = '1360-faster-dummy-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -17,7 +17,7 @@
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
-import { trainingOf, quoteFor, runForMs, gearFor, offersFor } from '../../session/training-sections.js';
+import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
@@ -29,6 +29,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent, sayOff } from '../intent-words.js';
 import { jobBlock } from '../job-words.js';
 import { skillWord, timeWords, endedWords } from '../training-words.js';
+import { trainingLeftOf } from '../training-now.js';
 import { TRAINING_GEAR } from '../../data/training.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
 import { connection } from '../../net/connection.js';
@@ -96,7 +97,7 @@ export function renderTraining(ctx) {
   return '<div class="tw-train">'
     + '<p class="hs-note tw-lead">' + '</p>'
     + '<p class="hw-cap tw-purse"></p>'
-    + '<section class="tw-run" hidden><p class="tw-now"></p><p class="tw-line tw-run-where"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p></section>'
+    + '<section class="tw-run" hidden><p class="tw-now"></p><p class="tw-line tw-run-where"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p><p class="tw-line tw-run-left"></p></section>'
     + '<p class="tw-line tw-ended" hidden></p>'
     + '<div class="tw-form">'
     + '<h3 class="hs-sub">' + esc(t('training.skill_head')) + '</h3>'
@@ -107,7 +108,7 @@ export function renderTraining(ctx) {
     + '<button type="button" class="tw-place" role="radio" data-hs-act="where" data-where="yard">' + esc(t('training.where_yard')) + '</button>'
     + '<button type="button" class="tw-place" role="radio" data-hs-act="where" data-where="house">' + esc(t('training.where_house')) + '</button>'
     + '</div></div>'
-    + '<p class="hs-note tw-terms"></p><p class="hs-note tw-max"></p>'
+    + '<p class="hs-note tw-covers"></p><p class="hs-note tw-terms"></p><p class="hs-note tw-max"></p>'
     + '</div>'
     + '<section class="tw-gear" hidden><h3 class="hs-sub">' + esc(t('training.gear_head')) + '</h3>'
     + '<p class="tw-line tw-gear-left"></p>'
@@ -243,6 +244,8 @@ renderTraining.patch = function patchTraining(body, ctx) {
     text(root.querySelector('.tw-run-where'), run.where === 'house' ? t('training.run_where_house') : t('training.run_where_yard', { gold: whole(run.feeH) }));
     text(root.querySelector('.tw-run-clock'), t('training.run_clock', { time: timeWords(runForMs(run, serverNow(cs))) }));
     text(root.querySelector('.tw-run-paid'), run.where === 'yard' ? t('training.run_paid', { gold: whole(run.paid) }) : '');
+    const left = trainingLeftOf(cs, tr, serverNow(cs));
+    text(root.querySelector('.tw-run-left'), left ? t(left.gold ? 'training.run_gold_left' : 'training.run_left', { time: timeWords(left.ms) }) : '');
   }
   const ended = run ? '' : endedWords(tr.lastStop);
   prop(root.querySelector('.tw-ended'), 'hidden', !ended);
@@ -263,6 +266,11 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const owned = !!(tr.dummy && tr.dummy.owned.includes(skill));
   prop(root.querySelector('.tw-where-box'), 'hidden', !owned);
   for (const b of root.querySelectorAll('.tw-place')) attr(b, 'aria-checked', String(b.getAttribute('data-where') === where));
+  /* HOW LONG THE GOLD LASTS, before the press (Tyler 2026-12-20: a night in the yard ended after 3 hours with no word of it) */
+  const sk = (skillsOf(cs) || {})[skill];
+  const covers = where === 'yard' && q && q.xpH !== null && sk && purse !== null && tr.maxHours ? yardHoursCovered(skill, sk.xp, q.xpH, purse, tr.maxHours) : 0;
+  prop(root.querySelector('.tw-covers'), 'hidden', !covers);
+  text(root.querySelector('.tw-covers'), !covers ? '' : covers < tr.maxHours ? t('training.covers', { hours: covers, max: tr.maxHours }) : t('training.covers_all', { max: tr.maxHours }));
   /* two labels, a line each: the yard's fee is paid as each hour starts; the longest one session runs */
   const terms = where === 'house' ? '' : t('training.paid_ahead'), most = tr.maxHours ? t('training.max_hours', { hours: tr.maxHours }) : '';
   prop(root.querySelector('.tw-terms'), 'hidden', !terms);

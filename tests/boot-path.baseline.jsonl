@@ -323,3 +323,4 @@
 {"id":"fcd455fe","on":"2026-12-19","move":{"sign-in":{"gzipBytes":165},"town":{"gzipBytes":749}},"why":"v0.3.28: the party window's fixed size, the thuds, the talent map's words, Leaderboards on the Path"}
 {"id":"589fea70","on":"2026-12-19","move":{"town":{"gzipBytes":97}},"why":"the town's trade to station map and the party walk's at-work check (lane/job-walk): a hero at a job stands at its station"}
 {"id":"37b86a00","on":"2026-12-20","move":{"town":{"gzipBytes":441}},"why":"v0.3.29: trade boards, the job walk, the Enter fix and the ability tiles' rows on the town start"}
+{"id":"f6e2e751","on":"2026-12-20","move":{"town":{"gzipBytes":487}},"why":"lane/dummy-faster: how long a purse lasts at the yard (the hour count, the time left, four words, the yard's own Needs you row), about 0.4 KB"}

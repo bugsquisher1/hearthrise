@@ -21,7 +21,7 @@
 //   TR-6  THE RATE AND THE ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14), labels with the server's numbers: the quote reads the
 //         server's XP/h (200% while the item time runs), the item box the hours left, the sealed one held and the Arms Master's rows;
 //         each skill's quote is its own rate and says itself whether it is the item's (1201-defense-yard-rate.sql: Defense 15%, so
-//         9,000 Defense XP/h on its item reads "at 200%" and the weapon skill's plain 30,000 beside it does not);
+//         9,000 Defense XP/h on its item reads "at 200%" and the weapon skill's plain rate beside it does not);
 //         Buy sends ONE hr_training_gear_buy naming the slot, the item, the price SEEN and a key; the switch ONE
 //         hr_training_gear_switch; Open's refusal (hours still left) reads in words; under Level 10, Start is off with the Level; the
 //         items closed, no press shows and the note says so
@@ -29,6 +29,7 @@
 //         show no line that says "you" or ends in a period; the refusals read as labels with the server's numbers (TR-0)
 //   TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423, the sheet held above the action bar): the status box whole above Stop, Stop in view,
 //         in a sheet 330 px or shorter (750x342: a hunt's sheet is full height since set v0.3.9, 371 px at 922x423)
+//   TR-11 HOW LONG THE GOLD LASTS (Tyler 2026-12-20): said before Start and while it runs, each hour at its own fee
 //   TR-9  A STOP PENDING SAYS SO (post-140 audit C10): with the yard session in the hunt section and its Leave pending to the server's
 //         leave_at, Stop is off and the window says the hunt bar's words ("Leaving in Ns"), until the server ends the run
 //   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gp"; Cancel sends nothing; Buy in
@@ -179,6 +180,21 @@ async function checks() {
       ];
       for (const [r, re] of want) { const w = trainingRefusal(r, 'Tyler'); if (!re.test(w || '')) fails.push('TR-0 ' + r.error + ' reads ' + JSON.stringify(w)); }
     }
+    /* TR-11, on live's own figures (Pellow, 2026-12-19: 5,238 gp and 64,000 Melee XP bought 3 hours, 1,300 + 1,400 + 1,500, and ended on
+       1,038 gp): the count follows the fee up its levels (a flat 1,300 would say 4), and the time left is the gold's, not the 12 hours */
+    {
+      const { yardHoursCovered, runLeftOf } = await import('../src/session/training-sections.js');
+      const { skillXpForLevel } = await import('../src/core/xp.js');
+      const H = 3600000, xp = skillXpForLevel('melee', 10);
+      const n = yardHoursCovered('melee', xp, 30000, 5238, 12);
+      if (n !== 3) fails.push('TR-11 5,238 gp at Melee 10 covers ' + n + ' hours, want 3');
+      if (yardHoursCovered('melee', xp, 30000, 1299, 12) !== 0 || yardHoursCovered('melee', xp, 30000, 1e9, 12) !== 12) fails.push('TR-11 an empty or a deep purse is miscounted');
+      const tr = { maxHours: 12, quotes: [{ skill: 'melee', xpH: 30000 }], run: { skill: 'melee', where: 'yard', since: 0 } };
+      const poor = runLeftOf(tr, { xp, purse: 0, paidHours: 3 }, 2.5 * H), rich = runLeftOf(tr, { xp, purse: 1e9 }, 2.5 * H);
+      const home = runLeftOf({ ...tr, run: { ...tr.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
+      if (poor.ms !== H / 2 || !poor.gold) fails.push('TR-11 an empty purse half an hour from its paid end reads ' + JSON.stringify(poor));
+      if (rich.ms !== 9.5 * H || rich.gold || home.ms !== 9.5 * H || home.gold) fails.push('TR-11 a deep purse or the home dummy reads ' + JSON.stringify({ rich, home }));
+    }
     /* TR-1 */
     {
       const s = world({ training: null });
@@ -198,6 +214,9 @@ async function checks() {
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
+        /* TR-11: how long the purse lasts, said before the press */
+        const covers = await q(page, '.tw-covers');
+        if (!/^Gold covers (\d+ of 12|the full 12) h$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
         await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-run'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');
@@ -210,6 +229,8 @@ async function checks() {
         const now = await q(page, '.tw-now'), clock = await q(page, '.tw-run-clock'), paid = await q(page, '.tw-run-paid');
         if (now !== 'Training Melee') fails.push('TR-2 the run does not show: ' + JSON.stringify(now));
         if (!/1 hour 5 minutes/.test(clock || '')) fails.push('TR-2 the clock is not the server\'s since: ' + JSON.stringify(clock));
+        const left = await q(page, '.tw-run-left');
+        if (!/^(Gold runs out|Stops) in: \d/.test(left || '')) fails.push('TR-11 the run does not say when it ends: ' + JSON.stringify(left));
         if (!/544 gp/.test(paid || '')) fails.push('TR-2 the paid line is not the server\'s: ' + JSON.stringify(paid));
         await labelsOnly(page, 'the run');
         if (SHOTS) await page.screenshot({ path: join(SHOTS, 'training-desktop-run.png') });

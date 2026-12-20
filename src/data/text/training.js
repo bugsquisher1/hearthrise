@@ -30,6 +30,8 @@ export const TRAINING_TEXT = Object.freeze({
   to_level: '{skill} {level} within {hours}',
   max_hours: 'Max session: {hours} h',
   paid_ahead: 'Paid hourly in advance',
+  covers: 'Gold covers {hours} of {max} h',
+  covers_all: 'Gold covers the full {max} h',
 
   /* The press and its answer. */
   press_start: 'Start training',
@@ -42,12 +44,14 @@ export const TRAINING_TEXT = Object.freeze({
   run_where_yard: 'Training Yard, {gold} gp/h',
   run_where_house: 'Home dummy, no fee',
   run_clock: 'Elapsed: {time}',
+  run_left: 'Stops in: {time}',
+  run_gold_left: 'Gold runs out in: {time}',
   run_paid: 'Paid: {gold} gp',
 
   /* Why the last run ended (the section's last_stop.reason, a training session's end reason): a label, never a hunt's words (Tyler
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
-  ended_gold_out: 'Training ended (out of gold)',
+  ended_gold_out: 'Training ended (no gold for the next hour)',
   ended_hours: 'Training ended ({hours} h reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',

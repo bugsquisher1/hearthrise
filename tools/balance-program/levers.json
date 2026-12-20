@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4343acf1947441ad",
+ "authored": "09968b144e3e5954",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -17037,8 +17037,8 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 54,
-     "text": "xpPerHour: 30000,",
+     "line": 55,
+     "text": "xpPerHour: 36000,",
      "binding": "TRAINING_RULES"
     },
     {
@@ -17049,12 +17049,12 @@
     },
     {
      "file": "src/data/training.js",
-     "line": 170,
+     "line": 171,
      "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
      "binding": "TRAINING_RATE_PM"
     }
    ],
-   "definition": "30,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (4,500; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
+   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
    "range": "whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
@@ -17123,7 +17123,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 111,
+     "line": 112,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }

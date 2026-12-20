@@ -147,8 +147,8 @@ const hero = (slot, o = {}) => {
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP) */
   const fell = { reason: 'died', hunt: TOWER_RULES.hunt };
   check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, fell) })) === 'Knocked out, no XP lost', 'the whole party down in the Tower: nobody died');
-  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, fell) })) === 'Hale · Knocked out, no XP lost', 'one hero down in the Tower, by its name');
-  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'party_member_died', hunt: TOWER_RULES.hunt }) })) === 'Hale · Knocked out, no XP lost', 'one fell, the rest came home with it');
+  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, fell) })) === 'Hale: Knocked out, no XP lost', 'one hero down in the Tower, by its name');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'party_member_died', hunt: TOWER_RULES.hunt }) })) === 'Hale: Knocked out, no XP lost', 'one fell, the rest came home with it');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'died' }) })) === 'Yeva died.', 'a real death beside a Tower fall names the dead alone');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'died' }), 1: hero(1, { reason: 'died' }) })) === 'Your heroes died.', 'real deaths still say so (CONTROL)');
   check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'left' }) })) === 'Hale\'s hunt ended.', 'a reason with no words of its own: the hunt ended');

@@ -193,7 +193,7 @@ export function endedLineOf(list, heroOf) {
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP): the run's own words for its fall */
   const fellOf = (a) => runFallWords(huntOf(heroOf(a)).huntId);
   const dead = died.filter((a) => !fellOf(a));
-  if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ' · ' : '') + fellOf(died[0]).own;
+  if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ': ' : '') + fellOf(died[0]).own;
   if (shared && dead.length === died.length) return saidOf(hunts, states[0], heroOf);
   const names = dead.map(named).join(', ');
   const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];

@@ -146,6 +146,8 @@ function patchCond(row, c, i, s, doc) {
   const num = row.querySelector('[data-f="value"]');
   if (m.range) { attr(num, 'min', m.range[0]); attr(num, 'max', m.range[1]); }
   if (numeric && doc.activeElement !== num) prop(num, 'value', String(c.value));
+  /* a step that has nowhere to go is off (screen check 2026-12-19: Lower answered a press at the lowest value and nothing changed) */
+  if (m.range) { prop(row.querySelector('[data-x="dec"]'), 'disabled', Number(c.value) <= m.range[0]); prop(row.querySelector('[data-x="inc"]'), 'disabled', Number(c.value) >= m.range[1]); }
   /* the unit, from the registry: a percent's % inside the number box, a count's noun after it */
   text(row.querySelector('.ca-num .ca-unit'), m.value === 'pct' ? unitWords(m, c.value) : '');
   const noun = m.value === 'count' ? unitWords(m, c.value).trim() : '';

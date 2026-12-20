@@ -33,12 +33,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Heroes walk to their job.** A hero at work goes back to its station by itself.
 
-**Item hovers show more.** Each card shows the item's Level, what it is used for and what it is worth. Bag pockets are colored by use.
-
-**Rares stand out in your bag.** A Rare has a frost-colored edge and a Signature a gold one, so you spot them at a glance.
-
-**Choose food more easily.** The food picker compares how much each food heals and what it costs for every 100 HP.
-
 **The Burning Tower is clearer.** It says what stopped your party, and when a hero falls you watch another hero who is still climbing.
 
 **A beaten boss says what he dropped.** His bar names his own drops, or tells you nothing rare dropped.

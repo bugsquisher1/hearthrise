@@ -503,10 +503,12 @@ const CUT_LINES = Object.freeze({
   fitted: '{a} fitted close so it moves with you. It stops a little less',
   true: '{a} balanced true so it lands where you aim. It hits a little lighter',
   heavy: '{a} weighted heavy so it hits harder. It is harder to aim',
-  fine: 'Somebody took their time making this. It\'s better than the plain one',
+  fine: '{n} made with care. Better than the plain {one} in every way',
 });
+const bare = (n) => { const w = String(n).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
 const named = (n) => { const w = String(n).toLowerCase(); return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w; };
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
-  if (ITEMS[c.base]) ITEM_DESC[id] = CUT_LINES[c.cut].replace('{a}', named(ITEMS[c.base].n));
+  /* Fine names its piece bare ("Steel platelegs made with care"), so a pair reads as well as a helm */
+  if (ITEMS[c.base]) ITEM_DESC[id] = CUT_LINES[c.cut].replace('{a}', named(ITEMS[c.base].n)).replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

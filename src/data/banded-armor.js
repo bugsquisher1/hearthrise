@@ -28,7 +28,7 @@ const ROWS = Object.freeze({
   banded_robe_pants: ['Banded Robe Bottom', 'adept_pants', 'A robe skirt with a brass band in the hem, so it hangs straight and stays out of your way'],
   banded_robe_boots: ['Banded Slippers', 'adept_boots', 'Felt slippers with a brass band around each sole. They last longer than they look'],
   banded_robe_gloves: ['Banded Gloves', 'adept_gloves', 'Thin gloves with a brass band at each wrist to keep sparks off your sleeves'],
-  banded_robe_belt: ['Banded Sash', 'adept_belt', 'A red sash held by a brass band'],
+  banded_robe_belt: ['Banded Sash', 'adept_belt', 'A red cloth sash held shut by a broad brass band at the hip'],
 });
 export const BANDED_ARMOR = Object.freeze(Object.keys(ROWS));
 /** Every piece of the banded step, weapons then armor. */

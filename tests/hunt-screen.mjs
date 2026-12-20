@@ -438,7 +438,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       // ONE hr_action_set_options with an absolute value, and the re-read envelope's value replaces it. An option the
       // server leaves unset (here the target and the gold to keep) is off: the client never fills it (CLAUDE.md §6).
       const { ctx, page, s, up } = await open({ town: true, prep: (sv) => {
-        Object.assign(sv.env.hunt_settings, { role: 'ranger', target_mode: null, stance: 'balanced', distance: 3, chase: false, gold_floor: null });
+        Object.assign(sv.env.hunt_settings, { role: 'ranger', target_mode: null, stance: 'balanced', distance: 3, chase: false, gold_floor: null, stamina_keep: 120 });
         sv.onOptions = (o) => Object.assign(sv.env.hunt_settings, o);
       } });
       if (!up) fails.push('HS-27 the town bar did not mount');
@@ -688,7 +688,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
            from its sliders, shut at first. */
         const P = '.hb-plaque';
         await wait(page, (p) => document.querySelector(p + ' [data-opt="stance"]:not([disabled])'), P);
-        const hidden = await page.evaluate((p) => Array.from(document.querySelectorAll(p + ' [data-opt]:not([data-opt="gold_floor"])')).map((c) => {
+        const hidden = await page.evaluate((p) => Array.from(document.querySelectorAll(p + ' [data-opt]:not([data-opt="gold_floor"]):not([data-opt="stamina_keep"])')).map((c) => {
           const r = c.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           return r.width > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && (h === c || c.contains(h)) ? null : c.getAttribute('data-opt') + ' ' + (c.getAttribute('data-val') || ''); }).filter(Boolean), P);
         if (hidden.length) fails.push('HS-12 fight controls not in view and pressable on the desktop bar before anything opens: ' + hidden.join(', '));
@@ -726,7 +726,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* HS-12: exactly target, stance, chase and distance; no eat/drink thresholds, no supplies, no density, no gathering; J opens nothing. */
         s.optionsReply = { ok: true };
         const opts = await page.evaluate((p) => Array.from(new Set(Array.from(document.querySelectorAll(p + ' [data-opt]')).map((e) => e.getAttribute('data-opt')))).sort().join(), P);
-        if (opts !== 'chase,distance,gold_floor,stance,target_mode') fails.push('HS-12 the panel holds ' + opts);
+        if (opts !== 'chase,distance,gold_floor,stamina_keep,stance,target_mode') fails.push('HS-12 the panel holds ' + opts);
         /* The fold-out stands above the bar (never over its slots) and is on top where it stands. */
         await unfold();
         const fold = await page.evaluate(() => { const m = document.querySelector('.hb-pl-fold'), c = m.querySelector('[data-opt="gold_floor"]');

@@ -902,6 +902,16 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '1410-changed-trait-no-give.sql :: call :: hr_piece_seats_drop': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'The self-check updates only its own probe piece (id = v_p, inserted by the block) and the trigger it fires deletes the seats '
+       + 'of that one piece (piece_id = new.id): the probe\'s own seat row. The proof strings are the trigger\'s scope and the probe\'s.',
+    proof: [
+      'delete from public.trait_piece_seats where piece_id = new.id;',
+      "update public.trait_pieces set traits = jsonb_build_array(jsonb_build_object('id', v_t, 'rank', 3)) where id = v_p;",
+    ],
+  },
   '1025-own-heroes-apart.sql :: dml :: update player_state': {
     verdict: 'scoped-by-proof',
     sites: 1,

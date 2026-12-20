@@ -287,7 +287,6 @@ function lootStreams(ctx, sw) {
   const made = new Map();
   return (unit) => { if (!made.has(unit)) made.set(unit, createRng(seedOf(ctx, 'l:' + unit, sw))); return made.get(unit); };
 }
-
 /**
  * THE HUNT INSTANCE'S SPAN (spec §1.1 engine contract).
  *
@@ -361,9 +360,8 @@ export function simulateHuntInstance(inst, ctx) {
     const ends = Math.min(...members.map((m) => Number(m.hs.huntFromMs) || 0)) + room.limitMs;
     for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true }); }
   }
-  /* THE STAMINA A HUNT LEAVES OVER (hunt-sessions.js STAMINA_KEEP): the leader's pick, a plain hunt's alone; a room, a run and a yard have their own ends */
-  const keeper = members.find((m) => m.hero.lead === true) || members[0];
-  const keepMs = room || tw || train || !keeper ? 0 : staminaKeepMs(keeper.hero.staminaKeep);
+  /* THE STAMINA A HUNT LEAVES OVER (hunt-sessions.js STAMINA_KEEP): the leader's pick; a room, a run and a yard have their own ends */
+  const keeper = members.find((m) => m.hero.lead === true) || members[0], keepMs = room || tw || train || !keeper ? 0 : staminaKeepMs(keeper.hero.staminaKeep);
   for (const m of members) m.hs.staminaKeepMs = keepMs;
   /* NO WORLD, NO PLACED HERO: a unit id names a unit of a world that is gone (a stored world of
      another field list restarts: world-state decodeStored), so every member re-enters the fresh one. */
@@ -404,7 +402,6 @@ export function simulateHuntInstance(inst, ctx) {
     const owned = new Set(inWorld(members).map((m) => m.unitId));
     for (const u of world.units.slice()) if (isHero(u) && !owned.has(u.id)) leaveHero(world, u.id);
   }
-
   /* WHAT EVERY END CHECK AT A BOUNDARY READS: the no-fight and no-kill clocks (the world's own; none for a hero not yet in it, nor on a training
      ground: src/core/hunt/training.js pays the time whatever the blows), the Level as the XP stands now (OUTGROWN: the XP is stored, so the end
      lands on the same boundary however the windows are cut) and the Tower floor's clock. Read at every boundary's top and where a window ends. */
@@ -549,7 +546,6 @@ export function simulateHuntInstance(inst, ctx) {
     }
     atMs += tick;
   }
-
   /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
      even when it lies past this window's end: a store use the purse could not
      cover, a stop rule met, a spell slot out of its runes that says leave (runesOut), a bag with no space left

@@ -264,10 +264,10 @@ export function mountCharacterStrip(host, o) {
   /* A TAB NEVER NARROWS (three blind players, 2026-12-20: "Working: Smelt Bronze Bars" became "In town", every tab beside it moved and the press
      landed on the wrong hero): each keeps the widest it has stood, slot -> px, up to its equal share of the row's room. */
   const widest = new Map();
-  function holdWidths(rows, seen) {
+  function holdWidths(rows) {
     const heads = Array.from(list.querySelectorAll('.char-unit-head'));
     const room = host.clientWidth - (parseFloat(host.style.paddingRight) || 0) - [...beside, ...heads].reduce((n, e) => n + e.offsetWidth, 0) - STRIP_AIR_PX;
-    const now = rows.map((r) => (seen ? Math.ceil(r.getBoundingClientRect().width) : 0));
+    const now = rows.map((r) => Math.ceil(r.getBoundingClientRect().width));
     rows.forEach((r, i) => {
       const slot = r.firstElementChild.getAttribute('data-slot'), w = Math.max(widest.get(slot) || 0, now[i]);
       widest.set(slot, w);
@@ -285,7 +285,8 @@ export function mountCharacterStrip(host, o) {
     cls(host, 'is-names', false);
     for (const step of PHONE_STEPS) cls(host, step, false);
     const rows = tabs.map((b) => b.parentElement), small = !!phone && phone.matches;
-    if (!small) holdWidths(rows, false);
+    const loose = () => { for (const r of rows) style(r, 'min-width', ''); };
+    loose();
     for (const tight of [false, true]) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);
@@ -295,8 +296,8 @@ export function mountCharacterStrip(host, o) {
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }
-    if (small || host.classList.contains('is-names')) for (const r of rows) style(r, 'min-width', '');
-    else holdWidths(rows, true);
+    /* ...where the row has that room: a held tab that cuts a word beside it gives its width back */
+    if (!small && !host.classList.contains('is-names')) { holdWidths(rows); if (cut()) loose(); }
     /* A PHONE KEEPS EVERY HERO A THUMB'S PRESS (QA phone pass 2026-12-11: at 667x375 in a hunt a party of four laid its fourth tab under the
        icon row, the viewed hero's name taking the room): where the tabs overrun their box, the party's head gives way first (the frame and the
        Party panel still say it), then the viewed hero's name, which the press to every hero says instead (app.css .is-glyphs) */

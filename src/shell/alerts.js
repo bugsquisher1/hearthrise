@@ -260,6 +260,13 @@ export function createAlertCenter(account, opts) {
   const listeners = new Set();
   /* The slots whose next read is a RETURN: this page's first of the hero, or the first after it was left (leaving). A hunt in view is never "away". */
   const returning = new Set();
+  /* THE RETURN IS JUDGED FROM A READ THAT CAME AFTER IT (Tyler 2026-12-20, a party of four 2 h 48 min away: one hero "Reached Level 19 and earned
+     27,409 gp", three "earned 1,060 gp", all four the same 949 kills and ~37,800 gp on the server). A page left hidden holds each hero's record as
+     it was when it hid; shown again, the heroes not on screen were judged on their first event (any emit, not only their catch-up read), so the
+     card said the hunt's first minutes against the whole absence. slot -> the hero's `receivedAt` when the page was left: its return waits for
+     an envelope applied after that (page-away.js catchUp, or a pushed frame). A hero never read then has nothing stale to wait out. */
+  const heardWhenLeft = new Map();
+  const caughtUp = (cs) => !heardWhenLeft.has(cs.slot) || cs.receivedAt !== heardWhenLeft.get(cs.slot);
   let n = 0;
 
   /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
@@ -454,7 +461,8 @@ export function createAlertCenter(account, opts) {
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
     const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who), !!(wayBackOf(account, cs) || {}).hunt, (s) => seatKiller(account, cs, s));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
-    const judged = returning.has(cs.slot) && !hiddenPage;
+    const judged = returning.has(cs.slot) && !hiddenPage && caughtUp(cs);
+    if (judged) heardWhenLeft.delete(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
     if (away) { now.push(away); markBack(cs, away.session, away.at); } else if (judged) backWithNoStamp(cs);
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
@@ -591,10 +599,18 @@ export function createAlertCenter(account, opts) {
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
       if (!idle) for (const cs of account.characters()) stampAway(cs, true);   // looked away first: the absence began then
       for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
-      for (const cs of account.characters()) returning.add(cs.slot);
+      for (const cs of account.characters()) {
+        returning.add(cs.slot);
+        if (Number.isFinite(cs.receivedAt)) heardWhenLeft.set(cs.slot, cs.receivedAt); else heardWhenLeft.delete(cs.slot);
+      }
     },
     /** The page is shown again (boot.js): each hero's next read judges its return. */
-    shown() { hiddenPage = false; },
+    shown() {
+      if (!hiddenPage) return;
+      hiddenPage = false;
+      /* a read that came while hidden (the viewed hero streams on for awayAfterMs) is still from before the absence: the catch-up is the one */
+      for (const cs of account.characters()) if (returning.has(cs.slot) && Number.isFinite(cs.receivedAt)) heardWhenLeft.set(cs.slot, cs.receivedAt);
+    },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
   };
 }

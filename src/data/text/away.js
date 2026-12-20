@@ -86,6 +86,7 @@ export const AWAY_TEXT = Object.freeze({
   now_job: '{job}. Done in {time}.',
   now_job_made: '{job}. Finished with {made} {item} and {xp} {trade} XP.',
   now_job_done: '{job}. Finished.',
+  job_trade_level: '{trade} reached Level {level}.',
   now_hunting: 'Still hunting {ground}.',
   now_training: '{doing}. Still going.',
   now_town: 'In town.',

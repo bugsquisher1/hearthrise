@@ -3459,7 +3459,8 @@ begin
     m1 := v_xf + 5; m2 := v_xf + 3; ym := v_yf + 4;
     insert into public.account_bank (user_id, item_id, qty) values (v_s, v_x, 50), (v_s, v_y, 50);
     v_p0 := jsonb_build_object('purses', (select jsonb_object_agg(w.user_id::text, w.gold) from public.account_wallet w where w.user_id in (v_s, v_b, v_c, v_d)));
-    v_t0 := clock_timestamp() - interval '1 second';
+    -- the probes' rows carry the transaction's clock (now()), which a long apply leaves seconds behind the wall clock: the window opens there
+    v_t0 := now() - interval '1 second';
 
     -- (a) the order's refusals
     perform set_config('request.jwt.claim.sub', v_b::text, true);

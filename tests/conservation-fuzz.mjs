@@ -205,10 +205,10 @@ const INJECTION_FILES = Object.freeze({
      pointing at a real file, because a key that still resolves is a key the next
      arm will use, and using it re-creates exactly this bug. */
   'grant-hygiene': '2026-08-11-grant-hygiene.sql',
-  /* 2026-12-15 (lane market-pieces): the sweep's last author (2027-01-12-market-account.sql's body, restated). Its §12 (g)
-     keeps that file's §9 (c): it refuses a sweep that does not arbitrate by DELETE, which is expire_double's gate; every other market plant is a
-     `final:` one (the §9 probes would score them first). */
-  'market-pieces': '1271-market-pieces.sql',
+  /* 2026-12-20 (lane market-wanted-server): the sweep's last author (1271's body with a third sweep, the Wanted orders', restated). Its
+     §11 (m) keeps 2027-01-12-market-account.sql §9 (c): it refuses a sweep that does not arbitrate by DELETE, which is expire_double's gate;
+     every other market plant is a `final:` one. The key replaces 'market-pieces' (1271), no longer the author: a plant there is re-written. */
+  'market-wanted': '1390-market-wanted.sql',
 });
 
 /* ── THE FOURTH KIND OF TARGET: THE BODY THE CHAIN ENDS UP WITH ────────────
@@ -586,8 +586,8 @@ const INJECTIONS = {
   expire_double: {
     what: 'hr_market_expire reads the listing and then deletes it, instead of letting the DELETE be '
       + 'the arbiter — so an expiry racing a cancel returns one escrow to Storage twice',
-    file: 'market-pieces',
-    /* ⚠ `gate:` — AND THIS IS THE STRONGEST OUTCOME ON THE LIST. market-pieces' §12 (g)
+    file: 'market-wanted',
+    /* ⚠ `gate:` — AND THIS IS THE STRONGEST OUTCOME ON THE LIST. market-wanted's §11 (m) (market-pieces' §12 (g) before it)
        scans its own installed sweep for the try-lock / skip-locked / delete-as-arbiter shape and
        REFUSES TO INSTALL without it, so the bug cannot reach a database at all (one backend could
        not race it at runtime anyway). Recorded as a gate rather than "fixed" by finding a plant

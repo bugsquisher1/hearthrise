@@ -5,6 +5,10 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.32 — 2026-12-20 (Change of Plan)
+
+**Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.
+
 ## v0.3.31 — 2026-12-20 (Back on Your Feet)
 
 **Finished goods land in Storage while you play.** A working hero now puts each finished batch in Storage as it goes, and the job keeps running. You no longer have to stop a job to use what it made.

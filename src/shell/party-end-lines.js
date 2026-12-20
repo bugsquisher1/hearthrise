@@ -89,6 +89,11 @@ export function boldPickLine(account, cs, who) {
     text: t(bare ? 'party.bold_pick_bare' : 'party.bold_pick', vars), ...(bare ? { action: 'bless', button: t('death.bless') } : null) };
 }
 
+/** The other seats' ends, the newest alone.
+    @param {any} p
+    @param {string} hero
+    @param {(party: string, seat: number) => boolean} ownSeat
+    @param {(seat: any) => string | null} [killer] */
 export function seatEnds(p, hero, ownSeat, killer = () => null) {
   const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
   /* THE SEAT THAT JUST CAME HOME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): a seat's

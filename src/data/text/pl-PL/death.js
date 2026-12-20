@@ -27,7 +27,7 @@ export const DEATH = {
   rejoin: 'Wróć do drużyny',
   change_ground: 'Zmień łowisko',
   out_of: 'Brak: {item}',
-  then: '{died}. {now}.',
+  died_now: '{died}. {now}.',
   died_by: 'Nie żyje, śmierć zadał: {monster}',
   now_town: 'Znów w mieście',
   now_alone: 'Poluje solo {ground:w}',

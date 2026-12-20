@@ -40,7 +40,7 @@ export const DEATH_TEXT = Object.freeze({
   /* A HERO THAT FELL OUT OF ITS PARTY (src/shell/fallen.js, Tyler 2026-12-19): why, what it does now, and the way back */
   out_of: 'Out of {item}',
   /* the alert's and System chat's line: {died} is title_by, {now} a now_ row */
-  then: '{died}. {now}.',
+  died_now: '{died}. {now}.',
   died_by: 'Died, killed by {monster}',
   now_town: 'Back in town',
   now_alone: 'Hunting alone in {ground}',

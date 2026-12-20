@@ -51,7 +51,7 @@ const outWords = (cs) => { const out = lowItems(cs, { manaMax: 0 })[0]; return o
 
 /** A death's line, its alert's and System chat's: the headline, then where the hero is now; `back`: Rejoin party is its press. */
 export function deathLine(cs, name, h, back) {
-  return { text: t('death.then', { died: diedWords(name, h.huntId, (deathRowOf(cs, h.sessionId) || {}).monster), now: nowWords(cs) }),
+  return { text: t('death.died_now', { died: diedWords(name, h.huntId, (deathRowOf(cs, h.sessionId) || {}).monster), now: nowWords(cs) }),
     ...(back ? { action: 'rejoin', button: t('death.rejoin') } : null) };
 }
 

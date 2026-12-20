@@ -48,3 +48,30 @@ img,.px{image-rendering:pixelated}
 .seg{display:inline-flex;border:calc(2*var(--ap)) solid var(--void);background:var(--iron0)}
 .seg span{padding:2px 10px;font:700 14.5px var(--sc);color:var(--stone);letter-spacing:.04em;box-shadow:inset calc(-1*var(--ap)) 0 0 var(--void)}
 .seg span.on{background:var(--hover);color:var(--bone1);box-shadow:inset 0 calc(2*var(--ap)) 0 var(--void),inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+/* v3 (after the whole-product critique): forged window frame, bar track art, one headline/primary/tab rule */
+.f-win{border:calc(12*var(--ap)) solid transparent;border-image:url(img/v3-frame.png) 12 fill / calc(12*var(--ap)) stretch;background-clip:padding-box}
+.bar{height:calc(5*var(--ap));background:none;box-shadow:none;border:calc(3*var(--ap)) solid transparent;border-image:url(img/v3-bar.png) 3 fill / calc(3*var(--ap)) stretch;image-rendering:pixelated;box-sizing:content-box}
+.bar>i{top:0;bottom:0}
+.bar.hp>i{background:linear-gradient(#e6dcbc33 0 var(--ap),var(--blood1) var(--ap) 55%,var(--blood0) 55%)}
+.bar.mp>i{background:linear-gradient(#e6dcbc33 0 var(--ap),var(--frost0) var(--ap) 55%,var(--water1) 55%)}
+.bar.xp>i{background:linear-gradient(var(--br3) 0 50%,var(--br2) 50%)}
+.bar.big{height:calc(7*var(--ap))}
+/* Window rule. Title band: title left (bone Cinzel), Esc key + close at right. Headline row directly under it:
+   the sentence left, the ONE gold primary at the right end of the same row. Tabs: .wtabs only. */
+.whead{display:flex;align-items:center;gap:10px;padding:0 0 6px;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth2)}
+.whead h2{font:700 20px var(--head);color:var(--bone1);letter-spacing:.04em}
+.whead .x{margin-left:auto;display:flex;gap:6px;align-items:center;font:600 14.5px var(--sans);color:var(--stone)}
+.wline{display:flex;align-items:center;gap:12px;padding:8px 0}
+.wline p{font:600 18px var(--sans);color:var(--bone1);flex:1}
+.wline .btn-g{font-size:16px;padding:5px 20px}
+.wtabs{display:flex;gap:18px;font:700 14.5px var(--sc);color:var(--stone);letter-spacing:.05em}
+.wtabs b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.link{color:var(--bone0);text-decoration:underline;text-decoration-color:var(--br1);text-underline-offset:3px;font-weight:600}
+/* The place banner is an anchor: always top centre, every screen. Windows start below it. */
+.place{left:50% !important;right:auto !important;transform:translateX(-50%) !important}
+.f-win.win{top:94px !important}
+@media (max-width:1500px){.place{max-width:380px;min-width:0 !important}.f-win.win{top:76px !important}}
+/* hotkey letter: its own small key cap, never glued to the word */
+.kk{font:700 11.5px var(--sans);font-style:normal;color:var(--stone);margin-left:4px;padding:0 3px;box-shadow:inset 0 0 0 1px var(--iron1);vertical-align:1px;letter-spacing:0}
+/* Food/Drink priority mark sits on the top-right corner, clear of the count */
+.slot .prio{left:auto !important;bottom:auto !important;right:-3px !important;top:-3px !important;width:18px !important;height:18px !important}

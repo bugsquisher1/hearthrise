@@ -5,8 +5,10 @@ The persistent record HEARTHRISE-UI-OVERHAUL.md asks for. Newest at the top of e
 ## Status (Dec 20)
 - Phase 1 discovery and Phase 2 research done (four role reviews of the v1 pass, research across 13 games).
 - Phase 3 done: three directions drawn on the same four-hero hunt at 1920x1080 (A-hunt, B-hunt, C-hunt).
-- Phase 4 under way: hybrid hunt HUD (H-hunt) at 1366, 1920 and 2560. Other screens next.
-- Nothing in src/ has changed. No production migration before Tyler approves (Phase 6).
+- Phase 4 done: H-hunt (1366, 1920, 2560), H-inventory (+ full bag, + details-panel states), H-party, H-hero, H-talents (the Roads), H-return, H-work, H-map, each at 1366 and 1920.
+- Phase 5 done: critic pass 1 (12 ranked fixes), fixes, critic pass 2 ("yes for approval of the direction, not of the build"), then its three must-fix items (hover card off the buttons, Food/Drink badge off the count, place banner pinned).
+- ASSETS.md (asset specification, 34 items by priority) and BUILD-PLAN.md (foundation and per-screen lanes) written.
+- Waiting on Tyler: Phase 6 approval. Nothing in src/ has changed.
 
 ## The three directions
 
@@ -31,7 +33,25 @@ Critic's ranking (independent): A, then B, then C. None approvable as drawn. App
 - Chrome: every colour from art/world/palette.json. HUD plates are a 5 art px iron bracket with bronze rivets (img/v2-bracket.png). Windows get the 6 art px iron frame with bronze corner fittings (img/v2-frame.png). Titles are bone, not gold.
 - Overrules of ART_DIRECTION.md, to report to Tyler: bronze corner fittings (§9 says no gilded caps) and bone titles (§10 had gold).
 
+- Window rule (v2.css): title band (.whead, bone title, Esc chip only), headline row (.wline) with the ONE gold primary at its right end, one tab component (.wtabs), links bone with a bronze underline.
+- Gold only on the one primary and on chased numbers (XP an hour, gold made). Warnings are torch orange.
+- Heroes match their world sprites everywhere: Aldric berserker, Brannoc knight, Maela druid, Tamsin ranger.
+- The place banner is pinned top centre on every screen. Windows start below it.
+- Hover cards open outside the window, level with the hovered pocket.
+- Party window replaces the party plate while open, built as one shared hunt block plus one row per hero.
+
+## Needs Tyler's ruling (in the Phase 6 approval)
+- Bronze corner fittings and bone titles overrule ART_DIRECTION §9 and §10.
+- Iron replaces the approved Forged Steel skin (2026-10-24).
+- CLAUDE.md §7 says "Charcoal & Gold only". The new chrome is iron, bronze and the world palette.
+
 ## Open
+- Frame art is still script-made placeholder (critic: flat bars, a gap at the corner bracket). Hand-made 9-slice is P0 in ASSETS.md.
+- Portraits are sprite head crops. 24x24 busts are specced.
+- Parchment has two edge styles and an unfinished texture.
+- Phone (922x423) is not drawn. 2560 is drawn for the hunt only.
+- Roads at 1366 still hides its legend and some far nodes.
+- Work's hero picker repeats the party plate beside it.
 - Hero name labels sit on the wolf sprites (world renderer, not HUD).
 - "Grey" vs "Gray": American spelling in all copy.
 - Real busts (48x48) for portraits. Head crops for now.

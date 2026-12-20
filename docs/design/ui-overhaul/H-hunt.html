@@ -13,7 +13,7 @@
 .hero .nm .lv{font:700 14.5px var(--sc);color:var(--stone)}
 .hero .nm .r{margin-left:auto;font:600 14.5px var(--sans);color:var(--stone)}
 .hero .bar .t{font-size:13px;justify-content:flex-end;padding-right:4px}
-.hero .bar.hp{height:calc(7*var(--ap))} .hero .bar.mp{height:calc(3*var(--ap))}
+.hero .bar.hp{height:calc(5*var(--ap))} .hero .bar.mp{height:calc(3*var(--ap))}
 .hero .sup{font:600 14.5px var(--sans);color:var(--stone);display:flex;gap:10px}
 .hero .sup.warn{color:var(--torch0)}
 .place{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;padding:0 22px 2px;min-width:calc(250*var(--ap))}
@@ -45,7 +45,7 @@
 /* action bar: the viewed hero's moves and tactics only */
 .ab{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:2px 8px 0;display:flex;flex-direction:column;gap:6px}
 .xp{display:flex;align-items:center;gap:10px;font:600 14.5px var(--sans);color:var(--stone)}
-.xp .bar{flex:1;height:calc(3*var(--ap))} .xp b{color:var(--bone1)}
+.xp .bar{flex:1;height:calc(2*var(--ap))} .xp b{color:var(--bone1)}
 .slots{display:flex;gap:6px;align-items:flex-end}
 .slot{width:calc(38*var(--ap));height:calc(38*var(--ap))}
 .slot img{width:calc(32*var(--ap));height:calc(32*var(--ap))}
@@ -74,7 +74,7 @@
 <div class="world"></div>
 
 <div class="party f-br">
-  <div class="hero view"><div class="face" style="background-image:url(img/hero-brute.png)"></div>
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
     <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 6</span><span class="r">holding 5</span></div>
       <div class="bar hp"><i style="width:82%"></i><span class="t num">412 / 500</span></div><div class="bar mp"><i style="width:60%"></i></div>
       <div class="sup"><span>31 trout</span><span>18 juice</span></div></div></div>
@@ -82,11 +82,11 @@
     <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 6</span><span class="r num">38 a second</span></div>
       <div class="bar hp"><i style="width:47%"></i><span class="t num">221 / 470</span></div><div class="bar mp"><i style="width:35%"></i></div>
       <div class="sup"><span>24 trout</span><span>12 juice</span></div></div></div>
-  <div class="hero"><div class="face" style="background-image:url(img/hero-dawnward.png)"></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
     <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 6</span><span class="r num">heals 29</span></div>
       <div class="bar hp"><i style="width:96%"></i><span class="t num">301 / 314</span></div><div class="bar mp"><i style="width:22%"></i></div>
       <div class="sup warn"><span class="pip"></span><span>2 juice left, then no mana</span></div></div></div>
-  <div class="hero"><div class="face" style="background-image:url(img/hero-sweeps_coat.png)"></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
     <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 6</span><span class="r num">44 a second</span></div>
       <div class="bar hp"><i style="width:100%"></i><span class="t num">288 / 288</span></div><div class="bar mp"><i style="width:70%"></i></div>
       <div class="sup"><span>140 arrows</span><span>9 trout</span></div></div></div>
@@ -98,11 +98,11 @@
 </div>
 
 <div class="menu f-br">
-  <div class="mi"><img src="img/ic-map.png"><span>Hunts H</span></div>
-  <div class="mi"><img src="img/ic-party.png"><span>Party P</span></div>
-  <div class="mi"><img src="img/ic-bag.png"><span>Bag B</span><i class="pip"></i></div>
-  <div class="mi"><img src="img/ic-hero.png"><span>Hero C</span><i class="pip"></i></div>
-  <div class="mi"><img src="img/ic-work.png"><span>Work G</span></div>
+  <div class="mi"><img src="img/ic-map.png"><span>Hunts<i class="kk">H</i></span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party<i class="kk">P</i></span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag<i class="kk">B</i></span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-hero.png"><span>Hero<i class="kk">C</i></span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-work.png"><span>Work<i class="kk">G</i></span></div>
   <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
   <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
   <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
@@ -116,7 +116,7 @@
     <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/graypelt_cloak.png"></div>
     <p><b>Graypelt Cloak</b> dropped. It beats Tamsin's cloak.</p>
     <div class="cmp"><span class="up">▲ 6 armor</span><span class="up">▲ 3 dodge</span><span class="down">▼ 1 cold guard</span></div>
-    <div class="act"><span class="btn-g">Put it on Tamsin</span><span class="dim">or keep it in the bag</span></div>
+    <div class="act"><span class="btn-i">Put it on Tamsin</span><span class="dim">or keep it in the bag</span></div>
   </div>
   <div class="log">
     <p><span>14:06</span><span><b>Brannoc</b> is at half health.</span></p>
@@ -124,7 +124,7 @@
     <p><span>14:04</span><span><b>Maela</b> drank Turnip Juice.</span></p>
     <p><span>14:03</span><span><b>Aldric</b> held five wolves at once.</span></p>
   </div>
-  <div class="tl"><span>Full report A</span><span>Fold away</span></div>
+  <div class="tl"><span><span class="link">Full report</span><i class="kk">A</i></span><span class="link">Fold away</span></div>
 </div>
 
 <div class="ab f-br">

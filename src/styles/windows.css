@@ -222,7 +222,16 @@
 /* Gear is a plain pocket with a quiet rim (v0.3.0 A1: the catalogue's rarity is its metal's rung, not a find's, so it paints
    nothing). A Rare or Signature piece wears the standout frame its icon carries (hunt.css .hh-std), and the rim steps aside. */
 .hw-pocket.is-gear, .hw-slot:not(.is-empty) { border-color: var(--line-soft); }
-.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std) { border-color: transparent; }
+.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std) { --std: var(--rar-rare); border-color: var(--std); box-shadow: var(--hw-well), 0 0 6px 1px color-mix(in srgb, var(--std) 55%, transparent); }
+/* SPECIAL FINDS STAND OUT FROM ACROSS THE BAG (Tyler 2026-12-20, beside the use bands): a Rare's whole pocket wears a frost rim and a
+   soft glow, a Signature's a gold one, and only a Signature shimmers, slowly, a light passing over it every few seconds. */
+.hw-pocket:has(.hh-std.is-signature), .hw-slot:has(.hh-std.is-signature) { --std: var(--rar-unique); }
+.hw-pocket:has(.hh-std.is-signature)::before, .hw-slot:has(.hh-std.is-signature)::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--rar-unique) 35%, transparent) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%; animation: hw-shimmer 4.5s ease-in-out infinite; }
+@keyframes hw-shimmer { 0% { background-position: 100% 0; } 45%, 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .hw-pocket:has(.hh-std.is-signature)::before, .hw-slot:has(.hh-std.is-signature)::before { animation: none; background: none; } }
 /* WHAT IT IS FOR, AT A GLANCE (Tyler 2026-12-20): a material's pocket wears its use's colour as a band along its foot (src/shell/item-use.js);
    the card's banner names it. Under the count, which keeps its stroke. */
 .hw-pocket[data-use]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--use); pointer-events: none; }
@@ -302,6 +311,9 @@
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
 .hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
+/* a Rare's or Signature's card rules its head off in its own color too, so the hover says "special" before a word is read */
+.hw-tip-head:has(.hw-tip-name:is(.is-rare, .is-very_rare)) { border-bottom: 2px solid var(--rar-rare); }
+.hw-tip-head:has(.hw-tip-name.is-signature) { border-bottom: 2px solid var(--rar-unique); }
 .hw-tip-kind { display: block; color: var(--ink-3); }
 /* THE USE BANNER: full width, its use's colour as a bar on the left and a wash behind, the glyph and the use's word in that colour */
 .hw-tip-use {

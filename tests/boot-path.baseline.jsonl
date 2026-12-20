@@ -347,3 +347,4 @@
 {"id":"4a9640e8","on":"2026-12-20","move":{"sign-in":{"gzipBytes":873},"town":{"gzipBytes":2501}},"why":"item hover redesign: use-color tokens and card CSS (sign-in, +0.8 KB) and item-use.js marking every material's use (town, +2.4 KB)"}
 {"id":"ed5f7551","on":"2026-12-20","move":{"town":{"gzipBytes":101}},"why":"sealed cache use mark for the hunt-drops caches (town, ~0.1 KB)"}
 {"id":"d6629fdf","on":"2026-12-20","move":{"sign-in":{"gzipBytes":-45},"town":{"gzipBytes":-4837}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -45; town gzipBytes -4837"}
+{"id":"fcd2c58a","on":"2026-12-20","move":{"sign-in":{"gzipBytes":220},"town":{"gzipBytes":203}},"why":"Rares and Signatures stand out in the bag (Tyler 12-20): rim, glow and Signature shimmer CSS (+0.2 KB)"}

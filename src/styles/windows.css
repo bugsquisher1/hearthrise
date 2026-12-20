@@ -700,6 +700,9 @@
 .hw-hall-food { margin: 4px 0; }
 /* ...on a phone the pick (its group still named for a reader) and its press fit one row, so a hall's food line, what a death takes and its press stand in view together */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* the hall's lines stand close: with its head at the top the press ends whole even where the page gave up a row (PH-32) */
+  .hw-hd-hall .hw-call-line, .hw-hd-hall .hw-room-die { margin-bottom: 2px; }
+  .hw-hall-food { margin: 0; }
   .hw-room-row { column-gap: 8px; }
   .hw-room-row .hw-risk-l { display: none; }
   .hw-room-row .hh-seg { padding: 0 6px; }

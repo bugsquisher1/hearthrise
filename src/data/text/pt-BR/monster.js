@@ -9,7 +9,7 @@ export const MONSTER = {
   xp: 'XP de Nível',
   h_drops: 'Itens',
   band_trophy: 'Troféu',
-  none: 'Escolha uma criatura na página de uma caçada',
+  none: 'Escolha um monstro na página de uma caçada para ver os dados dele.',
   kind: '{family}, Nível {level}',
   kind_boss: 'Chefe ({family}), Nível {level}',
   h_homes: 'Onde vive',

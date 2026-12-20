@@ -17,19 +17,22 @@ import { deathPopupOf, deathWords, deathWayWords, blessingsMissing } from '../de
 import { huntOf } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { t } from '../../render/player-text.js';
+import { moreHtml, showMore } from '../more.js';
 
 const LINES = Object.freeze(['killed', 'what', 'why', 'lost', 'level', 'saved', 'town']);
 const line = (k) => '<p class="hdeath-line hdeath-' + k + '"></p>';
 
 /** The skeleton (built once): who fell where and to what, then what dying cost (and what a Blessing kept) set
-    apart in a sunk well, then back in town; the two answers in the foot. */
+    apart in a sunk well, what to do about it, back in town; the blow-by-blow of the last seconds folded behind Details
+    (DESIGN_STANDARDS §3 "One headline, one next step": a player in a hurry reads the cost and the way on); the answers in the foot. */
 export function renderDeath() {
   return '<div class="hdeath">'
     + '<p class="hs-note hdeath-none">' + t('panes.no_death_to_show') + '</p>'
     + '<section class="hdeath-card"><h3 class="hdeath-title"></h3>'
-    + line('killed') + line('what') + line('why')
+    + line('killed')
     + '<div class="hdeath-cost">' + line('lost') + line('level') + line('saved') + '</div>'
-    + line('town')
+    + line('why') + line('town')
+    + moreHtml(line('what'), 'hdeath-more')
     + '<div class="hsum-actions hdeath-actions">'
     /* the way to the Blessings a death used up (the Shop's Services tab), while the hero lacks one */
     + '<button type="button" class="hh-tool" data-hs-act="death-bless" hidden></button>'
@@ -60,9 +63,13 @@ renderDeath.patch = function patchDeath(body, ctx) {
     text(p, w[k]);
     cls(p, 'is-on', !!w[k]);
   }
-  const bless = root.querySelector('[data-hs-act="death-bless"]');
+  showMore(root.querySelector('.hdeath-more'), !!w.what);
+  /* ONE GOLD PRESS, THE NEXT STEP: the Blessings while the hero lacks one (the death just cost what one would have cut), else OK */
+  const bless = root.querySelector('[data-hs-act="death-bless"]'), lacks = blessingsMissing(ctx.character) === true;
   text(bless, w.bless);
-  prop(bless, 'hidden', blessingsMissing(ctx.character) !== true);
+  prop(bless, 'hidden', !lacks);
+  cls(bless, 'is-primary', lacks);
+  cls(root.querySelector('[data-hs-act="death-ok"]'), 'is-primary', !lacks);
   const way = root.querySelector('[data-hs-act="death-way"]'), on = deathWayWords(ctx.character, d);
   text(way, on);
   prop(way, 'hidden', !on);

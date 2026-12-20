@@ -103,13 +103,13 @@ const NAMES = { 1: 'Knight', 2: 'Druid', 101: 'Rat King', 102: 'Slime' };
 const names = { name: (u) => NAMES[u] || 'Someone', isHero: (u) => u < 100 };
 
 /* The fixture: Knight (1) is hit by the Rat King (101) three times in the last 6 s, last healed 6 s before the death;
-   Druid (2) is nearly dry and its heal rule 'Knight below 50%' waited for mana. */
+   Druid (2) is nearly dry and its Mend (the rule's label is the action's id, conditions.js noteWait) waited for mana. */
 const T = 100000;
 const STREAM = [
   { id: (T - 15000) + '.0', type: 'dmg', atMs: T - 15000, u: 102, t: 1, amount: 99 },          // outside the 10 s window
   { id: (T - 8000) + '.0', type: 'heal', atMs: T - 8000, u: 2, t: 1, amount: 60 },
   { id: (T - 7000) + '.0', type: 'dmg', atMs: T - 7000, u: 101, t: 1, amount: 42, ability: 'basic' },
-  { id: (T - 6500) + '.0', type: 'rule_wait', atMs: T - 6500, u: 2, t: 1, rule: 'heal_knight_50', rule_label: 'Knight below 50%', why: 'mana' },
+  { id: (T - 6500) + '.0', type: 'rule_wait', atMs: T - 6500, u: 2, t: 1, rule: 'heal_knight_50', rule_label: 'mend', why: 'mana' },
   { id: (T - 5000) + '.0', type: 'dmg', atMs: T - 5000, u: 101, t: 1, amount: 38 },
   { id: (T - 2000) + '.0', type: 'dmg', atMs: T - 2000, u: 101, t: 1, amount: 51 },
   { id: T + '.0', type: 'death', atMs: T, u: 1, monster: 'rat_king', xpLost: { level: 120 } },
@@ -136,10 +136,12 @@ async function runTests(M) {
     eq(out.kind, 'death', 'one death');
     const f = out.deaths[0];
     ok(f.name === 'Knight', 'names the dead hero: ' + f.name);
-    ok(f.lines[0].includes('3 Rat King hits (42, 38, 51)'), 'the blows and amounts: ' + f.lines[0]);
-    ok(f.lines[0].includes('no heal for 8 s'), 'the healing gap: ' + f.lines[0]);
-    ok(f.lines[0].includes('Druid at 4 mana'), 'the empty mana: ' + f.lines[0]);
-    ok(f.lines[0].includes("Druid at 4 mana. Rule 'Knight below 50%' was waiting for mana."), 'the rule that waited, its own sentence: ' + f.lines[0]);
+    ok(f.lines[0].includes('Rat King hit 3 times (42, 38, 51).'), 'the blows and amounts: ' + f.lines[0]);
+    ok(f.lines[0].includes('The last heal was 8 seconds earlier.'), 'the healing gap: ' + f.lines[0]);
+    ok(f.lines[0].includes('Druid was at 4 mana.'), 'the empty mana: ' + f.lines[0]);
+    ok(f.lines[0].includes('Druid was at 4 mana. Mend was waiting for mana.'), 'the action that waited, its own sentence: ' + f.lines[0]);
+    /* every fact a whole sentence (Tyler 2026-12-19): no "Knight died: 3 Rat King hits (42, 38, 51), no heal for 8 s" telegram */
+    eq(f.lines[0], 'Knight died. Rat King hit 3 times (42, 38, 51). The last heal was 8 seconds earlier. Druid was at 4 mana. Mend was waiting for mana.', 'the whole explanation');
     ok(!/;/.test(f.lines.join(' ')), 'no semicolon joins the reasons (copy 11-06): ' + f.lines.join(' | '));
     ok(f.lines[1] === 'The killing blow was 51 from Rat King.', 'the killing blow: ' + f.lines[1]);
     eq(f.damageByType, [{ type: 'physical', total: 131 }], 'damage by type');
@@ -155,7 +157,7 @@ async function runTests(M) {
     const rec = recorded(STREAM.concat(STREAM.slice(2, 6)), MD);   // the next settle restates the window's tail
     eq(rec.events().length, STREAM.length, 'a restated event is not kept twice');
     const f = EX.explainDeaths(rec.events(), { whoOf }).deaths[0];
-    ok(f.lines[0].includes('3 Rat King hits (42, 38, 51)') && !f.lines[0].includes('6 Rat King'), 'three blows, not six: ' + f.lines[0]);
+    ok(f.lines[0].includes('Rat King hit 3 times (42, 38, 51).') && !f.lines[0].includes('hit 6 times'), 'three blows, not six: ' + f.lines[0]);
     eq(f.hits, 3, 'hit count');
     /* the timeline's own key form dedupes the same way */
     const r2 = MD.createRecorder({ names });
@@ -166,9 +168,9 @@ async function runTests(M) {
     const plain = STREAM.filter((e) => e.type !== 'rule_wait');
     const f = EX.explainDeaths(recorded(plain, MD).events(), { whoOf }).deaths[0];
     ok(!f.lines[0].includes('99'), 'the 15 s old blow is not blamed: ' + f.lines[0]);
-    ok(!f.lines[0].includes('rule'), 'no rule clause without rule events: ' + f.lines[0]);
+    ok(!/was waiting|fired/.test(f.lines[0]), 'no rule clause without rule events: ' + f.lines[0]);
     const bare = EX.explainDeaths(recorded([{ id: '1.0', type: 'death', atMs: 1, u: 5 }], MD).events(), { whoOf }).deaths[0];
-    ok(bare.lines[0].startsWith('Someone died:'), 'a bare death still reads: ' + bare.lines[0]);
+    ok(bare.lines[0].startsWith('Someone died. '), 'a bare death still reads: ' + bare.lines[0]);
   });
 
   await t('D4 a wipe explains every hero that fell', () => {
@@ -292,7 +294,7 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home · A party member knocked out · No XP lost', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
@@ -398,7 +400,7 @@ async function runTests(M) {
     ok(await cs.load(), 'the ended envelope applied');
     eq(store.length, 1, 'one residue write for the ended session');
     ok(store[0][1][0].id === 'sess-9' && store[0][1][0].reason === 'died', 'the card is for the ended session');
-    ok(store[0][1][0].deaths.some((d) => d.includes('3 ') && d.includes('hits')), 'the card carries the explanation: ' + JSON.stringify(store[0][1][0].deaths));
+    ok(store[0][1][0].deaths.some((d) => d.includes('hit 3 times (42, 38, 51).')), 'the card carries the explanation: ' + JSON.stringify(store[0][1][0].deaths));
     /* The put goes and the server echoes it, then a later copy has lost the card, so the record holds no card
        and only the recorder's own once-per-session rule can stop a second write. */
     await cs.flushResidue();

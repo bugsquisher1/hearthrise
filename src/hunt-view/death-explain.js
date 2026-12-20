@@ -5,8 +5,8 @@
 // (src/core/hunt/events.js: dmg, heal, eat, drink, slot_dry, death, wipe) it
 // answers the player's question "what just happened?":
 //
-//   "Knight died: 3 Rat King hits (42, 38, 51), no heal for 6 s, Druid at
-//    4 mana. Rule 'Knight below 50%' was waiting for mana."
+//   "Knight died. Rat King hit 3 times (42, 38, 51). The last heal was 6 seconds
+//    earlier. Druid was at 4 mana. Light Heal was waiting for mana."
 //
 // It READS events, it authors nothing: every number is one the server sent,
 // and an event with the same id counts once (the recorder de-duplicates).
@@ -25,7 +25,7 @@
 // only. Nothing is guessed.
 // ════════════════════════════════════════════════════════════════════════
 
-import { listWords, whole } from '../render/format.js';
+import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
@@ -52,7 +52,6 @@ const LOW_MANA = 0.15;
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const secs = (ms) => Math.max(1, Math.round(ms / 1000));
-const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const spell = (id) => String(id).replace(/_/g, ' ');
 
 const WHY_WORDS = Object.freeze({
@@ -99,7 +98,7 @@ function explainFall(events, fall, who, words) {
   const ordered = Array.from(groups.values()).sort((a, b) => b.total - a.total).slice(0, MAX_GROUPS);
   for (const g of ordered) {
     const shown = g.amounts.slice(-MAX_HITS_LISTED);
-    parts.push(plural(g.amounts.length, t('battle.hit', { who: g.who }), t('battle.hits', { who: g.who })) + ' (' + shown.join(', ') + (g.amounts.length > shown.length ? ', …' : '') + ')');
+    parts.push(t('battle.hit_times', { count: g.amounts.length, who: g.who, list: shown.join(', ') + (g.amounts.length > shown.length ? ', …' : '') }));
   }
   if (!hits.length) parts.push(t('battle.no_damage_was_seen_in_the_last_s', { explainwindowms: secs(EXPLAIN_WINDOW_MS) }));
 
@@ -134,9 +133,9 @@ function explainFall(events, fall, who, words) {
   const killer = typeof fall.monster === 'string' ? (Object.hasOwn(MONSTERS, fall.monster) ? MONSTERS[fall.monster].name : spell(fall.monster)) : null;
 
   const lines = [];
-  /* the bar's rules, a sentence of their own on the same line (copy 11-06: no "; " joins) */
-  const ruled = rules.length ? listWords(rules, Infinity) : '';
-  lines.push(words.fell(who.name) + ': ' + parts.join(', ') + '.' + (ruled ? ' ' + ruled.charAt(0).toUpperCase() + ruled.slice(1) + '.' : ''));
+  /* EVERY FACT IS ITS OWN SENTENCE (Tyler 2026-12-19: "Knight died: 3 Rat King hits (42, 38, 51), no heal for 6 s, Druid at 4 mana" was a
+     telegram): who fell, then each blow, gap and shortage as a text row says it whole, then the bar's actions that waited or fired */
+  lines.push([words.fell(who.name) + '.'].concat(parts, rules).join(' '));
   /* a monster's spell names itself: "from Barn Spider’s Venom Spray" (src/data/monster-spells.js), a formula monster's its role's (Heavy Blow) */
   const cast = killingBlow && spellRow(killingBlow.ability);
   const said = cast || (killingBlow && roleSpellRow(killingBlow.ability));

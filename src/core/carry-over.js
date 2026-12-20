@@ -6,9 +6,13 @@
 // escrow }. The server's job (hr_carry_over, owed with trait_pieces) reads both pieces from its own rows, never the client's, and asks
 // this rule's SQL twin (hr_carry_fee, supabase/migrations/1063-flame-temper-catalogue.generated.sql) for the gold.
 //
+// A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20; src/data/carry-ranks.js): its rank becomes the highest the new base's item Level
+// holds, and never falls. The carry is priced at the rank it ends with, plus CARRY_RAISE for each rank gained.
+//
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Nothing rolls: no failure, no reroll (02 package 2).
 // ════════════════════════════════════════════════════════════════════════
 import { GEAR_STEPS, CARRY, TRAITS } from '../data/danger.js';
+import { CARRY_RAISE, rankHeldAt } from '../data/carry-ranks.js';
 import { wage } from '../data/wage.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -19,9 +23,16 @@ export function carryFee(steps, itemLevel) {
   return s === 0 ? 0 : Math.ceil((s * CARRY.hoursPerStepPm * wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))) / 1000);
 }
 
+/** The whole gold `gained` ranks cost a carry onto a base of item Level `itemLevel`, on top of carryFee; burned. */
+export function raiseFee(gained, itemLevel) {
+  const n = Math.max(0, Math.floor(Number(gained) || 0));
+  return Math.ceil((n * CARRY_RAISE.hoursPm * wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))) / 1000);
+}
+
 /**
  * Can `from`'s Traits move onto `to`, and at what price? { ok: false, why } with the server's refusal word, or
- * { ok: true, parts: { <ground>: count }, steps, fee, workPm }. `to.itemLevel` prices the fee (the new base's item Level).
+ * { ok: true, traits: [{ id, rank }] as they stand after the move, gained (ranks, all Traits), parts: { <ground>: count }, steps, fee, workPm }.
+ * `to.itemLevel` (the new base's item Level) sets the ranks and prices the fee.
  */
 export function carryQuote(from, to) {
   const f = from || {}, t = to || {};
@@ -33,13 +44,17 @@ export function carryQuote(from, to) {
   if (GEAR_STEPS.carryOver.slot === 'same' && f.slot !== t.slot) return { ok: false, why: 'wrong_slot' };
   if (!(Number.isInteger(f.tier) && Number.isInteger(t.tier)) || t.tier - f.tier < GEAR_STEPS.carryOver.tierMin) return { ok: false, why: 'lower_tier' };
   const parts = {};
-  let steps = 0;
+  const after = [];
+  let steps = 0, gained = 0;
   for (const tr of traits) {
     const row = tr && own(TRAITS, tr.id) ? TRAITS[tr.id] : null;
-    const rank = tr ? Math.floor(Number(tr.rank)) : 0;
-    if (!row || !(rank >= 1 && rank <= GEAR_STEPS.traitSteps.length)) return { ok: false, why: 'bad_trait' };
-    parts[row.source] = (parts[row.source] || 0) + CARRY.partsBase + rank;
+    const was = tr ? Math.floor(Number(tr.rank)) : 0;
+    if (!row || !(was >= 1 && was <= GEAR_STEPS.traitSteps.length)) return { ok: false, why: 'bad_trait' };
+    const rank = Math.max(was, rankHeldAt(t.itemLevel));
+    after.push({ id: tr.id, rank });
+    gained += rank - was;
+    parts[row.source] = (parts[row.source] || 0) + (rank - was) * CARRY_RAISE.parts + CARRY.partsBase + rank;
     steps += GEAR_STEPS.traitSteps[rank - 1];
   }
-  return { ok: true, parts, steps, fee: carryFee(steps, t.itemLevel), workPm: CARRY.workPm };
+  return { ok: true, traits: after, gained, parts, steps, fee: carryFee(steps, t.itemLevel) + raiseFee(gained, t.itemLevel), workPm: CARRY.workPm };
 }

@@ -54,9 +54,9 @@ export function serverBar(cs) {
 }
 
 /** Open slot `i` for editing: the draft starts as the server's slot (or a blank one). The HUD's own path: no host. */
-export function openSlot(cs, i) {
+export function openSlot(cs, i, kind) {
   HOST.delete(cs);
-  openSlotFrom(cs, i, serverBar(cs));
+  openSlotFrom(cs, i, serverBar(cs), kind);
 }
 
 /** Open slot `i` of a builder's draft (the host's bar) for editing: Save and Empty slot write back to the host, nothing is sent. */
@@ -65,13 +65,15 @@ export function openSlotIn(cs, i, host) {
   openSlotFrom(cs, i, host.bar());
 }
 
-function openSlotFrom(cs, i, bar) {
+/* `kind` 'ammo': an empty slot opens as an ammo pick (the bar's Ammo socket, action-bar.js), so Configure action opens on its Ammo tab. */
+function openSlotFrom(cs, i, bar, kind) {
   const s = draftOf(cs);
   s.open = Number.isInteger(i) && i >= 0 && i < SLOTS ? i : null;
   const cur = bar && s.open !== null ? bar[s.open] : null;
   /* the slot as it opened, so Cancel can put a host's copy back (keepInHost writes every change there as it is made) */
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
-  s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' }) : { action: { type: 'consume', id: null }, conditions: [], join: 'and' };
+  s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
+    : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.error = null;
   s.msg = '';
 }

@@ -33,6 +33,17 @@ export const HUD_TEXT = Object.freeze({
   stamina: 'Stamina: hunting time left',
   charm: 'Charm',
   charm_empty: 'Charm socket: empty',
+  /* THE AMMO SOCKET (src/shell/widgets/vitals-hub.js patchAmmo): what a hero that shoots shoots when no condition holds. Short, so it fits
+     beside the ring; the tooltip says it whole. {price} is the server's, {n} the shots one buy gives. */
+  ammo_free: 'Ammo: free',
+  ammo_n: 'Ammo ×{n}',
+  ammo_store: '{n} for {price}',
+  ammo_none: 'No ammo',
+  ammo_free_title: 'Your hero shoots {item}. They\'re free and never run out.',
+  ammo_n_title: 'Your hero shoots {item}. You have {n}, and the store sells more when they run out.',
+  ammo_store_title: 'Your hero shoots {item} from the store. {price} buys {n} shots.',
+  ammo_none_title: 'Your hero has no ammo to shoot, so it can\'t attack.',
+  ammo_press: 'Press to pick your ammo and when to switch.',
   /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
      ring (QA pass 11), and the socket's tooltip says which food and that the price is each. One shape in town too: its price is the hero's Level's and a
      hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */

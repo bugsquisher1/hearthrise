@@ -323,7 +323,7 @@ async function luckRolls(boot) {
     rare: { ...DH.DROP_HOURS.rarity.rare, everyHours: PLANTED.rare }, very_rare: { ...DH.DROP_HOURS.rarity.very_rare, everyHours: PLANTED.very_rare } } } };
   const step = Object.fromEntries(['rare', 'very_rare'].map((r) => [r, pityStep({ dr: DR, dh, party: PARTY, flame: FL, danger: DG }, HUNT_GROUNDS[MUSTER], r)]));
   const edge = plant([
-    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 40, band'],
+    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 8, valueHours: 20, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 20, band'],
     ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.05, band']], ['supabase/functions/hr-accrue']);
   const run = async (which, fire) => {
     const { db } = await boot();

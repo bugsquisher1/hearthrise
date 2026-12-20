@@ -264,7 +264,7 @@ const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,b
 /* planted in the live body on the replayed chain (pg_get_functiondef), then put back */
 const DB_MUTANTS = [
   { arm: 'JT-VIEWED', fn: CLOSE, name: 'the result says nothing it took', find: "'took', j.took, 'back',", replace: "'back'," },
-  { arm: 'JT-STOP', fn: CLOSE, name: 'the result hands nothing back', find: 'v_back := v_back || jsonb_build_object(l.item, v_n);', replace: 'null;' },
+  { arm: 'JT-STOP', fn: CLOSE, name: 'the result hands nothing back', find: "v_back := v_back || jsonb_build_object(l.item, v_n + l.per * coalesce((v_had->>'returned')::bigint, 0));", replace: 'null;' },
   { arm: 'JT-STOP', fn: CLOSE, name: 'the result forgets the bag', find: "'took', j.took, 'back',", replace: "'took', jsonb_build_object('bag', '{}'::jsonb, 'storage', j.took->'storage'), 'back'," },
   { arm: 'JT-STOP', fn: CLOSE, name: 'the hand-back is said to go where it came from', find: "'back', jsonb_build_object('storage', v_back));", replace: "'back', jsonb_build_object('bag', v_back));" },
   { arm: 'JT-CLOSED', fn: CLOSE, name: 'the sweep\'s settle says nothing it took', find: "'took', j.took, 'back',", replace: "'took', '{}'::jsonb, 'back'," },

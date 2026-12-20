@@ -436,6 +436,19 @@ async function jobWordRules(base) {
   await step(1000); await step(1500); await step(5000); await step(16000); await step(16000); await step(20000);
   ended.sections.trade_jobs = { trades: {}, job: null }; await step(90000);
   if (asked.join() !== 'false,true,false,true,false,true,false' || loads !== 3) fails.push('AW-J2 a job past its end was read ' + loads + ' times: ' + asked.join());
+  /* A RUNNING JOB'S FINISHED TRIES LAND (1365-job-landing.sql): one ask a try done past what the section says landed, none between tries, none
+     past the end, none on a server that sends no `landed`; an ask that brought nothing waits; the line says what is in Storage */
+  const lj = (o) => job({ attempt_ms: 240000, count: 60, ends_at: new Date(t0 + 4 * 3600000).toISOString(), started_at: new Date(t0).toISOString(), ...o });
+  const lh = hero({ trade_jobs: { trades: {}, job: lj({ landed: { tries: 0, made: 0 } }) } }, t0); lh.status = 'live'; lh.slot = 2; lh.load = async () => true;
+  const landAsks = []; const la = { server: { rpc: async (n, a) => { landAsks.push(n + ':' + JSON.stringify(a)); return { ok: true, body: { ok: true, landed: null, envelope: {} } }; } } };
+  const lstep = async (ms) => { lh.clock += ms; const r = TP.landDoneTries(la, lh); for (let k = 0; k < 8; k++) await new Promise((x) => setTimeout(x, 0)); return r; };
+  const ls = [await lstep(239000), await lstep(3000), await lstep(1000)];
+  lh.sections.trade_jobs = { trades: {}, job: lj({ landed: { tries: 1, made: 146 } }) }; ls.push(await lstep(60000), await lstep(180000));
+  lh.sections.trade_jobs = { trades: {}, job: lj({}) }; ls.push(await lstep(600000));
+  lh.sections.trade_jobs = { trades: {}, job: lj({ landed: { tries: 1, made: 146 } }) }; ls.push(await lstep(5 * 3600000));
+  if (ls.join() !== 'false,true,false,false,true,false,false' || landAsks.join('|') !== Array(2).fill('hr_trade_job_land:{"p_slot":2}').join('|')) fails.push('AW-J2 a running job asked to land ' + ls.join() + ' ' + landAsks.join('|'));
+  want('the line with goods landed', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 2, made: 292 } }, t0).words, 'Catch Shrimp is done in ' + nb('1 h') + '. 292 Raw Shrimp in Storage so far.');
+  want('the line before the first landing', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 0, made: 0 } }, t0).words, 'Catch Shrimp is done in ' + nb('1 h') + '. Goods go to Storage.');
   /* THE DONE LINE (QA P1-4, restored): the server's own result, once; a job stopped early says none */
   const last = { id: job().id, recipe: 'fish_b0', trade: 'fishing', name: 'Catch Shrimp', face: 'shrimp', plain: 118, fine: 2, master: 0, xp: 35964 };
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
@@ -739,7 +752,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(400);
         const running = await jobLine();
-        if (!running || !running.on || !/^Cook Shrimp · Done in \d+\u00a0h(\u00a0\d+\u00a0m)? · Goods go to Storage$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        if (!running || !running.on || !/^Cook Shrimp is done in \d+\u00a0h(\u00a0\d+\u00a0m)?\. Goods go to Storage\.$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
         /* IT OPENS ON THE JOB JUST RUN, not the first that can start, so Collect then Start is enough (audit 2026-12-18) */
         const tj = s.env.trade_jobs, was = [tj.recipes.slice(), tj.job];
@@ -756,7 +769,21 @@ async function checks(overrides, shots, opts) {
           await openWin(page, 'g', 'skills-trade');
           await page.waitForTimeout(300);
           const back = await jobLine();
-          if (!back || !back.on || !/^Cook Shrimp · Done in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          if (!back || !back.on || !/^Cook Shrimp is done in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          /* A RUNNING JOB'S FINISHED TRIES (1365-job-landing.sql): the page asks by itself, once, and the line counts the goods; the job runs on */
+          const held = s.env.trade_jobs.job;
+          s.env.trade_jobs.job = Object.assign({}, held, { started_at: s.clock(-9 * 60000), ends_at: s.clock(3 * 3600000), attempt_ms: 240000, landed: { tries: 0, made: 0 } });
+          const call0 = s.onCall;
+          s.onCall = (name, b) => { if (name === 'hr_trade_job_land') s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { landed: { tries: 2, made: 292 } }); call0(name, b); };
+          await pushEnvelope(page, s);
+          const told = await wait(page, (w) => /292 Cooked Shrimp in Storage so far\.$/.test((document.querySelector(w + ' .hw-jobs-now .hw-burying-q') || {}).textContent || ''), W, 9000);
+          await page.waitForTimeout(1500);
+          const lands = sent(s, 'hr_trade_job_land');
+          if (!told || lands.length !== 1 || lands[0].body.p_slot !== 0) fails.push('AW-22 two tries done under a running job: the line reads ' + JSON.stringify(await jobLine()) + ', the page asked ' + JSON.stringify(lands.map((c) => c.body)));
+          s.onCall = call0;
+          s.env.trade_jobs.job = held;
+          await pushEnvelope(page, s);
+          await page.waitForTimeout(400);
           /* Stop: ONE hr_trade_job_end, early; the server lands what is done and the line says the last job */
           await page.click(W + ' [data-hs-act="tjob-stop"]');
           await page.waitForTimeout(900);
@@ -952,7 +979,8 @@ const MUTANTS = [
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
-  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', '    for (const p of ctx.peers()) settleDoneJob(p);\n', ''],
+  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleDoneJob(p); ', ''],
+  ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],

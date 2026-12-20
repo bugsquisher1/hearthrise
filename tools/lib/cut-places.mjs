@@ -84,6 +84,7 @@ export const EXEMPT = {
   'hunt_session_tally.bought': 'the session report of what was bought',
   'hunt_session_tally.covered': 'the session report of what was covered',
   'hunt_session_tally.carry': 'the charge sheaf (the engine\'s counters between windows), not goods',
+  'trade_jobs.landed': 'a running job\'s totals already in Storage, counts with no item id, never a credit',
   'trade_jobs.took': 'the start\'s record of where its inputs came from (the bag, Storage), never a credit',
   'clan_work_orders.materials': 'a build\'s requirement, copied from its catalogue; never handed out',
   'clan_work_orders.supplied': 'the goods consumed into a build; no verb hands them back',

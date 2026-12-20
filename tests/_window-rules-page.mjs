@@ -69,7 +69,7 @@ export async function readWindows(o) {
     for (const [b, shown] of blocks) if (shown && !b.closest(PRESS) && !b.closest('.hc-log') && !inside(b)) for (const s of b.innerText.split('\n').map(say)) if (s.split(' ').length > 4) said.set(s, (said.get(s) || 0) + 1);
     for (const [s, n] of said) if (n > 1) hit('said-twice', n + ' times: ' + JSON.stringify(s));
     /* a part that came out empty leaves its full stop standing alone */
-    for (const s of lines) if (/[\p{L}\d] [.,!?](?:\s|$)|\{\w+\}|\bundefined\b|\bNaN\b|\[object /u.test(s)) hit('broken-line', JSON.stringify(s.slice(0, 120)));
+    for (const s of lines) if (/[.!?]\s*·|[\p{L}\d] [.,!?](?:\s|$)|\{\w+\}|\bundefined\b|\bNaN\b|\[object /u.test(s)) hit('broken-line', JSON.stringify(s.slice(0, 120)));
     /* words cut off, with no way to read the rest */
     for (const n of nodes) {
       if (!n.shown) continue;

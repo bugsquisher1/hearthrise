@@ -2949,7 +2949,7 @@ async function pageRules(overrides, shots) {
         const went = sent(s, 'hr_hunt_party_start').slice(s0);
         if (went.length !== 1 || Object.keys(went[0].body).sort().join() !== 'p_hunt,p_idem,p_slot' || went[0].body.p_slot !== 0 || went[0].body.p_hunt !== 'millrace_sewer') fails.push('UI-AWAY [' + tag + '] Go without Mira sent ' + JSON.stringify(went.map((c) => c.body)));
         const told = await page.evaluate((q) => document.querySelector(q + '.hh-intent-msg').textContent, W);
-        if (told !== 'Your party is heading to The Sewer. Mira stayed in town, still in the party.') fails.push('UI-AWAY [' + tag + '] the answer reads ' + JSON.stringify(told));
+        if (told !== 'Your party is heading to The Sewer. Mira stayed in town and kept a spot in the party.') fails.push('UI-AWAY [' + tag + '] the answer reads ' + JSON.stringify(told));
         Object.assign(away, { away: false, seat_ms: null });
         await pushEnvelope(page, s, 0);
       }

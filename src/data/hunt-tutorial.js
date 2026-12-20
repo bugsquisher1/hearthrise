@@ -527,7 +527,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Press the crossed-out spell and pick the store\'s rune.',
     'action_bar', orGotIt({ kind: 'rune_ready' }), { gotIt: true, when: [LESSON, { kind: 'rune_struck' }], hooks: ['[data-hs-win="configure-action"] .ca-rs[data-store="{store}"]'] }),
   step('food_when', 'Eat on time',
-    'Press the food slot and set the HP it eats at.',
+    'Press the food slot and set how low your HP gets before your hero eats.',
     'action_bar', orGotIt({ kind: 'food_cond' }), { gotIt: true, when: [SPENDING_FOOD, { kind: 'food_slot' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
   /* Was "Order matters": the lesson is what it costs, not slot arithmetic (first-hour play 2026-10-31). */
   step('food_order', 'Own food first',

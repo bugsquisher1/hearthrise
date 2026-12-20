@@ -311,7 +311,7 @@ export const REFUSAL_WORDS = {
   'Wrong slot': 'Espaço errado',
   'Can\'t be worn': 'Não pode ser equipado',
   'Not made yet': 'Ainda não foi feito',
-  'That weapon takes two hands. Take off your off-hand first.': 'Essa arma ocupa as duas mãos. Tire o item da mão secundária primeiro.',
+  'That weapon takes two hands. Take off what\'s in your other hand first.': 'Essa arma ocupa as duas mãos. Tire o item da mão secundária primeiro.',
   'This hero is busy. Stop what they\'re doing first.': 'Este herói está ocupado. Pare o que ele está fazendo primeiro.',
   'Stamina full': 'Vigor cheio',
   'You\'ve bought all the stamina you can today. More comes at midnight UTC.': 'Você já comprou todos os blocos de hoje. Vêm mais à meia-noite UTC.',

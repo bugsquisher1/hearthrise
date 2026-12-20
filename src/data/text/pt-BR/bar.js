@@ -117,7 +117,7 @@ export const BAR = {
   heal_warning_heal: 'Cure mais cedo',
   blocked_by: 'Nunca dispara. {action}, no espaço {slot}, sempre vai primeiro.',
   shared_cooldown: 'Divide a recarga com {action}, no espaço {slot}.',
-  holding: 'Todos os monstros já estão em você, então não há quem Desafiar.',
+  holding: 'Todos os monstros já estão atacando você, então não há quem Desafiar.',
   party_only: 'Só em grupo',
   party_only_alone: 'Só funciona em grupo. Caçando só, não faz nada.',
   waiting: { one: 'Você tem {n} na mochila. Pressione para levar.', other: 'Você tem {n} na mochila. Pressione para levar.' },

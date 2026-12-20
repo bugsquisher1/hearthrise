@@ -37,14 +37,14 @@ export const PREP_TEXT = Object.freeze({
   /* While hunting (Tyler 2026-11-17, "Bar only, keep gear"): Use swaps the bar; New and Use equipped take the worn gear, in town. */
   town_only: 'During a hunt, a setup only changes your action bar. Change gear in town.',
   /* A row's Use, off in a hunt: the setup fights with another weapon type (its ability list, the server's discipline). */
-  needs_shield: 'This setup needs a sword and a shield. Use it in town.',
-  needs_sword: 'This setup needs a sword with no shield. Use it in town.',
-  needs_dual_axe: 'This setup needs hatchets. Use it in town.',
-  needs_club: 'This setup needs a club or a hammer. Use it in town.',
-  needs_ranged: 'This setup needs a bow or a crossbow. Use it in town.',
-  needs_destruction: 'This setup needs a wand. Use it in town.',
-  needs_restoration: 'This setup needs a staff. Use it in town.',
-  needs_weapon: 'This setup needs another weapon. Use it in town.',
+  needs_shield: 'This setup needs a sword and a shield. You can only equip it in town.',
+  needs_sword: 'This setup needs a sword with no shield. You can only equip it in town.',
+  needs_dual_axe: 'This setup needs hatchets. You can only equip it in town.',
+  needs_club: 'This setup needs a club or a hammer. You can only equip it in town.',
+  needs_ranged: 'This setup needs a bow or a crossbow. You can only equip it in town.',
+  needs_destruction: 'This setup needs a wand. You can only equip it in town.',
+  needs_restoration: 'This setup needs a staff. You can only equip it in town.',
+  needs_weapon: 'This setup needs another weapon. You can only equip it in town.',
 
   /* FIGHTS AS: read only, the worn weapon decides it. A dim role says how to get it. */
   fights_as: 'Fights as',

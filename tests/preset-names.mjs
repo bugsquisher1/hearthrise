@@ -169,8 +169,8 @@ async function checks(overrides) {
     const [on0, same3, bow4] = off8.rows;
     if (!off8.over || !off8.add || !off8.fresh || !off8.why) fails.push('PN-8 with a hunt open New and Use equipped read ' + JSON.stringify(off8));
     if (!on0 || !on0.use || !/^In use, /.test(on0.small)) fails.push('PN-8 the setup in use offers Use in a hunt: ' + JSON.stringify(on0));
-    if (!same3 || same3.use || /Use it in town/.test(same3.small)) fails.push('PN-8 a setup of the worn weapon type cannot swap in a hunt: ' + JSON.stringify(same3));
-    if (!bow4 || !bow4.use || !/\. Requires a bow or a crossbow\. Use it in town\.$/.test(bow4.small)) fails.push('PN-8 a setup of another weapon type reads ' + JSON.stringify(bow4));
+    if (!same3 || same3.use || /in town/.test(same3.small)) fails.push('PN-8 a setup of the worn weapon type cannot swap in a hunt: ' + JSON.stringify(same3));
+    if (!bow4 || !bow4.use || !/\. This setup needs a bow or a crossbow\. You can only equip it in town\.$/.test(bow4.small)) fails.push('PN-8 a setup of another weapon type reads ' + JSON.stringify(bow4));
     await page.click(ROW(3) + ' .hw-use');
     await page.waitForTimeout(600);
     const ap8 = sent(s, 'hr_hunt_preset_apply');

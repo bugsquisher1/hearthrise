@@ -85,7 +85,7 @@ export const BOSS_CALLS = {
   'Tip: Eat earlier and heal sooner below #% HP': 'Dica: coma mais cedo e cure antes abaixo de #% dos PV',
   'Tip: Better tank armor, earlier food, faster heals': 'Dica: armadura melhor no tanque, comida mais cedo, curas mais rápidas',
   'You need {need} {name} wins first. You weren\'t charged.': 'Você precisa de {need} vitórias ({name}) antes. Nada foi cobrado.',
-  '{who}: {have} of {need} {name} wins. Nobody was charged.': '{who} tem {have} de {need} vitórias ({name}). Ninguém foi cobrado.',
+  '{who}: {have} of {need} {name} wins. Nobody was charged.': '{who} tem {have} de {need} vitórias contra {name}. Ninguém foi cobrado.',
   'Pick # to {max} fights. You weren\'t charged.': 'Escolha de # a {max} lutas. Nada foi cobrado.',
   'You need {staminaMin} min of stamina for each fight. You weren\'t charged.': 'Você precisa de {staminaMin} min de Vigor para cada luta. Nada foi cobrado.',
   '{who} doesn\'t have enough stamina. Nobody was charged.': '{who} não tem Vigor suficiente. Ninguém foi cobrado.',

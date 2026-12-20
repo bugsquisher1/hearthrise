@@ -30,7 +30,7 @@ export const WORK = {
   block_quote: 'Você comprou {n} de {max} hoje. Cada um custa mais que o anterior.',
   block_quote_short: 'Faltam {short} para comprar {hours}.',
   block_used: 'Você comprou todos os {max} de hoje. Vêm mais à meia-noite UTC.',
-  block_day_ending: 'Hoje já é tarde para usar mais {hours}. Vêm mais à meia-noite UTC.',
+  block_day_ending: 'Hoje já é tarde para usar mais {hours}. Você pode comprar de novo depois da meia-noite UTC.',
   block_buy_off: 'Comprar tempo de serviço',
   block_confirm_label: 'Confirmar a compra de tempo de serviço',
   block_ask: 'Comprar mais {hours} de tempo de serviço hoje por {price}?',

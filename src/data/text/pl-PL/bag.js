@@ -52,7 +52,7 @@ export const BAG = {
   locks_reading: 'Wczytywanie blokad…',
   bundle_owned: 'Masz już ten strój',
   bundle_confirm: 'Kliknij ponownie, aby odblokować na stałe',
-  unequips_hands: '{item} zejdzie z drugiej ręki, bo broń dwuręczna zajmuje obie. Kliknij Na pewno?, aby założyć.',
+  unequips_hands: 'Broń dwuręczna zajmuje obie ręce, więc {item} wróci do torby. Kliknij przycisk Na pewno?, aby ją założyć.',
   bundle_busy: 'Rozpakowywanie…',
   bundle_used: 'Odblokowano strój: {outfit}',
   store_search: 'Szukaj przedmiotów',

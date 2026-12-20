@@ -30,7 +30,7 @@ export const WORK_TEXT = Object.freeze({
   block_used: 'You bought all {max} for today. More at midnight UTC.',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */
-  block_day_ending: 'It\'s too late today to use {hours} more. More comes at midnight UTC.',
+  block_day_ending: 'It\'s too late today to use {hours} more. You can buy again after midnight UTC.',
   block_buy: 'Buy +{hours} for {price}',
   block_buy_off: 'Buy job time',
   block_confirm_label: 'Confirm the job time purchase',

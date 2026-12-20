@@ -3,7 +3,7 @@ export const SINKS = {
   asking: 'Consultando o preço…',
   reroll: 'Sortear',
   reroll_head: 'Sortear {trait}',
-  reroll_shows: { one: 'Veja 1 outro Traço do mesmo grau e pegue esse ou fique com o seu.', other: 'Veja {count} outros Traços do mesmo grau e pegue um ou fique com o seu.' },
+  reroll_shows: { one: 'Veja mais 1 Traço do mesmo grau e fique com ele ou com o seu.', other: 'Veja {count} outros Traços do mesmo grau e pegue um ou fique com o seu.' },
   reroll_for: 'Sortear por {gold}',
   reroll_again: 'Sortear de novo por {gold}',
   reroll_ask: 'Pagar {gold}? {trait} fica, a não ser que você pegue outro.',

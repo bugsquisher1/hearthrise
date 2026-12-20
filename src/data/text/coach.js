@@ -114,7 +114,7 @@ export const COACH_TEXT = Object.freeze({
   talent_point_in: 'Press Talents, then choose how your points are spent.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'Your hero goes deeper as it hunts. Deeper monsters are tougher and give more XP and loot.',
+  depth: 'Your hero goes deeper as they hunt. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Fell back',
   fell_back: 'Your party backed off one Depth to stay alive. Your Risk decides when it does that.',
@@ -134,7 +134,7 @@ export const COACH_TEXT = Object.freeze({
   bar_intro: 'Press a slot to change what it does.',
   why_waits: 'Press {slot} to change when it fires.',
   spell_runes: 'Press {slot}, pick {rune}, then Save.',
-  food_when: 'Press {slot} and use − or + to set the HP it eats at.',
+  food_when: 'Press {slot} and use − or + to set how low your HP gets before your hero eats.',
   food_when_to: 'Press {slot} and set it to {pct}% HP.',
   food_when_both: 'Press {slot} and {other}, and set both to {pct}% HP.',
   food_order_lower: 'Press {slot} and lower it to {pct}% HP.',

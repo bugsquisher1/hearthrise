@@ -484,7 +484,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
         await p.route('**/farm-body.js*', (r) => { asked.push(r.request().url()); return asked.length === 1 ? r.abort() : r.continue(); });
       }, () => asked.length);
-      const said = await wait(page, () => /^Couldn.t load\. Trying again…$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
+      const said = await wait(page, () => /^I couldn.t load this\. I.m trying again…$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
       if (!said) fails.push('FW-12 a failed fetch reads ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
       if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 9000))) fails.push('FW-12 the Farm never came after a failed fetch (' + asked.length + ' asks)');
       /* the failed ask, the file itself, and (this server says no-store, so nothing is cached) the import's own read of it */

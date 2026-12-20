@@ -108,8 +108,8 @@ export const HELP_NOTES = Object.freeze([
     'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
     + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
-    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nThe Auto-pick recommended route option spends each point for you.\n'
-    + 'The Plan a route option lets you choose your own picks, and each point goes to the next one.\nBoth keep spending while you\'re away. You can change it in Character, under Talents.'),
+    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nChoose "Auto-pick recommended route" and each point is spent for you.\n'
+    + 'Choose "Plan a route" to line up your own picks, and each point goes to the next one.\nBoth keep spending while you\'re away. You can change it in Character, under Talents.'),
   note('weapon', 'Weapons and styles',
     'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
@@ -132,7 +132,7 @@ export const HELP_NOTES = Object.freeze([
   note('heroes', 'Several heroes',
     'You start with one hero.\nAt Level ' + RECRUITS.atLevel + ', you recruit ' + RECRUITS.count + ' more heroes in one press.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'You can only die on Bold. Careful and Steady fall back first.\nWhen you die, the hunt ends and your hero returns to town.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'You can only die on Bold. On Careful and Steady, your heroes fall back first.\nWhen you die, the hunt ends and your hero returns to town.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

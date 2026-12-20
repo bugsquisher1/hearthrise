@@ -162,7 +162,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'Open Party and find Out of stamina or supplies. Set it to The rest hunt on.',
+  next_party: 'Open Party and find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',
@@ -202,7 +202,7 @@ export const AWAY_TEXT = Object.freeze({
   /* What came of the ended hunt's choice, on the summary and the away card. */
   done_pending: '{name} is heading to the yard to train {skill}.',
   done_started: '{name} is training {skill} at the yard.',
-  done_gold: '{name} waited in town. You couldn\'t pay the yard\'s {fee} gp an hour.',
+  done_gold: '{name} waited in town. You couldn\'t pay the Training Yard\'s {fee} gp an hour.',
   done_gold_purse: '{name} waited in town. The yard costs {fee} gp an hour, and you had {purse}.',
   done_level: '{name} waited in town. The yard requires Level {level}.',
   done_party: '{name} waited in town. Leave the party to train.',
@@ -229,7 +229,7 @@ export const AWAY_TEXT = Object.freeze({
   /* a line the store sells (BASIC_INDEX, src/data/supply-basics.js) */
   carry_short_store: 'You\'re {items} short of what the last hunt used. The store sells more during the hunt.',
   /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
-  carry_short_reserve: 'You\'re {items} short of what the last hunt used. You won\'t buy more, because you want to keep {gold}.',
+  carry_short_reserve: 'You\'re {items} short of what the last hunt used. Your hero won\'t buy more, because you asked to keep {gold}.',
   carry_bless: 'Bless again: {gold}',
   carry_bless_line: 'Blesses again for {gold}.',
   carry_loot: 'Runs the loot plan first.',

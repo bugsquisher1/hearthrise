@@ -16,7 +16,7 @@
 //   details-closed  what is tucked away starts tucked away
 //   said-twice      no sentence stands on the screen twice
 //   plain words     tests/plain-words.mjs's rules on the lines AS DRAWN, where pieces that each pass are strung into one that doesn't
-//   broken-line     no line with a part that came out empty or raw: "Makes 20 . Takes", {count}, undefined
+//   broken-line     no line with a part that came out empty or raw: "Makes 20 . Takes", {count}, undefined, "Done. · Reward"
 //   cut-text        no words cut off with no way to read the rest
 //   small-type      nothing under 12 px
 //   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · covered: no press lies under another
@@ -125,6 +125,7 @@ async function mutate(read) {
     ['said-twice', add('<p>Rats took over my mill last week.</p><p>Rats took over my mill last week.</p>')],
     ['dot-chain', add('<p><span>Party came home</span><span> · 3 heroes</span><span> · No XP lost</span></p>')],
     ['broken-line', add('<p>Makes 20 . Takes 3 h</p>')],
+    ['broken-line', add('<p>Done. She pays after the reset. · Reward: 780 gp</p>')],
     ['cut-text', add('<p data-css="width:60px;overflow:hidden;white-space:nowrap">A long line nobody can finish reading</p>')],
     ['small-type', add('<p data-css="font-size:9px">The small print</p>')],
     ['on-screen', { css: 'position:fixed;left:-300px;top:0' }],

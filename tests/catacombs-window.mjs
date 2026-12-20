@@ -211,7 +211,8 @@ const tabView = (page) => page.evaluate(() => {
 const notLabels = (page) => page.evaluate(() => {
   const w = document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"]');
   return Array.from(w.querySelectorAll('*')).filter((e) => e.getClientRects().length && [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
-    .map((e) => e.textContent.trim()).filter((l) => /\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l));
+    /* the yard's hourly price is a message every door shares (away.train_cost), so it reads as sentences */
+    .map((e) => e.textContent.trim()).filter((l) => !/^Costs \d+ gp an hour, for up to \d+ hours\. If you run out of gold, your hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
 });
 
 const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7', 'CT-8'];

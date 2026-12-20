@@ -41,7 +41,7 @@ export const HUD = {
   food_store_title: 'Não há comida em {where}. Sua barra compra {item} por {price} cada.',
   food_store_town_title: 'Não há comida em {where}. Sua barra compra {item} por cerca de {price} cada, conforme a Profundidade.',
   food_none_title: 'Não há comida em {where} nem comida da loja na sua barra.',
-  food_idle: 'Você tem {item} em {where}, mas fora da sua barra.',
+  food_idle: 'Você tem {item} em {where}, mas não colocou na sua barra.',
   food_buys: 'Sua barra compra {item} por {price} cada.',
   food_cook: 'Cozinhe {n} {item}',
   stam_ask: 'Comprar {hours} de Vigor por {price}?',

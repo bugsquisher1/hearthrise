@@ -142,7 +142,7 @@ export const SHELL = {
   waiting_needs: 'Este espaço espera por {c}{party}.',
   party_of: ', e seu grupo tem {party}',
   not_in_a_party: ', e você não está em um grupo',
-  never_fires_reaches_at_most_condition: 'Este espaço nunca dispara. Ele chega no máximo a {top}, e você pediu {need}.',
+  never_fires_reaches_at_most_condition: 'Este espaço nunca dispara. Ele atinge no máximo {top}, e você mandou esperar {need}.',
   t_1_monster: '1 monstro',
   monsters: '{top} monstros',
   never_fires_never_happens: 'Este espaço nunca dispara, porque “{c}” nunca acontece.',

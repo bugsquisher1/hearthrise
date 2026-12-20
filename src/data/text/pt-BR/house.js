@@ -82,7 +82,7 @@ export const HOUSE = {
   works_head: 'Obras do Salão',
   works_count: '{owned} de {count}',
   works_all: 'Todas as obras construídas',
-  works_day_cap: 'Você pode construir {n} obras por dia. Vêm mais à meia-noite UTC.',
+  works_day_cap: 'Você pode construir {n} obras por dia. O limite zera à meia-noite UTC.',
   works_short: 'Custa {price} e você tem {purse}.',
   works_lead: 'Cada obra fica no quintal da sua casa e não dá atributos.',
   room_opens_with_does: 'Abre com: {tier}. Após a construção: {does}.',

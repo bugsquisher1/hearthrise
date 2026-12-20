@@ -594,7 +594,7 @@ export const REFUSAL_WORDS = Object.freeze({
   rank_max: 'Fully tempered',
   kits_owed: 'No Tempering Salts for this metal yet',
   nothing_to_seat: 'Nothing to re-seat',
-  two_handed: 'That weapon takes two hands. Take off your off-hand first.',
+  two_handed: 'That weapon takes two hands. Take off what\'s in your other hand first.',
   would_confiscate: 'This hero is busy. Stop what they\'re doing first.',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */
   stamina_full: 'Stamina full',

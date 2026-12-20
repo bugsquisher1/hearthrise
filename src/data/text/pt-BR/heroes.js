@@ -108,7 +108,7 @@ export const HEROES = {
   parties_how: 'Para convidar alguém, clique com o botão direito em um jogador ou na aba de um herói.',
   strip_all_title: 'Todos os heróis em uma tela (O)',
   strip_alert_more: { one: 'mais 1', other: 'mais {count}' },
-  strip_alert_go: 'Clique no número para ir até lá',
+  strip_alert_go: 'Clique no número para ver o alerta mais recente',
   strip_alert_hero: { one: '{name}: 1 alerta', other: '{name}: {count} alertas' },
   colors_pick_first: 'Escolha uma arma primeiro',
   name_short: 'O nome precisa ter de 3 a 20 caracteres.',

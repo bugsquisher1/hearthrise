@@ -66,7 +66,7 @@ export const HEROES = {
   strip_all_short: 'Bohaterowie',
   strip_characters: 'Bohaterowie',
   strip_alert_more: 'i jeszcze {count}',
-  strip_alert_go: 'Kliknij liczbę, aby tam przejść',
+  strip_alert_go: 'Kliknij liczbę, aby zobaczyć najnowsze powiadomienie',
   strip_alert_hero: '{name}: {count} [powiadomienie|powiadomienia|powiadomień]',
   create_title: 'Stwórz bohatera',
   create_preview_in: 'Bohater w stroju: {outfit}',

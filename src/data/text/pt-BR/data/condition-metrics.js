@@ -30,7 +30,7 @@ export const CONDITION_METRICS = {
   'my target is resistant to it': 'meu alvo é resistente a isto',
   'my target is a boss': 'meu alvo é um chefe',
   'I have': 'me restam',
-  'of this slot’s item left': 'do item deste espaço',
+  'of this item left': 'deste item',
   'of my food left': 'da minha comida',
   'of my drinks left': 'das minhas bebidas',
   'of the loaded ammo left': 'da munição carregada',

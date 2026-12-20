@@ -84,11 +84,11 @@ export function partyRowWords(party) {
   return t(party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(party.hunt) });
 }
 
-/** The Parties line: how many heroes are in a party, then how to invite, as two labels (QA pass 9: they ran together with no break). `full`: this
+/** The Parties line: how many heroes are in a party, then how to invite, as two sentences (Tyler 2026-12-19: no facts strung on dots). `full`: this
     hero's party holds every seat, so there is nobody to invite (QA pass 11 A14: "Invite: right-click…" at 4 of 4). Pure. */
 export function partiesLine(inParty, total, phone, full = false) {
   const count = inParty ? t('heroes.parties_some', { count: inParty, total }) : t('heroes.parties_none');
-  return full ? count : count + ' · ' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
+  return full ? count : count + ' ' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
 }
 
 export function renderCharacters(ctx) {
@@ -108,9 +108,10 @@ export function renderCharacters(ctx) {
     + '<h3 class="hw-ledger-head is-on">' + esc(t('heroes.parties_head')) + '</h3>'
     + '<p class="hs-note hw-parties-line"></p><p class="hh-intent-msg hw-parties-msg" role="status" aria-live="polite"></p>'
     + iconListHtml(ctx)
-    + '<h3 class="hw-ledger-head is-on hw-alerts-head"></h3>'
+    /* WHICH ALERTS THIS HERO SENDS, FOLDED (Tyler 2026-12-19: a wall of checkboxes under everything): set once, so it opens on a press */
+    + '<details class="hs-more hw-alertset"><summary class="hh-tool is-link hw-alerts-head"></summary><div class="hs-more-in">'
     + '<ul class="hw-alert-kinds">' + ALERT_KINDS.map((k) => '<li><label class="hs-hudset-show">'
-      + '<input type="checkbox" data-hs-act="alert-kind" data-kind="' + esc(k.id) + '"> ' + glyphSvg(ctx.glyphs, k.glyph) + ' ' + esc(k.label) + '</label></li>').join('') + '</ul>'
+      + '<input type="checkbox" data-hs-act="alert-kind" data-kind="' + esc(k.id) + '"> ' + glyphSvg(ctx.glyphs, k.glyph) + ' ' + esc(k.label) + '</label></li>').join('') + '</ul></div></details>'
     + '</div>';
 }
 
@@ -182,7 +183,7 @@ function patchRename(root, ctx, peers) {
   const short = !!q && purse !== null && purse < q.price;
   const why = q && !q.available ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
-    : [t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' · '));
+    : [t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
   const can = !!q && q.available && !short && !sc.pending;
   /* the question is the one asked (armed-ask.js): another price, or the hero called something else, takes it back */
   if (sc.confirm && (!can || renameAsk(name, sc.typed, q) !== sc.confirm)) sc.confirm = null;

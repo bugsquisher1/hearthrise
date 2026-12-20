@@ -4,7 +4,7 @@
 //
 //   node tools/qa/window-census.mjs serve [--port 8841] [--viewport 1440x900]   a local world (tools/qa/local-world.mjs) with a settled
 //        hero (Level 25, geared, gold, one hunt behind him), kept open until `stop`. The client's files are read on demand: edit, then walk.
-//   node tools/qa/window-census.mjs walk DIR [ids,comma] [--lang pl-PL]   every window (or those) and each of its tabs: a PNG each, words.txt
+//   node tools/qa/window-census.mjs walk DIR [ids,comma] [--lang pl-PL] [--size 922x423]   every window (or those) and each of its tabs: a PNG each, words.txt
 //        and census.json, worst first: the words, numbers, presses and boxes on screen as it opens
 //   node tools/qa/window-census.mjs shot FILE | eval JS | sql Q | skip MIN | wait MIN | reload | text | stop
 //
@@ -20,40 +20,24 @@ const opt = (n, d) => { const i = argv.indexOf(n); if (i < 0) return d; const v 
 const PORT = Number(opt('--port', 8841));
 const [VW, VH] = String(opt('--viewport', '1440x900')).split('x').map(Number);
 const LANG = opt('--lang', '');
+const SIZE = opt('--size', '');   // a walk or a shot at another size, e.g. --size 922x423 for a phone
 const [verb, ...rest] = argv;
 
 if (verb !== 'serve') {
   if ((verb === 'walk' || verb === 'shot') && rest[0]) rest[0] = resolve(rest[0]);
-  const r = await fetch('http://127.0.0.1:' + PORT + '/', { method: 'POST', body: JSON.stringify({ verb, args: rest, lang: LANG }) })
+  const r = await fetch('http://127.0.0.1:' + PORT + '/', { method: 'POST', body: JSON.stringify({ verb, args: rest, lang: LANG, size: SIZE }) })
     .catch((e) => { console.error('no census on port ' + PORT + ': ' + e.message); process.exit(2); });
   console.log(await r.text());
   process.exit(r.ok ? 0 : 1);
 }
 
 const { openWorld } = await import('./local-world.mjs');
+const { settleHero } = await import('./settled-hero.mjs');
 const { SHELL_WINDOWS } = await import('../../src/data/shell-windows.js');
 const world = await openWorld({ tickMs: false, liveFiles: true });
 const sql = async (q, a) => (await world.db.query(q, a)).rows;
 const p = await world.play({ account: 'settled', viewport: { width: VW, height: VH }, touch: VH < 541 });
-await p.createHero('Marlow');
-const uid = (await sql("select user_id from public.character_names where name = 'Marlow'"))[0].user_id;
-const L = 25;
-await sql('update public.player_state set level_xp = public.hr_char_xp_for_level($2), stamina_ms = 28800000, stamina_at = now() where user_id = $1 and slot = 0', [uid, L]);
-for (const sk of ['melee', 'ranged', 'magic', 'defense', 'woodcutting', 'mining', 'fishing', 'cooking', 'smithing']) {
-  await sql(`insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 0, $2, public.hr_skill_xp_for_level($2, $3))
-    on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [uid, sk, sk === 'melee' || sk === 'defense' ? 27 : 12]).catch((e) => console.log('skill ' + sk + ': ' + e.message));
-}
-await sql('update public.account_wallet set gold = 48250 where user_id = $1', [uid]);
-for (const [slot, item] of Object.entries({ weapon: 'iron_sword', body: 'iron_platebody', helmet: 'iron_helm' })) {
-  await sql(`insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)
-    on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id`, [uid, slot, item]).catch((e) => console.log('gear ' + item + ': ' + e.message));
-}
-for (const [item, qty] of [['steel_sword', 1], ['bronze_helm', 2], ['cooked_shrimp', 60], ['raw_shrimp', 120], ['normal_log', 84], ['copper_ore', 95], ['iron_ore', 40], ['coal', 22]]) {
-  await sql(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3)
-    on conflict (user_id, slot, item_id) do update set qty = excluded.qty`, [uid, item, qty]).catch((e) => console.log('bag ' + item + ': ' + e.message));
-  await sql('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, $3, now()) on conflict do nothing', [uid, item, qty * 2]).catch(() => {});
-}
-await sql(`update public.player_state set client_state = coalesce(client_state, '{}'::jsonb) || jsonb_build_object('showEveryWindow', jsonb_build_object('on', true, 'at', $2::bigint)) where user_id = $1`, [uid, Date.now()]);
+const uid = await settleHero(p, sql);
 const back = async () => {
   await p.reload();
   const play = await p.page.$('[data-app="play"][data-slot="0"]');
@@ -128,7 +112,7 @@ async function walk(dir, ids) {
       if (!c) continue;
       const view = w.id + (i >= 0 ? '-' + (tabs[i].toLowerCase().replace(/[^\p{L}\d]+/gu, '-').slice(0, 24) || i) : '');
       const [x, y, wd, h] = c.rect;
-      const clip = { x: Math.max(0, x), y: Math.max(0, y), width: Math.min(wd, VW - Math.max(0, x)), height: Math.min(h, VH - Math.max(0, y)) };
+      const clip = { x: Math.max(0, x), y: Math.max(0, y), width: Math.min(wd, p.page.viewportSize().width - Math.max(0, x)), height: Math.min(h, p.page.viewportSize().height - Math.max(0, y)) };
       await p.page.screenshot({ path: join(dir, view + '.png'), clip }).catch((e) => console.log(view + ': ' + e.message));
       rows.push({ view, score: c.words + 2 * c.numbers + 3 * c.presses, words: c.words, numbers: c.numbers, presses: c.presses, allWords: c.allWords });
       text.push('## ' + view, ...c.all, '');
@@ -154,15 +138,19 @@ const VERBS = {
   text: () => p.text(),
   async errors() { return p.errors.slice(-20).join('\n') || 'none'; },
 };
+/* one call at a time: several readers share one world, and a walk must not have its window closed by another's */
+let line = Promise.resolve();
 createServer((req, res) => {
   let body = '';
   req.on('data', (d) => { body += d; });
-  req.on('end', async () => {
+  req.on('end', () => { line = line.then(async () => {
     try {
-      const { verb, args } = JSON.parse(body);
+      const { verb, args, size } = JSON.parse(body);
+      const [w, h] = size ? size.split('x').map(Number) : [VW, VH];
+      await p.page.setViewportSize({ width: w, height: h });
       if (verb === 'stop') { res.end('stopped'); await world.close(); process.exit(0); }
       if (!VERBS[verb]) throw new Error('no verb ' + verb);
       res.end(String(await VERBS[verb](args)));
     } catch (e) { res.statusCode = 500; res.end(String(e && e.stack || e)); }
-  });
+  }); });
 }).listen(PORT, '127.0.0.1', () => console.log('census up on ' + PORT));

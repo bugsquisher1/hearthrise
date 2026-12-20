@@ -151,9 +151,9 @@ export function patchHub(el, ctx) {
   if (ico.getAttribute('data-for') !== String(icon)) { ico.innerHTML = icon ? itemIconHtml(ctx.glyphs, icon) : glyphSvg(ctx.glyphs, 'uiFood'); attr(ico, 'data-for', String(icon)); }
   text(sock.querySelector('.hb-socket-k'), store ? t('hud.food_store', { price: gold(store.price) }) : t('hud.food_n', { n: whole(food.n) }));
   const where = huntBagOf(cs) ? t('hud.where_hunt') : t('hud.where_town');
-  const idle = food.idle ? t('hud.food_idle', { where, n: whole(food.idle.qty), item: itemName(food.idle.id) }) : '';
-  attr(sock, 'title', food.top ? t(huntBagOf(cs) ? 'hud.food_title' : 'hud.food_title_town', { where, n: whole(food.n), item: itemName(food.top) }) + (idle ? ' · ' + idle : '')
-    : idle ? idle + (store ? ' · ' + t('hud.food_buys', { item: itemName(store.id), price: gold(store.price) }) : '')
+  const idle = food.idle ? t('hud.food_idle', { where, item: itemName(food.idle.id) }) : '';
+  attr(sock, 'title', food.top ? t(huntBagOf(cs) ? 'hud.food_title' : 'hud.food_title_town', { where, n: whole(food.n), item: itemName(food.top) }) + (idle ? ' ' + idle : '')
+    : idle ? idle + (store ? ' ' + t('hud.food_buys', { item: itemName(store.id), price: gold(store.price) }) : '')
     : store ? t(huntBagOf(cs) ? 'hud.food_store_title' : 'hud.food_store_town_title', { where, item: itemName(store.id), price: gold(store.price) })
     : t('hud.food_none_title', { where }));
 }

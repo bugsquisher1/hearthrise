@@ -41,10 +41,10 @@ export const CATACOMB_TEXT = Object.freeze({
   /* THE START, on the foot beside Enter: the room after a vault door the server lists for this wing (0: room 1). */
   start_head: 'Start Room',
   start_room: 'Room {room}',
-  run_now: 'Descending: {name}, {wing}, room {room}',
-  run_ready: 'Entering: {name}, {wing}, room {room}',
+  run_now: '{name} is in the {wing}, room {room}.',
+  run_ready: '{name} is entering the {wing} at room {room}.',
   busy_start: 'Entering…',
-  started: 'Descent started: {name}',
+  started: '{name} started the descent.',
 
   /* Why Enter is off, said before the press (the rest are the Tower's: tower.off_hunting, off_leader, off_level, off_checking). */
   off_descending: 'Already descending',
@@ -82,7 +82,7 @@ export const CATACOMB_TEXT = Object.freeze({
   weight_light: 'Light',
   armor_found: '{slot}, {weight}',
 
-  again_off: 'Start: Burning Tower → Catacombs',
+  again_off: 'Open the Burning Tower and press Enter on the Catacombs tab.',
   /* a descent's end card: its own door, the Tower window's Catacombs tab (src/shell/windows/hunt-summary.js) */
   descend_again: 'Descend again',
 });

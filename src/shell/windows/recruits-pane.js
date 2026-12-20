@@ -126,10 +126,10 @@ export function sameTyped(names) {
   return seen.findIndex((n, i) => n !== '' && seen.indexOf(n) < i);
 }
 
-/** WHICH OF THE NAMES a refusal is about (the server's `index`): "Brannoc · Name taken", its words alone with no name typed there. Pure. */
+/** WHICH OF THE NAMES a refusal is about (the server's `index`): "Brannoc: Name taken", its words alone with no name typed there. Pure. */
 export function nameRefusal(r, names) {
   const typed = r && !r.ok && Number.isInteger(r.index) ? String(names[r.index] || '').trim() : '';
-  return typed ? typed + ' · ' + refusalText(r) : null;
+  return typed ? typed + ': ' + refusalText(r) : null;
 }
 
 /** The load after a press cut short: the seats it owes are taken; a refused one is a Party line on the lead, whose press opens the party. */

@@ -168,7 +168,7 @@ async function pure(base) {
     ok('MPC-3', sheet(30000, { purse: null }).why === '', 'an unread purse stops the press');
     const under = sheet(18886);
     const even = M.evenAskOf(rules, 18886);
-    ok('MPC-3', under.why === '' && under.under === 'Below shop price, ask ' + even.toLocaleString('en-US') + '+ to match', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
+    ok('MPC-3', under.why === '' && under.under === "That's below the Shop's price. Ask " + even.toLocaleString('en-US') + ' or more to match it.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
     ok('MPC-3', good.under === '', 'a sale netting more than the store warns');
     ok('MPC-3', P.pieceSheet({ rules, piece: Object.assign({}, piece, { sell: null }), ask: 30000, ceiling: null, purse: 200000 }).why !== '', 'a piece the store prices at nothing may be listed');
     const chips = P.pieceChips(rules, piece, 31000);
@@ -205,7 +205,7 @@ async function pure(base) {
     'the ask does not stand only for the same listing at the same price');
     ok('MPC-4', P.pieceLeftWords(l, NOW) === '7 days left' && P.pieceLeftWords(Object.assign({}, l, { expiresAt: NOW - 1 }), NOW) === 'returning to Rares',
       'the time left does not read: ' + P.pieceLeftWords(l, NOW) + ' / ' + P.pieceLeftWords(Object.assign({}, l, { expiresAt: NOW - 1 }), NOW));
-    ok('MPC-4', L.pieceListingWords(l, NOW, 'Bramwell') === '30,000 gold · 7 days left · listed by Bramwell' && L.pieceListingWords(l, NOW, null) === '30,000 gold · 7 days left',
+    ok('MPC-4', L.pieceListingWords(l, NOW, 'Bramwell') === '30,000 gold (7 days left), listed by Bramwell' && L.pieceListingWords(l, NOW, null) === '30,000 gold (7 days left)',
       'My listings does not name the price, time and hero: ' + L.pieceListingWords(l, NOW, 'Bramwell'));
   }
 
@@ -218,13 +218,13 @@ async function pure(base) {
     ok('MPC-5', say({ verb: 'market_list', error: 'price_above_cap', detail: { ceiling: 900 } }) === 'Above the highest price: 900 each', 'a stack\'s ceiling lost its "each"');
     for (const b of [{ detail: { ask: 31000 } }, { ask: 31000 }]) {
       const s = say(Object.assign({ verb: 'market_piece_buy', error: 'price_above_max' }, b));
-      ok('MPC-5', s === 'Price is now 31,000 gold, nothing bought', 'a moved price does not name the listing\'s price: ' + s);
+      ok('MPC-5', s === 'The price is now 31,000 gold. Nothing was bought.', 'a moved price does not name the listing\'s price: ' + s);
     }
     ok('MPC-5', say({ verb: 'market_piece_list', error: 'insufficient_gold', detail: { need: 300, have: 12 } }) === 'Listing fee: 300 gold', 'a fee the purse lacks does not name the fee');
     ok('MPC-5', say({ verb: 'market_piece_buy', error: 'insufficient_gold', detail: { need: 30000, have: 5200 } }) === 'Need 30,000 gold, have 5,200', 'a short buy does not name the gold');
-    for (const [code, verb, words] of [['piece_worn', 'market_piece_list', 'Worn, take it off first'], ['piece_escrowed', 'market_piece_list', 'Already listed'],
+    for (const [code, verb, words] of [['piece_worn', 'market_piece_list', 'You\'re wearing it. Take it off first.'], ['piece_escrowed', 'market_piece_list', 'Already listed'],
       ['unknown_piece', 'market_piece_list', 'Piece gone'], ['pieces_dark', 'market_pieces', 'Not open yet'],
-      ['piece_twin', 'market_piece_buy', 'This hero has a piece from that kill, buy with another hero']]) {
+      ['piece_twin', 'market_piece_buy', 'This hero already has a piece from that kill. Buy it with another hero.']]) {
       ok('MPC-5', say({ verb, error: code }) === words, code + ' does not read in plain words: ' + say({ verb, error: code }));
     }
   }

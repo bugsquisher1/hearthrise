@@ -390,7 +390,7 @@ async function configureFits(page, tag, fails) {
   if (!(await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-rank')))) { fails.push('PH-1 [' + tag + '] a bar slot did not open Configure action'); return; }
   /* A press on a slot opens this, and a player may have meant to use it: the foot says the hero does it alone, clear of its buttons (QA 2026-11-04). Every icon at a whole pixel scale (28 px drew 0.875x). */
   const foot = await page.evaluate(() => { const p = document.querySelector('.ca-self'), r = p && p.getBoundingClientRect(), b = document.querySelector('.ca-foot [data-x="clear"]').getBoundingClientRect();
-    return { said: !!r && r.width > 0 && /^Fires automatically/.test(p.textContent), clear: !!r && r.right <= b.left + 0.5, tall: r ? r.height : 0, icons: Array.from(document.querySelectorAll('.ca-ico .hh-icon')).map((e) => e.getBoundingClientRect().width).filter((w) => w > 0) }; });
+    return { said: !!r && r.width > 0 && /^It fires on its own/.test(p.textContent), clear: !!r && r.right <= b.left + 0.5, tall: r ? r.height : 0, icons: Array.from(document.querySelectorAll('.ca-ico .hh-icon')).map((e) => e.getBoundingClientRect().width).filter((w) => w > 0) }; });
   if (!foot.said || !foot.clear) fails.push('PH-1 [' + tag + '] the foot does not say the hero acts alone, or lies on its buttons: ' + JSON.stringify(foot));
   if (!foot.icons.length || foot.icons.some((w) => Math.abs(w - 32) > 0.01)) fails.push('PH-1 [' + tag + '] an icon is off the whole-pixel scale: ' + JSON.stringify(foot.icons.slice(0, 4)));
   /* In a hunt the sheet starts under the hunt bar, 44 px lower than in town (configureTownFits holds town at 922x423). At 667x375 that
@@ -913,7 +913,7 @@ async function staminaBuy(open, fails, done) {
   a.s.onRefill = () => { a.s.env.time_blocks = blocks(Object.assign({}, QUOTE, { price: 410, n: 2, bought: 1 })); return { ok: false, error: 'quote_changed', time_blocks: a.s.env.time_blocks }; };
   a.s.env.time_blocks = blocks(Object.assign({}, QUOTE, { price: 520, n: 2, bought: 1 }));
   await askThenBuy();   // the question reads 520 (the server's then); the server moves to 410 under the second press
-  const moved = await wait(a.page, () => /^Prices changed, check the total and try again$/.test(document.querySelector('.hb-buy-msg').textContent) && / 410 gp$/.test(document.querySelector('.hb-buy-quote').textContent), null, 6000);
+  const moved = await wait(a.page, () => /^Prices changed\. Check the total and try again\.$/.test(document.querySelector('.hb-buy-msg').textContent) && / 410 gp$/.test(document.querySelector('.hb-buy-quote').textContent), null, 6000);
   if (!moved) fails.push('PH-9 [' + tag + '] after quote_changed (the server quotes 410 gp) the panel reads ' + JSON.stringify(await panelOf(a.page)));
   a.s.onRefill = () => { a.s.env.stamina = Object.assign({}, a.s.env.stamina, { ms: 50400000 }); a.s.env.time_blocks = blocks({ available: false, why: 'stamina_full', block_ms: H2, n: 2, bought: 1, per_day: 2 });
     return { ok: false, error: 'stamina_full', time_blocks: a.s.env.time_blocks }; };
@@ -924,7 +924,7 @@ async function staminaBuy(open, fails, done) {
   /* Cannot be bought: Buy off with the server's words, the "+" still there; a free hero is told what premium adds, a premium hero its day
      (fit bar D7), the beta's with no end */
   for (const [label, prep, words, premium] of [
-    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^All blocks bought today · Resets 00:00 UTC$/, /^Premium: \+2 h stamina cap$/],
+    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought all the stamina you can today\. More comes at midnight UTC\.$/, /^Premium: \+2 h stamina cap$/],
     ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12 h hunting day$/]]) {
     const o = await open(vp, HUNT, prep);
     if (!o.up) { fails.push('PH-9 [' + label + '] the hunt did not mount'); await o.ctx.close(); continue; }
@@ -979,7 +979,7 @@ async function coachSheetHunting(page, tag, fails) {
   if (!(await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hs-win-coach .hs-pointer') && document.querySelector('.hw-hunts-now') && document.querySelector('.hw-hunt b'), null, 4000))) { fails.push('PH-18 [' + tag + '] CONTROL: no card in Hunts mid-hunt'); return; }
   await page.waitForTimeout(250);
   const n = await page.evaluate(() => { const note = document.querySelector('.hw-hunts-now'); return { hint: note.classList.contains('is-hint'), said: note.textContent, box: note.getClientRects().length }; });
-  if (n.hint || !/^Hunting: /.test(n.said)) fails.push('PH-18 [' + tag + '] CONTROL: mid-hunt the note reads ' + JSON.stringify(n));
+  if (n.hint || !/^You're hunting /.test(n.said)) fails.push('PH-18 [' + tag + '] CONTROL: mid-hunt the note reads ' + JSON.stringify(n));
   else if (n.box) fails.push('PH-18 [' + tag + '] the note of the running hunt stands over the grounds the card names');
 }
 /* Got it hands the sheet back: the card a Got it would raise waits for its own moment (QA pass 16 A: a tip holds until its situation changes),
@@ -1767,7 +1767,7 @@ async function touchHunt(page, s, tag, fails) {
   /* After her board's answer: the line once stood only until the board had loaded. */
   for (let i = 0; i < 60 && !s.calls.some((c) => c.name === 'hr_tally_view'); i++) await page.waitForTimeout(50);
   await page.waitForTimeout(400);
-  const line = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="tally"] .ht-board-why'); return !!l && l.getClientRects().length > 0 && /^Take more in town/.test(l.textContent); });
+  const line = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="tally"] .ht-board-why'); return !!l && l.getClientRects().length > 0 && /^You can take more tasks in town/.test(l.textContent); });
   if (!line) fails.push('PH-14 [' + tag + '] hunting, her board does not say why every Take is grey');
 }
 
@@ -1858,7 +1858,7 @@ async function leaveWords(page, s, ctx, tag, fails) {
   const line = () => page.evaluate(() => (document.querySelector('.ht-leaving') || {}).textContent);
   const onBar = () => page.evaluate(() => { const l = document.querySelector('.ht-leaving'); return !!l && !l.hidden && window.__onScreen(window.__r(l)); });
   if (!(await wait(page, () => /^Leaving/.test((document.querySelector('.ht-leaving') || {}).textContent || ''), null, 2000))) fails.push('PH-16 [' + tag + '] the press reads: ' + await line());
-  if (!(await wait(page, () => /Waiting for server/.test(document.querySelector('.ht-leaving').textContent), null, 6000))) fails.push('PH-16 [' + tag + '] a leave with no answer still reads: ' + await line());
+  if (!(await wait(page, () => /Still connecting/.test(document.querySelector('.ht-leaving').textContent), null, 6000))) fails.push('PH-16 [' + tag + '] a leave with no answer still reads: ' + await line());
   if (!(await onBar())) fails.push('PH-16 [' + tag + '] the leave\'s words are not on screen');
   if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8 s does not say the connection is slow');
   await ctx.setOffline(true);
@@ -2223,7 +2223,7 @@ async function offlineBar(page, s, ctx, tag, fails) {
   await ctx.setOffline(true);
   await wait(page, () => { const l = document.querySelector('.conn-line'); return l && !l.hidden; }, null, 4000);
   for (let k = 0; k < 2; k++) await page.click('.ht-bar [data-hs-act="leave"]', { timeout: 2500 }).catch(() => null);   // Leave hunt asks first (HS-15)
-  if (!(await wait(page, () => /nothing sent/.test(document.querySelector('.ht-bar .hh-intent-msg').textContent), null, 9000))) { fails.push('PH-52 [' + tag + '] CONTROL: an offline Leave gave no reason'); await ctx.setOffline(false); return; }
+  if (!(await wait(page, () => /Nothing was sent\./.test(document.querySelector('.ht-bar .hh-intent-msg').textContent), null, 9000))) { fails.push('PH-52 [' + tag + '] CONTROL: an offline Leave gave no reason'); await ctx.setOffline(false); return; }
   const b = await page.evaluate(() => ({ bar: window.__r('.ht-bar'), line: window.__r('.conn-line') }));
   if (window_cross(b.bar, b.line)) fails.push('PH-52 [' + tag + '] the connection\'s line lies on the hunt bar: ' + JSON.stringify([b.bar.bottom, b.line.top]));
   await ctx.setOffline(false);
@@ -2390,7 +2390,7 @@ async function townBarWords(page, tag, fails) {
     return { slot: s ? { off: s.classList.contains('is-off'), label: s.getAttribute('aria-label') } : null, food: (document.querySelector('.is-food .hb-socket-k') || {}).textContent };
   });
   if (!m.slot) fails.push('PH-45 [' + tag + '] CONTROL: no Turnip Juice slot on the bar');
-  else if (m.slot.off || /Out of/.test(m.slot.label) || !/No Turnip Juice in bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
+  else if (m.slot.off || /Out of/.test(m.slot.label) || !/You have no Turnip Juice in your bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
   if (!/^Food: \d[\d,]* gp$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
 }
 
@@ -3492,7 +3492,7 @@ const MUTANTS = [
   ['PH-42 the more press is a sliver', 'src/styles/work.css', 'z-index: 1; min-width: 40px; min-height: 40px; padding: 0;', 'z-index: 1; min-width: 16px; min-height: 40px; padding: 0;'],
   ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }\n', ''],
   ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }\n', ''],
-  ['PH-42 the last job cuts the work day', 'src/styles/work.css', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }\n', ''],
+  ['PH-42 the last job cuts the work day', 'src/styles/work.css', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }\n', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 60px; white-space: nowrap; }\n'],
   ['PH-42 the day line and the why each keep a row over the jobs', 'src/styles/work.css', '  .hs-win .hw-trade-list > .hw-tabs { margin-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-now { height: 44px; box-sizing: border-box; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: absolute; top: 23px;', '  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: static; top: 23px;'],
   ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
   ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],

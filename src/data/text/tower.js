@@ -53,13 +53,13 @@ export const TOWER_TEXT = Object.freeze({
 
   /* THE CLIMB. */
   /* under the door's Level: what it is and when it opens, over the tower */
-  locked: 'Climb floors for keys to the Hearth Chest · Opens at Level {level}',
+  locked: 'The Burning Tower opens at Level {level}. Climb its floors to win keys for the Hearth Chest.',
   start_head: 'Start Floor',
   week_resets: 'Week resets: {when}',
-  run_now: 'Climbing: {name}, floor {floor}',
-  run_ready: 'Entering: {name}, floor {floor}',
+  run_now: '{name} is on floor {floor}.',
+  run_ready: '{name} is entering at floor {floor}.',
   busy_start: 'Entering…',
-  started: 'Climb started: {name}',
+  started: '{name} started the climb.',
 
   /* Why Enter is off, said before the press; the same words answer the server's refusal. */
   off_climbing: 'Already climbing',
@@ -72,7 +72,7 @@ export const TOWER_TEXT = Object.freeze({
 
   /* THE CHEST (the design's "one menu that shows all of it"). */
   keys_head: 'Keys',
-  no_keys: 'Keys: 0',
+  no_keys: 'You have no keys yet.',
   count: 'x{count}',
   /* a key slot's count, labelled (audit 2026-11-29 R-26: a bare "x0" under the metal named nothing) */
   key_held: 'Held: {count}',
@@ -120,7 +120,7 @@ export const TOWER_TEXT = Object.freeze({
   end_new_best: 'New Best',
   end_old_best: 'Old best',
   end_start: 'Start',
-  again_off: 'Start: Burning Tower → Climb',
+  again_off: 'Open the Burning Tower and press Enter on the Climb tab.',
   end_open: 'Open chest',
   climb_again: 'Climb again',
 });

@@ -373,7 +373,7 @@ try {
     await q.shot('ar10-yard-took-over');
     step('AR-10 the card tells the hunt the yard took over: its Levels, the death and its Blessings, then the yard',
       !!line && /Yardley .*Still going\./.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
-      && /\bBlessing saved [\d,]+ Level XP[^·]*, used up/.test(line) && /Yardley: training Melee at the yard · Still training/.test(line) && /Open Training/.test(line), line);
+      && /\bBlessings? saved [\d,]+ Level XP[^·]* now used up/.test(line) && /Yardley is training Melee at the yard/.test(line) && /Open Training/.test(line), line);
     await q.close();
   }
   if (want('AR-11')) { // AR-11 the Cellar outgrown with the page closed

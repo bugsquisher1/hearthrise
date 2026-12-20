@@ -66,7 +66,7 @@ export const MUTANTS = {
   line_ignores_flag: { arm: 'TC-CLIENT', why: 'a Crier line draws as a plain line',
     js: ['src/social/chat-lines.js', [['    crier: !whisper && row.crier === true,', '    crier: false,']]] },
   mute_words_gone: { arm: 'TC-WORDS-C', why: 'a muted press reads the chat\'s mute line, not the Crier\'s',
-    js: ['src/data/refusal-words.js', [["    muted: 'Muted, Crier off',\n", '']]] },
+    js: ['src/data/refusal-words.js', [["    muted: 'You\\'re muted, so the Crier won\\'t take your line.',\n", '']]] },
   quote_drops_mute: { arm: 'TC-CLIENT', why: 'the tab never learns of the mute the server quoted',
     js: ['src/session/town-intents.js', [["mutedUntil: typeof c.muted_until === 'string' && c.muted_until ? c.muted_until : null", 'mutedUntil: null']]] },
   button_has_no_price: { arm: 'TC-CLIENT', why: 'the Crier\'s button hides the server\'s price',
@@ -324,15 +324,15 @@ const ARMS = {
     const out = [];
     const R = (o, name) => X.IW.refusalText({ ok: false, verb: 'crier', ...o }, name ? { slot: 0, read: () => null, name } : null);
     const want = [
-      [{ error: 'crier_word' }, 'Word not allowed, not charged'],
-      [{ error: 'crier_link' }, 'No web addresses, not charged'],
+      [{ error: 'crier_word' }, 'That word isn\'t allowed. You weren\'t charged.'],
+      [{ error: 'crier_link' }, 'Web addresses aren\'t allowed. You weren\'t charged.'],
       [{ error: 'crier_long', n: 133, max: 120 }, 'Max 120 letters (yours: 133)'],
-      [{ error: 'crier_limit', perDay: 5 }, 'Daily limit: 5 Crier lines per account, resets at midnight UTC'],
-      [{ error: 'crier_busy', waitS: 12 }, 'Crier busy, not charged, retry in 12 s'],
-      [{ error: 'crier_off' }, 'Crier off duty, not charged'],
-      [{ error: 'quote_changed', price: 2000 }, 'Price now 2,000 gp, not charged'],
+      [{ error: 'crier_limit', perDay: 5 }, 'You\'ve used all 5 Crier lines for today. More come at midnight UTC.'],
+      [{ error: 'crier_busy', waitS: 12 }, 'The Crier is busy, and you weren\'t charged. Try again in 12 s.'],
+      [{ error: 'crier_off' }, 'The Crier is off duty. You weren\'t charged.'],
+      [{ error: 'quote_changed', price: 2000 }, 'The price is now 2,000 gp. You weren\'t charged.'],
       /* a muted press, said for the Crier (the raised row lock reads the same code through src/session/server.js raisedCode) */
-      [{ error: 'muted' }, 'Muted, Crier off'],
+      [{ error: 'muted' }, 'You\'re muted, so the Crier won\'t take your line.'],
     ];
     for (const [r, words] of want) if (R(r) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
     const lv = X.SW.sinkRefusal({ verb: 'crier', error: 'crier_level', need: 10, level: 7 }, 'Marlow');
@@ -365,7 +365,7 @@ const ARMS = {
     if (X.IW.payWord(sc, 'cry', 1000, 'Cry it: 1,000 gp', purse(500)) !== 'Need 1,000 gp') out.push('a 500 gp purse\'s Cry reads ' + X.IW.payWord(sc, 'cry', 1000, 'Cry it: 1,000 gp', purse(500)));
     if (X.IW.paysFirst(sc, purse(500), 'cry', 1000) !== true || sc.asked || sc.msg !== 'Need 1,000 gp') out.push('a 500 gp purse was asked: ' + JSON.stringify(sc));
     const rich = { msg: '', asked: null };
-    if (X.IW.payWord(rich, 'cry', 1000, 'Cry it: 1,000 gp', purse(5000)) !== 'Cry it: 1,000 gp' || X.IW.paysFirst(rich, purse(5000), 'cry', 1000) !== true || rich.msg !== 'Pay 1,000 gp? · Gold left: 4,000') out.push('CONTROL: a 5,000 gp purse reads ' + JSON.stringify(rich));
+    if (X.IW.payWord(rich, 'cry', 1000, 'Cry it: 1,000 gp', purse(5000)) !== 'Cry it: 1,000 gp' || X.IW.paysFirst(rich, purse(5000), 'cry', 1000) !== true || rich.msg !== 'Pay 1,000 gp? You\'ll have 4,000 left.') out.push('CONTROL: a 5,000 gp purse reads ' + JSON.stringify(rich));
     if (X.IW.purseShort({ slot: 0, read: () => null }, 1000)) out.push('an unknown purse held the press (the server answers it)');
     return out;
   },

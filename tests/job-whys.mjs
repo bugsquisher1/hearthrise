@@ -104,7 +104,7 @@ if (process.argv.includes('--selftest')) {
     ['a fixed duration in a row', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food keeps you going. A batch covers about an hour of hunting.' }))],
     ['a trade in no category', () => check(JOB_WHYS, jobRecipes(), whyFacts, WORK_CATEGORIES.slice(1))],
     ['a trade no one explains', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: undefined })],
-    ['a trade that hides a job that raises it', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: 'Woodcrafting turns logs into planks. Saw jobs train it' })],
+    ['a trade that hides a job that raises it', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: 'Woodcrafting turns logs into planks. Train it with Saw jobs' })],
     ['a card without the sentence', () => aboutFaults(TRADE_ABOUT, jobRecipes(), () => '')],
     ['a cost from the wrong number', () => check(JOB_WHYS, jobRecipes(), (cs, r, a, p) => whyFacts(cs, Object.assign({}, r, { quote: r.quote && Object.assign({}, r.quote, { made: r.quote.made * 2 }) }), a, p))],
   ];

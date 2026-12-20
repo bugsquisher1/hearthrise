@@ -254,7 +254,7 @@ function tipFails() {
   const out = [], half = (v) => String(Math.round(v * 10) / 10), STEP = 0.35;
   const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
   for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
-    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike: −3.2% damage taken for 4 s · +1.4% damage taken'],
+    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4 s. In return, you always take 1.4% more.'],
     ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
@@ -524,7 +524,7 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(400);
       const openCard = await page.evaluate(({ W }) => ({ kind: document.querySelector(W + ' .rdw-kind').textContent, name: document.querySelector(W + ' .rdw-name').textContent,
         tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/spare points/gi) || []).length }), { W });
-      if (openCard.kind !== 'Spare points · Power Strike' || openCard.name !== 'Power Strike' || openCard.times !== 1 || !/^Put as many points here as you like/.test(openCard.tip)) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
+      if (openCard.kind !== 'Spare points' || openCard.name !== 'Power Strike' || openCard.times !== 1 || !/^Put as many points here as you like/.test(openCard.tip)) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
       /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
@@ -542,7 +542,7 @@ async function checks(overrides, opts = {}) {
         const before = await ask();
         await page.click(W + ' .rdw-reset');
         const asked = await ask();
-        if (before[1] !== '' || asked[0] !== 'Reset all? 1,200 gp' || asked[1] !== 'Unspent points cost power' || s.calls.some((c) => c.name === 'hr_talent_reset')) fails.push('RW-31 Reset reads ' + JSON.stringify([before, asked]));
+        if (before[1] !== '' || asked[0] !== 'Reset all? 1,200 gp' || asked[1] !== 'Unspent points make you a little weaker.' || s.calls.some((c) => c.name === 'hr_talent_reset')) fails.push('RW-31 Reset reads ' + JSON.stringify([before, asked]));
       }
 
       /* RW-6 */
@@ -737,12 +737,12 @@ async function checks(overrides, opts = {}) {
       await openMap(page);
       const map = await page.evaluate((W) => { const go = document.querySelector(W + ' [data-hs-act="rd-auto"]'), rb = document.querySelector(W + ' [data-hs-act="rd-reset"]');
         return { go: go.disabled, reset: [rb.textContent, rb.disabled].join() }; }, W);
-      if (map.go || map.reset !== 'Reset · Town only,true') fails.push('RW-19 while hunting the map\'s band reads ' + JSON.stringify(map));
+      if (map.go || map.reset !== 'Reset in town,true') fails.push('RW-19 while hunting the map\'s band reads ' + JSON.stringify(map));
       await page.evaluate((C) => document.querySelector(C + '.hw-tab[data-tab="talents"]').click(), C);
       await page.waitForTimeout(300);
       const tab = await page.evaluate((C) => { const rb = document.querySelector(C + '[data-hs-act="tl-reset"]');
         return { ways: [...document.querySelectorAll(C + '.hw-tl-way')].map((b) => b.disabled).join(), reset: [rb.textContent, rb.disabled].join() }; }, C);
-      if (tab.ways !== 'false,false' || tab.reset !== 'Start over · Town only,true') fails.push('RW-19 while hunting the tab reads ' + JSON.stringify(tab));
+      if (tab.ways !== 'false,false' || tab.reset !== 'Start over in town,true') fails.push('RW-19 while hunting the tab reads ' + JSON.stringify(tab));
       else {
         const said = await page.evaluate(async (C) => {
           const $ = (q) => document.querySelector(C + q), wait = () => new Promise((r) => setTimeout(r, 200));

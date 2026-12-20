@@ -285,25 +285,25 @@ export const END_CARD_COPY = Object.freeze({
 
 export const END_REASON_COPY = Object.freeze({
   /* `{name}` the character, `{ground}` the hunt's name, both from the server. */
-  died: Object.freeze({ one: '{name} died in {ground} · Back in town' }),
+  died: Object.freeze({ one: '{name} died in {ground} and is back in town.' }),
   /* a boss room on Careful or Steady (src/core/hunt/room-fall.js): a label, like boss_time */
-  fell_back: Object.freeze({ one: 'Fell back · Boss not defeated' }),
+  fell_back: Object.freeze({ one: 'You fell back before the boss was defeated.' }),
   /* CALL OUT (src/data/boss-calls.js): the kill and the limit. A death is `died` / `party_member_died`, as anywhere. */
-  boss_felled: Object.freeze({ one: 'Boss defeated in {ground} · New title: Character → Titles' }),
-  boss_time: Object.freeze({ one: 'Time up · Boss not defeated' }),
+  boss_felled: Object.freeze({ one: 'Boss defeated in {ground}. Your new title is in Character, under Titles.' }),
+  boss_time: Object.freeze({ one: 'Time ran out before the boss was defeated.' }),
   /* THE BURNING TOWER (the board's §2: "Three minutes a floor, ten on a landing. Then the climb ends"): a label, like boss_time. */
-  floor_time: Object.freeze({ one: 'Time up · Floor not cleared' }),
+  floor_time: Object.freeze({ one: 'Time ran out before the floor was cleared.' }),
   /* LEAVE TOGETHER (Tyler 2026-10-22): `{member}` the party member whose hunt ended first (the server's
      hunt.session.end_by; "A party member" when it cannot say), `{name}` this hero. */
-  party_member_died: Object.freeze({ one: 'Party came home · {member} died' }),
-  party_member_left: Object.freeze({ one: 'Party came home · {member} left the hunt' }),
+  party_member_died: Object.freeze({ one: 'Your party came home. {member} died.' }),
+  party_member_left: Object.freeze({ one: 'Your party came home. {member} left the hunt.' }),
   /* the ground's endsAtLevel reached (src/data/hunt-grounds.js): a label, like the others */
   outgrown: Object.freeze({ one: 'Ground outgrown' }),
   heals_out: Object.freeze({ one: 'Out of healing food' }),
   ammo_out: Object.freeze({ one: 'Out of {item}' }),
   runes_out: Object.freeze({ one: 'Out of runes' }),
   /* one reason everywhere a gold_out end is said (QA pass 7: a toast said Out of supplies, the summary Out of gold for supplies) */
-  gold_out: Object.freeze({ one: 'Gold reserve reached' }),
+  gold_out: Object.freeze({ one: 'You\'re down to the gold you wanted to keep.' }),
   /* the bag's last space taken (src/core/member.js addItem): a label, like the others */
   bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),
@@ -311,9 +311,9 @@ export const END_REASON_COPY = Object.freeze({
   hours: Object.freeze({ one: 'Time limit reached: 1 h', other: 'Time limit reached: {n} h' }),
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),
-  no_fight: Object.freeze({ one: `No hits: ${NO_FIGHT_END_MIN} min · Check weapon, ammo and action bar` }),
-  no_kills: Object.freeze({ one: `No kills: ${NO_KILL_END_MIN} min · Try an easier ground` }),
-  server: Object.freeze({ one: 'Ended by the server, rewards kept' }),
+  no_fight: Object.freeze({ one: `No hits in ${NO_FIGHT_END_MIN} min. Check your weapon, ammo and action bar.` }),
+  no_kills: Object.freeze({ one: `No kills in ${NO_KILL_END_MIN} min. Try an easier ground.` }),
+  server: Object.freeze({ one: 'The game had to stop this hunt. You keep everything you earned.' }),
 });
 
 /* The "since you last looked" strip and the timeline. The time of each line

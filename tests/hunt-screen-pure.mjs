@@ -297,7 +297,7 @@ async function pure(base) {
       await settle();
       clock.runFor(M.BAR_MS + 500);
       await settle();
-      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^No answer from the server/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
+      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^I couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
       srv.set(async () => ({ ok: true }));
       await M.BD.sendPlan(srv.cs, (b) => M.BD.swapPlan(b, 0, 2), () => {}).then(() => {}, () => {});
       await settle();
@@ -315,10 +315,10 @@ async function pure(base) {
     S.slots[5] = { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: false, why: 'store_off', count: null };
     S.slots[7] = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [], join: 'and', usable: false, count: 3 };
     const want = [
-      [0, 'mana', /^Needs 6 mana, have 2$/, false],
-      [1, 'rune', /^No Fire rune: pick the store rune/, true],
-      [2, 'none left', /^Out of Cooked Trout: next food or drink slot takes over$/, true],
-      [5, 'store off', /^When out: leaves the hunt$/, true],
+      [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+      [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
+      [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
+      [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
       [7, 'server', /^Can't use now$/, true],
     ];
     /* EVERY struck or waiting slot on the bar, not only the ones named: a reason, said first in its hover. */
@@ -353,7 +353,7 @@ async function pure(base) {
     S.slots[9] = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'allies_below', op: 'gte', value: 3, subject: 'under_80' }], join: 'and', usable: true };
     cs = characterOf(env);
     const short = whyOf(M, cs, 9) || {};
-    if (short.text !== 'Waiting: needs 3 or more heroes under 80% health, party of 2' || short.strike || !short.glyph || short.need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short));
+    if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.strike || !short.glyph || short.need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short));
     sweep(cs, 'the bar with a slot waiting on a party');
     delete S.slots[9];
     delete S.role; delete S.discipline;
@@ -371,7 +371,7 @@ async function pure(base) {
     const a = card(b0, 'mill_cellar');
     if (a.line !== 'Best 12,400 Level XP/h' || (a.page || []).join('|') !== 'Best: 12,400 Level XP/h, balance 3,100 gp/h') fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
     const none = card(b0, 'meadowbrook_thicket');
-    if (none.line !== '' || (none.page || []).join('|') !== 'No record yet (hunt 10+ min)') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
+    if (none.line !== '' || (none.page || []).join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
     /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). Its record is LOWER than the
        one it replaces (the line shows the higher of a ground's records since one kind of hunt, so a merged stale 12,400 would win and show) */
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 9800, balance_h: -450 } } } };
@@ -438,7 +438,7 @@ async function pure(base) {
     const conflicts = (e) => { const set = M.HS.settingsOf(characterOf(e)); return M.AF.conflictsOf(Array.from({ length: M.BD.SLOTS }, (_, k) => M.HS.wireSlot(set.slots[k])), set); };
     const c = conflicts(env);
     const tip = hoverOf(M, characterOf(env), 6).filter((l) => /\bis-warn\b/.test(l.cls) && !/\bis-why\b/.test(l.cls)).map((l) => l.text).join(' ');
-    if (!c.has(6) || c.has(0) || !/Never fires: slot 1 \(Power Strike\) goes first/.test(tip)) fails.push('HS-11 the never-firing slot shows no "!" or no reason: ' + tip);
+    if (!c.has(6) || c.has(0) || !/Never fires\. Power Strike in slot 1 always goes first\./.test(tip)) fails.push('HS-11 the never-firing slot shows no "!" or no reason: ' + tip);
     env.hunt_settings.slots[0] = null;
     if (conflicts(env).has(6)) fails.push('HS-11 emptying the earlier slot did not clear the "!"');
   }

@@ -58,6 +58,11 @@ import { homeOf, chestsOf } from '../session/home-sections.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
 
 /* A BUY'S NAME AND PRICE, one string ({what}), so Next buy and the Shop's Saving for row name the same thing (designer 2026-12-11, lane/gold-economy). */
+/* Two facts under a goal are two sentences, never strung on a dot; one alone stands as it is. */
+const sentences = (parts) => {
+  const list = parts.filter(Boolean);
+  return list.length < 2 ? list.join('') : list.map((p) => (/[.!?\u2026]$/.test(p) ? p : p + '.')).join(' ');
+};
 const what = (name, price, level) => (Number.isInteger(level) ? t('summary.what_price_at', { name, price: gold(price), level }) : t('summary.what_price', { name, price: gold(price) }));
 const buyLine = (w) => t('summary.buy_next', { what: w });
 
@@ -352,7 +357,7 @@ export function nextBuy(o) {
   if (buy) return buy;
   if (!fronts.length) return null;
   const near = fronts[0].row, short = near.gold - o.purse;
-  return Object.assign({}, near, { short, words: [near.words, t('summary.buy_need', { short: gold(short) })].filter(Boolean).join(' · ') });
+  return Object.assign({}, near, { short, words: sentences([near.words, t('summary.buy_need', { short: gold(short) })]) });
 }
 
 /* What nextBuy reads, from what the server sent (`plan`: the bag's own Equip upgrades, upgrade-line.js upgradeOf, put on first). */
@@ -417,7 +422,7 @@ export function shopGoals(o) {
      its next buy still names what it grows toward; none when the buy above is already short (it is that goal) */
   const ahead = buy && Number.isSafeInteger(buy.short) ? null : SHELF.flatMap((read) => read(shelf)).filter((r) => r.gold > o.purse && r.kind !== 'refill')
     .sort((a, b) => a.gold - b.gold)[0];
-  const save = ahead ? { kind: 'save', title: t('shop.goal_save', { what: ahead.what }), words: [ahead.words, t('summary.buy_need', { short: gold(ahead.gold - o.purse) })].filter(Boolean).join(' · '),
+  const save = ahead ? { kind: 'save', title: t('shop.goal_save', { what: ahead.what }), words: sentences([ahead.words, t('summary.buy_need', { short: gold(ahead.gold - o.purse) })]),
     icon: ahead.icon || null, glyph: ahead.glyph, place: ahead.place, short: ahead.gold - o.purse } : null;
   /* THE HALL'S GOAL (newcomer audit v0.3.10): the House deed or the next work the purse covers, when the buy above names something else */
   const h = hallRows(shelf)[0];
@@ -436,7 +441,7 @@ export function shopGoals(o) {
 /* A deed the purse covers, its materials in hand: "Ready to buy: House (26,000 gp)" and where it is bought. Any other row as it is. */
 function ready(r) {
   if (!r || r.kind !== 'deed' || r.waits || !r.what || Number.isSafeInteger(r.short)) return r;
-  return Object.assign({}, r, { title: t('shop.goal_ready', { what: r.what }), words: [t('shop.goal_where_house'), r.words].filter(Boolean).join(' · ') });
+  return Object.assign({}, r, { title: t('shop.goal_ready', { what: r.what }), words: sentences([t('shop.goal_where_house'), r.words]) });
 }
 
 /** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */

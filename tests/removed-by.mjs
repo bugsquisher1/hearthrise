@@ -142,7 +142,7 @@ const ARMS = {
     const env = (session, extra = {}) => ({ hunt: { session_id: 's1', hunt_id: 'mill_cellar', ended: true, hero: {}, ...extra, session: { id: 's1', hunt: 'mill_cellar', ended_at: '2026-12-04T10:00:00Z', ...session } } });
     const cases = [
       ['a removal', env({ end_reason: 'left' }, { removed_by: 'Bram' }), 'Removed by Bram', 'Removed by Bram'],
-      ['a removal the server forfeited', env({ end_reason: 'left', forfeit: true }, { removed_by: 'Bram' }), 'Removed by Bram · Last minutes not counted', 'Removed by Bram'],
+      ['a removal the server forfeited', env({ end_reason: 'left', forfeit: true }, { removed_by: 'Bram' }), 'Bram removed you from the hunt. The last few minutes didn\'t count.', 'Removed by Bram'],
       ['a plain leave', env({ end_reason: 'left' }), 'Left the hunt', 'Left the hunt'],
     ];
     for (const [what, e, card, line] of cases) {

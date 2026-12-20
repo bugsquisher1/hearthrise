@@ -27,7 +27,9 @@ export function summaryOf(cs, alerts) {
   const ready = readinessOf(cs);
   const glance = stripView(cs);
   const doing = assignmentOf(glance);
-  /* A hunting hero is not 'Ready to hunt' (QA pass 3): the server's hunt pointer says where it is. */
+  /* A hunting hero is not 'Ready to hunt' (QA pass 3): the server's hunt pointer says where it is. Its line above already says so
+     ("Hunting in the Mill Cellar", "Training Ranged at the Training Yard"), so nothing is said under it: "On a hunt" said it twice,
+     and was wrong at the yard (Tyler 2026-12-19). */
   const hunting = doing.kind === 'hunting';
   return {
     slot: cs.slot,
@@ -38,7 +40,7 @@ export function summaryOf(cs, alerts) {
     doing,
     bagValue: worth && !hunting ? worth.total : null,
     ready: ready.ready,
-    readyLine: !cs.record ? t('shell.not_read_yet') : hunting ? t('heroes.ready_hunting') : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
+    readyLine: !cs.record ? t('shell.not_read_yet') : hunting ? '' : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
     party: partyMembershipOf(cs),
     alerts: alerts ? alerts.countFor(cs.slot) : 0,
   };

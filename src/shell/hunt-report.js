@@ -73,11 +73,11 @@ export function riskLines(r, xpH, rates, who = '') {
     if (saved > 0) out.push({ text: t('report.death_saved', { xp: deathXp(saved, (skills & 2) > 0) }) });
     else if (blessings === 0) out.push({ text: t('report.death_unblessed') });
   }
-  const cause = causeLine(r.depth, !!who);
-  if (cause) out.push({ text: cause });
-  const earned = cause ? earnedLine(rates, r.depth) : '';
-  if (earned) out.push({ text: earned });
-  if (cause) for (const l of ledgerLines(r.depth)) out.push({ text: l });
+  /* a fact a row (Tyler 2026-12-19: facts strung on dots are a telegram): where it held, the deepest, each fall, the gold and the supplies */
+  const cause = causeParts(r.depth, !!who);
+  for (const l of cause) out.push({ text: l });
+  if (cause.length) for (const l of earnedParts(rates, r.depth)) out.push({ text: l });
+  if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });
   return out;
 }
 
@@ -85,7 +85,7 @@ export function riskLines(r, xpH, rates, who = '') {
 export function ledgerLines(d) {
   if (!d) return [];
   const out = [];
-  const list = (parts) => parts.join(' · ');
+  const list = (parts) => parts.join(', ');
   if (Array.isArray(d.heal) && d.heal.length) out.push(t(Array.isArray(d.took) && d.took.length > 1 ? 'report.ledger_heal_party' : 'report.ledger_heal', { list: list(d.heal.map(([src, pm]) => t('report.ledger_part', { what: what(src), pct: pct(pm) }))) }));
   if (Array.isArray(d.took) && d.took.length > 1) {
     out.push(t('report.ledger_took', { list: list(d.took.map(([name, seat, pm]) => t('report.ledger_part', { what: name || t('report.ledger_seat', { n: seat + 1 }), pct: pct(pm) }))) }));
@@ -106,8 +106,12 @@ const FELL = Object.freeze({
 /** THE CAUSE LINE (lane R5) from the report's depth facts (src/hunt-view/hunt-report.js depthFacts): where the hunt held and on which Risk,
     the deepest it went, and why it fell back: "Held Depth 12 of 20 on Steady. Fell back once: Bran at 23% to a Brute." Depths only, never a
     step. '' off the scale. `party`: a party's card, whose falls are the party's ("Party fell back"). */
-export function causeLine(d, party = false) {
-  if (!d) return '';
+export const causeLine = (d, party = false) => sentences(causeParts(d, party));
+/* a row's fact as a sentence of a line (the return card's, where the facts share one line) */
+const sentences = (parts) => parts.map((s) => (/[.!?…]$/.test(s) ? s : s + '.')).join(' ');
+/** The cause line's facts, one a row (the hunt summary's list). [] off the scale. */
+export function causeParts(d, party = false) {
+  if (!d) return [];
   const parts = [];
   const stance = d.risk && STANCE_IDS.includes(d.risk) ? t('hunts.stance_' + d.risk) : null;
   /* a death settles the Risk one notch safer for that hunt (12-targets 2.4): the Risk it ended on says why it is not the one picked (QA pass 11 A12) */
@@ -121,17 +125,20 @@ export function causeLine(d, party = false) {
     const keys = FELL[(d.n === 1 ? 'one' : d.n >= HUNT_REPORT.fallsMax ? 'more' : 'many') + (party ? '_party' : '')];
     parts.push(t(keys[pm === 0 ? 1 : 0], v));
   }
-  return parts.join(' · ');
+  return parts;
 }
 
 /** THE EARNED LINE: the server's gold an hour (coins and loot) and its store supplies an hour, in words; '' when it rated no hour. `d`: the
     depth facts the card's ledger reads. When the ledger says the supplies an hour by depth (its `sup`, the depth held now always among them),
     the supplies are said there and only there: one line, one number (QA pass 9: "Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"). */
-export function earnedLine(rates, d) {
-  if (!rates || !Number.isFinite(rates.goldH) || rates.goldH < 0) return '';
-  const g = { gold: whole(rates.goldH) };
+export const earnedLine = (rates, d) => sentences(earnedParts(rates, d));
+/** The earned line's facts, one a row: the gold an hour, then the supplies an hour unless the ledger says them by depth. */
+export function earnedParts(rates, d) {
+  if (!rates || !Number.isFinite(rates.goldH) || rates.goldH < 0) return [];
   const saidByDepth = !!d && Array.isArray(d.sup) && d.sup.length > 0;
-  return !saidByDepth && Number.isFinite(rates.wasteH) && rates.wasteH >= 0 ? t('report.earned', Object.assign(g, { supplies: whole(rates.wasteH) })) : t('report.earned_only', g);
+  const out = [t('report.earned_only', { gold: whole(rates.goldH) })];
+  if (!saidByDepth && Number.isFinite(rates.wasteH) && rates.wasteH >= 0) out.push(t('report.earned', { supplies: whole(rates.wasteH) }));
+  return out;
 }
 
 /* Why a slot never fired, in words: a move above the hero's skill names the level it waits for. */

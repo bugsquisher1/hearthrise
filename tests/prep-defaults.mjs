@@ -101,7 +101,7 @@ export async function rules(base) {
   /* QA pass 6 (designer 2026-12-02): a Save mid-hunt says the hunt takes it in about 30 s (the server's hold); in town it says Saved */
   await t('PD-SAVED-LIVE', () => {
     const live = B.savedWords('Setup 1', false, true), town = B.savedWords('Setup 1', false, false);
-    if (live !== 'Saved Setup 1 · Applies in about 30 s') return 'mid-hunt Save reads ' + JSON.stringify(live);
+    if (live !== 'Saved Setup 1. It takes effect in about 30 seconds.') return 'mid-hunt Save reads ' + JSON.stringify(live);
     if (town !== 'Saved Setup 1') return 'town Save reads ' + JSON.stringify(town);
     return true;
   });

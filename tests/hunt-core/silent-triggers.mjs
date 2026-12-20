@@ -97,7 +97,7 @@ const cases = {
     const said = M.W.waitReason(sl, 1, f.test());
     if (!said) return 'a Mage\'s Fireball on a lone monster says nothing';
     if (said.strike || said.rest || said.need !== '2+') return 'it should wait, marked "2+", not struck: ' + JSON.stringify(said);
-    if (!/^Waiting: needs 2 or more monsters in its area$/.test(said.text)) return 'it reads ' + JSON.stringify(said.text);
+    if (!/^This slot waits for 2 or more monsters in its area\.$/.test(said.text)) return 'it reads ' + JSON.stringify(said.text);
     const n = casts(M, f, 60000);
     if (n.fireball) return 'the engine cast Fireball ' + n.fireball + ' times on a lone monster: re-judge the words (and the designer\'s default)';
     if (!n.frost_lance) return 'CONTROL: Frost Lance never fired either, so the fixture proves nothing';
@@ -114,7 +114,7 @@ const cases = {
     /* With no fight behind it (town, or no prediction running) it still says so: it needs only the party's size. */
     for (const [where, test] of [['in town', null], ['in a fight', alone.test()]]) {
       const said = M.W.waitReason(sl, 1, test);
-      if (!said || said.strike || said.need !== '2+' || said.text !== 'Waiting: needs 2 or more heroes under 80% health, not in a party') return where + ' a lone Healer\'s Circle reads ' + JSON.stringify(said);
+      if (!said || said.strike || said.need !== '2+' || said.text !== 'This slot waits for 2 or more heroes under 80% health, and you\'re not in a party.') return where + ' a lone Healer\'s Circle reads ' + JSON.stringify(said);
     }
     const duo = fight(M, 'healer', [sl], { mons: [[13, 3]], duo: true, hurt: true });
     const free = M.W.waitReason(sl, 2, duo.test());
@@ -123,9 +123,9 @@ const cases = {
     /* A party too small for the slot's own number, and a party it now fits but nobody is hurt yet. */
     const wants3 = slotOf('circle_of_renewal', [{ metric: 'allies_below', op: 'gte', value: 3, subject: 'under_80' }]);
     const small = M.W.waitReason(wants3, 2, null);
-    if (!small || !/, party of 2$/.test(small.text)) return 'wanting 3 in a party of 2 reads ' + JSON.stringify(small);
+    if (!small || !/, and your party has 2\.$/.test(small.text)) return 'wanting 3 in a party of 2 reads ' + JSON.stringify(small);
     const fine = M.W.waitReason(sl, 2, fight(M, 'healer', [sl], { mons: [[13, 3]], duo: true }).test());
-    return fine && fine.need === '2+' && /^Waiting: needs 2 or more heroes/.test(fine.text) ? null : 'a healthy duo reads ' + JSON.stringify(fine);
+    return fine && fine.need === '2+' && /^This slot waits for 2 or more heroes/.test(fine.text) ? null : 'a healthy duo reads ' + JSON.stringify(fine);
   },
   'monsters-apart': (M) => {
     const sl = suggested(M, 'fireball');
@@ -257,7 +257,7 @@ const cases = {
     if (said && (said.code === 'alone' || said.strike)) return 'in a party the slot reads ' + JSON.stringify(said);
     /* THE WORDS: its card says the rule in its numbers (the bar's tooltip and Configure action's), and nothing about the company it casts in */
     const card = M.F.factsOf({ type: 'ability', id: 'green_sickness' });
-    if (!card.numbers.includes('Hunting alone: +100% damage') || card.alone !== null) return 'its card reads ' + JSON.stringify(card.numbers) + ' / ' + JSON.stringify(card.alone);
+    if (!card.numbers.includes('+100% damage when you hunt alone') || card.alone !== null) return 'its card reads ' + JSON.stringify(card.numbers) + ' / ' + JSON.stringify(card.alone);
     const stray = Object.keys(M.AD.ABILITIES).filter((id) => id !== 'green_sickness' && M.F.factsOf({ type: 'ability', id }).numbers.some((n) => /alone/i.test(n)));
     if (stray.length) return 'a move with no alone rule says it has one: ' + stray.join(', ');
     const draft = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
@@ -267,23 +267,23 @@ const cases = {
     const slam = M.W.slotWhy(slotOf('frost_slam', []), tank);
     if (!slam || slam.code !== 'party_only' || !slam.strike) return 'a lone tank\'s Frost Slam reads ' + JSON.stringify(slam);
     const note = M.W.setupNote({ action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' }, 1, 'tank');
-    return /^Party only\b/.test(note) ? null : 'Configure action for a lone tank\'s Frost Slam reads ' + JSON.stringify(note);
+    return /^Only works in a party\b/.test(note) ? null : 'Configure action for a lone tank\'s Frost Slam reads ' + JSON.stringify(note);
   },
   'configure-note': (M) => {
     const draft = (id) => ({ action: { type: 'ability', id }, conditions: M.conditions.suggestedConditions({ type: 'ability', id }), join: 'and' });
-    if (M.W.setupNote(draft('fireball'), 1) !== 'Waits on a lone monster') return 'Fireball\'s suggestion reads ' + JSON.stringify(M.W.setupNote(draft('fireball'), 1));
+    if (M.W.setupNote(draft('fireball'), 1) !== 'This slot waits when a monster is alone.') return 'Fireball\'s suggestion reads ' + JSON.stringify(M.W.setupNote(draft('fireball'), 1));
     if (!/not in a party/.test(M.W.setupNote(draft('circle_of_renewal'), 1))) return 'a lone Healer\'s Circle reads ' + JSON.stringify(M.W.setupNote(draft('circle_of_renewal'), 1));
     if (M.W.setupNote(draft('circle_of_renewal'), 2) !== '') return 'a duo\'s Circle reads ' + JSON.stringify(M.W.setupNote(draft('circle_of_renewal'), 2));
     for (const id of ['frost_lance', 'power_strike', 'mend']) if (M.W.setupNote(draft(id), 1) !== '') return id + ' reads ' + JSON.stringify(M.W.setupNote(draft(id), 1));
     if (M.W.setupNote({ action: { type: 'consume', id: null }, conditions: [], join: 'and' }, 1) !== '') return 'a blank slot reads a note';
     /* The player's own numbers: three on the area, a test that can't happen, more than a single-target strike can ever reach. */
     const set = (id, c) => M.W.setupNote({ action: { type: 'ability', id }, conditions: [c], join: 'and' }, 1);
-    if (!/^Waits under 3 monsters/.test(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }))) return 'three on the area reads ' + JSON.stringify(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }));
-    if (!/^Never fires: reaches 1 monster at most, condition needs 2$/.test(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a strike wanting 2 reads ' + JSON.stringify(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
+    if (!/^This slot waits when fewer than 3 monsters/.test(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }))) return 'three on the area reads ' + JSON.stringify(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }));
+    if (!/^This slot never fires\. It reaches 1 monster at most, and its condition needs 2\.$/.test(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a strike wanting 2 reads ' + JSON.stringify(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
     /* Turning Blow (Cleave merged into it, Tyler 32-2) hits up to eight beside its hero (abilities.js maxHits, its ring's eight tiles): two is
        a crowd it can see, nine never comes. */
-    if (/Never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Turning Blow wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
-    if (!/^Never fires: reaches 8 monsters at most, condition needs 9$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
+    if (/never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Turning Blow wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
+    if (!/^This slot never fires\. It reaches 8 monsters at most, and its condition needs 9\.$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
     return /never happens/.test(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 })) ? null : 'below 0% HP reads ' + JSON.stringify(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 }));
   },
 };

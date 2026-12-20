@@ -68,6 +68,9 @@ function cookLineOf(ctx, list) {
   return null;
 }
 
+/* The facts of one line, each a sentence (Tyler 2026-12-19: no facts strung on dots). */
+const sentences = (parts) => parts.filter(Boolean).map((x) => (/[.!?…]$/.test(x) ? x : x + '.')).join(' ');
+
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
 function flameLine(h, was) {
@@ -79,7 +82,7 @@ function flameLine(h, was) {
   const line = units > 0 && pct > 0 ? t('away.card_flame', { n: whole(units), pct })
     : units > 0 ? t('away.card_flame_burned', { n: whole(units) }) : pct > 0 ? t('away.card_flame_luck', { pct }) : '';
   if (!sold) return line;
-  return line ? line + ' · ' + t('away.card_flame_sold', { gold: whole(sold) }) : t('away.card_flame_sold_only', { gold: whole(sold) });
+  return line ? line + ' ' + t('away.card_flame_sold', { gold: whole(sold) }) : t('away.card_flame_sold_only', { gold: whole(sold) });
 }
 
 /* The away lines the centre holds now, oldest hero slot first. */
@@ -148,15 +151,14 @@ export function awayBlockOf(cs, a) {
     const yard = now.ended ? now.why : t('training.away_still');
     /* the yard took over: the hunt's end the server knows (a death) first, then the yard and where it stands */
     why = f.tookOver ? f.died || '' : yard;
-    when = [f.tookOver ? f.after : '', f.tookOver ? yard : '', now.ended && now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.ended ? now.next : '']
-      .filter(Boolean).join(' · ');
+    when = sentences([f.tookOver ? f.after : '', f.tookOver ? yard : '', now.ended && now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.ended ? now.next : '']);
     /* a training session is no hunt (Tyler 2026-11-16): its door is the Training window, never "See the hunt" */
     go = 'train'; label = now.ended ? t('training.card_again') : t('training.world_open');
     /* the yard wants gold the purse lacks: a hunt earns it, loot sells for it; Train again would be refused (Tyler 2026-12-20) */
     if (now.ended && shortOfGold(a, cs)) { const hunt = rested(cs); go = hunt ? 'hunts' : 'bag'; label = t(hunt ? 'away.go_hunt' : 'away.go_sell'); }
   } else if (now && now.ended) {
     why = now.why;
-    when = [now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.next].filter(Boolean).join(' · ');
+    when = sentences([now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.next]);
     stamina = now.stamina ? t('away.card_stamina', { time: now.stamina }) : '';
     ground = outgrownOf(cs) ? outgrownGroundOf(cs) : null;
     /* a seat's next hunt is its party's to start (the server refuses its restart always): the Hunt summary, whose Hunt again is the party's */
@@ -176,7 +178,7 @@ export function awayBlockOf(cs, a) {
      own card's facts or the open hunt's read now (summary-recorder.js depthFactsOf); '' off the scale. THE EARNED LINE follows it (lane/gold-per-hour,
      ../hunt-report.js earnedLine): the server's gold an hour and supplies an hour for that session, beside the Hunts window's estimate */
   const depth = told && cs && a.session ? depthFactsOf(cs, a.session, a.at) : null, depthWords = causeLine(depth);
-  const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session), depth)].filter(Boolean).join(' · ')
+  const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session), depth)].filter(Boolean).join(' ')
     : told && cs && a.session ? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';   // a descent's rooms, as its end card says them
   /* THE LEDGER LINES (19-power-ledger L7, ../hunt-report.js ledgerLines) under it: healing by source, damage taken by seat, supplies by depth */
   const ledger = depthWords ? ledgerLines(depth) : [];

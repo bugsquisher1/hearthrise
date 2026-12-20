@@ -6,5 +6,5 @@ export const DOOR = {
   town: 'Cidade',
   home: 'Casa',
   loading_world: 'Carregando o mundo…',
-  world_failed_to_load_reload_the_page: 'O mundo não carregou, recarregue a página',
+  world_failed_to_load_reload_the_page: 'O mundo não carregou. Recarregue a página.',
 };

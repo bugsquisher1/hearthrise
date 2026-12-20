@@ -17,7 +17,7 @@ const ROWS = Object.freeze({
   banded_hatchets: ['Banded Hatchets', 'iron_hatchets', 300, 'A pair of iron hatchets with brass bands behind the edge. The cuts go deeper'],
   banded_longbow: ['Banded Longbow', 'longbow', 315, 'A longbow with steel bands on both limbs. It\'s hard to draw, and the arrow flies faster for it'],
   banded_crossbow: ['Banded Crossbow', 'oak_crossbow', 300, 'An oak crossbow with a banded steel bow. It takes a strong arm to load'],
-  banded_staff: ['Banded Staff', 'oak_staff', 300, 'An oak staff bound in steel bands, steady enough to carry a stronger mend'],
+  banded_staff: ['Banded Staff', 'oak_staff', 300, 'An oak staff bound in steel bands, steady enough for stronger healing spells'],
   banded_wand: ['Banded Wand', 'oak_wand', 270, 'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it'],
 });
 export const BANDED_WEAPONS = Object.freeze(Object.keys(ROWS));

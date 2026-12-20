@@ -31,6 +31,26 @@ const AWAY = '.hs-win, [role="dialog"], [role="alertdialog"]';
 /* A popup shown anywhere on the page (a window's frame is a dialog too: the window manager's list judges those). */
 const POPUP = '[role="dialog"]:not(.hs-win), [role="alertdialog"], [role="menu"]';
 
+/* THE CONTROL A MOUSE OR A FINGER LEFT THE FOCUS ON (Tyler 2026-12-19: Enter right after a press on a hero's tab pressed the tab again, never opened
+   Chat): by document, since that press builds a new shell. Focus moved by a key or by the game itself lets it go; a control redrawn under it keeps it. */
+const HAND = new WeakMap();
+/* `el` is `was` drawn again: the same tag, first class and data-* words, one at least (a menu's line that closed is no picked hunt, WF-8) */
+const words = (el) => JSON.stringify(Object.entries(el.dataset).sort());
+const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === el.classList[0] && words(was) !== '[]' && words(was) === words(el);
+/** Follow `doc`'s pointer presses (once a document). */
+export function watchHand(doc) {
+  if (HAND.has(doc)) return;
+  HAND.set(doc, null);
+  doc.addEventListener('pointerdown', (e) => { HAND.set(doc, e.target && e.target.closest ? e.target.closest('button, a, summary, input, [role]') : null); }, true);
+  doc.addEventListener('keydown', (e) => { if (e.key === 'Tab') HAND.set(doc, null); }, true);
+  doc.addEventListener('focusin', (e) => { const h = HAND.get(doc); if (h && h !== e.target && !h.contains(e.target)) HAND.set(doc, !h.isConnected && redrawn(h, e.target) ? e.target : null); }, true);
+}
+/** Is the focus on `el` only because a pointer pressed it? Then Enter is Chat's. Never in a modal, a question or a menu: there Enter answers. */
+export function handHeld(el) {
+  const h = el && el.ownerDocument ? HAND.get(el.ownerDocument) : null;
+  return !!h && (h === el || h.contains(el)) && !el.closest('.is-modal, [role="menu"], [role="alertdialog"]');
+}
+
 /* What Tab can stop on. */
 const STOPS = ['a[href]', 'button', 'input', 'select', 'textarea', 'summary', '[tabindex]'].join();
 

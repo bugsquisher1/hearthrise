@@ -2620,6 +2620,23 @@ async function pageRules(overrides, shots) {
       if (reads.length > 2 || reads.some((c) => c.name !== 'hr-accrue' || (c.body.p_slot ?? c.body.slot) !== 0))
         fails.push('UI-1 [' + tag + '] a switch re-read ' + reads.map((c) => c.name + ':' + (c.body.p_slot ?? c.body.slot)).join(', '));
       if (!(await page.evaluate((uid) => !!window.__hub.channels['hr:' + uid + ':1'], UID))) fails.push('UI-1 [' + tag + '] the switch left character 1’s channel');
+      /* UI-1c (Tyler 2026-12-19) Enter right after a mouse press on a hero's tab opens Chat, not the tab again; a tab the keyboard reached keeps its Enter */
+      if (!vp.height || vp.height > 540) {
+        const chat = () => page.evaluate(() => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'));
+        const onTab = await page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.char-tab'));
+        const before = await chat();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(300);
+        if (!onTab || before || !(await chat())) fails.push('UI-1c [' + tag + '] Enter after a press on a hero\'s tab did not open Chat: ' + JSON.stringify({ onTab, before, after: await chat() }));
+        if (await chat()) await page.click('[data-hs-win="chat"] [data-hs-close]');
+        await page.waitForTimeout(300);
+        await page.evaluate(() => { document.activeElement.blur(); document.querySelector('.char-tab[data-slot="0"]').focus(); });
+        await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(300);
+        if (await chat()) fails.push('UI-1c [' + tag + '] Enter on a tab the keyboard reached opened Chat');
+        await page.evaluate(() => document.activeElement.blur());
+      }
       /* PR-8 [page]: the party panel carries the party's ONE rule under the roster, as the server says (the fixture: All come
          home), for the leader to change, in words of at least 12 px inside the panel (the phone board too); no row carries a box. */
       await wait(page, () => document.querySelectorAll('.hp-party .hp-m').length === 2, null, 3000);
@@ -3230,6 +3247,7 @@ const PAGE_MUTANTS = [
   /* QA pass 9 */
   ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);', 'const cut = () => false;'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
+  ['Enter after a press on a hero\'s tab presses the tab again (UI-1c)', 'src/shell/shell.js', 'byHand: handHeld, ', ''],
   ['a quiet seat gives up its state\'s line and the panel shrinks (PR-8c)', 'src/styles/hunt.css', '.is-tight .hp-state { overflow: visible; }', '.is-tight .hp-state { overflow: visible; }\n.hp-state:empty { display: none; }'],
   ['a finished pick says nothing once its menu has left (UI-7)', 'src/shell/context-menu.js', "closeFloatMenu(doc, owner); told(r.done, at); return;", "closeFloatMenu(doc, owner); return;"],
   ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],

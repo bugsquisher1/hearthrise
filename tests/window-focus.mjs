@@ -258,8 +258,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await page.keyboard.press('Enter');
       await wait(page, () => { const b = document.getElementById('wf-buy'); return !!b && !b.hasAttribute('aria-busy') && !b.disabled; }, null, 4000);
       await page.waitForTimeout(400);
-      const now = await page.evaluate(() => ({ id: document.activeElement.id, tag: document.activeElement.tagName, answered: Array.from(document.querySelectorAll('[data-hs-win="shop"] .hh-intent-msg')).map((m) => m.textContent).join('') }));
-      if (!now.answered) fails.push('WF-5 fixture: the Shop said nothing to the press');
+      const now = await page.evaluate(() => ({ id: document.activeElement.id, tag: document.activeElement.tagName, chat: document.activeElement.matches('.hc-field'), answered: Array.from(document.querySelectorAll('[data-hs-win="shop"] .hh-intent-msg')).map((m) => m.textContent).join('') }));
+      if (now.chat) fails.push('WF-5 Enter on Buy, after a mouse press on a menu line that is gone, opened Chat');
+      else if (!now.answered) fails.push('WF-5 fixture: the Shop said nothing to the press');
       else if (now.id !== 'wf-buy') fails.push('WF-5 Buy pressed by Enter lost the focus to ' + JSON.stringify(now) + ' once its answer came');
     }
     await page.keyboard.press('Escape');
@@ -454,6 +455,7 @@ const MUTANTS = [
   ['a menu\'s line is looked for after its menu is gone (WF-3)', 'src/shell/window-focus.js', "at = el.closest('[data-hs-group-box]') || el;", 'at = el;'],
   ['a press a key made loses its place (WF-5)', 'src/shell/press-ack.js', "key: e.type === 'click' && e.isTrusted && !e.detail };", 'key: false };'],
   ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
+  ['a menu line the mouse pressed, gone, hands its mark to whatever takes the focus next: Enter opens Chat (WF-5)', 'src/shell/window-focus.js', '!h.isConnected && redrawn(h, e.target) ?', '!h.isConnected ?'],
   ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', '} else if (open(first)) first.focus({ preventScroll: true });\n', '}\n'],
   ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);", "if (ev.type === 'keydown') return false;"],
   ['a modal lets Tab out behind it (WF-7)', 'src/shell/window-focus.js', 'return hold(e) || run(true,', 'return run(true,'],

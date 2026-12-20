@@ -793,10 +793,11 @@ async function checks(overrides, shots, opts) {
           const last = await say(W + ' .hw-jobs-last');
           if (!/^Last job: 2 Cooked Shrimp in Storage \(\+1,440 Cooking XP\)$/.test(last || '')) fails.push('AW-22 after the Stop the last job reads ' + JSON.stringify(last));
           /* AW-22b the work left and a long last job each stand whole at this width, never cut (live v0.3.31: "Res…", "Raw S…") */
-          const cut = await page.evaluate((w) => { const d = document.querySelector(w + ' .hw-work-day'), l = document.querySelector(w + ' .hw-jobs-last'), was = l.textContent;
+          const cut = await page.evaluate((w) => { const d = document.querySelector(w + ' .hw-work-day'), l = document.querySelector(w + ' .hw-jobs-last'), was = l.textContent, r = d.querySelector('.hw-work-resets'), rw = r.textContent;
+            r.textContent = rw.replace(/\d{1,2}:\d\d [AP]M/, '12:00 AM'); d.style.letterSpacing = l.style.letterSpacing = '.25px';   // the widest reset a time zone gives, in letters a hair wider: Linux sets them so (run 50599159568 cut the last line)
             l.textContent = 'Last job: 146 Cooked Shrimp in Storage (+251 Cooking XP). Used 146 Raw Shrimp';
-            const out = { day: d.scrollWidth - d.clientWidth, last: Math.max(l.scrollWidth - l.clientWidth, l.scrollHeight - l.clientHeight), w: innerWidth }; l.textContent = was; return out; }, W);
-          if (cut.day > 1 || cut.last > 2) fails.push('AW-22 the Work window cuts its two top lines: ' + JSON.stringify(cut));
+            const out = { day: d.scrollWidth - d.clientWidth, last: Math.max(l.scrollWidth - l.clientWidth, l.scrollHeight - l.clientHeight), h: d.scrollHeight - d.clientHeight, spill: Math.round(Math.max(d.getBoundingClientRect().bottom, l.getBoundingClientRect().bottom) - d.parentElement.getBoundingClientRect().bottom), w: innerWidth }; l.textContent = was; r.textContent = rw; d.style.letterSpacing = l.style.letterSpacing = ''; return out; }, W);
+          if (cut.day > 1 || cut.last > 2 || cut.h > 2 || cut.spill > 2) fails.push('AW-22 the Work window cuts its two top lines: ' + JSON.stringify(cut));
           /* the result line is the Stop's answer (QA pass 11: "Stopped" stood 30 s beside it) */
           const stop = await say(W + ' .hw-trade > .hh-intent-msg');
           if (stop) fails.push('AW-22 the last job is up and the window still says ' + JSON.stringify(stop));

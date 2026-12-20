@@ -52,6 +52,23 @@ const TALENT_WORDS = Object.freeze({
   not_offered: 'Not offered here',
 });
 
+/* The Trait reroll's own lines (1368-trait-reroll.sql) */
+const REROLL_WORDS = Object.freeze({
+  not_open: 'Trait rerolls aren\'t open yet.',
+  hunt_open: 'You can reroll after the hunt.',
+  signature: 'Signature pieces keep their own Trait.',
+  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  piece_worn: 'Another hero is wearing this. Take it off first.',
+  fixed_trait: 'This piece always has this Trait.',
+  no_other_trait: 'There\'s no other Trait for this slot yet.',
+  bad_quote: 'I couldn\'t get the price. Try again.',
+  quote_changed: 'The price changed. Check it again.',
+  reroll_day_cap: 'You\'ve used all your rerolls for today.',
+  no_offer: 'That offer is gone. Reroll to see new Traits.',
+  not_offered: 'Pick one of the Traits shown.',
+  insufficient_gold: 'Not enough gold',
+});
+
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
@@ -64,8 +81,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   market_piece_list: PIECE_MARKET_WORDS,
   market_piece_buy: PIECE_MARKET_WORDS,
   market_pieces: PIECE_MARKET_WORDS,
-  offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),   // 1091: an offer between players is a listing
-  offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),
+  offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'That offer is gone.' }),   // 1091: an offer between players is a listing
+  offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'That offer is gone.' }),
   equip: Object.freeze({ hunt_open: 'Leave the hunt to change gear' }),
   /* An imbuement onto a worn slot (hr_imbue_apply, 1078-imbue-fee-timer.sql; src/session/imbue-intents.js): the server's reasons, in its order.
      A bag and Storage short of the made imbuement reads as the server's counts (intent-words.js insufficient_item). */
@@ -93,6 +110,22 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     kits_owed: 'No Tempering Salts for this metal yet',
     quote_changed: 'The price changed. Check it again.',
     insufficient_item: 'Not enough Tempering Salts',
+    insufficient_gold: 'Not enough gold',
+  }),
+  /* The Trait reroll (1368-trait-reroll.sql, src/session/trait-reroll.js): the paid press and the pick */
+  trait_reroll: REROLL_WORDS,
+  reroll_pick: REROLL_WORDS,
+  /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
+  guide_hire: Object.freeze({
+    not_open: 'Party guides aren\'t open yet.',
+    bad_guide: 'Pick one of the guides shown.',
+    no_party: 'Join a party first.',
+    small_party: 'Your party needs at least 2 heroes.',
+    party_hunting: 'Your party is hunting. Hire a guide when it\'s back in town.',
+    guide_locked: 'Your party already has the other guide.',
+    guide_full: 'All shares bought',
+    bad_quote: 'I couldn\'t get the price. Try again.',
+    quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
   temper_seat: Object.freeze({
@@ -370,6 +403,15 @@ export const REFUSAL_WORDS = Object.freeze({
   no_base: 'None in bag or Storage',
   short_parts: 'Not enough parts',
   carry_day_cap: 'No more carry-overs today',
+  /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
+  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  fixed_trait: 'This piece always has this Trait.',
+  no_other_trait: 'There\'s no other Trait for this slot yet.',
+  reroll_day_cap: 'You\'ve used all your rerolls for today.',
+  no_offer: 'That offer is gone.',
+  small_party: 'Your party needs at least 2 heroes.',
+  guide_locked: 'Your party already has the other guide.',
+  guide_full: 'All shares bought',
   equip_slot_needed: 'Pick a slot',
   owned: 'Already taken',
   not_reachable: 'Requires the node before it',
@@ -813,7 +855,7 @@ export const REFUSAL_WORDS = Object.freeze({
   already_held: 'Task already held',
   bad_order: 'Each slot once in the order',
   bad_weight: 'Pick heavy, medium or light',
-  ask_gone: 'Offer gone', // a party tally card answered, expired, or its party changed (1177-tally-party.sql)
+  ask_gone: 'That offer is gone.', // a party tally card answered, expired, or its party changed (1177-tally-party.sql)
   /* Older features a server body can still answer with. */
   on_cooldown: 'On cooldown',
   not_yet: 'Not yet. Try again later.',

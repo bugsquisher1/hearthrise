@@ -140,7 +140,7 @@ const MUTANTS = [
   ['QW-STAM over the day reads "of"', 'src/shell/widgets/stamina-buy.js', 'return st.shownMs <= day ?', 'return true ?'],
   ['QW-UNIT the quote names no goods', 'src/shell/windows/work-jobs.js', "item: face ? itemNameFor(face, n) : ''", "item: ''"],
   ['QW-UNIT the row passes no goods', 'src/shell/windows/work-jobs.js', ': quoteWords(q, hours, perHour, r.face);', ': quoteWords(q, hours, perHour);'],
-  ['QW-MINUS the formatter writes Intl\'s hyphen', 'src/render/format.js', 'return n < 0 ? MINUS + NUM.format(-n) : NUM.format(n || 0);', 'return NUM.format(n || 0);'],
+  ['QW-MINUS the formatter writes Intl\'s hyphen', 'src/render/format.js', 'return n < 0 ? MINUS + NUM().format(-n) : NUM().format(n || 0);', 'return NUM().format(n || 0);'],
   ['QW-MINUS a text table signs with a hyphen', 'src/data/text/shop.js', "upgrade_resist_gain: '−{pct}% {element} damage taken',", "upgrade_resist_gain: '-{pct}% {element} damage taken',"],
   ['QW-CASE Settings lowers Level XP', 'src/data/settings.js', "help: 'Show ' + inSentence(f.label) + ' over '", "help: 'Show ' + f.label.toLowerCase() + ' over '"],
   ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Press this key to open or close the ' + w.label + ' window.',", "help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',"],

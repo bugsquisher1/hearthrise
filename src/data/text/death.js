@@ -11,6 +11,7 @@ export const DEATH_TEXT = Object.freeze({
   /* The popup's head and lines (src/shell/death-popup.js deathWords). {xp} "1,200 Level XP and 40 Melee XP". */
   title: '{name} died',
   title_in: '{name} died in {ground}',
+  title_by: '{name} was killed by {monster} in {ground}',
   killed: 'Killed by {monster}',
   lost: 'You lost {xp}.',
   lost_none: 'You lost no XP.',
@@ -21,7 +22,6 @@ export const DEATH_TEXT = Object.freeze({
   lost_level: '{xp} lost',
   lost_skills: '{xp} skill XP lost',
   lost_nothing: 'No XP lost',
-  town: 'You\'re back in town with full HP and mana.',
   /* Said only when the row's level_to is under its level_from. */
   level_dropped: 'You dropped from Level {from} to Level {to}.',
   /* No Blessing was held. {free} is free_until while Blessings are free for this hero, else nothing. */
@@ -32,10 +32,23 @@ export const DEATH_TEXT = Object.freeze({
   blessing_used: { one: 'A Blessing was used up.', other: '{count} Blessings were used up.' },
   /* The press to Shop → Services while the hero lacks a Blessing: "Bless again" once this death used them up (QA audit 2026-11-18 A3). */
   bless: 'Blessings',
+  more: 'Details',
   bless_again: 'Bless again',
   /* The press to Hunts (death-popup.js deathWayWords): the party still hunts, or the ground was over the hero's Level */
   rejoin: 'Rejoin party',
   change_ground: 'Change ground',
+  /* A HERO THAT FELL OUT OF ITS PARTY (src/shell/fallen.js, Tyler 2026-12-19): why, what it does now, and the way back */
+  out_of: 'Out of {item}',
+  /* the alert's and System chat's line: {died} is title_by, {now} a now_ row */
+  died_now: '{died}. {now}.',
+  died_by: 'Died, killed by {monster}',
+  now_town: 'Back in town',
+  now_alone: 'Hunting alone in {ground}',
+  now_training: 'Training in town',
+  now_work: 'Working in town',
+  going_back: '{name}: going back to the party…',
+  back_going: '{name} is on the way back to the party',
+  back_seated: '{name} is back in the party',
   /* WHAT WOULD HAVE HELPED, at the Level died at (death-popup.js whyWords): advice, kept as short sentences. A boss room (a call
      or a hall) is one pull, so it never says to pull less. */
   why_in_range: 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.',

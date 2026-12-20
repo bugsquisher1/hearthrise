@@ -46,6 +46,7 @@ export const WORK = {
   skill_next_gate: '{name} · {gate}',
   row_level: 'Wymaga: {skill} {level}',
   job_now: '{name}: koniec za {left}. Towary trafią do Magazynu.',
+  job_now_landed: '{name} skończy się za {left}. Już w Magazynie: {n} {item}.',
   job_due: '{name}: gotowe',
   job_finishing: '{name}: kończy się',
   job_wait_left: 'Jeszcze niegotowe. Zostało {left}.',

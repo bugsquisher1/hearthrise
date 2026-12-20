@@ -26,7 +26,7 @@ import { ABILITIES, heals } from '../../../data/abilities.js';
 import { optionsOf, suggestedPick } from '../../../core/talents.js';
 import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
 import { movesOnBar } from '../../spell-news.js';
-import { talentAsk, answerableNow } from '../../talent-ask.js';
+import { talentAsk } from '../../talent-ask.js';
 import { actionIconHtml } from '../../widgets/bits.js';
 import { rows, text, prop, attr, cls, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
@@ -83,7 +83,7 @@ function viewOf(cs, sc) {
   const draft = !disc ? null : planning ? (dirty ? sc.tlDraft : saved)
     : auto ? (saved ? fillRoute(tl.nodes, saved, disc) : recommendedDraft(tl.nodes, disc, PLAN)) : saved;
   const h = huntOf(cs), hunting = !!h && !h.ended;
-  return { tl, disc, ask, saved, planning, auto, dirty, draft, hunting, can: !hunting || answerableNow(tl),
+  return { tl, disc, ask, saved, planning, auto, dirty, draft, hunting,
     picks: picksOf(tl.nodes, draft), levels: levelsOf(tl.nodes, draft, tl.spent) };
 }
 
@@ -113,17 +113,17 @@ export function patchTalents(body, ctx, sc) {
     /* what each way does is read while choosing; a chosen way keeps the room for the skills */
     prop(b.querySelector('small'), 'hidden', (v.planning || v.auto) && !(k === 'party' && v.planning && v.picks.length));
     attr(b, 'aria-pressed', String(k === 'route' ? v.planning : v.auto));
-    prop(b, 'disabled', sc.pending || !v.disc || (!v.can && !(k === 'route' && v.planning)));
+    prop(b, 'disabled', sc.pending || !v.disc);
   }
   text(root.querySelector('.hw-tl-next'), nextWords(v));
-  text(root.querySelector('.hw-tl-when'), v.hunting && !v.can ? t('talents.after_hunt') : '');
+  text(root.querySelector('.hw-tl-when'), v.hunting && v.dirty ? t('talents.in_hunt') : '');
   patchSkills(root, ctx, sc, v);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   const act = (k, words, on, off) => { const b = root.querySelector('[data-hs-act="' + k + '"]'); text(b, words); prop(b, 'hidden', !on); prop(b, 'disabled', !!off); };
   const open = !!v.disc && skillsOf(v.disc).some((s) => s.choices.some((id) => !own(tl.nodes, id) && !v.picks.some((p) => p.id === id)));
-  act('tl-fill', t('talents.fill'), v.planning && open && v.can, sc.pending);
+  act('tl-fill', t('talents.fill'), v.planning && open, sc.pending);
   act('tl-undo', t('talents.undo'), v.dirty || (ask.planning && tl.auto !== null), sc.pending);
-  act('tl-save', t('talents.save_route'), v.dirty || (v.planning && tl.auto !== 'route' && !!v.saved), sc.pending || !v.can);
+  act('tl-save', t('talents.save_route'), v.dirty || (v.planning && tl.auto !== 'route' && !!v.saved), sc.pending);
   cls(root, 'is-acts', v.planning && !!v.disc);
   patchTotals(root, ctx, tl, roleKeyOf(cs));
   act('tl-guide', t('talents.guide_again'), !!v.disc && !ask.guide);
@@ -172,7 +172,7 @@ function patchSkills(root, ctx, sc, v) {
           const b = row.querySelector('button');
           text(b, mine ? t('talents.unpick') : t('talents.pick'));
           prop(b, 'hidden', !v.planning || !!got);
-          prop(b, 'disabled', sc.pending || !v.can);
+          prop(b, 'disabled', sc.pending);
           attr(b, 'aria-pressed', String(mine));
         }
       });
@@ -186,7 +186,8 @@ function patchReset(root, sc, v) {
   if (!rq || sc.tlReset !== rq.price) sc.tlReset = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   prop(b, 'hidden', !(v.tl.spent > 0));
-  text(b, !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
+  /* the one Talents press the server keeps for town (1366-talents-in-hunt.sql) */
+  text(b, v.hunting ? t('talents.start_over_town') : !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
   prop(b, 'disabled', v.hunting || sc.pending || !rq);
 }
 
@@ -291,13 +292,13 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
     const way = el.getAttribute('data-way');
     sc.msg = '';
     if (way === 'route') { if (!v.planning) { ask.planning = true; sc.tlDraft = undefined; sc.tlOpen = undefined; } return again(); }
-    if (v.auto || !v.can) return true;
+    if (v.auto) return true;
     if (tl.auto && tl.auto !== 'route') { ask.planning = false; sc.tlDraft = undefined; return again(); }   // planning left unsaved: the server's way stands
     runIntent(sc, repaint, () => autoPick(ctx, cs, sc),
       t('talents.spending'), (r) => spentWords(r, t('talents.way_party_on')), cs);
     return true;
   }
-  if (action === 'tl-pick' && v.planning && v.can) {
+  if (action === 'tl-pick' && v.planning) {
     const node = el.getAttribute('data-node'), next = choose(tl.nodes, v.draft, node, el.getAttribute('data-pick'), v.disc);
     const was = new Set(v.picks.map((p) => p.id)), added = picksOf(tl.nodes, next).filter((p) => !was.has(p.id) && p.id !== node);
     sc.tlDraft = next;
@@ -305,9 +306,9 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
     sc.msg = added.length ? t('talents.added_first', { name: added.map((p) => moveName(NODE_INDEX[p.id].move) + ': ' + pickName(p.id, p.pick)).join(', ') }) : '';
     return again();
   }
-  if (action === 'tl-fill' && v.planning && v.can) { sc.tlDraft = fillRoute(tl.nodes, v.draft, v.disc); sc.msg = ''; return again(); }
+  if (action === 'tl-fill' && v.planning) { sc.tlDraft = fillRoute(tl.nodes, v.draft, v.disc); sc.msg = ''; return again(); }
   if (action === 'tl-undo') { sc.tlDraft = undefined; ask.planning = false; sc.msg = ''; return again(); }
-  if (action === 'tl-save' && v.planning && v.can) {
+  if (action === 'tl-save' && v.planning) {
     runIntent(sc, repaint, () => saveRoute(ctx, cs, sc, v.draft, v.dirty), t('talents.planning'), (r) => [t('talents.route_saved'), spentWords(r, '')].filter(Boolean).join('. '), cs);
     return true;
   }

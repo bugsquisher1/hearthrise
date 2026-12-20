@@ -43,6 +43,7 @@ export const WORK = {
   skill_next: 'Nv {level}: {name}',
   skill_next_gate: '{name} · {gate}',
   row_level: 'Requer {skill} {level}',
+  job_now_landed: '{name} fica pronto em {left}. Já no Depósito: {n} {item}.',
   job_due: '{name}: pronto',
   job_finishing: '{name}: terminando',
   job_wait_left: 'Ainda não terminou. Faltam {left}.',

@@ -170,6 +170,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_trade_job_quotes: 'the Work window\'s quotes for this hero: the slot and nothing else; a read, the server\'s numbers, never a price (job-quotes.js askJobQuotes; 1073-k1-job-slice.sql)',
   hr_trade_job_count_quote: 'a job row\'s Amount: the slot, the recipe and a count; a read, the server clamps the count to the list\'s own and answers its own quote, never a price (job-quotes.js pickCount; 1128-job-amount.sql)',
   hr_trade_job_start: 'MONEY: start a kit-trade job, a catalogue recipe for the count the server quoted (a work day at most), the fee checked; the inputs and the fee leave at the start (trade-intents.js startTradeJob)',
+  hr_trade_job_land: 'MONEY: a running job\'s finished tries go to Storage, the job left running: the slot and nothing else, the server\'s clock and seed; asked again it lands nothing (trade-intents.js landTradeJob; 1365-job-landing.sql)',
   hr_trade_job_end: 'MONEY: collect a finished kit-trade job (not_due until the server\'s clock says so) or stop one now; the goods from the server\'s seed (trade-intents.js endTradeJob)',
   /* The gold sinks (Tyler 2026-11-04): a slot, a catalogue id and the QUOTE the player saw; the server counts, prices and refuses quote_changed. */
   hr_title_buy: 'claim a catalogue title at the quoted price; the server counts this hero\'s kills (title-intents.js buyTitle; 2027-02-28-titles.sql)',
@@ -186,6 +187,13 @@ export const CLIENT_RPCS = Object.freeze({
   /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
   hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
+  /* THE TRAIT REROLL (1368-trait-reroll.sql; src/session/trait-reroll.js) and THE PARTY GUIDE (1369-party-guide.sql; src/session/party-guide.js): each quote a
+     read, each press ids, a Trait or guide name and the fee the read showed */
+  hr_reroll_quote: 'read-only: what rerolling one of the account\'s Rares costs now, and the Traits its last reroll drew (trait-reroll.js askReroll)',
+  hr_trait_reroll: 'gold for new Traits to pick from at the fee the read showed; the server re-prices under the lock, refuses quote_changed, draws (trait-reroll.js rerollTrait)',
+  hr_reroll_pick: 'one Trait of the server\'s own open offer onto the piece, or none to keep it; refuses not_offered (trait-reroll.js pickTrait)',
+  hr_guide_quote: 'read-only: the party\'s guide, its shares and the next share\'s price (party-guide.js askGuide)',
+  hr_guide_hire: 'gold for one share of the party\'s guide at the fee the read showed; the server re-prices under the party lock, refuses quote_changed (party-guide.js hireGuide)',
   /* lane/temper-pane: the Temper section under the Shop's Services (21 section 2.6), each at the price the temper_steps section quoted */
   hr_temper_rank: 'the next Temper rank on this hero\'s worn slot in town at the fee the temper_steps section quoted (the band\'s salts from the bag then Storage); refuses quote_changed, hunt_open, kits_owed (temper-intents.js rankTemper)',
   hr_temper_seat: 'a slot\'s Temper ranks re-seated on the worn tier in town at the seat price the temper_steps section quoted; refuses quote_changed, hunt_open (temper-intents.js seatTemper)',

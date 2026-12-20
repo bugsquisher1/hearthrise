@@ -359,8 +359,18 @@ const ARMS = {
         if (at < 0) return ['HARNESS: 1073-talents-plan-server.sql no longer restates ' + fn];
         await db.exec(plans.slice(at, plans.indexOf('end $fn$;', at) + 'end $fn$;'.length));
       }
+      /* 1366-talents-in-hunt.sql restated the two presses after them again: 1130's pre image of hr_talent_spend (1064's) and 1360's own
+         hr_talent_build_save go back first, and 1366 is laid last. */
+      const mig = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
+      for (const [f, fn] of [['1064-roads-sample.sql', 'public.hr_talent_spend('], ['1360-talents-one-route.sql', 'public.hr_talent_build_save(']]) {
+        const text = mig(f), at = text.indexOf('create or replace function ' + fn), tag = at < 0 ? null : /\bas (\$\w*\$)/i.exec(text.slice(at));
+        if (!tag) return ['HARNESS: ' + f + ' no longer restates ' + fn];
+        const open = at + tag.index + tag[0].length;
+        await db.exec(text.slice(at, text.indexOf(tag[1], open) + tag[1].length) + ';');
+      }
       await db.exec(sweep);
-      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1360-talents-one-route.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      await db.exec(mig('1360-talents-one-route.sql'));
+      await db.exec(mig('1366-talents-in-hunt.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');

@@ -98,6 +98,8 @@
 //   UI-9  IN TOWN in a party of two (Tyler live v0.2.53, "the party screen is not working"): the Party window
 //         opens on Your party with both seats, the leader's crown, the next step and a Leave party that is ONE
 //         hr_hunt_party_leave, off from the press
+//   UI-FALLEN (Tyler 2026-12-19) a hero that died out of its party stands in the party panel of its own screen and of its party mate's: who killed it, that
+//         it hunts alone, and Rejoin party, whose press plans it in; its death off screen is one line with the same press
 //   UI-4  the command centre lists every open character; zero console errors throughout
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-13, step "Party UI (play.html)"):
@@ -295,10 +297,15 @@ async function pureRules(M, base) {
     srv.env[0].hunt.ended = true;
     srv.env[0].hunt.session = Object.assign({}, srv.env[0].hunt.session, { end_reason: 'died', ended_at: '2026-10-17T12:30:00Z', phase: 'ended' });
     await cs2.load(); await cs2.load();
-    if (centre2.list().length) return 'the on-screen hero’s death also raised a side line: ' + JSON.stringify(centre2.list().map((a) => [a.kind, a.text]));
+    /* (its System chat line alone, `log`: Tyler 2026-12-19, tests/fallen-hero.mjs) */
+    if (centre2.list().some((a) => !a.log)) return 'the on-screen hero’s death also raised a side line: ' + JSON.stringify(centre2.list().map((a) => [a.kind, a.text]));
+    for (const a of centre2.list()) centre2.dismiss(a.key);
+    const told = cs2.record.residue.alerts.seen.filter((id) => id.startsWith('death:'));
+    if (told.length !== 1) return 'the on-screen death was told as ' + JSON.stringify(told) + ', want its one id';
+    srv.env[0].hunt.session_id = srv.env[0].hunt.session_id.replace(/.$/, (c) => (c === 'e' ? 'f' : 'e'));   // another hunt's death
     acc2.viewed = 1;   // another hero on screen
     await cs2.load(); await cs2.load();
-    if (centre2.list().length !== 1 || centre2.list()[0].kind !== 'death' || !/^Tyler died in The Sewer$/.test(centre2.list()[0].text)) return 'a death raised ' + JSON.stringify(centre2.list().map((a) => [a.kind, a.text]));
+    if (centre2.list().length !== 1 || centre2.list()[0].kind !== 'death' || !/^Tyler (died|was killed by .+) in The Sewer\. Back in town\.$/.test(centre2.list()[0].text)) return 'a death raised ' + JSON.stringify(centre2.list().map((a) => [a.kind, a.text]));
     srv.env[0].hunt.ended = false;
     srv.env[0].hunt.session = Object.assign({}, srv.env[0].hunt.session, { end_reason: null, ended_at: null, phase: 'hunting' });
     M.AL.setAlertShown(cs2, 'rare', false);
@@ -2068,7 +2075,7 @@ async function pureRules(M, base) {
       }
       for (const s of order) await cs[s].load();
       for (const s of order) await cs[s].load();
-      return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text.replace(/^(\S+?)(’s)? .*/, '$1')).sort().join();
+      return centre.list().filter((a) => !(a.log && a.kind === 'death' && a.slot === acc.viewed)).filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text.replace(/^(\S+?)(’s)? .*/, '$1')).sort().join();
     };
     const HALL = 'krells_hold_hall', ROOM = 'millrace_sewer_called', all = [];
     for (const order of [[0, 1, 2], [2, 1, 0]]) {
@@ -2567,12 +2574,62 @@ async function pushEnvelope(page, s, slot) {
   await page.waitForTimeout(300);
 }
 
+/* --fallen: UI-FALLEN alone, for a quick look */
+const fallenOnly = process.argv.includes('--fallen');
+/* UI-FALLEN, on its own page at both sizes (Druid fell out of Tyler's party; rules: tests/fallen-hero.mjs) */
+async function fallenPage(browser, base, vp, shots) {
+  const tag = vp.width + 'x' + vp.height, fails = [], s = scripted();
+  const ctx = await browser.newContext({ viewport: vp }), page = await ctx.newPage();
+  page.setDefaultTimeout(6000); page.setDefaultNavigationTimeout(60000);
+  const shot = async (name) => { if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: join(shots, 'party-' + tag + '-' + name + '.png') }); } };
+  try {
+    await stub(page, s);
+    const tyler = s.env[0], druid = s.env[1], at = tyler.now, DIED = '5d1c0f2e-0000-4000-8000-0000000000f1';
+    tyler.hunt.session = Object.assign({}, tyler.hunt.session, { hunt_from: new Date(Date.parse(at) - 3600000).toISOString() });
+    druid.party_invites = [];
+    druid.death_log = [{ id: 1, at, hunt: tyler.hunt.hunt_id, session: DIED, monster: 'sump_slime', xp: 4478, xp_lost: { level: 4478 }, saved: null }];
+    const alone = Object.assign(clone(tyler.hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000f2', hunt_id: 'mill_cellar' });
+    druid.hunt = alone;
+    if (!(await openBoth(page, base))) return ['UI-FALLEN [' + tag + '] CONTROL: two characters did not open'];
+    const read = () => page.evaluate(() => Array.from(document.querySelectorAll('.hp-fell')).map((li) => Array.from(li.children).map((c) => c.textContent).join(' / ') + (li.getClientRects().length ? '' : ' (unseen)')).join());
+    const want = /^Druid died \/ Killed by Sump Slime \/ .*Hunting alone in .+ \/ Rejoin party$/;
+    await page.waitForTimeout(400);
+    await shot('fallen-folded');
+    /* a phone's party panel starts folded: its red edge says a fallen hero is in it, and one press shows him */
+    const fold = page.locator('.is-folded > .hp-party [data-hs-wfold]').first();
+    if (vp.height <= 540) await fold.click();
+    if (!want.test(await read())) fails.push('UI-FALLEN [' + tag + '] his own screen says ' + JSON.stringify(await read()));
+    await shot('fallen-own');
+    await page.click('.char-tab[data-slot="0"]');
+    await wait(page, () => document.querySelector('#panel-world[data-slot="0"]') && document.querySelector('.hp-fell'));
+    if (vp.height > 540 && !want.test(await read())) fails.push('UI-FALLEN [' + tag + '] his party mate\'s screen says ' + JSON.stringify(await read()));
+    await shot('fallen-mate');
+    if (vp.height > 540) {
+      await page.click('.hp-fell [data-hs-act="fallen-back"]');
+      await page.waitForTimeout(900);
+      if (!s.calls.some((c) => c.name === 'hr_hunt_party_invite_own' && c.body.p_slot === 0 && c.body.p_other_slot === 1)) fails.push('UI-FALLEN [' + tag + '] Rejoin party did not plan him in: ' + JSON.stringify(s.calls.slice(-4).map((c) => c.name)));
+    }
+    /* the moment itself, off screen: his hunt ends in a death */
+    const DEAD = '5d1c0f2e-0000-4000-8000-0000000000f3';
+    druid.hunt = Object.assign({}, clone(tyler.hunt), { session_id: DEAD, ended: true, session: Object.assign({}, tyler.hunt.session, { end_reason: 'died', ended_at: at, phase: 'ended' }) });
+    druid.death_log = [Object.assign({}, druid.death_log[0], { id: 2, session: DEAD })];
+    await pushEnvelope(page, s, 1);
+    await page.waitForTimeout(500);
+    const line = await page.evaluate(() => { const li = document.querySelector('.hw-alert[data-kind="death"]'); return li ? li.querySelector('.hw-alert-text').textContent + ' / ' + li.querySelector('.hw-alert-do').textContent : null; });
+    if (!/^Druid was killed by Sump Slime in The Sewer\. Back in town\. \/ Rejoin party$/.test(line || '')) fails.push('UI-FALLEN [' + tag + '] the death off screen reads ' + JSON.stringify(line));
+    await shot('fallen-line');
+  } catch (e) { fails.push(harnessFail('UI-FALLEN [' + tag + ']', e)); } finally { await ctx.close(); }
+  return fails;
+}
+
 async function pageRules(overrides, shots) {
   const fails = [];
   const { server, port } = await serve(overrides);
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
   try {
+    for (const vp of [{ width: 1440, height: 900 }, { width: 922, height: 423 }]) fails.push(...await fallenPage(browser, base, vp, shots));
+    if (fallenOnly) return fails;
     for (const vp of shots ? [{ width: 1440, height: 900 }, { width: 922, height: 423 }] : [{ width: 1440, height: 900 }]) {
       const tag = vp.width + 'x' + vp.height;
       const ctx = await browser.newContext({ viewport: vp });
@@ -3106,7 +3163,7 @@ const PURE_MUTANTS = [
   ['the last hunt\'s end line stays into the next (AL-3, Brannoc 10-22)', 'src/shell/alerts.js', '|| (open && RETIRE.has(a.kind) && a.session && a.session !== open)', ''],
   ['the low alert counts the bag mid-hunt (AL-2, Brannoc 10-22)', 'src/session/item-sections.js', '  return huntBagOf(cs) || bagOf(cs);', '  return bagOf(cs);'],
   ['a reload raises "has ended" over the hero on screen (AL-3, QA2 Pellow 10-25)', 'src/shell/alerts.js', 'account.viewed === cs.slot || account.viewed === null, ', 'account.viewed === cs.slot, '],
-  ['a death off screen raises no line', 'src/shell/alerts.js', '    if (!viewed && !deathSeen(cs, h.sessionId)) out.push(', '    if (false) out.push('],
+  ['a death off screen raises no line', 'src/shell/alerts.js', '    if (!deathSeen(cs, h.sessionId)) out.push(', '    if (false) out.push('],
   ['the store paying per use still warns out of stock', 'src/shell/low-supply.js', "const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';", 'const storePays = false;'],
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
   ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(id) || 0;', 'const stock = () => 0;'],
@@ -3194,7 +3251,7 @@ const PURE_MUTANTS = [
   ['a party line says Died for a climb (QA pass 11)', 'src/shell/widgets/party-leave.js', "return (runFallWords(hunt) || { seat: t('party.seat_died') }).seat;", "return t('party.seat_died');"],
   ['a seat\'s end forgets its ground (QA pass 11)', 'src/session/party-sections.js', "at: typeof e.at === 'string' ? e.at : null, hunt } : null);", "at: typeof e.at === 'string' ? e.at : null, hunt: null } : null);"],
   ['the party panel reads a climb\'s fall as a death (QA pass 11)', 'src/shell/widgets/party-panel.js', 'seatEndWords(m.ended.why, m.ended.hunt)', 'seatEndWords(m.ended.why)'],
-  ['the rest read a climb\'s fall as a death (QA pass 11)', 'src/shell/party-end-lines.js', 'why: seatEndWords(s.ended.why, s.ended.hunt), name: hero };', 'why: seatEndWords(s.ended.why), name: hero };'],
+  ['the rest read a climb\'s fall as a death (QA pass 11)', 'src/shell/party-end-lines.js', ': seatEndWords(s.ended.why, s.ended.hunt), name: hero };', ': seatEndWords(s.ended.why), name: hero };'],
   ['an own hero\'s fall in a climb is a death to its account (QA pass 11)', 'src/shell/party-end-lines.js', 'why: seatEndWords(s.ended.why, s.ended.hunt), name: on[0].name };', 'why: seatEndWords(s.ended.why), name: on[0].name };'],
   ['the way home from a climb wears the skull (QA pass 11)', 'src/shell/alerts.js', "out.push(runRulesOf(h.huntId) ? { id:", "out.push(false ? { id:"],
   ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runFallWords(hunt) : null", 'null'],

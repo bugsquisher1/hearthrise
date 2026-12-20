@@ -175,7 +175,7 @@ function pickHtml(g, r) {
     (format.js SEP_PART: never at a line's end, qa-mid-1211 b: "have 0 ·" stood alone when the link wrapped); else the server's words. Pure. */
 export function quoteParts(short, said) {
   if (!short) return [said];
-  return [short.head].concat(short.places.length ? [SEP_PART].concat(placesParts(short.places).slice(0, -1)) : []);
+  return [short.head].concat(short.places.length ? [SEP_PART].concat(placesParts(short.places)) : []);
 }
 
 /** A JOB'S LINE IN WORDS: the server's time and fee for an open job ("8 m · 226 gp"), the purse short, or why it is shut; nothing while
@@ -271,7 +271,10 @@ export function jobLineOf(job, now) {
   if (!job) return { words: '', collect: false, why: null, shown: false };
   if (job.due) return { words: t('work.job_due', { name: job.name }), collect: true, why: null, shown: true };
   const left = job.endsAt - now;
-  if (left > 0) return { words: t('work.job_now', { name: job.name, left: keep(leftWords(left)) }), collect: false, why: t('work.job_wait_left', { left: leftWords(left) }), shown: false };
+  /* what this job already put in Storage, the server's count (1365-job-landing.sql) */
+  const made = job.landed && job.face ? job.landed.made : 0, time = keep(leftWords(Math.max(0, left)));
+  if (left > 0) return { words: made > 0 ? t('work.job_now_landed', { name: job.name, left: time, n: whole(made), item: itemNameFor(job.face, made) })
+    : t('work.job_now', { name: job.name, left: time }), collect: false, why: t('work.job_wait_left', { left: leftWords(left) }), shown: false };
   return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server'), shown: true };
 }
 

@@ -625,11 +625,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
           const inView = (e, low) => { const r = q(e); return r.height > 0 && r.top >= v.top - 1 && r.bottom <= low + 1; };
           const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length && e.checkVisibility());
           return { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: inView(w.querySelector('.tt-go'), v.bottom), rules: Array.from(w.querySelectorAll('.hs-more .tt-rules-box .tt-row')).filter((e) => !e.hidden).length,
+            beside: ((b, g) => b.height > 0 && b.right <= g.left + 1 && b.top < g.bottom && g.top < b.bottom + 24)(q(w.querySelector('.tt-before-box')), q(w.querySelector('.tt-go'))),
             closed: !w.querySelector('.tt-side .hs-more').open, under: shown('.tt-before li, .hw-after-pick, .tt-start-pick').filter((e) => !inView(e, v.bottom)).length };
         });
         if (!(f.bar > 0) || f.bottom > f.bar) fails.push('TW-12 [' + at + '] the window ends at ' + f.bottom + ', under the bar\'s top ' + f.bar);
         if (f.h < 460) fails.push('TW-12 [' + at + '] the window is cut to ' + f.h + ' px with the room above the bar empty');
         if (!f.go) fails.push('TW-12 [' + at + '] Enter is not whole in the window\'s view');
+        /* the foot is short since the rules fold away, so stacked boxes no longer run under the scroll: the supplies stand beside the press */
+        if (!f.beside) fails.push('TW-12 [' + at + '] the supplies do not stand beside Enter');
         /* the climb's rules wait in Details, every one of them (Tyler 2026-12-19) */
         if (!f.closed) fails.push('TW-12 [' + at + '] the Tower opens with its rules unfolded');
         if (!(f.rules > 3)) fails.push('TW-12 CONTROL [' + at + '] ' + f.rules + ' rules shown');
@@ -1022,7 +1025,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* THE KEYS THIS CLIMB EARNED (Andy 2026-11-19: one climb minted 18 keys a hero and the chest's 6 opens left 12, which read as keys the
          chest gave back): the box says Keys earned, and each kind the landings it came from on this run, never only the highest */
       if (!got || got.keysHead !== 'Keys earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys earned');
-      if (got && got.death) fails.push('TW-6 the death popup opened for the Tower');
+      /* a popup may open a beat after the card on a slow machine (run 50594901280 read it too early) */
+      if (await wait(page, () => !!document.querySelector('[data-hs-win="death"]'), null, 1500)) fails.push('TW-6 the death popup opened for the Tower');
       /* QA pass 15 B: a death on Floor 69 read only "New best": the card's head names how the climb ended, like every end card */
       if (!got || !/^Knocked out, no XP lost\. Floor 33\b/.test(got.reason)) fails.push('TW-6 the end card\'s head names no end: ' + JSON.stringify(got && got.reason));
       /* a fall that cost nothing (QA gate 2026-11-17): no Bless step and no "Defeated" coach, no hunt advice on the top line */

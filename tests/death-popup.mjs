@@ -6,6 +6,7 @@
 //   node tests/death-popup.mjs --mutate       every planted defect must turn a NAMED rule RED (--only TEXT: just the mutants whose name
 //                                             holds it); a throw, a plant that does not parse or a line with no DP id is HARNESS, never
 //                                             a catch (tests/_mutant-verdict.mjs)
+//   node tests/death-popup.mjs --at 922x423   one screen size alone (both by default)
 //   node tests/death-popup.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
 // mutant-anchors: src/shell/death-popup.js src/shell/windows/death.js src/shell/alerts.js src/session/character-sections.js src/shell/widgets/hunt-topbar.js src/shell/shell.js src/styles/app.css src/world/world-boot.js src/hunt-view/summary-recorder.js src/styles/hunt.css src/app/boot.js src/app/world-pane.js src/shell/start-open.js
@@ -88,12 +89,11 @@ const FLOOR = HUNT_INDEX.millrace_sewer.band[0];
 const ROW = { id: 777, at: '2026-10-17T12:29:58Z', hunt: 'millrace_sewer', session: SESSION, monster: 'rat_king', xp: 1240,
   xp_lost: { melee: 40, level: 1200 }, saved: { level: 300 }, blessings: 2, level_from: FLOOR + 2, level_to: FLOOR + 1 };
 const WANT = {
-  title: 'Tyler died in ' + HUNT_INDEX.millrace_sewer.name,
-  killed: 'Killed by ' + MONSTERS.rat_king.name,
+  title: 'Tyler was killed by ' + MONSTERS.rat_king.name + ' in ' + HUNT_INDEX.millrace_sewer.name,
   lost: 'You lost 1,200 Level XP and 40 ' + SKILLS_DEF.melee.name + ' XP.',
   level: 'You dropped from Level ' + (FLOOR + 2) + ' to Level ' + (FLOOR + 1) + '.',
   saved: '2 Blessings saved 300 Level XP and are now used up.',
-  town: 'You\'re back in town with full HP and mana.',
+  town: 'Back in town',
 };
 /* The why reads the Level died at (the row's level_from, in range), not the hero's Level now (the fixture's is 1). */
 const WHY_IN_RANGE = 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.';
@@ -147,7 +147,7 @@ async function pure(base) {
     return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why; };
   const under = whyAt(2, SESSION), floor = HUNT_INDEX[ROW.hunt].band[0];
   if (under !== 'You were ' + (floor - 2) + ' Levels too low for this ground.') fail(fails, 'DP-0 a death under the floor reads ' + JSON.stringify(under));
-  /* DP-11 THE WAY ON: "Rejoin party" while the server's party still hunts that ground, else "Change ground" under its Level, else none */
+  /* DP-11 THE WAY ON under the party's own way back (tests/fallen-hero.mjs): "Change ground" under its Level, else none */
   const { deathWayWords } = await import(pathToFileURL(join(base, 'src/shell/death-popup.js')).href);
   const wayAt = (level, hunts, where = ROW.hunt) => { const member = (seat, hunting) => ({ seat, slot: seat, name: 'H' + seat, hunting, own: true });
     const party = hunts === null ? null : { id: '11111111-0000-4000-8000-00000000000b', self_seat: 0, leader_seat: 0, max: 4, hunt: where, members: [member(0, false), member(1, hunts)] };
@@ -155,7 +155,7 @@ async function pure(base) {
       hunt: { session_id: SESSION, hunt_id: ROW.hunt, ended: true, session: { end_reason: 'died' } } })[k] ?? null, record: { residue: {} } };
     return deathWayWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }); };
   const ways = [wayAt(2, null), wayAt(floor, null), wayAt(floor, true), wayAt(2, true), wayAt(2, false), wayAt(floor, true, 'mill_cellar')].join('|');
-  if (ways !== 'Change ground||Rejoin party|Rejoin party|Change ground|') fail(fails, 'DP-11 the ways on read ' + ways);
+  if (ways !== 'Change ground|||Change ground|Change ground|') fail(fails, 'DP-11 the ways on read ' + ways);
   if (whyAt(floor, SESSION) !== WHY_IN_RANGE) fail(fails, 'DP-0 a death in range reads ' + JSON.stringify(whyAt(floor, SESSION)));
   if (whyAt(2, 'an-older-hunt') !== '') fail(fails, 'DP-0 an older hunt\'s death guesses at its Level: ' + JSON.stringify(whyAt(2, 'an-older-hunt')));
   /* A BOSS ROOM IS ONE PULL (March play-through 2026-11-14: Krell's Hall said "a smaller pull would help"): a death in range in a hall or a called room never says it. */
@@ -257,7 +257,7 @@ const popRead = (page) => page.evaluate((q) => {
   const r = w.getBoundingClientRect();
   return { modal: w.classList.contains('is-modal'), cx: r.left + r.width / 2, cy: r.top + r.height / 2, vw: innerWidth, vh: innerHeight,
     inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
-    title: t('.hdeath-title'), killed: t('.hdeath-killed'), why: t('.hdeath-why'), lost: t('.hdeath-lost'), level: t('.hdeath-level'), saved: t('.hdeath-saved'), town: t('.hdeath-town'), bless: t('[data-hs-act="death-bless"]'),
+    title: t('.hdeath-title'), why: t('.hdeath-why'), lost: t('.hdeath-lost'), level: t('.hdeath-level'), saved: t('.hdeath-saved'), town: t('.hdeath-town'), bless: t('[data-hs-act="death-bless"]'),
     summary: !!document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'),
     minPx: Math.min(...Array.from(w.querySelectorAll('.hdeath-card *')).filter((n) => n.childNodes.length && n.textContent.trim() && getComputedStyle(n).display !== 'none').map((n) => parseFloat(getComputedStyle(n).fontSize))) };
 }, POP);
@@ -272,7 +272,9 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
   try {
-    for (const vp of [{ width: 1440, height: 900 }, { width: 922, height: 423 }]) {
+    /* --at 922x423: that size alone, so the two can run side by side */
+    const size = process.argv.includes('--at') ? process.argv[process.argv.indexOf('--at') + 1] : null;
+    for (const vp of [{ width: 1440, height: 900 }, { width: 922, height: 423 }].filter((v) => !size || size === v.width + 'x' + v.height)) {
       const tag = vp.width + 'x' + vp.height;
       const errors = [];
       const fresh = async (s) => {
@@ -283,7 +285,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
         page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
         await stub(page, s);
-        return { ctx, page, ok: await open(page, base) };
+        return { ctx, page, s, ok: await open(page, base) };
       };
       try {
         /* DP-1 ATTENDED */
@@ -305,7 +307,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           if (!(r.minPx >= 12)) fails.push('DP-1 [' + tag + '] popup text at ' + r.minPx + ' px (under 12)');
           if (r.why !== WHY_IN_RANGE) fails.push('DP-1 [' + tag + '] the card never says what would have helped at the Level died at: ' + JSON.stringify(r.why));
           if (r.summary) fails.push('DP-1 [' + tag + '] the hunt summary opened over the death popup');
-          const side = await a.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-widget="alerts"] li')).map((li) => li.textContent).filter((t) => /died/.test(t)));
+          const side = await a.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-widget="alerts"] li')).map((li) => li.textContent).filter((t) => /died|killed/.test(t)));
           if (side.length) fails.push('DP-1 [' + tag + '] the death also raised a side line: ' + side.join(' | '));
           if (shots) await a.page.screenshot({ path: join(shots, 'death-popup-' + tag + '.png') });
           /* DP-9 THE PLATE BEHIND A WINDOW (v0.2.131 gate, 922x423: an empty box with only Summary in it): over, the bar keeps its name. */
@@ -322,6 +324,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
             const hit = await a.page.evaluate((q) => {
               const put = (sel, t) => { const n = document.querySelector(q + ' ' + sel); n.textContent = t; n.classList.add('is-on'); };
               const why = 'You were 31 Levels under this ground, and its monsters are stronger than you. Better armor, food eaten sooner, a healer or a few more Levels would help.';
+              document.querySelector(q + ' .hdeath-more').open = true;
               put('.hdeath-why', why + ' ' + why); put('.hdeath-saved', "No Blessing was active. Blessings, in the Shop's Services tab, lower what dying costs, and they're free until Level 30.");
               const body = document.querySelector(q + ' .hs-win-body'); body.scrollTop = 0;
               const b = document.querySelector(q + ' [data-hs-act="death-ok"]').getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
@@ -361,6 +364,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         else {
           await c.page.waitForTimeout(300);
           words(await popRead(c.page), fails, tag, 'DP-2');
+          await c.page.click(POP + ' .hdeath-more > summary');
           await c.page.click(POP + ' [data-hs-act="death-summary"]');
           if (!(await wait(c.page, () => !document.querySelector('[data-hs-win="death"]') && document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000))) {
             fails.push('DP-2 [' + tag + '] Hunt summary did not close the popup and open the hunt summary');
@@ -389,11 +393,26 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await d.page.waitForTimeout(300);
           const r = await popRead(d.page);
           if (r.saved !== '') fails.push('DP-3 [' + tag + '] a row with no Blessing key reads ' + JSON.stringify(r.saved));
-          if (r.lost !== WANT.lost || r.killed !== WANT.killed) fails.push('DP-3 [' + tag + '] an older row reads ' + JSON.stringify([r.killed, r.lost]));
-          /* DP-11 the way on: this party still hunts the ground (the fixture's Mira), and the press opens Hunts and closes the card */
-          const way = await d.page.evaluate((q) => { const b = document.querySelector(q + ' [data-hs-act="death-way"]'); const said = b.hidden ? '' : b.textContent; b.click(); return said; }, POP);
-          const went = await wait(d.page, (q) => !document.querySelector(q) && !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'), POP, 4000);
-          if (way !== 'Rejoin party' || !went) fails.push('DP-11 [' + tag + '] the way on reads ' + JSON.stringify(way) + ', Hunts opened: ' + went);
+          if (r.lost !== WANT.lost || r.title !== WANT.title) fails.push('DP-3 [' + tag + '] an older row reads ' + JSON.stringify([r.title, r.lost]));
+          /* DP-11 the way on is the one gold press. This party still hunts the ground (the fixture's Mira): it walks the hero back in and closes
+             the card; with no party, a ground over his Level offers Change ground, which opens Hunts */
+          const gold = (page) => page.evaluate((q) => Array.from(document.querySelectorAll(q + ' .hh-tool.is-primary')).filter((b) => !b.hidden).map((b) => b.textContent).join(), POP);
+          const way = await gold(d.page), press = () => d.page.click(POP + ' [data-hs-act="death-way"]');
+          await press();
+          await d.page.waitForTimeout(300);
+          if (/Enter anyway/i.test(await gold(d.page).catch(() => ''))) await press();   // what Enter asks first, it asks too
+          const went = await wait(d.page, (q) => !document.querySelector(q), POP, 4000);
+          if (way !== 'Rejoin party' || !went || !d.s.calls.some((x) => x.name === 'hr_hunt_enter' && x.body.p_slot === 0 && x.body.p_hunt === ROW.hunt)) fails.push('DP-11 [' + tag + '] the gold press reads ' + JSON.stringify(way) + ', closed: ' + went + ', asked: ' + d.s.calls.slice(-5).map((x) => x.name));
+          const s11 = scripted(true, older);
+          s11.env[0].party = null;
+          const f = await fresh(s11);
+          if (!f.ok || !(await popWaits(f.page))) fails.push('DP-11 [' + tag + '] CONTROL: no popup for a hero with no party');
+          else {
+            const on = await gold(f.page);
+            await f.page.click(POP + ' [data-hs-act="death-way"]');
+            if (on !== 'Change ground' || !(await wait(f.page, (q) => !document.querySelector(q) && !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'), POP, 4000))) fails.push('DP-11 [' + tag + '] with no party the gold press reads ' + JSON.stringify(on));
+          }
+          await f.ctx.close();
         }
         await d.ctx.close();
         /* DP-4 A RELOAD IN TOWN LEAVES THE TOWN CLEAR */
@@ -574,9 +593,10 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
-  ['the card offers a ground to a hero who was in range (DP-11)', 'src/shell/death-popup.js', "g.gap > 0 ? t('death.change_ground')", "true ? t('death.change_ground')"],
-  ['a party still hunting is no way back (DP-11)', 'src/shell/death-popup.js', 's.seat !== party.me && s.hunting)) return', 'false)) return'],
+  ['the card offers a ground to a hero who was in range (DP-11)', 'src/shell/death-popup.js', "g && g.gap > 0 ? t('death.change_ground')", "g ? t('death.change_ground')"],
+  ['a party still hunting is no way back (DP-11)', 'src/shell/fallen.js', 'p.seats.some((s) => s.seat !== p.me && s.hunting) ? to(p) : null', 'false ? to(p) : null'],
   ['the way on opens nothing (DP-11)', 'src/shell/windows/death.js', "  if (action === 'death-way') ctx.show('hunts');\n", ''],
+  ['Rejoin party on the card walks nobody back (DP-11)', 'src/shell/windows/death.js', '{ rejoin(ctx, body); return true; }', '{ return true; }'],
   ['the Defeated card covers the next fight (DP-10, QA pass 15 B)', 'src/shell/death-popup.js', "&& ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }", "&& false) { ctx.wm.close('death'); return; }"],
   ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', 'gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };', 'gap: band[0] - at };'],
   ['OK scrolls off a phone on a long card', 'src/styles/summary.css', 'position: sticky; bottom: -10px; z-index: 1; ', ''],
@@ -593,7 +613,7 @@ const MUTANTS = [
     'const at = d.row.levelFrom !== null && d.row.levelFrom !== undefined ? d.row.levelFrom : lv ? lv.level : null;', 'const at = lv ? lv.level : null;'],
   ['the projection drops the Level pair (DP-0b)', 'src/session/character-sections.js', 'levelFrom: pair ? from : null, levelTo: pair ? to : null', 'levelFrom: null, levelTo: null'],
   ['an older row is read as no Blessing', 'src/shell/death-popup.js', "    saved: row.saved === undefined ? ''\n", "    saved: row.saved === undefined ? 'You had no Blessing'\n"],
-  ['the own death is a side line again', 'src/shell/alerts.js', '    if (!viewed && !deathSeen(cs, h.sessionId)) out.push(', '    out.push('],
+  ['the own death is a side line again', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
   ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,'],
   ['Hunt summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
   ['a reload stands a closed summary hunt bar back up in town', 'src/hunt-view/summary-recorder.js', 'const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId);', 'const a = attach(cs); return a.closed === sessionId;'],

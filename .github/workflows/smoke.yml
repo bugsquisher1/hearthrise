@@ -322,6 +322,57 @@ jobs:
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
       # ── END SELF-REGISTERED GUARDS ──
 
+  # in-page-24: Town stands and Phone touch, split out of in-page-13 (lane a-ci-speed, 2026-11-01). Run 41339988105
+  # measured in-page-13 at 37.0 min: 23.6 stays, 13.3 + setup here, x2 = 30. 2026-11-17 (lane/fix135-ci-budget): Phone
+  # touch moved to in-page-40 (see there); this keeps setup 0.9 + Town stands 4.5 = 5.4 min (run 44118906758).
+  # 2026-11-18 (lane/ci-speed): timeout 30 -> 27: the full sweep measured 6.6 min, x2, with 20 min for the install's own deadlines.
+  # 2026-11-27 (lane/ci-job-budgets): + Death popup, moved here from in-page-46 (cancelled at its 44; see there), timeout 27 -> 40.
+  # Each at its slowest of 12 runs (set pushes 45885226247..45931376842, rehearsals, nightly 45822566260): setup 0.4 + install
+  # 0.7 + Town stands 6.8 + Death popup 11.2 (both 45900652922) = 19.1 min; x2 = 38, with 20 min for the install's own deadlines 40.
+  # 2026-12-20 (v0.3.31): timeout 40 -> 92. Cancelled at its 40 with 34 of 37 death-popup mutants caught (50587953954, a slow runner); about 46 min whole there, x2.
+  in-page-24:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 92
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Town stands — every body on its server stand
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-town-stations.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-town-stations.mjs --selftest
+          node tests/town-stands.mjs
+          node tools/mutant-gate.mjs node tests/town-stands.mjs --mutate
+
+      - name: Death popup (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/death-popup.mjs
+          node tools/mutant-gate.mjs node tests/death-popup.mjs --mutate
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-24
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # client-guards-7: the live hunt scene alone, out of client-guards-5 (2026-12-17, v0.3.17): on a full sweep its planted defects were still running
   # after 27.4 min when that job met its 48 (50102768812). Its whole time is not measured yet; 90 until a run says.
   client-guards-7:
@@ -2656,6 +2707,14 @@ jobs:
         run: |
           node tests/flame-settle-db.mjs
           node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
+      # tests/party-guide-db.mjs
+      - name: The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1369)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-group-sinks.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-group-sinks.mjs --selftest
+          node tests/party-guide-db.mjs
+          node tools/mutant-gate.mjs node tests/party-guide-db.mjs --mutate
       # tests/piece-verbs-db.mjs
       - name: Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
         if: ${{ !cancelled() }}
@@ -2664,6 +2723,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
           node tests/piece-verbs-db.mjs
           node tools/mutant-gate.mjs node tests/piece-verbs-db.mjs --mutate
+      # tests/trait-reroll-db.mjs
+      - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1368)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/trait-reroll-db.mjs
+          node tools/mutant-gate.mjs node tests/trait-reroll-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-2 ── THE SECOND HALF OF db-replay, SPLIT OUT 2026-09-20. Same
@@ -4972,56 +5037,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
-  # in-page-24: Town stands and Phone touch, split out of in-page-13 (lane a-ci-speed, 2026-11-01). Run 41339988105
-  # measured in-page-13 at 37.0 min: 23.6 stays, 13.3 + setup here, x2 = 30. 2026-11-17 (lane/fix135-ci-budget): Phone
-  # touch moved to in-page-40 (see there); this keeps setup 0.9 + Town stands 4.5 = 5.4 min (run 44118906758).
-  # 2026-11-18 (lane/ci-speed): timeout 30 -> 27: the full sweep measured 6.6 min, x2, with 20 min for the install's own deadlines.
-  # 2026-11-27 (lane/ci-job-budgets): + Death popup, moved here from in-page-46 (cancelled at its 44; see there), timeout 27 -> 40.
-  # Each at its slowest of 12 runs (set pushes 45885226247..45931376842, rehearsals, nightly 45822566260): setup 0.4 + install
-  # 0.7 + Town stands 6.8 + Death popup 11.2 (both 45900652922) = 19.1 min; x2 = 38, with 20 min for the install's own deadlines 40.
-  in-page-24:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 40
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Town stands — every body on its server stand
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/gen-town-stations.mjs --check
-          node tools/mutant-gate.mjs node tools/gen-town-stations.mjs --selftest
-          node tests/town-stands.mjs
-          node tools/mutant-gate.mjs node tests/town-stands.mjs --mutate
-
-      - name: Death popup (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/death-popup.mjs
-          node tools/mutant-gate.mjs node tests/death-popup.mjs --mutate
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-24
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
   # in-page-54: HUD in reach --mutate, shard 2 of 2 (lane/ci-reds-1127, 2026-11-27; see in-page-46). On 45948810667's mutant times: setup
   # 1.1 + the gate 1.2 + the clean control 4.3 + 13 mutants 13.4 = 20.0 min; x2 = 40. Registered by the guard's own header.
   # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 40 on every push of next from 47249509715 on (control 6.7 + 17 of 23 mutants in
@@ -6133,6 +6148,12 @@ jobs:
         run: |
           node tests/door-aware-waits.mjs
           node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest
+      # tests/fallen-hero.mjs
+      - name: A fallen hero - who killed it, what it does now, one press back to its party
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/fallen-hero.mjs
+          node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
       # tests/first-minute.mjs
       - name: First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
         if: ${{ !cancelled() }}
@@ -6163,6 +6184,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest
           node tests/gold-estimate.mjs
           node tools/mutant-gate.mjs node tests/gold-estimate.mjs --mutate
+      # tests/gold-sinks-client.mjs
+      - name: The Trait reroll and the party guide in the browser - the read, the press, off until the server confirms
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gold-sinks-client.mjs
+          node tools/mutant-gate.mjs node tests/gold-sinks-client.mjs --mutate
       # tests/ground-dressing.mjs
       - name: Ground dressing - no floor repeats one tile, every ground dressed, clustered, on legal cells, never on a step
         if: ${{ !cancelled() }}

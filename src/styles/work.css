@@ -18,6 +18,9 @@
 /* ...which says the work day while no job has run: one line either way, so a Start moves no row (QR-START) */
 .hw-jobs > .hw-jobs-now { height: 40px; box-sizing: border-box; }
 .hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ...the work left stands whole and the last job's result takes two lines beside it (live v0.3.31 at 1440x900: both cut to "Res…" and "Raw S…") */
+.hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 60%; }
+.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
 .hw-jobs-now.is-on > .hw-work-day, .hw-jobs-now.is-idle > .hw-jobs-last { display: none; }
 /* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js) */
 .hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 445px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }

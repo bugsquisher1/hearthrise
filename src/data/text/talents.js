@@ -18,7 +18,7 @@ export const TALENTS_TEXT = Object.freeze({
   way_route_says: 'You choose the picks. Points go to them in order.',
   choose_way: 'Choose how your points are spent.',
   no_weapon: 'Equip a weapon to see its skills.',
-  after_hunt: 'You can change this after the hunt.',
+  in_hunt: 'In a hunt, a saved change counts after about half a minute.',
   pick_first: 'Open a skill and choose what you want next.',
   all_chosen: 'Every choice is made. New points make your first skill stronger.',
   next_now: 'Next point: {move}, {name}',
@@ -35,6 +35,7 @@ export const TALENTS_TEXT = Object.freeze({
   save_route: 'Save route',
   route_saved: 'Route saved',
   start_over: 'Start over · {price}',
+  start_over_town: 'Start over in town',
   start_over_ask: 'Take all points back? {price}',
   advanced: 'Open the full map',
   /* the first point's popup (src/shell/windows/talent-ask.js) */
@@ -52,7 +53,7 @@ export const TALENTS_TEXT = Object.freeze({
   guide_route_3: 'Press Save route when you\'re happy with it. You get 1 point each Level, and it goes to your next pick, even while you\'re away.',
   guide_auto_1: 'These are your weapon\'s skills. The recommended picks are already chosen, and each one says the Level you get it.',
   guide_auto_2: 'You get 1 point each Level. It\'s spent for you, even while you\'re away. This line says what comes next.',
-  guide_auto_3: 'Want to choose for yourself? Press Plan a route when you\'re not in a hunt.',
+  guide_auto_3: 'Want to choose for yourself? Press Plan a route any time, even in a hunt.',
   /* the busy and done lines of a press */
   spending: 'Spending…',
   taking: 'Taking…',
@@ -142,8 +143,8 @@ export const TALENTS_TEXT = Object.freeze({
   reset_none: 'No resets left today',
   resetting: 'Resetting…',
   reset_done: Object.freeze({ one: '{count} point back', other: '{count} points back' }),
-  /* why the toggle is off while the hero hunts (the server answers hunt_open: src/data/refusal-words.js) */
-  not_in_hunt: 'You can change this after the hunt.',
+  /* Reset waits for town (the server answers hunt_open: src/data/refusal-words.js) */
+  reset_town: 'Reset in town',
   spent_label: 'Spent',
   not_on_bar: 'Not on your bar',
   /* WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The totals are labels and values: the numbers the hunt uses at the hero's Level. */

@@ -1589,6 +1589,9 @@ async function mouseWordsAndTargets(page, tag, fails) {
     await pressBar(page, win).catch(() => null);
     if (!(await waitWin(page, win, 4000))) { fails.push('PH-24 [' + tag + '] ' + win + ' did not open'); continue; }
     await page.waitForTimeout(250);
+    /* with its Details open: the words and presses tucked in there (Tyler 2026-12-19) are a thumb's too */
+    await page.evaluate((w) => { for (const d of document.querySelectorAll('[data-hs-win="' + w + '"] details')) d.open = true; }, win);
+    await page.waitForTimeout(120);
     const f = await page.evaluate((w) => { const root = document.querySelector('[data-hs-win="' + w + '"]');
       /* The paper doll's slots are a figure of 36 px wells, side by side with the bag's grid: its look, not a stray control. */
       const small = Array.from(root.querySelectorAll('button:not(.hw-slot), select, input:not([type="checkbox"]):not([type="range"])')).filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height < 39.5)

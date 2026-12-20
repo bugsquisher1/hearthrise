@@ -111,6 +111,9 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
      No more drops (the row's own die picks it, tests/gear-cuts.mjs GC-2), no more gold (a cut sells as its base, GC-3) and no more power (a
      cut trades two numbers of its base's budget, tests/gear-stats.mjs GSF-12) */
   'gear-profiles.js': [[/^GEAR_CUTS\.\*\.dropPm$/, 'which cut a landed plain piece is: no drop, gold or stat budget moves (GC-2, GC-3, GSF-12)']],
+  /* the party guide's share (lane/trait-reroll): bought with gold for one hunt, registered as lever guide.price; its luck stays under the
+     flame's ceiling (FLAME.luckMaxPm) and its Level XP is read by the server's own bound */
+  'group-sinks.js': [[/^GUIDES\.(tracker|drillmaster)\.(luckPm|xpPm)$/, 'what one share of a party guide gives its next hunt (lever guide.price, levers.mjs)']],
   'bosses.js': [[/^BOSS_KINDS\.\*\.xpPpm$/,'a boss kind\'s stat row over its role (lever mon.boss-kinds, levers.mjs): the boss stat formula, what a boss is written to, like STAT_FORMULA']],
 });
 

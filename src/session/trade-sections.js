@@ -3,7 +3,8 @@
 //   the `trade_jobs` section, docs/design/redesign/09-crafting.md sections 4.9 and 6).
 //
 //   trade_jobs.trades   { <trade>: { xp, level } }   the company's trade Levels on 09's table
-//   trade_jobs.job      the hero's open job: { id, recipe, name, face, trade, band, count, fee, level, started_at, ends_at, attempt_ms, due }
+//   trade_jobs.job      the hero's open job: { id, recipe, name, face, trade, band, count, fee, level, started_at, ends_at, attempt_ms, due,
+//                       landed { tries, made } }, landed: what this running job already put in Storage (1365-job-landing.sql)
 //   (the recipes, their quotes, the last job and the company's goods are the Work window's read: src/session/job-quotes.js)
 // And the hero's work day (the `work_day` section, 1059-company-trades.sql: workDayOf), the Work window's line over the Jobs list.
 // Display only: every envelope replaces these, every press re-reads, and the server decides every job. The seed never reaches here.
@@ -23,7 +24,9 @@ function jobOf(j) {
   const startedAt = ms(j.started_at), endsAt = ms(j.ends_at);
   if (startedAt === null || endsAt === null) return null;
   return { id: j.id, recipe: j.recipe, name: typeof j.name === 'string' ? say(j.name) : j.recipe, face: id(j.face), trade: id(j.trade), band: count(j.band),
-    count: j.count, fee: count(j.fee), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true };
+    count: j.count, fee: count(j.fee), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true,
+    /* null on a server without 1365: nothing is asked and nothing is said */
+    landed: isObj(j.landed) && count(j.landed.tries) !== null ? { tries: j.landed.tries, made: count(j.landed.made) ?? 0 } : null };
 }
 
 /**

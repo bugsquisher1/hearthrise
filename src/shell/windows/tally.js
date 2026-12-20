@@ -249,7 +249,7 @@ function patchEntry(li, h, st) {
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);
   patchFace(li, h.monster, st);
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
-  text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
+  text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' · '));
   const here = st.hunting && st.huntId === h.hunt;
   patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
   const keep = li.querySelector('[data-hs-act="keep"]');

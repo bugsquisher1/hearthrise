@@ -257,6 +257,8 @@
 //              nothing spent, "Spend as suggested" on by default) reads 24 points to spend and the next fork in its envelope, and plays
 //              its first window exactly as the same hero already on the suggested road (never weaker for the points it holds); with the
 //              rule off it plays its idle points, and with the switch off it plays no build (the proposals differ).
+//   TALENTS-IN-HUNT  (1366-talents-in-hunt.sql) a talent pressed in a hunt counts from the seed horizon: the fight already shown stays, then the
+//                build plays, the hunt viewed and the browser closed alike;
 //   BOTH-PATH-TALENTS  (Security 2026-12-04 C-2's lighting note) an existing hero (24 points banked) 300 XP short of its next Level,
 //              the rule on and a saved build for the ground it hunts: the tick's 90 s windows (browser closed) and a player's irregular
 //              instants (viewed) write the same rows and the same build; the commit's walk took the saved build's nodes first and placed
@@ -5194,6 +5196,67 @@ const DB_ARMS = {
     }
     return problems;
   }),
+  /* TALENTS-IN-HUNT (1366-talents-in-hunt.sql): a talent pressed in a hunt counts from the seed horizon, as a bar edit does (1005), so the fight the
+     browser was already shown stays. On the Danger scale (TALENTS-LIT's ground: a build's rows play there), a Level 25 hero with 24 idle points,
+     settled every 10 s to a minute in, where the player turns Auto-pick on, or saves a plan and its route. Up to the hold's end the hunt is the one with no
+     press; the first window past it plays the build, and from one cut there THE HUNT VIEWED (10 s) and THE BROWSER CLOSED (90 s windows) write the
+     same rows. A closed window across the hold's end keeps the build it started with (1005's rule: the first window past it), then counts. */
+  'TALENTS-IN-HUNT': async (db, M) => inTx(db, async () => {
+    const problems = [], BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    await pinNow(BASE);
+    const as = async (sql, args) => {
+      await db.query('delete from public.hr_rate_counters');
+      await asUser(db, UID);
+      try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
+    };
+    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, fromMs: BASE, beforeEnter: async () => {
+      await db.query('update public.hr_talent_rules set live = true where id');
+      await db.query('delete from public.hero_talents where user_id = $1 and slot = 0', [UID]);
+      await db.query('update public.player_state set talent_auto = null where user_id = $1 and slot = 0', [UID]);
+    } });
+    const PRESS = h.from + 61000, END = h.from + 400000;
+    const steps = (from, to, ms) => Array.from({ length: Math.ceil((to - from) / ms) }, (_, i) => Math.min(from + (i + 1) * ms, to));
+    const WAYS = {
+      'Auto-pick': [["select public.hr_talent_auto_set(0, 'party', $1::uuid)"]],
+      'a saved route': [[`select public.hr_talent_build_save(0, 'hero', '{"mend.r1": true, "mend.r2": true}'::jsonb, $1::uuid)`], ["select public.hr_talent_auto_set(0, 'route', $1::uuid)"]],
+    };
+    const play = async (way, ms, cut) => {
+      await db.query('savepoint tih');
+      try {
+        await run(db, M, h.from, () => steps(h.from, h.from + 60000, 10000), { clock: pinNow });
+        await pinNow(PRESS);
+        for (const [sql] of way ? WAYS[way] : []) {
+          const r = await as(sql, [idem()]);
+          if (!r || r.ok !== true) throw new Error(`harness: ${way} in a hunt answered ${JSON.stringify(r).slice(0, 200)}`);
+        }
+        const until = Number(await one(db, 'select (extract(epoch from max(until)) * 1000)::float8 from public.hunt_setup_holds where session_id = $1', [h.sid]));
+        const held = way ? Math.floor(until) : HELD, at = async (t) => {
+          await db.query('savepoint tih_at');
+          await run(db, M, h.from, () => [t], { clock: pinNow });
+          const c = canon(await snapshot(db, h.sid, UID));
+          await db.query('rollback to savepoint tih_at');
+          return c;
+        };
+        const shown = await at(held), across = await at(h.from + 150000);
+        await run(db, M, h.from, () => (cut ? [...steps(h.from + 60000, held + 1, ms), ...steps(held + 1, END, ms)] : steps(h.from + 60000, END, ms)), { clock: pinNow });
+        return { until, shown, across, end: canon(await snapshot(db, h.sid, UID)) };
+      } finally { await db.query('rollback to savepoint tih'); }
+    };
+    let HELD = null;
+    for (const way of Object.keys(WAYS)) {
+      const viewed = await play(way, 10000, true);
+      if (!(viewed.until - PRESS >= 30000)) { problems.push(`${way}: the press holds the fight to ${viewed.until - PRESS} ms on, want the seed horizon`); continue; }
+      HELD = Math.floor(viewed.until);
+      const none = await play(null, 10000, true), closed = await play(way, 90000, true), tick = await play(way, 90000, false);
+      if (viewed.shown !== none.shown) problems.push(`${way}: pressed in a hunt it moved the fight already shown: ${firstDiff(none.shown, viewed.shown)}`);
+      if (tick.across !== none.across) problems.push(`${way}: a closed window across the hold's end played another build: ${firstDiff(none.across, tick.across)}`);
+      if (viewed.end === none.end) problems.push(`${way}: the press never counted in the hunt viewed`);
+      if (tick.end === none.end) problems.push(`${way}: the press never counted with the browser closed`);
+      if (closed.end !== viewed.end) problems.push(`${way}: the browser closed wrote other rows than the hunt viewed: ${firstDiff(viewed.end, closed.end)}`);
+    }
+    return problems;
+  }),
   /* TICK-ONE-READ (2027-02-02-settle-cost.sql), THE BROWSER CLOSED: one world-tick fire over a three-hero party's three
      selectors (the roster packs an instance whole) reads the instance ONCE and commits it ONCE; the other two answer
      `instance_settled`, every member's session is settled to the instance's clock, and the tick builds no envelope.
@@ -7293,6 +7356,10 @@ const DB_MUTANTS = [
     find: '   where b.user_id = p_user and b.slot = p_slot and b.bought_at <= p_from;', replace: '   where b.user_id = p_user and b.slot = p_slot;' },
   { arm: 'NO-DODGE-LEVERS', name: '[lever-horizon] the settle never reads a hold (a bar, option or setup change plays at once)', fn: 'public.hr_hunt_setup_of(hunt_sessions)',
     find: 'where h.session_id = p_s.id and h.until >= p_s.settled_to', replace: 'where false' },
+  { arm: 'TALENTS-IN-HUNT', name: '[talents-in-hunt] the settle never reads the build a hold keeps (a talent picked in a hunt plays at once)', fn: 'public.hr_talents_engine_of(uuid,integer)',
+    find: "(select h.setup->'talents' from", replace: "(select null::jsonb from" },
+  { arm: 'TALENTS-IN-HUNT', name: '[talents-in-hunt] a talent press holds nothing', fn: 'public.hr_hunt_talents_hold(uuid,integer)',
+    find: 'if found then perform', replace: 'if false then perform' },
   { arm: 'NO-DODGE-LEVERS', name: '[lever-horizon] the horizon is the settled point (no look-ahead held)', fn: 'public.hr_hunt_seed_horizon(uuid)',
     find: ' + make_interval(secs => 32000 / 1000.0)', replace: '' },
   /* 1052-settle-flush.sql: each horizon back on the saved clock alone (an unsaved confirm's seeds forgotten) */

@@ -60,7 +60,7 @@ import { followDeaths, deathPopupOf } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
 import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
+import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -457,8 +457,8 @@ export function mountShell(root, o) {
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
-    /* A job past its end is read again for EVERY open character, watched or not; an away seat on the viewed hero's party, read again (town-poll.js). */
-    for (const p of ctx.peers()) settleDoneJob(p);
+    /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
+    for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
     if (ctx.character) settleAwaySeat(ctx.character);
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

@@ -155,6 +155,7 @@ export const BAG = {
   imbue_needs_level: 'Wymaga Poziomu {level}',
   imbue_needs_piece: 'Najpierw załóż tu jakiś przedmiot',
   imbue_short_gold: 'Za mało złota',
+  reroll: 'Przelosuj Cechę',
   carry: 'Przenieś Cechy',
   carry_head: 'Przenieś · {traits}',
   carry_destroys: 'Niszczy: {name}',

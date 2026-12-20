@@ -70,17 +70,18 @@ export function builderHtml() {
     + '<div class="hpb-plays-box">' + head('prep.fights_as') + '<div class="hpb-plays"><p class="hpb-plays-line"></p></div></div>'
     + '<div class="hpb-three">'
     + '<div>' + head('prep.stance') + '<span class="hh-segs hpb-stance" role="group" aria-label="' + t('prep.stance') + '">' + stances + '</span><p class="hpb-stance-line"></p></div>'
-    + '</div>'
-    + '<div class="hpb-barhead">' + head('prep.bar')
-    + '<button type="button" class="hh-tool" data-hs-act="sort">' + t('controls.sort') + '</button><button type="button" class="hh-tool" data-hs-act="clear">' + t('controls.clear') + '</button></div>'
-    + gridHtml()
-    /* DETAILS (Tyler 2026-12-19, one headline and one next step): the settings a hero hunts well without touching, each with its line */
-    + moreHtml('<p class="hpb-under">' + t('prep.bar_hint') + '</p>'
-    + '<div class="hpb-three">'
     + '<div>' + head('prep.target') + '<select class="hh-select hpb-target" data-hs-act="d-target" aria-label="' + t('prep.target') + '">' + targetOptionsHtml() + '</select><p>' + t('prep.target_line') + '</p></div>'
     + '<div>' + head('prep.distance') + '<div class="hpb-move"><button type="button" class="hh-seg hpb-chase" data-hs-act="d-chase" aria-pressed="false">' + t('prep.chase') + '</button>'
     + '<span class="hh-step" role="group" aria-label="' + t('prep.distance') + '"><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="-1" aria-label="' + t('prep.closer') + '">−</button>'
     + '<output class="hh-step-val hpb-dist"></output><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="1" aria-label="' + t('prep.farther') + '">+</button></span></div><p class="hpb-move-line"></p></div>'
+    + '</div>'
+    + '<div class="hpb-barhead">' + head('prep.bar')
+    + '<button type="button" class="hh-tool" data-hs-act="sort">' + t('controls.sort') + '</button><button type="button" class="hh-tool" data-hs-act="clear">' + t('controls.clear') + '</button></div>'
+    + gridHtml()
+    /* DETAILS (Tyler 2026-12-19, one headline and one next step): the gold reserve and the other ways to fight, each with its line.
+       Target and Distance stay in view: this is where a fight is set up (Tyler 2026-12-20) */
+    + moreHtml('<p class="hpb-under">' + t('prep.bar_hint') + '</p>'
+    + '<div class="hpb-three">'
     + '<div>' + head('prep.gold') + '<label class="hpb-gold">'
     + '<input type="number" class="hh-num hpb-floor" min="' + GOLD_FLOOR.min + '" max="' + GOLD_FLOOR.max + '" step="50" inputmode="numeric" data-hs-act="d-gold" aria-label="' + t('prep.keep_at_least') + '">'
     + '<span class="hb-label">' + t('prep.gold_word') + '</span></label><p class="hpb-gold-line">' + t('prep.gold_line_max', { gold: gold(GOLD_FLOOR.max) }) + '</p></div>'

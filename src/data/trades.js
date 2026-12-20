@@ -530,8 +530,8 @@ export const KIT_BATCHES = Object.freeze([
   ]),
   /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): the two meats the open grounds drop and nothing cooked */
   batch('roasts', [
-    kitRow('roast', 0, 'Roast Wolf Meat'),
-    kitRow('roast', 1, 'Grill Bear Steaks'),
+    kitRow('roast', 0, 'Cook Wolf Meat'),
+    kitRow('roast', 1, 'Cook Bear Steaks'),
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));

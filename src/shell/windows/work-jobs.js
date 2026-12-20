@@ -31,7 +31,7 @@ import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
 import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
-import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
+import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -362,7 +362,7 @@ const offWhyOf = (v, said) => v.why || (v.job ? t('work.jobs_one') : v.offWhy) |
 
 function patchRow(cs, li, r, sc, v) {
   text(li.querySelector('.hw-job-name'), r.name);
-  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, inputWords(r)));
+  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, [imbueJobLine(r.face, (levelOf(cs) || {}).level), inputWords(r)].filter(Boolean).join('. ')));
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);

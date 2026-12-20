@@ -99,7 +99,8 @@ async function pure(base) {
   for (const other of [1, 20, 60, 120, 200, 400]) {
     if (C.applyFee(70, other) !== 6813) out.push('IM-3 the band 70 fee reads its second argument ' + other + ': ' + C.applyFee(70, other));
   }
-  if (C.applyFee(120) !== Math.ceil(0.4 * wage.wage(120)) || C.applyFee(45) !== Math.ceil(0.4 * wage.wage(45))) out.push('IM-3 the fee is not 0.4 h of wage at its band');
+  if (C.applyFee(120) !== Math.ceil(0.4 * wage.wage(120)) || C.applyFee(45) !== Math.ceil(0.4 * wage.wage(45)) || C.applyFee(40) !== Math.ceil(0.4 * wage.wage(40))) out.push('IM-3 the fee is not 0.4 h of wage at its band');
+  if (C.applyFee(39) !== Math.ceil(0.2 * wage.wage(39)) || C.applyFee(15) !== Math.ceil(0.2 * wage.wage(15))) out.push('IM-3 a half-size imbuement does not cost half the fee');
   if (C.applyFee(0) !== C.applyFee(1) || C.applyFee('x') !== C.applyFee(1) || C.applyFee(70.9) !== 6813) out.push('IM-3 a band that is no whole number is not held to a whole band of 1 or more');
   /* IM-4 (the Fire Ward's home, Hask's Ford, opens at 40 since its re-cut, lane/v0312-grounds) */
   if (D.imbueBandOf('brute_edge') !== 70 || D.imbueBandOf('mana_leech') !== 55 || D.imbueBandOf('fire_ward') !== 40 || D.imbueBandOf('swarm_edge') !== 15 || D.imbueBandOf('small_mana_leech') !== 16 || D.imbueBandOf('nope') !== null) out.push('IM-4 a band is not its part\'s home ground\'s entry Level');
@@ -247,6 +248,7 @@ const MUTANTS = [
   ['a run-out lands one boundary late', 'src/core/imbue.js', 'w.untilMs === null || w.untilMs > atMs', 'w.untilMs === null || w.untilMs >= atMs'],
   ['heroSetup never reads the read\'s instant', 'src/core/hunt-spawn.js', 'wornImbuesOf(o.wornImbues, o.readAtMs)', 'wornImbuesOf(o.wornImbues)'],
   ['no contest curve behind the band', 'src/core/imbue.js', 'return size / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));', 'return size;'],
+  ['an early imbuement costs the whole fee', 'src/core/imbue.js', '(IMBUE.feeHoursPm * IMBUE.smallPm) / 1000', 'IMBUE.feeHoursPm'],
   ['an early imbuement is whole', 'src/core/imbue.js', 'b < IMBUE.fullBand ?', 'false ?'],
   ['an early part\'s band is under the opening one', 'src/data/imbue-rules.js', 'Math.max(IMBUE.openBand, home.band)', 'home.band'],
   ['an early part\'s home is another ground', 'src/data/imbue-rules.js', "kobold_scale: Object.freeze(['millrace_sewer', 5])", "kobold_scale: Object.freeze(['meadowbrook_thicket', 5])"],

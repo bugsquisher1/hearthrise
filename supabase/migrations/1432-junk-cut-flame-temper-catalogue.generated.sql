@@ -1535,13 +1535,14 @@ begin return (select case when array_position(v.qualities, p_quality) is null th
     from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE APPLY FEE AT THE BAND (src/core/imbue.js applyFee; lane/imbue-fee-timer, 21 D-19): fee_hours_pm of wage at the imbuement's band, no
--- ramp, whole gold up. Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section `imbues` shows it
+-- ramp, whole gold up; one under band 40 does half the work, so it costs half (IMBUE.smallPm). Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section `imbues` shows it
 -- (1078-imbue-fee-timer.sql), so the price a player reads is the price the verb takes. 1063's catalogue's hr_imbue_fee(int, int), the piece
 -- and ramp fee, stays callable for 1063-flame-temper.sql, 1071 and 1077 in the replay and is dropped by 1078.
 create or replace function public.hr_imbue_fee(p_band int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
-begin return (select ceil(v.fee_hours_pm::numeric * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
+begin return (select ceil((case when greatest(1, coalesce(p_band, 1)) < 40 then v.fee_hours_pm::numeric * 500 / 1000::numeric else v.fee_hours_pm::numeric end)
+              * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
     from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE BAND LOCK (src/core/imbue.js imbueStepsAt, which counts 0 past it): an imbuement of band b is worn by a hero of Level L only when
@@ -1949,11 +1950,11 @@ begin
     if public.hr_imbue_life_ms(v_r.q) <> v_r.ms then raise exception 'VERIFY(m): a % imbuement lasts % ms in SQL, % in JS', v_r.q, public.hr_imbue_life_ms(v_r.q), v_r.ms; end if;
   end loop;
   for v_r in select * from (values
-    (0, 5173::bigint),
-    (1, 5173::bigint),
-    (15, 5470::bigint),
-    (16, 5492::bigint),
-    (20, 5580::bigint),
+    (0, 2587::bigint),
+    (1, 2587::bigint),
+    (15, 2735::bigint),
+    (16, 2746::bigint),
+    (20, 2790::bigint),
     (40, 6044::bigint),
     (45, 6166::bigint),
     (50, 6290::bigint),

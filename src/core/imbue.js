@@ -42,9 +42,11 @@ export function lifeMs(quality) {
 /** The equip slot an imbuement sits in (its kind's), or null for no such imbuement. */
 export const imbueSlotOf = (id) => (own(IMBUE_RULES, id) ? IMBUE_SLOTS[IMBUE_RULES[id].kind] : null);
 
-/** THE APPLY FEE (hr_imbue_fee's twin), whole gold, burned: feeHoursPm of wage at the imbuement's band, no ramp (21 D-19). */
+/** THE APPLY FEE (hr_imbue_fee's twin), whole gold, burned: feeHoursPm of wage at the imbuement's band, no ramp (21 D-19). One made under
+    IMBUE.fullBand does smallPm of the work, so it costs smallPm of the fee (blind player 2026-12-20: 5,470 gp for +0.7%). */
 export function applyFee(band) {
-  return wagePrice(IMBUE.feeHoursPm, Math.max(1, Math.floor(Number(band) || 1)));
+  const b = Math.max(1, Math.floor(Number(band) || 1));
+  return wagePrice(b < IMBUE.fullBand ? (IMBUE.feeHoursPm * IMBUE.smallPm) / 1000 : IMBUE.feeHoursPm, b);
 }
 
 /** THE RECIPE an Artificing hero makes (21 section 3.2): { item, band, inputs: { item: count }, remains, workPm }, or null for no such row.

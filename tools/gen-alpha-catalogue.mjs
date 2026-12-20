@@ -79,7 +79,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lowered price caps its bid in this file, so its self-check holds before 1058 re-issues the bids, and on a second apply after it). */
 /* THE ARMORY (lane/gold-sink, designer 2026-12-11): 1009 is APPLIED history; the plain iron weapon of every way joins the outfitter's gear
    rows at its hours of wage (src/data/supply-basics.js SHOP_ARMORY) in this forward file, the same full delete+insert replace. No other row moves. */
-export const OUT_NAME = '1206-shop-armory-alpha-catalogue.generated.sql';
+/* 1361-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1206 is APPLIED history and this forward file carries it
+   whole. The armory sells the seven banded weapons at its hours of wage; no other row moves. ORDER: after 1360. */
+export const OUT_NAME = '1361-banded-weapons-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */

@@ -429,6 +429,7 @@ export function firstUsable(inst, hero, sc, only) {
     && gateOf(hero, h, ABILITIES[r.slot.action.id], sc.atMs) !== 'lane'
     && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))
   );
+  if (!rows.length) return null;
   const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null), sc, 'ability');
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
 }

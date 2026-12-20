@@ -77,6 +77,7 @@ import { DRAW as JOB_FACE_ICONS } from '../tools/world-art/job-face-icons.mjs';
 import { DRAW as NAMED_PIECE_ICONS } from '../tools/world-art/named-piece-icons.mjs';
 import { DRAW as LAST_POOL_PART_ICONS } from '../tools/world-art/last-pool-part-icons.mjs';
 import { DRAW as BANDED_ICONS } from '../tools/world-art/banded-weapon-icons.mjs';
+import { DRAW as BANDED_ARMOR_ICONS } from '../tools/world-art/banded-armor-icons.mjs';
 import { DRAW as ARROWHEAD_ICONS, toImage as arrowheadImage } from '../tools/world-art/arrowhead-icons.mjs';
 import { SIGNATURE_PICK_IDS, signaturePick as signatureImage } from '../tools/world-art/import-signature-icons-2026-12-05.mjs';
 /* the 46 Signatures are PixelLab picks finished by their importer: the file must hold exactly what the importer writes */
@@ -400,7 +401,7 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),

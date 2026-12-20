@@ -852,6 +852,28 @@ async function runTests(M) {
     const d = SBUY.buyDelta(r.offer, 1);
     eq([d.gold, d.items, 21590 + d.gold >= 0], [-21000, { iron_warhammer: 1 }, true], 'one hammer for 21,000 gold, out of 21,590');
   });
+  await t('T12b the banded armor (playtest loop 8): a Level 20 hero in Iron is sold its own weight, every piece under Steel, and the server sells it', async () => {
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const BA = await import(pathToFileURL(join(ROOT, 'src/data/banded-armor.js')).href);
+    const IT = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS;
+    const { shelfFor } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/shop.js')).href);
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const iron = { weapon: 'iron_sword', helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', gloves: 'iron_gauntlets', belt: 'iron_belt' };
+    const cs = (equipment) => ({ slot: 0, read: (k) => ({ equipment, level: { level: 20 } }[k] ?? null) });
+    const shelf = shelfFor(cs(iron), offers).filter((o) => BA.BANDED_ARMOR.includes(o.item)).map((o) => o.item).sort();
+    eq(shelf, ['banded_belt', 'banded_boots', 'banded_gauntlets', 'banded_helm', 'banded_platebody', 'banded_platelegs'], 'a hero in plate reads the six plate pieces');
+    eq(shelfFor(cs({}), offers).length, offers.length, 'a hero with no weight yet reads all three');
+    eq(shelfFor(cs(iron), offers).filter((o) => !BA.BANDED_ARMOR.includes(o.item)).length, offers.length - 18, 'nothing else leaves the shelf');
+    for (const id of BA.BANDED_ARMOR) {
+      const it = IT[id], from = IT[BA.bandedArmorFrom(id)], next = Object.values(IT).find((x) => x.slot === it.slot && x.armourClass === it.armourClass && x.step === 2 && !x.cutOf && !x.statsAs);
+      const power = (x) => ['defB', 'rangeAtkB', 'magicAtkB', 'magicStrB'].reduce((n, k) => n + Math.max(0, x[k] || 0), 0);
+      ok(power(it) > power(from) && power(next) > power(it) && it.reqLv === 20, id + ' stands between ' + from.n + ' and ' + next.n + ': ' + [from, it, next].map(power));
+      const r = SBUY.resolveOffer('supply.' + id);
+      ok(r.ok && r.offer.gold === SB.armoryPrice(id), id + ' is sold at the armory\'s price');
+    }
+  });
+
   await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
     const { NB } = M;
     /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
@@ -912,7 +934,7 @@ async function runTests(M) {
     const works = { owned: 0, count: HW.HALL_WORKS.rows.length, open: true, missing: 0, level: 40, perDay: 1, boughtToday: 0, available: true, why: null,
       next: { work: 0, price: W.wagePrice(HW.HALL_WORKS.firstPm, 40) }, last: null, rule: null };
     const glow40 = { ...glow15, level: 40, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 40) } };
-    const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band' };
+    const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', ...Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((s) => [s, 'boarhide_' + s])) };
     const geared40last = { ...geared40, weapon: 'wolfram_warhammer' };
     const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
     eq(see(wk), [['work', 'Next buy: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b7e16b56f3abe710",
+ "authored": "8d999230282ce552",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 871,
-  "typed": 36601,
-  "files": 356,
-  "lever": 323,
+  "bindings": 873,
+  "typed": 36704,
+  "files": 357,
+  "lever": 325,
   "notLever": 548,
   "unclaimed": 0
  },
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1246,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -11753,7 +11753,7 @@
   {
    "id": "gear.banded",
    "category": "equipment",
-   "name": "The banded weapons (the Level 20 step)",
+   "name": "The banded weapons and armor (the Level 20 step)",
    "sites": [
     {
      "file": "src/data/banded-weapons.js",
@@ -11766,9 +11766,21 @@
      "line": 14,
      "text": "const ROWS = Object.freeze({",
      "binding": "ROWS"
+    },
+    {
+     "file": "src/data/banded-armor.js",
+     "line": 40,
+     "text": "const BOOK = 1.5;",
+     "binding": "BOOK"
+    },
+    {
+     "file": "src/data/banded-armor.js",
+     "line": 42,
+     "text": "export function bandedArmorRowsOf(items) {",
+     "binding": "bandedArmorRowsOf"
     }
    ],
-   "definition": "one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one's; sold in the armory at SHOP_ARMORY hours of wage",
+   "definition": "one weapon a family and one armor piece a weight and slot (book 1.5 of its Level 10 piece's), worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one's; sold in the armory at SHOP_ARMORY hours of wage",
    "range": "item Level over Iron's 20 and under Steel's 40",
    "touches": "a hero from Level 20 until its first Steel drop",
    "outcomes": [
@@ -11802,7 +11814,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 73,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11810,7 +11822,9 @@
     "note": "no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them",
     "from": [
      "src/data/banded-weapons.js: export const BANDED = Object.freeze({ level: 20, iL: 30, tier: 2 });",
-     "src/data/banded-weapons.js: const ROWS = Object.freeze({"
+     "src/data/banded-weapons.js: const ROWS = Object.freeze({",
+     "src/data/banded-armor.js: const BOOK = 1.5;",
+     "src/data/banded-armor.js: export function bandedArmorRowsOf(items) {"
     ],
     "existingPatches": []
    },
@@ -11950,7 +11964,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1246,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11958,7 +11972,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1246,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11982,7 +11996,7 @@
    "sites": [
     {
      "file": "src/data/items.js",
-     "line": 30,
+     "line": 31,
      "text": "export const ITEMS={",
      "binding": "ITEMS"
     }
@@ -12051,16 +12065,16 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
-      "carrying": 888,
+      "rows": 1246,
+      "carrying": 906,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
-      "carrying": 545,
+      "rows": 1246,
+      "carrying": 563,
       "distinct": 94,
       "low": -1,
       "high": 189
@@ -14150,7 +14164,7 @@
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 267,
+     "line": 270,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14662,7 +14676,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1246,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14670,7 +14684,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1228,
+      "rows": 1246,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -20951,6 +20965,22 @@
     "banded_warhammer"
    ],
    "typed": 7,
+   "bindings": 1
+  },
+  "src/data/banded-armor.js#BOOK": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
+  "src/data/banded-armor.js#bandedArmorRowsOf": {
+   "pin": "count",
+   "keys": [
+    "v"
+   ],
+   "typed": 2,
    "bindings": 1
   },
   "src/data/special-attributes.js#SPECIAL_ATTRIBUTES": {

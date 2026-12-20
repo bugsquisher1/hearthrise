@@ -225,7 +225,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    ORDER: after every applied file; nothing reads a name. */
 /* 1370-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1260 is APPLIED history and this forward file carries it
    whole. Seven rows are added, the banded weapons between Iron and Steel; no row moves. ORDER: first of the five banded files. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1370-banded-weapons-items-catalogue.generated.sql');
+/* 1381-banded-armor-items-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1370 is staged before it and this forward file carries it
+   whole. The eighteen banded armor pieces are added; no row moves. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1381-banded-armor-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

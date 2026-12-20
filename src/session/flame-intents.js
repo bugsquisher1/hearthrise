@@ -54,7 +54,11 @@ async function refused(cs, ans, verb) {
 export async function burnRemainsOfAll(account, heroes, item) {
   let burned = 0, kept = 0, bad = null;
   for (const [i, h] of heroes.entries()) {
-    const r = bad ? null : await burnRemains(account, h.cs, item, h.qty, i < heroes.length - 1);
+    /* a stack in Storage (`stored`) comes to the bag first, and what the fire did not take goes back (a hunt-drops playtest: "No Remains in bag" with 165 there) */
+    const out = bad || !h.stored ? null : await h.cs.moveStorage(item, h.qty, 'withdraw');
+    const r = bad || (out && !out.ok) ? out : await burnRemains(account, h.cs, item, h.qty, i < heroes.length - 1);
+    const back = h.stored && out && out.ok ? (r && r.ok ? r.kept || 0 : h.qty) : 0;
+    if (back > 0) await h.cs.moveStorage(item, back, 'deposit');
     if (r && r.ok) { burned += r.burned || 0; kept += r.kept || 0; } else { bad = bad || r; kept += h.qty; }
   }
   if (bad && heroes.length > 1) await rereadOthers(account, heroes[0].cs);

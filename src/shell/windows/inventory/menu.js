@@ -5,7 +5,7 @@ import { barKind, barIndexOf, barKeyLabel } from '../../bar-assign.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
-import { eatBlock } from './state.js';
+import { eatBlock, loadsAmmo } from './state.js';
 import { LOOT_CHOICES, planBlock } from '../../loot-dispatch.js';
 import { namedBlock } from './bury.js';
 import { wearBlock } from '../../gear-gate.js';
@@ -26,7 +26,7 @@ export function menuHtml(ctx, st, id) {
     + (!on && why ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
   /* ammo a weapon looses loads into the quiver (state.js primaryOf) */
-  const loads = barKind(id) === 'ammo' && st.eq.ammo !== id;
+  const loads = loadsAmmo(st, id);
   const block = k === 'gear' || loads ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) })) : '';
   if (k === 'gear' || loads) h += item('m-equip', t('controls.equip'), !block, '', block);
   const eatWhy = k === 'food' ? eatBlock(st.cs, id) : '';

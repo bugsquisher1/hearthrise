@@ -49,7 +49,7 @@ import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
-import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, handsKey, foodToBar } from './state.js';
+import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, handsKey, foodToBar, loadsAmmo } from './state.js';
 import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
@@ -230,7 +230,7 @@ function doPrimary(st, id, repaint) {
     if (slot) wear(st, repaint, slot, id, 'pick:' + id);
   } else if (k === 'food' && !foodToBar(st, id)) doEat(st, id, repaint);
   /* loading ammo is wearing it in the quiver (state.js primaryOf) */
-  else if (barKind(id) === 'ammo' && st.eq.ammo !== id) wear(st, repaint, 'ammo', id, 'pick:' + id);
+  else if (loadsAmmo(st, id)) wear(st, repaint, 'ammo', id, 'pick:' + id);
   else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
     send(st, repaint, () => assignToBar(cs, id), t('satchel.putting_it_on_the_bar'));
   } else if (namedFuelOf(id)) doNamed(st, id, repaint);

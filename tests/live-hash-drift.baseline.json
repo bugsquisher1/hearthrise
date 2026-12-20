@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 2637,
+ "replay_ms": 2919,
  "counts": {
   "tracked_names": 1374,
   "entries": 1171
@@ -14904,8 +14904,8 @@
     "2027-02-27-gold-given.sql"
    ],
    "live": {
-    "md5": "6bea12b5ce733c1f006805f237811e49",
-    "norm_len": 244,
+    "md5": "7618db82a46476d3d18dcd5fdc8eb615",
+    "norm_len": 326,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -14914,8 +14914,7 @@
     "norm_len": 326,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1359-trade-boards.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1359-trade-boards.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_lb_combat_level(p_attack integer, p_strength integer, p_defense integer, p_hitpoints integer, p_prayer integer, p_ranged integer, p_magic integer)",
@@ -15023,14 +15022,18 @@
    "touched_by": [
     "1359-trade-boards.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "2d95bc7eb61ee0a5bec1bb1f82e4e7f0",
+    "norm_len": 274,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "2d95bc7eb61ee0a5bec1bb1f82e4e7f0",
     "norm_len": 274,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "New in 1359-trade-boards.sql, staged for v0.3.29 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_lb_unsourced()",
@@ -24565,8 +24568,8 @@
     "2027-01-28-town-stands.sql"
    ],
    "live": {
-    "md5": "510dbe4527f41e79bb41e69eade683d2",
-    "norm_len": 2610,
+    "md5": "bf64f7d1eb9da0e9260e2ddb6174ce0c",
+    "norm_len": 2857,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -24575,8 +24578,7 @@
     "norm_len": 2857,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_crier_quote(p_user uuid)",
@@ -24612,14 +24614,18 @@
    "touched_by": [
     "1358-job-walk.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "544ee65f798e590638bc6038bbaad4fe",
+    "norm_len": 582,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "544ee65f798e590638bc6038bbaad4fe",
     "norm_len": 582,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "New in 1358-job-walk.sql, staged for v0.3.29 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_errand()",
@@ -24706,8 +24712,8 @@
     "2027-01-28-town-stands.sql"
    ],
    "live": {
-    "md5": "225dd86bc71b94dab7b657859c3d27dd",
-    "norm_len": 901,
+    "md5": "5b8e868a76b4a142f9bb52a51f64f7b6",
+    "norm_len": 1139,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -24716,8 +24722,7 @@
     "norm_len": 1139,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_here(p_slots integer[], p_map text, p_away boolean)",
@@ -24779,8 +24784,8 @@
     "2027-01-28-town-stands.sql"
    ],
    "live": {
-    "md5": "d9e280e7a312c6d1aa71ee6dfc7481d6",
-    "norm_len": 857,
+    "md5": "0eba50d393481d3e7b6ae9c32c4f8b9a",
+    "norm_len": 879,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -24789,8 +24794,7 @@
     "norm_len": 879,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_live_of(p_kind text, p_seen timestamp with time zone, p_hunting boolean)",
@@ -24945,8 +24949,8 @@
     "2027-01-28-town-stands.sql"
    ],
    "live": {
-    "md5": "cdccab31182f0b4dda24ad1e91aea05f",
-    "norm_len": 3861,
+    "md5": "6263f917dc1c1b7f4079e53ed995dda9",
+    "norm_len": 3898,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -24955,8 +24959,7 @@
     "norm_len": 3898,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_moves_settle(p_map text, p_limit integer, p_user uuid, p_slot integer)",
@@ -24973,8 +24976,8 @@
     "2027-04-27-hearth-errand.sql"
    ],
    "live": {
-    "md5": "f816625c234b950add5862bae1ae1822",
-    "norm_len": 6002,
+    "md5": "2b2ab9c15883cfc1488356b33fa7a23f",
+    "norm_len": 6050,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -24983,8 +24986,7 @@
     "norm_len": 6050,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_note_job()",
@@ -24996,14 +24998,18 @@
    "touched_by": [
     "1358-job-walk.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "f820e12310a0fa00ef926d0c09463e27",
+    "norm_len": 429,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "f820e12310a0fa00ef926d0c09463e27",
     "norm_len": 429,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "New in 1358-job-walk.sql, staged for v0.3.29 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_note_move()",
@@ -25133,8 +25139,8 @@
     "2027-01-28-town-stands.sql"
    ],
    "live": {
-    "md5": "ea3a950dc61d9ef4c8a3674ee0e779b4",
-    "norm_len": 742,
+    "md5": "f4485356d17ce4be9e1733614f0a3566",
+    "norm_len": 766,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -25143,8 +25149,7 @@
     "norm_len": 766,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_refresh(p_zone text)",
@@ -25498,8 +25503,8 @@
     "2027-01-28-town-stands.sql"
    ],
    "live": {
-    "md5": "b127a34e6b662d122060e361a869b25b",
-    "norm_len": 239,
+    "md5": "da076a9923cc58f73d01f0c71517771f",
+    "norm_len": 248,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -25508,8 +25513,7 @@
     "norm_len": 248,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1358-job-walk.sql, staged for v0.3.29, which restates this body; production still has the one before it. Agrees again once 1358-job-walk.sql is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_town_works_fault(p_min bigint, p_per_day bigint, p_left bigint, p_given bigint, p_amount bigint)",

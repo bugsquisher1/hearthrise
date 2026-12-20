@@ -216,7 +216,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
-  depth_new: 'Your first hunt here starts at Depth 1',
+  depth_new: 'Starts at Depth 1, so it pays less at first',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
   depth_how: 'How Depth works',
   depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',

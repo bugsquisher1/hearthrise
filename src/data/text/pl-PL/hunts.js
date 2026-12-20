@@ -134,7 +134,7 @@ export const HUNTS = {
   stance_reading: 'Wczytywanie Ryzyka…',
   depth_now: 'Teraz Głębia {depth} z {of}',
   depth_held: 'Ostatnia utrzymana Głębia {depth} z {of}',
-  depth_new: 'Pierwsze polowanie tutaj zaczyna się od Głębi 1',
+  depth_new: 'Zaczynasz na Głębi 1, więc na początku zarobisz mniej',
   depth_how: 'Jak działa Głębia',
   depth_how_moves: 'Każde łowisko ma {of} Głębi. Drużyna sama schodzi głębiej, dopóki walki idą dobrze, i cofa się, gdy któraś robi się zbyt groźna.',
   depth_how_pays: 'Każda Głębia ma silniejsze potwory, które dają więcej XP, złota i łupów. Zabójstwo na Głębi {of} daje około dwa do czterech razy więcej XP niż na Głębi 1.',

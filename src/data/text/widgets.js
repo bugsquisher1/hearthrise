@@ -44,6 +44,8 @@ export const WIDGETS_TEXT = Object.freeze({
   the_boss: 'The boss',
   boss_fell: 'Defeated',
   boss_win: 'Wins: {n}',
+  boss_dropped: 'Dropped: {items}',
+  boss_no_rare: 'Nothing rare dropped this time',
   holds_every_lap: 'Holds every lap',
   holding_this_lap: 'Holding this lap',
   holds_every_lap_from_next_lap: 'Holds every lap from next lap',

@@ -113,7 +113,7 @@ export const AWAY = {
   card_gold_yard_both: '{looted} em moedas, {paid} em suprimentos, {yard} no pátio',
   card_gold_yard: '{looted} em moedas, {yard} no pátio',
   after_waited: 'Esperou {time} na cidade.',
-  next_gather: 'Para seu herói não ficar à toa, abra Caçadas e escolha o que ele faz quando a caçada terminar.',
+  next_gather: 'Para seu herói não ficar à toa, abra Caçadas e escolha uma opção em Quando a caçada terminar.',
   next_died: 'Abra Caçadas e ponha o Risco em Firme.',
   next_party: 'Abra Grupo e procure Sem Vigor ou suprimentos. Escolha O resto segue caçando.',
   next_longer: 'Você pode definir uma caçada mais longa, até o Vigor que restar.',

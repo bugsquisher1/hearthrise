@@ -158,7 +158,7 @@ export const AWAY_TEXT = Object.freeze({
   after_waited: 'Waited in town for {time}.',
   /* The one next thing that would have filled the time, by what ended the hunt (after-hunt.js NEXT). */
   /* Any other automatic end: what comes next is the hunt page's own control (Tyler 2026-11-15, the itinerary). */
-  next_gather: 'To keep your hero busy, open Hunts and pick what it does when the hunt ends.',
+  next_gather: 'To keep your hero busy, open Hunts and choose an option under When the hunt ends.',
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */

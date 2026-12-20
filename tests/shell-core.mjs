@@ -1003,13 +1003,13 @@ async function runTests(mods) {
     /* A FRIEND'S END SAYS WHAT ENDED IT (friends' panel 2026-11-01: a leader's stamina read "left the hunt"), the server's end_by_why */
     const sentHome = (why) => { const e = env(T0 + H2, true), r = e.read; return Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), session: { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: why } } : r(k)) }); };
     const tired = AR.awayRecapOf(sentHome('stamina'));
-    ok(tired && /Party came home\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
+    ok(tired && /Your party came home\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
     const walked = AR.awayRecapOf(sentHome(null));
     ok(walked && /Your party came home. Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
     /* A RUN KILLS NOBODY (QA pass 11): a climb's own end, and the fall of a friend in one, in the run's words on the return line; a hunt's keep Died */
     const runEnd = (hunt, reason, by) => { const e = env(T0 + H2, true), r = e.read; return AR.awayRecapOf(Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), hunt_id: hunt, session: { end_reason: reason, end_by: by } } : r(k)) })).text; };
     const falls = [['the_burning_tower', 'died', undefined, / · Knocked out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
-      ['the_burning_tower', 'party_member_died', 'Beryl', / · Party came home\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Your party came home. Beryl died/]];
+      ['the_burning_tower', 'party_member_died', 'Beryl', / · Your party came home\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Your party came home. Beryl died/]];
     for (const [hunt, reason, by, want] of falls) ok(want.test(runEnd(hunt, reason, by)), hunt + ' ' + reason + ' on the return line: ' + runEnd(hunt, reason, by));
     /* THE RETURN SAYS WHAT NEXT (panel 2026-11-01): the stamina left, how long ago a hunt ended, the stamina rested since; never "1:1" */
     const withStamina = (cs, ms, at) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'stamina' ? { ms, max_ms: 43200000 } : k === 'hunt' && at ? { ...r(k), session: { ...r(k).session, ended_at: at } } : r(k)) }); };
@@ -2366,7 +2366,7 @@ const MUTANTS = [
   { test: 'R3m', file: 'src/data/text/summary.js', from: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.'", to: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
   { test: 'R3p', file: 'src/data/text/away.js', from: "next_party: 'Open Party and find Out of stamina or supplies. Set it to The rest hunt on.'", to: "next_party: 'Open Party and set Leave if anyone leaves.'" },
-  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To stay busy, set When the hunt ends", to: "next_gather: 'To stay busy, set After the hunt" },
+  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under When the hunt ends.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },

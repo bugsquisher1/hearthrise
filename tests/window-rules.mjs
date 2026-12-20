@@ -19,7 +19,7 @@
 //   broken-line     no line with a part that came out empty or raw: "Makes 20 . Takes", {count}, undefined, "Done. · Reward"
 //   cut-text        no words cut off with no way to read the rest
 //   small-type      nothing under 12 px
-//   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · covered: no press lies under another
+//   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · hidden-row: no list folds a row away over an empty strip · covered: no press lies under another
 //   dead-press      each kind of press, pressed once: something moves, opens, asks or answers within 1.2 s
 //   density         words + 2 × numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again
 // NOT JUDGED HERE: whether it looks good or reads well. That is docs/QUALITY_CHECKLIST.md's self-review and tests/read-receipts.mjs. Not covered: windows as
@@ -130,6 +130,7 @@ async function mutate(read) {
     ['small-type', add('<p data-css="font-size:9px">The small print</p>')],
     ['on-screen', { css: 'position:fixed;left:-300px;top:0' }],
     ['sideways', add('<div data-css="width:120px;overflow-x:auto"><div data-css="width:600px">Wide as a barn</div></div>')],
+    ['hidden-row', add('<div><div data-css="height:60px;overflow-y:auto"><div data-css="height:200px">The boss stands below</div></div><p data-css="margin:100px 0 0">Enter</p></div>')],
     ['covered', add('<div data-css="position:relative;height:60px"><button data-css="position:absolute;left:0;top:0;width:90px;height:40px">Buy</button><button data-css="position:absolute;left:0;top:0;width:90px;height:40px">Sell</button></div>')],
     ['dead-press', add('<button type="button" class="hh-tool">Nothing happens</button>')],
   ]);

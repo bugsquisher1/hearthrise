@@ -84,6 +84,11 @@ export async function readWindows(o) {
     const box = w.getBoundingClientRect();
     if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) hit('on-screen', 'the window runs to ' + [box.left, box.top, box.right, box.bottom].map(Math.round));
     for (const e of $$('*', w)) {
+      /* a list that folds a row away over an empty strip: the row fits nowhere and nothing says it is there (the Hunts window lost a boss so) */
+      if (e.offsetParent && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 8) {
+        const r = e.getBoundingClientRect(), n = e.nextElementSibling && e.nextElementSibling.offsetParent ? e.nextElementSibling.getBoundingClientRect() : null;
+        if (n && n.left < r.right && n.right > r.left && n.top - r.bottom > 60) hit('hidden-row', Math.round(n.top - r.bottom) + ' px stand empty under .' + String(e.className).split(' ')[0] + ' while it hides a row');
+      }
       if (!e.offsetParent || !e.clientWidth || e.scrollWidth <= e.clientWidth + 2) continue;
       if (/auto|scroll/.test(getComputedStyle(e).overflowX) && !/nowrap/.test(getComputedStyle(e).whiteSpace) && !e.matches('[role="tablist"], .hw-tabs, .hw-cats')) hit('sideways', name(e).slice(0, 40) + ' .' + String(e.className).split(' ')[0] + ' scrolls sideways');
     }

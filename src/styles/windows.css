@@ -617,11 +617,12 @@
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
 /* each Risk says what it does under its name, the picked one bright (company-pane.js) */
 /* ...with room to read (Tyler 2026-12-19: "three cramped stacked cells"): a line's air between the name and its two facts, and a wider press */
-.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; padding: 3px 14px; line-height: 1.25; }
+.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 1px 14px; line-height: 1.2; }
 .hw-stance .hh-seg small { font-size: var(--t-micro); font-weight: 400; white-space: nowrap; }
 /* the plan's press says what it plans under its name */
-/* ...and stands on the foot's second line, beside the depth, so the Risk and Enter keep the first to themselves (2026-12-19: four things squeezed on one row) */
-.hw-hd-foot .hw-plan-here { order: 3; margin-left: auto; min-height: 40px; padding: 4px 12px; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; }
+/* ...and stands on the foot's second line, beside the depth, so the Risk and Enter keep the first to themselves (2026-12-19: four things squeezed on one row);
+   its two facts on one line, or the foot pushes a ground's boss out of sight at 1440x900 */
+.hw-hd-foot .hw-plan-here { order: 3; margin-left: auto; min-height: 26px; padding: 1px 12px; align-items: center; gap: 8px; line-height: 1.25; }
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }

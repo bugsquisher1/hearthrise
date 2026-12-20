@@ -237,6 +237,9 @@ async function pure(base) {
       const it = rows.find((r) => r.slot === 1);
       if (!it.unknown || !it.exists || it.name !== 'Fennick' || rows.find((r) => r.slot === 0).unknown) fails.push('B-9u ' + what + ': one slot unanswered reads ' + JSON.stringify(rows.map((r) => [r.slot, r.name, r.exists, !!r.unknown])));
       if (!/Fennick/.test(card(rows)) || /Empty slot|Room for|Heroes:/.test(card(rows))) fails.push('B-9u ' + what + ': the card over it reads ' + card(rows));
+      /* ...nor while a hero the press fills stands beside it: how many heroes there are is not known */
+      const pressed = card(rows.map((r) => (r.slot === 0 ? { ...r, recruits: { ready: true, at: 5, level: 5, first: 0, slots: [2, 3], sets: ['healer', 'ranger'] } } : r)));
+      if (/Heroes:|Room for/.test(pressed)) fails.push('B-9u ' + what + ': the card counts heroes over an unanswered slot: ' + pressed);
       if (acct.notOpen().map((r) => r.name).join() !== 'Tester,Fennick') fails.push('B-9u ' + what + ': the strip dropped the hero: ' + JSON.stringify(acct.notOpen()));
       if (M.LC.coachFactsOf({ record: null, read: () => undefined, slot: 0 }, acct).slotsOwned !== null) fails.push('B-9u ' + what + ': the coach counts a slot it does not know');
       /* reached again: asked at once, not at the end of the wait */

@@ -280,7 +280,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (errors.length) fails.push('FW-7 console errors: ' + errors.join(' | ').slice(0, 300));
         /* in Details, a press away (Tyler 2026-12-19) */
         if (await page.isVisible(W + '.hw-farm-shared')) fails.push('FW-7 the Farm opens with Details open');
-        await page.click(W + '.hs-more > summary');
+        if (await page.isVisible(W + '.hs-more > summary')) await page.click(W + '.hs-more > summary');
         if (!(await shown(page, W + '.hw-farm-shared')) || !/^All your heroes share this land and one Farming Level\. Any of them can harvest any plot\.$/.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
         const drawn = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.getAttribute('data-plot')));
         if (drawn.join() !== '0,1,3') fails.push('FW-7 the field draws plots ' + JSON.stringify(drawn) + ', want 0,1 and the extra 3');

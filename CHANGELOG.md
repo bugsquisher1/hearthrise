@@ -9,6 +9,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.
 
+**Reroll a Trait for gold.** Press Reroll on a Rare to see two other Traits for it. Take one, or keep the one you have. Each reroll of the same piece costs more.
+
+**Hire a guide with your party.** A Tracker finds more Rares and a Drillmaster gives more Level XP on your party's next hunt that drops Rares. Anyone in the party can add a share to make the guide stronger.
+
 **Numbers and dates in Portuguese and Polish.** They now follow each language's own style, so a thousand no longer looks like a one.
 
 ## v0.3.31 — 2026-12-20 (Back on Your Feet)

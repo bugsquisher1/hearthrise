@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 8471,
+ "replay_ms": 9656,
  "counts": {
   "tracked_names": 1393,
   "entries": 1190
@@ -11895,7 +11895,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "1369-party-guide.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_instance_solo()",
@@ -13755,7 +13755,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_setup_hold_put(p_s hunt_sessions, p_until timestamp with time zone)",
@@ -13774,7 +13774,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_setup_live(p_user uuid, p_slot integer, p_preset integer, p_hunt text)",
@@ -14059,7 +14059,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_tally_add(p_a jsonb, p_b jsonb)",
@@ -14321,7 +14321,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1369-party-guide.sql, staged for v0.3.32, restates this body (the party guide reads here); production holds the older one until it is applied and this record is re-measured."
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_imbue_apply(p_slot integer, p_equip_slot text, p_imbue text, p_price bigint, p_idem uuid)",
@@ -15948,7 +15948,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1369-party-guide.sql, staged for v0.3.32, restates this body (the party guide reads here); production holds the older one until it is applied and this record is re-measured."
+   "why": "1369-party-guide.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_live_xp_windows(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -22267,7 +22267,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_build_problem(p_nodes jsonb)",
@@ -22319,7 +22319,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
@@ -22515,7 +22515,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_plan(p_slot integer, p_hunt text, p_idem uuid)",
@@ -22543,7 +22543,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_problem(p_nodes jsonb, p_node text, p_pick text, p_level integer)",
@@ -22710,7 +22710,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talents_live_of(p_user uuid, p_slot integer)",
@@ -22729,7 +22729,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",
@@ -26326,8 +26326,8 @@
     "1365-job-landing.sql"
    ],
    "live": {
-    "md5": "d8a97df270f088c32d55a862f79a8132",
-    "norm_len": 10284,
+    "md5": "af98fc0cf91078dd10a2d9e6efde09b5",
+    "norm_len": 11700,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26336,8 +26336,7 @@
     "norm_len": 11700,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1365-job-landing.sql, staged for v0.3.31, restates this body from the live image (a running job's finished tries land before its end); production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
@@ -26419,14 +26418,18 @@
    "touched_by": [
     "1365-job-landing.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
+    "norm_len": 7490,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
     "norm_len": 7490,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -26619,8 +26622,8 @@
     "1365-job-landing.sql"
    ],
    "live": {
-    "md5": "16caabaf186be8678ed03b32bf73f754",
-    "norm_len": 2033,
+    "md5": "25adebc36eb9094b231a21d5c8194161",
+    "norm_len": 2388,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26629,8 +26632,7 @@
     "norm_len": 2388,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1365-job-landing.sql, staged for v0.3.31, restates this body from the live image (a running job's finished tries land before its end); production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_level(p_xp bigint)",
@@ -27471,7 +27473,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "1369-party-guide.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot integer, p_session uuid, p_instance uuid, p_traits jsonb, p_meta jsonb, p_from timestamp with time zone, p_to timestamp with time zone)",

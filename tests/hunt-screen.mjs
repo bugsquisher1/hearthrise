@@ -2007,7 +2007,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await page.hover('.ca-run[data-run="food"] .ca-row[data-id="salted_lobster"]');
       const cmp = await page.evaluate(() => ({ vs: document.querySelector('.ca-vs').textContent, lines: Array.from(document.querySelectorAll('.ca-cmp li')).map((l) => l.textContent),
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
-      if (cmp.vs !== 'Against Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['Heals 96 more', 'Costs 140 gp more', '2.5× the gold for each HP'])
+      if (cmp.vs !== 'Versus Salted Trout, your current pick' || JSON.stringify(cmp.lines) !== JSON.stringify(['Heals 96 more', 'Costs 140 gp more', '2.5× the gold for each HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
       /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
       const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;

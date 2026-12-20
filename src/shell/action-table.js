@@ -12,8 +12,8 @@
 //                         cheapest per point, unpriced last, ties the bigger first
 //   sentenceOf(action)    the slot read as words ("Eat", "Cast", "Shoot with")
 //   compareLines(a, b)    the hovered row against the picked one, in signed words
-//   wasteLine(row, …)     "This slot eats at 60% health, when you're missing 162 HP. 54 of its 216 goes to waste each time."
-//   effectLine(row)       "108 HP right away and 108 more over 6 s. Food and drink share a 2 s wait."
+//   wasteLine(row, …)     "At 60% health you'll only be missing 162 HP, so 54 of this food's 216 HP would go to waste."
+//   effectLine(row)       "Heals 108 HP right away, then 108 more over 6 seconds. Food and drink share a 2-second cooldown."
 //   kindLine(row)         "Food from the store, bought as you eat it" / "Your own food, 12 carried"
 // No DOM, no clock, no state. Nothing here gates or spends anything.
 // ════════════════════════════════════════════════════════════════════════
@@ -190,7 +190,7 @@ export function compareLines(row, picked) {
 }
 
 /**
- * The honest cost of a big heal: "This slot eats at 60% health, when you're missing 162 HP. 54 of its 216 goes to waste each time."
+ * The honest cost of a big heal: "At 60% health you'll only be missing 162 HP, so 54 of this food's 216 HP would go to waste."
  * `pct` is the slot's own "at or below N%" (its first HP / mana test), `max` the server's max pool.
  */
 export function wasteLine(row, pct, max) {

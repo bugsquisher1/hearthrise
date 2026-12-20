@@ -221,10 +221,10 @@ export const BAR_TEXT = Object.freeze({
   col_gold: 'Gold',
   /* (one line each, UI audit 2026-11-18: "g per HP, cheapest first" stood four lines tall over a phone's list; the column's
      bold numbers show the order) */
-  col_per_hp: 'g per 100 HP',
+  col_per_hp: 'Cost per 100 HP',
   col_carry: 'Supply',
   col_mana: 'Mana',
-  col_per_mana: 'g per 100 mana',
+  col_per_mana: 'Cost per 100 mana',
   col_damage: 'Damage',
   col_per_shot: 'g / {n} shots',
   col_cooldown: 'Cooldown',
@@ -282,11 +282,11 @@ export const BAR_TEXT = Object.freeze({
   stat_cost: 'Costs',
   stat_cost_own: 'Free',
   stat_gp: '{n} gp',
-  vs_picked: 'Against {name}',
-  waste_hp: 'This slot eats at {pct}% health, when you\'re missing {missing} HP. {lost} of its {amount} goes to waste each time.',
-  waste_mana: 'This slot drinks at {pct}% mana, when you\'re missing {missing}. {lost} of its {amount} goes to waste each time.',
-  effect_food: '{now} HP right away and {later} more over {secs} s. Food and drink share a {lane} s wait.',
-  effect_drink: '{now} mana right away and {later} more over {secs} s. Food and drink share a {lane} s wait.',
+  vs_picked: 'Versus {name}, your current pick',
+  waste_hp: 'At {pct}% health you\'ll only be missing {missing} HP, so {lost} of this food\'s {amount} HP would go to waste.',
+  waste_mana: 'At {pct}% mana you\'ll only be missing {missing} mana, so {lost} of this drink\'s {amount} mana would go to waste.',
+  effect_food: 'Heals {now} HP right away, then {later} more over {secs} seconds. Food and drink share a {lane}-second cooldown.',
+  effect_drink: 'Restores {now} mana right away, then {later} more over {secs} seconds. Food and drink share a {lane}-second cooldown.',
   /* A CONDITION'S WORDS (src/shell/bar-draft.js conditionWords, conditionTip): whose effect, a yes/no denied, and the short label the
      slot's hover title reads ("Target health below 30%", "Target Bleed stacks 3+", "Last move: Rend"). {label} is the test's
      own label (src/data/condition-metrics.js tip), {unit} a percent's % or nothing. */

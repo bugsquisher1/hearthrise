@@ -20,7 +20,8 @@ import { mountShell } from '../shell/shell.js';
 import { leavingFor } from '../shell/window-manager.js';
 import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
-import { passSeen } from '../hunt-view/summary-recorder.js';
+import { passEnded } from '../hunt-view/summary-recorder.js';
+import { crewOf } from '../shell/company-chores.js';
 import { pickHunt } from '../shell/windows/hunts.js';
 import { worldTargetOf } from '../shell/menu-providers.js';
 import { TAP_WINDOWS } from '../data/world/stations.js';
@@ -185,7 +186,7 @@ export async function mountWorldPane(host, character, o) {
   }
 
   const inHunt = () => !!character.read('hunt') || !!view()._huntId;
-  if (opts.standing) passSeen(character);
+  if (opts.standing) passEnded(character, crewOf(typeof opts.peers === 'function' ? opts.peers() : [], character));
   shell = mountShell(stage, { character, screen: opts.screen || doc.body, inHunt, peers: opts.peers, account: opts.account,
     alerts: opts.alerts, goTo: opts.goTo, heroAt: () => runtime && runtime.heroAt() });
   if (opts.standing) {

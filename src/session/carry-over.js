@@ -14,7 +14,7 @@
 //     off/why   the last ask was refused or lost (`why`: the server's code, or lost): every Carry over is off until the next answer
 //     pieceWhy  the server's word on the piece itself (signature, piece_worn, piece_escrowed), or null
 //     a target  { base, quote }: quote { ok: true, il, tier, fee, steps, parts: [{ ground, need, have }], traits: [{ id, rank }] as the
-//               piece carries them after the move (1371-carry-ranks.sql; [] when the answer names none), gained (ranks), bag, storage } or the server's
+//               piece carries them after the move (1379-carry-ranks.sql; [] when the answer names none), gained (ranks), bag, storage } or the server's
 //               refusal { ok: false, error, fee?, parts?, short?, il?, tier?, pieceTier? }
 //   carryOver(account, cs, piece, target)   ONE hr_carry_over at the fee the server quoted for that target (target.quote.fee), nothing else
 //                of the client's. An ok answer IS the character (rule 11: taken, never read again) and drops the held quote; a refusal that

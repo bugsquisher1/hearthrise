@@ -402,8 +402,15 @@ export function heroStopRules(rules) {
 
 /** The rows `h` carries for one lane (heroSlots' rows, what the settle injects). */
 export function slotsFor(h, lane) {
-  return (h && Array.isArray(h.slots) ? h.slots : []).filter((r) => r && r.slot && LANE_OF[r.slot.action.type] === lane);
+  if (!h || !Array.isArray(h.slots)) return NO_ROWS;
+  let by = LANE_ROWS.get(h.slots);
+  if (!by || by.n !== h.slots.length) { by = { n: h.slots.length, lanes: {} }; LANE_ROWS.set(h.slots, by); }
+  return by.lanes[lane] || (by.lanes[lane] = Object.freeze(h.slots.filter((r) => r && r.slot && LANE_OF[r.slot.action.type] === lane)));
 }
+/* A bar's rows by lane, kept by the bar itself (lane/engine-cold-cost: three hooks asked it of every hero, every sub-step). A bar is
+   replaced, never changed in place (hunt-spawn.js heroAtLevel), and a list grown under the key is read again. */
+const LANE_ROWS = new WeakMap();
+const NO_ROWS = Object.freeze([]);
 
 /* ── THE FOOTPRINT ────────────────────────────────────────────────────── */
 
@@ -524,8 +531,14 @@ function allyOf(cx, subject, stat) {
   const all = alliesOf(cx.inst, cx.u);
   if (subject === 'self') return cx.u.alive ? cx.u : null;
   if (subject && subject !== 'lowest') return all.find((a) => a.role === subject) || null;
-  const pool = all.filter((a) => (stat === 'hp' || int(a.maxMana) > 0) && (a === cx.u || reaches(cx.inst, cx.u, slotReach(cx), a)));
-  return pool.sort((a, b) => (int(a[stat]) * int(b[max]) - int(b[stat]) * int(a[max])) || a.id - b.id)[0] || null;
+  /* (the first by share, then by id, picked in one pass: the list is in id order, so only a strictly lower share displaces it) */
+  let best = null;
+  for (const a of all) {
+    if (stat !== 'hp' && !(int(a.maxMana) > 0)) continue;
+    if (best && int(a[stat]) * int(best[max]) >= int(best[stat]) * int(a[max])) continue;
+    if (a === cx.u || reaches(cx.inst, cx.u, slotReach(cx), a)) best = a;
+  }
+  return best;
 }
 
 const leftOf = (hs, id) => { const l = hs && hs.bag && hs.bag[id]; return l ? Math.max(0, int(l.left)) : 0; };
@@ -711,7 +724,7 @@ export function testSlot(inst, u, h, slot, atMs) {
   }
   const conds = slot.conditions;
   let mask = 0;
-  conds.forEach((c, i) => { if (c && holds(cx, c)) mask |= (1 << i); });
+  for (let i = 0; i < conds.length; i++) if (conds[i] && holds(cx, conds[i])) mask |= (1 << i);
   const all = (1 << conds.length) - 1;
   const pass = !conds.length || (slot.join === 'or' ? mask !== 0 : mask === all);
   return { pass, mask, cx };
@@ -770,8 +783,10 @@ function notePassed(u, wait, sc) {
 /* THE BAR OR THE STOP RULES CHANGED MID-HUNT: the persisted state is keyed by stable
    rule id, so a rule that is still there keeps its hold and its wait (wherever it
    moved on the bar) and an id that is gone is dropped. */
+const KEPT = new WeakMap();
 function rekey(u, h) {
-  if (u.ruleWait && typeof u.ruleWait === 'object') {
+  /* (a wait object already read against this bar: both are replaced, never changed in place, so the answer stands) */
+  if (u.ruleWait && typeof u.ruleWait === 'object' && !(h.slots && KEPT.get(u.ruleWait) === h.slots)) {
     const slots = Array.isArray(h.slots) ? h.slots : [];
     const kept = (key) => { const id = String(key).slice(0, String(key).lastIndexOf(':')); return slots.some((r) => (r && r.rule) === id); };
     const waits = Object.entries(u.ruleWait);
@@ -782,6 +797,7 @@ function rekey(u, h) {
       for (const [lane, key] of waits) if (kept(key)) w[lane] = key;
       u.ruleWait = Object.keys(w).length ? w : null;
     }
+    if (u.ruleWait && h.slots) KEPT.set(u.ruleWait, h.slots);
   }
   if (u.ruleHold && typeof u.ruleHold === 'object') {
     const ids = new Set((Array.isArray(h.stopRules) ? h.stopRules : []).map((r) => r.id));

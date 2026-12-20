@@ -311,7 +311,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/talent-intents.js': { rule: 5 },
   /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
   'src/session/carry-over.js': { rule: 1 },
-  /* lane/trait-reroll (1363-trait-reroll.sql, 1364-party-guide.sql): the paid reroll and its pick through one press, and a guide's share */
+  /* lane/trait-reroll (1368-trait-reroll.sql, 1369-party-guide.sql): the paid reroll and its pick through one press, and a guide's share */
   'src/session/trait-reroll.js': { rule: 1 }, 'src/session/party-guide.js': { rule: 1 },
   /* lane B1 (1071-work-blocks.sql): the standing block rule and its offer, one askVia each on the one rule */
   'src/session/time-intents.js': { rule: 2 },

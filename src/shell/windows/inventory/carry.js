@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/carry.js — CARRY OVER, A PAGE OF THE INVENTORY (lane/carry-over, 2026-12-05; a page since lane/carry-rank,
-//   2026-12-20, docs/design/redesign/carry-and-traits-ui.md; 1144-carry-over.sql, 1371-carry-ranks.sql).
+//   2026-12-20, docs/design/redesign/carry-and-traits-ui.md; 1144-carry-over.sql, 1379-carry-ranks.sql).
 //
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press turns the whole window to this page,
 // and the head's Back (index.js renderInventory.inner) turns it back. Top to bottom, one thing each:

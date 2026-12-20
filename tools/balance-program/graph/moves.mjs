@@ -196,6 +196,7 @@ export const LEVER_MOVES = Object.freeze({
   'mf.windup-scale': ['+mon.atk'],
   'mf.blow-cap': ['+mon.atk'],
   'mf.ref': [['~mon.hp', 'the measured reference scales every formula number: its damage a second scales health, its armor share the blows'], ['~mon.atk', 'the same'], ['~mon.aim', 'aim lands hit on the reference hero of refLevel'], ['~mon.evasion', 'evasion the same']],
+  'reward.tower-first-gold': [['+gold.day', 'the first clear of floors 10, 20 and 30 pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1375)']],
   'econ.start-gold': [['+gold.day', 'a new hero\'s first purse is gold in, and no formula in the register writes it']],
   'econ.tally': [['+gold.day', 'a tally\'s reward is gold in, and no formula in the register writes it']],
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],
@@ -229,6 +230,8 @@ export const LEVER_MOVES = Object.freeze({
   'temper.steps': [['+gear.special', 'each seated rank is +1 item Level on its slot inside the gear part (danger.js gearPartPm)'], ['+sink.temper', 'ranks and re-seats are priced in hours of wage, burned']],
   'imbue.rules': [['+gear.special', 'an imbuement is 2 steps on its cell in the consumable slice (power-ledger.js), once the fight reads its condition'], ['+sink.other', 'the apply fee and the parts are burned']],
   'carry.price': [['+sink.other', 'parts and a fee in hours of wage a Trait step, burned (carry-over.js carryQuote)']],
+  'reroll.price': [['+sink.other', 'a fee in hours of wage by the Trait\'s rank, growing with each reroll of the piece, burned (group-sinks.js rerollFee)']],
+  'guide.price': [['+sink.other', 'a fee in hours of wage a share, growing with each share, burned (group-sinks.js guideFee)']],
   'loot.pity': [['~drop.base', 'pity keeps the long-run Rare rate the stated one and narrows the spread between heroes (personal-loot.js)']],
   'gear.ground-tier': [['+gear.tier', 'a scale ground drops one base item Level (danger.js DANGER_GROUNDS gearLevel); a tier up is the next ground\'s base']],
   /* THE WAGE (src/data/wage.js, lane/w-wage) and the day's town work (src/data/work-day.js, R12): priced or capped outside the register */

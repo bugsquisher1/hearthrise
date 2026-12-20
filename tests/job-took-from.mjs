@@ -163,7 +163,7 @@ const ARMS = {
     const uid = await hero(db, { bag: 100, storage: 2 * PER - 100 }), P = await page(db, C, uid);
     const start = await startTwo(db, C, uid, P, PER);
     if (typeof start === 'string') return [start];
-    const p = [], want = 'Job started · Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage)';
+    const p = [], want = 'Job started. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage).';
     if (P.said() !== want) p.push('the window says ' + js(P.said()) + ', want ' + js(want));
     const took = await one(db, 'select took from public.trade_jobs where user_id = $1 and settled_at is null', [uid]);
     if (!same(start.body.job && start.body.job.took, took) || !same(took, { bag: { shrimp: 100 }, storage: { shrimp: 2 * PER - 100 } })) p.push('the start answered took ' + js(start.body.job && start.body.job.took) + ', the row holds ' + js(took));
@@ -184,7 +184,7 @@ const ARMS = {
     const list = await P.read(), last = list.last;
     if (!last || last.id !== b.job) return p.concat('the read\'s last job is ' + js(last));
     const line = C.WJ.lastLineOf(null, last, list.rows);
-    const tail = ' · Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage)' + backTail(back);
+    const tail = '. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage).' + backTail(back);
     if (!line.startsWith('Last job: ') || !line.endsWith(tail)) p.push('the last line reads ' + js(line) + ', want it to end ' + js(tail));
     return p;
   },
@@ -202,8 +202,8 @@ const ARMS = {
     if (!same(await stock(db, uid), { bag: 0, storage: 2 * PER })) p.push('after the stop the bag and Storage hold ' + js(await stock(db, uid)) + ', want every set in Storage');
     const list = await P.read();
     const line = list.last ? C.WJ.lastLineOf(null, list.last, list.rows) : null;
-    const want = 'Last job: Cook Shrimp stopped · Fee returned · Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage) · '
-      + 2 * PER + ' Raw Shrimp back in Storage';
+    const want = 'Last job: Cook Shrimp stopped. You got the fee back. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage). '
+      + 2 * PER + ' Raw Shrimp back in Storage.';
     if (line !== want) p.push('the last line reads ' + js(line) + ', want ' + js(want));
     return p;
   },
@@ -213,7 +213,7 @@ const ARMS = {
     const start = await startTwo(db, C, uid, P, PER);
     if (typeof start === 'string') return [start];
     const p = [], used = 'Used ' + words(2 * PER, 'Raw Shrimp', 'Storage');
-    if (P.said() !== 'Job started · ' + used) p.push('the window says ' + js(P.said()) + ', want ' + js('Job started · ' + used));
+    if (P.said() !== 'Job started. ' + used + '.') p.push('the window says ' + js(P.said()) + ', want ' + js('Job started. ' + used + '.'));
     /* the browser closes; the job runs to its end and the cron's sweep collects it, nobody signed in */
     await runToEnd(db, uid);
     await db.query('reset role');
@@ -226,7 +226,7 @@ const ARMS = {
     await P.load();
     const list = await P.read(), last = list.last;
     const line = last && last.id === row.id ? C.WJ.lastLineOf(null, last, list.rows) : null;
-    if (!line || !line.startsWith('Last job: ') || !line.endsWith(' · ' + used + backTail(back))) p.push('the page back reads ' + js(line) + ', want it to end ' + js(' · ' + used + backTail(back)));
+    if (!line || !line.startsWith('Last job: ') || !line.endsWith('. ' + used + '.' + backTail(back))) p.push('the page back reads ' + js(line) + ', want it to end ' + js('. ' + used + '.' + backTail(back)));
     return p;
   },
 
@@ -243,7 +243,7 @@ const ARMS = {
       ['the hand-back', B(at({ storage: { shrimp: 292 } })), '292 Raw Shrimp back in Storage'],
       ['no hand-back', B(at({ storage: {} })), ''],
       ['no key', B(at(null)), ''],
-      ['beside Job started', C.WJ.answerLine({ msg: 'Job started', took: 'Used 146 Raw Shrimp from Storage' }), 'Job started · Used 146 Raw Shrimp from Storage'],
+      ['beside Job started', C.WJ.answerLine({ msg: 'Job started', took: 'Used 146 Raw Shrimp from Storage' }), 'Job started. Used 146 Raw Shrimp from Storage.'],
       ['beside any other answer', C.WJ.answerLine({ msg: 'Collected', took: 'Used 146 Raw Shrimp from Storage' }), 'Collected'],
       ['a start that took nothing', C.WJ.answerLine({ msg: 'Job started', took: '' }), 'Job started'],
     ];
@@ -251,20 +251,20 @@ const ARMS = {
     /* a last job the server settled before it said: the line has no Used */
     const old = { id: 'j', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', attempts: 2, plain: 292, fine: 0, master: 0, refunded: 0, xp: 40, sets: 2, took: null, back: null };
     const line = C.WJ.lastLineOf(null, old, [{ id: 'meal_b0', trade: 'cooking' }]);
-    if (line !== 'Last job: 292 Cooked Shrimp in Storage · +40 Cooking XP') p.push('a result from before reads ' + js(line));
+    if (line !== 'Last job: 292 Cooked Shrimp in Storage (+40 Cooking XP)') p.push('a result from before reads ' + js(line));
     if (C.WJ.lastLineOf({ id: 'k' }, { ...old, took: at({ storage: { shrimp: 292 } }) }, []) !== '') p.push('a running job\'s box says a last job');
     return p;
   },
 };
 /* the hand-back the journal wrote, as the last line says it ('' when none) */
 const backTail = (back) => (Object.values(back).some((n) => Number(n) > 0)
-  ? ' · ' + Object.keys(back).sort().map((k) => back[k] + ' ' + (k === 'shrimp' ? 'Raw Shrimp' : k)).join(', ') + ' back in Storage' : '');
+  ? ' ' + Object.keys(back).sort().map((k) => back[k] + ' ' + (k === 'shrimp' ? 'Raw Shrimp' : k)).join(', ') + ' back in Storage.' : '');
 
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)';
 /* planted in the live body on the replayed chain (pg_get_functiondef), then put back */
 const DB_MUTANTS = [
   { arm: 'JT-VIEWED', fn: CLOSE, name: 'the result says nothing it took', find: "'took', j.took, 'back',", replace: "'back'," },
-  { arm: 'JT-STOP', fn: CLOSE, name: 'the result hands nothing back', find: 'v_back := v_back || jsonb_build_object(l.item, v_n);', replace: 'null;' },
+  { arm: 'JT-STOP', fn: CLOSE, name: 'the result hands nothing back', find: "v_back := v_back || jsonb_build_object(l.item, v_n + l.per * coalesce((v_had->>'returned')::bigint, 0));", replace: 'null;' },
   { arm: 'JT-STOP', fn: CLOSE, name: 'the result forgets the bag', find: "'took', j.took, 'back',", replace: "'took', jsonb_build_object('bag', '{}'::jsonb, 'storage', j.took->'storage'), 'back'," },
   { arm: 'JT-STOP', fn: CLOSE, name: 'the hand-back is said to go where it came from', find: "'back', jsonb_build_object('storage', v_back));", replace: "'back', jsonb_build_object('bag', v_back));" },
   { arm: 'JT-CLOSED', fn: CLOSE, name: 'the sweep\'s settle says nothing it took', find: "'took', j.took, 'back',", replace: "'took', '{}'::jsonb, 'back'," },
@@ -278,9 +278,9 @@ const CLIENT_MUTANTS = [
   ['JT-STOP', 'src/shell/job-words.js', 'return [b && s ? t(', 'return [false ? t('],
   ['JT-WORDS', 'src/shell/job-words.js', 'const m = (back && back.storage) || {};', 'const m = (back && back.bag) || {};'],
   ['JT-START', 'src/shell/windows/work-jobs.js', "t('work.job_starting'), (a) => startedSaid(sc, a), cs);", "t('work.job_starting'), () => t('work.job_started'), cs);"],
-  ['JT-START', 'src/shell/windows/work-jobs.js', "sc.msg === t('work.job_started') && sc.took ? sc.msg + ' · ' + sc.took : sc.msg", 'sc.msg'],
+  ['JT-START', 'src/shell/windows/work-jobs.js', "sc.msg === t('work.job_started') && sc.took ? sentences([sc.msg, sc.took]) : sc.msg", 'sc.msg'],
   ['JT-WORDS', 'src/shell/windows/work-jobs.js', "sc.msg === t('work.job_started') && sc.took ?", 'sc.took ?'],
-  ['JT-VIEWED', 'src/shell/windows/work-jobs.js', 'return job || !last ? line : [line, tookWords(last.took), backWords(last.back)].filter(Boolean).join', 'return job || !last ? line : [line, backWords(last.back)].filter(Boolean).join'],
+  ['JT-VIEWED', 'src/shell/windows/work-jobs.js', "sentences([line, nothingMadeWords(last) ? '' : short, tookWords(last.took), backWords(last.back)]);", "sentences([line, nothingMadeWords(last) ? '' : short, backWords(last.back)]);"],
   ['JT-CLOSED', 'src/shell/windows/work-jobs.js', "sc.took = tookWords(placesOf(job && typeof job === 'object' ? job.took : null));", "sc.took = '';"],
 ];
 

@@ -164,7 +164,7 @@ const ARMS = {
     if (glowView(null, 1e9, false).shown) p.push('WG-OFF the row shows with no section');
     /* WG-LATER (playtest 2026-12-01): a later tier names the tier it needs and its price (Steel Glow said nothing) */
     const later = glowView(w, 1000, false).lines.find((l) => l.id === SECOND);
-    if (!later || later.state !== 'later' || !/^Needs .+ · .*2,?000/.test(later.note || '')) p.push('WG-LATER the later tier reads ' + JSON.stringify(later));
+    if (!later || later.state !== 'later' || !/^Needs .+ first \(2,?000 gp\)$/.test(later.note || '')) p.push('WG-LATER the later tier reads ' + JSON.stringify(later));
     return p;
   },
 

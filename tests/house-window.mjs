@@ -155,7 +155,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const HS = await import(new URL('../src/session/home-sections.js', import.meta.url).href);
     const home = HS.homeOf({ read: (k) => clone(SECTIONS)[k] });   // as the window reads it: the held rooms marked (HELD_HOME_ROOMS)
     const said = [H.boughtWords(home, 'property.homestead', 'House'), H.boughtWords(home, 'room.garden.2', 'Garden: Herb Rows')];
-    if (JSON.stringify(said) !== JSON.stringify(['Bought the House · Opens the Garden', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
+    if (JSON.stringify(said) !== JSON.stringify(['Bought the House. It opens the Garden.', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
   }
   try {
     {
@@ -164,7 +164,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('HW-1 console errors: ' + errors.join(' | ').slice(0, 300));
         const head = (await txt(page, '.hw-house-name')) + ' / ' + (await txt(page, '.hw-house-note'));
-        if (!/House/.test(head) || !/All your heroes share this house\. Building uses your gold, then materials from this hero's bag and from Storage\.$/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
+        if (!/House/.test(head) || !/All your heroes share this house\. Building uses your gold, then materials from your bag and from Storage\.$/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
         // HW-2
         const deed = await lines(page, '.hw-deed');
         /* the next size alone, under "Upgrade House", its button named for the house, never a room (Tyler 2026-12-07) */
@@ -213,7 +213,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await idle(page);
         const ub = sent(s, (c) => c.name === 'hr-accrue' && c.body.verb === 'unlock_buy');
         if (ub.length !== 1 || ub[0].body.offer !== 'room.garden.2' || Object.keys(ub[0].body).some((k) => /price|gold|cost/i.test(k))) fails.push('HW-5 Pay sent ' + JSON.stringify(ub.map((c) => c.body)));
-        if (!/^Needs a bigger home \(House → Deed\)/.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
+        if (!/^You need a bigger home\. Buy the next one on the Deed tab in House\./.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
         // HW-7 the confirmation names the order; HW-8 the server's shortfall in its own numbers
         await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';
@@ -231,7 +231,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await press(page, W + '[data-hs-act="house-yes"]', 'HW-8');
         await idle(page);
         const short = await txt(page, '.hh-intent-msg') || '';
-        if (short !== 'Not enough Normal Logs: 40 in bag, 19 in Storage, need 60') fails.push('HW-8 the shortfall reads ' + JSON.stringify(short));
+        if (short !== 'Not enough Normal Logs. You have 40 in your bag and 19 in Storage, and you need 60.') fails.push('HW-8 the shortfall reads ' + JSON.stringify(short));
       }
       await ctx.close();
     }

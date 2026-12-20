@@ -9,7 +9,7 @@ export const MONSTER = {
   xp: 'XP Poziomu',
   h_drops: 'Łupy',
   band_trophy: 'Trofeum',
-  none: 'Wybierz stworzenie na stronie polowania',
+  none: 'Wybierz potwora na stronie polowania, żeby zobaczyć jego dane.',
   kind: '{family}, Poziom {level}',
   kind_boss: '{family}, boss, Poziom {level}',
   h_homes: 'Gdzie żyje',

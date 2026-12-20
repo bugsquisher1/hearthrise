@@ -91,11 +91,11 @@ export function patchStance(det, ctx, o) {
     b.querySelectorAll('small').forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
-    : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' · '));
+    : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
-  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) + (top && risk !== 'bold' ? ' · ' + t('hunts.bold_no_deeper') : '') : t('hunts.depth_new'));
+  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) + (top && risk !== 'bold' ? '. ' + t('hunts.bold_no_deeper') : '') : t('hunts.depth_new'));
   /* ...on Steady, the Risk it was measured on: the other two say so */
   const est = risk ? estimateOf(ctx.character, o.hunt) : null, party = partyMembershipOf(ctx.character);
   text(box.querySelector('.hw-stance-gold'), est ? t(risk === 'steady' ? 'hunts.est_hour' : 'hunts.est_steady', { xp: whole(est.xp), gold: whole(est.gold), each: party && party.seats.length > 1 ? t('hunts.est_each') : '' }) : '');

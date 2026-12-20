@@ -413,14 +413,14 @@ async function viewedArm(db, M) {
     if (!ended || !ended.ended || ended.endReason !== 'outgrown') { bad.push('KG-VIEWED HARNESS: the viewed hunt did not end outgrown: ' + JSON.stringify(ended)); return bad; }
     const name = NAMES[0];
     const wait = HA.afterDoneWords(cs, ended.sessionId, name);
-    if (wait !== name + ': heading back out') bad.push('KG-VIEWED the page reads ' + JSON.stringify(wait) + ' while the press waits');
+    if (wait !== name + ' is heading back out.') bad.push('KG-VIEWED the page reads ' + JSON.stringify(wait) + ' while the press waits');
     const want = await serverNext(db, A, 0, CELLAR);
     await sweep(db);
     await cs.load();
     const now = HS.huntOf(cs);
     if (!now || now.ended || now.huntId !== want) bad.push('KG-VIEWED after the sweep the page shows ' + JSON.stringify(now && [now.huntId, now.ended]) + ', want ' + want);
     const kept = HA.afterDoneWords(cs, ended.sessionId, name);
-    if (kept !== name + ': kept going · ' + huntName(want)) bad.push('KG-VIEWED the ended hunt reads ' + JSON.stringify(kept));
+    if (kept !== name + ' kept hunting ' + huntName(want) + '.') bad.push('KG-VIEWED the ended hunt reads ' + JSON.stringify(kept));
     return bad;
   });
 }

@@ -264,10 +264,12 @@ async function huntsPure(imp) {
   if (fits !== 'in:In range|above:Above level|far:Far above level|below:Below level|in:In range|below:Outgrown|below:Outgrown|-') fails.push('AW-25 the band words read ' + fits);
   const bests = { minMs: 600000, grounds: { mill_cellar: { solo: { xpH: 7141, balanceH: 1859 }, party: { xpH: 9000, balanceH: 10 } } } };
   /* ...a ground the hero is past says no record line at all (blind newcomer audit v0.3.10: the Cellar, outgrown in one ~7 min hunt, read "No record yet") */
-  const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true)].join('|');
-  if (lines !== '|Best 9,000 Level XP/h|||Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
+  const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true),
+    /* today's estimate takes the record's place (an hour's XP falls as the hero levels), never on a ground the hero is past */
+    bestLine(bests, 'mill_cellar', false, { xp: 37000 }), bestLine(bests, 'mill_cellar', true, { xp: 37000 })].join('|');
+  if (lines !== '|Best 9,000 Level XP/h|||Best 9,000 Level XP/h|About 37,000 Level XP an hour|Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
   const none = bestWords({ minMs: 600000, grounds: {} }, 'mill_cellar');
-  if (none.best || none.none !== 'No record yet (hunt 10+ min)') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
+  if (none.best || none.none !== 'No record yet. Hunt 10 minutes to set one.') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
   /* A session over plain sections, the way the envelope projects them. */
   const slot = (type, id, count) => ({ action: { type, id }, conditions: [], join: 'and', usable: true, count });
   const START = [slot('ability', 'power_strike'), slot('consume', 'cooked_shrimp', 20), slot('consume', 'salted_shrimp', null), slot('consume', 'thin_turnip_juice', null)];
@@ -276,9 +278,9 @@ async function huntsPure(imp) {
   const say = (cs, o) => beforeLines(cs, o).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
   /* (A fresh hero's starter bar and Bring your heroes are read on the page's own modules, AW-27 / AW-28 in checks.) */
   const bare = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 0)], store: STORE }, state: { gold: 0 }, stamina: { ms: 0, max_ms: 28800000 } }));
-  if (bare !== 'Food: no Cooked Shrimp left. HP returns only between fights | !Stamina: none') fails.push('AW-27 an empty bar and no stamina read ' + JSON.stringify(bare));
+  if (bare !== 'Food: no Cooked Shrimp left. Your HP only comes back between fights | !Stamina: none') fails.push('AW-27 an empty bar and no stamina read ' + JSON.stringify(bare));
   const poor = say(sess({ state: { gold: 0 }, stamina: { ms: 30 * 60000, max_ms: 28800000 } }));
-  if (!/\| Stamina: 30 min left \| !Gold: none \(hunt ends when supplies run out\)$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
+  if (!/\| Stamina: 30 min left \| !Gold: none\. The hunt ends when your supplies run out\.$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
   const other = say(sess({}), { other: 'Bow' });
   if (!/^Supplies: set by Bow’s bar/.test(other)) fails.push('AW-27 another setup\'s supplies read ' + JSON.stringify(other));
   /* Go as: the setups the server can put on, plus the one in use (its bar's first four); a set with no setup row is not offered. */
@@ -657,7 +659,7 @@ async function checks(overrides, shots, opts) {
         if (!(await openWin(page, 'p', 'hunt-prep'))) fails.push('AW-65 P did not open Hunt prep while hunting');
         await page.waitForTimeout(200);
         const r0 = await row();
-        if (!r0 || r0.press !== 'Carry 40' || r0.label !== 'Carry 40 into this hunt' || r0.small !== '40 in backpack, 0 in hunt, not on the bar' || !r0.onBar || !r0.head)
+        if (!r0 || r0.press !== 'Carry 40' || r0.label !== 'Carry 40 into this hunt' || r0.small !== '40 in your bag, 0 in this hunt' || !r0.onBar || !r0.head)
           fails.push('AW-65 a hunting hero\'s Hunt prep offers ' + JSON.stringify(r0) + ' ' + errors.slice(0, 2).join(' | '));
         if (!(await carry(25))) fails.push('AW-65 Carry did not ask how many');
         for (let i = 0; i < 40 && !/^Carried/.test(await said()); i++) await page.waitForTimeout(100);
@@ -665,7 +667,7 @@ async function checks(overrides, shots, opts) {
         if (c.length !== 1 || c[0].body.p_slot !== 0 || c[0].body.p_item !== 'cooked_shrimp' || c[0].body.p_qty !== 25 || !/^[0-9a-f-]{36}$/.test(c[0].body.p_idem)
             || Object.keys(c[0].body).sort().join() !== 'p_idem,p_item,p_qty,p_slot') fails.push('AW-65 Carry 25 sent ' + JSON.stringify(c.map((x) => x.body)));
         const r1 = await row();
-        if (!r1 || r1.small !== '15 in backpack, 25 in hunt, not on the bar' || r1.press !== 'Carry 15') fails.push('AW-65 after the server moved 25, Hunt prep reads ' + JSON.stringify(r1));
+        if (!r1 || r1.small !== '15 in your bag, 25 in this hunt' || r1.press !== 'Carry 15') fails.push('AW-65 after the server moved 25, Hunt prep reads ' + JSON.stringify(r1));
         if ((await said()) !== 'Carried 25 Cooked Shrimp into this hunt.') fails.push('AW-65 the answer reads ' + JSON.stringify(await said()));
         /* the hunt is still catching up: the hunter's own settle (paced: catch-up.js's rule), then ONE more ask under a NEW
            key (the first wrote nothing), and the line is the second answer's */
@@ -678,7 +680,7 @@ async function checks(overrides, shots, opts) {
         if (asks.length !== 2 || asks[0].body.p_idem === asks[1].body.p_idem || asks.some((x) => x.body.p_qty !== 5))
           fails.push('AW-65 a carry refused settle_first sent ' + JSON.stringify(asks.map((x) => x.body)));
         const r2 = await row();
-        if (!r2 || r2.small !== '10 in backpack, 30 in hunt, not on the bar') fails.push('AW-65 after the retried carry, Hunt prep reads ' + JSON.stringify(r2));
+        if (!r2 || r2.small !== '10 in your bag, 30 in this hunt') fails.push('AW-65 after the retried carry, Hunt prep reads ' + JSON.stringify(r2));
         if (shots) await shot(page, 'alpha-1440x900-hunt-prep-carry');
       } else fails.push('AW-65 the screen did not mount');
       await ctx.close();
@@ -694,7 +696,7 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended::Up to 4 players can hunt here together.',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended:About 7,000 Level XP an hour:Up to 4 players can hunt here together.',
           'meadowbrook_thicket::Levels 5–15:above:Above level:::Up to 4 players can hunt here together.',
           'millrace_sewer::Levels 5–19:above:Above level:::Up to 4 players can hunt here together.',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
@@ -735,7 +737,7 @@ async function checks(overrides, shots, opts) {
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');
           const seen = (n) => (n ? n.innerText.replace(/\u00a0/g, ' ') : null);
           return [seen(li.querySelector('.hw-hunt-band')), seen(li.querySelector('.hw-hunt-sub')), seen(document.querySelector(w + '.hw-hd-band'))]; }, W);
-        if (readLine[0] !== 'Levels 1–4 · In range' || readLine[1] !== 'Recommended' || !/ · In range$/.test(readLine[2] || ''))
+        if (readLine[0] !== 'Levels 1–4 · In range' || readLine[1] !== 'Recommended · About 7,000 Level XP an hour' || !/ · In range$/.test(readLine[2] || ''))
           fails.push('AW-25 a reader gets ' + JSON.stringify(readLine));
         /* The picked ground's page: who lives here as the world draws them, at a whole-number scale on one ground line. */
         const page1 = () => page.evaluate((w) => {
@@ -790,10 +792,10 @@ async function checks(overrides, shots, opts) {
            Queen's Comb (the Great Hearth's named fuel, src/data/hearth.js), so the wasp carries and the Rare heading shows */
         /* each line with its chance per kill, alone (the engine's rows: the pure AW-25 works the math from them) */
         /* the fixture hero's way (a sword, Leather Boots) wears only the medium line: the server pays it no other (prize-fit.js lootFitOf) */
-        if (p.sets.join('|') !== 'Helmets: Leather · ' + CELLAR_ODDS || p.per !== 'chance per kill, hunting alone'
+        if (p.sets.join('|') !== 'Helmets: Leather · ' + CELLAR_ODDS || p.per !== 'chance per kill when you hunt alone'
           || p.rares.join('|') !== "Queen's Comb / Hive Wasp" || !p.raresShown)
           fails.push('AW-25 the Cellar\'s drops read ' + JSON.stringify([p.sets, p.per, p.rares, p.raresShown]));
-        if (p.bests.join('|') !== 'No record yet (hunt 10+ min)') fails.push('AW-25 with no best the page reads ' + JSON.stringify(p.bests));
+        if (p.bests.join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('AW-25 with no best the page reads ' + JSON.stringify(p.bests));
         /* AW-25L EVERY DROP IS ON THE CARD (QA audit 2026-11-18 N9: ten minutes in the Cellar dropped 21 Rat Tail, Venom Sac, Stinger, Hide and Sticky Core, and
            the card named none): the loot list holds every row the engine can roll here past gear and Rares, the likeliest first, "+N more" opening the rest */
         const lootRows = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-hd-mats .hw-hd-rare')).map((n) => ({ id: n.dataset.item, shown: n.getClientRects().length > 0 })), W);
@@ -816,7 +818,10 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const best = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-bestline').textContent, W);
         const p2 = await page1();
-        if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
+        if (best !== 'About 7,000 Level XP an hour' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
+        /* the list line has both its parts only now (no best, no second part): a reader gets them apart */
+        const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
+        if (both !== 'Recommended · About 7,000 Level XP an hour') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
@@ -847,7 +852,7 @@ async function checks(overrides, shots, opts) {
         const b0 = await before();
         if (await emptyShown()) fails.push('AW-27 the Hunts window draws an empty Before you go row');
         /* (the food line ends in its Put on the bar press, fast-forward round 3 pass G: the line's text, then the press's label) */
-        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Carried: 5 Cooked Shrimp, put it on the barPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | Gold: 5,200 gp')
+        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | Gold: 5,200 gp')
           fails.push('AW-27 Before you go reads ' + JSON.stringify(b0));
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="hunts"] .hw-ready, [data-hs-win="hunts"] .hw-checks'))) fails.push('AW-27 the Hunts window still carries the readiness checklist');
         /* The next envelope REPLACES every number (CLAUDE.md §6): fewer runes, less bread, no gold (that line now stops the hunt). */
@@ -857,7 +862,7 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { gold: 0 });
         await pushEnvelope(page, s);
         const b1 = await before();
-        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Carried: 5 Cooked Shrimp, put it on the barPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none (hunt ends when supplies run out)')
+        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none. The hunt ends when your supplies run out.')
           fails.push('AW-27 Before you go kept a number the server replaced: ' + JSON.stringify(b1));
         /* AW-27s FOOD ONLY STORAGE HOLDS (QA pass 7: a Cook job's meals land in Storage, a hunt packs the bag, and the line said none left):
            the line says where it is and its Withdraw is ONE hr_bank_move of that stack into this hero's bag, the server's count */
@@ -916,7 +921,7 @@ async function checks(overrides, shots, opts) {
           return { fresh: m.beforeLines({ read: (k) => sec[k] }).map((l) => l.text).join(' | '), free: m.freeHeroes(me, [me, hero(1, 'Mira', true), hero(2, 'Brannoc')]).map((h) => h.name).join(),
             none: [noneOf(four[3]), noneOf(four[0])] };
         }, FIXTURE.hunt_settings.store);
-        if (own.none[0] !== "In Corwen's party: Corwen, Ilsa and Maren (switch to each, press Leave party)" || own.none[1] !== '')
+        if (own.none[0] !== "Corwen, Ilsa and Maren are in Corwen's party. Switch to each one and press Leave party." || own.none[1] !== '')
           fails.push("AW-28b nobody to bring, all in Corwen's party, reads " + JSON.stringify(own.none));
         if (own.fresh !== 'Food: 20 Cooked Shrimp, then Salted Shrimp (14 gp) | Drink: Thin Turnip Juice (10 gp) | Gold: 500 gp')
           fails.push('AW-27 a fresh hero\'s Before you go reads ' + JSON.stringify(own.fresh));
@@ -934,7 +939,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const offered = await afterOf();
         if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
-          || offered.value !== 'wait' || !/^Waits in town \(no job to resume\)$/.test(offered.note)) fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
+          || offered.value !== 'wait' || !/^There's no job to go back to, so your hero waits in town\.$/.test(offered.note)) fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
         /* the server's choice is the picked one, with what it costs */
         /* no job to go back to: the fuel run was the one job a pointer ran (09-crafting 4.17), and it left with the old Inner Flame skill
            (lane/cloud-retire-flame-skill, 2026-12-05) */
@@ -942,7 +947,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const picked = await afterOf();
         if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Wait in town'
-          || picked.note !== '122 gp/h, paid hourly in advance · up to 12 h · Out of gold: waits in town') fails.push('AW-35 a hero that picked the yard reads ' + JSON.stringify(picked));
+          || picked.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.') fails.push('AW-35 a hero that picked the yard reads ' + JSON.stringify(picked));
         if (shots) { await page.evaluate((w) => document.querySelector(w + '.hw-after').scrollIntoView({ block: 'center' }), W); await page.waitForTimeout(150); await shot(page, 'alpha-1440x900-hunt-after'); }
         /* a change sends ONE ask: the choice and the skill, nothing else */
         const h0 = sent(s, 'hr_hunt_after_set').length;
@@ -995,7 +1000,7 @@ async function checks(overrides, shots, opts) {
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         for (let i = 0; i < 30 && !(await page.evaluate((w) => /not in your bag/.test(document.querySelector(w + '.hh-intent-msg').textContent), W)); i++) await page.waitForTimeout(100);
         const said = await page.evaluate((w) => document.querySelector(w + '.hh-intent-msg').textContent, W);
-        if (enters() !== e0 || said !== 'Setup gear missing, nothing equipped') fails.push('AW-26 a refused apply entered or said ' + JSON.stringify([enters() - e0, said]));
+        if (enters() !== e0 || said !== 'Some of this setup\'s gear is missing, so nothing was equipped.') fails.push('AW-26 a refused apply entered or said ' + JSON.stringify([enters() - e0, said]));
         s.reply = { ok: true };
         /* AW-28 THE PARTY PATH: every ground's page leads a hero alone to a four (one kind of hunt, Tyler 2026-12-12), the Cellar's as the Sewer's. */
         const party = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-party'); return b && !b.hidden ? [b.querySelector('.hw-hd-party-why').textContent, b.querySelector('.hw-invite-here').textContent, b.querySelector('.hw-bring-none').textContent] : null; }, W);
@@ -1008,9 +1013,9 @@ async function checks(overrides, shots, opts) {
           || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 25 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
         /* the area casters, one note under the line (lane/d-area-playtest), never a taller card */
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
-        if (castNote !== 'Sewer Kobold casts: Muck Fling · Rat King casts: Tail Lash and Squeal') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
+        if (castNote !== 'Sewer Kobold casts Muck Fling. Rat King casts Tail Lash and Squeal.') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
         const pp = await party();
-        if (!pp || pp[0] !== 'Up to 4 players can hunt here together.' || pp[1] !== 'Invite a player' || !/^Bring other heroes: open Heroes/.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
+        if (!pp || pp[0] !== 'Up to 4 players can hunt here together.' || pp[1] !== 'Invite a player' || !/^To bring your other heroes, open Heroes\./.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
         /* Invite a player is a link: its words start on the section's edge with the lines around it, as Hunt prep's do (visual pass 2: a
            boxed button's 10 px padding stood it 8 px in from the line over it) */
         const inset = await page.evaluate((w) => { const a = document.querySelector(w + '.hw-invite-here'), why = document.querySelector(w + '.hw-hd-party-why');
@@ -1089,7 +1094,7 @@ async function checks(overrides, shots, opts) {
         const closed = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'), null, 4000);
         if (!closed) fails.push('AW-29 the Hunts window stayed over the hunt it entered');
         await openWin(page, 'h', 'hunts');
-        const hunting = await wait(page, (w) => /^Hunting: Meadowbrook Thicket/.test(document.querySelector(w + '.hw-hunts-now').textContent)
+        const hunting = await wait(page, (w) => /^You're hunting Meadowbrook Thicket\./.test(document.querySelector(w + '.hw-hunts-now').textContent)
           && document.querySelector(w + '.hw-hunt-detail .hw-hunt-enter').disabled, W, 4000);
         /* Back in town (the hunt ended): the window still holds the Thicket, ready to go again; after a close and reopen too. */
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true });
@@ -1255,7 +1260,7 @@ const MUTANTS = [
   ['AW-26b Enter dresses nobody with Wear upgrades on', 'src/shell/windows/hunts.js', '(preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(', '(preset) => Promise.resolve().then(() => cs.enterHunt('],
   ['AW-26b a start dresses with the Wear upgrades line off', 'src/session/carry-on-intents.js', '  if (!plan || !plan.wearOn || !slots.length) return null;', '  if (!slots.length) return null;'],
   ['AW-26 Go as stays on while in flight', 'src/shell/windows/hunt-detail.js', "      prop(b, 'disabled', v.off);", "      prop(b, 'disabled', false);"],
-  ['AW-26 a missing piece reads as a bare refusal', 'src/data/refusal-words.js', "  missing_item: 'Setup gear missing, nothing equipped',\n", ''],
+  ['AW-26 a missing piece reads as a bare refusal', 'src/data/refusal-words.js', "  missing_item: 'Some of this setup\\'s gear is missing, so nothing was equipped.',\n", ''],
   ['AW-26 Go as offers a set the server cannot put on', 'src/shell/hunt-go.js', '  const ids = new Set(saved.map((p) => p.preset).concat([s.preset]));', '  const ids = new Set(s.presets.map((p) => p.preset).concat([s.preset]));'],
   ['AW-27 the store behind a slot is not said', 'src/shell/hunt-go.js', "  const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? A_CAST : 'each' } : null;", '  const store = null;'],
   ['AW-27 the gold line never shows', 'src/shell/hunt-go.js', '  if (paysStore && gp !== null) {', '  if (false) {'],

@@ -170,7 +170,7 @@ async function checks(overrides, shots, opts) {
       await tab(a, 'mine');
       const mine = await wait(a, () => /Rare Steel Helm · Last File II/.test(document.querySelector('.hw-mk-mine').innerText), null, 6000);
       const row = await rowText(a, W + '.hw-mk-mine', 'Rare Steel Helm');
-      if (!mine || !/30,000 gold · 7 days left/.test(row || '') || !/Cancel/.test(row || '')) fails.push('MPW-SELL My listings does not name the piece, its Trait, price and time, with Cancel: ' + JSON.stringify(row));
+      if (!mine || !/30,000 gold \(7 days left\)/.test(row || '') || !/Cancel/.test(row || '')) fails.push('MPW-SELL My listings does not name the piece, its Trait, price and time, with Cancel: ' + JSON.stringify(row));
     }
     /* ── MPW-BROWSE: another account finds it under Rares and buys it after one ask ── */
     const B = await open({ mutateEnv: inTown([], 100000) });
@@ -215,7 +215,7 @@ async function checks(overrides, shots, opts) {
     const c0 = sent(A.s, 'hr-accrue', 'market_cancel').length;
     if (!(await pressIn(a, W + '.hw-mk-mine', 'Very Rare Steel Platebody', 'mk-cancel'))) fails.push('MPW-BOOKS My listings offers no Cancel on a piece listing');
     /* one press only asks, with the fee it loses (QoL audit 2026-12-18); the second sends */
-    const asks = await wait(a, () => /^Cancel this listing\? · Goods go back to Rares · .*not refunded$/.test(document.querySelector('.hw-mk-msg').textContent), null, 3000);
+    const asks = await wait(a, () => /^Cancel this listing\? The goods go back to Rares\. You don.t get the .* gold fee back\.$/.test(document.querySelector('.hw-mk-msg').textContent), null, 3000);
     if (!asks || sent(A.s, 'hr-accrue', 'market_cancel').length !== c0) fails.push('MPW-BOOKS Cancel\'s first press did not only ask: ' + JSON.stringify(await textOf(a, W + '.hw-mk-msg')));
     await a.waitForTimeout(600);
     if (!(await pressIn(a, W + '.hw-mk-mine', 'Very Rare Steel Platebody', 'mk-cancel'))) fails.push('MPW-BOOKS the asked Cancel went');

@@ -31,7 +31,7 @@ import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
-import { whole, gold, sepHtml, SEP_PART, withSeps, hoursWords } from '../../render/format.js';
+import { whole, gold, sepHtml, SEP_PART, withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tally.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -42,7 +42,7 @@ import { FAR_UNDER_LEVELS } from '../hunt-list.js';
 import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { dec } from '../../data/lang.js';
-import { moreHtml } from '../more.js';
+import { moreHtml, showMore } from '../more.js';
 
 const SCRATCH = new WeakMap();
 /* `board` is her last answer (null until it comes), `asking` the read in flight, `stale` asks again, `collected` the done
@@ -79,21 +79,26 @@ export function sharedPieces(board) {
   return both;
 }
 
-/** A time or a span of them from thousandths of an hour, "15–30 m" to an hour and "1.5–2.5 h" past it: nobody plans a quarter of an hour as
-    "0.25 h" (2026-12-18). Pure. */
-const spanWords = (pm) => (Math.max(...pm) <= 1000 ? pm.map((x) => Math.round(x * 0.06)).join('–') + ' m' : pm.map((x) => x / 1000).join('–') + ' h');
+/** ONE round time from thousandths of an hour, the middle of a span: "20 m", "45 m", "1 h", "1.5 h", "2 h". A span read "0.5–1.5 h", and six
+    rows in a row read "1.5–2.5 h" (the plain-words pass 2026-12-19): a player plans "about 2 h". Minutes to the nearest five under an hour,
+    half hours past it. Pure. */
+const aboutWords = (pm) => {
+  const mid = pm.reduce((a, x) => a + x, 0) / pm.length;
+  if (mid < 875) { const m = mid * 0.06; return (m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5) + ' m'; }
+  return Math.round(mid / 500) / 2 + ' h';
+};
 
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
     beside 200 wolves read as random sizes). ONE time, the one for how this hero plays now (the declutter, 2026-12-19: two sat on every row):
-    alone, from the quickest way to fight to the slowest, or in a party (`party`; tally-tasks.js soloPm, fourPm; QA pass 12).
+    alone, the middle of the quickest way to fight and the slowest, or in a party (`party`; tally-tasks.js soloPm, fourPm; QA pass 12).
     As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
     goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
 export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} */ o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
-  const time = !both && row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
-  const span = both ? t('tally.board_about', { time: spanWords(o.party ? [row.fourPm] : row.soloPm) }) : time;
+  const time = !both && row && row.hoursPm > 0 ? t('tally.board_about', { time: aboutWords([row.timePm || row.hoursPm]) }) : '';
+  const span = both ? t('tally.board_about', { time: aboutWords(o.party ? [row.fourPm] : row.soloPm) }) : time;
   return [[lvl, span].filter(Boolean).join(', '), farAbove(r, o.level) ? t('tally.board_far') : ''].filter(Boolean);
 }
 
@@ -102,6 +107,14 @@ export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} *
     and its Take asks once (critic 1 F21, 2026-12-13: a live Take on Level 85 tasks for a Level 7 hero). False when either is unknown. Pure. */
 export function farAbove(r, level) {
   return Number.isInteger(level) && Number.isInteger(r.bandMin) && r.bandMin - level >= FAR_UNDER_LEVELS;
+}
+
+/** Her board's open rows in two: the ones this hero can hunt, and the ones far above it, which wait behind one line. With nothing near, none
+    fold (a board is never only a link). Pure. */
+export function foldBoard(board, level) {
+  const open = board.filter((r) => !r.held);
+  const far = open.filter((r) => farAbove(r, level));
+  return far.length && far.length < open.length ? { near: open.filter((r) => !far.includes(r)), far } : { near: open, far: [] };
 }
 
 /** Her day's pay is used up: a task done now is paid after the reset (the server's paid_today and per_day). Pure. */
@@ -174,7 +187,9 @@ export function renderTally(ctx) {
     + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>'
     + '<h3 class="hw-ledger-head is-on ht-head ht-board-head"><span></span></h3>'
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
-    + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul><p class="ht-board-once"></p>'
+    /* THE TASKS FAR ABOVE THE HERO WAIT BEHIND ONE LINE, as the far grounds do on the Hunts page (Tyler 2026-12-19: locked things don't fill the
+       list; five rows in a row read "Far above your Level") */
+    + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul>' + moreHtml('<ul class="ht-list ht-far"></ul>', 'ht-far-more', '') + '<p class="ht-board-once"></p>'
     + '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
     + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
     + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
@@ -247,10 +262,11 @@ function patchEntry(li, h, st) {
   prop(drop, 'disabled', st.sc.pending);
 }
 
-function patchRow(li, r, st) {
+function patchRow(li, r, st, folded = false) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
-  const lvl = rowLevelParts(r, { level: st.level, party: st.party });
+  /* behind the fold its one line already says far above: the row doesn't say it again */
+  const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party });
   patchParts(li.querySelector('.ht-row-lvl'), withSeps(lvl));
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */
@@ -351,7 +367,12 @@ renderTally.patch = function patchTally(body, ctx) {
   const toWeight = root.querySelector('[data-hs-act="to-weight"]');
   text(toWeight, t('controls.pick_weight'));
   prop(toWeight, 'hidden', !why || hunting || !tally || !!tally.weight);
-  rows(root.querySelector('.ht-list'), board.filter((r) => !r.held), { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st) });
+  const { near, far } = foldBoard(board, st.level);
+  rows(root.querySelector('.ht-list'), near, { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st) });
+  rows(root.querySelector('.ht-far'), far, { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st, true) });
+  const farMore = root.querySelector('.ht-far-more');
+  showMore(farMore, far.length > 0);
+  text(farMore.querySelector('summary'), far.length ? t('tally.far_more', { count: far.length, level: Math.min(...far.map((r) => r.bandMin)) }) : '');
   /* she gives a piece once: said ONCE under her board when two tasks show the same piece (the gate 11-13: it sat under 5 of 6 rows) */
   text(root.querySelector('.ht-board-once'), onceWords(st.shared));
   cls(root.querySelector('.ht-wait'), 'is-on', !sc.board);

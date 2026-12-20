@@ -162,6 +162,9 @@
 .hw-confirm-note:empty { display: none; }
 .hw-sell-note { margin: 0; padding-left: 18px; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-sell-note:empty { display: none; }
+/* what Sell spare gear keeps, one sentence beside its press (shop.js patchSell) */
+.hw-tools > .hw-sell-spare-say { flex: 1 1 180px; margin: 0; }
+.hw-tools > .hw-sell-spare-say[hidden] { display: none; }
 .hw-confirm-do { display: flex; gap: 6px; margin-top: 8px; }
 .hw-confirm-do .hw-primary { display: inline-block; }
 .hw-pane:has(.hw-confirm.is-on) .hw-pick .hw-primary { display: none; }
@@ -612,10 +615,13 @@
 .hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
 /* each Risk says what it does under its name, the picked one bright (company-pane.js) */
-.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px 6px; line-height: 1.15; }
+/* ...with room to read (Tyler 2026-12-19: "three cramped stacked cells"): a line's air between the name and its two facts, and a wider press */
+.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 1px 14px; line-height: 1.2; }
 .hw-stance .hh-seg small { font-size: var(--t-micro); font-weight: 400; white-space: nowrap; }
 /* the plan's press says what it plans under its name */
-.hw-hd-foot .hw-plan-here { min-height: 40px; padding: 2px 8px; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+/* ...and stands on the foot's second line, beside the depth, so the Risk and Enter keep the first to themselves (2026-12-19: four things squeezed on one row);
+   its two facts on one line, or the foot pushes a ground's boss out of sight at 1440x900 */
+.hw-hd-foot .hw-plan-here { order: 3; margin-left: auto; min-height: 26px; padding: 1px 12px; align-items: center; gap: 8px; line-height: 1.25; }
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
@@ -1062,7 +1068,7 @@
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
   .hw-hd-foot .hw-primary { order: -1; }
-  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; }
+  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
   .hw-hd-foot .hw-plan-here small { display: none; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
@@ -1151,6 +1157,8 @@
 .hw-char-gauges .hh-gauge-text { line-height: 16px; }
 .hw-char-facts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-char-ready { color: var(--green); }
+/* a hunting hero's line above says where it is, so its ready word is empty: an empty fact takes no gap */
+.hw-char-facts > span:empty { display: none; }
 .hw-command .hw-tools .hw-primary:not(.is-on) { display: none; }
 .hw-char-do { display: flex; flex-direction: column; gap: 4px; }
 /* The phone's routes in this sheet (characters.js): an Invite on each other hero, the icons by name, Character list and
@@ -1173,14 +1181,17 @@
 /* what a Blessing is, above its rows (Tyler 2026-12-18) */
 .hw-bless-why { margin: 0 0 8px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
-.hw-recruit { display: flex; align-items: center; gap: 8px; }
+/* the weapon and the name are one row, their tops level; what the weapon does reads under it (Tyler 2026-12-19: the name fields did not line up) */
+.hw-recruit { display: flex; align-items: flex-start; gap: 8px; }
 .hw-recruit-job { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink); }
 .hw-recruit-job small { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-recruit-job b:empty, .hw-recruit-way[hidden] { display: none; }
-.hw-recruit-way { width: 100%; max-width: 14rem; }
-.hw-recruit .hw-recruit-name { flex: 0 1 9.5rem; min-width: 0; text-align: left; }
+.hw-recruit-way { width: 100%; height: 32px; }
+.hw-recruit .hw-recruit-name { flex: 0 1 11rem; min-width: 0; height: 32px; box-sizing: border-box; align-self: flex-start; text-align: left; }
 /* the press never leaves the window while its rows or guide scroll; on a phone the rows close up too, below (beta audit 2026-12-18) */
 .hw-recruits-do { position: sticky; bottom: 0; text-align: right; background: var(--bg-1); }
+.hw-alertset { margin: 8px 0 0; }
+.hw-alertset .hs-more-in { display: block; }
 .hw-alert-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
 .hw-alert-kinds .hs-glyph { width: 16px; height: 16px; vertical-align: -3px; }
 
@@ -1199,7 +1210,7 @@
   font-size: var(--t-small); color: var(--ink);
 }
 .hw-alert[data-kind="rare"] { box-shadow: inset 4px 0 0 var(--gold); }
-.hw-alert[data-kind="fall"] { box-shadow: inset 4px 0 0 var(--red); }
+.hw-alert:is([data-kind="fall"], [data-kind="death"]) { box-shadow: inset 4px 0 0 var(--red); }
 .hw-alert-glyph { display: grid; place-items: center; flex: none; color: var(--ink-2); }
 .hw-alert[data-kind="rare"] .hw-alert-glyph { color: var(--gold-2); }
 .hw-alert-glyph .hs-glyph { width: 18px; height: 18px; }
@@ -1325,7 +1336,7 @@
 .hw-plot-say b { color: var(--ink); font-weight: 700; }
 .hw-plot-say b:empty { display: none; }
 .hw-plot.is-ready .hw-plot-say span { color: var(--gold-2); font-weight: 700; }
-.hw-plot-by { font-size: var(--t-micro); color: var(--ink-3); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw-plot-by { font-size: var(--t-micro); color: var(--ink-3); text-align: center; white-space: normal; overflow-wrap: anywhere; }
 .hw-plot-by:empty { display: none; }
 .hw-plot.is-extra .hw-plot-by { white-space: normal; color: var(--gold-2); }
 .hw-plot .hh-tool { white-space: normal; }
@@ -1529,6 +1540,9 @@
 .ht-list { list-style: none; margin: 4px 0 6px; padding: 0; }
 .ht-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 118px auto; column-gap: 8px; row-gap: 2px; align-items: center; min-height: 56px; padding: 4px 0; border-top: 2px solid var(--steel-sep); }
 .ht-row:first-child { border-top: 0; }
+/* the tasks far above the hero, behind their one line: the same rows at the same width, no rail */
+.ht-far-more .hs-more-in { display: block; margin-top: 2px; padding-left: 0; border-left: 0; }
+.ht-far-more .ht-far { margin: 0; }
 .ht-row-name { display: flex; flex-direction: column; min-width: 0; }
 .ht-row-name b { font-weight: 700; color: var(--ink); line-height: 1.2; }
 .ht-row-name small, .ht-pay small { font-size: var(--t-micro); color: var(--ink-2); line-height: 1.2; }
@@ -1536,6 +1550,9 @@
    the whole line nowrap ran under the reward box at 922x423) */
 .ht-row-lvl { white-space: nowrap; }
 .ht-row-lvl .hh-sep { white-space: normal; }
+/* the ground on one line and its Level under it on EVERY row: a short ground's name pulled the Level up beside it, so rows read two ways */
+.ht-row-go, .ht-row-lvl { display: block; }
+.ht-row-name small > .ht-row-sep { display: none; }
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
 .ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }
 /* the once note: one line under her board, not under every row */
@@ -1693,7 +1710,7 @@
 .hcl-field { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
 /* the name and the tag each keep room for their words (QA pass 14: "2 to 4 letters" was cut at every size); the hint is not a tag, so not in capitals */
 .hcl-found .hcl-fname { flex: 1 1 120px; }
-.hcl-found .hcl-ftag { flex: 0 0 128px; text-transform: uppercase; }
+.hcl-found .hcl-ftag { flex: 0 0 160px; text-transform: uppercase; }
 .hcl-found .hcl-ftag::placeholder { text-transform: none; }
 .hcl-check { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hcl-found .hh-tool.is-primary { flex-basis: 100%; }

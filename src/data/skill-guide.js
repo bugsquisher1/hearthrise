@@ -20,7 +20,7 @@ export const SKILL_GUIDE = Object.freeze({
   melee: row('uiSword', 'Melee blows land more often and hit harder', 'Deal damage with a sword, hatchets, a hammer or a club.'),
   ranged: row('uiBow', 'Shots land more often and hit harder', 'Deal damage with a bow or crossbow.'),
   magic: row('uiStaff', 'Spells land more often and hit harder', 'Spend mana on spells.'),
-  defense: row('uiShield', 'Monsters hit less often', 'Take blows in armor, a shield block counts double'),
+  defense: row('uiShield', 'Monsters hit less often', 'Take blows in armor. A shield block counts double.'),
   /* the trades (src/data/trades.js TRADES that ship): every one is worked as jobs in the Work window */
   mining: row('uiPickaxe', 'Ore for Smithing and essence for Runecutting', 'Mine jobs in the Work window.'),
   woodcutting: row('uiAxe', 'Logs for Woodcrafting', 'Chop jobs in the Work window.'),
@@ -31,4 +31,18 @@ export const SKILL_GUIDE = Object.freeze({
   woodcrafting: row('uiHammer', 'Planks, arrows and bolts', 'Saw and Fletch jobs in the Work window.'),
   runecutting: row('uiGem', 'Runes for spells, better than the store’s', 'Cut jobs in the Work window.'),
   artificing: row('uiRing', 'Imbuements for your gear', 'Imbuement jobs in the Work window.'),
+});
+
+/* WHAT A TRADE IS, in a sentence where a player first meets it (Tyler 2026-12-19, at "Needs Woodcrafting 11": "what is wood crafting?"): the
+   picked job's card and each job's tooltip in the Work window (src/shell/windows/work-jobs.js). What it makes, then the jobs that raise it. */
+export const TRADE_ABOUT = Object.freeze({
+  mining: 'Mining digs ore for Smithing and essence for Runecutting. Train it with Mine jobs',
+  woodcutting: 'Woodcutting fells trees, and the logs go to Woodcrafting. Train it with Chop jobs',
+  fishing: 'Fishing brings in raw fish for Cooking. Train it with Catch jobs',
+  farming: 'Farming grows the crops for Cooking and drinks. Train it with Pull jobs, where you pull up crops, and on your Farm plots',
+  cooking: 'Cooking makes the food that heals you on a hunt and the drinks that restore mana. Train it with Cook, Press and Brew jobs',
+  smithing: 'Smithing turns ore into bars, then arrowheads, whetstones and tempering salts. Train it with Smelt, Forge, Grind and Mix jobs',
+  woodcrafting: 'Woodcrafting turns logs into planks, arrows and bolts. Train it with Saw and Fletch jobs',
+  runecutting: 'Runecutting makes the runes your spells use up. Train it with Cut jobs',
+  artificing: 'Artificing makes imbuements, which add a bonus to the gear you wear. Train it with Make jobs, which craft imbuements',
 });

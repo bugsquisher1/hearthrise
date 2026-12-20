@@ -147,6 +147,9 @@ const cases = {
     const taken = (x, y) => x === 1 && y === 1;
     const f = M.grid.freeNear(g, 1, 1, 1, taken);
     if (!f || (f[0] === 1 && f[1] === 1)) return 'freeNear must skip the taken centre';
+    /* its own tile is offset by 0, never by -0 (a -0 survives only on a -0 tile, so that is what shows it) */
+    const z = M.grid.freeNear(g, -0, -0, 0, null);
+    if (!z || Object.is(z[0], -0) || Object.is(z[1], -0)) return 'freeNear adds -0 to the tile it starts on (a double in V8)';
     const r = M.grid.ringFree(g, { x: 1, y: 1 }, 1, { x: 2, y: 2 }, null);
     if (JSON.stringify(r) !== '[2,2]') return 'ringFree nearest to (2,2) should be (2,2), got ' + JSON.stringify(r);
     return null;
@@ -169,6 +172,8 @@ const mutants = [
   { name: 'the goal-side proof floods only the straight moves', case: 'astar-is-the-plain-search',
     edits: [['src/core/hunt/grid.js', '    for (const [dx, dy] of NEIGHBOURS) {\n      const nx = x + dx; const ny = y + dy;\n      if (dx && dy && (!walkable(g, x + dx, y) || !walkable(g, x, y + dy))) continue;\n      if (nx === sx && ny === sy) return false;\n',
       '    for (const [dx, dy] of NEIGHBOURS.slice(0, 4)) {\n      const nx = x + dx; const ny = y + dy;\n      if (dx && dy && (!walkable(g, x + dx, y) || !walkable(g, x, y + dy))) continue;\n      if (nx === sx && ny === sy) return false;\n']] },
+  { name: 'freeNear starts its ring at -0', case: 'free-near-and-ring',
+    edits: [['src/core/hunt/grid.js', '    for (let dy = 0 - d; dy <= d; dy++) {', '    for (let dy = -d; dy <= d; dy++) {']] },
   { name: 'line of sight ignores walls', case: 'los-blocked-by-wall',
     edits: [['src/core/hunt/grid.js', '&& isOpaque(g, x, y)) return false;', '&& false) return false;']] },
 ];

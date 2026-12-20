@@ -4,8 +4,8 @@
 // Two rows per line, read by t('criers.say_<id>') and t('criers.go_<id>'):
 // `say_` is one person talking to the hero in Local chat about something the
 // hero hasn't done yet; `go_` is the short link under it that opens the place
-// (src/shell/goto.js). {label}, {count} and {ground} are Tamsin's own task as
-// the server counts it; {cut} is a Blessing's cut (blessings.js BLESSING.cutPm).
+// (src/shell/goto.js). {label} and {ground} are Tamsin's own task (never its count:
+// a line stays in the chat while the count moves on); {cut} is a Blessing's cut (blessings.js BLESSING.cutPm).
 // ════════════════════════════════════════════════════════════════════════
 
 export const CRIERS_TEXT = Object.freeze({
@@ -22,6 +22,6 @@ export const CRIERS_TEXT = Object.freeze({
   /* Tamsin Reeve at her board */
   say_board: 'Click on my board and see what I need help with. The jobs pay gold, and some pay armor.',
   go_board: 'Open my board',
-  say_owe: 'I\'m still waiting on {count} {label} from you. You\'ll find them in the {ground}.',
-  go_owe: 'Open the {ground}',
+  say_owe: 'You still have a task of mine open: {label}. Try {ground}.',
+  go_owe: 'Open {ground}',
 });

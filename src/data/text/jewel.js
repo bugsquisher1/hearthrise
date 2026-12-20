@@ -10,10 +10,10 @@
 export const JEWEL_TEXT = Object.freeze({
   /* What stops a row, the first thing missing, in the server's order. */
   requires: 'Requires {skill} {need}, have {have}',
-  limit_hallmark: 'Daily limit: {limit} Hallmarks, resets at midnight UTC',
-  limit_reforge: 'Daily limit: {limit} reforges, resets at midnight UTC',
-  bars_short: 'Needs {bar} x{need}, have {have}',
-  gem_short: 'Requires a {gem} · {where}Also at the Weighhouse',
+  limit_hallmark: 'You\'ve made all {limit} Hallmarks for today. More come at midnight UTC.',
+  limit_reforge: 'You\'ve used all {limit} reforges for today. More come at midnight UTC.',
+  bars_short: 'Needs {need} {bar} (you have {have})',
+  gem_short: 'You need a {gem}. {where}The Weighhouse sells them too.',
   gold_short: 'Need {gold} more',
   /* What the hero holds of an input, bag and Storage together. */
   held: 'held {n}',
@@ -21,11 +21,11 @@ export const JEWEL_TEXT = Object.freeze({
   /* The section's lines. */
   day: 'Today: Hallmarks {hallmarks}/{limit}, reforges {reforges}/{limit}',
   reforge_head: 'Reforge',
-  reforge_how: 'Hallmarked piece + next tier\'s bars and gem: both perks kept, no roll, no fail · Unequip worn pieces first',
+  reforge_how: 'Reforge a Hallmarked piece with the next tier\'s bars and gem. It keeps both perks, with no roll and no chance to fail. Unequip the piece first.',
   /* One reforge row: what it becomes, the perks it keeps at the new size, what it takes. */
   reforge_name: '{from} → {to}',
   reforge_kept: 'Perks kept: {perks}',
-  reforge_kept_worn: 'Perks kept: {perks} · Worn from Level {level}',
+  reforge_kept_worn: 'Perks kept: {perks}. You can wear it from Level {level}.',
   reforge_uses: 'Uses: the piece, {bar} x{bars} ({barHeld}), 1 {gem} ({gemHeld})',
   reforge_go: 'Reforge for {gold}',
   /* The confirmation. */

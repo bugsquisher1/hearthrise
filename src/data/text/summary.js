@@ -51,7 +51,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
   for_upgrade: 'Upgrade for {name}',
   for_side: 'Sidegrade for {name}',
-  for_side_trade: 'Sidegrade for {name} · {trade}',
+  for_side_trade: 'Sidegrade for {name}: {trade}',
   for_later: '{name} grows into it',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
@@ -71,7 +71,7 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_on: 'Blessed',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
   bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
-  bless_free: 'It is free until Level {level}.',
+  bless_free: 'It\'s free below Level {level}.',
   bless_cost: 'It costs {total}.',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
@@ -108,7 +108,7 @@ export const SUMMARY_TEXT = Object.freeze({
   name_refill: 'Hunting block',
   /* THE LATE SHELF (designer 2026-12-11, lane/gold-economy): the hero's next weapon glow, the hall's next work, the Key Ring (a key in the bag) */
   name_glow: 'Weapon glow',
-  glow_words: 'Cosmetic · Shows on any weapon',
+  glow_words: 'Cosmetic. It shows on any weapon.',
   name_work: 'Hall work',
   work_words: 'Changes how your hall looks in town',
   name_ring: 'Key Ring',
@@ -124,8 +124,8 @@ export const SUMMARY_TEXT = Object.freeze({
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
      the second press. {name} the hero, {ground} the ground outgrown, {count} the recruits, {level} the Level they arrive at */
-  party_line: { one: '{name}: {ground} outgrown · {count} recruit ready (Level {level}) · Sewer: party recommended',
-    other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: party recommended' },
+  party_line: { one: '{name} outgrew {ground}. {count} recruit is ready at Level {level}, and the Sewer is best with a party.',
+    other: '{name} outgrew {ground}. {count} recruits are ready at Level {level}, and the Sewer is best with a party.' },
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
@@ -155,11 +155,10 @@ export const SUMMARY_TEXT = Object.freeze({
   end_died: 'Died',
   /* a death in a mode that takes nothing for one (the Burning Tower spits you out: session-modes.js deathLossPm 0) */
   end_spat: 'Knocked out, no XP lost',
-  died_in: '{name} died in {ground}',
   /* a boss down, under Top loot: this hero's bag took nothing, and what another hero of the party took ("Ida: 1 Rat Tail") */
   no_find: 'No find for {name}',
   mate_loot: '{name}: {items}',
-  ended_in: '{name}’s hunt in {ground} has ended · {why}',
+  ended_in: '{name}’s hunt in {ground} ended. {why}',
   /* ONE PARTY, ONE END LINE (src/shell/party-end-lines.js partyEndFold): every own hero of the party, one line */
   party_ended: 'Party ended: {why}',
   /* A PARTY HUNT'S CARD NAMES THE WHOLE PARTY (src/shell/party-result.js): its head and columns */
@@ -175,61 +174,61 @@ export const SUMMARY_TEXT = Object.freeze({
   party_descending: 'Descending',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
   end_fell_back: 'Fell back',
-  end_fell_at: 'Fell back, {name} at {pct}% ({monster})',
+  end_fell_at: 'Fell back when {monster} took {name} to {pct}% health',
   end_boss_felled: 'Boss defeated, new title earned',
-  end_party_member_died: 'Party member died',
-  end_party_member_left: 'Party member left',
+  end_party_member_died: 'A party member died',
+  end_party_member_left: 'A party member left',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
   end_outgrown: 'Your hero outgrew this ground at Level {level}, so the hunt ended by itself',
   end_outgrown_plain: 'Ground outgrown',
-  end_heals_out: 'Out of healing supplies',
-  end_ammo_out: 'Out of ammunition',
-  end_runes_out: 'Out of runes',
+  end_heals_out: 'Ran out of food',
+  end_ammo_out: 'Ran out of ammo',
+  end_runes_out: 'Ran out of runes',
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
-  end_no_kills: 'No kills: {min} min · Try an easier ground',
-  end_gold_out: 'Gold reserve reached',
+  end_no_kills: 'No kills in {min} min, so try an easier ground',
+  end_gold_out: 'Down to the gold you wanted to keep',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not
      gold until it is sold, so it is not in the sum. The _floor form is for a card that has no tally to say it with.
      NO CAUSE IS CLAIMED (post-140 audit C9: "the coins brought in 14,325 gp, so your gold fell to your 20,000 gp reserve" while the coins beat
      the supplies and the purse sat under a reserve raised mid-hunt). What the server did is the rule: it sells no store supply that would
      leave the purse under the reserve. It keeps no purse at the stop, so none is said. */
-  end_gold_out_why: 'Gold reserve reached ({floor}) · Supplies {spent} · Coins {coins}',
-  end_gold_out_floor: 'Gold reserve reached ({floor}) · No more store supplies',
+  end_gold_out_why: 'You\'re down to the {floor} you wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.',
+  end_gold_out_floor: 'You\'re down to the {floor} you wanted to keep, so you stopped buying supplies.',
   /* A RESERVE OF 0 IS NO RESERVE (QA pass 11 F6: "Gold reserve reached (0 gp) · Tip: lower the gold reserve"): the purse ran out */
   /* the end card's Bless, asked once when it costs gold (the Shop's Services asks the same) */
-  bless_ask: 'Bless for {price}? · Used up on death',
-  end_gold_gone_why: 'Out of gold · Coins {coins} · Supplies {spent}',
-  end_gold_gone_floor: 'Out of gold · No more store supplies',
+  bless_ask: 'Bless for {price}? A death uses it up.',
+  end_gold_gone_why: 'You ran out of gold. Supplies cost {spent} and the hunt earned {coins} in coins.',
+  end_gold_gone_floor: 'You ran out of gold, so you stopped buying supplies.',
   /* the bag's last space taken (src/core/member.js addItem; the hunt ends bag_full): the card's Expand link sits beside it */
-  end_bag_full: 'Bag full',
+  end_bag_full: 'The bag filled up',
   end_rule: 'Stop rule met',
-  end_stamina: 'Out of stamina · Stamina refills 1 h per hour',
-  end_hours: 'Time limit reached',
+  end_stamina: 'Ran out of stamina',
+  end_hours: 'Hunted the full time',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',
   end_left: 'Left the hunt',
   /* a leave its party's leader made (1124-removed-by.sql: the server names that hero) */
   end_removed: 'Removed by {name}',
   end_changed: 'Moved to another hunt',
-  end_server: 'Ended by the server',
+  end_server: 'The game had to stop this hunt. You keep everything you earned.',
   end_plain: 'Hunt ended',
   /* the server forfeited the hunt's last window (six refused in a row) */
-  forfeit_server: 'Stopped by the server · Last minutes not counted',
-  forfeit_left: 'Left the hunt · Last minutes not counted',
-  forfeit_removed: 'Removed by {name} · Last minutes not counted',
-  stamina_now: '{why} · Stamina: {left}',
+  forfeit_server: 'The game had to stop this hunt. The last few minutes didn\'t count.',
+  forfeit_left: 'You left the hunt. The last few minutes didn\'t count.',
+  forfeit_removed: '{name} removed you from the hunt. The last few minutes didn\'t count.',
+  stamina_now: '{why}. You have {left} back now, and you get 1 h of stamina back every hour.',
   /* Hunt again, off for a party member */
-  again_elsewhere: 'Party hunting elsewhere',
-  again_leader: 'Party leader picks the hunt',
+  again_elsewhere: 'Your party is hunting somewhere else.',
+  again_leader: 'Your party leader picks the hunt.',
   again_alone: 'Go alone',
   /* ...and off on a ground this hero has outgrown (the server refuses it: 2027-05-28-cellar-outgrown.sql) */
   /* Hunt again off, beside it: why (a hero at a job, src/shell/job-words.js) */
-  again_off: 'Hunt again off: {why}',
-  again_outgrown: 'Ground outgrown',
+  again_off: '{why}',
+  again_outgrown: 'You outgrew this ground.',
   /* a called boss room's, whole: its one door is the ground's page */
-  again_unsaved: 'Hunt settings not saved',
-  again_call: 'Fight again: {ground} → Call out',
+  again_unsaved: 'This hunt\'s settings weren\'t saved.',
+  again_call: 'To fight again, open {ground} in Hunts and press Call out.',
 });

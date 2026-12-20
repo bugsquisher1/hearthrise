@@ -119,7 +119,8 @@ function patchCarry(root, ctx, cs, sc, hunting) {
   const carry = hunting ? carryRows(cs) : null;
   prop(root.querySelector('.hpb-carry'), 'hidden', !carry);
   cls(root.querySelector('.hw-carry-head'), 'is-on', !!carry);
-  prop(root.querySelector('.hw-carry-note'), 'hidden', !carry);
+  /* the note stands only while a row is a food or drink no slot names (its Put on the bar press is on that row) */
+  prop(root.querySelector('.hw-carry-note'), 'hidden', !carry || !carry.some((r) => !r.named && !!barConsume(r.id)));
   const list = root.querySelector('.hw-carry');
   prop(list, 'hidden', !carry || !carry.length);
   rows(list, carry || [], {
@@ -131,7 +132,7 @@ function patchCarry(root, ctx, cs, sc, hunting) {
       /* a food or drink no slot names is never used (the bar names ONE item a slot, bar-assign.js): said, and one press puts it on */
       const idle = !r.named && !!barConsume(r.id);
       text(li.querySelector('b'), itemName(r.id));
-      text(li.querySelector('small'), t('prep.carry_line', { have: whole(r.have), inHunt: whole(r.inHunt) }) + (r.wait ? ', ' + r.wait : '') + (idle ? ', ' + t('prep.not_on_bar') : ''));
+      text(li.querySelector('small'), t('prep.carry_line', { have: whole(r.have), inHunt: whole(r.inHunt) }) + (r.wait ? '. ' + r.wait : ''));
       const onBar = li.querySelector('[data-hs-act="carry-bar"]');
       prop(onBar, 'hidden', !idle);
       prop(onBar, 'disabled', sc.pending);

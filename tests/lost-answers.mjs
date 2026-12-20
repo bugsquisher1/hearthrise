@@ -54,7 +54,7 @@ const KEYLESS = Object.freeze({
   /* carry-over's read (1144-carry-over.sql): its only write is its carry_quotes rate counter; every helper it reads (hr_carry_quote_of,
      hr_carry_target, hr_carry_piece_refusal, hr_carry_day_done, hr_work_day_view) is `stable`; nothing is charged and the press prices again */
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
-  /* 1363, 1364: each quote's only write is its rate counter; nothing is charged and the press prices again */
+  /* 1368, 1369: each quote's only write is its rate counter; nothing is charged and the press prices again */
   hr_reroll_quote: 'a reroll quote for one piece: no write but its rate counter, the press prices again',
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ,
@@ -71,6 +71,8 @@ const KEYLESS = Object.freeze({
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
   hr_presence_quiet_set: 'sets on or off', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
+  /* 1365-job-landing.sql: the job row holds what already landed, and a landing credits only past it, in the same transaction */
+  hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',
   /* 1129-clan-review-d.sql (Security part D): the founding's check before the price, and an invite's no */
   hr_clan_name_check: READ, hr_clan_invite_decline: 'revokes one invite: the same no again declines nothing',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
@@ -159,8 +161,8 @@ async function rules(base) {
     const warn = M.IW.refusalText({ ok: false, error: c, verb: 'hunt_party_warn' });
     if (c !== 'timeout' && /not warned/i.test(warn)) fails.push(`LA-2 a warning with no answer (${c}) reads "${warn}"`);
   }
-  if (!/nothing sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
-  if (!/safe to press again/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
+  if (!/Nothing was sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
+  if (!/Pressing it again is safe/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
   for (const c of ['network', 'unanswered', 'held']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
 
   { // LA-3
@@ -324,8 +326,8 @@ const MUTANTS = [
   ['a gateway error is the server\'s word (LA-1)', 'src/session/server.js', "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500", "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 600"],
   ['a yes cut off on its way is a refusal (LA-1)', 'src/session/server.js', 'cut = res.ok && res.status !== 204;', 'body = null;'],
   ['a background put is held (LA-1)', 'src/session/server.js', '&& !BACKGROUND.has(name)', ''],
-  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'No answer from the server',", "  network: 'No connection, nothing changed',"],
-  ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'No answer from the server, safe to press again',", "  unanswered: 'Not done, nothing changed',"],
+  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'I couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
+  ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'I couldn\\'t connect. Pressing it again is safe.',", "  unanswered: 'Not done, nothing changed',"],
   ['a warning nobody answered for says nobody was warned (LA-2)', 'src/shell/intent-words.js', "r.verb === 'hunt_party_warn' && !noAnswer(r)", "r.verb === 'hunt_party_warn'"],
   ['the market takes an unanswered press for a no (LA-2)', 'src/session/market-gesture.js', "r.error === 'unanswered' || ", ''],
   ['a second press of it goes out under its own key (LA-3)', PK, 'x.id === id && (x.kept || x.lost || now() - x.at >= RIDE_MS)', 'x.id === id && x.kept'],

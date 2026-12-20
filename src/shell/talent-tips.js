@@ -97,10 +97,10 @@ export function tipAt(n, pick, level) {
   return out;
 }
 
-/** tipAt in words: "Kills carry 1.3% of the overkill to the nearest enemy", "Mend −1 mana · From Level 51" (the window loads the words). */
+/** tipAt in words: "Mend −1 mana (from Level 51)"; a tip written as sentences takes one more ("... This starts at Level 51."). The window loads the words. */
 export function tipWords(n, pick, level) {
   const x = tipAt(n, pick, level);
-  return x.from ? [x.tip, t('talents.open_from', { level: x.from })].join(' · ') : x.tip;
+  return x.from ? t(/[.!?]$/.test(x.tip) ? 'talents.tip_from_says' : 'talents.tip_from', { tip: x.tip, level: x.from }) : x.tip;
 }
 
 /** Does a rank of `move` count for a hero of `discipline` with this build (core/talents.js grantsOf: a rank on a move the hero never casts

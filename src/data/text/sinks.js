@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/sinks.js — THE TRAIT REROLL'S AND THE PARTY GUIDE'S WORDS (src/shell/windows/inventory/reroll.js, 1363-trait-reroll.sql;
-// src/shell/windows/party-guide.js, 1364-party-guide.sql).
+// src/data/text/sinks.js — THE TRAIT REROLL'S AND THE PARTY GUIDE'S WORDS (src/shell/windows/inventory/reroll.js, 1368-trait-reroll.sql;
+// src/shell/windows/party-guide.js, 1369-party-guide.sql).
 //
 // One row per line, read by t('sinks.<key>'). Labels in Tyler's voice (2026-11-14). Every number is the server's.
 // ════════════════════════════════════════════════════════════════════════
@@ -11,8 +11,8 @@ export const SINKS_TEXT = Object.freeze({
   reroll: 'Reroll',
   reroll_head: 'Reroll {trait}',
   reroll_shows: { one: 'See 1 other Trait of the same rank, then take it or keep yours.', other: 'See {count} other Traits of the same rank, then take one or keep yours.' },
-  reroll_for: 'Reroll · {gold}',
-  reroll_again: 'Reroll again · {gold}',
+  reroll_for: 'Reroll for {gold}',
+  reroll_again: 'Reroll again for {gold}',
   reroll_ask: 'Pay {gold}? {trait} stays unless you take another.',
   reroll_ask_again: 'Pay {gold}? The Traits shown now are replaced.',
   rerolling: 'Rerolling…',
@@ -32,9 +32,9 @@ export const SINKS_TEXT = Object.freeze({
   guide_xp: '+{pct}% Level XP',
   guide_each: '{gain} a share',
   guide_now: '{gain} with {n} of {max} shares',
-  guide_hire: 'Hire · {gold}',
-  guide_share: 'Add a share · {gold}',
-  guide_ask: 'Pay {gold}? Spent even if the party breaks up first.',
+  guide_hire: 'Hire for {gold}',
+  guide_share: 'Add a share for {gold}',
+  guide_ask: 'Pay {gold}? You don\'t get it back if the party breaks up first.',
   guide_hiring: 'Paying…',
   guide_hired: 'The {guide} is hired.',
   guide_waiting: 'The {guide} joins your next hunt that drops Rares.',

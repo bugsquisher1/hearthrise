@@ -6,7 +6,7 @@
 // server offers them, so a first town never carries their code. Same names and arguments as the two modules':
 //   Imbue      asked for the first time a line opens on a slot an imbuement sits on while the server sends `imbues`
 //   Carry over asked for the first time a line shows a free Trait piece (its Carry over press), drawn once a press opens it
-//   Reroll     (./reroll.js, 1363-trait-reroll.sql) asked for once a Rare's Reroll is pressed, which opens its panel in the line
+//   Reroll     (./reroll.js, 1368-trait-reroll.sql) asked for once a Rare's Reroll is pressed, which opens its panel in the line
 //   Give       (./piece-give.js, 1267-piece-give.sql) asked for the first time a line shows a free piece the server says may be given
 //              (its `give`); its presses are drawn once it has come, so none can be pressed before
 // Until a panel has come its place says so (../../body-loader.js, asked again after a lost fetch). Every number, gate and press is the

@@ -232,7 +232,7 @@ function diedWords(cs, session, card = false) {
   const row = log ? log.find((r) => r.session === session) : null;
   if (!row) return '';
   const w = deathWords(cs, { session, row });
-  return [w.title, w.killed, w.lost, card ? '' : w.level, w.saved].filter(Boolean).map(bare).join(SEP);
+  return [w.title, w.lost, card ? '' : w.level, w.saved].filter(Boolean).map(bare).join(SEP);
 }
 
 /* A line's id is its stamp's, so it is told once whichever session it follows. */
@@ -317,7 +317,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const finds = best ? findsOf(a.hero.loot, was.b) : [];
   /* the yard that took over: how the hunt ended when the server knows (a death), then the yard and what it trained */
   const then = over ? t('away.done_started', { name, skill: skillWord(trainedBy(h.huntId).skill) }) : '';
-  const tail = over ? [died, then, train ? trainWords(train).join(', ') : ''].filter(Boolean).join(SEP) : '';
+  const tail = over ? [died, then, train ? trainWords(train).join(', ') : ''].filter(Boolean).map(bare).join(SEP) : '';
   const said = head + (parts.length ? SEP + parts.join(', ') : '') + (tail ? SEP + tail : '');
   /* `minutes`, `levels`: the absence and the Levels gained, as the line says them (telemetry reads them, alerts.js: nothing else does).
      `facts`: the same differences for the away card (windows/away.js, UI audit 2026-11-18 #2), each two server answers or null. The id is the

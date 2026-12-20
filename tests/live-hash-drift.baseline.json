@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 25055,
+ "replay_ms": 5406,
  "counts": {
-  "tracked_names": 1375,
-  "entries": 1172
+  "tracked_names": 1394,
+  "entries": 1191
  },
  "functions": [
   {
@@ -3319,7 +3319,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -5524,8 +5525,8 @@
     "1360-talents-one-route.sql"
    ],
    "live": {
-    "md5": "fda5c8bfbc100fd993bbafdfe6970e38",
-    "norm_len": 9237,
+    "md5": "4483de2c7b2525f3cbabba89325ad105",
+    "norm_len": 9478,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -5534,8 +5535,7 @@
     "norm_len": 9478,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_create_hero(p_slot integer, p_name text, p_colors jsonb, p_idem uuid, p_set text)",
@@ -7173,7 +7173,8 @@
    ],
    "touched_by": [
     "1017-tend-the-field.sql",
-    "1079-one-town-work-cut.sql"
+    "1079-one-town-work-cut.sql",
+    "1377-tend-new-plots.sql"
    ],
    "live": {
     "md5": "3c6542365432a2699269f06fc8f2b09c",
@@ -7182,11 +7183,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3c6542365432a2699269f06fc8f2b09c",
-    "norm_len": 7309,
+    "md5": "a6a185ddcadc373f2546c930beafc84f",
+    "norm_len": 7631,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1377-tend-new-plots.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_farm_tend_view(p_user uuid, p_slot integer)",
@@ -7324,7 +7326,8 @@
     "restate"
    ],
    "touched_by": [
-    "1243-first-rare-pity.sql"
+    "1243-first-rare-pity.sql",
+    "1376-first-rare-sooner.sql"
    ],
    "live": {
     "md5": "5431bbd46facbb90d8d667f185d99e3a",
@@ -7333,11 +7336,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5431bbd46facbb90d8d667f185d99e3a",
-    "norm_len": 612,
+    "md5": "67f473ef6486e1c598305c709109d005",
+    "norm_len": 615,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1376-first-rare-sooner.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_flag_on(p_key text)",
@@ -7401,7 +7405,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -7431,7 +7436,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -7461,7 +7467,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -7492,7 +7499,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -7546,7 +7554,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -7578,7 +7587,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -7633,7 +7643,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -7712,7 +7723,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7815,7 +7827,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -7870,7 +7883,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7900,7 +7914,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -9353,6 +9368,101 @@
    "agree": true
   },
   {
+   "sig": "hr_guide_fee(p_level integer, p_n integer)",
+   "name": "hr_guide_fee",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1367-group-sinks-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "ed7c468449524a7d674071496c6ed42b",
+    "norm_len": 836,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1367-group-sinks-catalogue.generated.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_freeze()",
+   "name": "hr_guide_freeze",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e9cfb4f0a919eae15d502cb722d10c1b",
+    "norm_len": 1590,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_hire(p_slot integer, p_guide text, p_fee bigint, p_idem uuid)",
+   "name": "hr_guide_hire",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d0540f16c69e91e37c4e3f574fdd7b35",
+    "norm_len": 6210,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_quote(p_slot integer)",
+   "name": "hr_guide_quote",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "1b59c6d4b26ab19ef5b10f8a15605654",
+    "norm_len": 1192,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_quote_of(p_user uuid, p_slot integer)",
+   "name": "hr_guide_quote_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "f70ed580f7f915184b73cdf8aedd526b",
+    "norm_len": 2592,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_hall_missing(p_user uuid)",
    "name": "hr_hall_missing",
    "tracked_by": [
@@ -10014,7 +10124,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -11773,6 +11884,7 @@
     "1077-worn-imbues.sql",
     "1117-boss-room-risk.sql",
     "1157-signature-drops.sql",
+    "1369-party-guide.sql",
     "2026-10-23-hunt-world-state.sql",
     "2026-11-01-party-leader-density.sql",
     "2026-11-16-hunt-density-bounds.sql",
@@ -11795,11 +11907,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "79f0246dc7be9f8eaae186b2c1eb1086",
-    "norm_len": 10695,
+    "md5": "467cf0c52e56651e4ccf08d8efba5d95",
+    "norm_len": 10902,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1369-party-guide.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_instance_solo()",
@@ -13644,7 +13757,8 @@
     "restate"
    ],
    "touched_by": [
-    "1005-lever-horizon.sql"
+    "1005-lever-horizon.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "965376fcc96b78e1ecbcd1108b686bb0",
@@ -13653,11 +13767,31 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "965376fcc96b78e1ecbcd1108b686bb0",
-    "norm_len": 2396,
+    "md5": "e023273538fba0b94cf684792f9c62d8",
+    "norm_len": 1762,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_hunt_setup_hold_put(p_s hunt_sessions, p_until timestamp with time zone)",
+   "name": "hr_hunt_setup_hold_put",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e31f9232f58b6f0223b65629a13f69b8",
+    "norm_len": 1300,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_setup_live(p_user uuid, p_slot integer, p_preset integer, p_hunt text)",
@@ -13926,6 +14060,25 @@
    "agree": true
   },
   {
+   "sig": "hr_hunt_talents_hold(p_user uuid, p_slot integer)",
+   "name": "hr_hunt_talents_hold",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "bdfcf0aee5881bd677c293ce6ba02b33",
+    "norm_len": 618,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_hunt_tally_add(p_a jsonb, p_b jsonb)",
    "name": "hr_hunt_tally_add",
    "tracked_by": [
@@ -14169,6 +14322,25 @@
    "agree": true
   },
   {
+   "sig": "hr_hunt_xp_windows(p_session uuid, p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
+   "name": "hr_hunt_xp_windows",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7382e95b8bd6c090e5f4e2dcb8838e95",
+    "norm_len": 1480,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_imbue_apply(p_slot integer, p_equip_slot text, p_imbue text, p_price bigint, p_idem uuid)",
    "name": "hr_imbue_apply",
    "tracked_by": [
@@ -14212,7 +14384,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -14242,7 +14415,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -14271,7 +14445,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -15778,6 +15953,7 @@
     "restate"
    ],
    "touched_by": [
+    "1369-party-guide.sql",
     "2027-03-22-live-events.sql"
    ],
    "live": {
@@ -15787,11 +15963,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d3329a79c64fe7328871c4364181c9c1",
-    "norm_len": 432,
+    "md5": "8093f75bc0fe76b6783f9fac4541db3e",
+    "norm_len": 913,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1369-party-guide.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_live_xp_windows(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -18793,7 +18970,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -18823,7 +19001,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -19977,6 +20156,132 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_reroll_day_done(p_user uuid)",
+   "name": "hr_reroll_day_done",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "125dcf9595d6c875fa480316dbc7d8d0",
+    "norm_len": 498,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_fee(p_item_level integer, p_rank integer, p_times integer)",
+   "name": "hr_reroll_fee",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1367-group-sinks-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d1d394e0d2263220ff093e203cd30164",
+    "norm_len": 1036,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1367-group-sinks-catalogue.generated.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_pick(p_slot integer, p_piece uuid, p_trait text, p_idem uuid)",
+   "name": "hr_reroll_pick",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "dafa1f3b7f854a792c8f0d0757594ed7",
+    "norm_len": 5209,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_pool(p_piece trait_pieces)",
+   "name": "hr_reroll_pool",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "bf868d541a72e345c6fba84da75ef041",
+    "norm_len": 947,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_quote(p_slot integer, p_piece uuid)",
+   "name": "hr_reroll_quote",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "029b81a02e906f8a926b112c19881e5d",
+    "norm_len": 1541,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_quote_of(p_user uuid, p_slot integer, p_piece uuid)",
+   "name": "hr_reroll_quote_of",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "11543bc02a9dbec5ba328d491b12ea3c",
+    "norm_len": 1515,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_refusal(p_piece trait_pieces, p_slot integer)",
+   "name": "hr_reroll_refusal",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "40276bbf4d8c90d3ed5f33f2f6b6c21c",
+    "norm_len": 1283,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_resume_has_inputs(p_user uuid, p_slot integer, p_kind text, p_id text)",
@@ -21944,19 +22249,24 @@
    "touched_by": [
     "1360-talents-one-route.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "a3aed551327d535496495c60dd91b0cf",
+    "norm_len": 588,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "a3aed551327d535496495c60dd91b0cf",
     "norm_len": 588,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "New in 1360-talents-one-route.sql, staged for v0.3.30 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_talent_auto_set(p_slot integer, p_plan text, p_idem uuid)",
    "name": "hr_talent_auto_set",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
@@ -21964,21 +22274,22 @@
     "1069-talent-standing-rule.sql",
     "1073-talents-plan-server.sql",
     "1130-lever-sweep.sql",
-    "1360-talents-one-route.sql"
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
-    "md5": "fbf7fc5431e00deb540b181f7bd3cc1e",
-    "norm_len": 3748,
+    "md5": "7f1ecc251115f3c431ec13ded4b063d5",
+    "norm_len": 4007,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "7f1ecc251115f3c431ec13ded4b063d5",
-    "norm_len": 4007,
+    "md5": "bbde0a7a5f6d068c8b9e54f7d5766454",
+    "norm_len": 3686,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_build_problem(p_nodes jsonb)",
@@ -21992,8 +22303,8 @@
     "1360-talents-one-route.sql"
    ],
    "live": {
-    "md5": "ae07975c37db3b3565493bc194634be6",
-    "norm_len": 2424,
+    "md5": "32dd83474def16ee97e8943722d0348f",
+    "norm_len": 3018,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -22002,34 +22313,35 @@
     "norm_len": 3018,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",
    "name": "hr_talent_build_save",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1064-roads-sample.sql",
     "1141-talents-armed.sql",
-    "1360-talents-one-route.sql"
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
-    "md5": "24c7f340fff5f245f3ae91b7a5246018",
-    "norm_len": 4527,
+    "md5": "e3e4ab6420752d8d58d5c3ca727dc1e2",
+    "norm_len": 4818,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e3e4ab6420752d8d58d5c3ca727dc1e2",
-    "norm_len": 4818,
+    "md5": "0540fb00cd63d1d4bec977e4223ec67d",
+    "norm_len": 4346,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
@@ -22043,8 +22355,8 @@
     "1360-talents-one-route.sql"
    ],
    "live": {
-    "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
-    "norm_len": 1055,
+    "md5": "1f2d1cbd9230f819ad07b3d627423fca",
+    "norm_len": 362,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -22053,8 +22365,7 @@
     "norm_len": 362,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_talent_plan_steps(p_nodes jsonb, p_draft jsonb, p_level integer, p_vows boolean, OUT built jsonb, OUT n_spent integer, OUT steps jsonb, OUT why text)",
@@ -22068,8 +22379,8 @@
     "1360-talents-one-route.sql"
    ],
    "live": {
-    "md5": "393f60c0d3fe6c2142972a184ed01810",
-    "norm_len": 3018,
+    "md5": "20337de449e0c7d1d600daf16a6ef783",
+    "norm_len": 3383,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -22078,8 +22389,7 @@
     "norm_len": 3383,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_talent_plan_walk(p_user uuid, p_slot integer, p_vows boolean, OUT n_spent integer, OUT hunt text, OUT lv integer, OUT why text, OUT steps jsonb)",
@@ -22212,7 +22522,8 @@
    ],
    "touched_by": [
     "1064-roads-sample.sql",
-    "1130-lever-sweep.sql"
+    "1130-lever-sweep.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "b7c0ac980c824ec7ae986587286b69b1",
@@ -22221,37 +22532,40 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b7c0ac980c824ec7ae986587286b69b1",
-    "norm_len": 3936,
+    "md5": "f9f4db0d4c32ad9bff9985ec913efba5",
+    "norm_len": 3891,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_plan(p_slot integer, p_hunt text, p_idem uuid)",
    "name": "hr_talent_spend_plan",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1073-talents-plan-server.sql",
     "1130-lever-sweep.sql",
-    "1360-talents-one-route.sql"
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
-    "md5": "4552dcc00f6bbc93bb5b2242305f673e",
-    "norm_len": 3948,
+    "md5": "ad56f09a4ba373de9ba88adf8fe2a696",
+    "norm_len": 3952,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ad56f09a4ba373de9ba88adf8fe2a696",
-    "norm_len": 3952,
+    "md5": "2e7b0b7e1bcfbfdeb4f44f1fb0822139",
+    "norm_len": 3908,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_problem(p_nodes jsonb, p_node text, p_pick text, p_level integer)",
@@ -22360,8 +22674,8 @@
     "1360-talents-one-route.sql"
    ],
    "live": {
-    "md5": "5b8b1aedd725a626fe2d620c9be7cf7b",
-    "norm_len": 2259,
+    "md5": "903e2b2f0fa095e96fb535a74063f27e",
+    "norm_len": 2411,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -22370,8 +22684,7 @@
     "norm_len": 2411,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_talent_walk_draft(p_user uuid, p_slot integer)",
@@ -22404,7 +22717,8 @@
     "restate"
    ],
    "touched_by": [
-    "1141-talents-armed.sql"
+    "1141-talents-armed.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "b175c294640b0cd3c9e8716aadb572f8",
@@ -22413,11 +22727,31 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b175c294640b0cd3c9e8716aadb572f8",
-    "norm_len": 1183,
+    "md5": "1eea7ee3b8a36ce7c9efd883267e27b7",
+    "norm_len": 861,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_talents_live_of(p_user uuid, p_slot integer)",
+   "name": "hr_talents_live_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "06cd42ba9e549fd3633ca2050601c8bd",
+    "norm_len": 1291,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",
@@ -22435,8 +22769,8 @@
     "1360-talents-one-route.sql"
    ],
    "live": {
-    "md5": "16d3b671cb2ca61343904e11496ff0e1",
-    "norm_len": 2346,
+    "md5": "d1d931feed17fc8c3b6947ed2d3a52ba",
+    "norm_len": 2667,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -22445,8 +22779,7 @@
     "norm_len": 2667,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_tally_accept(p_slot integer, p_task text, p_weight text, p_idem uuid)",
@@ -23019,7 +23352,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -23075,7 +23409,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4e98a0ef0a72865e8d46d18ef2281f8e",
@@ -23105,7 +23440,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -23135,7 +23471,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -23189,7 +23526,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -24424,6 +24762,24 @@
    "agree": true
   },
   {
+   "sig": "hr_tower_first_pay()",
+   "name": "hr_tower_first_pay",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1375-tower-first-gold.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "a4d8b44786a2d690941519ee80a6f600",
+    "norm_len": 1427,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1375-tower-first-gold.sql, staged for v0.3.33 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_tower_floor_of(p_instance uuid)",
    "name": "hr_tower_floor_of",
    "tracked_by": [
@@ -24526,6 +24882,7 @@
     "restate"
    ],
    "touched_by": [
+    "1375-tower-first-gold.sql",
     "2027-04-28-tower-section.sql",
     "2027-04-30-tower-board.sql",
     "2027-05-08-catacombs.sql",
@@ -24538,11 +24895,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f45f1abab32a433bf479d1f70bbfbc25",
-    "norm_len": 5998,
+    "md5": "3bc9f5522e62bebd5ede49e461083d02",
+    "norm_len": 6338,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1375-tower-first-gold.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_tower_start(p_slot integer, p_landing integer, p_idem uuid)",
@@ -26011,17 +26369,18 @@
     "1073-k1-job-slice.sql",
     "1110-meal-set-makes-a-kit.sql",
     "1129-terms-at-start.sql",
-    "1192-job-took-from.sql"
+    "1192-job-took-from.sql",
+    "1365-job-landing.sql"
    ],
    "live": {
-    "md5": "d8a97df270f088c32d55a862f79a8132",
-    "norm_len": 10284,
+    "md5": "af98fc0cf91078dd10a2d9e6efde09b5",
+    "norm_len": 11700,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d8a97df270f088c32d55a862f79a8132",
-    "norm_len": 10284,
+    "md5": "af98fc0cf91078dd10a2d9e6efde09b5",
+    "norm_len": 11700,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26092,6 +26451,29 @@
    "replay": {
     "md5": "e447840e7df338592f3cddb705599045",
     "norm_len": 900,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_trade_job_land(p_slot integer)",
+   "name": "hr_trade_job_land",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1365-job-landing.sql"
+   ],
+   "live": {
+    "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
+    "norm_len": 7490,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
+    "norm_len": 7490,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26279,20 +26661,22 @@
    "sig": "hr_trade_jobs_view(p_user uuid, p_slot integer)",
    "name": "hr_trade_jobs_view",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1073-k1-job-slice.sql"
+    "1073-k1-job-slice.sql",
+    "1365-job-landing.sql"
    ],
    "live": {
-    "md5": "16caabaf186be8678ed03b32bf73f754",
-    "norm_len": 2033,
+    "md5": "25adebc36eb9094b231a21d5c8194161",
+    "norm_len": 2388,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "16caabaf186be8678ed03b32bf73f754",
-    "norm_len": 2033,
+    "md5": "25adebc36eb9094b231a21d5c8194161",
+    "norm_len": 2388,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -27115,12 +27499,14 @@
    "sig": "hr_trait_drops_of(p_user uuid, p_slot integer)",
    "name": "hr_trait_drops_of",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1071-trait-pieces.sql",
-    "1074-inner-flame-luck.sql"
+    "1074-inner-flame-luck.sql",
+    "1369-party-guide.sql"
    ],
    "live": {
     "md5": "26a19904d71f5b4199bdd6f203a24520",
@@ -27129,11 +27515,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "26a19904d71f5b4199bdd6f203a24520",
-    "norm_len": 1391,
+    "md5": "423b45f3ab65455a5331fd0f174bdcb0",
+    "norm_len": 2029,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1369-party-guide.sql, staged for v0.3.32, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot integer, p_session uuid, p_instance uuid, p_traits jsonb, p_meta jsonb, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -27187,6 +27574,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid)",
+   "name": "hr_trait_reroll",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "810b12d37d54a989a53df0544b391bc0",
+    "norm_len": 6412,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trim_game_events(p_days integer, p_batch integer)",

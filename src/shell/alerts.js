@@ -87,6 +87,7 @@ import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
+import { deathLine, wayBackOf, seatKiller } from './fallen.js';
 
 const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
@@ -116,9 +117,10 @@ function huntGearOf(cs) {
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
  * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
  * @param {string} card  the card of the hero on screen says its end (party-end-lines.js onCard): a System line at most (`log`), no toast and no badge
+ * `back`: the party it fell out of takes it back (fallen.js wayBackOf); `killer(seat)`: who killed a seat (seatKiller)
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
+function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, killer) {
   const log = card !== '';
   /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
@@ -163,24 +165,23 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed || told, own: true,
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true,
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
-    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log: log && !viewed,
-      text: t('summary.died_in', { name: who(cs), ground: where }) });
+    if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
   }
   /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
      with a seat still hunting holds the line back */
   else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
-  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, log, text: cameHomeLine(h, who(cs)) }   // no death (a run kills nobody)
+  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? /** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'party', session: null, run: h.sessionId, log, text: cameHomeLine(h, who(cs)) })   // no death (a run kills nobody)
     : { id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, log, text: cameHomeLine(h, who(cs)) });
   /* ONE PARTY, ONE END LINE (party-end-lines.js partyEndFold): a party hero's end carries the party's fold, a solo hero's stands alone */
   else if (h.ended && h.endReason === 'party_member_left') out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, log,
     text: cameHomeLine(h, who(cs)), ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
   /* The hero ON SCREEN gets its hunt summary instead (shell.js followSummary), the one notice of a return (designer walk 2026-10-25 #5): marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }),
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h).replace(/([^.!?…])$/, '$1.') }),
       ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
   else {
     for (const l of lowItems(cs, h.hero)) {
@@ -191,7 +192,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
     /* A friend's stamina, before it sends anyone home: one line a party (party-end-lines.js staminaLines) */
     const p = partyMembershipOf(cs);
-    out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat));
+    out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat, killer));
   }
   return out;
 }
@@ -451,7 +452,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who));
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who), !!(wayBackOf(account, cs) || {}).hunt, (s) => seatKiller(account, cs, s));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot) && !hiddenPage;
     const away = judged ? awayRecapOf(cs) : null;
@@ -508,8 +509,8 @@ export function createAlertCenter(account, opts) {
       if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
-      /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
-      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines; `run`: a climb's end, over once the next hunt opens, playtest loop 3) */
+      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open) || (open && a.run && a.run !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* A tally card is this read's: its words and its held Take follow the server's reason now (1203, QA phone 2026-12-11: back in town, still held) */
       const card = a.kind === 'tallyask' ? now.find((c) => c.id === a.id) : null;
       if (card && (card.text !== a.text || !!card.held !== !!a.held)) { a.text = card.text; a.held = !!card.held; any = true; }

@@ -43,10 +43,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    are their monsters' uncommon drops, src/data/carry-parts.js) */
 /* 1285-two-grounds-carry-over-catalogue is APPLIED history; 1301-six-grounds-carry-over-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 /* 1301-six-grounds-carry-over-catalogue is APPLIED history (v0.3.20); 1336-bellstone-carry-over-catalogue (lane/levels-19-31, 2026-12-17, v0.3.21): Bellstone Cut opens. */
-/* 1336-bellstone-carry-over-catalogue is APPLIED history (v0.3.21); 1370-carry-ranks-carry-over-catalogue (lane/carry-rank, 2026-12-20): a carried
+/* 1336-bellstone-carry-over-catalogue is APPLIED history (v0.3.21); 1378-carry-ranks-carry-over-catalogue (lane/carry-rank, 2026-12-20): a carried
    Trait's rank rises to what the new base holds (src/data/carry-ranks.js): hr_carry_ranks, hr_carry_raised, two price columns, and a need
    and a fee that read the Traits before and after. */
-export const OUT_NAME = '1370-carry-ranks-carry-over-catalogue.generated.sql';
+export const OUT_NAME = '1378-carry-ranks-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot
@@ -153,7 +153,7 @@ export function buildSql(r) {
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (${r.from.length} rows), the two raise prices on hr_carry_terms, and
 -- hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at ${r.raises.length} quotes of the core.
--- ORDER: before 1371-carry-ranks.sql (the reader of the four new functions); after 1071 (hr_piece_traits, each Trait's home) and 1069
+-- ORDER: before 1379-carry-ranks.sql (the reader of the four new functions); after 1071 (hr_piece_traits, each Trait's home) and 1069
 --   (hr_carry_rules). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply
 --   is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every

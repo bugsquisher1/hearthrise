@@ -505,6 +505,9 @@ export function createWindowManager(o) {
 
   /** Where the player put home window `id`, or null while it stands at its home (or is no home window). */
   function placedAt(id) { const f = isHome(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
+  /** THE WAY INTO A HUNT, CLEARED (playtest loops 3 and 4: Talents, Character and Heroes left open lay over the new fight): every open window closes but
+      the home ones (Chat) and any the player dragged to its own place. */
+  function clearWay() { for (const id of live()) if (!isHome(id) && !floating.has(id)) close(id); }
   /** Every home window back to its home, open or not. */
   function goHome() {
     for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); }
@@ -562,7 +565,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, toggle, focus, float, dock, placedAt, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
+    open: openWindow, close, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

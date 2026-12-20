@@ -11,11 +11,16 @@
 /* the running job's line: one slim strip over the board, its room always kept (QA pass 13) */
 .hw-jobs > .hw-jobs-now { min-height: 40px; margin: 0 0 6px; padding: 4px 10px; align-items: center; }
 .hw-jobs > .hw-jobs-why { margin: 0 0 4px; }
+/* ...and no row at all while there is nothing to say (plain-words: a dead gap stood over the lists) */
+.hw-jobs > .hw-jobs-why:empty { display: none; }
 /* ...a plain line while no job runs: the well is for the job at work */
 .hw-jobs > .hw-jobs-now:not(.is-on) { background: none; box-shadow: none; padding-left: 0; color: var(--ink-2); }
 /* ...which says the work day while no job has run: one line either way, so a Start moves no row (QR-START) */
 .hw-jobs > .hw-jobs-now { height: 40px; box-sizing: border-box; }
 .hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ...the work left stands whole and the last job's result takes two lines beside it (live v0.3.31 at 1440x900: both cut to "Res…" and "Raw S…") */
+.hw-jobs-now:not(.is-on):not(.is-idle) > .hw-work-day { flex: 0 0 auto; max-width: 42%; white-space: normal; line-height: 1.3; }
+.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
 .hw-jobs-now.is-on > .hw-work-day, .hw-jobs-now.is-idle > .hw-jobs-last { display: none; }
 /* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js) */
 .hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 445px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
@@ -56,9 +61,19 @@
 /* the card: the job, what it uses and the quote over the full width; the Amount and Start on their own line under it */
 .hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 10px; padding: 0 0 10px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
 .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 150px; }
+/* the picture stands beside the name alone: what the job uses and its quote run the card's full width under them (plain-words: they were squeezed beside the picture) */
+.hw-jobs-detail > .hw-work-row { --job-ico: max(40px, calc(var(--icon-1) + 4px)); }
+.hw-jobs-detail .hw-work-top { min-height: var(--job-ico); align-items: center; }
+.hw-jobs-detail .hw-line-name > :is(.hw-job-inputs, .hw-job-quote) { margin-left: calc(-8px - var(--job-ico)); font-size: var(--t-small); line-height: 1.35; }
+.hw-jobs-detail .hw-line-name > .hw-job-inputs { margin-top: 6px; }
+.hw-jobs-detail .hw-line-name > .hw-job-quote { margin-top: 4px; color: var(--ink); }
+/* it stands in the quote's kept room while a job runs, so nothing under it moves */
+.hw-jobs-detail .hw-line-name { position: relative; }
+.hw-jobs-detail .hw-line-name > .hw-job-one { position: absolute; right: 0; margin: 4px 0 0 calc(-8px - var(--job-ico)); font-size: var(--t-small); line-height: 1.35; white-space: normal; }
+.hw-jobs-detail > .hw-work-row > .hw-ico { margin-top: 0; }
 .hw-jobs-detail .hw-job-name { white-space: normal; font-size: var(--t-body); }
 .hw-jobs-detail > .hw-work-row > .hw-job-amt { flex-direction: row; gap: 6px; margin: 0 0 0 auto; }
-.hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 96px; }
+.hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 120px; }
 /* WHY DO THIS? (work-why.js): a fold across the card under Start, the reason then its numbers */
 .hw-job-why { flex: 1 1 100%; font-size: var(--t-small); color: var(--ink-2); }
 .hw-job-why > summary { cursor: pointer; color: var(--gold-2); font-weight: 700; }
@@ -67,6 +82,8 @@
 .hw-job-why-facts:empty { display: none; }
 
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* the sheet keeps a whole job under the card (PH-42); the Skills guide says what a trade is */
+  .hs-win .hw-jobs-detail .hw-job-about { display: none; }
   /* THE JOBS BOARD IN A SHEET: the categories a strip over the list, the list the one scroller, the picked job's card at the sheet's foot */
   .hs-win .hw-trade, .hs-win .hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on), .hs-win .hw-pane[data-pane="jobs"].is-on, .hs-win .hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 1 1 auto; }
   .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 3px 0; }
@@ -118,8 +135,13 @@
   .hs-win .hw-jobs-cats > .hw-work-company, .hs-win .hw-jobs-detail .hw-work-lv { display: none; }
   .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 0 0 4px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-ico { display: none; }
+  .hs-win .hw-jobs-detail .hw-work-top { min-height: 0; }
+  .hs-win .hw-jobs-detail .hw-line-name > :is(.hw-job-inputs, .hw-job-quote, .hw-job-one) { margin: 0; font-size: var(--t-micro); line-height: inherit; }
   .hs-win .hw-jobs-detail .hw-job-name { font-size: var(--t-small); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 0; }
   /* the sheet keeps its list: the fold is the desktop card's */
   .hs-win .hw-job-why { display: none; }
 }
+
+/* what the picked job's trade is, under its name (work-jobs.js aboutHtml) */
+.hw-jobs-detail .hw-job-about { display: block; margin: 2px 0 6px; color: var(--ink-2); }

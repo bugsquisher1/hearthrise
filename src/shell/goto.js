@@ -11,7 +11,7 @@
 //                            no window (a ground no one can walk)
 //   linkHtml(words, target)  the link's markup; plain words when there is no target
 //   gotoAttr(target)         the same link as an attribute, for a row pressed whole (a creature on a hunt's page)
-//   placesParts(places)      places as sentences, each a link: "Made with Crafting 21. Sold at the shop."
+//   placesParts(places)      places in a row, each a link: "Made with Crafting 21 · Sold at the shop"
 //   patchParts(el, parts)    a line of words and links (strings, and { words, target } pieces), rewritten only when it changed
 //   followGoto(ctx, el)      a pressed link: goTo, then repaint that window
 //   seekRow(wm, id, body)    after a repaint: the row a link asked for, once it is drawn and shown, into view and ringed
@@ -19,7 +19,7 @@
 // Display only: a link sends nothing; the window it opens reads the server's numbers as it always does.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { sepHtml } from '../render/format.js';
+import { sepHtml, SEP_PART } from '../render/format.js';
 import { revealInWindow } from './widgets/bits.js';
 import { trimEnds } from './window-fit.js';
 
@@ -76,10 +76,10 @@ export const gotoAttr = (target) => (target && WIN.test(target.win) ? ' ' + ATTR
 
 /** A place's words as a link to its window (or plain words): the piece patchParts takes. */
 export const placeLink = (p) => ({ words: p.words, target: targetOf(p.place) });
-/** Places as one run of sentences, each a link: "Made with Crafting 21. Dropped by Rat at Mill Cellar." ([] for none). */
+/** Places in a row, each a link: "Made with Crafting 21 · Dropped by Rat at Mill Cellar" ([] for none). No full stop: a link is a
+ *  button, so after one that wraps the stop stood alone on a line of its own (live v0.3.31, the House's Wolf Pelt). */
 export function placesParts(places) {
-  const out = (places || []).flatMap((p, i) => (i ? ['. ', placeLink(p)] : [placeLink(p)]));
-  return out.length ? out.concat(['.']) : [];
+  return (places || []).flatMap((p, i) => (i ? [SEP_PART, placeLink(p)] : [placeLink(p)]));
 }
 
 const LAST = new WeakMap();

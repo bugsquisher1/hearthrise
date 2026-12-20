@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/party-guide.js — THE PARTY'S GUIDE IN THE BROWSER: THE SERVER'S QUOTE FOR THE HERO'S PARTY, AND ONE SHARE BOUGHT
-//   (lane/trait-reroll, 2026-12-19; supabase/migrations/1364-party-guide.sql).
+//   (lane/trait-reroll, 2026-12-19; supabase/migrations/1369-party-guide.sql).
 //
 //   askGuide(account, cs, opened, done)   reads hr_guide_quote when one is owed (./held-quote.js): the party's seats moved, or the hero was
 //                         read again (a friend's share nudges every seat: hr_party_nudge), so a share bought elsewhere shows here

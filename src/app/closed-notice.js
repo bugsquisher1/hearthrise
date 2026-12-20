@@ -21,9 +21,9 @@ import { DOORS_OPEN_AT, DOORS_TEXT, doorsAt } from '../data/beta-doors.js';
 const CHECK = Object.freeze({ idle: say('Check again'), busy: say('Checking…') });
 const SAY = Object.freeze({
   closed: say('Not on the invite list yet'),
-  unanswered: say('Connection failed, try again'),
+  unanswered: say('I couldn\'t connect. Try again.'),
   copied: say('Copied'),
-  selected: say('Copy blocked, id selected'),
+  selected: say('I couldn\'t copy it. The ID is selected, so copy it yourself.'),
 });
 
 /** Copy `value`: the clipboard, else the browser's copy of a selection. 'copied', or 'selected' with `el` left selected. */
@@ -47,7 +47,7 @@ async function copyText(win, el, value) {
 export function renderBannedNotice(root, o) {
   root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-banned-notice>'
     + '<h1 class="auth-title">' + say('This account has been banned') + '</h1>'
-    + '<p class="auth-lead">' + say('Banned by the Game Master. Appeals: Discord') + '</p>'
+    + '<p class="auth-lead">' + say('The Game Master banned this account. You can appeal on Discord.') + '</p>'
     + '<p class="auth-links"><a class="auth-link" href="' + esc(o.discord) + '" rel="noopener">' + say('Join the Discord') + '</a>'
     + '<button type="button" class="auth-link" data-app="sign-out">' + say('Sign out') + '</button></p></div></main>';
 }
@@ -59,7 +59,7 @@ export function renderClosedNotice(root, o) {
     : DOORS_TEXT.soon + ' ' + new Date(DOORS_OPEN_AT).toLocaleString(whenLocale(), { weekday: 'long', hour: 'numeric', minute: '2-digit' })) + '</h1>'
     + '<p class="auth-lead">' + esc(DOORS_TEXT.ready) + '</p>'
     : '<h1 class="auth-title">' + say('Signed up') + '</h1>'
-    + '<p class="auth-lead">' + say('Invite only: account not on the list yet') + '</p>'
+    + '<p class="auth-lead">' + say('Hearthrise is invite only, and this account isn\'t on the list yet.') + '</p>'
     + '<p class="auth-lead">' + say('Send this account id to your inviter') + '</p>'
     + '<div class="auth-id"><code class="auth-id-value">' + esc(o.id || '') + '</code>'
     + '<button type="button" class="hh-tool" data-closed="copy">' + say('Copy') + '</button></div>';

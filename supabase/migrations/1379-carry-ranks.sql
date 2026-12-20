@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1371-carry-ranks.sql — CARRY OVER RAISES A TRAIT TO THE RANK ITS NEW PIECE HOLDS (lane/carry-rank, 2026-12-20; Tyler
+-- supabase/migrations/1379-carry-ranks.sql — CARRY OVER RAISES A TRAIT TO THE RANK ITS NEW PIECE HOLDS (lane/carry-rank, 2026-12-20; Tyler
 --   the same day: a Trait from a ground under Level 40 was stuck at rank I for good, "this is kinda bogus right?", and yes to this rule;
---   13-security-list.md S-135; the catalogue is 1370-carry-ranks-carry-over-catalogue.generated.sql).
+--   13-security-list.md S-135; the catalogue is 1378-carry-ranks-carry-over-catalogue.generated.sql).
 --
--- STATUS: supabase/migration-notes/1371-carry-ranks.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name, after 1370. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
+-- STATUS: supabase/migration-notes/1379-carry-ranks.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name, after 1378. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
 --   self-check. LIVE AT APPLY: the switches are 1144's (`trait_pieces`, `carry_over`), both lit.
 --
 -- WHAT CHANGES. Two bodies of 1144-carry-over.sql, restated whole and pinned to their live images (§1):
@@ -29,7 +29,7 @@ begin
   if to_regclass('public.hr_carry_ranks') is null or to_regprocedure('public.hr_carry_raised(jsonb,integer)') is null
      or to_regprocedure('public.hr_carry_need_at(jsonb,integer)') is null or to_regprocedure('public.hr_carry_fee_at(jsonb,integer)') is null
      or to_regprocedure('public.hr_carry_gained(jsonb,integer)') is null then
-    raise exception 'PRECONDITION: the catalogue first (1370-carry-ranks-carry-over-catalogue.generated.sql)'; end if;
+    raise exception 'PRECONDITION: the catalogue first (1378-carry-ranks-carry-over-catalogue.generated.sql)'; end if;
 end $mig$;
 
 -- ── §1 THE PIN: each body is 1144's, or already this file's (a second apply) ──
@@ -37,8 +37,8 @@ do $mig$
 declare v_md5 text; r record;
 begin
   for r in select * from (values
-      ('public.hr_carry_target(uuid,integer,public.trait_pieces,text)', '486ac9a7b28d9054df560f253f392acd', '987837bd92204d82d46b9ef20641c1e5'),
-      ('public.hr_carry_over(integer,uuid,text,bigint,uuid)', 'ee2db51ef1740b1b0f078ee77935fadf', '3a146726cbf433bff15215dfe741ba1f')) x(sig, pre, post) loop
+      ('public.hr_carry_target(uuid,integer,public.trait_pieces,text)', '486ac9a7b28d9054df560f253f392acd', 'a10470bca55385c548996202ac01c4c5'),
+      ('public.hr_carry_over(integer,uuid,text,bigint,uuid)', 'ee2db51ef1740b1b0f078ee77935fadf', '4e57e7427dcabcfd2f061f7907ab43cb')) x(sig, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null or v_md5 not in (r.pre, r.post) then
       raise exception 'PIN: % is neither 1144''s image nor this file''s (md5 %): another file moved it; re-derive', r.sig, v_md5; end if;
@@ -71,7 +71,7 @@ begin
   if v_il / r.tier_steps - p_piece.item_level / r.tier_steps < r.tier_min then
     return jsonb_build_object('ok', false, 'error', 'lower_tier', 'item_id', p_base, 'il', v_il, 'tier', v_il / r.tier_steps,
                               'piece_tier', p_piece.item_level / r.tier_steps); end if;
-  -- A CARRIED TRAIT GROWS (1371-carry-ranks.sql): the Traits as this base holds them, and the price of the ranks they end with and gain
+  -- A CARRIED TRAIT GROWS (1379-carry-ranks.sql): the Traits as this base holds them, and the price of the ranks they end with and gain
   v_after := public.hr_carry_raised(p_piece.traits, v_il);
   v_need := public.hr_carry_need_at(p_piece.traits, v_il);
   v_steps := public.hr_carry_steps(v_after);
@@ -115,7 +115,7 @@ declare
   v_fee bigint; v_done int; v_max int; v_need_ms bigint; v_left_ms bigint; v_take jsonb; v_a jsonb; v_day date;
 begin
   -- CARRY-OVER (1144-carry-over.sql §4): every Trait of one free piece of the account onto one plain base, by hero p_slot, in town and
-  -- idle. The contract and the error taxonomy are 1144's header. The Traits land at the ranks the new base holds (1371-carry-ranks.sql).
+  -- idle. The contract and the error taxonomy are 1144's header. The Traits land at the ranks the new base holds (1379-carry-ranks.sql).
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
   if not public.hr_flag_on('carry_over') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;

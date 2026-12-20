@@ -34,14 +34,14 @@
 //        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
 //        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 340, at 450 with
 //        the raise all but free, a Level 600 base, a Very Rare's value hours doubled.
-//   CO-8 A CARRIED TRAIT GROWS (1371-carry-ranks.sql, lane/carry-rank): onto every rank's first base Level and the last one under it, each rank is
+//   CO-8 A CARRIED TRAIT GROWS (1379-carry-ranks.sql, lane/carry-rank): onto every rank's first base Level and the last one under it, each rank is
 //        quoted at the rank that gear holds, never lower than it has, at the core's own parts and gold (src/core/carry-over.js); the press
 //        writes the quoted ranks and the read hands the wearer them; a rank gained costs more than carrying that rank; the journal
 //        holds both lists.
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1144-carry-over.sql supabase/migrations/1371-carry-ranks.sql
-// ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1144), the rank it grows to (1371)
+// mutant-anchors: supabase/migrations/1144-carry-over.sql supabase/migrations/1379-carry-ranks.sql
+// ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1144), the rank it grows to (1379)
 // ci-run: node tools/gen-carry-over.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest
 // ci-run: node tests/carry-over-db.mjs

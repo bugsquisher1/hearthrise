@@ -20,6 +20,7 @@
 // (hr_tower_start), and a refusal re-reads the character so the list on screen is the server's again.
 // ════════════════════════════════════════════════════════════════════════
 import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sections.js';
+import { TOWER_FIRST_GOLD } from '../../data/tower.js';
 import { startClimb } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
 import { goingOwn } from '../go-ask.js';
@@ -67,7 +68,7 @@ export const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
   if (!s) {
     s = { tab: 'climb', story: false, landing: null, scrolled: false, key: null, fam: null, pending: false, msg: '', result: null, stale: false,
-      wing: null, doors: {}, catScrolled: false, closeOnHunt: false };
+      wing: null, doors: {}, catScrolled: false, closeOnHunt: false, folded: {} };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -114,9 +115,24 @@ function climbHeroes(cs, tw) {
   return [you].concat(seats, field);
 }
 
+/** WHEN THE HUNT ENDS, FOLDED AT A DOOR (the Climb's and the Catacombs'; Tyler 2026-12-19: one headline, one next step): the hero's one plan
+    (./hunt-after-pane.js) behind a link that says its own name, so the door is the Start and Enter. patchFoldedAfter opens it where it must be read. */
+export const foldedAfterHtml = () => moreHtml(afterHtml(), 'tt-after-more', t('away.when_ends'));
+/** The fold as the plan stands: gone with no plan from the server; open while a run or hunt goes (its line is all the door says then) and, as the
+    window opens, when the plan is anything but waiting in town (a yard's fee is gold, never folded away: DESIGN_STANDARDS §3). Display only. */
+export function patchFoldedAfter(pane, sc, hunting) {
+  const fold = pane.querySelector('.tt-after-more');
+  if (!fold) return;
+  const sec = fold.querySelector('.hw-after'), pick = fold.querySelector('.hw-after-pick');
+  prop(fold, 'hidden', !sec || sec.hidden);
+  const key = pane.getAttribute('data-pane');
+  if (hunting) fold.open = true;
+  else if (!sc.folded[key] && pick && pick.value) { sc.folded[key] = true; fold.open = pick.value !== 'wait'; }
+}
+
 /** The skeleton (built once per opening). */
 export function renderTower(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.msg = ''; sc.result = null; sc.story = false; sc.scrolled = false; sc.catScrolled = false; sc.stale = true; sc.closeOnHunt = false; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.msg = ''; sc.result = null; sc.story = false; sc.scrolled = false; sc.catScrolled = false; sc.stale = true; sc.closeOnHunt = false; sc.folded = {}; }
   return '<div class="tt-tower">'
     + '<div class="tt-top"><div class="hw-tabs" role="tablist">'
     + TABS.map((id, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"'
@@ -131,7 +147,7 @@ export function renderTower(ctx) {
     + '<p class="tt-best"><b class="tt-big"></b><span class="tt-rank" hidden><span class="tt-k">' + esc(t('tower.rank')) + '</span><b class="tt-v"></b></span></p></section>'
     + '<section class="tt-box tt-next"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.next_head')) + '</h3>'
     + '<div class="tt-next-row"><span class="tt-key-well"><img class="tt-key-ico" alt="" width="32" height="32" decoding="async"></span>'
-    + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
+    + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-first" hidden></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
     + moreHtml('<section class="tt-box tt-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
     + STATS.map(([id, key]) => '<div class="tt-row" data-row="' + id + '"><span class="tt-k">' + esc(t(key)) + '</span><span class="tt-v"></span></div>').join('')
     + '</div></section>') + '</div></div>'
@@ -139,12 +155,13 @@ export function renderTower(ctx) {
        Before entering (audit 2026-11-18 A5: what the bar buys from the store and the gold it is paid from), WHEN THE HUNT ENDS (the
        designer, 2026-11-18: the one plan, run after a climb too, so shown at the door that starts one; ./hunt-after-pane.js), the Start Floor */
     + '<div class="tt-foot tt-climb-foot"><section class="tt-before-box"><h3 class="hw-hd-h tt-hd">' + esc(t('hunts.head_before')) + '</h3><ul class="hw-before tt-before"></ul></section>'
-    + afterHtml() + '<label class="tt-start-row"><span class="tt-k">' + esc(t('tower.start_head')) + '</span>'
-    + '<select class="hh-select tt-start-pick" data-hs-act="floor"></select></label>'
     + '<p class="hw-why tt-off-why"></p><ul class="hw-before tt-gate"></ul>'
     + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + esc(t('controls.leave_party')) + '</button>'
+    /* ONE ROW IS THE DOOR (Tyler 2026-12-19, one next step): the plan folded on its left under its own name, the Start Floor and Enter on its right */
+    + foldedAfterHtml() + '<label class="tt-start-row"><span class="tt-k">' + esc(t('tower.start_head')) + '</span>'
+    + '<select class="hh-select tt-start-pick" data-hs-act="floor"></select></label>'
     + '<button type="button" class="hh-tool is-primary tt-go" data-hs-act="tower-enter">' + esc(t('controls.enter')) + '</button></div></section>'
-    + '<section class="hw-pane tt-pane tk-pane" data-pane="catacomb">' + catacombHtml() + '</section>'
+    + '<section class="hw-pane tt-pane tk-pane" data-pane="catacomb">' + catacombHtml(foldedAfterHtml()) + '</section>'
     + '<section class="hw-pane tt-pane" data-pane="chest">' + chestHtml() + '</section>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -191,6 +208,10 @@ function patchNext(root, tw) {
   prop(box, 'hidden', !k);
   if (!k) return;
   attr(box.querySelector('.tt-key-ico'), 'src', PIXEL_DIR + k.item + '.png');
+  /* THE FIRST CLIMBS PAY (1365): the gold waiting on the way to the first key, nearer than it */
+  const first = TOWER_FIRST_GOLD.find((x) => x.landing > tw.bestFloor), pay = box.querySelector('.tt-first');
+  prop(pay, 'hidden', !first);
+  text(pay, first ? t('tower.first_gold', { floor: first.landing, gold: whole(first.gold) }) : '');
   text(box.querySelector('.tt-next-name'), k.name || '');
   text(box.querySelector('.tt-next-floor'), t('tower.start_floor', { floor: next }));
   const lit = tw.bestFloor - (next - every);
@@ -272,7 +293,9 @@ renderTower.patch = function patchTower(body, ctx) {
   if (sc.closeOnHunt && hunting) {
     sc.closeOnHunt = false;
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('tower') : null;   // ...and the window whose link opened it (Havora's Hearth tab)
-    queueMicrotask(() => { ctx.wm.close('tower'); if (by && by !== 'tower') ctx.wm.close(by); });
+    queueMicrotask(() => { ctx.wm.close('tower'); if (by && by !== 'tower') ctx.wm.close(by);
+      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */
+      if (ctx.wm.clearWay) ctx.wm.clearWay(); });
   }
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('tower') : null;
   if (want && offered(cs, want)) { sc.tab = want; sc.msg = ''; sc.story = false; }
@@ -299,6 +322,7 @@ renderTower.patch = function patchTower(body, ctx) {
      off while a press is out; while a run or hunt goes, that run's own plan (frozen at Enter) */
   const pane = root.querySelector('[data-pane="' + sc.tab + '"]');
   if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });
+  if (sc.tab !== 'chest') patchFoldedAfter(pane, sc, hunting);
   /* the answer to a press stands in the shown tab's foot, over the press it answers: under the foot it lay on Start and Enter (QA pass 13) */
   const msg = root.querySelector('.hh-intent-msg'), foot = pane.querySelector('.tt-foot');
   if (msg.parentNode !== foot) foot.append(msg);

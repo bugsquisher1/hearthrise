@@ -22,7 +22,7 @@ import { ALERTS_SEEN_MAX } from '../session/residue.js';
 import { huntOf, partyOf, settingsOf } from '../session/hunt-sections.js';
 import { deathLogOf, levelOf } from '../session/character-sections.js';
 import { nameOf, blessingsOf } from '../session/item-sections.js';
-import { huntName, partyMembershipOf } from '../session/party-sections.js';
+import { partyMembershipOf } from '../session/party-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -30,7 +30,7 @@ import { SKILLS_DEF } from '../data/skills.js';
 import { whole } from '../render/format.js';
 import { summariesOf } from '../hunt-view/summary-recorder.js';
 import { deathXp, anySkill } from '../hunt-view/death-explain.js';
-import { monsterName } from './widgets/bits.js';
+import { diedWords, nowWords } from './fallen.js';
 import { t } from '../render/player-text.js';
 import { fallHoldLeft } from '../session/fall-hold.js';
 import { joinWords } from '../data/lang.js';
@@ -136,18 +136,17 @@ function whyWords(cs, d) {
   return room ? t('death.why_under_boss', { count: gap, boss: room.boss }) : t('death.why_under', { count: gap });
 }
 
-/** THE WAY ON, the popup's press to Hunts, or '': "Rejoin party" while its party still hunts the listed ground it died on (the server's party
-    section; a called room takes no one back in), else "Change ground" when the death's own why is the Levels under it. Pure. */
+/** THE WAY ON, the popup's press to Hunts, or '': "Change ground" when the death's own why is the Levels under it (its party's way back
+    comes first: windows/death.js, fallen.js wayBackOf). Pure. */
 export function deathWayWords(cs, d) {
-  const g = gapOf(cs, d), party = partyMembershipOf(cs);
-  if (!g) return '';
-  if (party && !g.room && party.hunt === d.row.hunt && party.seats.some((s) => s.seat !== party.me && s.hunting)) return t('death.rejoin');
-  return g.gap > 0 ? t('death.change_ground') : '';
+  const g = gapOf(cs, d);
+  return g && g.gap > 0 ? t('death.change_ground') : '';
 }
 
 /* Did this hero's party (or the hero) fight with a Healer? The server's party section, else the hero's own role. */
 const hasHealer = (cs) => ((partyOf(cs) || {}).members || []).some((m) => m.role === 'healer') || (settingsOf(cs) || {}).role === 'healer';
 
+const afterLead = (s, lead) => (s.startsWith(lead) ? s.slice(lead.length) : s);
 const xpName = (k) => (k === 'level' ? t('shell.level') : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k);
 /* "1,200 Level XP, 40 Melee XP and 12 Defense XP", Level first. */
 const xpWords = (m) => {
@@ -176,7 +175,7 @@ export function deathBlessingWords(row) {
  * `bless`: the press to the Shop's Services tab. "Bless again" when this death used Blessings up (the row's saving or its count, both its
  * ledger row's), so it never reads as if the hero had none (full-game audit 2026-11-18 A3: all three fired and saved 26,130 XP, and the
  * next 12 h ran unblessed with nothing said).
- * @returns {{title: string, killed: string, what: string, why: string, lost: string, level: string, saved: string, town: string, bless: string}}
+ * @returns {{title: string, what: string, why: string, lost: string, level: string, saved: string, town: string, bless: string}}
  */
 export function deathWords(cs, d) {
   const who = nameOf(cs) || t('away.your_hero');
@@ -184,20 +183,20 @@ export function deathWords(cs, d) {
   const used = (!!row.saved && typeof row.saved === 'object') || (Number.isSafeInteger(row.blessings) && row.blessings > 0);
   const story = summariesOf(cs).find((s) => s.id === d.session);
   return {
-    title: row.hunt ? t('death.title_in', { name: who, ground: huntName(row.hunt) }) : t('death.title', { name: who }),
-    killed: row.monster ? t('death.killed', { monster: monsterName(row.monster) }) : '',
-    what: story && story.deaths.length ? story.deaths[0] : '',
+    title: diedWords(who, row.hunt, row.monster),
+    /* the title already says who died: the story starts at its first blow (death-explain.js leads with "<name> died.") */
+    what: story && story.deaths.length ? afterLead(story.deaths[0], t('battle.died', { name: who }) + '. ') : '',
     why: whyWords(cs, d),
     /* xp null: the server has not priced it (an older row); say nothing rather than guess. */
     lost: Object.keys(row.xpLost).length ? t('death.lost', { xp: xpWords(row.xpLost) }) : row.xp === null ? '' : t('death.lost_none'),
     /* A death can take a Level (Tyler 2026-11-09): said only when the server's row shows the Level fell. */
     level: Number.isInteger(row.levelFrom) && Number.isInteger(row.levelTo) && row.levelTo < row.levelFrom
-      ? t('death.level_dropped', { name: who, from: row.levelFrom, to: row.levelTo }) : '',
+      ? t('death.level_dropped', { from: row.levelFrom, to: row.levelTo }) : '',
     /* undefined: the server did not say whether a Blessing was used, so nothing is said about one. */
     saved: row.saved === undefined ? ''
       : row.saved === null ? t('death.no_blessing', { free: freeWords(cs) })
       : savedWords(row),
-    town: t('death.town', { name: who }),
+    town: nowWords(cs),
     bless: t(used ? 'death.bless_again' : 'death.bless'),
   };
 }

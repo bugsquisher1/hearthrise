@@ -886,9 +886,10 @@ async function nodeRules(M) {
       tl.ingest({ events: ev }, T + 100 - OFF);
       const got = [];
       tl.subscribe((e) => got.push(e.type));
+      const hit = tl.hpAt(9, T + 550 - OFF).hp;   // between the hit and the death: the dead hold no HP (T13)
       tl.advance(T + 700 - OFF);
       ok('LV-12', hpAfterRebase === 20, `after a restart dropped a queued hit, the rat's bar still counted it (${hpAfterRebase}/20)`);
-      ok('LV-12', got.join(',') === 'dmg,kill' && tl.hpAt(9, T + 700 - OFF).hp === 15, `the restarted prediction's hit and death played as [${got.join(',')}] at HP ${tl.hpAt(9, T + 700 - OFF).hp} (want dmg,kill at 15)`);
+      ok('LV-12', got.join(',') === 'dmg,kill' && hit === 15 && tl.hpAt(9, T + 700 - OFF).hp === 0, `the restarted prediction's hit and death played as [${got.join(',')}] at HP ${hit} then ${tl.hpAt(9, T + 700 - OFF).hp} (want dmg,kill at 15 then 0)`);
     }
     ok('LV-12', frames > 0 && ghost === 0, `${ghost} unit-frame(s) drew a monster standing a second after the server's world had it dead`);
     ok('LV-12', zeroHp === 0, `${zeroHp} unit-frame(s) drew a standing monster at 0 HP (an empty bar)`);
@@ -1746,6 +1747,7 @@ async function nodeRules(M) {
     const OFF = 1000000, T = 50000, lain = M.S.SCENE_TIMING.corpseMs;
     const tl = M.TL.createTimeline({ delayMs: 0 });
     tl.ingest({ serverNowMs: T, units: { 7: ['rat', 20, 20], 8: ['rat', 20, 20], 9: ['rat', 20, 20] }, fromMs: T,
+      endUnits: { 8: ['rat', 20, 20] }, toMs: T + 400 + lain + 1000,   // the server walks 8 again at its late step
       track: [{ u: 7, x: 3, y: 3, atMs: T }, { u: 7, x: 4, y: 3, atMs: T + 50 }, { u: 8, x: 6, y: 3, atMs: T }, { u: 8, x: 7, y: 3, atMs: T + 400 + lain + 1000 },
         { u: 9, x: 9, y: 3, atMs: T }],
       events: [{ id: 'k7', type: 'kill', u: 1, t: 7, atMs: T + 400 }, { id: 'k8', type: 'kill', u: 1, t: 8, atMs: T + 400 }, { id: 'k9', type: 'kill', u: 1, t: 9, atMs: T + 400 },
@@ -2096,7 +2098,7 @@ async function nodeRules(M) {
     if (!seed(me)) { ok('LV-22', false, 'CONTROL: the live engine did not take the start point'); }
     else {
       const held = read();
-      ok('LV-22', held.wait && !held.off && held.why === 'holding' && /Holding the pack, nothing to Challenge/.test(held.label || ''),
+      ok('LV-22', held.wait && !held.off && held.why === 'holding' && /Every monster is already on you, so there's nothing to Challenge\./.test(held.label || ''),
         `a tank holding every engaged monster: its Challenge slot reads ${JSON.stringify(held)}, want the quiet Holding state`);
       seed(me + 1);
       const loose = read();
@@ -2327,9 +2329,9 @@ const MUTANTS = [
   ["a party-mate's row never passes the server's max (LV-35)", 'src/shell/widgets/party-panel.js', 'liveHpOf(cs, m.unit, m.hpMax)', 'liveHpOf(cs, m.unit)', /^LV-35: a party-mate/],
   ["a hero's bar reads the playback's max (LV-35)", 'src/hunt-view/scene.js', 'const serverMax = hero && m && Number.isFinite(m.hpMax) && m.hpMax > 0 ? m.hpMax : null;', 'const serverMax = null;', /^LV-35: the bars/],
   /* Andy 11-06 ("my tank at 0 hp"): the bar is the engine's HP, never below it, and a living unit never reads 0 (LV-34). */
-  ['a living unit reads 0 HP (LV-34)', 'src/hunt-view/timeline.js', 'return { hp: Math.max(alive ? 1 : 0, Math.min(max, hp)), maxHp: max };', 'return { hp: Math.max(0, Math.min(max, hp)), maxHp: max };', /^LV-34: a living tank/],
+  ['a living unit reads 0 HP (LV-34)', 'src/hunt-view/timeline.js', 'return { hp: alive ? Math.max(1, Math.min(max, hp)) : 0, maxHp: max };', 'return { hp: alive ? Math.max(0, Math.min(max, hp)) : 0, maxHp: max };', /^LV-34: a living tank/],
   ["the book never takes a window's end (LV-34)", 'src/hunt-view/timeline.js', '    noteUnits(b.endUnits, b.toMs);', '', /^LV-34: the tank read/],
-  ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((next[1] - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
+  ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((ends - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
   ['a bleed tick is booked twice (LV-34)', 'src/hunt-view/timeline.js', "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill') noteDelta(fresh);", "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill' || ev.type === 'status_tick') noteDelta(fresh);", /^LV-34: a bleed tick/],
   ['the live engine feeds no swing end (LV-34)', 'src/hunt-view/live-engine.js', 'endUnits: tl.endUnits, toMs: st.next, gone: tl.gone });', '});', /^LV-34: viewed/],
   ["a catch-up drops the swing's silent HP (LV-34)", 'src/hunt-view/live-engine.js', '        r[2] += Math.round((e[2] - s0[2] - (last.moved[u] || 0)) * f);\n', '', /^LV-34: a catch-up/],

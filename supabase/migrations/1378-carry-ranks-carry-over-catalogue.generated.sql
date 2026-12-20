@@ -12,7 +12,7 @@
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (3 rows), the two raise prices on hr_carry_terms, and
 -- hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at 120 quotes of the core.
--- ORDER: before 1371-carry-ranks.sql (the reader of the four new functions); after 1071 (hr_piece_traits, each Trait's home) and 1069
+-- ORDER: before 1379-carry-ranks.sql (the reader of the four new functions); after 1071 (hr_piece_traits, each Trait's home) and 1069
 --   (hr_carry_rules). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply
 --   is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
@@ -60,10 +60,10 @@ begin
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_carry_terms is '1370-carry-ranks-carry-over-catalogue.generated.sql: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account; raise_hours_pm and raise_parts are what each Trait rank a carry adds costs. Generated; no client read.';
-comment on table public.hr_carry_ranks is '1370-carry-ranks-carry-over-catalogue.generated.sql: the item Level each Trait rank starts at on carried gear (src/data/carry-ranks.js). Generated; no client read.';
-comment on table public.hr_carry_slots is '1370-carry-ranks-carry-over-catalogue.generated.sql: the equip slots a Trait slot fits (gear-steps.js traitSlots). Generated; no client read.';
-comment on table public.hr_carry_parts is '1370-carry-ranks-carry-over-catalogue.generated.sql: the rare parts of each ground a Trait calls home, any mix of which pays its carry. Generated; no client read.';
+comment on table public.hr_carry_terms is '1378-carry-ranks-carry-over-catalogue.generated.sql: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account; raise_hours_pm and raise_parts are what each Trait rank a carry adds costs. Generated; no client read.';
+comment on table public.hr_carry_ranks is '1378-carry-ranks-carry-over-catalogue.generated.sql: the item Level each Trait rank starts at on carried gear (src/data/carry-ranks.js). Generated; no client read.';
+comment on table public.hr_carry_slots is '1378-carry-ranks-carry-over-catalogue.generated.sql: the equip slots a Trait slot fits (gear-steps.js traitSlots). Generated; no client read.';
+comment on table public.hr_carry_parts is '1378-carry-ranks-carry-over-catalogue.generated.sql: the rare parts of each ground a Trait calls home, any mix of which pays its carry. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
 insert into public.hr_carry_terms (id, tier_steps, tier_min, day_max, raise_hours_pm, raise_parts) values (true, 20, 0, 60, 1500, 2)
@@ -149,7 +149,7 @@ create or replace function public.hr_carry_need(p_traits jsonb)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v jsonb := '{}'::jsonb; t jsonb; v_base int; v_ranks int; v_src text; v_rank int;
 begin
-  -- CARRY-OVER (1370-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): parts_base + rank rare parts of each Trait's home ground, summed
+  -- CARRY-OVER (1378-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): parts_base + rank rare parts of each Trait's home ground, summed
   -- by ground. null for a list that is not one: an unknown Trait, a rank outside 1..the ranks, no Trait at all.
   select c.parts_base, array_length(c.trait_steps, 1) into v_base, v_ranks from public.hr_carry_rules c where c.id = 1;
   if v_base is null or jsonb_typeof(p_traits) is distinct from 'array' or jsonb_array_length(p_traits) = 0 then return null; end if;
@@ -168,7 +168,7 @@ create or replace function public.hr_carry_steps(p_traits jsonb)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v int := 0; t jsonb; v_steps int[]; v_rank int;
 begin
-  -- CARRY-OVER (1370-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `steps`): the sum of each Trait's traitSteps at its rank, the steps the fee
+  -- CARRY-OVER (1378-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `steps`): the sum of each Trait's traitSteps at its rank, the steps the fee
   -- (hr_carry_fee) prices. null for a list hr_carry_need refuses.
   if public.hr_carry_need(p_traits) is null then return null; end if;
   select c.trait_steps into v_steps from public.hr_carry_rules c where c.id = 1;
@@ -184,7 +184,7 @@ create or replace function public.hr_carry_raised(p_traits jsonb, p_item_level i
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v jsonb := '[]'::jsonb; t jsonb; v_top int;
 begin
-  -- CARRY-OVER (1370-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `traits`): the Traits as a carry onto item Level p_item_level leaves them, in
+  -- CARRY-OVER (1378-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `traits`): the Traits as a carry onto item Level p_item_level leaves them, in
   -- their order: each at the highest rank that gear holds (hr_carry_ranks), never under the rank it has. Every other key of a Trait stays.
   -- null for a list hr_carry_need refuses, or no item Level.
   if p_item_level is null or public.hr_carry_need(p_traits) is null then return null; end if;
@@ -198,7 +198,7 @@ end $fn$;
 
 create or replace function public.hr_carry_gained(p_traits jsonb, p_item_level int)
 returns int language sql stable set search_path = public, pg_catalog as $fn$
-  -- CARRY-OVER (1370-carry-ranks-carry-over-catalogue.generated.sql): the ranks a carry onto item Level p_item_level adds, all Traits together; null where hr_carry_raised is.
+  -- CARRY-OVER (1378-carry-ranks-carry-over-catalogue.generated.sql): the ranks a carry onto item Level p_item_level adds, all Traits together; null where hr_carry_raised is.
   select (select sum((a.value->>'rank')::int) from jsonb_array_elements(x.after) a)::int - (select sum((b.value->>'rank')::int) from jsonb_array_elements(p_traits) b)::int
     from (select public.hr_carry_raised(p_traits, p_item_level) as after) x where x.after is not null
 $fn$;
@@ -207,7 +207,7 @@ create or replace function public.hr_carry_need_at(p_traits jsonb, p_item_level 
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_after jsonb; v jsonb; b record; v_more int;
 begin
-  -- CARRY-OVER (1370-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): hr_carry_need at the ranks the Traits end with, and raise_parts more
+  -- CARRY-OVER (1378-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): hr_carry_need at the ranks the Traits end with, and raise_parts more
   -- of a Trait's home for each rank it gains. null where hr_carry_raised is.
   v_after := public.hr_carry_raised(p_traits, p_item_level);
   if v_after is null then return null; end if;
@@ -226,7 +226,7 @@ create or replace function public.hr_carry_fee_at(p_traits jsonb, p_item_level i
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_after jsonb;
 begin
-  -- CARRY-OVER (1370-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `fee`): hr_carry_fee at the ranks the Traits end with, and raise_hours_pm
+  -- CARRY-OVER (1378-carry-ranks-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `fee`): hr_carry_fee at the ranks the Traits end with, and raise_hours_pm
   -- milli-hours of the new base's wage for each rank gained, rounded up (raiseFee). null where hr_carry_raised is.
   v_after := public.hr_carry_raised(p_traits, p_item_level);
   if v_after is null then return null; end if;

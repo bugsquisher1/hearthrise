@@ -2,14 +2,14 @@
 // src/data/text/coach.js — THE COACH'S WORDS (src/data/hunt-tutorial.js).
 //
 // One row per card line, read by t('coach.<key>') (src/render/player-text.js).
-// A coach card is a short title and ONE line that names the press (Tyler
-// 2026-11-16, the Huntera model: "Sell junk" / "Shop → Sell all junk"):
-// a *_title row is at most 4 words, every other row one line of at most 10
-// words that opens on a verb, a path or a label (tests/copy-lint.mjs
-// coach-card). {label} is Tamsin's task monster as her board counts it,
-// {count} its kills, {ground} and {next} are hunting grounds, {level} the
-// Level that opens {next}, {slot} a bar slot ("slot 4"); goal_* rows are the
-// What next line's goals.
+// A coach card is a short title and a sentence or two that tell a new player what
+// to do and, where it helps, why (Tyler 2026-12-19: no arrow trails, no facts strung
+// on dots; "Open Hunts and set Risk to Steady."). A direction names the window and
+// the button as the screen writes them. A card sentence ends in a period; a What next
+// goal (goal_*) and a Next press (next_*) are labels and take none. {label} is
+// Tamsin's task monster as her board counts it, {count} its kills, {ground} and
+// {next} are hunting grounds, {level} the Level that opens {next}, {slot} a bar
+// slot ("slot 4"); goal_* rows are the What next line's goals.
 // ════════════════════════════════════════════════════════════════════════
 
 export const COACH_TEXT = Object.freeze({
@@ -27,17 +27,22 @@ export const COACH_TEXT = Object.freeze({
   no_tips: 'Don\'t show tips',
   /* Tamsin's rats, the first ten minutes (designer 2026-11-10). They name her icon and its key, the real control (QA pass 8: "Town" read as the header's Town press) */
   tamsins_rats_title: 'Tamsin\'s rats',
-  tamsins_rats: 'Tamsin\'s tally (Q) → Take {label}',
-  tamsins_rats_in: 'Press Take on {label}',
+  tamsins_rats: 'Open Tamsin\'s tally (Q) and press Take on {label}. She pays you for the kills.',
+  tamsins_rats_in: 'Press Take on {label}.',
   rats_count_title: 'Tamsin\'s count',
-  rats_count: 'Tamsin pays for {count} {label} when you are back in town.',
+  rats_count: 'Tamsin pays for {count} {label} when you\'re back in town.',
   /* THE BURNING TOWER, once at its Level while the server offers it (hunt-tutorial.js burning_tower) */
   tower_title: 'The Burning Tower',
-  tower: 'Town → Burning Tower → Enter',
+  tower: 'Open the Town menu, pick Burning Tower and press Enter.',
+  /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
+  hearth_title: 'Burn Bones for better drops',
+  hearth: 'Open the Town menu, pick Hearth and press Burn all. A lit fire gives more rare drops.',
+  hearth_in: 'Press Burn all to raise your luck.',
+  next_hearth: 'Burn your Remains at the Hearth',
   tamsin_owes_title: 'Rats done',
-  tamsin_owes: 'That is all {count} {label}. Press Leave hunt, then collect your pay from Tamsin in town.',
+  tamsin_owes: 'That\'s all {count} {label}. Press Leave hunt. Tamsin pays you in town.',
   /* ...on a ground that ends by itself ({end}: its Level): stay, nothing to press (Tyler 2026-12-19, one trip) */
-  tamsin_stay: 'That is all {count} {label}. Stay: this hunt ends by itself at Level {end}, and Tamsin pays you in town.',
+  tamsin_stay: 'Keep hunting. This hunt ends by itself at Level {end}, and Tamsin pays you in town.',
   /* THE MILL CELLAR'S LESSONS (Tyler 2026-12-19; hunt-tutorial.js CELLAR_LESSONS). Lessons, as the Sewer's: two short sentences at most, each
      stated from the bar the server shows. {slot} "slot 1", {item} the food or drink on it, {pct} its rule's percent, {hp} what one heals,
      {skill} a skill on the bar and {mana} what one use spends, {end} the Level the Cellar ends at. */
@@ -56,12 +61,12 @@ export const COACH_TEXT = Object.freeze({
   cellar_bar_title: 'Left to right',
   cellar_bar: 'Your hero reads the action bar left to right, again and again. It uses the first slot whose rule is met.',
   cellar_rule_title: 'Every slot has a rule',
-  cellar_rule: 'Press {slot} to see its rule: eat when HP is under {pct}%.',
+  cellar_rule: 'Press {slot} to see its rule. Right now it eats when HP is under {pct}%.',
   cellar_rule_any: 'Press a slot to see its rule and change it.',
   cellar_rule_in: 'The rule here is HP under {pct}%. Change the number with − and +, then press Save.',
   cellar_rule_in_any: 'This is the slot\'s rule. Change when it fires, then press Save.',
   cellar_waits_title: 'Why a slot waits',
-  cellar_waits: 'A slot waits while it cools down, mana is short, or its rule is not met. Press a slot to read why.',
+  cellar_waits: 'A slot waits while it cools down, mana is short, or its rule isn\'t met. Press a slot to read why.',
   cellar_loot_title: 'Loot',
   cellar_loot: 'Loot goes into your bag. Open Inventory to look.',
   cellar_loot_in: 'Everything your hero carries is here. Sell or wear it in town.',
@@ -76,100 +81,100 @@ export const COACH_TEXT = Object.freeze({
   recruit_town: { one: 'Open Heroes and recruit 1 hero. It joins at your Level.', other: 'Open Heroes and recruit {count} heroes. One holds the monsters, one heals, the rest deal damage.' },
   recruit_town_in: 'One hero holds the monsters, one heals, the rest deal damage. Pick a weapon for each one, then recruit them. Later, any hero can stay in town to gather and craft.',
   next_recruit_town: 'Get your recruits',
-  go_below: 'Hunts → The Sewer → Enter with party. Harder monsters, made for a party of four.',
-  go_below_in: 'Press Enter with party. Harder monsters, made for a party of four.',
-  /* a finished trade job holds its hero until it is collected (the hunt doors say so too) */
+  go_below: 'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.',
+  go_below_in: 'Press Enter with party. The monsters here are harder and made for a party of four.',
+  /* a finished trade job holds its hero until it is collected: the server refuses a hunt while the job is unsettled (trade_job_open), and its own
+     sweep collects a finished job within about a minute (1073-k1-job-slice.sql section 5), so the line never says "until you do" */
   job_due_title: 'Job done',
-  job_due: 'Work → Collect',
-  job_due_in: 'Press Collect',
+  job_due: 'Open Work and press Collect. Your hero can hunt again once the job is collected.',
+  job_due_in: 'Press Collect.',
   /* THE FARM, from town (audit 2026-11-18 A4): the way there first, since the Farm lives in the Town menu */
-  plant_land: 'Town → Farm (J) → Plant Turnip Seeds',
-  plant_land_in: 'Press Plant on each empty plot',
+  plant_land: 'Open the Town menu, pick Farm (J) and plant your Turnip Seeds.',
+  plant_land_in: 'Press Plant on each empty plot.',
   back_down_title: 'Back for Level {level}',
-  back_down: 'Hunts → {ground} → Enter',
-  back_down_in: 'Press the {ground}, then Enter',
+  back_down: 'Open Hunts, pick the {ground} and press Enter.',
+  back_down_in: 'Press the {ground}, then Enter.',
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
-  keep_hunting: 'This hunt ends by itself at Level {end}. Then you are ready for {next}.',
-  brook: 'Ends by itself at Level {level}. Then recruit your party, or go alone to {next}.',
+  keep_hunting: 'This hunt ends by itself at Level {end}. Then you\'re ready for {next}.',
+  brook: 'This hunt ends by itself at Level {level}. Then recruit your party, or go on alone.',
   /* Tamsin's wolves */
-  tamsins_task: 'Tamsin\'s tally (Q) → Take {count} {label}',
+  tamsins_task: 'Open Tamsin\'s tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
-  tamsins_task_party: 'Tamsin\'s tally (Q) → Take {label}',
-  tamsins_task_party_in: 'Press Take on {label}',
-  tamsins_task_in: 'Pick {weight} armor, then Take {label}',
-  tamsins_task_in_any: 'Pick an armor weight, then Take {label}',
-  tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin',
+  tamsins_task_party: 'Open Tamsin\'s tally (Q) and press the Take button beside {label}.',
+  tamsins_task_party_in: 'Press the Take button beside {label}.',
+  tamsins_task_in: 'Pick {weight} armor, then press Take on {label}.',
+  tamsins_task_in_any: 'Pick an armor weight, then press Take on {label}.',
+  tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin.',
   /* her task's count is done, the server's row says so (audit 2026-11-15 F3): while hunting, then back in town */
-  count_done: 'Leave the hunt · Collect {gold} gp from Tamsin',
-  count_done_town: 'Tamsin\'s tally (Q) → collect {gold} gp',
+  count_done: 'Leave the hunt and collect {gold} gp from Tamsin.',
+  count_done_town: 'Open Tamsin\'s tally (Q) and collect your {gold} gp.',
   /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite, 2026-11-23; docs/design/redesign/20-v030-the-roads.md section 3). Each card reads
      the server's own section and is passed by while it sends none, so the chain reads right with the Roads switch on or off, and before
      or after a ground joins the Danger scale. */
   /* a Talent point to spend (the `talents` section, 1064-roads-sample.sql): the Character window's Talents tab, then its two ways */
   talent_point_title: 'Talent point',
-  talent_point: 'Character → Talents: choose how points are spent',
-  talent_point_in: 'Press Talents, then choose how points are spent',
+  talent_point: 'Open Character, go to Talents and choose how your points are spent.',
+  talent_point_in: 'Press Talents, then choose how your points are spent.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'The longer you hunt, the deeper your hero goes. Deeper means tougher monsters and better pay.',
+  depth: 'Your hero goes deeper as they hunt. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Fell back',
-  fell_back: 'Backed off a depth to stay alive · Risk sets when',
+  fell_back: 'Your party backed off one Depth to stay alive. Your Risk decides when it does that.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Pick a Risk',
-  risk_pick: 'Hunts → {ground} → Risk',
-  risk_pick_in: 'Steady is set · Bold pays more and can die',
+  risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
+  risk_pick_in: 'You\'re on Steady, where your heroes can\'t die. Bold goes deeper for more XP and loot, but they can die there.',
   /* a Blessing matters only where a hero can die: Bold, or after a death */
   bless_title: 'Bless before Bold',
   /* stamina low: the redesign's top-up is a hunting block (src/data/time-blocks.js) */
-  stamina_low: 'Press + beside stamina to buy a hunting block',
+  stamina_low: 'Press + beside stamina to buy more hunting time.',
   /* the cards a builder states from the facts (hunt-tutorial.js SAY) */
-  styles: 'Switch style: Equip another weapon in town',
-  styles_in: 'Press a weapon, then Equip',
-  load_shot: 'Inventory → {shot} → Put on the bar',
-  load_shot_in: 'Press {shot}, then Put on the bar',
-  bar_intro: 'Press a slot to change what it does',
-  why_waits: 'Press {slot} to change when it fires',
-  spell_runes: 'Press {slot}, pick {rune}, then Save',
-  food_when: 'Press {slot} and set its HP with − or +',
-  food_when_to: 'Press {slot} and set it to {pct}% HP',
-  food_when_both: 'Press {slot} and {other}, set both to {pct}% HP',
-  food_order_lower: 'Press {slot} and lower it to {pct}% HP',
-  food_order_later: 'Press {slot}, then Later until after {own}',
-  food_order_both: 'Press {slot}, lower it to {pct}%, then Later',
-  first_spell: 'Press {slot} → {tab} → {spell} → {rune}',
+  styles: 'Equip another weapon in town to switch style.',
+  styles_in: 'Press a weapon, then Equip.',
+  load_shot: 'Open Inventory, press {shot}, then Put on the bar.',
+  load_shot_in: 'Press {shot}, then Put on the bar.',
+  bar_intro: 'Press a slot to change what it does.',
+  why_waits: 'Press {slot} to change when it fires.',
+  spell_runes: 'Press {slot}, pick {rune}, then Save.',
+  food_when: 'Press {slot} and use − or + to set how low your HP gets before your hero eats.',
+  food_when_to: 'Press {slot} and set it to {pct}% HP.',
+  food_when_both: 'Press {slot} and {other}, and set both to {pct}% HP.',
+  food_order_lower: 'Press {slot} and lower it to {pct}% HP.',
+  food_order_later: 'Press {slot}, then Later until it\'s after {own}.',
+  food_order_both: 'Press {slot}, lower it to {pct}%, then press Later.',
+  first_spell: 'Press {slot}, open {tab}, then pick {spell} and {rune}.',
   leave_cellar: 'Press Leave hunt to go back to town. Sell your loot, collect any pay and gear up.',
-  more_heroes: { one: 'Open Heroes → Recruit 1 hero for your party',
-    other: 'Open Heroes → Recruit {count} heroes for your party' },
-  leave_party: 'Tell your party, then leave the hunt',
-  bless: 'Shop → Services → Bless',
-  first_eat: 'Make more {item} in town · Work → Jobs',
-  first_drink_store: 'Plant turnips for juice',
-  first_drink_own: 'Brew more {item} before it runs out',
+  more_heroes: { one: 'Open Heroes and recruit 1 hero for your party.', other: 'Open Heroes and recruit {count} heroes for your party.' },
+  leave_party: 'Tell your party, then leave the hunt.',
+  bless: 'Open the Shop, go to Services and press Bless. A Blessing cuts the XP you lose when you die.',
+  first_eat: 'Make more {item} in town. Open Work and go to Jobs.',
+  first_drink_store: 'Plant turnips for juice.',
+  first_drink_own: 'Brew more {item} before it runs out.',
   /* a line's mouse press, and what it is on a touch screen (src/shell/key-words.js) */
   press_mouse: 'Right-click',
   press_touch: 'Hold',
   /* Hunt together (hunt-tutorial.js party_own): the ground page's one press. {bring} is "Bring all" or "Bring {name}" */
-  party_own: 'Hunts → {bring}',
-  party_own_at: 'Hunts → {ground} → {bring}',
-  harvest_ready: 'Farm → Harvest, then press Turnip Juice',
-  harvest_cook: 'Work → Jobs → {recipe}',
-  juice_slot: 'Put {item} in an empty slot',
-  juice_slot_before: 'Put {item} in a slot before {slot}',
+  party_own: 'Open Hunts and press {bring}.',
+  party_own_at: 'Open Hunts, pick {ground} and press {bring}.',
+  harvest_ready: 'Open the Farm and press Harvest, then press Turnip Juice.',
+  harvest_cook: 'Open Work, go to Jobs and start {recipe}.',
+  juice_slot: 'Put {item} in an empty slot.',
+  juice_slot_before: 'Put {item} in a slot before {slot}.',
   home_gather: 'Gather {item}: {have} of {qty}',
   /* ...once stamina has run out (plan L08): the job is set for the count still short, and the hero waits in town when it is done. */
-  home_job: '{verb} {n} {item} while stamina refills',
+  home_job: '{verb} {n} {item} while stamina refills.',
   /* ...or the first time a hero is home after its first town job (lane/work-discovery): the same count, for the house */
-  home_job_first: '{verb} {n} {item} for your first house',
-  home_buy: 'House → Buy the {deed}',
-  purse_goal: 'Buy a House deed',
+  home_job_first: '{verb} {n} {item} for your first house.',
+  home_buy: 'Open House and buy the {deed}.',
+  purse_goal: 'Buy a House deed.',
   /* WHAT NEXT: one goal a line (hunt-tutorial.js nextGoal) */
-  goal_armor: 'Shop → Buy gloves or a belt to train Defense',
+  goal_armor: 'Buy gloves or a belt in the Shop to train Defense',
   goal_recruits: { one: 'Open Heroes and recruit 1 hero', other: 'Open Heroes and recruit {count} heroes' },
   goal_slot: 'Buy a {nth} hero slot for {gold}',
-  goal_top_up: 'Press + beside stamina: {hours} h for {gold}',
+  goal_top_up: 'Press + beside stamina to buy {hours} h for {gold}',
   goal_step_up: 'Better gear: {ground}, Level {level}',
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s tally (Q)',
@@ -177,11 +182,12 @@ export const COACH_TEXT = Object.freeze({
   goal_house: 'Buy the House (E)',
   /* the hall's next work, once the works are open and the purse covers it ({gold}: the server's hall_works quote; hunt-tutorial.js hallLine) */
   goal_work: 'Build the next hall work for {gold} (E)',
-  goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
+  goal_hearth: 'Light the Hearth for more rare drops (Town menu)',
+  goal_tower: 'Climb the Burning Tower (Town menu)',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',
   goal_gear: 'Next gear at Level {level}: {gear}',
-  goal_gear_at: 'Next gear at Level {level}: {gear} · {ground}',
+  goal_gear_at: 'Next gear at Level {level}: {gear} ({ground})',
   goal_ground: 'Next ground: {ground}, Level {level}+',
   goal_plant: 'Plant a seed on the Farm (J)',
   goal_skill: 'Next at {skill} {level}: {unlock}',
@@ -192,8 +198,8 @@ export const COACH_TEXT = Object.freeze({
   /* ...once the purse covers the House deed or the next hall work, the card names it first (critic 2026-12-13 C1-F26): {name} the deed, the server's */
   offer_goal: 'Your purse covers the {name}. Gold can also buy extra hunting time every day.',
   offer_goal_work: 'Your purse covers the next hall work. Gold can also buy extra hunting time every day.',
-  offer_block: 'Hunting block · +{hours} each',
-  offer_block_price: 'Hunting block · +{hours} for {price}',
+  offer_block: 'Hunting block: +{hours} each',
+  offer_block_price: 'Hunting block: +{hours} for {price}',
   /* the card opens the place the rule is set and sets none itself (2026-12-18) */
   offer_later: 'Set blocks to buy daily in Services',
   offer_open: 'Open Services',
@@ -203,7 +209,7 @@ export const COACH_TEXT = Object.freeze({
      work's price (the server's hall_works quote) */
   offer_works_title: 'Hall works',
   offer_works: 'Your purse is filling up. Gold can build the next work on your hall.',
-  offer_works_price: 'Next work · {price}',
+  offer_works_price: 'Next work: {price}',
   offer_works_open: 'Open House',
   /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
      found", QA pass 9) names the action here, a verb first; a card whose title is already one ("Sell junk") needs none. {ground} a hunting
@@ -247,9 +253,9 @@ export const COACH_TEXT = Object.freeze({
   sewer_role_healer: '{name} heals',
   sewer_target_title: 'Target',
   sewer_target: 'Your hero hits whatever {tank} is fighting. Change it under Target.',
-  sewer_target_any: 'Which monster your hero hits first. Follow hits whatever the tank is fighting.',
+  sewer_target_any: 'Target sets which monster your hero hits first. Pick Follow to hit whatever the tank is fighting.',
   sewer_distance_title: 'Distance',
-  sewer_distance: 'How far a hero stands from its target. Ranged heroes stand back so the tank gets hit.',
+  sewer_distance: 'Distance sets how far a hero stands from its target. Keep ranged heroes back.',
   sewer_bar_title: 'Your action bar',
   sewer_bar: 'Your hero uses the first slot whose rule is met. Press a slot to change its rule.',
   sewer_bars_title: 'Every hero has a bar',
@@ -258,19 +264,19 @@ export const COACH_TEXT = Object.freeze({
   sewer_aggro_title: 'Who gets hit',
   sewer_aggro: 'Kobolds shoot the farthest hero. Lower Distance or let the tank Challenge.',
   sewer_analyzer_title: 'Hunt analyzer',
-  sewer_analyzer: 'XP, gold and supplies per hour are free. Premium adds Training, Taken, Dealt and Party.',
+  sewer_analyzer: 'It shows XP, gold and supplies per hour for free. Premium adds Training, Taken, Dealt and Party.',
   sewer_away_title: 'It hunts without you',
   sewer_away: 'Your party hunts on with the game closed until stamina or supplies run out.',
   /* TOWN WORK, FOUND IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: nobody found Work in 85 minutes). Twenty minutes into the
      first Sewer hunt one hero comes home to cook while the rest hunt on; the cooked food goes back down with it. */
   sewer_work_title: 'Send one to cook',
-  sewer_work: 'The rest hunt on → Leave hunt',
+  sewer_work: 'Press Leave hunt on one hero. The rest hunt on.',
   next_sewer_work: 'Cook food in town',
   cook_food_title: 'Cook food',
-  cook_food: 'Work → Jobs → Cook Shrimp',
-  cook_food_in: 'Cook Shrimp → Start',
+  cook_food: 'Open Work, go to Jobs and start Cook Shrimp. Your own food saves you gold.',
+  cook_food_in: 'Press Start on Cook Shrimp.',
   back_to_party_title: 'Back to your party',
-  back_to_party: 'Hunts → {ground} → Enter',
-  back_to_party_in: 'Press Enter on {ground}',
+  back_to_party: 'Open Hunts, pick {ground} and press Enter. Your party is still hunting there.',
+  back_to_party_in: 'Press Enter on {ground}.',
   what_next: 'What next',
 });

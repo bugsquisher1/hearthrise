@@ -120,13 +120,15 @@ export function reachPick(inst, m, role) {
 export function reaimOf(inst, m) {
   const role = roleOf(inst, m);
   if (!role || role.reach === 'spread' || held(role, m, inst)) return null;
+  const cur = inst.world.units.find((u) => u.id === m.target && u.alive && isHero(u));
+  const keep = ROW_OF_REACH[role.reach];
+  /* (on a hero of its row it keeps it, whoever its reach would pick: asked first, the pick reads every hero) */
+  if (cur && keep && rowOf(cur) === keep) return null;
   const pick = reachPick(inst, m, role);
   if (pick === null || pick === m.target) return null;
-  const cur = inst.world.units.find((u) => u.id === m.target && u.alive && isHero(u));
   if (!cur) return pick;
-  const keep = ROW_OF_REACH[role.reach];
   const p = inst.world.units.find((u) => u.id === pick);
-  if (keep) return rowOf(cur) === keep ? null : rowOf(p) === keep || (keep === 'front' && cheb(m, cur) > 1) ? pick : null;
+  if (keep) return rowOf(p) === keep || (keep === 'front' && cheb(m, cur) > 1) ? pick : null;
   return p.maxHp < cur.maxHp ? pick : null;
 }
 

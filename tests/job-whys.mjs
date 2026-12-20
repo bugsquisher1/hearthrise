@@ -11,6 +11,8 @@
 //   JW-FACTS  the card's numbers are the server's: the cost per 100 is the quote's fee over the goods it makes, the shop's price and bid
 //             come from the envelope (pricesOf: the store's price a use, the shop's bid), "Used for" names the jobs that take the goods, and the fold folds at the third finished job
 //   JW-NUMS   no row names a count or a duration (a digit, an hour, a minute, a batch's reach): the card computes those (work-why.js)
+//   JW-ABOUT  every trade a job trains says what it is (src/data/skill-guide.js TRADE_ABOUT): its own name first, what it makes, and each
+//             of its jobs' verbs, so "Needs Woodcrafting 11" answers "what is that, and how do I raise it"; the picked job's card shows it
 //   JW-WORDS  every trade sits in exactly one category of src/data/work-categories.js, ids unique, every row labelled
 // mutant-anchors: none — every --selftest plant transforms an in-memory copy of the rows or the inputs, never a file
 // ci-step: client-guards | Job whys - every town job says why, plainly, with the server's numbers
@@ -21,6 +23,8 @@ import { JOB_WHYS, jobWhyKey } from '../src/data/job-whys.js';
 import { jobRecipes } from '../src/core/trades.js';
 import { WORK_CATEGORIES } from '../src/data/work-categories.js';
 import { TRADES } from '../src/data/trades.js';
+import { TRADE_ABOUT } from '../src/data/skill-guide.js';
+import { aboutHtml } from '../src/shell/windows/work-jobs.js';
 
 /** The faults in the category rows: [] when every trade sits in exactly one category and every id is unique. */
 function categoryFaults(cats = WORK_CATEGORIES, trades = TRADES) {
@@ -42,6 +46,21 @@ const NUMS = /[0-9]|(^|[^a-z])(one|two|three|four|five|ten|dozen|hundred|hours?|
 import { whyFacts, whyOpen, countDone } from '../src/shell/windows/work-why.js';
 
 const HYPE = /\b(unlock|potential|seamless|elevate|journey|empower|unleash|embark|delve|realm|harness|epic|ultimate|game-?changer|level up your)\b/i;
+
+/** The faults in the trades' sentences: [] when each trade with a job explains itself and the card shows it. */
+function aboutFaults(about = TRADE_ABOUT, recipes = jobRecipes(), html = aboutHtml) {
+  const out = [];
+  for (const t of new Set(recipes.map((r) => r.trade))) {
+    const s = about[t];
+    if (!s) { out.push(t + ' is never explained'); continue; }
+    if (!s.startsWith(TRADES[t].name + ' ')) out.push(t + ' does not open with its name: ' + s);
+    if (HYPE.test(s) || /[;:—–]/.test(s) || s.length > 130) out.push(t + ' is not one plain line: ' + s);
+    const verbs = new Set(recipes.filter((r) => r.trade === t).map((r) => r.name.split(' ')[0]));
+    for (const v of verbs) if (!new RegExp('\\b' + v + '\\b').test(s)) out.push(t + ' does not name its ' + v + ' jobs: ' + s);
+    if (!html(t).includes(s.slice(0, 20))) out.push(t + ' is not on the picked job\'s card');
+  }
+  return out;
+}
 
 function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats = WORK_CATEGORIES) {
   const fails = [];
@@ -72,6 +91,7 @@ function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats =
   for (const id of ['a', 'a', 'b', 'c']) countDone(ses, { id, recipe: 'meal_b0' }, all);
   if (!put || put.n.meal !== 3 || whyOpen(ses, meal) || !whyOpen(ses, fish)) fails.push('JW-FACTS the fold does not close at the third finished job: ' + JSON.stringify(put));
   for (const x of categoryFaults(cats)) fails.push('JW-WORDS ' + x);
+  for (const x of aboutFaults()) fails.push('JW-ABOUT ' + x);
   return fails;
 }
 
@@ -83,6 +103,9 @@ if (process.argv.includes('--selftest')) {
     ['a hype word', () => check(Object.assign({}, JOB_WHYS, { meal: 'Unlock your potential with food.' }))],
     ['a fixed duration in a row', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food keeps you going. A batch covers about an hour of hunting.' }))],
     ['a trade in no category', () => check(JOB_WHYS, jobRecipes(), whyFacts, WORK_CATEGORIES.slice(1))],
+    ['a trade no one explains', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: undefined })],
+    ['a trade that hides a job that raises it', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: 'Woodcrafting turns logs into planks. Train it with Saw jobs' })],
+    ['a card without the sentence', () => aboutFaults(TRADE_ABOUT, jobRecipes(), () => '')],
     ['a cost from the wrong number', () => check(JOB_WHYS, jobRecipes(), (cs, r, a, p) => whyFacts(cs, Object.assign({}, r, { quote: r.quote && Object.assign({}, r.quote, { made: r.quote.made * 2 }) }), a, p))],
   ];
   let bad = 0;

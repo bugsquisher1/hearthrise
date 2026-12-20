@@ -46,6 +46,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { BANDED_WEAPONS } from './banded-weapons.js';
 import { RUNE_TIERS, RUNE_FAMILIES, runeId, runeName, isRune, runeTierOf, craftLevel } from './runes.js';
 import { ITEMS } from './items.js';
 import { DRINK_ITEMS } from './drinks.js';
@@ -245,7 +246,8 @@ export const SHOP_ARMORY = Object.freeze({
   hoursPm: 1500,
   tier: 2,
   /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1) */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow']),
+  /* the banded step between Iron and Steel (banded-weapons.js): every family, sold here alone */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', ...BANDED_WEAPONS]),
 });
 export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */

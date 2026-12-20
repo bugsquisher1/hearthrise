@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/fallen-hero.mjs — A HERO THAT DIED OUT OF ITS PARTY IS SAID, AND HAS A WAY BACK (src/shell/fallen.js; Tyler 2026-12-19).
+//
+//   node tests/fallen-hero.mjs            the rules (pure node)
+//   node tests/fallen-hero.mjs --mutate   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | A fallen hero - who killed it, what it does now, one press back to its party
+// ci-run: node tests/fallen-hero.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
+// mutant-anchors: src/shell/fallen.js src/session/party-home.js src/shell/alerts.js src/shell/widgets/party-panel.js
+// mutant-writes-tree: no — mutants plant into a temp copy of src/
+//
+//   FH-WORDS  the line is one headline (who, to what, where) and where the hero is now; the panel adds the food the bar is out of
+//   FH-LIST   seat kept or let go, in town or hunting alone, the hero is listed on its own screen and its party mates'; back in the party, or
+//             with a death older than the party's hunt, it is not
+//   FH-PRESS  the press is the server's own verbs in order: plan in, leave, seat, enter the party's hunt; its seat kept, only the enter;
+//             the party home, only the seat; a refusal stops it
+//   FH-ALERT  off screen the death is one line with Rejoin party; on screen it is System chat's alone
+//   FH-SEAT   a dead friend's seat names its killer off the hunt report; a run's fall never does
+// The server's half, the browser closed: tests/party-flow.mjs PF-FALLEN.
+// ════════════════════════════════════════════════════════════════════════
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, UID } from './_client-harness.mjs';
+
+const PARTY = '00000000-0000-4000-8000-00000000000a', SEWER = 'millrace_sewer';
+const sid = (n) => '5d1c0f2e-0000-4000-8000-0000000000' + String(n).padStart(2, '0');
+const T = (m) => new Date(Date.UTC(2026, 11, 19, 20, m)).toISOString();
+
+async function load(base) {
+  const u = (p) => import(pathToFileURL(join(base, p)).href);
+  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js') };
+}
+
+/* One hero's sections as the server sends them. */
+const hunt = (n, o = {}) => ({ session_id: sid(n), hunt_id: o.hunt || SEWER, ended: !!o.ended, hero: {},
+  session: { phase: o.ended ? 'ended' : 'hunting', hunt_from: T(o.from ?? 0), ended_at: o.ended ? T(o.ended) : null, end_reason: o.why || null, ...(o.tally ? { tally: o.tally } : null) } });
+const seat = (n, name, hunting, ended) => ({ seat: n, name, level: 9, weapon: 'shield', hunting, unit: hunting ? n + 1 : null, hp: 100, hp_max: 100, away: false, ...(ended ? { ended: { why: ended, at: T(3) } } : null) });
+const party = (self, members, max = 4) => ({ id: PARTY, hunt: SEWER, max, leader_seat: 0, self_seat: self, leave_together: false, members });
+const DEATH = [{ id: 1, at: T(3), hunt: SEWER, session: sid(1), monster: 'sump_slime', xp: 4478, xp_lost: { level: 4478 }, saved: null }];
+
+function hero(slot, name, s) {
+  const sections = { name, now: T(10), state: { active_kind: 'idle' }, inventory: {}, ...s };
+  const cs = { slot, status: 'open', sections, calls: [], record: { residue: {} }, read: (k) => cs.sections[k], subscribe: () => () => {}, serverNow: () => Date.parse(T(10)),
+    load: async () => true, setResidue(k, v) { cs.record.residue[k] = v; return true; }, leaveAt: () => null };
+  return cs;
+}
+/** Alma hunts on in the party; Tyler fell out of it. `o.seat`: his seat is kept; `o.solo`: he hunts alone now; `o.home`: the party came home. */
+function world(o = {}) {
+  const ms = [seat(0, 'Alma', !o.home), ...(o.seat ? [seat(1, 'Tyler', false, 'died')] : [])];
+  const alma = hero(0, 'Alma', { party: party(0, ms, o.max), hunt: hunt(9, { from: o.late ? 5 : 0, ended: o.home ? 8 : 0, why: o.home ? 'left' : null }) });
+  const tyler = hero(1, 'Tyler', { party: o.seat ? party(1, ms) : null, death_log: DEATH, hunt: o.solo ? hunt(2, { from: 6, hunt: 'mill_cellar' }) : hunt(1, { ended: 3, why: 'died' }) });
+  const calls = [];
+  const all = [alma, tyler];
+  const server = { rpc: async (name, args) => {
+    calls.push(name);
+    if (o.refuse === name) return { ok: true, status: 200, body: { ok: false, error: 'party_full' } };
+    if (name === 'hr_hunt_party_invite_own') {
+      const h = tyler.sections.hunt;
+      if (h && !h.ended) return { ok: true, status: 200, body: { ok: true, pending: true } };
+      const seats = [...alma.sections.party.members, seat(1, 'Tyler', false)];
+      alma.sections.party = party(0, seats); tyler.sections.party = party(1, seats);
+    }
+    return { ok: true, status: 200, body: { ok: true } };
+  } };
+  tyler.leaveHunt = async () => { calls.push('leave'); tyler.sections.hunt = hunt(2, { from: 6, ended: 9, why: 'left', hunt: 'mill_cellar' }); return { ok: true }; };
+  for (const c of all) c.intents = { track: (_n, fn) => fn() };
+  for (const c of all) c._ask = c.askParty = async (_n, fn) => (await fn()).body;
+  const account = { userId: UID, server, viewed: 0, characters: () => all, character: (s) => all.find((c) => c.slot === s) || null, subscribe: () => () => {} };
+  return { alma, tyler, account, calls };
+}
+
+const RULES = {
+  'FH-WORDS': async (M) => {
+    const a = world(), line = M.F.deathLine(a.tyler, 'Tyler', { huntId: SEWER, sessionId: sid(1) }, true);
+    if (line.text !== 'Tyler was killed by Sump Slime in The Sewer. Back in town.' || line.button !== 'Rejoin party') return JSON.stringify(line);
+    a.tyler.sections.hunt_settings = { preset: 0, supply_source: 'mine', on_empty: 'end', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }, ...Array(19).fill(null)] };
+    const row = M.F.fallenOf(a.account, a.tyler)[0] || {};
+    if (row.how !== 'Killed by Sump Slime' || row.why !== 'Out of Cooked Shrimp') return 'the panel says ' + JSON.stringify([row.how, row.why]);
+    const solo = M.F.nowWords(world({ solo: true }).tyler);
+    return /^Hunting alone in /.test(solo) || 'hunting alone reads ' + solo;
+  },
+  'FH-LIST': async (M) => {
+    const names = (w, c) => M.F.fallenOf(w.account, c).map((x) => x.name + (x.back ? '' : ' (full)')).join();
+    const bad = [];
+    for (const [n, o, want] of [['seat let go', {}, 'Tyler'], ['seat kept', { seat: true }, 'Tyler'], ['hunting alone', { solo: true }, 'Tyler'], ['the party home', { home: true }, 'Tyler'],
+      ['a party full', { max: 1 }, 'Tyler (full)'], ['a later hunt of the party', { late: true }, ''], ['seated in town with it', { seat: true, home: true }, '']]) {
+      const w = world(o);
+      for (const c of [w.alma, w.tyler]) if (names(w, c) !== want) bad.push(n + ' on ' + c.sections.name + ' lists ' + JSON.stringify(names(w, c)));
+      if (M.PP.heroIsAlone(w.tyler, w.account) === !!want && !o.seat) bad.push(n + ': the phone folds the panel over him');
+    }
+    const back = world({ seat: true });
+    back.tyler.sections.party.members[1] = seat(1, 'Tyler', true); back.tyler.sections.hunt = hunt(3, { from: 5 });
+    if (names(back, back.tyler)) bad.push('back in the hunt he is still listed');
+    return !bad.length || bad.join(' | ');
+  },
+  'FH-PRESS': async (M) => {
+    const bad = [];
+    for (const [n, o, want] of [['hunting alone', { solo: true }, 'hr_hunt_party_invite_own,leave,hr_hunt_party_invite_own,enter ' + SEWER], ['in town', {}, 'hr_hunt_party_invite_own,enter ' + SEWER],
+      ['seat kept', { seat: true }, 'enter ' + SEWER], ['the party home', { home: true }, 'hr_hunt_party_invite_own'], ['refused', { solo: true, refuse: 'hr_hunt_party_invite_own' }, 'hr_hunt_party_invite_own']]) {
+      const w = world(o), way = M.F.wayBackOf(w.account, w.tyler);
+      const r = await M.PH.backToParty(w.account, w.tyler, way.mate, async (h) => { w.calls.push('enter ' + h); return { ok: true }; }, { pause: async () => {}, tries: 2 });
+      if (w.calls.join() !== want || r.ok !== !o.refuse) bad.push(n + ': ' + w.calls.join() + ' ' + JSON.stringify(r));
+    }
+    return !bad.length || bad.join(' | ');
+  },
+  /* a Bold hunt settles to Steady after a death: the warning is the open hunt's, not the fallen hero's own pick (live check 2026-12-20) */
+  'FH-RISK': async (M) => {
+    const bad = [];
+    for (const seated of [false, true]) for (const risk of ['steady', 'bold']) {
+      const w = world({ seat: seated });
+      Object.assign(w.tyler.sections, { level: { xp: 300, level: 3, into: 0, need: 100 }, danger: { risk: 'bold', held: {}, playing: null } });
+      w.alma.sections.danger = { risk: 'bold', held: {}, playing: { hunt: SEWER, from: 'bold', risk, start: 0, step: 0 } };
+      const ask = M.F.rejoinAsk(w.account, w.tyler, M.F.wayBackOf(w.account, w.tyler));
+      if (!ask || /Death: /.test(ask.words) !== (risk === 'bold')) bad.push((seated ? 'seat kept, ' : 'seat let go, ') + risk + ': ' + (ask && ask.words));
+    }
+    return !bad.length || bad.join(' | ');
+  },
+  'FH-ALERT': async (M) => {
+    for (const viewed of [0, 1]) {
+      const w = world(); w.account.viewed = viewed;
+      const got = M.AL.createAlertCenter(w.account).list().filter((a) => a.kind === 'death');
+      if (got.length !== 1 || !!got[0].log !== (viewed === 1) || got[0].action !== 'rejoin' || !/killed by Sump Slime/.test(got[0].text)) return 'viewing ' + viewed + ': ' + JSON.stringify(got.map((a) => [a.text, a.log, a.action]));
+    }
+    return true;
+  },
+  'FH-SEAT': async (M) => {
+    const w = world(), falls = [{ at: 60, from: 5, to: 0, pm: 0, monster: 'sump_slime', name: 'Piet' }];
+    w.alma.sections.hunt = hunt(9, { tally: { report: { v: 1, falls } } });
+    const m = (why, name) => ({ seat: 2, name, ended: { why, hunt: SEWER } });
+    const got = [m('died', 'Piet'), m('died', 'Wren'), m('left', 'Piet')].map((x) => M.F.seatKiller(w.account, w.alma, x));
+    if (got.join() !== 'sump_slime,,') return 'the seats name ' + JSON.stringify(got);
+    const words = M.PP.stateWords({ ended: { why: 'died', hunt: SEWER }, killer: got[0] });
+    return words === 'Killed by Sump Slime' || 'the seat reads ' + words;
+  },
+};
+
+const MUTANTS = [
+  ['FH-WORDS', 'src/shell/fallen.js', "monster ? t('death.title_by'", "false ? t('death.title_by'"],
+  ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],
+  ['FH-LIST', 'src/shell/fallen.js', "h.ended && h.sessionId === row.session && ", ''],
+  ['FH-LIST', 'src/shell/widgets/party-panel.js', ' && !fallenOf(account, cs).length', ''],
+  ['FH-PRESS', 'src/session/party-home.js', '    if (out(cs)) {\n      const home', '    if (false) {\n      const home'],
+  ['FH-PRESS', 'src/session/party-home.js', "    if (!r || !r.ok) return r || { ok: false, error: 'refused' };\n    if (out(cs))", '    if (out(cs))'],
+  ['FH-RISK', 'src/shell/go-ask.js', 'risk = how.risk || riskOn(cs, hunt)', 'risk = riskOn(cs, hunt)'],
+  ['FH-ALERT', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
+  ['FH-SEAT', 'src/shell/fallen.js', "m.ended.why !== 'died'", 'false'],
+];
+
+async function run(M, only) {
+  const bad = [];
+  for (const [n, fn] of Object.entries(RULES)) {
+    if (only && n !== only) continue;
+    let r; try { r = await fn(M); } catch (e) { r = 'threw ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' '); }
+    if (r !== true) bad.push(n + ': ' + r);
+  }
+  return bad;
+}
+if (process.argv.includes('--mutate')) {
+  let missed = 0;
+  for (const [rule, file, find, repl] of MUTANTS) {
+    const dir = mkdtempSync(join(tmpdir(), 'hr-fallen-'));
+    try {
+      cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
+      writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
+      const f = join(dir, file), s = readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+      if (s.split(find).length !== 2) { console.error('✗ stale anchor in ' + file + ': ' + find); missed++; continue; }
+      writeFileSync(f, s.replace(find, () => repl));
+      const bad = await run(await load(dir), rule);
+      if (bad.length && !/threw/.test(bad[0])) console.log('✓ ' + rule + ' catches: ' + repl.trim().slice(0, 50) + ' in ' + file);
+      else { console.error('✗ ' + rule + ' MISSED ' + find + ' ' + bad.join()); missed++; }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  console.log(missed ? 'fallen-hero --mutate: ' + missed + ' missed' : 'fallen-hero --mutate: all ' + MUTANTS.length + ' caught');
+  process.exit(missed ? 1 : 0);
+}
+const bad = await run(await load(ROOT));
+for (const b of bad) console.error('✗ ' + b);
+console.log(bad.length ? 'fallen-hero: ' + bad.length + ' rule(s) RED' : '✓ fallen-hero: ' + Object.keys(RULES).length + ' rules');
+process.exit(bad.length ? 1 : 0);

@@ -32,7 +32,7 @@ export default Object.freeze({
     dead.sort((a, b) => (b.xp || 0) - (a.xp || 0));
     const { cs, row, xp } = dead[0];
     const name = nameOf(cs) || t('away.your_hero');
-    return { text: [xp !== null ? t('away.needs_death', { name, xp: deathXp(xp, anySkill(row.xpLost)) }) : t('away.needs_death_some', { name }), deathBlessingWords(row)].filter(Boolean).join(' · '),
+    return { text: [xp !== null ? t('away.needs_death', { name, xp: deathXp(xp, anySkill(row.xpLost)) }) : t('away.needs_death_some', { name }), deathBlessingWords(row)].filter(Boolean).join(' '),
       label: t('away.needs_bless'), go: 'bless', slot: cs.slot };
   },
 });

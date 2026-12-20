@@ -11,9 +11,10 @@ export const DEATH_TEXT = Object.freeze({
   /* The popup's head and lines (src/shell/death-popup.js deathWords). {xp} "1,200 Level XP and 40 Melee XP". */
   title: '{name} died',
   title_in: '{name} died in {ground}',
+  title_by: '{name} was killed by {monster} in {ground}',
   killed: 'Killed by {monster}',
-  lost: 'Death cost: {xp}',
-  lost_none: 'Death cost: no XP',
+  lost: 'You lost {xp}.',
+  lost_none: 'You lost no XP.',
   /* one unit for a death everywhere (death-popup.js deathXp): its Level XP, "+ skill XP" when it took any; the popup and the Deaths tab's opened row list them */
   xp_level: '{xp} Level XP',
   xp_level_skills: '{xp} Level XP + skill XP',
@@ -21,29 +22,41 @@ export const DEATH_TEXT = Object.freeze({
   lost_level: '{xp} lost',
   lost_skills: '{xp} skill XP lost',
   lost_nothing: 'No XP lost',
-  town: '{name}: back in town · Full HP and mana',
   /* Said only when the row's level_to is under its level_from. */
-  level_dropped: '{name}: Level {from} to Level {to}',
+  level_dropped: 'You dropped from Level {from} to Level {to}.',
   /* No Blessing was held. {free} is free_until while Blessings are free for this hero, else nothing. */
-  no_blessing: 'No Blessings{free} · Shop → Services',
-  free_until: ' (free until Level {level})',
+  no_blessing: 'You had no Blessing to cut the loss.{free}',
+  free_until: ' They\'re free below Level {level}.',
   /* {count} is how many Blessings the death used up (the row's `blessings`), {xp} what they kept. */
-  blessing_kept: { one: 'Blessing saved {xp}, used up', other: '{count} Blessings saved {xp}, used up' },
-  blessing_used: { one: 'Blessing used up', other: '{count} Blessings used up' },
+  blessing_kept: { one: 'A Blessing saved {xp} and is now used up.', other: '{count} Blessings saved {xp} and are now used up.' },
+  blessing_used: { one: 'A Blessing was used up.', other: '{count} Blessings were used up.' },
   /* The press to Shop → Services while the hero lacks a Blessing: "Bless again" once this death used them up (QA audit 2026-11-18 A3). */
   bless: 'Blessings',
+  more: 'Details',
   bless_again: 'Bless again',
   /* The press to Hunts (death-popup.js deathWayWords): the party still hunts, or the ground was over the hero's Level */
   rejoin: 'Rejoin party',
   change_ground: 'Change ground',
+  /* A HERO THAT FELL OUT OF ITS PARTY (src/shell/fallen.js, Tyler 2026-12-19): why, what it does now, and the way back */
+  out_of: 'Out of {item}',
+  /* the alert's and System chat's line: {died} is title_by, {now} a now_ row */
+  died_now: '{died}. {now}.',
+  died_by: 'Killed by {monster}',
+  now_town: 'Back in town',
+  now_alone: 'Hunting alone in {ground}',
+  now_training: 'Training in town',
+  now_work: 'Working in town',
+  going_back: '{name} is going back to the party…',
+  back_going: '{name} is on the way back to the party',
+  back_seated: '{name} is back in the party',
   /* WHAT WOULD HAVE HELPED, at the Level died at (death-popup.js whyWords): advice, kept as short sentences. A boss room (a call
      or a hall) is one pull, so it never says to pull less. */
-  why_in_range: 'Tip: better armor, eat sooner, or a smaller pull',
-  why_in_room: 'Tip: better armor, eat sooner, or bring a healer',
+  why_in_range: 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.',
+  why_in_room: 'Wear better armor, eat sooner, or bring a healer.',
   /* ...for a party that had a Healer (death-popup.js hasHealer): never suggest what it already has */
-  why_in_room_healed: 'Tip: better armor, better food, or heal sooner',
+  why_in_room_healed: 'Wear better armor, bring better food, or heal sooner.',
   /* {count} Levels under the ground's floor */
-  why_under: { one: '{count} Level under this ground', other: '{count} Levels under this ground' },
+  why_under: { one: 'You were {count} Level too low for this ground.', other: 'You were {count} Levels too low for this ground.' },
   /* ...in a boss room, {count} Levels under the boss's own Level; {boss} as a sentence names him ("the Rat King", "Lord Krell") */
-  why_under_boss: { one: '{count} Level under {boss}', other: '{count} Levels under {boss}' },
+  why_under_boss: { one: 'You were {count} Level below {boss}.', other: 'You were {count} Levels below {boss}.' },
 });

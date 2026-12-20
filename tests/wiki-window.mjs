@@ -458,8 +458,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           fails.push(...checkTable('WK-3', id, tb.rows, hero));
         }
         const skillWords = tables.skill_xp ? tables.skill_xp.text : '';
-        if (!skillWords.includes('Combat skills: no max Level')) fails.push('WK-3 the combat skill page does not say "Combat skills: no max Level"');
-        if (CAP !== null && !skillWords.includes('Gathering and crafting: max Level ' + CAP)) fails.push('WK-3 the combat skill page does not say "Gathering and crafting: max Level ' + CAP + '"');
+        if (!skillWords.includes('Combat skills have no max Level.')) fails.push('WK-3 the combat skill page does not say "Combat skills have no max Level."');
+        if (CAP !== null && !skillWords.includes('Gathering and crafting skills stop at Level ' + CAP + '.')) fails.push('WK-3 the combat skill page does not say "Gathering and crafting skills stop at Level ' + CAP + '."');
         if (CAP === null && /Gathering and crafting/.test(skillWords)) fails.push('WK-3 the combat skill page names a cap for gathering and crafting, which no skill has');
         const death = await page.evaluate((w) => (document.querySelector(w + ' .wk-page[data-wk-id="death"]') || {}).textContent || '', W);
         if (!death || /Never below/i.test(death)) fails.push('WK-3 the death page reads ' + JSON.stringify(death.slice(0, 160)));
@@ -604,7 +604,7 @@ const MUTANTS = [
   ['the XP tables head a column with a bracket term', 'src/data/text/wiki.js', "xp_total: 'Total XP',", "xp_total: 'Curve',"],
   /* the data has no capped skill since the bench cut, so the mutant names one the page must not: a mutant to `null` would change nothing */
   ['the combat skill page names a cap no skill has', 'src/shell/wiki-model.js', 'cap: Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null }', 'cap: MAX_LEVEL }'],
-  ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress\\nBlessings: {cuts}',", "combat skill progress\\nNever below Level 1\\nBlessings: {cuts}',"],
+  ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress.\\nBlessings shrink", "combat skill progress.\\nNever below Level 1.\\nBlessings shrink"],
   ['the wiki states a base rating the engine does not use', 'src/shell/wiki-model.js', 'terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak:', 'terms: { base: TO_HIT.base + 5, min: TO_HIT.min, max: TO_HIT.max, weak:'],
   ['Settings, Help has no door to the Wiki', 'src/data/settings.js', "  type: 'action', open: 'wiki',", "  type: 'action', open: 'report',"],
   ['a Trait nothing drops names its ground (WK-9)', 'src/shell/windows/wiki-traits.js', ": '<span>' + esc(t('wiki.trait_no_drop')) + '</span>';", ": groundLink('gallowgate');"],

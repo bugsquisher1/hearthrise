@@ -6,15 +6,12 @@
 // `talent-ask` row, ./windows/talent-ask.js) offers "Plan a route" and "Auto-pick recommended route". Either answer opens the Talents tab with a short
 // guide. "Later" is display state (`talent:ask` in the residue's alerts.seen): the tab still asks, and Character's icon keeps the count.
 //   talentAsk(cs)          what the popup hands the tab, in memory: { planning, guide: { way, at } | null }
-//   answerableNow(tl)      does the server take this answer in a hunt (a hero's first, to ANSWER_IN_HUNT_MAX)
 //   followTalentAsk(ctx)   the shell's mount; returns the unsubscribe
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf } from '../session/talent-sections.js';
 import { markSeen, seenOf } from './death-popup.js';
 
 const ASKED = 'talent:ask';
-/* 1360 hr_talent_auto_set: the first answer counts mid-hunt up to this Level */
-const ANSWER_IN_HUNT_MAX = 30;
 /* a popup already up is read first */
 const FIRST = Object.freeze(['away', 'death', 'faction-join', 'play-cap']);
 
@@ -24,8 +21,6 @@ export function talentAsk(cs) {
   if (!a) MEMO.set(cs, (a = { planning: false, guide: null, later: false }));
   return a;
 }
-
-export const answerableNow = (tl) => !!tl && tl.asks && tl.level <= ANSWER_IN_HUNT_MAX;
 
 const dueOf = (cs) => {
   const tl = talentsOf(cs, null, 'party');

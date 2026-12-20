@@ -369,7 +369,7 @@ const cases = {
     const f = M.shell.facts.factsOf(slot.action, ctx);
     if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect[1] !== want[2] || f.cooldown !== want[3]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
-    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana, have ' + (cast.mana - 1) ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (you have ' + (cast.mana - 1) + ')' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
   },
   /* NEVER AUTO-PICKED: a freshly picked rune spell starts on Plain, the choices run cheapest tier first, and a default bar names Plain or nothing. */
   'a-deeper-rune-is-opt-in': (M) => {
@@ -1039,7 +1039,7 @@ const cases = {
     /* (a strike under the alone rule, Green Sickness, never greys for the company it keeps) */
     const sick = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
     if (aloneReason(sick, true) || aloneReason(sick, false)) return 'a move with no party rule is greyed';
-    return aloneNote(sl.action, 1) === 'Party only (no effect solo)' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
+    return aloneNote(sl.action, 1) === 'Only works in a party. Alone it does nothing.' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
   },
   /* AN IGNORE LIST BINDS ONLY WHERE IT AIMS (spell content, Coordinator 2026-10-23): a food, drink, heal or shield slot never
      reads one, so the Configure window saves none on it (bar-draft slotForSave), and the "can never fire" check never
@@ -1430,7 +1430,7 @@ const mutants = [
   { name: 'an active ability names a rune no bag can hold', case: 'rows-validate',
     edits: [['src/data/abilities.js', "rune: 'chalked_rupture_rune', target: 'enemy',", "rune: 'life_rune', target: 'enemy',"]] },
   { name: 'the bar fires its last usable ability', case: 'first-usable-in-order',
-    edits: [['src/core/hunt/abilities.js', "  const rows = slotsFor(h, 'ability').filter(", "  const rows = slotsFor(h, 'ability').reverse().filter("]] },
+    edits: [['src/core/hunt/abilities.js', "  const rows = slotsFor(h, 'ability').filter(", "  const rows = slotsFor(h, 'ability').slice().reverse().filter("]] },
   { name: 'a cast does not lock its lane', case: 'lane-blocks-second-cast',
     edits: [['src/core/hunt/abilities.js', "  if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';", '']] },
   { name: 'a cast does not set its cooldown', case: 'cd-set',

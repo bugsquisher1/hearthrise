@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/carry.js — CARRY OVER'S WORDS (src/shell/windows/inventory/carry.js; 1144-carry-over.sql, 1371-carry-ranks.sql;
+// src/data/text/carry.js — CARRY OVER'S WORDS (src/shell/windows/inventory/carry.js; 1144-carry-over.sql, 1379-carry-ranks.sql;
 // docs/design/redesign/carry-and-traits-ui.md section 1.4).
 //
 // One row per line, read by t('carry.<key>'): one headline, one sentence for the one thing in the way. Every number is the server's.

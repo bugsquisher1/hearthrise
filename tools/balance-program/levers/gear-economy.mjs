@@ -54,6 +54,13 @@ export const GEAR_ECONOMY = [
     touches: 'the BiS kit and the gear chase', out: [...KILL, ...SURVIVE], f: ['C-GEAR-ARMOR', 'P19'],
     perturb: P('the BiS kit reads them (grid-kit.mjs)', 'gearExchange'),
     ev: 'CONFIRMED (read)' }),
+  L('gear.banded', 'equipment', 'content', 'The banded weapons (the Level 20 step)', {
+    at: [at('src/data/banded-weapons.js', 'export const BANDED ='), at('src/data/banded-weapons.js', 'const ROWS =')],
+    def: 'one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one\'s; sold in the armory at SHOP_ARMORY hours of wage',
+    range: 'item Level over Iron\'s 20 and under Steel\'s 40',
+    touches: 'a hero from Level 20 until its first Steel drop', out: [...KILL], f: ['C-GEAR-WEAPON'],
+    perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
+    ev: 'CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)' }),
   L('gear.special-attributes', 'equipment', 'content', 'Special attributes on chest gear', {
     at: [at('src/data/special-attributes.js', 'export const SPECIAL_ATTRIBUTES'), at('src/data/special-attributes.js', 'export const SPECIAL_TIERS')],
     def: 'one attribute a piece at a size by gear tier (resistance 100 a tier capped 400; +skill 1..3 capped 6; crit 0.06..0.10 capped 0.60 ...)',
@@ -296,13 +303,13 @@ export const GEAR_ECONOMY = [
     ev: 'MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)' }),
 
   L('loot.first-rare', 'rare-drops', 'global', 'A new hero\'s first Rare: the pity it starts owed', {
-    at: [at('src/data/first-rare.js', 'export const FIRST_RARE = Object.freeze({ owedPm: 350 });')],
-    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
-    range: 'the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)',
+    at: [at('src/data/first-rare.js', 'export const FIRST_RARE = Object.freeze({ owedPm: 1500 });')],
+    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1376-first-rare-sooner.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
+    range: 'the first Rare 3.5 to 5 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (playtest loop 3, 2026-12-20; 8 to 10 before)',
     touches: 'when a newcomer four sees its first Rare (its first evening)', out: GOLD, f: [],
     tests: [['tests/first-rare.mjs', 'FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin']], testReads: ['FIRST_RARE'],
     perturb: NP('not-in-runs', 'the matrix reads no Trait find; life.mjs --rares plays it (newHeroRoll)'),
-    ev: 'MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h)' }),
+    ev: 'MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h; 1500 reads 4.1 h, 2026-12-20)' }),
 
   /* ── 16. IMBUEMENT EFFECTS ─────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {

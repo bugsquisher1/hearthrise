@@ -516,6 +516,36 @@ const ARMS = {
     return p;
   },
 
+  /* A FALLEN HERO'S WAY BACK, THE BROWSER CLOSED (Tyler 2026-12-19, src/session/party-home.js backToParty): it dies, its seat is let go while nobody
+     watches, it hunts alone. One press plans it in beside its party mate, brings it home, seats it and walks it into the party's running hunt. */
+  'PF-FALLEN': async (db) => {
+    const { hunt } = await world(db);
+    const p = [];
+    if (err(await own(db, A, 0, 1)) !== 'ok') return ['HARNESS: the own invite was refused'];
+    const pid = await partyOf(db, A);
+    if (err(await start(db, A, hunt)) !== 'ok') return ['HARNESS: the start was refused'];
+    const open = async () => (await db.query('select id, instance_id from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A])).rows[0];
+    const enter = () => as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [hunt, '[]', idem()]);
+    const home = async (why) => {
+      await db.query('select public.hr_hunt_close($1::uuid, $2, now(), true)', [(await open()).id, why]);
+      await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 1", [A]);
+    };
+    await home('died');
+    await seen(db, A, '11 minutes'); await joined(db, A, '11 minutes');
+    await db.query('select public.hr_hunt_party_sweep(200)');
+    if (await partyOf(db, A, 1) || await partyOf(db, A) !== pid) return ['HARNESS: the sweep left the fallen hero seated, or took the hunter'];
+    if (err(await enter()) !== 'ok' || (await open()).instance_id === pid) return ['HARNESS: the fallen hero did not go out alone'];
+    await db.query('delete from public.hr_rate_counters');
+    const planned = await own(db, A, 0, 1);
+    if (err(planned) !== 'ok' || planned.pending !== true) p.push('a fallen hero out alone was not planned in: ' + JSON.stringify(planned));
+    await home('left');
+    if (err(await own(db, A, 0, 1)) !== 'ok' || await partyOf(db, A, 1) !== pid) p.push('home, it did not take its seat beside the running hunt');
+    const back = await enter();
+    const now = await open();
+    if (err(back) !== 'ok' || !now || now.instance_id !== pid) p.push('it did not walk into the party\'s hunt: ' + JSON.stringify(back && (back.error || now)));
+    return p;
+  },
+
   'PF-IDEM': async (chainDb) => {
     /* Idempotence is a property of the files over the state THEY produced (hunt-sessions-db C1, the same move):
        a later file may restate a body these write (2026-10-28-hunt-enter-after-stamina.sql restates
@@ -1033,7 +1063,7 @@ const ARMS = {
       const seen = PS.noticesOf({ read: (k) => body[k] });
       return { risk: n[0].risk, words: PW.noticeWords(seen[0], { name: 'Flow B', ground: PS.huntName(hunt) }) };
     };
-    const line = (word, hunt = on) => 'Flow A picked ' + PS.huntName(hunt) + (word ? ' on ' + word : '') + ', above Flow B’s Level' + (word === 'Bold' ? ' · Death risk' : '');
+    const line = (word, hunt = on) => 'Flow A picked ' + PS.huntName(hunt) + (word ? ' on ' + word : '') + ', above Flow B’s Level' + (word === 'Bold' ? '. Flow B can die there.' : '');
     const want = async (why, hunt, r, word) => {
       const t = await told(hunt);
       if (t.bad || t.risk !== r || t.words !== line(word, hunt)) p.push(why + ' tells B ' + JSON.stringify(t) + ', want ' + JSON.stringify([r, line(word, hunt)]));
@@ -1055,7 +1085,7 @@ const ARMS = {
     await want('a stance the catalogue does not hold', on, null, '');
     /* A BOSS ROOM (1117-boss-room-risk.sql, BR-1): B is told on the one Risk that can kill, whatever its Level, in the room's own words; on the safe two nobody is */
     const BH = await client('src/data/boss-halls.js');
-    for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold · Death risk'], ['steady', ''], ['careful', '']]) {
+    for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold. Flow B can die there.'], ['steady', ''], ['careful', '']]) {
       if (err(await as(db, A, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [room, r, idem()])) !== 'ok') p.push('HARNESS: the leader\'s room Risk ' + r + ' was refused');
       await db.query('delete from public.party_notices where user_id = $1', [B]);
       await db.query('delete from public.hr_rate_counters');

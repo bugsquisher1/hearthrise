@@ -66,6 +66,11 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('far
 const farmWords = (r) => (r && typeof r.error === 'string' && hasText('farm.refused_' + r.error) ? t('farm.refused_' + r.error) : refusalText(r));
 
 const cropName = (id) => (CROPS[id] && CROPS[id].name) || itemName(id);
+/* Facts side by side are sentences, each with its own full stop, never strung on dots; one alone stands as it is. */
+export const sentences = (parts) => {
+  const list = parts.filter(Boolean).map(String);
+  return list.length < 2 ? list.join('') : list.map((p) => (/[.!?\u2026]$/.test(p) ? p : p + '.')).join(' ');
+};
 /** "3 h 20 m", "45 m", "under a minute". */
 function left(ms) {
   const m = Math.ceil(ms / 60000);
@@ -137,10 +142,10 @@ function patchPlot(li, i, st, now) {
   const vine = regrow && more !== 0;   // a plain harvest leaves the plant growing
   cls(li, 'is-extra', extra);
   /* The plot's notes, each a label, joined by a dot (Tyler 2026-11-14). */
-  text(li.querySelector('.hw-plot-by'), !p ? '' : [p.byName ? t('farm.planted_by', { name: p.byName }) : t('farm.planted_by_hero'),
+  text(li.querySelector('.hw-plot-by'), !p ? '' : sentences([p.byName ? t('farm.planted_by', { name: p.byName }) : t('farm.planted_by_hero'),
     extra ? t('farm.note_extra') : '',
     (!regrow ? '' : more === null ? t('farm.note_regrows') : more === 0 ? t('farm.note_last_harvest')
-      : t('farm.note_regrows_n', { count: more }))].filter(Boolean).join(' · '));
+      : t('farm.note_regrows_n', { count: more }))]));
   /* Harvest replants the same crop; an extra plot is only harvested (it takes no new seed); a living vine is kept. */
   const harvest = li.querySelector('.hw-harvest');
   cls(harvest, 'is-on', !!p && p.ready);
@@ -261,7 +266,7 @@ function harvestLine(r) {
   const rep = b.replant || null;
   /* Labels, one after another (Tyler 2026-11-14). */
   const s = [t('farm.harvested', { qty: whole(b.qty), item: itemNameFor(b.produce, b.qty), xp: whole(b.xp) })];
-  const said = (parts) => parts.map((x) => String(x).replace(/\.$/, '')).join(' · ');
+  const said = sentences;
   if (b.extra) return said(s.concat(t('farm.harvested_extra_gone')));
   if (b.withered) s.push(t('farm.harvested_withered'));
   else if (b.regrew) s.push(!Number.isInteger(b.regrows_left) ? t('farm.harvested_regrows')
@@ -307,8 +312,11 @@ renderFarm.act = function actFarm(ctx, body, action, ev, el) {
   if (action === 'unpick') { sc.pick = null; repaint(); return true; }
   if (!land || sc.pending) return true;
   if (action === 'plot' || action === 'plant') {
-    sc.pick = land.plots.has(plot) ? null : plot;
-    sc.msg = '';
+    /* a second press on the plot being picked for puts its seeds away (it answered nothing) */
+    sc.pick = land.plots.has(plot) || sc.pick === plot ? null : plot;
+    /* a planted plot answers its press: when it is ready, or that it is (a press on a growing plot did nothing) */
+    const grown = land.plots.get(plot) || null, now = typeof ctx.now === 'function' ? ctx.now() : 0;
+    sc.msg = !grown ? '' : grown.ready ? t('farm.press_ready', { crop: cropName(grown.crop) }) : t('farm.press_growing', { crop: cropName(grown.crop), time: left(readyInMs(land, grown, now)) });
     repaint();
     /* the picker sits under the field: bring it on screen rather than make the player scroll for it */
     const sow = body.querySelector('.hw-sow.is-on');
@@ -326,7 +334,7 @@ renderFarm.act = function actFarm(ctx, body, action, ev, el) {
     const order = emptyOf(land);   // the server's empty plots at the press, each tried once, in order
     run(sc, repaint, () => sowEach(ctx, sc, repaint, order, crop), t('farm.planting'), (r) => {
       sc.pick = nextEmpty(cs, ctx, -1);
-      return t('farm.planted_many', { crop: cropName(crop), count: r.n }) + (r.stop ? ' · ' + t('farm.planted_stopped', { n: r.at + 1, why: farmWords(r.stop) }) : '');
+      return t('farm.planted_many', { crop: cropName(crop), count: r.n }) + (r.stop ? '. ' + t('farm.planted_stopped', { n: r.at + 1, why: farmWords(r.stop) }) : '');
     });
     return true;
   }

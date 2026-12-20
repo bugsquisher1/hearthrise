@@ -75,6 +75,11 @@
 .hw-of-swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
 .hw-of-swatch:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hw-of-save { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+/* Equip stands right under the outfit's name, over its colours: it was the last thing in the column, cut off under sixteen swatches (plain-words) */
+.hw-of-left { display: flex; flex-direction: column; align-items: stretch; }
+.hw-of-left > .hw-of-save { order: 1; margin: 0 0 8px; }
+.hw-of-left > :is(.hw-of-addons, .hw-of-shows, .hw-of-looks, .hw-of-dye) { order: 2; }
+.hw-of-save > :is(.hw-why, .hh-intent-msg):empty { display: none; }
 .hw-of-save .hw-primary { display: none; }
 .hw-of-save .hw-primary.is-on { display: inline-block; }
 .hw-of-undo { display: none; }

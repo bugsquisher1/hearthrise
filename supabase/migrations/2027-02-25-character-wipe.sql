@@ -147,7 +147,7 @@ declare
     /* who may be given each Rare and the gives made (1267-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
        their finders, so they go in the same TRUNCATE */
     'trait_piece_seats', 'trait_piece_gifts',
-    /* a piece's rerolls (1363-trait-reroll.sql), and the guide a party hired, who paid and the hunt he is on (1364-party-guide.sql): of
+    /* a piece's rerolls (1368-trait-reroll.sql), and the guide a party hired, who paid and the hunt he is on (1369-party-guide.sql): of
        pieces, parties and hunts the wipe clears, each keyed on one of them */
     'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
     /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
@@ -229,6 +229,8 @@ declare
     'hr_training_gear',
     /* the Burning Tower's catalogue (2027-04-24-tower-climb-catalogue.generated.sql): its rules and each floor's bound */
     'hr_tower_rules', 'hr_tower_floors',
+    /* the gold a hero's first clear of a landing pays (1375-tower-first-gold.sql) */
+    'hr_tower_first_gold',
     /* the Hearth Chest's catalogue (2027-04-27-tower-chest-catalogue.generated.sql): the chest, its key families, keys, stokes, luck and weapons */
     'hr_chests', 'hr_chest_key_families', 'hr_chest_keys', 'hr_chest_stokes', 'hr_chest_luck', 'hr_chest_families', 'hr_chest_weapons', 'hr_chest_weapon_families',
     'hr_chest_outfits',
@@ -255,7 +257,7 @@ declare
     'hr_piece_value_rules', 'hr_piece_value_hours',
     /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */
     'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts',
-    /* the rank a carried Trait takes from Item Level (1370-carry-ranks-carry-over-catalogue.generated.sql) */
+    /* the rank a carried Trait takes from Item Level (1378-carry-ranks-carry-over-catalogue.generated.sql) */
     'hr_carry_ranks',
     /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
@@ -264,7 +266,7 @@ declare
     'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds',
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
     'hr_role_weights',
-    /* what a reroll and a guide cost and give (1362-group-sinks-catalogue.generated.sql) */
+    /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql) */
     'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';

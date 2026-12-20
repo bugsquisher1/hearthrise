@@ -5,11 +5,51 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.33 — 2026-12-20 (Say It Plainly)
+
+**The whole game reads more clearly.** Nearly every line was read again by someone who had never seen it, in English, Portuguese and Polish. Hints now tell you where to go in full sentences.
+
+**New weapons at Level 20.** The Shop sells a Banded weapon for every weapon type, a step between Iron and Steel. No monster drops them.
+
+**Gear up your whole party at once.** The Shop shows what each hero can upgrade to, and one press buys it and puts it on.
+
+**You can see how a boss is doing.** Ground bosses now show their health, and the game tells you when one falls.
+
+**Your first Rare comes sooner.** This counts for new heroes. A hero you already have keeps the start it had.
+
+**The Burning Tower pays gold the first time you climb a floor.** Floors you have already cleared don't pay again.
+
+**Tending your fields plants new plots too.** A new plot gets the crop the rest of the field grows.
+
+## v0.3.32 — 2026-12-20 (Change of Plan)
+
+**Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.
+
+**Reroll a Trait for gold.** Press Reroll on a Rare to see two other Traits for it. Take one, or keep the one you have. Each reroll of the same piece costs more.
+
+**Hire a guide with your party.** A Tracker finds more Rares and a Drillmaster gives more Level XP on your party's next hunt that drops Rares. Anyone in the party can add a share to make the guide stronger.
+
+**Rejoin party tells you the risk first.** If the party's hunt is dangerous for that hero, the warning now sits right under the button.
+
+**Numbers and dates in Portuguese and Polish.** They now follow each language's own style, so a thousand no longer looks like a one.
+
+## v0.3.31 — 2026-12-20 (Back on Your Feet)
+
+**Finished goods land in Storage while you play.** A working hero now puts each finished batch in Storage as it goes, and the job keeps running. You no longer have to stop a job to use what it made.
+
+**Deaths say what happened.** When a hero dies, you see what killed it, where, and what the hero is doing now.
+
+**One button to rejoin the party.** If a death took your hero out of its party, press Rejoin party on the death window or the party panel.
+
+**Less to read in every window.** Each window now leads with what matters and your next step. The rest is one press away under Details.
+
+**How Depth works, explained.** The Hunts window now has a short explanation where you pick a ground.
+
 ## v0.3.30 — 2026-12-19 (Pick Your Path)
 
 **Talents are much simpler.** At your first Talent point you choose: Plan a route, or Auto-pick recommended route. A short walkthrough shows you around.
 
-**Plan a route.** It lists your weapon's skills with their choices in plain words. Your points go to your picks in order, even while you are away.
+**Plan a route.** It lists your weapon's skills with their choices in plain words. Your points go to your picks in order, even while you're away.
 
 **One plan for every hunt.** Each hero now has a single plan. It starts as the one you had saved for the place you hunt now. The full map is still there under Advanced.
 
@@ -21,7 +61,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.29 — 2026-12-19 (Off to Work)
 
-**Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay and take the same as before.
+**Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay the same and take as long as before.
 
 **Leaderboards for gathering and crafting.** There's one for each of the nine trades, and one for your total trade level. Trades belong to your whole account, so each account is shown by its highest hero.
 
@@ -35,7 +75,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.28 — 2026-12-19 (Who's Ahead)
 
-The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step at fixing it.
+The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step toward fixing it.
 
 **The map opens on your skills.** Only the skills for the weapon you hold are lit. Everything else is dim, and All weapons shows the whole map when you want it.
 

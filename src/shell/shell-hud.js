@@ -44,7 +44,7 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     sizeClass: () => (phoneMq.matches ? 'phone' : 'desktop'),
     store: residueStore(opts.character),
     inHunt: huntUp,
-    alone: () => heroIsAlone(opts.character),
+    alone: () => heroIsAlone(opts.character, opts.account),
     /* the desktop's default folds below the fold width (tokens.css --hud-fold-below); the phone keeps its own */
     narrow: () => host.innerWidth < (parseFloat(host.getComputedStyle(host.document.documentElement).getPropertyValue('--hud-fold-below')) || 0),
   });

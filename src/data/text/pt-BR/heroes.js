@@ -52,7 +52,7 @@ export const HEROES = {
   strip_no_name: 'Herói {number}',
   strip_level_doing: 'Nível {level}, {doing}',
   strip_play_title: 'Jogar também com {name}',
-  strip_full: { one: 'Heróis ao mesmo tempo: 1 · Saia da conta para escolher {name}', other: 'Heróis ao mesmo tempo: {count} · Saia da conta para trocar por {name}' },
+  strip_full: { one: 'Você pode jogar com 1 herói por vez. Saia da conta para escolher {name}.', other: 'Você pode jogar com {count} heróis por vez. Saia da conta para trocar por {name}.' },
   strip_open_failed: '{name} não carregou, tente de novo',
   strip_party: 'Grupo de {count}',
   strip_ally_hunting: 'Caçando',

@@ -57,7 +57,7 @@ export const HEROES = {
   strip_no_name: 'Bohater {number}',
   strip_level_doing: 'Poziom {level}, {doing}',
   strip_play_title: 'Graj też: {name}',
-  strip_full: 'Bohaterowie naraz: {count} · Wyloguj się, aby wybrać: {name}',
+  strip_full: 'Możesz grać naraz {count} [bohaterem|bohaterami|bohaterami]. Wyloguj się, aby wybrać: {name}.',
   strip_open_failed: '{name}: nie wczytano, spróbuj ponownie',
   strip_party: 'Drużyna: {count}',
   strip_ally_hunting: 'Poluje',

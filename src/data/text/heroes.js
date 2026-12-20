@@ -93,8 +93,8 @@ export const HEROES_TEXT = Object.freeze({
   strip_level: 'Level {level}',
   strip_level_doing: 'Level {level}, {doing}',
   strip_play_title: 'Play {name} too',
-  strip_full: { one: 'Heroes at once: 1 · Sign out to pick {name}',
-    other: 'Heroes at once: {count} · Sign out to swap in {name}' },
+  strip_full: { one: 'You can play 1 hero at a time. Sign out to pick {name}.',
+    other: 'You can play {count} heroes at a time. Sign out to swap in {name}.' },
   strip_open_failed: '{name} didn’t load, try again',
   /* ONE PARTY, ONE UNIT (src/app/party-unit.js): the frame's head, and another player's hero standing in it */
   strip_party: 'Party of {count}',

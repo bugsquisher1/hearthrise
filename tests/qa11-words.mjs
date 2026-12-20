@@ -195,7 +195,7 @@ async function pure(base) {
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
     const line = (ready, ...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level, recruits: ready === null ? null : offer(ready, levels.length) })));
     const lines = [line(false, 3), line(true, 5), line(true, 5, 5), line(null, 5, 5, 5, 5)];
-    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
+    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | ') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));

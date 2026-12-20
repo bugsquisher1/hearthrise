@@ -40,9 +40,11 @@ export function rowsShown(rows, party = null) {
 
 /** The characters screen's words for a read the server did not answer (`lost`), has not answered yet (`slow`), or a hero it did not open. */
 export const askWords = (why) => t(why === 'lost' ? 'slots.no_answer' : why === 'slow' ? 'slots.still_loading' : 'slots.open_lost');
+/** A hero opened past the play limit: how many play at once, and what to do. */
+export const fullWords = (limit) => t('slots.play_full', { count: limit });
 
 /**
- * The line above the roster: how many may play at once and how many heroes this account can still make. '' until the
+ * The line above the roster: how many heroes this account can still make. '' when its slots are full, and until the
  * server has said. Pure.
  * @param stated  AccountSession.statedLimit(): the server's limit, or null
  * @param limit   AccountSession.limit(): that, under the tab's ceiling
@@ -50,13 +52,12 @@ export const askWords = (why) => t(why === 'lost' ? 'slots.no_answer' : why === 
  */
 export function playLineOf(stated, limit, rows) {
   if (stated === null) return '';
-  if (stated <= 1) return t('slots.play_one');
   const most = Math.min(stated, limit);
-  /* A COMPANY THE PRESS FILLS (QA pass 11 F8: "Heroes at once: up to 4" and no way or word to hero 2): the server's press, at its Level
+  /* A COMPANY THE PRESS FILLS (QA pass 11 F8: no way or word to hero 2): the server's press, at its Level
      and where it is, for one, two or three heroes alike (1136-recruit-any-count.sql) */
   const held = (Array.isArray(rows) ? rows : []).filter((r) => r && r.exists);
   const offer = offerOf(held);
   if (offer && most > 1) return t(offer.ready ? 'slots.play_recruit_now' : 'slots.play_recruit', { have: held.length, most, level: offer.at });
   const empty = (Array.isArray(rows) ? rows : []).filter((r) => r && !r.exists).length;
-  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });
+  return empty ? t('slots.play_to_make', { count: empty }) : '';
 }

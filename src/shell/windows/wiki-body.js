@@ -16,7 +16,7 @@
 // DISPLAY ONLY (CLAUDE.md §6): catalogue facts, nothing a player can spend, no intent and no residue.
 // ════════════════════════════════════════════════════════════════════════
 import { prop, attr, text, cls, style } from '../../render/paint.js';
-import { whole, chance, listWords } from '../../render/format.js';
+import { whole, chance, listWords, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/chronicle.js';
@@ -136,9 +136,15 @@ function formulaWords(f) {
     case 'death': return { name: t('wiki.death_name'),
       words: t('wiki.death_words', { share: pc(T.share), hours: T.hours, cuts: listWords(T.cuts.map((pm, i) => t('wiki.death_cut', { pct: pm / 10, count: i + 1 })), Infinity) }),
       example: t('wiki.death_example', { level: I.level, xp: whole(I.xp), result: whole(r), blessed: whole(f.example.blessed) }) };
+    case 'party_xp': return { name: t('wiki.party_xp_name'),
+      words: t('wiki.party_xp_words', { kills: T.kills, party: T.party, step: Math.round(T.step * 1000) / 10 }),
+      example: t('wiki.party_xp_example', { ground: I.ground, heroes: I.heroes, lo: I.lo.level, lo_need: whole(I.lo.need), lo_hours: hoursWord(I.lo.hours),
+        result: whole(r), hi: I.hi.level, hi_need: whole(I.hi.need), hi_hours: hoursWord(I.hi.hours), other: whole(f.example.other) }) };
     default: return null;
   }
 }
+/* "1 h 51 m": the hours table's time, as the game writes a span */
+const hoursWord = (h) => hoursWords(h * 3600000);
 
 /* ── THE XP TABLES (Tyler 2026-11-17, on the bracket formula they replace: "This is very confusing"): a Level, the XP across it
    and the total that reaches it, like any MMO wiki's experience table. The Level table's gold row is the viewed hero's own
@@ -158,7 +164,7 @@ function formulaHtml(f, heroLevel) {
     + (f.cap === null ? '' : label(t('wiki.skill_capped', { cap: f.cap }))) + xpTable('skill', t('wiki.xp_skill_col'), f.rows));
   const w = formulaWords(f);
   if (!w) return '';
-  const check = JSON.stringify({ terms: f.terms, inputs: f.example.inputs, result: f.example.result, blessed: f.example.blessed });
+  const check = JSON.stringify({ terms: f.terms, inputs: f.example.inputs, result: f.example.result, blessed: f.example.blessed, other: f.example.other });
   /* the rule as labels, one a line (Tyler 2026-11-16: outside lore a page states labels, never a paragraph) */
   return page('formulas', f.id, w.name, w.words.split('\n').map(label).join('')
     + '<p class="wk-example" data-wk-formula="' + esc(f.id) + '" data-wk-check="' + esc(check) + '"><b>' + esc(t('wiki.example')) + '</b> ' + esc(w.example) + '</p>');

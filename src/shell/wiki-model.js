@@ -33,6 +33,8 @@ import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
 import { residentsOf, raresOf, materialsOf } from './hunt-ground-facts.js';
 import { GLOSSARY } from '../data/glossary.js';
+import { DANGER_GROUNDS, PAY } from '../data/danger.js';
+import { levelShareXp, levelShareAt, refKillsOf, hoursForLevel, wholePullPay, partyPayOf, REF_HEROES } from '../core/hunt/danger.js';
 
 /**
  * The Words section (02-architecture 8b.2 part 3): one page a glossary row, [{ id, see }], in the glossary's order. The page's word
@@ -47,6 +49,9 @@ const LEVEL_LEVELS = Object.freeze([10, 25, 50, 100]);
 /* The worked examples' hero: weapon skill and Defense at this Level, no gear; a death at this Level's XP. */
 const EXAMPLE_LEVEL = 10;
 const DEATH_EXAMPLE_LEVEL = 20;
+/* THE PARTY XP PAGE'S TWO HEROES (Tyler 2026-12-20: a Level 15 and a Level 19 in one party, "Tyler is making less exp per hour than pontiac
+   bandit same party, same length.... wtf?", then "explain it in the book. so everyone can understand it."): one under the other's Level. */
+const PARTY_EXAMPLE_LEVELS = Object.freeze([15, 19]);
 /* How many materials a ground's page names beside its Rares (the likeliest first). */
 const MATERIALS_SHOWN = 3;
 /* The XP tables' rows: every Level of the first hours, then the long climb. A row past a curve's top is left out (xpRow). */
@@ -104,6 +109,25 @@ export function groundPages(equipment) {
   });
 }
 
+/* The party XP example's ground: the Glade of Tyler's party while it is open, else the first open ground on the Danger scale whose band holds the
+   higher example hero. */
+const PARTY_EXAMPLE_GROUND = 'mosslight_glade';
+function partyGround() {
+  const hi = PARTY_EXAMPLE_LEVELS[1], open = groundsInOrder().filter(({ g }) => DANGER_GROUNDS[g.hunt]);
+  const hit = open.find(({ g }) => g.hunt === PARTY_EXAMPLE_GROUND) || open.find(({ row }) => (row.band || [])[0] <= hi && hi <= (row.band || [])[1]);
+  return hit ? hit.row : null;
+}
+/* One hero's Level XP for one kill in a party of REF_HEROES at the ground's own reference depth, by the engine's own pieces as the kill's split
+   (src/core/hunt/xp-share.js depthSplit, shareSplit) puts them together: the hero's slice x the whole pull's pay, / the heroes, x the party pay. */
+function partyHero(ground, level) {
+  const step = DANGER_GROUNDS[ground.id].refStep, kills = refKillsOf(ground);
+  const slice = levelShareXp(level, step, ground) * wholePullPay(ground, step, REF_HEROES);
+  return { level, need: charXpForLevel(level + 1) - charXpForLevel(level), hours: hoursForLevel(level),
+    /* what the depth and the Level's place on the band make of the reference slice (1 at the reference) */
+    ratio: slice / levelShareAt(level, kills),
+    xp: Math.floor((slice / REF_HEROES) * partyPayOf(REF_HEROES) + 1e-9) };
+}
+
 /** The worked examples' monster: the first creature a hero meets (lowest ground first) that has some defense, so every term of every
     example counts; else the first it meets; never a boss. */
 function exampleMonster() {
@@ -129,6 +153,8 @@ export function formulaPages(heroLevel = null) {
   const deathXp = charXpForLevel(DEATH_EXAMPLE_LEVEL);
   /* the ONE Blessing (lane/level-costs, 2026-11-22) */
   const oneCut = BLESSING.cutPm;
+  const pg = partyGround();
+  const [lo, hi] = pg ? PARTY_EXAMPLE_LEVELS.map((l) => partyHero(pg, l)) : [null, null];
   return [
     { id: 'hit',
       terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak: WEAKNESS_BONUS.accuracy },
@@ -150,5 +176,10 @@ export function formulaPages(heroLevel = null) {
       terms: { share: DEATH_XP_LOSS, hours: DEATH_HOURS, cuts: [BLESSING.cutPm] },
       example: { inputs: { level: DEATH_EXAMPLE_LEVEL, xp: deathXp, cut: oneCut },
         result: levelDeathLoss(deathXp), blessed: levelDeathLoss(deathXp, DEATH_XP_LOSS * (1000 - oneCut) / 1000) } },
+    /* WHY A LOWER HERO EARNS FEWER XP A KILL IN THE SAME PARTY (Tyler 2026-12-20): each kill pays a slice of the hero's OWN next Level */
+    ...(pg ? [{ id: 'party_xp',
+      terms: { kills: refKillsOf(pg), party: partyPayOf(REF_HEROES), step: PAY.payStepXp },
+      example: { inputs: { ground: huntName(pg.id), heroes: REF_HEROES, lo: { level: lo.level, need: lo.need, hours: lo.hours, ratio: lo.ratio },
+        hi: { level: hi.level, need: hi.need, hours: hi.hours, ratio: hi.ratio } }, result: lo.xp, other: hi.xp } }] : []),
   ];
 }

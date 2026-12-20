@@ -64,8 +64,8 @@ const { MAX_LEVEL, isCapped } = await src('src/core/xp.js');
 /* a capped skill (gathering or crafting) in the data: the bench cut left none (src/data/skills.js), so no page may name a cap */
 const CAP = Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null;
 
-const FORMULAS = ['hit', 'max', 'mon_hit', 'mon_max', 'level_curve', 'skill_xp', 'death'];
-const EXAMPLES = ['hit', 'max', 'mon_hit', 'mon_max', 'death'];
+const FORMULAS = ['hit', 'max', 'mon_hit', 'mon_max', 'level_curve', 'skill_xp', 'death', 'party_xp'];
+const EXAMPLES = ['hit', 'max', 'mon_hit', 'mon_max', 'death', 'party_xp'];
 const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /* THE XP TABLES, BY HAND from the curves' data rows (src/data/core-model.js), never through src/core/xp.js. The Level curve:
@@ -140,6 +140,11 @@ function byHand(id, T, I) {
     }
     case 'mon_max': return { result: Math.max(1, Math.floor(I.atk * (T.byTier[I.tier] || T.scale))) };
     case 'death': return { result: Math.floor(I.xp * T.share), blessed: Math.floor(I.xp * (T.share * (1000 - I.cut) / 1000)) };
+    /* each hero's slice of its own next Level, by the depth's ratio, split between the heroes, x the party pay */
+    case 'party_xp': {
+      const one = (h) => Math.floor((h.need / (h.hours * T.kills)) * h.ratio / I.heroes * T.party + 1e-9);
+      return { result: one(I.lo), other: one(I.hi) };
+    }
     default: return null;
   }
 }
@@ -154,6 +159,8 @@ export function checkExample(rule, c, words) {
   const out = [];
   if (!near(c.result, want.result)) out.push(rule + ' ' + c.id + ': the engine says ' + c.result + ', its stated terms make ' + want.result);
   if ('blessed' in want && !near(c.blessed, want.blessed)) out.push(rule + ' ' + c.id + ' with a Blessing: the engine says ' + c.blessed + ', its stated terms make ' + want.blessed);
+  if ('other' in want && !near(c.other, want.other)) out.push(rule + ' ' + c.id + ' for the higher hero: the engine says ' + c.other + ', its stated terms make ' + want.other);
+  if ('other' in want && words !== undefined && !words.includes(whole(c.other))) out.push(rule + ' ' + c.id + '\'s example does not say ' + whole(c.other) + ': ' + JSON.stringify(words));
   if (words !== undefined && !words.includes(said(c.id, c.result))) out.push(rule + ' ' + c.id + '\'s example does not say ' + said(c.id, c.result) + ': ' + JSON.stringify(words));
   return out;
 }
@@ -303,7 +310,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     if (formulas.map((f) => f.id).join() !== FORMULAS.join()) fails.push('WK-1 the formulas are ' + formulas.map((f) => f.id).join() + ', not ' + FORMULAS.join());
     for (const f of formulas) {
       if (f.rows) fails.push(...checkTable('WK-1', f.id, f.rows));
-      else fails.push(...checkExample('WK-1', Object.assign({ id: f.id, terms: f.terms, inputs: f.example.inputs, result: f.example.result, blessed: f.example.blessed })));
+      else fails.push(...checkExample('WK-1', Object.assign({ id: f.id, terms: f.terms, inputs: f.example.inputs, result: f.example.result, blessed: f.example.blessed, other: f.example.other })));
     }
     /* the hero's own Level: a row already (7), one put in its place (13), one past the table's last (400), none at all */
     const { levelXpRows } = await src('src/shell/wiki-model.js');
@@ -423,6 +430,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.evaluate((w) => document.querySelector(w + ' .wk-page[data-wk-id="death"]').scrollIntoView({ block: 'start' }), W);
           await page.waitForTimeout(150);
           await page.screenshot({ path: join(shots, 'wiki-desktop-death-1440x900.png') });
+          await page.evaluate((w) => document.querySelector(w + ' .wk-page[data-wk-id="party_xp"]').scrollIntoView({ block: 'start' }), W);
+          await page.waitForTimeout(150);
+          await page.screenshot({ path: join(shots, 'wiki-desktop-party-xp-1440x900.png') });
         }
       }
       if (errors.length) fails.push('WK-2 console errors: ' + errors.slice(0, 3).join(' | '));

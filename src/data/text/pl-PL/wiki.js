@@ -51,4 +51,7 @@ export const WIKI = {
   death_words: 'Śmierć zabiera {share}% łącznego XP Poziomu, ale nigdy więcej niż {hours} h polowania na twoim Poziomie.\nZabiera też {share}% postępu umiejętności bojowych.\nBłogosławieństwa zmniejszają stratę: {cuts}.',
   death_cut: 'o {pct}% przy {count}',
   death_example: 'Na Poziomie {level} ({xp} XP) śmierć kosztuje {result} XP, a z 1 Błogosławieństwem {blessed}.',
+  party_xp_name: 'XP Poziomu w drużynie',
+  party_xp_words: 'Każde zabicie daje każdemu bohaterowi kawałek jego własnego następnego Poziomu.\nKawałek to XP do twojego następnego Poziomu, rozłożone na godziny, które ten Poziom powinien zająć, przy {kills} zabiciach na godzinę.\nGłębsze trzymanie płaci {step}% więcej za krok. Bohater poniżej najlepszego Poziomu terenu dostaje kilka kroków więcej, a ponad jego zakresem kilka mniej.\nW drużynie kawałek dzieli się między bohaterów żywych przy zabiciu, a potem × {party} za wspólne polowanie.\nKażdy bohater dostaje zapłatę za każde zabicie, bez względu na to, kto zada cios.\nNiższy bohater dostaje więc mniej XP za zabicie, ale potrzebuje mniej na Poziom: każdy bohater zdobywa Poziom w podobnym czasie.',
+  party_xp_example: 'Na terenie {ground} na zwykłej głębokości, w drużynie {heroes} bohaterów: bohater na Poziomie {lo} potrzebuje {lo_need} XP, co ma zająć {lo_hours}, i dostaje {result} XP za zabicie. Bohater na Poziomie {hi} potrzebuje {hi_need} XP, co ma zająć {hi_hours}, i dostaje {other}.',
 };

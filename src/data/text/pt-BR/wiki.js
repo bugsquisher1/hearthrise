@@ -51,4 +51,7 @@ export const WIKI = {
   death_words: 'Uma morte tira {share}% do seu XP de Nível total, mas nunca mais que {hours} horas de caça no seu Nível.\nTambém tira {share}% do progresso das habilidades de combate.\nBênçãos diminuem a perda: {cuts}.',
   death_cut: '{pct}% a menos com {count}',
   death_example: 'No Nível {level} ({xp} XP), uma morte custa {result} XP, ou {blessed} com 1 Bênção.',
+  party_xp_name: 'XP de Nível em grupo',
+  party_xp_words: 'Cada abate paga a cada herói uma fatia do próximo Nível do próprio herói.\nA fatia é o XP até o seu próximo Nível, repartido pelas horas que esse Nível deve levar a {kills} abates por hora.\nSegurar mais fundo paga {step}% a mais por passo. Um herói abaixo do melhor Nível da área ganha alguns passos a mais, e um acima da faixa, alguns a menos.\nEm grupo, a fatia é dividida entre os heróis vivos no abate e depois × {party} por caçarem juntos.\nTodo herói recebe por todo abate, não importa quem dá o golpe.\nAssim, um herói mais baixo ganha menos XP por abate, mas precisa de menos para o Nível: todo herói leva mais ou menos o mesmo tempo por Nível.',
+  party_xp_example: 'Em {ground} na profundidade de sempre, num grupo de {heroes}: um herói de Nível {lo} precisa de {lo_need} XP, feitos para levar {lo_hours}, e ganha {result} XP por abate. Um herói de Nível {hi} precisa de {hi_need} XP, feitos para levar {hi_hours}, e ganha {other}.',
 };

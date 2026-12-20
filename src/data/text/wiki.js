@@ -68,4 +68,7 @@ export const WIKI_TEXT = Object.freeze({
   death_words: 'A death takes {share}% of your total Level XP, but never more than {hours} hours of hunting at your Level.\nIt also takes {share}% of your combat skill progress.\nBlessings shrink the loss: {cuts}.',
   death_cut: '{pct}% less with {count}',
   death_example: 'At Level {level} ({xp} XP), a death costs {result} XP, or {blessed} with 1 Blessing.',
+  party_xp_name: 'Level XP in a party',
+  party_xp_words: 'Every kill pays each hero a slice of that hero\'s own next Level.\nThe slice is the XP to your next Level, spread over the hours that Level should take at {kills} kills an hour.\nHolding deeper pays {step}% more a step. A hero under the ground\'s best Level gets a few steps more, one past its band a few less.\nIn a party the slice is split between the heroes alive at the kill, then × {party} for hunting together.\nEvery hero is paid for every kill, whoever lands the blow.\nSo a lower hero gets less XP a kill, but needs less for its Level: every hero takes about the same time per Level.',
+  party_xp_example: 'On {ground} at its usual depth, in a party of {heroes}: a Level {lo} hero needs {lo_need} XP, meant to take {lo_hours}, and gets {result} XP a kill. A Level {hi} hero needs {hi_need} XP, meant to take {hi_hours}, and gets {other}.',
 });

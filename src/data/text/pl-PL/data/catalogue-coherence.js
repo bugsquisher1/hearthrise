@@ -1747,7 +1747,7 @@ export const CATALOGUE_COHERENCE = {
   'Collier\'s Coal Sack': 'Worek Węglarza',
   'Delver\'s Powder Keg': 'Baryłka Prochu Kopacza',
   'Body-Taker\'s Coffin': 'Trumna Porywacza Ciał',
-  'Hask\'s Toll Chest': 'Mytna Skrzynia Haska',
+  'Hask\'s Toll Chest': 'Skrzynia na Myto Haska',
   'Gatekeeper\'s Chest': 'Skrzynia Odźwiernego',
   'Lime Burner\'s Barrel': 'Beczka Wapniarza',
   'Barrow Urn': 'Urna z Kurhanu',

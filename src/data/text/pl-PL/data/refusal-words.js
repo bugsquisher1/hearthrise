@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/data/refusal-words.js — sentences the game's data holds (src/data/refusal-words.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const REFUSAL_WORDS = {
-  'Rare pieces are paused for now. Keep one of the other things.': 'Rzadkie przedmioty są na razie wstrzymane. Zatrzymaj jedną z pozostałych rzeczy.',
+  'Rare pieces can\'t be taken right now. Pick one of the other things.': 'Rzadkich przedmiotów nie można teraz wziąć. Wybierz jedną z pozostałych rzeczy.',
   'Outfit already owned': 'Masz już ten strój',
   'Bag empty': 'Torba jest pusta',
   'That changes your role, so swap it in town.': 'To zmienia twoją rolę, więc załóż to w mieście.',
@@ -537,14 +537,14 @@ export const REFUSAL_WORDS = {
   'Your party is hunting. Hire a guide when it\'s back in town.': 'Twoja drużyna poluje. Najmij przewodnika, gdy wróci do miasta.',
   'Your party already has the other guide.': 'Twoja drużyna ma już innego przewodnika.',
   'All shares bought': 'Wszystkie udziały kupione',
-  'Caches aren\'t open yet.': 'Skrzynek nie można jeszcze otwierać.',
+  'You can\'t open caches yet.': 'Nie możesz jeszcze otwierać skrzynek.',
   'You can open caches after the hunt.': 'Skrzynki otworzysz po polowaniu.',
   'That isn\'t a cache.': 'To nie jest skrzynka.',
   'You don\'t have that cache any more.': 'Nie masz już tej skrzynki.',
   'Keep one thing from your open cache first.': 'Najpierw zatrzymaj jedną rzecz z otwartej skrzynki.',
-  'That cache is already answered.': 'Z tej skrzynki już coś wybrano.',
+  'You already picked from that cache.': 'Już coś wybrałeś z tej skrzynki.',
   'Pick one of the things shown.': 'Wybierz jedną z pokazanych rzeczy.',
   'You\'ve opened all the caches you can today.': 'Na dziś to już wszystkie skrzynki, jakie można otworzyć.',
-  'Give this cache an Open plan first.': 'Najpierw daj tej skrzynce plan Otwórz.',
-  'Only a cache can be opened by a plan': 'Według planu można otworzyć tylko skrzynkę',
+  'Choose an Open plan for this cache first.': 'Najpierw wybierz plan otwarcia dla tej skrzynki.',
+  'Plans can only open caches': 'Plan może otworzyć tylko skrzynkę',
 };

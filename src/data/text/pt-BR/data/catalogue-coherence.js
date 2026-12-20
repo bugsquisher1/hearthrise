@@ -1740,7 +1740,7 @@ export const CATALOGUE_COHERENCE = {
   'Tosher\'s Strongbox': 'Cofre do Catador do Esgoto',
   'Lost Traveler\'s Trunk': 'Baú do Viajante Perdido',
   'Foreman\'s Crate': 'Caixote do Capataz',
-  'Poacher\'s Sack': 'Saco do Caçador Furtivo',
+  'Poacher\'s Sack': 'Saco do Caçador Ilegal',
   'Granary Barrel': 'Barril do Celeiro',
   'Sower\'s Urn': 'Urna do Semeador',
   'Deserters\' Arms Crate': 'Caixote de Armas dos Desertores',

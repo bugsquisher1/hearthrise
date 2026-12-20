@@ -83,6 +83,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
   /* the reroll's ask (1368-trait-reroll.sql) and the party guide's (1369-party-guide.sql), each on its window's scratch */
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/party-guide.js': 'src/shell/windows/party.js',
+  /* a ground cache's ask (1438-ground-caches.sql), on the Inventory's scratch */
+  'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/state.js',
   /* a Rare's Give asks once (1267-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
   'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/state.js',
 });

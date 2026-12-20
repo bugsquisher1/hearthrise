@@ -95,13 +95,13 @@ export const IMBUE_RULES = Object.freeze({
      are the big ones' sizes, halved by their band (imbueStepsAt) */
   swarm_edge: row({ name: 'Swarm Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'swarm' }, key: 'edge_swarm', fire: 4,
     part: 'briar_burr', best: { ground: 'wickstead', seat: 'melee' }, tip: '+{pct}% damage vs Swarms' }),
-  small_brute_edge: row({ name: 'Small Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute_small', fire: 4,
+  small_brute_edge: row({ name: 'Lesser Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute_small', fire: 4,
     part: 'kobold_scale', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: '+{pct}% damage vs Brutes' }),
   brute_ward: row({ name: 'Brute Ward', kind: 'ward', raises: 'defense', when: { metric: 'target_role', eq: 'brute' }, key: 'ward_brute', fire: 5,
     part: 'barn_wasp_sting', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: '−{pct}% damage from Brutes' }),
-  small_life_leech: row({ name: 'Small Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life_small', leech: { of: 'hp', pm: 20 },
+  small_life_leech: row({ name: 'Lesser Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life_small', leech: { of: 'hp', pm: 20 },
     part: 'culvert_bat_fang', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: 'Life Leech {pct}%' }),
-  small_mana_leech: row({ name: 'Small Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana_small', leech: { of: 'mana', pm: 10 },
+  small_mana_leech: row({ name: 'Lesser Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana_small', leech: { of: 'mana', pm: 10 },
     part: 'mosslight_tendril', best: { ground: 'millrace_sewer', seat: 'mage' }, tip: 'Mana Leech {pct}%' }),
 });
 

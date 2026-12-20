@@ -319,7 +319,7 @@ export const ITEM_DESC = {
   'imbue_small_brute_edge': 'Kobold scale ground into a weapon\'s edge. It bites a little deeper into Brutes for twenty hours of hunting',
   'imbue_small_life_leech': 'Bat fangs set inside a helmet. Each hit you land gives back a little health for twenty hours of hunting',
   'imbue_small_mana_leech': 'Glowing moss tucked inside a helmet. Each hit you land gives back a little mana for twenty hours of hunting',
-  'imbue_swarm_edge': 'Thicket burrs worked along a weapon\'s edge. It cuts a little deeper into Swarms for twenty hours of hunting',
+  'imbue_swarm_edge': 'Thicket burrs pressed into a weapon\'s edge. It cuts a little deeper into Swarms for twenty hours of hunting',
   'imbue_fire_ward': 'Ford weed bound with bones. Worked into body armor, it turns some of the fire aside for twenty hours of hunting',
   'imbue_fire_edge': 'A rake tine from the Pyre Field, bound with grave dust. Worked into a weapon, it burns as it cuts for twenty hours of hunting',
   'imbue_brute_edge': 'A pike ferrule bound with grave dust. Worked into a weapon, it bites deeper into Brutes for twenty hours of hunting',

@@ -304,10 +304,10 @@ insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, f
   ('imbuement_life_leech', 'imbuement', 'artificing', 2, 1, 1, 'imbue_life_leech', 'Make Life Leech', '{"mudlark_hook":5,"bones":4}'::jsonb, 'life_leech', 1),
   ('imbuement_mana_leech', 'imbuement', 'artificing', 2, 1, 1, 'imbue_mana_leech', 'Make Mana Leech', '{"urn_shard":5,"bones":4}'::jsonb, 'mana_leech', 1),
   ('imbuement_swarm_edge', 'imbuement', 'artificing', 0, 1, 1, 'imbue_swarm_edge', 'Make Swarm Edge', '{"briar_burr":5,"bones":4}'::jsonb, 'swarm_edge', 1),
-  ('imbuement_small_brute_edge', 'imbuement', 'artificing', 0, 1, 1, 'imbue_small_brute_edge', 'Make Small Brute Edge', '{"kobold_scale":5,"bones":4}'::jsonb, 'small_brute_edge', 1),
+  ('imbuement_small_brute_edge', 'imbuement', 'artificing', 0, 1, 1, 'imbue_small_brute_edge', 'Make Lesser Brute Edge', '{"kobold_scale":5,"bones":4}'::jsonb, 'small_brute_edge', 1),
   ('imbuement_brute_ward', 'imbuement', 'artificing', 0, 1, 1, 'imbue_brute_ward', 'Make Brute Ward', '{"barn_wasp_sting":5,"bones":4}'::jsonb, 'brute_ward', 1),
-  ('imbuement_small_life_leech', 'imbuement', 'artificing', 0, 1, 1, 'imbue_small_life_leech', 'Make Small Life Leech', '{"culvert_bat_fang":5,"bones":4}'::jsonb, 'small_life_leech', 1),
-  ('imbuement_small_mana_leech', 'imbuement', 'artificing', 0, 1, 1, 'imbue_small_mana_leech', 'Make Small Mana Leech', '{"mosslight_tendril":5,"bones":4}'::jsonb, 'small_mana_leech', 1)
+  ('imbuement_small_life_leech', 'imbuement', 'artificing', 0, 1, 1, 'imbue_small_life_leech', 'Make Lesser Life Leech', '{"culvert_bat_fang":5,"bones":4}'::jsonb, 'small_life_leech', 1),
+  ('imbuement_small_mana_leech', 'imbuement', 'artificing', 0, 1, 1, 'imbue_small_mana_leech', 'Make Lesser Mana Leech', '{"mosslight_tendril":5,"bones":4}'::jsonb, 'small_mana_leech', 1)
 on conflict (recipe) do update set kind = excluded.kind, trade = excluded.trade, band = excluded.band, rung = excluded.rung,
   r_level = excluded.r_level, face = excluded.face, name = excluded.name, inputs = excluded.inputs, imbue = excluded.imbue, out = excluded.out;
 delete from public.hr_trade_kinds where kind <> all (array['ore', 'rune_stone', 'log', 'fish', 'grain', 'herb', 'bar', 'shaft', 'cut_stone', 'meal', 'drink', 'roast', 'honing_stone', 'arrowhead', 'arrow', 'bolt', 'ward_charm', 'imbuement', 'draught', 'camp_pot', 'temper_kit', 'haft', 'rune_earth', 'rune_water', 'rune_fire', 'rune_ice', 'rune_poison', 'rune_rupture', 'tool_pick', 'tool_axe', 'tool_rod', 'tool_hoe', 'tool_knife', 'tool_hammer', 'tool_saw', 'tool_chisel', 'tool_graver', 'tool_mortar']);

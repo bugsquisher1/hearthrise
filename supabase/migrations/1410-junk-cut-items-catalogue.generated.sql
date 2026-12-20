@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 87ac8ead797fc749a66414851668046f94bbafa0905803986cd429cf638b1bf2
+--   catalogue digest: b8be819900a90f911add854b9e842e410cd794853946311c368fc875059063b5
 --   rows: 1414 items (27 untradeable) ·
 --         1109 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 212 activities ·
@@ -1413,9 +1413,9 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('imbue_fire_ward','Fire Ward',true,null,504,null,null,null,false,null,false),
   ('imbue_life_leech','Life Leech',true,null,524,null,null,null,false,null,false),
   ('imbue_mana_leech','Mana Leech',true,null,604,null,null,null,false,null,false),
-  ('imbue_small_brute_edge','Small Brute Edge',true,null,134,null,null,null,false,null,false),
-  ('imbue_small_life_leech','Small Life Leech',true,null,154,null,null,null,false,null,false),
-  ('imbue_small_mana_leech','Small Mana Leech',true,null,224,null,null,null,false,null,false),
+  ('imbue_small_brute_edge','Lesser Brute Edge',true,null,134,null,null,null,false,null,false),
+  ('imbue_small_life_leech','Lesser Life Leech',true,null,154,null,null,null,false,null,false),
+  ('imbue_small_mana_leech','Lesser Mana Leech',true,null,224,null,null,null,false,null,false),
   ('imbue_swarm_edge','Swarm Edge',true,null,104,null,null,null,false,null,false),
   ('iron_arrowheads','Iron Arrowheads',true,null,25,null,null,null,false,null,false),
   ('iron_arrows','Iron Arrows',true,'ammo',1,'ranged',9,null,false,null,false),
@@ -4257,7 +4257,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '87ac8ead797fc749a66414851668046f94bbafa0905803986cd429cf638b1bf2', now())
+  values (true, 'b8be819900a90f911add854b9e842e410cd794853946311c368fc875059063b5', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4291,8 +4291,8 @@ begin
   if v_n <> 1414 then raise exception 'hr_items has % rows, generator emitted 1414', v_n; end if;
   -- THE NAMES (2026-11-11): every landed display name is the source's, byte for byte (ids unchanged, the count above).
   -- A rename that reaches the client but not hr_items, or an old name a re-apply leaves behind, fails here.
-  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> '766b037d8e75cbe6e596d22fe1c3eb05' then
-    raise exception 'hr_items names differ from src/data (expected digest 766b037d8e75cbe6e596d22fe1c3eb05)';
+  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> 'b1396c9cbae912938e9b24734a57b1d4' then
+    raise exception 'hr_items names differ from src/data (expected digest b1396c9cbae912938e9b24734a57b1d4)';
   end if;
   -- SMALL CALLS (2026-11-11): the row this file exists for, pinned to the source row's value (never hand-typed). The Cook Wolf Meat
   -- bench row's pin left with the bench (lane/bench-cut-server, 09 4.17): a pin on a bench row would die when the data lane cuts it.
@@ -4505,7 +4505,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 87ac8ead797fc749a66414851668046f94bbafa0905803986cd429cf638b1bf2',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest b8be819900a90f911add854b9e842e410cd794853946311c368fc875059063b5',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

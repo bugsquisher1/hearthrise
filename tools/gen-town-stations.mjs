@@ -44,12 +44,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lane/b-inner-flame, APPLIED 10-27; 2027-02-09: the kitchen's stands at its cook fires first, lane/a-first-hour-leftovers;
    2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1086-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
    APPLIED 12-05: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept; 1164-retire-flame-skill-town-stations:
-   the Hearth's fuel stands host nothing, the old Inner Flame skill and its fuel runs retired, lane/cloud-retire-flame-skill, STAGED). */
-export const OUT_FILE = '1166-retire-flame-skill-town-stations.generated.sql';
+   the Hearth's fuel stands host nothing, the old Inner Flame skill and its fuel runs retired, lane/cloud-retire-flame-skill, APPLIED;
+   1357-job-walk-town-stations: each kit trade's station hosts its open jobs, kind 'trade', lane/job-walk, STAGED). */
+export const OUT_FILE = '1357-job-walk-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 export const ROLES = Object.freeze(['work', 'arrive', 'idle', 'visit', 'bench']);
-export const HOST_KINDS = Object.freeze(['gather', 'artisan', 'training', 'combat']);
+export const HOST_KINDS = Object.freeze(['gather', 'artisan', 'training', 'combat', 'trade']);
 const DIRS = ['n', 's', 'e', 'w'];
 const ID = /^[a-z0-9_]{1,40}$/;
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
@@ -63,10 +64,12 @@ export function facingOf(x, y, face) {
   return dy > 0 ? 's' : 'n';
 }
 
-/** Every hunt id: what must land somewhere. No gather node: the trees, rocks and fishing spots left src/data/gathering.js with the
+/** Every hunt id and every shipped trade: what must land somewhere. No gather node: the trees, rocks and fishing spots left src/data/gathering.js with the
     bench cut (09-crafting.md 4.17); no artisan row: the Hearth's fuel runs left with the old Inner Flame skill (2026-12-05). */
 function activities(D) {
-  return D.hunts.HUNTS.map((h) => ({ kind: 'combat', skill: null, id: h.id }));
+  return D.hunts.HUNTS.map((h) => ({ kind: 'combat', skill: null, id: h.id }))
+    /* every kit trade a job can be started in (trades.js TRADES.ships): an open job stands its hero at the trade's station */
+    .concat(Object.entries(D.trades.TRADES).filter(([, t]) => t.ships !== 'later').map(([id]) => ({ kind: 'trade', skill: null, id })));
 }
 
 /** The station an activity lands on (the server rule, hr_town_station_for): id, then skill, then kind; else null. */
@@ -94,6 +97,7 @@ export function townStations(stations) {
     ...Object.entries(A.gather || {}).filter(([, st]) => st === id).map(([skill]) => ({ kind: 'gather', skill })),
     ...Object.entries(A.node || {}).filter(([, st]) => st === id).map(([node]) => ({ kind: 'gather', ids: [node] })),
     ...Object.entries(A.artisan || {}).filter(([, st]) => st === id).map(([skill]) => ({ kind: 'artisan', skill })),
+    ...Object.entries(A.trade || {}).filter(([, st]) => st === id).map(([trade]) => ({ kind: 'trade', ids: [trade] })),
     ...(A.training === id ? [{ kind: 'training' }] : []),
     ...(A.arrival === id ? [{ kind: 'combat' }] : []),
   ];
@@ -266,13 +270,15 @@ create table if not exists public.hr_town_stands (
 );
 create table if not exists public.hr_town_station_hosts (
   map_id      text not null,
-  kind        text not null check (kind in ('gather', 'artisan', 'training', 'combat')),
+  kind        text not null check (kind in ('gather', 'artisan', 'training', 'combat', 'trade')),
   skill       text not null check (skill = '*' or skill ~ '^[a-z_]{1,32}$'),
   activity_id text not null check (activity_id = '*' or activity_id ~ '^[a-z0-9_]{1,64}$'),
   station_id  text not null,
   primary key (map_id, kind, skill, activity_id),
   foreign key (map_id, station_id) references public.hr_town_stations (map_id, station_id) on delete cascade
 );
+alter table public.hr_town_station_hosts drop constraint if exists hr_town_station_hosts_kind_check;
+alter table public.hr_town_station_hosts add constraint hr_town_station_hosts_kind_check check (kind in ('gather', 'artisan', 'training', 'combat', 'trade'));
 do $mig$
 declare v_t text;
 begin
@@ -328,7 +334,8 @@ begin
       returning b.user_id, b.slot)
     insert into public.town_moves (user_id, slot, from_hunt, at)
       select g.user_id, g.slot, null, now() from gone g join public.player_state ps on ps.user_id = g.user_id and ps.slot = g.slot
-       where ps.active_kind in ('gather', 'artisan', 'training')
+       where (ps.active_kind in ('gather', 'artisan', 'training')
+              or exists (select 1 from public.trade_jobs j where j.user_id = g.user_id and j.slot = g.slot and j.settled_at is null))
          and not exists (select 1 from public.town_moves m where m.user_id = g.user_id and m.slot = g.slot);
   end if;
 end $mig$;
@@ -382,6 +389,13 @@ begin
              where s.map_id = v_map and s.station_id = public.hr_town_station_for(v_map, a.kind, a.activity_id)) is distinct from 'work'
      limit 1;
     if v_bad is not null then raise exception 'town-stations: % on % stands at no work station', v_bad, v_map; end if;
+    -- every trade an open job stands at lands on a work station (an open job of a trade no host names stands on the square)
+    select h.activity_id into v_bad from public.hr_town_station_hosts h
+     where h.map_id = v_map and h.kind = 'trade'
+       and (select s.role from public.hr_town_stations s
+             where s.map_id = v_map and s.station_id = public.hr_town_station_for(v_map, 'trade', h.activity_id)) is distinct from 'work'
+     limit 1;
+    if v_bad is not null then raise exception 'town-stations: the trade % on % stands at no work station', v_bad, v_map; end if;
     select h.hunt_id into v_bad from public.hr_hunts h
      where (select s.role from public.hr_town_stations s
              where s.map_id = v_map and s.station_id = public.hr_town_station_for(v_map, 'combat', h.hunt_id)) is distinct from 'arrive'
@@ -403,9 +417,9 @@ end $$;
 /** The data, read from a tree (the repo, or a mutant copy). */
 export async function inputs(root) {
   const u = (p) => pathToFileURL(join(root, ...p.split('/'))).href;
-  const [stations, maps, gathering, hunts, skills] = await Promise.all(['src/data/world/stations.js', 'src/data/world/maps/index.js',
-    'src/data/gathering.js', 'src/data/hunts.js', 'src/data/skills.js'].map((p) => import(u(p))));
-  return { stations, maps, gathering, hunts, skills };
+  const [stations, maps, gathering, hunts, skills, trades] = await Promise.all(['src/data/world/stations.js', 'src/data/world/maps/index.js',
+    'src/data/gathering.js', 'src/data/hunts.js', 'src/data/skills.js', 'src/data/trades.js'].map((p) => import(u(p))));
+  return { stations, maps, gathering, hunts, skills, trades };
 }
 
 /** (mapId) -> (x, y) -> walkable and reachable from the start, from the compiled collision mask (the World's own). */
@@ -462,6 +476,7 @@ async function selftest() {
   expectThrow('a cut trade skill hosted again', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'artisan', skill: 'cooking' }); }), walk));
   expectThrow('a hunt that sets its heroes down nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.kind !== 'combat'); }), walk));
   expectThrow('a host skill that is no skill', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'gather', skill: 'fletching' }); }), walk));
+  expectThrow('a shipped trade whose jobs stand nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => !(h.kind === 'trade' && h.ids.includes('cooking'))); }), walk));
   expectThrow('a host id that is no activity', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'gather', ids: ['moon_rock'] }); }), walk));
   expectThrow('one host on two stations', () => buildSql(withStations((l) => { const a = l.filter((s) => s.role === 'work'); a[1].hosts.push(Object.assign({}, a[0].hosts[0])); }), walk));
   expectThrow('a hunt landing on a work station', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'combat', ids: [D.hunts.HUNTS[0].id] }); }), walk));

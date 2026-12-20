@@ -17,7 +17,7 @@
 //         another player's seat stands in the party's unit as an ally (not a hero of this account); an own hero this tab has not open
 //         stands in its party's unit, not on its own
 //   PU-2  THE FORMATION: the followers stand behind the lead (the side it faces away from), shoulders first; only this account's other
-//         heroes of the party follow, never another player's
+//         heroes of the party follow, never another player's, and never one at its job in town (lane/job-walk)
 //   PU-3  ONE PARTY, ONE END LINE: four own heroes' ended lines of one party stand as ONE line in the party's words ("Party ended: out of
 //         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone
 //   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone;
@@ -79,6 +79,12 @@ async function pure(base) {
     if (south !== '9,9 11,9 10,8' || east !== '9,11 9,9 8,10') fails.push('PU-2 the formation stands at ' + south + ' / ' + east + ', want behind the lead (9,9 11,9 10,8 / 9,11 9,9 8,10)');
     const keys = M.PF.partyFollowKeys(partyHero(0, [0, 1, 2, 3], [3])).join(' ');
     if (keys !== ME + ':1 ' + ME + ':2') fails.push('PU-2 the followers are ' + keys + ', want this account\'s heroes 1 and 2 only');
+    /* a hero of the party at its job in town stays at its station; the idle one walks with the party */
+    const unit = (slot, work) => ({ id: 'hero', x: 30, y: 30 + slot, ref: { player: { id: ME, name: NAMES[slot], slot }, work } });
+    const f = { hero: { x: 10, y: 10, dir: 's' }, units: [unit(1, true), unit(2, false)] }, led = [];
+    M.PF.followInto({ frame: (map, lead, bodies) => { led.push(...bodies.map((b) => b.ref.player.slot)); return []; } },
+      { map: { kind: 'town' }, f, character: partyHero(0, [0, 1, 2, 3], [3]), sprites: {}, now: 0, look: () => ({}), hunting: () => false, nameOf: () => '' });
+    if (led.join() !== '2' || f.units.length !== 1 || f.units[0].ref.player.slot !== 1) fails.push('PU-2 heroes ' + led + ' walk with the party, want 2 alone: hero 1 is at its job');
   }
 
   { // PU-3 one party, one end line
@@ -148,6 +154,7 @@ const MUTANTS = [
   ['another player\'s seat is left out of the unit', 'src/app/party-unit.js', "      members.push({ kind: 'ally',", "      if (false) members.push({ kind: 'ally',"],
   ['the followers stand in front', 'src/world/party-follow.js', "const BACK = Object.freeze({ s: [0, -1], n: [0, 1], e: [-1, 0], w: [1, 0] });", "const BACK = Object.freeze({ s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] });"],
   ['another player\'s hero follows too', 'src/world/party-follow.js', 'if (s.seat !== p.me && who && who.id === me.id', 'if (s.seat !== p.me && who'],
+  ['a hero at its job is pulled into the formation', 'src/world/party-follow.js', 'if (u.ref && u.ref.work) return true;', ''],
   ['a party\'s ends stand one line a hero', 'src/shell/widgets/alerts.js', '    if (a.fold) {\n      const row', '    if (false) {\n      const row'],
   ['the party\'s line says the hero\'s words', 'src/shell/widgets/alerts.js', 'text: a.foldText || a.text, keys', 'text: a.text, keys'],
   ['a solo hero folds as a party', 'src/shell/party-end-lines.js', '  if (!p || !h || !h.ended) return null;\n  const sent', "  if (!h || !h.ended) return null;\n  if (!p) return { fold: 'partyend:solo:' + h.huntId, foldText: t('summary.party_ended', { why: 'out' }), main: true };\n  const sent"],

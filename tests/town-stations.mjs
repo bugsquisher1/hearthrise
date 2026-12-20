@@ -64,16 +64,16 @@ const TOWN_MIN = 545;
 
 let M;
 try {
-  const [stations, plan, maps, mapc, path, terrain, bookm, sets, skills, gathering, windows, hunts] = await Promise.all([
+  const [stations, plan, maps, mapc, path, terrain, bookm, sets, skills, gathering, windows, hunts, trades] = await Promise.all([
     'src/data/world/stations.js', 'src/data/world/town/plan.js', 'src/data/world/maps/index.js', 'src/world/core/map-compile.js',
     'src/world/core/path.js', 'src/data/world/terrain.js', 'src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/skills.js',
-    'src/data/gathering.js', 'src/data/shell-windows.js', 'src/data/hunts.js'].map(imp));
+    'src/data/gathering.js', 'src/data/shell-windows.js', 'src/data/hunts.js', 'src/data/trades.js'].map(imp));
   const budget = await imp('src/data/world/art-budget.js');
   const manifests = {};
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES, lights: terrain.LIGHTS, terrains: book.terrains };
-  M = { stations, plan, maps, mapc, path, skills, gathering, windows, hunts, tables, terrain, grids: budget.GRIDS };
+  M = { stations, plan, maps, mapc, path, skills, gathering, windows, hunts, trades, tables, terrain, grids: budget.GRIDS };
 } catch (e) { console.error('town-stations: harness — ' + (e && e.stack || e)); process.exit(2); }
 
 /** A landscape phone's view (CSS px) and the town's sprite of the gate a hunt comes back through. */
@@ -145,6 +145,9 @@ function check(S, editRow = null) {
   want({ kind: 'artisan', skill: 'inner_flame' }, 'idle');
   for (const crop of Object.keys(M.gathering.CROPS)) want({ kind: 'gather', skill: 'farming', node: crop }, 'idle');
   for (const skill of ['smithing', 'crafting', 'cooking', 'runecrafting', 'woodcutting', 'mining', 'fishing']) want({ kind: 'artisan', skill }, 'idle');
+  /* THE JOB HAS A BODY (lane/job-walk, Tyler 2026-12-19): an open job stands its hero at a working station of the trade's stage */
+  for (const [trade, t] of Object.entries(M.trades.TRADES)) if (t.ships !== 'later') want({ kind: 'trade', trade }, t.stage === 'gather' ? 'gather' : 'artisan');
+  want({ kind: 'trade', trade: 'constructor' }, 'idle');
   for (const s of S.STATIONS) ok('ST-6', s.skill === null || !!M.skills.SKILLS_DEF[s.skill], s.id + ' names ' + s.skill + ', which is no skill');
   for (const skill of Object.keys(S.ACTIVITY_STATIONS.artisan || {})) ok('ST-6', !!M.skills.SKILLS_DEF[skill], 'ACTIVITY_STATIONS hosts ' + skill + ', which is no skill');
   want({ kind: 'training' }, 'training');
@@ -317,6 +320,7 @@ if (process.argv.includes('--selftest')) {
     ['ST-5', 'a fallback loop', (c) => { by(c, 'square_benches').fallback = 'hearth'; }],
     ['ST-6', 'the retired fuel run is hosted at the Hearth again', (c) => { c.stationFor = (a) => (a && a.skill === 'inner_flame' ? 'hearth' : M.stations.stationFor(a)); }],
     ['ST-6', 'a cut trade hosted again (cooking at the kitchen)', (c) => { c.stationFor = (a) => (a && a.skill === 'cooking' ? 'tavern_kitchen' : M.stations.stationFor(a)); }],
+    ['ST-6', 'a cooking job stands its hero on the square again', (c) => { c.stationFor = (a) => (a && a.trade === 'cooking' ? 'hearth_square' : M.stations.stationFor(a)); }],
     ['ST-6', 'a station names a cut skill', (c) => { c.STATIONS[c.STATIONS.findIndex((s) => s.id === 'mine')] = Object.assign({}, by(c, 'mine'), { skill: 'mining' }); }],
     ['ST-6', 'the sewer leaves from the gatehouse', (c) => { c.stationFor = (a) => (a && a.kind === 'hunt' ? 'gatehouse' : M.stations.stationFor(a)); }],
     ['ST-7', 'a tap opening a window that does not exist', (c) => { c.SITE_OPENS[Object.keys(c.SITE_OPENS)[0]] = { open: 'window', window: 'no_such_window' }; }],

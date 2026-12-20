@@ -5,7 +5,7 @@
 // shoulders a step back, the next one behind them, and so on. Display only: Town and Home places are the display's own (the town's
 // walker list is where the server last saw each body, and nothing here is sent). Each follower walks on its own feet (steer-local.js,
 // the same planner and speed the hero walks with), so a turn or a stop re-aims it mid-stride and its walk clip never restarts.
-// Another player's hero is never pulled along: that player walks it.
+// Another player's hero is never pulled along: that player walks it. Nor is a hero at work in town: it stays at its station.
 //
 //   formationOf(lead, n)        the n tiles behind a lead { x, y, dir } (pure)
 //   partyFollowKeys(cs)         'account:slot' of this account's other heroes in cs's party, from the server's party section (pure)
@@ -63,6 +63,7 @@ export function followInto(follow, o) {
   if (o.map.kind === 'town') {
     o.f.units = o.f.units.filter((u) => {
       const r = u.ref && u.ref.player, k = r ? r.id + ':' + r.slot : null;
+      if (u.ref && u.ref.work) return true;   // at its job or the yard: it stays at its station, where the server stands it
       if (k && want.has(k)) { took.set(k, u); return false; }
       return true;
     });

@@ -94,7 +94,7 @@ export function createTownCast(map, o) {
           glow: p.w.glow,
           plate: plateOf(p.w),
           /* who this is, for the player menu: the server's account id and slot */
-          ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true } },
+          ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true }, work: p.w.work === true },
         });
       }
       return units;

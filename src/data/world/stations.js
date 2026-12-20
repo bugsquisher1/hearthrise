@@ -198,13 +198,15 @@ export const TAP_WINDOWS = Object.freeze(Array.from(new Set(Object.values(TAP_OP
   .filter((o) => o.open === 'window').map((o) => o.window))));
 
 /* ACTIVITY → STATION. THE BENCH CUT (docs/design/redesign/09-crafting.md 4.17, 4.18): the eight trade skills and the gathering nodes
-   are gone, and a trade is a JOB of the company's, worked from the Work window with no body at a station (trade_jobs). So no town
-   activity stands a hero at the Westwood, the Mine, the Shore, the river bank, the farm, the Smithy, the Tavern's kitchen or the Rune
-   block: they keep their props and their taps (a tap opens the Work window, or the farm's), and host nothing. The Great Hearth's
-   fuel run, the cut's bridge (09 4.17), retired with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): the
-   Hearth keeps its stands for a named fuel's visit (hr_town_place 'visit') and hosts no town run. */
+   are gone, and a trade is a JOB of the company's, started from the Work window (trade_jobs). THE JOB HAS A BODY (Tyler, 2026-12-19:
+   "so the characters don't walk to the stations when gathering/cooking/smithing etc anymore?"): while its job is open the hero stands
+   at its trade's station (`trade`: a trade of src/data/trades.js → its station), display only, nothing is paid for it. A shipped trade
+   with no station here fails tools/gen-town-stations.mjs. The Great Hearth's fuel run retired with the old Inner Flame skill
+   (lane/cloud-retire-flame-skill, 2026-12-05): the Hearth keeps its stands for a named fuel's visit (hr_town_place 'visit'). */
 export const ACTIVITY_STATIONS = Object.freeze({
   artisan: Object.freeze({}),
+  trade: Object.freeze({ mining: 'mine', woodcutting: 'westwood', fishing: 'shore', farming: 'farm', cooking: 'tavern_kitchen',
+    smithing: 'smithy_forges', woodcrafting: 'smithy_benches', artificing: 'smithy_benches', runecutting: 'rune_block' }),
   training: 'training_yard',
   /* a hunt leaves from its map's way in: the cellar hatch, the sewer grate, else the gatehouse */
   hunt: Object.freeze({ mill_cellar: 'mill_hatch', millrace_sewer: 'sewer_grate' }),
@@ -215,13 +217,14 @@ export const ACTIVITY_STATIONS = Object.freeze({
 
 /**
  * The station a town activity stands a hero at, or the square when nothing names one.
- * @param {{kind: string, skill?: string, map?: string}|null} a  kind: artisan | training | hunt | arrival | idle (anything else, gather among them, is idle)
+ * @param {{kind: string, skill?: string, trade?: string, map?: string}|null} a  kind: trade | artisan | training | hunt | arrival | idle (anything else, gather among them, is idle)
  * @returns {string} a station id
  */
 export function stationFor(a) {
   const A = ACTIVITY_STATIONS;
   if (!a || typeof a.kind !== 'string') return A.idle;
   if (a.kind === 'artisan') return A.artisan[a.skill] || A.idle;
+  if (a.kind === 'trade') return (Object.hasOwn(A.trade, a.trade) && A.trade[a.trade]) || A.idle;
   if (a.kind === 'training') return A.training;
   if (a.kind === 'hunt') return (a.map && A.hunt[a.map]) || A.huntDefault;
   if (a.kind === 'arrival') return A.arrival;

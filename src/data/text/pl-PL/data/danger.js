@@ -93,7 +93,7 @@ export const DANGER = {
   'Liquor Soak': 'Kąpiel w Garbniku',
   '−{pct}% damage taken while #+ enemies are casting': '−{pct}% otrzymywanych obrażeń, gdy #+ wrogów rzuca czar',
   'Slaked Lime': 'Gaszone Wapno',
-  '+{pct}% spell damage vs targets weak to it': '+{pct}% obrażeń zaklęć przeciw celom na nie wrażliwym',
+  '+{pct}% spell damage vs targets weak to it': '+{pct}% obrażeń zaklęć przeciw celom wrażliwym na twoje zaklęcia',
   'Kiln Watch': 'Warta przy Piecu',
   'Bog Footing': 'Krok na Bagnie',
   'Drowned Oath': 'Utopiona Przysięga',

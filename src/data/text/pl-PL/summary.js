@@ -52,7 +52,7 @@ export const SUMMARY = {
   for_side: 'Zamiennik, {name}',
   for_side_trade: 'Zamiennik, {name}: {trade}',
   for_later: '{name}: przyda się później',
-  for_weight: 'Do innego rodzaju zbroi',
+  for_weight: 'Nie twój rodzaj zbroi',
   for_spare: 'Zbędne',
   sell_words: 'Z planem Sprzedaj: {names}',
   always: 'Zawsze to sprzedawaj',

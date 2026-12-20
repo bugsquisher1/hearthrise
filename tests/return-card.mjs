@@ -192,6 +192,13 @@ const hero = (slot, o = {}) => {
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
   check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3 h 0 min of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  /* playtest loop 9: the best hour of the game was never pointed at */
+  const climb = (best, level) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
+    const sec = { tower: { hunt: TOWER_RULES.hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: best }, level: { xp: 1, level, into: 1, need: 2 } };
+    return Object.assign({}, h, { read: (k) => sec[k] || h.read(k) }); });
+  const up = climb(0, 10), go = leadOf(null, false, up);
+  check('RC-8', up.tower === 0 && /Burning Tower/.test(up.text) && go.act === 'away-tower' && go.slot === 0, 'a Level 10 hero who never climbed is sent to the Tower (' + JSON.stringify([up, go]) + ')');
+  check('RC-8', /Nothing needs you/.test(climb(12, 10).text) && /Nothing needs you/.test(climb(0, 9).text), 'never once climbed, nor under its Level');
   /* her pay waits, so something does (playtest loops 4 and 5); not once the day's pays are spent */
   const owed = (paid) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H }), tally = { held: [{ task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', place: 1, kills: 5, target: 5, done: true }], recent: [], paid_today: paid, per_day: 3, held_max: 3, weight: null, order: [] };
     return Object.assign({}, h, { read: (k) => (k === 'tally' ? tally : h.read(k)) }); }).text;

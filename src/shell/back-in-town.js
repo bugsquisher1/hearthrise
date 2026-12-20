@@ -26,6 +26,8 @@
 //             just hunted, by the server's Levels, its Show opening that ground in Hunts. Never the gold press (it points, Hunt again stays),
 //             EXCEPT after a ground outgrown (audit 2026-11-19 L2: the card opened on a greyed Hunt again and this row sat under the sticky
 //             foot): Hunt again can't go, so the next ground is the press over every chore, the summary's foot carrying it as Go to <ground>
+//   tower     THE BURNING TOWER'S FIRST CLIMB (session/tower-sections.js towerWaits): from its Level until the hero has cleared a floor, after the chores,
+//             its press opening the Tower's Climb tab. Never for a seat its leader moves, nor a hero with no stamina for it
 //   again     Hunt again, the summary's own press
 //   buy       THE NEXT BUY (next-buy.js, lane/a-next-steps; audit 2026-11-15 F12/F20: gold piled up and this card went silent): the one most
 //             useful thing the purse covers, last, its Show opening where it is bought. Never the gold press: it points, it buys nothing
@@ -51,6 +53,8 @@ import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
+import { towerWaits } from '../session/tower-sections.js';
+import { rested } from './away-party.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { nextGroundFrom, adviceOf } from './hunt-list.js';
 import { itemName } from './widgets/bits.js';
@@ -118,7 +122,7 @@ function crewOf(cs) {
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
- *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
+ *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
@@ -243,6 +247,8 @@ export function townSteps(o) {
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
+  /* tower: the first climb, the press once the chores are done */
+  if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
   const buy = o && o.buy;
   if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
@@ -266,7 +272,7 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
   return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs), needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 
 /* THE CARD A HERO'S FREE BLESSING IS SAID ON TODAY (critic 1 F20): hero -> { day, card }, this page's memory (display only; a reload says it once more). */

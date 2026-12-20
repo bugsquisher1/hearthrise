@@ -129,6 +129,10 @@ export const SUMMARY_TEXT = Object.freeze({
   alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
+  /* the Burning Tower's first climb */
+  tower_title: 'Climb the Burning Tower',
+  tower_words: 'Each floor is harder than the last. Falling costs no XP.',
+  tower_go: 'Climb',
   /* The answers. */
   selling: 'Selling…',
   depositing: 'Depositing…',

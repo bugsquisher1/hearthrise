@@ -107,6 +107,8 @@ export const AWAY_TEXT = Object.freeze({
   go_hunt: 'Pick a hunt',
   go_sell: 'Open Inventory',
   work_next: 'Pick a new job',
+  next_tower: 'The Burning Tower is open to you. Falling there costs no XP.',
+  tower_next: 'See the Tower',
   cook_why: '{name} has no cooked food, so hunts buy {item}.',
   needs_change_reserve: 'Change Gold to keep',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */

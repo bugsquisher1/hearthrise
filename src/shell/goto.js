@@ -47,6 +47,7 @@ export function targetOf(place) {
   /* a weapon glow is bought on the Character window's Outfit tab (windows/character/glow.js); the Key Ring in the bag (inventory/key-ring.js) */
   if (place.kind === 'look') return { win: 'character', tab: 'outfit', find: null };
   if (place.kind === 'bag') return { win: 'inventory', tab: null, find: null };
+  if (place.kind === 'tower') return { win: 'tower', tab: 'climb', find: null };
   /* the recruit press lives in All characters (windows/recruits-pane.js) */
   if (place.kind === 'recruits') return { win: 'characters', tab: null, find: null };
   return null;

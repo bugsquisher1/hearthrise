@@ -35,6 +35,7 @@ import { skillName } from './widgets/bits.js';
 import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
+import { towerWaits } from '../session/tower-sections.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { kindOf } from './bag-model.js';
 
@@ -234,7 +235,7 @@ export function owedOf(list, heroOf) {
  * last is full; every free hero able, the stamina the first runs out of; some of each, how many can go; and the gold first where that stopped
  * the hero the press is for (shortOfGold). `idle`: the account's heroes standing in town with no job ({ slot, name }): the first is `work`, the hero
  * the press finds a job for, while the stamina is out or the card would say everyone is busy (playtest loop 8: the press only closed the card over
- * four idle heroes). { text, rest, work? } or null with nothing to say. Pure.
+ * four idle heroes). `tower`: a hunting hero the Burning Tower waits for. { text, rest, work?, tower? } or null with nothing to say. Pure.
  */
 export function nextOf(list, heroOf, idle = []) {
   const lines = (list || []).filter((a) => a && a.facts);
@@ -247,6 +248,9 @@ export function nextOf(list, heroOf, idle = []) {
     if (owedOf(lines, heroOf)) return { text: t('away.next_tally'), rest: false };
     const out = hunters.filter((x) => !trains(x.a, x.cs));
     if (!out.length && idle.length) return { text: t('away.next_job', { name: idle[0].name }), rest: false, work: idle[0].slot };
+    /* ...and the Tower's first climb, its press the Tower (playtest loop 9) */
+    const climber = out.find((x) => towerWaits(x.cs));
+    if (climber) return { text: t('away.next_tower'), rest: false, tower: climber.a.slot };
     return { text: out.length ? t('away.next_hunting', { time: spanWords(Math.min(...out.map((x) => st(x).shownMs))) }) : t('away.next_busy'), rest: false };
   }
   if (lead.work) return { text: t('away.next_job', { name: lead.facts.name || t('away.your_hero') }), rest: false };

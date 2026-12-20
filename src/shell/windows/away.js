@@ -118,7 +118,7 @@ const restartable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainedBy(hunt) &&
    ground (audit 2026-11-19 L2: "Go to Meadowbrook Thicket", the summary foot's own press), else the Hunt summary */
 const outgrownOf = (cs) => { const h = cs && huntOf(cs); return !!h && h.ended && h.endReason === 'outgrown'; };
 /* the window a press opens, a hero's own or a Needs you row's; `train`, `work` and `farm` are the stamina-free loops too (../after-hunt.js staminaFreeOf) */
-const OPENS = { hunts: 'hunts', bag: 'inventory', storage: 'storage', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
+const OPENS = { hunts: 'hunts', tower: 'tower', bag: 'inventory', storage: 'storage', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
 /**
  * One hero's block as it reads now: the result (a hunt's, two server answers), the best find, the line under it, and its press.
  * `go`: 'again' (the server's restart), 'train' (the Training window), 'summary' (that hero's Hunt summary) or 'show' / 'bag' (that hero).
@@ -258,6 +258,7 @@ function heroRow(ctx) {
  */
 export function leadOf(free, carry, next) {
   if (next && Number.isInteger(next.work)) return { act: 'away-work', label: t('away.work_next'), slot: next.work };
+  if (next && Number.isInteger(next.tower)) return { act: 'away-tower', label: t('away.tower_next'), slot: next.tower };
   if (next && next.rest) return { act: 'away-ok', label: t('away.lead_rest') };
   if (carry) return { act: 'away-carry' };
   return free ? { act: 'away-go', a: free } : { act: 'away-ok', label: t('away.card_ok') };
@@ -332,7 +333,7 @@ renderAway.patch = function patchAway(body, ctx) {
   text(to, carrying ? cp.to : '');
   prop(to, 'hidden', !carrying || !cp.to);
   attr(go, 'data-hs-act', lead.act);
-  attr(go, 'data-slot', lead.act === 'away-work' ? String(lead.slot) : null);
+  attr(go, 'data-slot', lead.act === 'away-work' || lead.act === 'away-tower' ? String(lead.slot) : null);
   if (lead.a) pressOf(go, lead.a);
   else {
     for (const k of ['data-go', 'data-hunt', 'data-alert']) attr(go, k, null);
@@ -529,6 +530,8 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
   }
   /* a job for the idle hero the card names (../away-party.js nextOf `work`) */
   if (action === 'away-work') { openFor(ctx, Number(el.getAttribute('data-slot')), 'work', el); return true; }
+  /* ...or the Burning Tower, for the hero it waits for */
+  if (action === 'away-tower') { openFor(ctx, Number(el.getAttribute('data-slot')), 'tower', el); return true; }
   /* the party's Talent line (../away-party.js awayTalentOf): the Talents of the hero it names first */
   if (action === 'away-talents') { openFor(ctx, Number(el.getAttribute('data-slot')), 'talents', el); return true; }
   /* away-free: a stamina-free loop's press (its own act: a phone hides the first hero's row copy of away-go, summary.css) */

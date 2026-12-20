@@ -353,8 +353,15 @@ async function pure(base) {
      Bar is the healer's, so cloth gloves suit Wenna and leather gloves suit nobody (the ranger wears medium but is not its seat) */
   const healOn = (base) => SU.pieceSuits([tobin, orla, wenna], { id: C, base, rarity: 'rare', signature: null, traits: [{ id: 'behind_the_bar', rank: 1 }] }, tobin);
   if ((healOn('adept_gloves') || {}).cs !== wenna || healOn('studded_gloves')) out.push('PC-10b a healer\'s Trait on cloth and on leather suits ' + JSON.stringify([(healOn('adept_gloves') || {}).name, (healOn('studded_gloves') || {}).name]));
+  /* ...and where nobody plays its seat, or it is a Signature, the hero whose armor weight it is and who gains by it (playtest loop 9) */
+  const clad = (slot, name, role, body, level = 17) => ({ slot, read: (k) => ({ name, role: { id: role, weapon: 'x' }, equipment: body ? { body } : {}, skills: {}, level: { xp: 1, level, into: 0, need: 9 } }[k]) });
+  const hew = clad(0, 'Hew', 'tank', 'iron_platebody'), mab = clad(1, 'Mab', 'healer', 'novice_body');
+  const robe = { id: C, base: 'adept_body', rarity: 'signature', signature: 'lamplighters_robe', traits: [], il: 20 };
+  const on = (heroes, p, who) => { const r = SU.pieceGoesOn(heroes, p, who); return r ? r.name + (r.mine ? '*' : '') : null; };
+  const seen = [on([hew, mab], robe, hew), on([hew, mab], robe, mab), on([hew, clad(1, 'Mab', 'healer', 'adept_body')], { ...robe, il: undefined }, hew), on([hew, clad(1, 'Mab', 'healer', 'novice_body', 4)], robe, hew), on([tobin, orla, wenna], tankRare, tobin)];
+  if (JSON.stringify(seen) !== JSON.stringify(['Mab', 'Mab*', null, null, 'Orla'])) out.push('PC-10b a robe no one plays goes on ' + JSON.stringify(seen));
   const wAway = DL.pieceSuitWords(away, '12,931 gp', false), wHunt = DL.pieceSuitWords(away, '12,931 gp', true), wHome = DL.pieceSuitWords(home, '12,931 gp', false), wNone = DL.pieceSuitWords(null, '12,931 gp', false);
-  if (wAway.line !== 'Suits Orla' || wAway.press !== 'Equip on Orla' || wAway.off !== null || wAway.ask !== 'Suits Orla · Sell for 12,931 gp?') out.push('PC-10b the archer\'s row reads ' + JSON.stringify(wAway));
+  if (wAway.line !== 'Suits Orla' || wAway.press !== 'Equip on Orla' || wAway.off !== null || wAway.ask !== 'This suits Orla. Sell it for 12,931 gp?') out.push('PC-10b the archer\'s row reads ' + JSON.stringify(wAway));
   if (wHunt.off !== 'Orla is hunting') out.push('PC-10b while she hunts the press reads ' + JSON.stringify(wHunt));
   if (wHome.press !== '' || wHome.line !== 'Suits Orla') out.push('PC-10b on her own screen it reads ' + JSON.stringify(wHome));
   if (wNone.line !== '' || wNone.press !== '' || wNone.ask !== 'Sell for 12,931 gp?') out.push('PC-10b (CONTROL) a piece that suits nobody reads ' + JSON.stringify(wNone));

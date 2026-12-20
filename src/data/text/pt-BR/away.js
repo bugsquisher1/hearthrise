@@ -82,6 +82,8 @@ export const AWAY = {
   work_next: 'Escolher outro serviço',
   cook_why: '{name} não tem comida cozida, então as caçadas compram {item}.',
   needs_change_reserve: 'Mudar o Ouro a guardar',
+  next_tower: 'A Torre Ardente está aberta para você. Cair lá não custa XP.',
+  tower_next: 'Ver a Torre',
   next_hunting: 'Nada precisa de você ainda. Há Vigor para mais {time} de caçada.',
   next_rest: 'Sem Vigor. Cheio de novo em {time}.',
   next_rest_work: 'Serviços não gastam Vigor.',

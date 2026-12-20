@@ -82,6 +82,8 @@ export const AWAY = {
   work_next: 'Wybierz nową pracę',
   cook_why: '{name} nie ma gotowego jedzenia, więc polowania kupują: {item}.',
   needs_change_reserve: 'Zmień Złoto do odłożenia',
+  next_tower: 'Płonąca Wieża stoi dla ciebie otworem. Upadek tam nie kosztuje XP.',
+  tower_next: 'Zobacz Wieżę',
   next_hunting: 'Na razie nic nie musisz robić. Wigoru starczy na jeszcze {time} polowania.',
   next_rest: 'Brak wigoru. Znów pełny za {time}.',
   next_rest_work: 'Praca nie zużywa wigoru.',

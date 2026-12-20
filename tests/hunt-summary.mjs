@@ -852,6 +852,16 @@ async function runTests(M) {
     const d = SBUY.buyDelta(r.offer, 1);
     eq([d.gold, d.items, 21590 + d.gold >= 0], [-21000, { iron_warhammer: 1 }, true], 'one hammer for 21,000 gold, out of 21,590');
   });
+  await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
+    const { townSteps } = await import(pathToFileURL(join(ROOT, 'src/shell/back-in-town.js')).href);
+    const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);
+    const base = { plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null };
+    const a = townSteps({ ...base, tower: true }), row = a.steps.find((s) => s.id === 'tower');
+    eq([a.primary, row && targetOf(row.place)], ['tower', { win: 'tower', tab: 'climb', find: null }], 'the gold press opens the climb');
+    eq(townSteps({ ...base, tower: true, plan: { picks: [{ id: 'iron_sword', slot: 'weapon', drops: [], gains: [] }], ops: {}, choices: [] } }).primary, 'equip', 'the chores first');
+    eq([townSteps({ ...base, tower: true, led: true }).steps.length, townSteps(base).primary], [0, 'again'], 'a led seat, and a hero who has climbed, read no such row');
+  });
+
   await t('T12b the banded armor (playtest loop 8): a Level 20 hero in Iron is sold its own weight, every piece under Steel, and the server sells it', async () => {
     const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
     const BA = await import(pathToFileURL(join(ROOT, 'src/data/banded-armor.js')).href);

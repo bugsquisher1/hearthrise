@@ -116,7 +116,7 @@ const ARMS = {
   'TF-ROWS'(X) {
     const { T, D, STORE_KIT, cat } = X;
     const out = [];
-    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade']);
+    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt']);
     for (const [id, k] of Object.entries(D.KINDS)) {
       for (const key of Object.keys(k)) if (!ALLOWED.has(key)) out.push(`${id} types its own ${key}: a kind row holds shares, rungs and names only`);
       for (const m of k.from || []) for (const key of Object.keys(m)) if (key !== 'kind' && key !== 'share') out.push(`${id}'s material ${m.kind} types its own ${key}`);

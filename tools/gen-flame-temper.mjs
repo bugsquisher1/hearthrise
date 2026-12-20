@@ -34,7 +34,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    re-cut 40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1246). */
 /* 1373-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1332 is APPLIED history and this forward file carries it
    whole. hr_item_levels gains the seven at item Level 30; nothing else moves. ORDER: after 1360. */
-export const OUT_NAME = '1402-hunt-drops-flame-temper-catalogue.generated.sql';
+export const OUT_NAME = '1412-junk-cut-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

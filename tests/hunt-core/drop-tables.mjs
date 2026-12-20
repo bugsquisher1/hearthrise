@@ -340,7 +340,8 @@ const cases = {
         if (droppers[d.id].size !== 1) return gid + ': ' + d.id + ' is dropped by ' + [...droppers[d.id]].join(', ') + ', the ruling is one monster';
         const boneRow = (x) => BONES.includes(x.id);
         if (drops.filter(boneRow).length > 1) return gid + ': ' + id + ' has two bones rows';
-        const junk = drops.find((x) => x.band === 'common' && M.junk.has(x.id));
+        /* an open ground only: a staged one answers the day it opens */
+        const junk = !!M.G.OPEN_GROUNDS[gid] && drops.find((x) => x.band === 'common' && M.junk.has(x.id));
         if (junk) return gid + ': ' + id + ' drops ' + junk.id + ', a Common no trade, bench or flame takes';
       }
     }

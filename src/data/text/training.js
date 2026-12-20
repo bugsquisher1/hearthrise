@@ -47,7 +47,7 @@ export const TRAINING_TEXT = Object.freeze({
   /* Why the last run ended (the section's last_stop.reason, a training session's end reason): a label, never a hunt's words (Tyler
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
-  ended_gold_out: 'Training ended (out of gold)',
+  ended_gold_out: 'Training ended (no gold for the next hour)',
   ended_hours: 'Training ended ({hours} h reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',

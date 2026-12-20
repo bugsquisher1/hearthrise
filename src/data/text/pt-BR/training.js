@@ -36,7 +36,7 @@ export const TRAINING = {
   bar_doing: 'Treinando {skill}',
   run_where_house: 'Boneco da Casa, sem taxa',
   run_clock: 'Decorrido: {time}',
-  ended_gold_out: 'O treino terminou (sem ouro)',
+  ended_gold_out: 'O treino terminou (sem ouro para a próxima hora)',
   ended_hours: 'O treino terminou ({hours} h atingidas)',
   ended_left: 'Treino interrompido',
   ended_other: 'O treino terminou',

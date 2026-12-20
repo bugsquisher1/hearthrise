@@ -166,11 +166,12 @@ const trains = (a, cs) => { const h = cs ? huntOf(cs) : null; return !!h && h.se
 
 /* The sentence for the heroes of `lines`, who all read `state`. THE GOLD RESERVE IS NAMED WHERE IT STOPPED THEM (2026-12-20: "ran out of gold for
    supplies" in the head, "gold reserve reached (300 gp)" under it, two answers to one question): one sentence says both, the reserve the server's
-   (summary-recorder.js sessionFloorOf); none set or none said reads as not enough gold. */
+   (summary-recorder.js sessionFloorOf); none set or none said reads as not enough gold. The yard
+   bills no supplies, so no reserve holds it back (hr_training_hour): its gold_out is the next hour's fee, more than the purse. */
 function saidOf(lines, state, heroOf) {
   const one = lines.length === 1, yard = state !== 'died' && lines.every((a) => trains(a, heroOf(a)));
   const key = (yard ? YARD_SAID : SAID).includes(state) ? state : 'ended';
-  const floors = key === 'gold_out' ? lines.map((a) => sessionFloorOf(heroOf(a), a.session)) : [];
+  const floors = key === 'gold_out' && !yard ? lines.map((a) => sessionFloorOf(heroOf(a), a.session)) : [];
   const kept = floors.length > 0 && floors.every((n) => n !== null && n > 0);
   return t('away.lead_' + (yard ? 'yard_' : '') + (kept ? 'gold_kept' : key) + (one ? '_one' : '_party'),
     Object.assign(one ? { name: lines[0].facts.name || t('away.your_hero') } : {}, kept && one ? { gold: gold(floors[0]) } : {}));
@@ -201,15 +202,18 @@ export function endedLineOf(list, heroOf) {
   return out.join(' ');
 }
 
-/* GOLD THAT STOPPED A HERO AND IS STILL SHORT: the purse over the reserve holds less than the yard's next hour (the server's fee), or than a
-   handful of the store's food. A hero sent back then stops again at once, so the next step is the gold. Display only. */
+/* GOLD THAT STOPPED A HERO AND IS STILL SHORT: the purse holds less than the yard's next hour (the server's fee), or over
+   the reserve less than a handful of the store's food. A hero sent back then stops again at once, so the next step is the gold. Display only. */
 const HANDFUL_GP = 100;
 /** Has this hero the stamina for a hunt worth the trip (READY_MS)? */
 export const rested = (cs) => { const st = staminaOf(cs); return !!st && st.shownMs >= READY_MS; };
+/* The yard's next hour for this line's hero (the server's quote for the skill it trained), or null. */
+const yardFeeOf = (a, cs) => { const q = trains(a, cs) ? quoteFor(trainingOf(cs), trainedBy(huntOf(cs).huntId).skill) : null; return q ? q.feeH : null; };
 export function shortOfGold(a, cs) {
   if (!a || a.work || stateOf(a, cs) !== 'gold_out') return false;
-  const purse = goldOf(cs), tr = trains(a, cs) ? trainedBy(huntOf(cs).huntId) : null, q = tr ? quoteFor(trainingOf(cs), tr.skill) : null;
-  return purse !== null && purse - (sessionFloorOf(cs, a.session) || 0) < (q ? q.feeH : HANDFUL_GP);
+  const purse = goldOf(cs), fee = yardFeeOf(a, cs);
+  if (purse === null) return false;
+  return trains(a, cs) ? fee !== null && purse < fee : purse - (sessionFloorOf(cs, a.session) || 0) < HANDFUL_GP;
 }
 
 /** THE HERO THE ONE PRESS IS FOR: the first whose hunt, training or job has ended, never one still busy (the press read "Stop or change it" on a job
@@ -248,7 +252,9 @@ export function nextOf(list, heroOf) {
     : one ? t('away.next_ready_one', { name: named(heroes[0]), time }) : t('away.next_ready', { time });
   const cs = heroOf(lead);
   if (!shortOfGold(lead, cs)) return { text: ready, rest: false };
-  return { text: ready + ' ' + t(trains(lead, cs) && rested(cs) ? 'away.next_earn' : 'away.next_sell'), rest: false };
+  /* the yard's price and the purse are the whole reason (Tyler's card: 1,500 gp an hour over 1,038) */
+  if (trains(lead, cs) && rested(cs)) return { text: t('away.next_earn', { fee: gold(yardFeeOf(lead, cs)), gold: gold(goldOf(cs)) }), rest: false };
+  return { text: ready + ' ' + t('away.next_sell'), rest: false };
 }
 
 /**

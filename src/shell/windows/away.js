@@ -365,7 +365,7 @@ renderAway.patch = function patchAway(body, ctx) {
         patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · ')); },
       });
       /* ...and a job's words are its row in the jobs table, never said again here */
-      /* ...nor the yard's end, which the head says whole ("Training ended (out of gold)" read as a third answer) */
+      /* ...nor the yard's end, which the head says whole ("Training ended (no gold for the next hour)" read as a third answer) */
       text(li.querySelector('.haway-why'), a.work || shared || b.yardOver ? '' : b.why);
       /* what it does now and since when (a yard that took over, still training; ended so long ago), its own */
       text(li.querySelector('.haway-when'), b.when);

@@ -1321,7 +1321,7 @@ async function runTests(mods) {
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
     /* the away line: what it did, and why it ended, in training's words */
-    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(out of gold\)$/], ['hours', /Training ended \(12 h reached\)$/], ['left', /Training stopped$/]]) {
+    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended \(12 h reached\)$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
       ok(line && /^Away 2 h 0 min · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
         'a yard session ended ' + reason + ': ' + JSON.stringify(line && line.text));
@@ -1330,7 +1330,7 @@ async function runTests(mods) {
     ok(still && /Wren trained Magic on the home dummy · Still training$/.test(still.text) && !HUNTISH.test(still.text), 'a session still running: ' + JSON.stringify(still && still.text));
     /* the alert of a hero not on screen: the label, and Training's own door (never the hunt's restart) */
     const centreOf = (e) => AL.createAlertCenter({ viewed: 1, character: () => hero(e, false), characters: () => [hero(e, false)], subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
-    for (const [reason, want] of [['gold_out', 'Wren: Training ended (out of gold)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended (12 h reached)']]) {
+    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended (12 h reached)']]) {
       const c = centreOf(env('training_yard_ranged', true, reason));
       const lines = c.list();
       ok(lines.length === 1 && lines[0].kind === 'trained' && lines[0].text === want && lines[0].action === 'training', 'a yard session ended ' + reason + ' alerts ' + JSON.stringify(lines));

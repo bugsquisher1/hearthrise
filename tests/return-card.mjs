@@ -22,7 +22,7 @@
 //   RC-10 TAMSIN PAID WHILE AWAY (Tyler 2026-12-07: four Rat King tallies paid, tally_pay 4,700 gp each, and nothing told him): the pays at or after
 //         each hero's stamp are one line for the party, the tasks once and the gold summed; an older pay and a pay told twice are not counted
 //   RC-11 her pay to several heroes at once is ONE toast for the party with the gold summed (src/data/alerts.js `merge`)
-//   RC-16 TYLER'S CARD (2026-12-20, "this is confusing"): a hero the yard's fee stopped and three at jobs. One reason, said once; each hero's now; the press a
+//   RC-16 TYLER'S CARD (2026-12-20, "this is confusing"): a hero the yard's fee stopped (1,500 gp an hour over 1,038 gp; the yard bills no reserve) and three at jobs. One reason, said once; each hero's now; the press a
 //         thing that hero can do (never Train again without the gold, never a busy hero's job)
 //   RC-12 A DAY OF TOWN WORK, EVERY HERO AT ONE LEVEL (qa-mid-1211: four heroes at jobs, a day skipped, the card headed with one hero's job in
 //         caps and the other three under Details): a hero at a job a row beside the hunters, in slot order, its job, what it made and the trade XP (the
@@ -311,10 +311,10 @@ const hero = (slot, o = {}) => {
 
 /* RC-16 */
 {
-  /* Pellow trained Melee at the yard until the next hour's fee would have gone under the 300 gp reserve; three heroes are hours into a job */
+  /* Pellow trained Melee at the yard for three hours; the fourth cost 1,500 gp over a purse of 1,038 (the live rows), and the 300 gp reserve played no part; three heroes are hours into a job */
   const yard = (o = {}) => {
     const sec = { hunt: { session_id: 's0', hunt_id: 'training_yard_melee', ended: o.ended !== false, session: { end_reason: 'gold_out' } }, stamina: { ms: o.ms ?? 12 * H, at: '2026-12-07T10:00:00.000Z', max_ms: 12 * H, hunting: false },
-      hunt_settings: { gold_floor: o.floor ?? 300 }, state: { gold: o.gold ?? 780 }, training: { skills: ['melee'], quotes: [{ skill: 'melee', level: 10, fee_h: 900, xp_h: 30000 }] } };
+      hunt_settings: { gold_floor: o.floor ?? 300 }, state: { gold: o.gold ?? 1038 }, training: { skills: ['melee'], quotes: [{ skill: 'melee', level: 10, fee_h: 1500, xp_h: 30000 }] } };
     return { slot: 0, read: (k) => sec[k], record: { residue: {} }, serverNow: () => Date.parse('2026-12-07T10:00:00.000Z') };
   };
   const pellow = line(0, 'Pellow', { lvFrom: 10, lvTo: 10, gold: null, place: 'Training Melee', train: { skill: 'melee', from: 8, to: 10, xp: 60000 } }, { ended: true, said: '' });
@@ -322,8 +322,9 @@ const hero = (slot, o = {}) => {
   const list = [pellow, at(1, 'Shoota', 'Mine Copper Ore'), at(2, 'McGavin', 'Chop Normal Logs')];
   const own = (cs) => (a) => (a.slot === 0 ? cs : null);
   const head = endedLineOf(list, own(yard()));
-  check('RC-16', head === 'Pellow stopped training. Another hour at the yard would have used the 300 gp you keep in reserve.', 'the one reason, the reserve in it (' + head + ')');
-  check('RC-16', endedLineOf(list, own(yard({ floor: 0 }))) === 'Pellow stopped training. There wasn\'t enough gold for another hour at the yard.', 'no reserve set: none is named');
+  check('RC-16', head === 'Pellow stopped training. There wasn\'t enough gold for the next hour at the yard.', 'the one reason, never the reserve, which the yard does not read (' + head + ')');
+  check('RC-16', endedLineOf(list, own(yard({ floor: 0 }))) === 'Pellow stopped training. There wasn\'t enough gold for the next hour at the yard.', 'no reserve set: the same words');
+  check('RC-16', endedLineOf([hero(0) && line(0, 'Hale', {})], () => Object.assign(hero(0, { reason: 'gold_out', ms: 12 * H }), { read: ((r) => (k) => (k === 'hunt_settings' ? { gold_floor: 300 } : r(k)))(hero(0, { reason: 'gold_out', ms: 12 * H }).read) })) === 'Hale stopped hunting. More supplies would have used the 300 gp you keep in reserve.', 'CONTROL: the store does stop at the reserve: a hunt names it');
   const hunted = hero(0, { reason: 'gold_out', ms: 12 * H });
   check('RC-16', endedLineOf([pellow], own(hunted)) === 'Pellow stopped hunting. There wasn\'t enough gold for more supplies.', 'CONTROL: a hunt that ran dry is still a hunt');
   const rows = heroesOf(list, (a) => (a.slot === 0 ? { training: true, ended: true } : null)).map((r) => r.name + ' | ' + r.said + ' | ' + r.nums);
@@ -332,9 +333,10 @@ const hero = (slot, o = {}) => {
   const says = [nums({ lvTo: 5, gold: 200 }), nums({ lvTo: 4, gold: -300 }), nums({ lvTo: 5, gold: null }), nums({ lvTo: 5, gold: null, train: { skill: 'melee', from: 8, to: 8, xp: 900 } })];
   check('RC-16', JSON.stringify(says) === JSON.stringify(['Earned 200 gp.', 'Dropped to Level 4. Supplies cost 300 gp more than the loot paid.', '', 'Earned 900 Melee XP.']), 'what the absence changed, a sentence of two numbers at most (' + JSON.stringify(says) + ')');
   const next = nextOf(list, own(yard()));
-  check('RC-16', next.text === 'Pellow has stamina to hunt for 12 h 0 min. A hunt earns the gold to train again.', 'the next step, and why (' + next.text + ')');
+  check('RC-16', next.text === 'The next hour of training costs 1,500 gp and you have 1,038 gp. A hunt earns the rest.', 'the next step, and why (' + next.text + ')');
   const go = (cs) => { const b = awayBlockOf(cs, pellow); return b.go + ':' + b.label; };
-  check('RC-16', go(yard()) === 'hunts:Pick a hunt', 'the yard wants 900 gp and 480 are free: a hunt, never Train again (' + go(yard()) + ')');
+  check('RC-16', go(yard()) === 'hunts:Pick a hunt', 'the yard wants 1,500 gp and 1,038 are there: a hunt, never Train again (' + go(yard()) + ')');
+  check('RC-16', go(yard({ gold: 1600 })) === 'train:Train again', '1,600 gp pays the next hour whatever the reserve: Train again');
   check('RC-16', go(yard({ gold: 5000 })) === 'train:Train again' && !shortOfGold(pellow, yard({ gold: 5000 })), 'CONTROL: the gold is there again: Train again (' + go(yard({ gold: 5000 })) + ')');
   check('RC-16', freeLineOf([at(0, 'Shoota', 'x'), Object.assign({}, pellow, { slot: 1 })], (a) => (a.slot === 1 ? yard() : null)).facts.name === 'Pellow', 'the press is the free hero\'s, never the first slot\'s running job');
   const jobs = [at(1, 'Shoota', 'x'), at(2, 'McGavin', 'y')];

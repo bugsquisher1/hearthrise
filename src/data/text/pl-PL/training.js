@@ -40,7 +40,7 @@ export const TRAINING = {
   run_where_house: 'Manekin w domu, bez opłaty',
   run_clock: 'Minęło: {time}',
   run_paid: 'Zapłacono: {gold} gp',
-  ended_gold_out: 'Koniec treningu (brak gp)',
+  ended_gold_out: 'Koniec treningu (brak gp na kolejną godzinę)',
   ended_hours: 'Koniec treningu (minęło {hours} h)',
   ended_left: 'Trening zatrzymany',
   ended_other: 'Trening zakończony',

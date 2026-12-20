@@ -10,10 +10,10 @@ export const CARRY_TEXT = Object.freeze({
   lead: 'Move {traits} onto another piece.',
   lead_none: 'You have no piece to move {traits} onto.',
   lead_done: 'Your {base} now has {traits}.',
-  none_help: 'Any piece with no Trait for the same slot works if it\'s the same tier or higher. It can be in your bag or Storage.',
+  none_help: 'Any piece for the same slot works if it has no Trait and is the same tier or higher. It can be in your bag or Storage.',
   book: 'How it works',
   /* the two pieces, and each Trait as it will be */
-  old: 'Destroyed',
+  old: 'You lose it',
   from_bag: 'From your bag',
   from_storage: 'From Storage',
   up: 'It was {was}.',
@@ -38,5 +38,5 @@ export const CARRY_TEXT = Object.freeze({
   short_parts: { one: 'You need 1 more part.', other: 'You need {count} more parts.' },
   short_go: 'Find them in {ground}',
   short_gold: 'You need {gold} more.',
-  no_work: 'Your hero has no Work left today.',
+  no_work: 'Your hero has used up today\'s Work.',
 });

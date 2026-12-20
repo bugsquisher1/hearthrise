@@ -1,11 +1,11 @@
 // src/data/text/pt-BR/carry.js — src/data/text/carry.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const CARRY = {
   lead: 'Passe {traits} para outra peça.',
-  lead_none: 'Você não tem peça para receber {traits}.',
+  lead_none: 'Você não tem nenhuma peça que possa receber {traits}.',
   lead_done: 'Sua peça {base} agora tem {traits}.',
-  none_help: 'Serve qualquer peça sem Traço do mesmo espaço, da mesma categoria ou maior. Ela pode estar na bolsa ou no Depósito.',
+  none_help: 'Serve qualquer peça do mesmo espaço que não tenha Traço, da mesma categoria ou superior. Ela pode estar na bolsa ou no Depósito.',
   book: 'Como funciona',
-  old: 'Destruída',
+  old: 'Você perde',
   from_bag: 'Da sua bolsa',
   from_storage: 'Do Depósito',
   up: 'Antes era {was}.',
@@ -28,5 +28,5 @@ export const CARRY = {
   short_parts: { one: 'Falta 1 parte.', other: 'Faltam {count} partes.' },
   short_go: 'Procure em {ground}',
   short_gold: 'Faltam {gold}.',
-  no_work: 'Seu herói não tem mais Trabalho hoje.',
+  no_work: 'Seu herói já usou todo o Trabalho de hoje.',
 };

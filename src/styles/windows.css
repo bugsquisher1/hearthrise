@@ -1745,10 +1745,10 @@
 .hv-fire.is-full .hv-fire-next { color: var(--green); font-weight: 700; }
 .hv-fire-explain { margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-3); line-height: 1.35; }
 
-/* ── RANK PIPS (shared: Carry over's stage and rows, the Book's Traits). Three diamonds; a held rank is gold, a rank just gained is the light gold. ── */
+/* RANK PIPS (Carry over, the Book's Traits): held gold, just gained light gold */
 .hw-pips { display: inline-flex; align-items: center; gap: 6px; padding: 0 3px; flex: none; }
 .hw-pips i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--ink-3); }
 .hw-pips i.is-on { background: var(--gold); box-shadow: none; }
 .hw-pips i.is-new { background: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-bg), 0 0 8px var(--gold); }
-/* Carry over's place in the Inventory takes no room until its page and stylesheet (carry.css) have come */
+/* no room until carry.css comes */
 .hw-co { display: none; }

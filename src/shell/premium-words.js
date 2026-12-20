@@ -13,13 +13,13 @@ import { STAMINA_MAX_MS } from '../data/hunt-sessions.js';
 import { WORK_DAY } from '../data/work-day.js';
 import { PREMIUM_PERKS } from '../data/premium.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
-import { listWords } from '../render/format.js';
+import { listWords, inLang } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { whenLocale } from '../data/lang.js';
 
 const HOUR_MS = 3600000, DAY_MS = 86400000;
 const hours = (ms) => Math.round(ms / HOUR_MS);
-const DATE = new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' });
+const DATE = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' }));
 
 /** What Premium gives, one short line each, in the order a player feels them. Pure. */
 export function premiumGives() {
@@ -54,8 +54,8 @@ export function premiumStatus(p, nowMs) {
   if (!p) return '';
   const free = hours(STAMINA_MAX_MS.free);
   if (p.active && p.untilMs === null) return t('shop.premium_on_open');
-  if (p.active) return t('shop.premium_on_until', { left: leftWords(p, nowMs), when: DATE.format(p.untilMs) });
-  return p.untilMs !== null ? t('shop.premium_ended', { when: DATE.format(p.untilMs), free }) : t('shop.premium_off', { free });
+  if (p.active) return t('shop.premium_on_until', { left: leftWords(p, nowMs), when: DATE().format(p.untilMs) });
+  return p.untilMs !== null ? t('shop.premium_ended', { when: DATE().format(p.untilMs), free }) : t('shop.premium_off', { free });
 }
 
 /** The stamina panel's one Premium line: on, the day it gives and the time left; off, what it would add. '' with no read. Pure. */

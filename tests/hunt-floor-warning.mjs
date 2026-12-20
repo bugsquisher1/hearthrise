@@ -189,7 +189,7 @@ async function run(base) {
   ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Better gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
-  ok('G8', riskSays(true, 'millrace_sewer') === 'Hunts → The Sewer → Risk' && riskSays(false, 'millrace_sewer') === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
+  ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick Meadowbrook Thicket and choose a Risk.', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
   const rec22 = { row: rows.find((r) => r.hunt === 'mosslight_glade') };
   const open = (last) => HL.openingPick(rec22, rows, last).hunt;

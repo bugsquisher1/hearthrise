@@ -551,7 +551,8 @@ async function checks(overrides, shots, opts) {
         /* AW-60n the note under the two sales reads aloud as sentences (audit 2026-11-18 A14: "Keeps worn, higher-tier and Rare pieces Keeps 8 Material
            stacks" ran on): an outgrown Stone Maul for Sell spare gear, the kept Materials for Sell all junk, each part closed by its own stop */
         const note = await say('[data-hs-win="shop"] .hw-sell-note');
-        if (!/^Sell spare gear never sells [^.]+\.Sell all junk leaves \d+ Material stacks? in your bag\.$/.test(note || '')) fails.push('AW-60n the Sell tab\'s note reads ' + JSON.stringify(note));
+        const spareSay = await say('[data-hs-win="shop"] .hw-sell-spare-say');
+        if (!/^Sell all junk leaves \d+ Material stacks? in your bag\.$/.test(note || '') || !/^It never sells [^.]+\.$/.test(spareSay || '')) fails.push('AW-60n the Sell tab\'s notes read ' + JSON.stringify([spareSay, note]));
         /* (the gathering tools' warnings, on a sale and in Storage, left with the tools: 09-crafting 4.17) */
         /* The House: a short material's source sits under its cost. */
         await openWin(page, 'e', 'house');
@@ -845,7 +846,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh, shippedFonts: true });
       if (up) {
         const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent : null; });
-        if (!ptr || !/Hunts → Mill Cellar → Enter/.test(ptr)) fails.push('AW-17 a fresh character sees no pointer to Hunts: ' + JSON.stringify(ptr));
+        if (!ptr || !/Open Hunts, pick the Mill Cellar and press Enter\./.test(ptr)) fails.push('AW-17 a fresh character sees no pointer to Hunts: ' + JSON.stringify(ptr));
         if (shots) await shot(page, 'alpha-922x423-first-minute');
         /* AW-17b THE RING (designer playtest 2026-10-24: on a phone nothing said which of 16 icons is Hunts): the card's
            control wears the gold ring, and the card goes INTO the window it points at: the Hunts icon, then (the phone
@@ -925,7 +926,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
-  ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear never sells what you wear, better gear or Rares.',", "  spare_keeps: 'Keeps what you wear, better gear and Rares.',"],
+  ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'It never sells what you wear, an upgrade or a Rare.',", "  spare_keeps: 'Keeps what you wear, better gear and Rares.',"],
   ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 760,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 700,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', 'manyName(itemName(id), n)', 'itemName(id)'],

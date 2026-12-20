@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // tests/stamina-keep.mjs — A HUNT LEAVES SOME STAMINA FOR THE PLAYER (lane/playtest-loop, 2026-12-20; playtest loops 8 to 10).
-//   src/data/hunt-sessions.js STAMINA_KEEP, src/core/action-rules.js `stamina_kept`, supabase/migrations/1387-stamina-keep.sql.
+//   src/data/hunt-sessions.js STAMINA_KEEP, src/core/action-rules.js `stamina_kept`, supabase/migrations/1399-stamina-keep.sql.
 //
 //   node tests/stamina-keep.mjs              the guard
 //   node tests/stamina-keep.mjs --arm=engine one arm
 //   node tests/stamina-keep.mjs --mutate     every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1387-stamina-keep.sql src/core/action-rules.js src/core/combat-sim.js
+// mutant-anchors: supabase/migrations/1399-stamina-keep.sql src/core/action-rules.js src/core/combat-sim.js
 //
 //   SK-DATA    the server's option, range and end reason are the data's, and stamina_kept is an automatic end
 //   SK-ENGINE  the one engine, browser closed and on viewed cuts: a hunt from a full pool comes home with the keep left, at the same instant on

@@ -69,9 +69,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    LEVEL_CURVE says why); thresholds from 12 only fall, the same hold. */
 /* 1224-level-curve-four-from-ten (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12; level-curve C6): steps 16-20 spread for the company's
    pace (core-model.js LEVEL_CURVE says why). Thresholds from Level 17 only fall, the same NO LEVEL LOST hold. 1016 stays history. */
-/* 1378-level-curve-steady-rate (lane/playtest-loop, 2026-12-20): steps 4-17 levelled so XP an hour never falls between them (core-model.js
+/* 1390-level-curve-steady-rate (lane/playtest-loop, 2026-12-20): steps 4-17 levelled so XP an hour never falls between them (core-model.js
    LEVEL_CURVE says why). Thresholds from Level 5 only fall, the same NO LEVEL LOST hold. 1224 stays history. */
-export const OUT_NAME = '1378-level-curve-steady-rate.generated.sql';
+export const OUT_NAME = '1390-level-curve-steady-rate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* The Levels the self-check pins: every bracket's edge, Tyler's target Levels and a deep one. */

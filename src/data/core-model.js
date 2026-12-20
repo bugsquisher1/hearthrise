@@ -78,7 +78,7 @@
    STEPS 4-17 LEVELLED 2026-12-20 (playtest loop 5, the four reviews): a kill pays a share of its Level's step over that Level's hours, so XP an
    hour read 145k at Level 5 and 48k at Level 9 and every player called it a slump. The hours (LEVEL_HOURS) stay; each step is now its measured
    hours x a rate that holds, 45k to 58k from Level 3 to 10 (careers cut in 1 to 3 minute chunks: at 15 minutes one chunk ran from Level 1 to 7
-   and hid the halving at Level 5). Every threshold only falls: no Level lost. Forward file 1378-level-curve-steady-rate. */
+   and hid the halving at Level 5). Every threshold only falls: no Level lost. Forward file 1390-level-curve-steady-rate. */
 export const LEVEL_CURVE = Object.freeze({
   first: 210,
   brackets: Object.freeze([

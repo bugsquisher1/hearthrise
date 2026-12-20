@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1387-stamina-keep.sql — A HUNT LEAVES SOME STAMINA FOR THE PLAYER: THE SETTLE PROVES `stamina_kept`
+-- supabase/migrations/1399-stamina-keep.sql — A HUNT LEAVES SOME STAMINA FOR THE PLAYER: THE SETTLE PROVES `stamina_kept`
 --   (lane/playtest-loop, 2026-12-20; playtest loops 8 to 10: three players in a row woke to 0 minutes of stamina and stopped playing).
 --
--- STATUS: supabase/migration-notes/1387-stamina-keep.sql.json (STAGED until the Coordinator applies it).
--- ORDER: right after 1386-stamina-keep-hunt-sessions-catalogue.generated.sql (the end reason, the limits, the option; §0 refuses without them).
+-- STATUS: supabase/migration-notes/1399-stamina-keep.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: right after 1398-stamina-keep-hunt-sessions-catalogue.generated.sql (the end reason, the limits, the option; §0 refuses without them).
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- THE NUMBERS ARE DATA: src/data/hunt-sessions.js STAMINA_KEEP (0 to 240 minutes, 120 for a hero that never picked).
@@ -28,12 +28,12 @@ declare v_md5 text;
 begin
   if not exists (select 1 from public.hr_hunt_end_reasons where reason = 'stamina_kept') or public.hr_hunt_limit('stamina_keep_max') is null
      or not exists (select 1 from public.hr_hunt_set_options where opt = 'stamina_keep') then
-    raise exception 'PRECONDITION: apply 1386-stamina-keep-hunt-sessions-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 1398-stamina-keep-hunt-sessions-catalogue.generated.sql first'; end if;
   v_md5 := md5(regexp_replace(pg_get_functiondef('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure), '[[:space:]]+', ' ', 'g'));
-  if v_md5 not in ('cfc0aa9fa1e13b98772686eeae96234a', '7125daf2efef1aa65811aa0dd3664442') then
+  if v_md5 not in ('cfc0aa9fa1e13b98772686eeae96234a', '447fea01ab0dbca44f9efbd152a659cc') then
     raise exception 'PIN: hr_hunt_settle_session is neither the body this file restates nor its own: md5 %', v_md5; end if;
   v_md5 := md5(regexp_replace(pg_get_functiondef('public.hr_hunt_settings_view(uuid,integer)'::regprocedure), '[[:space:]]+', ' ', 'g'));
-  if v_md5 not in ('7ead137f18f2e5829255555219509764', '3f6bea6b301531b755bcff3478462352') then
+  if v_md5 not in ('7ead137f18f2e5829255555219509764', '643f8b7a33bc701fa7592599cb166937') then
     raise exception 'PIN: hr_hunt_settings_view is neither the body this file restates nor its own: md5 %', v_md5; end if;
 end $mig$;
 
@@ -210,7 +210,7 @@ begin
       -- STAMINA: hr_hunt_apply_member wrote this window's end value at `to` before this call.
       when 'stamina' then coalesce((select ps.stamina_ms from public.player_state ps
                                      where ps.user_id = p_user and ps.slot = p_slot), 1) <= 0
-      -- STAMINA-KEEP (1387-stamina-keep.sql): the hero came home with the stamina its party's leader keeps (src/data/hunt-sessions.js
+      -- STAMINA-KEEP (1399-stamina-keep.sql): the hero came home with the stamina its party's leader keeps (src/data/hunt-sessions.js
       -- STAMINA_KEEP). Proven by the pool written as for `stamina`: at most the dial's top. Like `rule`, it can only stop value.
       when 'stamina_kept' then coalesce((select ps.stamina_ms from public.player_state ps
                                           where ps.user_id = p_user and ps.slot = p_slot), 2147483647) <= public.hr_hunt_limit('stamina_keep_max') * 60000
@@ -612,7 +612,7 @@ begin
     'supply_source', v_eff->'supply_source', 'on_empty', v_eff->'on_empty', 'action_set', v_eff->'action_set',
     'gold_floor', v_eff->'gold_floor',
     'gather_share', v_eff->'gather_share',
-    -- STAMINA-KEEP (1387-stamina-keep.sql): the minutes of stamina this hero's hunts leave over
+    -- STAMINA-KEEP (1399-stamina-keep.sql): the minutes of stamina this hero's hunts leave over
     'stamina_keep', v_eff->'stamina_keep', 'gather_inert', true,
     'stop_rules', coalesce(v_opt->'stop_rules', '[]'::jsonb), 'grounds', coalesce(v_opt->'grounds', '[]'::jsonb),
     'slots', v_slots,

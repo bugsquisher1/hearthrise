@@ -488,7 +488,7 @@ function partyViewOf(v, hero, price) {
   return party ? Object.assign(party, { kills: hero.kills }) : null;
 }
 
-/** The stamina this hero's hunts leave over, whole minutes, the server's (hunt_settings.stamina_keep, 1387-stamina-keep.sql); null when it has not said. */
+/** The stamina this hero's hunts leave over, whole minutes, the server's (hunt_settings.stamina_keep, 1399-stamina-keep.sql); null when it has not said. */
 export function staminaKeepOf(cs) {
   const raw = section(cs, 'hunt_settings');
   return raw && Number.isSafeInteger(raw.stamina_keep) && raw.stamina_keep >= 0 ? raw.stamina_keep : null;

@@ -444,11 +444,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
 /* 1374-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 is APPLIED history and this forward file carries it
    whole. The seven are priced for the Sell tab; no ground, spawn, bound or end reason moves. ORDER: after 1360. EDGE: the hr-accrue carrying the items right after. */
-/* 1384-banded-armor-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1374 is staged before it and this forward file carries it
+/* 1396-banded-armor-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1374 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
-/* 1386-stamina-keep-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; hunt-sessions.js STAMINA_KEEP): 1384 is staged before it and this forward file carries it
-   whole. stamina_kept joins the end reasons, its range the limits, stamina_keep the set's options. Read by 1387-stamina-keep.sql, right after it. */
-export const OUT_NAME = '1386-stamina-keep-hunt-sessions-catalogue.generated.sql';
+/* 1398-stamina-keep-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; hunt-sessions.js STAMINA_KEEP): 1384 is staged before it and this forward file carries it
+   whole. stamina_kept joins the end reasons, its range the limits, stamina_keep the set's options. Read by 1399-stamina-keep.sql, right after it. */
+export const OUT_NAME = '1398-stamina-keep-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

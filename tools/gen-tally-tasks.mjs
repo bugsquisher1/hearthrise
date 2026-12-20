@@ -80,9 +80,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1247). */
 /* THE FIRST TASK FITS ITS HUNT AGAIN (lane/newcomer-1217, 2026-12-17): Tamsin's Giant Rats 30 -> 18. 1254 is applied history. No gold, piece or material moves. */
 /* THE FIRST TASK FITS THE QUICK CELLAR (lane/cellar-pace, 2026-12-19): Tamsin's Giant Rats 18 -> 9. 1277 is applied history. No gold, piece or material moves. */
-/* 1385-banded-armor-tally-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1354 is staged before it and this forward file carries it
+/* 1397-banded-armor-tally-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1354 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
-export const OUT_FILE = '1385-banded-armor-tally-catalogue.generated.sql';
+export const OUT_FILE = '1397-banded-armor-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

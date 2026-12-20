@@ -154,6 +154,10 @@ export const VERBS = Object.freeze(
        buy and browse are their own verbs over their own `market` fields (piece, ask, max, slot, rarity); cancel and mine
        are the six's. */
     'market_piece_list', 'market_piece_buy', 'market_pieces',
+    /* WANTED ORDERS (lane/market-wanted-server; 1390-market-wanted.sql): the buy side of the book. Three writes (an item order, a piece
+       order, a cancel) and two reads (other accounts' bids on items, and on the caller's own pieces), each over its own `market`
+       fields (item, qty, max_each; slot, traits, min_rank, rarity, max; wanted; items; pieces). */
+    'market_want_place', 'market_want_piece_place', 'market_want_cancel', 'market_wants', 'market_piece_wants',
     /* THE GAME MASTER'S STOP (2027-03-13-gm-tools.sql; ./gm-stop.js). The gate refuses everyone but a row only a migration writes. */
     'gm_stop',
     /* "WEAR UPGRADES" AT THE COMPANY'S START (lane/c-company, ./company-wear.js). The wire carries `slots` (the account's own heroes
@@ -267,12 +271,18 @@ export const INTENT_KEYS = Object.freeze(
 export const MARKET_KEYS = Object.freeze(
   ['source', 'deliver', 'item', 'qty', 'ask_each', 'max_each', 'listing', 'items', 'after', 'limit',
     /* the piece verbs' (1271-market-pieces.sql) */
-    'piece', 'ask', 'max', 'slot', 'rarity'],
+    'piece', 'ask', 'max', 'slot', 'rarity',
+    /* the Wanted orders' (1390-market-wanted.sql) */
+    'traits', 'min_rank', 'wanted', 'pieces'],
 );
 /** The rarities a piece listing has (market_piece_listings.rarity's CHECK). */
 export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
 /** A piece's equip slot, as market_piece_listings.piece_slot's CHECK reads it. */
 export const PIECE_SLOT_RE = /^[a-z0-9_]{1,32}$/;
+/** A piece order names at most this many Traits (any of them; 1390-market-wanted.sql), and a rank at most this high (the server
+    refuses a rank past hr_piece_rules.ranks by name). */
+export const MAX_WANT_TRAITS = 3;
+export const MAX_WANT_RANK = 10;
 /** The largest count a market call may name: hr_market_config's own ceiling on max_qty
     (constraint hr_market_config_max_qty_ceiling, 2026-08-17-market-v2.sql). The operator's
     max_qty (default 1,000,000) is checked by the RPC, which answers bad_qty {max} BY NAME. */
@@ -420,6 +430,8 @@ function readUuid(v) {
  *   after    a catalogue-shaped id (the browse's keyset)    limit  whole, 1..MAX_MARKET_ITEMS
  *   piece    a canonical lowercase uuid      ask / max  whole, 1..MAX_MARKET_PRICE (the piece verbs)
  *   slot     an equip slot (PIECE_SLOT_RE)   rarity  one of PIECE_RARITIES
+ *   traits   0..MAX_WANT_TRAITS distinct catalogue-shaped ids    min_rank  whole, 1..MAX_WANT_RANK (a piece order)
+ *   wanted   a canonical lowercase uuid (an order)   pieces  0..MAX_MARKET_ITEMS canonical lowercase uuids (the caller's pieces)
  *
  * @returns a null-prototype object, or `null` when `market` is absent or not a plain object.
  */
@@ -448,6 +460,18 @@ export function readMarket(body) {
     const a = m.items;
     out.items = (Array.isArray(a) && a.length <= MAX_MARKET_ITEMS
       && a.every((x) => typeof x === 'string' && CATALOGUE_ID_RE.test(x))) ? a.slice() : null;
+  }
+  if (own('min_rank')) out.min_rank = readWhole(m.min_rank, MAX_WANT_RANK);
+  if (own('wanted')) out.wanted = readUuid(m.wanted);
+  if (own('traits')) {
+    const a = m.traits;
+    out.traits = (Array.isArray(a) && a.length <= MAX_WANT_TRAITS && new Set(a).size === a.length
+      && a.every((x) => typeof x === 'string' && CATALOGUE_ID_RE.test(x))) ? a.slice() : null;
+  }
+  if (own('pieces')) {
+    const a = m.pieces;
+    const ids = Array.isArray(a) && a.length <= MAX_MARKET_ITEMS ? a.map(readUuid) : null;
+    out.pieces = ids && ids.every((x) => x !== null) ? ids : null;
   }
   return out;
 }

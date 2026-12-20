@@ -19,6 +19,17 @@
 //   (a piece listing is cancelled by market_cancel, and market_mine answers it in `pieces`)
 // A piece is the ACCOUNT's, never a bag's: no piece verb settles or carries a version (gateOnly).
 //
+// WANTED ORDERS (lane/market-wanted-server, 1390-market-wanted.sql; read its header: the contract, the refusal
+// taxonomy, the lock order). The buy side of the book: an order's gold waits with it until a seller comes.
+//   market_want_place        { market: { item, qty, max_each } }                    -> hr_market_want_place
+//   market_want_piece_place  { market: { slot, traits?: [≤ 3], min_rank?, rarity, max } } -> hr_market_want_piece_place
+//   market_want_cancel       { market: { wanted } }                                 -> hr_market_want_cancel
+//   market_wants             { market: { items: [id ≤ 50] } }                       -> hr_market_wants
+//   market_piece_wants       { market: { pieces: [uuid ≤ 50] } }                    -> hr_market_piece_wants
+// An order's gold is the account's purse and its units land in Storage: no want verb settles or carries a version
+// (gateOnly). max_each / max is the BUYER's ceiling and the RESTING price an arriving seller is paid; the server bounds
+// it inside the item's (or the piece's) band under its own catalogue.
+//
 // ── WHY THIS FILE COMPUTES NOTHING ──────────────────────────────────────────
 // Every rule, cap, price, fee, cut, floor, ceiling and the switch live in SQL,
 // under the locks lane 1 takes. This module validates the SHAPE of what the
@@ -82,8 +93,17 @@ export const MINE_VERB = 'market_mine';
 export const PIECE_LIST_VERB = 'market_piece_list';
 export const PIECE_BUY_VERB = 'market_piece_buy';
 export const PIECES_VERB = 'market_pieces';
-export const MARKET_WRITE_VERBS = Object.freeze([LIST_VERB, CANCEL_VERB, BUY_VERB, PIECE_LIST_VERB, PIECE_BUY_VERB]);
-export const MARKET_READ_VERBS = Object.freeze([BROWSE_VERB, ITEM_VERB, MINE_VERB, PIECES_VERB]);
+export const WANT_PLACE_VERB = 'market_want_place';
+export const WANT_PIECE_PLACE_VERB = 'market_want_piece_place';
+export const WANT_CANCEL_VERB = 'market_want_cancel';
+export const WANTS_VERB = 'market_wants';
+export const PIECE_WANTS_VERB = 'market_piece_wants';
+/* The want writes' keys are the RPC's own intent names: market_want:<item>:<qty>:<max_each>,
+   market_want:piece:<slot>:<rarity>:<min_rank>:<traits sorted, '+'-joined, or '-'>:<max>, market_want_cancel:<wanted>. */
+const WANT_KEY_VERB = 'market_want';
+export const MARKET_WRITE_VERBS = Object.freeze([LIST_VERB, CANCEL_VERB, BUY_VERB, PIECE_LIST_VERB, PIECE_BUY_VERB,
+  WANT_PLACE_VERB, WANT_PIECE_PLACE_VERB, WANT_CANCEL_VERB]);
+export const MARKET_READ_VERBS = Object.freeze([BROWSE_VERB, ITEM_VERB, MINE_VERB, PIECES_VERB, WANTS_VERB, PIECE_WANTS_VERB]);
 
 /* ── THE SIX STATEMENTS. One each, its own transaction, as `hr_engine`. The
    bind order IS lane 1's signature order; a guard reads these bytes. ─────── */
@@ -111,6 +131,18 @@ const PIECE_BUY_SQL = `
   select public.hr_market_piece_buy($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint) as res`;
 const PIECES_SQL = `
   select public.hr_market_pieces($1::uuid, $2::int, $3::text, $4::text, $5::text, $6::int) as res`;
+/* THE WANT STATEMENTS (1390-market-wanted.sql): the bind order IS that file's signature order. The Traits and the
+   piece ids travel as a TEXT array literal (catalogue-shaped ids and canonical uuids: no comma, brace, quote or space). */
+const WANT_PLACE_SQL = `
+  select public.hr_market_want_place($1::uuid, $2::int, $3::uuid, $4::text, $5::bigint, $6::bigint) as res`;
+const WANT_PIECE_PLACE_SQL = `
+  select public.hr_market_want_piece_place($1::uuid, $2::int, $3::uuid, $4::text, $5::text::text[], $6::int, $7::text, $8::bigint) as res`;
+const WANT_CANCEL_SQL = `
+  select public.hr_market_want_cancel($1::uuid, $2::int, $3::uuid, $4::uuid) as res`;
+const WANTS_SQL = `
+  select public.hr_market_wants($1::uuid, $2::int, $3::text::text[]) as res`;
+const PIECE_WANTS_SQL = `
+  select public.hr_market_piece_wants($1::uuid, $2::int, $3::text::uuid[]) as res`;
 /* The Storage-only verbs' gate: the boolean alone, never the state read. */
 const GATE_SQL = 'select public.hr_rate_gate($1::uuid, $2::int, $3::text) as allowed';
 
@@ -118,6 +150,8 @@ export const MARKET_SQL = Object.freeze({
   [LIST_VERB]: LIST_SQL, [CANCEL_VERB]: CANCEL_SQL, [BUY_VERB]: BUY_SQL,
   [BROWSE_VERB]: BROWSE_SQL, [ITEM_VERB]: ITEM_SQL, [MINE_VERB]: MINE_SQL, gate: GATE_SQL,
   [PIECE_LIST_VERB]: PIECE_LIST_SQL, [PIECE_BUY_VERB]: PIECE_BUY_SQL, [PIECES_VERB]: PIECES_SQL,
+  [WANT_PLACE_VERB]: WANT_PLACE_SQL, [WANT_PIECE_PLACE_VERB]: WANT_PIECE_PLACE_SQL, [WANT_CANCEL_VERB]: WANT_CANCEL_SQL,
+  [WANTS_VERB]: WANTS_SQL, [PIECE_WANTS_VERB]: PIECE_WANTS_SQL,
 });
 
 /** The refusals that carry a FRESH envelope: the player's view of their own bag, purse or Storage is stale. */
@@ -353,4 +387,78 @@ export async function runMarketPieces(o) {
 export async function runMarketMine(o) {
   const { exec, user, slot } = o;
   return runRead({ exec, verb: MINE_VERB, sql: MINE_SQL, args: [user, slot] });
+}
+
+/** The array literal a TEXT bind carries for a `text[]` / `uuid[]` parameter (the values were shape-checked by request.js). */
+const arrayLiteral = (a) => `{${a.join(',')}}`;
+
+/**
+ * WANT AN ITEM: how many, and the most the buyer pays for each. It fills at once from the cheapest listings of other
+ * accounts that ask that or less (at their asks); the rest rests with its gold held. ⚠ THE ARGUMENT LIST IS THE SECURITY
+ * BOUNDARY: which item, how many, the ceiling. No seller and no price a seller is paid is in it.
+ */
+export async function runMarketWantPlace(o) {
+  const { exec, user, slot, intentId } = o;
+  const m = o.market || null;
+  if (requiresKey(WANT_PLACE_VERB) && !intentId) return shape(WANT_PLACE_VERB, INTENT_ERRORS.MISSING_INTENT_ID);
+  if (!m || !m.item) return shape(WANT_PLACE_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'item' });
+  if (!m.qty) return shape(WANT_PLACE_VERB, INTENT_ERRORS.BAD_QTY);
+  if (!m.max_each) return shape(WANT_PLACE_VERB, INTENT_ERRORS.BAD_PRICE);
+  return runWrite({
+    exec, user, slot, verb: WANT_PLACE_VERB, touchesBag: false, sql: WANT_PLACE_SQL, field: 'wanted',
+    intentId, keyVerb: WANT_KEY_VERB, key: [m.item, m.qty, m.max_each],
+    args: () => [user, slot, intentId, m.item, m.qty, m.max_each],
+  });
+}
+
+/**
+ * WANT A PIECE: its equip slot, a rarity ('rare' takes a Rare or a Very Rare), up to three Traits (any one of them) at a
+ * least rank, and the most the buyer pays. The server bounds every field against its piece catalogue.
+ */
+export async function runMarketWantPiecePlace(o) {
+  const { exec, user, slot, intentId } = o;
+  const m = o.market || null;
+  if (requiresKey(WANT_PIECE_PLACE_VERB) && !intentId) return shape(WANT_PIECE_PLACE_VERB, INTENT_ERRORS.MISSING_INTENT_ID);
+  if (!m || !m.slot) return shape(WANT_PIECE_PLACE_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'slot' });
+  if (!m.rarity) return shape(WANT_PIECE_PLACE_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'rarity' });
+  /* An ABSENT optional subfield is `undefined` (request.js); a present unreadable one is `null`. */
+  if (m.traits === null) return shape(WANT_PIECE_PLACE_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'traits' });
+  if (m.min_rank === null) return shape(WANT_PIECE_PLACE_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'min_rank' });
+  if (!m.max) return shape(WANT_PIECE_PLACE_VERB, INTENT_ERRORS.BAD_PRICE);
+  const traits = has(m, 'traits') && Array.isArray(m.traits) ? m.traits.slice().sort() : [];
+  const rank = has(m, 'min_rank') && m.min_rank !== undefined ? m.min_rank : 1;
+  return runWrite({
+    exec, user, slot, verb: WANT_PIECE_PLACE_VERB, touchesBag: false, sql: WANT_PIECE_PLACE_SQL, field: 'wanted',
+    intentId, keyVerb: WANT_KEY_VERB, key: ['piece', m.slot, m.rarity, rank, traits.length ? traits.join('+') : '-', m.max],
+    args: () => [user, slot, intentId, m.slot, arrayLiteral(traits), rank, m.rarity, m.max],
+  });
+}
+
+/** CANCEL AN ORDER: any hero of the account; its held gold comes back to the purse (the fee stays burned). */
+export async function runMarketWantCancel(o) {
+  const { exec, user, slot, intentId } = o;
+  const m = o.market || null;
+  if (requiresKey(WANT_CANCEL_VERB) && !intentId) return shape(WANT_CANCEL_VERB, INTENT_ERRORS.MISSING_INTENT_ID);
+  if (!m || !m.wanted) return shape(WANT_CANCEL_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'wanted' });
+  return runWrite({
+    exec, user, slot, verb: WANT_CANCEL_VERB, touchesBag: false, sql: WANT_CANCEL_SQL, field: 'cancelled',
+    intentId, key: [m.wanted],
+    args: () => [user, slot, intentId, m.wanted],
+  });
+}
+
+/** WANTS: other accounts' open orders for the named items (≤ 50): the best price, the units, the count. Anonymous. */
+export async function runMarketWants(o) {
+  const { exec, user, slot } = o;
+  const m = o.market || null;
+  if (!m || !Array.isArray(m.items)) return shape(WANTS_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'items' });
+  return runRead({ exec, verb: WANTS_VERB, sql: WANTS_SQL, args: [user, slot, arrayLiteral(m.items)] });
+}
+
+/** PIECE WANTS: which of the caller's OWN pieces (≤ 50) another account's piece order would take now, and its best max. */
+export async function runMarketPieceWants(o) {
+  const { exec, user, slot } = o;
+  const m = o.market || null;
+  if (!m || !Array.isArray(m.pieces)) return shape(PIECE_WANTS_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'pieces' });
+  return runRead({ exec, verb: PIECE_WANTS_VERB, sql: PIECE_WANTS_SQL, args: [user, slot, arrayLiteral(m.pieces)] });
 }

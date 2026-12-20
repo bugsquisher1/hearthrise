@@ -921,7 +921,8 @@ begin
   if v_rank < 1 or v_rank > 10 then
     return jsonb_build_object('ok', false, 'error', 'bad_request', 'detail', jsonb_build_object('field', 'min_rank')); end if;
   if p_max is null or p_max <= 0 or p_max > 1000000000 then return jsonb_build_object('ok', false, 'error', 'bad_price'); end if;
-  v_traits := coalesce((select array_agg(t order by t) from unnest(p_traits) t), '{}'::text[]);
+  -- sorted byte-wise (collate "C"), the order the edge's key sorts them in (JavaScript's default sort on these ASCII ids)
+  v_traits := coalesce((select array_agg(t order by t collate "C") from unnest(p_traits) t), '{}'::text[]);
   v_crit := jsonb_build_object('slot', p_piece_slot, 'rarity', p_rarity, 'min_rank', v_rank, 'traits', to_jsonb(v_traits));
 
   -- (1) THE REPLAY PRE-CHECK, unlocked, FIRST. The key names the order whole, its Traits sorted.

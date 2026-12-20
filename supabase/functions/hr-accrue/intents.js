@@ -591,6 +591,14 @@ export const INTENT_REGISTRY = Object.freeze({
   market_piece_list: Object.freeze({ bucket: 'shop', needsKey: true, collectsFirst: false }),
   market_piece_buy: Object.freeze({ bucket: 'shop', needsKey: true, collectsFirst: false }),
   market_pieces: Object.freeze({ bucket: 'market_read', needsKey: false, collectsFirst: false }),
+  /* WANTED ORDERS (lane/market-wanted-server, 1390-market-wanted.sql): the writes spend the market writes' `shop` bucket and carry a
+     key; NONE settles (an order's gold is the account's purse and its units land in Storage, neither an engine input), so
+     collectsFirst is false and market.js gates them with the boolean alone. The two reads are reads on their RPC's own gate. */
+  market_want_place: Object.freeze({ bucket: 'shop', needsKey: true, collectsFirst: false }),
+  market_want_piece_place: Object.freeze({ bucket: 'shop', needsKey: true, collectsFirst: false }),
+  market_want_cancel: Object.freeze({ bucket: 'shop', needsKey: true, collectsFirst: false }),
+  market_wants: Object.freeze({ bucket: 'market_read', needsKey: false, collectsFirst: false }),
+  market_piece_wants: Object.freeze({ bucket: 'market_read', needsKey: false, collectsFirst: false }),
   /* THE GAME MASTER'S STOP (./gm-stop.js). This verb collects nothing itself: a town job's stop runs set_activity, whose row does.
      The rate is the caller's, spent at hr_gm_stop_gate; the bucket names the switch it runs. */
   gm_stop: Object.freeze({ bucket: 'activity', needsKey: true, collectsFirst: false }),

@@ -97,6 +97,7 @@ import { runEat } from './eat.js';
 import {
   runMarketList, runMarketCancel, runMarketBuy, runMarketBrowse, runMarketItem, runMarketMine,
   runMarketPieceList, runMarketPieceBuy, runMarketPieces,
+  runMarketWantPlace, runMarketWantPiecePlace, runMarketWantCancel, runMarketWants, runMarketPieceWants,
 } from './market.js';
 import { runGmStop } from './gm-stop.js';
 import { withCors } from './cors.js';
@@ -635,6 +636,27 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     }
     if (intent.verb === 'market_pieces') {
       const out = await runMarketPieces({ exec, user, slot, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    /* WANTED ORDERS (lane/market-wanted-server; 1390-market-wanted.sql): the same literal hand-over, the `market` object only. */
+    if (intent.verb === 'market_want_place') {
+      const out = await runMarketWantPlace({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_want_piece_place') {
+      const out = await runMarketWantPiecePlace({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_want_cancel') {
+      const out = await runMarketWantCancel({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_wants') {
+      const out = await runMarketWants({ exec, user, slot, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_piece_wants') {
+      const out = await runMarketPieceWants({ exec, user, slot, market: intent.market });
       return await reply(out.body, out.status);
     }
 

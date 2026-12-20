@@ -70,7 +70,7 @@ const BOARD = { ok: true, hunting: false, tally: TALLY, board: [
 const TOWN = { hunt: null, state: Object.assign(clone(BASE_ENV.state), { active_kind: 'idle', active_id: null }), tally: TALLY };
 
 /* TW-9 THE WORDS (Tyler 2026-10-24: "this is weird dialogue"; 2026-11-11: Tamsin in the first person, one line per state). */
-const FIRST_LINE = 'I kept the mill\'s rats down myself for thirty years. Then they got a king, so now I pay people to do it. Take one off my board.';
+const FIRST_LINE = 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.';
 const OLD_WORDS = /half of the stick|piece for your back|tally-keeper|picks for|her pick for you|tallies a day|you hold no tally|loads from the server|Tamsin has work/i;
 const COPY_FILES = ['src/data/tally-tasks.js', 'src/data/text/tally.js', 'src/shell/windows/tally.js', 'src/session/tally-sections.js', 'src/shell/widgets/tally-hud.js',
   'src/data/refusal-words.js', 'src/data/alerts.js', 'src/shell/alerts.js', 'src/hunt-view/combat-log.js'];
@@ -222,23 +222,24 @@ async function pure(base) {
        so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
     const once = M.TW.onceWords(new Set(['adept_helmet']));
     if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
-    const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · ');
-    if (rats !== 'Level 1 · 3 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h alone · 30 m in a party of 4') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
+    const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
+      four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
+    if (rats !== 'Level 1, 3 m hunt' || poachers !== 'Level 16, about 1.5–2.5 h' || four !== 'Level 16, about 30 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
   }
 
   { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as
     // her header's "resets in 2 h" does (never "tomorrow" beside it); F21, a task far above the hero's Level (the Hunts list's rule) says so
     const capped = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { paid_today: 3 }) }));
     const open = M.TS.tallyOf(characterOf({ tally: clone(TALLY) }));
-    const row = { task: 'cellar_giant_rats', bandMin: 1 };
-    const take = [M.TW.rowLevelParts(row, { capped: M.TW.cappedOf(capped) }).join(' · '), M.TW.rowLevelParts(row, { capped: M.TW.cappedOf(open) }).join(' · ')];
-    if (take[0] !== 'Level 1 · 3 m hunt · Paid after reset' || take[1] !== 'Level 1 · 3 m hunt') fails.push('TW-21 a capped day\'s Take row reads ' + JSON.stringify(take));
+    /* said once, over her board (Tyler 2026-12-19, say it once), while a Take is still open to this hero */
+    const take = [capped, open].map((x) => M.TW.takeWhyOf(Object.assign({}, x, { weight: 'heavy', held: [] }), false, null));
+    if (take[0] !== 'Tamsin is done paying for today. Take a task now and she pays after the reset.' || take[1] !== '') fails.push('TW-21 over a capped day\'s board reads ' + JSON.stringify(take));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
     if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
-    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85 · 3 m hunt · Far above level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
+    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, 3 m hunt · Far above your Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)
@@ -258,7 +259,7 @@ async function pure(base) {
    Each is caught by the rule the page's verdict named for it on nightly 44730692384. */
 const MUTANTS = [
   /* TW-9 and TW-18: the source and stylesheet scans */
-  ['her first line is the riddle again', 'src/data/text/tally.js', "say_first: 'I kept the mill\\'s rats down myself for thirty years. Then they got a king, so now I pay people to do it. Take one off my board.',",
+  ['her first line is the riddle again', 'src/data/text/tally.js', "say_first: 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.',",
     "say_first: 'Bring me your half of the stick when the count is done, and I pay. Coin, and a piece for your back.',"],
   ['a CSS content draws a separator again', 'src/styles/windows.css', '.hw-hunt-sep { font-weight: 400; color: var(--ink-3); }', ".hw-hunt-sep { font-weight: 400; color: var(--ink-3); }\n.hw-hunt-fit:not(:empty)::before { content: ' · '; }"],
   /* TW-1, TW-6, TW-3: the marks, the HUD line, Take's body */

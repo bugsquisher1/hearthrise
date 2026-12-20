@@ -38,6 +38,7 @@ import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format
 import { gotoAttr, patchParts } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { t } from '../../render/player-text.js';
+import { moreHtml } from '../more.js';
 import { groundLines } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
@@ -70,9 +71,11 @@ export function detailHtml() {
     + '<h4 class="hw-hd-h">' + t('hunts.head_mats') + ' <small class="hw-hd-per hw-hd-mats-per"></small></h4><ul class="hw-hd-mats" aria-label="' + t('hunts.head_mats') + '"></ul>'
     + '<button type="button" class="hh-tool is-link hw-hd-mats-more" data-hs-act="loot-more" hidden></button>'
     + '<h4 class="hw-hd-h">' + t('hunts.head_rares') + ' <small class="hw-hd-per">' + t('hunts.rares_per') + '</small></h4><ul class="hw-hd-rares" aria-label="' + t('hunts.head_rares') + '"></ul>'
+    + '<p class="hs-note hw-hunt-traits"></p>'
     + '<p class="hw-hunt-party" hidden></p>'
-    + '<section class="hw-hd-bests" aria-label="' + t('hunts.head_best') + '"><h4 class="hw-hd-h">' + t('hunts.head_best') + '</h4>'
-    + '<p class="hw-hd-best hw-hunt-best-top"></p><p class="hw-hd-best hw-hunt-best-none"></p></section>';
+    + moreHtml('<section class="hw-hd-bests" aria-label="' + t('hunts.head_best') + '"><h4 class="hw-hd-h">' + t('hunts.head_best') + '</h4>'
+    + '<p class="hw-hd-best hw-hunt-best-top"></p><p class="hw-hd-best hw-hunt-best-none"></p></section>'
+    + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>');
 }
 
 /* A creature opens its facts (windows/monster.js) on this ground: the whole figure is the link, and its name is the button a key presses. */

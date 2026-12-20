@@ -15,9 +15,8 @@ export const PREP_TEXT = Object.freeze({
 
   /* THE SETUPS COLUMN. */
   setups: 'Setups',
-  setups_what: 'A setup saves gear, action bar and fight settings',
-  setups_none: 'No saved setups',
-  setups_none_named: 'Not saved: {name}',
+  setups_what: 'A setup saves your gear, action bar and fighting style.',
+  setups_none: 'You have not saved a setup yet.',
   in_use: 'In use',
   /* the setup in use after a mid-hunt swap: its bar is on, another setup's gear is still worn */
   in_use_bar: 'In use (bar only)',
@@ -49,9 +48,9 @@ export const PREP_TEXT = Object.freeze({
 
   /* FIGHTS AS: read only, the worn weapon decides it. A dim role says how to get it. */
   fights_as: 'Fights as',
-  fights_weapon: 'Weapon: {weapon}',
-  fights_weapon_shield: 'Weapon: {weapon} and {shield}',
-  fights_none: 'Weapon: none',
+  fights_weapon: 'You fight with your {weapon}.',
+  fights_weapon_shield: 'You fight with your {weapon} and {shield}.',
+  fights_none: 'You hold no weapon.',
   fights_tank: 'Requires a sword and a shield',
   fights_melee_dps: 'Requires a sword, hatchets, a hammer or a club (no shield)',
   fights_ranger: 'Requires a bow or a crossbow',
@@ -61,17 +60,17 @@ export const PREP_TEXT = Object.freeze({
   /* STANCE, TARGET, DISTANCE AND GOLD: the setup's own fight options. */
   /* the fight setting's one word, never "stance" (Steam EA fit bar B5: Risk is the other choice, Careful / Steady / Bold) */
   stance: 'Fighting style',
-  stance_balanced: 'Normal damage dealt and taken',
-  stance_more: '+{dealt}% damage dealt, +{taken}% damage taken',
-  stance_less: '−{dealt}% damage dealt, −{taken}% damage taken',
+  stance_balanced: 'You deal and take normal damage.',
+  stance_more: 'You deal {dealt}% more damage and take {taken}% more.',
+  stance_less: 'You deal {dealt}% less damage and take {taken}% less.',
   target: 'Target',
-  target_line: 'Which monster to attack first',
+  target_line: 'The monster you attack first.',
   distance: 'Distance',
   chase: 'Chase',
   closer: 'Closer',
   farther: 'Farther',
-  chase_on: 'Chase on: runs up to its target',
-  chase_off: { one: 'Chase off: stays {count} tile away', other: 'Chase off: stays {count} tiles away' },
+  chase_on: 'You run up to your target.',
+  chase_off: { one: 'You stay {count} tile away.', other: 'You stay {count} tiles away.' },
   /* THE GOLD RESERVE (core/action-rules.js floorOf): a store buy never takes the purse below it; one that would sells this hunt's
      loot, cheapest first, just enough to pay, and only when that is not enough does the hunt end gold_out. */
   gold: 'Gold reserve',
@@ -79,12 +78,11 @@ export const PREP_TEXT = Object.freeze({
   gold_word: 'gp',
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
   gold_max: 'Held at max {gold}',
-  gold_line_max: 'Below this: no more supplies, hunt ends · Max {gold}',
+  gold_line_max: 'You stop buying supplies at this much gold, and the hunt ends when they run out. The most you can keep is {gold}.',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action bar',
-  bar_count: '{n} of {max} slots',
-  bar_hint: 'Drag: move or swap · +: fill · Slot 1 fires first',
+  bar_hint: 'Slot 1 is used first. Drag an action to move it, and press + to fill an empty slot.',
   slot_empty: 'Slot {n}: empty',
   slot_filled: 'Slot {n}: {name}',
   slot_off: 'Off',
@@ -212,4 +210,5 @@ export const PREP_TEXT = Object.freeze({
   gold_spend_now: 'Gold: {gold} gp, about {hours} h at {spend} gp/h on this hunt',
   gold_spend_last: 'Gold: {gold} gp, about {hours} h at {spend} gp/h last hunt',
   ready_word: 'ready',
+  roles: 'Other ways to fight',
 });

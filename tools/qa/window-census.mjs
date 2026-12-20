@@ -32,7 +32,7 @@ if (verb !== 'serve') {
 
 const { openWorld } = await import('./local-world.mjs');
 const { SHELL_WINDOWS } = await import('../../src/data/shell-windows.js');
-const world = await openWorld({ tickMs: false });
+const world = await openWorld({ tickMs: false, liveFiles: true });
 const sql = async (q, a) => (await world.db.query(q, a)).rows;
 const p = await world.play({ account: 'settled', viewport: { width: VW, height: VH }, touch: VH < 541 });
 await p.createHero('Marlow');

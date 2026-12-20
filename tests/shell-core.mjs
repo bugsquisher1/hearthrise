@@ -616,7 +616,7 @@ async function runTests(mods) {
       'its own party, led by Ann and listed by the server, counts as another');
     eq(PS.headWords(0, 'The Sewer', true), 'Your party is at The Sewer', 'alone with its own party');
     eq(PS.headWords(2, 'The Sewer', true), '3 parties are at The Sewer, yours included', 'its own and two others');
-    eq(PS.headWords(0, 'The Sewer', false), 'No other party hunting The Sewer', 'nobody');
+    eq(PS.headWords(0, 'The Sewer', false), '', 'nobody (nothing to say, Tyler 2026-12-19)');
   });
   t('H11 a docked window never covers a right-anchored widget: it slides left of the dock, else waits hidden (r11)', () => {
     const over = (a, q) => a.left < q.left + q.width && a.left + a.width > q.left && a.top < q.top + q.height && a.top + a.height > q.top;

@@ -68,4 +68,5 @@ export const CONTROLS = {
   open_bag: 'Otwórz torbę',
   expand: 'Powiększ',
   expand_bag: 'Powiększ torbę',
+  details: 'Szczegóły',
 };

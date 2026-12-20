@@ -3,16 +3,16 @@
 // tests/hunt-list-traits.mjs — EVERY HUNT LINE NAMES THE TRAITS ITS RARES MAY CARRY, AS THE SERVER ROLLS THEM.
 //   (lane/recruit-traits, 2026-12-11; the newcomer audit: Traits are a core chase, and no hunting ground line ever said which drop there.)
 //
-// The Hunts window's line for a ground (src/shell/windows/hunts.js lineHtml) carries "Rare bonuses: <names>" from
+// The Hunts window's page of a ground (src/shell/windows/hunts.js patchPage; off the list line since Tyler 2026-12-19, one headline) says them from
 // src/render/source-names.js groundTraits, never a typed list. Held here against the SERVER's own catalogue: the committed trait-piece SQL
 // (tools/gen-trait-pieces.mjs OUT_NAME): a Trait rolls on its home ground (hr_piece_traits.source) when that ground is served
 // (hr_piece_grounds, max_rank 1 or more) and holds a base in the Trait's slot (hr_piece_bases).
 //   HLT-1  for every hunting ground, groundTraits names exactly the server's cells there, by slot then name, and the line reads
-//          "Rare bonuses: a, b" (or nothing where none rolls)
+//          "A Rare found here can carry one of these bonuses: a, b." (or nothing where none rolls)
 //   HLT-2  non-vacuity: at least three grounds of the Hunts list name Traits, the first-hour Cellar among them (lane loot-choices 2026-12-12:
 //          every ground rolls a Rare from Level 1), and a ground the server does not serve names none
 //   HLT-4  the Hunts window's ? explains the word Trait (src/data/glossary.js), so the names above are never the only thing said of them
-//   HLT-3  the line is in the list's markup and its style is the floor size, a token colour (src/styles/windows.css)
+//   HLT-3  the line stands under the page's Rares and its style is the floor size, a token colour (src/styles/windows.css)
 //
 //   node tests/hunt-list-traits.mjs           the guard
 //   node tests/hunt-list-traits.mjs --mutate  planted readers (the slot the ground drops ignored, a staged ground served, a typed
@@ -61,12 +61,14 @@ function serverNames(ground) {
   return slots.flatMap((s) => on.filter((t) => t.slot === s).map((t) => TRAITS[t.id].name).sort());
 }
 
+const SAID = (names) => 'A Rare found here can carry one of these bonuses: ' + names.join(', ') + '.';
+
 function check(read, words) {
   const fails = [];
   for (const id of Object.keys(HUNT_GROUNDS)) {
     const want = serverNames(id), got = read(id);
     if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('HLT-1 ' + id + ' names ' + JSON.stringify(got) + ', the server rolls ' + JSON.stringify(want));
-    const line = words(id), said = want.length ? 'Rare bonuses: ' + want.join(', ') : '';
+    const line = words(id), said = want.length ? SAID(want) : '';
     if (line !== said) fails.push('HLT-1 ' + id + ' line reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(said));
   }
   return fails;
@@ -81,7 +83,8 @@ function shape() {
   const shut = Object.keys(HUNT_GROUNDS).find((id) => !serverNames(id).length);
   if (shut && groundTraits(shut).length) fails.push('HLT-2 ' + shut + ', a ground the server rolls nothing on, names ' + groundTraits(shut).join(', '));
   const src = readFileSync(join(ROOT, 'src', 'shell', 'windows', 'hunts.js'), 'utf8');
-  if (!/<small class="hw-hunt-traits">' \+ esc\(traitsWords\(r\.hunt\)\)/.test(src)) fails.push('HLT-3 the Hunts line carries no hw-hunt-traits line from traitsWords');
+  const page = readFileSync(join(ROOT, 'src', 'shell', 'windows', 'hunt-detail.js'), 'utf8');
+  if (!/text\(det\.querySelector\('\.hw-hunt-traits'\), traitsWords\(r\.hunt\)\)/.test(src) || !/hw-hd-rares[^\n]*<\/ul>'\n[^\n]*class="hs-note hw-hunt-traits"/.test(page)) fails.push('HLT-3 the ground\'s page carries no hw-hunt-traits line from traitsWords under its Rares');
   const css = readFileSync(join(ROOT, 'src', 'styles', 'windows.css'), 'utf8');
   const rule = (css.match(/\n\.hw-hunt-traits \{([^}]*)\}/) || [])[1] || '';
   if (!/font-size: var\(--t-micro\)/.test(rule) || !/color: var\(--[a-z0-9-]+\)/.test(rule)) fails.push('HLT-3 .hw-hunt-traits is not the floor size in a token colour: ' + JSON.stringify(rule));
@@ -100,7 +103,7 @@ async function main() {
   if (process.argv.includes('--mutate')) {
     let missed = 0;
     for (const [name, read] of MUTANTS) {
-      const fails = check(read, (id) => { const n = read(id); return n.length ? 'Rare bonuses: ' + n.join(', ') : ''; });
+      const fails = check(read, (id) => { const n = read(id); return n.length ? SAID(n) : ''; });
       const caught = fails.some((f) => f.startsWith('HLT-1'));
       console.log((caught ? '  ✓ ' : '  ✗ MISSED ') + name);
       if (!caught) missed++;

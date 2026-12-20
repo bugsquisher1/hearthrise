@@ -34,6 +34,7 @@ import { basicBar, basicSetupOf } from '../../basic-setup.js';
 import { t } from '../../../render/player-text.js';
 import { gold } from '../../../render/format.js';
 import { gridHtml, patchGrid, actGrid } from './grid.js';
+import { moreHtml } from '../../more.js';
 
 /** Throw the draft away: the next patch builds it again from the server's row. */
 export function dropDraft(sc) {
@@ -66,9 +67,16 @@ export function builderHtml() {
   const stances = Object.entries(HUNT_STANCES).map(([id, s]) => '<button type="button" class="hh-seg" data-hs-act="d-stance" data-val="' + id + '" aria-pressed="false">' + esc(s.label) + '</button>').join('');
   return '<div class="hpb-edit">'
     + '<p class="hs-note hpb-read" hidden></p>'
-    + '<div class="hpb-plays-box">' + head('prep.fights_as') + '<div class="hpb-plays"><span class="hh-segs" role="group" aria-label="' + t('prep.fights_as') + '">' + roles + '</span><p class="hpb-plays-line"></p></div></div>'
+    + '<div class="hpb-plays-box">' + head('prep.fights_as') + '<div class="hpb-plays"><p class="hpb-plays-line"></p></div></div>'
     + '<div class="hpb-three">'
     + '<div>' + head('prep.stance') + '<span class="hh-segs hpb-stance" role="group" aria-label="' + t('prep.stance') + '">' + stances + '</span><p class="hpb-stance-line"></p></div>'
+    + '</div>'
+    + '<div class="hpb-barhead">' + head('prep.bar')
+    + '<button type="button" class="hh-tool" data-hs-act="sort">' + t('controls.sort') + '</button><button type="button" class="hh-tool" data-hs-act="clear">' + t('controls.clear') + '</button></div>'
+    + gridHtml()
+    /* DETAILS (Tyler 2026-12-19, one headline and one next step): the settings a hero hunts well without touching, each with its line */
+    + moreHtml('<p class="hpb-under">' + t('prep.bar_hint') + '</p>'
+    + '<div class="hpb-three">'
     + '<div>' + head('prep.target') + '<select class="hh-select hpb-target" data-hs-act="d-target" aria-label="' + t('prep.target') + '">' + targetOptionsHtml() + '</select><p>' + t('prep.target_line') + '</p></div>'
     + '<div>' + head('prep.distance') + '<div class="hpb-move"><button type="button" class="hh-seg hpb-chase" data-hs-act="d-chase" aria-pressed="false">' + t('prep.chase') + '</button>'
     + '<span class="hh-step" role="group" aria-label="' + t('prep.distance') + '"><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="-1" aria-label="' + t('prep.closer') + '">−</button>'
@@ -77,10 +85,7 @@ export function builderHtml() {
     + '<input type="number" class="hh-num hpb-floor" min="' + GOLD_FLOOR.min + '" max="' + GOLD_FLOOR.max + '" step="50" inputmode="numeric" data-hs-act="d-gold" aria-label="' + t('prep.keep_at_least') + '">'
     + '<span class="hb-label">' + t('prep.gold_word') + '</span></label><p class="hpb-gold-line">' + t('prep.gold_line_max', { gold: gold(GOLD_FLOOR.max) }) + '</p></div>'
     + '</div>'
-    + '<div class="hpb-barhead">' + head('prep.bar') + '<small class="hpb-barcount"></small>'
-    + '<button type="button" class="hh-tool" data-hs-act="sort">' + t('controls.sort') + '</button><button type="button" class="hh-tool" data-hs-act="clear">' + t('controls.clear') + '</button></div>'
-    + gridHtml()
-    + '<p class="hpb-under">' + t('prep.bar_hint') + '</p>'
+    + '<div class="hpb-roles">' + head('prep.roles') + '<span class="hh-segs" role="group" aria-label="' + t('prep.roles') + '">' + roles + '</span><p class="hpb-role-hint"></p></div>', 'hpb-more')
     + '</div>';
 }
 
@@ -128,8 +133,9 @@ function gearOf(cs, sc) {
 function patchPlays(root, cs, sc, view) {
   const mine = (setupsOf(cs) || []).find((x) => x.preset === sc.picked) || null;
   const role = mine && mine.role ? mine.role : view && view.role && HUNT_ROLES[view.role] ? view.role : null;
-  for (const b of root.querySelectorAll('.hpb-plays .hh-seg')) attr(b, 'aria-pressed', String(b.getAttribute('data-role') === role));
-  text(root.querySelector('.hpb-plays-line'), fightsLine(sc.roleHint, role, gearOf(cs, sc)));
+  for (const b of root.querySelectorAll('.hpb-roles .hh-seg')) attr(b, 'aria-pressed', String(b.getAttribute('data-role') === role));
+  text(root.querySelector('.hpb-plays-line'), (role ? HUNT_ROLES[role].label + '. ' : '') + fightsLine(null, role, gearOf(cs, sc)));
+  text(root.querySelector('.hpb-role-hint'), sc.roleHint && sc.roleHint !== role ? fightsLine(sc.roleHint, role, null) : '');
 }
 
 /** THE BASIC SETUP PRESS: { weapon, words, lead, off }. The weapon names the weapon type it loads, the server's discipline for the setup

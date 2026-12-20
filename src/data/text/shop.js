@@ -52,7 +52,7 @@ export const SHOP_TEXT = Object.freeze({
   /* PREMIUM, SAID (fit bar D7; src/shell/premium-words.js): the Services tab's block and its status, every figure from the data that grants it */
   premium_head: 'Premium',
   premium_loading: 'Reading Premium…',
-  premium_on_open: 'On · Beta: every hero, no end date',
+  premium_on_open: 'Premium is on for every hero during the beta.',
   premium_on_until: 'On · {left} · Ends {when}',
   premium_left_days: { one: '1 day left', other: '{count} days left' },
   premium_left_hours: '{hours} h left',
@@ -77,7 +77,7 @@ export const SHOP_TEXT = Object.freeze({
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
   bless_cost: 'Next costs {price} · Each priced when bought',
   /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
-  bless_why: 'When a hero dies on a hunt it loses some of its XP. A Blessing cuts that loss, and one death uses it up, so bless again after a death. Only Bold hunts can kill a hero: on Careful and Steady it falls back first.',
+  bless_why: 'Dying on a Bold hunt costs you XP. A Blessing cuts that loss, and one death uses it up.',
   bless_cost_one: 'Costs {price}',
   bless_cost_free: 'Free',
   bless_cost_next_free: 'Next is free · Each priced when bought',
@@ -97,7 +97,6 @@ export const SHOP_TEXT = Object.freeze({
   /* The Sell tab's one bulk sale: the Junk only, never a Material (Tyler 2026-11-08). */
   sell_junk: 'Sell all junk',
   sell_junk_for: 'Sell all junk for {total}',
-  junk_keeps_it: 'Kept by Sell all junk',
   /* A perk a piece adds that its name does not say (a jewelry row's name says its own). */
   upgrade_adds_perk: 'adds {perk}',
   /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. Pieces that
@@ -134,10 +133,10 @@ export const SHOP_TEXT = Object.freeze({
   bless_heroes_ask: { one: 'Bless 1 hero? {cost} · Used up on death', other: 'Bless {count} heroes? {cost} · Used up on death' },
   bless_heroes_done: 'Blessed {count} heroes',
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
-  block_quote: '+{hours} for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',
-  block_quote_short: '+{hours} for {price} · Need {short} more · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max}',
-  block_full: 'Full day of stamina banked',
-  block_used: 'All {max} blocks bought today · Resets 00:00 UTC',
+  block_quote: 'You can buy {left} more today. Each one costs more than the last.',
+  block_quote_short: 'You need {short} more to buy {hours}.',
+  block_full: 'Your stamina is full.',
+  block_used: 'You bought all {max} for today. More at midnight UTC.',
   /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block
      while the purse holds it ({price}: the server's quote) */
   goal_head: 'For your gold',
@@ -152,9 +151,9 @@ export const SHOP_TEXT = Object.freeze({
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',
-  temper_note: 'Each rank: +1 item Level on the slot · Kept on a swap or sale',
+  temper_note: 'Tempering makes a gear slot stronger for good, even when you swap what is in it.',
   temper_none: 'Wear gear to temper it',
-  temper_opens: 'Opens at Level {level}',
+  temper_opens: 'Opens at Level {level}.',
   temper_status: '{slot} · Temper {rank} / {max} · Item Level {level}',
   temper_status_plus: '{slot} · Temper {rank} / {max} · Item Level {level} (+{rank})',
   temper_status_unseated: '{slot} · Temper {rank} / {max} · Not seated',
@@ -186,10 +185,9 @@ export const SHOP_TEXT = Object.freeze({
   store_spent: 'Town goods limit reached today',
   store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
-  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',
+  spare_keeps: 'Sell spare gear keeps what you wear, better gear and Rares.',
   sale_cap: 'Max {n} per sale',
-  junk_keeps: { one: 'Sell all junk: keeps {count} Material stack ({worth})',
-    other: 'Sell all junk: keeps {count} Material stacks ({worth})' },
+  junk_keeps: { one: 'Sell all junk keeps {count} Material stack.', other: 'Sell all junk keeps {count} Material stacks.' },
   /* TRADE BETWEEN PLAYERS (1092-market-reserved.sql; 13-market.md 2.10 "list for a friend"): the Weighhouse's Trade tab
      (src/shell/windows/market/offers.js). An offer is a listing from Storage that only the named player sees and can take,
      on the book's own fee and cut. Labels (Tyler 2026-11-14). {name} is always the server's name for a player. */
@@ -303,4 +301,5 @@ export const SHOP_TEXT = Object.freeze({
   swing_mace: 'Mace',
   swing_staff: 'Staff',
   swing_sword: 'Sword',
+  bless_free_until: 'Blessings are free until Level {level}.',
 });

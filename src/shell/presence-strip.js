@@ -33,7 +33,7 @@ export function othersOf(s, cs, own) {
 /** The strip's head: the other parties the server counted, and this one's own party when it is set here. Pure but for the words. */
 export function headWords(others, ground, own) {
   if (own) return t('clan.strip_own', { count: others + 1, ground });
-  return others ? t('clan.strip_count', { count: others, ground }) : t('clan.strip_none', { ground });
+  return others ? t('clan.strip_count', { count: others, ground }) : '';
 }
 
 /** Patch the strip for `hunt` from the server's last answer, asking again when it is a minute old (repaint() once it lands). */

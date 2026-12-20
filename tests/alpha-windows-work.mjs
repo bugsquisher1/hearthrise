@@ -436,6 +436,19 @@ async function jobWordRules(base) {
   await step(1000); await step(1500); await step(5000); await step(16000); await step(16000); await step(20000);
   ended.sections.trade_jobs = { trades: {}, job: null }; await step(90000);
   if (asked.join() !== 'false,true,false,true,false,true,false' || loads !== 3) fails.push('AW-J2 a job past its end was read ' + loads + ' times: ' + asked.join());
+  /* A RUNNING JOB'S FINISHED TRIES LAND (1360-job-landing.sql): one ask a try done past what the section says landed, none between tries, none
+     past the end, none on a server that sends no `landed`; an ask that brought nothing waits; the line says what is in Storage */
+  const lj = (o) => job({ attempt_ms: 240000, count: 60, ends_at: new Date(t0 + 4 * 3600000).toISOString(), started_at: new Date(t0).toISOString(), ...o });
+  const lh = hero({ trade_jobs: { trades: {}, job: lj({ landed: { tries: 0, made: 0 } }) } }, t0); lh.status = 'live'; lh.slot = 2; lh.load = async () => true;
+  const landAsks = []; const la = { server: { rpc: async (n, a) => { landAsks.push(n + ':' + JSON.stringify(a)); return { ok: true, body: { ok: true, landed: null, envelope: {} } }; } } };
+  const lstep = async (ms) => { lh.clock += ms; const r = TP.landDoneTries(la, lh); for (let k = 0; k < 8; k++) await new Promise((x) => setTimeout(x, 0)); return r; };
+  const ls = [await lstep(239000), await lstep(3000), await lstep(1000)];
+  lh.sections.trade_jobs = { trades: {}, job: lj({ landed: { tries: 1, made: 146 } }) }; ls.push(await lstep(60000), await lstep(180000));
+  lh.sections.trade_jobs = { trades: {}, job: lj({}) }; ls.push(await lstep(600000));
+  lh.sections.trade_jobs = { trades: {}, job: lj({ landed: { tries: 1, made: 146 } }) }; ls.push(await lstep(5 * 3600000));
+  if (ls.join() !== 'false,true,false,false,true,false,false' || landAsks.join('|') !== Array(2).fill('hr_trade_job_land:{"p_slot":2}').join('|')) fails.push('AW-J2 a running job asked to land ' + ls.join() + ' ' + landAsks.join('|'));
+  want('the line with goods landed', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 2, made: 292 } }, t0).words, 'Catch Shrimp · Done in ' + nb('1 h') + ' · 292 Raw Shrimp in Storage so far');
+  want('the line before the first landing', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 0, made: 0 } }, t0).words, 'Catch Shrimp · Done in ' + nb('1 h') + ' · Goods go to Storage');
   /* THE DONE LINE (QA P1-4, restored): the server's own result, once; a job stopped early says none */
   const last = { id: job().id, recipe: 'fish_b0', trade: 'fishing', name: 'Catch Shrimp', face: 'shrimp', plain: 118, fine: 2, master: 0, xp: 35964 };
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };

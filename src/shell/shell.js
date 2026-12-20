@@ -59,7 +59,7 @@ import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
 import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
+import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -458,6 +458,8 @@ export function mountShell(root, o) {
     if (heroUnder()) placeWidgets();
     /* A job past its end is read again for EVERY open character, watched or not; an away seat on the viewed hero's party, read again (town-poll.js). */
     for (const p of ctx.peers()) settleDoneJob(p);
+    /* ...and a running job's finished tries go to Storage as they are done (1360-job-landing.sql) */
+    for (const p of ctx.peers()) landDoneTries(ctx.account, p);
     if (ctx.character) settleAwaySeat(ctx.character);
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

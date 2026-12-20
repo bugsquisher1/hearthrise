@@ -3,6 +3,7 @@
 //
 // The re-reads the shell's display tick asks for an open hero (each answer is the whole character and REPLACES what is on screen, §6):
 //   settleDoneJob   a job whose end has passed on the server's clock (the sweep collects it and tells no one)
+//   landDoneTries   a running job with a try done since its last landing (the server puts those goods in Storage, the job runs on)
 //   settleAwaySeat  a party that holds an away seat, or hunts while this hero is in town
 // The fuel run's re-reads (watchTown, settleSpentBench, settleStaleTown: a town pointer the engine settled while the bag watched it) left
 // with the Great Hearth's fuel runs and the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): no town pointer is left.
@@ -10,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
 import { openJobOf } from './trade-sections.js';
+import { landTradeJob } from './trade-intents.js';
 import { partyMembershipOf } from './party-sections.js';
 
 /**
@@ -43,6 +45,33 @@ export function settleDoneJob(cs) {
   return true;
 }
 const JOBS = new WeakMap();
+
+/**
+ * A RUNNING JOB'S FINISHED TRIES LAND WHILE SOMEONE IS ONLINE (Tyler 2026-12-19: he had to stop a job to get its goods; 1360-job-landing.sql).
+ * Each time one more try is done on the server's clock than the section says has landed, ONE hr_trade_job_land: the server decides how many,
+ * and its envelope replaces the record. Every open hero, watched or not; a page opened midway lands the tries so far at once. An ask that
+ * brought nothing waits as settleDoneJob's does. The end is not asked here: the sweep's settle has it. Returns true when it asked.
+ */
+export function landDoneTries(account, cs) {
+  const job = cs && typeof cs.read === 'function' ? openJobOf(cs) : null;
+  const serverNow = job && typeof cs.serverNow === 'function' ? cs.serverNow() : null;
+  if (!job || !job.landed || !(job.attemptMs > 0) || !Number.isFinite(serverNow) || job.due || serverNow >= job.endsAt) return false;
+  const done = Math.min(job.count, Math.floor((serverNow - LAND_SLACK_MS - job.startedAt) / job.attemptMs));
+  if (done <= job.landed.tries) return false;
+  const key = job.id + ':' + job.landed.tries;
+  let a = LANDS.get(cs);
+  if (!a || a.key !== key) { a = { key, at: -Infinity, n: 0, busy: !!(a && a.busy) }; LANDS.set(cs, a); }
+  const now = typeof cs.now === 'function' ? cs.now() : Date.now();
+  if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;
+  a.busy = true;
+  a.at = now;
+  a.n += 1;
+  Promise.resolve().then(() => landTradeJob(account, cs)).catch(() => false).then(() => { a.busy = false; const b = LANDS.get(cs); if (b) b.busy = false; });
+  return true;
+}
+const LANDS = new WeakMap();
+/* a try's end is asked a second past it, so the server's clock has surely passed it */
+const LAND_SLACK_MS = 1000;
 /* past the end by the sweep's own start; and the most a page waits between two reads of one ended job */
 const JOB_SLACK_MS = 2000;
 const JOB_WAIT_MAX_MS = 60000;

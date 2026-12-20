@@ -41,7 +41,7 @@ export const REFUSAL_WORDS = {
   'None in bag or Storage': 'Nenhum na bolsa nem no Depósito',
   'No job running': 'Nenhum serviço em andamento',
   'Not enough materials': 'Materiais insuficientes',
-  'Shop doesn\'t buy starting kit': 'A loja não compra o kit inicial',
+  'Sell it from your inventory': 'Venda pelo inventário',
   'Dispatch loot works in town': 'Despachar espólios só funciona na cidade',
   'Party full': 'Grupo cheio',
   'Not enough left': 'Quantidade insuficiente',

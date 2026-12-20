@@ -1248,6 +1248,11 @@
         "bytes": 4059168,
         "on": "2026-12-20",
         "why": "v0.3.34: the faster trade curve's rule in src/core, which the edge ships with the trades module"
+      },
+      {
+        "bytes": 4059371,
+        "on": "2026-12-20",
+        "why": "practice kit worth 1 gp (Tyler 2026-12-20): items.js carries the eleven new values and their dated comment"
       }
     ]
   }

@@ -22,7 +22,7 @@ export const TALENTS_TEXT = Object.freeze({
   pick_first: 'Open a skill and choose what you want next.',
   all_chosen: 'Every choice is made. New points make your first skill stronger.',
   next_now: 'Next point: {move}, {name}',
-  next_at: 'Next: {move}, {name} at Level {level}',
+  next_at: 'Your points work toward {name} for {move}. You get it at Level {level}.',
   pick_at: '{name} at Level {level}',
   choices_open: Object.freeze({ one: '{count} choice', other: '{count} choices' }),
   choice_n: 'Choice {n}: pick 1 of 3',

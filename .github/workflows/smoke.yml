@@ -2657,7 +2657,7 @@ jobs:
           node tests/flame-settle-db.mjs
           node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
       # tests/party-guide-db.mjs
-      - name: The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1363)
+      - name: The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1364)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-group-sinks.mjs --check
@@ -2673,7 +2673,7 @@ jobs:
           node tests/piece-verbs-db.mjs
           node tools/mutant-gate.mjs node tests/piece-verbs-db.mjs --mutate
       # tests/trait-reroll-db.mjs
-      - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1362)
+      - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1363)
         if: ${{ !cancelled() }}
         run: |
           node tests/trait-reroll-db.mjs

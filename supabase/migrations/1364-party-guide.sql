@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1363-party-guide.sql — A PARTY HIRES ONE GUIDE FOR ITS NEXT HUNT, SHARE BY SHARE: A TRACKER FOR MORE RARES OR A
+-- supabase/migrations/1364-party-guide.sql — A PARTY HIRES ONE GUIDE FOR ITS NEXT HUNT, SHARE BY SHARE: A TRACKER FOR MORE RARES OR A
 --   DRILLMASTER FOR MORE LEVEL XP (lane/trait-reroll, 2026-12-19; Tyler the same day: "We need gold sinks that are fun and give players a
---   real decision to make with their group."; 13-security-list.md S-132; the catalogue is 1361-group-sinks-catalogue.generated.sql).
+--   real decision to make with their group."; 13-security-list.md S-132; the catalogue is 1362-group-sinks-catalogue.generated.sql).
 --
--- STATUS: supabase/migration-notes/1363-party-guide.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name, after 1361. RESTATES THREE BODIES, each pinned in §0 to the image it was written over:
+-- STATUS: supabase/migration-notes/1364-party-guide.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name, after 1362. RESTATES THREE BODIES, each pinned in §0 to the image it was written over:
 --   hr_trait_drops_of (1074's), hr_live_xp_max_pm (2027-03-22's), hr_hunt_instance_read (1157's). Applied as ONE transaction by the apply
 --   tool; never begin/commit here. Ends with its §7 self-check.
 --
@@ -68,7 +68,7 @@ do $mig$
 declare r record; v_src text;
 begin
   if to_regclass('public.hr_guides') is null or to_regclass('public.hr_guide_terms') is null or to_regprocedure('public.hr_guide_fee(integer,integer)') is null then
-    raise exception 'PRECONDITION: the catalogue first (1361-group-sinks-catalogue.generated.sql)'; end if;
+    raise exception 'PRECONDITION: the catalogue first (1362-group-sinks-catalogue.generated.sql)'; end if;
   if to_regclass('public.hunt_parties') is null or to_regclass('public.hunt_party_members') is null or to_regclass('public.hunt_flame') is null
      or to_regclass('public.hr_piece_grounds') is null or to_regprocedure('public.hr_hunt_party_of(uuid,integer)') is null
      or to_regprocedure('public.hr_party_nudge(uuid,integer)') is null or to_regprocedure('public.hr_character_name(uuid,integer)') is null
@@ -80,14 +80,14 @@ begin
     ('public.hr_hunt_instance_read(uuid,integer)', '6c0db62db6c1f33b7849334815997fe5')) p(sig, pre) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) is distinct from r.pre and position('PARTY-GUIDE (1363-party-guide.sql)' in v_src) = 0 then
+    if md5(v_src) is distinct from r.pre and position('PARTY-GUIDE (1364-party-guide.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;
 end $mig$;
 
 -- ── §1 THE SWITCH AND THE TABLES ─────────────────────────────────────────────
 insert into public.hr_flags (key, enabled, note) values
-  ('party_guide', true, '1363-party-guide.sql: the party guide (hr_guide_quote, hr_guide_hire, the hunt''s freeze). LIVE AT APPLY. Off holds the verbs at not_open and no new hunt takes a guide; one already out keeps him.')
+  ('party_guide', true, '1364-party-guide.sql: the party guide (hr_guide_quote, hr_guide_hire, the hunt''s freeze). LIVE AT APPLY. Off holds the verbs at not_open and no new hunt takes a guide; one already out keeps him.')
   on conflict (key) do nothing;
 
 create table if not exists public.party_guides (
@@ -111,15 +111,15 @@ alter table public.party_guides enable row level security;
 alter table public.hunt_guides enable row level security;
 revoke all on table public.party_guides from public, anon, authenticated, service_role;
 revoke all on table public.hunt_guides from public, anon, authenticated, service_role;
-comment on table public.party_guides is '1363-party-guide.sql: the guide a party hired: who, how many shares, who paid ("<user>:<slot>" -> shares), and when he set out (null: waiting for the next hunt). Server only.';
-comment on table public.hunt_guides is '1363-party-guide.sql: what a hunt session''s guide gives it, frozen as it began. Server only.';
+comment on table public.party_guides is '1364-party-guide.sql: the guide a party hired: who, how many shares, who paid ("<user>:<slot>" -> shares), and when he set out (null: waiting for the next hunt). Server only.';
+comment on table public.hunt_guides is '1364-party-guide.sql: what a hunt session''s guide gives it, frozen as it began. Server only.';
 
 -- ── §2 THE FREEZE (a trigger beside the flame's) ─────────────────────────────
 create or replace function public.hr_guide_freeze()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_g text; v_n int;
 begin
-  -- PARTY-GUIDE (1363-party-guide.sql): a party's session on a ground that rolls Rares takes the party's guide along, at what he gives now.
+  -- PARTY-GUIDE (1364-party-guide.sql): a party's session on a ground that rolls Rares takes the party's guide along, at what he gives now.
   -- A solo session's instance is its own id: no party, one read, nothing written.
   if new.instance_id is null or new.instance_id = new.id or not public.hr_flag_on('party_guide') then return null; end if;
   if not exists (select 1 from public.hr_piece_grounds g where g.hunt_id = new.hunt_id and g.max_rank >= 1) then return null; end if;
@@ -146,7 +146,7 @@ create or replace function public.hr_hunt_xp_windows(p_session uuid, p_user uuid
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare v_w jsonb := public.hr_live_xp_windows(p_user, p_ground, p_from, p_to); v_x int; v_out jsonb := '[]'::jsonb; w jsonb; v_at bigint; v_end bigint;
 begin
-  -- PARTY-GUIDE (1363-party-guide.sql): a session's Level XP windows: the live events', and its Drillmaster's permille added over the whole
+  -- PARTY-GUIDE (1364-party-guide.sql): a session's Level XP windows: the live events', and its Drillmaster's permille added over the whole
   -- span, the gaps between events included. No Drillmaster: the events' own windows, untouched.
   select g.xp_pm into v_x from public.hunt_guides g where g.session_id = p_session;
   if coalesce(v_x, 0) = 0 or p_from is null or p_to is null or p_to <= p_from then return v_w; end if;
@@ -164,7 +164,7 @@ end $fn$;
 create or replace function public.hr_live_xp_max_pm(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)
 returns integer language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- PARTY-GUIDE (1363-party-guide.sql): RESTATED WHOLE. The most a kill's Level XP may be multiplied by over this window: the largest live
+  -- PARTY-GUIDE (1364-party-guide.sql): RESTATED WHOLE. The most a kill's Level XP may be multiplied by over this window: the largest live
   -- event dial, and the largest Drillmaster any of the account's sessions on this ground took that was not over before the window.
   return greatest(1000, coalesce((select max((w->>2)::int) from jsonb_array_elements(public.hr_live_xp_windows(p_user, p_ground, p_from, p_to)) w), 1000))
        + coalesce((select max(g.xp_pm) from public.hunt_guides g join public.hunt_sessions s on s.id = g.session_id
@@ -183,7 +183,7 @@ begin
   -- none) and its company's flame luck (21 section 1.2: after depth, before pity). null while trait_drops is off.
   -- INNER-FLAME (1074-inner-flame-luck.sql): the luck is the one its open hunt session froze when it began (hunt_flame), so every window
   -- of one hunt rolls at the same luck however the settles cut it; 0 while inner_flame is off or the hunt began dark.
-  -- PARTY-GUIDE (1363-party-guide.sql): RESTATED WHOLE. Its party's Tracker, frozen the same way (hunt_guides), adds his luck to the flame's;
+  -- PARTY-GUIDE (1364-party-guide.sql): RESTATED WHOLE. Its party's Tracker, frozen the same way (hunt_guides), adds his luck to the flame's;
   -- the two never pass the flame's own ceiling (hr_guide_terms.luck_max_pm), which the settle's pity bound assumes.
   if not public.hr_flag_on('trait_drops') then return null; end if;
   if public.hr_flag_on('inner_flame') then
@@ -236,7 +236,7 @@ begin
   -- to settled_to + msLeft, one instant on both doors. Null while the switch imbuements is off: the engine plays none, as before.
   -- SIGNATURE-DROPS (1157-signature-drops.sql): RESTATED WHOLE (1077's body with 1117-boss-room-risk.sql's splice folded in). The instance
   -- carries whether its kills roll Signatures (signature_drops: the switch signatures); false while it is off, so the engine rolls none.
-  -- PARTY-GUIDE (1363-party-guide.sql): RESTATED WHOLE (1157's body). A member's Level XP windows are its session's (hr_hunt_xp_windows): the
+  -- PARTY-GUIDE (1364-party-guide.sql): RESTATED WHOLE (1157's body). A member's Level XP windows are its session's (hr_hunt_xp_windows): the
   -- live events', and its party's Drillmaster's beside them.
   v_role := coalesce(nullif(current_setting('role', true), 'none'), session_user);
   if v_role in ('anon', 'authenticated', 'service_role') then
@@ -338,7 +338,7 @@ declare
   v_pid uuid := public.hr_hunt_party_of(p_user, p_slot); t public.hr_guide_terms%rowtype; v_p public.party_guides%rowtype;
   v_size int := 0; v_lv int; v_out boolean := false; v_g text; v_n int := 0; v_state text := 'none'; v_why text; v_paid jsonb := '[]'::jsonb;
 begin
-  -- PARTY-GUIDE (1363-party-guide.sql): the one statement of a party's guide, for the read and the press: who is hired, for how many shares,
+  -- PARTY-GUIDE (1364-party-guide.sql): the one statement of a party's guide, for the read and the press: who is hired, for how many shares,
   -- what the next one costs, and why none can be bought now. A guide past his grace is gone: the next share hires afresh.
   select * into t from public.hr_guide_terms where id;
   if v_pid is not null then
@@ -370,7 +370,7 @@ create or replace function public.hr_guide_quote(p_slot int)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_limit constant int := 60; v_uid uuid := auth.uid(); v_ver bigint;
 begin
-  -- PARTY-GUIDE (1363-party-guide.sql §4): the caller's own hero's party's guide; writes only its rate counter.
+  -- PARTY-GUIDE (1364-party-guide.sql §4): the caller's own hero's party's guide; writes only its rate counter.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
   if not public.hr_flag_on('party_guide') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
@@ -389,7 +389,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_pid uuid; v_p public.hunt_parties%rowtype; v_st public.player_state%rowtype; v_q jsonb; v_fee bigint;
   v_key text; v_a jsonb; v_m record;
 begin
-  -- PARTY-GUIDE (1363-party-guide.sql §5): ONE SHARE of the party's guide, paid by hero p_slot's account. Contract: this file's header.
+  -- PARTY-GUIDE (1364-party-guide.sql §5): ONE SHARE of the party's guide, paid by hero p_slot's account. Contract: this file's header.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('party_guide') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -477,9 +477,9 @@ end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_guide_quote', 'hr_guide_hire');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_guide_quote', 'p_slot integer', 'authenticated',
-   'added 1363-party-guide.sql (lane/trait-reroll): read-only - the guide the caller''s own hero''s party hired and what the next share costs, 60 a minute'),
+   'added 1364-party-guide.sql (lane/trait-reroll): read-only - the guide the caller''s own hero''s party hired and what the next share costs, 60 a minute'),
   ('hr_guide_hire', 'p_slot integer, p_guide text, p_fee bigint, p_idem uuid', 'authenticated',
-   'added 1363-party-guide.sql (lane/trait-reroll): MONEY - burns the server''s fee for one share of the party''s guide; refuses quote_changed, guide_locked, party_hunting');
+   'added 1364-party-guide.sql (lane/trait-reroll): MONEY - burns the server''s fee for one share of the party''s guide; refuses quote_changed, guide_locked, party_hunting');
 
 -- ── §7 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
 -- (a) the rule: one hero alone has no party, a share names the guide, another guide is refused guide_locked, a friend buys the next at its

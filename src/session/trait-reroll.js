@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/trait-reroll.js — THE TRAIT REROLL IN THE BROWSER: THE SERVER'S QUOTE FOR ONE RARE, THE PAID PRESS AND THE PICK
-//   (lane/trait-reroll, 2026-12-19; supabase/migrations/1362-trait-reroll.sql).
+//   (lane/trait-reroll, 2026-12-19; supabase/migrations/1363-trait-reroll.sql).
 //
 //   askReroll(account, cs, piece, opened, done)   reads hr_reroll_quote when one is owed (./held-quote.js)
 //   rerollOf(cs, piece)   { loading, off, why, q }, q { why, trait, rank, times, fee, shows, offer: [trait id] or null, day: { done, max } }:

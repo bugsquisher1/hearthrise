@@ -20,7 +20,7 @@
 // town only, off until the server answers. In a party with a friend's hero the leader's "Lead" on any other seat hands the lead over
 // (hr_party_lead_give, 1207-party-lead-give.sql; fit bar C7). The words under the seats are the ruling's: "{Name} leads. {Name} walks in front and picks the
 // hunt for the party."
-// THE PARTY'S GUIDE (1363-party-guide.sql): one hired for the next hunt, bought in shares by anyone in the party (./party-guide.js).
+// THE PARTY'S GUIDE (1364-party-guide.sql): one hired for the next hunt, bought in shares by anyone in the party (./party-guide.js).
 // THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's "If one comes home" switch, the board's own
 // (../widgets/party-leave.js), so it is set in town before the Start; read-only on every other seat. A party
 // of one with invites out says who it is waiting for (audit 2026-11-29 R-27), from the server's `invited`.

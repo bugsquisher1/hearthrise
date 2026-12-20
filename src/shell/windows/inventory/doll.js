@@ -320,7 +320,7 @@ const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');
     server refuses it (1144-carry-over.sql hr_carry_piece_refusal 'signature'), so the row offers no press it would refuse. Pure. */
 export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);
 
-/** Does piece `p` offer Reroll? A Rare with its one Trait (1362-trait-reroll.sql: the server refuses the rest, and judges the press). Pure. */
+/** Does piece `p` offer Reroll? A Rare with its one Trait (1363-trait-reroll.sql: the server refuses the rest, and judges the press). Pure. */
 export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 1;
 function patchRerollPress(b, sc, id) {
   attr(b, 'data-piece', id);

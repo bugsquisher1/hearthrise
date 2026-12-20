@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/data/refusal-words.js — sentences the game's data holds (src/data/refusal-words.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const REFUSAL_WORDS = {
-  'Rare pieces can\'t be taken right now. Pick one of the other things.': 'Rzadkich przedmiotów nie można teraz wziąć. Wybierz jedną z pozostałych rzeczy.',
+  'You can\'t take Rare pieces right now. Pick one of the other rewards.': 'Nie możesz teraz wziąć Rzadkich przedmiotów. Wybierz inną nagrodę.',
   'Outfit already owned': 'Masz już ten strój',
   'Bag empty': 'Torba jest pusta',
   'That changes your role, so swap it in town.': 'To zmienia twoją rolę, więc załóż to w mieście.',
@@ -545,6 +545,6 @@ export const REFUSAL_WORDS = {
   'You already picked from that cache.': 'Już coś wybrałeś z tej skrzynki.',
   'Pick one of the things shown.': 'Wybierz jedną z pokazanych rzeczy.',
   'You\'ve opened all the caches you can today.': 'Na dziś to już wszystkie skrzynki, jakie można otworzyć.',
-  'Choose an Open plan for this cache first.': 'Najpierw wybierz plan otwarcia dla tej skrzynki.',
-  'Plans can only open caches': 'Plan może otworzyć tylko skrzynkę',
+  'Pick how to open this cache first.': 'Najpierw wybierz, jak otworzyć tę skrzynkę.',
+  'Only a cache can have an Open loot plan': 'Plan łupów z otwieraniem działa tylko na skrzynkach',
 };

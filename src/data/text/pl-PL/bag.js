@@ -7,7 +7,7 @@ export const BAG = {
   plan_open_gear: 'Otwórz, weź sprzęt',
   plan_open_parts: 'Otwórz, weź części',
   plan_open_coin: 'Otwórz, weź złoto',
-  plan_cache_only: 'Plan może otworzyć tylko skrzynkę',
+  plan_cache_only: 'Plan łupów z otwieraniem działa tylko na skrzynkach',
   cache_planned: 'Twój plan otworzył {count} [skrzynkę|skrzynki|skrzynek].',
   cache_planned_gold: 'Wypadło z nich {gold}.',
   on_bar: 'Na pasku (klawisz {key})',

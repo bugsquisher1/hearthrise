@@ -79,8 +79,8 @@ const CACHE_WORDS = Object.freeze({
   no_offer: 'You already picked from that cache.',
   not_offered: 'Pick one of the things shown.',
   cache_day_cap: 'You\'ve opened all the caches you can today.',
-  no_plan: 'Choose an Open plan for this cache first.',
-  pieces_dark: 'Rare pieces can\'t be taken right now. Pick one of the other things.',
+  no_plan: 'Pick how to open this cache first.',
+  pieces_dark: 'You can\'t take Rare pieces right now. Pick one of the other rewards.',
   bad_quote: 'I couldn\'t get the price. Try again.',
   quote_changed: 'The price changed. Check it again.',
   insufficient_gold: 'Not enough gold',
@@ -580,7 +580,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
   nothing_to_dispatch: 'No Deposit or Sell plans set',
   start_kit: 'Shop doesn\'t buy starting kit',
-  not_a_cache: 'Plans can only open caches',
+  not_a_cache: 'Only a cache can have an Open loot plan',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',
   prereq_property_tier: 'You need a bigger home. Buy the next one on the Deed tab in House.',

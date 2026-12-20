@@ -16,7 +16,7 @@ export const BAG_TEXT = Object.freeze({
   plan_open_gear: 'Open, keep gear',
   plan_open_parts: 'Open, keep parts',
   plan_open_coin: 'Open, keep gold',
-  plan_cache_only: 'Plans can only open caches',
+  plan_cache_only: 'Only a cache can have an Open loot plan',
   cache_planned: { one: 'Your plan opened 1 cache.', other: 'Your plans opened {count} caches.' },
   cache_planned_gold: '{gold} came out of them.',
   on_bar: 'On the bar (key {key})',

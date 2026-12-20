@@ -19,6 +19,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { refusalWords } from '../intent-words.js';
 import { huntName } from '../../session/party-sections.js';
+import { skillName } from '../widgets/bits.js';
+import { lowerFirst } from '../../render/format.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { blocksHtml, patchBlocks, actBlocks } from './block-list.js';
@@ -28,12 +30,18 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
 
+const upperFirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const STATE = new WeakMap();
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { pending: false, msg: '', asked: false, link: null, linkAsked: false, linkFailed: false, copied: false }; STATE.set(body, s); } return s; };
 
-/** What a friend is doing, in words. Pure. */
+/** What a friend is doing, in words. Pure. A hero that hunts or works with its player away says what it does, never "Offline"
+    (WORKING-HEROES, Tyler 2026-12-20: "these characters are mining why are they showing offline?"). */
 export function doingWords(f) {
-  const where = f.doing && f.doing.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(f.doing.hunt) }) : f.doing ? t('social.in_town') : '';
+  const d = f.doing;
+  const busy = d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
+    : d && d.kind === 'working' && d.trade ? lowerFirst(skillName(d.trade)) : '';
+  if (!f.online && busy) return upperFirst(busy);
+  const where = busy || (d ? t('social.in_town') : '');
   return (f.online ? t('social.online') : t('social.offline')) + (where ? ', ' + where : '');
 }
 

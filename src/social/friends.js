@@ -6,7 +6,7 @@
 // server's: names, online, and what a friend is doing (hunting where / in
 // town) — the server tells only accepted friends, and hides a character whose
 // presence is quiet.
-//   friends()   [{ id, name, slot, online, doing: { kind: 'hunting'|'town', hunt } | null }]
+//   friends()   [{ id, name, slot, online, doing: { kind: 'hunting'|'working'|'town', hunt, trade? } | null }]
 //   incoming()  [{ id, name, slot }]  asks made to this account
 //   outgoing()  [{ id, name, slot }]  asks this account made
 // A person is an ACCOUNT named by its current character (the hero on screen):
@@ -36,6 +36,8 @@ export function personOf(p) {
 function doingOf(d) {
   if (!isObj(d)) return null;
   if (d.kind === 'hunting' && typeof d.hunt === 'string' && HUNT.test(d.hunt)) return { kind: 'hunting', hunt: d.hunt };
+  /* WORKING-HEROES (1425-working-heroes.sql): a hero on a trade job, its trade's id ('mining') */
+  if (d.kind === 'working' && typeof d.trade === 'string' && HUNT.test(d.trade)) return { kind: 'working', hunt: null, trade: d.trade };
   if (d.kind === 'town') return { kind: 'town', hunt: null };
   return null;
 }

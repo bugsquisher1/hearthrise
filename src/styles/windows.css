@@ -1071,6 +1071,11 @@
   .hw-tip > * { break-inside: avoid; }
   /* the head, the use banner and the foot run the card's full width over both columns */
   .hw-tip > :is(.hw-tip-head, .hw-tip-use, .hw-tip-foot) { column-span: all; }
+  /* and runs tighter, so a helm's whole card fits 390 px (PH-5) */
+  .hw-tip-head { padding: 4px 10px; }
+  .hw-tip-ico { width: 32px; height: 32px; }
+  .hw-tip-ico .hh-icon { width: 28px; height: 28px; }
+  .hw-tip-foot { margin-top: 6px; padding: 4px 10px; }
   /* On touch it stands in the World beside the sheet (item-tip.js). */
   :root.is-touch .hw-tip { box-sizing: border-box; width: min(460px, calc(52vw - 16px)); columns: 150px; }
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one

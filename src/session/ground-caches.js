@@ -15,8 +15,9 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { heldQuote } from './held-quote.js';
-import { bagOf, rulesOf } from './item-sections.js';
-import { CACHE_PLANS, cacheGroundOf } from '../data/ground-caches.js';
+import { plannedCaches } from './cache-plans.js';
+import { bagOf } from './item-sections.js';
+import { cacheGroundOf } from '../data/ground-caches.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const NAME = /^[a-z0-9_]{1,64}$/;
@@ -89,12 +90,8 @@ export function pickOffer(account, cs, n) {
   return press(cs, 'cache_pick', (key) => account.server.rpc('hr_cache_pick', { p_slot: cs.slot, p_offer: q.offer.id, p_n: n, p_idem: key }));
 }
 
-/** The caches the bag holds under an open plan, in the bag's order. Pure on the server's sections. */
-export function plannedCaches(cs) {
-  const rules = rulesOf(cs), bag = bagOf(cs);
-  if (!rules || !bag) return [];
-  return bag.filter((r) => cacheGroundOf(r.id) && Object.hasOwn(CACHE_PLANS, rules.loot[r.id] || '') && !rules.locked.has(r.id)).map((r) => r.id);
-}
+/* the caches the bag holds under an open plan (./cache-plans.js, apart so the boot path stays light) */
+export { plannedCaches };
 
 /** ONE hr_cache_open_many for each planned cache, one after the other, at the fee a fresh hr_cache_quote says; the answers' `opened`, and the first
     refusal, if any. */

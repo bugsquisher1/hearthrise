@@ -68,6 +68,14 @@ function offerWords(o, st) {
     rule: [does || t('sinks.cache_kind_' + o.kind), bid ? t('sinks.cache_sells', { gold: gold(bid * o.qty) }) : ''].filter(Boolean).join(' · ') };
 }
 
+/** The cache item of the offer the server holds for this hero, or null; the quote read once a character session when none is held yet (the
+    bag's door, slot-doors.js patchCacheLine: a paid opening's pick stays in view after a reload). */
+export function standingOffer(st, ctx) {
+  const c = cachesOf(st.cs);
+  if (!c.q && !c.loading && !c.off && st.account) askCaches(st.account, st.cs, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  return c.q && c.q.offer ? c.q.offer.item : null;
+}
+
 /** True while the server holds an offer for this hero (the panel stays open for it). */
 export const heldOffer = (cs) => { const c = cachesOf(cs); return !!(c.q && c.q.offer); };
 

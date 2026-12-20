@@ -293,6 +293,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/party-guide-db.mjs', 'PG: the price, the shares, the luck and the Level XP on both paths']], testReads: ['GUIDES', 'GUIDE_TERMS'],
     perturb: NP('not-built', 'bought in town, outside a hunted cell'),
     ev: 'STATED (lane/trait-reroll 2026-12-19: four shares at Level 60 cost about 133,000 gold)' }),
+  L('cache.price', 'economy', 'global', 'Ground caches: the pace, the fee and what an opening offers', {
+    at: [at('src/data/ground-caches.js', '  everyHours: 2.4,'), at('src/data/ground-caches.js', '  feeHoursPm: 100,'), at('src/data/ground-caches.js', '  coinHoursPm: 150,'),
+      at('src/data/ground-caches.js', '  saleHoursPm: 40,'), at('src/data/ground-caches.js', '  offers: 3,'), at('src/data/ground-caches.js', '  parts: 6,'), at('src/data/ground-caches.js', '  kits: 3,')],
+    def: 'each open ground drops its own sealed cache about once every everyHours hunted hours a hero; opening it in town burns feeHoursPm / 1000 hours of the ground\'s wage and shows `offers` finds of different kinds (a Fine piece the hero\'s seat wears, `parts` parts of the ground, a bench bundle of `kits` Temper kits or an imbuement, or coinHoursPm / 1000 hours of wage in coin); one is kept. Unopened it sells for saleHoursPm / 1000 hours',
+    range: 'every 1.5 to 3 hours (BAND_TARGETS.cache), fee 0.05 to 0.2 hours, coin over the fee by at most 0.1 hours (coin within 5% of today), sale under coin less fee',
+    touches: 'a hunt\'s real choices and its coin', out: GOLD, f: [],
+    tests: [['tests/ground-caches-db.mjs', 'GC-1 opened and picked, GC-3 the plans']], testReads: ['CACHE'],
+    perturb: NP('not-built', 'opened in town, outside a hunted cell'),
+    ev: 'STATED (lane/hunt-drops-3 2026-12-20: coin 0.333 -> 0.15 hours in the security review, every-cache coin about +2.5% of a hunt\'s coin)' }),
   L('loot.pity', 'rare-drops', 'global', 'Personal loot pity: growth and the base share', {
     at: [at('src/data/party.js', '  pityGrowPm: 8000,'), at('src/data/party.js', '  pityBasePm: 341,')],
     def: 'a hero rolls at p0 x (1 + grow x x), x the sum of p0 over its misses since its last find, p0 = p x base; base is the mean of exp(-x - grow x^2 / 2), so the long-run rate is the stated one',

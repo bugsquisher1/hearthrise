@@ -25,7 +25,10 @@ import { runIntent, refusalWords, storeWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
 import { busyWords } from './training-words.js';
 import { cacheGroundOf } from '../data/ground-caches.js';
-import { plannedCaches, openPlanned } from '../session/ground-caches.js';
+import { plannedCaches } from '../session/cache-plans.js';
+import { lateImport } from '../utils/late-import.js';
+/* the cache verbs load on need: only a Dispatch with a planned cache opens one (src/session/ground-caches.js; tools/lib/site-delivery.mjs RUNTIME_MODULES) */
+const cacheVerbs = () => lateImport(new URL('../session/ground-caches.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** The three plans, then the pickup filter: [rule, words, group]. The rule is the server's word (player_item_rules.loot_rule). */
 export const LOOT_CHOICES = Object.freeze([
@@ -106,11 +109,15 @@ export function runDispatch(account, cs, sc, repaint) {
 async function dispatchAll(account, cs) {
   const rules = rulesOf(cs), bag = bagOf(cs) || [];
   const moves = !!rules && bag.some((r) => MOVES.has(rules.loot[r.id]) && !rules.locked.has(r.id));
-  const r = moves ? await dispatchLoot(account, cs) : { ok: true, dispatch: null };
+  if (!moves) return openAll(account, cs, null);
+  const r = await dispatchLoot(account, cs);
   if (!r.ok || !plannedCaches(cs).length) return r;
-  const o = await openPlanned(account, cs);
-  if (o.refused && !o.opened.length && !r.dispatch) return o.refused;
-  return { ok: true, dispatch: r.dispatch, opened: o.opened };
+  return openAll(account, cs, r.dispatch);
+}
+async function openAll(account, cs, dispatch) {
+  const o = await (await cacheVerbs()).openPlanned(account, cs);
+  if (o.refused && !o.opened.length && !dispatch) return o.refused;
+  return { ok: true, dispatch, opened: o.opened };
 }
 
 /** The planned caches' line: "Opened 4 caches by their plan. 3,120 gp came out of them." Every number is the server's. */

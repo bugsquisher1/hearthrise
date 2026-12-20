@@ -126,7 +126,7 @@ const MUTANTS = [
   ['on past the day', CW, "if (c.q.day.max !== null && c.q.day.done >= c.q.day.max) return refusalWords('cache_day_cap', VERB);", ''],
   ['on with the purse short', CW, 'if (purseShort(st.cs, c.q.caches[item].fee)) return needGoldWords(c.q.caches[item].fee);', ''],
   ['the open plans on every item', LD, '(c) => !c[3] || !!cacheGroundOf(id)', '(c) => true'],
-  ['Dispatch never opens', LD, 'if (!r.ok || !plannedCaches(cs).length) return r;', 'return r;'],
+  ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/ground-caches-client.mjs', pure, mutants: MUTANTS,

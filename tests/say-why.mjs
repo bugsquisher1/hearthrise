@@ -359,6 +359,10 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
   ],
   /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
+  /* lane/hunt-drops-3: a cache's Open; the panel's line says the ask, the purse, the day, the open offer or the server's own refusal */
+  'src/shell/windows/inventory/cache.js': [
+    { cond: 'sc.pending || !!off || !!offer', words: 'off || says)', where: 'the panel\'s line: cacheOffWhy (asking, the purse, the day, a cache not listed, the server\'s refusal), or the open offer\'s pick line while Open is hidden; data-off-why says it on a press' },
+  ],
   'src/shell/windows/inventory/carry.js': [
     { cond: "sc.pending || !!off || (!done && !row)", words: 'esc(said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal, or that no piece fits; data-off-why says it on a press' },
   ],

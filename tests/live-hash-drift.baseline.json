@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 25055,
+ "replay_ms": 5236,
  "counts": {
-  "tracked_names": 1375,
-  "entries": 1172
+  "tracked_names": 1376,
+  "entries": 1173
  },
  "functions": [
   {
@@ -21957,6 +21957,7 @@
    "sig": "hr_talent_auto_set(p_slot integer, p_plan text, p_idem uuid)",
    "name": "hr_talent_auto_set",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
@@ -26011,7 +26012,8 @@
     "1073-k1-job-slice.sql",
     "1110-meal-set-makes-a-kit.sql",
     "1129-terms-at-start.sql",
-    "1192-job-took-from.sql"
+    "1192-job-took-from.sql",
+    "1365-job-landing.sql"
    ],
    "live": {
     "md5": "d8a97df270f088c32d55a862f79a8132",
@@ -26020,11 +26022,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d8a97df270f088c32d55a862f79a8132",
-    "norm_len": 10284,
+    "md5": "af98fc0cf91078dd10a2d9e6efde09b5",
+    "norm_len": 11700,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1365-job-landing.sql, staged for v0.3.31, restates this body from the live image (a running job's finished tries land before its end); production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
@@ -26095,6 +26098,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_trade_job_land(p_slot integer)",
+   "name": "hr_trade_job_land",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1365-job-landing.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
+    "norm_len": 7490,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1365-job-landing.sql, staged for v0.3.31 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -26279,10 +26301,12 @@
    "sig": "hr_trade_jobs_view(p_user uuid, p_slot integer)",
    "name": "hr_trade_jobs_view",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1073-k1-job-slice.sql"
+    "1073-k1-job-slice.sql",
+    "1365-job-landing.sql"
    ],
    "live": {
     "md5": "16caabaf186be8678ed03b32bf73f754",
@@ -26291,11 +26315,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "16caabaf186be8678ed03b32bf73f754",
-    "norm_len": 2033,
+    "md5": "25adebc36eb9094b231a21d5c8194161",
+    "norm_len": 2388,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1365-job-landing.sql, staged for v0.3.31, restates this body from the live image (a running job's finished tries land before its end); production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trade_level(p_xp bigint)",

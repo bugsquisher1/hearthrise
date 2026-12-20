@@ -538,20 +538,20 @@ async function checks(overrides, shots, opts) {
       if (!up) fails.push('AW-60 the town did not mount');
       else {
         /* The Shop: Bone Chips are a Material (the Hearth burns them, the jobs take them); Venom Sac is Junk the House's next deed names;
-           Rat Tail is Junk nothing wants. Only the first two are kept, and the button's price is the Rat Tails alone. */
+           Rat Tail is Junk nothing wants. Only the first two are kept, so the button's price is the Rat Tails alone. */
         await openWin(page, 'v', 'shop');
         await page.click('[data-hs-win="shop"] .hw-tab[data-tab="sell"]');
         await page.waitForTimeout(200);
         const gel = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="bone_chips"] small');
         const tail = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="rat_tail"] small');
         const sac = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="venom_sac"] small');
-        if (!/Kept by Sell all junk/.test(gel || '') || /Kept by Sell all junk/.test(tail || '')) fails.push('AW-60 the Shop: Bone Chips ' + gel + ' / Rat Tail ' + tail);
-        if (!/Kept by Sell all junk/.test(sac || '')) fails.push('AW-60 the Shop forgets the deed that names Venom Sac: ' + sac);
+        /* a row says what it holds and its price; what is kept is counted in Details, and the price below is the proof of it (Tyler 2026-12-19) */
+        if ([gel, tail, sac].some((w) => !w || /kept|junk/i.test(w))) fails.push('AW-60 the Shop\'s rows read ' + JSON.stringify([gel, tail, sac]));
         if (!/ for 186 gp$/.test(await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]') || '')) fails.push('AW-60 Sell all junk is priced ' + await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]'));
         /* AW-60n the note under the two sales reads aloud as sentences (audit 2026-11-18 A14: "Keeps worn, higher-tier and Rare pieces Keeps 8 Material
            stacks" ran on): an outgrown Stone Maul for Sell spare gear, the kept Materials for Sell all junk, each part closed by its own stop */
         const note = await say('[data-hs-win="shop"] .hw-sell-note');
-        if (!/^Sell spare gear: keeps [^·]+ · Sell all junk: keeps \d+ Material stacks [^·.]*$/.test(note || '')) fails.push('AW-60n the Sell tab\'s note reads ' + JSON.stringify(note));
+        if (!/^Sell spare gear keeps [^.]+\.Sell all junk keeps \d+ Material stacks?\.$/.test(note || '')) fails.push('AW-60n the Sell tab\'s note reads ' + JSON.stringify(note));
         /* (the gathering tools' warnings, on a sale and in Storage, left with the tools: 09-crafting 4.17) */
         /* The House: a short material's source sits under its cost. */
         await openWin(page, 'e', 'house');
@@ -925,7 +925,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
-  ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',", "  spare_keeps: 'Keeps worn, higher-tier and Rare pieces',"],
+  ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear keeps what you wear, better gear and Rares.',", "  spare_keeps: 'Keeps what you wear, better gear and Rares.',"],
   ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 760,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 700,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', 'manyName(itemName(id), n)', 'itemName(id)'],

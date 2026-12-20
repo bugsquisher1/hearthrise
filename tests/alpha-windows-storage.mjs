@@ -100,7 +100,7 @@ const STILL_LIST = async ({ id, short, under }) => {
   F.trimEnds(win);
   return { regions: regions.length, moved };
 };
-const LISTS = [['t', 'storage'], ['b', 'inventory'], ['v', 'shop', 'Sell'], ['g', 'skills-trade', 'Skills', true], ['m', 'market', 'Sell'], ['h', 'hunts'], ['e', 'house', null, true], ['q', 'tally', null, true, true]];
+const LISTS = [['t', 'storage'], ['b', 'inventory'], ['v', 'shop', 'Sell'], ['g', 'skills-trade', 'Skills', true], ['m', 'market', 'Sell'], ['h', 'hunts', null, true], ['e', 'house', null, true], ['q', 'tally', null, true, true]];
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
@@ -173,11 +173,11 @@ async function checks(overrides, shots, opts) {
         if (errors.length) fails.push('AW-65 console errors: ' + errors.slice(0, 2).join(' | '));
         await ctx.close();
       }
-      { /* ON A PHONE (922x423) THE SHEET SCROLLS AS ONE, the bag first and the answer's line last (windows.css; the side-by-side desktop window above
+      { /* ON A SMALL PHONE (800x360) THE SHEET SCROLLS AS ONE, the bag first and the answer's line last (windows.css; the side-by-side desktop window above
            keeps its line in a row of its own, so since v0.2.141 only here does the line stand at the foot of a scrolled body: run 44476966121).
            A stack pressed at the foot of the view: its answer stands in view (sticky at the body's foot), and off the stack (press-ack.js
            clearOfAnswer moves the bag up from under it). */
-        const { ctx, page, errors, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: (e) => { long(e); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 400 }); } });
+        const { ctx, page, errors, up } = await open({ viewport: { width: 800, height: 360 }, mutateEnv: (e) => { long(e); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 400 }); } });
         if (!up) fails.push('AW-65 the phone\'s town did not mount');
         else {
           const before = await reach(page);
@@ -220,7 +220,7 @@ async function checks(overrides, shots, opts) {
           await page.click(STACK, { button: 'right', force: true });
           await page.waitForTimeout(150);
           const asked = await lineNow(page);
-          if (!/in town/i.test(asked.text) || !asked.inView) fails.push('AW-65 a right-click with the hero out hunting does not say why in view: ' + JSON.stringify(asked));
+          if (!/back to town/i.test(asked.text) || !asked.inView) fails.push('AW-65 a right-click with the hero out hunting does not say why in view: ' + JSON.stringify(asked));
           /* Home: the line no longer holds. */
           const away = clone(s.env);
           for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete s.env[k];
@@ -237,7 +237,7 @@ async function checks(overrides, shots, opts) {
           await page.click(STACK, { force: true });
           await page.waitForTimeout(150);
           const said = await lineNow(page);
-          if (!/in town/i.test(said.text) || !said.inView) fails.push('AW-65 a press with the hero out hunting does not say why in view: ' + JSON.stringify(said));
+          if (!/back to town/i.test(said.text) || !said.inView) fails.push('AW-65 a press with the hero out hunting does not say why in view: ' + JSON.stringify(said));
           if (sent(s, 'hr_bank_move').length) fails.push('AW-65 a hero out hunting sent a move');
         }
         if (errors.length) fails.push('AW-65 console errors (hunting): ' + errors.slice(0, 2).join(' | '));
@@ -351,13 +351,16 @@ async function checks(overrides, shots, opts) {
             await page.click(W + '.hw-cat[data-cat="all"]');
             /* AW-113 PRESS MOVES ONE OR ALL (2026-12-18: a thumb had no way to move a stack): one by default; on Move all a plain press names the whole
                stack, the note says so, and it is remembered (storeView `press`) over a reload */
-            const pressSays = () => page.evaluate((w) => [document.querySelector(w + '[data-hs-act="press-moves"]').value, document.querySelector(w + '.hw-store-note').textContent], W);
+            const pressSays = () => page.evaluate((w) => [document.querySelector(w + '[data-hs-act="press-moves"]').value, document.querySelector(w + '.hw-store-help').textContent], W);
+            /* it sits in Details (../src/shell/more.js), closed as the window opens */
+            if (await page.evaluate((w) => document.querySelector(w + '.hw-store-more').open, W)) fails.push('AW-113 Storage opens with Details open');
+            await page.click(W + '.hw-store-more > summary');
             const first = await pressSays();
-            if (first[0] !== 'one' || !/^Press: move one/.test(first[1])) fails.push('AW-113 Storage opens on ' + JSON.stringify(first));
+            if (first[0] !== 'one' || !/^Press a stack to move one,/.test(first[1])) fails.push('AW-113 Storage opens on ' + JSON.stringify(first));
             await page.selectOption(W + '[data-hs-act="press-moves"]', 'all');
             await page.waitForTimeout(1900);
             const now = await pressSays();
-            if (now[0] !== 'all' || !/^Press: move all/.test(now[1])) fails.push('AW-113 after Move all it reads ' + JSON.stringify(now));
+            if (now[0] !== 'all' || !/^Press a stack to move all of it/.test(now[1])) fails.push('AW-113 after Move all it reads ' + JSON.stringify(now));
             const had = await sc('bank', 'oak_logs'), n0 = sent(s, 'hr_bank_move').length;
             await page.click(W + '[data-side="bank"] .hw-pocket[data-item="oak_logs"]');
             await page.waitForTimeout(700);

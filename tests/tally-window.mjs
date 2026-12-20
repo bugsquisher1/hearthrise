@@ -215,7 +215,7 @@ async function signInAndPlay(page, base) {
 /* TW-9 THE WORDS (Tyler 2026-10-24: "this is weird dialogue"; 2026-11-11: Tamsin in the first person, one line per state,
    src/data/text/tally.js): her first-visit line is her story, and no line her window or the HUD shows keeps the riddles it replaced.
    The source scan (no string in her data, window, HUD, refusals, alerts or the log keeps them) is pure: tests/tally-window-pure.mjs TW-9. */
-const FIRST_LINE = 'I kept the mill\'s rats down myself for thirty years. Then they got a king, so now I pay people to do it. Take one off my board.';
+const FIRST_LINE = 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.';
 const OLD_WORDS = /half of the stick|piece for your back|tally-keeper|picks for|her pick for you|tallies a day|you hold no tally|loads from the server|Tamsin has work/i;
 /* TW-18 (page side): every dot DRAWN in `root` (a text dot wider than 0 px, or a src/render/format.js sepHtml dot: hunt.css
    .hh-sep's fill on its space) has words on its own line on both sides: no line starts or ends on one (the v0.2.130 gate
@@ -269,7 +269,7 @@ const LONE_LAST_WORD = (bodies) => {
 };
 /* TW-14: what she says and shows in one state, read off her window. */
 const STATE = () => { const w = document.querySelector('[data-hs-win="tally"]'); const e = w.querySelector('.ht-entry');
-  return { voice: w.querySelector('.ht-voice').textContent, day: w.querySelector('.ht-day-paid').textContent, full: w.querySelector('.ht-day').classList.contains('is-full'),
+  return { voice: w.querySelector('.ht-voice').textContent, day: w.querySelector('.ht-day-paid').textContent, read: w.querySelector('.ht-day').innerText.replace(/\u00a0/g, ' '), full: w.querySelector('.ht-day').classList.contains('is-full'),
     entries: w.querySelectorAll('.ht-entry').length, rows: w.querySelectorAll('.ht-row').length, why: w.querySelector('.ht-board-why').classList.contains('is-on') ? w.querySelector('.ht-board-why span').textContent : '',
     first: e && { task: e.getAttribute('data-task'), cut: e.querySelectorAll('.ht-five i.is-cut').length, done: e.classList.contains('is-done'), get: e.querySelector('.ht-get').textContent, where: e.querySelector('.ht-where').textContent },
     takes: Array.from(w.querySelectorAll('.ht-take')).map((b) => b.disabled) }; };
@@ -332,7 +332,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           read: document.querySelector('[data-hs-win="tally"] .ht-day').innerText, where: document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"] .ht-row-name small')?.innerText,
           who: document.querySelector('[data-hs-win="tally"] .ht-who').textContent, mine: document.querySelector('[data-hs-win="tally"] .ht-mine-head small').textContent, voice: document.querySelector('[data-hs-win="tally"] .ht-voice').textContent }));
         const sp = (s) => String(s).replace(/\u00a0/g, ' ');
-        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid today: 1 of 3' || head.reset !== 'resets in 6 h' || sp(head.read) !== 'Paid today: 1 of 3 · resets in 6 h' || sp(head.where) !== 'Mosslight Glade · Level 16 · 1.5–2.5 h alone · 30 m in a party of 4' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
+        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid today: 1 of 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid today: 1 of 3' || sp(head.where) !== 'Mosslight Glade · Level 16, about 30 m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
         /* TW-18 NO LINE ENDS ON A DOT (the v0.2.130 gate: "Meadowbrook Thicket ·" / "Level 5"): her window as drawn and squeezed to a phone's 300 px */
         for (const px of [0, 300]) {
           const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
@@ -351,7 +351,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const row = await page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'); return li && { name: li.querySelector('.ht-row-name b').textContent,
           go: li.querySelector('.ht-row-go .hs-goto')?.getAttribute('data-hs-goto'), ground: li.querySelector('.ht-row-go').textContent, lvl: li.querySelector('.ht-row-lvl').textContent,
           gold: li.querySelector('.ht-pay b').textContent, piece: li.querySelector('.ht-pay-name').textContent, icon: !!li.querySelector('.ht-pocket .hh-icon'), take: li.querySelector('.ht-take').textContent }; });
-        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16 · 1.5–2.5 h alone · 30 m in a party of 4' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 30 m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
         /* TW-15 SHE GIVES IT ONCE (the mock lane 2026-11-11): the Adept Hat is on two rows, so her board says so, ONCE under it (the v0.2.130
            gate: the note sat under 5 of 6 rows). sharedPieces read pick.pick while tally-intents.js hands it over as pick.kind, so it never showed. */
         const once = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -555,7 +555,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     }
     { // TW-21 HER BOARD ON A PHONE (QA phone 2026-12-11, lane/qa-phone-1211): at 922x423 "Level 5 · 15–30 m alone · 15 m in a party of 4", drawn
       // unbroken, ran under the reward box. Every row's words stand left of its pocket, and no line of her board ends or starts on a dot.
-      const { ctx, page, up } = await open(clone(TOWN));
+      /* a Level 5 hero, so her Level 16 rows carry the longest line there is */
+      const { ctx, page, up } = await open(Object.assign(clone(TOWN), { level: { xp: 100, level: 5, into: 1, need: 100 } }));
       await page.setViewportSize({ width: 922, height: 423 });
       if (!(up && await show(page))) fails.push('TW-21 her window did not open on the phone');
       else {
@@ -566,7 +567,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           return { task: li.getAttribute('data-task'), right: Math.round(right), pocket: Math.round(li.querySelector('.ht-pocket').getBoundingClientRect().left),
             lvl: li.querySelector('.ht-row-lvl').textContent.replace(/ /g, ' ') };
         }));
-        if (!rows.some((x) => / in a party of 4$/.test(x.lvl))) fails.push('TW-21 CONTROL: no row on the phone reads a party time ' + JSON.stringify(rows));
+        if (!rows.some((x) => / · Far above your Level$/.test(x.lvl))) fails.push('TW-21 CONTROL: no row on the phone has a long Level line ' + JSON.stringify(rows));
         const under = rows.filter((x) => x.right > x.pocket);
         if (under.length) fails.push('TW-21 on the phone a row\'s words run under its reward box: ' + JSON.stringify(under));
         const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"] .ht-list', px: 0 });
@@ -610,7 +611,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (asks.length !== 1 || asks[0].body.p_weight !== 'medium' || asks[0].body.p_task !== null || asks[0].body.p_order !== null) fails.push('TW-13 a first visit asked ' + JSON.stringify(asks.map((c) => c.body)));
         if (!landed || !seen.icon) fails.push('TW-13 once the weight landed the rat row reads ' + JSON.stringify(seen));
         if (!seen.first) fails.push('TW-13 the weight picker stands over her board');
-        if (seen.why || seen.toPicker || seen.msg || seen.pick !== 'Paid in medium armor: head, then body and legs') fails.push('TW-13 a first visit reads ' + JSON.stringify(seen));
+        if (seen.why || seen.toPicker || seen.msg || seen.pick !== 'She pays in medium armor.') fails.push('TW-13 a first visit reads ' + JSON.stringify(seen));
         /* TW-14 FIRST VISIT: her story (it outlives the weight's answer), no Your tallies section, the picker folded to one line */
         if (seen.voice !== FIRST_LINE) fails.push('TW-14 on a first visit she says ' + JSON.stringify(seen.voice));
         if (seen.mine || !seen.folded) fails.push('TW-14 a first visit shows ' + JSON.stringify({ mine: seen.mine, folded: seen.folded }));
@@ -909,7 +910,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         ['none', clone(TOWN), { held: [], paid_today: 0, recent: [{ claim: 'c8', at: '2025-10-16T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
           (st) => st.voice === 'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.' && st.rows === 4],
         ['capped', clone(TOWN), { held: [held(50, 50, 'wickstead_turncoats', 'wickstead', 'turncoat', true), wolves(140)], paid_today: 3 }, boardHeld('wickstead_turncoats', 'thicket_gray_wolves'),
-          (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid today: 3 of 3' && st.full && st.first.done
+          (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid today: 3 of 3' && st.read === 'Paid today: 3 of 3 · resets in 6 h' && st.full && st.first.done
             && st.first.get === 'Done, paid after reset Reward: 780 gp and an Adept Hat' && st.first.cut === 10],
       ];
       for (const [name, env, tally, board, want] of cases) {
@@ -930,7 +931,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await wait(page, () => document.querySelector('[data-hs-win="tally"] .ht-row'), null, 4000);
         await idle(page);
         const line = await txt(page, W + '.ht-pick-line');
-        if (line !== 'Paid in light armor: head, then body and legs') fails.push('TW-14 [pick] her pick line reads ' + JSON.stringify(line));
+        if (line !== 'She pays in light armor.') fails.push('TW-14 [pick] her pick line reads ' + JSON.stringify(line));
         await press(page, W + '[data-hs-act="pick-toggle"]', 'TW-14 [pick]');
         await page.waitForTimeout(100);
         const open = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -1034,6 +1035,7 @@ const MUTANTS = [
   ['her story goes once the weight lands', 'src/shell/windows/tally.js', 'keeperSay(tally, hunting, justPaid, !!sc.firstMeet, ', 'keeperSay(tally, hunting, justPaid, undefined, '],
   ['the ground link goes nowhere', 'src/shell/windows/tally.js', "const groundLink = (hunt) => ({ words: huntName(hunt), target: targetOf({ kind: 'hunt', hunt }) });", "const groundLink = (hunt) => ({ words: huntName(hunt), target: null });"],
   ['a slot chip sends the old order', 'src/shell/windows/tally.js', "    order.splice(i, 1);\n    order.unshift(s);", "    order.splice(i, 1);\n    order.push(s);"],
+  ['the reset is said before the day is used up', 'src/shell/windows/tally.js', 'const left = cappedOf(tally) ? resetWords(', 'const left = tally ? resetWords('],
   ['the day count hides its reset', 'src/shell/windows/tally.js', "text(root.querySelector('.ht-day-new'), left ? t('tally.day_resets', { left }) : '');", "text(root.querySelector('.ht-day-new'), '');"],
   ['the day count and its reset run together in text', 'src/shell/windows/tally.js', "prop(root.querySelector('.ht-day-sep'), 'hidden', !tally || !left);", "prop(root.querySelector('.ht-day-sep'), 'hidden', true);"],
   /* TW-18 a dot that lets the line break after it ("Meadowbrook Thicket ·" / "Level 5"), TW-19 a coach body left to end on one word */

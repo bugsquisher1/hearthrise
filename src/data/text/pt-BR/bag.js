@@ -155,6 +155,7 @@ export const BAG = {
   imbue_needs_level: 'Requer Nível {level}',
   imbue_needs_piece: 'Equipe uma peça aqui primeiro',
   imbue_short_gold: 'Ouro insuficiente',
+  reroll: 'Sortear Traço',
   carry: 'Transferir',
   carry_head: 'Transferir · {traits}',
   carry_destroys: 'Destrói: {name}',

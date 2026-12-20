@@ -270,6 +270,22 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-5 carry-over']], testReads: ['CARRY'],
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
+  L('reroll.price', 'economy', 'global', 'Trait reroll: the price of another Trait', {
+    at: [at('src/data/group-sinks.js', '  rankHoursPm: Object.freeze([1000, 2000, 3500]),'), at('src/data/group-sinks.js', '  growthMax: 12,'), at('src/data/group-sinks.js', '  offers: 2,'), at('src/data/group-sinks.js', '  dayMax: 60,')],
+    def: 'rankHoursPm[rank-1] / 1000 hours of wage at the piece\'s item Level, times growthNum / growthDen for each reroll that piece has had, growing for at most growthMax; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse',
+    range: 'rank I 0.5 to 2 hours, each rank 1.5 to 2 times the last, growth 1.3 to 1.8, offers 1 to 3',
+    touches: 'how long a good Rare lives, and where a full purse goes', out: GOLD, f: [],
+    tests: [['tests/trait-reroll-db.mjs', 'TR-1 the server asks this price, TR-3 the pool']], testReads: ['REROLL'],
+    perturb: NP('not-built', 'a press in town, outside a hunted cell'),
+    ev: 'STATED (lane/trait-reroll 2026-12-19: rank I at item Level 20 is 13,950 gold)' }),
+  L('guide.price', 'economy', 'global', 'Party guide: the price and the gain of a share', {
+    at: [at('src/data/group-sinks.js', '  tracker: Object.freeze({ n: 1, luckPm: 60, xpPm: 0 }),'), at('src/data/group-sinks.js', '  drillmaster: Object.freeze({ n: 2, luckPm: 0, xpPm: 40 }),'), at('src/data/group-sinks.js', '  shares: 4, '), at('src/data/group-sinks.js', '  shareHoursPm: 1000, ')],
+    def: 'one guide a party\'s next hunt: a share costs shareHoursPm / 1000 hours of wage at the party\'s highest hero Level, half as much again for each share already bought; the Tracker adds luckPm a share to the Rare chance (with the hearth flame, never past FLAME.luckMaxPm), the Drillmaster xpPm a share to a kill\'s Level XP',
+    range: 'shares 3 to 5, shareHours 0.5 to 2, luckPm 40 to 80, xpPm 25 to 60',
+    touches: 'the party\'s gold against its next hunt\'s finds or Levels', out: GOLD, f: [],
+    tests: [['tests/party-guide-db.mjs', 'PG: the price, the shares, the luck and the Level XP on both paths']], testReads: ['GUIDES', 'GUIDE_TERMS'],
+    perturb: NP('not-built', 'bought in town, outside a hunted cell'),
+    ev: 'STATED (lane/trait-reroll 2026-12-19: four shares at Level 60 cost about 133,000 gold)' }),
   L('loot.pity', 'rare-drops', 'global', 'Personal loot pity: growth and the base share', {
     at: [at('src/data/party.js', '  pityGrowPm: 8000,'), at('src/data/party.js', '  pityBasePm: 341,')],
     def: 'a hero rolls at p0 x (1 + grow x x), x the sum of p0 over its misses since its last find, p0 = p x base; base is the mean of exp(-x - grow x^2 / 2), so the long-run rate is the stated one',

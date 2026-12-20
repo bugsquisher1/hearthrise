@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/trait-reroll, 2026-12-19; Tyler the same day asked for gold sinks): the party guide (hr_guide_quote, hr_guide_hire; the tables party_guides and hunt_guides). Restates hr_trait_drops_of, hr_live_xp_max_pm and hr_hunt_instance_read. LIVE AT APPLY (switch party_guide true). MONEY and a hunt's Rare rate and Level XP: needs Security on S-132 first. EDGE: none. CLIENT: the Party window's guide needs this first (src/session/party-guide.js)."
+}

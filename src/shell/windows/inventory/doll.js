@@ -42,7 +42,7 @@ import { gold } from '../../../render/format.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over panel and a Rare's Give load when a line can show them (slot-doors.js) */
-import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
+import { carryLineHtml, patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -124,14 +124,14 @@ export function patchWeights(root, st) {
 /** The open slot's line's skeleton (under both columns). */
 export function slotLineHtml() {
   return '<div class="hw-slotline"><h3 class="hw-slothead"></h3>'
-    + '<div class="hw-worn"><span class="hw-ico"></span><span class="hw-worn-name"></span><button type="button" class="hh-tool" data-hs-act="unequip">' + t('controls.unequip') + '</button></div>'
+    + '<div class="hw-worn"><span class="hw-ico"></span><span class="hw-worn-name"></span><button type="button" class="hh-tool" data-hs-act="unequip">' + t('controls.unequip') + '</button><button type="button" class="hh-tool hw-worn-reroll" data-hs-act="reroll-piece" hidden>' + t('bag.reroll') + '</button></div>'
     + '<p class="hw-why hw-slot-why" role="status" aria-live="polite"></p>'
     /* the imbuement the slot wears and the ones the account holds for it, each with Imbue (imbue-line.js; dark until the server sends
        `imbues`), under the line its answers and its replace question are said on, so the question stands right over the press */
     + imbueLineHtml()
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
-    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml()
+    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml() + rerollLineHtml()
     + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
 }
 
@@ -227,6 +227,10 @@ export function patchSlotLine(root, st, ctx) {
   const offWhy = locked ? lockWhy : hunt && worn ? huntWearWhy(st.cs, sc.slot, null) : '';
   prop(wr.querySelector('button'), 'disabled', sc.pending || !worn || !!offWhy);
   attr(wr.querySelector('button'), 'data-off-why', offWhy || null);
+  /* the Rare worn here: its Reroll, the panel under the line (reroll.js); in a hunt the panel says why it waits */
+  const wornReroll = wr.querySelector('.hw-worn-reroll');
+  prop(wornReroll, 'hidden', !rerolls(wornPiece));
+  patchRerollPress(wornReroll, sc, wornPiece ? wornPiece.id : null);
   const said = sc.msgAt === 'slot' && !!sc.msg;
   const coming = (huntEquipOf(st.cs).find((p) => p.slot === sc.slot) || {}).item;
   whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy || (coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : ''), said);
@@ -258,6 +262,7 @@ export function patchSlotLine(root, st, ctx) {
   /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */
   const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null, eq });
   patchCarry(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces });
+  patchReroll(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '' });
   cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
   patchImbueLine(line, st, ctx);
 }
@@ -315,6 +320,14 @@ const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');
     server refuses it (1144-carry-over.sql hr_carry_piece_refusal 'signature'), so the row offers no press it would refuse. Pure. */
 export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);
 
+/** Does piece `p` offer Reroll? A Rare with its one Trait (1368-trait-reroll.sql: the server refuses the rest, and judges the press). Pure. */
+export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 1;
+function patchRerollPress(b, sc, id) {
+  attr(b, 'data-piece', id);
+  attr(b, 'aria-pressed', !!id && !!sc.reroll && sc.reroll.id === id ? 'true' : 'false');
+  prop(b, 'disabled', sc.pending);
+}
+
 /** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Sell and (not on a Signature) Carry over. Pure. */
 export function pieceFitHtml(glyphs, p) {
   /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
@@ -324,6 +337,7 @@ export function pieceFitHtml(glyphs, p) {
     + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+    + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */
     + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + t('controls.list_on_market') + '</button>'
     + giveHtml() + '</span></li>';
@@ -389,6 +403,8 @@ function patchPieceFits(line, st, ctx, o) {
       attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
       /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
       prop(carryB, 'disabled', sc.pending);
+      const rerollB = li.querySelector('[data-hs-act="reroll-piece"]');
+      if (rerollB) patchRerollPress(rerollB, sc, p.id);
       /* List on market: off, saying so, while the server's last market answer says trading is off (market-door.js tradingShut) */
       const mkB = li.querySelector('[data-hs-act="market-piece"]');
       const shut = tradingShut(st.cs);

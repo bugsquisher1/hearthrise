@@ -330,3 +330,4 @@
 {"id":"3e78d1e4","on":"2026-12-20","move":{"town":{"gzipBytes":382}},"why":"a running job puts its finished tries in Storage while its player is online (town-poll.js landDoneTries, trade-intents.js landTradeJob)"}
 {"id":"922b34a2","on":"2026-12-20","move":{"sign-in":{"gzipBytes":143},"town":{"gzipBytes":1829}},"why":"a hero's death says who, to what, where now, and one press back to its party (src/shell/fallen.js, its words in three languages)"}
 {"id":"7c1158e3","on":"2026-12-20","move":{"town":{"gzipBytes":615}},"why":"v0.3.31 assembled: the fallen-hero lines (src/shell/fallen.js), a running job's landing (town-poll.js) and the windows' Details fold (src/shell/more.js) together; each lane measured its own share alone"}
+{"id":"5a558d4c","on":"2026-12-20","move":{"sign-in":{"gzipBytes":92},"town":{"gzipBytes":925}},"why":"the Trait reroll and the party guide (lane/trait-reroll): their refusal lines, the Reroll button and the two doors; both panels load on need"}

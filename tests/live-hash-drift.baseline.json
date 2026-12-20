@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 8774,
+ "replay_ms": 8471,
  "counts": {
-  "tracked_names": 1379,
-  "entries": 1176
+  "tracked_names": 1393,
+  "entries": 1190
  },
  "functions": [
   {
@@ -9352,6 +9352,101 @@
    "agree": true
   },
   {
+   "sig": "hr_guide_fee(p_level integer, p_n integer)",
+   "name": "hr_guide_fee",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1367-group-sinks-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "ed7c468449524a7d674071496c6ed42b",
+    "norm_len": 836,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1367-group-sinks-catalogue.generated.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_freeze()",
+   "name": "hr_guide_freeze",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e9cfb4f0a919eae15d502cb722d10c1b",
+    "norm_len": 1590,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_hire(p_slot integer, p_guide text, p_fee bigint, p_idem uuid)",
+   "name": "hr_guide_hire",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d0540f16c69e91e37c4e3f574fdd7b35",
+    "norm_len": 6210,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_quote(p_slot integer)",
+   "name": "hr_guide_quote",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "1b59c6d4b26ab19ef5b10f8a15605654",
+    "norm_len": 1192,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_guide_quote_of(p_user uuid, p_slot integer)",
+   "name": "hr_guide_quote_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "f70ed580f7f915184b73cdf8aedd526b",
+    "norm_len": 2592,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1369-party-guide.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_hall_missing(p_user uuid)",
    "name": "hr_hall_missing",
    "tracked_by": [
@@ -11772,6 +11867,7 @@
     "1077-worn-imbues.sql",
     "1117-boss-room-risk.sql",
     "1157-signature-drops.sql",
+    "1369-party-guide.sql",
     "2026-10-23-hunt-world-state.sql",
     "2026-11-01-party-leader-density.sql",
     "2026-11-16-hunt-density-bounds.sql",
@@ -11794,11 +11890,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "79f0246dc7be9f8eaae186b2c1eb1086",
-    "norm_len": 10695,
+    "md5": "467cf0c52e56651e4ccf08d8efba5d95",
+    "norm_len": 10902,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_hunt_instance_solo()",
@@ -13677,7 +13774,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_hunt_setup_live(p_user uuid, p_slot integer, p_preset integer, p_hunt text)",
@@ -13962,7 +14059,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_hunt_tally_add(p_a jsonb, p_b jsonb)",
@@ -14206,6 +14303,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_hunt_xp_windows(p_session uuid, p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
+   "name": "hr_hunt_xp_windows",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1369-party-guide.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7382e95b8bd6c090e5f4e2dcb8838e95",
+    "norm_len": 1480,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1369-party-guide.sql, staged for v0.3.32, restates this body (the party guide reads here); production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_imbue_apply(p_slot integer, p_equip_slot text, p_imbue text, p_price bigint, p_idem uuid)",
@@ -15817,6 +15933,7 @@
     "restate"
    ],
    "touched_by": [
+    "1369-party-guide.sql",
     "2027-03-22-live-events.sql"
    ],
    "live": {
@@ -15826,11 +15943,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d3329a79c64fe7328871c4364181c9c1",
-    "norm_len": 432,
+    "md5": "8093f75bc0fe76b6783f9fac4541db3e",
+    "norm_len": 913,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1369-party-guide.sql, staged for v0.3.32, restates this body (the party guide reads here); production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_live_xp_windows(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -20018,6 +20136,132 @@
    "agree": true
   },
   {
+   "sig": "hr_reroll_day_done(p_user uuid)",
+   "name": "hr_reroll_day_done",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "125dcf9595d6c875fa480316dbc7d8d0",
+    "norm_len": 498,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_fee(p_item_level integer, p_rank integer, p_times integer)",
+   "name": "hr_reroll_fee",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1367-group-sinks-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d1d394e0d2263220ff093e203cd30164",
+    "norm_len": 1036,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1367-group-sinks-catalogue.generated.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_pick(p_slot integer, p_piece uuid, p_trait text, p_idem uuid)",
+   "name": "hr_reroll_pick",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "dafa1f3b7f854a792c8f0d0757594ed7",
+    "norm_len": 5209,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_pool(p_piece trait_pieces)",
+   "name": "hr_reroll_pool",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "bf868d541a72e345c6fba84da75ef041",
+    "norm_len": 947,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_quote(p_slot integer, p_piece uuid)",
+   "name": "hr_reroll_quote",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "029b81a02e906f8a926b112c19881e5d",
+    "norm_len": 1541,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_quote_of(p_user uuid, p_slot integer, p_piece uuid)",
+   "name": "hr_reroll_quote_of",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "11543bc02a9dbec5ba328d491b12ea3c",
+    "norm_len": 1515,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_reroll_refusal(p_piece trait_pieces, p_slot integer)",
+   "name": "hr_reroll_refusal",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "40276bbf4d8c90d3ed5f33f2f6b6c21c",
+    "norm_len": 1283,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_resume_has_inputs(p_user uuid, p_slot integer, p_kind text, p_id text)",
    "name": "hr_resume_has_inputs",
    "tracked_by": [
@@ -22485,7 +22729,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",
@@ -26182,7 +26426,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "New in 1365-job-landing.sql, staged for v0.3.31 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -27206,12 +27450,14 @@
    "sig": "hr_trait_drops_of(p_user uuid, p_slot integer)",
    "name": "hr_trait_drops_of",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1071-trait-pieces.sql",
-    "1074-inner-flame-luck.sql"
+    "1074-inner-flame-luck.sql",
+    "1369-party-guide.sql"
    ],
    "live": {
     "md5": "26a19904d71f5b4199bdd6f203a24520",
@@ -27220,11 +27466,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "26a19904d71f5b4199bdd6f203a24520",
-    "norm_len": 1391,
+    "md5": "423b45f3ab65455a5331fd0f174bdcb0",
+    "norm_len": 2029,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-20: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot integer, p_session uuid, p_instance uuid, p_traits jsonb, p_meta jsonb, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -27278,6 +27525,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid)",
+   "name": "hr_trait_reroll",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1368-trait-reroll.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "810b12d37d54a989a53df0544b391bc0",
+    "norm_len": 6412,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1368-trait-reroll.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_trim_game_events(p_days integer, p_batch integer)",

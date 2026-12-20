@@ -52,6 +52,23 @@ const TALENT_WORDS = Object.freeze({
   not_offered: 'Not offered here',
 });
 
+/* The Trait reroll's own lines (1368-trait-reroll.sql) */
+const REROLL_WORDS = Object.freeze({
+  not_open: 'Rerolls are not open yet',
+  hunt_open: 'Leave the hunt to reroll',
+  signature: 'A Signature keeps its own rule',
+  very_rare: 'Very Rares can\'t be rerolled',
+  piece_worn: 'Worn by another hero, take it off first',
+  fixed_trait: 'Always carries this Trait',
+  no_other_trait: 'No other Trait for this slot yet',
+  bad_quote: 'Price unknown, try again',
+  quote_changed: 'Price changed, check it again',
+  reroll_day_cap: 'No more rerolls today',
+  no_offer: 'Offer gone',
+  not_offered: 'Not one of the Traits shown',
+  insufficient_gold: 'Not enough gold',
+});
+
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
@@ -93,6 +110,22 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     kits_owed: 'No Tempering Salts for this metal yet',
     quote_changed: 'Price changed, check it again',
     insufficient_item: 'Not enough Tempering Salts',
+    insufficient_gold: 'Not enough gold',
+  }),
+  /* The Trait reroll (1368-trait-reroll.sql, src/session/trait-reroll.js): the paid press and the pick */
+  trait_reroll: REROLL_WORDS,
+  reroll_pick: REROLL_WORDS,
+  /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
+  guide_hire: Object.freeze({
+    not_open: 'Guides are not open yet',
+    bad_guide: 'Not a guide',
+    no_party: 'Join a party first',
+    small_party: 'Requires 2 heroes in the party',
+    party_hunting: 'Party out hunting · Hire when it comes home',
+    guide_locked: 'Another guide is hired',
+    guide_full: 'All shares bought',
+    bad_quote: 'Price unknown, try again',
+    quote_changed: 'Price changed, check it again',
     insufficient_gold: 'Not enough gold',
   }),
   temper_seat: Object.freeze({
@@ -370,6 +403,15 @@ export const REFUSAL_WORDS = Object.freeze({
   no_base: 'None in bag or Storage',
   short_parts: 'Not enough parts',
   carry_day_cap: 'No more carry-overs today',
+  /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
+  very_rare: 'Very Rares can\'t be rerolled',
+  fixed_trait: 'Always carries this Trait',
+  no_other_trait: 'No other Trait for this slot yet',
+  reroll_day_cap: 'No more rerolls today',
+  no_offer: 'Offer gone',
+  small_party: 'Requires 2 heroes in the party',
+  guide_locked: 'Another guide is hired',
+  guide_full: 'All shares bought',
   equip_slot_needed: 'Pick a slot',
   owned: 'Already taken',
   not_reachable: 'Requires the node before it',

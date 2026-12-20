@@ -5,6 +5,22 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.33 — 2026-12-20 (Say It Plainly)
+
+**The whole game reads more clearly.** Nearly every line was read again by someone who had never seen it, in English, Portuguese and Polish. Hints now tell you where to go in full sentences.
+
+**New weapons at Level 20.** The Shop sells a Banded weapon for every weapon type, a step between Iron and Steel. No monster drops them.
+
+**Gear up your whole party at once.** The Shop shows what each hero can upgrade to, and one press buys it and puts it on.
+
+**You can see how a boss is doing.** Ground bosses now show their health, and the game tells you when one falls.
+
+**Your first Rare comes sooner.** This counts for new heroes. A hero you already have keeps the start it had.
+
+**The Burning Tower pays gold the first time you climb a floor.** Floors you have already cleared don't pay again.
+
+**Tending your fields plants new plots too.** A new plot gets the crop the rest of the field grows.
+
 ## v0.3.32 — 2026-12-20 (Change of Plan)
 
 **Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.

@@ -632,25 +632,25 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if (up) {
         const AWAY = '[data-hs-win="away"]';
         const line = () => page.evaluate((w) => document.querySelector(w + ' .haway-next')?.innerText || null, AWAY);
-        const result = () => page.evaluate((w) => document.querySelector(w + ' .haway-table')?.innerText || null, AWAY);
+        const result = () => page.evaluate((w) => document.querySelector(w + ' .haway-rows')?.innerText || null, AWAY);
         if (!(await wait(page, (w) => !!document.querySelector(w + ' .haway-lead'), AWAY))) fails.push('HR-7 CONTROL: no away card came up');
         const first = await line(), was = await result();
-        if (!/Still hunting: 7 h 43 min of stamina left/.test(first || '')) fails.push('HR-7 CONTROL: the first line is ' + JSON.stringify(first));
+        if (!/stamina for another 7 h 43 min of hunting/.test(first || '')) fails.push('HR-7 CONTROL: the first line is ' + JSON.stringify(first));
         /* the next envelope's stamina replaces the number */
         s.env.stamina = Object.assign({}, s.env.stamina, { ms: 5 * HOURS });
         await pushEnvelope(page, s);
-        if (!(await wait(page, (w) => /Still hunting: 5 h 0 min of stamina left/.test(document.querySelector(w + ' .haway-next')?.innerText || ''), AWAY, 5000))) fails.push('HR-7 the card keeps the stamina it came up with: ' + JSON.stringify(await line()));
+        if (!(await wait(page, (w) => /stamina for another 5 h 0 min of hunting/.test(document.querySelector(w + ' .haway-next')?.innerText || ''), AWAY, 5000))) fails.push('HR-7 the card keeps the stamina it came up with: ' + JSON.stringify(await line()));
         if (await result() !== was) fails.push('HR-7 what happened while away changed: ' + JSON.stringify([was, await result()]));
         /* the hunt ends ten minutes into the visit (past the return's own settle, away-recap.js endedOnReturn): no line says it is still hunting; the summary is the notice now */
         s.env.hunt_server_now_ms += 10 * 60000;
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: Object.assign({}, s.env.hunt.session, { end_reason: 'stamina', ended_at: new Date(s.env.hunt_server_now_ms).toISOString() }) });
         await pushEnvelope(page, s);
         if (!(await wait(page, (w) => !document.querySelector(w), AWAY, 5000))) fails.push('HR-7 the hunt ended and the card still says: ' + JSON.stringify(await line()));
-        if (/Still hunting/.test(await page.evaluate(() => document.body.innerText))) fails.push('HR-7 "Still hunting" is on screen after the hunt ended');
+        if (/[Ss]till hunting/.test(await page.evaluate(() => document.body.innerText))) fails.push('HR-7 "Still hunting" is on screen after the hunt ended');
         await page.reload({ waitUntil: 'load' });
         await wait(page, () => document.querySelector('.hb-bar'));
         await page.waitForTimeout(400);
-        if (/Still hunting/.test(await page.evaluate(() => document.body.innerText))) fails.push('HR-7 "Still hunting" came back on a reload');
+        if (/[Ss]till hunting/.test(await page.evaluate(() => document.body.innerText))) fails.push('HR-7 "Still hunting" came back on a reload');
       } else fails.push('HR-7 the screen did not mount');
       await ctx.close();
       /* A hunt that ended while away keeps its card, with the stamina of each envelope. */
@@ -662,10 +662,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       });
       const card = () => ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway')?.innerText || null);
       if (await wait(ended.page, () => /ran out of stamina/.test(document.querySelector('[data-hs-win="away"] .haway-lead')?.innerText || ''))) {
-        if (!/Ready to hunt: 2 h 0 min of stamina/.test(await ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''))) fails.push('HR-7 the card does not say plainly that the hero can hunt now and for how long: ' + JSON.stringify(await card()));
+        if (!/has stamina to hunt for 2 h 0 min/.test(await ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''))) fails.push('HR-7 the card does not say plainly that the hero can hunt now and for how long: ' + JSON.stringify(await card()));
         ended.s.env.stamina = Object.assign({}, ended.s.env.stamina, { ms: 3 * HOURS });
         await pushEnvelope(ended.page, ended.s);
-        if (!(await wait(ended.page, () => /Ready to hunt: 3 h 0 min of stamina/.test(document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
+        if (!(await wait(ended.page, () => /has stamina to hunt for 3 h 0 min/.test(document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
         /* HOWEVER TALL IT IS (a company's card, planted, its Details open), the centred card stays inside the screen, its one press and its OK in reach */
         await ended.page.evaluate(() => { const d = document.querySelector('[data-hs-win="away"] .haway-each'); d.open = true; document.querySelector('[data-hs-win="away"] .haway-hero').style.minHeight = '900px'; });
         await ended.page.setViewportSize({ width: 1440, height: 901 });
@@ -779,7 +779,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const seen = await page.evaluate((q) => {
           const win = document.querySelector(q), body = win.querySelector('[data-hs-body]') || win;
           body.scrollTop = 0;
-          const b = body.getBoundingClientRect(), r = win.querySelector('.haway-table').getBoundingClientRect(), cells = win.querySelectorAll('.haway-table tbody td');
+          const b = body.getBoundingClientRect(), r = win.querySelector('.haway-rows').getBoundingClientRect(), nums = win.querySelector('.haway-nums')?.textContent || '';
           const gold = Array.from(win.querySelectorAll('button.is-primary')).filter((x) => !x.hidden && x.getClientRects().length);
           /* every press the card shows (the hero's and the card's own), whole inside the body's visible box as it opens, no scroll; a press
              folded under Details is not shown (a closed <details> skips its content, which still answers getClientRects: checkVisibility) */
@@ -788,17 +788,17 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             return { act: x.getAttribute('data-hs-act'), whole: q.top >= b.top - 1 && q.bottom <= Math.min(b.bottom, innerHeight) + 1, top: Math.round(q.top), bottom: Math.round(q.bottom) };
           });
           return { presses, foldAt: Math.round(Math.min(b.bottom, innerHeight)), best: !!win.querySelector('.haway-find:not([hidden])'),
-            gold: cells[1] ? cells[1].textContent : '', gone: win.querySelector('.haway-gone').textContent, heroes: win.querySelectorAll('.haway-hero').length,
-            lead: win.querySelector('.haway-lead').textContent, level: cells[0] ? cells[0].textContent : '',
+            gold: nums, gone: win.querySelector('.haway-gone').textContent, heroes: win.querySelectorAll('.haway-hero').length,
+            lead: win.querySelector('.haway-lead').textContent, level: nums,
             whole: r.height > 0 && r.top >= b.top - 1 && r.bottom <= Math.min(b.bottom, innerHeight) + 1, centred: win.classList.contains('is-modal'),
             goldPress: gold.map((x) => x.getAttribute('data-hs-act') + ':' + x.textContent), lines: document.querySelectorAll('.hw-alert').length,
             summary: !!document.querySelector('[data-hs-win="hunt-summary"]') };
         }, AWAY);
         if (seen.gone !== 'Away 2 h 0 min' || seen.heroes !== 1) fails.push('HR-12 ' + at + ': the card reads ' + JSON.stringify(seen));
-        if (!/^1 → \d+$/.test(seen.level) || !/ran out of stamina$/.test(seen.lead)) fails.push('HR-12 ' + at + ': the table is not the two stamps\' difference, or what ended does not lead: ' + JSON.stringify([seen.lead, seen.level]));
-        if (!seen.whole) fails.push('HR-12 ' + at + ': the table is cut as the card opens');
+        if (!/^Reached Level \d+/.test(seen.level) || !/ran out of stamina\.$/.test(seen.lead)) fails.push('HR-12 ' + at + ': the row is not the two stamps\' difference, or what ended does not lead: ' + JSON.stringify([seen.lead, seen.level]));
+        if (!seen.whole) fails.push('HR-12 ' + at + ': the rows are cut as the card opens');
         if (!seen.centred) fails.push('HR-12 ' + at + ': the card is not the centred one');
-        if (!seen.best || !/^[+−][\d,]+ gp$/.test(seen.gold)) fails.push('HR-12 ' + at + ' CONTROL: the card is not a full return (a best find, the gold the purse kept): ' + JSON.stringify([seen.best, seen.gold]));
+        if (!seen.best || !/(earned|cost) [\d,]+ gp/.test(seen.gold)) fails.push('HR-12 ' + at + ' CONTROL: the card is not a full return (a best find, the gold the purse kept): ' + JSON.stringify([seen.best, seen.gold]));
         if (!['away-go', 'away-ok'].every((act) => seen.presses.some((p) => p.act === act))) fails.push('HR-12 ' + at + ' CONTROL: the card shows no Hunt again or OK: ' + JSON.stringify(seen.presses));
         else if (seen.presses.some((p) => !p.whole)) fails.push('HR-12 ' + at + ': a press lies under the fold as the card opens (fold at ' + seen.foldAt + '): ' + JSON.stringify(seen.presses));
         if (JSON.stringify(seen.goldPress) !== '["away-go:Hunt again"]') fails.push('HR-12 ' + at + ': the gold presses are ' + JSON.stringify(seen.goldPress));
@@ -843,15 +843,17 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           body.scrollTop = 0;
           const b = body.getBoundingClientRect(), fold = Math.min(b.bottom, innerHeight);
           /* a press above the sticky foot must end above it: one under the foot is covered, not shown */
-          const footTop = body.querySelector('.haway-foot')?.getBoundingClientRect().top ?? fold;
-          const shown = Array.from(body.querySelectorAll('button')).filter((x) => !x.hidden && x.getClientRects().length);
+          const foot = body.querySelector('.haway-foot'), footTop = foot && foot.checkVisibility() ? foot.getBoundingClientRect().top : fold;
+          /* a press folded under Details is not shown (checkVisibility, HR-12's reading) */
+          const shown = Array.from(body.querySelectorAll('button')).filter((x) => !x.hidden && x.checkVisibility());
           return { winH: Math.round(win.getBoundingClientRect().height), fold: Math.round(fold),
             presses: shown.map((x) => { const r = x.getBoundingClientRect(), inFoot = !!x.closest('.haway-foot');
               return { act: x.getAttribute('data-hs-act'), gold: x.classList.contains('is-primary'), inFoot,
                 whole: r.height > 0 && r.top >= b.top - 1 && r.bottom <= (inFoot ? fold : footTop) + 1 }; }) };
         }, AWAY);
         const gold = seen.presses.filter((p) => p.gold);
-        if (gold.length !== 1 || gold[0].act !== 'away-go') fails.push('HR-13 the card\'s one gold press is not the hero\'s: ' + JSON.stringify(seen.presses));
+        /* the hero hunts on, so nothing needs the player: the one press is OK (Tyler 2026-12-20, "this is confusing"), and the foot's copy of it goes */
+        if (gold.length !== 1 || gold[0].act !== 'away-ok') fails.push('HR-13 the card\'s one gold press is not its OK: ' + JSON.stringify(seen.presses));
         if (!seen.presses.length || seen.presses.some((p) => !p.whole)) fails.push('HR-13 a press lies under the fold of the card on a phone: ' + JSON.stringify(seen));
         if (shots) await page.screenshot({ path: join(shots, 'hud-reachable-away-held-922x423.png') });
       }

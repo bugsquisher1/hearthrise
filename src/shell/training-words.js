@@ -26,7 +26,7 @@ export function timeWords(ms) {
   return h && r ? t('training.time_both', { hours, minutes }) : hours || minutes;
 }
 
-/** Why the last session ended, as a label ("Training ended (out of gold)"), or '' when there is none. Never a hunt's words: any other
+/** Why the last session ended, as a label ("Training ended (no gold for the next hour)"), or '' when there is none. Never a hunt's words: any other
     end (a quiet stretch, the server's stop) reads "Training ended". */
 export function endedWords(last) {
   if (!last) return '';

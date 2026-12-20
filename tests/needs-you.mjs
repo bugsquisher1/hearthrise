@@ -24,7 +24,7 @@
 //              with the company's "Wear upgrades" line on, plain gear is not a decision and the count drops
 //   NY-BLESS   the death row's Blessing is that death's own server row (QA pass 11 B: "No Blessing active" for a death whose popup said 135,905
 //              saved): saved and used up, none active, or nothing said, on the Needs you row, the popup's words and the hunt report alike
-//   NY-GOLD    a gold_out end is "{Name}: gold reserve reached (N gp)", N the server's reserve, never "out of gold" (QA pass 6)
+//   NY-GOLD    a gold_out end is "{Name} keeps N gp in reserve and won't spend it", N the server's reserve, never "out of gold" (QA pass 6)
 //   NY-TOP    a hero held at a Danger-scale ground's band top has outgrown it, "Go to" the next open scale ground; a step under is none
 //   NY-UNDER  a hero FAR_UNDER_LEVELS or more under the floor of the ground it hunts (Tyler 2026-12-18: a safe, quiet, poorly paid hunt):
 //              "{Name}: {n} Levels under {ground}", the furthest under first, "Go to" the advice when it is a lower ground; 9 under is none
@@ -142,9 +142,14 @@ ARMS['NY-GOLD'] = async (X) => {
   const rowOf = (p) => X.N.needsRowsOf({ peers: () => [p], plan: null, wearOn: false }).find((r) => r.kind === 'cannot_start') || null;
   const keep = (floor) => ({ hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: floor }) });
   const kept = rowOf(hero(0, 'Brannick', 'gold_out', keep(100000)));
-  if (!kept || kept.text !== 'Brannick: gold reserve reached (100,000 gp)' || kept.go !== 'prep' || kept.label !== 'Change the plan') out.push('a gold_out end reads ' + JSON.stringify(kept));
+  if (!kept || kept.text !== 'Brannick keeps 100,000 gp in reserve and won\'t spend it' || kept.go !== 'prep' || kept.label !== 'Change reserve') out.push('a gold_out end reads ' + JSON.stringify(kept));
   const plain = rowOf(hero(0, 'Brannick', 'gold_out', { hunt_settings: null }));
-  if (!plain || plain.text !== 'Brannick: gold reserve reached') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
+  if (!plain || plain.text !== 'Brannick reached the gold reserve') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
+  /* the yard bills no reserve (Tyler 2026-12-20: "gold reserve reached (300 gp)" over 1,038 gp and a 1,500 gp hour): its own words and door */
+  const yard = hero(0, 'Brannick', 'gold_out', keep(300)), read = yard.read;
+  yard.read = (k) => (k === 'hunt' ? Object.assign({}, read('hunt'), { hunt_id: 'training_yard_melee' }) : read(k));
+  const trained = rowOf(yard);
+  if (!trained || trained.text !== 'Brannick: Training ended (no gold for the next hour)' || trained.go !== 'train' || trained.label !== 'Train again') out.push('a yard out of gold reads ' + JSON.stringify(trained));
   const food = rowOf(hero(0, 'Brannick', 'heals_out', keep(100000)));
   if (!food || food.text !== 'Brannick: out of food') out.push('a heals_out end reads ' + JSON.stringify(food));
   return out;
@@ -159,7 +164,7 @@ ARMS['NY-QA7'] = async (X) => {
   const withRes = (p, residue) => Object.assign({}, p, { record: { residue } });
   const now300 = hero(0, 'Brannick', 'gold_out', { hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: 300 }) });
   const ended = rowOf(withRes(now300, { huntSummaries: [{ id: sid, floor: 99999 }] }), 'cannot_start');
-  if (!ended || ended.text !== 'Brannick: gold reserve reached (99,999 gp)') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
+  if (!ended || ended.text !== 'Brannick keeps 99,999 gp in reserve and won\'t spend it') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
   if (rowOf(withRes(now300, { alerts: { seen: ['endread:' + sid] } }), 'cannot_start')) out.push('a ran-out row read on the away card came back');
   const tiers = [1, 2, 3].map((tier) => ({ tier, permille: 250, price: 100, held: false }));
   const spat = hero(1, 'Wren', 'died', { blessings: { tiers, permille: 0 },
@@ -396,6 +401,7 @@ const MUTANTS = [
   ['a full bag opens Hunt prep', 'NY-HEROES', 'src/shell/needs-you/cannot-start.js', "go: 'bag' }", "go: 'prep' }"],
   ['a full Storage reads as a full bag', 'NY-HEROES', 'src/shell/needs-you/cannot-start.js', 'storage_full: { text: \'away.needs_storage_full\'', 'storage_full: { text: \'away.needs_bag_full\''],
   ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = sessionFloorOf(cs, session);\n", "  const floor = sessionFloorOf(cs, session);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],
+  ['the yard out of gold reads as the reserve', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "if (trainedBy(h.huntId)) return", "if (false) return"],
   ['the reserve is not named', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "t('away.needs_gold_out', { name, gold: gold(floor) })", "t('away.needs_gold_out_plain', { name })"],
 ];
 

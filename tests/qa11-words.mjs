@@ -161,7 +161,7 @@ async function pure(base) {
     const sid = '5d1c0f2e-0000-4000-8000-0000000000aa';
     const hero = (floor) => cs({ name: 'Wren', hunt: { session_id: sid, hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: sid, hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: floor } });
     const need = (floor) => (NY.rowOf({ peers: () => [hero(floor)], plan: null }) || {}).text;
-    if (need(0) !== 'Wren: out of gold' || !/^Wren: gold reserve reached \(300 gp\)$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
+    if (need(0) !== 'Wren: out of gold' || !/^Wren keeps 300 gp in reserve and won't spend it$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
   }
 
   { // QW-HOME

@@ -17,18 +17,19 @@
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
-import { trainingOf, quoteFor, runForMs, gearFor, offersFor } from '../../session/training-sections.js';
+import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
+import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent, sayOff } from '../intent-words.js';
 import { jobBlock } from '../job-words.js';
-import { skillWord, timeWords, endedWords } from '../training-words.js';
+import { skillWord, timeWords } from '../training-words.js';
+import { trainingLeftOf } from '../training-now.js';
 import { TRAINING_GEAR } from '../../data/training.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
 import { connection } from '../../net/connection.js';
@@ -90,33 +91,55 @@ export function startBlock(cs, tr, skill, where) {
 
 const serverNow = (cs) => { const v = typeof cs.serverNow === 'function' ? cs.serverNow() : null; return Number.isFinite(v) ? v : Date.now(); };
 
+/* How long an ended session stays the headline (display only). */
+const ENDED_SHOWS_MS = 24 * 3600000;
+
+/**
+ * THE ONE HEADLINE (docs/DESIGN_STANDARDS.md §3): the running session and when it stops, else how the last one ended when it ended by
+ * itself, else what the picked place is for.
+ */
+function headline(cs, tr, skill, where) {
+  const run = tr.run, name = nameOf(cs) || '', now = serverNow(cs);
+  if (run) {
+    const left = trainingLeftOf(cs, tr, now), o = { name, skill: skillWord(run.skill) };
+    return left ? t(left.gold ? 'training.lead_run_gold' : 'training.lead_run_left', { ...o, time: timeWords(left.ms) }) : t('training.lead_run', o);
+  }
+  if (where === 'house') return t('training.lead_house', { skill: skillWord(skill) });
+  const last = tr.lastStop;
+  if (last && last.at !== null && now - last.at < ENDED_SHOWS_MS) {
+    const o = { name, skill: skillWord(last.skill) };
+    if (last.reason === 'gold_out') return t('training.lead_gold_out', o);
+    if (last.reason === 'hours' && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
+  }
+  return t('training.lead');
+}
+
 /** The skeleton (built once per opening). */
 export function renderTraining(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; }
   return '<div class="tw-train">'
-    + '<p class="hs-note tw-lead">' + '</p>'
-    + '<p class="hw-cap tw-purse"></p>'
-    + '<section class="tw-run" hidden><p class="tw-now"></p><p class="tw-line tw-run-where"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p></section>'
-    + '<p class="tw-line tw-ended" hidden></p>'
+    + '<p class="tw-lead"></p>'
     + '<div class="tw-form">'
-    + '<h3 class="hs-sub">' + esc(t('training.skill_head')) + '</h3>'
     + '<div class="tw-skills" role="radiogroup" aria-label="' + esc(t('training.skill_head')) + '"></div>'
-    + '<dl class="tw-quote"><dt class="tw-fee"></dt><dd class="tw-xp"></dd><dd class="tw-to-level"></dd></dl>'
-    + '<div class="tw-where-box" hidden><h3 class="hs-sub">' + esc(t('training.where_head')) + '</h3>'
-    + '<div class="tw-where" role="radiogroup" aria-label="' + esc(t('training.where_head')) + '">'
+    + '<div class="tw-where" role="radiogroup" aria-label="' + esc(t('training.where_head')) + '" hidden>'
     + '<button type="button" class="tw-place" role="radio" data-hs-act="where" data-where="yard">' + esc(t('training.where_yard')) + '</button>'
     + '<button type="button" class="tw-place" role="radio" data-hs-act="where" data-where="house">' + esc(t('training.where_house')) + '</button>'
-    + '</div></div>'
-    + '<p class="hs-note tw-terms"></p><p class="hs-note tw-max"></p>'
     + '</div>'
-    + '<section class="tw-gear" hidden><h3 class="hs-sub">' + esc(t('training.gear_head')) + '</h3>'
-    + '<p class="tw-line tw-gear-left"></p>'
+    + '<p class="tw-line tw-to-level"></p><p class="tw-line tw-covers"></p>'
+    + '</div>'
+    + '<section class="tw-gear" hidden>'
     + '<label class="tw-gear-use" hidden><input type="checkbox" class="tw-gear-on" data-hs-act="gear-use"><span class="tw-gear-use-text"></span></label>'
-    + '<div class="tw-gear-held"></div><div class="tw-gear-shop"></div>'
+    + '<div class="tw-gear-held"></div></section>'
+    /* DETAILS, closed each time the window opens (docs/DESIGN_STANDARDS.md §3 "One headline, one next step"): the rates, the running
+       session's clock and fees, and the Arms Master's items. What a session costs, and when its gold ends, is never in here. */
+    + '<details class="tw-more"><summary>' + esc(t('training.bar_details')) + '</summary>'
+    + '<p class="tw-line tw-xp"></p><p class="tw-line tw-fee"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p><p class="tw-line tw-max"></p>'
+    + '<section class="tw-gear-buys" hidden><h3 class="hs-sub">' + esc(t('training.gear_head')) + '</h3>'
+    + '<p class="hs-note tw-gear-note"></p><div class="tw-gear-shop"></div>'
     + '<div class="tw-gear-confirm" hidden><p class="tw-gear-confirm-q"></p><div class="hw-confirm-do">'
     + '<button type="button" class="hw-primary" data-hs-act="gear-yes">' + esc(t('controls.buy')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="gear-no">' + esc(t('controls.cancel')) + '</button></div></div>'
-    + '<p class="hs-note tw-gear-note"></p><p class="hs-note tw-gear-day"></p></section>'
+    + '<p class="hs-note tw-gear-day"></p></section></details>'
     + '<div class="tw-foot"><p class="hw-why tw-off-why"></p><p class="hw-why tw-stop-why" role="status" hidden></p>'
     + '<button type="button" class="hh-tool is-primary tw-go" data-hs-act="train-start">' + esc(t('training.press_start')) + '</button>'
     + '<button type="button" class="hh-tool tw-stop" data-hs-act="train-stop" hidden>' + esc(t('controls.stop')) + '</button>'
@@ -161,13 +184,12 @@ export const gearBuyOff = (price, purse) => (Number.isSafeInteger(purse) && purs
 function patchGear(root, tr, skill, sc, purse) {
   const box = root.querySelector('.tw-gear');
   prop(box, 'hidden', !tr.rate || !skill);
+  prop(root.querySelector('.tw-gear-buys'), 'hidden', !tr.rate || !skill);
   if (!tr.rate || !skill) return;
   const doc = root.ownerDocument;
   const g = gearFor(tr, skill);
   const shopOn = !!(tr.shop && tr.shop.on);
   const name = gearName(skill);
-  text(root.querySelector('.tw-gear-left'), g && g.bankedMs > 0
-    ? t(g.on ? 'training.gear_left_on' : 'training.gear_left', { item: name, time: timeWords(g.bankedMs) }) : '');
   /* While the items are closed (the server's switch) nothing here presses: the note says so. Otherwise every press is on, and the
      server judges it (a purse short of the price, hours still left, the day's buys): its refusal speaks with its own numbers. */
   const use = root.querySelector('.tw-gear-use');
@@ -176,7 +198,8 @@ function patchGear(root, tr, skill, sc, purse) {
   prop(box2, 'checked', !!(g && g.on));
   prop(box2, 'disabled', sc.pending);
   attr(box2, 'data-skill', skill);
-  text(root.querySelector('.tw-gear-use-text'), t('training.gear_use', { item: name }));
+  text(root.querySelector('.tw-gear-use-text'), g && g.bankedMs > 0
+    ? t('training.gear_use_left', { item: name, time: timeWords(g.bankedMs) }) : t('training.gear_use', { item: name }));
   /* the sealed ones: the bag's, then Storage's; Open is off while an item of this skill still has hours */
   const held = g && shopOn ? g.bag.map((h) => ({ ...h, where: 'bag' })).concat(g.stored.map((h) => ({ ...h, where: 'storage' }))) : [];
   rows(root.querySelector('.tw-gear-held'), held, {
@@ -227,49 +250,35 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const tr = trainingOf(cs);
   if (!tr) { if (ctx.wm && typeof ctx.wm.close === 'function') ctx.wm.close('training'); return; }
   const sc = scratchOf(cs);
-  const purse = goldOf(cs);
-  text(root.querySelector('.tw-purse'), purse === null ? '' : t('training.purse', { gold: gold(purse) }));
-
-  /* UNDER ITS LEVEL the window is one line, what the yard is and when it opens, never a wall of prices over a dead Start (2026-12-18) */
-  const locked = tr.run ? 0 : opensAt(tr);
-  cls(root, 'is-locked', !!locked);
-  text(root.querySelector('.tw-lead'), locked ? t('training.lead_locked', { level: locked }) : t('training.lead'));
-
-  /* THE RUN: the server's session; the clock runs on the server's clock between answers */
-  const run = tr.run;
-  prop(root.querySelector('.tw-run'), 'hidden', !run);
-  if (run) {
-    text(root.querySelector('.tw-now'), t('training.run_now', { skill: skillWord(run.skill) }));
-    text(root.querySelector('.tw-run-where'), run.where === 'house' ? t('training.run_where_house') : t('training.run_where_yard', { gold: whole(run.feeH) }));
-    text(root.querySelector('.tw-run-clock'), t('training.run_clock', { time: timeWords(runForMs(run, serverNow(cs))) }));
-    text(root.querySelector('.tw-run-paid'), run.where === 'yard' ? t('training.run_paid', { gold: whole(run.paid) }) : '');
-  }
-  const ended = run ? '' : endedWords(tr.lastStop);
-  prop(root.querySelector('.tw-ended'), 'hidden', !ended);
-  text(root.querySelector('.tw-ended'), ended);
+  const purse = goldOf(cs), run = tr.run;
 
   /* THE CHOICES */
   prop(root.querySelector('.tw-form'), 'hidden', !!run);
   const skill = skillPicked(sc, tr), where = wherePicked(sc, tr, skill);
+  /* UNDER ITS LEVEL the window is one line, what the yard is and when it opens, never a wall of prices over a dead Start (2026-12-18) */
+  const locked = run ? 0 : opensAt(tr);
+  cls(root, 'is-locked', !!locked);
+  cls(root, 'is-running', !!run);
+  text(root.querySelector('.tw-lead'), locked ? t('training.lead_locked', { level: locked }) : headline(cs, tr, skill, where));
   patchSkills(root.querySelector('.tw-skills'), cs, tr, skill);
-  const q = quoteFor(tr, skill);
-  text(root.querySelector('.tw-fee'), !q ? '' : where === 'house' ? t('training.fee_house') : t('training.fee', { gold: whole(q.feeH) }));
-  /* the server's rate for this hero now, each skill its own (Defense 15%): the item's (200%) while that skill's item time runs and its
-     switch is on, as the quote says (1201: never guessed from a number, since Defense's 200% is no other skill's rate) */
-  const boosted = !!(q && q.item);
-  text(root.querySelector('.tw-xp'), q && q.xpH !== null ? t(boosted ? 'training.xp_item' : 'training.xp', { xp: whole(q.xpH), skill: skillWord(skill) }) : '');
+  const q = quoteFor(tr, run ? run.skill : skill);
   text(root.querySelector('.tw-to-level'), q && q.hoursToNext !== null && q.level !== null
-    ? t('training.to_level', { hours: t('training.time_hours', { count: Math.max(1, q.hoursToNext) }), skill: skillWord(skill), level: q.level + 1 }) : '');
-  const owned = !!(tr.dummy && tr.dummy.owned.includes(skill));
-  prop(root.querySelector('.tw-where-box'), 'hidden', !owned);
+    ? t('training.to_level', { hours: t('training.time_hours', { count: Math.max(1, q.hoursToNext) }), skill: skillWord(q.skill), level: q.level + 1 }) : '');
+  prop(root.querySelector('.tw-where'), 'hidden', !(tr.dummy && tr.dummy.owned.includes(skill)));
   for (const b of root.querySelectorAll('.tw-place')) attr(b, 'aria-checked', String(b.getAttribute('data-where') === where));
-  /* two labels, a line each: the yard's fee is paid as each hour starts; the longest one session runs */
-  const terms = where === 'house' ? '' : t('training.paid_ahead'), most = tr.maxHours ? t('training.max_hours', { hours: tr.maxHours }) : '';
-  prop(root.querySelector('.tw-terms'), 'hidden', !terms);
-  text(root.querySelector('.tw-terms'), terms);
-  prop(root.querySelector('.tw-max'), 'hidden', !most);
-  text(root.querySelector('.tw-max'), most);
+  /* HOW LONG THE GOLD LASTS, before the press (Tyler 2026-12-20: a night in the yard ended after 3 hours with no word of it) */
+  const sk = (skillsOf(cs) || {})[skill];
+  const covers = where === 'yard' && q && q.xpH !== null && sk && purse !== null && tr.maxHours ? yardHoursCovered(skill, sk.xp, q.xpH, purse, tr.maxHours) : 0;
+  text(root.querySelector('.tw-covers'), !covers ? '' : covers < tr.maxHours ? t('training.covers', { hours: covers, max: tr.maxHours }) : t('training.covers_all', { max: tr.maxHours }));
   for (const b of root.querySelectorAll('.tw-skill, .tw-place')) prop(b, 'disabled', sc.pending);
+
+  /* DETAILS. The server's rate for this hero now, each skill its own (Defense 15%): the item's (200%) while that skill's item time runs
+     and its switch is on, as the quote says (1201: never guessed from a number, since Defense's 200% is no other skill's rate) */
+  text(root.querySelector('.tw-xp'), q && q.xpH !== null ? t(q.item ? 'training.xp_item' : 'training.xp', { xp: whole(q.xpH), skill: skillWord(q.skill) }) : '');
+  text(root.querySelector('.tw-fee'), run && run.where === 'yard' ? t('training.fee', { gold: whole(run.feeH) }) : '');
+  text(root.querySelector('.tw-run-clock'), run ? t('training.run_clock', { time: timeWords(runForMs(run, serverNow(cs))) }) : '');
+  text(root.querySelector('.tw-run-paid'), run && run.where === 'yard' ? t('training.run_paid', { gold: whole(run.paid) }) : '');
+  text(root.querySelector('.tw-max'), !run && !covers && tr.maxHours ? t('training.max_hours', { hours: tr.maxHours }) : '');
   patchGear(root, tr, run ? run.skill : skill, sc, purse);
 
   /* THE PRESS: Start while nothing runs (off, with why), Stop while one does */
@@ -277,6 +286,8 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const go = root.querySelector('.tw-go'), stop = root.querySelector('.tw-stop');
   prop(go, 'hidden', !!run);
   prop(stop, 'hidden', !run);
+  /* the hour's fee stands on the press that pays it, once */
+  text(go, where === 'house' || !q ? t('training.press_start') : t('training.press_start_fee', { gold: whole(q.feeH) }));
   prop(go, 'disabled', sc.pending || !!block);
   /* A STOP PENDING (post-140 audit C10: the window stood unchanged for 16 s after Stop): Stop off, and the words the hunt bar says
      (widgets/hunt-topbar.js leavingLine), counted to the SERVER's close (CharacterSession.leaveCountdown: a training leave closes at

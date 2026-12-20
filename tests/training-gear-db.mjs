@@ -138,7 +138,7 @@ async function verbArm(bootFn) {
   if (v.error !== 'low_level' || await purse(db, b) !== 100000 || Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = $1', [b]))) bad.push('TG-VERB a Level 5 start answered ' + JSON.stringify(v));
   /* the section says it: the rate, the offers, the day */
   const sec = (await one(db, 'select public.hr_state_of($1::uuid, 0)', [a])).training;
-  if (!sec || !sec.rate || sec.rate.xp_h !== 30000 || sec.rate.xp_h_item !== 60000 || sec.rate.min_level !== 10 || !Array.isArray(sec.offers) || sec.offers.length !== 8
+  if (!sec || !sec.rate || sec.rate.xp_h !== 36000 || sec.rate.xp_h_item !== 72000 || sec.rate.min_level !== 10 || !Array.isArray(sec.offers) || sec.offers.length !== 8
       || !sec.shop || sec.shop.on !== true || sec.shop.today !== 10 || sec.shop.max !== 10 || !Array.isArray(sec.gear) || sec.gear.length !== 4) {
     bad.push('TG-VERB the section reads ' + JSON.stringify(sec && { rate: sec.rate, offers: (sec.offers || []).length, shop: sec.shop, gear: (sec.gear || []).length }).slice(0, 300));
   }
@@ -201,7 +201,7 @@ async function doorArm(bootFn, door, withItem) {
   try { await settleTo(db, M, door, uid, sid, A + 4 * 60000); } catch (e) { return [tag + ' ' + String(e.message).slice(0, 300)]; }
   const xp1 = Number(await one(db, `select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'melee'`, [uid]));
   const lx1 = Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [uid]));
-  const want = withItem ? 4000 : 2000;
+  const want = withItem ? 4800 : 2400;
   if (xp1 - xp0 !== want || lx1 !== lx0) bad.push(`${tag} four minutes paid ${xp1 - xp0} Melee XP (want exactly ${want}) and ${lx1 - lx0} Level XP`);
   const g = await books(db, uid);
   const autos = await q(db, `select item_id, qty, meta from public.player_ledger where user_id = $1 and intent like 'training\\_gear\\_open:%' and (meta->>'auto')::boolean`, [uid]);

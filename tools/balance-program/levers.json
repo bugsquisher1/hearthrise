@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4343acf1947441ad",
+ "authored": "05d2b5f41bdd9b02",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 862,
-  "typed": 36549,
-  "files": 353,
+  "bindings": 864,
+  "typed": 36552,
+  "files": 354,
   "lever": 317,
-  "notLever": 545,
+  "notLever": 547,
   "unclaimed": 0
  },
  "problems": [],
@@ -15228,7 +15228,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15283,7 +15283,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17037,8 +17037,8 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 54,
-     "text": "xpPerHour: 30000,",
+     "line": 55,
+     "text": "xpPerHour: 36000,",
      "binding": "TRAINING_RULES"
     },
     {
@@ -17049,12 +17049,12 @@
     },
     {
      "file": "src/data/training.js",
-     "line": 170,
+     "line": 171,
      "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
      "binding": "TRAINING_RATE_PM"
     }
    ],
-   "definition": "30,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (4,500; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
+   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
    "range": "whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
@@ -17123,7 +17123,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 111,
+     "line": 112,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }
@@ -18262,6 +18262,14 @@
   {
    "at": "src/core/talents.js#standingBuild",
    "why": "a memo bound (512 Levels of the standing rule's build kept a standing): a cache size, no outcome reads it (lane/arm-talents-temper)"
+  },
+  {
+   "at": "src/core/talent-picks.js#FAR",
+   "why": "a bound: the Level a route's order is asked at, past every Level there is, so the whole route is listed; no hero plays at it"
+  },
+  {
+   "at": "src/core/talent-picks.js#SPARE",
+   "why": "a bound: how long a saved route goes on in its first skill, past every point a hero can earn; the server judges each point (1360)"
   },
   {
    "at": "src/data/talents.js#road",

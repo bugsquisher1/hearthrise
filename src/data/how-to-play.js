@@ -109,8 +109,8 @@ export const HELP_NOTES = Object.freeze([
     + 'Risk: Careful, Steady or Bold, set once a ground\nSteady: the default\nBold: deeper and better pay, the only Risk that can die'),
   /* THE ROADS (17-talent-tree.md; the Talents tab while the server offers it) */
   note('talents', 'Talents',
-    'A Talent point every Level from ' + TALENT_RULES.opensAt + '\nSpend as suggested: On spends each point as it comes, the bar\'s moves first\n'
-    + 'Character → Talents: what is spent, and the switch\nA fork: pick one of its options, or keep the suggested one'),
+    'A Talent point every Level from ' + TALENT_RULES.opensAt + '\nAuto-pick recommended route: each point is spent for you\n'
+    + 'Plan a route: choose your own picks, and each point goes to the next one\nBoth keep spending while you are away. Change it in Character → Talents outside a hunt'),
   note('weapon', 'Weapons and styles',
     'No classes: the weapon sets the style\nSword and shield: hold monsters\nHatchets or a club: hit hard up close\nBow or crossbow: shoot from range\nWand and spellbook: cast spells\nStaff: heal\nSwitch: equip another weapon from the bag'),
   note('supplies', 'Food and drink',

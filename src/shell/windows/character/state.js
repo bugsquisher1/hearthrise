@@ -25,7 +25,9 @@ export function scratchOf(cs) {
       price: null, priceAsking: false, priceAskedAt: 0,
       openDeath: null,
       /* the Faction tab's open confirm: 'swap' or 'cancel' while it asks, else null (faction.js) */
-      fxAsk: /** @type {string|null} */ (null) }, { fxAsk: null });
+      fxAsk: /** @type {string|null} */ (null),
+      /* the Talents tab (talents.js): the route being planned (undefined: the server's), the skill open, the price Start over asked about */
+      tlDraft: undefined, tlOpen: undefined, tlReset: /** @type {number|null} */ (null), tlCard: /** @type {any} */ (null) }, { fxAsk: null, tlReset: null });
     SCRATCH.set(cs, s);
   }
   return s;

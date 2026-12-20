@@ -3,23 +3,21 @@
 // PRESS THE SERVER WALKS (lane/r-ui-roads-2, 2026-11-26; lane/talents-plan-server, 2026-11-27; docs/design/redesign/18-roads-review-ux.md
 // section 5 item 3, 17-talent-tree.md sections 11 and 14).
 //
-// The plan is NEVER client state: it is the saved build the server holds for the hero's ground (hr_talent_build_save, the `talents`
-// section's `builds`), the ground the server names (the section's `plan_hunt`, read by src/session/company-sections.js planGroundOf, the
-// ground its share code carries too). So it is what every reload shows, and no gate reads anything the client holds (CLAUDE.md §6).
+// The plan is NEVER client state: it is the ONE plan the server holds for the hero (hr_talent_build_save, the `talents` section's
+// `builds` under PLAN_KEY; 1360-talents-one-route.sql), the same one the Character window's Talents tab plans. So it is what every reload shows, and no gate reads anything the client holds (CLAUDE.md §6).
 //   Plan route        ONE saveBuild: the draft with the path to the picked stone added (src/core/talent-route.js planRoute). On only
 //                     while the server's catalogue twin (buildProblems) has nothing against it; the marks change only from the answer
 //   Spend on plan     ONE spendPlan (hr_talent_spend_plan, 1073-talents-plan-server.sql): the server pays every point the plan can take
-//                     now, in map order (nextPlanStep is its twin, so the map's next step is the server's), each step its own spend
+//                     now, in the plan's own order (nextPlanStep is its twin, so the map's next step is the server's), each step its own spend
 //                     check; off while the answer is out, the marks change only from its envelope
 //   Clear plan        ONE saveBuild(null)
-// The plan also pays as points arrive with the browser closed: the server's standing rule walks it first (1073), when the band's
-// Spend as suggested is on.
+// The plan also pays as points arrive with the browser closed: the server's standing rule walks it first (1073), under
+// either way to spend (`auto`: 'route' walks it alone).
 // ════════════════════════════════════════════════════════════════════════
 import { NODE_INDEX, PICK_KINDS } from '../../../data/talents.js';
-import { HUNT_INDEX } from '../../../data/hunts.js';
-import { buildProblems } from '../../../core/talents.js';
+import { buildProblems, planOrder } from '../../../core/talents.js';
 import { planRoute, planLeft, plannedOf, nextPlanStep } from '../../../core/talent-route.js';
-import { planGroundOf } from '../../../session/company-sections.js';
+import { PLAN_KEY } from '../../../session/talent-sections.js';
 import { saveBuild, spendPlan } from '../../../session/talent-intents.js';
 import { REFUSAL_WORDS, REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
 import { text, prop, attr } from '../../../render/paint.js';
@@ -40,7 +38,7 @@ const NONE = Object.freeze(new Set());
  */
 const MEMO = new WeakMap();
 export function roadPlanOf(cs, tl) {
-  const ground = planGroundOf(cs);
+  const ground = PLAN_KEY;
   const hit = tl && MEMO.get(tl);
   if (hit && hit.ground === ground) return hit;
   const draft = tl && ground && own(tl.builds, ground) ? tl.builds[ground] : null;
@@ -56,10 +54,12 @@ export function roadPlanOf(cs, tl) {
  */
 export function planFor(tl, plan, id, pick, suggestPlan) {
   if (!tl) return { nodes: null, why: words('talents_closed') };
-  if (!plan.ground) return { nodes: null, why: t('talents.plan_no_ground') };
-  const nodes = planRoute(tl.nodes, plan.draft, id, pick, suggestPlan);
+  const nodes = /** @type {Record<string, any>|null} */ (planRoute(tl.nodes, plan.draft, id, pick, suggestPlan));
   if (!nodes) return { nodes: null, why: '' };
   const bad = buildProblems(nodes);
+  /* what this adds is paid after what the plan holds already */
+  const was = (plan.draft && plan.draft.order) || [];
+  nodes.order = was.concat(planOrder(nodes).map((n) => n.id).filter((k) => !was.includes(k) && !own(tl.nodes, k) && !own(plan.draft || {}, k)));
   return { nodes, why: bad.length ? words(bad[0].why) : '' };
 }
 
@@ -73,7 +73,7 @@ export function patchPlanNone(box, tl, plan, pending, stepName = '') {
   attr(box, 'hidden', tl && plan.draft ? null : '');
   const r = box.querySelectorAll('.rdw-row');
   text(r[0].querySelector('span'), t('talents.plan_label'));
-  text(r[0].querySelector('b'), plan.ground && own(HUNT_INDEX, plan.ground) ? HUNT_INDEX[plan.ground].name : '');
+  text(r[0].querySelector('b'), t('talents.plan_own'));
   attr(r[1], 'hidden', plan.draft ? null : '');
   attr(r[2], 'hidden', has && stepName ? null : '');
   attr(box.querySelector('.rdw-do'), 'hidden', plan.draft ? null : '');
@@ -110,7 +110,7 @@ export function patchPlanPick(root, tl, plan, sel, pending, suggestPlan, takeOn)
   text(btn, t('talents.plan_route'));
   prop(btn, 'hidden', !show);
   prop(btn, 'disabled', !p.nodes || !!p.why || pending);
-  text(root.querySelector('.rdw-plan-off'), show || (pick && !held && !plan.ground) ? p.why : '');
+  text(root.querySelector('.rdw-plan-off'), show ? p.why : '');
 }
 
 /** One press of the plan's; true when it was the plan's. */

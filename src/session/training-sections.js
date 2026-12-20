@@ -20,8 +20,9 @@
 // Every envelope replaces it, and nothing here holds a number of its own (CLAUDE.md §6). The one thing drawn between
 // two answers is the running clock: the server's `since` against the server's clock as the session measures it.
 // ════════════════════════════════════════════════════════════════════════
-import { trainingOf as trainingHuntOf } from '../data/training.js';
+import { trainingOf as trainingHuntOf, trainingFee, TRAINING_RULES } from '../data/training.js';
 import { SKILLS_DEF } from '../data/skills.js';
+import { skillLevelFromXp } from '../core/xp.js';
 import { t } from '../data/player-text.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -145,6 +146,37 @@ export function yardPaidOf(cs, h) {
   if (!tr || !h || typeof h.sessionId !== 'string') return null;
   if (!h.ended) return tr.run ? (tr.run.where === 'yard' ? tr.run.paid : 0) : null;
   return tr.lastStop && tr.lastStop.session === h.sessionId ? tr.lastStop.paid : null;
+}
+
+/**
+ * How many yard hours in a row `purse` pays for a hero with `xp` in `skill` training at `xpH` an hour, at most `max`: each hour's fee is
+ * the one its first instant asks (data/training.js trainingFee, the server's hr_training_fee), so a level on the way makes the next dearer.
+ * Display only: the server charges each hour itself. Pure.
+ */
+export function yardHoursCovered(skill, xp, xpH, purse, max) {
+  let hours = 0, gold = purse, have = xp;
+  while (hours < max) {
+    const fee = trainingFee(skillLevelFromXp(skill, have));
+    if (gold < fee) break;
+    gold -= fee; have += xpH; hours += 1;
+  }
+  return hours;
+}
+
+/**
+ * When the run ends by itself: { ms, gold }, `ms` the time left on the server's clock and `gold` true when the purse runs out before the
+ * longest session does. `paidHours` the hours the session has paid (its hours_limit), or null: the hour it stands in. Null without a run. Pure.
+ */
+export function runLeftOf(tr, { xp, purse, paidHours = null }, serverNowMs) {
+  const run = tr && tr.run;
+  if (!run || !tr.maxHours || !Number.isFinite(serverNowMs)) return null;
+  const HOUR = TRAINING_RULES.hourMs, gone = Math.max(0, serverNowMs - run.since), most = Math.max(0, tr.maxHours * HOUR - gone);
+  const q = quoteFor(tr, run.skill);
+  if (run.where !== 'yard' || !q || q.xpH === null || !Number.isSafeInteger(xp) || !Number.isSafeInteger(purse)) return { ms: most, gold: false };
+  const paid = Math.min(tr.maxHours, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
+  const rest = Math.max(0, paid * HOUR - gone);
+  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse, tr.maxHours - paid);
+  return paid + more < tr.maxHours ? { ms: rest + more * HOUR, gold: true } : { ms: most, gold: false };
 }
 
 /** How long the run has gone (ms) at `serverNowMs`; display only, never under 0. */

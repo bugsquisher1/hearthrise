@@ -3,12 +3,12 @@
 //
 // The code itself is src/core/plan-code.js (made and read with no authority). This module is the hero's side:
 //   heroPlanOf(cs)              the plan the SERVER holds for this hero, read from its envelope: the plan's ground (or the ground its next
-//                               Start repeats), the stance, the company's two lines, and the Roads build for that ground (its saved build,
+//                               Start repeats), the stance, the company's two lines, and the hero's Talents plan (its saved plan,
 //                               else the nodes it holds; none while the Talents switch is off). Display only
 //   shareCodeOf(cs)             that plan as a code, or null (nothing to share yet)
 //   planChanges(cs, plan)       THE EDITOR: what a decoded plan would change on THIS hero, one row a part:
 //                               { part, to, from, state } with state 'same' (nothing to send), 'send', or why it cannot be sent ('closed':
-//                               the Talents switch is off, 'no_ground': a build with no ground to save it on, 'unread': the server's section
+//                               the Talents switch is off, 'unread': the server's section
 //                               has not come)
 //   usePlan(account, cs, plan)  THE PRESS: each 'send' row as the player's own existing intent, one after another, stopping at the first
 //                               refusal (the server's word is said). { ok, sent, error?, part? }
@@ -20,6 +20,7 @@
 import { encodePlanCode } from '../core/plan-code.js';
 import { normalize, pointsSpent } from '../core/talents.js';
 import { companyPlanOf, planGroundOf } from './company-sections.js';
+import { PLAN_KEY } from './talent-sections.js';
 import { dangerOf } from './danger-sections.js';
 import { setHeroPlan } from './company-intents.js';
 import { setRisk } from './danger-intents.js';
@@ -43,15 +44,15 @@ function roadsOf(cs) {
   return { nodes: normalize(sec.nodes), builds, points: Number.isSafeInteger(sec.points) ? sec.points : null };
 }
 
-/* The ground the hero's next Start goes to: the plan's, else the one it hunted last (the Start repeats it); the Roads map's Plan route
-   saves its build on the same ground (company-sections.js planGroundOf, the one reading). */
+/* The ground the hero's next Start goes to: the plan's, else the one it hunted last (the Start repeats it); company-sections.js planGroundOf,
+   the one reading. The Talents plan is the hero's one, on no ground (talent-sections.js PLAN_KEY). */
 const groundOf = (cs, co) => planGroundOf(cs, co);
 
 /** The plan the server holds for this hero ({ ground, risk, lines, nodes }, each null when unknown). Display only. */
 function heroPlanOf(cs) {
   const co = companyPlanOf(cs), d = dangerOf(cs), roads = roadsOf(cs);
   const ground = groundOf(cs, co);
-  const nodes = roads ? (ground && roads.builds[ground]) || roads.nodes : null;
+  const nodes = roads ? roads.builds[PLAN_KEY] || roads.nodes : null;
   return {
     ground,
     risk: d ? d.risk : null,
@@ -83,11 +84,10 @@ export function planChanges(cs, plan) {
     rows.push({ part: line, to, from, state: !co ? 'unread' : from === to ? 'same' : 'send' });
   }
   if (plan.nodes) {
-    const hunt = plan.ground || groundOf(cs, co);
-    const to = { nodes: plan.nodes, spent: pointsSpent(plan.nodes), hunt };
-    const have = roads && hunt ? roads.builds[hunt] || null : null;
+    const to = { nodes: plan.nodes, spent: pointsSpent(plan.nodes) };
+    const have = roads ? roads.builds[PLAN_KEY] || null : null;
     rows.push({ part: 'build', to, from: roads ? roads.points : null,
-      state: !roads ? 'closed' : !hunt ? 'no_ground' : have && sameBuild(have, plan.nodes) ? 'same' : 'send' });
+      state: !roads ? 'closed' : have && sameBuild(have, plan.nodes) ? 'same' : 'send' });
   }
   return rows;
 }
@@ -96,7 +96,7 @@ export function planChanges(cs, plan) {
 function sendPart(account, cs, row) {
   if (row.part === 'ground') return setHeroPlan(account, cs, row.to);
   if (row.part === 'risk') return setRisk(account, cs, row.to);
-  if (row.part === 'build') return saveBuild(account, cs, row.to.hunt, row.to.nodes);
+  if (row.part === 'build') return saveBuild(account, cs, PLAN_KEY, row.to.nodes);
   return setCompanyLine(account, cs, row.part, row.to);
 }
 

@@ -44,10 +44,10 @@ export const TOWN_TEXT = Object.freeze({
     tab: 'Talents',
     /* the door while the map and its stylesheet load (src/shell/windows/talents.js) */
     loading: 'Loading the map…',
-    /* the alert when Spend as suggested placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the moves' names */
-    auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent as suggested ({roads})', other: '{hero}: {count} Talent points spent as suggested ({roads})' }),
+    /* the alert when the hero's way placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the moves' names */
+    auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent ({roads})', other: '{hero}: {count} Talent points spent ({roads})' }),
     /* ...the same lines of two or more heroes stand as one (src/data/alerts.js `merge`): {count} the heroes */
-    auto_spent_heroes: 'Talent points spent as suggested for {count} heroes',
+    auto_spent_heroes: 'Talent points spent for {count} heroes',
   }),
   tally: Object.freeze({
     follow: 'Auto-accept the party leader\'s Tally tasks',

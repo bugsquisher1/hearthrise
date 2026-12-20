@@ -1676,7 +1676,7 @@ async function playtestRules(base) {
   const L9 = { 'fireball.r1': true }, L11 = { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true };
   const told = [at(0, sec({ level: 9, nodes: L9, auto: 'party' })), at(0, sec({ level: 11, nodes: L11, auto: 'party' })),
     at(1, sec({ level: 9, nodes: L9 })), at(1, sec({ level: 11, nodes: L11 }))].map((x) => (x ? x.kind + ':' + x.text : null));
-  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent as suggested (Fireball)' || told[2] !== null || told[3] !== null)
+  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Fireball)' || told[2] !== null || told[3] !== null)
     fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
   /* AW-105 (live audit 2026-12-07): a Buy or Recruit press that cannot go looks off, by the server's values */
   const { gearBuyOff } = await imp('src/shell/windows/training.js');

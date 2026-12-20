@@ -927,9 +927,9 @@ function memberInput(m, inst, perks) {
        the hero's owned nodes, null while the switch is off; the engine grants them at every boundary (src/core/talents.js grantsOf,
        combat-sim.js syncUnit) */
     _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,
-    /* THE STANDING RULE (1069/1073 hr_talent_standing): its plan ('party' | 'solo', null = off) and the saved build it walks first, so the
+    /* THE STANDING RULE (1069/1073 hr_talent_standing): its plan ('party' | 'solo' | 'route', null = off) and the saved build it walks first, so the
        engine plays the walk the commit that credits a Level writes, from the swing the Level arrives (src/core/talents.js standingBuild) */
-    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo') ? tl.auto : null,
+    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo' || tl.auto === 'route') ? tl.auto : null,
     _talentWalk: tl && tl.walk && typeof tl.walk === 'object' && !Array.isArray(tl.walk) ? tl.walk : null,
     /* THE PARTY LEADER (hr_hunt_instance_read `leads`, 2026-11-01-party-leader-density.sql): its density is the pull. */
     _leads: m.leads === true,

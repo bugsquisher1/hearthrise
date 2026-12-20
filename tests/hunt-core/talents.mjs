@@ -561,6 +561,12 @@ const cases = {
     if (T.planSteps({}, walk, 60, true).built['vow.last_stand'] !== undefined) return 'a vow taken before its Level';
     /* NO DISCIPLINE: the plan alone (hr_talent_walk spends nothing without one) */
     if (T.pointsSpent(T.standingBuild({}, null, st('party', walk), 20)) !== 3) return 'a hero with no discipline walked a road';
+    /* "PLAN A ROUTE" (1360-talents-one-route.sql): the hero's own picks ALONE, in the order picked, never the road; a plan run out banks the rest */
+    const mine = { 'mend.r1': true, 'challenge.r1': true, 'mend.r2': true, order: ['mend.r1', 'challenge.r1', 'mend.r2'] };
+    if (T.planSteps({}, mine, 60, false).steps.map((s) => s[0]).join() !== mine.order.join()) return 'the route is paid ' + T.planSteps({}, mine, 60, false).steps.map((s) => s[0]).join() + ', not in the order picked';
+    const r3 = T.standingBuild({}, 'shield', st('route', mine), 3), r30 = T.standingBuild({}, 'shield', st('route', mine), 30);
+    if (key(r3) !== 'challenge.r1=true,mend.r1=true' || key(r30) !== 'challenge.r1=true,mend.r1=true,mend.r2=true') return 'the route at Levels 3 and 30 is ' + key(r3) + ' / ' + key(r30);
+    if (T.buildProblems(mine).length) return 'a route with its order is refused: ' + JSON.stringify(T.buildProblems(mine));
     /* COMPOSABLE: a commit at Level a then one at Level b leaves the build one commit at b leaves, from a banked, a hand-made and a planned start */
     for (const [b, w] of [[{}, null], [{ 'challenge.r1': true, 'challenge.r2': true, 'mend.r1': true }, null], [{}, walk], [{ 'mend.r1': true }, { 'shelter.r1': true, 'shelter.r2': true }]]) {
       for (const [a, z] of [[3, 4], [12, 19], [31, 60], [2, 120]]) {
@@ -686,10 +692,12 @@ const mutants = [
   { name: 'heroSetup drops the standing rule', case: 'standing-both-paths', edits: [['src/core/hunt-spawn.js', '  const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;', '  const standing = null;']] },
   { name: 'the member drops the standing rule', case: 'standing-both-paths',
     edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),\n", '']] },
-  { name: 'the rule walks the road before the plan', case: 'standing-walk', edits: [[T, "  let b = planSteps(nodesIn, standing.walk || null, L, false).built;\n  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);",
+  { name: 'the rule walks the road before the plan', case: 'standing-walk', edits: [[T, "  let b = planSteps(nodesIn, standing.walk || null, L, false).built;\n  if (discipline && standing.plan !== 'route') b = spendSuggested(b, discipline, standing.plan, L);",
     "  let b = discipline ? spendSuggested(nodesIn, discipline, standing.plan, L) : normalize(nodesIn);\n  b = planSteps(b, standing.walk || null, L, false).built;"]] },
+  { name: 'a planned route goes on along the recommended one', case: 'standing-walk', edits: [[T, "if (discipline && standing.plan !== 'route') b =", "if (discipline) b ="]] },
+  { name: 'a route is paid in map order, not the order picked', case: 'standing-walk', edits: [[T, "  const plan = planOrder(draft);", "  const plan = TALENT_NODES.filter((n) => n.kind !== 'start' && own(draft, n.id));"]] },
   { name: 'the plan takes a vow', case: 'standing-walk', edits: [[T, "    if (n.kind === 'vow' && !vows) { i++; continue; }\n", '']] },
-  { name: 'the rule walks a road with no discipline', case: 'standing-walk', edits: [[T, '  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);', '  b = spendSuggested(b, discipline, standing.plan, L);']] },
+  { name: 'the rule walks a road with no discipline', case: 'standing-walk', edits: [[T, "  if (discipline && standing.plan !== 'route') b = spendSuggested(b, discipline, standing.plan, L);", '  b = spendSuggested(b, discipline, standing.plan, L);']] },
   { name: 'the memo forgets the Level', case: 'standing-walk', edits: [[T, '  const hit = memo.at.get(L);', '  const hit = memo.at.values().next().value;']] },
 ];
 

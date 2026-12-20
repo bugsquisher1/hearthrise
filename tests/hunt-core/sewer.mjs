@@ -1602,7 +1602,7 @@ const cases = {
     return null;
   },
   /* THE REDESIGN'S FIRST HOUR, PLAYED ON THE REBUILT CHAIN (lane/first-hour-rewrite, 2026-11-23; 20-v030-the-roads.md section 3). The same club
-     hero walks the chain with the Roads switch off and on (on: a Talent point at Level 2, spent as suggested, and nothing else moves), then
+     hero walks the chain with the Roads switch off and on (on: a Talent point at Level 2, spent, and nothing else moves), then
      the company: the recruits, every hero into one party one named invite at a time, the party's ground and Tamsin's party task; then the
      Danger scale's cards on the first party ground the scale opens on (the Risk pick, the depth, a fall back explained, a Blessing only on Bold). */
   /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: no card named Work in 85 minutes; a company's Sewer hunt runs its
@@ -1652,7 +1652,7 @@ const cases = {
     if (at < 0 || onIds[at - 1] !== 'first_level') return 'with the Roads on, the Talent point does not follow Level 2: ' + onIds.join(' > ');
     if (onIds.filter((x) => x !== 'talent_point').join() !== off.join()) return 'the Roads on moves the rest of the first hour: ' + onIds.join(' > ') + ' vs ' + off.join(' > ');
     const tp = on[at].card;
-    if (tp.title !== 'Talent point' || tp.text !== 'Character → Talents → Spend as suggested' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
+    if (tp.title !== 'Talent point' || tp.text !== 'Character → Talents: choose how points are spent' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
     if (off.includes('talent_point')) return 'with the Roads off a Talent card comes';
     /* THE COMPANY: Level 5 in town, the recruits joined, the party made one invite at a time (played 2026-11-23: done on the first invite) */
     const floor = M.HUNTS.millrace_sewer.band[0];
@@ -2618,7 +2618,7 @@ const mutants = [
   { name: 'Hunt together is done on the first invite', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "party_gathered: (p, f) => known(outsideParty(f), (o) => o.length === 0 && f.inParty === true),", "party_gathered: (p, f) => f.inParty === true,"]] },
   { name: 'the Talent card opens the Character window on its sheet, not its Talents tab', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "then Spend as suggested', 'character', true, 'talents'),", "then Spend as suggested', 'character', true),"]] },
+    edits: [['src/data/hunt-tutorial.js', "then its two ways', 'character', true, 'talents'),", "then its two ways', 'character', true),"]] },
   { name: 'a hero on Steady is asked to bless (only Bold dies)', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "    : !!f.death || (!!f.danger && (f.danger.risk === 'bold' ||", "    : true || (!!f.danger && (f.danger.risk === 'bold' ||"]] },
   { name: 'a company is sent to the lone wolves', case: 'first-hour-roads',

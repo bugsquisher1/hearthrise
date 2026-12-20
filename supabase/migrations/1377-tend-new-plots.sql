@@ -26,7 +26,7 @@ begin$d$;
   v_def text;
 begin
   if to_regprocedure(c_sig) is null then raise exception 'PRECONDITION: apply 1079-one-town-work-cut.sql first'; end if;
-  v_def := replace(pg_get_functiondef(to_regprocedure(c_sig)), chr(13), '');
+  v_def := replace(pg_get_functiondef('public.hr_farm_tend_plan(uuid,integer,text,bigint)'::regprocedure), chr(13), '');
   if strpos(v_def, 'TEND-NEW-PLOTS') > 0 then return; end if;
   if (length(v_def) - length(replace(v_def, c_old, ''))) <> length(c_old) or (length(v_def) - length(replace(v_def, c_decl, ''))) <> length(c_decl) then
     raise exception 'PIN: hr_farm_tend_plan no longer holds the two lines this file moves; re-derive'; end if;

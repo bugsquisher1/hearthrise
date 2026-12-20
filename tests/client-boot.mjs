@@ -1469,7 +1469,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         return out;
       });
       if (!press.working[0] || press.working[1] !== 'Creating hero…' || !press.oneAsk || press.lost[0] || press.lost[1] !== 'Play' || !press.sameKey
-        || !press.entering[0] || press.entering[1] !== 'Starting…' || press.entering[2] !== 1 || !press.noAsk || press.stuck[0] || !/Your hero is created\. Press Play again\./.test(press.stuck[1]) || !press.again) fails.push('B-9 the Enter town press: ' + JSON.stringify(press));
+        || !press.entering[0] || press.entering[1] !== 'Starting…' || press.entering[2] !== 1 || !press.noAsk || press.stuck[0] || !/Your hero was created, but the game didn.t open\. Press Play again\./.test(press.stuck[1]) || !press.again) fails.push('B-9 the Enter town press: ' + JSON.stringify(press));
       /* Sign-up sent: the fields stand aside for the message and the way back (phone panel 2026-11-01: Back half off a 390 px screen). */
       const sent = await page.evaluate(async () => {
         const { renderAuthScreen } = await import(location.origin + '/src/app/sign-in.js');
@@ -1558,7 +1558,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const quietFrom = errors.length;
         o.loadDown = true;
         await page.reload({ waitUntil: 'load' });
-        const waits = await wait(page, () => /Couldn.t connect/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
+        const waits = await wait(page, () => /couldn.t connect/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
         if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;
@@ -1773,8 +1773,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         /* A clipboard that refuses: said, and the id left selected to copy by hand. */
         await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); document.execCommand = () => false; getSelection().removeAllRanges(); });
         await page.click(COPY);
-        await wait(page, (q) => /blocked/.test(document.querySelector(q + ' .auth-message').textContent), NOTICE, 3000);
-        if (!/Couldn.t copy it/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
+        await wait(page, (q) => /couldn.t copy it/.test(document.querySelector(q + ' .auth-message').textContent), NOTICE, 3000);
+        if (!/couldn.t copy it/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
         if ((await page.evaluate(() => String(getSelection()))) !== UID) fails.push('B-7 a refused copy did not leave the id selected');
 
         /* Check again: off while it asks, a no says why, no answer says so. */
@@ -1785,7 +1785,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^I couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 

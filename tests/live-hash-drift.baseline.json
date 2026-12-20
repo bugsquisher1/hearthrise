@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 9656,
+ "replay_ms": 5406,
  "counts": {
-  "tracked_names": 1393,
-  "entries": 1190
+  "tracked_names": 1394,
+  "entries": 1191
  },
  "functions": [
   {
@@ -3319,7 +3319,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -7172,7 +7173,8 @@
    ],
    "touched_by": [
     "1017-tend-the-field.sql",
-    "1079-one-town-work-cut.sql"
+    "1079-one-town-work-cut.sql",
+    "1377-tend-new-plots.sql"
    ],
    "live": {
     "md5": "3c6542365432a2699269f06fc8f2b09c",
@@ -7181,11 +7183,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3c6542365432a2699269f06fc8f2b09c",
-    "norm_len": 7309,
+    "md5": "a6a185ddcadc373f2546c930beafc84f",
+    "norm_len": 7631,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1377-tend-new-plots.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_farm_tend_view(p_user uuid, p_slot integer)",
@@ -7323,7 +7326,8 @@
     "restate"
    ],
    "touched_by": [
-    "1243-first-rare-pity.sql"
+    "1243-first-rare-pity.sql",
+    "1376-first-rare-sooner.sql"
    ],
    "live": {
     "md5": "5431bbd46facbb90d8d667f185d99e3a",
@@ -7332,11 +7336,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5431bbd46facbb90d8d667f185d99e3a",
-    "norm_len": 612,
+    "md5": "67f473ef6486e1c598305c709109d005",
+    "norm_len": 615,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1376-first-rare-sooner.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_flag_on(p_key text)",
@@ -7400,7 +7405,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -7430,7 +7436,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -7460,7 +7467,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -7491,7 +7499,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -7545,7 +7554,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -7577,7 +7587,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -7632,7 +7643,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -7711,7 +7723,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7814,7 +7827,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -7869,7 +7883,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7899,7 +7914,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -10108,7 +10124,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -14367,7 +14384,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -14397,7 +14415,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -14426,7 +14445,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -18950,7 +18970,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -18980,7 +19001,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -23330,7 +23352,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -23386,7 +23409,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4e98a0ef0a72865e8d46d18ef2281f8e",
@@ -23416,7 +23440,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -23446,7 +23471,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -23500,7 +23526,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -24735,6 +24762,24 @@
    "agree": true
   },
   {
+   "sig": "hr_tower_first_pay()",
+   "name": "hr_tower_first_pay",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1375-tower-first-gold.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "a4d8b44786a2d690941519ee80a6f600",
+    "norm_len": 1427,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1375-tower-first-gold.sql, staged for v0.3.33 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_tower_floor_of(p_instance uuid)",
    "name": "hr_tower_floor_of",
    "tracked_by": [
@@ -24837,6 +24882,7 @@
     "restate"
    ],
    "touched_by": [
+    "1375-tower-first-gold.sql",
     "2027-04-28-tower-section.sql",
     "2027-04-30-tower-board.sql",
     "2027-05-08-catacombs.sql",
@@ -24849,11 +24895,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f45f1abab32a433bf479d1f70bbfbc25",
-    "norm_len": 5998,
+    "md5": "3bc9f5522e62bebd5ede49e461083d02",
+    "norm_len": 6338,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1375-tower-first-gold.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_tower_start(p_slot integer, p_landing integer, p_idem uuid)",

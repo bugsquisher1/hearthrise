@@ -500,7 +500,7 @@ export const ITEM_DESCRIPTIONS = {
   'Pumpkin seed that grows the biggest crop in your field': 'Nasiono dyni, daje największy plon na polu',
   'A sliver of the Rat King\'s crown, hammered from drain-grate iron. A trader pays well for it': 'Kawałek korony Króla Szczurów, wykuty z żelaza kraty ściekowej. Handlarz dobrze za niego płaci',
   'A scrawny rat tail. It\'s junk, but the shop will give you a coin for it': 'Chudy szczurzy ogon. To śmieć, ale sklep da za niego monetę',
-  'A thick, fatty slab of raw bear. Cooking turns it into a Bear Steak': 'Gruby, tłusty płat surowego mięsa niedźwiedzia. Ugrilluj go, a będzie Stek z Niedźwiedzia',
+  'A thick, fatty slab of raw bear. Cooking turns it into a Bear Steak': 'Gruby, tłusty płat surowego niedźwiedziego mięsa. Ugrilluj go, a wyjdzie z niego Stek z Niedźwiedzia',
   'A tough cut of raw wolf meat. Cooking turns it into Roast Wolf': 'Twardy kawałek surowego wilczego mięsa. Upiecz go, a będzie Pieczeń z Wilka',
   'A claw sharp enough to shave with. It burns well in the Great Hearth': 'Pazur dość ostry, by się nim golić. Dobrze pali się w Wielkim Palenisku',
   'The empty shell the Riftmaw left behind when it died. Keep it to prove you were there': 'Pusta skorupa, która została po Paszczy Rozpadliny, gdy zginęła. Zatrzymaj ją na dowód, że cię tam nie zabrakło',

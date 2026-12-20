@@ -30,7 +30,7 @@ Nogawice Nogawice Nogawic;Nóż Noże Noży;Obręcz Obręcze Obręczy;Obroża Ob
 Ogony Ogony Ogonów;Pieczeń Pieczenie Pieczeni;Oko Oczy Oczu;Okruch Okruchy Okruchów;Okruchy Okruchy Okruchów;Okucie Okucia Okuć;Opończa Opończe Opończy;Osad Osady Osadów;Osełka Osełki Osełek;Ostroga Ostrogi Ostróg
 Ostrze Ostrza Ostrzy;Oścień Ościenie Ościeni;Owijki Owijki Owijek;Pajęczyna Pajęczyny Pajęczyn;Pancerz Pancerze Pancerzy;Pancerzyk Pancerzyki Pancerzyków;Pantofle Pantofle Pantofli;Pas Pasy Pasów
 Pawęż Pawęże Pawęży;Pazur Pazury Pazurów;Peleryna Peleryny Peleryn;Perła Perły Pereł;Pęd Pędy Pędów;Pensy Pensy Pensów;Pętla Pętle Pętli;Pieczęć Pieczęcie Pieczęci;Pierścień Pierścienie Pierścieni
-Pijawka Pijawki Pijawek;Piła Piły Pił;Pióro Pióra Piór;Placek Placki Placków;Plaster Plastry Plastrów;Płaszcz Płaszcze Płaszczy;Płyta Płyty Płyt;Pobijak Pobijaki Pobijaków
+Wysysanie Wysysania Wysysań;Pijawka Pijawki Pijawek;Piła Piły Pił;Pióro Pióra Piór;Placek Placki Placków;Plaster Plastry Plastrów;Płaszcz Płaszcze Płaszczy;Płyta Płyty Płyt;Pobijak Pobijaki Pobijaków
 Podkowa Podkowy Podków;Pogrzebacz Pogrzebacze Pogrzebaczy;Pokrywa Pokrywy Pokryw;Pomidor Pomidory Pomidorów;Posoka Posoki Posok;Pstrąg Pstrągi Pstrągów;Pszenica Pszenice Pszenic
 Puklerz Puklerze Puklerzy;Puszka Puszki Puszek;Pył Pyły Pyłów;Rdzeń Rdzenie Rdzeni;Rekin Rekiny Rekinów;Relikt Relikty Reliktów;Rękawice Rękawice Rękawic;Rękawiczki Rękawiczki Rękawiczek
 Rogatka Rogatki Rogatek;Różdżka Różdżki Różdżek;Rubin Rubiny Rubinów;Ruda Rudy Rud;Runa Runy Run;Runo Runa Run;Ryba Ryby Ryb;Rzep Rzepy Rzepów;Rzepa Rzepy Rzep;Sadzonka Sadzonki Sadzonek

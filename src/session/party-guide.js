@@ -28,7 +28,7 @@ function parse(b) {
     guides: Object.freeze(list(b.guides).filter((g) => id(g.guide)).map((g) => Object.freeze({ guide: g.guide, luckPm: count(g.luck_pm) ?? 0, xpPm: count(g.xp_pm) ?? 0 }))),
     paid: Object.freeze(list(b.paid).map((p) => Object.freeze({ name: typeof p.name === 'string' ? p.name : '', n: count(p.n) ?? 0 }))) });
 }
-const HOLD = heldQuote('hr_guide_quote', parse, { every: 2500, wait: 30000, versioned: false });
+const HOLD = heldQuote((server, args) => server.rpc('hr_guide_quote', args), parse, { every: 2500, wait: 30000, versioned: false });
 
 /* each read of the hero counted, so a nudged read asks for the quote again */
 const READS = new WeakMap();

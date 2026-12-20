@@ -128,7 +128,7 @@ const MUTANTS = [
   ['a newer record never asks', HQ, '|| (versioned && v !== null && (h.version === null || v > h.version))', ''],
   ['a crossed read takes the press\'s quote back', HQ, 'q && seq > h.took &&', 'q &&'],
   ['a refused read reads on', HQ, 'h.off = true; h.why = whyOf(ans);', 'h.why = whyOf(ans);'],
-  ['the press sends its own fee', TR, '{ p_fee: q.fee }', '{ p_fee: q.fee + 1 }'],
+  ['the press sends its own fee', TR, 'p_fee: q.fee,', 'p_fee: q.fee + 1,'],
   ['an ok answer is read again', TR, 'await cs.load(b);', 'await cs.load();'],
   ['the answer\'s quote is dropped', TR, "HOLD.take(cs, piece, b.reroll, '');", ''],
   ['a fresh quote is dropped', TR, "HOLD.take(cs, piece, b.quote, '');", ''],

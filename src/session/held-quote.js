@@ -3,7 +3,7 @@
 //
 // The Trait reroll (./trait-reroll.js) and the party guide (./party-guide.js) each read one quote on demand: a section in every envelope
 // would be a cost every hero pays (rule 10). One holder a verb, per character session and key, never past a reload, never another hero's.
-//   heldQuote(verb, parse, { every, wait, versioned })
+//   heldQuote(read, parse, { every, wait, versioned })   read(server, args) is the module's own rpc call, its verb written there
 //     .ask(account, cs, key, args, opened, moved, done)   asks when one is owed: `opened`, nothing answered yet, the last ask refused or
 //        lost, the hero's record newer than the answer (not where `versioned` is false: a hunting hero's moves with every settle), or `moved` (a string of what else the quote counts) other than at the answer. One at
 //        a time, at most one in `every` ms (`wait` once the server refused). An ask with no answer in LOST_MS is over. True when it asked
@@ -24,7 +24,7 @@ const whyOf = (ans) => {
 };
 
 /** One verb's holder (the header). */
-export function heldQuote(verb, parse, { every, wait, versioned = true }) {
+export function heldQuote(read, parse, { every, wait, versioned = true }) {
   const HELD = new WeakMap();
   const heldOf = (cs, key) => {
     let m = HELD.get(cs);
@@ -37,7 +37,7 @@ export function heldQuote(verb, parse, { every, wait, versioned = true }) {
     const seq = ++h.seq;
     h.out = seq;
     h.askedAt = nowOf(cs);
-    Promise.resolve().then(() => account.server.rpc(verb, args)).catch(() => null).then((ans) => {
+    Promise.resolve().then(() => read(account.server, args)).catch(() => null).then((ans) => {
       const body = ans && ans.ok && isObj(ans.body) && ans.body.ok === true ? ans.body : null, q = body ? parse(body) : null;
       const version = body && Number.isSafeInteger(body.version) ? body.version : null;
       if (h.out === seq) h.out = 0;

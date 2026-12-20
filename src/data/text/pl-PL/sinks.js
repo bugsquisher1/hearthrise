@@ -3,7 +3,7 @@ export const SINKS = {
   asking: 'Sprawdzanie ceny…',
   reroll: 'Przelosuj',
   reroll_head: 'Przelosuj: {trait}',
-  reroll_shows: { one: 'Zobacz 1 inną Cechę tej samej rangi i weź ją albo zostaw swoją.', other: 'Zobacz {count} [inną Cechę|inne Cechy|innych Cech] tej samej rangi i weź jedną albo zostaw swoją.' },
+  reroll_shows: 'Zobacz {count} [inną Cechę|inne Cechy|innych Cech] tej samej rangi, a potem weź nową albo zostaw swoją.',
   reroll_for: 'Przelosuj · {gold}',
   reroll_again: 'Przelosuj znowu · {gold}',
   reroll_ask: 'Zapłacić {gold}? {trait} zostaje, chyba że weźmiesz inną.',

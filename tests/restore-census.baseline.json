@@ -735,35 +735,25 @@
   "hr_faction_ledger",
   "hr_kill_credit_log",
   "hr_name_holds",
-  "hr_name_holds",
   "hr_return_anchor",
-  "hr_return_anchor",
-  "hunt_bag",
   "hunt_bag",
   "hunt_bag_pending",
   "hunt_bests",
   "hunt_density",
   "hunt_equip_pending",
   "hunt_flame",
-  "hunt_parties",
+  "hunt_guides",
   "hunt_parties",
   "hunt_party_members",
-  "hunt_party_members",
-  "hunt_session_events",
   "hunt_session_events",
   "hunt_session_tally",
-  "hunt_session_tally",
-  "hunt_sessions",
   "hunt_sessions",
   "market_listings",
   "market_piece_listings",
   "party",
-  "party",
-  "party_hunt_roster_log",
+  "party_guides",
   "party_hunt_roster_log",
   "party_member",
-  "party_member",
-  "player_action_sets",
   "player_action_sets",
   "player_blessings",
   "player_boss_loot_day",
@@ -790,6 +780,7 @@
   "trait_piece_gifts",
   "trait_piece_seats",
   "trait_pieces",
+  "trait_rerolls",
   "world_finds"
  ],
  "_player_value_tables_why": [
@@ -1457,7 +1448,7 @@
   },
   "hr_client_rpc_baseline": {
    "class": "seeded",
-   "replay": 210,
+   "replay": 215,
    "note": "The approved client-callable RPC list: 51 rows on 2026-08-15, 72 on 2026-08-30, 73 since 2026-09-08-hero-slot-buy.sql §9 registered hr_buy_hero_slot(p_slot_id integer, p_slot integer, p_idem uuid) for `authenticated` with a delete-then-insert, so a re-apply cannot double it; production measured at 73 rows carrying that exact row on 2026-09-04. 74 IN THE REPLAY SINCE 2026-09-06-recovering-until.sql §5b registered hr_rest(p_slot integer, p_intent_id uuid) for `authenticated` — the Recovery Rule's food-for-a-knockout relief valve, granted in §5 of the same file and deliberately revoked from hr_engine. STAGED, NOT APPLIED: this row is a REPLAY-ONLY count today and production is expected to stay one lower until the Coordinator applies that migration, at which point the two converge with no further re-baseline. §5b derives identity_args from pg_proc via to_regprocedure (a retyped signature silences nothing, because check (2) joins on it) and deletes any row bearing a stale signature first, so a re-apply can neither double the row nor leave an approval for a shape that no longer exists. hr_assert_grant_hygiene check (2) raises on any grant not recorded here, nightly on cron. A rebuild that seeded a different set would make that detector wrong in both directions — silently permitting an unreviewed grant, or crying about a reviewed one. 77 IN THE REPLAY SINCE 2026-09-13-town-presence.sql §12 registered the three Week-1 live-system verbs for `authenticated` — hr_heartbeat(p_slot integer), hr_set_presence_quiet(p_slot integer, p_quiet boolean) and hr_town_of(p_zone text) — with the same delete-then-insert, so a re-apply cannot double them. APPLIED 2026-09-13 (town-presence): production and replay converged at 77. 78 IN THE REPLAY SINCE 2026-09-13-world-finds-projection.sql §5 registered hr_world_finds_of(p_limit integer) for `authenticated` — the projected Hearthfind board, which closes the named pre-launch P2 by minting the finder's display name server-side (NULL for a presence_quiet finder) so that world_finds.user_id could be revoked from anon and authenticated — with the same delete-then-insert keyed on (proname, grantee), so a re-apply can neither double the row nor leave an approval for a shape that no longer exists. APPLIED 2026-09-13 08:14 UTC (world-finds-projection): production and replay converged at 78. This row is the APPROVAL for the grant, in the same migration as the grant: hr_assert_grant_hygiene check (2) raises nightly on any client-executable function this table does not list, so a rebuild that seeded a different set would make that detector wrong in both directions — silently permitting an unreviewed grant, or crying about a reviewed one. 80 IN THE REPLAY SINCE 2026-09-14-gem-unlock-buy.sql section 6b and 2026-09-14-recipe-learn.sql section 4d registered hr_buy_gem_unlock(p_unlock_id text, p_slot integer, p_idem uuid) and hr_recipe_learn(p_item text, p_slot integer, p_idem uuid) for `authenticated`, each with the same delete-then-insert keyed on (proname, grantee), so a re-apply can neither double a row nor leave an approval for a shape that no longer exists. STAGED, NOT APPLIED: both rows are REPLAY-ONLY today and production is expected to stay at 78 until the Coordinator applies the two migrations, at which point the counts converge with no further re-baseline. This entry was updated BY HAND rather than with --write, deliberately: --write would also re-pin every other table's row count from this branch's replay, which is not this lane's to certify. 87 since 2026-09-23-m8-parties-s1-3-client-surface.sql registered the six client-callable M8 slice-1 party functions (hr_party_view + the five membership verbs) for `authenticated`, also with a delete-then-insert so a re-apply converges rather than skipping a row whose argued claim has since been rewritten. 89 since 2026-09-24-m8-parties-s4-3-client-surface.sql registered the two M8 slice-4 hunt verbs — hr_party_hunt_start(p_slot integer, p_active_id text, p_stance text, p_stop jsonb, p_idem uuid) and hr_party_hunt_stop(p_slot integer, p_idem uuid) — for `authenticated`, with the same delete-then-insert, and that file's §3(a) asserts each row's identity_args EQUALS the installed pg_get_function_arguments, so a retyped signature is red at apply time rather than an approval for a shape nobody granted. STAGED, NOT APPLIED: both rows are REPLAY-ONLY today and production is expected to stay at 87 until the Coordinator applies the S4 three, at which point the counts converge with no further re-baseline. 90 IN THE REPLAY SINCE 2026-10-15-party-hunt-view.sql §6 registered hr_party_hunt_view(p_slot integer) for authenticated (Game Designer A1, the member-only read of the party hunt) and rewrote the hr_party_view row's note (A2: share_bp/xp/gold retired), both delete-then-insert keyed on (proname, grantee) with identity_args derived from pg_get_function_identity_arguments. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write, for the reason above. 91 IN THE REPLAY SINCE 2026-10-18-discord-gift.sql §7 registered hr_claim_discord_gift(p_slot integer, p_code text) for authenticated (delete-then-insert keyed on (proname, grantee)). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND. 98 IN THE REPLAY SINCE 2026-10-22-hunt-sessions-drop-away.sql §3 dropped hr_set_auto_eat and hr_credit_kills and deleted their two `authenticated` rows (hunt sessions retire auto-eat and the attended kill credit; ruling HR-2026-10-14 §3). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 2026-10-25-town-walk.sql registered hr_town_move and hr_town_walkers for authenticated (delete-then-insert). 123 since 2026-10-31-party-create-retire.sql deleted the hr_hunt_party_create row (the first invite makes the party); APPLIED in v0.2.20, production and replay converged. 112 IN THE REPLAY SINCE 2026-12-04-world-actions-cut.sql deleted the twelve raid_strike / world_event_* / hr_rally_pledge_state / clan_board_* / clan_hunt_declare / clan_tier_up / clan_work_complete rows with their functions. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 95 IN THE REPLAY SINCE 2027-01-18-dead-surfaces-cut.sql deleted the hr_worker_hire / hr_worker_assign rows with their functions (§1) and the 23 clan-door rows whose EXECUTE it revoked from every client role (§3: clan_* + hr_clan_browser; bodies and clan tables kept). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 102 IN THE REPLAY SINCE 2027-02-20-players-online-revoke.sql deleted the hr_players_online row with its grant (hr_social_poll answers the count). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 128 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql registered hr_presence_leave() (no argument) for authenticated, delete-then-insert keyed on (proname, grantee): sign-out says the caller's own client is gone. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only). 132 IN THE REPLAY SINCE 2027-04-19-key-under-lock.sql §2 deleted the hr_companion_grant row with its EXECUTE (revoked from every request role; no src/ caller). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only). 133 IN THE REPLAY SINCE 2027-04-20-boss-hall.sql §4 registered hr_boss_hall_enter(p_slot integer, p_hall text, p_idem uuid) for authenticated, delete-then-insert keyed on (proname, grantee): a keyed hall's one door. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 134 since 2027-04-22-target-kind.sql registered hr_hunt_target_kind_set for authenticated (APPLIED 2026-11-14). 138 IN THE REPLAY SINCE 2027-04-22-faction-standing.sql §4 registered hr_faction_join(p_slot integer, p_faction text, p_idem uuid), hr_faction_swap_start(p_slot integer, p_faction text, p_idem uuid), hr_faction_swap_finish(p_slot integer, p_idem uuid) and hr_faction_outfit_claim(p_slot integer, p_piece text, p_idem uuid) for authenticated, delete-then-insert keyed on (proname, grantee). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 141 IN THE REPLAY SINCE 2027-04-23-training-gear.sql registered hr_training_gear_buy, hr_training_gear_open and hr_training_gear_switch for authenticated. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. Updated BY HAND, not --write (the count only). 207 IN THE REPLAY SINCE 1322-account-privacy.sql registered hr_account_delete_request, hr_account_keep and hr_account_export for authenticated. STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 210 IN THE REPLAY SINCE 1342-leaderboard-signed-in.sql deleted the anon hr_leaderboard row and 1345-hero-slots-recruits.sql the hr_create_character row; the harness puts the second back for its fixtures (tests/schema-replay.mjs fixtureHeroDoor), so the files alone, and production once both apply, hold 209."
   },
   "hr_client_write_baseline": {
@@ -1622,7 +1613,7 @@
   },
   "hr_flags": {
    "class": "operator_tunable",
-   "replay": 14,
+   "replay": 16,
    "wiped_at_cutover": false,
    "note": "THE SERVER FEATURE FLAGS (created 2026-09-13-town-presence.sql; the chain had no flag table before it — every arm switch was a `constant boolean := true` inside a function body, i.e. a migration and an apply window to change). One row per flag: key, enabled, note, updated_at. PUBLIC READ, no write policy and no write grant to any role including service_role, so the only writer is the owner. A rebuild seeds every flag at its SHIPPED DEFAULT, which for town_presence is OFF — fail-safe by construction: a restore-free rebuild closes a live surface rather than opening one. What is lost is the OPERATOR'S CURRENT CHOICE (a feature an operator had switched on comes back off) and the `note`/`updated_at` audit of when it was flipped. Cheap to re-assert: one UPDATE per flag. operator_tunable rather than seeded because the row's VALUE is an operations decision, not content. ⚠ live_value RECORDS town_presence = FALSE, AND THAT IS THE LIVE TRUTH TODAY (Security F2, 2026-09-13): production has the flag OFF, because 2026-09-13-town-presence-on.sql is STAGED. An earlier revision of this entry recorded TRUE - the state the apply will land in - which is the same class of mistake apply-order-honesty exists to catch: a deployment record that describes a future. A CHAIN REBUILD does produce TRUE (the ON file is in `order`), so the repo and production diverge on this one row until the Coordinator applies it - that is a KNOWN, NAMED window, not drift, and `expected_after` records what to move it to and how. Re-measure with `node tests/restore-census.mjs --live-sql` + --live-compare per lane C after the flip, and again if an operator ever uses the one-statement kill switch (2026-09-13-town-presence-off.sql). Only `key` and `enabled` are compared - the projection is built from the keys recorded here - so `note` and `updated_at` drift freely and cannot make this check permanently red.",
    "live_value": {
@@ -1698,13 +1689,23 @@
   },
   "hr_gm_wall_allow": {
    "class": "seeded",
-   "replay": 109,
+   "replay": 114,
    "note": "The RPCs a walled account may reach (2027-03-13-gm-tools.sql): a default-deny list, seeded whole by that file. A rebuild restores it exactly. 90 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql listed hr_presence_leave (its own presence; an upsert, so a re-apply cannot double it). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it."
   },
   "hr_ground_session_modes": {
    "class": "seeded",
    "replay": 3,
    "note": "Generated catalogue (2027-04-24-tower-climb-session-modes-catalogue.generated.sql, tools/gen-session-modes.mjs from the ground rows' mode in src/data/hunt-grounds.js): each open ground that names a session mode; today one, the Burning Tower's `tower`. Empty, a new climb would freeze the default (a full hunt: a death in the Tower would cost XP), so it is rebuilt from repo before the Tower's switch is on, never restored."
+  },
+  "hr_guide_terms": {
+   "class": "seeded",
+   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the guide's one row of terms (shares, price, growth, party size). Empty, no guide can be hired. Rebuilt from repo, never restored.",
+   "replay": 1
+  },
+  "hr_guides": {
+   "class": "seeded",
+   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the party guides and what one share of each adds (luck, Level XP). Empty, no guide can be hired. Rebuilt from repo, never restored.",
+   "replay": 2
   },
   "hr_hall_works": {
    "class": "seeded",
@@ -2204,6 +2205,16 @@
    "class": "operational",
    "note": "Sampled hr_apply rejections, pruned nightly by hr-rejections-prune. 128 rows. Anomaly-detection history only: it records that a call was refused, never that anyone was owed anything."
   },
+  "hr_reroll_only": {
+   "class": "seeded",
+   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Traits only one kind of weapon can use. Empty, a reroll could show Long Draw on a sword. Rebuilt from repo, never restored.",
+   "replay": 2
+  },
+  "hr_reroll_terms": {
+   "class": "seeded",
+   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Trait reroll's one row of terms (price by rank, growth, Traits shown, the day's cap). Empty, every reroll is refused. Rebuilt from repo, never restored.",
+   "replay": 1
+  },
   "hr_return_anchor": {
    "class": "restore_only",
    "wiped_at_cutover": false,
@@ -2671,6 +2682,12 @@
    "wiped_at_cutover": false,
    "note": "PLAYER VALUE (1074-inner-flame-luck.sql, 21 section 1): one hunt session's Inner Flame: the luck its Rares roll at and the top Level its fuel reads, frozen when it began, and the Remains its settles burned onto the fire. Written only by hr_flame_session_freeze and the settle's walk (hr_flame_settle); own-read RLS, no client write. A rebuild returning it EMPTY makes every open hunt roll at no luck and the return card lose its line; restored with hunt_sessions (its key cascades). Dark until inner_flame flips."
   },
+  "hunt_guides": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (1363-party-guide.sql): the guide out with each hunt, copied from the party's at its start by hr_guide_freeze and never changed there: the luck and Level XP its settles read. A rebuild returning it EMPTY ends a paid guide mid-hunt."
+  },
   "hunt_instance_faults": {
    "class": "operational",
    "replay": 0,
@@ -2782,6 +2799,12 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "M8 S1 (2026-09-23), ships EMPTY. The party roster object: leader, size cap, created_at, dissolved_at, version. Written ONLY by the hr_party_* verbs; no client write policy and no client write grant. ⚠ RE-CLASSIFIED BY M8 S2 (2026-09-23), AS S1'S OWN NOTE REQUIRED: S1 recorded this as player-scoped but not player VALUE because a party held no gold, no items, no XP and no rank, and named S2 as the batch that would have to revisit it. S2 lands party_hunt, party_tick_lease and hr_party_tick_settle, so a party row is now what a live hunt hangs off and what the settle takes its lock on — it GATES a paid window for up to four characters. It is therefore on player_value_tables from this batch and its class may not be anything but restore_only. The rebuild cost is unchanged and bounded (see party_hunt): no credited time is lost, because every member's own player_state.accrued_to is kept equal to the party watermark by invariant 8."
+  },
+  "party_guides": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (1363-party-guide.sql): the guide a party hired for its next hunt, its shares and who paid for each. Written only by hr_guide_hire and the hunt's start; no client grant. A rebuild returning it EMPTY loses shares paid for and not yet used."
   },
   "party_hunt": {
    "class": "restore_only",
@@ -3011,6 +3034,12 @@
    "wiped_at_cutover": false,
    "replay": 0,
    "note": "PLAYER VALUE (1071-trait-pieces.sql, 12-targets 8.6): every Trait and Signature piece an account owns (base, Traits and ranks, where found, the kill that made it, who wears it), tradeable. Written only by the settle's land (hr_trait_pieces_land); own-read RLS, no client write. A rebuild returning it EMPTY loses every piece every player found: restore it. Dark until trait_drops flips."
+  },
+  "trait_rerolls": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (1362-trait-reroll.sql): how often each Rare was rerolled and the Traits a paid reroll drew that its owner has not answered. Written only by hr_trait_reroll and hr_reroll_pick; no client grant. A rebuild returning it EMPTY loses paid offers and drops every piece's price back to the first."
   },
   "world_finds": {
    "class": "restore_only",

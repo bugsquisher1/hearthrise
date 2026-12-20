@@ -28,15 +28,15 @@ function parse(b) {
   return Object.freeze({ why: typeof b.why === 'string' ? b.why : null, trait: id(b.trait), rank: count(b.rank), times: count(b.times) ?? 0, fee: count(b.fee),
     shows: count(b.shows) ?? 0, offer: offer.length ? Object.freeze(offer) : null, day: Object.freeze({ done: count(d.done) ?? 0, max: count(d.max) }) });
 }
-const HOLD = heldQuote('hr_reroll_quote', parse, { every: 5000, wait: 30000 });
+const HOLD = heldQuote((server, args) => server.rpc('hr_reroll_quote', args), parse, { every: 5000, wait: 30000 });
 
 export const askReroll = (account, cs, piece, opened, done) => UUID.test(String(piece)) && HOLD.ask(account, cs, piece, { p_slot: cs && cs.slot, p_piece: piece }, opened, '', done);
 export const rerollOf = (cs, piece) => HOLD.of(cs, piece);
 
 /* One press: the answer's envelope is the character, its quote the held one. */
-function press(account, cs, piece, name, verb, args) {
+function press(cs, piece, name, send) {
   return askVia(cs, name, async () => {
-    const ans = await account.server.rpc(verb, { p_slot: cs.slot, p_piece: piece, ...args, p_idem: globalThis.crypto.randomUUID() });
+    const ans = await send(globalThis.crypto.randomUUID());
     const b = ans && isObj(ans.body) ? ans.body : {};
     if (ans && ans.ok && b.ok === true) {
       if (cs.status !== 'closed') await cs.load(b);
@@ -55,12 +55,12 @@ const usable = (account, cs, piece) => !!account && !!account.server && !!cs && 
 export function rerollTrait(account, cs, piece) {
   const q = rerollOf(cs, piece).q;
   if (!usable(account, cs, piece) || !q || q.why !== null || q.fee === null) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return press(account, cs, piece, 'trait_reroll', 'hr_trait_reroll', { p_fee: q.fee });
+  return press(cs, piece, 'trait_reroll', (key) => account.server.rpc('hr_trait_reroll', { p_slot: cs.slot, p_piece: piece, p_fee: q.fee, p_idem: key }));
 }
 
 /** Take `trait` of the held offer, or null to keep the piece's own. */
 export function pickTrait(account, cs, piece, trait) {
   const q = rerollOf(cs, piece).q;
   if (!usable(account, cs, piece) || !q || !q.offer || (trait !== null && !q.offer.includes(trait))) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return press(account, cs, piece, 'reroll_pick', 'hr_reroll_pick', { p_trait: trait });
+  return press(cs, piece, 'reroll_pick', (key) => account.server.rpc('hr_reroll_pick', { p_slot: cs.slot, p_piece: piece, p_trait: trait, p_idem: key }));
 }

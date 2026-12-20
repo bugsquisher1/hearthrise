@@ -597,7 +597,7 @@ const mutants = [
   { name: 'the armory sells an iron weapon for a tenth of an hour of wage', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', '  hoursPm: 1500,', '  hoursPm: 100,']] },
   { name: 'a banded weapon as good as the Steel one a ground drops', case: 'shop-outfits-defense',
-    edits: [['src/data/banded-weapons.js', 'level: 20, iL: 30,', 'level: 20, iL: 40,']] },
+    edits: [['src/data/gear-stats.generated.js', '"banded_sword": f({ iL: 30,', '"banded_sword": f({ iL: 40,']] },
   { name: 'the Shop sells a helmet the Thicket wolves drop', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', "  good('copper_studs', 'gear'),", "  good('copper_studs', 'gear'),\n  good('leather_helmet', 'gear'),"]] },
   /* the tier is the rule's (lane/d-drop-homes): a tier-1 shield as regular loot on a walked ground competes with the outfitter's Bronze-Rimmed */

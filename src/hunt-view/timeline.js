@@ -411,7 +411,9 @@ export function createTimeline(o) {
     /* The max of the batch the instant falls in (its base), so a raise shows from the batch that made it. */
     const max = base[2] || r.maxHp;
     const alive = base[1] > 0 && !r.kills.some((at) => at >= base[0] && at <= t);
-    return { hp: Math.max(alive ? 1 : 0, Math.min(max, hp)), maxHp: max };
+    /* THE DEAD HOLD NO HP (playtest loop 3, 2026-12-20: "Rat King 15%" nine seconds after he fell): the next base is full again, and the climb to it
+       was drawn across his corpse */
+    return { hp: alive ? Math.max(1, Math.min(max, hp)) : 0, maxHp: max };
   }
 
   /** T10: a new hunt session is a new instance whose unit ids start again at 1: forget every step,

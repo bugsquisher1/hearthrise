@@ -2327,7 +2327,7 @@ const MUTANTS = [
   ["a party-mate's row never passes the server's max (LV-35)", 'src/shell/widgets/party-panel.js', 'liveHpOf(cs, m.unit, m.hpMax)', 'liveHpOf(cs, m.unit)', /^LV-35: a party-mate/],
   ["a hero's bar reads the playback's max (LV-35)", 'src/hunt-view/scene.js', 'const serverMax = hero && m && Number.isFinite(m.hpMax) && m.hpMax > 0 ? m.hpMax : null;', 'const serverMax = null;', /^LV-35: the bars/],
   /* Andy 11-06 ("my tank at 0 hp"): the bar is the engine's HP, never below it, and a living unit never reads 0 (LV-34). */
-  ['a living unit reads 0 HP (LV-34)', 'src/hunt-view/timeline.js', 'return { hp: Math.max(alive ? 1 : 0, Math.min(max, hp)), maxHp: max };', 'return { hp: Math.max(0, Math.min(max, hp)), maxHp: max };', /^LV-34: a living tank/],
+  ['a living unit reads 0 HP (LV-34)', 'src/hunt-view/timeline.js', 'return { hp: alive ? Math.max(1, Math.min(max, hp)) : 0, maxHp: max };', 'return { hp: alive ? Math.max(0, Math.min(max, hp)) : 0, maxHp: max };', /^LV-34: a living tank/],
   ["the book never takes a window's end (LV-34)", 'src/hunt-view/timeline.js', '    noteUnits(b.endUnits, b.toMs);', '', /^LV-34: the tank read/],
   ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((ends - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
   ['a bleed tick is booked twice (LV-34)', 'src/hunt-view/timeline.js', "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill') noteDelta(fresh);", "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill' || ev.type === 'status_tick') noteDelta(fresh);", /^LV-34: a bleed tick/],

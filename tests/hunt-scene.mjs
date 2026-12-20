@@ -95,7 +95,7 @@
 //   SC-23 PROPS BEHIND, NEVER ON A HEAD: a unit on the tile straight south of a standing prop is drawn PROP_ASIDE tile aside
 //   SC-24 THE FALL IS SEEN (src/session/fall-hold.js F1-F3): a died end of a watched hunt holds the hunt view and the Defeated
 //         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
-//   SC-38 A NEW MAX IS NO WOUND: a full monster resized by a depth step stays full while the screen crosses from one batch to the next
+//   SC-38 A NEW MAX IS NO WOUND: a full monster resized by a depth step stays full while the screen crosses from one batch to the next, and a dead one reads 0 until it stands again
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
@@ -290,6 +290,9 @@ async function rules(M) {
     const pm = (u, at) => { const x = tl.hpAt(u, at); return Math.round((x.hp * 1000) / x.maxHp); };
     const king = [1500, 4000, 9000, 10900, 11000].map((at) => pm(9, at));
     ok('SC-38', king.every((x) => x === 1000), 'an unhurt monster resized between two batches reads hurt: ' + king.join(', '));
+    tl.ingest({ units: { 9: ['rat_king', 1499, 1499] }, fromMs: 71000, serverNowMs: 1000, events: [{ id: '20000.0', type: 'kill', atMs: 20000, u: 1, t: 9 }] }, 1000);
+    const dead = [20500, 29000, 60000].map((at) => pm(9, at));
+    ok('SC-38', dead.every((x) => x === 0) && pm(9, 71000) === 1000, 'a boss who fell climbs back to full across his corpse: ' + dead.join(', ') + ', then ' + pm(9, 71000));
     ok('SC-38', pm(8, 6000) === 750 && pm(8, 11000) === 500, 'CONTROL: a wound no event explains still shows, as its share: ' + [pm(8, 6000), pm(8, 11000)].join(', '));
   }
 
@@ -1226,6 +1229,7 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a corpse heals back to full (SC-38)', 'src/hunt-view/timeline.js', 'hp: alive ? Math.max(1, Math.min(max, hp)) : 0,', 'hp: Math.max(alive ? 1 : 0, Math.min(max, hp)),'],
   ['a resized monster reads hurt (SC-38)', 'src/hunt-view/timeline.js', 'next[2] > 0 && base[2] > 0 && next[2] !== base[2] ?', 'false ?'],
   ['a boss falls like any rat (SC-37)', 'src/hunt-view/scene.js', '          if (isBoss(ev.t)) { const p = fixed', '          if (false) { const p = fixed'],
   ['a boss the pose does not list falls unsaid (SC-37)', 'src/hunt-view/scene.js', ' || MONSTERS[kindOf(u)]?.boss);', ');'],

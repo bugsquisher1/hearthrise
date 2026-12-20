@@ -86,6 +86,7 @@ export const ACCEPTED = Object.freeze([
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
+  { col: 'hero_talent_log.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above; the read is the `asks` word alone (1360 hr_talent_asks), no number the engine plays' },
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
   { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
@@ -302,8 +303,8 @@ export async function play(db) {
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_auto_set', `select public.hr_talent_auto_set(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
-      /* 1141-talents-armed.sql: the saved build the standing rule walks while the hero hunts (the hunted ground's) is saved in town only */
-      ['hr_talent_build_save', `select public.hr_talent_build_save(0, $1, '{"mend.r1": true}'::jsonb, $2::uuid)`, () => [ground, key()]],
+      /* 1141-talents-armed.sql: the saved plan the standing rule walks while the hero hunts (1360: one a hero) is saved in town only */
+      ['hr_talent_build_save', `select public.hr_talent_build_save(0, $1, '{"mend.r1": true}'::jsonb, $2::uuid)`, () => ['hero', key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -337,6 +338,10 @@ export async function play(db) {
         (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
+    /* 1360: a hero's FIRST answer to how its points are spent counts mid-hunt, once (its setting starts null, so the swings before it had no rule
+       to walk); asked again it is a lever like the rest */
+    const first = await ask(`select public.hr_talent_auto_set(0, 'party', $1::uuid)`, [key()]);
+    if (!first || first.ok !== true) problems.push(`hr_talent_auto_set: the first answer in a hunt answered ${JSON.stringify(first).slice(0, 200)}`);
     const before = await image();
     for (const [verb, sql, args] of ASK) {
       const r = await ask(sql, args());

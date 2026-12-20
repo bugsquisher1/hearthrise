@@ -44,7 +44,6 @@ export const HUD = {
   food_idle: '{item} ×{n} ({where}), nie ma na pasku',
   food_buys: 'Pasek kupuje: {item} ({price} za sztukę)',
   food_cook: 'Ugotuj: {n} {item}',
-  food_cook_why: 'Brak gotowego jedzenia · Polowanie kupuje: {item}',
   stam_ask: 'Kupić {hours} wigoru za {price}?',
   stam_buy: 'Kup wigor',
   stam_now: '{left} z {cap}',

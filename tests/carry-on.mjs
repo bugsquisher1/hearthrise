@@ -564,7 +564,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Bless again: 450 gp · Loot plan first · Stops gathering$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn: stays in town (no stamina left)' || txt[2] !== 'Tess: waiting for Marlow (party leader)' || txt[3] !== 'Dorn: stays in town (left the hunt)' || txt[4] !== 'Ash: hunting Mill Cellar') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -578,11 +578,15 @@ async function wordsArm() {
     await new Promise((done) => S.followCarry(ctx, done, true));
     if (S.carryPressOf(ctx).label !== 'Carry on (3 of 4)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
     /* ...AND WHERE IT SENDS WHOM (QoL audit 2026-12-18: four heroes sent off, no ground named): one ground once, the one who stays unnamed */
-    if (!/^H0: Mill Cellar \(Steady\) · /.test(S.carryPressOf(ctx).to) || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar (Steady)' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
+    if (!/^H0: Mill Cellar \(Steady\)\. /.test(S.carryPressOf(ctx).to) || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar (Steady)' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
   }
   /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
   const scale = I.planOf({ go: 2, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: 'muster_barrows' }, { slot: 1, state: 'go', name: 'Bryn', hunt: 'muster_barrows' }] });
+  /* SAID ONCE: while the press is on offer it names every ground, so a line that says no more than that stands aside; what a trip takes and who stays keep theirs */
+  { const all = S.carryLinesOf(scale), bare = I.planOf({ go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Hale', hunt: 'mill_cellar' }, { slot: 1, state: 'go', name: 'Yeva', hunt: 'mill_cellar', party: true }, { slot: 2, state: 'no', name: 'Orla', why: 'no_stamina' }, { slot: 3, state: 'no', name: 'Corra', why: 'trade_job_open' }] });
+    const kept = S.newsLinesOf(S.carryLinesOf(bare), bare, null, [3]).map((l) => l.slot);
+    if (!all.length || JSON.stringify(kept) !== '[1,2]') bad.push('CO-WORDS the press\'s grounds are said twice: ' + JSON.stringify(kept)); }
   const onRisk = S.carryLinesOf(scale, (slot) => (slot === 0 ? { risk: 'bold' } : null)).map((l) => l.text);
   if (onRisk[0] !== 'Wren: The Muster Barrows (Bold)' || onRisk[1] !== 'Bryn: The Muster Barrows (Steady)') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
   /* A PARTY PLAYS ITS LEADER'S RISK (QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a Steady party): the leader as the server
@@ -603,8 +607,8 @@ async function wordsArm() {
       { slot: 3, state: 'go', name: 'Ulla', hunt: 'mosslight_glade' }] });
     const say = (a) => S.carryLinesOf(plan, G.leadPlays.bind(null, a)).map((l) => l.text);
     const own = say(acct(B, H, U)), guest = say(acct(H, U));
-    if (own.join('|') !== 'Brannoc: Mosslight Glade (Steady) · With party|Hew: Mosslight Glade (Steady) · With party|Ulla: Mosslight Glade (Bold)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
-    if (guest[1] !== 'Hew: Mosslight Glade · With party') bad.push('CO-WORDS a guest of another account\'s leader reads ' + JSON.stringify(guest[1]));
+    if (own.join('|') !== 'Brannoc: Mosslight Glade (Steady). Goes with the party.|Hew: Mosslight Glade (Steady). Goes with the party.|Ulla: Mosslight Glade (Bold)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
+    if (guest[1] !== 'Hew: Mosslight Glade. Goes with the party.') bad.push('CO-WORDS a guest of another account\'s leader reads ' + JSON.stringify(guest[1]));
     /* THE ASK READS THE SAME RISK (qa11-fixes' report): Fenn, in the first slot, leads nothing and plays Brannoc's Bold, so the press is asked of a death risk, not of
        Fenn's own Steady; two solo heroes on two Risks are two warnings, and the key names them */
     const levelled = (c, level) => Object.assign({}, c, { read: (k) => (k === 'level' ? { xp: 1, level, into: 1, need: 99 } : c.read(k)) });
@@ -633,9 +637,9 @@ async function wordsArm() {
     const Bo = who(0, 'Brannoc', 'bold', 0), Fe = who(1, 'Fenn', 'careful', 1);
     const back = (a, slots) => S.carryLinesOf(I.planOf({ go: slots.length, gold: 0, heroes: slots.map((slot) => ({ slot, state: 'go', name: slot ? 'Fenn' : 'Brannoc', hunt: MG, party: true })) }), G.leadPlays.bind(null, a)).map((l) => l.text).join('|');
     const seen = [back(acct(Bo, inHunt(Fe, MG)), [0]), back(acct(inHunt(Bo, MG), Fe), [1]), back(acct(Bo, inHunt(Fe, 'wickstead')), [0])];
-    if (seen.join('; ') !== 'Brannoc: Mosslight Glade (Steady after a death) · With party; Fenn: Mosslight Glade (Steady after a death) · With party; Brannoc: Mosslight Glade (Bold) · With party') bad.push('CO-WORDS a hunt open there reads ' + JSON.stringify(seen));
+    if (seen.join('; ') !== 'Brannoc: Mosslight Glade (Steady after a death). Goes with the party.; Fenn: Mosslight Glade (Steady after a death). Goes with the party.; Brannoc: Mosslight Glade (Bold). Goes with the party.') bad.push('CO-WORDS a hunt open there reads ' + JSON.stringify(seen));
     const guests = Object.assign({}, Bo, { read: (k) => (k === 'party' ? Object.assign({}, Bo.read('party'), { members: seatRows.map((s) => Object.assign({}, s, { hunting: s.seat === 2 })) }) : Bo.read(k)) });
-    if (back(acct(guests), [0]) !== 'Brannoc: Mosslight Glade · With party') bad.push('CO-WORDS a guest\'s open hunt reads ' + JSON.stringify(back(acct(guests), [0])));
+    if (back(acct(guests), [0]) !== 'Brannoc: Mosslight Glade. Goes with the party.') bad.push('CO-WORDS a guest\'s open hunt reads ' + JSON.stringify(back(acct(guests), [0])));
     const askOpen = G.carryAskOf(acct(levelled(inHunt(Bo, 'krells_hold'), 8), levelled(Fe, 8)), { heroes: [{ slot: 1, name: 'Fenn', ...FAR }] });
     if (!askOpen || /death risk/.test(askOpen.words)) bad.push('CO-WORDS the ask of a hunt settled to Steady reads ' + JSON.stringify(askOpen));
   }
@@ -643,13 +647,13 @@ async function wordsArm() {
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
   /* ONLY A LINE THE STORE SELLS IS REFILLED (designer 2026-12-02, QA pass 6: the store sells Salted Shrimp, never Cooked Shrimp): the
      crafted line above promises nothing; a store line does, unless the reserve stops the store */
-  if (/store refills/i.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
+  if (/the store (?:sells|won't sell) more/i.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
-  if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Store refills in the hunt$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
+  if (!/\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. The last hunt used 3 Salted Shrimp more than you have\. The store sells more during the hunt\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
-  if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
+  if (!/\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. The last hunt used 3 Salted Shrimp more than you have\. The store won't sell more, because you keep 100,000 gp in reserve\.$/.test(kept)
       || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* NEWCOMER AUDIT 2026-12-11 #5: "Hunt again, all four" re-used Bold unsaid and a Level 8 tank died; the press names the Risk its party goes
@@ -703,6 +707,9 @@ const SUPERSEDED = Object.freeze({
   /* 1219-one-hunt-road-pick.sql (one kind of hunt, 2026-12-12) drops hr_road_grounds.party and solo_from and restates hr_road_pick and
      hr_keep_going_ground without them; 1186's §4 reads g.party, and laid again it would put the old two-overload pick back */
   '1186-keep-going.sql': '1219-one-hunt-road-pick.sql',
+  /* 1360-talents-one-route.sql splices hr_talent_spend_plan (its journal counts a plan without its `order`), which 1130 pins at its own image;
+     1130's two watched bodies (hr_company_line_set, hr_party_leave_together_of) are still its own */
+  '1130-lever-sweep.sql': '1360-talents-one-route.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).
@@ -1521,7 +1528,7 @@ async function homeArm(db, M) {
   const pressed = async (what, party) => {
     const p = await plan(db, A);
     if (statesOf(p) !== ALL_GO || p.go !== 4) { bad.push(`CO-HOME ${what}: the plan reads ${statesOf(p)}`); return; }
-    if (words(p).filter((w) => / · With party/.test(w)).length !== 4 || !/^Wren: Meadowbrook Thicket \(Steady\) · With party/.test(words(p)[0])) bad.push(`CO-HOME ${what}: the card reads ${JSON.stringify(words(p))}`);
+    if (words(p).filter((w) => /\. Goes with the party\./.test(w)).length !== 4 || !/^Wren: Meadowbrook Thicket \(Steady\)\. Goes with the party\./.test(words(p)[0])) bad.push(`CO-HOME ${what}: the card reads ${JSON.stringify(words(p))}`);
     const key = idem();
     const v = await press(db, A, p.gold, null, key);
     const open = await openOf(db, A);
@@ -1870,6 +1877,7 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
   { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },
   { name: 'the press hides who stays in town', arm: 'words', want: /^CO-WORDS the (press|card's press) reads/, src: ['src/shell/carry-on.js',
     'plan.go < free', 'false'] },

@@ -1,0 +1,53 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/talent-ask.js — THE FIRST TALENT POINT ASKS HOW POINTS ARE SPENT (lane/talents-simple, 2026-12-19; Tyler the same day: "Give an
+// option on the first level up and a walkthrough of the new talent tree").
+//
+// The server's `talents` section says the hero has never chosen (`asks`, 1360-talents-one-route.sql) and has a point: a centred popup (the
+// `talent-ask` row, ./windows/talent-ask.js) offers "Plan a route" and "Auto-pick recommended route". Either answer opens the Talents tab with a short
+// guide. "Later" is display state (`talent:ask` in the residue's alerts.seen): the tab still asks, and Character's icon keeps the count.
+//   talentAsk(cs)          what the popup hands the tab, in memory: { planning, guide: { way, at } | null }
+//   answerableNow(tl)      does the server take this answer in a hunt (a hero's first, to ANSWER_IN_HUNT_MAX)
+//   followTalentAsk(ctx)   the shell's mount; returns the unsubscribe
+// ════════════════════════════════════════════════════════════════════════
+import { talentsOf } from '../session/talent-sections.js';
+import { markSeen, seenOf } from './death-popup.js';
+
+const ASKED = 'talent:ask';
+/* 1360 hr_talent_auto_set: the first answer counts mid-hunt up to this Level */
+const ANSWER_IN_HUNT_MAX = 30;
+/* a popup already up is read first */
+const FIRST = Object.freeze(['away', 'death', 'faction-join', 'play-cap']);
+
+const MEMO = new WeakMap();
+export function talentAsk(cs) {
+  let a = MEMO.get(cs);
+  if (!a) MEMO.set(cs, (a = { planning: false, guide: null, later: false }));
+  return a;
+}
+
+export const answerableNow = (tl) => !!tl && tl.asks && tl.level <= ANSWER_IN_HUNT_MAX;
+
+const dueOf = (cs) => {
+  const tl = talentsOf(cs, null, 'party');
+  if (!tl || !tl.asks || !(tl.left > 0) || talentAsk(cs).later) return false;
+  const seen = seenOf(cs).seen;
+  return !(Array.isArray(seen) && seen.includes(ASKED));
+};
+
+export function followTalentAsk(ctx) {
+  const cs = ctx.character;
+  if (!cs || typeof cs.subscribe !== 'function') return () => {};
+  let showing = false;
+  const check = () => {
+    if (!dueOf(cs) || ctx.wm.isOpen('talent-ask') || FIRST.some((id) => ctx.wm.isOpen(id))) return;
+    showing = true;
+    ctx.wm.open('talent-ask');
+  };
+  const offWm = ctx.wm.subscribe(() => {
+    /* closed any way: asked once, the tab asks from then on */
+    if (showing && !ctx.wm.isOpen('talent-ask')) { showing = false; talentAsk(cs).later = true; markSeen(cs, ASKED); } else if (!showing) check();
+  });
+  const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
+  check();
+  return () => { offWm(); offCs(); };
+}

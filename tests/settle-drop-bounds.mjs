@@ -146,9 +146,10 @@ if (process.argv.includes('--mutate')) {
   let missed = 0;
   for (const mu of MUTANTS) {
     const p = plant(mu.edits, TREES);
-    /* `strip`: every copy of one item out of a pack's own file (a row a monster, where plant() takes one anchor) */
+    /* `strip`: every copy of one item out of the file the settle reads the pack from, its own or the whole file that folded it (a row a monster, where plant() takes one anchor) */
     if (mu.strip) {
-      const { packSqlOf } = await imp(ROOT, 'tools/pack/whole.mjs'), f = join(p.root, 'supabase', 'migrations', packSqlOf(mu.strip[0], ROOT)), src = readFileSync(f, 'utf8');
+      const { packSqlOf, foldedPacks } = await imp(ROOT, 'tools/pack/whole.mjs'), { OUT_NAME } = await imp(ROOT, 'tools/gen-hunt-sessions.mjs');
+      const f = join(p.root, 'supabase', 'migrations', foldedPacks(OUT_NAME, ROOT).includes(mu.strip[0]) ? OUT_NAME : packSqlOf(mu.strip[0], ROOT)), src = readFileSync(f, 'utf8');
       const cut = src.replace(mu.strip[1], '');
       if (cut === src) throw new Error('strip: nothing to cut in ' + f);
       writeFileSync(f, cut);

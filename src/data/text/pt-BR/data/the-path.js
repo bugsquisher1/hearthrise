@@ -3,7 +3,7 @@ export const THE_PATH = {
   'Open Hunts and pick the Mill Cellar.': 'Abra Caçadas e escolha o Porão do Moinho.',
   'Your hero fights by itself. Open a slot on the bar to change how.': 'Seu herói luta sozinho. Abra um espaço na barra para mudar o jeito dele.',
   'Depth # of #. The deeper your hero goes, the more each kill pays.': 'Profundidade # de #. Quanto mais fundo seu herói vai, mais cada abate rende.',
-  'Level #. A Talent point. Spend it as suggested.': 'Nível #. Um ponto de talento. Gaste como sugerido.',
+  'Level #. A Talent point. Plan a route, or auto-pick.': 'Nível #. Um ponto de talento. Planeje uma rota ou use a recomendada.',
   'Rats done. Tamsin has gear for you.': 'Os ratos já foram. A Tamsin tem equipamento para você.',
   '{Name} has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.': 'O Porão do Moinho já ficou fácil para {Name}. Três recrutas estão prontos para entrar, e o Esgoto pede um grupo.',
   'Level #. Meadowbrook Thicket': 'Nível #. Matagal de Meadowbrook',

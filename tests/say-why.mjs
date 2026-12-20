@@ -240,14 +240,16 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/roads-sample, 1064-roads-sample.sql): Spend as suggested is the standing rule's ONE toggle since lane/talents-ux
-     (QA pass 18 P2-2), off while the hero hunts (the server's hunt_open) with its line beside it */
+  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways and each option's Choose, off while the hero hunts once it
+     has chosen (the server's hunt_open), with the line under the ways */
   'src/shell/windows/character/talents.js': [
-    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.hw-tl-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Spend as suggested: On / Off: the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
+    { cond: "sc.pending || !v.disc || (!v.can && !(k === 'route' && v.planning))", words: "text(root.querySelector('.hw-tl-when'), v.hunting && !v.can ? t('talents.after_hunt') : '')", where: 'Plan a route / Auto-pick: the line under them says it can change after the hunt, the next line asks for a weapon with none worn (the busy line says Spending… for a press)' },
+    { cond: 'sc.pending || !v.can', words: "text(root.querySelector('.hw-tl-when'), v.hunting && !v.can ? t('talents.after_hunt') : '')", where: 'Choose on an option: the same line under the ways (the busy line for a press)' },
+    { cond: 'v.hunting || sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Start over: in a hunt the line under the ways says so once the hero has chosen; with none left the button reads No more resets today' },
   ],
   /* the Roads map's band: the same toggle, the same rule and line (lane/talents-ux) */
   'src/shell/windows/talents/index.js': [
-    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Spend as suggested: On / Off (the band): the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
+    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Auto-pick: On / Off (the band): the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
   ],
   /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
   /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */

@@ -3,7 +3,7 @@ export const THE_PATH = {
   'Open Hunts and pick the Mill Cellar.': 'Otwórz Polowania i wybierz Piwnicę Młyna.',
   'Your hero fights by itself. Open a slot on the bar to change how.': 'Twój bohater walczy sam. Otwórz miejsce na pasku, żeby zmienić sposób walki.',
   'Depth # of #. The deeper your hero goes, the more each kill pays.': 'Głębia # z #. Im głębiej schodzi twój bohater, tym więcej daje każde zabójstwo.',
-  'Level #. A Talent point. Spend it as suggested.': 'Poziom #. Punkt Talentu. Wydaj go zgodnie z sugestią.',
+  'Level #. A Talent point. Plan a route, or auto-pick.': 'Poziom #. Punkt Talentu. Zaplanuj trasę albo użyj polecanej.',
   'Rats done. Tamsin has gear for you.': 'Szczury pokonane. Tamsin ma dla ciebie sprzęt.',
   '{Name} has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.': '{Name}: Piwnica Młyna jest już za łatwa. Trzech rekrutów chce dołączyć, a Kanały wymagają drużyny.',
   'Level #. Meadowbrook Thicket': 'Poziom #. Gąszcz Meadowbrook',

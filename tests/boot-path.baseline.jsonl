@@ -323,3 +323,7 @@
 {"id":"fcd455fe","on":"2026-12-19","move":{"sign-in":{"gzipBytes":165},"town":{"gzipBytes":749}},"why":"v0.3.28: the party window's fixed size, the thuds, the talent map's words, Leaderboards on the Path"}
 {"id":"589fea70","on":"2026-12-19","move":{"town":{"gzipBytes":97}},"why":"the town's trade to station map and the party walk's at-work check (lane/job-walk): a hero at a job stands at its station"}
 {"id":"37b86a00","on":"2026-12-20","move":{"town":{"gzipBytes":441}},"why":"v0.3.29: trade boards, the job walk, the Enter fix and the ability tiles' rows on the town start"}
+{"id":"98bc7b13","on":"2026-12-20","move":{"sign-in":{"gzipBytes":769},"town":{"gzipBytes":1312}},"why":"lane/talents-simple: the Talents tab's styles (two ways, skills, walkthrough) in character.css, and the first point's popup and words on the town start"}
+{"id":"f6e2e751","on":"2026-12-20","move":{"town":{"gzipBytes":487}},"why":"lane/dummy-faster: how long a purse lasts at the yard (the hour count, the time left, four words, the yard's own Needs you row), about 0.4 KB"}
+{"id":"f439b61f","on":"2026-12-20","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":1265}},"why":"the away card in sentences: a row a hero, what to do next, the Carry on lines (lane/away-plain)"}
+{"id":"d8ef7424","on":"2026-12-20","move":{"town":{"gzipBytes":110}},"why":"the away card says the yard's price and the purse, and the yard's own Needs you row (lane/away-plain)"}

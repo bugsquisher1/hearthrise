@@ -1738,6 +1738,12 @@ async function character(db, M, uid, o) {
   await asUser(db, uid);
   const c = await one(db, 'select public.hr_create_character(0)');
   if (!c || c.created !== true) throw new Error('probe character refused: ' + JSON.stringify(c));
+  /* an account's first hero starts not having chosen how its Talent points are spent (1360-talents-one-route.sql), so a probe at Level 60 would hunt
+     with none: every probe here answered Auto-pick, as each did before 1360. An arm that wants another answer sets it; `talentAsks` leaves it unasked. Read off the catalogue: a
+     replay may end before the column or the word */
+  if (!o.talentAsks && await one(db, "select to_regprocedure('public.hr_talent_asks(uuid,integer)') is not null")) {
+    await db.query("update public.player_state set talent_auto = 'party' where user_id = $1 and slot = 0 and talent_auto is null", [uid]);
+  }
   await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [uid]);
   if (!o.keepKit) await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
   /* THE KIT'S BODY PIECE (1097-start-body.sql, the designer's NK-1) comes off too: every arm here models its own hero (a doomed Level 5, a
@@ -5101,7 +5107,11 @@ const DB_ARMS = {
     await db.query('update public.hr_talent_rules set live = false where id');
     /* on the Danger scale (the real Meadowbrook Thicket): the build's steps and the idle points are power ledger rows, which the amount
        pipeline reads there (src/core/hunt/danger.js); the fixture ground plays its own rows as written */
-    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, beforeEnter: () => db.query('update public.hr_talent_rules set live = true where id') });
+    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, beforeEnter: async () => {
+      await db.query('update public.hr_talent_rules set live = true where id');
+      /* it answered Auto-pick (an account's first hero starts unasked: 1360) */
+      await db.query("update public.player_state set talent_auto = 'party' where user_id = $1 and slot = 0", [UID]);
+    } });
     const n0 = await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]);
     if (n0 && Object.keys(n0).length) return [`CONTROL: the Level written in the dark spent ${JSON.stringify(n0)}`];
     const env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [UID]);
@@ -5138,35 +5148,50 @@ const DB_ARMS = {
   /* BOTH-PATH-TALENTS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): the standing rule writes a Level's walk at the commit,
      the window's END, which the tick's 90 s windows (browser closed) and a player's irregular instants (viewed) place apart; the engine plays
      the walk from the swing the Level arrives. An existing Level 25 hero (24 points banked) 300 XP short of 26, the rule on, with a saved
-     build for the ground it hunts: both timelines write the same rows and the same build, and the commit's walk took the saved build's
+     plan: both timelines write the same rows and the same build, and the commit's walk took the saved build's
      nodes first and placed every point. Played at the commit only, the banked points idled until each door's own commit. */
   'BOTH-PATH-TALENTS': async (db, M) => inTx(db, async () => {
     const problems = [];
     const TL = await import(pathToFileURL(join(M.root, 'src/core/talents.js')).href + sourceQuery(M.root));
-    const PLAN = { 'mend.r1': true, 'mend.r2': true };
+    const TP = await import(pathToFileURL(join(M.root, 'src/core/talent-picks.js')).href + sourceQuery(M.root));
     const step = M.XP.charXpForLevel(26) - M.XP.charXpForLevel(25);
-    /* an existing hero (its Level written while the switch was off: 24 points banked), lit, with a saved build for the ground it hunts */
-    await db.query('update public.hr_talent_rules set live = false where id');
-    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
-      await db.query('update public.hr_talent_rules set live = true where id');
-      await db.query(`insert into public.hero_talent_builds (user_id, slot, hunt_id, nodes) values ($1, 0, $2, $3::jsonb)
-                      on conflict (user_id, slot, hunt_id) do update set nodes = excluded.nodes`, [UID, TALENT_GROUND, JSON.stringify(PLAN)]);
-    } });
-    const n0 = await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]);
-    if (n0 && Object.keys(n0).length) return [`CONTROL: the hero starts on ${JSON.stringify(n0)}, want its 24 points banked`];
-    const go = async (cuts) => {
-      await run(db, M, h.from, cuts);
-      return { s: await snapshot(db, h.sid, UID), n: await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]) };
-    };
     const odd = (from) => [from + 7001, from + 33333, from + 61234, from + 200001, from + 333333, from + SPAN_MS];
-    await db.query('savepoint s1_talents');
-    const a = await go(ticksOf(90000, SPAN_MS));
-    await db.query('rollback to savepoint s1_talents');
-    const b = await go(odd);
-    const lv = M.XP.charLevelFromXp(Number(a.s.level_xp));
-    if (!(lv >= 26)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
-    if (!a.n || !a.n['mend.r1'] || TL.pointsSpent(a.n) !== TL.pointsAt(lv)) problems.push(`the commit's walk left ${JSON.stringify(a.n)} at Level ${lv}: want the saved build's node first and every point placed`);
-    if (canon(a) !== canon(b)) problems.push(`a hunt with a Level under the standing rule, settled at a player's instants, wrote other rows than the tick's ${firstDiff(canon(a), canon(b))}`);
+    /* BOTH WAYS TO SPEND (1360-talents-one-route.sql): auto-pick walks the saved plan, then the road; "Plan a route" walks the hero's own picks
+       alone, in the order picked (the third skill's choice first here), exactly as the Talents tab saves them */
+    for (const way of ['party', 'route']) {
+      await db.query('savepoint s0_way');
+      /* an existing hero (its Level written while the switch was off: 24 points banked), lit, with its saved plan */
+      await db.query('update public.hr_talent_rules set live = false where id');
+      let plan = { 'mend.r1': true, 'mend.r2': true };
+      const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
+        await db.query('update public.hr_talent_rules set live = true where id');
+        if (way === 'route') {
+          const disc = await one(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]);
+          const id = TP.skillsOf(disc)[2].choices[0];
+          plan = TP.fillRoute({}, TP.choose({}, null, id, TP.picksOf({}, TP.fillRoute({}, null, disc)).find((x) => x.id === id).pick, disc), disc);
+        }
+        await db.query('update public.player_state set talent_auto = $2 where user_id = $1 and slot = 0', [UID, way]);
+        await db.query(`insert into public.hero_talent_builds (user_id, slot, hunt_id, nodes) values ($1, 0, 'hero', $2::jsonb)
+                        on conflict (user_id, slot, hunt_id) do update set nodes = excluded.nodes`, [UID, JSON.stringify(plan)]);
+      } });
+      const n0 = await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]);
+      if (n0 && Object.keys(n0).length) return [`CONTROL: the hero starts on ${JSON.stringify(n0)}, want its 24 points banked`];
+      const go = async (cuts) => {
+        await run(db, M, h.from, cuts);
+        return { s: await snapshot(db, h.sid, UID), n: await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]) };
+      };
+      await db.query('savepoint s1_talents');
+      const a = await go(ticksOf(90000, SPAN_MS));
+      await db.query('rollback to savepoint s1_talents');
+      const b = await go(odd);
+      const lv = M.XP.charLevelFromXp(Number(a.s.level_xp));
+      if (!(lv >= 26)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
+      const first = way === 'route' ? plan.order.slice(0, 5) : ['mend.r1', 'mend.r2'];
+      if (!a.n || first.some((id) => !a.n[id]) || TL.pointsSpent(a.n) !== TL.pointsAt(lv)) problems.push(`${way}: the commit's walk left ${JSON.stringify(a.n)} at Level ${lv}: want the plan's nodes ${first.join(', ')} first and every point placed`);
+      if (way === 'route' && a.n && canon(a.n) !== canon(TL.standingBuild({}, null, TL.standingOf('route', plan), lv))) problems.push(`route: the server's walk ${JSON.stringify(a.n)} is not the engine's`);
+      if (canon(a) !== canon(b)) problems.push(`${way}: a hunt with a Level under the standing rule, settled at a player's instants, wrote other rows than the tick's ${firstDiff(canon(a), canon(b))}`);
+      await db.query('rollback to savepoint s0_way');
+    }
     return problems;
   }),
   /* TICK-ONE-READ (2027-02-02-settle-cost.sql), THE BROWSER CLOSED: one world-tick fire over a three-hero party's three
@@ -6668,7 +6693,7 @@ const MUTANTS = [
     from: '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);',
     to: '  const g = grantsOf(hero.talents, hero.discipline, level);' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the standing rule', file: join(FN, 'hunt-settle.js'),
-    from: "    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo') ? tl.auto : null,", to: '    _talentAuto: null,' },
+    from: "    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo' || tl.auto === 'route') ? tl.auto : null,", to: '    _talentAuto: null,' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),
     from: "    _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,", to: '    _talents: null,' },
   { arm: 'DEPLOY', name: '[deploy v0.2.32] the edge proposes against a catalogue of another world shape', file: join(FN, 'hunt-settle.js'),

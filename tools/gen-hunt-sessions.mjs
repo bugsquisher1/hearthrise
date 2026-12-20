@@ -439,7 +439,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    the drop needs name the BASE id only (S-110, security GO-WITH-CHANGES: the settle sums the family against it, 1249-gear-cuts-family-bound.sql),
    the shop's bid check covers each cut, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
    moves. EDGE: the hr-accrue carrying the same src/core/drops.js and catalogue.js right after the apply (it lands the cuts). */
-/* 1364-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1245 is APPLIED history and this forward file carries it
+/* 1361-faster-dummy-hunt-sessions-catalogue (lane/dummy-faster, 2026-12-20; Tyler: training on the dummy should be faster): 1245 is APPLIED
+   history and this forward file carries it whole. hr_training_rules and hr_training_grounds pay 36,000 skill XP an hour (Defense 5,400).
+   EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
+/* 1364-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 may be APPLIED history and this forward file carries it
    whole. The seven are priced for the Sell tab; no ground, spawn, bound or end reason moves. ORDER: after 1360. EDGE: the hr-accrue carrying the items right after. */
 export const OUT_NAME = '1364-banded-weapons-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

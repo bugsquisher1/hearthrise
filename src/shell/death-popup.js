@@ -35,7 +35,7 @@ import { t } from '../render/player-text.js';
 import { fallHoldLeft } from '../session/fall-hold.js';
 import { joinWords } from '../data/lang.js';
 
-const seenOf = (cs) => {
+export const seenOf = (cs) => {
   const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts;
   return r && typeof r === 'object' ? r : {};
 };
@@ -76,7 +76,7 @@ export function deathPopupOf(cs) {
 }
 
 /** Mark one event id as seen in the residue's `alerts.seen` (display state only); sent at once, so a reload never shows it again. */
-function markSeen(cs, key) {
+export function markSeen(cs, key) {
   const r = seenOf(cs);
   const seen = Array.isArray(r.seen) ? r.seen : [];
   if (seen.includes(key)) return;

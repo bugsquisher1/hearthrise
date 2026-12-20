@@ -468,7 +468,7 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
-    /* points "Spend as suggested" placed at a level-up (talent-news.js), never on a load, nor beside the welcome back card that says them (away-party.js) */
+    /* points Auto-pick or the route placed at a level-up (talent-news.js), never on a load, nor beside the welcome back card that says them (away-party.js) */
     const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs), !!away, alerts.find((a) => a.kind === 'talent' && a.slot === cs.slot) || null);
     if (tal) now.push(tal);
     firing.add(cs.slot);

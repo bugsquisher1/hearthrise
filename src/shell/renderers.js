@@ -72,6 +72,7 @@ const renderHuntSummary = windowDoor('hunt-summary', new URL('./windows/hunt-sum
 const renderTally = windowDoor('tally', new URL('./windows/tally.js', import.meta.url).href + stamp, (m) => m.renderTally);
 const renderStorage = windowDoor('storage', new URL('./windows/storage.js', import.meta.url).href + stamp, (m) => m.renderStorage);
 const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.url).href + stamp, (m) => m.renderShop);
+const renderTalentAsk = windowDoor('talent-ask', new URL('./windows/talent-ask.js', import.meta.url).href + stamp, (m) => m.renderTalentAsk);
 const renderDeath = windowDoor('death', new URL('./windows/death.js', import.meta.url).href + stamp, (m) => m.renderDeath);
 const renderCharacters = windowDoor('characters', new URL('./windows/characters.js', import.meta.url).href + stamp, (m) => m.renderCharacters);
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
@@ -103,6 +104,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   death: renderDeath,
   'play-cap': renderPlayCap,
   'faction-join': renderFactionJoin,
+  'talent-ask': renderTalentAsk,
   chat: renderChat,
   friends: renderFriends,
   clan: renderClan,

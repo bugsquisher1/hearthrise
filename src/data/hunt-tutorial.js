@@ -127,8 +127,8 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   hunt_prep: anchor('Hunt prep (src/shell/windows/hunt-prep.js), the bar\'s setup corner, then New setup', 'hunt-prep'),
   house: anchor('the House (src/shell/windows/house.js), its icon, then Buy', 'house', true),
   characters: anchor('the character strip\'s Character list (a phone: Heroes, then its sheet\'s), then Create hero on the characters screen', 'characters'),
-  /* THE ROADS (lane/first-hour-rewrite): the Character window's Talents tab (shown only while the server sends the `talents` section), then Spend as suggested */
-  talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/talents.js), its icon, the Talents tab, then Spend as suggested', 'character', true, 'talents'),
+  /* THE ROADS (lane/first-hour-rewrite): the Character window's Talents tab (shown only while the server sends the `talents` section), then its two ways */
+  talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/talents.js), its icon, the Talents tab, then its two ways', 'character', true, 'talents'),
   /* ...shown inside All characters too, where the recruits arrive (recruits-pane.js), its ring on the strip's tab (newcomer audit 2026-12-05) */
   strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab', 'characters'),
 });
@@ -409,12 +409,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },
       { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
-     in the first hunt at Level 2. One press spends every point along the suggested road. Passed by while the switch is off (no `talents`
-     section). Got it hides it: the Talents tab keeps the count, and a standing "Spend as suggested" rule is owed (20 section 3.3). */
+     in the first hunt at Level 2. The popup asks first (src/shell/talent-ask.js); this stands after its Later. Passed by while the switch is off (no `talents`
+     section). Got it hides it: the Talents tab keeps the count, and either way spends every later one. */
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
     'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }],
       inWindow: t('coach.talent_point_in'),
-      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-auto"]:not([disabled])'] }),
+      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-way"]:not([disabled])'] }),
   /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
      `recruits` section), this card points at it: All characters, then its one press. Done when the account holds a second hero. */
   /* WHILE HUNTING ALONE, FIRST (the designer's 2026-12-10 re-read: behind Depth, food, drink and the stance it never showed in 2 h 45 min of the
@@ -977,7 +977,7 @@ const FACTS = Object.freeze({
   /* a party personal best on any ground (the server's): this hero has hunted in a party, so it knows how to make one */
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
-  /* a point to tell about: one left; spent: none left. A POINT "Spend as suggested" SPENT IS THE TALENT LINE'S ALONE (src/shell/talent-news.js;
+  /* a point to tell about: one left; spent: none left. A POINT THE STANDING RULE SPENT IS THE TALENT LINE'S ALONE (src/shell/talent-news.js;
      designer re-read 2026-12-11: the card and the line said the same thing), so with the rule on and none left the card is passed by */
   talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0),
   talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0),

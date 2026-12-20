@@ -131,13 +131,13 @@ export function spend(nodes, id, pick) {
 }
 
 /**
- * EVERY PROBLEM WITH A WHOLE BUILD (a saved build for a ground, a pasted code: 17 section 11), as { node, why } rows. With `level` the
+ * EVERY PROBLEM WITH A WHOLE BUILD (a saved build for a ground, a pasted code: 17 section 11), as { node, why } rows (`order` is no node: planOrder). With `level` the
  * points, the vow slots and Level 30 are checked too (a plan may run past the hero's Level without it: "draft a whole build past your Level").
  */
 export function buildProblems(nodes, level) {
   const out = [];
   const norm = normalize(nodes);
-  for (const id of Object.keys(nodes || {})) if (!own(norm, id) && id !== 'hearth') out.push({ node: id, why: own(NODE_INDEX, id) ? 'bad_pick' : 'unknown_node' });
+  for (const id of Object.keys(nodes || {})) if (!own(norm, id) && id !== 'hearth' && id !== 'order') out.push({ node: id, why: own(NODE_INDEX, id) ? 'bad_pick' : 'unknown_node' });
   for (const [id, v] of Object.entries(norm)) {
     const n = NODE_INDEX[id];
     if (!n.after.some((a) => owns(norm, a))) out.push({ node: id, why: 'not_reachable' });
@@ -234,6 +234,14 @@ export function spendSuggested(nodes, discipline, plan, level) {
    at every boundary the build is standingBuild of the window's build at the Level NOW (combat-sim.js syncUnit, hunt-spawn.js heroAtLevel),
    and a point plays from the swing it arrives. Every input is held while hunting (1141-talents-armed.sql): the commit writes what played. */
 
+/** A PLAN'S NODES IN THE ORDER THEY ARE PAID (1360-talents-one-route.sql): its `order` (an array of node ids) first, then map order. */
+export function planOrder(draft) {
+  const nodes = TALENT_NODES.filter((n) => n.kind !== 'start' && own(draft, n.id));
+  if (!Array.isArray(draft.order)) return nodes;
+  const at = (n) => { const i = draft.order.indexOf(n.id); return i < 0 ? Infinity : i; };
+  return nodes.map((n, i) => ({ n, i, a: at(n) })).sort((x, y) => (x.a === y.a ? x.i - y.i : x.a < y.a ? -1 : 1)).map((x) => x.n);
+}
+
 /**
  * hr_talent_plan_steps' TWIN (1073-talents-plan-server.sql), line for line: each point to the FIRST planned node in map order (the
  * catalogue's seq is TALENT_NODES' order) that the spend's own check takes; held = an open road at its planned count, any other node
@@ -244,7 +252,7 @@ export function planSteps(nodesIn, draft, level, vows) {
   let built = normalize(nodesIn);
   const out = { built, spent: 0, steps: [], why: null };
   if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return out;
-  const plan = TALENT_NODES.filter((n) => n.kind !== 'start' && own(draft, n.id));
+  const plan = planOrder(draft);
   const pts = pointsAt(level);
   let spent = pointsSpent(built), i = 0, back = null, whyAt = null;
   while (i < plan.length) {
@@ -274,7 +282,8 @@ export function planSteps(nodesIn, draft, level, vows) {
   return out;
 }
 
-const STANDING_PLANS = Object.freeze(['party', 'solo']);
+/* 'route' (1360-talents-one-route.sql): the hero's own plan alone, never the suggested road */
+const STANDING_PLANS = Object.freeze(['party', 'solo', 'route']);
 const STANDING = new WeakMap();
 /**
  * THE BUILD THE STANDING RULE HOLDS at Level `level`: `nodes` with `standing.walk` (the saved build for the ground the rule walks, or null)
@@ -290,7 +299,7 @@ export function standingBuild(nodesIn, discipline, standing, level) {
   const hit = memo.at.get(L);
   if (hit) return hit;
   let b = planSteps(nodesIn, standing.walk || null, L, false).built;
-  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);
+  if (discipline && standing.plan !== 'route') b = spendSuggested(b, discipline, standing.plan, L);
   const out = Object.freeze(b);
   if (memo.at.size < 512) memo.at.set(L, out);
   return out;

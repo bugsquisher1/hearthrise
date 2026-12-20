@@ -8,15 +8,15 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 0e6f87ffbc7bc043bca10cef5c82dd53f3985d3847e83d9b7b24d04a8f548c07
+--   digest: d2fde9373a5b72edcc47e140b4ebfc3b2799c1fa2a63e190db50e5ad8ac910b2
 --   60 supplies, 223 hunts (named + training), 45 limits, 21 end reasons,
 --   1105 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 34 hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
---   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 30000, Defense 15%,
---   4500). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
+--   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,
+--   5400). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
 --   flame_regen_k (1155-retire-old-flame-regen.sql deleted them with their one reader), skill_base and skill_growth_permille (the old
 --   geometric curve, read by nothing since 1069). No ground, spawn, kill bound, bid, end reason or world shape moves. ORDER: the sequence in its name,
 --   right before 1201-defense-yard-rate.sql (the bodies that read the column). EDGE: none of its own (the engine reads none of these rows), either side of the deploy, which goes before 1201 (its note).
@@ -199,7 +199,7 @@
 --
 -- CARRIED FROM 2027-04-23-training-gear-hunt-sessions-catalogue (APPLIED with v0.2.134; lane/c-training-gear, backend-architect, 2026-11-14; Tyler 2026-11-14: "the same RATE for every skill/level", "training with the
 -- weapon should be 2:1", "all training weapons should be the same gold price", "store bought items other than crowns are non tradable"; src/data/training.js):
--- hr_training_rules gains xp_per_hour (30000, the fixed rate), min_level (10, the Level a hero trains from),
+-- hr_training_rules gains xp_per_hour (36000, the fixed rate), min_level (10, the Level a hero trains from),
 -- boost_pm (2000, an item's rate) and buy_per_day (10, the Arms Master's clamp an account a UTC day);
 -- hr_training_grounds LOSES xp_permille (the pay is the settled time, never a share of a blow); NEW hr_training_gear, the 16 training
 -- items (a Sword, Bow, Wand and Shield in 12 and 24 hours, each a gold row and the Crowns store's bound copy: item, skill, hours in ms, bound, gold
@@ -3130,18 +3130,18 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, 300, 100, 500, 12, 1, 'homestead', 30000, 10, 2000, 10);
+  (true, 300, 100, 500, 12, 1, 'homestead', 36000, 10, 2000, 10);
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values
-  ('training_house_melee', 'house', 'melee', 0, false, 30000),
-  ('training_house_ranged', 'house', 'ranged', 1, false, 30000),
-  ('training_house_magic', 'house', 'magic', 2, false, 30000),
-  ('training_house_defense', 'house', 'defense', 3, false, 4500),
-  ('training_yard_melee', 'yard', 'melee', 0, true, 30000),
-  ('training_yard_ranged', 'yard', 'ranged', 1, true, 30000),
-  ('training_yard_magic', 'yard', 'magic', 2, true, 30000),
-  ('training_yard_defense', 'yard', 'defense', 3, true, 4500);
+  ('training_house_melee', 'house', 'melee', 0, false, 36000),
+  ('training_house_ranged', 'house', 'ranged', 1, false, 36000),
+  ('training_house_magic', 'house', 'magic', 2, false, 36000),
+  ('training_house_defense', 'house', 'defense', 3, false, 5400),
+  ('training_yard_melee', 'yard', 'melee', 0, true, 36000),
+  ('training_yard_ranged', 'yard', 'ranged', 1, true, 36000),
+  ('training_yard_magic', 'yard', 'magic', 2, true, 36000),
+  ('training_yard_defense', 'yard', 'defense', 3, true, 5400);
 alter table public.hr_training_grounds alter column xp_per_hour set not null;
 delete from public.hr_training_gear;
 insert into public.hr_training_gear (item_id, skill, hours_ms, bound, price) values

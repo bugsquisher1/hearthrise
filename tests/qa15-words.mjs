@@ -121,7 +121,7 @@ async function pure(base) {
 
   { // QW-AWAY
     const PR = await imp('src/shell/windows/party-roster.js'), PA = await imp('src/shell/windows/party.js');
-    is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'Short of last hunt\'s use: 149 Cooked Shrimp · Not in bag or Storage', 'the short line');
+    is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'The last hunt used 149 Cooked Shrimp more than you have in the bag and Storage.', 'the short line');
     is('QW-AWAY', [PA.inviteeName({ ok: true, invited: 'Avalyn' }, 'avalyn'), PA.inviteeName({ ok: true }, 'avalyn')], ['Avalyn', 'avalyn'], 'the invite line\'s name');
     const lv = (...l) => l.map((level) => ({ level }));
     is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(6, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar');
@@ -146,7 +146,7 @@ const MUTANTS = [
   ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Press this key to open or close the ' + w.label + ' window.',", "help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',"],
   ['QW-CROP every field has a crop of its own', 'src/shell/windows/farm-tend.js', 'return !!all && (all.plant.length > 0 ||', 'return true || (all.plant.length > 0 ||'],
   ['QW-KEYS Help keeps its keys on touch', 'src/shell/windows/settings.js', '(keyless ? withoutKeys(l) : l)', 'l'],
-  ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} · Not in bag or Storage',", "{items}',"],
+  ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} more than you have in the bag and Storage.',", "{items}',"],
   ['QW-AWAY the invite names the box\'s spelling', 'src/shell/windows/party.js', "r && typeof r.invited === 'string' && r.invited ? r.invited : typed", 'typed'],
   ['QW-AWAY an outgrown ground stays the party\'s', 'src/shell/windows/party-roster.js', 'if (Number.isInteger(g.endsAtLevel) && lv.some((l) => l >= g.endsAtLevel)) return true;', ''],
 ];

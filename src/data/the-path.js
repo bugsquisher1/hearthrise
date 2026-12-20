@@ -53,7 +53,7 @@ export const THE_PATH = Object.freeze([
     'Depth 1 of 20. The deeper your hero goes, the more each kill pays.', 'depth'),
   /* the first Roads point (17 section 13: a point from Level 2), its coach card hunt-tutorial.js talent_point */
   row('talents', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['opensAt'])), ['talents'], FB11_TALENTS, 'account',
-    'Level 2. A Talent point. Spend it as suggested.', 'talent_point'),
+    'Level 2. A Talent point. Plan a route, or auto-pick.', 'talent_point'),
   row('first_leave', event('first_leave', 4), ['end_card', 'hunt-summary', 'blessings', 'loot_plan'], null, 'account',
     'Rats done. Tamsin has gear for you.'),
   /* the recruit press (Tyler RD-Q6 a, 2026-11-22; src/data/recruits.js, 1053-recruits.sql): the company comes in one press at Level 5 */

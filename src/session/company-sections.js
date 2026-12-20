@@ -48,8 +48,8 @@ export function companyPlanOf(cs) {
     section carries one, else the plan's ground, else the one its next Start repeats (the hunt it hunted last); null for none. */
 export function planGroundOf(cs, co = companyPlanOf(cs)) {
   const tl = cs && typeof cs.read === 'function' ? cs.read('talents') : null;
-  if (isObj(tl) && tl.live === true && Object.prototype.hasOwnProperty.call(tl, 'plan_hunt')) {
-    return typeof tl.plan_hunt === 'string' && ITEM.test(tl.plan_hunt) ? tl.plan_hunt : null;
+  if (isObj(tl) && tl.live === true && Object.prototype.hasOwnProperty.call(tl, 'ground')) {
+    return typeof tl.ground === 'string' && ITEM.test(tl.ground) ? tl.ground : null;
   }
   if (co && co.planHunt) return co.planHunt;
   const h = huntOf(cs);

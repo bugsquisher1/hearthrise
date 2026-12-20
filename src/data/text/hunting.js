@@ -52,7 +52,6 @@ export const HUNTING_TEXT = Object.freeze({
   in_backpack_in_this_hunt: '{have} {item} in your backpack, {inHunt} in this hunt{wait}',
   choose_an_action: 'Choose what this slot does.',
   whenever_it_is_ready: 'whenever it\'s ready.',
-  vs: 'vs {name}',
   level: 'Level {level}',
   no_finished_hunts_yet: 'No finished hunts yet',
   just_now: 'Just now',

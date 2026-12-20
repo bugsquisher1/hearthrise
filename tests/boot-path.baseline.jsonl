@@ -344,3 +344,5 @@
 {"id":"021aaf5a","on":"2026-12-20","move":{"town":{"gzipBytes":4718}},"why":"v0.3.35: five lanes together: Fine and banded names, Break down, Carry over ranks, the working line, the Tower and Work fixes"}
 {"id":"42d2fabd","on":"2026-12-20","move":{"sign-in":{"gzipBytes":72},"town":{"gzipBytes":5077}},"why":"playtest loops 6 to 12: banded armor by Item Level (1.2 KB of catalogue), the Work cards' stop-the-hunt words and category cue, the Unblessed strip, next-buy and boss-bar words, each a few hundred bytes on windows the town already loads"}
 {"id":"a4356917","on":"2026-12-20","move":{"town":{"gzipBytes":345}},"why":"town-presence: a hero at work left off its stand walks back by itself (Tyler 2026-12-20, lane/job-walk-home)"}
+{"id":"4a9640e8","on":"2026-12-20","move":{"sign-in":{"gzipBytes":873},"town":{"gzipBytes":2501}},"why":"item hover redesign: use-color tokens and card CSS (sign-in, +0.8 KB) and item-use.js marking every material's use (town, +2.4 KB)"}
+{"id":"ed5f7551","on":"2026-12-20","move":{"town":{"gzipBytes":101}},"why":"sealed cache use mark for the hunt-drops caches (town, ~0.1 KB)"}

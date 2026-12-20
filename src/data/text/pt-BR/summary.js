@@ -64,7 +64,7 @@ export const SUMMARY = {
   bless_n: 'Abençoar {names}',
   bless_none: 'Sem Bênção',
   bless_does: 'Uma Bênção reduz em {pct} o XP que uma morte custa. Uma morte a gasta.',
-  bless_free: 'É grátis até o Nível {level}.',
+  bless_free: 'É grátis abaixo do Nível {level}.',
   bless_cost: 'Custa {total}.',
   buy_next: 'Próxima compra: {what}',
   what_price: '{name} ({price})',

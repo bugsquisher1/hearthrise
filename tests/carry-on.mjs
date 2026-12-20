@@ -564,7 +564,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -651,9 +651,9 @@ async function wordsArm() {
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
-  if (!/\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. The last hunt used 3 Salted Shrimp more than you have\. The store sells more during the hunt\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
+  if (!/\. You're 5 Cooked Shrimp short of what the last hunt used\. You're 3 Salted Shrimp short of what the last hunt used\. The store sells more during the hunt\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
-  if (!/\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. The last hunt used 3 Salted Shrimp more than you have\. You won't buy more, because you want to keep 100,000 gp\.$/.test(kept)
+  if (!/\. You're 5 Cooked Shrimp short of what the last hunt used\. You're 3 Salted Shrimp short of what the last hunt used\. You won't buy more, because you want to keep 100,000 gp\.$/.test(kept)
       || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* NEWCOMER AUDIT 2026-12-11 #5: "Hunt again, all four" re-used Bold unsaid and a Level 8 tank died; the press names the Risk its party goes

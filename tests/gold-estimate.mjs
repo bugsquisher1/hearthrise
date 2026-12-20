@@ -60,7 +60,7 @@ const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 
 const HERO = Object.freeze({ kills: 50, xp: { level: 9000 }, coins: 7000, loot_value: 2624, waste: 1900, balance: 7724,
   per_hour: { xp: 4500, gold: 4812, waste: 950, balance: 3862 } });
 /* the earned facts, one a row on the hunt summary (earnedParts); the return card's one line says each as a sentence (earnedLine) */
-const EARNED_ROWS = ['Coins and loot an hour: 4,812', 'Store supplies an hour: 950'];
+const EARNED_ROWS = ['Coins and loot an hour: 4,812', 'Supplies bought an hour: 950'];
 const EARNED = EARNED_ROWS.map((x) => x + '.').join(' ');
 
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */

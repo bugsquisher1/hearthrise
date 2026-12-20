@@ -9,7 +9,7 @@ export const SLOTS = {
   create_hero: 'Stwórz bohatera',
   loading: 'Wczytywanie bohaterów…',
   no_answer: 'Nie udało się połączyć. Kolejna próba…',
-  still_loading: 'Wciąż łączenie…',
+  still_loading: 'Wciąż łączę…',
   open_lost: 'Nie udało się połączyć. Kliknij Graj jeszcze raz.',
   play_full: 'Możesz grać naraz {count} [bohaterem|bohaterami|bohaterami]. Najpierw zamknij jednego.',
   play_recruit: 'Bohaterowie: {have} z {most}. Kolejnych zrekrutujesz na Poziomie {level}.',

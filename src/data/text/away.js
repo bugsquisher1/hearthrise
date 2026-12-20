@@ -121,7 +121,7 @@ export const AWAY_TEXT = Object.freeze({
   /* THE PARTY'S LINES UNDER THE TOTALS (src/shell/away-party.js, lane/ux-first-screen-2, 8b.4). The store bill: {gold} what the store took for
      supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}), said as part of the first
      figure (qa-mid-1211: "· Mirela 32,541 gp" read as a second bill) */
-  card_bill: 'Store supplies: {gold}',
+  card_bill: 'Supplies bought: {gold}',
   card_bill_share: '{name}\'s share: {gold}',
   /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
   card_talent: 'Talents: {what}',
@@ -225,9 +225,9 @@ export const AWAY_TEXT = Object.freeze({
   /* a crafted line the store never sells (designer 2026-12-02, QA pass 6): no refill is promised */
   /* what is short is of what the last hunt USED (1024 hr_carry_on_plan_of: its spend less the bag and Storage), said as that (QA pass 15 B:
      "Short: 149 Cooked Shrimp" said neither what nor why) */
-  carry_short: 'The last hunt used {items} more than you have in the bag and Storage.',
+  carry_short: 'You\'re {items} short of what the last hunt used.',
   /* a line the store sells (BASIC_INDEX, src/data/supply-basics.js) */
-  carry_short_store: 'The last hunt used {items} more than you have. The store sells more during the hunt.',
+  carry_short_store: 'You\'re {items} short of what the last hunt used. The store sells more during the hunt.',
   /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
   carry_short_reserve: 'You\'re {items} short of what the last hunt used. You won\'t buy more, because you want to keep {gold}.',
   carry_bless: 'Bless again: {gold}',

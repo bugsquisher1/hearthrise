@@ -54,7 +54,7 @@ export const SHARE_TEXT = Object.freeze({
   news_got_it: 'Got it',
   news_030_fresh: 'Your heroes came with you into this version. Hunts, gear and prices work differently now, so look over each hero before you hunt.',
   news_030_lead: 'Hunts now run on Risk. Three recruits join your company, and your heroes work trades between hunts.',
-  news_030_risk: 'Risk: Careful, Steady or Bold. You can only die on Bold.',
+  news_030_risk: 'Risk: Careful, Steady or Bold, and only Bold is deadly',
   news_030_recruits: 'Recruits: 3 more heroes join at Level 5',
   news_030_day: 'Hunting day: 12 hours, plus Shop blocks',
   news_031_lead: 'The Roads are open. Your heroes earn talent points, Rares drop with Traits, and your gear can be tempered and imbued.',

@@ -192,15 +192,15 @@ export const HUNTS_TEXT = Object.freeze({
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
   /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
-  stance_line_careful: 'Shallow and safe',
-  stance_line_steady: 'Deeper and safe',
-  stance_line_bold: 'Deepest and deadly',
+  stance_line_careful: 'Can\'t die · Shallow',
+  stance_line_steady: 'Can\'t die · Deeper',
+  stance_line_bold: 'Can die · Deepest',
   /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'Safe and backs off',
-  stance_under_steady: 'Safe depth',
-  stance_under_bold: 'Deepest and deadly',
+  stance_under_careful: 'Can\'t die · Backs off',
+  stance_under_steady: 'Can\'t die · Safe depth',
+  stance_under_bold: 'Can die · Deepest',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Top Depth and deadly',
+  stance_top_bold: 'Can die · Top Depth',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',

@@ -49,7 +49,7 @@ export const SHARE = {
   news_beta_fresh: 'Na otwartą betę wszyscy bohaterowie zostali usunięci. Twoje konto przetrwało. Twoje łupy nie.',
   news_beta_lead: 'Wszyscy zaczynają od Poziomu 1 i piwnicy pełnej szczurów. Szczurów nikt nie usunął.',
   news_beta_languages: 'Języki: English, Português i Polski',
-  news_beta_bugs: 'Błędy: zgłoś je w Ustawieniach, na karcie Pomoc',
+  news_beta_bugs: 'Błędy: zgłoś je w Ustawieniach, w zakładce Pomoc',
   news_031_loot: 'Łupy: każdy bohater losuje własne',
   months: 'sty lut mar kwi maj cze lip sie wrz paź lis gru',
 };

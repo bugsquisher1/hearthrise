@@ -42,7 +42,7 @@ export const CLAN = {
   make_officer: 'Mianuj oficerem',
   make_member: 'Zmień w członka',
   hand_over: 'Przekaż przywództwo',
-  hand_ask: 'Przekazać przywództwo klanu ({name})? Ty zostaniesz oficerem.',
+  hand_ask: 'Oddać przywództwo klanu? Przejmie je {name}, a ty zostaniesz oficerem.',
   hand_done: '{name} stoi teraz na czele klanu',
   remove: 'Usuń',
   kick_ask: 'Usunąć z klanu? {name}',

@@ -185,7 +185,7 @@ async function runTests(M) {
     for (const r of END_ORDER) ok(/^[A-Z][^]*\S$/.test(MD.endWords(r)) && MD.endWords(r) !== 'Hunt ended', r + ' has its own words (a label, Tyler 2026-11-14)');
     ok(MD.endWords('nonsense') === 'Hunt ended', 'an unknown reason still reads');
     /* out of stamina: why, how it comes back, and what the hero has now (panel 2026-11-01: "Your stamina ran out." and nothing else) */
-    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min back now, and stamina refills 1 h every hour.', 'the stamina end says what is rested');
+    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min back now, and you get 1 h of stamina back every hour.', 'the stamina end says what is rested');
     eq(MD.END_WORDS.stamina, 'Ran out of stamina', 'the stamina end says why');
     eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', null), MD.END_WORDS.stamina, 'an older hunt, or a server that has not said: no number');
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
@@ -294,7 +294,7 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
@@ -718,11 +718,11 @@ async function runTests(M) {
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
     eq(steps({ rules: { locked: new Set(['sticky_core', 'wolf_pelt']), loot: rules.loot } }).steps.map((s) => s.id), ['equip', 'sell', 'bless'], 'a locked Deposit stack is not a step');
-    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'It is free until Level 30.'], 'Bless names the tiers not on');
+    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'It\'s free below Level 30.'], 'Bless names the tiers not on');
     /* ONE LINE ON WHAT A BLESSING DOES (L03, retention R6), from the server's tier rows: each tier's permille counts the ones under it, so the top
        tier's is the cut with all of them on */
     const said = { tiers: [{ tier: 1, price: 0, held: false, permille: 250 }, { tier: 2, price: 0, held: false, permille: 500 }, { tier: 3, price: 0, held: false, permille: 750 }], freeUntil: 30 };
-    eq(steps({ blessings: said }).steps[3].words, 'A Blessing cuts the XP a death costs by 75%. One death uses it up. It is free until Level 30.', 'Bless says what a Blessing does');
+    eq(steps({ blessings: said }).steps[3].words, 'A Blessing cuts the XP a death costs by 75%. One death uses it up. It\'s free below Level 30.', 'Bless says what a Blessing does');
     eq(steps({ blessings: { ...said, tiers: said.tiers.map((x) => ({ ...x, price: 1000, held: x.tier === 1 })) }, purse: 5000 }).steps[3].words,
       'A Blessing cuts the XP a death costs by 75%. One death uses it up. It costs 2,000 gp.', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */

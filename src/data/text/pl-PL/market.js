@@ -134,7 +134,7 @@ export const MARKET = {
   minimum_price_each: 'Cena minimalna: {floor} za sztukę{whole}',
   ask_to_match_the_shop: '. Żądaj {rules}+, aby dorównać sklepowi',
   listing_fee_kept_if_unsold_cut_per: 'Opłata za wystawienie: {fee}, przepada, gdy nic się nie sprzeda\nProwizja: {cutBp}% od sprzedaży\n{rules}\nCzas oferty: {ttlH} [dzień|dni|dni], niesprzedane wraca do magazynu',
-  below_shop_price_ask_to_match: 'To mniej, niż płaci sklep. Żądaj co najmniej {rules}, aby mu dorównać.',
+  below_shop_price_ask_to_match: 'To mniej, niż płaci sklep. Ustaw co najmniej {rules}, aby mu dorównać.',
   list_for_each: 'Wystaw {qty} po {ask} za sztukę',
   fee: '. Opłata: {fee}',
   listed_for_each: 'Wystawiono: {qty} {item} po {ask} za sztukę{fee}',

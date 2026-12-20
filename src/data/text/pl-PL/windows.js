@@ -7,7 +7,7 @@ export const WINDOWS = {
   chat_peek_none: 'Czat',
   help_hunts: 'Wybierz polowanie, potem kliknij Wejdź.',
   help_talents: 'Przeciągnij, aby przesunąć, a kółkiem lub dwoma palcami przybliż. Kliknij kwadrat lub romb, aby przeczytać opis.',
-  help_inventory: 'Kliknij stos, aby go założyć, użyć lub sprzedać.',
+  help_inventory: 'Kliknij przedmiot, aby go założyć, użyć lub sprzedać.',
   help_storage: 'Kliknij stos, aby przenieść go do torby lub z powrotem.',
   help_wiki: 'Szukaj umiejętności, łowisk i wzorów.',
   help_shop: 'Kupuj narzędzia i sprzęt, sprzedawaj łupy. Błogosławieństwa są w Usługach.',

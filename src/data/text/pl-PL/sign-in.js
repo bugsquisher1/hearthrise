@@ -11,7 +11,7 @@ export const SIGN_IN = { src: {
   'Your hero didn\'t load. Try again soon.': 'Nie udało się wczytać bohatera. Spróbuj za chwilę.',
   'Check again': 'Sprawdź ponownie',
   'Not on the invite list yet': 'Jeszcze nie ma cię na liście zaproszonych',
-  'Couldn\'t connect. Try again.': 'Nie udało się połączyć. Spróbuj ponownie.',
+  'I couldn\'t connect. Try again.': 'Nie udało się połączyć. Spróbuj ponownie.',
   'I couldn\'t copy it. The ID is selected, so copy it yourself.': 'Nie udało się skopiować. Id jest zaznaczone, więc skopiuj je samodzielnie.',
   'This account has been banned': 'To konto jest zbanowane',
   'The Game Master banned this account. You can appeal on Discord.': 'Mistrz Gry zbanował to konto. Możesz się odwołać na Discordzie.',

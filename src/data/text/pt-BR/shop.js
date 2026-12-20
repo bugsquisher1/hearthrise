@@ -237,5 +237,5 @@ export const SHOP = {
   cancel_ask: 'Cancelar este anúncio? Os itens voltam para: {where}. A taxa de anúncio não é devolvida.',
   cancel_ask_fee: 'Cancelar este anúncio? Os itens voltam para: {where}. A taxa de {fee} não é devolvida.',
   cancel_yes: 'Sim, cancelar',
-  bless_free_until: 'As Bênçãos são grátis até o Nível {level}.',
+  bless_free_until: 'As Bênçãos são grátis abaixo do Nível {level}.',
 };

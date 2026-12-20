@@ -21,7 +21,7 @@ export const FACTIONS = {
   confirm_join: 'Dołączyć? {side}',
   confirm_lock: 'Zostajesz z nimi przez co najmniej {days}.',
   press_confirm: 'Potwierdź',
-  later: 'Możesz też wybrać później na karcie Frakcja w oknie Postać (C).',
+  later: 'Możesz też wybrać później w zakładce Frakcja w oknie Postać (C).',
   busy_join: 'Dołączanie…',
   joined: 'Dołączono do strony: {side}',
   said_holly_join: '{rowe} nie ma już sił na taką drogę, więc idę ja. Idę do Morrow zgasić ten węgiel i dać tym ludziom porządny spoczynek. Chodź ze mną, jeśli chcesz pomóc.',
@@ -83,6 +83,6 @@ export const FACTIONS = {
   claimed: 'Odebrano: {piece}',
   short_standing: '{piece} wymaga {need} Reputacji ({side}), a masz {have}.',
   short_swap: 'Zmiana wymaga {need} polowania na ich łowiskach (masz {have}).',
-  cooldown: 'Strona była niedawno zmieniana. Następna zmiana za {time}.',
+  cooldown: 'Dopiero co była zmiana stron. Następna zmiana za {time}.',
   no_time: '0 h',
 };

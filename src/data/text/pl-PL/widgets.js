@@ -64,7 +64,7 @@ export const WIDGETS = {
   holds_in_laps: 'Trzyma za {turn} [okrążenie|okrążenia|okrążeń]',
   tanks_take_turns_one_lap_each_under: 'Tanki zmieniają się co okrążenie. Tank poniżej {floor} maksymalnego zdrowia jest pomijany.',
   tanks_take_turns_one_lap_each: 'Tanki zmieniają się co okrążenie',
-  strongest_tank_holds_every_lap_under: 'Najsilniejszy tank trzyma w każdym okrążeniu. Tank poniżej {floor} maksymalnego zdrowia jest pomijany.',
+  strongest_tank_holds_every_lap_under: 'Najsilniejszy tank trzyma potwory w każdym okrążeniu. Tank poniżej {floor} maksymalnego zdrowia jest pomijany.',
   holds_every_lap_2: '{name} trzyma w każdym okrążeniu, {others}',
   takes_over_if_leaves: '{others} przejmuje, gdy odchodzi {name}',
   the_others_take_turns_if_leaves: 'reszta zmienia się, gdy odchodzi {name}',

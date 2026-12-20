@@ -242,7 +242,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     const late = await page.evaluate(() => ({ msg: document.querySelector('.hb-plaque .hh-intent-msg').textContent, name: document.querySelector('.hb-set .hs-name-t').textContent,
       off: document.querySelector('.hb-set .hs-name').disabled }));
-    if (!/^Couldn't connect\. Try again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
+    if (!/^I couldn't connect\. Try again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
       fails.push('PN-10 a rename the server never answers left ' + JSON.stringify(late) + (errors.length > thrown ? ' and threw: ' + errors[thrown] : ''));
     s.hang = false;
     // after a reload, everything reads from the server's record
@@ -291,7 +291,7 @@ async function checks(overrides) {
       await page.waitForTimeout(300);
       const past = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-prep"]');
         return { save: w.querySelector('[data-hs-act="save-new"]').disabled, why: w.querySelector('.hw-slot-why').hidden ? '' : w.querySelector('.hw-slot-why').textContent }; });
-      if (!past.save || past.why !== `You already have ${lim} setups saved. Delete one to save a new setup.`) fails.push('PN-9 a sixth setup can be saved when the server counts past the limit: ' + JSON.stringify(past));
+      if (!past.save || past.why !== `You already have ${lim} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-9 a sixth setup can be saved when the server counts past the limit: ' + JSON.stringify(past));
       s.env.setup_slots = was;
     }
     // PN-11
@@ -331,13 +331,13 @@ async function checks(overrides) {
       await page.click('[data-hs-win="hunt-prep"] [data-hs-act="save-new"]');
       await page.waitForTimeout(500);
       p = await prep();
-      if (p.msg !== `You already have ${max} setups saved. Delete one to save a new setup.`) fails.push('PN-11 a refused save says ' + JSON.stringify(p.msg));
+      if (p.msg !== `You already have ${max} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-11 a refused save says ' + JSON.stringify(p.msg));
       s.refuseSave = null;
       /* every number used: Save is off and the window says the only way left, with no price */
       s.env.hunt_presets = setups(upTo(max));
       await at();
       p = await prep();
-      if (p.buy || !p.save || p.why !== `You already have ${max} setups saved. Delete one to save a new setup.`) fails.push('PN-11 at the limit: ' + JSON.stringify({ save: p.save, buy: p.buy, why: p.why }));
+      if (p.buy || !p.save || p.why !== `You already have ${max} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-11 at the limit: ' + JSON.stringify({ save: p.save, buy: p.buy, why: p.why }));
       /* Use equipped asks once (nothing sent), then ONE hr_hunt_preset_save over the picked setup (the one in use, 0); its answer never
          hides why Save is off (the full line stands beside the news) */
       const overBefore = sent(s, 'hr_hunt_preset_save').length;
@@ -349,7 +349,7 @@ async function checks(overrides) {
       const over = sent(s, 'hr_hunt_preset_save').slice(overBefore);
       if (over.length !== 1 || over[0].body.p_preset !== 0) fails.push('PN-11 Use equipped sent ' + JSON.stringify(over.map((c) => c.body)));
       p = await prep();
-      if (!/^Replaced/.test(p.msg) || p.why !== `You already have ${max} setups saved. Delete one to save a new setup.`) fails.push('PN-11 an answer hid why Save is off: ' + JSON.stringify({ msg: p.msg, why: p.why }));
+      if (!/^Replaced/.test(p.msg) || p.why !== `You already have ${max} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-11 an answer hid why Save is off: ' + JSON.stringify({ msg: p.msg, why: p.why }));
       /* A SETUP SAVED BEFORE THE ONE-SETUP MODEL, on a number past the limit (5 to 7): it keeps every control */
       s.env.hunt_presets = setups([0, max]);
       await at();

@@ -21,7 +21,7 @@ import { DOORS_OPEN_AT, DOORS_TEXT, doorsAt } from '../data/beta-doors.js';
 const CHECK = Object.freeze({ idle: say('Check again'), busy: say('Checking…') });
 const SAY = Object.freeze({
   closed: say('Not on the invite list yet'),
-  unanswered: say('Couldn\'t connect. Try again.'),
+  unanswered: say('I couldn\'t connect. Try again.'),
   copied: say('Copied'),
   selected: say('I couldn\'t copy it. The ID is selected, so copy it yourself.'),
 });

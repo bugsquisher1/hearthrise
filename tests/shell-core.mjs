@@ -1522,7 +1522,7 @@ async function runTests(mods) {
     eq(came({ state: 'pending', skill: 'melee', place: 'yard' }), 'Wrenna is heading to the yard to train Melee.', 'pending');
     eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: 30 }),
       'Wrenna waited in town. The yard costs 122 gp an hour, and you had 30 gp.', 'too little gold says the fee and the purse');
-    eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: null }), 'Wrenna waited in town. The yard costs 122 gp an hour.', 'a purse the server did not send is not said');
+    eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: null }), 'Wrenna waited in town. You couldn\'t pay the yard\'s 122 gp an hour.', 'a purse the server did not send is not said');
     eq(came({ state: 'waited', why: 'low_level', skill: 'melee', need: 10 }), 'Wrenna waited in town. The yard requires Level 10.', 'under the Level');
     eq(came({ state: 'waited', why: 'chose_wait' }), 'Wrenna waited in town', 'chose to wait');
     eq(came({ state: 'resumed', kind: 'artisan', id: 'fuel_bones' }), '', 'back on the job: the pointer\'s own line says it');
@@ -2063,7 +2063,7 @@ async function runTests(mods) {
       ok(hunted && !hunted.facts.idle && /^Away 8 h 1 min · Wrenna hunted Mill Cellar · Level 4 to 5, /.test(hunted.text) && /Ground outgrown/.test(hunted.text),
         'the browser closed: the hunt line, its Levels and why it ended: ' + JSON.stringify(hunted && hunted.text));
       const cb = hunted ? AW.awayBlockOf(closed, hunted) : {};
-      eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'The Hearth burned 12 Remains for +5% Luck.', 'ground', 'Go to Meadowbrook Thicket'],
+      eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'The Great Hearth burned 12 Remains for +5% Luck.', 'ground', 'Go to Meadowbrook Thicket'],
         'the browser closed: its card keeps the hunt\'s own lines and presses the next ground too');
     });
 

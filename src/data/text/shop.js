@@ -224,7 +224,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_gone: 'Offer gone',
   offer_too_many: 'Max offers to one player: {limit}',
   offer_sending: 'Making the offer…',
-  offer_lost: 'Couldn\'t connect. Pressing it again is safe.',
+  offer_lost: 'I couldn\'t connect. Pressing it again is safe.',
   /* the arrival line (src/shell/offer-watch.js; the designer 2026-11-29, CONFLICTS.md (9)): one offer by its maker, or how many wait */
   offer_alert: '{name} offered you {qty} {item}',
   offer_alert_many: { one: '{count} trade offer for you', other: '{count} trade offers for you' },
@@ -302,5 +302,5 @@ export const SHOP_TEXT = Object.freeze({
   swing_mace: 'Mace',
   swing_staff: 'Staff',
   swing_sword: 'Sword',
-  bless_free_until: 'Blessings are free until Level {level}.',
+  bless_free_until: 'Blessings are free below Level {level}.',
 });

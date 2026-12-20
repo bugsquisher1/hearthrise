@@ -18,7 +18,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   data_done: 'Downloaded',
   data_export_limit: 'You\'ve reached today\'s limit. Try again tomorrow.',
   data_rate_limited: 'Too many tries at once. Wait a minute.',
-  data_network: 'Couldn\'t connect. Try again.',
+  data_network: 'I couldn\'t connect. Try again.',
   data_other: 'The download didn\'t work. Try again.',
 
   /* The Delete account form */
@@ -45,7 +45,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   refused_stale_signin: 'Your sign-in couldn\'t be confirmed, so nothing was deleted. Enter your password again.',
   refused_rate_limited: 'Too many tries at once. Wait a minute.',
   /* No answer may still have been a yes: the press again asks the same request. */
-  refused_network: 'Couldn\'t connect. Pressing it again is safe.',
+  refused_network: 'I couldn\'t connect. Pressing it again is safe.',
   refused_gm_account: 'A Game Master account is removed by the team',
   /* @sentence: a refusal must say that nothing was deleted, and what to do. A hero already walking home counts as home. */
   refused_hunt_open: 'A hero is still out hunting, so nothing was deleted. Bring every hero home first.',
@@ -65,7 +65,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   sign_out: 'Sign out',
   /* A refused Keep. */
   /* @sentence: the account is still waiting, which the player must know. */
-  keep_network: 'Couldn\'t connect, so your account is still set to be deleted. Try again.',
+  keep_network: 'I couldn\'t connect, so your account is still set to be deleted. Try again.',
   keep_account_gone: 'This account has already been deleted',
   keep_rate_limited: 'Too many tries at once. Wait a minute.',
   keep_other: 'That didn\'t go through, so your account is still set to be deleted. Try again.',

@@ -165,8 +165,8 @@ export const PREP_TEXT = Object.freeze({
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.
      `_free` while the next one costs nothing, `_cost` once it has a price, the bare row if the server hasn't said which. */
-  blessings_none: 'You have no Blessing, so dying costs you full XP. Buy one in the Shop, under Services.',
-  blessings_none_cost: 'You have no Blessing, so dying costs you full XP. The first costs {price} in the Shop, under Services.',
+  blessings_none: 'You have no Blessing to cut the XP you lose when you die. Buy one in the Shop, under Services.',
+  blessings_none_cost: 'You have no Blessing to cut the XP you lose when you die. The first costs {price} in the Shop, under Services.',
   blessings_some: 'Blessings: {on} of {of}. You lose {pct}% less XP when you die.',
   blessings_some_cost: 'Blessings: {on} of {of}. You lose {pct}% less XP when you die. The next costs {price}.',
   blessings_all: 'Blessings: {of} of {of}. You lose {pct}% less XP when you die.',

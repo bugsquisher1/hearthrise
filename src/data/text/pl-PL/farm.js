@@ -83,7 +83,7 @@ export const FARM = {
   tend_empty_level_too_low: 'Puste zostają grządki: {plots}. {crop} wymaga: Rolnictwo {level}.',
   tend_empty_plot_tier_locked: 'Puste zostają grządki: {plots}. {crop} wymaga lepszej ziemi (jakość {level}).',
   tend_empty_no_seed_for_sale: 'Puste zostają grządki: {plots}. Nie masz: {seed}, a Sklep tego nie sprzedaje.',
-  tend_empty_cannot_afford: 'Puste zostają grządki: {plots}. Nie masz: {seed} ani złota, żeby je kupić.',
+  tend_empty_cannot_afford: 'Puste zostają grządki: {plots}. Brakuje ci: {seed}, a na zakup nie masz złota.',
   tend_go_gold: 'Doglądaj pola za {gold}',
   tending: 'Doglądanie pola…',
   tended_harvest: 'Zebrano: {items}',

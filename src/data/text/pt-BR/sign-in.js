@@ -11,7 +11,7 @@ export const SIGN_IN = { src: {
   'Later': 'Mais tarde',
   'Check again': 'Verificar de novo',
   'Not on the invite list yet': 'Ainda não está na lista de convites',
-  'Couldn\'t connect. Try again.': 'Não foi possível conectar. Tente de novo.',
+  'I couldn\'t connect. Try again.': 'Não foi possível conectar. Tente de novo.',
   'I couldn\'t copy it. The ID is selected, so copy it yourself.': 'Não foi possível copiar. O id está selecionado, então copie você mesmo.',
   'This account has been banned': 'Esta conta foi banida',
   'The Game Master banned this account. You can appeal on Discord.': 'O Mestre do Jogo baniu esta conta. Você pode recorrer no Discord.',

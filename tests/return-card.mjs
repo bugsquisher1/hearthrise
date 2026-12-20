@@ -76,15 +76,15 @@ const hero = (slot, o = {}) => {
 {
   const hale = line(0, 'Hale', { looted: 102161, paid: 30069 }), yeva = line(1, 'Yeva', { looted: 101000, paid: 7165 });
   const two = storeBillOf([hale, yeva]);
-  check('RC-1', two === 'Store supplies: 37,234 gp (Hale\'s share: 30,069 gp)', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
+  check('RC-1', two === 'Supplies bought: 37,234 gp (Hale\'s share: 30,069 gp)', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
   const small = storeBillOf([line(0, 'Hale', { looted: 102161, paid: 2938 }), line(1, 'Yeva', { looted: 101000, paid: 2000 })]);
-  check('RC-1', small === 'Store supplies: 4,938 gp', 'no bill a tenth of its coins: the sum alone (' + small + ')');
+  check('RC-1', small === 'Supplies bought: 4,938 gp', 'no bill a tenth of its coins: the sum alone (' + small + ')');
   check('RC-1', 2938 < BILL_SHARE * 102161, 'CONTROL: 2,938 of 102,161 is under the share');
   const other = line(1, 'Yeva', { looted: 900, paid: 0 });
   check('RC-1', storeBillOf([line(0, 'Hale', { looted: 900, paid: 0 }), other]) === '', 'nothing bought: no row');
   check('RC-1', storeBillOf([{ slot: 0, work: true, facts: { paid: 500 } }, other]) === '', 'a town job\'s line is no hunt');
   check('RC-1', storeBillOf([line(0, 'Hale', { looted: 900, paid: 400 })]) === '', 'one hero: no row (its gold is its own row)');
-  check('RC-1', storeBillOf([line(0, 'Hale', { looted: 9000, paid: 400 }), other]) === 'Store supplies: 400 gp', 'two heroes, one bought: the sum, no name under the share');
+  check('RC-1', storeBillOf([line(0, 'Hale', { looted: 9000, paid: 400 }), other]) === 'Supplies bought: 400 gp', 'two heroes, one bought: the sum, no name under the share');
 }
 
 /* RC-2 */
@@ -210,7 +210,7 @@ const hero = (slot, o = {}) => {
   const cs = (slot) => ({ slot, read: (k) => (k === 'tally' ? heroes[slot] : null) });
   const list = [0, 1, 2, 3].map((slot) => ({ ...line(slot, 'H' + slot, {}), at: STAMP }));
   const said = tallyPaidOf(list, (a) => cs(a.slot));
-  check('RC-10', said === 'Tally done: the Rat King (+14,100 gp)', 'the three pays after the stamp, once each, summed; the one before it left out (' + said + ')');
+  check('RC-10', said === 'Tasks done: the Rat King (+14,100 gp)', 'the three pays after the stamp, once each, summed; the one before it left out (' + said + ')');
   check('RC-10', tallyPaidOf([{ ...line(0, 'H0', {}), at: STAMP }], (a) => cs(a.slot)) === '', 'a pay before the absence is not its news');
   check('RC-10', tallyPaidOf(list, () => ({ slot: 0, read: () => null })) === '', 'no tally section: no line');
 }

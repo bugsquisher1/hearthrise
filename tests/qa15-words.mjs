@@ -53,7 +53,7 @@ async function pure(base) {
   { // QW-SUP
     const W = await imp('src/shell/hunt-report.js');
     is('QW-SUP', [W.earnedLine({ goldH: 4812, wasteH: 0 }), W.ledgerLines({ sup: [[1, 0]] })[0], t('hud.an_supplies_cost'), t('hud.an_supplies_h')],
-      ['Coins and loot an hour: 4,812. Store supplies an hour: 0.', 'Store supplies an hour at Depth 1: 0', 'Store supplies cost', 'Store supplies per hour'], 'the gold an hour of supplies');
+      ['Coins and loot an hour: 4,812. Supplies bought an hour: 0.', 'Supplies bought an hour at Depth 1: 0', 'Supplies bought', 'Supplies bought per hour'], 'the gold an hour of supplies');
   }
 
   { // QW-HELP
@@ -121,7 +121,7 @@ async function pure(base) {
 
   { // QW-AWAY
     const PR = await imp('src/shell/windows/party-roster.js'), PA = await imp('src/shell/windows/party.js');
-    is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'The last hunt used 149 Cooked Shrimp more than you have in the bag and Storage.', 'the short line');
+    is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'You\'re 149 Cooked Shrimp short of what the last hunt used.', 'the short line');
     is('QW-AWAY', [PA.inviteeName({ ok: true, invited: 'Avalyn' }, 'avalyn'), PA.inviteeName({ ok: true }, 'avalyn')], ['Avalyn', 'avalyn'], 'the invite line\'s name');
     const lv = (...l) => l.map((level) => ({ level }));
     is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(6, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar');
@@ -146,7 +146,7 @@ const MUTANTS = [
   ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Press this key to open or close the ' + w.label + ' window.',", "help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',"],
   ['QW-CROP every field has a crop of its own', 'src/shell/windows/farm-tend.js', 'return !!all && (all.plant.length > 0 ||', 'return true || (all.plant.length > 0 ||'],
   ['QW-KEYS Help keeps its keys on touch', 'src/shell/windows/settings.js', '(keyless ? withoutKeys(l) : l)', 'l'],
-  ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} more than you have in the bag and Storage.',", "{items}',"],
+  ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} short of what the last hunt used.',\n", "{items} short.',\n"],
   ['QW-AWAY the invite names the box\'s spelling', 'src/shell/windows/party.js', "r && typeof r.invited === 'string' && r.invited ? r.invited : typed", 'typed'],
   ['QW-AWAY an outgrown ground stays the party\'s', 'src/shell/windows/party-roster.js', 'if (Number.isInteger(g.endsAtLevel) && lv.some((l) => l >= g.endsAtLevel)) return true;', ''],
 ];

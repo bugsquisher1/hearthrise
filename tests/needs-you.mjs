@@ -347,12 +347,12 @@ ARMS['NY-UNDER'] = async (X) => {
     danger: { risk: 'steady', held: { [FORD]: 560 }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: 560, cool: 0 } } });
   const rowOf = (peers) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'under_level') || null;
   const row = rowOf([at(0, 'Tess', 30, { wickstead: 900, [FORD]: 400 })]);
-  if (!row || row.text !== 'Tess is 10 Levels under Hask\'s Ford.' || row.go !== 'ground' || row.slot !== 0) out.push('a Level 30 hero at Hask\'s Ford reads ' + JSON.stringify(row));
+  if (!row || row.text !== 'Tess is 10 Levels too low for Hask\'s Ford.' || row.go !== 'ground' || row.slot !== 0) out.push('a Level 30 hero at Hask\'s Ford reads ' + JSON.stringify(row));
   else if (!row.hunt || row.hunt === FORD || !/^Go to /.test(row.label)) out.push('the row sends a Level 30 hero to ' + JSON.stringify(row));
   if (rowOf([at(0, 'Tess', 31)])) out.push('a hero 9 Levels under was told it is far under');
   if (rowOf([at(0, 'Tess', 45)])) out.push('a hero on its own ground was told it is under it');
   const two = rowOf([at(0, 'Tess', 29), at(1, 'Wren', 20)]);
-  if (!two || two.slot !== 1 || two.text !== 'Wren is 20 Levels under Hask\'s Ford.') out.push('the furthest under is not named first: ' + JSON.stringify(two));
+  if (!two || two.slot !== 1 || two.text !== 'Wren is 20 Levels too low for Hask\'s Ford.') out.push('the furthest under is not named first: ' + JSON.stringify(two));
   const none = rowOf([at(0, 'Tess', 30)]);
   if (!none || none.label !== '' || none.hunt !== null) out.push('with no advice said the row still offers a ground: ' + JSON.stringify(none));
   return out;

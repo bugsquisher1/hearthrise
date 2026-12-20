@@ -297,7 +297,7 @@ async function pure(base) {
       await settle();
       clock.runFor(M.BAR_MS + 500);
       await settle();
-      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^Couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
+      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^I couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
       srv.set(async () => ({ ok: true }));
       await M.BD.sendPlan(srv.cs, (b) => M.BD.swapPlan(b, 0, 2), () => {}).then(() => {}, () => {});
       await settle();

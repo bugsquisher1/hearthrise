@@ -61,18 +61,18 @@ async function pure(base) {
   /* FC-2 */
   const block = (cs, sid, o = {}) => AW.awayBlockOf(cs, { session: sid, facts: { hunt: 'muster_barrows' }, ...o });
   const both = block(lit, S1).flame, burned = block(lit, S2).flame, luck = block(lit, S3).flame;
-  if (both !== 'The Hearth burned 41 Remains for +26% Luck.') out.push('FC-2 the burn and the chance read ' + JSON.stringify(both));
-  if (burned !== 'The Hearth burned 12 Remains.') out.push('FC-2 a burn with no chance reads ' + JSON.stringify(burned));
-  if (luck !== 'The Hearth gave +20% Luck.') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
+  if (both !== 'The Great Hearth burned 41 Remains for +26% Luck.') out.push('FC-2 the burn and the chance read ' + JSON.stringify(both));
+  if (burned !== 'The Great Hearth burned 12 Remains.') out.push('FC-2 a burn with no chance reads ' + JSON.stringify(burned));
+  if (luck !== 'The Great Hearth gave +20% Luck.') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
   if (block(lit, '55555555-5555-4555-8555-555555555555').flame !== '' || block(dark, S1).flame !== '') out.push('FC-2 an unlisted hunt or a dark section says a flame');
   if (AW.awayBlockOf(lit, { session: S1, work: 'w1', facts: {} }).flame !== '') out.push('FC-2 a town job\'s card says a flame');
   /* THE ABSENCE'S BURN (QA pass 11's class): what the hunt burned past its stamp, and nothing where it burned none since */
   const since = [block(lit, S1, { stamp: { s: S1, n: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 41 } }).flame];
-  if (since.join('|') !== 'The Hearth burned 11 Remains for +26% Luck.|The Hearth gave +26% Luck.') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
+  if (since.join('|') !== 'The Great Hearth burned 11 Remains for +26% Luck.|The Great Hearth gave +26% Luck.') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
   /* FC-2 SELL THE REST (1250-flame-sell-rest.sql): the gold since a stamp that kept it; a stamp without it says no sale (it would be the hunt's) */
   const sale = [block(lit, S1, { stamp: { s: S1, n: 41, sg: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 30, sg: 30 } }).flame,
     block(lit, S1, { stamp: { s: S1, n: 41, sg: 90 } }).flame, block(lit, S2, { stamp: { s: S2, n: 12, sg: 0 } }).flame];
-  if (sale.join('|') !== 'The Hearth gave +26% Luck. The rest sold for 60 gold.|The Hearth burned 11 Remains for +26% Luck. The rest sold for 60 gold.|The Hearth gave +26% Luck.|')
+  if (sale.join('|') !== 'The Great Hearth gave +26% Luck. The rest sold for 60 gold.|The Great Hearth burned 11 Remains for +26% Luck. The rest sold for 60 gold.|The Great Hearth gave +26% Luck.|')
     out.push('FC-2 the sale since the stamp reads ' + JSON.stringify(sale));
   if (FS.flameHuntOf(lit, S1).soldGold !== 90 || FS.flameHuntOf(lit, S2).soldGold !== 0) out.push('FC-1 a hunt\'s sale reads ' + JSON.stringify(FS.flameHuntOf(lit, S1)));
 

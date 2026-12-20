@@ -45,7 +45,7 @@ export const WIKI = {
   xp_skill_col: 'Poziom umiejętności',
   xp_next: 'XP do następnego Poziomu',
   xp_total: 'Łączne XP',
-  skill_uncapped: 'Umiejętności bojowe nie mają najwyższego Poziomu.',
+  skill_uncapped: 'Umiejętności bojowe nie mają limitu Poziomu.',
   skill_capped: 'Zbieranie i rzemiosło kończą się na Poziomie {cap}.',
   death_name: 'Koszt śmierci',
   death_words: 'Śmierć zabiera {share}% łącznego XP Poziomu, ale nigdy więcej niż {hours} h polowania na twoim Poziomie.\nZabiera też {share}% postępu umiejętności bojowych.\nBłogosławieństwa zmniejszają stratę: {cuts}.',

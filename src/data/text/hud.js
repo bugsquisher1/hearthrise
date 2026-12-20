@@ -170,7 +170,7 @@ export const HUD_TEXT = Object.freeze({
   an_gold: 'Coins',
   an_loot_value: 'Unsold loot value',
   /* the store's bill only (the server's waste): carried supplies cost nothing and stand in Supplies used (QA pass 15) */
-  an_supplies_cost: 'Store supplies cost',
+  an_supplies_cost: 'Supplies bought',
   an_balance: 'Profit',
   an_sec_rates: 'Per hour',
   an_level_xp_h: 'Level XP per hour',
@@ -180,7 +180,7 @@ export const HUD_TEXT = Object.freeze({
   /* Level XP before the party, solo and live-event shares (xp-share.js `raw`): it says the event too, so a weekend never goes unsaid */
   an_raw_xp_h: 'Base Level XP per hour (no bonuses)',
   an_gold_loot_h: 'Coins and loot value per hour',
-  an_supplies_h: 'Store supplies per hour',
+  an_supplies_h: 'Supplies bought per hour',
   an_balance_h: 'Profit per hour',
   an_sec_supplies: 'Supplies used',
   an_sec_loot: 'Loot collected',

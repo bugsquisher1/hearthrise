@@ -13,7 +13,7 @@
 //   cacheLineHtml()                        the panel's skeleton
 //   patchCache(box, st, ctx)               draws it from the held quote
 //   cacheOffWhy(st, c, item)               why Open is off, or '' · Pure
-//   offerRows(offer, st)                   the server's offer as rows, each with what it is worth to this hero · Pure on its reads
+//   offerRows(offer, st, heroes)           the server's offer as rows, each with what it is worth and a gear piece who it is for · Pure on its reads
 //   actCache(st, action, el, repaint, send)   'cache-pay' and 'cache-keep'; false for any other action
 //   heldOffer(cs)                          the server holds an offer for this hero
 // ════════════════════════════════════════════════════════════════════════
@@ -31,6 +31,7 @@ import { CACHE } from '../../../data/ground-caches.js';
 import { imbueJobLine } from '../../imbue-words.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
+import { lootFor, lootForWords } from '../../loot-for.js';
 
 const VERB = 'cache_open';
 const SEATS = new Set(['tank', 'healer', 'mage', 'melee_dps', 'ranger']);
@@ -55,7 +56,7 @@ export function cacheOffWhy(st, c, item) {
 
 /* one offer's words: { head, rule }. What each is worth stands before the pick (blind player 2026-12-20: "only after keeping it did I learn"):
    an imbuement's effect, hours and fee for this hero, and the shop's bid for the lot. `st` may be absent (a test's pure read). */
-function offerWords(o, st) {
+function offerWords(o, st, heroes) {
   if (o.kind === 'coin') return { head: gold(o.qty), rule: t('sinks.cache_kind_coin') };
   if (o.kind === 'trait') {
     const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = TRAITS[o.trait] && TRAITS[o.trait].best ? TRAITS[o.trait].best.seat : null;
@@ -64,8 +65,11 @@ function offerWords(o, st) {
   }
   const lv = st ? levelOf(st.cs) : null, does = o.kind === 'bench' && lv ? imbueJobLine(o.item, lv.level) : '';
   const bid = st && st.shop && st.shop.bids.has(o.item) ? st.shop.bids.get(o.item) : null;
+  /* a gear piece says who it is for, in the end card's words (loot-for.js: "Upgrade for Wren"); the server offers one that is an upgrade for
+     a hero of the company where any is (1438 hr_cache_upgrade_for, lane/cache-picks) */
+  const forWho = o.kind === 'gear' && heroes && heroes.length ? lootForWords(lootFor(heroes, o.item)) : '';
   return { head: o.qty > 1 ? whole(o.qty) + ' ' + itemNameFor(o.item, o.qty) : itemName(o.item),
-    rule: [does || t('sinks.cache_kind_' + o.kind), bid ? t('sinks.cache_sells', { gold: gold(bid * o.qty) }) : ''].filter(Boolean).join(' · ') };
+    rule: [forWho, does || t('sinks.cache_kind_' + o.kind), bid ? t('sinks.cache_sells', { gold: gold(bid * o.qty) }) : ''].filter(Boolean).join(' · ') };
 }
 
 /** The cache item of the offer the server holds for this hero, or null; the quote read once a character session when none is held yet (the
@@ -80,19 +84,22 @@ export function standingOffer(st, ctx) {
 export const heldOffer = (cs) => { const c = cachesOf(cs); return !!(c.q && c.q.offer); };
 
 /** The server's open offer as rows: [{ n, head, rule, trait }]; [] with none. Pure. */
-export function offerRows(offer, st) {
+export function offerRows(offer, st, heroes) {
   if (!offer) return [];
-  return offer.offers.map((o, n) => ({ n, ...offerWords(o, st), trait: o.kind === 'trait' }));
+  return offer.offers.map((o, n) => ({ n, ...offerWords(o, st, heroes), trait: o.kind === 'trait' }));
 }
 
 /** Draw the panel for the cache a press opened it on, asking the server when an answer is owed. */
+/* the company the offers are read for: this hero first, then the account's other open heroes (ctx.peers) */
+const heroesOf = (st, ctx) => [st.cs, ...(ctx && typeof ctx.peers === 'function' ? ctx.peers() : []).filter((h) => h && h !== st.cs)];
+
 export function patchCache(box, st, ctx) {
   const sc = st.sc, item = sc.cache ? sc.cache.id : null;
   const opened = box.getAttribute('data-item') !== item;
   attr(box, 'data-item', item);
   if (!item) return;
   askCaches(st.account, st.cs, opened, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
-  const c = cachesOf(st.cs), offer = c.q ? c.q.offer : null, list = offerRows(offer, st), off = offer ? '' : cacheOffWhy(st, c, item);
+  const c = cachesOf(st.cs), offer = c.q ? c.q.offer : null, list = offerRows(offer, st, heroesOf(st, ctx)), off = offer ? '' : cacheOffWhy(st, c, item);
   text(box.querySelector('.hw-carry-head'), itemName(offer ? offer.item : item));
   const says = offer ? (offer.item === item ? t('sinks.cache_pick') : t('sinks.cache_other', { cache: itemName(offer.item) }))
     : t('sinks.cache_line', { count: CACHE.offers });

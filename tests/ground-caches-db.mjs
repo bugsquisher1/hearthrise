@@ -16,6 +16,9 @@
 //   GC-3 THE PLAN: an open plan is a cache's alone (not_a_cache); with none a stack is not opened (no_plan); a planned stack opens what the
 //        purse, the day and one press allow, takes a Trait piece if offered, else the plan's first kind, and pays the coin it says.
 //   GC-4 THE DROP: every open ground's monsters may drop its own cache (hr_hunt_kill_bounds), and no monster drops another ground's.
+//   GC-5 A PICK WORTH MAKING (lane/cache-picks): a hero who wears little at the ground is always offered gear, and it is an upgrade for a
+//        hero of the company (hr_cache_upgrade_for); a hero who outwears every row is not (gear then only as often as any kind), and no
+//        hero is offered a piece above its Level or over a plain piece of the same item Level.
 //
 // mutant-anchors: supabase/migrations/1438-ground-caches.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
@@ -183,11 +186,12 @@ async function planned(boot) {
   let before = await snapshot(db, a);
   const none = await many(db, a, fee);
   if (!none || none.error !== 'no_plan' || await snapshot(db, a) !== before) problems.push('GC-3 want no_plan, got ' + brief(none));
-  /* a plan that is no opening (Keep) opens nothing either */
-  await rule(db, a, CACHE_ID, 'keep');
+  /* a plan that is no opening opens nothing either: Deposit, a rule the table keeps (Keep is the default and leaves no row) */
+  const dep = await rule(db, a, CACHE_ID, 'deposit');
+  if (!dep || dep.ok !== true) problems.push('GC-3 CONTROL: Deposit refused on a cache: ' + brief(dep));
   before = await snapshot(db, a);
   const kept = await many(db, a, fee);
-  if (!kept || kept.error !== 'no_plan' || await snapshot(db, a) !== before) problems.push('GC-3 want no_plan under Keep, got ' + brief(kept));
+  if (!kept || kept.error !== 'no_plan' || await snapshot(db, a) !== before) problems.push('GC-3 want no_plan under Deposit, got ' + brief(kept));
   const set = await rule(db, a, CACHE_ID, 'open_coin');
   if (!set || set.ok !== true) return [...problems, 'GC-3 the cache refused its open plan: ' + brief(set)];
   const g0 = await purse(db, a), key = idem(), r = await many(db, a, fee, key);
@@ -230,9 +234,54 @@ async function drops(boot) {
   return problems;
 }
 
+async function upgrades(boot) {
+  const problems = [], { db } = await boot(), { a } = await heroes(db);
+  /* the server's own draw, called straight (the paid press is GC-1's; its rate limit would cap a sample) */
+  const draw = async () => (await one(db, 'select public.hr_cache_draw($1, 0, $2)', [a, CACHE_ID])) || [];
+  const up = (item) => one(db, 'select public.hr_cache_upgrade_for($1, 0, c.item_id, c.keys) from public.hr_cache_rows c where c.cache = $2 and c.item_id = $3', [a, CACHE_ID, item]);
+  const gearRows = (await db.query("select item_id from public.hr_cache_rows where cache = $1 and kind = 'gear'", [CACHE_ID])).rows.map((r) => r.item_id);
+  /* the hero wearing every glade row's own item Level, its role's where one fits: no upgrade, gear drawn only as one kind of four */
+  await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) select distinct on (s.equip_slot) $1::uuid, 0, s.equip_slot, c.item_id from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $2 and c.kind = 'gear' order by s.equip_slot, (public.hr_hunt_weapon_of($1::uuid, 0) = any (c.keys)) desc, c.item_id on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [a, CACHE_ID]);
+  const outworn = [];
+  for (const g of gearRows) if (await up(g) !== null) outworn.push(g);
+  if (outworn.length) problems.push('GC-5 a hero wearing the glade\'s own pieces is offered ' + outworn.slice(0, 3).join(', ') + ' as an upgrade');
+  let without = 0;
+  for (let i = 0; i < 40; i++) {
+    const ks = (await draw()).map((o) => o.kind);
+    if (ks.length !== CACHE.offers) { problems.push('GC-5 CONTROL: a draw is ' + brief(ks)); break; }
+    if (!ks.includes('gear') && !ks.includes('trait')) without++;
+  }
+  if (!without) problems.push('GC-5 a hero who outwears the ground was offered gear in all 40 caches');
+  await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
+  /* the same hero with only its weapon on: every cache offers gear (or the Trait piece in its place), and it is an upgrade */
+  await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
+  for (let i = 0; i < 40; i++) {
+    const offers = await draw();
+    const g = offers.find((o) => o.kind === 'gear');
+    if (!g && !offers.some((o) => o.kind === 'trait')) { problems.push('GC-5 a bare hero was offered no gear: ' + brief(offers)); break; }
+    if (g && await up(g.item) === null) { problems.push('GC-5 a bare hero was offered ' + g.item + ', no upgrade for anyone'); break; }
+    if (offers.length !== CACHE.offers || new Set(offers.map((o) => o.kind)).size !== CACHE.offers) { problems.push('GC-5 the offer is ' + brief(offers)); break; }
+  }
+  /* the same item Level worn is no upgrade; a piece above the hero's Level is none */
+  const armour = (await db.query("select c.item_id, s.equip_slot from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $1 and c.kind = 'gear' and s.equip_slot <> 'weapon' and public.hr_cache_upgrade_for($2, 0, c.item_id, c.keys) is not null limit 1", [CACHE_ID, a])).rows[0];
+  if (!armour) return [...problems, 'GC-5 CONTROL: no armor row is an upgrade for a bare hero'];
+  await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [a, armour.equip_slot, armour.item_id]);
+  if (await up(armour.item_id) !== null) problems.push('GC-5 ' + armour.item_id + ' is an upgrade over itself');
+  await db.query('delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = $2', [a, armour.equip_slot]);
+  const high = (await db.query("select c.item_id from public.hr_cache_rows c join public.hr_items i on i.item_id = c.item_id join public.hr_item_slots s on s.item_id = c.item_id where c.kind = 'gear' and i.req_skill = 'level' and i.req_lv > 60 and s.equip_slot <> 'weapon' and $1 = any (c.keys) order by i.req_lv limit 1", [await one(db, 'select public.hr_hunt_weapon_of($1, 0)', [a])])).rows[0];
+  if (!high) problems.push('GC-5 CONTROL: no row above Level 60 the hero\'s role wears');
+  else if (await one(db, 'select public.hr_cache_upgrade_for($1, 0, $2, (select keys from public.hr_cache_rows where item_id = $2 limit 1))', [a, high.item_id]) !== null) problems.push('GC-5 ' + high.item_id + ' (above Level 60) is an upgrade for a Level 60 hero');
+
+  return problems;
+}
+
 const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr_cache_pick(integer,uuid,integer,uuid)', MANY = 'public.hr_cache_open_many(integer,text,bigint,uuid)';
-const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)';
+const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
 const MUTANTS = [
+  { name: 'no upgrade is guaranteed', fn: DRAW, find: '  if v_up is not null then\n    select array', repl: '  if false then\n    select array', want: /^GC-5 a bare hero was offered no gear/, test: upgrades },
+  { name: 'gear always drawn', fn: DRAW, find: '   where u.hero is not null order by', repl: '   where true order by', want: /^GC-5 (a hero who outwears|a bare hero was offered \w+, no upgrade)/, test: upgrades },
+  { name: 'the Level is not read', fn: UP, find: 'and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null', repl: 'and true', want: /^GC-5 \S+ \(above Level 60\)/, test: upgrades },
+  { name: 'the same item Level is an upgrade', fn: UP, find: '), -1) < l.item_level)', repl: '), -1) <= l.item_level)', want: /^GC-5 (\S+ is an upgrade over itself|a level 60 kit)/, test: upgrades },
   { name: 'the fee is never compared', fn: OPEN, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^GC-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: OPEN, find: 'if public.hr_cache_day_left(v_uid) < 1 then raise', repl: 'if false then raise', want: /^GC-2 want cache_day_cap/, test: refusals },
   { name: 'a second cache over a standing offer', fn: OPEN, find: 'if exists (select 1 from public.cache_offers o where o.user_id = v_uid and o.slot = p_slot) then', repl: 'if false then', want: /^GC-2 want offer_open/, test: refusals },
@@ -243,7 +292,7 @@ const MUTANTS = [
   { name: 'two offers of one kind', fn: DRAW, find: 'select distinct c.kind as k', repl: 'select c.kind as k', want: /^GC-1 the offer is/, test: played },
   { name: 'a piece past its switch', fn: PICK, find: "if v_one->>'kind' = 'trait' and not public.hr_flag_on('trait_pieces') then", repl: 'if false then', want: /^GC-2 want pieces_dark/, test: refusals },
   { name: 'an open plan on bones', fn: REFUSE, find: "then case when exists (select 1 from public.hr_cache_grounds g where g.item_id = p_item) then null else 'not_a_cache' end", repl: 'then null', want: /^GC-2 want not_a_cache/, test: refusals },
-  { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan under Keep/, test: planned },
+  { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan under Deposit/, test: planned },
   { name: 'the plan pays past the purse', fn: MANY, find: 'public.hr_purse_of(v_uid) / v_fee', repl: '1000', want: /^GC-3 a purse of three fees/, test: planned },
 ];
 
@@ -273,7 +322,7 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const c of [played, refusals, planned, drops]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const c of [played, refusals, planned, drops, upgrades]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, every refusal moves nothing, each ground drops its own)');
   process.exitCode = problems.length ? 1 : 0;

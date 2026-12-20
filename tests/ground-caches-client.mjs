@@ -21,6 +21,7 @@
 //         day, the purse; the offer's rows name each thing and a Trait piece's slot and who it is for
 //   CC-3  THE PLANS: the open plans stand for a cache alone (choicesFor, planBlock); Dispatch loot opens the planned caches at a fresh quote's fee;
 //         a cache is never bulk-sold junk (bag-model kindOf)
+//   CC-4  WHO A PIECE IS FOR: a gear offer says who of the company it is an upgrade for (loot-for.js); coin and a Trait piece name none.
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -108,6 +109,14 @@ async function pure(base) {
   if ((sent[0] || [])[0] !== 'hr_cache_quote' || !many || many[1].p_item !== C || many[1].p_fee !== 2060 || sent.some((x) => x[0] === 'hr_loot_dispatch'))
     out.push('CC-3 Dispatch loot with a planned cache alone sent ' + JSON.stringify(sent.map((x) => x[0])));
   if (!/4/.test(LD.openedWords([{ n: 4, coin: 6864 }]))) out.push('CC-3 the planned line reads ' + LD.openedWords([{ n: 4, coin: 6864 }]));
+  /* CC-4 WHO A PIECE IS FOR (lane/cache-picks): a gear offer reads who it is an upgrade for, in the end card's words; coin and the Trait piece
+     say none; with no company the rule is the offer's own */
+  const sec = { name: 'Wren', equipment: { weapon: 'oak_staff' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };
+  const wren = { slot: 1, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
+  const rowsFor = CW.offerRows({ id: OID, item: C, offers: OFFERS }, null, [wren]);
+  if (!/^Upgrade for Wren · /.test(rowsFor[0].rule)) out.push('CC-4 the adept belt reads ' + JSON.stringify(rowsFor[0].rule) + ', not who it is for');
+  if (rowsFor.slice(1).some((r) => /Wren/.test(r.rule))) out.push('CC-4 coin or the Trait piece names a hero: ' + JSON.stringify(rowsFor.slice(1).map((r) => r.rule)));
+  if (/Wren/.test(CW.offerRows({ id: OID, item: C, offers: OFFERS }, null)[0].rule)) out.push('CC-4 a hero is named with no company');
   return out;
 }
 
@@ -126,6 +135,7 @@ const MUTANTS = [
   ['on past the day', CW, "if (c.q.day.max !== null && c.q.day.done >= c.q.day.max) return refusalWords('cache_day_cap', VERB);", ''],
   ['on with the purse short', CW, 'if (purseShort(st.cs, c.q.caches[item].fee)) return needGoldWords(c.q.caches[item].fee);', ''],
   ['the open plans on every item', LD, '(c) => !c[3] || !!cacheGroundOf(id)', '(c) => true'],
+  ['a gear offer names no hero', CW, "const forWho = o.kind === 'gear' && heroes && heroes.length ? lootForWords(lootFor(heroes, o.item)) : '';", "const forWho = '';"],
   ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],
 ];
 

@@ -47,6 +47,11 @@ export function touchedFunctions(sql) {
       if (n) out.set(`${(n[1] || 'public').toLowerCase()}.${n[2].toLowerCase()}`, { schema: (n[1] || 'public').toLowerCase(), name: n[2].toLowerCase() });
     }
   }
+  /* a splice (`execute replace(pg_get_functiondef(...), find, repl)`) names what it rewrites only as a quoted signature, 'public.a(uuid,integer)'
+     (1360 moved four bodies this way and none was saved): in a file that reads a definition, every quoted signature is saved */
+  if (/\bpg_get_functiondef\s*\(/i.test(String(sql))) {
+    for (const m of String(sql).matchAll(new RegExp(`'(${NAME})\\.(${NAME})\\([^()']*\\)'`, 'g'))) out.set(`${m[1]}.${m[2]}`, { schema: m[1], name: m[2] });
+  }
   return [...out.values()].sort((a, b) => `${a.schema}.${a.name}`.localeCompare(`${b.schema}.${b.name}`));
 }
 

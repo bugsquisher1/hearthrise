@@ -18,7 +18,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { nameOf, goldOf } from '../session/item-sections.js';
+import { nameOf, goldOf, bagOf } from '../session/item-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
@@ -160,9 +160,23 @@ export function shortOf(r, held) {
   if (!r.quote || r.quote.ok || r.quote.error !== 'short_inputs') return null;
   for (const [id, n] of Object.entries(r.inputs)) {
     const have = held[id] || 0;
-    if (have < n) return { head: t('work.job_short_of', { need: whole(n), item: itemNameFor(id, n), have: whole(have) }), places: wherePlaces(id).slice(0, 1) };
+    if (have < n) return { head: t('work.job_short_of', { need: whole(n), item: itemNameFor(id, n), have: whole(have) }), places: wherePlaces(id).slice(0, 1), item: id, lack: n - have };
   }
   return null;
+}
+
+/**
+ * THE HERO WHO HOLDS WHAT A SHORT ROW LACKS (playtest loop 6: a job said "have 0" while a recruit's bag held the stack, and the player went bag by
+ * bag): the account's other hero in town whose bag holds enough of it, the most first, or null. A job reads this hero's bag and Storage, so the
+ * press beside it puts that stack in Storage. Pure over the sections. @returns {{slot:number, name:string, qty:number, item:string}|null}
+ */
+export function holderOf(peers, cs, short) {
+  if (!short || !Array.isArray(peers)) return null;
+  const has = peers.filter((o) => o && o !== cs && !(huntOf(o) && !huntOf(o).ended)).map((o) => {
+    const r = (bagOf(o) || []).find((x) => x.id === short.item);
+    return { slot: o.slot, name: nameOf(o) || '', qty: r ? r.qty : 0, item: short.item };
+  }).filter((h) => h.name && h.qty >= short.lack);
+  return has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] || null;
 }
 
 /** Why a row is shut, in the server's own words and numbers ('' when its quote is open and the purse pays it). */

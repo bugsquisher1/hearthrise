@@ -31,6 +31,7 @@ import { goldFig } from '../result-block.js';
 import { withNeed } from '../gear-gate.js';
 import { awayNowOf, STAMP_EVERY_MS, LEAVE_EVERY_MS } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
+import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -430,6 +431,20 @@ async function regearPress(ctx, body, slots) {
   if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
 }
 
+/* BLESS ALL FROM THE CARD (needs-you/unblessed.js): the Services tab's own routine over every hero, only while each Blessing is free. */
+async function blessPress(ctx, body) {
+  const st = needStateOf(ctx);
+  if (st.pending) return;
+  st.pending = true; st.msg = '';
+  renderAway.patch(body, ctx);
+  let r;
+  try { r = await blessEveryHero(heroesToBless(ctx.peers(), null).filter((h) => h.left.every((x) => x.price === 0)).map((h) => h.cs), null); }
+  catch (e) { r = { ok: false, error: 'network' }; }
+  st.pending = false;
+  st.msg = r.ok ? t('away.needs_blessed', { count: r.heroes }) : refusalWords(r.error);
+  if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
+}
+
 /* A PRESS AND WHAT IT ANSWERED, BOTH IN VIEW (QA pass 11 B: in a short card the armed question lay on the Enter anyway press it asked for). The
    card's lines stand in its flow under their press (summary.css), never stuck over it; the paint that writes the pressed row's line (a question at
    once, else the server's answer) moves the body just enough to show it whole above the foot. The one press answers under itself. */
@@ -491,6 +506,7 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (action === 'away-need') {
     const go = el.getAttribute('data-go');
     /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
+    if (go === 'bless_all') { blessPress(ctx, body); return true; }
     if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
     openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
     return true;

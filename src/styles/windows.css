@@ -781,6 +781,7 @@
 .hw-work-row { align-items: flex-start; padding: 6px 0; }
 .hw-work-row > .hw-ico { position: relative; margin-top: 2px; }
 .hw-work-row > .hw-work-go { align-self: center; }
+.hw-work-row .hw-job-fetch { align-self: flex-start; margin-top: 4px; }
 /* a job's Amount, beside its Start (QA pass 15), its unit under the box (QA pass 16 A) */
 .hw-work-row > .hw-job-amt { align-self: center; flex: none; display: flex; flex-direction: column; align-items: center; margin-right: 6px; }
 .hw-work-row > .hw-job-amt[hidden] { display: none; }

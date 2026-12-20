@@ -82,7 +82,7 @@ export const SHOP = {
   sell_junk: 'Sprzedaj wszystkie śmieci',
   sell_junk_for: 'Sprzedaj wszystkie śmieci za {total}',
   upgrade_adds_perk: 'dodaje: {perk}',
-  upgrade_pick: 'Ulepszenie, wybierz jedno na postaci: {ties}',
+  upgrade_pick: 'Ulepszenie, wybierz jedno: {ties}',
   upgrade_tie: 'Nie widać wyraźnej różnicy: {ties}',
   upgrade_tie_bane: '{plain} bije mocniej, {bane} daje {more}',
   upgrade_tie_resist: '{plain} daje {gain}, {worn} zmniejsza {cuts}',

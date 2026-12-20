@@ -460,8 +460,7 @@ export function patchJobsPane(root, ctx, sc) {
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
   if (v.why || v.offWhy) v.hold = '';
-  const whyEl = pane.querySelector('.hw-jobs-why');
-  text(whyEl, v.why || v.offWhy || v.hold); cls(whyEl, 'is-hold', !!v.hold);   // the hold is the card's line on a desktop, over the rows on a sheet (work.css)
+  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || v.hold); cls(pane.querySelector('.hw-jobs-why'), 'is-hold', !!v.hold);   // the hold is the card's line on a desktop, over the rows on a sheet (work.css)
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

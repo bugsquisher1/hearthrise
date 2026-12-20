@@ -127,7 +127,7 @@ const MUTANTS = [
   { name: 'the proof takes any stamina_kept end', arm: 'proof', want: /^SK-PROOF/, fn: SETTLE, find: "when 'stamina_kept' then coalesce(", replace: "when 'stamina_kept' then true or coalesce(" },
   { name: 'the engine never keeps any', arm: 'engine', want: /^SK-ENGINE a hunt with/, src: [['src/core/action-rules.js', 'stamina_kept: (hs, t) => Number(hs.staminaKeepMs) > 0', 'stamina_kept: (hs, t) => false && Number(hs.staminaKeepMs) > 0']] },
   { name: 'a small pool is never played', arm: 'engine', want: /^SK-ENGINE a hunt that set out/, src: [['src/core/action-rules.js', '\n    && hs.staminaMs + (t - hs.huntFromMs) > 2 * hs.staminaKeepMs', '']] },
-  { name: 'any member\'s pick ends it', arm: 'engine', want: /^SK-ENGINE a member/, src: [['src/core/combat-sim.js', 'const keeper = members.find((m) => m.hero.lead === true) || members[0];', 'const keeper = members[members.length - 1];']] },
+  { name: 'any member\'s pick ends it', arm: 'engine', want: /^SK-ENGINE a member/, src: [['src/core/combat-sim.js', 'const keeper = members.find((m) => m.hero.lead === true) || members[0],', 'const keeper = members[members.length - 1],']] },
 ];
 
 async function main() {

@@ -365,7 +365,7 @@ const ARMS = {
     if (X.IW.payWord(sc, 'cry', 1000, 'Cry it: 1,000 gp', purse(500)) !== 'Need 1,000 gp') out.push('a 500 gp purse\'s Cry reads ' + X.IW.payWord(sc, 'cry', 1000, 'Cry it: 1,000 gp', purse(500)));
     if (X.IW.paysFirst(sc, purse(500), 'cry', 1000) !== true || sc.asked || sc.msg !== 'Need 1,000 gp') out.push('a 500 gp purse was asked: ' + JSON.stringify(sc));
     const rich = { msg: '', asked: null };
-    if (X.IW.payWord(rich, 'cry', 1000, 'Cry it: 1,000 gp', purse(5000)) !== 'Cry it: 1,000 gp' || X.IW.paysFirst(rich, purse(5000), 'cry', 1000) !== true || rich.msg !== 'Pay 1,000 gp? · Gold left: 4,000') out.push('CONTROL: a 5,000 gp purse reads ' + JSON.stringify(rich));
+    if (X.IW.payWord(rich, 'cry', 1000, 'Cry it: 1,000 gp', purse(5000)) !== 'Cry it: 1,000 gp' || X.IW.paysFirst(rich, purse(5000), 'cry', 1000) !== true || rich.msg !== 'Pay 1,000 gp? You\'ll have 4,000 left.') out.push('CONTROL: a 5,000 gp purse reads ' + JSON.stringify(rich));
     if (X.IW.purseShort({ slot: 0, read: () => null }, 1000)) out.push('an unknown purse held the press (the server answers it)');
     return out;
   },

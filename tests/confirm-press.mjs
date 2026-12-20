@@ -454,7 +454,7 @@ async function checks(overrides, shots, opts = {}) {
         const asks = async (what, btn, line, gp, word) => {
           const was = await says2(btn, line), before = paid();
           if (!(await press(page, btn, 'CP-GOLD', { dbl: true, ms: 700 }))) return;
-          const now = await says2(btn, line), want = 'Sure? | Pay ' + gp.toLocaleString('en-US') + ' gp? · Gold left: ' + (127449 - gp).toLocaleString('en-US');
+          const now = await says2(btn, line), want = 'Sure? | Pay ' + gp.toLocaleString('en-US') + ' gp? You\'ll have ' + (127449 - gp).toLocaleString('en-US') + ' left.';
           if (paid() !== before || now !== want) { fails.push('CP-GOLD ' + what + ' (' + word + ') reads ' + JSON.stringify(was) + ', then sent ' + (paid() - before) + ' on a double-click and reads ' + JSON.stringify(now) + ', want ' + JSON.stringify(want)); return; }
           await apart(page);
           await press(page, btn, 'CP-GOLD', { ms: 500 });

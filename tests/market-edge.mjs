@@ -29,6 +29,9 @@
 //   E8  every state-carrying code is answered by lane 1 only AFTER its rate counter
 //   E9  index.ts dispatches each verb with a literal argument list (no spread of the intent)
 //   E10 a second apply of the migration is byte-identical
+//   E11 WANTED ORDERS (1390-market-wanted.sql) through the edge: an item order rests with its gold held, the anonymous bids
+//       read shows it, a Storage list fills it at once (sold_now), a replay moves nothing, a cancel refunds what is left
+//       (another account's cancel is not_yours), and a piece order is filled by a piece list; every side conserved
 //
 // WHAT IT CANNOT EXERCISE: true concurrency (PGlite is one backend) — the threat
 // model's race legs (#2 four parallel lists at 49 open; #3 a party settle and a buy
@@ -133,6 +136,23 @@ const MUTANTS = {
       "  market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver']),",
       "  market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver', 'ask_each']),"]],
   },
+  want_traits_unbounded: {
+    why: 'readMarket admits any number of Traits on a piece order, so one order names the whole Trait catalogue',
+    patches: [['supabase/functions/hr-accrue/request.js',
+      'out.traits = (Array.isArray(a) && a.length <= MAX_WANT_TRAITS && new Set(a).size === a.length',
+      'out.traits = (Array.isArray(a) && new Set(a).size === a.length']],
+  },
+  want_place_settles: {
+    why: 'an item order takes the bag path (the gate with a state read, then the settle when the registry says so) for a verb that '
+       + 'touches only Storage and the purse: every order buys a free hr_state_of read',
+    patches: [['supabase/functions/hr-accrue/market.js',
+      'touchesBag: false, sql: WANT_PLACE_SQL,', 'touchesBag: true, sql: WANT_PLACE_SQL,']],
+  },
+  want_cancel_drops_key: {
+    why: 'the want cancel forwards no idempotency key, so a replayed cancel is a second cancel the RPC must refuse',
+    patches: [['supabase/functions/hr-accrue/market.js',
+      '    args: () => [user, slot, intentId, m.wanted],', '    args: () => [user, slot, crypto.randomUUID(), m.wanted],']],
+  },
   flag_never_set: {
     why: 'threat model #8: the trigger never stamps the flag, so a same-network sale is a normal one',
     patches: [[MIG_PATH,
@@ -205,6 +225,7 @@ async function loadModules(edgePatches) {
 function makeExec(db, counter) {
   return async (text, params) => {
     counter.n++;
+    if (counter.texts) counter.texts.push(text);
     await db.exec('set role hr_engine');
     try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); }
   };
@@ -236,6 +257,18 @@ async function run(mutation) {
     ok(reg(v) === JSON.stringify({ bucket: 'market_read', needsKey: false, collectsFirst: false }), `E0: ${v} row is ${reg(v)}`);
   }
   ok(req.INTENT_KEYS.includes('market'), 'E0: `market` is not in INTENT_KEYS');
+  /* WANTED ORDERS (1390-market-wanted.sql): the edge parses and describes the five verbs. The client's EDGE_INTENTS rows are the
+     client lane's (src/session); whatever it sends is graded by the MARKET_FIELDS loop below. */
+  for (const v of ['market_want_place', 'market_want_piece_place', 'market_want_cancel']) {
+    ok(req.VERBS.includes(v) && it.isKnownVerb(v), `E0: ${v} is not a verb the edge parses and the registry describes`);
+    ok(reg(v) === JSON.stringify({ bucket: 'shop', needsKey: true, collectsFirst: false }), `E0: the ${v} row is ${reg(v)}`);
+    ok(mk.MARKET_WRITE_VERBS.includes(v), `E0: ${v} is not a market write`);
+  }
+  for (const v of ['market_wants', 'market_piece_wants']) {
+    ok(req.VERBS.includes(v) && it.isKnownVerb(v), `E0: ${v} is not a verb the edge parses and the registry describes`);
+    ok(reg(v) === JSON.stringify({ bucket: 'market_read', needsKey: false, collectsFirst: false }), `E0: the ${v} row is ${reg(v)}`);
+    ok(mk.MARKET_READ_VERBS.includes(v), `E0: ${v} is not a market read`);
+  }
   /* the client can name only what the edge reads, inside the edge's bounds */
   for (const [v, fields] of Object.entries(ei.MARKET_FIELDS)) {
     for (const f of fields) ok(req.MARKET_KEYS.includes(f), `E0: the client sends ${v}.${f}, which readMarket never reads`);
@@ -261,6 +294,21 @@ async function run(mutation) {
      && P({ listing: uuid().toUpperCase() }).listing !== null, 'E0: readMarket\'s listing is not a canonical uuid');
   ok(P({ items: Array.from({ length: 51 }, (_, i) => `x${i}`) }).items === null && P({ items: ['ok_id', 'Bad Id'] }).items === null
      && P({ source: 'hunt' }).source === null && P({ deliver: 'mail' }).deliver === null, 'E0: readMarket admitted a bad page / selector');
+  /* the Wanted orders' fields: at most three distinct catalogue-shaped Traits, a whole rank, a canonical order id, ≤ 50 piece ids */
+  const W = (market) => req.parseIntent({ verb: 'market_want_piece_place', intentId: uuid(), market }).market;
+  ok(W({ traits: ['first_rank', 'candle_stub', 'pyre_tender'] }).traits.length === 3 && W({ traits: [] }).traits.length === 0,
+    'E0: readMarket refused a good Trait list');
+  ok(W({ traits: ['a', 'b', 'c', 'd'] }).traits === null && W({ traits: ['a', 'a'] }).traits === null
+     && W({ traits: ['Bad Id'] }).traits === null && W({ traits: 'first_rank' }).traits === null && W({ traits: [7] }).traits === null,
+    'E0: readMarket admitted a fourth Trait, a twin, a bad id, a bare string or a number');
+  ok(W({ min_rank: 2 }).min_rank === 2 && W({ min_rank: 0 }).min_rank === null && W({ min_rank: req.MAX_WANT_RANK + 1 }).min_rank === null
+     && W({ min_rank: '2' }).min_rank === null, 'E0: readMarket\'s min_rank is not a whole rank in 1..MAX_WANT_RANK');
+  ok(W({ wanted: uuid() }).wanted !== null && W({ wanted: 'x' }).wanted === null && W({ wanted: '{' + uuid() + '}' }).wanted === null,
+    'E0: readMarket\'s wanted is not a canonical uuid');
+  ok(W({ pieces: [uuid(), uuid()] }).pieces.length === 2 && W({ pieces: [uuid(), 'x'] }).pieces === null
+     && W({ pieces: Array.from({ length: 51 }, () => uuid()) }).pieces === null && W({ pieces: uuid() }).pieces === null,
+    'E0: readMarket\'s pieces is not a list of at most 50 canonical uuids');
+  ok(!('traits' in W({})) || W({}).traits === undefined, 'E0: an absent traits field is read as present');
   ok(req.parseIntent({ verb: 'shop_buy', market: { qty: 5000 } }).qty === null,
     'E0: a market count leaked into the shop verbs\' qty (MAX_QTY bounds the NPC gold math)');
   /* the client builder: names only, its own subfields only, every one required (browse optional) */
@@ -322,6 +370,12 @@ async function run(mutation) {
     market_browse: (o, i) => mk.runMarketBrowse({ ...o, market: i.market }),
     market_item: (o, i) => mk.runMarketItem({ ...o, market: i.market }),
     market_mine: (o) => mk.runMarketMine(o),
+    market_piece_list: (o, i) => mk.runMarketPieceList({ ...o, intentId: i.intentId, market: i.market }),
+    market_want_place: (o, i) => mk.runMarketWantPlace({ ...o, intentId: i.intentId, market: i.market }),
+    market_want_piece_place: (o, i) => mk.runMarketWantPiecePlace({ ...o, intentId: i.intentId, market: i.market }),
+    market_want_cancel: (o, i) => mk.runMarketWantCancel({ ...o, intentId: i.intentId, market: i.market }),
+    market_wants: (o, i) => mk.runMarketWants({ ...o, market: i.market }),
+    market_piece_wants: (o, i) => mk.runMarketPieceWants({ ...o, market: i.market }),
   };
   const call = async (user, body) => {
     const i = req.parseIntent(JSON.parse(JSON.stringify(body)));
@@ -547,8 +601,19 @@ async function run(mutation) {
       { verb: 'market_cancel', intentId: uuid(), market: {} },
       { verb: 'market_item', market: { item: 'Not An Id' } },
       { verb: 'market_browse', market: { limit: 51 } },
+      { verb: 'market_want_place', market: { item: ITEM, qty: 1, max_each: FLOOR } },
+      { verb: 'market_want_place', intentId: uuid(), market: { item: ITEM, qty: '3', max_each: FLOOR } },
+      { verb: 'market_want_place', intentId: uuid(), market: { item: ITEM, qty: 3 } },
+      { verb: 'market_want_place', intentId: uuid(), market: { item: 'Not An Id', qty: 3, max_each: FLOOR } },
+      { verb: 'market_want_piece_place', intentId: uuid(), market: { slot: 'body', rarity: 'rare', traits: ['a', 'b', 'c', 'd'], max: 9 } },
+      { verb: 'market_want_piece_place', intentId: uuid(), market: { slot: 'body', rarity: 'rare', min_rank: 0, max: 9 } },
+      { verb: 'market_want_piece_place', intentId: uuid(), market: { slot: 'body', rarity: 'rare' } },
+      { verb: 'market_want_cancel', intentId: uuid(), market: { wanted: 'not-a-uuid' } },
+      { verb: 'market_wants', market: {} },
+      { verb: 'market_piece_wants', market: { pieces: ['x'] } },
     ];
-    const want = ['bad_source', 'bad_qty', 'bad_price', 'missing_intent_id', 'bad_request', 'bad_deliver', 'bad_request', 'bad_request', 'bad_request'];
+    const want = ['bad_source', 'bad_qty', 'bad_price', 'missing_intent_id', 'bad_request', 'bad_deliver', 'bad_request', 'bad_request', 'bad_request',
+      'missing_intent_id', 'bad_qty', 'bad_price', 'bad_request', 'bad_request', 'bad_request', 'bad_price', 'bad_request', 'bad_request', 'bad_request'];
     for (const [i, body] of bad.entries()) {
       counter.n = 0;
       const r = await call(A, body);
@@ -596,12 +661,131 @@ async function run(mutation) {
       market_browse: 'runMarketBrowse({ exec, user, slot, market: intent.market })',
       market_item: 'runMarketItem({ exec, user, slot, market: intent.market })',
       market_mine: 'runMarketMine({ exec, user, slot })',
+      market_want_place: 'runMarketWantPlace({ exec, user, slot, intentId: intent.intentId, market: intent.market })',
+      market_want_piece_place: 'runMarketWantPiecePlace({ exec, user, slot, intentId: intent.intentId, market: intent.market })',
+      market_want_cancel: 'runMarketWantCancel({ exec, user, slot, intentId: intent.intentId, market: intent.market })',
+      market_wants: 'runMarketWants({ exec, user, slot, market: intent.market })',
+      market_piece_wants: 'runMarketPieceWants({ exec, user, slot, market: intent.market })',
     };
     for (const [v, call0] of Object.entries(wantArgs)) {
       ok(ts.includes(`if (intent.verb === '${v}') {\n      const out = await ${call0};`), `E9: index.ts does not dispatch ${v} as ${call0}`);
     }
     ok(!/runMarket\w+\(\{[^}]*\.\.\./.test(ts), 'E9: index.ts spreads something into a market verb');
   }
+
+  // ══ E11 · WANTED ORDERS THROUGH THE EDGE (1390-market-wanted.sql) ═══════
+  /* A SQL arm's replay stops at this guard's own file (LAST_PATCHED), before 1390 installs the want verbs: E11 judges the plain run
+     and every edge arm, never a SQL arm (a missing function is not a catch). */
+  if (!sqlPairs.length) await leg(async () => {
+    /* the book is empty of ITEM so the order rests; A holds Storage units to sell into it */
+    for (const r of await q('select id::text id, user_id::text u from public.market_listings where item_id = $1', [ITEM])) {
+      await call(r.u, { verb: 'market_cancel', intentId: uuid(), market: { listing: r.id } });
+    }
+    await q(`insert into public.account_bank as b (user_id, item_id, qty, updated_at) values ($1, $2, 10, now())
+             on conflict (user_id, item_id) do update set qty = b.qty + 10`, [A, ITEM]);
+    await gate();
+    /* every gold side: the purses, the house (cuts and listing fees), the gold an order holds and the fees orders burned */
+    const held = async () => Number((await one('select coalesce(sum(held), 0)::text h from public.market_wanted')).h);
+    const wantFees = async () => Number((await one(`select coalesce(sum((meta->>'fee')::bigint), 0)::text f from public.player_ledger
+                                                     where kind = 'trade' and intent like 'market\\_want:%'`)).f);
+    const goldW = async () => (await goldAll()) + (await held()) + (await wantFees());
+    const g0 = await goldW(); const i0 = await itemsAll();
+    const pb0 = await purse(B); const sb0 = await store(B); const pa0 = await purse(A); const sa0 = await store(A);
+
+    const key = uuid();
+    const body = { verb: 'market_want_place', intentId: key, market: { item: ITEM, qty: 3, max_each: FLOOR } };
+    /* the buyer is a town worker with an open window (E5's): an order touches Storage and the purse, never the engine, so it
+       must not settle it */
+    await q("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'", [B]);
+    await q("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 2000)", [B]);
+    await q(`update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones', accrued_to = now() - interval '10 minutes',
+             active_since = now() - interval '10 minutes' where user_id = $1 and slot = 0`, [B]);
+    const accB = async () => (await one('select accrued_to::text t from public.player_state where user_id = $1 and slot = 0', [B])).t;
+    const t0 = await accB();
+    counter.n = 0; counter.texts = [];
+    const w = await call(B, body);
+    const ran = counter.texts; counter.texts = null;
+    const r = w.body.receipt;
+    ok(w.status === 200 && r && typeof r.id === 'string' && r.qty_left === 3 && Number(r.held) === 3 * FLOOR && isEnv(w.body) && !w.body.bought_now,
+      `E11: an order with no seller did not rest with its gold held: ${w.status} ${brief(w.body)}`);
+    ok(counter.n === 2 && ran[0] === mk.MARKET_SQL.gate && ran[1] === mk.MARKET_SQL.market_want_place,
+      `E11: an order ran ${counter.n} statements (want the boolean gate, then the RPC: it reads no state and settles nothing): ${ran.map((t) => t.trim().slice(0, 60)).join(' | ')}`);
+    ok((await accB()) === t0 && w.body.collected === null, `E11: an order settled the buyer's open town window (${t0} -> ${await accB()})`);
+    await q("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [B]);
+    await q("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'", [B]);
+    const wid = r && r.id;
+    ok((await purse(B)) === pb0 - 3 * FLOOR - Number(r && r.fee), `E11: the order took ${pb0 - (await purse(B))} from the purse, not held + fee`);
+    ok(Number(r && r.fee) >= 1, 'E11: a resting order burned no fee');
+
+    const again = await call(B, body);
+    ok(again.status === 200 && again.body.replayed === true && again.body.receipt === null && (await purse(B)) === pb0 - 3 * FLOOR - Number(r && r.fee),
+      `E11: a replayed order answered ${brief(again.body)} (or moved gold)`);
+    const other = await call(B, { ...body, market: { ...body.market, qty: 2 } });
+    ok(other.body.error === 'intent_mismatch', `E11: the same key for a different order answered ${brief(other.body)}`);
+
+    const bids = await call(A, { verb: 'market_wants', market: { items: [ITEM] } });
+    const bid = bids.body.wants && bids.body.wants[ITEM];
+    ok(bids.status === 200 && bid && bid.best_each === FLOOR && Number(bid.qty) === 3 && bid.orders === 1,
+      `E11: another account's bids read ${brief(bids.body)}`);
+    ok(!JSON.stringify(bids.body).includes(B), 'E11: the bids read names the buyer account');
+    const own0 = await call(B, { verb: 'market_wants', market: { items: [ITEM] } });
+    ok(own0.status === 200 && own0.body.wants && !own0.body.wants[ITEM], `E11: the buyer's own order is shown to it as a bid ${brief(own0.body)}`);
+
+    /* a seller arrives: two units sell at once, at the order's price, into the buyer's Storage */
+    const l = await call(A, { verb: 'market_list', intentId: uuid(), market: { source: 'storage', item: ITEM, qty: 2, ask_each: FLOOR } });
+    const sold = l.body.sold_now;
+    ok(l.status === 200 && sold && Number(sold.qty) === 2 && Number(sold.gross) === 2 * FLOOR && l.body.receipt && l.body.receipt.listing_id === null,
+      `E11: a list into a resting order did not sell at once: ${l.status} ${brief(l.body)}`);
+    ok((await store(B)) === sb0 + 2 && (await store(A)) === sa0 - 2, 'E11: the filled units did not move Storage to Storage');
+    ok(sold && (await purse(A)) === pa0 + Number(sold.net) && Number(sold.net) === 2 * FLOOR - Number(sold.cut),
+      `E11: the seller was paid ${(await purse(A)) - pa0}, the answer says ${sold && sold.net}`);
+    const left = await one('select qty_left::text q, held::text h from public.market_wanted where id = $1', [wid]);
+    ok(left && left.q === '1' && Number(left.h) === FLOOR, `E11: the order holds ${brief(left)} after two of three filled`);
+
+    /* the cancel: another account's is not_yours; the owner's refunds what is left, once */
+    const theirs = await call(A, { verb: 'market_want_cancel', intentId: uuid(), market: { wanted: wid } });
+    ok(theirs.status === 409 && theirs.body.error === 'not_yours', `E11: another account's cancel answered ${brief(theirs.body)}`);
+    const ckey = uuid();
+    const pb1 = await purse(B);
+    const c = await call(B, { verb: 'market_want_cancel', intentId: ckey, market: { wanted: wid } });
+    ok(c.status === 200 && c.body.receipt && Number(c.body.receipt.refunded) === FLOOR && (await purse(B)) === pb1 + FLOOR,
+      `E11: the cancel answered ${brief(c.body)} (or refunded ${(await purse(B)) - pb1})`);
+    const c2 = await call(B, { verb: 'market_want_cancel', intentId: ckey, market: { wanted: wid } });
+    ok(c2.status === 200 && c2.body.replayed === true && c2.body.receipt === null && (await purse(B)) === pb1 + FLOOR,
+      `E11: a replayed cancel answered ${c2.status} ${brief(c2.body)}`);
+    const c3 = await call(B, { verb: 'market_want_cancel', intentId: uuid(), market: { wanted: wid } });
+    ok(c3.body.error === 'gone', `E11: a cancel of a cancelled order answered ${brief(c3.body)}`);
+    ok((await goldW()) === g0 && (await itemsAll()) === i0, 'E11 CONSERVATION: gold (purses + house + held + order fees) or items moved');
+
+    /* A PIECE ORDER, filled by a piece list */
+    await q("update public.hr_flags set enabled = true where key = 'trait_pieces'");
+    const base = (await one("select min(item_id) b from public.hr_item_slots where equip_slot = 'body'")).b;
+    const traits = [{ id: 'first_rank', rank: 1 }];
+    const piece = (await one(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step,
+                                depth, instance_id, kill_unit, at_ms)
+                              values ($1, 0, $2, 'body', 60, 'rare', $3::jsonb, null, 'mill_cellar', 0, 3, $4, 1, $5) returning id::text id`,
+      [A, base, JSON.stringify(traits), uuid(), Date.now() - 60000])).id;
+    const band = await one("select floor_ask::text f from public.hr_market_piece_band('rare', 60, $1::jsonb)", [JSON.stringify(traits)]);
+    const MAX = Number(band.f);
+    const pb2 = await purse(B); const pa2 = await purse(A);
+    const pw = await call(B, { verb: 'market_want_piece_place', intentId: uuid(),
+      market: { slot: 'body', rarity: 'rare', traits: ['first_rank'], max: MAX } });
+    ok(pw.status === 200 && pw.body.receipt && typeof pw.body.receipt.id === 'string' && Number(pw.body.receipt.held) === MAX,
+      `E11: a piece order did not rest: ${pw.status} ${brief(pw.body)}`);
+    const pfee = Number(pw.body.receipt && pw.body.receipt.fee);
+    ok((await purse(B)) === pb2 - MAX - pfee, 'E11: the piece order took the wrong gold');
+    const seen = await call(A, { verb: 'market_piece_wants', market: { pieces: [piece] } });
+    ok(seen.status === 200 && seen.body.wants && seen.body.wants[piece] && Number(seen.body.wants[piece].best) === MAX && seen.body.wants[piece].orders === 1,
+      `E11: the seller's piece read does not show the order on its piece ${brief(seen.body)}`);
+    const pl = await call(A, { verb: 'market_piece_list', intentId: uuid(), market: { piece, ask: MAX } });
+    ok(pl.status === 200 && pl.body.sold_now && Number(pl.body.sold_now.gross) === MAX && pl.body.receipt && pl.body.receipt.listing_id === null,
+      `E11: a piece list into a resting order did not sell at once: ${pl.status} ${brief(pl.body)}`);
+    const owner = await one('select user_id::text u from public.trait_pieces where id = $1', [piece]);
+    ok(owner && owner.u === B, `E11: the piece is ${brief(owner)}'s, not the buyer's`);
+    ok(pl.body.sold_now && (await purse(A)) === pa2 + Number(pl.body.sold_now.net), 'E11: the piece seller was not paid the net');
+    ok(!(await one('select 1 x from public.market_wanted where id = $1', [pw.body.receipt && pw.body.receipt.id])),
+      'E11: the filled piece order still rests');
+  });
 
   // ══ E10 · A SECOND APPLY IS BYTE-IDENTICAL ═════════════════════════════
   await leg(async () => {
@@ -647,8 +831,8 @@ async function main() {
     console.error('MARKET-EDGE RED:\n  ' + problems.join('\n  '));
     process.exit(1);
   }
-  console.log('market-edge: green (E0-E10): the wire, the switch, list -> browse -> buy -> mine -> cancel, replay, '
-    + 'the same-network flag, settle-first on the bag path, the counters, shape cost, dispatch, re-apply');
+  console.log('market-edge: green (E0-E11): the wire, the switch, list -> browse -> buy -> mine -> cancel, replay, '
+    + 'the same-network flag, settle-first on the bag path, the counters, shape cost, dispatch, re-apply, Wanted orders');
 }
 
 await main();

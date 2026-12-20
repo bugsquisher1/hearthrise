@@ -38,14 +38,14 @@ async function pure(base) {
   const u = async (p) => import(pathToFileURL(join(base, p)).href);
   const GC = await u('src/session/ground-caches.js'), CW = await u('src/shell/windows/inventory/cache.js');
   const LD = await u('src/shell/loot-dispatch.js'), BM = await u('src/shell/bag-model.js');
-  let now = 1_000_000, gold = 1_000_000, loaded = null;
+  let now = 1_000_000, gold = 1_000_000, loaded = null, heldAtLoad = null;
   const sent = [], answers = [], record = { version: 7 };
   const ok = (body) => ({ ok: true, body });
   const account = { server: { rpc: async (name, args) => { sent.push([name, args]); const a = answers.shift(); return a || ok(QUOTE); } } };
   let inv = { [C]: 4, bones: 3 }, rules = { loot: {}, locked: [] };
   const cs = { slot: 0, status: 'ready', record, now: () => now,
     read: (k) => (k === 'state' ? { gold, gold_v: 1 } : k === 'inventory' ? inv : k === 'bag_rules' ? rules : undefined),
-    load: async (b) => { loaded = b; return true; }, resync: async () => true };
+    load: async (b) => { loaded = b; heldAtLoad = GC.cachesOf(cs).q; return true; }, resync: async () => true };
   const settle = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0)); };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const st = { cs, account, sc: {} };
@@ -65,6 +65,8 @@ async function pure(base) {
   if (!r.ok || sent[0][0] !== 'hr_cache_open' || !same(Object.keys(a1).sort(), ['p_fee', 'p_idem', 'p_item', 'p_slot']) || a1.p_fee !== 2060 || a1.p_item !== C
     || !/^[0-9a-f-]{36}$/.test(String(a1.p_idem))) out.push('CC-1 Open sent ' + JSON.stringify(sent[0]));
   if (loaded !== env) out.push('CC-1 an ok press did not take its answer as the character');
+  /* the offer is held BEFORE the load repaints a bag the opened cache has left (blind player 2026-12-20: the last barrel paid, its pick never showed) */
+  if (!heldAtLoad || !heldAtLoad.offer || heldAtLoad.offer.id !== OID) out.push('CC-1 the load repainted before the offer was held: ' + JSON.stringify(heldAtLoad));
   const held = GC.cachesOf(cs).q;
   if (!held || !held.offer || held.offer.id !== OID || held.offer.offers.length !== 3) out.push('CC-1 the press\'s own quote is not held: ' + JSON.stringify(held));
   sent.length = 0;
@@ -113,6 +115,7 @@ const SG = 'src/session/ground-caches.js', CW = 'src/shell/windows/inventory/cac
 const MUTANTS = [
   ['Open sends its own fee', SG, "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee,", "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee + 1,"],
   ['an ok answer is read again', SG, 'await cs.load(b);', 'await cs.load();'],
+  ['the offer held only after the load', SG, [['HOLD.take(cs, KEY, b.cache, heldWords(cs));', ''], ['await cs.load(b);', 'await cs.load(b); HOLD.take(cs, KEY, b.cache, heldWords(cs));']]],
   ['the answer\'s quote is dropped', SG, 'HOLD.take(cs, KEY, b.cache, heldWords(cs));', ''],
   ['a refusal\'s quote is dropped', SG, 'HOLD.take(cs, KEY, b.quote, heldWords(cs));', ''],
   ['a place past the offer', SG, '|| n >= q.offer.offers.length', ''],

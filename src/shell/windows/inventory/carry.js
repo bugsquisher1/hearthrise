@@ -34,7 +34,7 @@ import { huntName } from '../../../session/party-sections.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
-import { pieceName } from '../../piece-words.js';
+import { pieceName, pieceLevel } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
 import { linkHtml, targetOf } from '../../goto.js';
 
@@ -100,8 +100,8 @@ const rankWas = (was, id) => { const x = was.find((y) => y.id === id); return x 
 const traitsHtml = (now, was) => now.map((x) => traitHtml(x, rankWas(was, x.id) || x.rank)).join('');
 
 function stageHtml(ctx, st, p, row, done, empty) {
-  if (done) return cardHtml('is-new', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(p.il), '') + traitsHtml(p.traits, done.was);
-  const old = cardHtml('is-old', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(p.il), empty ? '' : t('carry.old')) + '<span class="hw-co-arrow" aria-hidden="true"></span>';
+  if (done) return cardHtml('is-new', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(pieceLevel(p)), '') + traitsHtml(p.traits, done.was);
+  const old = cardHtml('is-old', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(pieceLevel(p)), empty ? '' : t('carry.old')) + '<span class="hw-co-arrow" aria-hidden="true"></span>';
   if (!row) return old + cardHtml('is-none', glyphSvg(ctx.glyphs, 'uiChest'), '', '', '') + (empty ? '<p class="hw-co-rule hw-co-help">' + esc(t('carry.none_help')) + '</p>' : traitsHtml(p.traits, p.traits));
   const q = row.quote;
   return old + cardHtml('is-new', itemIconHtml(ctx.glyphs, Object.assign({}, p, { base: row.base })), itemName(row.base), levelWords(q.il), t(q.bag > 0 ? 'carry.from_bag' : 'carry.from_storage'), rowNeed(st.cs, row.base))

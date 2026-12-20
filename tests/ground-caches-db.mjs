@@ -11,7 +11,7 @@
 //        draws `offers` offers of different kinds, each the catalogue's; a replayed key moves nothing and shows the same offer; each kind,
 //        picked, pays exactly what it says once (goods into the bag, gold into the purse, one rank 1 Trait piece of the ground); the offer
 //        closes; each press journals one row.
-//   GC-2 EVERY REFUSAL MOVES NOTHING: quote_changed (its fee), bad_quote, bad_idem, bad_intent, unknown_cache, no_cache, offer_open,
+//   GC-2 EVERY REFUSAL MOVES NOTHING: pieces_dark (an offer's Trait piece once the switch is off), quote_changed (its fee), bad_quote, bad_idem, bad_intent, unknown_cache, no_cache, offer_open,
 //        no_offer (another account's), not_offered, cache_day_cap, insufficient_gold (the draw never shown), not_open, hunt_open.
 //   GC-3 THE PLAN: an open plan is a cache's alone (not_a_cache); with none a stack is not opened (no_plan); a planned stack opens what the
 //        purse, the day and one press allow, takes a Trait piece if offered, else the plan's first kind, and pays the coin it says.
@@ -163,6 +163,15 @@ async function refusals(boot) {
   try { second = await open(db, a, fee); } catch (e) { second = { threw: String(e && e.message).slice(0, 120) }; }
   past = await pick(db, a, r.cache.offer.id, CACHE.offers);
   if (!second || second.error !== 'offer_open' || !past || past.error !== 'not_offered' || await snapshot(db, a) !== before) problems.push('GC-2 want offer_open and not_offered, got ' + brief(second) + ' / ' + brief(past));
+  /* the Trait pieces' switch thrown after the draw: that offer refuses, nothing moves, the offer stays */
+  const traitRow = (await db.query('select trait_id as trait, slot, base from public.hr_cache_traits where cache = $1 limit 1', [CACHE_ID])).rows[0];
+  const dark = await plantOffer(db, a, [{ kind: 'trait', trait: traitRow.trait, rank: 1, slot: traitRow.slot, base: traitRow.base }, { kind: 'coin', qty: 5 }]);
+  await db.query("update public.hr_flags set enabled = false where key = 'trait_pieces'");
+  before = await snapshot(db, a);
+  const pd = await pick(db, a, dark, 0);
+  await db.query(ON);
+  if (!pd || pd.error !== 'pieces_dark' || await snapshot(db, a) !== before) problems.push('GC-2 want pieces_dark, got ' + brief(pd));
+  await db.query('delete from public.cache_offers where user_id = $1', [a]);
   before = await snapshot(db, a);
   const bones = await rule(db, a, 'bones', 'open_gear');
   if (!bones || bones.error !== 'not_a_cache' || await snapshot(db, a) !== before) problems.push('GC-2 want not_a_cache, got ' + brief(bones));
@@ -232,6 +241,7 @@ const MUTANTS = [
   { name: 'an offer outlives its pick', fn: PICK, find: 'delete from public.cache_offers where id = v_o.id;', repl: 'perform 1;', want: /^GC-1 (a closed|picking)/, test: played },
   { name: 'a coin offer pays twice', fn: PICK, find: "when 'coin' then jsonb_build_object('gold', (v_one->>'qty')::bigint)", repl: "when 'coin' then jsonb_build_object('gold', 2 * (v_one->>'qty')::bigint)", want: /^GC-1 picking coin/, test: played },
   { name: 'two offers of one kind', fn: DRAW, find: 'select distinct c.kind as k', repl: 'select c.kind as k', want: /^GC-1 the offer is/, test: played },
+  { name: 'a piece past its switch', fn: PICK, find: "if v_one->>'kind' = 'trait' and not public.hr_flag_on('trait_pieces') then", repl: 'if false then', want: /^GC-2 want pieces_dark/, test: refusals },
   { name: 'an open plan on bones', fn: REFUSE, find: "then case when exists (select 1 from public.hr_cache_grounds g where g.item_id = p_item) then null else 'not_a_cache' end", repl: 'then null', want: /^GC-2 want not_a_cache/, test: refusals },
   { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan under Keep/, test: planned },
   { name: 'the plan pays past the purse', fn: MANY, find: 'public.hr_purse_of(v_uid) / v_fee', repl: '1000', want: /^GC-3 a purse of three fees/, test: planned },

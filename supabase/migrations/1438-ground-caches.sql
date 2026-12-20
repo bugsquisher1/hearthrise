@@ -267,6 +267,7 @@ begin
   if v_fee is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'unknown_cache')); end if;
   if exists (select 1 from public.cache_offers o where o.user_id = v_uid and o.slot = p_slot) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'offer_open', 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
+  -- A LOCKED cache opens by hand (the player pressed Open on it): the lock keeps it from a sale, Dispatch and a plan (hr_cache_open_many), never from this
   if not exists (select 1 from public.player_inventory i where i.user_id = v_uid and i.slot = p_slot and i.item_id = p_item and i.qty > 0) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_cache')); end if;
   -- THE FEE IS THE SERVER'S: what the player saw is compared and never used
@@ -315,6 +316,9 @@ begin
   if v_o.id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_offer', 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
   v_one := v_o.offers->p_n;
   if v_one is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_offered', 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
+  -- the Trait pieces' switch holds for an offer drawn before it was thrown (hr_reroll_pick's pieces_dark): the other offers stay open
+  if v_one->>'kind' = 'trait' and not public.hr_flag_on('trait_pieces') then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'pieces_dark', 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
   begin
     delete from public.cache_offers where id = v_o.id;
     if v_one->>'kind' = 'trait' then perform public.hr_cache_piece(v_uid, p_slot, v_o.item_id, v_one, v_o.id, 0); end if;
@@ -328,6 +332,8 @@ begin
   exception
     when sqlstate 'HRC01' then return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false));
     when sqlstate 'HRC02' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(v_uid, p_slot));
+    -- a Trait row a later catalogue dropped: that offer refuses, the others stay open
+    when sqlstate 'HRC03' then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_offered', 'quote', public.hr_cache_quote_of(v_uid, p_slot)));
   end;
   return v_a || jsonb_build_object('cache', public.hr_cache_quote_of(v_uid, p_slot), 'took', v_one);
 end $fn$;

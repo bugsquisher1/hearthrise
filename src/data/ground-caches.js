@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/ground-caches.js — THE GROUND CACHES: ONE SEALED CACHE A HUNTING GROUND, OPENED IN TOWN FOR A FEE (lane/hunt-drops-3, 2026-12-20;
-// the approved drops redesign, Release 3; supabase/migrations/1419-ground-caches.sql).
+// the approved drops redesign, Release 3; supabase/migrations/1438-ground-caches.sql).
 //
 // WHAT. Every open ground drops its own named cache about every `everyHours` hunted hours a hero (personal loot: each hero rolls its own), as
 // one of the ground's OWN drop rows (src/data/hunt-grounds.js folds CACHE_DROPS last, so no earlier draw on the seeded stream moves). Opening
@@ -19,7 +19,7 @@
 // THE LOOT PLAN: Keep is Let me pick (the default); CACHE_PLANS open it in town and take the first kind the plan names that was offered; Sell
 // sells it sealed. A Trait piece is always taken before any of them.
 //
-// Adding a ground: its name, line and art here (tests/ground-caches.mjs is red while an open ground has none).
+// Adding a ground: its name, line and art here (tools/gen-ground-caches.mjs --check and tests/ground-caches-db.mjs GC-4 are red while an open ground has none).
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 import { DANGER_GROUNDS, PAY } from './danger.js';

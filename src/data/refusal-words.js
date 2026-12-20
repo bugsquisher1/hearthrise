@@ -80,6 +80,7 @@ const CACHE_WORDS = Object.freeze({
   not_offered: 'Pick one of the things shown.',
   cache_day_cap: 'You\'ve opened all the caches you can today.',
   no_plan: 'Give this cache an Open plan first.',
+  pieces_dark: 'Rare pieces are paused for now. Keep one of the other things.',
   bad_quote: 'I couldn\'t get the price. Try again.',
   quote_changed: 'The price changed. Check it again.',
   insufficient_gold: 'Not enough gold',

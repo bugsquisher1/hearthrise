@@ -1,5 +1,6 @@
 // src/data/text/pt-BR/data/refusal-words.js — sentences the game's data holds (src/data/refusal-words.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const REFUSAL_WORDS = {
+  'Rare pieces are paused for now. Keep one of the other things.': 'As peças Raras estão pausadas por enquanto. Fique com uma das outras coisas.',
   'Outfit already owned': 'Você já tem este traje',
   'Bag empty': 'Bolsa vazia',
   'That changes your role, so swap it in town.': 'Isso muda sua função, então troque na cidade.',

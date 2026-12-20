@@ -175,7 +175,7 @@ function pickHtml(g, r) {
     (format.js SEP_PART: never at a line's end, qa-mid-1211 b: "have 0 ·" stood alone when the link wrapped); else the server's words. Pure. */
 export function quoteParts(short, said) {
   if (!short) return [said];
-  return [short.head].concat(short.places.length ? [SEP_PART].concat(placesParts(short.places).slice(0, -1)) : []);
+  return [short.head].concat(short.places.length ? [SEP_PART].concat(placesParts(short.places)) : []);
 }
 
 /** A JOB'S LINE IN WORDS: the server's time and fee for an open job ("8 m · 226 gp"), the purse short, or why it is shut; nothing while

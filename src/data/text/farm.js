@@ -30,13 +30,13 @@ export const FARM_TEXT = Object.freeze({
 
   /* The window's frame. */
   /* the land is the account's: a crop any hero planted is any hero's to harvest, into that hero's bag (tests/shared-farm.mjs F2; QA pass 14) */
-  shared: 'Shared land: any hero can harvest any plot · One Farming Level for all heroes',
+  shared: 'All your heroes share this land and one Farming Level. Any of them can harvest any plot.',
   plots_aria: 'Plots',
   open_shop: 'Open Shop',
-  tier_head: 'Plot tier',
+  tier_head: 'Soil',
   purse: 'Gold: {gold}',
-  land_room: { one: 'Room for {count} plot', other: 'Room for {count} plots' },
-  land_extra: { one: '{count} extra plot, gone once harvested', other: '{count} extra plots, gone once harvested' },
+  land_room: { one: 'You can plant {count} plot.', other: 'You can plant {count} plots.' },
+  land_extra: { one: '{count} extra plot goes once it is harvested.', other: '{count} extra plots go once they are harvested.' },
 
   /* One plot. */
   plot_aria_ready: '{crop}, ready',
@@ -96,12 +96,12 @@ export const FARM_TEXT = Object.freeze({
   tend_seed_have: 'Uses {qty} {seed} you have',
   tend_seed_have_buy: 'Uses {qty} {seed} · Buys {more} more for {gold}',
   tend_seed_buy: 'Buys {qty} {seed} for {gold}',
-  tend_empty_unplanted: { one: 'Plot {plots}: empty · Pick a crop', other: 'Plots {plots}: empty · Pick a crop' },
+  tend_empty_unplanted: { one: 'Plot {plots} is empty. Pick a crop to plant it.', other: 'Plots {plots} are empty. Pick a crop to plant them.' },
   tend_empty_level_too_low: { one: 'Plot {plots}: empty ({crop} requires Farming {level})', other: 'Plots {plots}: empty ({crop} requires Farming {level})' },
   tend_empty_plot_tier_locked: { one: 'Plot {plots}: empty ({crop} requires plot tier {level})', other: 'Plots {plots}: empty ({crop} requires plot tier {level})' },
   tend_empty_no_seed_for_sale: { one: 'Plot {plots}: empty (no {seed}, not sold in the Shop)', other: 'Plots {plots}: empty (no {seed}, not sold in the Shop)' },
   tend_empty_cannot_afford: { one: 'Plot {plots}: empty (no {seed}, not enough gold)', other: 'Plots {plots}: empty (no {seed}, not enough gold)' },
-  tend_nothing: 'Nothing to tend',
+  tend_nothing: 'The field needs nothing now.',
   tend_go: 'Tend the field',
   tend_go_gold: 'Tend the field for {gold}',
   tending: 'Tending the field…',
@@ -115,9 +115,9 @@ export const FARM_TEXT = Object.freeze({
   tended_failed_water: 'Plot {n} was not watered',
 
   /* The plot tier. */
-  tier_grows: 'Tier {tier}: {crops}',
-  tier_next: 'Next: Tier {tier} · Adds {crops} · {price} · Requires Farming {level}',
-  tier_top: 'Plots at top tier',
+  tier_grows: 'Your soil grows {crops}.',
+  tier_next: 'Better soil adds {crops}. It needs Farming {level}.',
+  tier_top: 'It is the best soil there is.',
   tier_crop_needs: '{crop} (Farming {level})',
   improve: 'Improve the soil for {price}',
   improve_top: 'Top tier',

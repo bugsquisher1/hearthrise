@@ -227,7 +227,7 @@ export function townSteps(o) {
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
     /* one Blessing's row reads as a state, so once it is on it says the new one, never the one it was pressed in (QA pass 9: "Not blessed · Done") */
     doneTitle: b && b.tiers.length === 1 && !missing.length ? t('summary.bless_on') : '',
-    words: !offer ? '' : [does, price].filter(Boolean).join(' · '),
+    words: !offer ? '' : [does, price].filter(Boolean).join(' '),
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.
      The press opens All characters, where ONE press makes the recruits (windows/recruits-pane.js); the next ground stays, "Go on alone" */

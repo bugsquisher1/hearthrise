@@ -70,9 +70,9 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_none: 'Not blessed',
   bless_on: 'Blessed',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
-  bless_does: 'Death XP loss −{pct} · Used up on death',
-  bless_free: 'Free until Level {level}',
-  bless_cost: 'Cost: {total}',
+  bless_does: 'A death costs {pct} less XP, and uses it up.',
+  bless_free: 'It is free until Level {level}.',
+  bless_cost: 'It costs {total}.',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
   /* every buy is {what}, a name and its price, so the Shop's Saving for row (shop.goal_save) names the same thing (designer 2026-12-11, lane/gold-economy) */

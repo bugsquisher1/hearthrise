@@ -34,6 +34,7 @@ import { PIXEL_DIR } from '../../data/item-art.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { moreHtml } from '../more.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { busyWords } from '../training-words.js';
@@ -131,9 +132,9 @@ export function renderTower(ctx) {
     + '<section class="tt-box tt-next"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.next_head')) + '</h3>'
     + '<div class="tt-next-row"><span class="tt-key-well"><img class="tt-key-ico" alt="" width="32" height="32" decoding="async"></span>'
     + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
-    + '<section class="tt-box tt-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
+    + moreHtml('<section class="tt-box tt-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
     + STATS.map(([id, key]) => '<div class="tt-row" data-row="' + id + '"><span class="tt-k">' + esc(t(key)) + '</span><span class="tt-v"></span></div>').join('')
-    + '</div></section></div></div>'
+    + '</div></section>') + '</div></div>'
     /* THE DOOR, on the foot under the tower and its column, read whole and never scrolled away from the press it is for (the Catacombs' foot, 2026-11-18):
        Before entering (audit 2026-11-18 A5: what the bar buys from the store and the gold it is paid from), WHEN THE HUNT ENDS (the
        designer, 2026-11-18: the one plan, run after a climb too, so shown at the door that starts one; ./hunt-after-pane.js), the Start Floor */
@@ -219,7 +220,8 @@ function patchClimb(root, cs, tw, sc, peers) {
   const m = stageModel(tw, { heroes, labels: climbLabels(tw, landing), ticks: true, run: null });
   patchStage(stage, m);
   if (!sc.scrolled) sc.scrolled = scrollToFloor(stage, m, Math.max(tw.bestFloor, landing === null ? 0 : landing));
-  text(root.querySelector('.tt-big'), tw.bestFloor > 0 ? whole(tw.bestFloor) : t('tower.best_none'));
+  prop(root.querySelector('.tt-best-box'), 'hidden', !(tw.bestFloor > 0));
+  text(root.querySelector('.tt-big'), tw.bestFloor > 0 ? whole(tw.bestFloor) : '');
   const rank = root.querySelector('.tt-rank');
   prop(rank, 'hidden', !tw.field);
   text(rank.querySelector('.tt-v'), rankWords(tw.field));

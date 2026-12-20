@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { prop, text, cls } from '../../../render/paint.js';
 import { bodyLoader } from '../../body-loader.js';
+import { lazySheet } from '../../lazy-sheet.js';
 import { imbueSectionOf } from '../../../session/item-sections.js';
 import { IMBUE_RULES } from '../../../data/imbue-rules.js';
 import { imbueSlotOf } from '../../imbue-words.js';
@@ -21,7 +22,8 @@ import { freePiecesOf } from '../../../session/piece-sections.js';
 
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
-const carry = bodyLoader(new URL('./carry.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const carry = bodyLoader(new URL('./carry.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../../styles/carry.css', import.meta.url).href + new URL(import.meta.url).search, 'carry'));
 const reroll = bodyLoader(new URL('./reroll.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const give = bodyLoader(new URL('./piece-give.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 

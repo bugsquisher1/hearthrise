@@ -119,7 +119,7 @@ function rowHtml(ctx, p, x, on) {
 }
 const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">'
   + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
-/* a price: what it takes, then what there is of it (a phone leaves that out until it falls short: windows.css) */
+/* a price: what it takes, then what there is of it (a phone leaves that out until it falls short: carry.css) */
 const factHtml = (label, value, held, short) => '<div class="mf-fact' + (short ? ' is-short' : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + ' <span class="hw-co-held">' + esc(held) + '</span></dd></div>';
 const costsHtml = (c, q) => q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
   + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), hoursWords(c.work.needMs), t('carry.work_left', { left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');

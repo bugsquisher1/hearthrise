@@ -159,7 +159,7 @@ async function rules(base) {
     const s = M.IW.refusalText({ ok: false, error: c });
     if (/nothing (changed|sent)|not charged/i.test(s) || !s) fails.push(`LA-2 ${c} reads "${s}"`);
     const warn = M.IW.refusalText({ ok: false, error: c, verb: 'hunt_party_warn' });
-    if (c !== 'timeout' && /not warned/i.test(warn)) fails.push(`LA-2 a warning with no answer (${c}) reads "${warn}"`);
+    if (c !== 'timeout' && /(not|n.t) warned/i.test(warn)) fails.push(`LA-2 a warning with no answer (${c}) reads "${warn}"`);
   }
   if (!/Nothing was sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
   if (!/Pressing it again is safe/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');

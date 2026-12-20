@@ -33,6 +33,7 @@ import { openWorld } from '../tools/qa/local-world.mjs';
 import { settleHero } from '../tools/qa/settled-hero.mjs';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { readWindows } from './_window-rules-page.mjs';
+import { winDrawn } from './_client-harness.mjs';
 import { judge } from './plain-words.mjs';
 
 const BASE = new URL('./window-rules.baseline.json', import.meta.url);
@@ -57,7 +58,10 @@ let code = 0;
 try {
   const sql = async (q, a) => (await world.db.query(q, a)).rows;
   const p = await world.play({ account: 'settled', viewport: { width: 1440, height: 900 } });
-  const read = (o) => p.page.evaluate(readWindows, { ids: IDS, skip: LEAVES, ...o });
+  const read = async (o) => {
+    await p.page.evaluate('window.__winDrawn = ' + winDrawn);
+    return p.page.evaluate(readWindows, { ids: IDS, skip: LEAVES, ...o });
+  };
   const town = async () => {
     await p.reload();
     const play = await p.page.$('[data-app="play"][data-slot="0"]');

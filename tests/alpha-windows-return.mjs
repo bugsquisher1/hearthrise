@@ -483,7 +483,7 @@ async function checks(overrides, shots, opts) {
           const btn = (q) => document.querySelector('[data-hs-win="hunt-summary"] ' + q);
           return { analyzer: !!document.querySelector('[data-hs-widget="analyzer"]'), party: !!document.querySelector('[data-hs-widget="party"]'),
             bar: !!document.querySelector('[data-hs-widget="hunt-topbar"]'), summary: !!document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'),
-            toast: /has ended/.test((document.querySelector('[data-hs-widget="alerts"]') || {}).textContent || ''),
+            toast: /has ended|hunt in .+ ended/.test((document.querySelector('[data-hs-widget="alerts"]') || {}).textContent || ''),
             next: btn('[data-hs-act="coach-next"]') && !btn('[data-hs-act="coach-next"]').hidden ? btn('[data-hs-act="coach-next"]').textContent : null,
             againMain: btn('[data-hs-act="again"]') ? btn('[data-hs-act="again"]').classList.contains('is-primary') : null };
         });
@@ -566,7 +566,7 @@ async function checks(overrides, shots, opts) {
           const sysSaid = await wait(page, () => document.querySelector('[data-hs-win="chat"] .hc-log[data-log="system"].is-on'), null, 2000)
             ? await page.evaluate(() => document.querySelector('[data-hs-win="chat"] .hc-log[data-log="system"]').textContent) : null;
           if (sysSaid === null) fails.push('HARNESS AW-31 the System tab never showed its lines');
-          else if (/has ended/.test(sysSaid)) fails.push('AW-31 the System tab says the end its summary said: ' + JSON.stringify(sysSaid.slice(0, 200)));
+          else if (/has ended|hunt in .+ ended/.test(sysSaid)) fails.push('AW-31 the System tab says the end its summary said: ' + JSON.stringify(sysSaid.slice(0, 200)));
         }
       }
       if (errors.length) fails.push('AW-31 console errors: ' + errors.slice(0, 3).join(' | '));

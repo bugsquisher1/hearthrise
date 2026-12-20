@@ -23,8 +23,8 @@ export async function readWindows(o) {
     b.remove();
     for (let i = 0; i < 60; i++) {
       await wait(50);
-      const w = winOf(id);
-      if (w && w.querySelector('[data-hs-body] > *') && !w.querySelector('[data-hs-body] > [data-hs-door]')) { await wait(250); return w; }
+      /* tests/_client-harness.mjs winDrawn, put on the page by tests/window-rules.mjs: built, and no door's Loading line */
+      if (window.__winDrawn(id)) { await wait(250); return winOf(id); }
     }
     return winOf(id);
   };

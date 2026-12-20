@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/trait-reroll, 2026-12-19; Tyler the same day asked for gold sinks): the Trait reroll's and the party guide's terms, prices and twins (hr_reroll_terms, hr_reroll_only, hr_guides, hr_guide_terms, hr_reroll_fee, hr_guide_fee). Tables and internal functions only. Before 1368 and 1369. EDGE: none. CLIENT: none."
+  "note": "APPLIED 2026-12-20 by the Coordinator (v0.3.32 ship 2026-12-20 09:22 CT, ship-release --go, landed bodies in ship32.log, engine 931b6809b2bd). Was: STAGED, NOT APPLIED (lane/trait-reroll, 2026-12-19; Tyler the same day asked for gold sinks): the Trait reroll's and the party guide's terms, prices and twins (hr_reroll_terms, hr_reroll_only, hr_guides, hr_guide_terms, hr_reroll_fee, hr_guide_fee). Tables and internal functions only. Before 1368 and 1369. EDGE: none. CLIENT: none."
 }

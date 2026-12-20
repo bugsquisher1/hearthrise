@@ -279,11 +279,11 @@ const cases = {
     /* The player's own numbers: three on the area, a test that can't happen, more than a single-target strike can ever reach. */
     const set = (id, c) => M.W.setupNote({ action: { type: 'ability', id }, conditions: [c], join: 'and' }, 1);
     if (!/^This slot waits when fewer than 3 monsters/.test(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }))) return 'three on the area reads ' + JSON.stringify(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }));
-    if (!/^This slot never fires\. It reaches 1 monster at most, and its condition needs 2\.$/.test(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a strike wanting 2 reads ' + JSON.stringify(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
+    if (!/^This slot never fires\. It reaches 1 monster at most, and you set it to wait for 2\.$/.test(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a strike wanting 2 reads ' + JSON.stringify(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
     /* Turning Blow (Cleave merged into it, Tyler 32-2) hits up to eight beside its hero (abilities.js maxHits, its ring's eight tiles): two is
        a crowd it can see, nine never comes. */
     if (/never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Turning Blow wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
-    if (!/^This slot never fires\. It reaches 8 monsters at most, and its condition needs 9\.$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
+    if (!/^This slot never fires\. It reaches 8 monsters at most, and you set it to wait for 9\.$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
     return /never happens/.test(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 })) ? null : 'below 0% HP reads ' + JSON.stringify(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 }));
   },
 };

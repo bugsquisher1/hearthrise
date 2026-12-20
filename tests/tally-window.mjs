@@ -578,6 +578,25 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (dangling.length) fails.push('TW-21 on the phone a board line ends or starts on a dot: ' + JSON.stringify(dangling.slice(0, 3)));
       }
       await ctx.close();
+      /* with every task far above the hero none folds, and a row says it beside its Level: the longest line her board draws, the one with a dot */
+      const far = await open(Object.assign(clone(TOWN), { level: { xp: 100, level: 5, into: 1, need: 100 } }), null,
+        Object.assign(clone(BOARD), { board: BOARD.board.filter((r) => r.task === 'glade_poachers').map((r) => Object.assign({}, r, { held: false })) }));
+      await far.page.setViewportSize({ width: 922, height: 423 });
+      if (!(far.up && await show(far.page))) fails.push('TW-21 her window did not open on the phone for the far board');
+      else {
+        await far.page.waitForTimeout(300);
+        const row = await far.page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-list .ht-row'); if (!li) return null;
+          const r = document.createRange(); r.selectNodeContents(li.querySelector('.ht-row-name'));
+          return { right: Math.round(Math.max(...Array.from(r.getClientRects(), (b) => (b.width ? b.right : -Infinity)))), pocket: Math.round(li.querySelector('.ht-pocket').getBoundingClientRect().left),
+            lvl: li.querySelector('.ht-row-lvl').textContent.replace(/\u00a0/g, ' '), dots: li.querySelectorAll('.ht-row-lvl .hh-sep').length }; });
+        if (!row || row.dots !== 1 || !/^Level 16, about 30 m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
+        else if (row.right > row.pocket) fails.push('TW-21 on the phone a far row\'s words run under its reward box: ' + JSON.stringify(row));
+        for (const px of [0, 340, 300, 260]) {
+          const dangling = await far.page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
+          if (dangling.length) fails.push('TW-18 at ' + (px || 'full') + ' width a far row starts or ends on a dot: ' + JSON.stringify(dangling.slice(0, 3)));
+        }
+      }
+      await far.ctx.close();
     }
     { // TW-8: with nothing to show (no section) the tally takes NO room: its empty box sat on the analyzer and moved the camera
       const { ctx, page, up } = await open({});
@@ -1050,13 +1069,13 @@ const MUTANTS = [
   ['an entry\'s count runs together in text', 'src/shell/windows/tally.js', '<span class="ht-count"><b></b> <small></small></span>', '<span class="ht-count"><b></b><small></small></span>'],
   /* TW-21 the Level line drawn unbroken whole again (QA phone 2026-12-11: under the reward box at 922x423) */
   ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl .hh-sep { white-space: normal; }', ''],
-  ['a row\'s ground and its Level run together in text', 'src/shell/windows/tally.js', "prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);", "prop(li.querySelector('.ht-row-sep'), 'hidden', true);"],
+  ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl { display: block; }\n', ''],
   ['held tasks stay on her board', 'src/shell/windows/tally.js', 'const open = board.filter((r) => !r.held);', 'const open = board;'],
   ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],
   ['an entry says its ground counts here while hunting elsewhere', 'src/shell/windows/tally.js', "const here = st.hunting && st.huntId === h.hunt;", "const here = st.hunting;"],
   ['the visit is sent on every repaint', 'src/shell/windows/tally.js', '  if (due.length && sc.collected !== key && !sc.pending && ctx.account) {', '  if (due.length && !sc.pending && ctx.account) {'],
   ['a refusal reads as a generic line', 'src/shell/windows/tally.js', "  const run = (send, busy, done) => runIntent(sc, repaint, send, busy, (r) => { sc.stale = true; return done(r); }, cs);", "  const run = (send, busy, done) => runIntent(sc, repaint, async () => { const r = await send(); if (!r.ok) r.error = 'refused'; return r; }, busy, (r) => { sc.stale = true; return done(r); }, cs);"],
-  ['Enter from her link leaves her window over the hunt (TW-16b, QA audit 2026-11-18 N12)', 'src/shell/windows/hunts.js', " if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally');", ''],
+  ['Enter from her link leaves her window over the hunt (TW-16b, QA audit 2026-11-18 N12)', 'src/shell/windows/hunts.js', " if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay();", ''],
   ['the hunt list drops the tally line', 'src/shell/windows/hunts.js', "patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(tally, r.hunt).map(tallyLine)));", "patchParts(li.querySelector('.hw-hunt-tally'), []);"],
   ['the Tally is held at its capped height', 'src/shell/hud-room.js', 'phone ? rel(el) : Object.assign(rel(el), { height: wholeHeight(el) })', 'rel(el)'],
   ['her board says nothing of a missing weight', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);", "const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : '';"],

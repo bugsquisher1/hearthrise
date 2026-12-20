@@ -40,7 +40,7 @@ export default Object.freeze({
       if (!h || !h.ended || !RAN_OUT.includes(h.endReason) || endRead(cs, h.sessionId)) continue;
       const who = nameOf(cs) || t('away.your_hero');
       return { text: h.endReason === 'gold_out' ? goldOutRow(cs, who, h.sessionId) : t('away.needs_ran_out', { name: who, thing: t('away.needs_thing_' + h.endReason) }),
-        label: t('away.needs_change_plan'), go: 'prep', slot: cs.slot };
+        label: t(h.endReason === 'gold_out' && sessionFloorOf(cs, h.sessionId) !== 0 ? 'away.needs_change_reserve' : 'away.needs_change_plan'), go: 'prep', slot: cs.slot };
     }
     return null;
   },

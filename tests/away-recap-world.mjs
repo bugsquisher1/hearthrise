@@ -19,7 +19,7 @@
 //   AR-7  a page left open is not an absence: no line through a long skip
 //   AR-8  nothing left the machine, and no console error but the harness's
 //   AR-9  THE CARD, PLAYED (UI audit 2026-11-18 #2; Tyler 2026-12-07, one results screen): a hunt that ran out of stamina with the page closed
-//         comes back as ONE card: what ended first ("Cardy ran out of stamina"), the table's row (the Level before and after, the gold), whether
+//         comes back as ONE card: how long, what ended ("Cardy ran out of stamina."), the hero's row (the Level before and after, the gold), whether
 //         the hero can hunt now; no hunt summary beside it; Carry on is the card's one press (Tyler 27-1), the hero's own Hunt again (under
 //         Details) starts the hunt on the server and the card goes
 //   AR-10 THE YARD TOOK OVER (full-game audit 2026-11-18 A2): a hunt that died with the page closed and went on to the yard ("When the hunt
@@ -132,7 +132,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel Catch Shrimp 1 h \d+ m left/.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel Catch Shrimp\. Done in 1 h \d+ min\./.test(line) && /Everyone is busy\. Nothing needs you right now\./.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -323,7 +323,7 @@ try {
     /* Tyler 27-1 (2026-11-20, src/shell/carry-on.js): Carry on is the card's ONE gold press for the account; the hero's block keeps Hunt again */
     step('AR-9 one card: what ended first, the hero\'s row, can it hunt now, Carry on its one press, Hunt again the hero\'s own under Details, nothing beside it',
       /* the row's gold is what the purse kept (audit 2026-11-18 A6) */
-      !!line && /^Cardy ran out of stamina Away 14 h \d+ min /.test(line) && /Cardy 6 → \d+ [+−][\d,]+ gp/.test(line) && /Ready to hunt: |Out of stamina · Full again/.test(line)
+      !!line && /^Away 14 h \d+ min Cardy ran out of stamina\. /.test(line) && /Cardy In town\. Reached Level \d+.*[\d,]+ gp/.test(line) && /stamina to hunt for |Out of stamina\. Full again/.test(line)
       && !!beside.hero && /^Cardy Meadowbrook Thicket/.test(beside.hero) && /Out of stamina/.test(beside.hero)
       && !beside.summary && !beside.lines && JSON.stringify(beside.gold) === '["Carry on"]' && beside.own === 'Hunt again', JSON.stringify({ line, beside }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-go"]');
@@ -372,7 +372,7 @@ try {
     const line = await cardOf(q, 30000);
     await q.shot('ar10-yard-took-over');
     step('AR-10 the card tells the hunt the yard took over: its Levels, the death and its Blessings, then the yard',
-      !!line && /Yardley 12 → 1[12]/.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
+      !!line && /Yardley .*Still going\./.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
       && /\bBlessing saved [\d,]+ Level XP[^·]*, used up/.test(line) && /Yardley: training Melee at the yard · Still training/.test(line) && /Open Training/.test(line), line);
     await q.close();
   }

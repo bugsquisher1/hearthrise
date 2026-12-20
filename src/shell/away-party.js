@@ -3,16 +3,18 @@
 // hard to understand and read for a first glance", "I would like that to be an obvious 'hey here is what happened' thing").
 //
 // The return is ONE card with ONE press (windows/away.js): how long the player was away, its head ("Away 24 h", qa-mid-1211: never one hero's
-// news); what ended and why, said once for the party; a small table, a hero a row (name, Level before and after, gold), and beside it a hero at
-// a job a row (the job, what it made, its trade XP); the best find; whether the heroes can hunt now and for how long; then the one next step.
+// news); what ended and why, in sentences; a row a hero, what it is doing now and what the absence changed; the best find; then what to do next
+// (Tyler 2026-12-20: "this is confusing"): a sentence and the one press, where Carry on sends each hero beside it.
 // Everything else waits under Details. Each fact here is read only from what the server said (the away lines' facts, each a difference of two server answers,
 // ./away-recap.js; the heroes' own sections). Pure: nothing here counts a number the server did not say.
 //   resultsOf(list)            the table: { rows: [{ slot, key, name, from, to, gold }], total: { gold } | null }
-//   jobsOf(list)               the jobs table: [{ slot, key, name, job, result, xp }], a hero at a job a row, its cells' words
+//   heroesOf(list, nowOf)      the heroes' rows: [{ slot, key, name, said, nums }], what each is doing now in sentences, and its numbers
 //   bestOf(list, piecesOf, useOf)  the best find of the absence over every hero (a Trait piece first, else what a hero can use, else what
 //                              sells high), { id, piece, a, use } or null
-//   endedLineOf(list, heroOf)  what ended and why, once: "Your party ran out of stamina", "Marlow died", "Your party is still hunting"
-//   nextOf(list, heroOf)       can they hunt now and for how long: { text, rest } (`rest`: every hero is out of stamina)
+//   endedLineOf(list, heroOf)  what ended and why: "Your party ran out of stamina.", a sentence a hero when they differ
+//   freeLineOf(list, heroOf)   the line of the hero the one press is for, never one still busy; null when everyone is
+//   shortOfGold(a, cs)         gold stopped this hero and there is still too little to go on
+//   nextOf(list, heroOf)       what the player can do now: { text, rest } (`rest`: every free hero is out of stamina)
 //   storeBillOf(list)          the gold the store took for supplies, two heroes or more (one hero's row says its own gold), and the hero
 //                              whose bill is a real share of its coins (at least BILL_SHARE of them)
 //   tallyPaidOf(list, heroOf)  Tamsin's pay while the player was away, once for the party: the tasks she paid and the gold summed (each hero's
@@ -20,11 +22,16 @@
 //   awayTalentOf(list, heroOf) ONE Talent line for the party: the heroes whose Spend as suggested placed the Levels they gained, and the
 //                              points still to spend (each hero's `talents` section: its points and spent)
 // ════════════════════════════════════════════════════════════════════════
-import { whole, gold, hoursWords } from '../render/format.js';
+import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { talentsSectionOf } from '../session/talent-sections.js';
 import { huntOf, staminaOf } from '../session/hunt-sections.js';
 import { runFallWords } from '../hunt-view/summary-model.js';
+import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
+import { goldOf } from '../session/item-sections.js';
+import { trainingOf, quoteFor } from '../session/training-sections.js';
+import { trainingOf as trainedBy } from '../data/training.js';
+import { skillName } from './widgets/bits.js';
 import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
@@ -43,7 +50,7 @@ const huntLines = (list) => (list || []).filter((a) => a && !a.work && a.facts);
 const toldLines = (list) => huntLines(list).filter((a) => a.facts.idle !== true);
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
 
-/** THE TABLE: one row a hero whose absence has numbers, in slot order, and the Total row once two or more hunted: the gold summed. No Levels
+/** THE NUMBERS: one row a hero whose absence has numbers, in slot order, and the Total row once two or more hunted: the gold summed. No Levels
     summed (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has). Pure. */
 export function resultsOf(list) {
   const rows = toldLines(list).map((a) => ({ slot: a.slot, key: a.key, name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo), gold: int(a.facts.gold) }))
@@ -53,17 +60,47 @@ export function resultsOf(list) {
   return { rows, total: { gold: told.length ? told.reduce((n, r) => n + r.gold, 0) : null } };
 }
 
-/** THE JOBS TABLE (qa-mid-1211: a day of town work headed the card with the viewed hero's job sentence, the other three under Details): one row
-    a hero at a job, in slot order, at the same level as the hunters' table: the job, what it made (the server's result, ./away-work.js) or its
-    time left while it runs, and the trade XP it paid (its head says Trade XP: a job pays no Level XP). Pure. */
-export function jobsOf(list) {
-  return (list || []).filter((a) => a && a.work && a.facts).map((a) => {
-    const f = a.facts;
-    const result = Number.isFinite(f.left) ? t('work.away_job_left', { left: hoursWords(f.left) })
-      : Number.isSafeInteger(f.made) ? t('away.card_job_made', { made: whole(f.made), item: f.item || '' }).trim() : t('work.away_job_done');
-    return { slot: a.slot, key: a.key, name: f.name || '', job: f.job || '', result, xp: Number.isSafeInteger(f.xp) ? '+' + whole(f.xp) : '' };
-  }).sort((x, y) => x.slot - y.slot);
+/** THE HEROES, ONE ROW EACH, WHAT EACH IS DOING NOW (Tyler 2026-12-20, on the two tables this replaces: "this is confusing" over a Made column that
+    held "6 h 27 m left" and an empty Trade XP). In slot order, hunters and workers alike: `said` one or two plain sentences, `nums` what the absence
+    changed ("Reached Level 9 and earned 1,000 gp."), '' when nothing did. `nowOf(a)`: away-recap.js awayNowOf, the hunt's facts as the record says them now. Pure.
+    @param {any[]} list
+    @param {(a: any) => any} [nowOf] */
+export function heroesOf(list, nowOf = () => null) {
+  const told = new Map(resultsOf(list).rows.map((r) => [r.key, r]));
+  return (list || []).filter((a) => a && a.facts).map((a) => ({ slot: a.slot, key: a.key, name: a.facts.name || t('away.your_hero'),
+    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a)), nums: a.work ? '' : numsOf(a.facts, told.get(a.key)) })).sort((x, y) => x.slot - y.slot);
 }
+
+/* A job: its time left while it runs, else what it made and the trade XP (the server's result, ./away-work.js). */
+function workSaid(f) {
+  if (Number.isFinite(f.left)) return t('away.now_job', { job: f.job || '', time: spanWords(f.left) });
+  return Number.isSafeInteger(f.made) && f.item && f.trade ? t('away.now_job_made', { job: f.job || '', made: whole(f.made), item: f.item, xp: whole(f.xp || 0), trade: f.trade })
+    : t('away.now_job_done', { job: f.job || '' });
+}
+/* A hunt or a training session: still out, or home (since when is its row's under Details). */
+function huntSaid(f, now) {
+  if (!now) return '';
+  if (!now.ended) return now.training ? t('away.now_training', { doing: f.place || '' }) : t('away.now_hunting', { ground: f.place || '' });
+  return t('away.now_town');
+}
+/* WHAT THE ABSENCE CHANGED, A SENTENCE OF TWO NUMBERS AT MOST (DESIGN_STANDARDS §3 "One headline, one next step"): the Level reached and the gold the
+   purse kept, or the skill the yard trained (its XP while no level came). A Level that held is no news. */
+function numsOf(f, r) {
+  if (!r) return '';
+  const tr = f.train, level = r.from !== null && r.to !== null && r.to !== r.from ? r.to : null, up = level !== null && r.to > r.from, out = [];
+  if (up && r.gold > 0) out.push(t('away.got_level_gold', { level, gold: gold(r.gold) }));
+  else {
+    if (level !== null) out.push(t(up ? 'away.got_level' : 'away.got_level_lost', { level }));
+    if (r.gold) out.push(t(r.gold > 0 ? 'away.got_gold' : 'away.got_gold_lost', { gold: gold(Math.abs(r.gold)) }));
+  }
+  if (tr && !out.length) {
+    if (tr.to > tr.from) out.push(t('away.got_skill', { skill: skillName(tr.skill), level: tr.to }));
+    else if (tr.xp > 0) out.push(t('away.got_skill_xp', { xp: whole(tr.xp), skill: skillName(tr.skill) }));
+  }
+  return out.join(' ');
+}
+/** Gold with its sign: "+1,000 gp", "−200 gp". */
+export const goldWords = (v) => (v < 0 ? '−' : '+') + gold(Math.abs(v));
 
 /* A Trait piece outranks any plain item: the higher rarity, then the more Trait ranks (piece-sections.js RARITIES) */
 const RARITY_RANK = Object.freeze({ rare: 1, very_rare: 2, signature: 3 });
@@ -111,58 +148,107 @@ export function bestOf(list, piecesOf = () => [], useOf = null) {
   return top;
 }
 
-/* A hero's hunt as the card sees it: 'hunting' while that same hunt runs, else the server's end reason, else null (another hunt, none). */
+/* A hero's hunt as the card sees it: 'hunting' while that same hunt runs, else the server's end reason, else null (another hunt, none). A hunt whose
+   hero died before the yard took over is told by the death. */
 function stateOf(a, cs) {
   const h = cs ? huntOf(cs) : null;
   if (!h || h.sessionId !== a.session) return null;
+  if (a.facts.tookOver && a.facts.deathSession) return 'died';
   return h.ended ? (typeof h.endReason === 'string' && h.endReason ? h.endReason : 'ended') : 'hunting';
 }
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
 const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
+/* ...and a training session's, which is no hunt (Tyler 2026-11-16; "Pellow ran out of gold for supplies" was said of a hero at the yard). */
+const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out']);
+
+/** Does this line's hero train, by the session the record holds now? */
+const trains = (a, cs) => { const h = cs ? huntOf(cs) : null; return !!h && h.sessionId === a.session && !!trainedBy(h.huntId); };
+
+/* The sentence for the heroes of `lines`, who all read `state`. THE GOLD RESERVE IS NAMED WHERE IT STOPPED THEM (2026-12-20: "ran out of gold for
+   supplies" in the head, "gold reserve reached (300 gp)" under it, two answers to one question): one sentence says both, the reserve the server's
+   (summary-recorder.js sessionFloorOf); none set or none said reads as not enough gold. */
+function saidOf(lines, state, heroOf) {
+  const one = lines.length === 1, yard = state !== 'died' && lines.every((a) => trains(a, heroOf(a)));
+  const key = (yard ? YARD_SAID : SAID).includes(state) ? state : 'ended';
+  const floors = key === 'gold_out' ? lines.map((a) => sessionFloorOf(heroOf(a), a.session)) : [];
+  const kept = floors.length > 0 && floors.every((n) => n !== null && n > 0);
+  return t('away.lead_' + (yard ? 'yard_' : '') + (kept ? 'gold_kept' : key) + (one ? '_one' : '_party'),
+    Object.assign(one ? { name: lines[0].facts.name || t('away.your_hero') } : {}, kept && one ? { gold: gold(floors[0]) } : {}));
+}
 
 /**
- * WHAT ENDED AND WHY, ONCE, under the card's "Away 24 h" (Tyler 2026-12-07: "Your party ran out of stamina", the shared end reason said once):
- * one hero by its name, two or more as the party when they share it; '' when their hunts ended for different reasons (each hero's row under
- * Details says its own) or no hunt is told (a town job is its own row in the jobs table, never the card's head: qa-mid-1211). Pure.
+ * WHAT ENDED AND WHY under the card's "Away 24 h", in sentences: one for the party when its hunts share the reason, else one a hero whose hunt
+ * ended (a hero still out is said on its own row), the dead first. '' when no hunt is told (a town job is its own row: qa-mid-1211). Pure.
  * `heroOf(a)` answers the line's hero (its CharacterSession).
  */
 export function endedLineOf(list, heroOf) {
   const hunts = huntLines(list);
   if (!hunts.length) return '';
-  const states = hunts.map((a) => stateOf(a, heroOf(a)));
-  const one = states.every((s) => s === states[0]) ? states[0] : null;
+  const states = hunts.map((a) => stateOf(a, heroOf(a))), kinds = hunts.map((a) => trains(a, heroOf(a)));
+  const shared = states.every((s) => s === states[0]) && kinds.every((k) => k === kinds[0]);
   /* A DEATH IS NEVER HIDDEN by a mixed party (critic audit 2026-12-11 P1: a Bold death read "8 | +86 gp" while three hunted on): the dead by name */
   const named = (a) => a.facts.name || t('away.your_hero');
   const died = hunts.filter((a, i) => states[i] === 'died');
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP): the run's own words for its fall */
   const fellOf = (a) => runFallWords(huntOf(heroOf(a)).huntId);
-  const dead = died.filter((a) => !fellOf(a)).map(named);
-  if (died.length && !dead.length) return (one === null || hunts.length === 1 ? died.map(named).join(', ') + ' · ' : '') + fellOf(died[0]).own;
-  if (dead.length && (one === null || dead.length < died.length)) return t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: dead.join(', ') });
-  if (one === null && states.some((s) => s !== null)) return '';
-  const key = SAID.includes(one) ? one : 'ended';
-  return hunts.length === 1 ? t('away.lead_' + key + '_one', { name: hunts[0].facts.name || t('away.your_hero') }) : t('away.lead_' + key + '_party');
+  const dead = died.filter((a) => !fellOf(a));
+  if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ' · ' : '') + fellOf(died[0]).own;
+  if (shared && dead.length === died.length) return saidOf(hunts, states[0], heroOf);
+  const names = dead.map(named).join(', ');
+  const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];
+  /* beside a death, an end with no words of its own (the mates it sent home) adds nothing */
+  hunts.forEach((a, i) => { if (states[i] !== null && states[i] !== 'hunting' && states[i] !== 'died' && !(dead.length && !SAID.includes(states[i]))) out.push(saidOf([a], states[i], heroOf)); });
+  return out.join(' ');
+}
+
+/* GOLD THAT STOPPED A HERO AND IS STILL SHORT: the purse over the reserve holds less than the yard's next hour (the server's fee), or than a
+   handful of the store's food. A hero sent back then stops again at once, so the next step is the gold. Display only. */
+const HANDFUL_GP = 100;
+/** Has this hero the stamina for a hunt worth the trip (READY_MS)? */
+export const rested = (cs) => { const st = staminaOf(cs); return !!st && st.shownMs >= READY_MS; };
+export function shortOfGold(a, cs) {
+  if (!a || a.work || stateOf(a, cs) !== 'gold_out') return false;
+  const purse = goldOf(cs), tr = trains(a, cs) ? trainedBy(huntOf(cs).huntId) : null, q = tr ? quoteFor(trainingOf(cs), tr.skill) : null;
+  return purse !== null && purse - (sessionFloorOf(cs, a.session) || 0) < (q ? q.feeH : HANDFUL_GP);
+}
+
+/** THE HERO THE ONE PRESS IS FOR: the first whose hunt, training or job has ended, never one still busy (the press read "Stop or change it" on a job
+    that was going well); null when everyone is busy. Pure. */
+export function freeLineOf(list, heroOf) {
+  const free = (list || []).filter((a) => a && a.facts && (a.work ? !a.still : stateOf(a, heroOf(a)) !== 'hunting' && !(trains(a, heroOf(a)) && !huntOf(heroOf(a)).ended)));
+  return free.find((a) => !a.work) || free[0] || null;
 }
 
 /**
- * CAN THEY HUNT NOW, AND FOR HOW LONG (Tyler 2026-12-07: "Stamina now: 11 h 14 min" beside "Hunt again" was confusing). From each hero's own
- * stamina section (hunt-sections.js staminaOf: the server's pool, at its rest step for a hero in town): still hunting, the stamina the first of
- * them has left; every hero out (under READY_MS) resting, when the last is full; every hero able, the stamina the first runs out of; some of
- * each, how many can go. { text, rest } or null with no stamina said. Pure.
+ * WHAT THE PLAYER CAN DO NOW, in a sentence or two over the one press. From each hero's own stamina section (hunt-sections.js staminaOf: the
+ * server's pool, at its rest step for a hero in town): everyone busy, nothing to do; every free hero out (under READY_MS) resting, when the
+ * last is full; every free hero able, the stamina the first runs out of; some of each, how many can go; and the gold first where that stopped
+ * the hero the press is for (shortOfGold). { text, rest } or null with nothing to say. Pure.
  */
 export function nextOf(list, heroOf) {
-  const heroes = huntLines(list).map((a) => ({ a, cs: heroOf(a) })).filter((x) => x.cs && staminaOf(x.cs));
+  const lines = (list || []).filter((a) => a && a.facts);
+  if (!lines.length) return null;
+  const lead = freeLineOf(lines, heroOf);
+  const hunters = huntLines(lines).map((a) => ({ a, cs: heroOf(a) })).filter((x) => x.cs && staminaOf(x.cs));
+  const st = (x) => staminaOf(x.cs), named = (x) => x.a.facts.name || t('away.your_hero');
+  if (!lead) {
+    const out = hunters.filter((x) => !trains(x.a, x.cs));
+    return { text: out.length ? t('away.next_hunting', { time: spanWords(Math.min(...out.map((x) => st(x).shownMs))) }) : t('away.next_busy'), rest: false };
+  }
+  if (lead.work) return { text: t('away.next_job', { name: lead.facts.name || t('away.your_hero') }), rest: false };
+  const heroes = hunters.filter((x) => stateOf(x.a, x.cs) !== 'hunting' && !(trains(x.a, x.cs) && !huntOf(x.cs).ended));
   if (!heroes.length) return null;
-  const st = (x) => staminaOf(x.cs);
-  const hunting = heroes.filter((x) => stateOf(x.a, x.cs) === 'hunting');
-  if (hunting.length) return { text: t('away.next_hunting', { time: spanWords(Math.min(...hunting.map((x) => st(x).shownMs))) }), rest: false };
-  const out = heroes.filter((x) => st(x).shownMs < READY_MS);
+  const out = heroes.filter((x) => st(x).shownMs < READY_MS), one = heroes.length === 1;
   if (out.length === heroes.length) {
     const full = Math.max(...out.map((x) => (Number.isFinite(st(x).capMs) ? Math.max(0, st(x).capMs - st(x).shownMs) : 0)));
     return { text: full > 0 ? t('away.next_rest', { time: spanWords(full) }) : t('away.next_rest_now'), rest: true };
   }
-  if (!out.length) return { text: t('away.next_ready', { time: spanWords(Math.min(...heroes.map((x) => st(x).shownMs))) }), rest: false };
-  return { text: t('away.next_some', { n: heroes.length - out.length, count: heroes.length }), rest: false };
+  const time = spanWords(Math.min(...heroes.map((x) => st(x).shownMs)));
+  const ready = out.length ? t('away.next_some', { n: heroes.length - out.length, count: heroes.length })
+    : one ? t('away.next_ready_one', { name: named(heroes[0]), time }) : t('away.next_ready', { time });
+  const cs = heroOf(lead);
+  if (!shortOfGold(lead, cs)) return { text: ready, rest: false };
+  return { text: ready + ' ' + t(trains(lead, cs) && rested(cs) ? 'away.next_earn' : 'away.next_sell'), rest: false };
 }
 
 /**

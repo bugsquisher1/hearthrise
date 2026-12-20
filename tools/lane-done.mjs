@@ -118,6 +118,10 @@ const STEPS = [
   // The old-client rewards stay cut (code, data files, chain end). Seconds, no network.
   ['node', ['tests/old-rewards-gone.mjs']],
   ['node', ['tests/old-rewards-gone.mjs', '--selftest']],
+  // What a player reads, on paper and on screen (Tyler, 2026-12-20).
+  ['node', ['tests/plain-words.mjs']],
+  ['node', ['tests/read-receipts.mjs']],
+  ['node', ['tests/window-rules.mjs'], { solo: true }],
   ['node', ['tests/ci-shape.mjs']],
   ['node', ['tests/guard-hygiene.mjs']],
   // A new guard's mutant replay must declare its scope (upTo / fullChain) where

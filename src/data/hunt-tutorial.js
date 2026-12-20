@@ -469,10 +469,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Open Hunts and press Bring all.',
     'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
       inWindow: 'Press Bring all.', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
-  /* A PARTY GOES BELOW BEFORE THE WOLVES (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): the Sewer opens at the Thicket's floor and a four there earns
-     about 1.6x the same heroes alone in the Thicket. A party card, so never on a solo hero's way. RIGHT AFTER THE PARTY IS MADE (02-architecture 8b.1
-     finding 1, lane/ux-next-step): played, "Sell junk" stood between the recruit press and the best hunt of the hour; the end card's Back in town keeps it. */
-  /* HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20: a four went straight down, met her board at minute 17 and took nothing mid-hunt) */
+  /* A PARTY GOES BELOW BEFORE THE WOLVES, right after it is made (Tyler 2026-11-18 "Yes, open at 5"; 02-architecture 8b.1): a four there earns about 1.6x the same
+     heroes alone in the Thicket. HER TASK BEFORE THE DOOR (playtest loop 4: a four went straight down and took nothing from her board mid-hunt) */
   step('sewer_task', 'Tamsin will pay you to beat the Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
@@ -611,9 +609,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow: 'Press This hunt, then set one item to Sell.',
       hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
-  /* THE KIT'S SHRIMP ARE A JOB (the bench cut, 09-crafting 4.17): Cook Shrimp in the Work window's Jobs list. One Raw Shrimp cooks
-     into one Cooked Shrimp and a try spends 146, so the kit's 146 are exactly the one try this card asks for (lane/job-input-ratio).
-     Only once the day's stamina is low (playtest loop 7: with 10 h left, the card's job kept the whole party in town 8 minutes) */
+  /* THE KIT'S SHRIMP ARE A JOB (09-crafting 4.17): its 146 are the one try this card asks for (lane/job-input-ratio). Only once the day's stamina
+     is low (playtest loop 7: with 10 h left, the job kept the whole party in town 8 minutes) */
   step('cook_catch', 'Cook your catch',
     'Open Work, go to Jobs and start Cook Shrimp.',
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */

@@ -169,7 +169,7 @@ function patchCond(row, c, i, s, doc) {
    (three for a spell, four for a supply: action-table.js RUN_COLUMNS). */
 function rowHtml(ctx, r) {
   const cells = cellsOf(r).map((_, i) => '<span class="ca-c' + (i === 2 ? ' ca-sort' : '') + '" data-c="' + i + '"></span>').join('');
-  return '<button type="button" class="ca-row' + (r.kind === 'spells' ? ' is-spell' : r.kind === 'ammo' ? ' is-ammo' : '') + '" role="option" data-hs-act="cfg" data-x="pick" data-type="' + esc(r.action.type) + '" data-id="' + esc(r.action.id) + '">'
+  return '<button type="button" class="ca-row' + (r.kind === 'spells' ? ' is-spell' : r.kind === 'ammo' ? ' is-ammo' : ' is-supply') + '" role="option" data-hs-act="cfg" data-x="pick" data-type="' + esc(r.action.type) + '" data-id="' + esc(r.action.id) + '">'
     + '<span class="ca-ico">' + actionIconHtml(ctx.glyphs, r.action) + '</span>'
     + '<span class="ca-namebox"><span class="ca-name"></span><span class="ca-need"><span class="ca-lock" aria-hidden="true">' + glyphSvg(ctx.glyphs, 'uiLock') + '</span><span class="ca-need-t"></span></span></span>'
     + cells + '</button>';
@@ -179,13 +179,14 @@ function headHtml(run) {
   return '<div class="ca-head" aria-hidden="true"><span></span><span class="ca-name' + (run.label ? ' ca-run-label' : '') + '">' + esc(run.head) + '</span>'
     + run.cols.map((c, i) => '<span class="ca-c' + (i === 2 ? ' ca-sort' : '') + '" data-c="' + i + '">' + esc(c) + '</span>').join('') + '</div>';
 }
-/** The pinned pick's markup. A pick from any run but the first carries its own run's head, so a drink's 72 reads under Mana, never under
-    the first run's Heals (blind QA 2026-12-11). Exported for tests/configure-action-pin.mjs. */
-export function pinHtml(ctx, table, picked, row = rowHtml) {
+/** The pinned pick's markup: "In this slot" and its name, no numbers (Tyler 2026-12-20: its numbers stood over the column heads with
+    nothing naming them, and a drink's 72 read under the Food run's Heals, blind QA 2026-12-11). A press brings its row into view.
+    Exported for tests/hunt-screen-pure.mjs. */
+export function pinHtml(ctx, table, picked) {
   if (!picked) return '';
-  const run = table.runs.find((x) => x.kind === picked.kind);
-  const head = run && table.runs[0] && table.runs[0].kind !== picked.kind ? '<div class="ca-run" data-run="' + esc(run.kind) + '">' + headHtml(run) + '</div>' : '';
-  return head + row(ctx, picked).replace('data-x="pick"', 'data-x="find"');
+  return '<button type="button" class="ca-row is-pin" data-hs-act="cfg" data-x="find" data-type="' + esc(picked.action.type) + '" data-id="' + esc(picked.action.id) + '">'
+    + '<span class="ca-ico">' + actionIconHtml(ctx.glyphs, picked.action) + '</span>'
+    + '<span class="ca-namebox"><span class="ca-pin-label">' + esc(t('bar.pin_label')) + '</span><span class="ca-name"></span></span></button>';
 }
 function patchRow(el, r, picked, off) {
   text(el.querySelector('.ca-name'), r.name);
@@ -193,7 +194,6 @@ function patchRow(el, r, picked, off) {
   attr(el, 'aria-selected', String(picked));
   cls(el, 'is-on', picked);
   cls(el, 'is-none', !!r.none || !!r.unpriced);
-  cls(el, 'is-store', r.carry === 'store');
   cls(el, 'is-mana', r.kind === 'drink' || r.kind === 'spells');
   cls(el, 'is-locked', !!r.locked);
   /* what a locked row needs, on the row (UI audit 2026-11-18: a lock said nothing): "Wand", "Melee 10"; whole in its title */

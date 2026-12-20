@@ -161,10 +161,11 @@ async function pure(base) {
     const tbl = M.AT.tableOf('food', { store: s.store, bag: M.IS.carriedOf(cs), role: s.role, discipline: s.discipline, skills: M.IS.skillsOf(cs), set: s });
     const drink = (tbl.runs.find((r) => r.kind === 'drink') || { rows: [] }).rows[0];
     const foodRow = (tbl.runs.find((r) => r.kind === 'food') || { rows: [] }).rows[0];
-    const stub = () => '<button data-x="pick"></button>';
-    const pinD = drink ? M.CA.pinHtml({}, tbl, drink, stub) : '', pinF = foodRow ? M.CA.pinHtml({}, tbl, foodRow, stub) : '';
-    if (!drink || !pinD.includes('data-run="drink"') || !pinD.includes('>Mana<') || pinD.includes('>Heals<') || !pinD.includes('data-x="find"')) fails.push('HS-27b a pinned drink does not read under its own Mana head: ' + pinD);
-    if (!foodRow || pinF.includes('ca-head')) fails.push('HS-27b a pinned food repeats the Food head over the Food run: ' + pinF);
+    const pinD = drink ? M.CA.pinHtml({}, tbl, drink) : '', pinF = foodRow ? M.CA.pinHtml({}, tbl, foodRow) : '';
+    /* (Tyler 2026-12-20) the pinned pick is "In this slot" and its name, with no numbers to read under the wrong run's head or over none */
+    for (const [what, pin] of [['drink', pinD], ['food', pinF]]) {
+      if (!pin || !pin.includes('>In this slot<') || !pin.includes('data-x="find"') || /ca-head|ca-c\b|data-c=/.test(pin)) fails.push('HS-27b a pinned ' + what + ' is not "In this slot" and its name alone: ' + pin);
+    }
   }
 
   /* HS-4 ITS BUTTON IS NAMED AS THE PANEL IT OPENS, in every language (Tyler 2026-12-19: "hunt details" hid where the analyzer was) */
@@ -476,10 +477,10 @@ async function pure(base) {
     const food = run ? run.rows.map((r) => ({ id: r.action.id, cells: M.AT.cellsOf(r).map(String), row: r })) : [];
     const heals = FIXTURE.hunt_settings.store.filter((r) => r.kind === 'heal');
     const priced = food.filter((r) => r.cells[2] !== '—');
-    const rowOk = (r) => { const c = heals.find((h) => h.id === r.id); return !!c && r.cells[0] === String(c.heals) && r.cells[1] === String(c.price) && r.cells[2] === String(Math.round((c.price / c.heals) * 100)); };
+    const rowOk = (r) => { const c = heals.find((h) => h.id === r.id); return !!c && r.cells.length === 3 && r.cells[0] === String(c.heals) && r.cells[1] === c.price + ' gp' && r.cells[2] === Math.max(1, Math.round((c.price / c.heals) * 100)) + ' gp'; };
     if (food.some((r) => r.id === 'food' || r.id === 'drink')) fails.push('HS-8 the table still offers an "Any" row');
     if (priced.length !== heals.length || !priced.every(rowOk)) fails.push('HS-8 the Food run is not the catalogue\'s HP / gold / gold a point: ' + JSON.stringify(priced.map((r) => [r.id, r.cells])));
-    else if (priced.some((r, k) => k && Number(r.cells[2]) < Number(priced[k - 1].cells[2]))) fails.push('HS-8 the Food run is not cheapest per point first: ' + JSON.stringify(priced.map((r) => r.cells[2])));
+    else if (priced.some((r, k) => k && parseInt(r.cells[2], 10) < parseInt(priced[k - 1].cells[2], 10))) fails.push('HS-8 the Food run is not cheapest per point first: ' + JSON.stringify(priced.map((r) => r.cells[2])));
     if (food.slice(0, priced.length).some((r) => r.cells[2] === '—')) fails.push('HS-8 an unpriced row sorts above a priced one');
     /* HS-8b (playtest 2026-12-01): the Ammo run says its price once (no "Gold" beside "g per shot") and climbs its ladder (Iron under Steel) */
     const ammoRun = M.AT.tableOf('ammo', ctx).runs.find((r) => r.kind === 'ammo');

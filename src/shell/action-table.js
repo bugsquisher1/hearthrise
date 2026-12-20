@@ -30,6 +30,7 @@ import { castOf } from './cast-facts.js';
 import { rowNeed } from './action-facts.js';
 import { t } from '../render/player-text.js';
 import { dec } from '../data/lang.js';
+import { whole } from '../render/format.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
@@ -37,8 +38,10 @@ const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
 /** The column headers of a run (the sort column says "cheapest first"). */
 const cols = (...ids) => Object.freeze(ids.map((id) => (Array.isArray(id) ? t(id[0], id[1]) : id ? t(id) : '')));
 export const RUN_COLUMNS = Object.freeze({
-  food: cols('bar.col_heals', 'bar.col_gold', 'bar.col_per_hp', 'bar.col_carry'),
-  drink: cols('bar.col_mana', 'bar.col_gold', 'bar.col_per_mana', 'bar.col_carry'),
+  /* three columns (Tyler 2026-12-20, "this is confusing"): what one heals, what one costs (the store's price, or how many of your own the bag
+     holds), and whole gold per 100 points, the sorted column (0.07 g per HP read as nothing; a column of "store" read as nothing) */
+  food: cols('bar.col_heals', 'bar.col_cost', 'bar.col_per_100_hp'),
+  drink: cols('bar.col_mana', 'bar.col_cost', 'bar.col_per_100_mana'),
   /* an ammo's price is a sheaf's (CHARGE_SHEAF shots): one column says it (playtest 2026-12-01: "Gold" and "g per shot" stood side by side) */
   ammo: cols('bar.col_damage', '', ['bar.col_per_shot', { n: CHARGE_SHEAF }], 'bar.col_carry'),
   /* three numbers: what a locked spell needs is said under its name (rowNeed), not in a column of its own */
@@ -150,12 +153,18 @@ export function rowIn(table, action) {
 /** The row's cells as text, in its run's column order (unknown values read "—", never 0). */
 export function cellsOf(r) {
   const dash = (v) => (v === null || v === undefined ? '—' : v);
-  const carry = r.carry === 'store' ? t('bar.cell_store') : r.carry === null ? '—' : r.carry > 0 ? '×' + r.carry : t('bar.cell_none');
   if (r.kind === 'spells') return [String(r.amount), r.cooldown, r.rune];
+  const carry = r.carry === null ? '—' : r.carry > 0 ? '×' + r.carry : t('bar.cell_none');
   /* (its cell 1 is empty and hidden, hunt.css .is-ammo: the price stands once, under "g per shot", the sorted column) */
   if (r.kind === 'ammo') return [r.amount ? '+' + r.amount : '—', '', dash(r.price), carry];
-  /* the gold a use costs for 100 points, a whole number (Tyler 2026-12-20: "0.07 g per HP" was confusing) */
-  return [dash(r.amount), dash(r.price), r.per === null ? '—' : String(Math.round(r.per * 100)), carry];
+  /* a store row's price, or how many of your own the bag holds; then whole gold per 100 points (Tyler 2026-12-20) */
+  const cost = r.store ? (r.price === null ? '—' : t('bar.stat_gp', { n: whole(r.price) })) : r.carry > 0 ? t('bar.cell_in_bag', { n: whole(r.carry) }) : t('bar.cell_none_in_bag');
+  return [dash(r.amount), cost, r.per === null ? '—' : t('bar.stat_gp', { n: whole(per100(r.per)) })];
+}
+
+/** Whole gold per 100 points of a cost per point (at least 1 when it costs anything). */
+export const per100 = (per) => (per > 0 ? Math.max(1, Math.round(per * 100)) : 0);
+function unusedEnd() {
 }
 
 /** The slot's verb and object, as the sentence starts: { verb, item, note }. */

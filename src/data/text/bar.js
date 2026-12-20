@@ -217,14 +217,14 @@ export const BAR_TEXT = Object.freeze({
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a
      row against the picked one, what a big heal wastes, where a row's uses come from. */
+  /* Food and drink read three columns (Tyler 2026-12-20, "this is confusing": 0.07 g per HP, a column of "store"): what one heals, what
+     one costs (the store's price, or how many of your own you hold), and whole gold per 100 points, the sorted column. */
   col_heals: 'Heals',
-  col_gold: 'Gold',
-  /* (one line each, UI audit 2026-11-18: "g per HP, cheapest first" stood four lines tall over a phone's list; the column's
-     bold numbers show the order) */
-  col_per_hp: 'Cost per 100 HP',
+  col_cost: 'Cost',
+  col_per_100_hp: 'Per 100 HP',
   col_carry: 'Supply',
   col_mana: 'Mana',
-  col_per_mana: 'Cost per 100 mana',
+  col_per_100_mana: 'Per 100 mana',
   col_damage: 'Damage',
   col_per_shot: 'g / {n} shots',
   col_cooldown: 'Cooldown',
@@ -250,8 +250,11 @@ export const BAR_TEXT = Object.freeze({
   secs: '{secs} s',
   no_spells: 'No spells yet',
   no_food: 'No food or drink yet',
-  cell_store: 'Store',
   cell_none: 'None',
+  cell_in_bag: '{n} in bag',
+  cell_none_in_bag: 'none left',
+  /* the pinned pick over the list: its name only (its numbers stood above the column heads with nothing naming them) */
+  pin_label: 'In this slot',
   verb_cast: 'Cast',
   verb_shoot: 'Shoot with',
   verb_drink: 'Drink',

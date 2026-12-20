@@ -312,7 +312,7 @@ function walkChain(M, T, extra) {
     earn_the_thicket: () => L(5),
     leave_cellar: () => set({ huntId: null, endReason: 'left', sellable: 5 }),
     sell_loot: () => set({ sellable: 0 }),
-    loot_rules: () => set({ lootRules: { rat_tail: 'sell' } }),
+    loot_rules: () => set({ lootRules: { rat_tail: 'sell' }, staminaMs: 30 * 60000 }),   // the day's hunting behind it: Cook your catch waits for that
     cook_catch: () => set({ tradeXp: { ...(f.tradeXp || {}), cooking: 30 } }),
     styles: () => read('styles'),
     bless: () => set({ blessings: { ...f.blessings, held: f.blessings.of, prices: [] } }),
@@ -1226,6 +1226,8 @@ const cases = {
     if (!at) return 'R-02: the walk never reaches Cook your catch';
     const up = (more) => (M.tut.currentCard({ ...at.facts, ...more }) || {}).id;
     if (up({ job: false }) !== 'cook_catch') return 'R-02: with no job the cook card is not up: ' + up({ job: false });
+    /* playtest loop 7: its job keeps the party in town, so never while the day still has hunting in it */
+    if (up({ job: false, staminaMs: 8 * 3600000 }) === 'cook_catch') return 'R-02: Cook your catch asks for a town job with 8 h of hunting left';
     if (up({ job: { recipe: 'meal_b0', due: false } }) === 'cook_catch') return 'R-02: Cook your catch asks again over a running job';
     if (up({ job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'R-02: a finished job names no Collect: ' + up({ job: { recipe: 'meal_b0', due: true } });
     const due = M.tut.cardFor(card('job_due'), { ...at.facts, job: { recipe: 'meal_b0', due: true } });
@@ -2681,8 +2683,10 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'in_party' },"]] },
   { name: 'Back to your party names The Sewer wherever the party hunts', case: 'work-first-hour',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'own_hero_hunting' },"]] },
+  { name: 'Cook your catch asks with hours of hunting left', case: 'tutorial-town-chain',
+    edits: [['src/data/hunt-tutorial.js', "THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },", "THICKET_BEHIND], ring: { job: 'meal_b0' },"]] },
   { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "{ gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },", "{ gotIt: true, when: [IN_TOWN], ring: { job: 'meal_b0' },"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ gotIt: true, when: [IN_TOWN, THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },", "{ gotIt: true, when: [IN_TOWN], ring: { job: 'meal_b0' },"]] },
   { name: 'Decide once asks for every stack again', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "inWindow: 'Press This hunt, then set one item to Sell'", "inWindow: 'Press This hunt, then set each item to Sell'"]] },
   { name: 'Eat on time lowers the own food and leaves the store food eating first', case: 'tutorial-bar-chain',

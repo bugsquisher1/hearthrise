@@ -89,7 +89,9 @@ renderWork.patch = function patchWork(body, ctx) {
 /* a press on an off Start reaches act (below) */
 renderWork.events = Object.freeze(['pointerdown']);
 /* ...and a job's Amount answers on change (work-jobs.js tjob-count; QA pass 15) */
-renderWork.events = Object.freeze([...(renderWork.events || []), 'change']);
+/* `input`: a count being typed is quoted once the typing rests (playtest loops 6 and 7: 40 typed over "Makes 143 · 3 h 59 m") */
+renderWork.events = Object.freeze([...(renderWork.events || []), 'change', 'input']);
+const TYPING_MS = 600;
 
 renderWork.act = function actWork(ctx, body, action, ev, el) {
   const cs = ctx.character;
@@ -104,6 +106,13 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
     else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);
     return false;
   }
+  if (ev.type === 'input') {
+    if (action !== 'tjob-count') return false;
+    clearTimeout(sc.typing);
+    sc.typing = setTimeout(() => { if (el.isConnected && el.value) actJobsPane(ctx, action, el, sc, repaint); }, TYPING_MS);
+    return false;
+  }
+  if (ev.type === 'change') clearTimeout(sc.typing);
   if (ev.type === 'change') return action === 'tjob-count' ? actJobsPane(ctx, action, el, sc, repaint) : false;
   if (ev.type !== 'click') return false;
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('skills-trade'); repaint(); return true; }

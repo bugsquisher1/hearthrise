@@ -2679,6 +2679,9 @@ async function pageRules(overrides, shots) {
         const wide = await lineOf();
         if (narrow.length !== 4 || narrow.some((d) => d.w[0] < 20)) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 and 1024 px holds ' + JSON.stringify(narrow));
         if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 or 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        /* UI-1c A TAB NEVER NARROWS (playtest loops 5 to 7: a job's end moved every tab, the press landed on the wrong hero): each holds the width it stood at */
+        const held = await page.evaluate(() => Array.from(document.querySelectorAll('.char-tab[data-app="show"]')).map((b) => [b.parentElement.style.minWidth, b.getBoundingClientRect().width]));
+        if (!held.length || held.some(([m, w]) => !(parseFloat(m) >= w - 1))) fails.push('UI-1c [' + tag + '] a tab gives its width back: ' + JSON.stringify(held));
         if (wide.some((d) => d.t !== d.full || d.cut)) fails.push('UI-1b [' + tag + '] back at full width the tabs read ' + JSON.stringify(wide));
       }
       if (!(await quietHuntPoll(page, s, 0))) fails.push(harnessFail('[' + tag + '] UI-1’s quiet moment', new Error('no moment in 20 s with character 0’s next re-read 1.5 s off')));
@@ -3318,6 +3321,7 @@ const PAGE_MUTANTS = [
      since lane one-kind-of-hunt moved UI-5 off the pure catalogue table onto the page (run 49064774189 in-page-13: NOT caught) */
   ['a ground\'s page says a player count again (UI-5, one kind of hunt)', 'src/shell/windows/hunt-detail.js', "  text(note, said);\n  prop(note, 'hidden', !said);", "  text(note, said || 'Recommended: 2+ players');\n  prop(note, 'hidden', false);"],
   /* QA pass 9 */
+  ['a tab gives its width back (UI-1c)', 'src/app/character-strip.js', "    else holdWidths(rows, true);\n", ''],
   ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);', 'const cut = () => false;'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
   ['Enter after a press on a hero\'s tab presses the tab again (UI-1c)', 'src/shell/shell.js', 'byHand: handHeld, ', ''],

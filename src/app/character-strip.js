@@ -97,6 +97,8 @@ const ALLY_HTML = '<li class="char-tab-row is-ally"><span class="char-ally">'
 /* How long the strip's line stays up, and how far it keeps from the screen's edge. */
 const NOTE_MS = 7000;
 const EDGE_PX = 8;
+/* The strip's own paddings and gaps beside its tabs, in px (holdWidths). */
+const STRIP_AIR_PX = 40;
 /* What a phone's strip gives up, in turn, where its tabs overrun their box (fitDoing): the party's head, then the viewed hero's name. */
 const PHONE_STEPS = Object.freeze(['is-headless', 'is-glyphs']);
 
@@ -259,6 +261,19 @@ export function mountCharacterStrip(host, o) {
   const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
   const phone = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null;
   let fitKey = '';
+  /* A TAB NEVER NARROWS (three blind players, 2026-12-20: "Working: Smelt Bronze Bars" became "In town", every tab beside it moved and the press
+     landed on the wrong hero): each keeps the widest it has stood, slot -> px, up to its equal share of the row's room. */
+  const widest = new Map();
+  function holdWidths(rows, seen) {
+    const heads = Array.from(list.querySelectorAll('.char-unit-head'));
+    const room = host.clientWidth - [...beside, ...heads].reduce((n, e) => n + e.offsetWidth, 0) - STRIP_AIR_PX;
+    const now = rows.map((r) => (seen ? Math.ceil(r.getBoundingClientRect().width) : 0));
+    rows.forEach((r, i) => {
+      const slot = r.firstElementChild.getAttribute('data-slot'), w = Math.max(widest.get(slot) || 0, now[i]);
+      widest.set(slot, w);
+      style(r, 'min-width', Math.max(0, Math.min(w, Math.floor(room / rows.length))) + 'px');
+    });
+  }
   function fitDoing() {
     const tabs = Array.from(list.querySelectorAll('.char-tab')), line = (b) => b.querySelector('.char-tab-doing');
     /* which hero is on screen decides too: its name stands, the others' are glyphs (lane/phone-strip: a long name pressed on screen kept the
@@ -269,6 +284,8 @@ export function mountCharacterStrip(host, o) {
     const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")
     cls(host, 'is-names', false);
     for (const step of PHONE_STEPS) cls(host, step, false);
+    const rows = tabs.map((b) => b.parentElement), small = !!phone && phone.matches;
+    if (!small) holdWidths(rows, false);
     for (const tight of [false, true]) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);
@@ -278,6 +295,8 @@ export function mountCharacterStrip(host, o) {
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }
+    if (small || host.classList.contains('is-names')) for (const r of rows) style(r, 'min-width', '');
+    else holdWidths(rows, true);
     /* A PHONE KEEPS EVERY HERO A THUMB'S PRESS (QA phone pass 2026-12-11: at 667x375 in a hunt a party of four laid its fourth tab under the
        icon row, the viewed hero's name taking the room): where the tabs overrun their box, the party's head gives way first (the frame and the
        Party panel still say it), then the viewed hero's name, which the press to every hero says instead (app.css .is-glyphs) */

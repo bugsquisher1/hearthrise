@@ -242,6 +242,7 @@
 /* One tab per open character (src/app/character-strip.js): role, name, doing, three thin bars, the alert badge. */
 .char-tabs { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .char-tab-row { display: flex; min-width: 0; }
+.char-tab-row > .char-tab { flex: 1 1 auto; }
 /* ONE PARTY, ONE UNIT (character-strip.js, party-unit.js): a hero alone stands bare; a party's heroes stand inside one frame, headed
    "Party of N", the leader's tab crowned. The frame is earned: it is the one container in the strip, and it says the heroes move as one. */
 .char-unit { display: flex; min-width: 0; }

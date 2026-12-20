@@ -197,7 +197,6 @@ export const HUNT_TUTORIAL = {
   'Put Turnip Juice in a slot before store juice.': 'Ponha Suco de Nabo em um espaço antes do suco da loja.',
   'Buy a House deed.': 'Compre uma escritura de Casa.',
   'Gather logs and ore for your first house.': 'Junte toras e minério para sua primeira casa.',
-  'List items for other players to buy.': 'Anuncie itens para outros jogadores comprarem.',
   'Press Leaderboards to see where you stand.': 'Pressione Classificações para ver sua posição.',
   'Open the Town menu, pick Burning Tower and press Enter.': 'Abra o menu Cidade, escolha Torre Ardente e pressione Entrar.',
   'Distance sets how far a hero stands from its target. Keep ranged heroes back.': 'Distância define a que distância do alvo o herói fica. Deixe os heróis à distância atrás.',

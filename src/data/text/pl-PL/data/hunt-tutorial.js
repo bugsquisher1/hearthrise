@@ -197,7 +197,6 @@ export const HUNT_TUTORIAL = {
   'Put Turnip Juice in a slot before store juice.': 'Umieść Sok z Rzepy przed sokiem ze sklepu.',
   'Buy a House deed.': 'Kup akt Domu.',
   'Gather logs and ore for your first house.': 'Zbieraj kłody i rudę na pierwszy dom.',
-  'List items for other players to buy.': 'Wystaw przedmioty na sprzedaż innym graczom.',
   'Press Leaderboards to see where you stand.': 'Kliknij Rankingi, aby zobaczyć swoje miejsce.',
   'Open the Town menu, pick Burning Tower and press Enter.': 'Otwórz menu Miasto, wybierz Płonącą Wieżę i kliknij Wejdź.',
   'Distance sets how far a hero stands from its target. Keep ranged heroes back.': 'Dystans ustala, jak daleko od celu stoi bohater. Strzelców i magów trzymaj z tyłu.',

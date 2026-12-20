@@ -157,6 +157,7 @@ export const HUD = {
   an_per_hour: '{n} na godzinę',
   an_next_in: 'następny poziom za {time}',
   an_from_bag: 'z torby',
+  an_not_on_bar: 'nie na pasku, bohater tego nie zje',
   an_lasts: 'starczy na około {time}',
   an_store_paid: 'Sklep razem',
   an_own: '(własne)',

@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js
+// mutant-anchors: src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/hunt-summary.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -99,6 +99,12 @@ const CAUSE_ROWS = [`Held Depth ${D632} of 20 on Steady`, `Deepest reached: Dept
 const CAUSE = CAUSE_ROWS.map((x) => x + '.').join(' ');
 
 const ARMS = {
+  /* playtest loop 15: a hunt's end opened the old Sewer card picked with Show hours before; a pick holds only until a newer hunt comes in */
+  'HR-PICK': async (X) => {
+    const sc = { pick: 'old' }, a = [{ id: 'mid' }, { id: 'old' }], b = [{ id: 'new' }, { id: 'mid' }, { id: 'old' }];
+    const held = X.SUMW.pickedCard(sc, a).id, after = X.SUMW.pickedCard(sc, b).id;
+    return held === 'old' && after === 'new' ? [] : ['the picked card reads ' + JSON.stringify([held, after])];
+  },
   /* CRITIC 2 F24 (2026-12-13): the end card's risk block stood over Top loot and Back in town, so a 900 px screen opened on numbers. The
      result, the loot and the steps home come first; the report's risk block follows them, with the details. */
   'HR-ORDER': async (X) => {
@@ -384,6 +390,7 @@ const ARMS = {
 };
 
 const MUTANTS = [
+  ['a pick outlives a newer hunt', 'HR-PICK', 'src/shell/windows/hunt-summary.js', 'if (sc.pick && sc.pickTop !== top)', 'if (false)'],
   ['a slot that never fired reads its first wait, not its most frequent', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '(best === null || w[why] > w[best])', '(best === null)'],
   /* QA pass 6 */
   ['a locked move reads the mana it was asked first (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "return 'unlock';", "return '';"],

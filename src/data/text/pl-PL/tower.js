@@ -98,6 +98,7 @@ export const TOWER = {
   off_no_key: 'Nie masz tego klucza',
   off_last_key: 'To był twój ostatni klucz',
   off_others: 'Ten bohater nie ma już kluczy. Twoi pozostali bohaterowie mają ich {count}.',
+  before_idle: '{name} ma {qty} {item} w torbie, ale nie na pasku akcji, więc tego nie zje.',
   off_week: 'Tygodniowy limit osiągnięty ({max})',
   family_warhammer: 'Młot',
   family_bow: 'Łuk',

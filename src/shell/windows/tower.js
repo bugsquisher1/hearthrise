@@ -28,7 +28,9 @@ import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { towerGateOf } from '../../session/gate-sections.js';
-import { nameOf } from '../../session/item-sections.js';
+import { nameOf, carriedOf } from '../../session/item-sections.js';
+import { idleSupplies } from '../widgets/analyzer.js';
+import { itemNameFor } from '../widgets/bits.js';
 import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
@@ -191,13 +193,23 @@ function stat(root, id, value) {
     line about a death this mode takes nothing for (session-modes.js: no Blessings used). A hunt card's line joins its parts with ". " ("Food: 14
     Wheat Bread. Carried: 5 Cooked Shrimp, put it on the bar"); the Tower's labels stand one a line (tower.js text table: labels, not sentences).
     Display only: the server judges the press. */
-export function towerBeforeLines(cs, tw) {
+export function towerBeforeLines(cs, tw, peers = []) {
   const h = huntOf(cs);
   if ((h && !h.ended) || tw.run) return [];
   const mode = sessionModeOfHunt(tw.hunt);
   /* the stamina is the bar's own clock, right under the window (and the rules' Uses row says a climb drains it) */
   return (beforeLines(cs, { hunt: tw.hunt }) || []).filter((l) => l.id !== FOOD_WEAK_ID && l.id !== 'stamina' && (mode.blessings || l.id !== 'blessings'))
-    .flatMap((l) => l.text.split('. ').map((text, i) => ({ id: l.id + (i ? ':' + i : ''), text, short: l.short })));
+    .flatMap((l) => l.text.split('. ').map((text, i) => ({ id: l.id + (i ? ':' + i : ''), text, short: l.short }))).concat(partyIdleFood(cs, peers));
+}
+
+/* EVERY OWN HERO OF THE PARTY'S UNUSED FOOD (playtest loop 15: a healer knocked out on Floor 41 with 439 Cooked Shrimp off her bar, the panel naming
+   only the leader's): its biggest stack of own food the bar never names, one line a hero */
+export function partyIdleFood(cs, peers) {
+  const p = partyMembershipOf(cs);
+  return !p ? [] : (peers || []).filter((h) => h && h !== cs && partyMembershipOf(h) && partyMembershipOf(h).id === p.id).flatMap((h) => {
+    const best = idleSupplies(h, carriedOf(h) || []).sort((a, b) => b.count - a.count)[0];
+    return best ? [{ id: 'idle:' + h.slot, text: t('tower.before_idle', { name: nameOf(h) || '', qty: whole(best.count), item: itemNameFor(best.item, best.count) }), short: true }] : [];
+  });
 }
 
 /* NEXT KEY: the first landing past the best that gives a key (the server's key rows), its floor, and a tick a floor climbed of its last ten. */
@@ -257,7 +269,7 @@ function patchClimb(root, cs, tw, sc, peers) {
   const out = huntOf(cs);
   cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);
   patchStarts(root.querySelector('.tt-start-pick'), tw, landing, sc.pending);
-  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw), {
+  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw, peers), {
     key: (l) => l.id,
     build: () => { const li = root.ownerDocument.createElement('li'); li.className = 'hw-before-line'; return li; },
     patch: (li, l) => { text(li, l.text); cls(li, 'is-short', l.short); },

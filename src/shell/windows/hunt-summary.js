@@ -176,6 +176,15 @@ function bagFull(cs) {
 }
 
 /** The skeleton (built once). */
+/** The card on show: the one picked with Show while no newer hunt came in, else the newest (playtest loop 15: a hunt's end opened the old
+    Sewer card picked hours before). Mutates `sc` only to drop a pick a newer hunt passed. */
+export function pickedCard(sc, list) {
+  const top = list.length ? list[0].id : null;
+  if (sc.pick && sc.pickTop === undefined) sc.pickTop = top;
+  if (sc.pick && sc.pickTop !== top) { sc.pick = null; sc.pickTop = undefined; }
+  return list.find((s) => s.id === sc.pick) || list[0] || null;
+}
+
 export function renderHuntSummary() {
   return '<div class="hsum">'
     + '<p class="hs-note hsum-none">' + t('hunting.no_finished_hunts_yet') + '</p>'
@@ -243,7 +252,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const now = liveSummaryOf(cs);
   /** @type {Array<ReturnType<typeof sanitizeSummaries>[number] & { live?: boolean, since?: number|null }>} */
   const list = [...(now ? [now] : []), ...sanitizeSummaries(summariesOf(cs))];
-  const cur = list.find((s) => s.id === sc.pick) || list[0] || null;
+  const cur = pickedCard(sc, list);
   const open = endedSessionOf(cs);
   const huntOpen = !!open && !open.ended;
   let againWhy = '';
@@ -493,7 +502,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
-  if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
+  if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.pickTop = undefined; sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));
     const cur = list.find((s) => s.id === sc.pick) || list[0];

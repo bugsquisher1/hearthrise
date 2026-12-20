@@ -2135,6 +2135,11 @@ async function runTests(mods) {
       eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1 h, 83 left: 1 h 23 m; a store line and an unused one say nothing');
       eq(AN.ownSuppliesLast(Object.assign({}, hero, { rated: false }), bag, 60 * MIN).size, 0, 'before the server rates the hunt: no forecast');
       eq(AN.ownSuppliesLast(hero, [], 60 * MIN).size, 0, 'none left in the bag: no line');
+      const few = { rated: true, supplies: [{ item: 'cooked_shrimp', source: 'own', count: 1 }] };
+      eq(AN.ownSuppliesLast(few, bag, 60 * MIN).size, 0, 'one eaten is no rate (playtest loop 15: "89 h" from one shrimp)');
+      /* own food the bar never names is said under the supplies (playtest loop 15: a healer knocked out with 439 shrimp unused) */
+      const barCs = { read: (k) => (k === 'hunt_settings' ? { preset: 0, slots: [{ empty: false, enabled: true, item: 'cooked_trout', action: { type: 'consume', id: 'cooked_trout' } }], store: [] } : null) };
+      eq(AN.idleSupplies(barCs, [{ id: 'cooked_shrimp', qty: 439 }, { id: 'cooked_trout', qty: 50 }, { id: 'bones', qty: 9 }]), [{ item: 'cooked_shrimp', source: 'idle', count: 439 }], 'the shrimp off the bar is said, the trout on it and the bones are not');
     });
   }
 
@@ -2187,11 +2192,13 @@ async function load(base) {
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "&& barIndexOf(cs, l.id) < 0)", to: ')' },
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: '!(x.count >= LASTS_MIN_USED)', to: '!(x.count > 0)' },
   { test: 'W3b', file: 'src/shell/window-manager.js', from: 'if (!isHome(id) && !floating.has(id)) close(id);', to: 'if (isHome(id)) close(id);' },
   { test: 'W3b', file: 'src/shell/window-manager.js', from: 'if (!isHome(id) && !floating.has(id)) close(id);', to: 'if (!isHome(id)) close(id);' },
   /* critic 2026-12-13 C1-F28 */
   { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (!hero || !hero.rated || !(sessionMs > 0)", to: "if (!hero || !(sessionMs > 0)" },
-  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count > 0)", to: "if (!(x.count > 0)" },
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count >= LASTS_MIN_USED)", to: "if (!(x.count >= LASTS_MIN_USED)" },
   /* live audit 2026-12-07 (lane/audit-ui-1208) */
   { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
   { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },

@@ -10,7 +10,7 @@
 // ci-run: node tests/party-one-unit-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
 //
-// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/data/text/away.js
+// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/data/text/away.js src/shell/windows/tower.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PU-1  THE TOP BAR'S UNITS: a party's own heroes stand in ONE unit, headed by its size, the leader marked; a hero in no party stands alone;
@@ -88,6 +88,13 @@ async function pure(base) {
     M.PF.followInto({ frame: (map, lead, bodies) => { led.push(...bodies.map((b) => b.ref.player.slot)); return []; } },
       { map: { kind: 'town' }, f, character: partyHero(0, [0, 1, 2, 3], [3]), sprites: {}, now: 0, look: () => ({}), hunting: () => false, nameOf: () => '' });
     if (led.join() !== '2' || f.units.length !== 1 || f.units[0].ref.player.slot !== 1) fails.push('PU-2 heroes ' + led + ' walk with the party, want 2 alone: hero 1 is at its job');
+  }
+
+  { // PU-7 every own hero's unused food before the Tower (playtest loop 15: a healer knocked out with 439 Cooked Shrimp off her bar)
+    const { partyIdleFood } = await import(u('src/shell/windows/tower.js'));
+    const lead = partyHero(0, [0, 1, 2]), una = partyHero(1, [0, 1, 2], [], { inventory: { cooked_shrimp: 439, bones: 4 } }), fed = partyHero(2, [0, 1, 2], [], { inventory: { bones: 2 } });
+    const got = partyIdleFood(lead, [lead, una, fed]).map((l) => l.text);
+    if (JSON.stringify(got) !== JSON.stringify(['Ferrin has 439 Cooked Shrimp in the bag but none on the action bar, so Ferrin won\'t eat any.'])) fails.push('PU-7 the Tower\'s Before entering reads ' + JSON.stringify(got));
   }
 
   { // PU-3 one party, one end line
@@ -176,6 +183,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['the Tower names only the leader\'s food', 'src/shell/windows/tower.js', "const best = idleSupplies(h, carriedOf(h) || [])", "const best = idleSupplies(h, [])"],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['the last stand never goes back to the first hero', 'src/shell/last-stand.js', 'if (watch && ctx.peers()', 'if (false && ctx.peers()'],
   ['the first floors\' gold is not in the party\'s rows', 'src/shell/party-result.js', ' + firstGoldOf(o, card, cur.hunt)', ''],

@@ -924,7 +924,7 @@ async function staminaBuy(open, fails, done) {
   /* Cannot be bought: Buy off with the server's words, the "+" still there; a free hero is told what premium adds, a premium hero its day
      (fit bar D7), the beta's with no end */
   for (const [label, prep, words, premium] of [
-    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought every block for today\. More come at midnight UTC\.$/, /^Premium: \+2 h stamina cap$/],
+    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought all the stamina you can today\. More comes at midnight UTC\.$/, /^Premium: \+2 h stamina cap$/],
     ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12 h hunting day$/]]) {
     const o = await open(vp, HUNT, prep);
     if (!o.up) { fails.push('PH-9 [' + label + '] the hunt did not mount'); await o.ctx.close(); continue; }

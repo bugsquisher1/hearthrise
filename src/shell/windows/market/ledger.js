@@ -3,6 +3,7 @@
 //
 // Both read hr_market_mine, the account's own rows only. My listings: "2 of 3 left · 240
 // each · 6 days left · received 230" with Cancel, which any hero of the account may press.
+// Wanted (market release 1, wanted.js) stands over the listings, one line each with Cancel.
 // History: 30 days of sales, purchases, returns and fees, with List again on anything that
 // came back and Buy again on anything bought. The other party is never named: the server's
 // rows hold no name to show.
@@ -21,11 +22,12 @@ import { listingWords, historyWords } from '../../market-model.js';
 import { sellStack, readItem, setView, cancelWord } from './state.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelListing } from './browse.js';
+import { wantedMineHtml, patchWantedMine } from './wanted.js';
 import { t } from '../../../render/player-text.js';
 
 /** The two ledger panes' skeletons. */
 export function ledgerHtml() {
-  return '<section class="hw-pane hw-mk-book" data-pane="mine"><ul class="hw-ledger hw-mk-mine"></ul>'
+  return '<section class="hw-pane hw-mk-book" data-pane="mine">' + wantedMineHtml() + '<ul class="hw-ledger hw-mk-mine"></ul>'
     + '<div class="hw-mk-none"><p class="hh-empty hw-mk-none-p"></p><button type="button" class="hw-primary is-on" data-hs-act="mk-to-sell">' + t('controls.list_item') + '</button></div>'
     + '<p class="hw-cap hw-mk-caps"></p></section>'
     + '<section class="hw-pane hw-mk-book" data-pane="history"><ul class="hw-ledger hw-mk-hist"></ul><p class="hh-empty hw-mk-hist-none"></p></section>';
@@ -66,6 +68,9 @@ export function patchLedger(v) {
         text(li.querySelector('button'), cancelWord(sc, l.id));
       },
     });
+    /* the account's Wanted over its listings, and "For sale" heads the listings only when both stand */
+    patchWantedMine(root, v);
+    prop(root.querySelector('.hw-mk-sale-h'), 'hidden', !list.length);
     const bare = !!mine && !list.length;
     cls(root.querySelector('.hw-mk-none'), 'is-on', bare);
     cls(root.querySelector('.hw-mk-none-p'), 'is-on', bare);

@@ -7,11 +7,11 @@
 // market_mine `wanted`, market_wants, the place / cancel / list answers); the sums shown BEFORE a press (the gold held, the fee) are
 // the same rule the listing fee uses (market-model.js feeOf), and the server redoes them under its locks.
 //
-//   bidsOf(raw) · wantedOf(raw) · wantsOf(raw) · pieceWantsOf(raw)   the server's rows, read defensively
+//   bidsOf(raw) · wantedOf(raw)           the server's rows, read defensively (the demand reads' are ./market-demand.js's: the town reads them)
 //   wantHold(rules, qty, each)            { held, fee }: what a Wanted holds from the purse and what it costs to post
-//   bidsWords · nobodyWords · wantedLine · placedWords · canceledWords · soldNowWords · sellBidWords · demandWords · toPlayersWords
+//   bidsWords · nobodyWords · wantedLine · placedWords · canceledWords · soldNowWords · sellBidWords
 // ════════════════════════════════════════════════════════════════════════
-import { whole, gold } from '../render/format.js';
+import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
 import { feeOf, goldWords, leftWords } from './market-model.js';
@@ -49,22 +49,6 @@ export function wantedOf(raw) {
   return { id: raw.id, kind: crit ? 'piece' : 'item', item: crit ? null : raw.item_id, crit, qtyWanted: wanted, qtyLeft: Math.min(left, wanted),
     filled: count(raw.filled), spent: count(raw.spent), maxEach: raw.max_each, held: count(raw.held), fee: count(raw.fee),
     postedAt: whenMs(raw.posted_at), expiresAt: whenMs(raw.expires_at) };
-}
-
-/** A demand read (market_wants): Map(item -> { each, qty, orders }) of the items other accounts want. */
-export function wantsOf(raw) {
-  const out = new Map();
-  const w = isObj(raw) && isObj(raw.wants) ? raw.wants : {};
-  for (const [id, v] of Object.entries(w)) if (ID.test(id) && isObj(v) && pos(v.best_each) && pos(v.orders)) out.set(id, { each: v.best_each, qty: count(v.qty), orders: v.orders });
-  return out;
-}
-
-/** A piece demand read (market_piece_wants): Map(piece -> { each, orders }) of the pieces another account's Wanted would take. */
-export function pieceWantsOf(raw) {
-  const out = new Map();
-  const w = isObj(raw) && isObj(raw.wants) ? raw.wants : {};
-  for (const [id, v] of Object.entries(w)) if (UUID.test(id) && isObj(v) && pos(v.best) && pos(v.orders)) out.set(id, { each: v.best, orders: v.orders });
-  return out;
 }
 
 /** What a Wanted for `qty` at up to `each` holds from the purse, and the fee to post it (the listing fee's rule). */
@@ -131,26 +115,4 @@ export function soldNowWords(s, listed, each) {
 export function sellBidWords(b, bid) {
   if (!b) return '';
   return bid === null || bid === undefined ? t('market.want_sell_head_noshop', { each: whole(b.bestEach) }) : t('market.want_sell_head', { each: whole(b.bestEach), bid: whole(bid) });
-}
-
-/** A bag or Storage tip's demand line: "A player wants this for 9,000. The shop pays 310." */
-export function demandWords(each, bid) {
-  return bid === null || bid === undefined ? t('market.want_tip_noshop', { each: whole(each) }) : t('market.want_tip', { each: whole(each), bid: whole(bid) });
-}
-
-/**
- * Dispatch loot's line for the units its Sell plan sold to Wanted orders before the shop (hr_loot_dispatch `to_players`): "Sold 12 Gray
- * Dewclaws to players for 1,400", and "The shop would have paid 96" only when `bids` (the shop's bids as the press saw them) makes that
- * exact for the one item sold. [] when nothing went to players.
- */
-export function toPlayersWords(raw, bids) {
-  const rows = isObj(raw) ? Object.entries(raw).filter(([id, v]) => ID.test(id) && isObj(v) && pos(v.qty)) : [];
-  if (!rows.length) return [];
-  const g = rows.reduce((s, [, v]) => s + count(v.gold), 0);
-  if (rows.length > 1) return [t('market.want_to_players_many', { count: rows.length, n: whole(rows.length), gold: gold(g) })];
-  const [id, v] = rows[0];
-  const out = [t('market.want_to_players', { n: whole(v.qty), item: itemNameFor(id, v.qty), gold: gold(g) })];
-  const bid = bids && typeof bids.get === 'function' && bids.has(id) ? bids.get(id) : null;
-  if (Number.isSafeInteger(bid) && bid >= 0) out.push(t('market.want_shop_would', { gold: gold(bid * v.qty) }));
-  return out;
 }

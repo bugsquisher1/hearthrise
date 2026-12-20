@@ -160,7 +160,7 @@ export const HUNT_TUTORIAL = {
   'Work → Jobs → Mine Rune Essence, then cut Blank Runes and your runes': 'Praca → Prace → Wydobądź Esencję Runiczną, potem wytnij Czyste Runy i swoje runy',
   'Blessings cost gold now': 'Błogosławieństwa kosztują teraz złoto',
   'The Weighhouse is open': 'Dom Wagi jest otwarty',
-  'List items for other players to buy': 'Wystaw przedmioty, które kupią inni gracze',
+  'Players buy and sell here. Anything another player wants, they\'ll pay more for than the shop.': 'Tu gracze kupują i sprzedają. Za to, czego chce inny gracz, zapłaci więcej niż sklep.',
   Leaderboards: 'Rankingi',
   'Press Leaderboards to see where you stand': 'Kliknij Rankingi, aby zobaczyć swoje miejsce',
   'Enter The Burning Tower': 'Wejdź do Płonącej Wieży',

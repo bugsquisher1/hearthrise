@@ -39,7 +39,7 @@
 //   --batch a:b            (the file's own child) mutants a..b-1 alone: the parent runs them 40 to a process, each heap freed
 //
 // The loop case prints its measured clear times and kills (the evidence a balance claim needs).
-import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -1538,8 +1538,15 @@ const cases = {
     if ((say(walled) || {}).id !== 'party_own') return 'the Hunt together setup put up ' + (say(walled) || {}).id;
     if ((say({ ...walled, read: new Set([...walled.read, 'party_own']) }) || {}).id !== 'purse_goal') return 'Got it does not pass Hunt together: ' + (say({ ...walled, read: new Set([...walled.read, 'party_own']) }) || {}).id;
     if (say({ ...atL(M.tut.ROLL_LEVEL, 'weighhouse'), huntId: 'mosslight_glade' }) && say({ ...atL(M.tut.ROLL_LEVEL, 'weighhouse'), huntId: 'mosslight_glade' }).id === 'roll_of_honor') return 'the Leaderboards card is up in a hunt';
-    const eligibility = readFileSync(join(M.root, 'supabase/migrations/2027-02-13-market-eligibility.sql'), 'utf8');
-    if (!eligibility.includes('min_level int not null default ' + M.tut.WEIGHHOUSE_LEVEL)) return 'What next says the Weighhouse opens at Level ' + M.tut.WEIGHHOUSE_LEVEL + ', and its migration does not';
+    /* the Level hr_market_config opens at: a column default, or a top-level update of its one row, in any migration of the chain (the
+       Weighhouse moved to Level 5 in market release 1: its migration sets it so) */
+    const dir = join(M.root, 'supabase/migrations');
+    const opens = new Set();
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.sql'))) {
+      const sql = readFileSync(join(dir, f), 'utf8');
+      for (const m of sql.matchAll(/min_level int not null default (\d+)|alter column min_level set default (\d+)|^update public\.hr_market_config set (?:[a-z_]+ = [a-z0-9]+, )*min_level = (\d+)/gm)) opens.add(Number(m[1] || m[2] || m[3]));
+    }
+    if (!opens.has(M.tut.WEIGHHOUSE_LEVEL)) return 'What next says the Weighhouse opens at Level ' + M.tut.WEIGHHOUSE_LEVEL + ', and no migration sets it (' + [...opens].join(', ') + ')';
     return null;
   },
   /* "Plant your land" asks for EACH empty plot (playtest 2026-10-29 #12: one plot finished it, a plant pays Farming XP):
@@ -2735,7 +2742,7 @@ const mutants = [
   { name: 'the Leaderboards card is gone', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "'honor', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: ROLL_LEVEL, below: WANT_BELOW }] }", "'honor', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: 9999 }] }"]] },
   { name: 'the Weighhouse line names a Level its gate does not', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'export const WEIGHHOUSE_LEVEL = 10;', 'export const WEIGHHOUSE_LEVEL = 12;']] },
+    edits: [['src/data/hunt-tutorial.js', 'export const WEIGHHOUSE_LEVEL = 5;', 'export const WEIGHHOUSE_LEVEL = 12;']] },
   { name: 'a crafter at bench 30 is never told the Weighhouse is open (11-05)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', ' || (Number.isInteger(f.benchLevel) && f.benchLevel >= WEIGHHOUSE_BENCH)', '']] },
   { name: 'a gathering skill opens the Weighhouse card', case: 'tutorial-reactive',

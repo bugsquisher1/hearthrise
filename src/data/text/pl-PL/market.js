@@ -186,5 +186,7 @@ export const MARKET = {
   want_rank: 'Najniższa ranga',
   want_price: 'Najwyżej zapłacisz',
   want_pick_slot: 'Wybierz miejsce',
+  want_full: 'Masz już {max} zamówień, więcej się nie da.',
+  want_sold_piece: 'Sprzedano graczowi: {name}, za {gold}.',
   want_piece_press: 'Zamów za {price}',
 };

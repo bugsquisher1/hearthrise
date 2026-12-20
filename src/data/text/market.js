@@ -188,5 +188,7 @@ export const MARKET_TEXT = Object.freeze({
   want_rank: 'Lowest rank',
   want_price: 'Most you\'ll pay',
   want_pick_slot: 'Pick a slot',
+  want_full: 'You have {max} Wanted up, the most you can hold.',
+  want_sold_piece: 'Sold {name} to a player for {gold}.',
   want_piece_press: 'Post a Wanted for {price}',
 });

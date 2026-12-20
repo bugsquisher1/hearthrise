@@ -186,5 +186,7 @@ export const MARKET = {
   want_rank: 'Grau mínimo',
   want_price: 'O máximo que você paga',
   want_pick_slot: 'Escolha um espaço',
+  want_full: 'Você tem {max} Pedidos no ar, o máximo permitido.',
+  want_sold_piece: 'Vendeu {name} para um jogador por {gold}.',
   want_piece_press: 'Pedir por {price}',
 };

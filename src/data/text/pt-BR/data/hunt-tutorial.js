@@ -152,7 +152,7 @@ export const HUNT_TUTORIAL = {
   'Work → Jobs → Mine Rune Essence, then cut Blank Runes and your runes': 'Trabalho → Serviços → Minerar Essência Rúnica, depois entalhe Runas em Branco e as suas runas',
   'Blessings cost gold now': 'Agora as Bênçãos custam ouro',
   'The Weighhouse is open': 'A Casa da Balança está aberta',
-  'List items for other players to buy': 'Anuncie itens para outros jogadores comprarem',
+  'Players buy and sell here. Anything another player wants, they\'ll pay more for than the shop.': 'Jogadores compram e vendem aqui. O que outro jogador quer, ele paga mais do que a loja.',
   'Leaderboards': 'Classificações',
   'Press Leaderboards to see where you stand': 'Pressione Classificações para ver sua posição',
   'Enter The Burning Tower': 'Entrar na Torre Ardente',

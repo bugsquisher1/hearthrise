@@ -157,7 +157,8 @@ async function runList(o) {
     if (r.error === 'price_above_cap' && r.figures && Number.isSafeInteger(r.figures.ceiling)) f.ceil.set(g.piece, r.figures.ceiling);
   } else {
     const fee = goldWords(r.receipt && Number.isSafeInteger(r.receipt.fee) ? r.receipt.fee : sc.rules ? feeOf(sc.rules, 1, g.ask) : 0);
-    sc.msg = t('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
+    /* a piece that met a Wanted sold to it at once (market release 1), at the Wanted's price */
+    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? t('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross) }) : t('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
     f.piece = null; f.pask = '';
     sc.paged = false;
   }

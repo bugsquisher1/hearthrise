@@ -351,6 +351,14 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/piece-give.js': [
     { cond: 'sc.pending || !!w.off', words: 'text(b, w.text);', where: 'a Rare\'s Give: the press itself reads why ("No gifts left today", giveWords), and data-off-why says it on a press' },
   ],
+  /* lane/trait-reroll: the reroll's paid press and its Take / Keep say why on the panel's one line; a guide's Hire on its own row */
+  'src/shell/windows/inventory/reroll.js': [
+    { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
+  ],
+  'src/shell/windows/party-guide.js': [
+    { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
+  ],
   'src/shell/windows/inventory/imbue-line.js': [
     { cond: 'sc.pending || !!r.why', words: "text(li.querySelector('.hw-fit-need'), r.why)", where: 'an imbuement row\'s need line ("Leave the hunt to imbue", "Wear a piece here first", "Requires Level 60", "Not enough gold"), and data-off-why says it on a press' },
   ],

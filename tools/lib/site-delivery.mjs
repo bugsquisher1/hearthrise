@@ -107,6 +107,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/slot-doors.js imports the Imbue block by URL the first time a slot line opens on an imbuable slot while the server sends imbues (lane/boot-path-cut)',
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/slot-doors.js imports the Carry over panel by URL the first time a slot line shows a free Trait piece (lane/boot-path-cut)',
   'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/slot-doors.js imports a Rare\'s Give press by URL the first time a slot line shows a piece the server says may be given (lane/k9778z-give, 1267-piece-give.sql)',
+  'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/slot-doors.js imports the Trait reroll panel by URL on the first Reroll pressed (lane/trait-reroll)',
+  'src/shell/windows/party-guide.js': 'src/shell/windows/party-guide-door.js imports the party guide by URL the first time the Party window shows a party of two or more (lane/trait-reroll)',
   'src/shell/windows/character/talents.js': 'src/shell/windows/character/talents-door.js imports the Talents tab\'s card by URL the first time the tab is shown (lane/boot-path-cut)',
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',

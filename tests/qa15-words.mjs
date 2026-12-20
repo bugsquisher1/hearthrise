@@ -45,15 +45,15 @@ async function pure(base) {
     const r = { rules: [['e1', 'power_strike', 0, 40, '', 'd', 400], ['d_food', 'salted_trout', 1, 499, '', 'h', 30], ['d_drink', 'thin_turnip_juice', 2, 0, 'never_true', '', -1]] };
     const sup = [['salted_shrimp', 'store', 483], ['salted_trout', 'store', 16]];
     const said = W.rulesLines(r, null, sup).map((l) => l.text);
-    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times · 40% of own damage', 'Salted Trout used 16 times · 3% of own healing', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
-    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times · 3% of own healing', 'a card with no supplies to read');
-    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times · 3% of own healing', 'a slot that ate its own food alone');
+    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times, for 40% of your damage', 'Salted Trout used 16 times, for 3% of your healing', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
+    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a card with no supplies to read');
+    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a slot that ate its own food alone');
   }
 
   { // QW-SUP
     const W = await imp('src/shell/hunt-report.js');
     is('QW-SUP', [W.earnedLine({ goldH: 4812, wasteH: 0 }), W.ledgerLines({ sup: [[1, 0]] })[0], t('hud.an_supplies_cost'), t('hud.an_supplies_h')],
-      ['Coins and loot/hr: 4,812 · Store supplies/hr: 0', 'Store supplies/hr at Depth 1: 0', 'Store supplies cost', 'Store supplies per hour'], 'the gold an hour of supplies');
+      ['Coins and loot an hour: 4,812. Store supplies an hour: 0.', 'Store supplies an hour at Depth 1: 0', 'Store supplies cost', 'Store supplies per hour'], 'the gold an hour of supplies');
   }
 
   { // QW-HELP
@@ -132,7 +132,7 @@ async function pure(base) {
 const MUTANTS = [
   ['QW-RECAP a slot names its last food for every bite', 'src/shell/hunt-report.js', 'const more = own < n ? loose.filter((id) => consumeKind(id) === k) : [];', 'const more = [];'],
   ['QW-RECAP the rule\'s count stands for its food', 'src/shell/hunt-report.js', 'out.push([uses, own || n, kind, pm]);', 'out.push([uses, n, kind, pm]);'],
-  ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Store supplies/hr at Depth {depth}: {gold}',", "ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',"],
+  ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Store supplies an hour at Depth {depth}: {gold}',", "ledger_sup: 'Supplies an hour at Depth {depth}: {gold}',"],
   ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nStop a job before you start a hunt.\\n', '\\nStarting a hunt stops the job.\\n'],
   ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero.\\nAt Level '", "'All 4 hero slots are yours from the start.\\nAt Level '"],
   ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', ': st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', ': st.capMs;'],

@@ -79,11 +79,11 @@ async function pure(base) {
     is('QX-REJOIN', went, [['hunts', 'wickstead'], ['hunts', null]], 'the Party window\'s press while the party is out, and home');
     const party = { isLeader: false, leaderName: 'Orrin', me: 1, hunt: 'wickstead', seats: [{ seat: 0, hunting: true }, { seat: 1, hunting: false }] };
     is('QX-REJOIN', [H.enterOffWords(party, 'wickstead', 'wickstead'), H.enterOffWords(party, 'wickstead', 'meadowbrook_thicket'), H.enterOffWords(party, null, 'meadowbrook_thicket')],
-      ['', 'Party still hunting Wickstead', 'Party: Orrin picks the hunt'], 'a member\'s Enter on the party\'s ground, on another, and with the party home');
+      ['', 'Your party is still hunting Wickstead.', 'Orrin leads the party and picks the hunt.'], 'a member\'s Enter on the party\'s ground, on another, and with the party home');
     is('QX-REJOIN', [H.rejoinOff('wickstead'), H.rejoinOff(null), H.rejoinOff('krells_hold_hall'), H.leadWords({ rejoin: 'krells_hold_hall', party }), H.leadWords({ rejoin: 'wickstead', party }),
       H.leadWords({ rejoin: 'wickstead', party: Object.assign({}, party, { seats: [{ seat: 0, hunting: true }, { seat: 1, hunting: false, ended: true }] }) })],
-      ['', '', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is hunting Wickstead · Join to hunt with them',
-        'Your party is hunting Wickstead · Rejoin to go back'], 'a party in a boss room, and its ground for a seat that never went (Join) and one the server says came home from it (Rejoin, its `ended`)');
+      ['', '', 'Your party is in Krell\'s Hall. You can\'t get in until the fight ends.', 'Your party is in Krell\'s Hall. You can\'t get in until the fight ends.', 'Your party is hunting Wickstead. Join to hunt with them.',
+        'Your party is hunting Wickstead. Rejoin to go back.'], 'a party in a boss room, and its ground for a seat that never went (Join) and one the server says came home from it (Rejoin, its `ended`)');
   }
 
   { // QX-END, QX-WHY: the real account session, alert centre and chat
@@ -115,14 +115,14 @@ async function pure(base) {
         system: chat.lines('system').map((l) => l.parts.map((p) => p.text).join('')).filter((s) => !s.startsWith('Rare drop')) };
     };
     for (const order of [[0, 1, 2], [1, 0, 2], [2, 1, 0]]) for (const viewed of [0, 2]) {
-      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Party came home · Sol died'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
-      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Party came home · Sol left the hunt'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home because Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home because Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
     for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Down to kept gold'], ['outgrown', 'Your hero outgrew this ground at Level 5, so the hunt ended by itself'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
-      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar has ended · ' + said], ['Sol’s hunt in Mill Cellar has ended · ' + said]], 'a hero off screen whose hunt ended ' + why);
+      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + said + '.'], ['Sol’s hunt in Mill Cellar ended. ' + said + '.']], 'a hero off screen whose hunt ended ' + why);
     }
   }
 
@@ -153,7 +153,7 @@ async function pure(base) {
     const st = {};
     const words = (...h) => { const w = W.regearWords(st, h); return w.busy + ' | ' + w.msg; };
     is('QX-REGEAR', [words(out(12), out(34)), words(out(null), home), words(home, home), words(out(null), out(null))],
-      ['Coming home… | Home in 34 s · Keep this page open', 'Coming home… | Coming home · Keep this page open', 'Going back in… | Equipping and going back in · Keep this page open', 'Going back in… | Equipping and going back in · Keep this page open'],
+      ['Coming home… | Home in 34 s. Keep this page open.', 'Coming home… | Coming home. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.'],
       'the leave counted down, one home, all home, and back out');
   }
 
@@ -181,7 +181,7 @@ async function pure(base) {
     if (!/input\[type="checkbox"\][^{]*\{[^}]*color-scheme: dark/.test(css)) fails.push('QX-WORDS an unticked box is the browser\'s white');
     const SUM = readFileSync(join(base, 'src/shell/windows/hunt-summary.js'), 'utf8');
     if (!SUM.includes('!(callOfHunt(s.hunt) && !s.kills)')) fails.push('QX-WORDS a called room in Earlier hunts reads "0 kills"');
-    is('QX-WORDS', t('summary.again_call', { ground: 'The Sewer' }), 'Fight again: The Sewer → Call out', 'a called room\'s way back');
+    is('QX-WORDS', t('summary.again_call', { ground: 'The Sewer' }), 'To fight again, open The Sewer in Hunts and press Call out.', 'a called room\'s way back');
   }
   return fails;
 }
@@ -200,7 +200,7 @@ const MUTANTS = [
   ['QX-END a stamina end said first stays', 'src/shell/alerts.js', "&& onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)", '&& false'],
   ['QX-END a line taken back stays in System', 'src/social/chat-store.js', "i >= 0 && gone.size; i--", 'false; i--'],
   ['QX-END a line in System counts on the badge', 'src/shell/alerts.js', 'alerts.filter((a) => a.slot === slot && !a.log).length', 'alerts.filter((a) => a.slot === slot).length'],
-  ['QX-WHY an end off screen says no reason', 'src/data/text/summary.js', "has ended · {why}'", "has ended'"],
+  ['QX-WHY an end off screen says no reason', 'src/data/text/summary.js', "ended. {why}'", "ended.'"],
   ['QX-WHY a ground outgrown reads Came home', 'src/shell/party-end-lines.js', "return w === t('party.seat_home') ? endWords(", "return false ? endWords("],
   ['QX-ROOM a winner with no find says nothing', 'src/shell/windows/hunt-summary.js', "return cur.loot.length ? mates : [t('summary.no_find'", "return true ? mates : [t('summary.no_find'"],
   ['QX-ROOM an older win\'s finds are this one\'s', 'src/shell/windows/hunt-summary.js', ' && Math.abs(s.at - cur.at) < 60000', ''],

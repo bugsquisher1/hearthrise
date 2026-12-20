@@ -94,7 +94,9 @@ const SCALE = Object.freeze(Object.assign({}, SERVER, { deep: 650, falls: [
   { at: START + 900000, from: 650, to: 632, hero: 0, pm: 230, monster: 'rat', name: 'Bran' }] }));
 const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 's7', hunt_id: MUSTER, ended_at: new Date(START + 7200000).toISOString(),
   end_reason: 'stamina', risk_end: 'steady', danger_end: 632, tally: { kills: 50, report: SCALE } } });
-const CAUSE = `Held Depth ${D632} of 20 (Steady) · Deepest Depth ${D650} of 20 · Fell back 2 times (last Bran at 23%, Giant Rat)`;
+/* the cause facts, one a row on the hunt summary (causeParts); the return card's one line says each as a sentence (causeLine) */
+const CAUSE_ROWS = [`Held Depth ${D632} of 20 on Steady`, `Deepest reached: Depth ${D650} of 20`, 'Fell back 2 times, last when Giant Rat took Bran to 23% health'];
+const CAUSE = CAUSE_ROWS.map((x) => x + '.').join(' ');
 
 const ARMS = {
   /* CRITIC 2 F24 (2026-12-13): the end card's risk block stood over Top loot and Back in town, so a 900 px screen opened on numbers. The
@@ -124,7 +126,7 @@ const ARMS = {
     const mend = kept && kept.rules.find((r) => r[0] === 'e0001bb02');
     if (!mend || mend[4] !== 'gold_short') out.push('a slot that waited on the gold reserve and for a target reads ' + JSON.stringify(mend));
     const said = X.W.rulesLines(kept, null).map((l) => l.text);
-    if (!said.includes('Mend never used (gold reserve reached)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
+    if (!said.includes('Mend never used (down to your kept gold)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
     /* QA pass 10 F14: a move above the hero's skill read "not enough mana" (the engine asks its mana first), a Party only move alone "condition never
        met" (the engine never asks it): the move's own rule against the server's skills and party is the reason. Skill enough, in a party, or a counted
        wait: the counters'. (The move alone only, Undertow, is cut: a lone hunt's Frost Slam is the party rule's case.) */
@@ -160,17 +162,17 @@ const ARMS = {
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
     const risk = X.W.riskLines(f, 10000).map((l) => l.text), rules = X.W.rulesLines(f, null).map((l) => l.text);
     const want = ['Near death', 'Lowest health 6% (Giant Rat)', '2 close calls under 25% health', 'Out of Cooked Shrimp at 1 h 15 min',
-      'Hunt ended · Out of food', 'Death cost 5,000 Level XP + skill XP (about 30 min of hunting)', 'Blessings saved 1,250 Level XP'];
+      'The hunt ended when you ran out of food', 'Death cost 5,000 Level XP + skill XP (about 30 min of hunting)', 'Blessings saved 1,250 Level XP'];
     if (JSON.stringify(risk) !== JSON.stringify(want)) out.push('the risk block reads ' + JSON.stringify(risk) + '\n      want ' + JSON.stringify(want));
     if (!X.W.riskLines(f, 10000)[0].word) out.push('the word is not the first line');
-    if (rules.length !== 4 || rules[0] !== 'Power Strike used 40 times · 40% of own damage' || rules[2] !== 'Mend never used (on cooldown)'
+    if (rules.length !== 4 || rules[0] !== 'Power Strike used 40 times, for 40% of your damage' || rules[2] !== 'Mend never used (on cooldown)'
         || !/ never used \(condition never met\)$/.test(rules[3])) out.push('the rules block reads ' + JSON.stringify(rules));
     const spell = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom({ low: { pm: 900, by: 'rat', blow: 'gnaw', at: 1 } }), {}), null).map((l) => l.text);
     if (spell[0] !== 'Safe' || !/^Lowest health 90% \(Giant Rat, .+\)$/.test(spell[1]) || spell[2] !== 'Never under 25% health') out.push('a spell\'s fall reads ' + JSON.stringify(spell));
     /* the change line: slot 1's rule is new since the last hunt here, and the old hunt's Power Strike did 14% */
     const prev = { rules: [['e0000old1', 'power_strike', 0, 10, '', 'd', 140], ['e0001bb02', 'mend', 1, 2, '', 'h', 500]] };
     const ch = X.W.rulesLines(f, prev).map((l) => l.text);
-    if (ch[ch.length - 1] !== 'Slot 1 changed to Power Strike · 40% of own damage (was 14%)') out.push('the change line reads ' + JSON.stringify(ch[ch.length - 1]));
+    if (ch[ch.length - 1] !== 'Slot 1 changed to Power Strike, now 40% of your damage (was 14%)') out.push('the change line reads ' + JSON.stringify(ch[ch.length - 1]));
     if (X.W.rulesLines(f, { rules: f.rules }).length !== 4) out.push('an unchanged bar has a change line');
     /* a Label: value colon is the genre's own (the earned line), so it is in the list and must pass */
     const all = [...risk, ...rules, ...spell, ...ch, X.W.earnedLine({ goldH: 4812, wasteH: 950 })];
@@ -195,7 +197,7 @@ const ARMS = {
     /* the risk block ends on the cause line, and the card keeps it through the residue */
     const f = X.HR.reportFacts(X.RS.reportFrom(SCALE), { hunt: MUSTER, risk: 'steady', step: 632 });
     const lines = X.W.riskLines(f, null).map((l) => l.text);
-    if (lines[lines.length - 1] !== CAUSE) out.push('the risk block ends on ' + JSON.stringify(lines[lines.length - 1]));
+    if (JSON.stringify(lines.slice(-3)) !== JSON.stringify(CAUSE_ROWS)) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-3)));
     const card = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f });
     if (JSON.stringify(card.report.depth) !== JSON.stringify(want)) out.push('the residue changed the depth facts: ' + JSON.stringify(card.report.depth));
     const stored = X.REC.depthFactsOf(csOf({}, [card]), 's7');
@@ -208,28 +210,28 @@ const ARMS = {
     const open = csOf({ hunt: { session_id: 's8', session: { id: 's8', hunt_id: MUSTER, tally: { report: SCALE } } },
       danger: { risk: 'bold', held: {}, playing: { hunt: MUSTER, from: 'bold', risk: 'steady', start: 600, step: 650, cool: 0 } } });
     const live = X.W.causeLine(X.REC.depthFactsOf(open, 's8'));
-    if (!live.startsWith(`Held Depth ${D650} of 20 (Steady after a death), deepest reached · Fell back 2 times (last `)) out.push('the open hunt reads ' + JSON.stringify(live));
+    if (!live.startsWith(`Held Depth ${D650} of 20 on Steady after a death, the deepest you reached. Fell back 2 times, last when `)) out.push('the open hunt reads ' + JSON.stringify(live));
     /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the Risk a death settled still said */
     const told = SCALE.falls, since = (at) => X.W.causeLine(X.REC.depthFactsOf(open, 's8', at));
     const later = [since(told[0].at), since(told[told.length - 1].at)];
-    if (told.length !== 2 || !/Steady after a death\), deepest reached · (Fell back once|\w+ killed by)/.test(later[0]) || !/Steady after a death\), deepest reached · Never fell back/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
+    if (told.length !== 2 || !/Steady after a death, the deepest you reached\. (Fell back once|\w+ was killed by)/.test(later[0]) || !/Steady after a death, the deepest you reached\. Never fell back/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
     /* one fall that was a death, a fall with no name and an unknown monster, none at all */
     const one = (fall) => X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: [fall] }), { hunt: MUSTER, risk: 'careful', step: 650 }));
-    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 (Careful after a death), deepest reached · Cole killed by Giant Rat`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
+    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 on Careful after a death, the deepest you reached. Cole was killed by Giant Rat.`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
     /* QA pass 11 A12: Bold settles to Steady after one death and the return read "Held Depth 5 (Steady)": the card keeps that a death settled it, through the
        residue, for a death of this hero the falls no longer hold, and never on a hunt nobody died in or one that ended on Bold */
     const settled = (o, falls) => X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: X.HR.reportFacts(X.RS.reportFrom({ deep: 650, falls }), Object.assign({ hunt: MUSTER, step: 650 }, o)) }).report.depth;
     const DIED = [{ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }], BACK = [{ at: 1, from: 650, to: 632, hero: 2, pm: 230, monster: 'rat', name: 'Cole' }];
-    const stances = [settled({ risk: 'steady' }, DIED), settled({ risk: 'steady', deaths: [{ xpLost: { level: 5 } }] }, BACK), settled({ risk: 'steady' }, BACK), settled({ risk: 'bold' }, DIED)].map((d) => (/\(([^)]*)\)/.exec(X.W.causeLine(d)) || [])[1]);
+    const stances = [settled({ risk: 'steady' }, DIED), settled({ risk: 'steady', deaths: [{ xpLost: { level: 5 } }] }, BACK), settled({ risk: 'steady' }, BACK), settled({ risk: 'bold' }, DIED)].map((d) => (/^Held Depth \d+ of 20 on ([A-Z][a-z]+(?: after a death)?)[.,]/.exec(X.W.causeLine(d)) || [])[1]);
     /* ...and the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
     const falls = [BACK, DIED, BACK.concat(DIED)].map((x) => X.TS.tutorialFactsOf(csOf({ level: { level: 9, xp: 100, into: 1, need: 99 }, state: { level_xp: 100 }, hunt: { ...HUNT_VIEW, hunt_id: MUSTER, session: { ...HUNT_VIEW.session, tally: { kills: 5, report: { deep: 650, falls: x } } } } }), {}).falls);
     if (falls.join() !== '1,0,0') out.push('the coach counts falls ' + falls.join() + ' of a fall back, a death and both, want 1,0,0');
     if (stances.join(', ') !== 'Steady after a death, Steady after a death, Steady, Bold') out.push('the Risk a hunt ended on reads ' + stances.join(', '));
-    if (!/Fell back once · Hero at 9% \(unknown\)$/.test(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' }))) out.push('a nameless fall reads ' + JSON.stringify(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' })));
-    if (!/Never fell back$/.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650 }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('no falls says nothing of them');
+    if (!/\. Fell back once, when unknown took Hero to 9% health\.$/.test(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' }))) out.push('a nameless fall reads ' + JSON.stringify(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' })));
+    if (!/Never fell back\.$/.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650 }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('no falls says nothing of them');
     /* the cap: the server keeps the last 12, so 12 reads as "or more" */
     const twelve = Array.from({ length: 12 }, (_, i) => ({ at: i + 1, from: 650, to: 632, pm: 200, monster: 'rat', name: 'Bran' }));
-    if (!/Fell back 12\+ times \(last /.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: twelve }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('the cap is not said');
+    if (!/Fell back 12\+ times, last when /.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: twelve }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('the cap is not said');
     /* off the scale, or a forged step-sized depth in the residue: no line */
     /* (lane/scale-early-grounds) a ground off the scale for good: the Tower (the Cellar joined the scale) */
     if (X.HR.reportFacts(X.RS.reportFrom(SCALE), { hunt: 'the_burning_tower', risk: 'steady', step: 632 }).depth !== null) out.push('a tier ground has depth facts');
@@ -251,9 +253,9 @@ const ARMS = {
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
-    const LINES = ['Party healing: Mend 41% · Greater Mend 30% · Shelter 19%', 'Damage taken: Bran 64% · Ash 36%', `Store supplies/hr at Depth ${B600}: 4,000`, `Store supplies/hr at Depth ${D632}: 4,180`,
+    const LINES = ['Party healing: Mend 41%, Greater Mend 30%, Shelter 19%', 'Damage taken: Bran 64%, Ash 36%', `Store supplies an hour at Depth ${B600}: 4,000`, `Store supplies an hour at Depth ${D632}: 4,180`,
       /* QA pass 11 A13: 21,928 XP beside three mates' 26,300 from one hunt, and nothing said why */
-      'Level XP a kill: Each hero\'s own Level'];
+      'Each hero gets Level XP for a kill by their own Level'];
     const got = X.W.ledgerLines(viewed);
     if (JSON.stringify(got) !== JSON.stringify(LINES)) out.push('the ledger reads ' + JSON.stringify(got) + '\n      want ' + JSON.stringify(LINES));
     /* the browser closed: the free analyzer's session block carries the same report */
@@ -263,16 +265,16 @@ const ARMS = {
     /* the end card's risk block ends on them, the residue keeps them, the return card shows them */
     const f = X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: MUSTER, risk: 'steady', step: 632 });
     const lines = X.W.riskLines(f, null).map((l) => l.text);
-    if (JSON.stringify(lines.slice(-6)) !== JSON.stringify([CAUSE, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-6)));
+    if (JSON.stringify(lines.slice(-8)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-8)));
     const card = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f });
     if (JSON.stringify(X.W.ledgerLines(card.report.depth)) !== JSON.stringify(LINES)) out.push('the residue changed the ledger: ' + JSON.stringify(card.report.depth));
     const back = X.AWAY.awayBlockOf(csOf({}, [card]), { session: 's7', facts: { hunt: MUSTER } });
     if (JSON.stringify(back.ledger) !== JSON.stringify(LINES)) out.push('the return card reads ' + JSON.stringify(back.ledger));
     /* a seat the server named nobody for, one seat alone (no split to say), and a tier ground */
     const nameless = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { seats: {} })), { hunt: MUSTER, risk: 'steady', step: 632 }));
-    if (nameless[1] !== 'Damage taken: Seat 1 64% · Seat 2 36%') out.push('a nameless seat reads ' + JSON.stringify(nameless[1]));
+    if (nameless[1] !== 'Damage taken: Seat 1 64%, Seat 2 36%') out.push('a nameless seat reads ' + JSON.stringify(nameless[1]));
     const solo = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { took: { 0: 5 } })), { hunt: MUSTER, risk: 'steady', step: 632 }));
-    if (solo.some((l) => /^Damage taken|^Level XP a kill/.test(l))) out.push('one seat reads a split: ' + JSON.stringify(solo));
+    if (solo.some((l) => /^Damage taken|^Each hero gets Level XP/.test(l))) out.push('one seat reads a split: ' + JSON.stringify(solo));
     /* a depth held five minutes is no hour to read: left out even with room for it */
     const brief = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 632 }));
     /* (its bucket reads at the deepest step reached, 650, not past it: D650) */
@@ -299,16 +301,16 @@ const ARMS = {
     /* QA pass 9: the supplies an hour are said ONCE. With the ledger's depth lines on the card the earned line is coins and loot only, on the
        end card and the return card ("Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"); with no depth line it keeps its supplies */
     const RATES = { goldH: 4812, wasteH: 4170 };
-    const said = (ls) => ls.filter((l) => /supplies\/hr/i.test(l));
+    const said = (ls) => ls.filter((l) => /supplies an hour/i.test(l));
     const endCard = X.W.riskLines(f, null, RATES).map((l) => l.text);
-    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2, 4)) || !endCard.includes('Coins and loot/hr: 4,812'))
-      out.push('the end card says the supplies ' + JSON.stringify(said(endCard)) + ' (want only the depth lines, beside "Coins and loot/hr: 4,812")');
+    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2, 4)) || !endCard.includes('Coins and loot an hour: 4,812'))
+      out.push('the end card says the supplies ' + JSON.stringify(said(endCard)) + ' (want only the depth lines, beside "Coins and loot an hour: 4,812")');
     const rated = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f, goldH: RATES.goldH, wasteH: RATES.wasteH });
     const ret = X.AWAY.awayBlockOf(csOf({}, [rated]), { session: 's7', facts: { hunt: MUSTER } });
-    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2, 4).length || !ret.cause.endsWith(' · Coins and loot/hr: 4,812'))
+    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2, 4).length || !ret.cause.endsWith('. Coins and loot an hour: 4,812.'))
       out.push('the return card says the supplies ' + JSON.stringify(said([ret.cause, ...ret.ledger])) + ' beside ' + JSON.stringify(ret.cause));
     const noSup = X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: {} })), { hunt: MUSTER, risk: 'steady', step: 632 });
-    if (X.W.earnedLine(RATES, noSup) !== 'Coins and loot/hr: 4,812 · Store supplies/hr: 4,170') out.push('with no depth line the earned line reads ' + JSON.stringify(X.W.earnedLine(RATES, noSup)));
+    if (X.W.earnedLine(RATES, noSup) !== 'Coins and loot an hour: 4,812. Store supplies an hour: 4,170.') out.push('with no depth line the earned line reads ' + JSON.stringify(X.W.earnedLine(RATES, noSup)));
     if (X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: 'the_burning_tower', risk: 'steady', step: 632 }).depth !== null) out.push('a tier ground has a ledger');
     /* a forged residue: shares past a whole, a depth past the band */
     const forged = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: Object.assign({}, f, { depth: Object.assign({}, f.depth, { heal: [['mend', 5000]], sup: [[99, 5], [14, 4180]] }) }) });
@@ -336,8 +338,8 @@ const ARMS = {
     const kept = X.HSUM.sanitizeSummary({ id: 's1', hunt: MUSTER, report: f }).report;
     const risk = X.W.riskLines(kept, null).map((l) => l.text);
     if (risk[0] !== 'Near death' || risk[2] !== 'Yeva died' || risk.includes('Never under 25% health')) out.push('the leader\'s card with Yeva dead reads ' + JSON.stringify(risk.slice(0, 3)));
-    if (risk.some((l) => /Maelis/.test(l)) || !risk.some((l) => /^Damage taken: Bran \d+% · Yeva \d+%$/.test(l))) out.push('the seats read ' + JSON.stringify(risk.filter((l) => /Damage taken/.test(l))) + ', want Bran and Yeva, never Maelis 0%');
-    if (!X.W.rulesLines(kept, null).some((l) => l.text === 'Power Strike used 6,573 times · 100% of own damage' || /^Power Strike used 6,573 times/.test(l.text))) out.push('a count over a thousand reads ' + JSON.stringify(X.W.rulesLines(kept, null)[0]));
+    if (risk.some((l) => /Maelis/.test(l)) || !risk.some((l) => /^Damage taken: Bran \d+%, Yeva \d+%$/.test(l))) out.push('the seats read ' + JSON.stringify(risk.filter((l) => /Damage taken/.test(l))) + ', want Bran and Yeva, never Maelis 0%');
+    if (!X.W.rulesLines(kept, null).some((l) => l.text === 'Power Strike used 6,573 times, for 100% of your damage' || /^Power Strike used 6,573 times/.test(l.text))) out.push('a count over a thousand reads ' + JSON.stringify(X.W.rulesLines(kept, null)[0]));
     const alone = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { low: { pm: 900, by: 'rat', blow: 'basic', at: START }, close: 0 })), {}), null).map((l) => l.text);
     if (alone[0] !== 'Safe' || alone[2] !== 'Never under 25% health') out.push('CONTROL: a hunt with no death reads ' + JSON.stringify(alone.slice(0, 3)));
     /* QA-LATE-1211 d: "Lowest health 44%" (the viewed hero's) stood beside "Fell back 12+ times (last Wren at 28%)" (the party's) with no
@@ -347,9 +349,9 @@ const ARMS = {
     const hurt = scaled({ low: { pm: 440, by: 'rat', blow: 'basic', at: START }, falls }), quiet = scaled({ low: null, falls: [] });
     const said = (f, who) => X.W.riskLines(f, null, null, who).map((l) => l.text);
     const party = said(hurt, 'Bran'), solo = said(hurt, ''), calm = said(quiet, 'Bran');
-    if (party[1] !== "Bran's lowest health 44% (Giant Rat)" || !party.some((l) => / · Party fell back 2 times \(last Yeva at 28%, Giant Rat\)$/.test(l))) out.push('a party\'s card names no scope: ' + JSON.stringify(party.slice(0, 4)));
-    if (calm[1] !== 'Bran took no damage' || !calm.some((l) => / · Party never fell back$/.test(l))) out.push('a party\'s quiet card reads ' + JSON.stringify(calm.slice(0, 4)));
-    if (solo[1] !== 'Lowest health 44% (Giant Rat)' || !solo.some((l) => / · Fell back 2 times \(last Yeva at 28%, Giant Rat\)$/.test(l))) out.push('a hero alone reads ' + JSON.stringify(solo.slice(0, 4)));
+    if (party[1] !== "Bran's lowest health 44% (Giant Rat)" || !party.includes('The party fell back 2 times, last when Giant Rat took Yeva to 28% health')) out.push('a party\'s card names no scope: ' + JSON.stringify(party.slice(0, 4)));
+    if (calm[1] !== 'Bran took no damage' || !calm.includes('The party never fell back')) out.push('a party\'s quiet card reads ' + JSON.stringify(calm.slice(0, 4)));
+    if (solo[1] !== 'Lowest health 44% (Giant Rat)' || !solo.includes('Fell back 2 times, last when Giant Rat took Yeva to 28% health')) out.push('a hero alone reads ' + JSON.stringify(solo.slice(0, 4)));
     if (party.concat(calm).some(unplain)) out.push('a scoped line is not a label: ' + JSON.stringify(party.concat(calm).filter(unplain)));
     /* ...the scope is the hero's name on a party's card: the window's party table standing (an ended card), or the report's own seats (the
        2026-12-11 render: a LIVE party card, no table, read "Lowest health 21%" over "Fell back 9 times (last Brask at 16%)" and "Party healing") */
@@ -388,9 +390,9 @@ const MUTANTS = [
   ['a party move alone reads "condition never met" (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  return o.party === false && partyOnly(r, o.role) ? 'party_only' : '';\n", "  return '';\n"],
   ['a wait the engine counted is thrown away (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  if (isObj(w)) return '';\n", ''],
   ['a blocking wait loses to a more frequent wait for a target', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '  if (blocked) return blocked;\n', ''],
-  ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'gold reserve reached',", "why_gold_short: 'not enough gold',"],
+  ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'down to your kept gold',", "why_gold_short: 'not enough gold',"],
   ['the party ledger reads as one hero healing', 'HR-LEDGER', 'src/shell/hunt-report.js', "d.took.length > 1 ? 'report.ledger_heal_party' : 'report.ledger_heal'", "'report.ledger_heal'"],
-  ['a death reads as a fall back', 'HR-CAUSE', 'src/data/text/report.js', "fell_one_died: '{name} killed by {monster}',", "fell_one_died: 'Fell back once · {name} killed by {monster}',"],
+  ['a death reads as a fall back', 'HR-CAUSE', 'src/data/text/report.js', "fell_one_died: '{name} was killed by {monster}',", "fell_one_died: 'Fell back once, when {name} was killed by {monster}',"],
   ['the healing share is read off the damage', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(healed)))];", "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(dealt)))];"],
   ['a dry stack is timed from the epoch, not the hunt', 'HR-WORDS', 'src/hunt-view/hunt-report.js', '[item, start !== null ? Math.max(0, at - start) : -1]', '[item, at]'],
   ['the free analyzer\'s report is not read', 'HR-DOORS', 'src/session/hunt-sections.js', 'report: isObj(s.report) ? s.report : ', 'report: '],
@@ -408,7 +410,7 @@ const MUTANTS = [
   ['the cap is not said', 'HR-CAUSE', 'src/shell/hunt-report.js', 'd.n >= HUNT_REPORT.fallsMax', 'd.n > HUNT_REPORT.fallsMax'],
   ['the residue keeps a step as a depth', 'HR-CAUSE', 'src/session/hunt-summaries.js', 'n >= 1 && n <= of ? n : null', 'n >= 1 ? n : null'],
   ['the return card drops the cause line', 'HR-CAUSE', 'src/shell/windows/away.js', 'depthWords = causeLine(depth);', "depthWords = '';"],
-  ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {n} times · {pct}% of own healing' }", "other: '{what} used {n} times: it did {pct}% of own healing' }"],
+  ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {n} times, for {pct}% of your healing' }", "other: '{what} used {n} times: it did {pct}% of your healing' }"],
   /* THE LEDGER (19-power-ledger L7) */
   ['a party\'s card says nothing of the XP split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", ''],
   ['a hero alone is told of a split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", "out.push(t('report.ledger_xp'));"],
@@ -423,10 +425,10 @@ const MUTANTS = [
   ['the supplies are an hour of the whole hunt', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.round((g * 3600000) / ms)', 'Math.round(g)'],
   ['the residue drops the ledger', 'HR-LEDGER', 'src/session/hunt-summaries.js', "heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),", 'heal: [],'],
   ['the return card shows no ledger', 'HR-LEDGER', 'src/shell/windows/away.js', 'const ledger = depthWords ? ledgerLines(depth) : [];', 'const ledger = [];'],
-  ['the end card shows no ledger', 'HR-LEDGER', 'src/shell/hunt-report.js', '  if (cause) for (const l of ledgerLines(r.depth)) out.push({ text: l });', ''],
+  ['the end card shows no ledger', 'HR-LEDGER', 'src/shell/hunt-report.js', '  if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });', ''],
   /* QA pass 9: the whole hunt's supplies an hour beside the depth line's */
   ['the supplies are said twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', '  const saidByDepth = !!d && Array.isArray(d.sup) && d.sup.length > 0;', '  const saidByDepth = false;'],
-  ['the end card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', "const earned = cause ? earnedLine(rates, r.depth) : '';", "const earned = cause ? earnedLine(rates) : '';"],
+  ['the end card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', 'for (const l of earnedParts(rates, r.depth)) out.push({ text: l });', 'for (const l of earnedParts(rates)) out.push({ text: l });'],
   ['the return card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session), depth)', 'earnedLine(earnRatesOf(cs, a.session))'],
   /* QA pass 14 */
   ['a party\'s death leaves the leader\'s word Safe', 'HR-PARTY', 'src/hunt-view/hunt-report.js', "word: died.length ? 'near' : riskWord(", 'word: riskWord('],
@@ -436,7 +438,7 @@ const MUTANTS = [
   ['a count over a thousand has no comma', 'HR-PARTY', 'src/shell/hunt-report.js', '{ count: n, n: whole(n), what: what(uses), pct: pct(pm) }', '{ count: n, n, what: what(uses), pct: pct(pm) }'],
   /* qa-late-1211 d */
   ['a party\'s card names no hero on its lowest health', 'HR-PARTY', 'src/shell/hunt-report.js', '  out.push({ text: who ? (low ?', '  out.push({ text: false ? (low ?'],
-  ['a party\'s falls read as one hero\'s', 'HR-PARTY', 'src/shell/hunt-report.js', 'const cause = causeLine(r.depth, !!who);', 'const cause = causeLine(r.depth);'],
+  ['a party\'s falls read as one hero\'s', 'HR-PARTY', 'src/shell/hunt-report.js', 'const cause = causeParts(r.depth, !!who);', 'const cause = causeParts(r.depth);'],
   ['the party\'s fall words never picked', 'HR-PARTY', 'src/shell/hunt-report.js', " + (party ? '_party' : '')];", '];'],
   ['the end card hands its report no name', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, '', crew.length > 1);"],
   ['the end card never says its party table stands', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, nameOf(cs) || '', false);"],

@@ -83,7 +83,7 @@ async function pure(base) {
 
   { // QW-GOLD
     const at = (hunt, under, risk) => (HL.rangeWords(row(hunt), row(hunt).band[0] - under, 0, risk) || '').split('\n')[1];
-    const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, low pay', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
+    const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, little XP or gold', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
     const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [24, CAN], [25, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [10, CAN], [34, CAN], [35, LOSES]]],
       ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[25, CAN], [29, CAN], [30, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
       ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[10, CAN], [29, CAN], [30, LOSES]]],
@@ -104,8 +104,8 @@ async function pure(base) {
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Low pay"], ['bold', 30, 'Can die · Goes deeper'], ['bold', 60, 'Can die · Goes deeper'],
-      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Mid pay"], ['careful', null, "Can't die · Low pay"]];
+    const reads = [['careful', 54, "Can't die · Backs off early"], ['careful', 55, "Can't die · Earns less"], ['bold', 30, 'Can die · Goes deeper'], ['bold', 60, 'Can die · Goes deeper'],
+      ['steady', 30, "Can't die · Holds a safe depth"], ['steady', 60, "Can't die · Earns more"], ['careful', null, "Can't die · Earns less"]];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
@@ -148,20 +148,20 @@ async function pure(base) {
     const MD = await imp('src/hunt-view/summary-model.js'), AH = await imp('src/shell/after-hunt.js'), NY = (await imp('src/shell/needs-you/cannot-start.js')).default;
     const s = { reason: 'gold_out', gold: 400, lootValue: 100, balance: -700 };
     const at = (floor) => MD.reasonWords(s, 'Wren', null, floor);
-    if (at(0) !== 'Out of gold · Coins 400 gp · Supplies 1,200 gp' || MD.goldOutWords({}, 0) !== 'Out of gold · No more store supplies') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
-    if (!/^Gold reserve reached \(300 gp\)/.test(at(300)) || MD.goldOutWords({}, null) !== 'Gold reserve reached') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
+    if (at(0) !== 'You ran out of gold. Supplies cost 1,200 gp and the hunt earned 400 gp in coins.' || MD.goldOutWords({}, 0) !== 'You ran out of gold, so you stopped buying supplies.') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
+    if (!/^You're down to the 300 gp you wanted to keep\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Down to your kept gold') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
     const ended = { ended: true, endedAtMs: 0, endReason: 'gold_out', huntId: 'meadowbrook_thicket', sessionId: 'x' };
     const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, Object.assign({}, ended, { goldFloor: floor }), 3600000, null, true) || {}).next;
     if (tip(0) !== 'away.next_gold_gone' || tip(300) !== 'away.next_gold' || tip(null) !== 'away.next_gold') fails.push('QW-BROKE the tip reads ' + JSON.stringify([tip(0), tip(300), tip(null)]));
     const card = AH.endCardAfter(cs({ state: { active_kind: 'idle' }, hunt: { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended', entered_at: '1969-12-31T20:00:00Z', ended_at: '1969-12-31T23:59:00Z' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: 0 } }), '5d1c0f2e-0000-4000-8000-0000000000aa');
-    if (card !== 'Tip: sell loot or pack supplies') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
+    if (card !== 'Sell some loot, or pack your own supplies.') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
     const RP = await imp('src/shell/hunt-report.js'), rep = { word: 'safe', low: null, close: 0, dry: [], ranOut: 'gold_out', deaths: [], rules: [], depth: null };
-    const ran = (floor) => RP.riskLines(rep, null, { floor }).map((l) => l.text).find((x) => /^Hunt ended/.test(x));
-    if (ran(0) !== 'Hunt ended · Out of gold' || ran(300) !== 'Hunt ended · Gold reserve reached') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
+    const ran = (floor) => RP.riskLines(rep, null, { floor }).map((l) => l.text).find((x) => /^The hunt ended/.test(x));
+    if (ran(0) !== 'The hunt ended when you ran out of gold' || ran(300) !== 'The hunt ended when you were down to the gold you wanted to keep') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
     const sid = '5d1c0f2e-0000-4000-8000-0000000000aa';
     const hero = (floor) => cs({ name: 'Wren', hunt: { session_id: sid, hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: sid, hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: floor } });
     const need = (floor) => (NY.rowOf({ peers: () => [hero(floor)], plan: null }) || {}).text;
-    if (need(0) !== 'Wren: out of gold' || !/^Wren keeps 300 gp in reserve and won't spend it$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
+    if (need(0) !== 'Wren ran out of gold.' || !/^Wren won't spend the 300 gp you wanted to keep\.$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
   }
 
   { // QW-HOME

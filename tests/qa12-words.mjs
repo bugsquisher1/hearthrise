@@ -49,8 +49,8 @@ async function pure(base) {
     is('QV-DEATH', [both, bare].map((r) => DT.lostWords(parsed(r))), ['15,149 Level XP + skill XP lost', '15,149 Level XP lost'], 'the Deaths tab, closed');
     const dead = (r) => ND.rowOf({ peers: () => [cs({ name: 'Rook', death_log: [r], blessings: { held: [], tiers: [{ tier: 1, permille: 320, price: 110, held: false }], permille: 0 },
       hunt: { ended: true, session: { id: U(1), hunt: 'millrace_sewer', end_reason: 'died', phase: 'ended', entered_at: '2026-11-01T00:00:00Z', ended_at: '2026-11-01T00:20:00Z' }, session_id: U(1), hunt_id: 'millrace_sewer' } })] });
-    const need = [both, bare].map((r) => { const d = dead(r); return d ? d.text.split(' · ')[1] : null; });
-    is('QV-DEATH', need, ['Death cost 15,149 Level XP + skill XP', 'Death cost 15,149 Level XP'], 'Needs you');
+    const need = [both, bare].map((r) => { const d = dead(r); return d ? d.text : null; });
+    is('QV-DEATH', need, ['Rook died and lost 15,149 Level XP + skill XP. No Blessing was active', 'Rook died and lost 15,149 Level XP. No Blessing was active'], 'Needs you');
     is('QV-DEATH', DE.deathWords(cs({ name: 'Rook', death_log: [both] }), { session: U(1), row: parsed(both) }).lost, 'Death cost: 15,149 Level XP and 1,200 Melee XP', 'the popup');
     is('QV-DEATH', DE.deathBlessingWords(parsed(blest)), 'Blessing saved 300 Level XP + skill XP, used up', 'the Blessing\'s label');
   }

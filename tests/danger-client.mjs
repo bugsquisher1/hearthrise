@@ -153,7 +153,7 @@ check('DC-10', /^Last held Depth \d+ of 20$/.test(held) && !/depth\W+depth/i.tes
 const topStep = DANGER_GROUNDS[M].topStep;
 const atTop = pickOf({ risk: 'steady', held: { [M]: topStep }, playing: null }), boldTop = pickOf({ risk: 'bold', held: { [M]: topStep }, playing: null });
 const belowTop = pickOf({ risk: 'steady', held: { [M]: topStep - 1 }, playing: null });
-check('DC-10', /^Last held Depth 20 of 20 · Bold goes no deeper$/.test(atTop.depth) && boldTop.lines[2] === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
+check('DC-10', /^Last held Depth 20 of 20\. Bold goes no deeper here$/.test(atTop.depth) && boldTop.lines[2] === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
   'the top held reads ' + JSON.stringify([atTop.depth, boldTop.lines, belowTop.depth]));
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses
@@ -163,11 +163,11 @@ check('DC-11', pickLines.every((s) => typeof s === 'string' && !/[.!?]\s|[.;:—
 // DC-12 (audit 2026-11-30 P4-c): a Risk press says "(from next hunt)" only while the hero hunts; in town it is saved, plainly
 const savedTown = pane.stanceSavedWords({ risk: 'steady', held: {}, playing: null }, 'bold');
 const savedOut = pane.stanceSavedWords({ risk: 'steady', held: {}, playing: { hunt: M, from: 'steady' } }, 'bold');
-check('DC-12', savedTown === 'Risk saved: Bold' && /from next hunt/.test(savedOut), 'the saved line reads ' + JSON.stringify([savedTown, savedOut]));
+check('DC-12', savedTown === 'Risk set to Bold.' && /starting with your next hunt/.test(savedOut), 'the saved line reads ' + JSON.stringify([savedTown, savedOut]));
 
 // DC-13 (QA pass 6): after a Bold death the server notches the open hunt to Steady; the pick and depth on that ground are the hunt's now
 const notched = pickOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 590, step: 590 } });
-check('DC-13', notched.pressed.join() === 'steady' && /^Safer after a death, this hunt only · Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
+check('DC-13', notched.pressed.join() === 'steady' && /^A death made this hunt safer\. Your next hunt is on Bold\.$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
   'the hunted ground reads the server current Risk and depth: ' + JSON.stringify(notched));
 
 // DC-15 / DC-16 (newcomer audit 2026-12-11 #3, played: a leader of four own heroes left the Sewer alone, picked Bold and read "Risk saved:
@@ -198,14 +198,14 @@ const companyOf = (foreign) => {
   const { heroes, acct } = companyOf(false), lead = heroes[0], out = partyOutOf(acct, lead);
   check('DC-15', !!out && out.own.length === 3 && out.others.length === 0 && out.risk === 'steady' && out.hunt === M, 'the leader reads its party out: ' + JSON.stringify(out && { own: out.own.length, risk: out.risk }));
   const saved = pane.stanceSavedWords(dangerOf(lead), 'bold', out);
-  check('DC-15', saved === 'Risk saved: Bold (from next hunt)', 'a leader home beside its hunting party reads ' + JSON.stringify(saved));
+  check('DC-15', saved === 'Risk set to Bold, starting with your next hunt.', 'a leader home beside its hunting party reads ' + JSON.stringify(saved));
   const pick = (() => {
     const btns = STANCE_IDS.map(pressEl), note = el(), depth = el();
     const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
     pane.patchStance({ querySelector: () => box }, { character: lead }, { hunt: M, pending: false, follower: false, out });
     return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']).join(), note: note.textContent };
   })();
-  check('DC-15', pick.pressed === 'steady' && /^Next hunt: Bold$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
+  check('DC-15', pick.pressed === 'steady' && /^Your next hunt is on Bold\.$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
   const party = { isLeader: true, seats: [{}, {}, {}, {}] };
   const restart = moveOf({ party, follower: false, out, hunt: M, risk: 'bold' });
   const there = moveOf({ party, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });

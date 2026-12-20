@@ -357,6 +357,10 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
     { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
   ],
+  /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
+  'src/shell/windows/inventory/carry.js': [
+    { cond: "sc.pending || !!off || (!done && !row)", words: 'esc(said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal, or that no piece fits; data-off-why says it on a press' },
+  ],
   'src/shell/windows/party-guide.js': [
     { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
   ],

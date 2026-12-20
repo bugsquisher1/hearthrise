@@ -257,6 +257,8 @@ declare
     'hr_piece_value_rules', 'hr_piece_value_hours',
     /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */
     'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts',
+    /* the rank a carried Trait takes from Item Level (1378-carry-ranks-carry-over-catalogue.generated.sql) */
+    'hr_carry_ranks',
     /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
     'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules',

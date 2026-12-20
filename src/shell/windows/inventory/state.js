@@ -46,7 +46,9 @@ export function scratchOf(cs) {
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
          Give has asked once (piece-give.js giveKey): the next press gives it */
-      sellPiece: null, givePiece: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, bundleArm: null });
+      sellPiece: null, givePiece: null,
+      /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
+      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, bundleArm: null });
     SCRATCH.set(cs, s);
   }
   return s;

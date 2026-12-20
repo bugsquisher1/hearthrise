@@ -23,9 +23,9 @@
 //   CC-3  OFF UNTIL THE SERVER CONFIRMS (src/shell/windows/inventory/carry.js carryOffWhy): while the ask is out, after a refusal, for the
 //         piece's own word, the base's refusal, the day's carries spent, the town day short, the purse short, a hunt running, each with its
 //         words; on for a quote the server said may go
-//   CC-4  THE PANEL SAYS WHAT MOVES TO WHAT AND WHAT IT COSTS (carry.js carrySubWords; blind playthrough 2026-12-13, C1-F22, C2-F17: "Work: 1 h
-//         of 10 h left today" read as one hour left): "Moves its Traits onto a plain piece from bag or Storage · Destroys: <base> · Costs 1 h of
-//         Work · 10 h left today"; with no town day said, no Work words
+//   CC-4  THE PAGE (docs/design/redesign/carry-and-traits-ui.md): the server's Traits after the move and the ranks gained reach the page; what may
+//         go stands first (the higher item Level, and so rank, then the cheaper), then what is short of parts or gold, and a piece that can
+//         never take it stands apart; a Trait that gains a rank says its new sentence and what it was, one that does not says what the next asks
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -36,7 +36,8 @@ const ANSWER = {
   ok: true, piece: P, why: null, at: '2026-12-05T12:00:00Z', version: 7,
   work: { need_ms: 3600000, left_ms: 30000000 }, day: { done: 1, max: 60 },
   targets: [
-    { base: 'mithril_platebody', quote: { ok: true, il: 60, tier: 3, steps: 7, fee: 57278, parts: [{ ground: 'muster_barrows', need: 4, have: 7 }], bag: 1, storage: 0, take: { urn_shard: 4 } } },
+    { base: 'mithril_platebody', quote: { ok: true, il: 60, tier: 3, steps: 7, fee: 57278, parts: [{ ground: 'muster_barrows', need: 4, have: 7 }], bag: 1, storage: 0, take: { urn_shard: 4 },
+      traits: [{ id: 'first_rank', rank: 2 }], gained: 1 } },
     { base: 'bronze_platebody', quote: { ok: false, error: 'lower_tier', il: 0, tier: 0, piece_tier: 2 } },
     { base: 'rune_platebody', quote: { ok: false, error: 'short_parts', il: 80, tier: 4, steps: 7, fee: 62041, parts: [{ ground: 'muster_barrows', need: 4, have: 1 }], short: { ground: 'muster_barrows', need: 4, have: 1 } } },
     { base: 'NOT VALID', quote: { ok: true, fee: 1 } },
@@ -103,7 +104,7 @@ async function pure(base) {
   CO.askCarry(account, cs, P, true, null);
   await settle(); await settle();
   const t2 = CO.carryOf(cs, P).targets.find((x) => x.base === 'mithril_platebody');
-  answers.push({ ok: true, body: { ok: false, error: 'quote_changed', fee: 60000, quote: { ok: true, il: 60, tier: 3, steps: 7, fee: 60000, parts: [{ ground: 'muster_barrows', need: 4, have: 7 }], bag: 1, storage: 0 } } });
+  answers.push({ ok: true, body: { ok: false, error: 'quote_changed', fee: 60000, quote: { ok: true, il: 60, tier: 3, steps: 7, fee: 60000, parts: [{ ground: 'muster_barrows', need: 4, have: 7 }], bag: 1, storage: 0, traits: [{ id: 'first_rank', rank: 2 }], gained: 1 } } });
   const before = resynced;
   const ref = await CO.carryOver(account, cs, P, t2);
   const t3 = CO.carryOf(cs, P).targets.find((x) => x.base === 'mithril_platebody');
@@ -134,12 +135,20 @@ async function pure(base) {
   for (const [name, w] of offs) if (!w) out.push('CC-3 ' + name + ' leaves Carry over on');
   gold = 100;
   if (!why(fresh, good)) out.push('CC-3 a purse short of the fee leaves Carry over on');
-  if (!/Muster Barrows/.test(why(fresh, fresh.targets.find((x) => x.base === 'rune_platebody').quote))) out.push('CC-3 parts short does not name the ground');
+  const short = why(fresh, fresh.targets.find((x) => x.base === 'rune_platebody').quote);
+  if (short !== 'You need 3 more parts.') out.push('CC-3 parts short reads ' + JSON.stringify(short));
   /* CC-4 */
-  const sub = typeof CA.carrySubWords === 'function' ? CA.carrySubWords({ base: 'steel_platebody', traits: [] }, { work: { needMs: 3600000, leftMs: 36000000 } }) : '';
-  if (sub !== 'Moves its Traits onto a plain piece from bag or Storage · Destroys: Steel Platebody · Costs 1 h of Work · 10 h left today') out.push('CC-4 the panel\'s line reads ' + JSON.stringify(sub));
-  const noDay = typeof CA.carrySubWords === 'function' ? CA.carrySubWords({ base: 'steel_platebody', traits: [] }, { work: { needMs: null, leftMs: null } }) : '';
-  if (/Work/.test(noDay) || !/^Moves its Traits/.test(noDay)) out.push('CC-4 (CONTROL) with no town day said the line reads ' + JSON.stringify(noDay));
+  if (JSON.stringify(good.traits) !== JSON.stringify([{ id: 'first_rank', rank: 2 }]) || good.gained !== 1) out.push('CC-4 the Traits after the move read ' + JSON.stringify([good.traits, good.gained]));
+  gold = 60000;
+  const q = (base, il, fee, rank, more = {}) => ({ base, quote: { ok: true, il, fee, traits: [{ id: 'first_rank', rank }], parts: [], ...more } });
+  const rows = CA.carryRows(st, { targets: [q('a', 60, 500, 2), q('b', 80, 70000, 3), q('c', 40, 400, 2), q('d', 60, 300, 2), q('e', 80, 900, 3), q('f', 80, 800, 3, { ok: false, error: 'short_parts' }), q('g', 0, null, 1, { ok: false, error: 'lower_tier' })] });
+  const order = rows.go.map((x) => x.base + (x.state ? ':' + x.state : '')).join(' ');
+  if (order !== 'e d a c f:parts b:gold') out.push('CC-4 the rows stand ' + order);
+  if (rows.cant.map((x) => x.base).join() !== 'g') out.push('CC-4 the pieces that can never take it read ' + rows.cant.map((x) => x.base).join());
+  const up = CA.traitHtml({ id: 'first_rank', rank: 3 }, 1), same = CA.traitHtml({ id: 'first_rank', rank: 2 }, 2), top = CA.traitHtml({ id: 'first_rank', rank: 3 }, 3);
+  if ((up.match(/is-new/g) || []).length !== 2 || !/It was \S*\d/.test(up) || /needs Item Level/.test(up)) out.push('CC-4 a Trait going from I to III reads ' + up);
+  if (/is-new|It was/.test(same) || !same.includes('Rank III needs Item Level 80 or higher.')) out.push('CC-4 a Trait that stays at II reads ' + same);
+  if (/is-new|It was|needs Item Level/.test(top)) out.push('CC-4 a Trait at its top rank reads ' + top);
   return out;
 }
 
@@ -153,15 +162,20 @@ const MUTANTS = [
   ['a spent quote is kept', 'src/session/carry-over.js', 'if (m) m.delete(piece);', ''],
   ['a fresh quote is dropped', 'src/session/carry-over.js', 'if (isObj(b.quote)) replaceQuote(cs, piece, target.base, b.quote);', ''],
   ['a refusal is not re-read', 'src/session/carry-over.js', 'await afterRefusal(cs, ans);   // the screen', 'void ans;   // the screen'],
-  ['on while the ask is out', 'src/shell/windows/inventory/carry.js', "if (c.loading) return t('bag.carry_asking');", ''],
+  ['on while the ask is out', 'src/shell/windows/inventory/carry.js', "if (c.loading) return t('carry.asking');", ''],
   ['on after a refusal', 'src/shell/windows/inventory/carry.js', 'if (c.off) return refusalWords(c.why);', ''],
   ['on for a worn piece', 'src/shell/windows/inventory/carry.js', 'if (c.pieceWhy) return refusalWords(c.pieceWhy);', ''],
   ['on for a refused base', 'src/shell/windows/inventory/carry.js', '  if (!q.ok) return', '  if (false) return'],
   ['on past the day\'s carries', 'src/shell/windows/inventory/carry.js', "if (c.day.max !== null && c.day.done >= c.day.max) return refusalWords('carry_day_cap');", ''],
-  ['on past the town day', 'src/shell/windows/inventory/carry.js', "if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return refusalWords('work_cap');", ''],
-  ['on with the purse short', 'src/shell/windows/inventory/carry.js', 'if (purseShort(st.cs, q.fee)) return needGoldWords(q.fee);', ''],
+  ['on past the town day', 'src/shell/windows/inventory/carry.js', "if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return t('carry.no_work');", ''],
+  ['on with the purse short', 'src/shell/windows/inventory/carry.js', "if (purseShort(st.cs, q.fee)) return t('carry.short_gold', { gold: gold(q.fee - (goldOf(st.cs) || 0)) });", ''],
   ['on in a hunt', 'src/shell/windows/inventory/carry.js', 'if (o.locked) return o.lockWhy;', ''],
-  ['the line never says what moves', 'src/shell/windows/inventory/carry.js', "return [t('bag.carry_moves'), ", 'return [, '],
+  ['the Traits after the move are dropped', 'src/session/carry-over.js', 'traits: traitsOf(', 'traits: [].concat && (() => [])('],
+  ['the rows are not sorted', 'src/shell/windows/inventory/carry.js', 'b.quote.il - a.quote.il ||', ''],
+  ['a short row stands first', 'src/shell/windows/inventory/carry.js', 'Number(!!a.state) - Number(!!b.state) ||', ''],
+  ['a piece that can never take it is offered', 'src/shell/windows/inventory/carry.js', "q.ok || q.error === 'short_parts'", 'true'],
+  ['a gained rank is not marked', 'src/shell/windows/inventory/carry.js', '{ from: was, label', '{ label'],
+  ['the next rank is never said', 'src/shell/windows/inventory/carry.js', 'next <= RANKS ?', 'false ?'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/carry-over-client.mjs', pure, mutants: MUTANTS,

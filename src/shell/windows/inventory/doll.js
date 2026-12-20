@@ -41,8 +41,8 @@ import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTr
 import { gold } from '../../../render/format.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { tradingShut } from '../market-door.js';
-/* the Imbue block, the Carry over panel and a Rare's Give load when a line can show them (slot-doors.js) */
-import { carryLineHtml, patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
+/* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
+import { patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -131,7 +131,7 @@ export function slotLineHtml() {
     + imbueLineHtml()
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
-    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml() + rerollLineHtml()
+    + '<ul class="hw-fits hw-piece-fits"></ul>' + rerollLineHtml()
     + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
 }
 
@@ -202,7 +202,7 @@ export function patchSlotLine(root, st, ctx) {
   const { eq, sc } = st;
   const line = root.querySelector('.hw-slotline');
   cls(line, 'is-on', !!sc.slot);
-  if (!sc.slot) return;
+  if (!sc.slot) { patchCarry(root, st, ctx, { pieces: [] }); return; }
   const worn = eq[sc.slot] || null;
   const wornPiece = worn ? wornPieceOf(st.cs, sc.slot) : null;
   text(line.querySelector('.hw-slothead'), SLOT_LABEL.get(sc.slot) || (EQUIP_SLOT_META[sc.slot] && EQUIP_SLOT_META[sc.slot].label) || sc.slot);
@@ -261,7 +261,7 @@ export function patchSlotLine(root, st, ctx) {
   });
   /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */
   const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null, eq });
-  patchCarry(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces });
+  patchCarry(root, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });
   patchReroll(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '' });
   cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
   patchImbueLine(line, st, ctx);
@@ -400,8 +400,7 @@ function patchPieceFits(line, st, ctx, o) {
       prop(sellB, 'disabled', sc.pending || !!why);
       attr(sellB, 'data-off-why', why);
       const carryB = li.querySelector('[data-hs-act="carry-piece"]');
-      attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
-      /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
+      /* Carry over opens its page in a hunt too: it reads the server's prices and its press stays off, saying the hunt (carry.js) */
       prop(carryB, 'disabled', sc.pending);
       const rerollB = li.querySelector('[data-hs-act="reroll-piece"]');
       if (rerollB) patchRerollPress(rerollB, sc, p.id);

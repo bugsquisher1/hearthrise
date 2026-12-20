@@ -190,19 +190,20 @@ Not final: the Temper Kit recipe and the exact prices. Lane TP builds it.
 
 Outgrown a great Rare? An artificer moves its Traits onto a new plain piece.
 
-- **What moves:** every Trait on the old piece, with its rank. One on a Rare, both on a Very Rare (at twice the price).
+- **What moves:** every Trait on the old piece. One on a Rare, both on a Very Rare (at twice the price).
 - **Where to:** a plain piece of the same slot and the same or a higher tier. A ring Trait fits either ring.
+- **The Trait grows with its gear.** It takes the highest rank the new piece holds: rank II from Item Level 40, rank III from Item Level 80. It never loses a rank.
 - **The old piece is destroyed.**
-- **What it takes:** rare parts from the Trait's home ground (2 + its rank, per Trait), a gold fee that's burned, and 1 work-hour from an Artificing hero.
+- **What it takes:** rare parts from the Trait's home ground (2 + the rank it ends with, and 2 more for each rank gained, per Trait), a gold fee that's burned, and 1 work-hour from an Artificing hero.
 - **Nothing rolls.** No failure, no reroll.
 - Not allowed onto a lower tier, for a Signature, or while a piece is listed on the market.
 - It's one press each time on purpose, because it destroys a piece. It happens about once a tier per slot.
 
 | Example, onto item Level 80 | Parts | Gold |
 |---|---|---|
-| File Breaker rank I | 3 Muster parts | about 35,500 |
-| Captain's Due rank II | 4 | about 62,000 |
-| A Very Rare, two rank III Traits | 10 | about 177,000 |
+| File Breaker rank I, growing to III | 9 Muster parts | about 168,500 |
+| Captain's Due rank II, growing to III | 7 | about 142,000 |
+| A Very Rare, two rank III Traits | 10 | about 230,500 |
 
 ## 6.14 Imbuements
 **[Changed]**

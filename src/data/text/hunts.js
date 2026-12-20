@@ -215,7 +215,12 @@ export const HUNTS_TEXT = Object.freeze({
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
-  depth_new: 'You start at Depth 1 here.',
+  depth_new: 'New ground, starts at Depth 1',
+  /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
+  depth_how: 'How Depth works',
+  depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
+  depth_how_pays: 'Each Depth has tougher monsters and pays more XP, gold and loot. A kill at Depth {of} pays about two to four times the XP of one at Depth 1.',
+  depth_how_low: 'A ground above your Level does not pay less XP a kill. You earn less there because you kill slower and stay shallower.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
   est_hour: 'Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
   est_steady: 'On Steady: Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',

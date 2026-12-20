@@ -100,7 +100,7 @@ async function checks(overrides, shots) {
       if (end.words !== 'Ends at Level 5' || end.seen === phone || (!phone && !end.inside)) fails.push('FE-4 [' + tag + '] the steps do not say where they end: ' + JSON.stringify(end));
       /* FE-2 */
       const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold reserve/], ['target', null, /attack first/],
-        ['stance', 'offensive', /\+10% damage dealt, \+10% damage taken/], ['stance', 'balanced', /Normal damage/], ['stance', 'defensive', /−10% damage dealt, −15% damage taken/],
+        ['stance', 'offensive', /deal 10% more damage and take 10% more\./], ['stance', 'balanced', /normal damage/], ['stance', 'defensive', /deal 10% less damage and take 15% less\./],
         ['chase', null, /On: walks up/], ['distance', null, /Melee fights next to its target/]];
       const sent = () => s.calls.filter((c) => c.name === 'hr_action_set_options').length;
       for (const [id, val, re] of want) {

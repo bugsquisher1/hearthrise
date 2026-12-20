@@ -51,6 +51,7 @@ const XP_SOURCES = Object.freeze([['perks', t('sheet.home_and_renown')], ['buffs
 /* What Level is, for its tooltip (CORE_MODEL.md §1-2). */
 const LEVEL_TIP = t('sheet.level_xp_monster_kills_only_each_level');
 
+/** One line of a list: `r` is [key, label]. @param {readonly any[]} r @param {string} kind @param {any} [tips] */
 const lineHtml = ([k, l], kind, tips) => '<div class="hw-cs-line" data-' + kind + '="' + k + '"'
   + (tips && tips[k] ? ' title="' + esc(tips[k]) + '"' : '') + '><dt>' + esc(l) + '</dt><dd></dd></div>';
 const signedPct = (f) => (f > 0 ? '+' : '') + dec(Math.round(f * 1000) / 10) + '%';

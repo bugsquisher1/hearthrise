@@ -9,9 +9,9 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 import { prop } from '../render/paint.js';
 
-/** The fold around `inner`. `cls` names it for its window's patch. */
-export const moreHtml = (inner, cls = '') => '<details class="hs-more' + (cls ? ' ' + cls : '') + '"><summary class="hh-tool is-link">'
-  + esc(t('controls.details')) + '</summary><div class="hs-more-in">' + inner + '</div></details>';
+/** The fold around `inner`. `cls` names it for its window's patch; `label` is said only where the fold answers one question ("How Depth works"). */
+export const moreHtml = (inner, cls = '', label = t('controls.details')) => '<details class="hs-more' + (cls ? ' ' + cls : '') + '"><summary class="hh-tool is-link">'
+  + esc(label) + '</summary><div class="hs-more-in">' + inner + '</div></details>';
 
 /** No link over nothing: the fold goes while it has nothing to show. */
 export const showMore = (el, any) => prop(el, 'hidden', !any);

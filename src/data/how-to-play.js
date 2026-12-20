@@ -105,7 +105,7 @@ export const HELP_NOTES = Object.freeze([
     + RULED.hunt.perDay + ' a day'),
   /* THE DANGER SCALE (02 package 3, 12-targets 2.6; lane/first-hour-rewrite) */
   note('depth', 'Depth and Risk',
-    'Depth: how hard a hunt is, from 1 to ' + DEPTHS + '\nThe party climbs while pulls go well and falls back before a death\nDeeper: more XP, gold and loot a kill\n'
+    'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well\nIt backs off when a fight gets too close\nEach Depth has tougher monsters and pays more XP, gold and loot\n'
     + 'Risk: Careful, Steady or Bold, set once a ground\nSteady: the default\nBold: deeper and better pay, the only Risk that can die'),
   /* THE ROADS (17-talent-tree.md; the Talents tab while the server offers it) */
   note('talents', 'Talents',

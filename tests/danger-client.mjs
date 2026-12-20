@@ -34,6 +34,8 @@ import { DANGER_GROUNDS, DEPTHS, DEFAULT_RISK } from '../src/data/danger.js';
 import { REFUSAL_WORDS } from '../src/data/refusal-words.js';
 import { HUNTS_TEXT } from '../src/data/text/hunts.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
+import { levelShareXp } from '../src/core/hunt/danger.js';
 import { readFileSync } from 'node:fs';
 
 let fails = 0;
@@ -117,7 +119,7 @@ check('DC-7', /^<div class="hw-stance" hidden><h4 class="hw-hd-h">Risk<\/h4>/.te
 const barSrc = readFileSync(new URL('../src/shell/widgets/hunt-topbar.js', import.meta.url), 'utf8');
 const huntCss = readFileSync(new URL('../src/styles/hunt.css', import.meta.url), 'utf8');
 const nameLine = barSrc.split('\n').find((l) => l.includes("text(el.querySelector('.ht-name')")) || '';
-check('DC-8', /<span class="ht-name"><\/span><span class="ht-mark"><\/span>/.test(barSrc) && /text\(el\.querySelector\('\.ht-mark'\), [^\n]*marks\.join/.test(barSrc)
+check('DC-8', /<span class="ht-name"><\/span><span class="ht-mark" title="[^"]*tipOf\('depth'\)[^"]*"><\/span>/.test(barSrc) && /text\(el\.querySelector\('\.ht-mark'\), [^\n]*marks\.join/.test(barSrc)
   && !/marks|hard/.test(nameLine), 'the depth is written to .ht-mark, the name line holds the name only: ' + nameLine.trim().slice(0, 120));
 check('DC-8', /\.ht-mark \{[^}]*font-family: var\(--f-ui\)/.test(huntCss), 'the mark is in the body face');
 
@@ -218,6 +220,24 @@ const companyOf = (foreign) => {
   const { heroes, acct } = companyOf(true), out = partyOutOf(acct, heroes[0]);
   const m = moveOf({ party: { isLeader: true }, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });
   check('DC-16', !!m && /^Odo still hunting /.test(m.off), 'another account\'s seat out keeps the move off, named: ' + JSON.stringify(m));
+}
+
+/* DC-17: HOW DEPTH WORKS is told as the engine pays it (src/core/hunt/danger.js levelShareXp), on every scale ground at its reference Level and
+   at five Levels under its entry: a kill at the top Depth over one at Depth 1 is what the line says, no Depth pays less than the one above it,
+   and a Level under the entry leaves a kill's share of its Level where the entry's is. */
+{
+  const stepAt = (id, depth) => { const b = DANGER_GROUNDS[id]; for (let s = b.floorStep; s <= b.topStep; s++) if (depthOf(id, s).depth === depth) return s; return b.topStep; };
+  const bad = [];
+  for (const id of Object.keys(DANGER_GROUNDS)) {
+    const b = DANGER_GROUNDS[id], g = HUNT_GROUNDS[id], pay = Array.from({ length: DEPTHS }, (_, i) => levelShareXp(b.refLevel, stepAt(id, i + 1), g));
+    const times = pay[DEPTHS - 1] / pay[0];
+    if (!(times >= 1.8 && times <= 4.1) || pay.some((v, i) => i && v < pay[i - 1] * 0.9999)) bad.push(id + ' x' + times.toFixed(2));
+    const share = (lv, step) => levelShareXp(lv, step, g) / levelShareXp(lv, b.refStep, g), top = stepAt(id, DEPTHS);
+    const low = [1, 3, 5].map((n) => b.entryLevel - n).filter((lv) => lv >= 1).map((lv) => share(lv, top));
+    if (low.some((v) => Math.abs(v - low[0]) > 1e-9 || v < 1)) bad.push(id + ' under its entry ' + low);
+  }
+  check('DC-17', /about two to four times/.test(HUNTS_TEXT.depth_how_pays) && !bad.length, 'the Depth line says what a kill pays: ' + JSON.stringify(bad));
+  check('DC-17', /hw-hd-depth-how/.test(readFileSync(new URL('../src/shell/windows/hunt-detail.js', import.meta.url), 'utf8')), 'the ground\'s page holds How Depth works');
 }
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');

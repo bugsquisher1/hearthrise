@@ -68,4 +68,5 @@ export const CONTROLS = {
   open_bag: 'Abrir a bolsa',
   expand: 'Ampliar',
   expand_bag: 'Ampliar a bolsa',
+  details: 'Detalhes',
 };

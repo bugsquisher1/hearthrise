@@ -251,10 +251,12 @@ export function patchTools(root, st, ctx) {
   /* Dispatch loot: off with the server-sections' reason (a hunt running, nothing planned), said on its own line. */
   const dWhy = dispatchBlock(st.cs);
   const db = root.querySelector('[data-hs-act="dispatch"]');
-  prop(db, 'hidden', !onBag);
+  /* no plan set: no dead press in the foot; a stack's own plan is where one is set */
+  const unplanned = dWhy === t('shop.dispatch_none_set');
+  prop(db, 'hidden', !onBag || unplanned);
   attr(db, 'title', dWhy || t('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
-  whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);
+  whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);
   patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
   /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */

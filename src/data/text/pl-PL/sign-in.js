@@ -8,7 +8,6 @@ export const SIGN_IN = { src: {
   'Checking…': 'Sprawdzanie…',
   'Copied': 'Skopiowano',
   'Later': 'Później',
-  'Heroes at once: {limit}. Close one first.': 'Bohaterowie naraz: {limit}. Najpierw zamknij jednego.',
   'Hero failed to load, try again soon': 'Nie udało się wczytać bohatera, spróbuj za chwilę',
   'Check again': 'Sprawdź ponownie',
   'Not on the invite list yet': 'Jeszcze nie ma cię na liście zaproszonych',

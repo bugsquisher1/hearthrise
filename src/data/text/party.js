@@ -15,8 +15,8 @@ export const PARTY_TEXT = Object.freeze({
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
   leader_mark: 'Party leader',
   /* a lone first hero's seats to come (party-panel.js recruitRows): dim until the server's Level, then lit */
-  recruit_at: 'Recruit · Level {n}',
-  recruit_ready: 'Recruit · Ready in town',
+  recruit_at: { one: '{count} recruit joins at Level {n}', other: '{count} recruits join at Level {n}' },
+  recruit_ready: { one: '{count} recruit is ready in town', other: '{count} recruits are ready in town' },
   lead_words: 'Leader: {name} (walks in front, picks the hunt)',
   kick_ask: 'Remove {name} from the party?',
   /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */

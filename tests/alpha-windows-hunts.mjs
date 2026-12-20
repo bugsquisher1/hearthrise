@@ -265,7 +265,7 @@ async function huntsPure(imp) {
   const bests = { minMs: 600000, grounds: { mill_cellar: { solo: { xpH: 7141, balanceH: 1859 }, party: { xpH: 9000, balanceH: 10 } } } };
   /* ...a ground the hero is past says no record line at all (blind newcomer audit v0.3.10: the Cellar, outgrown in one ~7 min hunt, read "No record yet") */
   const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true)].join('|');
-  if (lines !== '|Best 9,000 Level XP/h|No record yet||Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
+  if (lines !== '|Best 9,000 Level XP/h|||Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
   const none = bestWords({ minMs: 600000, grounds: {} }, 'mill_cellar');
   if (none.best || none.none !== 'No record yet (hunt 10+ min)') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
   /* A session over plain sections, the way the envelope projects them. */
@@ -494,7 +494,7 @@ async function prepBuilderRules(base) {
     if (ranger !== 'Requires a bow or a crossbow') fails.push('AW-90 the Ranger hint reads ' + JSON.stringify(ranger));
     const worn = B.fightsLine('tank', 'tank', { weapon: 'iron_sword', shield: 'wooden_shield' });
     if (!/Iron Sword/.test(worn) || !/Wooden shield/i.test(worn) || /Wear a/.test(worn)) fails.push('AW-90 the worn role\'s line reads ' + JSON.stringify(worn));
-    if (B.fightsLine(null, 'melee_dps', {}) !== 'Weapon: none') fails.push('AW-90 no weapon does not read as bare hands');
+    if (B.fightsLine(null, 'melee_dps', {}) !== 'You hold no weapon.') fails.push('AW-90 no weapon does not read as bare hands');
     for (const r of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) if (typeof TEXT.prep['fights_' + r] !== 'string') fails.push('AW-90 no hint row for ' + r);
   }
   // AW-91: Sort and Clear edit the copy and send nothing
@@ -694,29 +694,29 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended:No record yet:Players: 1 to 4',
-          'meadowbrook_thicket::Levels 5–15:above:Above level::No record yet:Players: 1 to 4',
-          'millrace_sewer::Levels 5–19:above:Above level::No record yet:Players: 1 to 4',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended::Up to 4 players can hunt here together.',
+          'meadowbrook_thicket::Levels 5–15:above:Above level:::Up to 4 players can hunt here together.',
+          'millrace_sewer::Levels 5–19:above:Above level:::Up to 4 players can hunt here together.',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
-          'wickstead::Levels 10–18:above:Above level::No record yet:Players: 1 to 4',
-          'mosslight_glade::Levels 16–31:far:Far above level::No record yet:Players: 1 to 4',
-          'bellstone_cut::Levels 24–35:far:Far above level::No record yet:Players: 1 to 4',
-          'coppercap_warrens::Levels 32–50:far:Far above level::No record yet:Players: 1 to 4',
+          'wickstead::Levels 10–18:above:Above level:::Up to 4 players can hunt here together.',
+          'mosslight_glade::Levels 16–31:far:Far above level:::Up to 4 players can hunt here together.',
+          'bellstone_cut::Levels 24–35:far:Far above level:::Up to 4 players can hunt here together.',
+          'coppercap_warrens::Levels 32–50:far:Far above level:::Up to 4 players can hunt here together.',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'hasks_ford::Levels 40–52:far:Far above level::No record yet:Players: 1 to 4',
-          'the_icehouse::Levels 45–54:far:Far above level::No record yet:Players: 1 to 4',
-          'the_slake::Levels 50–65:far:Far above level::No record yet:Players: 1 to 4',
-          'muster_barrows::Levels 55–75:far:Far above level::No record yet:Players: 1 to 4',
-          'pyre_field::Levels 70–90:far:Far above level::No record yet:Players: 1 to 4',
-          'krells_hold::Levels 85–110:far:Far above level::No record yet:Players: 1 to 4',
-          'ash_gardens::Levels 90–99:far:Far above level::No record yet:Players: 1 to 4',
-          'the_tanyards::Levels 95–104:far:Far above level::No record yet:Players: 1 to 4',
-          'lime_kilns::Levels 104–112:far:Far above level::No record yet:Players: 1 to 4',
-          'sallow_moss::Levels 118–127:far:Far above level::No record yet:Players: 1 to 4',
-          'charwood::Levels 136–150:far:Far above level::No record yet:Players: 1 to 4',
-          'cobalt_delvings::Levels 136–150:far:Far above level::No record yet:Players: 1 to 4',
-          'gallowgate::Levels 157–168:far:Far above level::No record yet:Players: 1 to 4'];
+          'hasks_ford::Levels 40–52:far:Far above level:::Up to 4 players can hunt here together.',
+          'the_icehouse::Levels 45–54:far:Far above level:::Up to 4 players can hunt here together.',
+          'the_slake::Levels 50–65:far:Far above level:::Up to 4 players can hunt here together.',
+          'muster_barrows::Levels 55–75:far:Far above level:::Up to 4 players can hunt here together.',
+          'pyre_field::Levels 70–90:far:Far above level:::Up to 4 players can hunt here together.',
+          'krells_hold::Levels 85–110:far:Far above level:::Up to 4 players can hunt here together.',
+          'ash_gardens::Levels 90–99:far:Far above level:::Up to 4 players can hunt here together.',
+          'the_tanyards::Levels 95–104:far:Far above level:::Up to 4 players can hunt here together.',
+          'lime_kilns::Levels 104–112:far:Far above level:::Up to 4 players can hunt here together.',
+          'sallow_moss::Levels 118–127:far:Far above level:::Up to 4 players can hunt here together.',
+          'charwood::Levels 136–150:far:Far above level:::Up to 4 players can hunt here together.',
+          'cobalt_delvings::Levels 136–150:far:Far above level:::Up to 4 players can hunt here together.',
+          'gallowgate::Levels 157–168:far:Far above level:::Up to 4 players can hunt here together.'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
@@ -735,7 +735,7 @@ async function checks(overrides, shots, opts) {
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');
           const seen = (n) => (n ? n.innerText.replace(/\u00a0/g, ' ') : null);
           return [seen(li.querySelector('.hw-hunt-band')), seen(li.querySelector('.hw-hunt-sub')), seen(document.querySelector(w + '.hw-hd-band'))]; }, W);
-        if (readLine[0] !== 'Levels 1–4 · In range' || readLine[1] !== 'Recommended · No record yet' || !/ · In range$/.test(readLine[2] || ''))
+        if (readLine[0] !== 'Levels 1–4 · In range' || readLine[1] !== 'Recommended' || !/ · In range$/.test(readLine[2] || ''))
           fails.push('AW-25 a reader gets ' + JSON.stringify(readLine));
         /* The picked ground's page: who lives here as the world draws them, at a whole-number scale on one ground line. */
         const page1 = () => page.evaluate((w) => {
@@ -817,6 +817,9 @@ async function checks(overrides, shots, opts) {
         const best = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-bestline').textContent, W);
         const p2 = await page1();
         if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
+        /* the list line has both its parts only now (no best, no second part): a reader gets them apart */
+        const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
+        if (both !== 'Recommended · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
@@ -1000,7 +1003,7 @@ async function checks(overrides, shots, opts) {
         /* AW-28 THE PARTY PATH: every ground's page leads a hero alone to a four (one kind of hunt, Tyler 2026-12-12), the Cellar's as the Sewer's. */
         const party = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-party'); return b && !b.hidden ? [b.querySelector('.hw-hd-party-why').textContent, b.querySelector('.hw-invite-here').textContent, b.querySelector('.hw-bring-none').textContent] : null; }, W);
         const cp = await party();
-        if (!cp || cp[0] !== 'Players: 1 to 4' || cp[1] !== 'Invite a player') fails.push('AW-28 the Mill Cellar page\'s party path reads ' + JSON.stringify(cp));
+        if (!cp || cp[0] !== 'Up to 4 players can hunt here together.' || cp[1] !== 'Invite a player') fails.push('AW-28 the Mill Cellar page\'s party path reads ' + JSON.stringify(cp));
         await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"]');
         await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 6, W, 4000);
         const sewer = await page1();
@@ -1010,9 +1013,9 @@ async function checks(overrides, shots, opts) {
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
         if (castNote !== 'Sewer Kobold casts: Muck Fling · Rat King casts: Tail Lash and Squeal') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
         const pp = await party();
-        if (!pp || pp[0] !== 'Players: 1 to 4' || pp[1] !== 'Invite a player' || !/^Bring other heroes: open Heroes/.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
+        if (!pp || pp[0] !== 'Up to 4 players can hunt here together.' || pp[1] !== 'Invite a player' || !/^Bring other heroes: open Heroes/.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
         /* Invite a player is a link: its words start on the section's edge with the lines around it, as Hunt prep's do (visual pass 2: a
-           boxed button's 10 px padding stood it 8 px in from "Players: 1 to 4") */
+           boxed button's 10 px padding stood it 8 px in from the line over it) */
         const inset = await page.evaluate((w) => { const a = document.querySelector(w + '.hw-invite-here'), why = document.querySelector(w + '.hw-hd-party-why');
           return a && why ? Math.round(a.getBoundingClientRect().left + parseFloat(getComputedStyle(a).paddingLeft) - why.getBoundingClientRect().left) : null; }, W);
         if (inset === null || inset > 2) fails.push('AW-28 Invite a player\'s words stand ' + inset + ' px in from the section\'s edge');
@@ -1097,7 +1100,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         /* (The hunt's end may bring its summary forward; the Hunts window is opened again as a player would.) */
         await openWin(page, 'h', 'hunts');
-        const back = await wait(page, (w) => /^(Pick a hunt|Recommended: )/.test(document.querySelector(w + '.hw-hunts-now').textContent), W, 4000);
+        const back = await wait(page, (w) => /^Pick a hunt| suits you best now: /.test(document.querySelector(w + '.hw-hunts-now').textContent), W, 4000);
         const after = await page.evaluate((w) => [(document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, document.querySelector(w + '.hw-hd-name').textContent,
           document.querySelector(w + '.hw-hunt-detail .hw-hunt-enter').disabled].join(':'), W);
         if (go.join() !== 'meadowbrook_thicket' || !hunting || !back || after !== 'meadowbrook_thicket:Meadowbrook Thicket:false') fails.push('AW-29 the round trip reads ' + JSON.stringify({ go, hunting, back, after }));

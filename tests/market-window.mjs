@@ -204,7 +204,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* W13 ONE CLOSED LINE (the designer 2026-11-30, CONFLICTS.md F2): trade, named offers included, opens on day one; Havora's Weighhouse Works
      never gates it, so a closed Market never tells a Works story ("Opens at 250,000 gp"). Off is the server's switch alone. */
   const built = { project: 'weighhouse', total: 125000, goal: 250000, perDay: 78000, finished: false };
-  const closedLine = 'Trading paused · Back soon · Listings safe';
+  const closedLine = 'Trading is paused and will be back soon. Your listings are safe.';
   ok('W13', W.blockWords({ closed: true, works: built }) === closedLine && W.blockWords({ closed: true }) === closedLine && W.blockWords({ closed: false }) === '',
     'a closed Market reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })) + ', not the one closed line');
 
@@ -214,7 +214,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const e = (o) => B.emptyOf({ query: '', closed: false, forSale: null, ...o });
   const shut = e({ closed: true, works: built }) || {};
   ok('W14', shut.kind === 'closed' && !/Works|Opens at/.test(shut.body || ''), 'a closed Market promises a Works opening: ' + JSON.stringify(shut));
-  ok('W14', /Back soon/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
+  ok('W14', /back soon/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
   /* ...in the player's words, never the team's (newcomer audit 2026-12-05: "Security review before launch" on the Market) */
   for (const [k, s] of [['market_closed_body', shut.body || ''], ['market_closed_head', shut.head || ''], ['market_paused_line', W.blockWords({ closed: true })]])
     ok('W14', !/security|review|launch|audit/i.test(s), 'the closed Market tells the player a team note (shop.' + k + '): ' + JSON.stringify(s));
@@ -255,7 +255,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const none = M.noneWords({ lastEach: 12, lastAt: 0 }, 2 * 86400000), shutOut = W.blockWords({ locked: true, rules: { minLevel: 10, minSkillLevel: 30 } });
   ok('W17', none === 'No sellers · Last sold 2 days ago for 12 each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
   ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30 · Browse is open', 'an account under the Level reads ' + JSON.stringify(shutOut));
-  ok('W16', !/Reading/.test(shutRow) && /Trading paused/.test(shutRow) && /Reading the market/.test(openRow), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
+  ok('W16', !/Reading|paused/i.test(shutRow) && /shop/i.test(shutRow) && /Reading the market/.test(openRow), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
 
   /* W10 the residue */
   ok('W10', R.RESIDUE_FIELDS.includes('marketView') && R.RESIDUE_FIELDS.includes('marketSeen'), 'the two fields are not on the allowlist');
@@ -288,7 +288,7 @@ const MUTANTS = [
   { test: 'W17', file: 'src/data/text/market.js', from: "'{minLevel} · Browse is open'", to: "'{minLevel} Browse is open'", why: 'the locked line runs on' },
   { test: 'W18', file: SELL, from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the stack warning sits under a phone\'s List row' },
   { test: 'W18', file: 'src/shell/windows/market/sell-pieces.js', from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the Rare warning sits under a phone\'s List row' },
-  { test: 'W16', file: MODEL, from: "closed === true && !s ? t('shop.market_closed_head') : ", to: '', why: 'a closed Market Sell rows wait on a read that never comes' },
+  { test: 'W16', file: MODEL, from: "  if (closed === true && !s) return '×' + whole(qty) + '. ' + shop + '.';\n", to: '', why: 'a closed Market Sell rows wait on a read that never comes' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: "plan.qty > 0 ? 'go' : 'ask'", to: "'go'", why: 'a Market buy goes through on one press (audit B-10)' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: 'a.total === plan.total && ', to: '', why: 'a moved price buys on the old confirmation' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "  return sc.forSale !== null && !sc.forSale.length ? {", to: '  return false ? {', why: 'an open market with nothing for sale shows an empty list' },

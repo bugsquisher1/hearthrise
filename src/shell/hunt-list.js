@@ -399,7 +399,7 @@ export function bestLine(bests, hunt, past = false) {
   if (!bests) return null;
   const g = bests.grounds[hunt] || {};
   const b = bestOf(g);
-  return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : past ? '' : t('hunts.best_line_none');
+  return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : '';
 }
 
 /**

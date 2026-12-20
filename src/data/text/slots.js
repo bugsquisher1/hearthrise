@@ -6,7 +6,6 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SLOTS_TEXT = Object.freeze({
-  /* The line over the roster (labels, Tyler 2026-11-14). {most} how many heroes can play at once, {count} the empty slots. */
   /* the card's own words (src/app/character-list.js) */
   title: 'Heroes',
   signed_in: 'Signed in as {email}.',
@@ -20,10 +19,11 @@ export const SLOTS_TEXT = Object.freeze({
   no_answer: 'No answer from the server. Trying again…',
   still_loading: 'Still loading. The server is slow to answer…',
   open_lost: 'No answer from the server, press Play again',
-  play_one: 'Heroes at once: 1',
-  play_up_to: 'Heroes at once: up to {most}',
+  /* a hero opened past the play limit (src/app/boot.js); {count} how many may play at once */
+  play_full: { one: 'You can play 1 hero at a time. Close it first.', other: 'You can play {count} heroes at a time. Close one first.' },
   /* one hero: the rest come in one press (RECRUITS.atLevel), in the game's All characters */
   play_recruit: 'Heroes: {have} of {most} · Recruit more at Level {level}',
   play_recruit_now: 'Heroes: {have} of {most} · Recruit more in Heroes',
-  play_to_make: { one: 'Heroes at once: up to {most} · {count} more to create', other: 'Heroes at once: up to {most} · {count} more to create' },
+  /* the line over the roster while a slot stands empty ({count}); a full account has no line */
+  play_to_make: { one: 'Room for 1 more hero', other: 'Room for {count} more heroes' },
 });

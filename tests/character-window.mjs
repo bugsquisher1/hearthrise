@@ -594,7 +594,7 @@ async function checks(overrides, shots) {
             }
             return { n: vit.length, names: vit.map((v) => v.querySelector('dt').textContent), bad };
           }, vp[2] || 0);
-          if (['Max health', 'Max mana', 'Regeneration', 'Speed'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
+          if (['Max health', 'Max mana'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
           if (r.bad.length) fails.push('CW-7 at ' + vp.join('x') + ': ' + r.bad.join('; '));
         } else fails.push('CW-7 the window did not open at ' + vp.join('x'));
         await ctx.close();
@@ -829,7 +829,7 @@ const MUTANTS = [
   ['the portrait finds only the first hero set\'s masks (CW-11)', 'src/render/outfit-sprite.js', "  const masks = dyes.some(Boolean) ? setsOf(opt.masks).find(", "  const masks = dyes.some(Boolean) ? setsOf(opt.masks).slice(0, 1).find("],
   ['the World dyes from the first mask set only (CW-11)', 'src/world/hero-dye.js', "(Array.isArray(m.sets) ? m.sets : [m]).find(", "(Array.isArray(m.sets) ? m.sets.slice(0, 1) : [m]).find("],
   ['Equip names the outfit, not the picked add-on (CW-11)', 'src/shell/windows/character/outfit.js', '    sc.draft = { outfit: id, colors: draftOf(cs, sc).colors };', '    sc.draft = { outfit: outfitOfLook(id), colors: draftOf(cs, sc).colors };'],
-  ['the vitals no longer wrap under the identity', 'src/styles/character.css', '.hw-cs-vitals { flex: 1 1 190px; min-width: 0;', '.hw-cs-vitals { flex: none; grid-template-columns: auto auto !important;'],
+  ['the vitals no longer wrap under the identity', 'src/styles/character.css', '.hw-cs-vitals { flex: 1 1 190px; min-width: 0;', '.hw-cs-vitals { flex: none; grid-template-columns: repeat(3, 200px) !important;'],
   ['the damage is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.damage ? c.damage.min + '–' + c.damage.max : null", "c && c.damage ? '1–' + (Math.floor(c.defence * 0.35) + 2) : null"],
   ['the absorb is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.absorbPct !== null ? dec(c.absorbPct) + '%' : null", "c && c.absorbPct !== null ? Math.round(c.defence * 1.5) + '%' : null"],
   ['a stale sheet keeps the last numbers', 'src/session/character-sections.js', '    combat: s.fresh === true ? combatOf(s.combat) : null,', '    combat: (globalThis.__lc = s.fresh === true ? combatOf(s.combat) : (globalThis.__lc || null)),'],

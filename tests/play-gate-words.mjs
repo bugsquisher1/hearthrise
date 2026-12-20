@@ -42,7 +42,7 @@ async function run(base) {
   ok('PG-3', ask === 'Buy 2 h of stamina for Ashwin for 54,264 gp? Not covered: Brenna (another player)', 'the party ask reads ' + JSON.stringify(ask));
   ok('PG-3', SB.staminaWhoWords(q) === 'For Ashwin · Not covered: Brenna (another player)', 'the Services who line reads ' + JSON.stringify(SB.staminaWhoWords(q)));
   ok('PG-3', SB.staminaWhoWords({ party: false }) === '' && SB.staminaAskWords({ party: false, blockMs: 7200000, price: 10 }) === 'Buy 2 h of stamina for 10 gp?', 'a hero alone reads party words');
-  ok('PG-3', read('src/shell/windows/services.js').includes("+ (staminaWhoWords(q) ? ' · ' + staminaWhoWords(q) : '')"), 'the Services quote line does not say who the block covers');
+  ok('PG-3', read('src/shell/windows/services.js').includes("text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');"), 'the Services tab\'s Details do not say who the block covers');
   ok('PG-3', read('src/shell/widgets/stamina-buy.js').includes("q.party ? 'hud.stam_quote_one'"), 'a party of one reads "One block" in the panel');
   /* PG-6 */
   const none = { name: 'Turnip', attempts: 0, plain: 0, fine: 0, master: 0, refunded: 143, xp: 0 };
@@ -58,7 +58,7 @@ async function run(base) {
 
 const MUTANTS = [
   ['the ask leaves out who is not covered', 'src/shell/widgets/stamina-buy.js', '  return skip ? ask + \' \' + skip : ask;', '  return ask;'],
-  ['the Services line forgets who', 'src/shell/windows/services.js', "+ (staminaWhoWords(q) ? ' · ' + staminaWhoWords(q) : '')", "+ ''"],
+  ['the Services line forgets who', 'src/shell/windows/services.js', "text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');", ''],
   ['a party of one reads One block', 'src/shell/widgets/stamina-buy.js', "q.party ? 'hud.stam_quote_one'", "false ? 'hud.stam_quote_one'"],
   ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.refunded) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.refunded) ? 'work.job_last_none'"],
   ['the window skips the stopped-job line', 'src/shell/windows/work-jobs.js', "nothingMadeWords(last) || t('work.job_last',", "t('work.job_last',"],

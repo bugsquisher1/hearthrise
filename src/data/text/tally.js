@@ -10,7 +10,7 @@
 
 export const TALLY_TEXT = Object.freeze({
   /* HER LINE, one per state (@sentence: Tamsin talking, and NPC talk is lore). {task} is "25 Giant Rats" or "The Rat King, 5 times"; {ground} the hunt's name. */
-  say_first: 'I kept the mill\'s rats down myself for thirty years. Then they got a king, so now I pay people to do it. Take one off my board.',
+  say_first: 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.',
   say_none: 'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.',
   say_taken: '{task} in {ground}. Every kill counts, even while you\'re away, so off you go.',
   say_counting: '{down} down, {left} to go. Every one counts, even while you\'re away.',
@@ -58,24 +58,22 @@ export const TALLY_TEXT = Object.freeze({
   /* Her board: the rows she still has for you, and the one line that says why every Take is off. */
   board_loading: 'Loading her board…',
   board_hunting: 'Take more in town',
-  board_full: 'Max tasks: {n} · Finish or abandon one',
+  board_full: 'You already have {n} tasks. Finish or abandon one first.',
   board_level: 'Level {level}',
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ("1.5–2.5 h") and in a party of four ("30 m"), each its own piece */
   board_time: '{time} hunt',
-  board_alone: '{time} alone',
-  board_four: '{time} in a party of 4',
   /* on every board row while her day's pay is used up: a task taken now is paid after the reset (critic 1 F8) */
-  board_after_reset: 'Paid after reset',
+  board_after_reset: 'Tamsin is done paying for today. Take a task now and she pays after the reset.',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
-  board_far: 'Far above level',
-  far_ask: 'Far above level · Press again to take',
+  board_far: 'Far above your Level',
+  far_ask: 'This one is far above your Level. Press again to take it.',
   take_held_why: 'Task already held',
   no_weight: 'Pick an armor weight first',
 
   /* Her pick, folded to one line at the foot; Change opens the picker (Take, Abandon, Keep and Close are the glossary's, src/data/text/controls.js). */
   pick_label: 'Reward armor weight',
   order_label: 'Reward slot order',
-  pick_line: 'Paid in {weight} armor: {first}, then {second} and {third}',
+  pick_line: 'She pays in {weight} armor.',
   pick_none: 'Armor weight: none',
   /* Before the server answers her first-visit ask (tally.js suggestedWeight): the weight that suits and why, said once. {role} is "a shield tank". */
   suggest_worn: 'Suggested: {weight}, worn most',
@@ -108,8 +106,9 @@ export const TALLY_TEXT = Object.freeze({
   paid_for: { one: 'Tamsin paid for {count} task', other: 'Tamsin paid for {count} tasks' },
   /* HER BOARD'S PAID LIST (windows/tally.js): what she paid this hero over the last day, a task a row: {task}, {gold}, {pick} */
   head_paid: 'Paid',
-  paid_row: '{task} · {gold} and {pick}',
+  paid_row: '{task}: {gold} and {pick}',
   taking: 'Taking it…',
   giving_up: 'Giving it up…',
   saving: 'Saving…',
+  board_about: 'about {time}',
 });

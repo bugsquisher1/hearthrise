@@ -13,10 +13,10 @@ export const HEARTH_TEXT = Object.freeze({
   lead: 'Burn monster Remains here to raise your luck. More luck means more rare drops.',
   /* the head: the server's luck as the rare-drop bonus it gives; the fire against the room, what hunting uses, the Hearth Level */
   luck: 'Luck +{pct}% rare drops',
-  fire: 'Fire {now} / {room}',
+  fire: 'The fire holds {now} of {room}.',
   fire_meter: 'Fire',
-  burns: 'Hunting uses {n} an hour per hero',
-  title_level: 'Hearth Level {level} · holds more fire as it rises',
+  burns: 'Each hunting hero uses {n} an hour.',
+  title_level: 'This Hearth is Level {level}. It holds more fire as it rises.',
   full: 'Fire is full',
 
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */

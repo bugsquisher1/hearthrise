@@ -145,13 +145,13 @@ async function pure(base) {
     let acct = accountOf(M, o);
     let rows = await acct.roster();
     const lead = M.SO.playLineOf(acct.statedLimit(), acct.limit(), rows);
-    if (rows.length !== 4 || lead !== 'Heroes at once: up to 4 · 2 more to create') fails.push('B-11 the line over two heroes of four reads ' + JSON.stringify(lead) + ' over ' + rows.length + ' slots');
+    if (rows.length !== 4 || lead !== 'Room for 2 more heroes') fails.push('B-11 the line over two heroes of four reads ' + JSON.stringify(lead) + ' over ' + rows.length + ' slots');
     if ('slotOffer' in acct || typeof acct.buySlot === 'function') fails.push('B-11 the account still holds a slot offer or a purchase');
     Object.assign(o, { heroes: { 0: 'Tester', 1: 'Fennick', 2: 'Wren', 3: 'Moss' } });
     acct = accountOf(M, o);
     rows = await acct.roster();
     const full = M.SO.playLineOf(acct.statedLimit(), acct.limit(), rows);
-    if (full !== 'Heroes at once: up to 4') fails.push('B-11 the line over four heroes reads ' + JSON.stringify(full));
+    if (full !== '') fails.push('B-11 the line over four heroes reads ' + JSON.stringify(full));
     if (M.SO.playLineOf(null, 4, rows) !== '') fails.push('B-11 the line speaks before the server has stated its limit');
   }
 
@@ -194,7 +194,7 @@ async function pure(base) {
       }
     }
     const byHand = await screen({ 0: 'Tester', 1: 'Fennick' }, null);
-    if (byHand.slots !== '0,1,2,3' || byHand.creates !== 2 || byHand.line !== 'Heroes at once: up to 4 · 2 more to create') fails.push('B-9a two heroes no press fills show ' + JSON.stringify(byHand) + ', want their two empty slots to create');
+    if (byHand.slots !== '0,1,2,3' || byHand.creates !== 2 || byHand.line !== 'Room for 2 more heroes') fails.push('B-9a two heroes no press fills show ' + JSON.stringify(byHand) + ', want their two empty slots to create');
     const unsaid = await screen({ 0: 'Tester', 1: 'Fennick' });
     if (unsaid.slots !== '0,1' || unsaid.creates) fails.push('B-9a a roster that carried no word on the press opens empty slots: ' + JSON.stringify(unsaid));
   }
@@ -236,7 +236,10 @@ async function pure(base) {
       rows = await acct.roster();
       const it = rows.find((r) => r.slot === 1);
       if (!it.unknown || !it.exists || it.name !== 'Fennick' || rows.find((r) => r.slot === 0).unknown) fails.push('B-9u ' + what + ': one slot unanswered reads ' + JSON.stringify(rows.map((r) => [r.slot, r.name, r.exists, !!r.unknown])));
-      if (!/Fennick/.test(card(rows)) || /Empty slot|Heroes at once|Heroes:/.test(card(rows))) fails.push('B-9u ' + what + ': the card over it reads ' + card(rows));
+      if (!/Fennick/.test(card(rows)) || /Empty slot|Room for|Heroes:/.test(card(rows))) fails.push('B-9u ' + what + ': the card over it reads ' + card(rows));
+      /* ...nor while a hero the press fills stands beside it: how many heroes there are is not known */
+      const pressed = card(rows.map((r) => (r.slot === 0 ? { ...r, recruits: { ready: true, at: 5, level: 5, first: 0, slots: [2, 3], sets: ['healer', 'ranger'] } } : r)));
+      if (/Heroes:|Room for/.test(pressed)) fails.push('B-9u ' + what + ': the card counts heroes over an unanswered slot: ' + pressed);
       if (acct.notOpen().map((r) => r.name).join() !== 'Tester,Fennick') fails.push('B-9u ' + what + ': the strip dropped the hero: ' + JSON.stringify(acct.notOpen()));
       if (M.LC.coachFactsOf({ record: null, read: () => undefined, slot: 0 }, acct).slotsOwned !== null) fails.push('B-9u ' + what + ': the coach counts a slot it does not know');
       /* reached again: asked at once, not at the end of the wait */
@@ -332,7 +335,7 @@ const MUTANTS = [
   ['the doors stay "soon" past the hour (B-7d)', 'src/data/beta-doors.js', "return now < AT ? 'soon' : 'late';", "return 'soon';"],
   ['doors an hour late read "Invite only" again (B-7d)', 'src/data/beta-doors.js', 'now < AT + DAY_MS', 'now < AT + 3600000'],
   ['the doors open on another day than the front page says (B-7d)', 'src/data/beta-doors.js', "DOORS_OPEN_AT = '2026-12-19T18:00:00Z'", "DOORS_OPEN_AT = '2026-12-20T18:00:00Z'"],
-  ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });", "  return t('slots.play_up_to', { most });"],
+  ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { count: empty }) : '';", "  return '';"],
   ['the line counts a made hero as one to make (B-11)', 'src/app/slot-offer.js', '.filter((r) => r && !r.exists).length', '.length'],
   /* one hero first (Tyler RD-Q6 a): no empty slot beside a hero the press fills, the first one alone before any */
   ['the empty slots stand beside the first hero again (B-9r)', 'src/app/slot-offer.js', '  if (!held.length) return all.slice(0, 1);', '  return all;'],

@@ -192,7 +192,7 @@ function restCut(s, view) {
     if (q.height && q.bottom >= origin + s.clientHeight - 2) line = Math.min(line, q.top - origin);
   }
   /* rule 3: the rows the line crosses, in every column it crosses (a builder's two columns, a list beside a page). A row is
-     a box repeated beside its like (a list's line, a grid's card, a paragraph among paragraphs; same tag, same first class):
+     a box repeated beside its like (any two lines of one list, a grid's card, a paragraph among paragraphs; same tag, same first class):
      the outermost one that ends whole within the share (a row, not a cell in it; a repeated section too tall to give up is
      looked into). A box of its own words with no row inside ends on a whole line. A line through a gap cuts nothing. */
   const share = s.clientHeight * ROW_SHARE;
@@ -208,7 +208,7 @@ function restCut(s, view) {
       if (!(t < line - CUT_MIN_PX && b > line + CUT_MIN_PX)) continue;
       if (scrolls(k, view)) { if (!kept(k) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
       const whole = Math.ceil(line - t);
-      if (!PART.test(k.tagName) && kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
+      if (!PART.test(k.tagName) && kids.some((o) => o !== k && o.tagName === k.tagName && (k.tagName === 'LI' || o.classList[0] === k.classList[0])) && ok(whole)) { most = Math.max(most, whole); continue; }
       const inner = need(k);
       if (inner) { most = Math.max(most, inner); continue; }
       if (ownWords(k)) {

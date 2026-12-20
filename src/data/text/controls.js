@@ -121,4 +121,5 @@ export const CONTROLS_TEXT = Object.freeze({
   open_bag: 'Open bag',
   expand: 'Expand',
   expand_bag: 'Expand bag',
+  details: 'Details',
 });

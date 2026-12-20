@@ -616,7 +616,7 @@ async function runTests(mods) {
       'its own party, led by Ann and listed by the server, counts as another');
     eq(PS.headWords(0, 'The Sewer', true), 'Your party is at The Sewer', 'alone with its own party');
     eq(PS.headWords(2, 'The Sewer', true), '3 parties are at The Sewer, yours included', 'its own and two others');
-    eq(PS.headWords(0, 'The Sewer', false), 'No other party hunting The Sewer', 'nobody');
+    eq(PS.headWords(0, 'The Sewer', false), '', 'nobody (nothing to say, Tyler 2026-12-19)');
   });
   t('H11 a docked window never covers a right-anchored widget: it slides left of the dock, else waits hidden (r11)', () => {
     const over = (a, q) => a.left < q.left + q.width && a.left + a.width > q.left && a.top < q.top + q.height && a.top + a.height > q.top;
@@ -1592,7 +1592,7 @@ async function runTests(mods) {
       const line = awayLine(centre);
       ok(line, 'the return raised no card: ' + JSON.stringify(centre.list().map((a) => a.kind)));
       ok(/^Away 13 h 0 min · Ashwick hunted Mosslight Glade · Level 57 to 58, \+[\d,]+ Level XP · /.test(line.text), 'the hunt the yard took over is told: ' + line.text);
-      ok(line.text.includes('Ashwick died in Mosslight Glade · Killed by Warband Captain · Death cost: 441,672 Level XP · 3 Blessings saved 1,325,016 Level XP, used up'),
+      ok(line.text.includes('Ashwick was killed by Warband Captain in Mosslight Glade · Death cost: 441,672 Level XP · 3 Blessings saved 1,325,016 Level XP, used up'),
         'the death is told, in the server\'s numbers: ' + line.text);
       ok(/Ashwick: training Melee at the yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'then the yard, its levels and where it stands: ' + line.text);
       eq([line.session, line.id], [S2, 'away:' + S1 + ':' + T0], 'the card follows the yard, and is told once, by its stamp');

@@ -86,7 +86,6 @@ function emptyWords(empty) {
 function billLines(b) {
   const { all, pick } = b;
   const out = [];
-  if (!b.work) out.push(t('farm.tend_nothing'));
   if (all.harvest.length) out.push(t('farm.tend_harvest', { count: all.harvest.length }));
   if (pick) {
     if (pick.plant) out.push(t('farm.tend_plant_pick', { crop: cropName(pick.crop), count: pick.plant }));
@@ -100,6 +99,8 @@ function billLines(b) {
     if (all.water.length) out.push(t('farm.tend_water', { count: all.water.length }));
     out.push(...emptyWords(all.empty));
   }
+  /* said only when no other line says what the field waits for */
+  if (!b.work && !out.some(Boolean)) out.push(t('farm.tend_nothing'));
   return out.filter(Boolean);
 }
 

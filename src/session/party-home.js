@@ -10,6 +10,7 @@
 //   ownPartyOut(account, cs)          the own heroes out when the party is this account's alone (no seat of another) and comes home together, else []
 //   leaveOwnParty(account, cs)         { ok } | { ok: false, error }: those heroes' Leaves, `cs` first, with no wait (the hunt bar's press)
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
+//   backToParty(account, cs, mate, go, o)  a hero that fell out of its party goes back: its own hunt left, its seat beside `mate`, the party's hunt
 //   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
 //   homeThenJoin(account, cs, inv, o)  ONE intent (party-intents.js leaveThenJoin, 1268-leave-then.sql): the server sends those heroes
 //                                      home and joins once they are, page open or closed; the page only reads how it ended (planEnd)
@@ -17,7 +18,7 @@
 //                                      home first only when the invite needs it; in town, the plain invite
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, bringable, bringOrder } from './party-sections.js';
-import { partyPeersOf, joinWith, invitePlayer, leaveThenJoin, leaveThenInvite } from './party-intents.js';
+import { partyPeersOf, inviteOwn, joinWith, invitePlayer, leaveThenJoin, leaveThenInvite } from './party-intents.js';
 import { ownPlanOf } from './leave-then-sections.js';
 import { huntOf } from './hunt-sections.js';
 import { dangerOf } from './danger-sections.js';
@@ -93,6 +94,29 @@ async function leaveAll(heroes, o) {
     await Promise.all(heroes.map((h) => h.load()));
   }
   return { ok: true };
+}
+
+/**
+ * BACK TO THE PARTY IT FELL OUT OF (Tyler 2026-12-19). `mate`: an own hero seated there (null: `cs` still holds its seat). A hero out on its own hunt
+ * is planned in first, so a page closed on the way keeps the seat for its next Start, then leaves it; home, it takes the seat and
+ * `go(hunt)` walks it into the hunt the party has open. `seated`: the party is in town, so the seat is the whole way.
+ */
+export async function backToParty(account, cs, mate, go, o = {}) {
+  const inIt = () => { const p = partyMembershipOf(cs); return !!p && (!mate || p.id === (partyMembershipOf(mate) || {}).id); };
+  const sit = async () => { const r = await inviteOwn(account, mate, cs.slot); return r && !r.ok && r.error === 'already_member' ? { ok: true } : r; };
+  if (!inIt()) {
+    if (!mate) return { ok: false, error: 'no_party' };
+    let r = await sit();
+    if (!r || !r.ok) return r || { ok: false, error: 'refused' };
+    if (out(cs)) {
+      const home = await leaveAll([cs], o);
+      if (!home.ok) return home;
+      r = await sit();
+      if (!r || !r.ok) return r || { ok: false, error: 'refused' };
+    }
+  }
+  const p = partyMembershipOf(mate || cs);
+  return p && p.anyHunting && p.hunt ? go(p.hunt) : { ok: true, seated: true };
 }
 
 /**

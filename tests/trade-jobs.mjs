@@ -40,6 +40,11 @@
 //   TJ-PURSE   the fee and the inputs are one charge (the bench tax's T-GOLD and T-RACE, re-aimed by lane/bench-cut-guards): a purse one gold
 //              short, or emptied by another hero after the quote, starts nothing: insufficient_gold, the inputs back where they lay, no row, no
 //              job, THE KEY FREE; the same key then starts it once; a purse of exactly the fee ends at 0, never under
+//   TJ-LAND    A RUNNING JOB LANDS ITS FINISHED TRIES (1365-job-landing.sql): three jobs, each run twice on one seed. One has the page open: the
+//              real client's landDoneTries asks at uneven moments, Storage and the section grow by whole tries, the job runs on, and between
+//              tries it asks nothing. The other has the browser closed. Both end the same (sweep, the day's cap, a Stop): goods, XP, work
+//              day, purse, result and the journal's sums. A second ask lands nothing; a yield cut under a running job never takes back or
+//              hands back what landed; anon and another account reach nothing
 //   TJ-DAY     a job the day ends stops at work_cap with the day used and the fee of its unattempted sets back; a work block bought
 //              under a running job moves its end (the sweep at the old end answers not_due and later collects the whole count)
 //   TJ-RULE    the standing work rule buys for a running job (09 4.11 row 7), the browser closed: nothing for a hero with no job; the
@@ -124,6 +129,8 @@ const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const { CharacterSession } = await mod('src/session/character-session.js');
 const { startTradeJob, endTradeJob } = await mod('src/session/trade-intents.js');
+const { landDoneTries } = await mod('src/session/town-poll.js');
+const { openJobOf } = await mod('src/session/trade-sections.js');
 const { askJobQuotes, jobListOf, pickCount, rowQuoteOf } = await mod('src/session/job-quotes.js');
 const { startRowOf } = await mod('src/shell/windows/work-jobs.js');
 const T = await mod('src/core/trades.js');
@@ -563,6 +570,116 @@ const ARMS = {
     const s2 = await start(db, u, 'meal_b0', 3, Number((await quote(db, u, 'meal_b0', 3)).fee));
     const job2 = await openJob(db, u);
     if (!s2 || s2.ok !== true || !job2 || job2.id === job.id || String(job2.seed) === String(job.seed)) p.push('the restart is ' + js(job2 && { id: job2.id }) + ': not a new job with a new seed');
+    return p;
+  },
+
+  async 'TJ-LAND'(db) {
+    const p = [];
+    await lit(db);
+    const land = (u, role) => as(db, u, 'select public.hr_trade_job_land(0) as r', [], role);
+    const sums = async (u, job) => js5(sorted(await one(db, `select jsonb_object_agg(x.reason, x.n) from (select meta->>'reason' as reason,
+      sum(case when meta->>'reason' = 'trade_xp' then (meta->>'xp')::bigint + (meta->>'worked_ms')::bigint else coalesce(qty, gold) end)::text as n
+      from public.player_ledger where user_id = $1 and meta->>'job' = $2 group by 1) x`, [u, job.id])));
+    /* a whole count to its end; a day's cap under way (work left for part of it); a Stop midway with sets handed back (a yield over 1000, which no
+       shipped job has yet, is planted for that job alone); a job that misses, a refine at its own Level */
+    const hard = RECIPES.find((x) => x.kind === 'bar' && T.jobBound(CAT.kinds[x.kind], x.rung, x.R, { count: 1, elapsedMs: 1e12 }).yieldPm < 1000);
+    const yieldFn = String(await one(db, "select pg_get_functiondef(oid) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'hr_trade_yield_pm'"));
+    const PLANS = [{ name: 'to its end', recipe: 'meal_b0', level: 1, count: 14, used: 0 }, { name: 'to the day\'s cap', recipe: 'fish_b0', level: 1, count: 60, used: 6 * HOUR },
+      { name: 'stopped', recipe: 'bar_b0', level: 99, count: 60, used: 0, stopAt: 0.7, back: true },
+      { name: 'with misses', recipe: hard.id, level: hard.R, count: 60, used: 0 }];
+    for (const [i, plan] of PLANS.entries()) {
+      const out = [];
+      if (plan.back) await db.exec(yieldFn.replace(/\$function\$[^]*\$function\$/, () => '$function$ begin return 1250; end $function$').replace(/LANGUAGE sql/i, 'LANGUAGE plpgsql'));
+      for (const open of [true, false]) {
+        await pin(db, at('10:00'));
+        const u = await makeHero(db);
+        await openAll(db, u);
+        await setTrade(db, u, RECIPES.find((x) => x.id === plan.recipe).trade, plan.level);
+        await setPurse(db, u, 50000000);
+        for (const [item, per] of Object.entries(RECIPES.find((x) => x.id === plan.recipe).inputs)) await setBank(db, u, item, per * plan.count);
+        await setBank(db, u, RECIPES.find((x) => x.id === plan.recipe).face, 0);
+        await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, plan.used]);
+        const fee = Number(await one(db, 'select public.hr_trade_job_fee(kind, band, $2)::text from public.hr_trade_recipes where recipe = $1', [plan.recipe, plan.count]));
+        const st = await start(db, u, plan.recipe, plan.count, fee);
+        if (!st || st.ok !== true) return ['harness: ' + plan.name + ' could not start: ' + js(st && { ...st, envelope: 0 })];
+        await db.query('update public.trade_jobs set seed = $2 where user_id = $1', [u, 77001 + i]);
+        const job = await openJob(db, u), t0 = new Date(job.started_at).getTime();
+        const whole = await trueEnd(db, job), endMs = plan.stopAt ? Math.round(t0 + (whole - t0) * plan.stopAt) : whole;
+        const bank0 = await bank(db, u, job.face);
+        let asks = 0, tries = 0;
+        if (open) {
+          const c = viewedClient(db, u);
+          for (const part of [0.01, 0.11, 0.112, 0.34, 0.35, 0.8, 0.97]) {
+            const t = Math.round(t0 + (endMs - t0) * part);
+            await pin(db, new Date(t).toISOString());
+            await loadClient(db, c, u);
+            const n0 = c.calls.length, held = openJobOf(c.cs);
+            const doneNow = expected(job, t - t0).attempts;
+            if (!held || !held.landed || held.landed.tries !== tries) { p.push(plan.name + ': the section says ' + js(held) + ', want ' + tries + ' tries landed'); break; }
+            c.cs.serverNow = () => t + 1001;   // the client's own slack, so it asks on the very try the server has
+            const asked = landDoneTries(c.account, c.cs);
+            for (let k = 0; k < 200 && asked && openJobOf(c.cs) && openJobOf(c.cs).landed.tries === tries && doneNow > tries; k++) await new Promise((r) => setTimeout(r, 5));
+            const mine = c.calls.slice(n0);
+            if (doneNow > tries ? !asked || js(mine) !== '["hr_trade_job_land"]' : asked && doneNow === expected(job, t + 1001 - t0).attempts) p.push(plan.name + ' at ' + part + ': asked ' + asked + ' ' + js(mine) + ', ' + doneNow + ' tries done, ' + tries + ' landed');
+            if (asked) asks++;
+            await new Promise((r) => setTimeout(r, 20));
+            tries = Math.max(tries, doneNow);
+            const w = expected(job, t - t0), got = await bank(db, u, job.face) - bank0, after = openJobOf(c.cs);
+            if (got !== w.plain || !after || after.landed.tries !== tries || after.landed.made !== got) p.push(plan.name + ' at ' + part + ': Storage gained ' + got + ', the section ' + js(after && after.landed) + ', settleJob says ' + w.plain + ' in ' + w.attempts + ' tries');
+            const again = await land(u), v = js({ again: again && again.landed, bank: await bank(db, u, job.face) - bank0 });
+            if (v !== js({ again: null, bank: got })) p.push(plan.name + ' at ' + part + ': asked again ' + v);
+          }
+          if (asks < 3) p.push('CONTROL: ' + plan.name + ' landed only ' + asks + ' times');
+          if (i === 0) {
+            const no = [await land(u, 'anon'), await as(db, u, 'select public.hr_trade_job_land(9) as r')];
+            if (!(no[0] && /permission denied/.test(no[0].thrown || '')) || !no[1] || no[1].error !== 'bad_slot') p.push('anon and a wrong slot answer ' + js(no));
+            const other = await makeHero(db), o = await land(other), mine = await openJob(db, u);
+            if (!o || o.ok !== true || o.landed !== null || !mine || mine.landed.attempts !== tries) p.push('another account\'s ask answered ' + js(o && { ...o, envelope: 0 }));
+          }
+        }
+        await pin(db, new Date(endMs + (plan.stopAt ? 0 : MIN)).toISOString());
+        if (open && !plan.stopAt) {
+          /* asked past the end, before the sweep: the job's own end is the last instant it pays for */
+          await pin(db, new Date(endMs + 2 * HOUR).toISOString());
+          await land(u);
+          const g = await bank(db, u, job.face) - bank0, w = expected(job, endMs - t0).plain;
+          if (g !== w) p.push(plan.name + ': a landing two hours past the end holds ' + g + ', the job ends at ' + w);
+          await pin(db, new Date(endMs + MIN).toISOString());
+        }
+        if (plan.stopAt) await end(db, u, true); else await sweep(db);
+        const got = await landed(db, u, job);
+        if (!got.result) { p.push(plan.name + ': never settled'); break; }
+        const want = expected(job, endMs - t0);
+        if (got.plain - bank0 !== want.plain || got.result.attempts !== want.attempts) p.push(plan.name + (open ? ' open' : ' closed') + ': landed ' + js(got) + ', settleJob says ' + js(want));
+        const ins = {};
+        for (const item of Object.keys(job.inputs)) ins[item] = await bank(db, u, item);
+        out.push(js5({ ...sorted(got), result: { ...got.result, job: 0 }, ins, purse: await purse(db, u), sums: await sums(u, job) }));
+        if (plan.back && !(got.result.returned > 0)) p.push('CONTROL: the job handed no set back');
+        if (plan.name === 'with misses' && !(got.result.sets < got.result.attempts)) p.push('CONTROL: the job that misses missed nothing');
+      }
+      if (plan.back) await db.exec(yieldFn);
+      const at0 = [...(out[0] || '')].findIndex((c, k) => c !== (out[1] || '')[k]);
+      if (out[0] !== out[1]) p.push(plan.name + ': open ...' + String(out[0]).slice(Math.max(0, at0 - 60), at0 + 120) + ' is not closed ...' + String(out[1]).slice(Math.max(0, at0 - 60), at0 + 120));
+    }
+    /* THE CATALOGUE CUT UNDER A RUNNING JOB: every later roll smaller. What landed stays, no try that landed is refunded, nothing goes under */
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    await setBank(db, u, 'shrimp', 14 * SH);
+    await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'shrimp'", [u]);
+    await start(db, u, 'meal_b0', 14, Number((await quote(db, u, 'meal_b0', 14)).fee));
+    const job = await openJob(db, u), t0 = new Date(job.started_at).getTime(), endMs = await trueEnd(db, job);
+    await pin(db, new Date(t0 + (endMs - t0) * 0.6).toISOString());
+    await clear(db);
+    const l1 = await land(u), had = (await openJob(db, u)).landed, goods = await bank(db, u, job.face), xp = await tradeXp(db, u, job.trade);
+    await db.query('savepoint tj_cut');
+    await db.query('alter table public.hr_trade_kinds drop constraint hr_trade_kinds_check');
+    await db.query("update public.hr_trade_kinds set own_uh = own_uh * 3 where kind = 'meal'");
+    const stop = await end(db, u, true);
+    const now = [await bank(db, u, job.face), await tradeXp(db, u, job.trade), await bank(db, u, 'shrimp')];
+    await db.query('rollback to savepoint tj_cut');
+    if (!l1 || !l1.landed || !(had.attempts > 4)) p.push('harness: the cut job landed ' + js(l1 && l1.landed));
+    else if (!stop || stop.ok !== true || js(now) !== js([goods, xp, (14 - had.attempts) * SH]) || stop.refunded !== 14 - had.attempts) p.push('a catalogue cut under a job that landed ' + had.attempts + ' tries: the stop answered ' + js(stop && { ...stop, envelope: 0 }) + ', left ' + js(now) + ', want ' + js([goods, xp, (14 - had.attempts) * SH]));
     return p;
   },
 
@@ -1712,13 +1829,13 @@ const MUTANTS = [
   { arm: 'TJ-COMPANY', name: 'a second hero\'s credit is dropped', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'on conflict (user_id, trade_id) do update set xp = x.xp + excluded.xp, updated_at = now();', repl: 'on conflict (user_id, trade_id) do nothing;' },
   { arm: 'TJ-COMPANY', name: 'the journal row says 0 XP', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
-    find: "'trade', j.trade, 'xp', (v_roll->>'xp')::bigint,", repl: "'trade', j.trade, 'xp', 0," },
+    find: "'trade', j.trade, 'xp', v_xp,", repl: "'trade', j.trade, 'xp', 0," },
   { arm: 'TJ-COMPANY', name: 'the journal row is under the wrong trade', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
-    find: "'trade', j.trade, 'xp', (v_roll->>'xp')::bigint,", repl: "'trade', 'mining', 'xp', (v_roll->>'xp')::bigint," },
+    find: "'trade', j.trade, 'xp', v_xp,", repl: "'trade', 'mining', 'xp', v_xp," },
   { arm: 'TJ-COMPANY', name: 'the XP is journalled nowhere', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
-    find: "if (v_roll->>'xp')::bigint > 0 then\n    insert into public.player_ledger", repl: 'if false then\n    insert into public.player_ledger' },
+    find: "if v_xp > 0 then\n    insert into public.player_ledger", repl: 'if false then\n    insert into public.player_ledger' },
   { arm: 'TJ-COMPANY', name: 'the store is credited more than the journal says', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
-    find: "values (p_user, j.trade, (v_roll->>'xp')::bigint)", repl: "values (p_user, j.trade, (v_roll->>'xp')::bigint + 1)" },
+    find: "values (p_user, j.trade, v_xp)", repl: "values (p_user, j.trade, v_xp + 1)" },
   { arm: 'TJ-COMPANY', name: 'a job\'s fee files as the bench tax', fn: 'public.hr_gold_kind(text,text,uuid)',
     find: '  select case\n', repl: "  select case\n    when p_kind = 'craft' then 'bench_tax'\n" },
   { arm: 'TJ-ORDER', name: 'every band is open', fn: 'public.hr_trade_band_open(uuid,integer)',
@@ -1820,6 +1937,16 @@ const MUTANTS = [
     find: 'if v_unused > 0 and j.fee > 0 then', repl: 'if false then' },
   { arm: 'TJ-STOP', name: 'the refund is the whole fee, attempted sets included', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'v_fee_back := j.fee - ((j.fee * (j.count - v_unused) + j.count - 1) / j.count);', repl: 'v_fee_back := j.fee;' },
+  /* 1365-job-landing.sql */
+  { arm: 'TJ-LAND', name: 'THE SETTLE PAYS AGAIN WHAT LANDED', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', find: '  v_had := j.landed;', repl: "  v_had := '{}'::jsonb;" },
+  { arm: 'TJ-LAND', name: 'a landing forgets what it landed', fn: 'public.hr_trade_job_land(integer)', find: 'update public.trade_jobs set landed = v_sum where id = j.id;', repl: '' },
+  { arm: 'TJ-LAND', name: 'a landing pays the whole job so far, every time', fn: 'public.hr_trade_job_land(integer)', find: 'v_d := v_d || jsonb_build_object(v_k, v_now - v_was);', repl: 'v_d := v_d || jsonb_build_object(v_k, v_now);' },
+  { arm: 'TJ-LAND', name: 'a landing runs past the day\'s cap', fn: 'public.hr_trade_job_land(integer)', find: "'spent_ms')::bigint * interval '1 millisecond'), v_stop));", repl: "'spent_ms')::bigint * interval '1 millisecond')));" },
+  { arm: 'TJ-LAND', name: 'the settle pays the XP again', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', find: "v_xp := (v_roll->>'xp')::bigint - coalesce((v_had->>'xp')::bigint, 0);", repl: "v_xp := (v_roll->>'xp')::bigint;" },
+  { arm: 'TJ-LAND', name: 'the settle hands a returned set back again', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', find: "v_ret := (v_roll->>'returned')::bigint - coalesce((v_had->>'returned')::bigint, 0);", repl: "v_ret := (v_roll->>'returned')::bigint;" },
+  { arm: 'TJ-LAND', name: 'a retuned job refunds tries that landed', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', find: "greatest((v_roll->>v_k)::bigint, coalesce((v_had->>v_k)::bigint, 0))", repl: "(v_roll->>v_k)::bigint" },
+  { arm: 'TJ-LAND', name: 'the section never says what landed', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "coalesce((v_open.landed->>'attempts')::bigint, 0)", repl: '0' },
+  { arm: 'TJ-LAND', name: 'the landing is not journalled', fn: 'public.hr_trade_job_land(integer)', find: '  if v_made > 0 then', repl: '  if false then' },
   { arm: 'TJ-DAY', name: 'a job the day ends keeps the fee of its unattempted sets', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'if v_unused > 0 and j.fee > 0 then', repl: 'if v_unused > 0 and j.fee > 0 and v_at < v_end then' },
   { arm: 'TJ-RULE', name: 'the rule ignores a running job', fn: 'public.hr_time_auto_buy(uuid,integer,text)',

@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.31 — 2026-12-20 (Back on Your Feet)
+
+**Finished goods land in Storage while you play.** A working hero now puts each finished batch in Storage as it goes, and the job keeps running. You no longer have to stop a job to use what it made.
+
+**Deaths say what happened.** When a hero dies, you see what killed it, where, and what the hero is doing now.
+
+**One button to rejoin the party.** If a death took your hero out of its party, press Rejoin party on the death window or the party panel.
+
+**Less to read in every window.** Each window now leads with what matters and your next step. The rest is one press away under Details.
+
+**How Depth works, explained.** The Hunts window now has a short explanation where you pick a ground.
+
 ## v0.3.30 — 2026-12-19 (Pick Your Path)
 
 **Talents are much simpler.** At your first Talent point you choose: Plan a route, or Auto-pick recommended route. A short walkthrough shows you around.

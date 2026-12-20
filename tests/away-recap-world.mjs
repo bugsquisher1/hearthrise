@@ -405,7 +405,7 @@ try {
     await q.shot('ar11-outgrown');
     /* audit 2026-11-19 L2: the press is the next ground itself, the Hunt summary one press beside it */
     step('AR-11 the card says the ground was outgrown, and its press is Go to the next ground',
-      !!line && new RegExp('Sprout ' + seenLv + ' → 5\\b').test(line) && /Ground outgrown/.test(line) && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]',
+      !!line && seenLv < 5 && /Sprout In town\. Reached Level 5\b/.test(line) && /Ground outgrown/.test(line) && JSON.stringify(gold) === '["Go to The Sewer"]',
       JSON.stringify({ line, gold }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-summary"]');
     const summary = await q.page.waitForFunction(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); return w ? w.innerText.replace(/\s+/g, ' ') : null; }, null, { timeout: 30000 })
@@ -441,7 +441,7 @@ try {
     await q.shot('ar12-night-after');
     step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
       !!line && /Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
-      && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]', JSON.stringify({ line, gold }));
+      && JSON.stringify(gold) === '["Go to The Sewer"]', JSON.stringify({ line, gold }));
     /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A card is read when it is
        CLOSED (fit bar C2, src/shell/away-recap.js THE CARD STAYS: a page left with it up keeps it for the next load), so the player presses OK;
        before that ruling this walk read it by leaving it up 9 s, and the kept card came back (lane/qa13-orphans) */

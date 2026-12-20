@@ -174,7 +174,7 @@ export function check(o) {
   const orla = { slot: 0, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
   const top = o.top([orla], [['rooks_moss_charm', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['leather_body', 1], ['iron_platebody', 1]]);
   const order = top.map((x) => x.it + (x.use ? ' (' + x.use + ')' : ''));
-  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (For another weight)', 'bronze_platebody (Spare)', 'crown_shard', 'rooks_moss_charm'];
+  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (For another armor type)', 'bronze_platebody (Spare)', 'crown_shard', 'rooks_moss_charm'];
   if (order.join('|') !== wantOrder.join('|')) out.push('GC-6 Top loot reads ' + JSON.stringify(order) + ', want ' + JSON.stringify(wantOrder));
   const older = o.top([], [['rooks_moss_charm', 3], ['crown_shard', 1]]).map((x) => x.it);
   if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));

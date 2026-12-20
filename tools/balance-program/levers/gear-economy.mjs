@@ -304,7 +304,7 @@ export const GEAR_ECONOMY = [
 
   L('loot.first-rare', 'rare-drops', 'global', 'A new hero\'s first Rare: the pity it starts owed', {
     at: [at('src/data/first-rare.js', 'export const FIRST_RARE = Object.freeze({ owedPm: 1500 });')],
-    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1376-first-rare-sooner.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
+    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1409-first-rare-hours.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
     range: 'the first Rare 3.5 to 5 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (playtest loop 3, 2026-12-20; 8 to 10 before)',
     touches: 'when a newcomer four sees its first Rare (its first evening)', out: GOLD, f: [],
     tests: [['tests/first-rare.mjs', 'FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin']], testReads: ['FIRST_RARE'],

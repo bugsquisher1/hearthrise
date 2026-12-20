@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "0220064925162ec2",
+ "authored": "473b9f8f71dc0a4f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -8148,7 +8148,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 51,
+    "mentionCount": 52,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8384,7 +8384,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 51,
+    "mentionCount": 52,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8477,7 +8477,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 51,
+    "mentionCount": 52,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12811,7 +12811,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 51,
+    "mentionCount": 52,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12886,7 +12886,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 51,
+    "mentionCount": 52,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14057,12 +14057,12 @@
    "sites": [
     {
      "file": "src/data/first-rare.js",
-     "line": 17,
-     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 1500 });",
+     "line": 18,
+     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 350 });",
      "binding": "FIRST_RARE"
     }
    ],
-   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1376-first-rare-sooner.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
+   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1409-first-rare-hours.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
    "range": "the first Rare 3.5 to 5 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (playtest loop 3, 2026-12-20; 8 to 10 before)",
    "touches": "when a newcomer four sees its first Rare (its first evening)",
    "outcomes": [

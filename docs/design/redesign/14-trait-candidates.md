@@ -262,7 +262,7 @@ Best for: Melee
 ## Legs
 
 **44. Deep Roots** · The Ash Gardens
-−1.5 / 2.5 / 3.5% damage taken while 1+ party member is below 70% health
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
 Best for: Tank
 
 Added 2026-12-15 (the designer, the Ash Gardens, next-grounds-2026-12-15.md section 3): the rune ground drops bodies, legs, swords and
@@ -301,7 +301,7 @@ Best for: Tank
 ## Belt
 
 **50. Drowned Oath** · Sallow Moss
-+1.5 / 2.5 / 3.5% damage while 1+ party member is below 50% health
++1.5 / 2.5 / 3.5% damage while any party member is below 50% health
 Best for: Melee
 
 ## Body
@@ -412,7 +412,7 @@ Note: Similar to #12.
 ## Boots
 
 **66. Hue and Cry** · Wickstead
-+1.5 / 2.5 / 3.5% damage while 1+ party member is below 70% health
++1.5 / 2.5 / 3.5% damage while any party member is below 70% health
 Best for: Melee
 Note: One villager hurt brings the rest running. Similar to #14 and #39.
 
@@ -433,7 +433,7 @@ Note: Similar to #16 and #24.
 ## Shield
 
 **69. Stand Between** · Mosslight Glade
-−1.5 / 2.5 / 3.5% damage taken while 1+ party member is below 50% health
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 50% health
 Best for: Tank
 Note: Similar to #8 and #33.
 

@@ -487,7 +487,7 @@ const MUTANTS = [
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],
   ['a piece\'s card prices its base\'s stack', 'src/shell/windows/item-tip.js', 'const bid = piece ? piece.sell : opt.bid;', 'const bid = opt.bid;'],
   ['a Signature piece draws the chest glyph', 'src/shell/widgets/bits.js', 'const src = ITEMS[id] || Object.hasOwn(SIGNATURES, id) ? PIXEL_DIR', 'const src = ITEMS[id] ? PIXEL_DIR'],
-  ['a Signature\'s row offers Carry over', 'src/shell/windows/inventory/doll.js', "    + (carriesOver(p) ? '<button", "    + (true ? '<button"],
+  ['a Signature\'s row offers Carry over', 'src/shell/windows/inventory/doll.js', "    + (carriesOver(p) ? '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"carry-piece\"", "    + (true ? '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"carry-piece\""],
   ['a piece naming a Signature carries over', 'src/shell/windows/inventory/doll.js', "p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);", "p.rarity !== 'signature';"],
   ['a Signature\'s card says its base\'s source', 'src/shell/windows/item-tip.js', 'const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);', 'const src = sourcesOf(id, opt.offers);'],
   ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece,', 'ground: heroGroundOf(st.cs), piece: null,'],

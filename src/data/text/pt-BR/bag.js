@@ -138,7 +138,7 @@ export const BAG = {
   piece_store_none: 'A loja não compra isto',
   piece_sales_spent: 'Sem mais vendas para a loja hoje',
   break_down: 'Desmontar',
-  break_ask: 'Desmontar por {parts}?',
+  break_ask: 'Desmontar e receber {parts}?',
   break_part: '{count} {name}',
   breaking: 'Desmontando…',
   broke: 'Você recebeu {parts}',

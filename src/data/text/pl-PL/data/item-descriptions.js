@@ -605,6 +605,7 @@ export const ITEM_DESCRIPTIONS = {
   'A yew log with hard, tight grain. Master crafters want it': 'Cisowa kłoda o twardych, gęstych słojach. Chcą jej mistrzowie rzemiosła',
   'A top-quality yew plank for the best builds': 'Cisowa deska najwyższej jakości na najlepsze budowle',
   'A yew staff for a skilled healer. Your heals get a lot stronger with it': 'Cisowy kostur dla wprawnego uzdrowiciela. Bardzo wzmacnia leczenie',
+  'Somebody took their time making this. It\'s better than the plain one': 'Ktoś się przy tym napracował. Lepsze niż zwykła wersja',
   'A bronze helm reinforced to turn a blow better. It sits stiff when you swing': 'Brązowy hełm, wzmocniony, aby lepiej odbijać ciosy. Przy zamachu sztywno leży',
   'A bronze helm fitted close so it moves with you. It stops a little less': 'Brązowy hełm, dopasowany, więc porusza się razem z tobą. Zatrzymuje trochę mniej',
   'An iron helm reinforced to turn a blow better. It sits stiff when you swing': 'Żelazny hełm, wzmocniony, aby lepiej odbijać ciosy. Przy zamachu sztywno leży',

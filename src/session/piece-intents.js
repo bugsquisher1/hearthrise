@@ -51,7 +51,8 @@ export function sellPiece(account, cs, piece) {
 /** Break one free piece down into parts of its Trait's home ground. */
 export function breakPiece(account, cs, piece) {
   if (!piece || !ID.test(String(piece.id))) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return ask(account, cs, 'piece_break', (server) => server.rpc('hr_piece_break', { p_slot: cs.slot, p_piece: piece.id, p_idem: newIdem() }));
+  if (!account || !account.server || !cs) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return askVia(cs, 'piece_break', async () => settled(cs, await account.server.rpc('hr_piece_break', { p_slot: cs.slot, p_piece: piece.id, p_idem: newIdem() })));
 }
 
 /** Give one free Rare to a friend's hero that sat in the hunt it dropped in (one the section's `give` names). */

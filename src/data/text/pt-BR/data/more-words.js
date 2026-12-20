@@ -1,5 +1,6 @@
 // src/data/text/pt-BR/data/more-words.js — sentences the game's data holds (the small tables), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const MORE_WORDS = {
+  Fine: 'Superior',
   'Level': 'Nível',
   'Hunting': 'Caçando',
   'Town': 'Cidade',

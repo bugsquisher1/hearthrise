@@ -312,8 +312,8 @@ function walkChain(M, T, extra) {
     earn_the_thicket: () => L(5),
     leave_cellar: () => set({ huntId: null, endReason: 'left', sellable: 5 }),
     sell_loot: () => set({ sellable: 0 }),
-    loot_rules: () => set({ lootRules: { rat_tail: 'sell' }, staminaMs: 30 * 60000 }),   // the day's hunting behind it: Cook your catch waits for that
-    cook_catch: () => set({ tradeXp: { ...(f.tradeXp || {}), cooking: 30 } }),
+    loot_rules: () => set({ lootRules: { rat_tail: 'sell' } }),
+    cook_catch: () => set({ tradeXp: { ...(f.tradeXp || {}), cooking: 30 }, staminaMs: 8 * 3600000 }),
     styles: () => read('styles'),
     bless: () => set({ blessings: { ...f.blessings, held: f.blessings.of, prices: [] } }),
     /* the Roads (switch on): Spend as suggested spends every point left */
@@ -323,7 +323,7 @@ function walkChain(M, T, extra) {
     into_the_thicket: () => set({ huntId: 'meadowbrook_thicket', visited: new Set([...f.visited, 'meadowbrook_thicket']), sellable: null,
       supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], read: f.read instanceof Set ? new Set([...f.read, 'first_eat', 'fight_settings']) : f.read }),
     help_page: () => read('help_page'),
-    tamsin_pays: () => { L(7); set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS, PUPS, WOLVES, BRIARS]), sellable: 0 }); },
+    tamsin_pays: () => { L(7); set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS, PUPS, WOLVES, BRIARS]), sellable: 0, staminaMs: 30 * 60000 }); },   // the day's hunting is behind it: Cook your catch waits for that
     /* ...and the hero hunts on until its stamina runs out: the day-one town cards wait for that end (plan L08, retention R3) */
     save_setup: () => set({ presets: 1, endReason: 'stamina' }),
     /* Level 7 is the day-one goals' Level (lane/b-first-hour): paid at 7, the hero meets "Make your own runes" next.
@@ -875,9 +875,12 @@ const cases = {
     const before = chain.find((x) => x.id === 'tamsins_task');
     if (!before) return 'the solo chain has no tamsins_task step to stand before';
     const party5 = { ...before.facts, inParty: true, levelXp: M.xp.charXpForLevel(sewerBand), charLevel: Math.max(before.facts.charLevel, sewerBand) };
-    if ((M.tut.currentCard(party5) || {}).id !== 'go_below') return 'a party at the Sewer floor, the Cellar behind it, meets ' + ((M.tut.currentCard(party5) || {}).id || 'no card') + ', not go_below';
+    /* HER TASK FIRST (playtest loop 4, 2026-12-20: a four went down, met her board mid-hunt and took nothing), then the door */
+    const asked = M.tut.currentCard(party5) || {}, went = M.tut.currentCard({ ...party5, read: new Set([...(party5.read || []), 'sewer_task']) }) || {};
+    if (asked.id !== 'sewer_task') return 'a party at the Sewer floor, the Cellar behind it, meets ' + (asked.id || 'no card') + ', not her Sewer task';
+    if (went.id !== 'go_below') return 'a party at the Sewer floor, her Sewer task seen, meets ' + (went.id || 'no card') + ', not go_below';
     if ((M.tut.currentCard({ ...party5, inParty: false }) || {}).id !== 'tamsins_task') return 'a hero alone at the same point meets ' + ((M.tut.currentCard({ ...party5, inParty: false }) || {}).id || 'no card') + ', not tamsins_task';
-    if (M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer' })) return 'the tutorial does not end once the party is in the sewer';
+    if (M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer' })) return 'the tutorial does not end once the party is in the sewer: ' + M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer' }).id;
     /* ...even when the server's record holds the Sewer alone (no best on the Thicket yet): a ground past it counts */
     if (M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer', visited: new Set() })) return 'in the sewer the coach sends the party back to ' + M.tut.currentCard({ ...atSewer, inParty: true, huntId: 'millrace_sewer', visited: new Set() }).id;
     if (M.tut.currentCard({ ...atSewer, charLevel: H.millrace_sewer.band[1] + 1, levelXp: M.xp.charXpForLevel(H.millrace_sewer.band[1] + 1), inParty: true })) return 'a hero past the sewer band is still coached';
@@ -938,7 +941,7 @@ const cases = {
       const heal = M.consumables.CONSUMABLES.cooked_shrimp.amount;
       const lost = M.tut.wasteAt(heal, 60, fixed.hpMax);
       const line = wasteLine({ kind: 'food', amount: heal }, 60, fixed.hpMax);
-      if (lost > 0 ? !line.includes(lost + ' of ' + heal + ' wasted') : line !== '') return set + ': the coach\'s waste (' + lost + ') is not Configure action\'s: "' + line + '"';
+      if (lost > 0 ? !line.includes(lost + ' of the ' + heal + ' it heals is wasted') : line !== '') return set + ': the coach\'s waste (' + lost + ') is not Configure action\'s: "' + line + '"';
       /* where it says to stop: Configure action's 5% steps down from 60 until nothing is wasted, never under 50% */
       let stop = 60;
       while (stop - 5 >= 50 && M.tut.wasteAt(heal, stop, fixed.hpMax) > 0) stop -= 5;
@@ -1686,10 +1689,11 @@ const cases = {
     const huntAuto = M.tut.currentCard(co(['Brannoc'], { ...auto, huntId: 'mill_cellar', huntMs: 60000 }));
     if (huntAuto && huntAuto.id === 'talent_point') return 'in the hunt an auto-spent point still raises the Talent card beside its Talent line';
     const four = co(['Brannoc', 'Tess', 'Lark', 'Bren']);
-    if (id(four) !== 'go_below') return 'the company of four in town meets ' + id(four) + ', not the Sewer';
+    if (id(four) !== 'sewer_task') return 'the company of four in town meets ' + id(four) + ', not her Sewer task';
+    if (id({ ...four, read: new Set([...(four.read || []), 'sewer_task']) }) !== 'go_below') return 'the company of four, her Sewer task seen, meets ' + id({ ...four, read: new Set([...(four.read || []), 'sewer_task']) }) + ', not the Sewer';
     /* ...before the weapon lesson (played 2026-12-17: "Weapon sets the style" stood first over three idle recruits); home from below it comes, and a lone hero's is as before */
     const unread = { read: new Set([...four.read].filter((x) => x !== 'styles')), weapon: M.kit.START_EQUIPMENT.weapon };
-    if (id({ ...four, ...unread }) !== 'go_below') return 'a party never below yet is taught ' + id({ ...four, ...unread }) + ' first, not sent into the Sewer';
+    if (id({ ...four, ...unread }) !== 'sewer_task') return 'a party never below yet is taught ' + id({ ...four, ...unread }) + ' first, not sent to her for the Sewer';
     if (id({ ...four, ...unread, visited: new Set([...four.visited, 'millrace_sewer']) }) !== 'styles') return 'home from the Sewer the weapon lesson is gone: ' + id({ ...four, ...unread, visited: new Set([...four.visited, 'millrace_sewer']) });
     if (id({ ...four, ...unread, inParty: false }) !== 'styles') return 'a lone hero home from its first hunt is on ' + id({ ...four, ...unread, inParty: false }) + ', not the weapon lesson';
     /* TAMSIN FOLLOWS THE PARTY: back from the Sewer, her task is the Rat King, never the lone wolves */
@@ -1707,7 +1711,9 @@ const cases = {
       danger: { risk: null, held: {}, playing: null }, ...(more || {}) });
     /* THE SEWER FIRST (lane/ux-next-step, 8b.1 finding 1): a four just gathered, never below yet, is sent there before the Risk and before Sell junk */
     const fresh = { ...deep(), visited: new Set([...four.visited, ground.id].filter((h) => h !== 'millrace_sewer')), sellable: 4 };
-    const below = M.tut.currentCard(fresh);
+    const asksFirst = M.tut.currentCard(fresh);
+    if (!asksFirst || asksFirst.id !== 'sewer_task') return 'a four just gathered in town is shown ' + (asksFirst && asksFirst.id) + ', want her Sewer task';
+    const below = M.tut.currentCard({ ...fresh, read: new Set([...fresh.read, 'sewer_task']) });
     if (!below || below.id !== 'go_below') return 'a four just gathered in town is shown ' + (below && below.id) + ', want Into the sewer, together';
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
@@ -2153,7 +2159,7 @@ const cases = {
     const ids = M.tut.HUNT_TUTORIAL.map((s) => s.id);
     /* a party card stands beside "What next" (a hero who makes a party after the solo chain meets it then), and so
        does a reactive card (it explains what just happened, whenever its own fact comes) */
-    const side = new Set(M.tut.HUNT_TUTORIAL.filter((s) => s.party || s.reactive).map((s) => s.id));
+    const side = new Set(M.tut.HUNT_TUTORIAL.filter((s) => s.party || s.reactive || s.id === 'sewer_task').map((s) => s.id));
     const rank = (id) => (id && (id.startsWith('goal') || side.has(id)) ? ids.length : ids.indexOf(id));
     const T = M.HUNTS.meadowbrook_thicket.band[0], S = M.HUNTS.millrace_sewer.band[0];
     const TB = ['meadowbrook_thicket'];
@@ -2174,7 +2180,7 @@ const cases = {
       /* a day later Tamsin's payment is out of the section and nothing is held; the harvest emptied the land */
       ['a day later, nothing held, the land harvested', env(S, 'mill_cellar', true, TB, { tally: tally(0, 0), farm_land: land(0) }), 'goal'],
       ['reload in town', env(S, 'mill_cellar', true, TB, { tally: tally(0, 0), farm_land: land(0) }), 'goal'],
-      ['in a party at the Sewer floor (a friend joined)', env(S, 'mill_cellar', true, TB, { tally: tally(0, 0), ...party2 }), 'go_below'],
+      ['in a party at the Sewer floor (a friend joined)', env(S, 'mill_cellar', true, TB, { tally: tally(0, 0), ...party2 }), 'sewer_task'],
       ['in the Sewer with the party', env(S, 'millrace_sewer', false, TB, { tally: tally(0, 0), ...party2 }), 'goal'],
       ['town, out of the Sewer, party kept', env(S, 'millrace_sewer', true, TB, { tally: tally(0, 0), ...party2 }), 'goal'],
     ];
@@ -2683,7 +2689,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'in_party' },"]] },
   { name: 'Back to your party names The Sewer wherever the party hunts', case: 'work-first-hour',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'own_hero_hunting' },"]] },
-  { name: 'Cook your catch asks with hours of hunting left', case: 'tutorial-town-chain',
+  { name: 'Cook your catch asks with hours of hunting left', case: 'coach-and-work-truth',
     edits: [['src/data/hunt-tutorial.js', "THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },", "THICKET_BEHIND], ring: { job: 'meal_b0' },"]] },
   { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ gotIt: true, when: [IN_TOWN, THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },", "{ gotIt: true, when: [IN_TOWN], ring: { job: 'meal_b0' },"]] },

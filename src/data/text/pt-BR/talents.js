@@ -250,7 +250,7 @@ export const TALENTS = {
   start_over_ask: 'Pegar todos os pontos de volta? {price}',
   advanced: 'Avançado: mapa completo',
   ask_lead: { one: 'Você tem um ponto de talento. Talentos deixam suas habilidades mais fortes. Como você quer gastar seus pontos?', other: 'Você tem {count} pontos de talento. Talentos deixam suas habilidades mais fortes. Como você quer gastar seus pontos?' },
-  ask_later: 'Você pode mudar isso quando quiser em Personagem, Talentos.',
+  ask_later: 'Você pode mudar isso depois em Personagem, Talentos.',
   later: 'Depois',
   guide_n: '{n} de {of}',
   guide_next: 'Próximo',

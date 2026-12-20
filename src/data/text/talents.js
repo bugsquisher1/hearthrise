@@ -39,7 +39,7 @@ export const TALENTS_TEXT = Object.freeze({
   advanced: 'Advanced: full map',
   /* the first point's popup (src/shell/windows/talent-ask.js) */
   ask_lead: Object.freeze({ one: 'You have a talent point. Talents make your skills stronger. How do you want to spend your points?', other: 'You have {count} talent points. Talents make your skills stronger. How do you want to spend your points?' }),
-  ask_later: 'You can change this any time in Character, Talents.',
+  ask_later: 'You can change this later in Character, Talents.',
   later: 'Later',
   /* the short guide over the tab, one card at a time */
   guide_n: '{n} of {of}',

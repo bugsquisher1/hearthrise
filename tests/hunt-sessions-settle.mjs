@@ -5101,7 +5101,11 @@ const DB_ARMS = {
     await db.query('update public.hr_talent_rules set live = false where id');
     /* on the Danger scale (the real Meadowbrook Thicket): the build's steps and the idle points are power ledger rows, which the amount
        pipeline reads there (src/core/hunt/danger.js); the fixture ground plays its own rows as written */
-    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, beforeEnter: () => db.query('update public.hr_talent_rules set live = true where id') });
+    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, beforeEnter: async () => {
+      await db.query('update public.hr_talent_rules set live = true where id');
+      /* it answered Auto-pick (an account's first hero starts unasked: 1360) */
+      await db.query("update public.player_state set talent_auto = 'party' where user_id = $1 and slot = 0", [UID]);
+    } });
     const n0 = await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]);
     if (n0 && Object.keys(n0).length) return [`CONTROL: the Level written in the dark spent ${JSON.stringify(n0)}`];
     const env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [UID]);
@@ -6683,7 +6687,7 @@ const MUTANTS = [
     from: '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);',
     to: '  const g = grantsOf(hero.talents, hero.discipline, level);' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the standing rule', file: join(FN, 'hunt-settle.js'),
-    from: "    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo') ? tl.auto : null,", to: '    _talentAuto: null,' },
+    from: "    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo' || tl.auto === 'route') ? tl.auto : null,", to: '    _talentAuto: null,' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),
     from: "    _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,", to: '    _talents: null,' },
   { arm: 'DEPLOY', name: '[deploy v0.2.32] the edge proposes against a catalogue of another world shape', file: join(FN, 'hunt-settle.js'),

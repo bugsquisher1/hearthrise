@@ -93,10 +93,10 @@ const hero = (slot, o = {}) => {
   const cs = (slot) => ({ slot, read: (k) => (k === 'talents' ? heroes.get(slot) : null) });
   const list = [line(0, 'Hale', {}), line(1, 'Yeva', {}), line(2, 'Sabe', {})];
   const one = awayTalentOf(list, (a) => cs(a.slot));
-  check('RC-2', !!one && one.text === 'Talents: spent as suggested for 2 heroes · 3 points to spend' && one.slot === 2,
+  check('RC-2', !!one && one.text === 'Talents: spent for 2 heroes · 3 points to spend' && one.slot === 2,
     'one line: two heroes placed by the rule, three points left on the third, its press on the third (' + JSON.stringify(one) + ')');
   const auto1 = awayTalentOf([line(0, 'Hale', {})], (a) => cs(a.slot));
-  check('RC-2', !!auto1 && auto1.text === 'Talents: spent as suggested for Hale', 'one hero names it (' + JSON.stringify(auto1) + ')');
+  check('RC-2', !!auto1 && auto1.text === 'Talents: spent for Hale', 'one hero names it (' + JSON.stringify(auto1) + ')');
   check('RC-2', awayTalentOf([line(0, 'Hale', { lvFrom: 9, lvTo: 9 })], (a) => cs(a.slot)) === null, 'no Level gained and nothing to spend: no line');
   check('RC-2', awayTalentOf(list, () => ({ slot: 0, read: () => null })) === null, 'the Roads switched off (no talents section): no line');
 }
@@ -105,7 +105,7 @@ const hero = (slot, o = {}) => {
 {
   const k = ALERT_INDEX.talent;
   check('RC-3', !!k && k.merge === 'talents.auto_spent_heroes', 'the talent alert merges (' + (k && k.merge) + ')');
-  check('RC-3', k && t(k.merge, { count: 4 }) === 'Talent points spent as suggested for 4 heroes', 'its words: ' + (k && t(k.merge, { count: 4 })));
+  check('RC-3', k && t(k.merge, { count: 4 }) === 'Talent points spent for 4 heroes', 'its words: ' + (k && t(k.merge, { count: 4 })));
 }
 
 /* RC-4 */
@@ -117,7 +117,7 @@ const hero = (slot, o = {}) => {
   const told = at(sec(12, { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true }), true);
   check('RC-4', told === null, 'a read the card tells raises no toast (' + JSON.stringify(told) + ')');
   const next = at(sec(13, { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true, 'fireball.r5': true }), false);
-  check('RC-4', !!next && /: 1 Talent point spent as suggested/.test(next.text), 'the next Level is told alone (' + (next && next.text) + ')');
+  check('RC-4', !!next && /: 1 Talent point spent/.test(next.text), 'the next Level is told alone (' + (next && next.text) + ')');
 }
 
 /* RC-5 */
@@ -278,13 +278,13 @@ const hero = (slot, o = {}) => {
   const road = { 'fireball.r1': true };
   await say(); await say();
   cs.sections = { ...cs.sections, talents: sec(2, road) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent as suggested (Fireball)"]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (Fireball)"]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
   cs.sections = { ...cs.sections, talents: sec(3, { ...road, 'fireball.r2': true }) }; await say();
   cs.sections = { ...cs.sections, talents: sec(4, { ...road, 'fireball.r2': true, 'fireball.r3': true }) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 3 Talent points spent as suggested (Fireball)"]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 3 Talent points spent (Fireball)"]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
   for (const a of centre.list().filter((x) => x.kind === 'talent')) centre.dismiss(a.key);
   cs.sections = { ...cs.sections, talents: sec(5, { ...road, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true }) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent as suggested (Fireball)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (Fireball)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
   centre.destroy();
 }
 

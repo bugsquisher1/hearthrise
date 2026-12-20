@@ -697,7 +697,7 @@ const mutants = [
   { name: 'a planned route goes on along the recommended one', case: 'standing-walk', edits: [[T, "if (discipline && standing.plan !== 'route') b =", "if (discipline) b ="]] },
   { name: 'a route is paid in map order, not the order picked', case: 'standing-walk', edits: [[T, "  const plan = planOrder(draft);", "  const plan = TALENT_NODES.filter((n) => n.kind !== 'start' && own(draft, n.id));"]] },
   { name: 'the plan takes a vow', case: 'standing-walk', edits: [[T, "    if (n.kind === 'vow' && !vows) { i++; continue; }\n", '']] },
-  { name: 'the rule walks a road with no discipline', case: 'standing-walk', edits: [[T, '  if (discipline && standing.plan !== 'route') b = spendSuggested(b, discipline, standing.plan, L);', '  b = spendSuggested(b, discipline, standing.plan, L);']] },
+  { name: 'the rule walks a road with no discipline', case: 'standing-walk', edits: [[T, "  if (discipline && standing.plan !== 'route') b = spendSuggested(b, discipline, standing.plan, L);", '  b = spendSuggested(b, discipline, standing.plan, L);']] },
   { name: 'the memo forgets the Level', case: 'standing-walk', edits: [[T, '  const hit = memo.at.get(L);', '  const hit = memo.at.values().next().value;']] },
 ];
 

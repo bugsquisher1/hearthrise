@@ -703,6 +703,9 @@ const SUPERSEDED = Object.freeze({
   /* 1219-one-hunt-road-pick.sql (one kind of hunt, 2026-12-12) drops hr_road_grounds.party and solo_from and restates hr_road_pick and
      hr_keep_going_ground without them; 1186's §4 reads g.party, and laid again it would put the old two-overload pick back */
   '1186-keep-going.sql': '1219-one-hunt-road-pick.sql',
+  /* 1360-talents-one-route.sql splices hr_talent_spend_plan (its journal counts a plan without its `order`), which 1130 pins at its own image;
+     1130's two watched bodies (hr_company_line_set, hr_party_leave_together_of) are still its own */
+  '1130-lever-sweep.sql': '1360-talents-one-route.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).

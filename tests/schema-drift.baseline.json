@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-20",
- "digest": "e6af18aa9117d3f9c241d024092d796a9fb61e9ebb29f07a52d7801481b69fae",
+ "digest": "17c14410df6efab7bb94648c65beff179fc3f6dfba5b6d3d795462b03ae37239",
  "counts": {
   "relations": 429,
-  "functions": 1171,
+  "functions": 1172,
   "policies": 127,
   "indexes": 624,
   "triggers": 149,
@@ -1356,6 +1356,7 @@
    "hr_store_budget_used(p_user uuid)",
    "hr_store_price(p_basic text, p_step integer)",
    "hr_store_step(p_instance uuid, p_user uuid, p_slot integer)",
+   "hr_talent_asks(p_user uuid, p_slot integer)",
    "hr_talent_auto_set(p_slot integer, p_plan text, p_idem uuid)",
    "hr_talent_build_problem(p_nodes jsonb)",
    "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",

@@ -40,8 +40,6 @@ export const SUMMARY = {
   live_row: 'Trwa',
   equip_n: 'Załóż {count} [lepszy przedmiot|lepsze przedmioty|lepszych przedmiotów]',
   choose_n: 'Wybierz {count} [przedmiot|przedmioty|przedmiotów]',
-  side_n: 'Porównaj {count} [zamiennik|zamienniki|zamienników]',
-  side_piece: '{name}: {trade}',
   sell_n: 'Sprzedaj {count} [stos|stosy|stosów] za {total}',
   sell_junk: 'Sprzedaj śmieci za {total}',
   spare_n: 'Sprzedaj {count} [zbędny przedmiot|zbędne przedmioty|zbędnych przedmiotów] za {total}',

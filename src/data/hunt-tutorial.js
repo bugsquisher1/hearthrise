@@ -477,7 +477,7 @@ export const HUNT_TUTORIAL = Object.freeze([
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   step('go_below', 'Into the sewer, together',
     t('coach.go_below'),
-    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, inWindow: t('coach.go_below_in') }),
+    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5), when "Risk Steady" has meant something in the

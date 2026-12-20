@@ -79,19 +79,6 @@ export function topLoot(heroes, loot) {
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use }) => ({ it, n, use }));
 }
 
-/** The bag's sidegrades for this hero (live v0.3.12), never a locked stack or one in `skip`: [{ id, words }]. Pure over the sections. */
-export function sidegradesOf(cs, bag, rules, skip) {
-  const out = [];
-  for (const r of bag || []) {
-    if (!r || !r.id || (rules && rules.locked && rules.locked.has(r.id)) || (skip && skip.has(r.id))) continue;
-    const j = judgeFor(cs, r.id);
-    if (!j || j.verdict !== 'sidegrade') continue;
-    const trade = tradeWords(j);
-    out.push({ id: r.id, words: trade ? t('summary.side_piece', { name: itemName(r.id), trade }) : itemName(r.id) });
-  }
-  return out;
-}
-
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale), never what
  * Equip upgrades would put on, a sidegrade or a piece the hero grows into, a Rare or a locked stack. One sale's plan.

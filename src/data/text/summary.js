@@ -36,9 +36,6 @@ export const SUMMARY_TEXT = Object.freeze({
   /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
   choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
   choose: 'Choose',
-  /* the bag's sidegrades (back-in-town.js `side`) */
-  side_n: { one: 'Compare 1 sidegrade', other: 'Compare {count} sidegrades' },
-  side_piece: '{name}: {trade}',
   /* Sell: every stack the loot plan marks Sell, and the junk no plan holds (balance program L03), at the shop's bids. All junk, it says so. */
   sell_n: { one: 'Sell 1 stack for {total}', other: 'Sell {count} stacks for {total}' },
   sell_junk: 'Sell junk for {total}',

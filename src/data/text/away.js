@@ -112,6 +112,8 @@ export const AWAY_TEXT = Object.freeze({
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
+  /* ...and what an idle hero can do meanwhile, said after either (the press is Pick a new job) */
+  next_rest_work: 'Jobs use no stamina.',
   next_rest_now: 'Out of stamina. Full again soon.',
   next_ready: 'Your heroes have stamina to hunt for {time}.',
   next_some: '{n} of {count} heroes have stamina to hunt.',

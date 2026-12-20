@@ -40,8 +40,6 @@ export const SUMMARY = {
   live_row: 'Em andamento',
   equip_n: { one: 'Equipar 1 peça melhor', other: 'Equipar {count} peças melhores' },
   choose_n: { one: 'Escolher 1 peça', other: 'Escolher {count} peças' },
-  side_n: { one: 'Comparar 1 alternativa', other: 'Comparar {count} alternativas' },
-  side_piece: '{name}: {trade}',
   sell_n: { one: 'Vender 1 pilha por {total}', other: 'Vender {count} pilhas por {total}' },
   sell_junk: 'Vender tralha por {total}',
   spare_n: { one: 'Vender 1 peça de sobra por {total}', other: 'Vender {count} peças de sobra por {total}' },

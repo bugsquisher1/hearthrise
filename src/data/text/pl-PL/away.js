@@ -84,6 +84,7 @@ export const AWAY = {
   needs_change_reserve: 'Zmień Złoto do odłożenia',
   next_hunting: 'Na razie nic nie musisz robić. Wigoru starczy na jeszcze {time} polowania.',
   next_rest: 'Brak wigoru. Znów pełny za {time}.',
+  next_rest_work: 'Praca nie zużywa wigoru.',
   next_rest_now: 'Brak wigoru. Wkrótce znów pełny.',
   next_ready: 'Twoi bohaterowie mają wigor na {time} polowania.',
   next_some: 'Wigor na polowanie ma {n} z {count} bohaterów.',

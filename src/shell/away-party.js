@@ -14,7 +14,7 @@
 //   endedLineOf(list, heroOf)  what ended and why: "Your party ran out of stamina.", a sentence a hero when they differ
 //   freeLineOf(list, heroOf)   the line of the hero the one press is for, never one still busy; null when everyone is
 //   shortOfGold(a, cs)         gold stopped this hero and there is still too little to go on
-//   nextOf(list, heroOf)       what the player can do now: { text, rest } (`rest`: every free hero is out of stamina)
+//   nextOf(list, heroOf)       what the player can do now: { text, rest, work } (`rest`: every free hero is out of stamina, `work`: the idle hero a job is for)
 //   storeBillOf(list)          the gold the store took for supplies, two heroes or more (one hero's row says its own gold), and the hero
 //                              whose bill is a real share of its coins (at least BILL_SHARE of them)
 //   tallyPaidOf(list, heroOf)  Tamsin's pay while the player was away, once for the party: the tasks she paid and the gold summed (each hero's
@@ -232,9 +232,11 @@ export function owedOf(list, heroOf) {
  * WHAT THE PLAYER CAN DO NOW, in a sentence or two over the one press. From each hero's own stamina section (hunt-sections.js staminaOf: the
  * server's pool, at its rest step for a hero in town): everyone busy, nothing to do; every free hero out (under READY_MS) resting, when the
  * last is full; every free hero able, the stamina the first runs out of; some of each, how many can go; and the gold first where that stopped
- * the hero the press is for (shortOfGold). { text, rest } or null with nothing to say. Pure.
+ * the hero the press is for (shortOfGold). `idle`: the account's heroes standing in town with no job ({ slot, name }): the first is `work`, the hero
+ * the press finds a job for, while the stamina is out or the card would say everyone is busy (playtest loop 8: the press only closed the card over
+ * four idle heroes). { text, rest, work? } or null with nothing to say. Pure.
  */
-export function nextOf(list, heroOf) {
+export function nextOf(list, heroOf, idle = []) {
   const lines = (list || []).filter((a) => a && a.facts);
   if (!lines.length) return null;
   const lead = freeLineOf(lines, heroOf);
@@ -244,6 +246,7 @@ export function nextOf(list, heroOf) {
     /* her pay waits in town (playtest loops 4 and 5: "Nothing needs you yet" over 18,800 gp) */
     if (owedOf(lines, heroOf)) return { text: t('away.next_tally'), rest: false };
     const out = hunters.filter((x) => !trains(x.a, x.cs));
+    if (!out.length && idle.length) return { text: t('away.next_job', { name: idle[0].name }), rest: false, work: idle[0].slot };
     return { text: out.length ? t('away.next_hunting', { time: spanWords(Math.min(...out.map((x) => st(x).shownMs))) }) : t('away.next_busy'), rest: false };
   }
   if (lead.work) return { text: t('away.next_job', { name: lead.facts.name || t('away.your_hero') }), rest: false };
@@ -252,7 +255,8 @@ export function nextOf(list, heroOf) {
   const out = heroes.filter((x) => st(x).shownMs < READY_MS), one = heroes.length === 1;
   if (out.length === heroes.length) {
     const full = Math.max(...out.map((x) => (Number.isFinite(st(x).capMs) ? Math.max(0, st(x).capMs - st(x).shownMs) : 0)));
-    return { text: full > 0 ? t('away.next_rest', { time: spanWords(full) }) : t('away.next_rest_now'), rest: true };
+    const text = full > 0 ? t('away.next_rest', { time: spanWords(full) }) : t('away.next_rest_now');
+    return idle.length ? { text: text + ' ' + t('away.next_rest_work'), rest: true, work: idle[0].slot } : { text, rest: true };
   }
   const time = spanWords(Math.min(...heroes.map((x) => st(x).shownMs)));
   const ready = out.length ? t('away.next_some', { n: heroes.length - out.length, count: heroes.length })

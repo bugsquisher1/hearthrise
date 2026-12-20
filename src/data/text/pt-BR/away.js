@@ -84,6 +84,7 @@ export const AWAY = {
   needs_change_reserve: 'Mudar o Ouro a guardar',
   next_hunting: 'Nada precisa de você ainda. Há Vigor para mais {time} de caçada.',
   next_rest: 'Sem Vigor. Cheio de novo em {time}.',
+  next_rest_work: 'Serviços não gastam Vigor.',
   next_rest_now: 'Sem Vigor. Cheio de novo em breve.',
   next_ready: 'Seus heróis têm Vigor para caçar por {time}.',
   next_some: '{n} de {count} heróis têm Vigor para caçar.',

@@ -318,8 +318,9 @@ async function checks(overrides, shots, opts) {
           const foot = await page.evaluate(async () => {
             const w = document.querySelector('[data-hs-win="inventory"]');
             w.querySelector('.hs-win-coach').insertAdjacentHTML('beforeend', '<p class="hs-pointer is-line"><b>A card</b> <span class="hs-coach-text">words</span></p>');
-            /* the window settles under the card as the shell lets it: a frame for its observers, a frame for what they set */
-            for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+            /* until the doll has held still for ten frames (its fit is measured again after the card lands: about 70 ms here, longer on GitHub), two seconds at most */
+            const still = () => Array.from(w.querySelectorAll('.hw-doll .hw-slot, .hw-inv-cols'), (e) => Math.round(e.getBoundingClientRect().bottom)).join(' ');
+            for (let i = 0, same = 0, was = ''; i < 120 && same < 10; i++) { await new Promise((r) => requestAnimationFrame(r)); const now = still(); same = now === was ? same + 1 : 0; was = now; }
             const bottom = (q) => { const e = w.querySelector(q); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().bottom) : null; };
             const slots = w.querySelectorAll('.hw-doll .hw-slot'), last = slots[slots.length - 1], cols = w.querySelector('.hw-inv-cols');
             const out = { win: Math.round(w.getBoundingClientRect().bottom), foot: bottom('.hw-inv-foot'), tools: bottom('[data-hs-act="dispatch"]'), scroll: w.querySelector('.hw-inv-scroll').clientHeight,

@@ -76,7 +76,7 @@ export function patchLedger(v) {
     cls(root.querySelector('.hw-mk-none-p'), 'is-on', bare);
     text(root.querySelector('.hw-mk-none-p'), t('market.nothing_listed'));
     const today = mine ? mine.today : {};
-    text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : t('market.of_listings_up_of_listed_today', { list: whole(list.length), maxListings: whole(sc.rules.maxListings), number: whole(Number(today.listed) || 0), maxListsPerDay: whole(sc.rules.maxListsPerDay) }) + (list.length ? ' · ' + t('shop.cancel_note') : ''));
+    text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : t('market.of_listings_up_of_listed_today', { list: whole(list.length), maxListings: whole(sc.rules.maxListings), number: whole(Number(today.listed) || 0), maxListsPerDay: whole(sc.rules.maxListsPerDay) }) + (list.length ? ' ' + t('shop.cancel_note') : ''));
     return;
   }
   const hist = mine ? mine.history : [];

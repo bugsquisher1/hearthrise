@@ -13,8 +13,8 @@
 import { whole, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemNameFor, skillName } from './widgets/bits.js';
-import { openJobOf } from '../session/trade-sections.js';
-import { jobRecipes } from '../core/trades.js';
+import { openJobOf, tradeJobsOf } from '../session/trade-sections.js';
+import { jobRecipes, tradeLevel } from '../core/trades.js';
 import { nameOf } from '../session/item-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 
@@ -45,6 +45,14 @@ export function awayWorkSettled(cs, was, minMs) {
   return !job || job.id !== id || now < job.endsAt;
 }
 
+/* THE TRADE LEVEL A FINISHED JOB REACHED (Tyler 2026-12-20, the fast start: a trade's Level-up is news on the return): the server's Level
+   of `trade` now, when the job's own `xp` took it past the Level that XP less the job's makes on the trades' one table; else null. Pure. */
+export function tradeLevelUpOf(cs, trade, xp) {
+  const s = tradeJobsOf(cs), now = s && trade ? s.trades[trade] : null;
+  if (!now || !(Number(xp) > 0)) return null;
+  return now.level > tradeLevel(Math.max(0, now.xp - Number(xp))) ? now.level : null;
+}
+
 /* The away line for a stamped job: running with its time left, or done with the server's own result once it is read (`last`). */
 function awayJobLineOf(cs, was, awayWords, id, last) {
   const now = serverNowOf(cs);
@@ -67,7 +75,8 @@ function awayJobLineOf(cs, was, awayWords, id, last) {
       /* the card's row (away-party.js heroesOf): the job, and what it made (the server's result) or its time left */
       job: what, left: still ? Math.max(0, job.endsAt - now) : null, made: result && result.face ? made : null,
       item: result && result.face ? itemNameFor(result.face, made) : '', xp: result && Number.isFinite(result.xp) ? result.xp : null,
-      trade: result && result.trade ? skillName(result.trade) : '' },
+      trade: result && result.trade ? skillName(result.trade) : '',
+      tradeLevel: result && result.trade ? tradeLevelUpOf(cs, result.trade, result.xp) : null },
     text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,
   };
 }

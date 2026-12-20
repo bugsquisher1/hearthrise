@@ -2355,6 +2355,12 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/own-party-split.mjs
+      - name: Own heroes hunting one ground apart - said once, one press makes them a party, a close is kept
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/own-party-split.mjs
+          node tools/mutant-gate.mjs node tests/own-party-split.mjs --mutate
       # tests/page-mutant-shards.mjs
       - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
         if: ${{ !cancelled() }}
@@ -2383,6 +2389,12 @@ jobs:
         run: |
           node tests/piece-give-client.mjs
           node tools/mutant-gate.mjs node tests/piece-give-client.mjs --mutate
+      # tests/plain-words.mjs
+      - name: Plain words - no line reads like a machine wrote it, in three languages
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/plain-words.mjs
+          node tools/mutant-gate.mjs node tests/plain-words.mjs --selftest
       # tests/play-gate-words.mjs
       - name: The play gate's words - the party block's ask names who is not covered, a stopped job, one Blessed
         if: ${{ !cancelled() }}
@@ -2437,6 +2449,12 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/read-receipts.mjs
+      - name: Read receipts - a fresh reader passed every player line
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/read-receipts.mjs
+          node tools/mutant-gate.mjs node tests/read-receipts.mjs --selftest
       # tests/return-card.mjs
       - name: Return card - one results screen, one press, the party's lines once
         if: ${{ !cancelled() }}
@@ -7458,6 +7476,12 @@ jobs:
         run: |
           node tests/market-wanted-window.mjs
           node tools/mutant-gate.mjs node tests/market-wanted-window.mjs --mutate
+      # tests/window-rules.mjs
+      - name: Window rules - every window opened, read and pressed, on a desktop and a phone
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-rules.mjs
+          node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # pg17: THE RACES PGLITE CANNOT RUN (lane/a-guard-proofs-2, 2026-11-14). PGlite is one backend, so a chain replay there

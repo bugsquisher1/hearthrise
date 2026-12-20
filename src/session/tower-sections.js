@@ -8,7 +8,7 @@
 //     pays { xp_pm, coin, drops, bestiary, death_loss_pm, blessings, stamina },
 //     best_floor, record, checkpoints [landing],
 //     run { session, start, top, floors, floor } | null,
-//     last { session, start, top, floors, end_reason, ended_at, keys [{ landing, key }], withheld, best_before,
+//     last { session, start, top, floors, end_reason, ended_at, keys [{ landing, key }], withheld, first_gold, best_before,
 //            board { rank | over, passed, name } | null } | null,
 //     party [{ seat, name, floor, outfit }],
 //     field { rank | over, above [{ name, floor, at, outfit }], below [...] } | absent,
@@ -86,7 +86,7 @@ function runOf(r) {
 function lastOf(r) {
   if (!isObj(r) || !sid(r.session) || pos(r.start) === null) return null;
   return Object.freeze({ session: sid(r.session), start: r.start, top: pos(r.top), floors: nat(r.floors) ?? 0,
-    endReason: word(r.end_reason), endedAt: at(r.ended_at), keys: landingKeys(r.keys), withheld: nat(r.withheld) ?? 0,
+    endReason: word(r.end_reason), endedAt: at(r.ended_at), keys: landingKeys(r.keys), withheld: nat(r.withheld) ?? 0, firstGold: nat(r.first_gold) ?? 0,
     bestBefore: nat(r.best_before), board: climbPlaceOf(r.board) });
 }
 

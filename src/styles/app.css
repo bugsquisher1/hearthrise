@@ -299,6 +299,7 @@
 .char-bar.is-stamina > i { background: var(--hud-fill-stamina); }
 .char-badge { display: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: var(--bg-0); font-size: var(--t-micro); font-weight: 700; line-height: 18px; text-align: center; }
 .char-badge.is-on { display: inline-block; }
+.char-tab > .char-badge.is-on { cursor: pointer; }
 /* on the role glyph's corner, taking no room of the name's (QA pass 10: four badges pushed the fourth hero under the Town press) */
 .char-tab > .char-badge { position: absolute; top: 0; right: calc(100% - 34px); box-sizing: border-box; height: 16px; padding: 0 4px; line-height: 16px; }
 /* A hero this tab has not open (character-strip.js .char-unopened; Andy 2026-11-09: "only showed 3 chars"): listed so none seems
@@ -353,6 +354,14 @@
 .is-names .char-tab-row:has(.is-shown) { flex: none; }
 .is-names .char-tab .char-tab-doing { display: none; }
 .is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; padding-right: 1px; font-size-adjust: var(--f-ui-aspect); line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
+/* INVITE ALL (character-strip.js): beside the heroes it gathers, a gold press that stands only while they are apart. On a tight strip it stands over Heroes, so the names keep their room */
+.char-invite { flex: none; align-self: center; box-sizing: border-box; min-height: 34px; margin-left: 8px; padding: 0 10px; font: inherit; font-size: var(--t-micro); font-weight: 700; line-height: 1.15; color: var(--gold-2); background: var(--bg-2); border: 2px solid var(--gold-3); cursor: pointer; white-space: nowrap; }
+.char-invite:hover { color: var(--ink); border-color: var(--gold); }
+.char-invite:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.char-invite:disabled { color: var(--ink-3); border-color: var(--steel-sep); cursor: default; }
+.char-invite[hidden] { display: none; }
+.is-tight .char-strip-tools { flex-direction: column; justify-content: center; gap: 2px; }
+.is-tight .char-invite { min-height: 24px; margin: 0; padding: 0 2px; border-width: 1px; }
 .char-tool { font: inherit; font-size: var(--t-micro); color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
 .char-tool:hover { color: var(--ink); }
 .char-tool.is-recruit { color: var(--gold-2); }
@@ -367,8 +376,9 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .char-strip { box-sizing: border-box; height: 40px; padding-left: 2px; gap: 0; align-items: flex-start; container: char-strip / inline-size; }
   .game #panel-world { padding-top: 2px; }
-  .char-strip-tools { order: -1; height: 40px; margin-left: 0; }
+  .char-strip .char-strip-tools { order: -1; flex-direction: row; gap: 0; height: 40px; margin-left: 0; }
   .char-tool { position: relative; height: 40px; padding: 0 4px; font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); }
+  .char-strip .char-invite { align-self: flex-start; box-sizing: border-box; width: min-content; height: 40px; min-width: var(--tap); margin: 0 4px 0 0; padding: 0 5px; border-width: 2px; white-space: normal; }
   .char-tool-wide { display: none; }
   .char-tool.is-all { box-sizing: border-box; width: 58px; padding: 0; } /* the row gives back 60 px (shell.css), whichever font the word lands in */
   .char-tool-short { display: inline; }

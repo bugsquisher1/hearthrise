@@ -54,7 +54,8 @@ import { renderAway, leadOf, oneSpanOf, awayBlockOf } from '../src/shell/windows
 import { cookNextOf, cookLink } from '../src/shell/cook-next.js';
 import { supplyWords } from '../src/shell/hunt-go.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
-import { jobRecipes } from '../src/core/trades.js';
+import { jobRecipes, tradeXpTable } from '../src/core/trades.js';
+import { tradeLevelUpOf } from '../src/shell/away-work.js';
 import { TOWER_RULES } from '../src/data/tower.js';
 
 let fails = 0;
@@ -76,15 +77,15 @@ const hero = (slot, o = {}) => {
 {
   const hale = line(0, 'Hale', { looted: 102161, paid: 30069 }), yeva = line(1, 'Yeva', { looted: 101000, paid: 7165 });
   const two = storeBillOf([hale, yeva]);
-  check('RC-1', two === 'Store supplies: 37,234 gp · Hale\'s share 30,069 gp', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
+  check('RC-1', two === 'Supplies bought: 37,234 gp (Hale\'s share: 30,069 gp)', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
   const small = storeBillOf([line(0, 'Hale', { looted: 102161, paid: 2938 }), line(1, 'Yeva', { looted: 101000, paid: 2000 })]);
-  check('RC-1', small === 'Store supplies: 4,938 gp', 'no bill a tenth of its coins: the sum alone (' + small + ')');
+  check('RC-1', small === 'Supplies bought: 4,938 gp', 'no bill a tenth of its coins: the sum alone (' + small + ')');
   check('RC-1', 2938 < BILL_SHARE * 102161, 'CONTROL: 2,938 of 102,161 is under the share');
   const other = line(1, 'Yeva', { looted: 900, paid: 0 });
   check('RC-1', storeBillOf([line(0, 'Hale', { looted: 900, paid: 0 }), other]) === '', 'nothing bought: no row');
   check('RC-1', storeBillOf([{ slot: 0, work: true, facts: { paid: 500 } }, other]) === '', 'a town job\'s line is no hunt');
   check('RC-1', storeBillOf([line(0, 'Hale', { looted: 900, paid: 400 })]) === '', 'one hero: no row (its gold is its own row)');
-  check('RC-1', storeBillOf([line(0, 'Hale', { looted: 9000, paid: 400 }), other]) === 'Store supplies: 400 gp', 'two heroes, one bought: the sum, no name under the share');
+  check('RC-1', storeBillOf([line(0, 'Hale', { looted: 9000, paid: 400 }), other]) === 'Supplies bought: 400 gp', 'two heroes, one bought: the sum, no name under the share');
 }
 
 /* RC-2 */
@@ -94,7 +95,7 @@ const hero = (slot, o = {}) => {
   const cs = (slot) => ({ slot, read: (k) => (k === 'talents' ? heroes.get(slot) : null) });
   const list = [line(0, 'Hale', {}), line(1, 'Yeva', {}), line(2, 'Sabe', {})];
   const one = awayTalentOf(list, (a) => cs(a.slot));
-  check('RC-2', !!one && one.text === 'Talents: spent for 2 heroes · 3 points to spend' && one.slot === 2,
+  check('RC-2', !!one && one.text === 'Talents: spent for 2 heroes, 3 points to spend' && one.slot === 2,
     'one line: two heroes placed by the rule, three points left on the third, its press on the third (' + JSON.stringify(one) + ')');
   const auto1 = awayTalentOf([line(0, 'Hale', {})], (a) => cs(a.slot));
   check('RC-2', !!auto1 && auto1.text === 'Talents: spent for Hale', 'one hero names it (' + JSON.stringify(auto1) + ')');
@@ -147,8 +148,8 @@ const hero = (slot, o = {}) => {
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP) */
   const fell = { reason: 'died', hunt: TOWER_RULES.hunt };
   check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, fell) })) === 'Knocked out, no XP lost', 'the whole party down in the Tower: nobody died');
-  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, fell) })) === 'Hale · Knocked out, no XP lost', 'one hero down in the Tower, by its name');
-  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'party_member_died', hunt: TOWER_RULES.hunt }) })) === 'Hale · Knocked out, no XP lost', 'one fell, the rest came home with it');
+  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, fell) })) === 'Hale: Knocked out, no XP lost', 'one hero down in the Tower, by its name');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'party_member_died', hunt: TOWER_RULES.hunt }) })) === 'Hale: Knocked out, no XP lost', 'one fell, the rest came home with it');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, fell), 1: hero(1, { reason: 'died' }) })) === 'Yeva died.', 'a real death beside a Tower fall names the dead alone');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'died' }), 1: hero(1, { reason: 'died' }) })) === 'Your heroes died.', 'real deaths still say so (CONTROL)');
   check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'left' }) })) === 'Hale\'s hunt ended.', 'a reason with no words of its own: the hunt ended');
@@ -185,6 +186,10 @@ const hero = (slot, o = {}) => {
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
   check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3 h 0 min of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  /* her pay waits, so something does (playtest loops 4 and 5); not once the day's pays are spent */
+  const owed = (paid) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H }), tally = { held: [{ task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', place: 1, kills: 5, target: 5, done: true }], recent: [], paid_today: paid, per_day: 3, held_max: 3, weight: null, order: [] };
+    return Object.assign({}, h, { read: (k) => (k === 'tally' ? tally : h.read(k)) }); }).text;
+  check('RC-8', /Tamsin/.test(owed(0)) && !/Tamsin/.test(owed(3)), 'a finished task of hers is said (' + JSON.stringify([owed(0), owed(3)]) + ')');
   check('RC-8', nextOf(two, () => ({ slot: 0, read: () => null })) === null, 'no stamina said: no line');
 }
 
@@ -210,7 +215,7 @@ const hero = (slot, o = {}) => {
   const cs = (slot) => ({ slot, read: (k) => (k === 'tally' ? heroes[slot] : null) });
   const list = [0, 1, 2, 3].map((slot) => ({ ...line(slot, 'H' + slot, {}), at: STAMP }));
   const said = tallyPaidOf(list, (a) => cs(a.slot));
-  check('RC-10', said === 'Tally done: the Rat King · +14,100 gp', 'the three pays after the stamp, once each, summed; the one before it left out (' + said + ')');
+  check('RC-10', said === 'Tasks done: the Rat King (+14,100 gp)', 'the three pays after the stamp, once each, summed; the one before it left out (' + said + ')');
   check('RC-10', tallyPaidOf([{ ...line(0, 'H0', {}), at: STAMP }], (a) => cs(a.slot)) === '', 'a pay before the absence is not its news');
   check('RC-10', tallyPaidOf(list, () => ({ slot: 0, read: () => null })) === '', 'no tally section: no line');
 }
@@ -218,7 +223,7 @@ const hero = (slot, o = {}) => {
 /* RC-11 */
 {
   const k = ALERT_INDEX.tally;
-  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes for their tallies · 18,800 gp', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes 18,800 gp for their tallies', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
 }
 
 /* RC-12 */
@@ -229,6 +234,12 @@ const hero = (slot, o = {}) => {
   const rows = heroesOf(day.slice(0, 4)).map((r) => [r.name, r.said, r.nums].join(' | '));
   const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Done in 2 h 10 min. | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
   check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made with its trade XP, or its time left (' + JSON.stringify(rows) + ')');
+  /* RC-12t THE FAST START (Tyler 2026-12-20): a trade Level the job reached is said on its row */
+  const up = heroesOf([job(0, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964, trade: 'Fishing', tradeLevel: 12 })])[0].said;
+  check('RC-12', up === 'Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. Fishing reached Level 12.', 'a trade Level-up is on the row (' + up + ')');
+  const wTbl = tradeXpTable(), lvCs = (lv, xp) => ({ read: (k) => (k === 'trade_jobs' ? { trades: { fishing: { level: lv, xp } }, job: null } : null) });
+  check('RC-12', tradeLevelUpOf(lvCs(12, wTbl[11] + 10), 'fishing', 20) === 12 && tradeLevelUpOf(lvCs(12, wTbl[11] + 30), 'fishing', 20) === null && tradeLevelUpOf(lvCs(12, wTbl[11]), 'fishing', 0) === null,
+    'a job that crossed into its trade\'s Level says it, one that stayed inside it says nothing');
   check('RC-12', heroesOf(day).length === 5 && heroesOf(day)[4].name === 'Brask' && heroesOf(day)[4].nums === 'Reached Level 9 and earned 1,000 gp.', 'a hunter stands in the same list, with its Levels and gold (' + JSON.stringify(heroesOf(day)[4]) + ')');
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
   check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',
@@ -324,7 +335,7 @@ const hero = (slot, o = {}) => {
   const head = endedLineOf(list, own(yard()));
   check('RC-16', head === 'Pellow stopped training. There wasn\'t enough gold for the next hour at the yard.', 'the one reason, never the reserve, which the yard does not read (' + head + ')');
   check('RC-16', endedLineOf(list, own(yard({ floor: 0 }))) === 'Pellow stopped training. There wasn\'t enough gold for the next hour at the yard.', 'no reserve set: the same words');
-  check('RC-16', endedLineOf([hero(0) && line(0, 'Hale', {})], () => Object.assign(hero(0, { reason: 'gold_out', ms: 12 * H }), { read: ((r) => (k) => (k === 'hunt_settings' ? { gold_floor: 300 } : r(k)))(hero(0, { reason: 'gold_out', ms: 12 * H }).read) })) === 'Hale stopped hunting. More supplies would have used the 300 gp you keep in reserve.', 'CONTROL: the store does stop at the reserve: a hunt names it');
+  check('RC-16', endedLineOf([hero(0) && line(0, 'Hale', {})], () => Object.assign(hero(0, { reason: 'gold_out', ms: 12 * H }), { read: ((r) => (k) => (k === 'hunt_settings' ? { gold_floor: 300 } : r(k)))(hero(0, { reason: 'gold_out', ms: 12 * H }).read) })) === 'Hale stopped hunting. You\'re down to the 300 gp you wanted to keep.', 'CONTROL: the store does stop at the reserve: a hunt names it');
   const hunted = hero(0, { reason: 'gold_out', ms: 12 * H });
   check('RC-16', endedLineOf([pellow], own(hunted)) === 'Pellow stopped hunting. There wasn\'t enough gold for more supplies.', 'CONTROL: a hunt that ran dry is still a hunt');
   const rows = heroesOf(list, (a) => (a.slot === 0 ? { training: true, ended: true } : null)).map((r) => r.name + ' | ' + r.said + ' | ' + r.nums);

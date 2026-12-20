@@ -196,7 +196,7 @@ async function checks(overrides, shots, opts) {
             /* ...and on a short screen the sticky foot is that one press, never a stack over the result (blind newcomer audit v0.3.10: 166 of 248 px at 750x342) */
             foot: Math.round(w.querySelector('.hsum-foot').getBoundingClientRect().height) };
         });
-        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg)
+        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg)
           || (vp.height < 540 && lead.foot > 64))
           fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to Meadowbrook Thicket alone, in view, no Hunt again, a phone\'s foot one press high');
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
@@ -236,7 +236,7 @@ async function checks(overrides, shots, opts) {
               /* ...and no "Next: Sell junk" beside it (blind newcomer audit v0.3.10: the coach's Next line argued with the gold press) */
               next: shown(w.querySelector('[data-hs-act="coach-next"]')) ? w.querySelector('[data-hs-act="coach-next"]').textContent : null };
           });
-          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg) || lead.next !== null)
+          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg) || lead.next !== null)
             fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit your party alone, in view, no Hunt again, no Next line');
         }
         await o.ctx.close();
@@ -385,7 +385,9 @@ async function checks(overrides, shots, opts) {
         if (said.head !== 'For your gold' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
         if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
-        if (said.rows.length > 2 || said.rows.some((r) => r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block')) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
+        /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
+        const buyAll = (r) => r.kind === 'outfit' && /^Buy \d+ for [\d,]+ gp$/.test(r.verb) && !r.go;
+        if (said.rows.length > 2 || said.rows.some((r) => !buyAll(r) && (r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block'))) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
         if (said.stray) fails.push('AW-111 ' + said.stray + ' row(s) in the Buy lists are not the Shop\'s offers');
         if (shots) await shot(page, 'alpha-1440x900-shop-goal');
         if (blk) {
@@ -426,7 +428,7 @@ async function checks(overrides, shots, opts) {
             line: (document.querySelector('.hw-shop > .hw-shop-foot > .hh-intent-msg') || {}).textContent || '' };
         });
         const a = await look();
-        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', 'The store does not buy this', true]];
+        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop won't buy this", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
         else if (a.rows[0].words !== 'File Breaker I · Item Level 60' || a.rows[1].words !== 'Item Level 60') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
@@ -453,7 +455,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(250);
         const d = await look();
-        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? 'The store does not buy this' : 'No more sales to the store today'))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
+        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? "The shop won't buy this" : "The shop won't buy more today"))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
         if (errors.length) fails.push('AW-112 console errors: ' + errors.join(' | ').slice(0, 300));
       } else fails.push('AW-112 the Shop did not open');
       await ctx.close();
@@ -481,7 +483,7 @@ async function checks(overrides, shots, opts) {
           const btn = (q) => document.querySelector('[data-hs-win="hunt-summary"] ' + q);
           return { analyzer: !!document.querySelector('[data-hs-widget="analyzer"]'), party: !!document.querySelector('[data-hs-widget="party"]'),
             bar: !!document.querySelector('[data-hs-widget="hunt-topbar"]'), summary: !!document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'),
-            toast: /has ended/.test((document.querySelector('[data-hs-widget="alerts"]') || {}).textContent || ''),
+            toast: /has ended|hunt in .+ ended/.test((document.querySelector('[data-hs-widget="alerts"]') || {}).textContent || ''),
             next: btn('[data-hs-act="coach-next"]') && !btn('[data-hs-act="coach-next"]').hidden ? btn('[data-hs-act="coach-next"]').textContent : null,
             againMain: btn('[data-hs-act="again"]') ? btn('[data-hs-act="again"]').classList.contains('is-primary') : null };
         });
@@ -564,7 +566,7 @@ async function checks(overrides, shots, opts) {
           const sysSaid = await wait(page, () => document.querySelector('[data-hs-win="chat"] .hc-log[data-log="system"].is-on'), null, 2000)
             ? await page.evaluate(() => document.querySelector('[data-hs-win="chat"] .hc-log[data-log="system"]').textContent) : null;
           if (sysSaid === null) fails.push('HARNESS AW-31 the System tab never showed its lines');
-          else if (/has ended/.test(sysSaid)) fails.push('AW-31 the System tab says the end its summary said: ' + JSON.stringify(sysSaid.slice(0, 200)));
+          else if (/has ended|hunt in .+ ended/.test(sysSaid)) fails.push('AW-31 the System tab says the end its summary said: ' + JSON.stringify(sysSaid.slice(0, 200)));
         }
       }
       if (errors.length) fails.push('AW-31 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -983,7 +985,7 @@ const MUTANTS = [
   ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "need: need ? ', ' + need : ''", "need: ''"],
   /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
   ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
-  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', "      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));\n", ''],
+  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
@@ -1033,9 +1035,9 @@ const COMPANION = {
     `    + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div>'
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
+    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button><p class="hs-note hw-sell-spare-say" hidden></p></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p></section>'`,
-    `    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
+    `    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button><p class="hs-note hw-sell-spare-say" hidden></p></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p>'
     + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'

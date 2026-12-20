@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+// ci-step: in-page-63 | Window rules - every window opened, read and pressed, on a desktop and a phone
+// ci-run: node tests/window-rules.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate
+// ════════════════════════════════════════════════════════════════════════
+// tests/window-rules.mjs — THE DESIGN RULES, HELD ON THE SCREEN (docs/DESIGN_STANDARDS.md §3; Tyler 2026-12-20: "it's not just the language it's also how
+// you implement some of the UI/UX and design").
+//
+//   node tests/window-rules.mjs [--only shop,farm]   the gate, in the real game (tools/qa/local-world.mjs, Node 23.6+)
+//   node tests/window-rules.mjs --write                           the density baseline, from this tree (say in the commit what grew and why)
+//   node tests/window-rules.mjs --mutate                          every rule goes red on a defect planted in a real window, and green without it
+//
+// A NEW HERO, then a settled one (tools/qa/settled-hero.mjs), opens every window and every tab of it at 1440×900 and 844×390 (tests/_window-rules-page.mjs):
+//   one-gold        at most one gold press that works: one next step
+//   headline        the window says what it is
+//   details-closed  what is tucked away starts tucked away
+//   said-twice      no sentence stands on the screen twice
+//   plain words     tests/plain-words.mjs's rules on the lines AS DRAWN, where pieces that each pass are strung into one that doesn't
+//   broken-line     no line with a part that came out empty or raw: "Makes 20 . Takes", {count}, undefined, "Done. · Reward"
+//   cut-text        no words cut off with no way to read the rest
+//   small-type      nothing under 12 px
+//   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · hidden-row: no list folds a row away over an empty strip · covered: no press lies under another
+//   dead-press      each kind of press, pressed once: something moves, opens, asks or answers within 1.2 s
+//   density         words + 2 × numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again
+// NOT JUDGED HERE: whether it looks good or reads well. That is docs/QUALITY_CHECKLIST.md's self-review and tests/read-receipts.mjs. Not covered: windows as
+// they stand mid-hunt, in a party or a clan, a press whose words say sign out, delete or reload, Portuguese and Polish on screen.
+// Exit: 0 green · 1 a rule broke · 2 harness error.
+// mutant-anchors: none — every mutant is planted in the open page
+// ════════════════════════════════════════════════════════════════════════
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { openWorld } from '../tools/qa/local-world.mjs';
+import { settleHero } from '../tools/qa/settled-hero.mjs';
+import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+import { readWindows } from './_window-rules-page.mjs';
+import { winDrawn } from './_client-harness.mjs';
+import { judge } from './plain-words.mjs';
+
+const BASE = new URL('./window-rules.baseline.json', import.meta.url);
+const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i < 0 ? '' : argv[i + 1]; };
+const SIZES = /** @type {const} */ ([['desktop', 1440, 900], ['phone', 844, 390]]);
+const LEAVES = 'sign.?out|delete|wipe|reset|reload';   // a press that ends the walk
+const only = opt('--only') ? opt('--only').split(',') : null;
+const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes(id));
+
+/* A hit that is right as it stands: "<rule> <window or window/tab>": why. A row that excuses nothing is red (a whole walk only). */
+const ALLOW = Object.freeze({
+  'details-closed skills-trade': 'why a job is worth doing stands open until that kind of job has been done three times (tests/job-whys.mjs JW-FACTS)',
+  'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
+});
+
+/** Over its baseline by more than a short line and a press? Pure. */
+export const tooDense = (score, was) => was === undefined || score > was * 1.15 + 10;
+
+const t0 = Date.now(), took = () => Math.round((Date.now() - t0) / 1000) + ' s';
+const world = await openWorld({ tickMs: false });
+let code = 0;
+try {
+  const sql = async (q, a) => (await world.db.query(q, a)).rows;
+  const p = await world.play({ account: 'settled', viewport: { width: 1440, height: 900 } });
+  const read = async (o) => {
+    await p.page.evaluate('window.__winDrawn = ' + winDrawn);
+    return p.page.evaluate(readWindows, { ids: IDS, skip: LEAVES, ...o });
+  };
+  const town = async () => {
+    await p.reload();
+    const play = await p.page.$('[data-app="play"][data-slot="0"]');
+    if (play) await play.click();
+    await p.page.waitForSelector('.hs-launchers');
+    await p.page.waitForTimeout(2000);
+  };
+  if (argv.includes('--mutate')) { await settleHero(p, sql); await town(); code = await mutate(read); } else {
+    const walks = [];
+    await settleHero(p, sql, async () => {
+      await p.page.waitForSelector('.hs-launchers');
+      await p.page.waitForTimeout(1500);
+      walks.push(['new hero', await read({})]);
+    });
+    await town();
+    console.log('a new hero read, the settled one standing in town: ' + took());
+    for (const [size, width, height] of SIZES) {
+      await p.page.setViewportSize({ width, height });
+      await town();   // each size from a fresh page: no tab left open, no crier's line that came while another size was read
+      walks.push([size, await read({})]);
+      console.log(size + ' read: ' + took());
+    }
+    /* the presses last: one may put the heroes in a party or leave a tab open, and the scores above are of the account as it was settled */
+    await p.page.setViewportSize({ width: 1440, height: 900 });
+    await town();
+    walks.push(['pressed', await read({ press: true })]);
+    console.log('every press pressed: ' + took());
+    code = gate(walks);
+  }
+} catch (e) { console.error('window-rules harness error:', e && e.stack || e); code = 2; } finally { await world.close().catch(() => {}); }
+process.exit(code);
+
+function gate(walks) {
+  const base = argv.includes('--write') ? {} : JSON.parse(readFileSync(BASE, 'utf8'));
+  const used = new Set(), out = new Map();
+  let views = 0, pressed = 0;
+  const hit = (size, view, rule, what) => {
+    const key = [rule + ' ' + view, rule + ' ' + view.split('/')[0]].find((k) => ALLOW[k]);
+    if (key) { used.add(key); return; }
+    const line = rule.padEnd(15) + view + '  ' + what;
+    out.set(line, [...(out.get(line) || []), size]);
+  };
+  for (const [size, r] of walks) {
+    if (!r.views.length || (size !== 'new hero' && !only && r.views.length < 50)) throw new Error(size + ': only ' + r.views.length + ' windows opened');
+    views += r.views.length; pressed += r.pressed;
+    const told = new Set();
+    for (const v of r.views) {
+      for (const h of v.hits) hit(size, v.view, h.rule, h.what);
+      for (const h of judge(v.lines.filter((l) => !told.has(l)).map((text) => ({ lang: 'en', id: v.view, text })), {})) hit(size, v.view, h.rule, JSON.stringify(h.text));
+      v.lines.forEach((l) => told.add(l));
+      if (size === 'new hero' || size === 'pressed') continue;
+      if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
+      else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
+    }
+  }
+  if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);
+  if (argv.includes('--write')) { writeFileSync(BASE, JSON.stringify(base, null, 1) + '\n'); console.log('window-rules: baseline written'); }
+  for (const [line, sizes] of out) console.log('  ' + line.slice(0, 260) + '  (' + sizes.join(', ') + ')');
+  console.log(`window-rules: ${views} views read, ${pressed} presses pressed, ${out.size} hit(s), ${took()}`);
+  return out.size ? 1 : 0;
+}
+
+/* each defect planted in an open window of the real game */
+async function mutate(read) {
+  const add = (html) => ({ html });
+  const PLANTS = /** @type {[string, { html?: string, css?: string, blank?: string }][]} */ ([
+    ['one-gold', add('<button class="hh-tool is-primary">Buy</button><button class="hh-tool is-primary">Sell</button>')],
+    ['headline', { blank: '.hs-win-title, [data-hs-title], h1, h2' }],
+    ['details-closed', add('<details open><summary>Details</summary><p>The rest</p></details>')],
+    ['said-twice', add('<p>Rats took over my mill last week.</p><p>Rats took over my mill last week.</p>')],
+    ['dot-chain', add('<p><span>Party came home</span><span> · 3 heroes</span><span> · No XP lost</span></p>')],
+    ['broken-line', add('<p>Makes 20 . Takes 3 h</p>')],
+    ['broken-line', add('<p>Done. She pays after the reset. · Reward: 780 gp</p>')],
+    ['cut-text', add('<p data-css="width:60px;overflow:hidden;white-space:nowrap">A long line nobody can finish reading</p>')],
+    ['small-type', add('<p data-css="font-size:9px">The small print</p>')],
+    ['on-screen', { css: 'position:fixed;left:-300px;top:0' }],
+    ['sideways', add('<div data-css="width:120px;overflow-x:auto"><div data-css="width:600px">Wide as a barn</div></div>')],
+    ['hidden-row', add('<div><div data-css="height:60px;overflow-y:auto"><div data-css="height:200px">The boss stands below</div></div><p data-css="margin:100px 0 0">Enter</p></div>')],
+    ['covered', add('<div data-css="position:relative;height:60px"><button data-css="position:absolute;left:0;top:0;width:90px;height:40px">Buy</button><button data-css="position:absolute;left:0;top:0;width:90px;height:40px">Sell</button></div>')],
+    ['dead-press', add('<button type="button" class="hh-tool">Nothing happens</button>')],
+  ]);
+  let bad = 0;
+  const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) bad++; };
+  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}).map((h) => h.rule)]));
+  const clean = rulesOf(await read({ ids: ['chat'], plant: {} }));
+  say(!clean.size, 'the window as it ships breaks no rule' + (clean.size ? ': ' + [...clean] : ''));
+  for (const [rule, plant] of PLANTS) {
+    const got = rulesOf(await read({ ids: ['chat'], plant, press: rule === 'dead-press' }));
+    say(got.has(rule), rule + ' catches its planted defect' + (got.has(rule) ? '' : ', got: ' + [...got]));
+  }
+  say(tooDense(200, 120) && !tooDense(125, 120) && tooDense(5, undefined), 'density: 120 to 200 is red, 120 to 125 is not, a window with no baseline is red');
+  console.log(bad ? `window-rules --mutate: ${bad} FAILED` : `window-rules --mutate: every planted defect caught, ${took()}`);
+  return bad ? 1 : 0;
+}

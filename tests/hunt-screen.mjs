@@ -455,7 +455,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (t0.dist !== '3' || t0.stance !== 'balanced' || t0.chase !== 'false' || t0.gold !== '') fails.push('HS-27 in town the panel does not show only the server\'s values: ' + JSON.stringify(t0));
         /* the gold to keep says what it does, in plain words under the field (Tyler 10-25), and the server's cap on it (QA pass 8), at the 12 px floor or more */
         const note = await page.evaluate((p) => { const n = document.querySelector(p + ' .is-gold + .hb-pl-note'); return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize) } : null; }, P);
-        if (!note || note.t !== 'When your gold drops to this, you stop buying supplies, and the hunt ends when they run out. The highest you can set is ' + GOLD_FLOOR.max.toLocaleString('en-US') + '.' || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
+        if (!note || note.t !== 'When you\'re down to this much gold, you stop buying supplies. The hunt ends when they run out. You can keep up to ' + GOLD_FLOOR.max.toLocaleString('en-US') + '.' || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');
         await until(() => s.sent('hr_action_set_options').length > before);
@@ -583,13 +583,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await iconsIn();
         const f3 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in hunt bag · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
+        if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in your hunt bag. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
         /* own food no slot names is not counted and is said: the bar buys the store's past it */
         s.env.hunt.session.bag = [{ item: 'cooked_shark', left: 400, loaded: 400, essential: true }];
         await pushEnvelope(page, s);
         await iconsIn();
         const f5 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'Cooked Shark ×400 in hunt bag, not on the bar · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
+        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'You have Cooked Shark in your hunt bag, but it isn\'t on your bar. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
         s.env.hunt.session.bag = [];
         s.env.hunt_settings.slots = [];
         await pushEnvelope(page, s);
@@ -858,7 +858,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           delete s.env.hunt_target_kind;
           await pushEnvelope(page, s);
           const why = await wait(page, (q) => { const e = document.querySelector(q);
-            return e && e.disabled && /^Waiting for server$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-note').textContent); }, SEL);
+            return e && e.disabled && /^Still connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-note').textContent); }, SEL);
           if (!why) fails.push('HS-29 with no picks from the server the First target is not off with its reason: ' + JSON.stringify(await read()));
         }
       }
@@ -1005,7 +1005,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           && /Hunting in/.test(document.querySelector('[data-hs-win="hunts"] .hw-hunts-now').textContent));
         const w = await page.evaluate(() => ({ msg: document.querySelector('[data-hs-win="hunts"] .hh-intent-msg').textContent,
           now: document.querySelector('[data-hs-win="hunts"] .hw-hunts-now').textContent }));
-        if (/Heading to/.test(w.msg) || !/Hunting: /.test(w.now)) fails.push('HS-9 the Hunts window does not follow the server’s hunt: ' + JSON.stringify(w));
+        if (/Heading to/.test(w.msg) || !/^You're hunting /.test(w.now)) fails.push('HS-9 the Hunts window does not follow the server’s hunt: ' + JSON.stringify(w));
         /* HS-10: the server says the hunt is over: the top bar keeps the summary, never Leave hunt. Judged on a DEATH,
            the one ended hunt whose bar a player sees (v0.2.66 shell.js huntUp: an ordinary end opens its summary at
            once and the bar leaves with it; a death holds the summary back behind the death popup, followSummary). */
@@ -1113,11 +1113,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+ s$/.test(x.t);
         const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); if (b) b.click(); });
         await pauseClock(page);
-        /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 4 s it reads Leave again */
+        /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 10 s it reads Leave again */
         const word = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return b.innerText.replace(/\s+/g, ' ').trim().toLowerCase() + '/' + b.disabled; });
         await press();
         const ask1 = await word(), sent1 = s.sent('hr_hunt_leave').length;
-        await drive(page, { maxMs: 4300 });
+        await drive(page, { maxMs: 10300 });
         const ask2 = await word();
         if (ask1 !== 'press again to leave/false' || sent1 || !/^leave( hunt)?\/false$/.test(ask2) || s.sent('hr_hunt_leave').length) fails.push('HS-15 one press of Leave hunt does not ask and let go: ' + JSON.stringify([ask1, sent1, ask2, s.sent('hr_hunt_leave').length]));
         await press();
@@ -1406,7 +1406,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
               picked: (document.querySelector('.ca-runs .ca-row.is-on .ca-name') || {}).textContent, tab: (document.querySelector('.ca-tab[aria-selected="true"]') || {}).textContent, mid };
           });
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
-          if (!/^Slot 3, tried after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
+          if (!/^Slot 3, used after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
           if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
           /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Spells | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
              "why bother having a 'spells' and 'runes' section"); Food & drink lists food and drink only, and every shot is under Ammo. */
@@ -1602,7 +1602,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await drag(0, 2);
         if (await menuOn()) await page.evaluate(() => document.querySelector('.hb-drop [data-x="swap"]').click()); else fails.push('HS-19 the drop menu did not open for the timeout');
         await until(() => sent().length > nHeld);
-        const timedOut = (await drive(page, { maxMs: BAR_MS + 500, pred: () => /^No answer from the server/.test(document.querySelector('.hb-plaque .hh-intent-msg').textContent) })).ok;
+        const timedOut = (await drive(page, { maxMs: BAR_MS + 500, pred: () => /^I couldn't connect\. Try again\.$/.test(document.querySelector('.hb-plaque .hh-intent-msg').textContent) })).ok;
         if (!timedOut) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(await line()));
         s.release('options');   // the late answer lands (its effect is the re-read, like any other)
         await resumeClock(page);
@@ -1641,10 +1641,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await page.waitForTimeout(300);
         const want = [
-          [0, 'mana', /^Needs 6 mana, have 2$/, false],
-          [1, 'rune', /^No Fire rune: pick the store rune/, true],
-          [2, 'none left', /^Out of Cooked Trout: next food or drink slot takes over$/, true],
-          [5, 'store off', /^When out: leaves the hunt$/, true],
+          [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+          [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
+          [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
+          [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
           [7, 'server', /^Can't use now$/, true],
         ];
         /* EVERY struck or waiting slot on the bar, not only the ones named: a glyph on it, the reason as its tooltip's first line. */
@@ -1678,7 +1678,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.waitForTimeout(300);
         const short = await why(9);
         const need = await page.evaluate(() => document.querySelector('.hb-slot[data-slot="9"] .hb-count').textContent);
-        if (short.text !== 'Waiting: needs 3 or more heroes under 80% health, party of 2' || short.off || !short.wait || !short.glyph || need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short) + ', its corner ' + JSON.stringify(need));
+        if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.off || !short.wait || !short.glyph || need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short) + ', its corner ' + JSON.stringify(need));
         await sweep('the bar with a slot waiting on a party');
         delete S.slots[9];
         delete S.role; delete S.discipline;
@@ -1715,7 +1715,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
         }
         const none = await card('meadowbrook_thicket');
-        if (!none || none.line !== '' || none.page.join('|') !== 'No record yet (hunt 10+ min)') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
+        if (!none || none.line !== '' || none.page.join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
         /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). */
         s.env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 20500, balance_h: -450 } } } };
         await pushEnvelope(page, s);
@@ -1919,7 +1919,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const blocked = await wait(page, () => document.querySelector('.hb-slot[data-slot="6"]').classList.contains('is-blocked')
           && !document.querySelector('.hb-slot[data-slot="0"]').classList.contains('is-blocked'), null);
         const tip = await page.evaluate(() => { document.querySelector('.hb-slot[data-slot="6"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.hb-tip .is-warn:not(.is-why)') ? document.querySelector('.hb-tip .is-warn:not(.is-why)').textContent : ''; });
-        if (!blocked || !/Never fires: slot 1 \(Power Strike\) goes first/.test(tip)) fails.push('HS-11 the never-firing slot shows no "!" or no reason: ' + tip);
+        if (!blocked || !/Never fires\. Power Strike in slot 1 always goes first\./.test(tip)) fails.push('HS-11 the never-firing slot shows no "!" or no reason: ' + tip);
         s.env.hunt_settings.slots[0] = null;
         await pushEnvelope(page, s);
         if (!(await wait(page, () => !document.querySelector('.hb-slot[data-slot="6"]').classList.contains('is-blocked'), null))) fails.push('HS-11 emptying the earlier slot did not clear the "!"');
@@ -2275,7 +2275,7 @@ const MUTANTS = [
   ['the phone sheet cuts the heal warning to one line and says it nowhere whole', 'src/shell/windows/configure-action.js', "  markup(root.querySelector('.ca-d-warn'), warn);", ''],
   ['a lone hero is never warned of the King', 'src/shell/windows/configure-action.js', 'biggestBlowOn(h.huntId)', "(p && p.members.length > 1 ? biggestBlowOn(h.huntId) : null)"],
   ['the Hunts window keeps saying "On the way" while hunting', 'src/shell/windows/hunts.js', "  if (sc.msg && sc.msg === sc.enterMsg && (now || (h && h.ended))) { sc.msg = ''; sc.enterMsg = null; }\n", ''],
-  ['the Hunts window stays over the hunt it entered (HS-9b, playtest 2026-10-24)', 'src/shell/windows/hunts.js', "    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); });\n", ''],
+  ['the Hunts window stays over the hunt it entered (HS-9b, playtest 2026-10-24)', 'src/shell/windows/hunts.js', "    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });\n", ''],
   ['an edge panel never steps out of the hunt bar’s way', 'src/shell/shell.js', "        for (const p of at.push) edgeEls[p.i].style.top = p.top + 'px';\n", ''],
   /* HS-28 (designer 2026-11-11): the fight stays clear at 1024x768. */
   ['the analyzer starts open over the fight at 1024 (HS-28)', 'src/data/hud-widgets.js', "when: 'hunt', folded: 'narrow',", "when: 'hunt',"],
@@ -2290,7 +2290,7 @@ const MUTANTS = [
      `.hs-widget > .hs-pointer` line, so a top planted there no longer reached the card; the dock's place lost, the card stands at the hunt bar's own corner, over it */
   ['the tutorial card hangs over the hunt bar', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: 0; top: 0; }'],
   ['one press of Leave hunt leaves (HS-15)', 'src/shell/widgets/hunt-topbar.js', "const asked = btn.hasAttribute('data-sure');", 'const asked = true;'],
-  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 4000;', 'const SURE_MS = 4e6;'],
+  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 10000;', 'const SURE_MS = 4e6;'],
   ['an ended hunt still offers Leave hunt','src/shell/widgets/hunt-topbar.js', "  prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));\n", ''],
   ['Leave hunt forgets a pending leave', 'src/shell/widgets/hunt-topbar.js', "  const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);", "  const cd = null;"],
   ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],

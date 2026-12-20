@@ -10,6 +10,6 @@ export const CRIERS = {
   say_temper: 'Esse seu equipamento está sem têmpera. Traga para mim em Serviços, na Loja, e eu faço ele bater mais forte e aguentar mais.',
   say_board: 'Clique no meu quadro e veja no que eu preciso de ajuda. As tarefas pagam ouro, e algumas pagam armadura.',
   go_board: 'Abrir meu quadro',
-  say_owe: 'Ainda estou esperando {count} {label} de você. Estão em: {ground}.',
+  say_owe: 'Você ainda tem uma tarefa minha em aberto: {label}. Um bom lugar para isso: {ground}.',
   go_owe: 'Abrir {ground}',
 };

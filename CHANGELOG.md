@@ -5,6 +5,34 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.34 — 2026-12-20 (Stick Together)
+
+**Put all your heroes in one party with one press.** Invite all does it from the hero bar, a hunt's page or an alert. A party of your own heroes now stays together while you're away.
+
+**Your first trade Levels come much faster.** The climb slows down again as you go up. You keep every Level you have, and some heroes will find they have gained a few.
+
+**Work says how far the next job is.** You see the Level it opens at and about how long you have to work to get there.
+
+**A hero's alert number now explains itself.** Point at it to see what is waiting, and click it to go there.
+
+**The key hints on window titles look like keys.** They looked like buttons, but nothing happened when you pressed them.
+
+## v0.3.33 — 2026-12-20 (Say It Plainly)
+
+**The whole game reads more clearly.** Nearly every line was read again by someone who had never seen it, in English, Portuguese and Polish. Hints now tell you where to go in full sentences.
+
+**New weapons at Level 20.** The Shop sells a Banded weapon for every weapon type, a step between Iron and Steel. No monster drops them.
+
+**Gear up your whole party at once.** The Shop shows what each hero can upgrade to, and one press buys it and puts it on.
+
+**You can see how a boss is doing.** Ground bosses now show their health, and the game tells you when one falls.
+
+**Your first Rare comes sooner.** This counts for new heroes. A hero you already have keeps the start it had.
+
+**The Burning Tower pays gold the first time you climb a floor.** Floors you have already cleared don't pay again.
+
+**Tending your fields plants new plots too.** A new plot gets the crop the rest of the field grows.
+
 ## v0.3.32 — 2026-12-20 (Change of Plan)
 
 **Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.
@@ -33,7 +61,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Talents are much simpler.** At your first Talent point you choose: Plan a route, or Auto-pick recommended route. A short walkthrough shows you around.
 
-**Plan a route.** It lists your weapon's skills with their choices in plain words. Your points go to your picks in order, even while you are away.
+**Plan a route.** It lists your weapon's skills with their choices in plain words. Your points go to your picks in order, even while you're away.
 
 **One plan for every hunt.** Each hero now has a single plan. It starts as the one you had saved for the place you hunt now. The full map is still there under Advanced.
 
@@ -45,7 +73,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.29 — 2026-12-19 (Off to Work)
 
-**Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay and take the same as before.
+**Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay the same and take as long as before.
 
 **Leaderboards for gathering and crafting.** There's one for each of the nine trades, and one for your total trade level. Trades belong to your whole account, so each account is shown by its highest hero.
 
@@ -59,7 +87,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.28 — 2026-12-19 (Who's Ahead)
 
-The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step at fixing it.
+The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step toward fixing it.
 
 **The map opens on your skills.** Only the skills for the weapon you hold are lit. Everything else is dim, and All weapons shows the whole map when you want it.
 

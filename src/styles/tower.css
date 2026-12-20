@@ -90,8 +90,12 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-key-ico { width: 64px; height: 64px; image-rendering: pixelated; }
 .tt-next-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tt-next-name { color: var(--ink); white-space: nowrap; }
+/* the gold a first climb pays (1365), under the next key: nearer than it, and the line a new party climbs for */
+.tt-first { color: var(--gold); font-size: var(--t-micro); }
 .tt-next-floor { color: var(--ink-2); font-size: var(--t-micro); }
 .tt-pips { display: flex; gap: 4px; margin-top: 4px; }
+/* four lines beside the key: the gold takes the pips' spare space, so the Climb rows keep their place */
+.tt-first:not([hidden]) + .tt-pips { margin-top: 0; }
 .tt-pip { width: 14px; height: 14px; background: var(--bg-0); box-shadow: var(--steel-well); }
 .tt-pip.is-on { background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-3), inset 2px 2px 0 var(--gold-2); }
 .tt-rows { display: flex; flex-direction: column; }
@@ -103,12 +107,20 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-foot { position: sticky; bottom: -12px; z-index: 1; margin: 8px 0 -12px; padding: 4px 0 12px; background: var(--bg-1); }
 /* the Climb's and the Catacombs' doors, under both columns: Before entering beside When the hunt ends, under that what holds Enter off, then the start
    beside Enter (short enough that the window stands above the action bar: QA pass 11) */
-.tt-climb-foot, .tk-foot { display: grid; grid-template-columns: minmax(0, 1fr) 172px 112px; grid-template-rows: repeat(4, auto) 1fr; column-gap: 14px; align-items: start; }
-:is(.tt-climb-foot, .tk-foot) > * { grid-column: 2 / -1; }
-.tt-foot > :is(.tt-before-box, .tk-before-box) { grid-area: 1 / 1 / span 5; }
+.tt-climb-foot, .tk-foot { display: grid; grid-template-columns: minmax(0, 1fr) 172px 112px; column-gap: 14px; align-items: start; }
+/* Before entering reads across the whole foot, a line a fact (2026-12-19: beside the plan it was squeezed into half of it and wrapped); under it what
+   holds Enter off; then ONE ROW, the door: the plan folded on the left, the start beside Enter on the right */
+:is(.tt-climb-foot, .tk-foot) > * { grid-column: 1 / -1; }
 .tt-gate:empty { display: none; }
 .tt-foot > :is(.hw-why, .tt-gate, .tk-gate, [data-hs-act="leave-party"]) { order: 1; }
-.tt-foot > .tt-start-row { grid-column: 2; order: 2; }
+.tt-foot > [data-hs-act="leave-party"] { justify-self: start; margin-bottom: 6px; }
+.tt-foot > .tt-after-more { grid-column: 1; order: 2; margin: 0; }
+.tt-foot > .tt-after-more > summary { min-height: 40px; align-content: center; }
+/* the fold's link says the plan's name, so the plan's own head is not said under it */
+.tt-after-more .hw-after > .hw-hd-h { display: none; }
+.tt-after-more .hs-more-in { display: block; margin: 0 0 4px; }
+.tt-after-more .hw-after { margin: 0; }
+.tt-foot > .tt-start-row { grid-column: 2; order: 2; min-height: 40px; }
 .tt-foot > :is(.tt-go, .tk-go) { grid-column: 3; order: 2; }
 .tt-start-row { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--t-small); }
 .tt-start-row .tt-k { white-space: nowrap; }
@@ -117,15 +129,15 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 /* A HERO OUT has nothing to press at either door (a run's own head line says where, the hunt bar holds Leave): the plan's line, and why where no run says
    it, so a short window's room is the tower's and the doors' (QA pass 13: at 1280x720 in a climb the door held half of it and its Start row was cut) */
 .tt-foot.is-running { display: block; padding-bottom: 4px; }
-.tt-foot.is-running > :is(.tt-before-box, .tk-before-box, .tt-start-row, .tt-go, .tk-go), .tt-foot.is-running .hw-after-pick, .tt-now:not([hidden]) ~ .tt-foot.is-running > .hw-why { display: none; }
+.tt-foot.is-running > :is(.tt-before-box, .tk-before-box, .tt-start-row, .tt-go, .tk-go), .tt-foot.is-running .hw-after-pick, .tt-foot.is-running .tt-after-more > summary, .tt-now:not([hidden]) ~ .tt-foot.is-running > .hw-why { display: none; }
+.tt-foot.is-running .tt-after-more .hs-more-in { padding-left: 0; border-left: 0; }
 .tt-foot .hw-why { margin: 0 2px 6px; }
 /* under the door's Level its line stands over the tower and the foot goes (tower.js patchClimb) */
 .tt-locked { color: var(--ink); }
 .tt-foot.is-locked { display: none; }
 .tt-foot .hw-why:empty { display: none; }
 /* Before entering and When the hunt ends on the foot (./hunt-after-pane.js): the Tower's head spacing, not the Hunts page's */
-.tt-foot .tt-before-box, .tt-foot .hw-after { margin: 0 0 8px; }
-.tt-foot .hw-after .hw-hd-h { margin: 0 0 6px; }
+.tt-foot .tt-before-box { margin: 0 0 8px; }
 /* Before entering: what the bar buys from the store, a box under the rules (audit 2026-11-18 A5); none while a climb runs */
 .tt-before-box:has(.tt-before:empty) { display: none; }
 .tt-go { display: block; width: 100%; min-height: 40px; }
@@ -309,7 +321,8 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .tt-climb { grid-template-columns: 264px minmax(0, 1fr); column-gap: 8px; }
   .tt-stage { --tr-col-x: 132px; }
-  .tt-climb-stage .tt-tag { width: min-content; white-space: normal; }
+  /* a flag keeps one line while it fits beside the narrow stack ("Start 1"), and breaks between words only when it cannot (2026-12-19: every flag stood on two) */
+  .tt-climb-stage .tt-tag { max-width: 100%; white-space: normal; }
   .tt-climb-stage .tt-mk { right: calc(100% - var(--tr-col-x) + 4px); gap: 4px; }
   .tt-climb-stage .tt-mk-line { width: 4px; }
   .tt-climb-stage { height: 270px; min-height: 0; }

@@ -38,7 +38,7 @@ import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
-export const NOT_WORDS = Object.freeze(['All', 'Collect', 'Enter', 'Equip', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Take', 'HP']);
+export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP']);
 
 /* 8b.1 finding 10 and the lane's sample: each must be some row's form. */
 export const MUST_HAVE = Object.freeze(['depth', 'risk', 'stamina', 'stoke', 'inner flame', 'hearth', 'vows', 'dps', 'hps', 'distance', 'target',

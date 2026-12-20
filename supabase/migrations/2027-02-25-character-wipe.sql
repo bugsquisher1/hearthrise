@@ -229,6 +229,8 @@ declare
     'hr_training_gear',
     /* the Burning Tower's catalogue (2027-04-24-tower-climb-catalogue.generated.sql): its rules and each floor's bound */
     'hr_tower_rules', 'hr_tower_floors',
+    /* the gold a hero's first clear of a landing pays (1375-tower-first-gold.sql) */
+    'hr_tower_first_gold',
     /* the Hearth Chest's catalogue (2027-04-27-tower-chest-catalogue.generated.sql): the chest, its key families, keys, stokes, luck and weapons */
     'hr_chests', 'hr_chest_key_families', 'hr_chest_keys', 'hr_chest_stokes', 'hr_chest_luck', 'hr_chest_families', 'hr_chest_weapons', 'hr_chest_weapon_families',
     'hr_chest_outfits',

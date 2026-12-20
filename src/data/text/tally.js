@@ -21,7 +21,7 @@ export const TALLY_TEXT = Object.freeze({
   say_capped: 'That\'s {n} today, and {n}\'s all I pay for. Bring the {label} back tomorrow.',
   say_capped_none: 'That\'s {n} today, and {n}\'s all I pay for. Come back tomorrow.',
   /* a held task on a ground the hero has outgrown, let go at the town visit (1133-tally-outgrown.sql; QA pass 16: the crier kept waiting) */
-  say_released: 'You\'ve outgrown {ground}, so I took {task} off your tally. Pick one that fits you now.',
+  say_released: 'You\'ve outgrown {ground}, so I took {task} off your tally. Pick a harder one.',
   count_1: 'one',
   count_2: 'two',
   count_3: 'three',
@@ -38,36 +38,37 @@ export const TALLY_TEXT = Object.freeze({
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
   get: 'Reward: {gold} and {pick}',
   /* {items} the pieces two of her tasks pay (tally.js onceWords) */
-  once: '{items}: paid once, to the first task done',
-  done_hunting: 'Done, collect in town',
-  done_town: 'Done, collecting now',
+  once: 'She gives each of these once, for the first task you finish: {items}.',
+  done_hunting: 'Done. Collect in town.',
+  done_town: 'Done. She\'s paying you now.',
   /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */
-  done_tomorrow: 'Done, paid after reset',
-  done_bag: 'Done, bag full',
+  done_tomorrow: 'Done. She pays after the reset.',
+  done_bag: 'Done, but your bag is full.',
   counting_here: 'Counting in {ground}',
-  not_here: 'Not here',
+  not_here: 'Not counting here',
   /* the box on a held task (audit 2026-11-15 F6: it read "Keep" beside Abandon, and nothing said keep what): its label, and its hover */
   keep: 'Repeat',
-  keep_why: 'Ticked: repeats after payout',
+  keep_why: 'When ticked, you take this task again as soon as she pays.',
   keep_on: 'Repeats as soon as she pays',
-  keep_off: 'Does not repeat after she pays',
-  given_up: 'Abandoned {label}, count lost',
+  keep_off: 'Doesn\'t repeat after she pays',
+  given_up: 'You abandoned {label} and lost the count.',
   taken: 'Taken: {counts}',
-  taken_weight: 'Taken: {counts}, paid in {weight} armor',
+  taken_weight: 'Taken: {counts}. She pays in {weight} armor.',
 
   /* Her board: the rows she still has for you, and the one line that says why every Take is off. */
   board_loading: 'Loading her board…',
-  board_hunting: 'Take more in town',
+  board_hunting: 'You can take more tasks in town.',
   board_full: 'You already have {n} tasks. Finish or abandon one first.',
   board_level: 'Level {level}',
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ("1.5–2.5 h") and in a party of four ("30 m"), each its own piece */
-  board_time: '{time} hunt',
   /* on every board row while her day's pay is used up: a task taken now is paid after the reset (critic 1 F8) */
   board_after_reset: 'Tamsin is done paying for today. Take a task now and she pays after the reset.',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
   board_far: 'Far above your Level',
+  /* the line the tasks far above the hero wait behind (tally.js foldBoard), as the Hunts page's far grounds do: {level} the lowest among them */
+  far_more: { one: '{count} more task from Level {level}', other: '{count} more tasks from Level {level}' },
   far_ask: 'This one is far above your Level. Press again to take it.',
-  take_held_why: 'Task already held',
+  take_held_why: 'You already have this task',
   no_weight: 'Pick an armor weight first',
 
   /* Her pick, folded to one line at the foot; Change opens the picker (Take, Abandon, Keep and Close are the glossary's, src/data/text/controls.js). */
@@ -76,7 +77,7 @@ export const TALLY_TEXT = Object.freeze({
   pick_line: 'She pays in {weight} armor.',
   pick_none: 'Armor weight: none',
   /* Before the server answers her first-visit ask (tally.js suggestedWeight): the weight that suits and why, said once. {role} is "a shield tank". */
-  suggest_worn: 'Suggested: {weight}, worn most',
+  suggest_worn: 'Suggested: {weight}, because you wear it most',
   suggest_role: 'Suggested: {weight}, for {role}',
   change: 'Change',
   weight_heavy: 'Heavy',
@@ -86,7 +87,7 @@ export const TALLY_TEXT = Object.freeze({
   weight_set: 'Now paid in {weight} armor',
   order_how: 'Tap a slot to move it first',
   slot_first_why: 'Already first',
-  rule_worn: 'Skips slots worn at that tier or better, then pays materials',
+  rule_worn: 'She skips any slot where you already wear that tier or better. When none are left, she pays in materials.',
   slot_helmet: 'Head',
   slot_body: 'Body',
   slot_pants: 'Legs',

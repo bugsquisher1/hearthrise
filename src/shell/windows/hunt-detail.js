@@ -164,14 +164,15 @@ export function patchGo(det, ctx, v) {
   /* ONE PRESS BRINGS THEM ALL (02-architecture 8b.1 finding 2: three Bring buttons for three recruits): two or more heroes free is one
      Bring all, one is its own Bring {name} */
   const free = v.partyBlock.bring;
-  rows(pb.querySelector('.hw-bring'), free.length > 1 ? [{ all: true, slots: free.map((h) => h.slot) }] : free, {
-    key: (h) => (h.all ? 'all' : String(h.slot)),
-    build: (h) => element(ctx.doc, h.all ? '<button type="button" class="hh-tool is-primary" data-hs-act="bring-all"></button>'
+  /* ...and own heroes out on this ground, each alone, are one press too, the hunt running (own-party.js) */
+  rows(pb.querySelector('.hw-bring'), v.partyBlock.split ? [{ split: true }] : free.length > 1 ? [{ all: true, slots: free.map((h) => h.slot) }] : free, {
+    key: (h) => (h.split ? 'split' : h.all ? 'all' : String(h.slot)),
+    build: (h) => element(ctx.doc, h.split ? '<button type="button" class="hh-tool is-primary" data-hs-act="group-own"></button>' : h.all ? '<button type="button" class="hh-tool is-primary" data-hs-act="bring-all"></button>'
       : '<button type="button" class="hh-tool" data-hs-act="bring" data-slot="' + h.slot + '"></button>'),
-    patch: (b, h) => { text(b, h.all ? t('hunts.party_bring_all') : t('hunts.party_bring', { name: h.name })); prop(b, 'disabled', v.off || v.partyBlock.full); },
+    patch: (b, h) => { text(b, h.split ? t('party.split_go') : h.all ? t('hunts.party_bring_all') : t('hunts.party_bring', { name: h.name })); prop(b, 'disabled', h.split ? v.pending : v.off || v.partyBlock.full); },
   });
   const none = pb.querySelector('.hw-bring-none');
-  text(none, v.partyBlock.bring.length ? '' : bringNone(v.partyBlock));
+  text(none, v.partyBlock.split || v.partyBlock.bring.length ? '' : bringNone(v.partyBlock));
 }
 
 /* Nobody to bring: the heroes in another party say whose and how to free them; heroes all in this party say nothing; none open, how to play one. */
@@ -180,7 +181,7 @@ export function bringNone(b) {
   if (away.length) {
     return away.map((g) => (g.leader
       ? t('hunts.party_others_in', { count: g.names.length, names: listWords(g.names, Infinity), leader: g.leader })
-      : t('hunts.party_others_in_a', { count: g.names.length, names: listWords(g.names, Infinity) }))).join('. ');
+      : t('hunts.party_others_in_a', { count: g.names.length, names: listWords(g.names, Infinity) }))).join(' ');
   }
   if (b.others) return '';
   return t('hunts.party_others');
@@ -194,7 +195,7 @@ function patchHow(how, m) {
   text(how.querySelector('.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)));
 }
 /* The area casters, one note under the line (lane/d-area-playtest): the page warns before the hunt does, and no card grows (AW-25c, AW-93). */
-const castsWords = (residents) => residents.filter((m) => m.casts && m.casts.length).map((m) => t('hunts.casts', { name: m.name, spells: listWords(m.casts) })).join(' · ');
+const castsWords = (residents) => residents.filter((m) => m.casts && m.casts.length).map((m) => t('hunts.casts', { name: m.name, spells: listWords(m.casts) })).join(' ');
 
 /* One creature's picture, drawn once per creature (a canvas keeps it); nothing until its art has loaded. */
 function paintSprite(li, id) {
@@ -296,7 +297,8 @@ export function patchGround(det, ctx, r, o) {
      first LOOT_SHOWN, then "+N more" opens the rest (`o.allLoot`, hunts.js's display scratch). The rows look like the Rare list's. */
   const loot = lootOf(r.hunt, o.equipment || null), all = !!o.allLoot || loot.length <= LOOT_SHOWN + 1;
   const shown = new Set(loot.slice(0, all ? loot.length : LOOT_SHOWN).map((x) => x.id));
-  text(det.querySelector('.hw-hd-mats-per'), size > 1 ? t('hunts.per_kill_party', { n: size }) : t('hunts.per_kill_alone'));
+  /* said once (the screen check, 2026-12-19: "chance per kill, hunting alone" on Drops and again on Loot): Loot says it only when no Drops head stands over it */
+  text(det.querySelector('.hw-hd-mats-per'), det.querySelector('.hw-hd-sets').children.length ? '' : size > 1 ? t('hunts.per_kill_party', { n: size }) : t('hunts.per_kill_alone'));
   rows(det.querySelector('.hw-hd-mats'), loot, {
     key: (x) => x.id,
     build: (x) => element(ctx.doc, '<li class="hw-hd-rare" data-item="' + esc(x.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.id) + '</span>'

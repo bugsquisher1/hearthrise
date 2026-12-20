@@ -188,7 +188,7 @@ const MUTANTS = [
   { arm: 'WN-CARD', why: 'every account reads the fresh line', over: () => swap('src/app/whats-new.js', 'const returning = Number.isFinite(createdAtMs) && Number.isFinite(since) && createdAtMs < since;', 'const returning = true;') },
   { arm: 'WN-CARD', why: 'the version gate is gone', over: () => swap('src/app/whats-new.js', '.filter((r) => semverCmp(r.version, version) <= 0)', '') },
   { arm: 'WN-ROWS', why: 'the lead with a semicolon', over: () => swap('src/data/text/share.js', "'Hunts now run on Risk. Three recruits", "'Hunts now run on Risk; three recruits") },
-  { arm: 'WN-ROWS', why: 'a feature line written as a sentence', over: () => swap('src/data/text/share.js', "Only Bold can die',", "Only Bold can die.',") },
+  { arm: 'WN-ROWS', why: 'a feature line written as a sentence', over: () => swap('src/data/text/share.js', "only Bold is deadly',", "only Bold is deadly.',") },
   { arm: 'WN-CARD', why: 'the open beta\'s card says the heroes came along', over: () => swap('src/data/whats-new.js', "fresh: 'share.news_beta_fresh'", "fresh: 'share.news_030_fresh'") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.0 card', over: () => swap('src/data/whats-new.js', "since: '2026-12-05', forNew: false,", "since: '2026-12-05', forNew: true,") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.1 card (newcomer audit 2026-12-05)', over: () => swap('src/data/whats-new.js', "since: '2026-12-06', forNew: false,", "since: '2026-12-06', forNew: true,") },

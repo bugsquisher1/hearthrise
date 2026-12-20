@@ -61,7 +61,7 @@ export const CONTROLS_TEXT = Object.freeze({
   back: 'Back',
   retry: 'Retry',
   /* a window's code did not come (src/shell/body-loader.js): asked again every few seconds */
-  load_failed: 'Not loaded, trying again',
+  load_failed: 'I couldn\'t load this. I\'m trying again…',
   loading: 'Loading…',
   take: 'Take',
   take_anyway: 'Take anyway',
@@ -72,7 +72,7 @@ export const CONTROLS_TEXT = Object.freeze({
   set_anyway: 'Set anyway',
   sure: 'Sure?',
   /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */
-  pay_ask: 'Pay {price}? · Gold left: {left}',
+  pay_ask: 'Pay {price}? You\'ll have {left} left.',
   /* ...and its press, off, when the server's purse can't pay it (QA pass 16) */
   need_gold: 'Need {price}',
   leave_party: 'Leave party',

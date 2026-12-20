@@ -228,7 +228,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const f = await readRoll(page);
       if (reads(s).length !== n0 + 1 || reads(s).at(-1).body.p_board !== 'skill:defense') fails.push('HP-4 picking Defense sent ' + (reads(s).length - n0) + ' reads');
       if (f.lines.length || f.empty !== 'No Defense entries yet'
-        || f.you !== 'Not ranked yet. Train Defense to earn a place: take blows in armor, a shield block counts double') fails.push('HP-4 the empty board reads ' + JSON.stringify(f));
+        || f.you !== 'Not ranked yet. Train Defense to earn a place.') fails.push('HP-4 the empty board reads ' + JSON.stringify(f));
       await page.waitForTimeout(1200);
       if (reads(s).length !== n0 + 1) fails.push('HP-2 the window kept asking while open (' + (reads(s).length - n0) + ' reads in 1.2 s)');
       /* GOLD GIVEN: gold words, an account's row whichever hero is viewed, and the words say account */

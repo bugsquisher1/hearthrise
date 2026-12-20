@@ -16,7 +16,7 @@
 //   bestWords(b, hunt)  this hero's personal best on the ground (the better of the
 //                        server's two `hunt_bests` rows), from that section
 //                        (one "No best here yet" line when it has none)
-//   bestLine(b, hunt, past) the list line's best Level XP an hour, or "No record yet", nothing on a ground the hero is past
+//   bestLine(b, hunt, past, est) the list line's Level XP an hour: the server's estimate at today's Level, else the best, or "No record yet", nothing on a ground the hero is past
 //   fitWords(row, lv)   the list line's band against the Level, and its tone
 // Nothing here is a gate: the server checks the band, the stamina and the
 // stock when the player presses Enter, and says why it refuses.
@@ -32,7 +32,7 @@ import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { paysOf, estimateOf } from '../session/gold-estimate-sections.js';
 import { levelDeathShare, levelDeathLoss } from '../core/action-rules.js';
-import { whole, gold } from '../render/format.js';
+import { whole, gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 const PACK_QTY_MAX = 100000;
@@ -219,7 +219,7 @@ export function seatsOutgrown(r, party, level) {
 export function outgrownWords(r, seats, party) {
   if (!seats.length) return '';
   if (!party) return t('hunts.off_outgrown', { level: r.endsAt });
-  return t('hunts.off_outgrown_party', { level: r.endsAt, who: seats.map((s) => t('hunts.seat_level', { name: s.name, level: s.level })).join(', ') });
+  return t('hunts.off_outgrown_party', { level: r.endsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
 }
 
 /** "Under Level 16 (death risk): Sorrel (9), Oren (12)" or '' for nobody; on Careful and Steady, which fall back before a death, no death is
@@ -393,9 +393,13 @@ export function bestWords(bests, hunt) {
  * "New" or "Not hunted yet": a hunt under 10 minutes sets no best, and Pellow's twice-hunted Mill Cellar read "New", core-loop play 2026-10-30).
  * `past`: the hero is past the ground (fitWords' 'below' tone, Below level or Outgrown), where no record is ever coming, so it says
  * nothing (blind newcomer audit v0.3.10: the Cellar ends itself at ~7 min and read "No record yet" after a full hunt there).
+ * `est`: the server's estimate for this company NOW (estimateOf). With one, the line says that, not the record (playtest loop 2026-12-19): an hour's Level
+ * XP halves from Level 8 to 9, so a record of 80,392 set at 7 stood beside "Recommended … Est. 39,000" and read as bad advice. The record keeps its line on
+ * the ground's page (bestWords).
  * Null when the server sent no section.
  */
-export function bestLine(bests, hunt, past = false) {
+export function bestLine(bests, hunt, past = false, est = null) {
+  if (est && est.xp > 0 && !past) return t('hunts.est_line', { xp: whole(est.xp) });
   if (!bests) return null;
   const g = bests.grounds[hunt] || {};
   const b = bestOf(g);

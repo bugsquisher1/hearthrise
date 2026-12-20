@@ -55,6 +55,7 @@ import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
+import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar } from '../bar-assign.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal } from './boss-door.js';
@@ -284,7 +285,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('hunts') : null;
     /* never Chat at its home (a crier's link): it is the player's corner, not a step on the way, and its close would be their pick */
     /* ...and Tamsin's board, however it was opened: the coach rings it before the first Enter, and it lay over the hero (QA pass 13) */
-    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); });
+    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });
   }
   const level = levelOf(cs);
   const party = partyMembershipOf(cs);
@@ -340,7 +341,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
       text(band, fit ? fit.words : '');
       attr(band, 'data-tone', fit ? fit.tone : null);
       prop(band.previousElementSibling, 'hidden', !fit || !fit.words);
-      const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt, !!fit && fit.tone === 'below') || '';
+      const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt, !!fit && fit.tone === 'below', estimateOf(cs, r.hunt)) || '';
       text(li.querySelector('.hw-hunt-fits'), tag);
       text(li.querySelector('.hw-hunt-bestline'), best);
       prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);
@@ -388,16 +389,16 @@ function patchPage(det, ctx, sc, v) {
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
   const before = now ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null, going: goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt) });
-  const free = freeHeroes(cs, ctx.peers());
+  const free = freeHeroes(cs, ctx.peers()), split = splitHere(ctx.account, cs, r.hunt);
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,
     /* Withdraw is this hero's own bag, never the party's plan: a member's is on as the leader's is (QA pass 9 F3) */
     before, pending: sc.pending,
     /* ONE KIND OF HUNT (Tyler 2026-12-12): every ground's page offers the way to a four, to a hero alone or its party's leader */
     partyBlock: !follower && (!party || party.isLeader) ? {
-      why: party ? t('hunts.party_lead', { count: party.seats.length }) : heroWords(r),
+      why: split ? splitWhy(split) : party ? t('hunts.party_lead', { count: party.seats.length }) : heroWords(r),
       invite: t('hunts.party_invite'),
-      bring: free, away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
+      split: !!split, bring: free, away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
     } : null,
   });
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
@@ -440,7 +441,7 @@ function patchPage(det, ctx, sc, v) {
 }
 
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
-export const roomRefused = (said, r) => [said, seatsWhy(r)].filter(Boolean).join(' · ');
+export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? said + ' ' + why + '.' : said; };
 
 renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   /* THE LIST BY KEY (keys-2): Up and Down, Home and End pick a ground as a press does; Enter on the line presses the page's Enter.
@@ -500,6 +501,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     }
     return true;
   }
+  if (action === 'group-own') return pressSplit(ctx.account, cs, sc, repaint);
   if (action === 'bring') {
     const slot = Number(el.getAttribute('data-slot'));
     const who = freeHeroes(cs, ctx.peers()).find((x) => x.slot === slot);

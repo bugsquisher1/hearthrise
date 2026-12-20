@@ -169,9 +169,9 @@ async function clientWords(root) {
   const set = { role: 'ranger', supplySource: 'mine', onEmpty: 'switch', store: [] };
   const slot = (id) => ({ action: { type: 'attack_with_item', id }, conditions: [], join: 'and', usable: true, count: 5 });
   const stone = F.reasonOf(slot('coarse_whetstone'), set, [{ id: 'coarse_whetstone', qty: 5 }], null);
-  if (!stone || !stone.strike || stone.text !== 'Whetstone, never fires') return 'a bow\'s Coarse Whetstone slot reads ' + JSON.stringify(stone);
+  if (!stone || !stone.strike || stone.text !== 'This is a whetstone, so it never fires.') return 'a bow\'s Coarse Whetstone slot reads ' + JSON.stringify(stone);
   const rune = F.reasonOf(slot('chalked_fire_rune'), set, [{ id: 'chalked_fire_rune', qty: 5 }], null);
-  if (!rune || !rune.strike || rune.text !== 'Rune, never fires') return 'a bow\'s Chalked Fire Rune slot reads ' + JSON.stringify(rune);
+  if (!rune || !rune.strike || rune.text !== 'This is a rune, so it never fires.') return 'a bow\'s Chalked Fire Rune slot reads ' + JSON.stringify(rune);
   const arrows = F.reasonOf(slot('iron_arrows'), set, [{ id: 'iron_arrows', qty: 5 }], null);
   if (arrows) return 'a bow\'s Iron Arrows slot (5 carried) reads ' + JSON.stringify(arrows);
   if (!F.weaponWarning({ type: 'attack_with_item', id: 'coarse_whetstone' }, null, 'ranger')) return 'Configure action says nothing about a whetstone attack slot';
@@ -182,7 +182,7 @@ async function clientWords(root) {
   const G = (await imp('src/data/items.js')).ITEMS.mithril_arrows.reqLv, U = G - 3;
   const held = [{ id: 'mithril_arrows', qty: 5 }];
   const under = F.reasonOf(slot('mithril_arrows'), set, held, null, null, at(U));
-  if (!under || !under.strike || under.code !== 'skill' || under.text !== 'Requires Ranged ' + G + ', now ' + U + ', next ammo fires meanwhile') return 'Mithril Arrows at Ranged ' + U + ' read ' + JSON.stringify(under);
+  if (!under || !under.strike || under.code !== 'skill' || under.text !== 'Requires Ranged ' + G + ', now ' + U + '. Your next ammo fires until then.') return 'Mithril Arrows at Ranged ' + U + ' read ' + JSON.stringify(under);
   if (F.reasonOf(slot('mithril_arrows'), set, held, null, null, at(G))) return 'Mithril Arrows at Ranged ' + G + ' read ' + JSON.stringify(F.reasonOf(slot('mithril_arrows'), set, held, null, null, at(G)));
   if (F.reasonOf(slot('mithril_arrows'), set, held, null, null, null)) return 'with no skills from the server yet, Mithril Arrows read ' + JSON.stringify(F.reasonOf(slot('mithril_arrows'), set, held, null, null, null));
   if (F.weaponWarning({ type: 'attack_with_item', id: 'mithril_arrows' }, null, 'ranger', at(U)) !== under.text) return 'Configure action on Mithril Arrows at Ranged ' + U + ' reads ' + JSON.stringify(F.weaponWarning({ type: 'attack_with_item', id: 'mithril_arrows' }, null, 'ranger', at(U)));

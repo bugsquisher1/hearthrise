@@ -328,7 +328,7 @@ function startApp(win) {
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
     watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
-      G.mountOfferWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
+      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
     /* arrived by a friend's link: one ask once signed in (GR-72), from the game half (friend-link.js is one of its modules: the Friends
@@ -433,7 +433,7 @@ function startApp(win) {
       openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? G.fullWords(r.limit)
-        : r.reason === 'error' ? G.askWords('open') : say('Hero failed to load, try again soon');
+        : r.reason === 'error' ? G.askWords('open') : say('Your hero didn\'t load. Try again soon.');
       return false;
     }
     if (a !== account) return false;
@@ -508,6 +508,15 @@ function startApp(win) {
     account.view(slot);
   }
 
+  /** A press on a hero's alert number: show the hero, open where its newest line leads, and close or point at that line. */
+  function goToAlert(slot) {
+    if (!strip || !Number.isInteger(slot)) return;
+    const go = strip.alertGo(slot);
+    goTo(slot, go.win);
+    if (go.done && alerts) alerts.dismiss(go.done);
+    if (go.point) strip.point(go.point);
+  }
+
   /* A HERO THE STRIP LISTS AS NOT OPEN (character-strip.js; Andy 2026-11-09: a reload reopens only this tab's heroes): one press
      opens it beside the others and shows it, while the server's play-at-once limit has a seat (AccountSession.open answers
      'limit' and sends nothing when it has none); else the strip says why in a plain line. */
@@ -531,10 +540,13 @@ function startApp(win) {
     else if (what === 'characters') showCharacters();
     else if (what === 'play') play(slot);
     else if (what === 'show') goTo(slot, null);
+    /* a hero's alert badge (character-strip.js alertGo): that hero, and where its newest line leads */
+    else if (what === 'alert') goToAlert(slot);
     else if (what === 'open-hero') openHero(slot);
     else if (what === 'all') { if (pane && e.detail < 2) pane.shell.toggle('characters'); }
     /* the strip's Recruit (character-strip.js recruitsReady): All characters, opened, never closed by the press */
     else if (what === 'recruit') { if (pane) pane.shell.open('characters'); }
+    else if (what === 'invite-all') { if (strip && e.detail < 2) strip.invitePressed(); }
     else if (what === 'create') showCreate(slot);
   });
 

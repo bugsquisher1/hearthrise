@@ -1041,4 +1041,11 @@ export const ITEM_DESCRIPTIONS = {
   'A juniper crossbow weighted heavy so it hits harder. It is harder to aim': 'Jałowcowa kusza, dociążona, więc bije mocniej. Trudniej nią celować',
   'A rowan crossbow balanced true so it lands where you aim. It hits a little lighter': 'Jarzębinowa kusza, wyważona, więc trafia tam, gdzie celujesz. Bije trochę lżej',
   'A rowan crossbow weighted heavy so it hits harder. It is harder to aim': 'Jarzębinowa kusza, dociążona, więc bije mocniej. Trudniej nią celować',
+  'An iron sword with brass bands hammered round the blade. It holds an edge a plain one loses': 'Żelazny miecz z mosiężnymi okuciami wokół ostrza. Trzyma ostrość, którą zwykły traci',
+  'An iron warhammer with brass bands round the head, so it can hit harder and not crack': 'Żelazny młot bojowy z mosiężnymi okuciami na głowicy, żeby bił mocniej i nie pękł',
+  'A pair of iron hatchets with brass bands behind the edge. The cuts go deeper': 'Para żelaznych toporków z mosiężnymi okuciami za ostrzem. Tną głębiej',
+  'A longbow with steel bands on both limbs. It\'s hard to draw, and the arrow flies faster for it': 'Długi łuk ze stalowymi okuciami na obu ramionach. Trudno go naciągnąć, ale strzała leci szybciej',
+  'An oak crossbow with a banded steel bow. It takes a strong arm to load': 'Dębowa kusza z okutym stalowym łuczyskiem. Trzeba silnej ręki, żeby ją naciągnąć',
+  'An oak staff bound in steel bands, steady enough for stronger healing spells': 'Dębowy kostur spięty stalowymi okuciami, dość mocny na silniejsze leczenie',
+  'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it': 'Dębowa różdżka z cienkimi stalowymi okuciami na całej długości, żeby silniejsze zaklęcie jej nie rozłupało',
 };

@@ -396,7 +396,7 @@ async function checks(overrides, shots) {
         const trade = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="skills-trade"] .hw-skills .hw-skill')).map((li) => li.textContent + '|' + (li.querySelector('.hw-skill-next').getAttribute('title') || '')));
         if (trade.some((t) => /^\s*(Melee|Defense|Inner Flame|Magic|Ranged)/.test(t))) fails.push('CW-6 the Work window lists a combat skill');
         const wc = trade.find((t) => /^\s*Smithing/.test(t)) || '';
-        if (!/\|Lv 11: Smelt Iron Bar/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
+        if (!/\|.*Smelt Iron Bar.* opens at Level 11, about .+ of work away/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
       }
       if (errors.length) fails.push('CW-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -705,7 +705,7 @@ async function checks(overrides, shots) {
           await push(page, s);
           await wait(page, () => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="emberkeeper"]'), null, 4000);
           list = await cards();
-          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires First Flame standing: 37 h' }, { id: 'emberkeeper', locked: true, mark: 'Requires Last Ember standing: 38 h' }];
+          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37 h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38 h of Last Ember Standing' }];
           if (JSON.stringify(faction(list)) !== JSON.stringify(want)) fails.push('CW-11 with the factions on the faction cards are ' + JSON.stringify(faction(list)));
           /* the cards draw from the second hero set: each face is painted from its own sheet (the canvas keeps the sprite it drew) */
           const faces = await wait(page, () => ['flamebearer', 'emberkeeper'].every((id) => { const c = document.querySelector('[data-hs-act="of-pick"][data-outfit="' + id + '"] canvas');
@@ -766,7 +766,7 @@ async function checks(overrides, shots) {
                 need: b.querySelector('small').textContent, off: b.disabled, on: b.getAttribute('aria-checked') === 'true' })) }; });
           let pk = await picker();
           const wantPk = { on: true, head: 'Add-on', opts: [{ look: 'flamebearer', label: 'None', need: '', off: false, on: true }, { look: 'flamebearer_shield', label: 'Shield', need: '', off: false, on: false },
-            { look: 'flamebearer_light', label: 'Light', need: 'Requires First Flame standing: 301 h', off: true, on: false }] };
+            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301 h of First Flame Standing', off: true, on: false }] };
           if (JSON.stringify(pk) !== JSON.stringify(wantPk)) fails.push('CW-11 the Flamebearer\'s picker reads ' + JSON.stringify(pk));
           if (faction(await cards()).length !== 2) fails.push('CW-11 an add-on\'s look has a card of its own: ' + JSON.stringify(faction(await cards())));
           /* the pick is the look Equip names: ONE hr_outfit_set */

@@ -121,9 +121,11 @@ function mounted(M, acct, o = {}) {
   let hidden = false;
   const timers = { setTimer: (fn) => fn, clearTimer: () => {} };
   const m = M.shell.mountTownCriers({}, acct, { timers, now: () => now, hidden: () => hidden });
-  const chat = acct.social.chat;
+  const chat = acct.social.chat, said = new Map();
   return {
-    at(ms) { now = ms; m.tick(); return chat.lines('global').filter((l) => l.npc); },
+    at(ms) { now = ms; m.tick(); const on = chat.lines('global').filter((l) => l.npc); for (const l of on) said.set(l.id, l); return on; },
+    /* every line ever said, also one taken back since */
+    said: () => [...said.values()],
     hide(on) { hidden = on; },
     lines: () => chat.lines('global').filter((l) => l.npc),
   };
@@ -239,20 +241,24 @@ async function pureRules(M) {
       await tick();
       const m2 = mounted(M, a2);
       for (let s = 0; s <= 70 * MIN; s += CRIER_CLOCK.everyMs) m2.at(s);
-      const bag = m2.lines().filter((l) => l.id.startsWith('crier:crier:storage:'));
+      const bag = m2.said().filter((l) => l.id.startsWith('crier:crier:storage:'));
       if (bag.length !== 1) fail('TC-3 a filling bag hears "Bag getting full?" ' + bag.length + ' times in an hour, want once');
     }
     cs.set('tally', Object.assign({}, cs.read('tally'), { held: [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 3, target: 25, done: false }] }));
     for (let s = now + 61 * MIN; s <= now + 80 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
-    const owe = m.lines().filter((l) => l.id.startsWith('crier:tamsin:owe:'));
+    const owe = m.said().filter((l) => l.id.startsWith('crier:tamsin:owe:'));
     if (owe.length !== 1) fail('TC-3 a new task of Tamsin\'s is said ' + owe.length + ' times, want once');
     /* a Blessing bought, then run out: the situation came back, so its tip is said once more */
     const bless = (held) => cs.set('blessings', { permille: 0, tiers: [{ tier: 1, permille: 250, price: 100, held }] });
     bless(true);
-    m.at(now + 82 * MIN);
+    /* A LINE GOES WITH WHAT IT SPOKE OF (playtest loop 2026-12-20): the Blessing bought, the task paid: neither line stands over the chat any longer */
+    if (!m.lines().some((l) => l.id.startsWith('crier:tamsin:owe:'))) fail('TC-3 CONTROL: Tamsin\'s open task is not in the chat');
+    cs.set('tally', Object.assign({}, cs.read('tally'), { held: [] }));
+    const after = m.at(now + 82 * MIN).map((l) => l.id);
+    if (after.some((id) => /^crier:(tamsin:owe|crier:blessing):/.test(id))) fail('TC-3 a line still stands after its task was paid or its Blessing bought: ' + after.join(', '));
     bless(false);
     for (let s = now + 84 * MIN; s <= now + 110 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
-    const told = m.lines().filter((l) => l.id.startsWith('crier:crier:blessing:'));
+    const told = m.said().filter((l) => l.id.startsWith('crier:crier:blessing:'));
     if (told.length !== 2) fail('TC-3 a Blessing that ran out is told ' + told.length + ' times in all, want 2 (once, and once on its return)');
     /* the pure pick, where only the turn rule tells: A spoke last and has a line never said, B's line was said once; B speaks */
     const A = { id: 'a', name: 'A', stand: 'tally', everyMs: CRIER_CLOCK.everyMs, lines: [{ id: 'x', when: 'no_task' }, { id: 'y', when: 'no_task' }] };
@@ -408,6 +414,7 @@ async function pureRules(M) {
 
 /* ── THE MUTANTS: each must turn a rule red. ── */
 const MUTANTS = [
+  ['a line stands after its task is paid', 'src/shell/town-criers.js', '    takeBack(cs);\n', ''],
   ['a re-read drops the crier\'s lines', 'src/social/chat-store.js', "(tab === 'system' && l.system) || l.npc === true", "tab === 'system' && l.system"],
   ['the same crier twice in a row', 'src/shell/town-criers.js', 'const pool = others.length ? others : fits;', 'const pool = fits;'],
   ['a tip said is said again', 'src/shell/town-criers.js', 'if (fact && !(clock.told && clock.told[key] === factMark(fact))) fits.push(', 'if (fact) fits.push('],

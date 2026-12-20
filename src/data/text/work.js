@@ -18,26 +18,26 @@ export const WORK_TEXT = Object.freeze({
   works_give_left_today: 'Give the {gold} left today',
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
-  company_trades: 'Trade Levels shared by all heroes',
+  company_trades: 'All your heroes share these trade Levels.',
   /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
-  day_left: 'Job time left today: {left} of {cap}',
+  day_left: 'You have {left} of job time left today.',
   day_done: 'No job time left today',
-  day_resets: ' · Resets {at}',
+  day_resets: ' Next reset: {at}.',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
-  block_quote: '+{hours} today for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',
-  block_quote_short: '+{hours} today for {price} · Need {short} more · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max}',
-  block_used: 'All {max} work blocks bought today · Resets 00:00 UTC',
+  block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',
+  block_quote_short: 'You need {short} more to buy {hours}.',
+  block_used: 'You bought all {max} for today. More at midnight UTC.',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */
-  block_day_ending: 'Too late today for +{hours} · Resets 00:00 UTC',
+  block_day_ending: 'It\'s too late today to use {hours} more. You can buy again after midnight UTC.',
   block_buy: 'Buy +{hours} for {price}',
-  block_buy_off: 'Buy work time',
-  block_confirm_label: 'Confirm the work time purchase',
-  block_ask: 'Buy {hours} more town work today for {price}?',
+  block_buy_off: 'Buy job time',
+  block_confirm_label: 'Confirm the job time purchase',
+  block_ask: 'Buy {hours} more job time today for {price}?',
   block_yes: 'Buy for {price}',
-  block_buying: 'Buying work time…',
-  block_done: 'Work time added',
+  block_buying: 'Buying job time…',
+  block_done: 'Job time added',
   rule_label: 'Blocks to buy daily',
   rule_off: 'Off',
   rule_bought: 'Bought today: {n}',
@@ -48,6 +48,8 @@ export const WORK_TEXT = Object.freeze({
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv {level}: {name}',
   skill_more: '+{count} more',
+  /* a trade's next job in full, with the work it takes (Tyler 2026-12-20, the fast start: say how far the next recipe is, in hours of work) */
+  skill_next_work: '{name} opens at Level {level}, about {time} of work away.',
   /* a trade's next job that waits on a ground, not a Level: its name and the Jobs row's own words (skills.js tradeNextLine, QA pass 14) */
   skill_next_gate: '{name} · {gate}',
   /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it, named, so it never reads as the hero's own Level (play pass 11-28) */
@@ -56,13 +58,13 @@ export const WORK_TEXT = Object.freeze({
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
-  job_now: '{name} is done in {left}. Goods go to Storage.',
+  job_now: '{name} is done in {left}. The goods go to Storage.',
   job_now_landed: '{name} is done in {left}. {n} {item} in Storage so far.',
   job_due: '{name}: done',
   /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
   job_finishing: '{name}: finishing',
-  job_wait_left: 'Not done yet · {left} left',
-  job_wait_server: 'Finishing · Collect in a moment',
+  job_wait_left: 'It\'s not done yet. {left} left.',
+  job_wait_server: 'It\'s finishing. Collect in a moment.',
   job_none: 'No job running',
   job_collect: 'Collect',
   job_stop: 'Stop',
@@ -79,25 +81,27 @@ export const WORK_TEXT = Object.freeze({
   /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
   job_batch: 'A batch is {per} {item}',
   /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
-  job_quote: 'Makes {count} {item} · Cost {fee} · Time {hours}',
-  job_quote_free: 'Makes {count} {item} · Time {hours}',
+  job_quote: 'Makes {count} {item}. Takes {hours} and costs {fee}.',
+  job_quote_free: 'Makes {count} {item}. Takes {hours}.',
   /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing (QA pass 9: "Makes about 107 from 143
      tries" read as jargon; "about" says a try can miss) */
-  job_quote_about: 'Makes about {made} {item} · Cost {fee} · Time {hours}',
-  job_quote_about_free: 'Makes about {made} {item} · Time {hours}',
+  job_quote_about: 'Makes about {made} {item}. Takes {hours} and costs {fee}.',
+  job_quote_about_free: 'Makes about {made} {item}. Takes {hours}.',
   /* a kit (a meal set 146 bites, a rune set 1,500 casts, each about one hero's hunted hour; lane/kit-sizes): the goods and the hunting
      they cover, {hunt} like "8 h" (QA pass 9) */
-  job_quote_kit: 'Makes about {made} {item} ({hunt} of hunting) · Cost {fee} · Time {hours}',
-  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · Time {hours}',
+  job_quote_kit: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours} and costs {fee}.',
+  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours}.',
   /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
   jobs_more: '{n} more jobs to unlock',
   /* a job's line in the Jobs list (work-jobs.js pickWords): the running job's, and an open job that costs nothing */
   jobs_working: 'Working',
   jobs_free: 'Free',
+  pick_time_free: '{time}, free',
+  pick_time_fee: '{time} for {fee}',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
-  job_quote_rule: 'With daily blocks',
+  job_quote_rule: 'That includes the job time you buy each day.',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
-  job_time_short: 'Needs {need} of town work, {left} left',
+  job_time_short: 'Needs {need} of job time (you have {left})',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
@@ -106,19 +110,19 @@ export const WORK_TEXT = Object.freeze({
   job_short: 'Not enough materials',
   job_short_of: 'Needs {need} {item}, have {have}',
   job_short_item: 'Not enough {item}',
-  job_fee: 'Fee {fee}',
-  job_fee_short: 'Fee {fee} · Need {short} more',
+  job_fee: 'Costs {fee}',
+  job_fee_short: 'Costs {fee} (you need {short} more)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'One job per hero · Stop this one first',
+  jobs_one: 'A hero does one job at a time. Stop this one first.',
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
   /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */
   job_inputs_kit: 'A batch of {per} {item} uses {list}',
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
-  job_last: 'Last job: {made} {name} in Storage · +{xp} {trade} XP',
+  job_last: 'Last job: {made} {name} in Storage (+{xp} {trade} XP)',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */
-  job_last_none: 'Last job: {name} stopped · Fee returned',
+  job_last_none: 'Last job: {name} stopped. You got the fee back.',
   job_last_none_bare: 'Last job: {name} stopped',
   job_last_fine: '{n} Fine',
   job_last_master: '{n} Master',
@@ -142,25 +146,25 @@ export const WORK_TEXT = Object.freeze({
   job_gone: 'Already collected',
   /* the list's own lines over the rows, while its last read was refused or lost (every Start is off until the next one) */
   jobs_fast: 'Too fast, job prices update shortly',
-  jobs_lost: 'Job prices not loaded, trying again',
+  jobs_lost: 'I couldn\'t load job prices. I\'m trying again…',
   /* A HERO AT A JOB DOES NOTHING ELSE, AND A HUNTING HERO STARTS NONE (src/shell/job-words.js): what the press says while it is off, and the
      hero's line in the strip and the roster */
   doing: 'Working: {name}',
   doing_due: 'Job done: {name}',
-  block_job: 'Working: {name} · Stop the job first',
+  block_job: 'Your job ({name}) is still running. Stop the job first.',
   block_job_on: 'Already at a job',
-  block_job_any: 'A hero is at a job · Stop the job first',
-  block_member: '{who} is working: {name} · Stop the job first',
+  block_job_any: 'One of your heroes is at a job. Stop the job first.',
+  block_member: '{who} is at a job ({name}). Stop the job first.',
   /* two or more of them, and the press beside the line that stops every job on it (windows/hunts.js): a Stop loses nothing, the goods made stay and
      the rest comes back with its fee (1073 hr_trade_job_close) */
-  block_members: '{list} are working · Stop their jobs first',
+  block_members: '{list} are at jobs. Stop their jobs first.',
   block_stop: { one: 'Stop job', other: 'Stop {count} jobs' },
   /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
-  block_leader: 'Party leader {who} is working: {name} · Leave party to go alone',
+  block_leader: 'Your party leader {who} is at a job ({name}). Leave the party to go alone.',
   block_hunt: 'Leave the hunt first',
-  block_busy: 'Stop the town work first',
+  block_busy: 'Stop the job first.',
   /* A JOB THAT ENDED ON ITS OWN, told once (src/shell/town-news.js, the server's result), and the away card's line (src/shell/away-work.js) */
-  done_job: '{who}: {name} done · {made} {item} in Storage · +{xp} {trade} XP',
+  done_job: '{who} finished {name}. {made} {item} went to Storage (+{xp} {trade} XP).',
   done_job_plain: '{who}: {name} done',
   away_job: '{who} at work: {name}',
   away_job_made: '{made} {item}, +{xp} {trade} XP',
@@ -170,7 +174,7 @@ export const WORK_TEXT = Object.freeze({
   /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
   why_head: 'Why do this?',
   why_cost: 'Your cost: {cost} per 100',
-  why_cost_free: 'Your cost: no gold, just work time',
+  why_cost_free: 'Your cost: no gold, just job time',
   why_shop: 'Shop price: {price} per 100',
   why_bid: 'The shop pays {price} per 100',
   why_feeds: 'Used for: {list}',

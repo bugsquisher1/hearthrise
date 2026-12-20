@@ -90,13 +90,13 @@ const ROW = { id: 777, at: '2026-10-17T12:29:58Z', hunt: 'millrace_sewer', sessi
   xp_lost: { melee: 40, level: 1200 }, saved: { level: 300 }, blessings: 2, level_from: FLOOR + 2, level_to: FLOOR + 1 };
 const WANT = {
   title: 'Tyler was killed by ' + MONSTERS.rat_king.name + ' in ' + HUNT_INDEX.millrace_sewer.name,
-  lost: 'Death cost: 1,200 Level XP and 40 ' + SKILLS_DEF.melee.name + ' XP',
-  level: 'Tyler: Level ' + (FLOOR + 2) + ' to Level ' + (FLOOR + 1),
-  saved: '2 Blessings saved 300 Level XP, used up',
+  lost: 'You lost 1,200 Level XP and 40 ' + SKILLS_DEF.melee.name + ' XP.',
+  level: 'You dropped from Level ' + (FLOOR + 2) + ' to Level ' + (FLOOR + 1) + '.',
+  saved: '2 Blessings saved 300 Level XP and are now used up.',
   town: 'Back in town',
 };
 /* The why reads the Level died at (the row's level_from, in range), not the hero's Level now (the fixture's is 1). */
-const WHY_IN_RANGE = 'Tip: better armor, eat sooner, or a smaller pull';
+const WHY_IN_RANGE = 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.';
 
 /* ── DP-0: the words, in node ── */
 async function pure(base) {
@@ -128,12 +128,12 @@ async function pure(base) {
   for (const k of Object.keys(WANT)) if (w[k] !== WANT[k]) fail(fails, 'DP-0 ' + k + ' reads ' + JSON.stringify(w[k]) + ', want ' + JSON.stringify(WANT[k]));
   const old = Object.assign({}, ROW); delete old.saved;
   if (words(old).saved !== '') fail(fails, 'DP-0 a row with no `saved` key (an older server) still says something about a Blessing: ' + JSON.stringify(words(old).saved));
-  if (!/^No Blessings/.test(words(Object.assign({}, ROW, { saved: null })).saved)) fail(fails, 'DP-0 saved null does not say no Blessing was active');
+  if (!/^You had no Blessing/.test(words(Object.assign({}, ROW, { saved: null })).saved)) fail(fails, 'DP-0 saved null does not say no Blessing was active');
   /* DP-0c BLESSINGS THAT FIRED READ AS FIRED (full-game audit 2026-11-18 A3: the Rat King took 8,710 Level XP after all three Blessings saved
      26,130, and the card read "No Blessings"; no press offered them again). The row's saving and count say what they saved and that they are
      used up, and the press back to Shop → Services reads "Bless again"; a death with none held offers "Blessings". */
   const king = words(Object.assign({}, ROW, { xp: 8710, xp_lost: { level: 8710 }, saved: { level: 26130 }, blessings: 3 }));
-  if (king.saved !== '3 Blessings saved 26,130 Level XP, used up' || /No Blessings/.test(king.saved)) fail(fails, 'DP-0c three Blessings that fired read ' + JSON.stringify(king.saved));
+  if (king.saved !== '3 Blessings saved 26,130 Level XP and are now used up.' || /no Blessing/i.test(king.saved)) fail(fails, 'DP-0c three Blessings that fired read ' + JSON.stringify(king.saved));
   if (king.bless !== 'Bless again') fail(fails, 'DP-0c the press after Blessings were used up reads ' + JSON.stringify(king.bless) + ', want "Bless again"');
   if (words(Object.assign({}, ROW, { saved: null, blessings: null })).bless !== 'Blessings') fail(fails, 'DP-0c a death with none held offers ' + JSON.stringify(words(Object.assign({}, ROW, { saved: null })).bless));
   const unpriced = words(Object.assign({}, ROW, { xp: null, xp_lost: null }));
@@ -146,7 +146,7 @@ async function pure(base) {
     const cs = { read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? [BARE] : k === 'state' ? { level_xp: charXpForLevel(level) } : k === 'level' ? levelBlock(charXpForLevel(level)) : k === 'hunt' ? hunt : null), record: { residue: {} } };
     return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why; };
   const under = whyAt(2, SESSION), floor = HUNT_INDEX[ROW.hunt].band[0];
-  if (under !== (floor - 2) + ' Levels under this ground') fail(fails, 'DP-0 a death under the floor reads ' + JSON.stringify(under));
+  if (under !== 'You were ' + (floor - 2) + ' Levels too low for this ground.') fail(fails, 'DP-0 a death under the floor reads ' + JSON.stringify(under));
   /* DP-11 THE WAY ON under the party's own way back (tests/fallen-hero.mjs): "Change ground" under its Level, else none */
   const { deathWayWords } = await import(pathToFileURL(join(base, 'src/shell/death-popup.js')).href);
   const wayAt = (level, hunts, where = ROW.hunt) => { const member = (seat, hunting) => ({ seat, slot: seat, name: 'H' + seat, hunting, own: true });
@@ -166,27 +166,27 @@ async function pure(base) {
   const roomCs = (room, lvl) => { const rr = Object.assign({}, BARE, { hunt: room });
     return { read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? [rr] : k === 'state' ? { level_xp: charXpForLevel(lvl) } : k === 'level' ? levelBlock(charXpForLevel(lvl)) : k === 'hunt' ? { session_id: SESSION, hunt_id: room, ended: true, session: { end_reason: 'died' } } : null), record: { residue: {} } }; };
   const kingWhy = (() => { const cs = roomCs('millrace_sewer_called', 5); return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why; })();
-  if (kingWhy !== '20 Levels under the Rat King') fail(fails, 'DP-0 a Level 5 hero the Rat King (Level 25) killed reads ' + JSON.stringify(kingWhy) + ', want the gap to him');
+  if (kingWhy !== 'You were 20 Levels below the Rat King.') fail(fails, 'DP-0 a Level 5 hero the Rat King (Level 25) killed reads ' + JSON.stringify(kingWhy) + ', want the gap to him');
   for (const room of ['krells_hold_hall', 'millrace_sewer_called']) {
     const lvl = Math.max(HUNT_INDEX[room].band[0], MONSTERS[roomOfHunt(room).monster].level);
     const cs = roomCs(room, lvl);
     const why = deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why;
-    if (why !== 'Tip: better armor, eat sooner, or bring a healer') fail(fails, 'DP-0 a death in ' + room + ' reads ' + JSON.stringify(why));
+    if (why !== 'Wear better armor, eat sooner, or bring a healer.') fail(fails, 'DP-0 a death in ' + room + ' reads ' + JSON.stringify(why));
     /* ...and a party that HAD a Healer is never told to bring one (the v0.2.132 re-play, a four with a Healer at Krell) */
     const party = { members: [{ seat: 0, weapon: 'sword', name: 'Tankard' }, { seat: 1, weapon: 'staff', role_pick: 'healer', name: 'Mender' }] };
     const healed = { read: (k) => (k === 'party' ? party : cs.read(k)), record: { residue: {} } };
     const why2 = deathWords(healed, { session: SESSION, row: deathLogOf(healed)[0] }).why;
-    if (why2 !== 'Tip: better armor, better food, or heal sooner') fail(fails, 'DP-0 a death in ' + room + ' with a Healer in the party reads ' + JSON.stringify(why2));
+    if (why2 !== 'Wear better armor, bring better food, or heal sooner.') fail(fails, 'DP-0 a death in ' + room + ' with a Healer in the party reads ' + JSON.stringify(why2));
   }
   /* DP-0b A DEATH CAN TAKE A LEVEL (Tyler 2026-11-09; 2027-03-25-death-share.sql): the row's level_from / level_to say so, the
      why reads the Level the hero died at, and the Blessings line counts the tiers the death used. */
   const took = Object.assign({}, ROW, { level_from: floor, level_to: floor - 1, blessings: 3 });
-  if (words(took).level !== 'Tyler: Level ' + floor + ' to Level ' + (floor - 1)) fail(fails, 'DP-0b a death that took a Level reads ' + JSON.stringify(words(took).level));
+  if (words(took).level !== 'You dropped from Level ' + floor + ' to Level ' + (floor - 1) + '.') fail(fails, 'DP-0b a death that took a Level reads ' + JSON.stringify(words(took).level));
   if (words(Object.assign({}, took, { level_to: floor })).level !== '') fail(fails, 'DP-0b a death that took no Level still names one');
   if (words(BARE).level !== '') fail(fails, 'DP-0b an older row (no Level pair) names a Level: ' + JSON.stringify(words(BARE).level));
-  if (words(took).saved !== '3 Blessings saved 300 Level XP, used up') fail(fails, 'DP-0b three Blessings read ' + JSON.stringify(words(took).saved));
-  if (words(Object.assign({}, took, { saved: {} })).saved !== '3 Blessings used up') fail(fails, 'DP-0b three Blessings that kept nothing read ' + JSON.stringify(words(Object.assign({}, took, { saved: {} })).saved));
-  if (words(Object.assign({}, ROW, { saved: null })).saved !== 'No Blessings') fail(fails, 'DP-0b no Blessing reads ' + JSON.stringify(words(Object.assign({}, ROW, { saved: null })).saved));
+  if (words(took).saved !== '3 Blessings saved 300 Level XP and are now used up.') fail(fails, 'DP-0b three Blessings read ' + JSON.stringify(words(took).saved));
+  if (words(Object.assign({}, took, { saved: {} })).saved !== '3 Blessings were used up.') fail(fails, 'DP-0b three Blessings that kept nothing read ' + JSON.stringify(words(Object.assign({}, took, { saved: {} })).saved));
+  if (words(Object.assign({}, ROW, { saved: null })).saved !== 'You had no Blessing to cut the loss.') fail(fails, 'DP-0b no Blessing reads ' + JSON.stringify(words(Object.assign({}, ROW, { saved: null })).saved));
   const tookCs = { read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? [took] : k === 'state' ? { level_xp: charXpForLevel(2) } : k === 'level' ? levelBlock(charXpForLevel(2)) : k === 'hunt' ? { session_id: SESSION, hunt_id: ROW.hunt, ended: true, session: { end_reason: 'died' } } : null), record: { residue: {} } };
   const tookWhy = deathWords(tookCs, { session: SESSION, row: deathLogOf(tookCs)[0] }).why;
   if (tookWhy !== WHY_IN_RANGE) fail(fails, 'DP-0b a hero who died in range and lost Levels is told it stood under the ground: ' + JSON.stringify(tookWhy));
@@ -539,7 +539,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
            cache: summary-recorder.js forgetUnreadSummary takes the card off the list, so the close has none to mark and writes nothing) */
         for (const card of vp.width > 1000 ? ['kept', 'forgotten'] : []) {
           const s7 = scripted(false);
-          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · |Party ended: /.test(n.textContent)).length);
+          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Your party came home. |Party came home\. |Party ended: /.test(n.textContent)).length);
           const cameHome = (env) => {
             env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
             env.hunt.ended = true;
@@ -557,7 +557,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           }
           const z = await fresh(s7);
           /* it ends while another hero is on screen, so its line stands; then its hero is shown, and its summary opens */
-          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · |Party ended: /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
+          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Your party came home. |Party came home\. |Party ended: /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
           if (!z.ok || !(await wait(z.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the ended hunt opened no summary');
           else {
             if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary of a hero it ended off screen');
@@ -612,7 +612,7 @@ const MUTANTS = [
   ['the why reads the Level after the death, not the one died at (DP-0b)', 'src/shell/death-popup.js',
     'const at = d.row.levelFrom !== null && d.row.levelFrom !== undefined ? d.row.levelFrom : lv ? lv.level : null;', 'const at = lv ? lv.level : null;'],
   ['the projection drops the Level pair (DP-0b)', 'src/session/character-sections.js', 'levelFrom: pair ? from : null, levelTo: pair ? to : null', 'levelFrom: null, levelTo: null'],
-  ['an older row is read as no Blessing', 'src/shell/death-popup.js', "    saved: row.saved === undefined ? ''\n", "    saved: row.saved === undefined ? 'No Blessings'\n"],
+  ['an older row is read as no Blessing', 'src/shell/death-popup.js', "    saved: row.saved === undefined ? ''\n", "    saved: row.saved === undefined ? 'You had no Blessing'\n"],
   ['the own death is a side line again', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
   ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,'],
   ['Hunt summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
@@ -626,7 +626,7 @@ const MUTANTS = [
   ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
   ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = [];'],
   ['a switch of heroes forgets the tab (DP-14)', 'src/shell/start-open.js', 'if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);', 'wm.open(w.id);'],
-  ['a switch of heroes opens a summary already seen (DP-14)', 'src/app/world-pane.js', '  if (opts.standing) passSeen(character);\n', ''],
+  ['a switch of heroes opens a summary already seen (DP-14)', 'src/app/world-pane.js', '  if (opts.standing) passEnded(character, crewOf(typeof opts.peers === \'function\' ? opts.peers() : [], character));\n', ''],
   ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
   ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],

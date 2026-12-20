@@ -162,7 +162,7 @@ export function rowNeed(cs, id) {
   return need && need.short ? need.brief : '';
 }
 /** A row's words with that after them. */
-export const withNeed = (cs, id, words = '') => [words, rowNeed(cs, id)].filter(Boolean).join(' · ');
+export const withNeed = (cs, id, words = '') => { const need = rowNeed(cs, id); return need && /[.!?]$/.test(words) ? words + ' ' + need + '.' : [words, need].filter(Boolean).join(' · '); };
 
 /**
  * Why putting `id` on (or, with no id, taking a piece off) would be refused, in words, or '' when the server's

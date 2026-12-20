@@ -81,7 +81,7 @@ async function run(base) {
   const bold = HW.boldFloorWords({ band: [5, 20] }, 'bold', party, 5);
   ok('Q7-4', /Brennick \(5\), Torva \(5\)/.test(bold), 'Bold\'s line reads ' + JSON.stringify(bold));
   const asked = (await imp('src/shell/go-ask.js')).enterAskOf({ r: row, party: Object.assign({ isLeader: true }, party), level: 5, risk: null, free: [], rejoining: false });
-  ok('Q7-4', !!asked && /: Brennick \(5\), Torva \(5\) · /.test(asked.words), 'the party\'s Enter ask leaves the leader out: ' + JSON.stringify(asked));
+  ok('Q7-4', !!asked && /: Brennick \(5\), Torva \(5\)\. /.test(asked.words), 'the party\'s Enter ask leaves the leader out: ' + JSON.stringify(asked));
 
   /* Q7-5 */
   const CC = await imp('src/social/chat-commands.js');
@@ -101,7 +101,10 @@ async function run(base) {
   const mark = (/\n  \.ht-ground \.ht-mark \{([^}]*)\}/.exec(phone) || [])[1] || '';
   const says = (decl) => new RegExp('(?:^|;)\\s*' + decl + '\\s*(?:;|$)').test(mark);
   ok('Q7-6', says('flex: none') && says('white-space: nowrap') && !/\n  \.ht-ground \{[^}]*text-overflow: ellipsis/.test(phone), 'the phone hunt bar cuts the whole ground line, depth mark and all (the mark reads {' + mark + '})');
-  ok('Q7-6', read('src/shell/windows/hunt-after-pane.js').includes("t('away.after_hunting')].filter(Boolean).join(' · ')"), 'the after line runs its two labels together');
+  /* the two are sentences now, each closed by its own full stop, with a space between */
+  const awayText = read('src/data/text/away.js');
+  ok('Q7-6', read('src/shell/windows/hunt-after-pane.js').includes("t('away.after_hunting')].filter(Boolean).join(' ')")
+    && /\n  after_hunting: '[^'\n]*\.',/.test(awayText) && (awayText.match(/\n  then_\w+: '[^'\n]*',/g) || []).length === 4 && (awayText.match(/\n  then_\w+: '[^'\n]*\.',/g) || []).length === 4, 'the after line runs its two labels together');
   ok('Q7-6', /\.hb-count \{ z-index: 2;/.test(css) && /\n  \.hb-cd-s \{ place-items: start end;/.test(phone), 'a cooling slot\'s seconds cover its count');
 
   /* Q7-8 */
@@ -128,9 +131,9 @@ const MUTANTS = [
   ['Q7-1 Bless all blesses only the viewed hero', 'src/shell/bless-all.js', '  const list = (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== viewed);', '  const list = [];'],
   ['Q7-3 a role-named unit is not a hero', 'src/hunt-view/scene.js', "|| (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;", "|| (read.units.get(u) || {}).side === 'hero';"],
   ['Q7-4 the party ask drops the leader', 'src/shell/go-ask.js', 'lead ? seatsUnder(r, lead, level).under', 'lead ? seatsUnder(r, lead).under'],
-  ['Q7-4 the under line reads "Name, Level N"', 'src/shell/hunt-list.js', "t('hunts.seat_lv', { name: s.name, level: s.level }));   //", "t('hunts.seat_level', { name: s.name, level: s.level }));   //"],
+  ['Q7-4 the under line reads "Name, Level N"', 'src/data/text/hunts.js', "  seat_lv: '{name} ({level})',", "  seat_lv: '{name}, Level {level}',"],
   ['Q7-5 any line is chat', 'src/social/chat-commands.js', "  if (!s.startsWith('/')) return null;", '  return null;'],
-  ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' · ')", ".filter(Boolean).join(' ')"],
+  ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' ')", ".filter(Boolean).join('')"],
   ['Q7-6 the phone depth mark shrinks with the name', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; ', '\n  .ht-ground .ht-mark { '],
   ['Q7-6 the phone depth mark wraps', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; white-space: nowrap; ', '\n  .ht-ground .ht-mark { flex: none; '],
   ['Q7-8 no max health line', 'src/shell/bag-model.js', '  return out.concat(vitalsSwap(id, worn, hero));', '  return out;'],

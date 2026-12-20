@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 30704,
+ "replay_ms": 157579,
  "counts": {
-  "tracked_names": 1393,
-  "entries": 1190
+  "tracked_names": 1394,
+  "entries": 1191
  },
  "functions": [
   {
@@ -3319,7 +3319,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -7172,17 +7173,18 @@
    ],
    "touched_by": [
     "1017-tend-the-field.sql",
-    "1079-one-town-work-cut.sql"
+    "1079-one-town-work-cut.sql",
+    "1377-tend-new-plots.sql"
    ],
    "live": {
-    "md5": "3c6542365432a2699269f06fc8f2b09c",
-    "norm_len": 7309,
+    "md5": "a6a185ddcadc373f2546c930beafc84f",
+    "norm_len": 7631,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3c6542365432a2699269f06fc8f2b09c",
-    "norm_len": 7309,
+    "md5": "a6a185ddcadc373f2546c930beafc84f",
+    "norm_len": 7631,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -7323,17 +7325,18 @@
     "restate"
    ],
    "touched_by": [
-    "1243-first-rare-pity.sql"
+    "1243-first-rare-pity.sql",
+    "1376-first-rare-sooner.sql"
    ],
    "live": {
-    "md5": "5431bbd46facbb90d8d667f185d99e3a",
-    "norm_len": 612,
+    "md5": "67f473ef6486e1c598305c709109d005",
+    "norm_len": 615,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5431bbd46facbb90d8d667f185d99e3a",
-    "norm_len": 612,
+    "md5": "67f473ef6486e1c598305c709109d005",
+    "norm_len": 615,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -7400,7 +7403,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -7430,7 +7434,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -7460,7 +7465,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -7491,7 +7497,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -7545,7 +7552,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -7577,7 +7585,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -7632,7 +7641,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -7711,7 +7721,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7814,7 +7825,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -7869,7 +7881,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7899,7 +7912,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -10128,7 +10142,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -12744,19 +12759,20 @@
     "restate"
    ],
    "touched_by": [
+    "1388-own-party-stays.sql",
     "2026-10-28-party-flow.sql",
     "2027-02-18-party-truth.sql",
     "2027-05-11-party-alone.sql"
    ],
    "live": {
-    "md5": "6551694d517664690befa96f0073ab25",
-    "norm_len": 2612,
+    "md5": "c4c57d002859eab63af0bf4277b707c1",
+    "norm_len": 3559,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6551694d517664690befa96f0073ab25",
-    "norm_len": 2612,
+    "md5": "c4c57d002859eab63af0bf4277b707c1",
+    "norm_len": 3559,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -14397,7 +14413,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -14427,7 +14444,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -14456,7 +14474,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -18979,7 +18998,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -19009,7 +19029,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -23386,7 +23407,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -23442,7 +23464,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4e98a0ef0a72865e8d46d18ef2281f8e",
@@ -23472,7 +23495,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -23502,7 +23526,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -23556,7 +23581,8 @@
     "1231-loot-choices-flame-temper-catalogue.generated.sql",
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
-    "1332-bellstone-flame-temper-catalogue.generated.sql"
+    "1332-bellstone-flame-temper-catalogue.generated.sql",
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -24791,6 +24817,28 @@
    "agree": true
   },
   {
+   "sig": "hr_tower_first_pay()",
+   "name": "hr_tower_first_pay",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1375-tower-first-gold.sql"
+   ],
+   "live": {
+    "md5": "a4d8b44786a2d690941519ee80a6f600",
+    "norm_len": 1427,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "a4d8b44786a2d690941519ee80a6f600",
+    "norm_len": 1427,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
    "sig": "hr_tower_floor_of(p_instance uuid)",
    "name": "hr_tower_floor_of",
    "tracked_by": [
@@ -24893,20 +24941,21 @@
     "restate"
    ],
    "touched_by": [
+    "1375-tower-first-gold.sql",
     "2027-04-28-tower-section.sql",
     "2027-04-30-tower-board.sql",
     "2027-05-08-catacombs.sql",
     "2027-05-29-tower-party-floor.sql"
    ],
    "live": {
-    "md5": "f45f1abab32a433bf479d1f70bbfbc25",
-    "norm_len": 5998,
+    "md5": "3bc9f5522e62bebd5ede49e461083d02",
+    "norm_len": 6338,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f45f1abab32a433bf479d1f70bbfbc25",
-    "norm_len": 5998,
+    "md5": "3bc9f5522e62bebd5ede49e461083d02",
+    "norm_len": 6338,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26251,17 +26300,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "c76c3bf9dd2cf52e2f93d5ca03682394",
-    "norm_len": 742,
+    "md5": "4b8b81c24933e2593e656291d37d123e",
+    "norm_len": 747,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c76c3bf9dd2cf52e2f93d5ca03682394",
-    "norm_len": 742,
+    "md5": "4b8b81c24933e2593e656291d37d123e",
+    "norm_len": 747,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26277,17 +26327,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "cb96621f5a647d1e614cfa51b27a8ca1",
-    "norm_len": 819,
+    "md5": "415dd1fef1226de04335fb8a2d7bd680",
+    "norm_len": 824,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cb96621f5a647d1e614cfa51b27a8ca1",
-    "norm_len": 819,
+    "md5": "415dd1fef1226de04335fb8a2d7bd680",
+    "norm_len": 824,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26303,17 +26354,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "2f84d3ccde06390b63ec05094d84b6a2",
-    "norm_len": 656,
+    "md5": "01aa5e1f438e3caf1a8c071440c118c6",
+    "norm_len": 661,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2f84d3ccde06390b63ec05094d84b6a2",
-    "norm_len": 656,
+    "md5": "01aa5e1f438e3caf1a8c071440c118c6",
+    "norm_len": 661,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26329,17 +26381,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "34d83c090e8c32c9af4e9141cb155b31",
-    "norm_len": 1963,
+    "md5": "7607138977b20ce65b48b1805e1c48e9",
+    "norm_len": 1968,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "34d83c090e8c32c9af4e9141cb155b31",
-    "norm_len": 1963,
+    "md5": "7607138977b20ce65b48b1805e1c48e9",
+    "norm_len": 1968,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26449,17 +26502,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "e447840e7df338592f3cddb705599045",
-    "norm_len": 900,
+    "md5": "e65e363ae088da70a8ac881639fe88d1",
+    "norm_len": 905,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e447840e7df338592f3cddb705599045",
-    "norm_len": 900,
+    "md5": "e65e363ae088da70a8ac881639fe88d1",
+    "norm_len": 905,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26701,17 +26755,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "f2aac017da7816207064216d5f973b78",
-    "norm_len": 433,
+    "md5": "323f31d1d67c72e8d561e7d9c0126a6e",
+    "norm_len": 438,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f2aac017da7816207064216d5f973b78",
-    "norm_len": 433,
+    "md5": "323f31d1d67c72e8d561e7d9c0126a6e",
+    "norm_len": 438,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26749,17 +26804,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "0ff0f521f116a1c18a77abe8c4273cdf",
-    "norm_len": 679,
+    "md5": "95e3db605e5381b87211dbe5cdf46336",
+    "norm_len": 684,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0ff0f521f116a1c18a77abe8c4273cdf",
-    "norm_len": 679,
+    "md5": "95e3db605e5381b87211dbe5cdf46336",
+    "norm_len": 684,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26775,17 +26831,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "032cb2cb72d8debf2213e9b455d6194d",
-    "norm_len": 988,
+    "md5": "6a2fe49c83a88c9fdd6967e5a18939be",
+    "norm_len": 993,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "032cb2cb72d8debf2213e9b455d6194d",
-    "norm_len": 988,
+    "md5": "6a2fe49c83a88c9fdd6967e5a18939be",
+    "norm_len": 993,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26847,17 +26904,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "1147d5f2798c3037aa1ce6ba0168f94e",
-    "norm_len": 3484,
+    "md5": "073ce2baf40b6bf5047a605920ed45c4",
+    "norm_len": 3489,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1147d5f2798c3037aa1ce6ba0168f94e",
-    "norm_len": 3484,
+    "md5": "073ce2baf40b6bf5047a605920ed45c4",
+    "norm_len": 3489,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26873,17 +26931,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "c0f72f5dbb49f048f8d4153756b2bcdd",
-    "norm_len": 482,
+    "md5": "8e73b2507c259767a50b122cadf15a8a",
+    "norm_len": 487,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c0f72f5dbb49f048f8d4153756b2bcdd",
-    "norm_len": 482,
+    "md5": "8e73b2507c259767a50b122cadf15a8a",
+    "norm_len": 487,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26899,17 +26958,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a28c7c79eeafa30902d8c32336f4c857",
-    "norm_len": 889,
+    "md5": "d11c2f1b71e7cb0e916f44253f617d71",
+    "norm_len": 894,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a28c7c79eeafa30902d8c32336f4c857",
-    "norm_len": 889,
+    "md5": "d11c2f1b71e7cb0e916f44253f617d71",
+    "norm_len": 894,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26925,17 +26985,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "cb4d98e57c3a4daef9e6c68d1c9b1426",
-    "norm_len": 614,
+    "md5": "4a28613e2c3796950366b1afef1017db",
+    "norm_len": 619,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cb4d98e57c3a4daef9e6c68d1c9b1426",
-    "norm_len": 614,
+    "md5": "4a28613e2c3796950366b1afef1017db",
+    "norm_len": 619,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26951,17 +27012,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "e01c5fa888ff6ea3168c690e37a6efe9",
-    "norm_len": 536,
+    "md5": "a86a22129a4be00b6c323abba0c756a5",
+    "norm_len": 541,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e01c5fa888ff6ea3168c690e37a6efe9",
-    "norm_len": 536,
+    "md5": "a86a22129a4be00b6c323abba0c756a5",
+    "norm_len": 541,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -26977,17 +27039,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a2538bc1a8e2cd02e315e6157f32fb5a",
-    "norm_len": 546,
+    "md5": "95370bdde47fe472feb13dcbb426002a",
+    "norm_len": 551,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a2538bc1a8e2cd02e315e6157f32fb5a",
-    "norm_len": 546,
+    "md5": "95370bdde47fe472feb13dcbb426002a",
+    "norm_len": 551,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -27003,17 +27066,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a71040891ae842da76eda7eddb2f9ef4",
-    "norm_len": 849,
+    "md5": "b7e9bd50d8a2fdefc86754f43f107e45",
+    "norm_len": 854,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a71040891ae842da76eda7eddb2f9ef4",
-    "norm_len": 849,
+    "md5": "b7e9bd50d8a2fdefc86754f43f107e45",
+    "norm_len": 854,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -27029,17 +27093,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "7f823d4702000b59f786fd3695320d32",
-    "norm_len": 605,
+    "md5": "38d60878efa4125b1c4a6e645c4aab75",
+    "norm_len": 610,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "7f823d4702000b59f786fd3695320d32",
-    "norm_len": 605,
+    "md5": "38d60878efa4125b1c4a6e645c4aab75",
+    "norm_len": 610,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -27055,17 +27120,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "835bb7f40b3fffc8fcaff4faa34925ae",
-    "norm_len": 1111,
+    "md5": "5c6198b829f293bf4a916e5dad920a92",
+    "norm_len": 1116,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "835bb7f40b3fffc8fcaff4faa34925ae",
-    "norm_len": 1111,
+    "md5": "5c6198b829f293bf4a916e5dad920a92",
+    "norm_len": 1116,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -27103,17 +27169,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "1d1d19b348cc4075ffad9370a7978bfa",
-    "norm_len": 751,
+    "md5": "5238c17d3ddcf5e96ac50455470cdfc7",
+    "norm_len": 756,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1d1d19b348cc4075ffad9370a7978bfa",
-    "norm_len": 751,
+    "md5": "5238c17d3ddcf5e96ac50455470cdfc7",
+    "norm_len": 756,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -27129,17 +27196,18 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "45cd722acd719bfe34d5eb2e8950cf7f",
-    "norm_len": 1058,
+    "md5": "359b698ba30fc3bba206ca01dc2dc67b",
+    "norm_len": 1063,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "45cd722acd719bfe34d5eb2e8950cf7f",
-    "norm_len": 1058,
+    "md5": "359b698ba30fc3bba206ca01dc2dc67b",
+    "norm_len": 1063,
     "source": "computed-from-replay"
    },
    "agree": true

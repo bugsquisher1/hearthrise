@@ -19,6 +19,7 @@ import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole, sepHtml } from '../../../render/format.js';
+import { joinWords } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
 import { planFor, patchPlanNone, patchPlanPick, talentWords } from './road-plan.js';
@@ -70,8 +71,10 @@ const nameOf = (n) => (n.kind === 'border' || n.kind === 'hybrid' ? t('talents.k
   : n.kind === 'rank' ? t('talents.rank_name', { move: ABILITIES[n.move].n }) : n.kind === 'open' ? ABILITIES[n.move].n : n.n);
 const kindWords = (n) => {
   const k = t('talents.kind_' + n.kind);
+  /* a step, a choice and spare points are named by their skill (nameOf): the kind line does not say the skill a second time */
+  if (n.kind === 'rank' || n.kind === 'crossroads' || n.kind === 'open') return k;
   if (n.move && ABILITIES[n.move]) return t('talents.kind_of', { kind: k, of: ABILITIES[n.move].n });
-  if (n.countries) return t('talents.kind_of', { kind: k, of: n.countries.map(COUNTRY).join(' · ') });
+  if (n.countries) return t('talents.kind_of', { kind: k, of: joinWords(n.countries.map(COUNTRY)) });
   if (n.kind === 'vow' && n.country) return t('talents.kind_of', { kind: k, of: COUNTRY(n.country) });
   return k;
 };
@@ -121,7 +124,9 @@ export function patchCard(root, ctx, v) {
       build: () => element(ctx.doc, '<li class="rdw-row"><span></span><b></b></li>'),
       patch: (li, r) => {
         text(li.querySelector('span'), r.move ? (ABILITIES[r.move] ? ABILITIES[r.move].n : r.move) : r.name || '');
-        text(li.querySelector('b'), [t('talents.n_points', { count: r.points })].concat(r.picks, r.move && bar && !bar.has(r.move) ? [t('talents.not_on_bar')] : []).join(' · '));
+        /* "3 points (Heavy Strike, Breaking Strike)", and a skill the bar never casts says so */
+        text(li.querySelector('b'), t('talents.n_points', { count: r.points }) + (r.picks.length ? ' (' + r.picks.join(', ') + ')' : '')
+          + (r.move && bar && !bar.has(r.move) ? '. ' + t('talents.not_on_bar') : ''));
       },
     });
     const f = v.fork && NODE_INDEX[v.fork];
@@ -217,10 +222,12 @@ export function patchCard(root, ctx, v) {
     if (r.ranks) way.push(t('talents.way_ranks', { count: r.ranks }));
     if (r.picks) way.push(t('talents.way_picks', { count: r.picks }));
     if (r.ways) way.push(t('talents.way_ways', { count: r.ways }));
-    row(routeBox, 'way', t('talents.on_way'), way.join(' · '), way.length > 0);
-    const needs = r.needs.map((x) => t('talents.need', { country: COUNTRY(x.country), state: x.owned ? t('talents.owned') : t('talents.away', { count: x.cost }) }));
+    row(routeBox, 'way', t('talents.on_way'), joinWords(way), way.length > 0);
+    const needs = r.needs.map((x) => t('talents.need', { country: COUNTRY(x.country), state: x.owned ? t('talents.need_owned') : t('talents.away', { count: x.cost }) }));
     if (n.kind === 'vow') needs.unshift(t('talents.vow_need', { level: whole(TALENT_RULES.vowSlots[0]) }));
-    row(routeBox, 'needs', t('talents.requires'), needs.join(' · '), needs.length > 0);
+    /* one line a person would say: "Level 30 and a choice in Sword (2 points away)" */
+    const needWords = joinWords(needs);
+    row(routeBox, 'needs', t('talents.requires'), needWords.charAt(0).toUpperCase() + needWords.slice(1), needs.length > 0);
   }
   /* ONE press for a plain stone (a rank, a waystone, a vow, an open road's next point), on only when the server's build lets it be bought
      now; a choice is taken on its option's own row */

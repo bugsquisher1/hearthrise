@@ -338,9 +338,12 @@ async function pathsCase(boot) {
     if (canon(closed) !== canon(viewed)) problems.push('PG-2 the two doors record different seats: ' + canon(closed).slice(0, 120) + ' / ' + canon(viewed).slice(0, 120));
     console.log('  PG-2 ' + closed.pieces.length + ' Rares, each seating the other three; doors ' + (canon(closed) === canon(viewed) ? 'identical' : 'DIFFER'));
     /* a real dropped Rare goes to a friend who sat in that hunt */
-    const p = closed.pieces[0];
+    /* ...one who found none from that very kill (the give refuses a twin, PG's piece_twin): the first Rare's pity lands on more than one seat at once */
+    const twin = (x, u) => closed.pieces.some((o) => o.user_id === u && o.at === x.at && String(o.kill_unit) === String(x.kill_unit));
+    const p = closed.pieces.find((x) => closed.users.some((u) => u !== x.user_id && !twin(x, u)));
+    if (!p) problems.push('PG-2 CONTROL: every Rare of the hunt fell to all four seats');
     if (p) {
-      const to = closed.users.find((u) => u !== p.user_id);
+      const to = closed.users.find((u) => u !== p.user_id && !twin(p, u));
       const q = await asClient(closed.db, p.user_id, 'select public.hr_friend_request($1)', [to]);
       const a = await asClient(closed.db, to, 'select public.hr_friend_answer($1, true)', [p.user_id]);
       if (!q || q.ok !== true || !a || a.ok !== true) return [...problems, 'PG-2 CONTROL: the friendship refused'];

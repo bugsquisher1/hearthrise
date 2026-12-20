@@ -200,7 +200,7 @@ export const MUTANTS = {
   over_says_nothing: { arm: 'TW-WORDS', why: 'over today\'s cap reads the plain line, without its number', js: ['src/shell/sink-words.js', [["if (r.error === 'works_over' && num(r.left)) return", 'if (false) return']]] },
   short_says_nothing: { arm: 'TW-WORDS', why: 'over the project reads the plain line, without its number', js: ['src/shell/sink-words.js', [["if (r.error === 'works_short' && num(r.left)) return", 'if (false) return']]] },
   join_forgets_works: { arm: 'TW-WORDS', why: 'Gold Given\'s join line leaves the Works out',
-    js: ['src/data/honor-roll.js', [["join: 'Give gold to Havora: Works, powders, rounds, Crier'", "join: 'Give gold to Havora: powders, rounds, Crier'"]]] },
+    js: ['src/data/honor-roll.js', [["join: 'Give gold to Havora through the Works, powders, rounds or the Crier.'", "join: 'Give gold to Havora through powders, rounds or the Crier.'"]]] },
   tab_hidden: { arm: 'TW-WINDOW', why: 'the Works tab stays hidden', js: ['src/shell/windows/havora/works.js', [["label: t('town.works'), shown: true", "label: t('town.works'), shown: false"]]] },
   answer_in_the_flow: { arm: 'TW-WINDOW', why: 'a refusal is drawn under the fold, where a short window never shows it', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hh-intent-msg'), sc.msg);\n", "  text(pane.querySelector('.hv-works-msg'), sc.msg);\n"]]] },
   day_in_the_flow: { arm: 'TW-WINDOW', why: 'what the day leaves is cut off at the window\'s foot', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hv-count[data-of=\"works\"]'), w ? todayWords(w) : '');\n", "  text(pane.querySelector('.hv-works-today'), w ? todayWords(w) : '');\n"]]] },
@@ -885,11 +885,11 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, verb: 'town_works', project: P, ...o }, null);
     const want = [
-      [{ error: 'works_limit', perDay: 25000 }, 'Daily limit: 25,000 gp given per account, resets at midnight UTC'],
-      [{ error: 'works_over', left: 4200 }, 'Max today: 4,200 gp more'],
+      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.'],
+      [{ error: 'works_over', left: 4200 }, 'You can give 4,200 gp more today.'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
-      [{ error: 'works_done' }, 'The Weighhouse Hall finished, nothing else to build'],
+      [{ error: 'works_done' }, 'The Weighhouse Hall is finished, and there\'s nothing else to build.'],
     ];
     for (const [r, words] of want) if (R(r) !== words) out.push(`${r.error} reads "${R(r)}"`);
     /* the plain table says something for every code the verb can answer, in case a number is lost */
@@ -898,7 +898,7 @@ const ARMS = {
     const plain = X.IW.refusalText({ ok: false, error: 'works_over', verb: 'town_works', project: P }, null);
     if (!/^Over today's limit$/.test(plain)) out.push('with its number lost, works_over reads ' + plain);
     const join = X.HR.honorBoard('gold_given').join;
-    if (join !== 'Give gold to Havora: Works, powders, rounds, Crier') out.push('Gold Given\'s join line reads ' + join);
+    if (join !== 'Give gold to Havora through the Works, powders, rounds or the Crier.') out.push('Gold Given\'s join line reads ' + join);
     return out;
   },
 
@@ -955,7 +955,7 @@ const ARMS = {
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
-      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'Daily limit reached: 25,000 gp, resets at midnight UTC') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
+      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
       if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: none yet') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
       if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));

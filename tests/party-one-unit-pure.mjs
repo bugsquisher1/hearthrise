@@ -164,7 +164,7 @@ const MUTANTS = [
   ['a climb lists only the heroes out at the same moment (qa-mid-1211 e)', 'src/shell/party-result.js', '(near(c.at, cur.at) || near(startOf(c), startOf(cur)))', 'near(c.at, cur.at)'],
   ['a hero still climbing is left out (qa-mid-1211 e)', 'src/shell/party-result.js', '    if (o && !card && !on) continue;', '    if (o && !card) continue;'],
   ['every hero reads the floor of the hero on screen (qa-mid-1211 e)', 'src/shell/party-result.js', "spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });", "spot: on ? 'on' : o ? spotOf(cs, cur, cur.hunt) : null });"],
-  ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train',", "  train_party: 'Training is solo',"],
+  ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train.',", "  train_party: 'Training is solo.',"],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/party-one-unit-pure.mjs', pure, mutants: MUTANTS,

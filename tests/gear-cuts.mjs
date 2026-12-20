@@ -134,7 +134,7 @@ export function check(o) {
   if (!sfold || sfold.count !== 1 || !/^Mirela: Reinforced Iron Helm/.test(sfold.words)) out.push('GC-5 another hero\'s sidegrade is not on the company card: ' + JSON.stringify(sfold && [sfold.count, sfold.words]));
   const words = [o.words({ verdict: 'upgrade', name: 'Mirela' }), o.words({ verdict: 'later', name: 'Hollis' }),
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
-  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren · +1 Absorb armor, -1 Melee accuracy'];
+  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren: +1 Absorb armor, -1 Melee accuracy'];
   if (words.join('|') !== wantWords.join('|')) out.push('GC-5 the find words read ' + JSON.stringify(words) + ', want ' + JSON.stringify(wantWords));
   /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
   const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };

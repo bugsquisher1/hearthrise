@@ -118,7 +118,8 @@ export function createHuntScene(o) {
   let read = fresh();
 
   const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
-  const isBoss = (u) => !!(read.units.get(u) || {}).boss;
+  /* a boss is one by the pose's flag or by his row: the pose does not list him when he came after the last save */
+  const isBoss = (u) => !!((read.units.get(u) || {}).boss || MONSTERS[kindOf(u)]?.boss);
   /* S9: the server instant the frame being drawn shows (null before the timeline has a clock), and whether the
      snapshot holds monster `u` dead at an instant the screen has reached. */
   let shownAt = null;

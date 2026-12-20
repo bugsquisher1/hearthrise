@@ -1248,7 +1248,7 @@ const MUTANTS = [
   ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[0];'],
   ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !party.isLeader) return t('tower.off_leader');", '  if (false) return \'\';'],
   ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
-  ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);", ''],
+  ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);\n      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */\n      if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
   ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
   ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; transform: translateY(50px);'],
   ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],

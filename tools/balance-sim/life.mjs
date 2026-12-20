@@ -101,7 +101,7 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     const levels = hunting().map(lv), L = Math.min(...levels);
     /* fine (tests/early-pace.mjs): three minutes under Level 8. A quarter hour keeps the first hero alone past the recruits' Level 5, and dates the
        Levels it spans by raw XP, which reads Level 7 at 3x Level 6's time on a curve whose XP an hour is level from 5 on (2026-12-20) */
-    const chunkH = L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1,
+    const chunkH = L < 5 && fine ? 0.02 : L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1,
     /* the ground goes by the engine's Levels: on a planted curve (xp) a hero the Cellar has ended for would else replay an empty hunt for ever */ engineLv = hunting().map((s) => R.XP.charLevelFromXp(s.levelXp));
     let ground = recommendedHunt(engineLv).hunt, tier = 'normal', extra = {};
     /* the idle newcomer stays in the Cellar for its first 6 hours, or until the Cellar's hunt ends for it (hunt-grounds.js endsAtLevel: the

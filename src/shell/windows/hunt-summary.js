@@ -56,7 +56,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { towerOf } from '../../session/tower-sections.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { TOWER_RULES, runRulesOf } from '../../data/tower.js';
-import { climbEnd } from '../tower-words.js';
+import { climbEnd, wallWords } from '../tower-words.js';
+import { levelOf } from '../../session/character-sections.js';
 import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
@@ -270,7 +271,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        "Spat out" row sat below the fold): its end in the run's own words ("Spat out, no XP lost", as a descent's "Carried up, no XP lost"),
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const wall = wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);

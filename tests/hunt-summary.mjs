@@ -858,6 +858,14 @@ async function runTests(M) {
     eq([climbResult(r, 4).level, climbResult(r, 4).figs.map((f) => f.key), climbResult(r, 4).ups.length, climbResult(r, 1)], [null, ['kills'], 1, r], 'a party of four, and a lone climber');
   });
 
+  await t('T12e a climb that ended on a fall says the floor\'s Level beside the hero\'s (playtest loop 10)', async () => {
+    const { climbEnd, wallWords } = await import(pathToFileURL(join(ROOT, 'src/shell/tower-words.js')).href);
+    const tw = { last: { session: 's1', top: 42, start: 41, bestBefore: 42, board: null, firstGold: 0, withheld: 0, keys: [] }, pays: null, chest: null };
+    const end = (reason) => climbEnd(tw, { id: 's1', hunt: 'burning_tower', reason }, 'burning_tower');
+    eq([wallWords(end('died'), 'Brannoch', 17), wallWords(end('died'), 'Brannoch', 43), wallWords(end('floor_time'), 'Brannoch', 17)],
+      ['The monsters on Floor 43 are Level 43, and Brannoch is Level 17. To climb higher, gain Levels or wear better gear.', '', ''], 'under the floor, level with it, and out of time');
+  });
+
   await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
     const { townSteps } = await import(pathToFileURL(join(ROOT, 'src/shell/back-in-town.js')).href);
     const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);
@@ -929,11 +937,15 @@ async function runTests(M) {
     /* power before a look (playtest loop 2026-12-20: "Saving for: Weapon glow (2,010,600 gp)" at Level 17 with 315,000 gold): the hero's next weapon
        and the ground that drops it stand in the look's place; a hero who wears the last weapon of its family saves for the look */
     const last = { ...geared, weapon: 'wolfram_warhammer' };
-    const nx = goals(day2);
+    const unbanded = { offers: offers.filter((x) => !/^banded_/.test(x.item)), bids: new Map() };
+    const nx = goals({ ...day2, shop: unbanded });
     eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
     eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
-    eq(goals({ ...day2, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
-    const two = goals({ ...day2, equipment: last });
+    eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
+    /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
+    const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
+    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'The Shop sells it for ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp.', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
+    const two = goals({ ...day2, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
     eq(two[1].title, 'Saving for: Weapon glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
@@ -1757,7 +1769,7 @@ const MUTANTS = [
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
   { test: 'T14', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: '  return [ready(buy), next || save, block].filter(Boolean);' },
   /* the look holds the line over the next weapon; a piece on its way in a hunt is named again */
-  { test: 'T13', file: NEXT, from: "&& LOOKS.includes(goal.kind) &&", to: '&& false &&' },
+  { test: 'T13', file: NEXT, from: "goal && LOOKS.includes(goal.kind) ? nextStep", to: 'goal && false ? nextStep' },
   { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },

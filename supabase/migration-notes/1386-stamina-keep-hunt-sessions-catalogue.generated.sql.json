@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20; playtest loops 8 to 10: three players came back to no stamina). hr_hunt_end_reasons gains stamina_kept, hr_hunt_limits stamina_keep_min and _max, hr_hunt_set_options stamina_keep (default 120). Read by 1387-stamina-keep.sql, applied right after it. EDGE: the hr-accrue carrying the same src/core after both."
+}

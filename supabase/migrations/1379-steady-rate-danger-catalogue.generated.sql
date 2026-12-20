@@ -212,15 +212,15 @@ begin
   for v_r in select * from (values
     (1, 0.005555555555555556::numeric, 728::bigint),
     (4, 0.044444444444444446::numeric, 676::bigint),
-    (5, 0.044444444444444446::numeric, 845::bigint),
-    (6, 0.08888888888888889::numeric, 899::bigint),
-    (8, 0.35555555555555557::numeric, 942::bigint),
-    (9, 0.7111111111111111::numeric, 961::bigint),
-    (40, 4.968944099378882::numeric, 2614::bigint),
-    (60, 6.818181818181818::numeric, 5471::bigint),
-    (75, 7.936507936507937::numeric, 7768::bigint),
-    (300, 14.705882352941176::numeric, 30559::bigint),
-    (1000, 18.073377914332188::numeric, 337951::bigint)) p(l, hours, xp_max) loop
+    (5, 0.044444444444444446::numeric, 1906::bigint),
+    (6, 0.08888888888888889::numeric, 1776::bigint),
+    (8, 0.35555555555555557::numeric, 1419::bigint),
+    (9, 0.7111111111111111::numeric, 1110::bigint),
+    (40, 4.968944099378882::numeric, 2605::bigint),
+    (60, 6.818181818181818::numeric, 5464::bigint),
+    (75, 7.936507936507937::numeric, 7763::bigint),
+    (300, 14.705882352941176::numeric, 30556::bigint),
+    (1000, 18.073377914332188::numeric, 337949::bigint)) p(l, hours, xp_max) loop
     if abs(public.hr_danger_hours_for(v_r.l) - v_r.hours) > 0.000001 then
       raise exception 'VERIFY(c): Level % takes % h in SQL, % in the engine', v_r.l, public.hr_danger_hours_for(v_r.l), v_r.hours; end if;
     if abs(public.hr_danger_level_xp_max(v_r.l) - v_r.xp_max) > 1 then

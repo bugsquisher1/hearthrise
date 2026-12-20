@@ -12,6 +12,7 @@ export const AWAY_TEXT = Object.freeze({
   /* Out of stamina (after-hunt.js NEXT.stamina): what uses none while it comes back. {loops} the free_* words this hero has open
      (after-hunt.js staminaFreeOf: "train at the yard, work a job or farm"). */
   next_stamina: 'While your stamina refills, you can {loops}.',
+  next_kept: 'You can hunt again now.',
   free_yard: 'train at the yard',
   free_work: 'work a job',
   free_farm: 'farm',
@@ -52,6 +53,8 @@ export const AWAY_TEXT = Object.freeze({
   lead_hunting_party: 'Your party is still hunting.',
   lead_stamina_one: '{name} ran out of stamina.',
   lead_stamina_party: 'Your party ran out of stamina.',
+  lead_stamina_kept_one: '{name} came home and kept some stamina for you.',
+  lead_stamina_kept_party: 'Your party came home and kept some stamina for you.',
   lead_hours_one: '{name} hunted the full time.',
   lead_hours_party: 'Your party hunted the full time.',
   lead_died_one: '{name} died.',

@@ -140,6 +140,7 @@ export const SUMMARY = {
   end_gold_gone_floor: 'Skończyło się złoto, więc nie było już za co kupować zapasów.',
   end_rule: 'Zasada końca spełniona',
   end_stamina: 'Skończył się wigor',
+  end_stamina_kept: 'Powrót z zapasem wigoru',
   end_hours: 'Polowanie trwało cały ustawiony czas',
   end_boss_time: 'Skończył się czas',
   end_floor_time: 'Skończył się czas na piętro',

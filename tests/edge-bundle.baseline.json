@@ -1248,6 +1248,16 @@
         "bytes": 4066121,
         "on": "2026-12-20",
         "why": "Banded armor: eighteen Level 20 pieces (items, stats, Shop prices) join the catalogue the server sells from"
+      },
+      {
+        "bytes": 4068356,
+        "on": "2026-12-20",
+        "why": "hunts leave 2 h of stamina for the player (STAMINA_KEEP: the end rule, the option, its words)"
+      },
+      {
+        "bytes": 4068603,
+        "on": "2026-12-20",
+        "why": "hunts leave 2 h of stamina for the player (STAMINA_KEEP), the steady Level costs and the Cellar's hpPm note"
       }
     ]
   }

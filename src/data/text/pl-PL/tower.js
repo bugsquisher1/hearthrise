@@ -108,6 +108,7 @@ export const TOWER = {
   end_cleared: 'Ukończone piętra',
   end_spat: 'Powalenie',
   end_ended: 'Koniec',
+  end_wall: 'Potwory na Piętrze {floor} mają Poziom {level}, a {name} ma Poziom {mine}. Żeby wspiąć się wyżej, zdobądź Poziomy albo załóż lepszy ekwipunek.',
   end_time: 'Limit czasu na piętro',
   end_member_out: 'Ktoś z drużyny powalony',
   end_xp: 'Utracone XP',

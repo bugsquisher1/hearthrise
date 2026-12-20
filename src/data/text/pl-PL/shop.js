@@ -106,6 +106,8 @@ export const SHOP = {
   gear_note: 'Pancerz trenuje Obronę.',
   goal_block: 'Blok polowania ({price})',
   goal_next: 'Następna broń: {item} (Poziom {level})',
+  goal_next_armor: 'Następny pancerz: {item} (Poziom {level})',
+  goal_next_price: 'Sklep sprzedaje to za {price}.',
   goal_save: 'Zbierasz na: {what}',
   goal_hall: 'Złota starczy na: {what}',
   goal_ready: 'Możesz kupić: {what}',

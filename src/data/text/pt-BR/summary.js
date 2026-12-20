@@ -139,6 +139,7 @@ export const SUMMARY = {
   end_gold_gone_floor: 'Seu ouro acabou, então você parou de comprar suprimentos.',
   end_rule: 'Regra de parada cumprida',
   end_stamina: 'O Vigor acabou',
+  end_stamina_kept: 'Voltou com Vigor de sobra',
   end_hours: 'Caçou o tempo todo',
   end_boss_time: 'O tempo acabou',
   end_floor_time: 'O tempo do andar acabou',

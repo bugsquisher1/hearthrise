@@ -108,6 +108,8 @@ export const SHOP = {
   gear_note: 'Armadura treina Defesa.',
   goal_block: 'Bloco de caça ({price})',
   goal_next: 'Próxima arma: {item} (Nível {level})',
+  goal_next_armor: 'Próxima armadura: {item} (Nível {level})',
+  goal_next_price: 'A Loja vende por {price}.',
   goal_save: 'Guardando para: {what}',
   goal_hall: 'O ouro já paga: {what}',
   goal_ready: 'Já dá para comprar: {what}',

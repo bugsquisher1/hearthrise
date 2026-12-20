@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "8d999230282ce552",
+ "authored": "fa0e8547fc778a2f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 873,
-  "typed": 36704,
+  "bindings": 875,
+  "typed": 36708,
   "files": 357,
   "lever": 325,
-  "notLever": 548,
+  "notLever": 550,
   "unclaimed": 0
  },
  "problems": [],
@@ -622,7 +622,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 326,
+     "line": 327,
      "text": "export const MAX_BANE_MULT = 1.40;",
      "binding": "MAX_BANE_MULT"
     }
@@ -840,7 +840,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 211,
+     "line": 212,
      "text": "export const SKILL_CURVE = Object.freeze({ pacePm: 1000, xpPerHealthHour: 120, top: 10000 });",
      "binding": "SKILL_CURVE"
     }
@@ -900,7 +900,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 232,
+     "line": 233,
      "text": "export const SUPPLY_GATES = Object.freeze({",
      "binding": "SUPPLY_GATES"
     }
@@ -1001,7 +1001,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 294,
+     "line": 295,
      "text": "hitXpPerDamage: 1.5,",
      "binding": "COMBAT_XP"
     }
@@ -1062,7 +1062,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 295,
+     "line": 296,
      "text": "defenseXpPerLevelPermille: 200,",
      "binding": "COMBAT_XP"
     }
@@ -1490,109 +1490,109 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 82,
+     "line": 83,
      "text": "first: 210,",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 84,
+     "line": 85,
      "text": "Object.freeze({ from: 1, rise: 199, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 85,
+     "line": 86,
      "text": "Object.freeze({ from: 2, rise: 389, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 86,
+     "line": 87,
      "text": "Object.freeze({ from: 3, rise: 762, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 87,
-     "text": "Object.freeze({ from: 4, rise: 390, bend: 0 }),",
-     "binding": "LEVEL_CURVE"
-    },
-    {
-     "file": "src/data/core-model.js",
      "line": 88,
-     "text": "Object.freeze({ from: 5, rise: 2200, bend: 0 }),",
+     "text": "Object.freeze({ from: 4, rise: 2840, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 89,
-     "text": "Object.freeze({ from: 6, rise: 4350, bend: 0 }),",
+     "text": "Object.freeze({ from: 5, rise: 3800, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 90,
-     "text": "Object.freeze({ from: 7, rise: 8900, bend: 0 }),",
+     "text": "Object.freeze({ from: 6, rise: 8800, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 91,
-     "text": "Object.freeze({ from: 8, rise: 18100, bend: 0 }),",
+     "text": "Object.freeze({ from: 7, rise: 9200, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 92,
-     "text": "Object.freeze({ from: 9, rise: 22000, bend: 0 }),",
+     "text": "Object.freeze({ from: 8, rise: 14800, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 93,
-     "text": "Object.freeze({ from: 10, rise: 8000, bend: 0 }),",
+     "text": "Object.freeze({ from: 9, rise: 15500, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 94,
-     "text": "Object.freeze({ from: 11, rise: 8200, bend: 0 }),",
+     "text": "Object.freeze({ from: 10, rise: 7000, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 95,
-     "text": "Object.freeze({ from: 16, rise: 8328, bend: 0 }),",
+     "text": "Object.freeze({ from: 11, rise: 5500, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 96,
-     "text": "Object.freeze({ from: 17, rise: 12036, bend: 0 }),",
+     "text": "Object.freeze({ from: 15, rise: 15000, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 97,
-     "text": "Object.freeze({ from: 21, rise: 14454, bend: 657 }),",
+     "text": "Object.freeze({ from: 16, rise: 12036, bend: 0 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 98,
-     "text": "Object.freeze({ from: 50, rise: 78689, bend: 162 }),",
+     "text": "Object.freeze({ from: 21, rise: 14454, bend: 657 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 99,
-     "text": "Object.freeze({ from: 110, rise: 70000, bend: 100 }), /* 2026-11-19: past the ceiling, fit by hand to the contract (no hero there) */",
+     "text": "Object.freeze({ from: 50, rise: 78689, bend: 162 }),",
      "binding": "LEVEL_CURVE"
     },
     {
      "file": "src/data/core-model.js",
      "line": 100,
+     "text": "Object.freeze({ from: 110, rise: 70000, bend: 100 }), /* 2026-11-19: past the ceiling, fit by hand to the contract (no hero there) */",
+     "binding": "LEVEL_CURVE"
+    },
+    {
+     "file": "src/data/core-model.js",
+     "line": 101,
      "text": "Object.freeze({ from: 300, rise: 350000, bend: 100 }),",
      "binding": "LEVEL_CURVE"
     }
@@ -1659,7 +1659,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 134,
+     "line": 135,
      "text": "export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 20, pauseAt: 5 });",
      "binding": "LEVEL_HOURS"
     }
@@ -1736,13 +1736,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 242,
+     "line": 243,
      "text": "hpBase: 150,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 243,
+     "line": 244,
      "text": "hpPerLevel: 10,",
      "binding": "VITALS"
     }
@@ -1818,13 +1818,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 244,
+     "line": 245,
      "text": "manaBase: 100,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 245,
+     "line": 246,
      "text": "manaPerLevel: 10,   // Tyler 2026-10-19: \"10 and 10\"",
      "binding": "VITALS"
     }
@@ -1877,7 +1877,7 @@
    "sites": [
     {
      "file": "src/data/hunt-sessions.js",
-     "line": 148,
+     "line": 157,
      "text": "export const DEATH_XP_LOSS = 0.06;",
      "binding": "DEATH_XP_LOSS"
     }
@@ -1943,7 +1943,7 @@
    "sites": [
     {
      "file": "src/data/hunt-sessions.js",
-     "line": 156,
+     "line": 165,
      "text": "export const DEATH_HOURS = 7.5;",
      "binding": "DEATH_HOURS"
     }
@@ -3975,19 +3975,19 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 276,
+     "line": 277,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 277,
+     "line": 278,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 278,
+     "line": 279,
      "text": "ward: Object.freeze({ perPointPm: 1500 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4051,13 +4051,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 276,
+     "line": 277,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 277,
+     "line": 278,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4121,7 +4121,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 279,
+     "line": 280,
      "text": "capPm: 600,",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4201,13 +4201,13 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 246,
+     "line": 247,
      "text": "heavyHpPermille: 280,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 247,
+     "line": 248,
      "text": "lightManaPermille: 350,",
      "binding": "VITALS"
     }
@@ -4965,7 +4965,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 251,
+     "line": 252,
      "text": "inFightRegenPermillePerS: 3,",
      "binding": "VITALS"
     },
@@ -6305,7 +6305,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 301,
+     "line": 302,
      "text": "export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });",
      "binding": "MONSTER_LEVEL_BY_TIER"
     }
@@ -8211,7 +8211,7 @@
     {
      "file": "src/data/danger.js",
      "line": 315,
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 120, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 120, coinPm: 120000, rowsKillsHead: 135, hpPm: 370, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8422,7 +8422,7 @@
     {
      "file": "src/data/danger.js",
      "line": 315,
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 120, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 120, coinPm: 120000, rowsKillsHead: 135, hpPm: 370, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -14232,7 +14232,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 310,
+     "line": 311,
      "text": "export const FOOD_HEAL_SCALE = 12;",
      "binding": "FOOD_HEAL_SCALE"
     }
@@ -15251,7 +15251,7 @@
    "sites": [
     {
      "file": "src/data/hunt-sessions.js",
-     "line": 183,
+     "line": 192,
      "text": "export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 3600000 });",
      "binding": "STAMINA_MAX_MS"
     }
@@ -18443,6 +18443,14 @@
   {
    "at": "src/core/work-day.js#*",
    "why": "calendar arithmetic of the work day (ms a UTC day, ms a minute, the YYYY-MM-DD fields, a window's days scanned): the hours are the levers (econ.work-day, econ.work-premium)"
+  },
+  {
+   "at": "src/data/hunt-sessions.js#STAMINA_KEEP",
+   "why": "the player's own pick: how much of the day a hunt leaves over (0 to 4 h), never more of it"
+  },
+  {
+   "at": "src/data/hunt-sessions.js#staminaKeepMs",
+   "why": "minutes to ms"
   },
   {
    "at": "src/data/hunt-sessions.js#SESSION_LIMITS",

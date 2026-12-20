@@ -109,6 +109,8 @@ export const TOWN_TEXT = Object.freeze({
     end_cleared: 'Floors cleared',
     end_climbed: '{from} to {to}',
     end_spat: 'Knocked out',
+    /* what stopped a climb (playtest loop 10): the floor's monsters beside the hero */
+    end_wall: 'The monsters on Floor {floor} are Level {level}, and {name} is Level {mine}. To climb higher, gain Levels or wear better gear.',
     end_ended: 'Ended',
     end_time: 'Floor time limit',
     end_member_out: 'Party member knocked out',

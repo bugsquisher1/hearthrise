@@ -22,6 +22,6 @@ export const CRIERS_TEXT = Object.freeze({
   /* Tamsin Reeve at her board */
   say_board: 'Click on my board and see what I need help with. The jobs pay gold, and some pay armor.',
   go_board: 'Open my board',
-  say_owe: 'I\'m still waiting on {count} {label} from you. You\'ll find them in the {ground}.',
-  go_owe: 'Open the {ground}',
+  say_owe: 'You still have a task of mine open: {label}, {count} to go. Try {ground}.',
+  go_owe: 'Open {ground}',
 });

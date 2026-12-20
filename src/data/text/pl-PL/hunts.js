@@ -50,6 +50,7 @@ export const HUNTS = {
   best: 'Najlepiej: {rate}',
   best_none: 'Brak rekordu (poluj co najmniej {min} min)',
   best_line: 'Najlepiej {xp} XP Poziomu/h',
+  est_line: 'Ok. {xp} XP Poziomu/h',
   best_line_none: 'Brak rekordu',
   fit_above: 'Ponad twój poziom',
   fit_far: 'Znacznie ponad twój poziom',

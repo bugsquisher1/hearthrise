@@ -280,6 +280,8 @@ export function createHuntScene(o) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start);
           }
+          /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19: his death looked like any rat's) */
+          if (isBoss(ev.t)) { const p = fixed(ev.t, start); if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); }
         }
         break;
       }
@@ -457,7 +459,7 @@ export function createHuntScene(o) {
       } else if (!hero) {
         const kind = spriteOf(u);
         if (kind) out.ref = { monster: kind };
-        if (isBoss(u)) out.plate = { text: (read.units.get(u) || {}).name || null, kind: 'foe' };
+        if (isBoss(u)) out.plate = { text: (read.units.get(u) || {}).name || monsterName(kindOf(u)) || null, kind: 'foe' };
         /* Monster names on: a living monster wears its name in the bystander tone, and gives way in a crowd (core/plates.js) */
         else if (read.names) { const k = kindOf(u); if (k) out.plate = { text: monsterName(k), kind: 'ambient', yields: true }; }
       }

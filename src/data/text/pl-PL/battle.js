@@ -24,6 +24,7 @@ export const BATTLE = {
   rare_roll_for_the_wins_it: 'Rzut o rzadki łup, {item}: {first}.{tie} Wygrywa {a}.',
   dies: '{b} ginie.',
   defeats: '{a} pokonuje: {b}.',
+  boss_falls: 'Pokonany wróg: {name}!',
   dropped: '{b} upuszcza {x}.',
   task_done_collect_from_tamsin_in_town: 'Zlecenie wykonane: {x}. Odbierz zapłatę u Tamsin w mieście',
   the_killing_blow: 'Śmiertelny cios',

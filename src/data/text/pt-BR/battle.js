@@ -24,6 +24,7 @@ export const BATTLE = {
   rare_roll_for_the_wins_it: 'Sorteio do raro {item}: {first}.{tie} {a} ganha.',
   dies: '{b} morre.',
   defeats: '{a} derrota {b}.',
+  boss_falls: 'Vitória contra {name}!',
   dropped: '{b} deixou cair {x}.',
   task_done_collect_from_tamsin_in_town: 'Tarefa concluída: {x}. Receba da Tamsin na cidade',
   the_killing_blow: 'O golpe fatal',

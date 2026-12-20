@@ -176,7 +176,7 @@ export function afterHuntWords(st, h, nowMs, name, spare, free, leads = true) {
     : t(a.next, a.next === 'away.next_bar' ? { name, item: itemName(a.item) }
       : a.next === 'away.next_stamina' ? { loops: listWords(loops, loops.length, 'or') } : undefined);
   const waited = a.idleMs >= WAITED_FROM_MS ? t('away.after_waited', { time: spanWords(a.idleMs) }) : '';
-  return waited && next ? waited + ' · ' + next : waited || next;
+  return waited && next ? waited + ' ' + next : waited || next;
 }
 
 /**

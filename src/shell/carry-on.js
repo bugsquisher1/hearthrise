@@ -84,10 +84,10 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
       continue;
     }
     /* taken out by the player's own hand, that hero alone (1120: a Leave that brought the party home goes back with it) */
-    if (h.state === 'parked') { out.push({ slot: h.slot, go: false, text: t('away.carry_no', { name, why: lower(END_WORDS[h.why] || END_WORDS.left) }) }); continue; }
+    if (h.state === 'parked') { out.push({ slot: h.slot, go: false, text: t('away.carry_no', { name, why: lower(END_WORDS[h.why] || END_WORDS.left).replace(/\.$/, '') }) }); continue; }
     if (h.state === 'no') {
       out.push({ slot: h.slot, go: false, text: h.why === 'party_leader' && h.leader ? t('away.carry_leader', { name, leader: h.leader })
-        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });
+        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\.$/, '') }) });
       continue;
     }
     const parts = [t('away.carry_go', { name, ground: groundWords(h, riskOf) })];
@@ -279,7 +279,7 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   const danger = carryAskOf(ctx.account, plan);
   const key = [plan.gold > 0 ? 'gold:' + plan.gold + ':' + slots.join() : '', danger ? danger.key : ''].filter(Boolean).join('|');
   if (key && !askStands(sc, key)) {
-    armAsk(sc, key, [plan.gold > 0 ? t('away.carry_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).join(' · '));
+    armAsk(sc, key, [plan.gold > 0 ? t('away.carry_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).map((s) => (/[.!?…]$/.test(s) ? s : s + '.')).join(' '));
     repaint();
     return;
   }

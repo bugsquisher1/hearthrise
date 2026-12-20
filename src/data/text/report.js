@@ -30,45 +30,45 @@ export const REPORT_TEXT = Object.freeze({
   party_died: '{names} died',
   dry: 'Out of {item} at {time}',
   dry_some: 'Out of {item}',
-  ran_gold_out: 'Hunt ended · Gold reserve reached',
-  ran_gold_gone: 'Hunt ended · Out of gold',
-  ran_heals_out: 'Hunt ended · Out of food',
-  ran_ammo_out: 'Hunt ended · Out of ammo',
-  ran_runes_out: 'Hunt ended · Out of runes',
+  ran_gold_out: 'The hunt ended when you were down to the gold you wanted to keep',
+  ran_gold_gone: 'The hunt ended when you ran out of gold',
+  ran_heals_out: 'The hunt ended when you ran out of food',
+  ran_ammo_out: 'The hunt ended when you ran out of ammo',
+  ran_runes_out: 'The hunt ended when you ran out of runes',
   death: 'Death cost {xp}',
   death_hours: 'Death cost {xp} (about {time} of hunting)',
   death_saved: 'Blessings saved {xp}',
-  death_unblessed: 'No Blessing active',
+  death_unblessed: 'No Blessing was active.',
   /* THE CAUSE LINE on the Danger scale (src/shell/hunt-report.js causeLine, lane R5): depth on the ground's band, never a step.
      {stance} Careful, Steady or Bold, {name} the hero, {pct} its health when the party fell back, {monster} what struck. */
   /* {stance} once a hero has died: the rest of that hunt plays one Risk safer */
   stance_after: '{stance} after a death',
-  depth_held: 'Held Depth {depth} of {of} ({stance})',
-  depth_held_top: 'Held Depth {depth} of {of} ({stance}), deepest reached',
-  depth_deep: 'Deepest Depth {deep} of {of}',
+  depth_held: 'Held Depth {depth} of {of} on {stance}',
+  depth_held_top: 'Held Depth {depth} of {of} on {stance}, the deepest you reached',
+  depth_deep: 'Deepest reached: Depth {deep} of {of}',
   fell_none: 'Never fell back',
-  fell_one: 'Fell back once · {name} at {pct}% ({monster})',
+  fell_one: 'Fell back once, when {monster} took {name} to {pct}% health',
   /* a fall at 0% is a death, never a fall back (QA pass 7: "Bold … Fell back once") */
-  fell_one_died: '{name} killed by {monster}',
-  fell_many: 'Fell back {count} times (last {name} at {pct}%, {monster})',
-  fell_many_died: 'Fell back {count} times (last {name}, killed by {monster})',
-  fell_many_more: 'Fell back {count}+ times (last {name} at {pct}%, {monster})',
-  fell_many_more_died: 'Fell back {count}+ times (last {name}, killed by {monster})',
+  fell_one_died: '{name} was killed by {monster}',
+  fell_many: 'Fell back {count} times, last when {monster} took {name} to {pct}% health',
+  fell_many_died: 'Fell back {count} times, last when {monster} killed {name}',
+  fell_many_more: 'Fell back {count}+ times, last when {monster} took {name} to {pct}% health',
+  fell_many_more_died: 'Fell back {count}+ times, last when {monster} killed {name}',
   /* ...and on a party's card the falls are the party's, said so beside the hero's own lowest health (qa-late-1211 d) */
-  fell_none_party: 'Party never fell back',
-  fell_one_party: 'Party fell back once · {name} at {pct}% ({monster})',
-  fell_many_party: 'Party fell back {count} times (last {name} at {pct}%, {monster})',
-  fell_many_died_party: 'Party fell back {count} times (last {name}, killed by {monster})',
-  fell_many_more_party: 'Party fell back {count}+ times (last {name} at {pct}%, {monster})',
-  fell_many_more_died_party: 'Party fell back {count}+ times (last {name}, killed by {monster})',
+  fell_none_party: 'The party never fell back',
+  fell_one_party: 'The party fell back once, when {monster} took {name} to {pct}% health',
+  fell_many_party: 'The party fell back {count} times, last when {monster} took {name} to {pct}% health',
+  fell_many_died_party: 'The party fell back {count} times, last when {monster} killed {name}',
+  fell_many_more_party: 'The party fell back {count}+ times, last when {monster} took {name} to {pct}% health',
+  fell_many_more_died_party: 'The party fell back {count}+ times, last when {monster} killed {name}',
   fell_hero: 'Hero',
   fell_monster: 'unknown',
   /* THE EARNED LINE (src/shell/hunt-report.js earnedLine): the server's gold an hour and store supplies an hour, beside the Hunts window's estimate */
   /* coins and loot, so it never reads as a second Balance an hour beside the card's (audit 2026-11-29 R-18) */
   /* STORE supplies: the gold the hunt paid the store; carried food and drink cost none, so a hunt fed from the bag reads 0 here and its counts stand in
      Supplies used (QA pass 15: "Supplies/hr at Depth 1: 0" beside 3 Shrimp eaten). The analyzer's rows say it the same way (hud.js an_supplies_*). */
-  earned: 'Coins and loot/hr: {gold} · Store supplies/hr: {supplies}',
-  earned_only: 'Coins and loot/hr: {gold}',
+  earned: 'Store supplies an hour: {supplies}',
+  earned_only: 'Coins and loot an hour: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
   ledger_heal: 'Healing: {list}',
@@ -76,16 +76,16 @@ export const REPORT_TEXT = Object.freeze({
   ledger_heal_party: 'Party healing: {list}',
   ledger_took: 'Damage taken: {list}',
   /* in a party: why two heroes of one hunt earn two amounts */
-  ledger_xp: 'Level XP a kill: Each hero\'s own Level',
+  ledger_xp: 'Each hero gets Level XP for a kill by their own Level',
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
-  ledger_sup: 'Store supplies/hr at Depth {depth}: {gold}',
+  ledger_sup: 'Store supplies an hour at Depth {depth}: {gold}',
 
   /* THE RULES BLOCK */
   rules_head: 'What the bar did',
   fired: { one: '{what} used once', other: '{what} used {n} times' },
-  fired_dealt: { one: '{what} used once · {pct}% of own damage', other: '{what} used {n} times · {pct}% of own damage' },
-  fired_healed: { one: '{what} used once · {pct}% of own healing', other: '{what} used {n} times · {pct}% of own healing' },
+  fired_dealt: { one: '{what} used once, for {pct}% of your damage', other: '{what} used {n} times, for {pct}% of your damage' },
+  fired_healed: { one: '{what} used once, for {pct}% of your healing', other: '{what} used {n} times, for {pct}% of your healing' },
   never: '{what} never used ({why})',
   why_never_true: 'condition never met',
   why_mana: 'not enough mana',
@@ -95,17 +95,17 @@ export const REPORT_TEXT = Object.freeze({
   why_out_of_range: 'out of range',
   /* a store use waits while the purse and the loot it may sell sit under the gold to keep plus the price: the end card's own words for it
      (summary.end_gold_out), never "not enough gold" over a purse of thousands (QA pass 6) */
-  why_gold_short: 'gold reserve reached',
+  why_gold_short: 'down to your kept gold',
   why_level: 'locked at this Level',
   /* the move's own row keeps it (src/hunt-view/hunt-report.js heldBack): its skill level, or the company it casts in */
   why_unlock: 'requires {skill} {level}',
   why_party_only: 'party only',
-  changed: 'Slot {n} changed to {what} · {pct}% of {kind}',
-  changed_was: 'Slot {n} changed to {what} · {pct}% of {kind} (was {was}%)',
-  kind_d: 'own damage',
-  kind_h: 'own healing',
+  changed: 'Slot {n} changed to {what}, now {pct}% of {kind}',
+  changed_was: 'Slot {n} changed to {what}, now {pct}% of {kind} (was {was}%)',
+  kind_d: 'your damage',
+  kind_h: 'your healing',
 
   /* NEEDS YOU on the return card (designer D-2 section 2.3 rule 4: a new kind takes the band "costs progress", last in it) */
-  needs_near: '{name} near death ({pct}% health, {monster})',
-  needs_near_spell: '{name} near death ({pct}% health, {monster}, {blow})',
+  needs_near: '{monster} took {name} down to {pct}% health.',
+  needs_near_spell: '{monster} took {name} down to {pct}% health with {blow}.',
 });

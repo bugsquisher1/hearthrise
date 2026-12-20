@@ -264,8 +264,8 @@ export const BAR_TEXT = Object.freeze({
   cmp_gold_use: '{diff} gp a use',
   cmp_gold_per_hp: '{ratio}× the gold per HP',
   cmp_gold_per_mana: '{ratio}× the gold per mana',
-  waste_hp: 'At {pct}% you\'re only missing {missing} HP, so {lost} of the {amount} is wasted.',
-  waste_mana: 'At {pct}% you\'re only missing {missing} mana, so {lost} of the {amount} is wasted.',
+  waste_hp: 'At {pct}% health you\'re missing only {missing} HP, so {lost} of the {amount} it heals is wasted.',
+  waste_mana: 'At {pct}% mana you\'re missing only {missing}, so {lost} of the {amount} it restores is wasted.',
   effect_food: 'Half now, the rest over {secs} s. {lane} s cooldown.',
   effect_drink: 'Half now, the rest over {secs} s. {lane} s cooldown.',
   /* A CONDITION'S WORDS (src/shell/bar-draft.js conditionWords, conditionTip): whose effect, a yes/no denied, and the short label the

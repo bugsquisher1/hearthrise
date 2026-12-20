@@ -180,7 +180,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     text: cameHomeLine(h, who(cs)), ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
   /* The hero ON SCREEN gets its hunt summary instead (shell.js followSummary), the one notice of a return (designer walk 2026-10-25 #5): marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }),
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h).replace(/([^.!?…])$/, '$1.') }),
       ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
   else {
     for (const l of lowItems(cs, h.hero)) {

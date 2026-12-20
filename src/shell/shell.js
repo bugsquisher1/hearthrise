@@ -571,7 +571,6 @@ export function mountShell(root, o) {
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
   const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh), offTalentAsk = followTalentAsk(ctx);
-
   return {
     wm, hud,
     open: (id) => wm.open(id), close: (id) => wm.close(id), toggle: (id) => wm.toggle(id),

@@ -160,14 +160,14 @@ const ARMS = {
     await db.query('update public.hr_talent_rules set live = true where id');
     await hero(db, A, 'Sharer');
     await hero(db, B, 'Paster');
-    /* A's plan, through A's own RPCs: a Level 40 build saved for the ground; at Level 5 the standing rule (1069) spends its points */
+    /* A's plan, through A's own RPCs: a Level 40 build saved as the hero's one plan (1360) */
     await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = $1 and slot = 0', [A]);
     const saved = T.spendSuggested({}, 'shield', 'party', 40);
     ok(await call(db, A, 'hr_hero_plan_set', { p_slot: 0, p_hunt: GROUND, p_idem: idem() }), 'A plan ground');
     ok(await call(db, A, 'hr_hunt_risk_set', { p_slot: 0, p_risk: 'bold', p_idem: idem() }), 'A stance');
     /* the line B does not hold: an unsaid company reads all_home (1111-party-home-together.sql), so A's says hunt_on */
     ok(await call(db, A, 'hr_company_line_set', { p_line: 'if_one_falls', p_value: 'hunt_on', p_idem: idem() }), 'A line');
-    ok(await call(db, A, 'hr_talent_build_save', { p_slot: 0, p_hunt: GROUND, p_nodes: saved, p_idem: idem() }), 'A saved build');
+    ok(await call(db, A, 'hr_talent_build_save', { p_slot: 0, p_hunt: 'hero', p_nodes: saved, p_idem: idem() }), 'A saved build');
     const aRows = async () => JSON.stringify(await one(db, `select jsonb_build_object('t', (select jsonb_agg(to_jsonb(x) - 'updated_at') from public.hero_talents x where user_id = $1),
       'b', (select jsonb_agg(jsonb_build_object('h', hunt_id, 'n', nodes)) from public.hero_talent_builds where user_id = $1),
       'p', (select jsonb_agg(to_jsonb(s) - 'updated_at') from public.player_state s where user_id = $1))`, [A]));
@@ -183,7 +183,7 @@ const ARMS = {
     const read = code ? C.decodePlanCode(code) : { ok: false, error: 'no code' };
     if (!read.ok) { p.push('A\'s own code is refused: ' + read.error); return p; }
     if (read.plan.ground !== GROUND || read.plan.risk !== 'bold' || read.plan.lines.if_one_falls !== 'hunt_on') p.push('A\'s code holds ' + JSON.stringify(read.plan).slice(0, 200));
-    if (JSON.stringify(sorted(read.plan.nodes)) !== JSON.stringify(sorted(saved))) p.push('A\'s code does not hold the build saved for the ground');
+    if (JSON.stringify(sorted(read.plan.nodes)) !== JSON.stringify(sorted(saved))) p.push('A\'s code does not hold the plan saved');
 
     const bTalents = () => one(db, "select coalesce((select nodes::text from public.hero_talents where user_id = $1 and slot = 0), '{}')", [B]);
     const bBefore = await bTalents();
@@ -211,7 +211,7 @@ const ARMS = {
     const backCode = S.shareCodeOf(csB2), backRead = backCode ? C.decodePlanCode(backCode) : { ok: false };
     const back = backRead.ok ? backRead.plan : { lines: {} };
     if (back.ground !== GROUND || back.risk !== 'bold' || back.lines.if_one_falls !== 'hunt_on') p.push('B after a reload holds ' + JSON.stringify(back).slice(0, 200));
-    if (JSON.stringify(sorted(back.nodes)) !== JSON.stringify(sorted(saved))) p.push('B after a reload does not hold A\'s build for the ground');
+    if (JSON.stringify(sorted(back.nodes)) !== JSON.stringify(sorted(saved))) p.push('B after a reload does not hold A\'s plan');
     if (S.shareCodeOf(csB2) !== code) p.push('B\'s code after the paste is not A\'s code');
     if (await bTalents() !== bBefore) p.push('the paste moved B\'s spent points (a plan is saved, never spent)');
     if (await aRows() !== aBefore) p.push('account A\'s rows moved when B pasted its code');

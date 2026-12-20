@@ -10,7 +10,7 @@
 //   titles.js   Titles: what this hero has earned the right to be called; loaded the first time it is shown
 //   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section; loaded the
 //               first time it is shown)
-//   talents.js  Talents: the points to spend, the next fork, Spend as suggested (only while the server sends its section)
+//   talents.js  Talents: the two ways to spend points, the weapon's skills and their choices (only while the server sends its section)
 //   state.js    the window's display scratch
 // Built once per opening, patched in place on every envelope and display tick
 // (src/render/paint.js).

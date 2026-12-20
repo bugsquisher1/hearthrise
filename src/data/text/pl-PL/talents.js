@@ -24,7 +24,6 @@ export const TALENTS = {
   opens_at: 'Otwiera się na Poziomie {level}',
   loading: 'Wczytywanie mapy…',
   away: 'jeszcze {count} [punkt|punkty|punktów]',
-  suggested: '{name} (Polecane)',
   spending: 'Wydawanie…',
   taking: 'Zdobywanie…',
   spent_one: 'Wydano 1 punkt',

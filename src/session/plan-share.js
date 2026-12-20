@@ -3,12 +3,12 @@
 //
 // The code itself is src/core/plan-code.js (made and read with no authority). This module is the hero's side:
 //   heroPlanOf(cs)              the plan the SERVER holds for this hero, read from its envelope: the plan's ground (or the ground its next
-//                               Start repeats), the stance, the company's two lines, and the Roads build for that ground (its saved build,
+//                               Start repeats), the stance, the company's two lines, and the hero's Talents plan (its saved plan,
 //                               else the nodes it holds; none while the Talents switch is off). Display only
 //   shareCodeOf(cs)             that plan as a code, or null (nothing to share yet)
 //   planChanges(cs, plan)       THE EDITOR: what a decoded plan would change on THIS hero, one row a part:
 //                               { part, to, from, state } with state 'same' (nothing to send), 'send', or why it cannot be sent ('closed':
-//                               the Talents switch is off, 'no_ground': a build with no ground to save it on, 'unread': the server's section
+//                               the Talents switch is off, 'unread': the server's section
 //                               has not come)
 //   usePlan(account, cs, plan)  THE PRESS: each 'send' row as the player's own existing intent, one after another, stopping at the first
 //                               refusal (the server's word is said). { ok, sent, error?, part? }

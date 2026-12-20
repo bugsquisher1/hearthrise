@@ -59,7 +59,6 @@ export const TALENTS_TEXT = Object.freeze({
   spent_one: '1 point spent',
   spent_many: '{count} points spent',
   taken: 'Taken',
-  suggested: '{name} (Recommended)',
   take: 'Take',
 
   /* THE TALENT MAP (src/shell/windows/talents/*.js). PLAIN WORDS (open beta's first feedback, 2026-12-19: "too hard to follow"): a player reads

@@ -37,8 +37,8 @@
 //   RW-11 THE SECTION'S SHAPE (src/session/talent-sections.js talentsSectionOf, lane/r-ui-roads-2): `borrowed` is the server's objects
 //         { move, opens_at, open } (1069 hr_talents_view), read as { move, opensAt, open }; `auto` the plan word or null; `builds` the
 //         saved builds per ground, a bad ground id dropped
-//   RW-12 SPEND AS SUGGESTED, THE STANDING RULE: the band's toggle is pressed exactly while the server's `auto` says so; a press sends
-//         ONE hr_talent_auto_set (on: the plan word, off: null), stays as it was and off while the answer is out, and turns only from
+//   RW-12 AUTO-PICK ON THE MAP: the band's toggle is pressed exactly while the server's `auto` is a plan word; a press sends
+//         ONE hr_talent_auto_set (on: the plan word, off: 'route', the hero's own plan), stays as it was and off while the answer is out, and turns only from
 //         the answer's envelope
 //   RW-13 PLAN ROUTE (src/core/talent-route.js planRoute, ./road-plan.js): a far stone's Plan route sends ONE hr_talent_build_save for the
 //         hero's planned hunt naming the route over the build (each choice at its suggested option); nothing shows planned before the
@@ -57,11 +57,16 @@
 //   RW-18 A LENT MOVE'S PRICE (DISCOVERIES 2026-11-27, lane/borrow-price-card): a border town's card says each lent move's opening
 //         Level and its price from its band (src/core/talents.js borrowBand, the engine's own): Greater Mend "Opens at Level 120 ·
 //         −80% power", Shelter "Full power"; on the phone the line lies whole on the town's sheet
-//   RW-19 ONE CONTROL (QA pass 18 P2-1/P2-2, lane/talents-ux): the Character window's Talents tab and the map's band show the SAME
-//         toggle, "Spend as suggested: On" or "Off" from the server's `auto`; the tab's press is ONE hr_talent_auto_set (the one-shot
-//         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
-//         points, headed Spent as suggested while the rule is on; while the hero hunts both
-//         are off with Not during a hunt beside them and a press sends nothing
+//   RW-19 ONE SETTING: the Character window's Talents tab and the map's band show the same server `auto`: the tab's two ways pressed
+//         exactly as it says; the tab's press is ONE hr_talent_auto_set (the one-shot hr_talent_spend_suggested is gone); the map card's
+//         Spent (nothing picked) names the server's roads; while the hero hunts all are off with a line saying so, and a press sends nothing
+//   RW-33 THE FIRST POINT ASKS (Tyler 2026-12-19: "Give an option on the first level up"): while the server says `asks` and a point is
+//         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good
+//   RW-34 PLAN A ROUTE: it sends nothing until Save route; each skill offers two choices of three in words; a pick says its Level; Save is ONE
+//         hr_talent_build_save under 'hero', then ONE hr_talent_auto_set 'route'. In a hunt the first answer counts
+//   RW-35 THE WALKTHROUGH: either answer opens the tab with its three cards, the part each speaks of outlined; Got it ends it
+//   RW-36 THE PICKS (src/core/talent-picks.js, pure): for every weapon, skills of two choices, a pick brings what leads to it, taking one
+//         off takes what hung from it, every draft passes the server's check, Fill the rest leaves no choice open
 //   RW-32 EVERY CHOICE SAYS WHAT IT DOES (Tyler 2026-12-19): every crossroads option has its sentence (src/data/talent-says.js), no sentence
 //         is left over, and the card shows it over the option's numbers
 //   RW-31 THE RESET'S QUESTION says unspent points cost power (Level 50 Bow: 18% less XP an hour after a Reset left unspent)
@@ -90,6 +95,7 @@ import { talentsSectionOf, totalsOf } from '../src/session/talent-sections.js';
 import { rankCounts, tipAt } from '../src/shell/talent-tips.js';
 import { TALENT_NODES, NODE_INDEX } from '../src/data/talents.js';
 import { TALENT_SAYS } from '../src/data/talent-says.js';
+import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../src/core/talent-picks.js';
 import { TALENTS_TEXT } from '../src/data/text/talents.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -100,10 +106,10 @@ const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeo
 /* THE SERVER'S SECTION (hr_talents_view): a sword hero at Level 7 (the fixture's), 6 points, 2 spent on Power Strike's road */
 const LEVEL = 7;
 const OWNED = { 'power_strike.r1': true, 'power_strike.r2': true };
-/* the hunt the hero's plan is for, as the server names it (the section's plan_hunt, 1073: src/session/company-sections.js planGroundOf) */
-const GROUND = 'millrace_sewer';
+/* the key of the hero's one plan (1360-talents-one-route.sql; src/session/talent-sections.js PLAN_KEY) */
+const GROUND = 'hero';
 const SECTION = (nodes = OWNED, level = LEVEL, points = pointsAt(level), extra = {}) => ({ live: true, level, points, spent: Object.keys(nodes).length, nodes,
-  auto: null, plan_hunt: GROUND, borrowed: [], vow_slots: 0, builds: {}, reset: { available: true, price: 1200, free: null }, ...extra });
+  auto: null, asks: false, plan_hunt: GROUND, ground: 'millrace_sewer', borrowed: [], vow_slots: 0, builds: {}, reset: { available: true, price: 1200, free: null }, ...extra });
 /* a far plain stone, four points out: Power Strike's road past its first crossroads */
 const FAR = 'power_strike.r5';
 /* four points, the first choice made: the sword's vows hang from it */
@@ -210,6 +216,21 @@ function pure() {
     fails.push('RW-20 a Wide Turn and Rolling Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
+  /* RW-36: every weapon's picks */
+  for (const disc of ['sword', 'shield', 'club', 'dual_axe', 'ranged', 'destruction', 'restoration']) {
+    const skills = skillsOf(disc), ids = skills.flatMap((s) => s.choices);
+    if (skills.length < 4 || skills.some((s) => s.choices.length !== 2)) fails.push('RW-36 ' + disc + ' skills: ' + JSON.stringify(skills));
+    for (const id of ids) for (const o of NODE_INDEX[id].options) {
+      const d = choose({}, null, id, o.id, disc), p = picksOf({}, d);
+      if (!d || d[id] !== o.id || p[p.length - 1].id !== id || buildProblems(d).length || !(levelsOf({}, d, 0)[id] > 1)) fails.push('RW-36 ' + disc + ' ' + id + ' ' + o.id + ' plans ' + JSON.stringify(d));
+      if (choose({}, d, id, o.id, disc) && picksOf({}, choose({}, d, id, o.id, disc)).some((x) => x.id === id)) fails.push('RW-36 taking ' + id + ' off leaves it');
+    }
+    const full = fillRoute({}, choose({}, null, ids[0], NODE_INDEX[ids[0]].options[2].id, disc), disc);
+    if (picksOf({}, full).length !== ids.length || full[ids[0]] !== NODE_INDEX[ids[0]].options[2].id || buildProblems(full).length) fails.push('RW-36 ' + disc + ' Fill the rest leaves ' + JSON.stringify(picksOf({}, full)));
+    const none = skills.reduce((d, s) => (d[s.choices[0]] ? choose({}, d, s.choices[0], d[s.choices[0]], disc) || {} : d), full);
+    if (picksOf({}, none).length) fails.push('RW-36 ' + disc + ' taking every first choice off leaves ' + JSON.stringify(picksOf({}, none)));
+    if (JSON.stringify(Object.keys(levelsOf({}, recommendedDraft({}, disc, 'party'), 0)).length) < ids.length) fails.push('RW-36 ' + disc + ' the recommended route says no Levels');
+  }
   /* RW-32 */
   const said = TALENT_NODES.filter((n) => n.kind === 'crossroads').flatMap((n) => n.options.map((o) => o.id));
   const mute = said.filter((id) => !TALENTS_TEXT['say_' + TALENT_SAYS[id]]);
@@ -617,16 +638,12 @@ async function checks(overrides, opts = {}) {
       await page.click(W + ' [data-hs-act="rd-auto"]');
       await wait(page, ({ W }) => document.querySelector(W + ' [data-hs-act="rd-auto"]').getAttribute('aria-pressed') === 'false', { W }, 5000);
       a = calls(s, 'hr_talent_auto_set');
-      if (a.length !== 2 || a[1].body.p_plan !== null) fails.push('RW-12 turning it off sent ' + JSON.stringify(a.map((c) => c.body.p_plan)));
-      /* RW-19: ONE CONTROL, ITS STATE IN ITS LABEL, AND WHAT IT SPENT (QA pass 18 P2-1/P2-2): the Talents tab's Spend as suggested is the
-         band's same toggle, both reading On or Off from the server's `auto`; the tab's press is ONE hr_talent_auto_set (never the one-shot
-         hr_talent_spend_suggested); the tab lists the server's spent roads */
+      if (a.length !== 2 || a[1].body.p_plan !== 'route') fails.push('RW-12 turning it off sent ' + JSON.stringify(a.map((c) => c.body.p_plan)));
+      /* RW-19: ONE SETTING, read by the tab's two ways and the band's toggle */
       const both = () => page.evaluate(({ W }) => {
-        const tab = document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]'), bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
-        return { tab: tab ? tab.textContent : null, tabPressed: tab ? tab.getAttribute('aria-pressed') : null, band: bandB ? bandB.textContent : null,
-          oneShot: !!document.querySelector('[data-hs-win="character"] [data-hs-act="tl-suggested"]'),
-          spent: [...document.querySelectorAll('[data-hs-win="character"] .hw-tl-spent li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()),
-          /* the map's card with nothing picked: its Spent heading and rows, as their words (textContent: the heading's small caps are CSS) */
+        const C = '[data-hs-win="character"] ', bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
+        return { ways: [...document.querySelectorAll(C + '.hw-tl-way')].map((b) => b.getAttribute('data-way') + ':' + b.getAttribute('aria-pressed')).join(), band: bandB ? bandB.textContent : null,
+          oneShot: !!document.querySelector(C + '[data-hs-act="tl-suggested"]'),
           card: (() => { const sp = document.querySelector(W + ' .rdw-none .rdw-spent'); return sp && !sp.hidden ? [sp.querySelector('h4').textContent]
             .concat([...sp.querySelectorAll('li')].map((li) => li.querySelector('span').textContent + ' ' + li.querySelector('b').textContent)) : null; })() };
       }, { W });
@@ -634,19 +651,17 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(250);
       let one = await both();
       /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: 4 unspent) */
-      const total = await page.evaluate(() => [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
-        ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]);
+      const total = await page.evaluate(() => { document.querySelector('[data-hs-win="character"] .hw-tl-gives').open = true; return [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
+        ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]; });
       if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
-      if (one.oneShot || one.tab !== 'Spend as suggested: Off' || one.tabPressed !== 'false' || one.band !== 'Spend as suggested: Off') fails.push('RW-19 with the server\'s auto off the tab and the band read ' + JSON.stringify(one));
-      if (!(one.spent.length === 1 && /^Power Strike\b/.test(one.spent[0]) && /\b2 points\b/.test(one.spent[0]))) fails.push('RW-19 the tab\'s Spent list reads ' + JSON.stringify(one.spent));
+      if (one.oneShot || one.ways !== 'route:true,party:false' || one.band !== 'Auto-pick: Off') fails.push('RW-19 with the server\'s own route on the tab and the band read ' + JSON.stringify(one));
       if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
-      await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]').click());
-      await wait(page, () => document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]').getAttribute('aria-pressed') === 'true', null, 5000);
+      await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-way="party"]').click());
+      await wait(page, () => document.querySelector('[data-hs-win="character"] [data-way="party"]').getAttribute('aria-pressed') === 'true', null, 5000);
       one = await both();
       a = calls(s, 'hr_talent_auto_set');
       if (calls(s, 'hr_talent_spend_suggested').length || a.length !== 3 || a[2].body.p_plan !== 'party') fails.push('RW-19 the tab\'s press sent ' + JSON.stringify(s.calls.filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + c.body.p_plan)));
-      if (one.tab !== 'Spend as suggested: On' || one.band !== 'Spend as suggested: On') fails.push('RW-19 with the server\'s auto on the tab and the band read ' + JSON.stringify(one));
-      if (!one.card || one.card[0] !== 'Spent as suggested') fails.push('RW-19 with the rule on the map card\'s Spent reads ' + JSON.stringify(one.card));
+      if (one.ways !== 'route:false,party:true' || one.band !== 'Auto-pick: On') fails.push('RW-19 with the server\'s auto on the tab and the band read ' + JSON.stringify(one));
 
       /* RW-14: Find talent, by an option's name */
       if (await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-tools').offsetParent !== null, { W })) fails.push('RW-14 Find talent stands over the hero\'s own skills');
@@ -709,28 +724,101 @@ async function checks(overrides, opts = {}) {
       if (errors.length) fails.push('RW-12 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    /* RW-19, HUNTING: every Talents verb answers hunt_open while the hero hunts, so the tab's and the band's toggle are off, each with its
-       line beside it (Not during a hunt), and a press sends nothing */
+    /* RW-19, HUNTING: a hero that has chosen changes nothing in a hunt (hunt_open), so every control is off, each with its line */
     {
       const { ctx, page, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL), { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt) });
       await openMap(page);
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
       await page.waitForTimeout(300);
       const off = await page.evaluate(({ W }) => {
-        const tab = document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]'), bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
-        if (tab) tab.click();
+        const C = '[data-hs-win="character"] ', ways = [...document.querySelectorAll(C + '.hw-tl-way')], bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
+        for (const b of ways) b.click();
         if (bandB) bandB.click();
-        return { tab: tab && [tab.textContent, tab.disabled], tabWhy: (document.querySelector('[data-hs-win="character"] .hw-tl-why') || {}).textContent,
+        return { ways: ways.map((b) => b.disabled), why: document.querySelector(C + '.hw-tl-when').textContent, next: document.querySelector(C + '.hw-tl-next').textContent,
           band: bandB && [bandB.textContent, bandB.disabled], bandWhy: (document.querySelector(W + ' .rdw-auto-why') || {}).textContent };
       }, { W });
       await page.waitForTimeout(300);
-      if (!off.tab || off.tab[0] !== 'Spend as suggested: On' || off.tab[1] !== true || off.tabWhy !== 'Not during a hunt'
-        || !off.band || off.band[1] !== true || off.bandWhy !== 'Not during a hunt') fails.push('RW-19 while hunting the toggles read ' + JSON.stringify(off));
+      if (off.ways.join() !== 'true,true' || off.why !== 'You can change this after the hunt.' || !/^Next(:| point:) Power Strike, /.test(off.next)
+        || !off.band || off.band[1] !== true || off.bandWhy !== 'Not during a hunt') fails.push('RW-19 while hunting the controls read ' + JSON.stringify(off));
       if (calls(s, 'hr_talent_auto_set').length) fails.push('RW-19 a press while hunting sent hr_talent_auto_set');
       await ctx.close();
     }
+    /* RW-33: nothing asks without a point, nor a hero that has chosen; Later asks once */
+    for (const [why, sec] of [['with no point', SECTION({}, 1, 0, { asks: true })], ['once chosen', SECTION({}, 2, 1, { auto: 'party' })]]) {
+      const { ctx, page } = await open(sec);
+      await page.waitForTimeout(700);
+      if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]'))) fails.push('RW-33 the popup asks ' + why);
+      await ctx.close();
+    }
+    const asked = (page) => wait(page, () => document.querySelector('[data-hs-win="talent-ask"] [data-hs-act="ta-route"] b')?.textContent, null, 5000);
+    const C = '[data-hs-win="character"] ';
+    const guide = (page) => page.evaluate((C) => { const g = document.querySelector(C + '.hw-tl-guide'); return !g || g.hidden ? null : { n: g.querySelector('small').textContent, lit: [...document.querySelectorAll(C + '.is-guided')].map((e) => e.classList[0]).join() }; }, C);
+    const walk = async (page, want, name) => {
+      for (let i = 0; i < 3; i++) {
+        const g = await guide(page);
+        if (!g || g.n !== (i + 1) + ' of 3' || g.lit !== want[i]) fails.push('RW-35 ' + name + ' card ' + (i + 1) + ' reads ' + JSON.stringify(g) + ', want ' + want[i]);
+        await page.evaluate((C) => document.querySelector(C + '[data-hs-act="tl-guide-next"]').click(), C);
+        await page.waitForTimeout(120);
+      }
+      if (await guide(page)) fails.push('RW-35 Got it leaves the ' + name + ' walkthrough up');
+    };
+    {
+      const { ctx, page, s } = await open(SECTION({}, 2, 1, { asks: true }));
+      if (!await asked(page)) fails.push('RW-33 the first point opens no popup');
+      else {
+        const pop = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="talent-ask"] .hw-tl-way b')].map((b) => b.textContent));
+        if (pop.join('|') !== 'Plan a route|Auto-pick recommended route') fails.push('RW-33 the popup offers ' + JSON.stringify(pop));
+        await page.click('[data-hs-act="ta-later"]');
+        await page.waitForTimeout(500);
+        if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]:not(.is-leaving)')) || s.calls.some((c) => /^hr_talent/.test(c.name))) fails.push('RW-33 Later leaves the popup up, or sends something');
+      }
+      await ctx.close();
+    }
+    /* RW-33, RW-35: the recommended route, one press */
+    {
+      const { ctx, page, errors, s } = await open(SECTION({}, 2, 1, { asks: true }));
+      await asked(page);
+      await page.click('[data-hs-act="ta-party"]');
+      await wait(page, (C) => document.querySelector(C + '[data-way="party"]')?.getAttribute('aria-pressed') === 'true', C, 5000);
+      const a = calls(s, 'hr_talent_auto_set').map((c) => c.body.p_plan);
+      if (a.join() !== 'party' || calls(s, 'hr_talent_build_save').length) fails.push('RW-33 Auto-pick sent ' + JSON.stringify(a));
+      await page.waitForTimeout(300);
+      await walk(page, ['hw-tl-skills', 'hw-tl-next', 'hw-tl-ways'], 'auto-pick');
+      const sees = await page.evaluate((C) => ({ picks: [...document.querySelectorAll(C + '.is-open [data-hs-act="tl-pick"]')].filter((b) => !b.hidden).length, rec: document.querySelectorAll(C + '.hw-tl-body .is-current').length }), C);
+      if (sees.picks || !sees.rec) fails.push('RW-34 under auto-pick the tab offers presses, or shows no pick: ' + JSON.stringify(sees));
+      if (errors.length) fails.push('RW-33 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+    /* RW-34, RW-35: the hero's own route, answered in its first hunt, on a desktop and a phone */
+    for (const phone of [false, true]) {
+      const on = phone ? ' on a phone' : '';
+      const { ctx, page, errors, s } = await open(SECTION({}, 2, 1, { asks: true }), phone ? { width: 922, height: 423 } : undefined, phone, { hunt: clone(BASE_ENV.hunt) });
+      await asked(page);
+      await page.click('[data-hs-act="ta-route"]');
+      await wait(page, (C) => document.querySelector(C + '[data-way="route"]')?.getAttribute('aria-pressed') === 'true', C, 5000);
+      await page.waitForTimeout(300);
+      await walk(page, ['hw-tl-skills', 'hw-tl-skills', 'hw-tl-acts'], 'route' + on);
+      const tab = await page.evaluate((C) => { const open = document.querySelector(C + '.hw-tl-skill.is-open');
+        return { skills: document.querySelectorAll(C + '.hw-tl-skill').length, choices: open ? [...open.querySelectorAll('[data-choice]')].map((x) => x.querySelectorAll('li').length).join() : '',
+          mute: open ? [...open.querySelectorAll('.hw-tl-says')].filter((x) => !x.textContent).length : -1, save: !document.querySelector(C + '[data-hs-act="tl-save"]').hidden }; }, C);
+      if (tab.skills !== skillsOf('sword').length || tab.choices !== '3,3' || tab.mute || tab.save) fails.push('RW-34' + on + ' the tab shows ' + JSON.stringify(tab));
+      const option = NODE_INDEX['power_strike.x1'].options[1].id;
+      await page.click(C + '[data-node="power_strike.x1"][data-pick="' + option + '"]');
+      await page.waitForTimeout(200);
+      const said = await page.evaluate((C) => document.querySelector(C + '.hw-tl-skill.is-open .hw-tl-head small').textContent, C);
+      if (!/ at Level 5\b/.test(said)) fails.push('RW-34' + on + ' a pick says no Level: ' + JSON.stringify(said));
+      if (s.calls.some((c) => /^hr_talent/.test(c.name))) fails.push('RW-34' + on + ' a pick sent something before Save route');
+      await page.click(C + '[data-hs-act="tl-save"]');
+      await wait(page, (C) => document.querySelector(C + '[data-hs-act="tl-save"]').hidden, C, 5000);
+      const went = s.calls.filter((c) => /^hr_talent/.test(c.name)), draft = went[0] && went[0].body.p_nodes;
+      if (went.map((c) => c.name + ':' + (c.body.p_hunt || c.body.p_plan)).join() !== 'hr_talent_build_save:hero,hr_talent_auto_set:route' || !draft || draft['power_strike.x1'] !== option || draft.order.indexOf('power_strike.r1') !== 0) {
+        fails.push('RW-34' + on + ' Save route sent ' + JSON.stringify(went.map((c) => [c.name, c.body])).slice(0, 400));
+      }
+      if (errors.length) fails.push('RW-34 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
     /* RW-13: Plan route, then Spend on plan, at Level 6: 3 points left for a plan of 4. The company section still names an older plan
-       ground; the server's word (the section's plan_hunt) is the one the plan is saved and paid for */
+       ground; the hero's one plan is the one saved and paid for */
     {
       const STALE = { company: { ...COMPANY.company, plan_hunt: 'muster_barrows' } };
       const { ctx, page, errors, s } = await open(SECTION(OWNED, 6), undefined, false, STALE);
@@ -758,7 +846,7 @@ async function checks(overrides, opts = {}) {
         await wait(page, ({ W }) => document.querySelector(W + ' .rdw-planned').textContent !== '', { W }, 5000);
         const saved = calls(s, 'hr_talent_build_save');
         const want = planRoute(OWNED, null, FAR, null, 'party');
-        if (saved.length !== 1 || saved[0].body.p_hunt !== GROUND || JSON.stringify(saved[0].body.p_nodes) !== JSON.stringify(want)) fails.push('RW-13 Plan route sent ' + JSON.stringify(saved.map((c) => c.body)));
+        if (saved.length !== 1 || saved[0].body.p_hunt !== GROUND || JSON.stringify(saved[0].body.p_nodes) !== JSON.stringify({ ...want, order: ['power_strike.r3', 'power_strike.x1', 'power_strike.r4', FAR] })) fails.push('RW-13 Plan route sent ' + JSON.stringify(saved.map((c) => c.body)));
         s.delay = 0;
         await page.click(W + ' [data-hs-act="rd-clear"]');
         await page.mouse.move(2, 2);
@@ -862,13 +950,24 @@ const MUTANTS = [
   /* RW-19 (lane/talents-ux, QA pass 18 P2-1/P2-2): the one toggle, its state in its label, the press the setting's, off while hunting */
   { name: 'no icon says there are points to spend', file: 'src/shell/launcher.js', from: "return tl ? tl.left : 0; };", to: "return 0; };", want: /RW-29/ },
   { name: 'the Talents tab says nothing of points to spend', file: 'src/shell/windows/character/talents-door.js', from: "return tl && tl.left > 0 ? String(tl.left) : ''; };", to: "return ''; };", want: /RW-29/ },
-  { name: 'the tab\'s toggle never says Off', file: 'src/shell/windows/character/talents.js', from: "text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));", to: "text(go, t('talents.auto_on'));", want: /RW-19/ },
   { name: 'the tab\'s press spends once instead of setting the rule', file: 'src/shell/windows/character/talents.js',
-    from: "runIntent(sc, repaint, () => setTalentAuto(ctx.account, ctx.character, on ? PLAN : null),", to: "runIntent(sc, repaint, () => (ctx.account.server.rpc('hr_talent_spend_suggested', { p_slot: ctx.character.slot, p_plan: PLAN, p_idem: crypto.randomUUID() }), setTalentAuto(ctx.account, ctx.character, on ? PLAN : null)),", want: /RW-19/ },
+    from: "const r = await setTalentAuto(ctx.account, cs, PLAN); if (r.ok)", to: "ctx.account.server.rpc('hr_talent_spend_suggested', { p_slot: cs.slot, p_plan: PLAN, p_idem: crypto.randomUUID() }); const r = await setTalentAuto(ctx.account, cs, PLAN); if (r.ok)", want: /RW-19/ },
+  { name: 'the tab shows both ways off', file: 'src/shell/windows/character/talents.js', from: "String(k === 'route' ? v.planning : v.auto)", to: "'false'", want: /RW-19/ },
+  { name: 'the tab\'s ways stay on in a hunt', file: 'src/shell/windows/character/talents.js', from: "can: !hunting || answerableNow(tl)", to: 'can: true', want: /RW-19/ },
+  /* lane/talents-simple (Tyler 2026-12-19) */
+  { name: 'the popup asks with no point', file: 'src/shell/talent-ask.js', from: '!(tl.left > 0) ||', to: '', want: /RW-33/ },
+  { name: 'the popup asks a hero that has chosen', file: 'src/shell/talent-ask.js', from: '!tl.asks ||', to: '', want: /RW-33/ },
+  { name: 'the first point asks nothing', file: 'src/shell/shell.js', from: 'offTalentAsk = followTalentAsk(ctx)', to: 'offTalentAsk = () => {}', want: /RW-33/ },
+  { name: 'a hunt refuses the first answer', file: 'src/shell/talent-ask.js', from: '!!tl && tl.asks && tl.level <= ANSWER_IN_HUNT_MAX', to: 'false', want: /RW-34/ },
+  { name: 'Save route never turns the route on', file: 'src/shell/windows/character/talents.js', from: "const r = await setTalentAuto(ctx.account, cs, 'route');", to: 'const r = { ok: true };', want: /RW-34/ },
+  { name: 'a pick says no Level', file: 'src/shell/windows/character/talents.js', from: "t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) })", to: 'pickName(id, planned.get(id))', want: /RW-34/ },
+  { name: 'the walkthrough never starts', file: 'src/shell/windows/talent-ask.js', from: 'ask.guide = { way, at: 0 };', to: '', want: /RW-35/ },
+  { name: 'the walkthrough points at nothing', file: 'src/shell/windows/character/talents.js', from: "'is-guided', !!card && card[1] === c", to: "'is-guided', false", want: /RW-35/ },
+  { name: 'a choice taken off leaves what hung from it', file: 'src/core/talent-picks.js', from: 'p.id !== id && !through(p.id, id)', to: 'p.id !== id', want: /RW-36/ },
+  { name: 'Fill the rest leaves choices open', file: 'src/core/talent-picks.js', from: 'if (isChoice(id) && !has(id)) picks.push', to: 'if (false) picks.push', want: /RW-36/ },
   { name: 'the band\'s toggle is on while hunting', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', hunting || sc.pending);", to: "prop(go, 'disabled', sc.pending);", want: /RW-19/ },
   { name: 'the tab says nothing of what is spent', file: 'src/shell/windows/character/talents.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
   { name: 'the map card says nothing of what is spent (Points 0, unexplained)', file: 'src/shell/windows/talents/card.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
-  { name: 'the map card never says the rule spent them', file: 'src/shell/windows/talents/card.js', from: "t(tl && tl.auto ? 'talents.spent_auto' : 'talents.spent_label')", to: "t('talents.spent_label')", want: /RW-19/ },
   { name: 'Take on whatever the server holds', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', pending);", want: /RW-[79]/ },
   { name: 'the route not drawn', file: 'src/shell/windows/talents/map.js', from: "const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');", to: "const st = v.states[id] || 'locked';", want: /RW-7/ },
   { name: 'it opens past the hero\'s next stone', file: 'src/shell/windows/talents/index.js', from: 'return { cx: along(x0, x1, next.x, v.w),', to: 'return { cx: x1 + 900,', want: /RW-5/ },
@@ -884,14 +983,13 @@ const MUTANTS = [
     to: "sec.borrowed.filter((b) => typeof b === 'string')", want: /RW-11/ },
   { name: 'the standing rule shown turned before the answer', file: 'src/shell/windows/talents/index.js', from: "attr(go, 'aria-pressed', String(on));",
     to: "attr(go, 'aria-pressed', String(sc.pending ? !on : on));", want: /RW-12/ },
-  { name: 'the toggle only ever turns the rule on', file: 'src/shell/windows/talents/index.js', from: 'setTalentAuto(ctx.account, cs, on ? PLAN : null)', to: 'setTalentAuto(ctx.account, cs, PLAN)', want: /RW-12/ },
+  { name: 'the toggle only ever turns the rule on', file: 'src/shell/windows/talents/index.js', from: 'setTalentAuto(ctx.account, cs, on ? PLAN : \'route\')', to: 'setTalentAuto(ctx.account, cs, PLAN)', want: /RW-12/ },
   { name: 'the plan shown before the server saved it', file: 'src/shell/windows/talents/road-plan.js', from: 'runIntent(sc, repaint, () => saveBuild(ctx.account, cs, plan.ground, p.nodes)',
     to: 'tl.builds[plan.ground] = p.nodes; MEMO.delete(tl); repaint(); runIntent(sc, repaint, () => saveBuild(ctx.account, cs, plan.ground, p.nodes)', want: /RW-13/ },
   { name: 'Plan route written over a choice\'s first Plan', file: 'src/shell/windows/talents/road-plan.js', from: "root.querySelector('.rdw-plan-go')", to: "root.querySelector('[data-hs-act=\"rd-plan\"]')", want: /RW-13/ },
   /* lane/talents-plan-server: Spend on plan is one press the server walks (the planned choice's pick is the server's now: its mutant is
      tests/recruit-company.mjs "the plan pays a choice with no pick", planted in hr_talent_plan_steps) */
-  { name: 'the plan saved for the company section\'s older ground, not the server\'s', file: 'src/session/company-sections.js',
-    from: "if (isObj(tl) && tl.live === true && Object.prototype.hasOwnProperty.call(tl, 'plan_hunt')) {", to: 'if (false) {', want: /RW-1[36]/ },   // RW-16 reads the plan row first (no planned hunt, where the server names one)
+  { name: 'the plan saved under a ground again', file: 'src/shell/windows/talents/road-plan.js', from: 'const ground = PLAN_KEY;', to: "const ground = 'muster_barrows';", want: /RW-1[036]/ },
   { name: 'Spend on plan stays on while its answer is out', file: 'src/shell/windows/talents/road-plan.js', from: "prop(pay, 'disabled', !!off || pending);", to: "prop(pay, 'disabled', !!off);", want: /RW-13/ },
   { name: 'the plan\'s next stone owned before the answer', file: 'src/shell/windows/talents/road-plan.js', from: 'runIntent(sc, repaint, () => spendPlan(ctx.account, cs, plan.ground),',
     to: '{ const tl = tlOf(); if (tl && plan.step) { tl.nodes[plan.step.id] = plan.step.pick || true; sc.memo = null; } } runIntent(sc, repaint, () => spendPlan(ctx.account, cs, plan.ground),', want: /RW-13/ },

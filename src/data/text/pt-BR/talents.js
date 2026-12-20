@@ -24,7 +24,6 @@ export const TALENTS = {
   opens_at: 'Abre no Nível {level}',
   loading: 'Carregando o mapa…',
   away: { one: 'a {count} ponto', other: 'a {count} pontos' },
-  suggested: '{name} (Recomendado)',
   spending: 'Gastando…',
   taking: 'Pegando…',
   spent_one: '1 ponto gasto',

@@ -48,8 +48,8 @@ const pickOf = (id, pick) => optionsOf(NODE_INDEX[id]).find((o) => o.id === pick
 const pickName = (id, pick) => { const o = pickOf(id, pick); return o ? o.n : ''; };
 /* the guide's cards, by the way chosen: what each points at (a class of this tab) */
 const GUIDE = Object.freeze({
-  route: Object.freeze([['guide_route_1', 'hw-tl-skills'], ['guide_route_2', 'hw-tl-skills'], ['guide_route_3', 'hw-tl-acts']]),
-  party: Object.freeze([['guide_auto_1', 'hw-tl-skills'], ['guide_auto_2', 'hw-tl-next'], ['guide_auto_3', 'hw-tl-ways']]),
+  route: Object.freeze([['route_1', 'hw-tl-skills'], ['route_2', 'hw-tl-skills'], ['route_3', 'hw-tl-acts']]),
+  party: Object.freeze([['auto_1', 'hw-tl-skills'], ['auto_2', 'hw-tl-next'], ['auto_3', 'hw-tl-ways']]),
 });
 
 /** The tab's skeleton. */
@@ -170,7 +170,7 @@ function patchSkills(root, ctx, sc, v) {
           text(row.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level));
           text(row.querySelector('.hw-tl-flag'), !mine || (v.planning && !got) ? '' : got ? t('talents.owned') : t('talents.level', { level: whole(v.levels[id] || 0) }));
           const b = row.querySelector('button');
-          text(b, t(mine ? 'talents.unpick' : 'talents.pick'));
+          text(b, mine ? t('talents.unpick') : t('talents.pick'));
           prop(b, 'hidden', !v.planning || !!got);
           prop(b, 'disabled', sc.pending || !v.can);
           attr(b, 'aria-pressed', String(mine));
@@ -200,7 +200,7 @@ function patchGuide(root, sc, v) {
   sc.tlCard = card;
   if (!card) return;
   text(box.querySelector('small'), t('talents.guide_n', { n: g.at + 1, of: list.length }));
-  text(box.querySelector('p'), t('talents.' + card[0]));
+  text(box.querySelector('p'), t('talents.guide_' + card[0]));
   text(box.querySelector('[data-hs-act="tl-guide-end"]'), t('talents.guide_skip'));
   prop(box.querySelector('[data-hs-act="tl-guide-end"]'), 'hidden', g.at === list.length - 1);
   text(box.querySelector('[data-hs-act="tl-guide-next"]'), t(g.at === list.length - 1 ? 'talents.guide_done' : 'talents.guide_next'));
@@ -262,6 +262,19 @@ function patchTotals(root, ctx, tl, roleKey) {
 /* what an answer spent, in words */
 const spentWords = (r, none) => (r.spent ? (r.spent === 1 ? t('talents.spent_one') : t('talents.spent_many', { count: whole(r.spent) })) : none);
 
+/* the recommended route from now on (every point left is spent at once) */
+const autoPick = async (ctx, cs, sc) => { const r = await setTalentAuto(ctx.account, cs, PLAN); if (r.ok) { talentAsk(cs).planning = false; sc.tlDraft = undefined; } return r; };
+/* TWO intents, each the server's: the plan (when it changed), then the way that pays it. A refused plan turns nothing on */
+const saveRoute = async (ctx, cs, sc, draft, dirty) => {
+  if (dirty) {
+    const saved = await saveBuild(ctx.account, cs, PLAN_KEY, draft);
+    if (!saved.ok) return saved;
+  }
+  const r = await setTalentAuto(ctx.account, cs, 'route');
+  if (r.ok) { talentAsk(cs).planning = false; sc.tlDraft = undefined; }
+  return r;
+};
+
 /** One press on the tab; true when it was the tab's. */
 export function actTalents(ctx, sc, action, ev, el, repaint) {
   if (ev.type !== 'click' || !/^tl-/.test(String(action))) return false;
@@ -280,7 +293,7 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
     if (way === 'route') { if (!v.planning) { ask.planning = true; sc.tlDraft = undefined; sc.tlOpen = undefined; } return again(); }
     if (v.auto || !v.can) return true;
     if (tl.auto && tl.auto !== 'route') { ask.planning = false; sc.tlDraft = undefined; return again(); }   // planning left unsaved: the server's way stands
-    runIntent(sc, repaint, async () => { const r = await setTalentAuto(ctx.account, cs, PLAN); if (r.ok) { ask.planning = false; sc.tlDraft = undefined; } return r; },
+    runIntent(sc, repaint, () => autoPick(ctx, cs, sc),
       t('talents.spending'), (r) => spentWords(r, t('talents.way_party_on')), cs);
     return true;
   }
@@ -295,18 +308,7 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   if (action === 'tl-fill' && v.planning && v.can) { sc.tlDraft = fillRoute(tl.nodes, v.draft, v.disc); sc.msg = ''; return again(); }
   if (action === 'tl-undo') { sc.tlDraft = undefined; ask.planning = false; sc.msg = ''; return again(); }
   if (action === 'tl-save' && v.planning && v.can) {
-    /* TWO intents, each the server's: the plan, then the way that pays it. A refused plan turns nothing on */
-    const draft = v.draft;
-    runIntent(sc, repaint, async () => {
-      if (v.dirty) {
-        /* a plan in force moves only with the rule off (1360: held for a hunt); in town the save stands as it is */
-        const r = await saveBuild(ctx.account, cs, PLAN_KEY, draft);
-        if (!r.ok) return r;
-      }
-      const r = await setTalentAuto(ctx.account, cs, 'route');
-      if (r.ok) { ask.planning = false; sc.tlDraft = undefined; }
-      return r;
-    }, t('talents.planning'), (r) => [t('talents.route_saved'), spentWords(r, '')].filter(Boolean).join(' · '), cs);
+    runIntent(sc, repaint, () => saveRoute(ctx, cs, sc, v.draft, v.dirty), t('talents.planning'), (r) => [t('talents.route_saved'), spentWords(r, '')].filter(Boolean).join(' · '), cs);
     return true;
   }
   if (action === 'tl-reset') {

@@ -116,6 +116,8 @@ export const ITEM_TEXT = Object.freeze({
   use_craft_words: '{trade} turns it into {item}.',
   use_house: 'House',
   use_house_words: 'You spend it to build the House.',
+  use_cache: 'Sealed cache',
+  use_cache_words: 'Open it in town for a fee and keep one of three finds, or sell it sealed on the Market.',
   use_sell: 'Sell',
   use_sell_words: 'Nothing uses it. Sell it at the shop.',
   also_used_for: 'Also used for',

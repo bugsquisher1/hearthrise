@@ -7,7 +7,7 @@
 // mark's colour as a band along its foot (windows.css .hw-pocket[data-use]) and the item's card opens with it as a banner
 // (item-tip.js). Read from the same rows the bag's own tests read (bag-model.js), so a new material is marked the day its row lands.
 //
-// One use wins, in this order: an imbuement made to wear, Carry over, Tempering, the Great Hearth, Cooking, the Farm, a trade's job,
+// One use wins, in this order: a sealed cache, an imbuement made to wear, Carry over, Tempering, the Great Hearth, Cooking, the Farm, a trade's job,
 // the House, and Sell for junk nothing spends. The card's "Also used for" lists the rest.
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
@@ -26,7 +26,7 @@ import { EQUIP_SLOT_META } from '../data/gathering.js';
 /** The marks, in the order one wins over another, each with its glyph (src/data/glyphs.js). The colour is the token --use-<key>. */
 export const USE_MARKS = Object.freeze([
   ['imbue', 'uiGem'], ['carry', 'uiSpark'], ['temper', 'uiAnvil'], ['hearth', 'uiFlame'], ['cook', 'uiPot'],
-  ['farm', 'uiSprout'], ['craft', 'uiHammer'], ['house', 'uiHome'], ['sell', 'uiCoinStack'],
+  ['farm', 'uiSprout'], ['craft', 'uiHammer'], ['house', 'uiHome'], ['cache', 'uiChest'], ['sell', 'uiCoinStack'],
 ]);
 const GLYPH = new Map(USE_MARKS);
 
@@ -71,6 +71,8 @@ export function useMarkOf(id) {
   const k = kindOf(id);
   const mark = (key, label, words) => ({ key, glyph: GLYPH.get(key), label, words });
   const imb = imbueOfItem(id);
+  /* a ground's sealed cache (hunt drops, release 3): opened in town for a fee, or sold sealed */
+  if (it.type === 'cache') return mark('cache', t('item.use_cache'), t('item.use_cache_words'));
   if (imb) return mark('imbue', t('item.use_imbue'), t('item.use_imbue_words', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
   if (k !== 'material' && k !== 'junk' && k !== 'rare') return null;
   if (carrySpends(id)) {

@@ -346,6 +346,7 @@
 :is(.hw-tip-use, .hw-pocket)[data-use="craft"] { --use: var(--use-craft); }
 :is(.hw-tip-use, .hw-pocket)[data-use="house"] { --use: var(--use-house); }
 :is(.hw-tip-use, .hw-pocket)[data-use="imbue"] { --use: var(--use-imbue); }
+:is(.hw-tip-use, .hw-pocket)[data-use="cache"] { --use: var(--use-cache); }
 :is(.hw-tip-use, .hw-pocket)[data-use="sell"] { --use: var(--use-sell); }
 
 /* ── The Inventory (src/shell/windows/inventory/*): the doll beside the grid, one iron-and-slate window ── */

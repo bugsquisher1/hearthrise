@@ -1582,6 +1582,7 @@ async function panelLeftovers(base) {
    AW-82 packed own food the bar never names while it buys the store's: the bag's press is Put on the bar, which slots it in front of that store slot
    AW-83 the HUD's food counts only what the bar names; the rest is said as not on the bar
    AW-84 an item card shows its item Level, a worn slot's Temper and its imbuement's time left
+   AW-84b an item card's use banner names a material's one use, and a sealed cache's
    AW-85 Talents: the reset quote is read from the server's section, Reset sends that price, and "Spend as suggested" placing points at a
          level-up is told once (never on a load, never for a hero with the rule off) */
 async function playtestRules(base) {
@@ -1655,6 +1656,17 @@ async function playtestRules(base) {
   const il = Math.floor(Number(ITEMS.iron_helm && (ITEMS.iron_helm.iL || ITEMS.iron_helm.reqLv)));
   if (!worn.includes('|Item Level||23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
   if (!(il > 0) || !bag.includes('|Item Level||' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  /* AW-84b the card's use banner: one colored use a material (rat tail: junk, sell) and a ground's sealed cache (type 'cache',
+     hunt drops release 3) */
+  const { useMarkOf } = await imp('src/shell/item-use.js');
+  const { ITEMS: CAT } = await imp('src/data/items.js');
+  const junk = useMarkOf('rat_tail');
+  if (!junk || junk.key !== 'sell' || !plain(tipHtml('rat_tail', {})).includes('|Sell|')) fails.push('AW-84b a rat tail\'s use reads ' + JSON.stringify(junk));
+  CAT.aw_test_cache = { name: 'Test Cache', type: 'cache', v: 10 };
+  const cache = useMarkOf('aw_test_cache');
+  const cacheCard = plain(tipHtml('aw_test_cache', {}));
+  delete CAT.aw_test_cache;
+  if (!cache || cache.key !== 'cache' || cache.glyph !== 'uiChest' || !cacheCard.includes('|Sealed cache|')) fails.push('AW-84b a sealed cache\'s use reads ' + JSON.stringify(cache) + ' ' + cacheCard.slice(0, 200));
   /* a Level-0 piece with two ranks seated is Item Level 2 (the local-world play: the card said none); arrows are a supply, no item Level */
   const leather = plain(tipHtml('leather_body', { worn: 'leather_body', temper: { rank: 2, cap: 1, seated: true, itemLevel: 0 } }));
   if (!leather.includes('|Item Level||2|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));

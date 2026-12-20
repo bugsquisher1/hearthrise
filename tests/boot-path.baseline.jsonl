@@ -336,3 +336,4 @@
 {"id":"5c80d439","on":"2026-12-20","move":{"sign-in":{"gzipBytes":226},"town":{"gzipBytes":3419}},"why":"lane/plain-words: labels and telegraph lines are whole sentences now, in the text modules the first screens read (3.3 KB gzip of words to the town, 0.2 KB to sign-in; no new module)"}
 {"id":"3221189d","on":"2026-12-20","move":{"town":{"gzipBytes":4462}},"why":"the plain-words sentences in three languages with the playtest fixes' guide lines, the party outfit and the boss bar (v0.3.33)"}
 {"id":"4a9640e8","on":"2026-12-20","move":{"sign-in":{"gzipBytes":873},"town":{"gzipBytes":2501}},"why":"item hover redesign: use-color tokens and card CSS (sign-in, +0.8 KB) and item-use.js marking every material's use (town, +2.4 KB)"}
+{"id":"ed5f7551","on":"2026-12-20","move":{"town":{"gzipBytes":101}},"why":"sealed cache use mark for the hunt-drops caches (town, ~0.1 KB)"}

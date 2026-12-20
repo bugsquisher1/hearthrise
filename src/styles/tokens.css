@@ -474,6 +474,7 @@ body[data-theme="hearthlight"] {
   --use-craft:           #5fc0b0;   /* sage 2: a trade's input */
   --use-house:           #c8a27a;   /* oak 3: the House's building goods */
   --use-imbue:           #e07ad0;   /* orchid 2: an imbuement to put on */
+  --use-cache:           #d4566a;   /* seal wax: a ground's sealed cache */
   --use-sell:            #6e6a64;   /* stone 6: junk nothing spends */
   /* THE CHAT'S ROLE INKS (src/shell/windows/chat.js): a name in chat is coloured
      by the role its weapon plays, so a party reads at a glance. World-palette

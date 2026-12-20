@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 92521,
+ "replay_ms": 84323,
  "counts": {
   "tracked_names": 1376,
   "entries": 1173
@@ -26011,8 +26011,8 @@
     "1365-job-landing.sql"
    ],
    "live": {
-    "md5": "d8a97df270f088c32d55a862f79a8132",
-    "norm_len": 10284,
+    "md5": "af98fc0cf91078dd10a2d9e6efde09b5",
+    "norm_len": 11700,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26021,8 +26021,7 @@
     "norm_len": 11700,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1365-job-landing.sql, staged for v0.3.31, restates this body from the live image (a running job's finished tries land before its end); production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
@@ -26104,14 +26103,18 @@
    "touched_by": [
     "1365-job-landing.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
+    "norm_len": 7490,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "e9db6213a6ee81475a21e945dd7cc0ec",
     "norm_len": 7490,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "New in 1365-job-landing.sql, staged for v0.3.31 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -26304,8 +26307,8 @@
     "1365-job-landing.sql"
    ],
    "live": {
-    "md5": "16caabaf186be8678ed03b32bf73f754",
-    "norm_len": 2033,
+    "md5": "25adebc36eb9094b231a21d5c8194161",
+    "norm_len": 2388,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26314,8 +26317,7 @@
     "norm_len": 2388,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1365-job-landing.sql, staged for v0.3.31, restates this body from the live image (a running job's finished tries land before its end); production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_level(p_xp bigint)",

@@ -447,8 +447,8 @@ async function jobWordRules(base) {
   lh.sections.trade_jobs = { trades: {}, job: lj({}) }; ls.push(await lstep(600000));
   lh.sections.trade_jobs = { trades: {}, job: lj({ landed: { tries: 1, made: 146 } }) }; ls.push(await lstep(5 * 3600000));
   if (ls.join() !== 'false,true,false,false,true,false,false' || landAsks.join('|') !== Array(2).fill('hr_trade_job_land:{"p_slot":2}').join('|')) fails.push('AW-J2 a running job asked to land ' + ls.join() + ' ' + landAsks.join('|'));
-  want('the line with goods landed', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 2, made: 292 } }, t0).words, 'Catch Shrimp · Done in ' + nb('1 h') + ' · 292 Raw Shrimp in Storage so far');
-  want('the line before the first landing', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 0, made: 0 } }, t0).words, 'Catch Shrimp · Done in ' + nb('1 h') + ' · Goods go to Storage');
+  want('the line with goods landed', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 2, made: 292 } }, t0).words, 'Catch Shrimp is done in ' + nb('1 h') + '. 292 Raw Shrimp in Storage so far.');
+  want('the line before the first landing', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 0, made: 0 } }, t0).words, 'Catch Shrimp is done in ' + nb('1 h') + '. Goods go to Storage.');
   /* THE DONE LINE (QA P1-4, restored): the server's own result, once; a job stopped early says none */
   const last = { id: job().id, recipe: 'fish_b0', trade: 'fishing', name: 'Catch Shrimp', face: 'shrimp', plain: 118, fine: 2, master: 0, xp: 35964 };
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
@@ -752,7 +752,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(400);
         const running = await jobLine();
-        if (!running || !running.on || !/^Cook Shrimp · Done in \d+\u00a0h(\u00a0\d+\u00a0m)? · Goods go to Storage$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        if (!running || !running.on || !/^Cook Shrimp is done in \d+\u00a0h(\u00a0\d+\u00a0m)?\. Goods go to Storage\.$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
         /* IT OPENS ON THE JOB JUST RUN, not the first that can start, so Collect then Start is enough (audit 2026-12-18) */
         const tj = s.env.trade_jobs, was = [tj.recipes.slice(), tj.job];
@@ -769,7 +769,7 @@ async function checks(overrides, shots, opts) {
           await openWin(page, 'g', 'skills-trade');
           await page.waitForTimeout(300);
           const back = await jobLine();
-          if (!back || !back.on || !/^Cook Shrimp · Done in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          if (!back || !back.on || !/^Cook Shrimp is done in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
           /* Stop: ONE hr_trade_job_end, early; the server lands what is done and the line says the last job */
           await page.click(W + ' [data-hs-act="tjob-stop"]');
           await page.waitForTimeout(900);

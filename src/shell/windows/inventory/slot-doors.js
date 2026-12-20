@@ -6,6 +6,7 @@
 // offers them, so a first town never carries their code. Same names and arguments as the two modules':
 //   Imbue      asked for the first time a line opens on a slot an imbuement sits on while the server sends `imbues`
 //   Carry over asked for the first time a line shows a free Trait piece (its Carry over press), drawn once a press opens it
+//   Reroll     (./reroll.js, 1362-trait-reroll.sql) asked for once a Rare's Reroll is pressed, which opens its panel in the line
 //   Give       (./piece-give.js, 1267-piece-give.sql) asked for the first time a line shows a free piece the server says may be given
 //              (its `give`); its presses are drawn once it has come, so none can be pressed before
 // Until a panel has come its place says so (../../body-loader.js, asked again after a lost fetch). Every number, gate and press is the
@@ -20,6 +21,7 @@ import { imbueSlotOf } from '../../imbue-words.js';
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const carry = bodyLoader(new URL('./carry.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const reroll = bodyLoader(new URL('./reroll.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const give = bodyLoader(new URL('./piece-give.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 
 /* A panel's place in the line, hidden while it shows nothing. */
@@ -28,6 +30,8 @@ const place = (name) => '<div class="' + name + '" hidden><p class="hh-empty is-
 export const imbueLineHtml = () => place('hw-imb-host');
 /** The Carry over panel's place (doll.js slotLineHtml). */
 export const carryLineHtml = () => place('hw-carry-host');
+/** The Reroll panel's place (doll.js slotLineHtml). */
+export const rerollLineHtml = () => place('hw-reroll-host');
 /** A free piece's row's place for its Give presses (doll.js pieceFitHtml, inside .hw-fit-acts). */
 export const giveHtml = () => '<span class="hw-fit-give"></span>';
 
@@ -78,6 +82,7 @@ export function patchCarry(line, st, ctx, o) {
 
 /** The panel's presses (carry.js actCarry). A piece's Carry over pressed before the panel has come opens it when it comes. */
 export function actCarry(st, action, el, repaint, send) {
+  if (action === 'carry-piece') st.sc.reroll = null;   // one panel under the line at a time
   if (carry.body) return carry.body.actCarry(st, action, el, repaint, send);
   if (action === 'carry-piece') {
     const piece = el.getAttribute('data-piece');
@@ -86,6 +91,26 @@ export function actCarry(st, action, el, repaint, send) {
     carry.load(carryCame(null));
     repaint();
   }
+  return true;
+}
+
+/** The Reroll panel (reroll.js patchReroll) while a press holds it open on this slot. */
+export function patchReroll(line, st, ctx, o) {
+  const open = st.sc.reroll;
+  if (open && open.slot !== st.sc.slot) st.sc.reroll = null;
+  const on = !!st.sc.reroll;
+  if (drawn(line, ctx, 'hw-reroll-host', on, on, reroll, 'rerollLineHtml')) reroll.body.patchReroll(line, st, ctx, o);
+}
+
+/** A Rare's Reroll opens or closes its panel; the panel's own presses are reroll.js actReroll's (drawn only once it has come). */
+export function actReroll(st, action, el, repaint, send) {
+  const sc = st.sc;
+  if (action !== 'reroll-piece') return reroll.body ? reroll.body.actReroll(st, action, el, repaint, send) : true;
+  const id = el.getAttribute('data-piece');
+  if (sc.pending || !id) return true;
+  const was = sc.reroll && sc.reroll.id === id;
+  Object.assign(sc, { reroll: was ? null : { id, slot: sc.slot }, carry: null, msg: '', msgAt: null });
+  repaint();
   return true;
 }
 

@@ -20,6 +20,7 @@
 // town only, off until the server answers. In a party with a friend's hero the leader's "Lead" on any other seat hands the lead over
 // (hr_party_lead_give, 1207-party-lead-give.sql; fit bar C7). The words under the seats are the ruling's: "{Name} leads. {Name} walks in front and picks the
 // hunt for the party."
+// THE PARTY'S GUIDE (1363-party-guide.sql): one hired for the next hunt, bought in shares by anyone in the party (./party-guide.js).
 // THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's "If one comes home" switch, the board's own
 // (../widgets/party-leave.js), so it is set in town before the Start; read-only on every other seat. A party
 // of one with invites out says who it is waiting for (audit 2026-11-29 R-27), from the server's `invited`.
@@ -42,6 +43,7 @@ import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
 import { giveLead } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
+import { guideHostHtml, patchGuideHost, actGuideHost } from './party-guide-door.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, leaveOwnView, patchLeaveOwn, leaveOwnAct } from '../widgets/party-leave.js';
 
 /** The tab's skeleton (built once with the window). */
@@ -49,7 +51,7 @@ export function rosterHtml() {
   return '<ul class="hw-ledger hw-seats"></ul>'
     + '<p class="hs-note hw-party-next"></p>'
     + '<p class="hs-note hw-party-lead" hidden></p><button type="button" class="hh-tool hw-lead-unpin" data-hs-act="lead-unpin" hidden>' + t('party.lead_unpin') + '</button>'
-    + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml()
+    + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml() + guideHostHtml()
     + '<div class="hw-add hw-party-acts">'
     + '<button type="button" class="hw-primary is-on" data-hs-act="party-hunts" hidden>' + t('controls.pick_hunt') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="leave">' + t('controls.leave_party') + '</button>'
@@ -193,6 +195,7 @@ export function patchRoster(root, ctx, sc, p) {
   patchOff(root.querySelector('[data-hs-act="disband"]'), disbandOff(r), sc.pending);
   patchOff(hunts, rejoinOff(back), sc.pending);
   patchRule(root, ruleView(r), sc.pending);
+  patchGuideHost(root, ctx, sc, r.members.length);
   patchLeaveOwn(root, leaveOwnView(ctx.account, ctx.character), sc);
 }
 
@@ -202,6 +205,7 @@ export function actRoster(ctx, action, repaint, sc, el) {
   if (action === 'party-hunts') { const h = huntOf(ctx.character); ctx.wm.goTo('hunts', { tab: rejoinOf(partyMembershipOf(ctx.character), h && !h.ended ? h : null) }); return true; }
   if (ruleAct(ctx, ctx.character, sc, repaint, action, ruleView(rosterOf(ctx.character)))) return true;
   if (leaveOwnAct(ctx, ctx.character, sc, repaint, action)) return true;
+  if (actGuideHost(ctx, action, repaint, sc, el)) return true;
   if (action === 'lead-pin' || action === 'lead-unpin') {
     const slot = action === 'lead-pin' && el ? Number(el.getAttribute('data-slot')) : null;
     if (action === 'lead-pin' && !Number.isInteger(slot)) return true;

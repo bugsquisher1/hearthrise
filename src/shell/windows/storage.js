@@ -241,6 +241,9 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const gWhy = expandBlock(grow, goldOf(cs));
   const gb = root.querySelector('[data-hs-act="expand"]');
   text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand'));
+  /* a full bag's next step is Expand, so Details opens on it, once (the end card's Expand bag lands here) */
+  const more = root.querySelector('.hw-store-more');
+  if (bag && grow && grow.next && bag.length >= grow.cap && !more.hasAttribute('data-full')) { attr(more, 'data-full', ''); more.open = true; }
   prop(gb, 'disabled', sc.pending || !!gWhy);
   attr(gb, 'title', gWhy || t('bag.store_expand_tip', { n: whole(grow.next.adds) }));
   text(root.querySelector('.hw-store-grow .hw-why'), gWhy);
@@ -248,7 +251,6 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const dWhy = dispatchBlock(cs);
   const db = root.querySelector('[data-hs-act="dispatch"]');
   prop(db, 'disabled', sc.pending || !!dWhy);
-
   attr(db, 'title', dWhy || t('bag.store_dispatch_tip'));
   /* no plan set: what a plan is and where one is set, and the press that goes there */
   const unplanned = !away && dWhy === t('shop.dispatch_none_set');

@@ -924,14 +924,14 @@
 
 /* ── Phone, landscape: the one sheet; the same density, tighter rhythm ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  /* STORAGE ON A PHONE: the half-wide sheet holds one container to a row, so they stack and the sheet scrolls as one. The bag first: its head
-     and Expand in view as the sheet opens (Expand was below the fold at 922x423), two rows of its pockets right under them, then how a press
-     moves them and the bulk moves; the storage under it, its head, its pockets and the House's next chest; the press's answer last. */
+  /* STORAGE ON A PHONE: the half-wide sheet holds one container to a row, so they stack and the sheet scrolls as one. The bag first: its head,
+     two rows of its pockets right under it, the bulk moves and Details in view as the sheet opens (Expand, in Details, was below the fold at
+     922x423); the storage under it, its head, its pockets and the House's next chest; the press's answer last. */
   .hs-win[data-hs-win="storage"] .hs-win-body { display: block; overflow: auto; }
   .hw-store { display: flex; flex-direction: column; }
   .hw-store > [data-well="bag"] { order: 1; margin-top: 6px; }
-  .hw-store > :is(.hw-store-note, .hw-store-do) { order: 2; }
-  .hw-store > :is(.hw-store-bankhead, [data-well="bank"], .hw-store-more) { order: 3; }
+  .hw-store > :is(.hw-store-note, .hw-store-do, .hw-store-more) { order: 2; }
+  .hw-store > :is(.hw-store-bankhead, [data-well="bank"]) { order: 3; }
   .hw-store > .hh-intent-msg { order: 4; }
   .hw-store > .hw-store-note { align-self: stretch; }
   .hw-store:has(> .hh-intent-msg:not(:empty)) > .hw-store-note { visibility: visible; }

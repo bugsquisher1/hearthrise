@@ -115,8 +115,8 @@ async function pure(base) {
         system: chat.lines('system').map((l) => l.parts.map((p) => p.text).join('')).filter((s) => !s.startsWith('Rare drop')) };
     };
     for (const order of [[0, 1, 2], [1, 0, 2], [2, 1, 0]]) for (const viewed of [0, 2]) {
-      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home because Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
-      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home because Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home. Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home. Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);

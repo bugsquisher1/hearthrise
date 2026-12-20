@@ -67,7 +67,7 @@ async function pure(base) {
     const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
     const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
     if (said[0] !== 'Can die (no fall back)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 of 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
-    if (!/^Blessings: none \(first: 900 gp/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
+    if (!/^No blessings to cut the XP you lose when you die\. The first costs 900 gp in the Shop, under Services\.$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
     /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
     if (safe.join(' / ') !== 'You fall back under 45% health (31% for the tank), so nobody dies / You fall back under 25% health (17% for the tank), so nobody dies') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
@@ -104,8 +104,8 @@ async function pure(base) {
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, "Can't die · Backs off early"], ['careful', 55, "Can't die · Earns less"], ['bold', 30, 'Can die · Goes deeper'], ['bold', 60, 'Can die · Goes deeper'],
-      ['steady', 30, "Can't die · Holds a safe depth"], ['steady', 60, "Can't die · Earns more"], ['careful', null, "Can't die · Earns less"]];
+    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Shallow"], ['bold', 30, 'Can die · Deepest'], ['bold', 60, 'Can die · Deepest'],
+      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Deeper"], ['careful', null, "Can't die · Shallow"]];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
@@ -225,7 +225,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Goes deeper'", "stance_line_bold: 'Can die · High pay'"],
+  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Deepest'", "stance_line_bold: 'Can die · High pay'"],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],

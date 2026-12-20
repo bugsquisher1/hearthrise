@@ -916,7 +916,7 @@ async function checks(overrides, shots, opts) {
           return { fresh: m.beforeLines({ read: (k) => sec[k] }).map((l) => l.text).join(' | '), free: m.freeHeroes(me, [me, hero(1, 'Mira', true), hero(2, 'Brannoc')]).map((h) => h.name).join(),
             none: [noneOf(four[3]), noneOf(four[0])] };
         }, FIXTURE.hunt_settings.store);
-        if (own.none[0] !== "In Corwen's party: Corwen, Ilsa and Maren (switch to each, press Leave party)" || own.none[1] !== '')
+        if (own.none[0] !== "Corwen, Ilsa and Maren are in Corwen's party. Switch to each one and press Leave party." || own.none[1] !== '')
           fails.push("AW-28b nobody to bring, all in Corwen's party, reads " + JSON.stringify(own.none));
         if (own.fresh !== 'Food: 20 Cooked Shrimp, then Salted Shrimp (14 gp) | Drink: Thin Turnip Juice (10 gp) | Gold: 500 gp')
           fails.push('AW-27 a fresh hero\'s Before you go reads ' + JSON.stringify(own.fresh));

@@ -117,7 +117,7 @@ const ARMS = {
     const full = (why) => { const r = X.N.needsRowsOf({ peers: () => peers, plan: { heroes: [{ slot: 3, state: 'no', why, name: 'Dorn' }] }, wearOn: false }).find((x) => x.kind === 'cannot_start'); return r && [r.text, r.label, r.go, r.slot].join('|'); };
     if (full('bag_full') !== 'Dorn\'s bag is full.|Empty bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
     if (full('storage_full') !== 'Storage is full, so Dorn can\'t deposit.|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
-    if (say.death !== 'Wren died and lost 4,200 Level XP. No Blessing was active') out.push('the death row reads ' + JSON.stringify(say.death));
+    if (say.death !== 'Wren died and lost 4,200 Level XP. No Blessing was active.') out.push('the death row reads ' + JSON.stringify(say.death));
     if (off.shown.some((r) => /[;—–]/.test(r.text))) out.push('a row has a semicolon or a dash');
     const all = X.N.needsRowsOf({ peers: () => peers, plan, wearOn: false });
     const gear = all.find((r) => r.kind === 'gear_choice');
@@ -280,7 +280,7 @@ ARMS['NY-BLESS'] = async (X) => {
     ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP and is now used up.', 'A Blessing saved 135,905 Level XP and is now used up.', 'Blessings saved 135,905 Level XP'],
     ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP + skill XP and is now used up.', 'A Blessing saved 135,905 Level XP and 40 Melee XP and is now used up.', 'Blessings saved 135,905 Level XP + skill XP'],
     ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing was used up.', 'A Blessing was used up.', ''],
-    ['none', row({ saved: null }), 'Ulla died and lost 135,906 Level XP. No Blessing was active', 'You had no Blessing to cut the loss.', 'No Blessing was active'],
+    ['none', row({ saved: null }), 'Ulla died and lost 135,906 Level XP. No Blessing was active.', 'You had no Blessing to cut the loss.', 'No Blessing was active.'],
     ['not said', row({}), 'Ulla died and lost 135,906 Level XP.', '', ''],
   ];
   for (const [name, r, needs, popup, report] of CASES) {

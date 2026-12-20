@@ -185,7 +185,7 @@ async function runTests(M) {
     for (const r of END_ORDER) ok(/^[A-Z][^]*\S$/.test(MD.endWords(r)) && MD.endWords(r) !== 'Hunt ended', r + ' has its own words (a label, Tyler 2026-11-14)');
     ok(MD.endWords('nonsense') === 'Hunt ended', 'an unknown reason still reads');
     /* out of stamina: why, how it comes back, and what the hero has now (panel 2026-11-01: "Your stamina ran out." and nothing else) */
-    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min of stamina now.', 'the stamina end says what is rested');
+    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min back now, and stamina refills 1 h every hour.', 'the stamina end says what is rested');
     eq(MD.END_WORDS.stamina, 'Ran out of stamina', 'the stamina end says why');
     eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', null), MD.END_WORDS.stamina, 'an older hunt, or a server that has not said: no number');
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
@@ -516,7 +516,7 @@ async function runTests(M) {
     const card = M.REC.summariesOf(cs)[0];
     eq(card && card.standing, [['first_flame', 11 * H]], 'the card holds First Flame +11 h and nothing for the side the hunt did not raise');
     const W = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    eq(W.resultOf(card).ups, ['First Flame standing +11 h'], 'the card\'s line');
+    eq(W.resultOf(card).ups, ['First Flame Standing +11 h'], 'the card\'s line');
     eq(MD.standingLine('sess-8', cs.record.residue.huntStart, { first_flame: 12 * H }), [], 'another session\'s stamp gives no line');
     eq(MD.standingLine('sess-9', { s: 'sess-9', lv: 5, sk: {} }, { first_flame: 12 * H }), [], 'a stamp from before the factions gives no line');
     const S = M.RES.sanitizeResidueField('huntStart', { s: 'sess-9', lv: 5, sk: {}, fx: { first_flame: -1, 'x y': 3, last_ember: 5 } });
@@ -820,7 +820,7 @@ async function runTests(M) {
     eq(at({ bagGrow: { next: { gold: 3000, adds: 20 } } }).kind, 'weapon', 'the weapon before a 3,000 gp bag rung');
     /* short of it, the Shop's own goal line (no find: a drop is not bought) names it as the nearest, with how much more */
     const short = NB.shopGoals({ purse: 15000, equipment: club, skills: sk, level: 7, prefer: 'medium', chosen: null, shop, dummy: null, home: null, bag: [], bank: [], block: null })[0];
-    eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
+    eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more.')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
     /* at 10 it is gearBuy's plain buy (the armory alone on the shelf here: a cheaper jewel the Level now wears goes first, the cheapest rule) */
     const arms = { offers: offers.filter((o) => SB.SHOP_ARMORY.items.includes(o.item)), bids: new Map() };
     eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
@@ -909,8 +909,9 @@ async function runTests(M) {
     const rg = goals({ purse: 30000, equipment: geared, skills: sk15, level: 15, ring, bag: [{ id: 'tower_key_bronze', qty: 1 }] })[0];
     eq(rg && [rg.kind, rg.title, targetOf(rg.place)], ['ring', 'Next buy: Key Ring (' + GL.KEY_RING_GOLD.toLocaleString('en-US') + ' gp)', { win: 'inventory', tab: null, find: null }], 'a key in the bag: the ring');
     /* (a room's words carry the server's rung name, "Cellar — Root Cellar", the House catalogue's own: not this line's words) */
-    const said = [hour, two, wk].flat().flatMap((g) => [g.title, g.kind === 'room' ? '' : g.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
-    eq(said, [], 'every line a label, no full stop, semicolon or dash');
+    /* (2026-12-19, plain words: two facts under a goal are two sentences, never strung on a dot; the title stays a label) */
+    const said = [hour, two, wk].flat().flatMap((g) => [/\.$/.test(g.title) ? g.title : '', g.kind !== 'room' && /;|—| · /.test(g.words) ? g.words : '', /;|—| · /.test(g.title) ? g.title : '']).filter(Boolean);
+    eq(said, [], 'every title a label, and no line with a semicolon, a dash or facts strung on a dot');
 
     /* FROM A SESSION: the server's glow quote reaches the Shop's line */
     const env = () => {
@@ -1334,7 +1335,7 @@ async function runTests(M) {
     eq(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }], bagGrow: grow }).kind, 'bag', 'the bag at 1,000 over the chest at 1,500, a shelf before it');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
-    eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden · Need 100 gp more', 'short of all of them: the nearest');
+    eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
     /* (no tool shelf since the bench cut: no tool item and no gathering skill is left in src/data) */
     /* A REFILL, when the caller gives the server's quote (only after a hunt that ran out of stamina, nextBuyOf) */
     /* a bought hunting block (1058-hunting-blocks.sql): item-sections.js huntBlockOf's shape */
@@ -1352,7 +1353,7 @@ async function runTests(M) {
     eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: House (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
     eq(shelf({ equipment: noGloves, home: short, bagGrow: grow }).kind, 'bag', 'what can be bought now stands first');
     eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
-    eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30 · Need 100 gp more', 'and with no find, the nearest, all it needs');
+    eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30. Need 100 gp more.', 'and with no find, the nearest, all it needs');
     eq([shelf({ equipment: noGloves, refill }).kind, shelf({ refill }).kind], ['find', 'refill'], 'a refill behind a find');
     eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.iron_belt', item: 'iron_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
     const said = [shelf(all), bagRow, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
@@ -1392,7 +1393,7 @@ async function runTests(M) {
     const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
     eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
       ['block', 'Hunting block (53,616 gp)', '+2 h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
-    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee · Need 100,000 gp more', { win: 'house', tab: null, find: null }]],
+    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee. Need 100,000 gp more.', { win: 'house', tab: null, find: null }]],
       'a purse short of both: the nearest goal with what it needs, and no block');
     eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
     /* never a find (a drop is not bought): the bare gloves slot names nothing gold buys here, so the line is the deed it waits on */

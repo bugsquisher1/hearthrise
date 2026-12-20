@@ -153,7 +153,7 @@ check('DC-10', /^Last held Depth \d+ of 20$/.test(held) && !/depth\W+depth/i.tes
 const topStep = DANGER_GROUNDS[M].topStep;
 const atTop = pickOf({ risk: 'steady', held: { [M]: topStep }, playing: null }), boldTop = pickOf({ risk: 'bold', held: { [M]: topStep }, playing: null });
 const belowTop = pickOf({ risk: 'steady', held: { [M]: topStep - 1 }, playing: null });
-check('DC-10', /^Last held Depth 20 of 20\. Bold goes no deeper here$/.test(atTop.depth) && boldTop.lines[2] === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
+check('DC-10', /^Last held Depth 20 of 20\. Bold goes no deeper here\.$/.test(atTop.depth) && boldTop.lines[2] === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
   'the top held reads ' + JSON.stringify([atTop.depth, boldTop.lines, belowTop.depth]));
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses

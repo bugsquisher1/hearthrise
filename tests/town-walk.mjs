@@ -1268,7 +1268,9 @@ const PAGE_MUTANTS = [
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],
   ['the World never walks the hero to its new stand', 'src/world/world-boot.js', '      if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }', '      if (k && k !== walkStand) { walkStand = k; }'],
   ['set down mid-walk, the hero stays where it was set down', 'src/world/world-boot.js',
-    '      if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;\n', ''],
+    /* both lines: a hero at work set down off its stand walks on by the second (job-walk-home), so the first alone leaves nothing to see */
+    '      if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;\n'
+      + '      if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it\n', ''],
   ['a press on another hero only walks', 'src/world/world-boot.js', "    if (who && emit('person', who)) return;\n", ''],
   ['a press on another hero opens it and walks too', 'src/world/world-boot.js', "if (who && emit('person', who)) return;", "if (who) emit('person', who);"],
   ['the hero jumps to its new stand', 'src/world/walk-scene.js', '    goTo(to, now) { steer.walkTo(to, now, false); },', '    goTo(to, now) { steer.walkTo(to, now - 600000, false); },'],

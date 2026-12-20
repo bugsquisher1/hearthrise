@@ -54,6 +54,9 @@ const KEYLESS = Object.freeze({
   /* carry-over's read (1144-carry-over.sql): its only write is its carry_quotes rate counter; every helper it reads (hr_carry_quote_of,
      hr_carry_target, hr_carry_piece_refusal, hr_carry_day_done, hr_work_day_view) is `stable`; nothing is charged and the press prices again */
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
+  /* 1368, 1369: each quote's only write is its rate counter; nothing is charged and the press prices again */
+  hr_reroll_quote: 'a reroll quote for one piece: no write but its rate counter, the press prices again',
+  hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ,
   hr_account_export: 'the caller\'s own data, read: its one write is its export log line (three a day), and a lost answer costs one of the three, never value',
   hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
@@ -68,6 +71,8 @@ const KEYLESS = Object.freeze({
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
   hr_presence_quiet_set: 'sets on or off', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
+  /* 1365-job-landing.sql: the job row holds what already landed, and a landing credits only past it, in the same transaction */
+  hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',
   /* 1129-clan-review-d.sql (Security part D): the founding's check before the price, and an invite's no */
   hr_clan_name_check: READ, hr_clan_invite_decline: 'revokes one invite: the same no again declines nothing',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */

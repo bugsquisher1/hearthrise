@@ -56,7 +56,8 @@ export const WORK_TEXT = Object.freeze({
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
-  job_now: '{name} · Done in {left} · Goods go to Storage',
+  job_now: '{name} is done in {left}. Goods go to Storage.',
+  job_now_landed: '{name} is done in {left}. {n} {item} in Storage so far.',
   job_due: '{name}: done',
   /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
   job_finishing: '{name}: finishing',

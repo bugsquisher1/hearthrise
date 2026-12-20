@@ -212,7 +212,6 @@ export function renderHunts(ctx) {
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
     /* The page scrolls in its own box and Enter stands below it (windows.css), never over the lineup or the drops. */
     + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '"><div class="hw-hd-page">' + detailHtml()
-    + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>'
     + '<p class="hw-hunt-pack"></p>' + goHtml() + callHtml() + hallHtml() + '</div>'
     /* THE RISK BESIDE ENTER (newcomer audit 2026-12-05: under Packs it sat ~1,100 px below the page's fold, so a first Enter never met it) */
     + '<div class="hw-hd-foot">' + stanceHtml() + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
@@ -235,7 +234,6 @@ function lineHtml(r, glyphs) {
     + '<small class="hw-hunt-band"><span class="hw-hunt-lv">' + t('hunts.level_band', { lo: r.band[0], hi: r.band[1] }) + '</span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-fit"></span></small>'
     /* a reader gets a space between the parts (it got "Level 1–8In range"); the dot never starts or ends a line (format.js sepHtml) */
     + '<small class="hw-hunt-sub"><span class="hw-hunt-fits"></span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-bestline"></span></small>'
-    + '<small class="hw-hunt-traits">' + esc(traitsWords(r.hunt)) + '</small>'
     + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></span></li>';
 }
 
@@ -438,6 +436,7 @@ function patchPage(det, ctx, sc, v) {
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
   /* The packs as the ground is built (on the Danger scale a pull grows with the depth the party holds: the Risk's lines say it). */
   text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
+  text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
 }
 
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */

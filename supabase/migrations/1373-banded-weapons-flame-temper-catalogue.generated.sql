@@ -26,7 +26,7 @@
 -- READERS: 1063-flame-temper.sql (the verbs, the settle's decay and timers, the sections), restated for the kit a band and the band lock by
 --   1071-tp-im-server.sql. The drop roller (lane/drop-formula) reads hr_flame_luck_pm, hr_flame_top_rank_pm and the loot twins at its
 --   window's start.
--- ORDER: 1363 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
+-- ORDER: 1373 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
 --   if missing, rows rewritten whole, functions restated: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables and internal functions, revoked from every client role. No value moves here.
 -- REVERSIBLE: drop the functions and the tables (after 1063-flame-temper.sql's readers are gone).

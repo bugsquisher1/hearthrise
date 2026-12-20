@@ -15,6 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, prop, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { moreHtml } from '../more.js';
 import { listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent, refusalText } from '../intent-words.js';
@@ -60,7 +61,7 @@ export function recruitsHtml() {
     + '<p class="hs-note hw-recruits-lead"></p><ol class="hw-recruits-list"></ol>'
     + '<div class="hw-recruits-do"><button type="button" class="hh-tool is-primary" data-hs-act="recruit-go"></button></div>'
     + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p>'
-    + '<ul class="hw-recruits-guide">' + ['why', 'roles', 'change', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul></section>';
+    + moreHtml('<ul class="hw-recruits-guide">' + ['why', 'roles', 'change', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul>') + '</section>';
 }
 
 /** Is the press on screen? Only once the server says the offer is ready: before that the line says when (live audit 2026-12-07: an

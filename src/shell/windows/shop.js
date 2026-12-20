@@ -58,6 +58,7 @@ import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { holdAsks, leaveAsks } from '../armed-ask.js';
+import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { sellPiece } from '../../session/piece-intents.js';
 import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
@@ -128,7 +129,7 @@ export function renderShop() {
     + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div>'
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div><p class="hw-sell-note"></p>'
+    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p></section>'
     + '<section class="hw-pane" data-pane="wardrobe">' + WARDROBE.html() + '</section>'
     + '<section class="hw-pane" data-pane="services">' + servicesPaneHtml() + '</section>'
@@ -216,11 +217,11 @@ export const spareNames = (lines) => (lines.length > 1 ? listWords(lines.map((l)
 /* What Sell all junk leaves out and why, so its price and the list under it add up (say-why). */
 function sellNote(plan, kept, spare) {
   const parts = [];
-  /* each part a label of its own, joined by a dot (audit 2026-11-18 A14: "Keeps worn, higher-tier and Rare pieces Keeps 8 Material stacks" ran on) */
+  /* a line each, behind Details: the question names every piece before anything is sold */
   if (spare.lines.length) parts.push(t('shop.spare_keeps'));
-  if (kept.ids.length) parts.push(t('shop.junk_keeps', { count: kept.ids.length, worth: gold(kept.worth) }));
+  if (kept.ids.length) parts.push(t('shop.junk_keeps', { count: kept.ids.length }));
   if (plan.capped) parts.push(t('shop.sale_cap', { n: whole(sellQty(Infinity)) }));
-  return parts.join(' · ');
+  return parts;
 }
 
 /**
@@ -271,9 +272,7 @@ function patchSell(root, st, ctx) {
   const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));
   const plan = lootSale(st.items, st.rules, st.shop, needs);
   const kept = lootKept(st.items, st.rules, st.shop, needs);
-  const keptLoot = new Set(kept.ids);
   const spare = spareOf(ctx, st.items, st.rules, st.shop);
-  const spares = new Set(spare.lines.map((l) => l.item));
   const list = st.items.filter((r) => bids.has(r.id)).sort((a, b) => (kindOf(b.id) === 'junk') - (kindOf(a.id) === 'junk') || bids.get(b.id) * b.qty - bids.get(a.id) * a.qty);
   rows(root.querySelector('.hw-sell-list'), list, {
     key: (r) => r.id,
@@ -282,7 +281,7 @@ function patchSell(root, st, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="sell" data-item="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => {
       const isLocked = locked.has(r.id);
-      text(li.querySelector('small'), withNeed(st.cs, r.id, t('town.each_2', { qty: whole(r.qty), bids: gold(bids.get(r.id)), vt: isLocked ? t('town.locked') : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? t('town.spare') : '' })));
+      text(li.querySelector('small'), withNeed(st.cs, r.id, t('town.each_2', { qty: whole(r.qty), bids: gold(bids.get(r.id)), vt: isLocked ? t('town.locked') : '' })));
       const b = li.querySelector('button'), press = sellFacts(r, isLocked, st.shop);
       text(b, press.words);
       prop(b, 'disabled', sc.pending || press.off);
@@ -295,11 +294,15 @@ function patchSell(root, st, ctx) {
   const lb = root.querySelector('[data-hs-act="sell-loot"]');
   text(lb, plan.lines.length ? t('shop.sell_junk_for', { total: gold(plan.total) }) : t('shop.sell_junk'));
   prop(lb, 'disabled', sc.pending || !plan.lines.length);
+  /* nothing to sell that way: no dead press */
+  prop(lb, 'hidden', !plan.lines.length);
   const sb = root.querySelector('[data-hs-act="sell-spare"]');
   prop(sb, 'hidden', !spare.lines.length);
   text(sb, spare.lines.length ? t('town.sell_spare_gear_for', { total: gold(spare.total) }) : '');
   prop(sb, 'disabled', sc.pending);
-  text(root.querySelector('.hw-sell-note'), sellNote(plan, kept, spare));
+  const notes = sellNote(plan, kept, spare);
+  rows(root.querySelector('.hw-sell-note'), notes, { key: (n) => n, build: () => element(ctx.doc, '<li></li>'), patch: (li, n) => text(li, n) });
+  showMore(root.querySelector('.hw-sell-more'), notes.length > 0);
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
   if (sc.confirm && !sc.pending && (sc.confirm.piece ? pieceMoved(sc.confirm, sales) : saleMoved(sc.confirm, st.items, bids, st.shop ? st.shop.store : null))) sc.confirm = null;
   const cf = root.querySelector('[data-pane="sell"] .hw-confirm');

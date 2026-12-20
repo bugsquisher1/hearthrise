@@ -114,12 +114,14 @@ async function pure(base) {
     for (const t of TALLY_TASKS) {
       const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
-      if (t.hunt === 'mill_cellar') { if (!/ · 3 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      if (t.hunt === 'mill_cellar') { if (!/, 3 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
-      if (!/^Level \d+ · [\d.]+–[\d.]+ [hm] alone · [\d.]+ [hm] in a party of 4$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
+      /* one time a row, the one for how the hero plays now (Tyler 2026-12-19) */
+      const four = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
+      if (!/^Level \d+, about [\d.]+–[\d.]+ [hm]$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
     }
     const wolves = TW.rowLevelParts({ task: 'thicket_gray_wolves', bandMin: 5 }).join(' · ');
-    if (wolves !== 'Level 5 · 30–60 m alone · 30 m in a party of 4') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5, about 30–60 m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */
     const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
@@ -193,7 +195,7 @@ async function pure(base) {
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
     const line = (ready, ...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level, recruits: ready === null ? null : offer(ready, levels.length) })));
     const lines = [line(false, 3), line(true, 5), line(true, 5, 5), line(null, 5, 5, 5, 5)];
-    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
+    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | ') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));

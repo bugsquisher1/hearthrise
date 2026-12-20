@@ -7,6 +7,7 @@
 // alert is a keyed row, patched in place.
 //   Open the bag / Buy supplies  show that character and open the window
 //   See the hunt                 show that character; its hunt over, that hunt's summary
+//   Rejoin party                 a fallen hero's way back (../fallen.js rejoinAndSay), the same way
 //   Start again                  that character's restart INTENT; the button
 //                                is off until the server answered, and the
 //                                alert goes once it has. A hero in a party has
@@ -41,6 +42,7 @@ import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
+import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { homeThenJoin } from '../../session/party-home.js';
@@ -69,6 +71,7 @@ const SHARE_WORDS = Object.freeze({
 const ASKS = new WeakMap();
 const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = holdAsks('alerts', { msg: '', msgAt: null, asked: null }); ASKS.set(el, s); } return s; };
 const askOf = (ctx, a) => {
+  if (a.action === 'rejoin') { const o = ctx.peers().find((p) => p.slot === a.slot), ask = o ? rejoinAsk(ctx.account, o, wayBackOf(ctx.account, o)) : null; return ask && { key: ask.key + a.key, words: ask.words }; }
   const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
   return ask && { key: ask.key + a.key, words: ask.words };
@@ -292,7 +295,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (ctx.goTo) ctx.goTo(at, 'hunt-summary');
     return;
   }
-  if (a.action !== 'restart') {
+  if (a.action !== 'restart' && a.action !== 'rejoin') {
     close();
     /* a private message opens on its own conversation */
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
@@ -309,5 +312,5 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     return;
   }
   if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) { renderAlerts.patch(el, ctx); return; }
-  await settle(ctx, el, a, (cs) => cs.restartHunt(a.session));
+  await settle(ctx, el, a, (cs) => (a.action === 'rejoin' ? rejoinAndSay(ctx, cs) : cs.restartHunt(a.session)));
 };

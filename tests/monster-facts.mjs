@@ -256,7 +256,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         }
         /* MF-4: the Bones feed a job (09-crafting 4.17: the Work window's Jobs list), the Wolf Pelt the House; each use is a link that opens its window */
         const use = got ? got.uses.wolf_pelt || '' : '';
-        if (!use || !/\.$/.test(use)) fails.push('MF-4 the Wolf Pelt does not say what it is for: ' + JSON.stringify(use));
+        if (!use || /\.$|\. /.test(use)) fails.push('MF-4 the Wolf Pelt does not say what it is for, or says it with a full stop that wraps alone: ' + JSON.stringify(use));
         for (const [item, name, win] of [['bones', 'Bones', 'skills-trade'], ['wolf_pelt', 'Wolf Pelt', 'house']]) {
           const link = W + ' .mf-drop[data-item="' + item + '"] .hs-goto';
           if (!(await page.evaluate((q) => !!document.querySelector(q), link))) { fails.push('MF-4 the ' + name + '\'s use is not a link'); continue; }
@@ -307,7 +307,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           for (const e of el.querySelectorAll('*')) {
             if (!e.childNodes.length || ![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
             const fs = parseFloat(getComputedStyle(e).fontSize);
-            if (e.getClientRects().length && fs < 12 && (!small || fs < small.fs)) small = { fs, text: e.textContent.trim().slice(0, 30) };
+            if (!e.closest('.hh-sep') && e.getClientRects().length && fs < 12 && (!small || fs < small.fs)) small = { fs, text: e.textContent.trim().slice(0, 30) };
           }
           return { width: Math.round(el.getBoundingClientRect().width), right: Math.round(el.getBoundingClientRect().right), over: body.scrollWidth - body.clientWidth, small, vw: innerWidth };
         }, W);

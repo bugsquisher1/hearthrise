@@ -61,7 +61,7 @@ export const BAG_TEXT = Object.freeze({
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Putting them away…',
   put_away: { one: 'Put away {count} stack', other: 'Put away {count} stacks' },
-  storage_away: 'Storage is in town',
+  storage_away: 'Come back to town to use Storage.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
   unlocking: 'Unlocking…',
@@ -92,12 +92,12 @@ export const BAG_TEXT = Object.freeze({
   store_press: 'Press',
   store_press_one: 'Move one',
   store_press_all: 'Move all',
-  store_help_touch: 'Press: move one · Hold: choose amount',
-  store_help_touch_all: 'Press: move all · Hold: choose amount',
-  store_help_mouse: 'Press: move one · Shift-press: move all · Right-click or hold: choose amount',
-  store_help_mouse_all: 'Press: move all · Right-click or hold: choose amount',
-  store_more_room: 'More room: House storage chests · Next: {name} (+{n} stacks)',
-  store_all_built: 'All storage chests built',
+  store_help_touch: 'Press a stack to move one. Hold it to choose how many.',
+  store_help_touch_all: 'Press a stack to move all of it. Hold it to choose how many.',
+  store_help_mouse: 'Press a stack to move one, or Shift-press to move all of it. Right-click to choose how many.',
+  store_help_mouse_all: 'Press a stack to move all of it. Right-click to choose how many.',
+  store_more_room: 'Build the {name} at your House for {n} more stacks.',
+  store_all_built: 'You have built every storage chest.',
   store_taking: 'Withdrawing…',
   store_putting: 'Depositing…',
   /* the answer: {n} the count, {item} its name, {slower} the tool-loss line or nothing */
@@ -107,7 +107,7 @@ export const BAG_TEXT = Object.freeze({
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },
   /* beside "No loot plans set" (shop.dispatch_none_set): what a plan is and where one is set, and the press that opens the Inventory */
-  store_plan_what: 'A plan deposits or sells an item on Dispatch loot · Set it in the item\'s menu in the Inventory',
+  store_plan_what: 'Give an item a loot plan in your Inventory, and Dispatch loot will sell it or store it for you.',
   store_plan_open: 'Open Inventory',
   store_dispatch_tip: 'Deposits and sells each stack as planned',
   /* DEPOSIT ALL MATERIALS (audit 2026-11-18 A8): one press for every Material stack that fits; {n} the stacks it names now */
@@ -209,6 +209,7 @@ export const BAG_TEXT = Object.freeze({
   imbue_needs_piece: 'Wear a piece here first',
   imbue_short_gold: 'Not enough gold',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
+  reroll: 'Reroll Trait',
   carry: 'Carry over',
   carry_head: 'Carry over · {traits}',
   carry_destroys: 'Destroys: {name}',

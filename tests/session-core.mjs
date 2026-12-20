@@ -311,6 +311,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/talent-intents.js': { rule: 5 },
   /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
   'src/session/carry-over.js': { rule: 1 },
+  /* lane/trait-reroll (1368-trait-reroll.sql, 1369-party-guide.sql): the paid reroll and its pick through one press, and a guide's share */
+  'src/session/trait-reroll.js': { rule: 1 }, 'src/session/party-guide.js': { rule: 1 },
   /* lane B1 (1071-work-blocks.sql): the standing block rule and its offer, one askVia each on the one rule */
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
@@ -339,7 +341,8 @@ const ASKVIA_SITES = Object.freeze({
   /* 1326-player-reports.sql: a report is the account's ask (no hero changes) */
   'src/social/player-report.js': { account: 1 },
 });
-/* [file, export, the RPC it sends, its arguments after (account, cs), or a function of the hero making them]: one row per distinct
+const quoting = (body) => ({ server: { rpc: async () => ({ ok: true, status: 200, closed: false, body }) } });
+/* [file, export, the RPC it sends, its arguments after (account, cs), or a function of the hero and the module making them]: one row per distinct
    RPC of every `rule` site. */
 const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
@@ -348,6 +351,19 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/carry-intents.js', 'carryIntoHunt', 'hr_hunt_restock', ['cooked_shrimp', 5]],
   ['src/session/carry-on-intents.js', 'carryOn', 'hr_carry_on', [0, null, []]],
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
+  /* each presses only at a held quote, so its own read is answered first */
+  ['src/session/trait-reroll.js', 'rerollTrait', 'hr_trait_reroll', async (cs, mod) => {
+    mod.askReroll(quoting({ ok: true, why: null, trait: 'first_rank', rank: 1, fee: 5, shows: 2, offer: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
+    await new Promise((r) => setTimeout(r, 0));
+    return ['11111111-1111-4111-8111-111111111111'];
+  }],
+  ['src/session/party-guide.js', 'hireGuide', 'hr_guide_hire', async (cs, mod) => {
+    const seat = (n) => ({ seat: n, name: 'Seat' + n, level: 60, weapon: 'blade' }), read = cs.read.bind(cs);
+    cs.read = (k) => (k === 'party' ? { id: '11111111-1111-4111-8111-111111111111', hunt: null, max: 5, self_seat: 0, leader_seat: 0, members: [seat(0), seat(1)] } : read(k));
+    mod.askGuide(quoting({ ok: true, why: null, state: 'none', guide: null, shares: 0, share_max: 4, fee: 5, guides: [{ guide: 'tracker', luck_pm: 60 }], paid: [] }), cs, true, null);
+    await new Promise((r) => setTimeout(r, 0));
+    return ['tracker'];
+  }],
   ['src/session/carry-on-intents.js', 'setCompanyLine', 'hr_company_line_set', ['wear_upgrades', 'off']],
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
@@ -2509,15 +2525,15 @@ async function rules(M) {
       bySlot[0] = env(2, { inventory: {}, state: { gold: 40 } });
       reply = { ok: true, status: 200, closed: false, body: { ok: false, error: 'stale_here' } };
       let l0 = loads(), s0 = sent();
-      const argsOf = () => (typeof args === 'function' ? args(cs) : args);
-      const r = await mod[fn](account, cs, ...argsOf());
+      const argsOf = async () => (typeof args === 'function' ? args(cs, mod) : args);
+      const r = await mod[fn](account, cs, ...(await argsOf()));
       if (sent() !== s0 + 1) return file + ' ' + fn + ' never sent ' + rpc + ' (HARNESS: its arguments are refused before the ask)';
       if (!r || r.ok !== false || loads() - l0 !== 1 || cs.record.version !== 2) {
         return file + ' ' + fn + ': a refused ' + rpc + ' sent ' + (loads() - l0) + ' re-read(s) and left the record at version ' + cs.record.version + ' (want 1 and the server\'s 2)';
       }
       for (const ans of [{ ok: false, status: 0, closed: false, error: 'network' }, { ok: true, status: 200, closed: false, body: { ok: false, error: 'rate_limited' } }]) {
         reply = ans; l0 = loads(); s0 = sent();
-        await mod[fn](account, cs, ...argsOf());
+        await mod[fn](account, cs, ...(await argsOf()));
         if (sent() !== s0 + 1 || loads() !== l0) return file + ' ' + fn + ': a ' + (ans.error || ans.body.error) + ' answer was read as a refusal (' + (loads() - l0) + ' hr_load)';
       }
     }

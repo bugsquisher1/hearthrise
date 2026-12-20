@@ -10,7 +10,7 @@
 //   node tests/tower-chest.mjs --arm=odds   one arm
 //   node tests/tower-chest.mjs --mutate     every planted defect must turn its arm red (--mutant=<part of a name>)
 //
-// mutant-anchors: src/data/tower.js, supabase/migrations/1365-tower-first-gold.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
+// mutant-anchors: src/data/tower.js, supabase/migrations/1375-tower-first-gold.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
 //
 //   TCH-DATA    the table is the formulas' (first landings 40 / 80 / 120 / 140 where the floor's Level reaches the weapons' item Level, odds 16 / 8 / 4 / 2%
 //               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +4% of base a dry key to 3x at 50);
@@ -26,7 +26,7 @@
 //               settle): one key a landing the run cleared in the bag (the landing's own key row), one tower_key ledger row each, the two
 //               doors alike; a second climb the same week through the same landings mints them AGAIN (no weekly earn cap); the open
 //               table on a run's own row, split over windows, each landing once
-//   TCH-FIRST   the gold of a hero's first climbs (1365-tower-first-gold.sql; playtest loop 3): the server's rows are src/data/tower.js TOWER_FIRST_GOLD's,
+//   TCH-FIRST   the gold of a hero's first climbs (1375-tower-first-gold.sql; playtest loop 3): the server's rows are src/data/tower.js TOWER_FIRST_GOLD's,
 //               all under the first key's landing; a real climb on both doors pays each landing it clears past the hero's best once, at commit, with
 //               the window still settling; a second climb through the same landings pays nothing; the section's last climb says the sum
 //   TCH-HELD    the held limit: a hero at the Tower family's held_max (bag plus Storage) gets no new key, the skip journalled with no item;

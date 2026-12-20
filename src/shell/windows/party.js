@@ -24,6 +24,7 @@
 import { invitesOf, partyMembershipOf, friendRoomOf, huntName } from '../../session/party-sections.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { whyLine } from '../widgets/why-line.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { rosterHtml, patchRoster, actRoster } from './party-roster.js';
@@ -123,7 +124,8 @@ renderParty.patch = function patchParty(body, ctx) {
   cls(root, 'is-pending', sc.pending);
   patchRoster(root, ctx, sc, mine);
   patchInvites(root, ctx, sc, inv);
-  text(root.querySelector('.hh-intent-msg'), sc.msg || fullWords(ctx.account, cs));
+  /* a press's answer comes into view: the guide's ask names its price under a tall tab */
+  whyLine(root.querySelector('.hh-intent-msg'), sc.msg || fullWords(ctx.account, cs), !!sc.msg);
 };
 
 /** Who an invite went to, as the server spells the hero (its answer's `invited`), else as the account's roster or the box had it (QA pass 15 B:

@@ -112,10 +112,7 @@ export function patchSetups(root, ctx, sc, hunting) {
   });
   const none = root.querySelector('.hw-presets-none');
   cls(none, 'is-on', !presets || !presets.length);
-  /* None saved: say what the bar's own name is (the server's set in use), so "Preset 1" under the bar and this line agree
-     (first-30 play 2026-11-12: the bar said Preset 1 while this said no setups existed). */
-  const barName = set && (set.presets.find((p) => p.preset === set.preset) || {}).name;
-  text(none, !presets ? t('prep.setups_reading') : barName ? t('prep.setups_none_named', { name: barName }) : t('prep.setups_none'));
+  text(none, !presets ? t('prep.setups_reading') : t('prep.setups_none'));
   /* The server says how many this hero may open (`setup_slots`). Until it has, none is free (§6: fail safe to not unlocked),
      and never more than the data's limit: past it New stays off and says so, as the press would send nothing. */
   const slots = setupSlotsOf(cs);
@@ -131,9 +128,11 @@ export function patchSetups(root, ctx, sc, hunting) {
   text(from.querySelector('b'), sc.armingEquipped && pickedRow ? t('prep.use_equipped_ask', { name: pickedRow.name }) : t('controls.use_equipped'));
   text(from.querySelector('small'), pickedRow ? t('prep.use_equipped_hint', { name: pickedRow.name }) : t('prep.use_equipped_none'));
   cls(from, 'is-arming', sc.armingEquipped);
+  /* with no saved setup there is nothing to copy into: the press comes with the first one */
+  prop(from, 'hidden', !!presets && !presets.length);
   prop(from, 'disabled', sc.pending || hunting || !pickedRow);
   prop(root.querySelector('.hpb-keep'), 'hidden', !sc.armingEquipped);
-  text(root.querySelector('.hpb-count'), presets ? t('prep.count_line', { n: presets.length, max: count || MAX_PRESETS }) : '');
+  text(root.querySelector('.hpb-count'), presets && presets.length ? t('prep.count_line', { n: presets.length, max: count || MAX_PRESETS }) : '');
   cls(root.querySelector('.hw-town-only'), 'is-on', hunting);
   /* Saving a new setup is off when every slot is used: said, not only greyed (say-why), on a line of its own so an answer's news never hides it.
      Nothing is for sale: a full column asks for a Delete. */

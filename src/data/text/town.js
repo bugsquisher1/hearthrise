@@ -29,7 +29,6 @@ export const TOWN_TEXT = Object.freeze({
     removed_alert: 'Removed from {name} by {by}',
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
-    strip_none: 'No other party hunting {ground}',
     /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */
     strip_own: Object.freeze({ one: 'Your party is at {ground}', other: '{count} parties are at {ground}, yours included' }),
     strip_party: '{name}, party of {size}',
@@ -114,7 +113,7 @@ export const TOWN_TEXT = Object.freeze({
     end_xp: 'XP lost',
     end_withheld: 'Key limit reached',
     end_not_dropped: '{count} not dropped',
-    /* the gold a first climb past a landing paid (1365-tower-first-gold.sql) */
+    /* the gold a first climb past a landing paid (1375-tower-first-gold.sql) */
     end_first: 'First time paid',
     gold: '{gold} gp',
     /* the climb's place on the board (the section's last.board): "Rank: #12 (+3)", "Passed: <the best-placed hero it passed>" */

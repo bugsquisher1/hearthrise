@@ -202,7 +202,7 @@ function grade(o) {
      && o.oldLoad4?.account?.hero_slots_max === 4,
     `FS-4: the old slot-4 hero loads as ${js({ ok: o.oldLoad4?.ok, name: o.oldLoad4?.name, error: o.oldLoad4?.error, account: o.oldLoad4?.account })}`);
   ok(o.oldScreen.rows.split(',').length === 5 && o.oldScreen.rows.startsWith('0:') && o.oldScreen.rows.includes('4:' + o.oldMade[4]?.name)
-     && o.oldScreen.line === 'Heroes at once: up to 4',
+     && o.oldScreen.line === '',
     `FS-4: the old account's screen reads ${js(o.oldScreen)} (expected its five heroes listed, no offer)`);
   ok(o.oldBuy4?.error === 'slot_cap', `FS-4: the old account buying slot 4 answered ${js(o.oldBuy4)}`);
 }

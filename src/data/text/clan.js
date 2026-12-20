@@ -9,14 +9,14 @@
 export const CLAN_TEXT = Object.freeze({
   /* ── NO CLAN YET ── */
   none_title: 'Find a clan',
-  none_explain: 'Clan: one tag and chat tab for all your heroes · Join one below or found your own',
+  none_explain: 'A clan gives all your heroes one tag and one chat tab. Join one below or found your own.',
   invites_head: 'Invites for you',
   invited_by: 'Invited by {name}',
   search_label: 'Search clans',
   search_hint: 'Clan name or tag',
   search_go: 'Search',
   list_head: 'Clans',
-  list_empty: 'No clans yet · Found the first one below',
+  list_empty: 'There are no clans yet. Found the first one below.',
   list_no_match: 'No matching clans',
   members: '{n} of {cap} members',
   policy_open: 'Open',
@@ -71,13 +71,13 @@ export const CLAN_TEXT = Object.freeze({
   loading: 'Loading the clan…',
   /* ── THE FRIEND LINK (GR-72), in the Friends window ── */
   link_head: 'Your friend link',
-  link_explain: 'Sign-ups via this link: added to your friends list',
+  link_explain: 'Anyone who signs up through this link joins your friends list.',
   link_copy: 'Copy link',
   link_copied: 'Link copied',
   link_wait: 'Getting your link…',
   link_none: 'No link available',
   /* ── QUIET PRESENCE (MM-20), in the Friends window ── */
   quiet_label: 'Quiet presence',
-  quiet_hint: 'Hide your heroes from public lists',
+  quiet_hint: 'Public lists will not show your heroes.',
   quiet_wait: 'Waiting for server',
 });

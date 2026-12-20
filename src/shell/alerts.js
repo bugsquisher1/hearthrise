@@ -87,6 +87,7 @@ import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
+import { deathLine, wayBackOf, seatKiller } from './fallen.js';
 
 const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
@@ -116,9 +117,10 @@ function huntGearOf(cs) {
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
  * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
  * @param {string} card  the card of the hero on screen says its end (party-end-lines.js onCard): a System line at most (`log`), no toast and no badge
+ * `back`: the party it fell out of takes it back (fallen.js wayBackOf); `killer(seat)`: who killed a seat (seatKiller)
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
+function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, killer) {
   const log = card !== '';
   /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
@@ -166,8 +168,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true,
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
-    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log: log && !viewed,
-      text: t('summary.died_in', { name: who(cs), ground: where }) });
+    if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
   }
   /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
      with a seat still hunting holds the line back */
@@ -191,7 +192,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
     /* A friend's stamina, before it sends anyone home: one line a party (party-end-lines.js staminaLines) */
     const p = partyMembershipOf(cs);
-    out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat));
+    out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat, killer));
   }
   return out;
 }
@@ -451,7 +452,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who));
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who), !!(wayBackOf(account, cs) || {}).hunt, (s) => seatKiller(account, cs, s));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot) && !hiddenPage;
     const away = judged ? awayRecapOf(cs) : null;

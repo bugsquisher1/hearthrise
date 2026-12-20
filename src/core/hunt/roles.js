@@ -339,7 +339,10 @@ function closeIn(inst, h, tgt) {
  */
 function besideNear(mons, c, r) {
   const near = mons.filter((m) => cheb(m, c) <= r + 1);
-  return (x, y) => (Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) <= r ? near : mons).some((m) => cheb(m, { x, y }) <= 1);
+  return (x, y) => {
+    for (const m of (Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) <= r ? near : mons)) if (Math.abs(m.x - x) <= 1 && Math.abs(m.y - y) <= 1) return true;
+    return false;
+  };
 }
 
 /* A ranged hero's distance d from its target must lie in [want - below, want + above] (tenths). */
@@ -377,10 +380,11 @@ function rangedPos(inst, h, mons, marked) {
   const beside = besideNear(living, tgt, SPOT.searchRadius);
   const valid = (x, y) => inBand(dist2({ x, y }, tgt), want) && los(inst.grid, { x, y }, tgt) && !beside(x, y)
     && !(marked && marked(x, y));
+  /* (the distances written out: every candidate tile of every re-search, lane/engine-cold-cost) */
+  const far2 = (x, y, o) => Math.sqrt((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y));
   const score = (x, y) => {
-    const p = { x, y };
-    let s = Math.abs(Math.sqrt(dist2(p, tgt)) - want) * SPOT.weightOffDistance + Math.sqrt(dist2(p, h)) * SPOT.weightWalk;
-    for (const m of mons) s -= Math.min(Math.sqrt(dist2(p, m)), SPOT.roomCap) * SPOT.weightRoomPerMonster;
+    let s = Math.abs(far2(x, y, tgt) - want) * SPOT.weightOffDistance + far2(x, y, h) * SPOT.weightWalk;
+    for (const m of mons) s -= Math.min(far2(x, y, m), SPOT.roomCap) * SPOT.weightRoomPerMonster;
     return s;
   };
   let best = null; let bestScore = Infinity;

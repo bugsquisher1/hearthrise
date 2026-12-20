@@ -64,6 +64,9 @@ async function shapeOf(code) {
   if (code !== 'en') {
     globalThis.HearthriseLanguage = { code, at: 1 };
     Object.freeze = Object.assign((o) => o, { was: Object.freeze });
+    /* the number writer runs and writes BEFORE the tables stand, the live bundle's order: its numbers follow the language all the same (v0.3.30 wrote
+       "1,500 gp" on a Portuguese page) */
+    (await import(at('src/render/format.js'))).whole(1500);
     await import(at(LANGS[code].page));
   }
   const { WORD_TABLES: tables } = await import(at(WORD_TABLES));

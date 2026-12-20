@@ -442,9 +442,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1361-faster-dummy-hunt-sessions-catalogue (lane/dummy-faster, 2026-12-20; Tyler: training on the dummy should be faster): 1245 is APPLIED
    history and this forward file carries it whole. hr_training_rules and hr_training_grounds pay 36,000 skill XP an hour (Defense 5,400).
    EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
-/* 1364-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 may be APPLIED history and this forward file carries it
+/* 1374-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 is APPLIED history and this forward file carries it
    whole. The seven are priced for the Sell tab; no ground, spawn, bound or end reason moves. ORDER: after 1360. EDGE: the hr-accrue carrying the items right after. */
-export const OUT_NAME = '1364-banded-weapons-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '1374-banded-weapons-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

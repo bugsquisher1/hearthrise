@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1365-tower-first-gold.sql — THE TOWER PAYS A HERO'S FIRST CLEAR OF ITS EARLY LANDINGS
+-- supabase/migrations/1375-tower-first-gold.sql — THE TOWER PAYS A HERO'S FIRST CLEAR OF ITS EARLY LANDINGS
 --   (lane/playtest-loop, 2026-12-20; the third blind player wiped on floor 20 at Level 10 with nothing to show, and quit a minute later:
 --   docs/playtest-loop/log.md).
 --
--- STATUS: supabase/migration-notes/1365-tower-first-gold.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1375-tower-first-gold.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §4 self-check. EDGE: none. CLIENT: draws last.first_gold when it is there and reads 0 when it is not.
 --
@@ -38,7 +38,7 @@ create table if not exists public.hr_tower_first_gold (
 );
 alter table public.hr_tower_first_gold enable row level security;
 revoke all on public.hr_tower_first_gold from public, anon, authenticated, service_role;
-comment on table public.hr_tower_first_gold is '1365-tower-first-gold.sql: the gold a hero''s first clear of a Burning Tower landing pays (src/data/tower.js TOWER_FIRST_GOLD). Catalogue; no client reads it.';
+comment on table public.hr_tower_first_gold is '1375-tower-first-gold.sql: the gold a hero''s first clear of a Burning Tower landing pays (src/data/tower.js TOWER_FIRST_GOLD). Catalogue; no client reads it.';
 insert into public.hr_tower_first_gold (landing, gold) values (10, 1000), (20, 2500), (30, 5000)
   on conflict (landing) do update set gold = excluded.gold;
 
@@ -47,7 +47,7 @@ create or replace function public.hr_tower_first_pay()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_from int := 0; v_sid uuid; g record;
 begin
-  -- TOWER-FIRST-GOLD (1365-tower-first-gold.sql)
+  -- TOWER-FIRST-GOLD (1375-tower-first-gold.sql)
   if tg_op = 'UPDATE' then v_from := coalesce(old.best_landing, 0); end if;
   if coalesce(new.best_landing, 0) <= v_from then return null; end if;
   if not exists (select 1 from public.hr_tower_rules r where r.id and r.hunt_id = new.hunt_id) then return null; end if;
@@ -126,7 +126,7 @@ begin
       'withheld', (select count(*) from public.player_ledger l
                     where l.session_id = v_last.session_id and l.user_id = p_user and l.slot = p_slot and l.intent = 'tower_key_withheld'
                       and l.at >= v_last.started_at)::int,
-      -- TOWER-FIRST-GOLD (1365-tower-first-gold.sql): the gold that climb's first landings paid this hero, 0 with none
+      -- TOWER-FIRST-GOLD (1375-tower-first-gold.sql): the gold that climb's first landings paid this hero, 0 with none
       'first_gold', (select coalesce(sum(l.gold), 0) from public.player_ledger l
                       where l.session_id = v_last.session_id and l.user_id = p_user and l.slot = p_slot and l.intent = 'tower_first'
                         and l.at >= v_last.started_at)::bigint,

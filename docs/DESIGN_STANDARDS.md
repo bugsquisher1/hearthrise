@@ -74,6 +74,21 @@ The word-count and punctuation lint rules pushed every line into compressed labe
 | `hunts.above_level` | Its monsters are stronger than you. Expect to spend more on supplies, or to die. More XP and better loot. | Its monsters are stronger than you. You'll spend more on supplies and you might die, but you get more XP and better loot. |
 | `item.keep_only` | Nothing but keeping: the shop won't buy it | The shop won't buy it, so it's yours to keep |
 
+### One headline, one next step (Tyler, 2026-12-19)
+He asked "Is it me or is the game just very BUSY with text and confusing UI?" and chose a declutter of every screen. Every window follows this, and a new one is checked against it before it ships.
+
+1. **One headline.** The window opens with one plain sentence: what happened, or what this is for this hero right now. "Pellow trained for 3 hours and ran out of gold."
+2. **One next step.** One gold press says what to do next. If it can't be pressed, the sentence beside it says what is missing.
+3. **Everything else is tucked away or gone.** Ask if a player would choose differently without the line. Every time: it stays. Sometimes: it goes behind Details, closed when the window opens (`src/shell/more.js`). Never: cut it.
+4. **No telegraph.** Facts are not strung together with dots. A line is one short sentence, or one label with one value.
+5. **A number earns its place.** It shows with what it counts, and a row carries two at most. Rates, odds and formulas live in Details or the Book.
+6. **Say it once.** A price on the button is not repeated in the row. A note that is the same on every row stands once above the list.
+7. **Locked things don't fill the list.** One line says what opens next and when.
+
+What stays: a new system is explained in a sentence where a player meets it, controls keep their one glossary word (below), and a warning that costs XP or gold is never folded away.
+
+`node tools/qa/window-census.mjs` photographs and counts every window, so a before and after is one command each. Its count ranks windows for a reader. It is not a guard.
+
 ### Controls say one word (Tyler, 2026-11-11)
 A control (a button, a tab, a column head, a menu item, a toggle, a select option) says the genre's one standard word for its action, the same word in every window: Equip / Unequip, Use, Use equipped, New, Save, Cancel, Close, Back, Take, Enter, Leave, Buy, Sell, Deposit, Withdraw, Keep, Lock / Unlock, Sort, Filter, Search, Clear, Select / Deselect, Delete, Accept / Decline, Join, Play, Show / Hide. Tyler said it after "Start from what you wear" became "Use equipped": "Try to standardize language like that a bit more please." His voice (above) is for the explanation beside the control, the coach card, the crier and lore, never for the control itself. A feature keeps its name as the word plus its noun (Dispatch loot, Sell all junk, Equip upgrades, Hunt again). The glossary is data, `src/data/text/controls.js`, read with `t('controls.…')`; a label that cannot read it (a file whose event handlers bind `t`) matches a glossary word exactly. A reader holds it: a control of four or more words, one that ends in a period, or a near-synonym of a glossary word (Put away for Deposit, Wear for Equip, Forget it for Cancel) is a slip. The sweep that set the words: `.claude/coordination/control-glossary-2026-11-11.md`.
 

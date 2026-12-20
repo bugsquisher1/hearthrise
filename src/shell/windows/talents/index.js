@@ -71,7 +71,7 @@ export function renderBody(ctx) {
     + '<div class="rdw-band">'
     + '<p class="rdw-stat"><span></span><b class="rdw-points"></b></p><p class="rdw-stat"><span></span><b class="rdw-vows"></b></p>'
     /* the band's one toggle (18 section 8): the standing rule, as the server holds it */
-    + '<button type="button" class="hh-tool rdw-auto" data-hs-act="rd-auto" aria-pressed="false"></button><span class="hs-note rdw-auto-why"></span>'
+    + '<button type="button" class="hh-tool rdw-auto" data-hs-act="rd-auto" aria-pressed="false"></button>'
     /* RESET (fast-forward playtest 2026-12-06: points auto-spent with no way back): every point back at the server's price, asked once */
     + '<button type="button" class="hh-tool rdw-reset" data-hs-act="rd-reset"></button><span class="hs-note rdw-reset-note" hidden></span>'
     /* the phone's way to the sheet with nothing picked (the plan's rows): the desktop's card always stands beside the map */
@@ -155,23 +155,22 @@ export function patchBody(body, ctx) {
   /* no Vow slot open yet (Level 30): the count would be 0 of 0 */
   prop(bandStats[1], 'hidden', !vw.open);
   /* Auto-pick, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
-     press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while the hero
-     hunts (every Talents verb answers hunt_open then: the line beside it says so) and while a press is out (its busy line says so) */
+     press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while a
+     press is out (its busy line says so). In a hunt too (1366-talents-in-hunt.sql): only Reset waits for town, and says so */
   const open = huntOf(cs);
   const hunting = !!open && !open.ended;
   const on = !!(tl && tl.auto && tl.auto !== 'route');
   const go = root.querySelector('[data-hs-act="rd-auto"]');
   text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
   attr(go, 'aria-pressed', String(on));
-  prop(go, 'disabled', hunting || sc.pending);
-  text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '');
+  prop(go, 'disabled', sc.pending);
   /* RESET: the section's quote (talent-sections.js resetOf), its price in the label; the first press asks with that price, the second
      sends it. Off with nothing spent, no quote (the day's resets spent: its words say so), in a hunt, or a press out. */
   const rq = tl && tl.spent > 0 ? tl.reset : null;
   if (!rq || sc.resetArm !== rq.price) sc.resetArm = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   const rb = root.querySelector('[data-hs-act="rd-reset"]');
-  text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
+  text(rb, !tl || !tl.spent ? t('talents.reset') : hunting ? t('talents.reset_town') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
   cls(rb, 'is-primary', sc.resetArm !== null);
   /* what the asked Reset leaves: it turns Auto-pick off, and idle points weaken the hero (talents.js UNSPENT_STEP_SHARE) */
   const rn = root.querySelector('.rdw-reset-note');

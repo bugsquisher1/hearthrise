@@ -25,6 +25,8 @@ import { dangerOf, depthOf } from '../../session/danger-sections.js';
 import { HOTKEYS } from '../../data/hunt-hud.js';
 import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { tipOf } from '../../render/gloss.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
@@ -66,7 +68,7 @@ export function renderHuntTopbar() {
     /* THE BURNING TOWER: the floor standing and its time left (./tower-bar.js), quiet off the Tower. It is the place's state, as a hunt's
        Risk and depth are, so it stands beside the name, and on a phone on the line under it (QA phone pass 2026-12-11 at 667x375: beside
        the clock "Floor 16" and "3:00 left" each broke onto two lines and the name kept "THE …") */
-    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-mark"></span>'
+    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-mark" title="' + esc(tipOf('depth')) + '"></span>'
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span><span class="ht-wide ht-at"></span></b>'
     /* THE FIRST MINUTE (lane/first-minute): the held task on this ground in one line, and the ground's steps to its end as pips, then the clock */
     + '<span class="ht-task" hidden></span><span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'

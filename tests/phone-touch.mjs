@@ -1571,21 +1571,27 @@ async function sheetWords(page, tag, fails) {
     return { wait: w ? w.textContent : '', seen: !!r }; });
   if (!c.seen || !/invite/i.test(c.wait)) fails.push('PH-24 [' + tag + '] the red count does not say what it wants: ' + JSON.stringify(c));
 }
-/* PH-24 Expand in reach: at 922x423 the Storage sheet's Expand sits inside the sheet's visible body on opening, no scroll. */
+/* PH-24 Expand in reach: at 922x423 the Storage sheet's Details, which holds Expand, sits inside the sheet's visible body on opening, no
+   scroll (Tyler 2026-12-19: one headline, one next step); pressed, it shows Expand with the server's offer. */
 async function bagReach(page, tag, fails) {
   await pressBar(page, 'storage').catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="storage"] [data-hs-act="expand"]'), null, 4000))) { fails.push('PH-24 [' + tag + '] Storage did not open'); return; }
   await page.waitForTimeout(1500);
-  const f = await page.evaluate(() => { const b = window.__r('[data-hs-win="storage"] .hs-win-body'), e = window.__r('[data-hs-win="storage"] [data-hs-act="expand"]');
+  const f = await page.evaluate(() => { const b = window.__r('[data-hs-win="storage"] .hs-win-body'), e = window.__r('[data-hs-win="storage"] .hw-store-more > summary');
     return { b, e, text: document.querySelector('[data-hs-win="storage"] [data-hs-act="expand"]').textContent }; });
-  if (!f.e || !f.b || f.e.top < f.b.top || f.e.bottom > f.b.bottom || !window_onScreen(f.e, page.viewportSize())) fails.push('PH-24 [' + tag + '] Expand is below the Storage sheet\'s fold: ' + JSON.stringify(f));
+  if (!f.e || !f.b || f.e.top < f.b.top || f.e.bottom > f.b.bottom || !window_onScreen(f.e, page.viewportSize())) fails.push('PH-24 [' + tag + '] Details, which holds Expand, is below the Storage sheet\'s fold: ' + JSON.stringify(f));
   if (!/^Expand \(\+20\)/.test(f.text)) fails.push('PH-24 [' + tag + '] CONTROL: Expand does not read the server\'s offer: ' + f.text);
+  await page.click('[data-hs-win="storage"] .hw-store-more > summary');
+  if (!(await page.isVisible('[data-hs-win="storage"] [data-hs-act="expand"]'))) fails.push('PH-24 [' + tag + '] Storage\'s Details does not show Expand');
 }
 async function mouseWordsAndTargets(page, tag, fails) {
   for (const win of ['storage', 'friends', 'shop', 'tally', 'hunts', 'hunt-party', 'inventory']) {
     await pressBar(page, win).catch(() => null);
     if (!(await waitWin(page, win, 4000))) { fails.push('PH-24 [' + tag + '] ' + win + ' did not open'); continue; }
     await page.waitForTimeout(250);
+    /* with its Details open: the words and presses tucked in there (Tyler 2026-12-19) are a thumb's too */
+    await page.evaluate((w) => { for (const d of document.querySelectorAll('[data-hs-win="' + w + '"] details')) d.open = true; }, win);
+    await page.waitForTimeout(120);
     const f = await page.evaluate((w) => { const root = document.querySelector('[data-hs-win="' + w + '"]');
       /* The paper doll's slots are a figure of 36 px wells, side by side with the bag's grid: its look, not a stray control. */
       const small = Array.from(root.querySelectorAll('button:not(.hw-slot), select, input:not([type="checkbox"]):not([type="range"])')).filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height < 39.5)
@@ -3422,7 +3428,7 @@ const MUTANTS = [
   ['PH-24 the inviter is told nothing', 'src/shell/windows/party.js', "(r) => { box.value = ''; return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own); }", "(r) => { box.value = ''; return ''; }"],
   ['PH-24 no toast beside a sheet', 'src/styles/hunt.css', '  :root:has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-alerts { transform: translateX(calc(-1 * min(400px, 48vw) - 8px)); }\n', ''],
   ['PH-24 the red count says nothing', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-waits'), wait ? wait.text : '');", ''],
-  ['PH-24 Expand below the Storage fold on a phone', 'src/styles/windows.css', '  .hw-store > :is(.hw-store-bankhead, [data-well="bank"], .hw-store-room) { order: 3; }\n', ''],
+  ['PH-24 Expand below the Storage fold on a phone', 'src/styles/windows.css', '  .hw-store > :is(.hw-store-note, .hw-store-do, .hw-store-more) { order: 2; }\n', '  .hw-store > :is(.hw-store-note, .hw-store-do) { order: 2; }\n  .hw-store > .hw-store-more { order: 5; }\n'],
   ['PH-24 Storage tells a thumb to shift-press', 'src/shell/windows/storage.js', "(keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : ", '(false ? "" : '],
   ['PH-24 the sheet\'s presses stay 30 px', 'src/styles/windows.css', '  .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }\n', ''],
   ['PH-24 the town card lies over the invite beside a sheet', 'src/shell/shell.js', "(w.matches('.is-hunt-topbar') || beside) ? at.top - 8", "w.matches('.is-hunt-topbar') ? at.top - 8"],

@@ -70,9 +70,9 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_none: 'Not blessed',
   bless_on: 'Blessed',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
-  bless_does: 'Death XP loss −{pct} · Used up on death',
-  bless_free: 'Free until Level {level}',
-  bless_cost: 'Cost: {total}',
+  bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
+  bless_free: 'It is free until Level {level}.',
+  bless_cost: 'It costs {total}.',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
   /* every buy is {what}, a name and its price, so the Shop's Saving for row (shop.goal_save) names the same thing (designer 2026-12-11, lane/gold-economy) */
@@ -155,7 +155,6 @@ export const SUMMARY_TEXT = Object.freeze({
   end_died: 'Died',
   /* a death in a mode that takes nothing for one (the Burning Tower spits you out: session-modes.js deathLossPm 0) */
   end_spat: 'Knocked out, no XP lost',
-  died_in: '{name} died in {ground}',
   /* a boss down, under Top loot: this hero's bag took nothing, and what another hero of the party took ("Ida: 1 Rat Tail") */
   no_find: 'No find for {name}',
   mate_loot: '{name}: {items}',

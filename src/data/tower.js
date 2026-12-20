@@ -79,7 +79,7 @@ export const TOWER_RULES = Object.freeze({
 });
 
 /* THE FIRST CLIMBS PAY (playtest loop 3, 2026-12-20: a Level 10 party fell on floor 20 with nothing to show; the first key is Floor 40's): the gold
-   a hero's FIRST clear of a landing pays the account, once for good. The server's twin is hr_tower_first_gold (1365-tower-first-gold.sql), which
+   a hero's FIRST clear of a landing pays the account, once for good. The server's twin is hr_tower_first_gold (1375-tower-first-gold.sql), which
    pays it; tests/tower-chest.mjs TCH-FIRST holds the two equal. A party of four to floor 20 earns about two thirds of a Level 10 weapon */
 export const TOWER_FIRST_GOLD = Object.freeze([
   Object.freeze({ landing: 10, gold: 1000 }),

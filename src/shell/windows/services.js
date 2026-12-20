@@ -21,11 +21,13 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntBlockOf, blessingsOf, goldOf } from '../../session/item-sections.js';
 import { staminaOf, premiumOf, serverNowOf } from '../../session/hunt-sections.js';
+import { timeRuleOf } from '../../session/time-sections.js';
 import { premiumStatus, premiumGives } from '../premium-words.js';
 import { staminaAskWords, staminaWhoWords } from '../widgets/stamina-buy.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
 import { whole, gold, hoursWords as hoursText } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { moreHtml, showMore } from '../more.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
@@ -65,12 +67,12 @@ export function servicesPaneHtml() {
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="stam-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="stam-no">' + t('controls.cancel') + '</button></div></div>'
     /* THE "BUY DAILY" RULE for hunting blocks (1071-work-blocks.sql; ./time-rule-pane.js): off by default, the server buys */
-    + timeRuleHtml('hunt')
+    + moreHtml('<p class="hs-note hw-stam-who"></p>' + timeRuleHtml('hunt'), 'hw-stam-more')
     /* TEMPER (./temper-pane.js): the smith's crier sends a hero here; hidden while the server's temper_steps switch is off */
     + temperPaneHtml()
     + '<h3 class="hs-sub">' + esc(t('shop.premium_head')) + '</h3>'
     + '<p class="hs-note hw-premium-now"></p>'
-    + '<ul class="hw-premium-gives">' + premiumGives().map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>'
+    + moreHtml('<ul class="hw-premium-gives">' + premiumGives().map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>')
     + '</div>';
 }
 
@@ -117,10 +119,11 @@ export function patchServicesPane(body, ctx) {
     text(ask, t('hud.stam_buy'));
   } else {
     text(quote, t(purse !== null && purse < q.price ? 'shop.block_quote_short' : 'shop.block_quote', { hours: hoursText(q.blockMs), price: gold(q.price),
-      n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) })
-      + (staminaWhoWords(q) ? ' · ' + staminaWhoWords(q) : ''));
+      left: whole(Math.max(0, q.perDay - q.boughtToday)), short: gold(Math.max(0, q.price - (purse || 0))) }));
     text(ask, t('hud.stam_go_plus', { hours: hoursText(q.blockMs), price: gold(q.price) }));
   }
+  text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');
+  showMore(root.querySelector('.hw-stam-more'), !!timeRuleOf(cs, 'hunt') || !!(q && q.available && staminaWhoWords(q)));
   const canStam = !!q && q.available && !sc.pending && (purse === null || purse >= q.price);
   if (sc.confirm && (!canStam || staminaAskWords(q) !== sc.confirm)) sc.confirm = null;
   prop(ask, 'disabled', !canStam || !!sc.confirm);
@@ -136,7 +139,7 @@ export function patchServicesPane(body, ctx) {
   /* BLESSINGS */
   const b = blessingsOf(cs);
   text(root.querySelector('.hw-bless-note'), !b ? t('town.loading_blessings')
-    : t('town.used_up_on_death', { math: b.tiers.some((r) => r.tier === 1 && r.permille > 0) ? t('town.each_blessing_death_xp_loss', { permille: Math.round(b.tiers.find((r) => r.tier === 1).permille / 10) }) + ' ' : '', freeUntil: b.freeUntil ? ' ' + t('town.free_until_level', { freeUntil: b.freeUntil }) : '' }));
+    : b.freeUntil ? t('shop.bless_free_until', { level: b.freeUntil }) : '');
   const next = b ? b.tiers.find((r) => !r.held) : null;
   rows(root.querySelector('.hw-bless'), b ? b.tiers : [], {
     key: (r) => String(r.tier),

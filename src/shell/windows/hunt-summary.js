@@ -47,6 +47,7 @@ import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
 import { t } from '../../render/player-text.js';
+import { moreHtml } from '../more.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { skillWord } from '../training-words.js';
@@ -187,9 +188,12 @@ export function renderHuntSummary() {
     + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-loot hsum-list"></ul><ul class="hsum-mates hsum-falls"></ul>'
     /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24,
        2026-12-13: on a 900 px screen it pushed Back in town out of the first view), with the details */
-    + riskHtml()
+    + moreHtml(riskHtml()
     /* the details, quiet, right over the presses (under them they peeked from below a sticky foot, AW-66) */
     + '<dl class="hsum-stats">' + STATS.map(([k, label]) => '<div class="hsum-stat"><dt>' + label + '</dt><dd data-stat="' + k + '"></dd></div>').join('') + '</dl>'
+    + rulesHtml()
+    + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-sup hsum-list"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-deaths hsum-falls"></ul>', 'hsum-more')
     /* The presses and their answer stay in reach: the reason and the numbers pushed them under a 1366x768 window's fold, so a hunt that
        ran out of stamina opened with no press in sight (door panel 2026-11-04). */
     + '<div class="hsum-foot"><div class="hsum-actions">'
@@ -209,10 +213,6 @@ export function renderHuntSummary() {
     /* a full bag (the server's cap, hr_bag_expand_view) links to Storage's Expand */
     + '<button type="button" class="hh-tool" data-hs-act="expand" hidden>' + t('controls.expand_bag') + '</button></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
-    /* ...and its rules block, with the details under the presses */
-    + rulesHtml()
-    + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-sup hsum-list"></ul>'
-    + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-deaths hsum-falls"></ul>'
     + '</section>'
     + '<h4 class="hw-ledger-head hsum-h-past">' + t('hunting.earlier_hunts') + '</h4><ul class="hw-ledger hsum-past"></ul></div>';
 }

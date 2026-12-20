@@ -46,7 +46,7 @@ async function pure(base) {
   { // PW-STATUS
     const st = (active, untilMs) => W.premiumStatus({ active, untilMs }, NOW);
     is('PW-STATUS', [st(true, null), st(true, NOW + 23 * D + H), st(true, NOW + D + H), st(true, NOW + 5 * H - 60000), st(false, Date.UTC(2027, 5, 1, 12)), st(false, null), W.premiumStatus(null, NOW)],
-      ['On · Beta: every hero, no end date', 'On · 23 days left · Ends Jul 13', 'On · 1 day left · Ends Jun 21', 'On · 5 h left · Ends Jun 20', 'Ended Jun 1 · Hunting day 10 h', 'Off · Hunting day 10 h', ''],
+      ['Premium is on for every hero during the beta.', 'On · 23 days left · Ends Jul 13', 'On · 1 day left · Ends Jun 21', 'On · 5 h left · Ends Jun 20', 'Ended Jun 1 · Hunting day 10 h', 'Off · Hunting day 10 h', ''],
       'the beta, 23 days, 1 day, the last hours, ended, never, no read');
     is('PW-STATUS', [W.premiumStaminaLine({ active: true, untilMs: null }, NOW), W.premiumStaminaLine({ active: true, untilMs: NOW + 3 * D }, NOW), W.premiumStaminaLine({ active: false, untilMs: null }, NOW)],
       ['Premium: 12 h hunting day', 'Premium: 12 h hunting day · 3 days left', 'Premium: +2 h stamina cap'], 'the stamina panel\'s line, on, ending, off');

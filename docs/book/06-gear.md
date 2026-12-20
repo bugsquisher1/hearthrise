@@ -113,7 +113,7 @@ A Trait is a rule, written in the same words as the action bar.
 - **Traits answer roles.** The best Trait changes with the ground.
 - **No stacking.** Traits with the same key on one hero count the larger. A party-wide Trait counts once per party.
 - **Some Traits are trades,** a gain with a cost. Hask's Bargain hits harder above 90% health and takes more damage there.
-- **No reroll for gold.** Trading and carry-over are how you fix a bad roll.
+- **Rerolls cost gold.** A Rare's Trait can be rerolled in town. You see two other Traits of the same rank and take one or keep yours. Each reroll of the same piece costs half as much again.
 - **Where a Trait rolls is knowledge.** Each ground has a Trait pool, and the bestiary shows it once the page is far enough along.
 
 **Ranks by depth and by ground:**

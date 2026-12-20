@@ -7,7 +7,7 @@
 // number must not read as a real one.
 // ════════════════════════════════════════════════════════════════════════
 
-import { say, dec, joinWords, locale, whenLocale } from '../data/lang.js';
+import { say, dec, joinWords, LANG, locale, whenLocale } from '../data/lang.js';
 
 export const DASH = '–';
 /** THE DOT BETWEEN A LINE'S PARTS, as markup between two spans: never at a line's start or end (v0.2.130, v0.2.131 gates).
@@ -23,15 +23,22 @@ const ok = (v) => typeof v === 'number' && Number.isFinite(v);
     minus, the sign the talents, the item lines and the cards already write; Intl's hyphen never reaches a screen. */
 export const MINUS = '\u2212';
 
+/** A formatter made once for the language the page reads in NOW. This file can run before the word tables stand (the bundle's order), while the
+    readers still answer in English: made at load, a Portuguese page wrote "1,500 gp", one and a half (found on v0.3.30). */
+export function inLang(make) {
+  let at = '', f = null;
+  return () => { const now = LANG(); if (now !== at) { at = now; f = make(); } return f; };
+}
+
 /* ONE formatter (perf lane 2026-10-29): toLocaleString('en-US') builds a new Intl.NumberFormat every call, 1.5% of a
    4x-CPU hunt's main thread from the party panel and the bar's display tick; the same rule, made once. */
-const NUM = new Intl.NumberFormat(locale());
+const NUM = inLang(() => new Intl.NumberFormat(locale()));
 
 /** 1,234,567 */
 export function whole(v) {
   if (!ok(v)) return DASH;
   const n = Math.round(v);
-  return n < 0 ? MINUS + NUM.format(-n) : NUM.format(n || 0);   // (a -0 reads 0)
+  return n < 0 ? MINUS + NUM().format(-n) : NUM().format(n || 0);   // (a -0 reads 0)
 }
 
 /** 950 / 1.2k / 34.5k / 1.2kk (the Tibia-style million mark players read on hunts). */
@@ -90,10 +97,10 @@ export function hoursWords(ms) {
 }
 
 /* The player's own clock and language, made once (the HUD's display tick reads them several times a second). */
-const AT_TIME = new Intl.DateTimeFormat(whenLocale(), { hour: 'numeric', minute: '2-digit' });
-const AT_DAY = new Intl.DateTimeFormat(whenLocale(), { weekday: 'short' });
-const AT_DAY_LONG = new Intl.DateTimeFormat(whenLocale(), { weekday: 'long' });
-const AT_DATE = new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' });
+const AT_TIME = inLang(() => new Intl.DateTimeFormat(whenLocale(), { hour: 'numeric', minute: '2-digit' }));
+const AT_DAY = inLang(() => new Intl.DateTimeFormat(whenLocale(), { weekday: 'short' }));
+const AT_DAY_LONG = inLang(() => new Intl.DateTimeFormat(whenLocale(), { weekday: 'long' }));
+const AT_DATE = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' }));
 const DAY_MS = 86400000;
 const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 
@@ -103,10 +110,10 @@ const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() * 400 + 
  */
 export function localWhen(atMs, nowMs, long = false) {
   if (!ok(atMs)) return DASH;
-  const time = AT_TIME.format(atMs);
+  const time = AT_TIME().format(atMs);
   if (ok(nowMs) && dayKey(atMs) === dayKey(nowMs)) return time;
-  if (ok(nowMs) && Math.abs(atMs - nowMs) < 6 * DAY_MS) return (long ? AT_DAY_LONG : AT_DAY).format(atMs) + ' ' + time;
-  return AT_DATE.format(atMs) + ' ' + time;
+  if (ok(nowMs) && Math.abs(atMs - nowMs) < 6 * DAY_MS) return (long ? AT_DAY_LONG : AT_DAY)().format(atMs) + ' ' + time;
+  return AT_DATE().format(atMs) + ' ' + time;
 }
 
 /** 0..1 → "62%". */

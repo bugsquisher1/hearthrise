@@ -23,7 +23,7 @@
 import { tallyOf, pickWords, countsWords, resetWords } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
-import { huntOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
+import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { equipmentOf } from '../../session/item-sections.js';
 import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
@@ -42,6 +42,7 @@ import { FAR_UNDER_LEVELS } from '../hunt-list.js';
 import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { dec } from '../../data/lang.js';
+import { moreHtml } from '../more.js';
 
 const SCRATCH = new WeakMap();
 /* `board` is her last answer (null until it comes), `asking` the read in flight, `stale` asks again, `collected` the done
@@ -83,16 +84,17 @@ export function sharedPieces(board) {
 const spanWords = (pm) => (Math.max(...pm) <= 1000 ? pm.map((x) => Math.round(x * 0.06)).join('–') + ' m' : pm.map((x) => x / 1000).join('–') + ' h');
 
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
-    beside 200 wolves read as random sizes), alone, from the quickest way to fight to the slowest, and in a four (tally-tasks.js soloPm, fourPm; QA pass 12).
+    beside 200 wolves read as random sizes). ONE time, the one for how this hero plays now (the declutter, 2026-12-19: two sat on every row):
+    alone, from the quickest way to fight to the slowest, or in a party (`party`; tally-tasks.js soloPm, fourPm; QA pass 12).
     As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
     goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
-export function rowLevelParts(r, /** @type {{level?: number, capped?: boolean}} */ o = {}) {
+export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} */ o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
   const time = !both && row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
-  const spans = both ? [t('tally.board_alone', { time: spanWords(row.soloPm) }), t('tally.board_four', { time: spanWords([row.fourPm]) })] : [];
-  return [lvl, time, ...spans, farAbove(r, o.level) ? t('tally.board_far') : '', o.capped ? t('tally.board_after_reset') : ''].filter(Boolean);
+  const span = both ? t('tally.board_about', { time: spanWords(o.party ? [row.fourPm] : row.soloPm) }) : time;
+  return [[lvl, span].filter(Boolean).join(', '), farAbove(r, o.level) ? t('tally.board_far') : ''].filter(Boolean);
 }
 
 /** A task FAR above the hero's Level, by the server's Level and the row's floor (the Hunts list's own rule, hunt-list.js FAR_UNDER_LEVELS).
@@ -130,6 +132,8 @@ export function suggestedWeight(worn, role) {
 /** The line over her board, or '': what holds every Take off. A weight that suits (`suggest`: suggestedWeight) is said once, on her pick line. Hunting has its own line. Pure. */
 export function takeWhyOf(tally, hunting, suggest) {
   if (!tally || hunting) return '';
+  /* her day's pay is used up: said once over the board, not on every row */
+  if (tally.weight && cappedOf(tally) && tally.held.length < tally.heldMax) return t('tally.board_after_reset');
   return !tally.weight ? (suggest ? '' : t('tally.no_weight')) : tally.held.length >= tally.heldMax ? t('tally.board_full', { n: countWord(tally.heldMax) }) : '';
 }
 
@@ -168,8 +172,6 @@ export function renderTally(ctx) {
        window's flow under her words, so it moves the rows down rather than lying on them, and stays in view at the top while she is scrolled */
     + '<p class="hh-intent-msg ht-msg" role="status" aria-live="polite"></p>'
     + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>'
-    /* WHAT SHE PAID (Tyler 2026-12-07: four Rat King tallies paid and nothing said so): the server's pays of the last day, a task a row */
-    + '<h3 class="hw-ledger-head ht-head ht-paid-head"><span></span></h3><ul class="ht-paid"></ul>'
     + '<h3 class="hw-ledger-head is-on ht-head ht-board-head"><span></span></h3>'
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
     + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul><p class="ht-board-once"></p>'
@@ -177,8 +179,10 @@ export function renderTally(ctx) {
     + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
     + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
     + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>'
-    /* IN A PARTY (1177-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed) */
-    + '<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label></div>';
+    /* DETAILS (../more.js). IN A PARTY (1177-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed).
+       WHAT SHE PAID (Tyler 2026-12-07: four Rat King tallies paid and nothing said so): the server's pays of the last day, a task a row */
+    + moreHtml('<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label>'
+      + '<h3 class="hw-ledger-head ht-head ht-paid-head"><span></span></h3><ul class="ht-paid"></ul>') + '</div>';
 }
 
 const marksHtml = () => '<span class="ht-marks" aria-hidden="true">' + ('<span class="ht-five">' + '<i></i>'.repeat(MARKS / 2) + '</span>').repeat(2) + '</span>';
@@ -230,7 +234,7 @@ function patchEntry(li, h, st) {
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);
   patchFace(li, h.monster, st);
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
-  text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
+  text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' · '));
   const here = st.hunting && st.huntId === h.hunt;
   patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
   const keep = li.querySelector('[data-hs-act="keep"]');
@@ -246,7 +250,7 @@ function patchEntry(li, h, st) {
 function patchRow(li, r, st) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
-  const lvl = rowLevelParts(r, { level: st.level, capped: cappedOf(st.tally) });
+  const lvl = rowLevelParts(r, { level: st.level, party: st.party });
   patchParts(li.querySelector('.ht-row-lvl'), withSeps(lvl));
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */
@@ -269,7 +273,7 @@ function patchPick(root, st) {
   const tally = st.tally, sc = st.sc;
   const order = tally ? tally.order : [];
   text(root.querySelector('.ht-pick-line'), !tally ? '' : tally.weight
-    ? t('tally.pick_line', { weight: lower(weightWord(tally.weight)), first: lower(slotWord(order[0] || '')), second: lower(slotWord(order[1] || '')), third: lower(slotWord(order[2] || '')) })
+    ? t('tally.pick_line', { weight: lower(weightWord(tally.weight)) })
     : st.suggest ? st.suggest.words : t('tally.pick_none'));
   const toggle = root.querySelector('[data-hs-act="pick-toggle"]');
   text(toggle, sc.pickOpen ? t('controls.close') : t('tally.change'));
@@ -311,14 +315,15 @@ renderTally.patch = function patchTally(body, ctx) {
   const board = sc.board ? sc.board.board : [];
   const suggest = tally && !tally.weight ? suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role) : null;
   const nowMs = serverNowOf(cs) ?? Date.now();
-  const lv = levelOf(cs);
-  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest, level: lv ? lv.level : null };
+  const lv = levelOf(cs), crew = partyOf(cs);
+  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest, level: lv ? lv.level : null, party: !!crew && crew.members.length > 1 };
   cls(root, 'is-pending', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   /* HER LINE: who she is, the day's count with its reset, and what she says about where you stand. */
   text(root.querySelector('.ht-who'), TALLY_KEEPER.name);
   text(root.querySelector('.ht-day-paid'), tally ? t('tally.day_paid', { paid: whole(tally.paidToday), perDay: whole(tally.perDay) }) : '');
-  const left = tally ? resetWords(tally.dayEndsAt, nowMs) : '';
+  /* when it starts over matters only once it is used up */
+  const left = cappedOf(tally) ? resetWords(tally.dayEndsAt, nowMs) : '';
   text(root.querySelector('.ht-day-new'), left ? t('tally.day_resets', { left }) : '');
   /* the dot between them is text, so a reader (and copied page text) gets "Paid today 0 of 3 · resets in 24 h", not "3resets" */
   prop(root.querySelector('.ht-day-sep'), 'hidden', !tally || !left);

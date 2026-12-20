@@ -53,7 +53,7 @@ export const HUNTING = {
   tried_first: ', sprawdzane pierwsze',
   tried_after_slot: ', sprawdzane po miejscu {open}',
   in_backpack_in_this_hunt: '{item}: w plecaku {have}, na tym polowaniu {inHunt}{wait}',
-  choose_an_action: 'Wybierz akcję',
+  choose_an_action: 'Wybierz, co robi to miejsce.',
   whenever_it_is_ready: 'gdy tylko jest gotowe.',
   vs: 'kontra {name}',
   no_finished_hunts_yet: 'Brak zakończonych polowań',

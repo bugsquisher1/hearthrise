@@ -176,7 +176,7 @@ export const WORLD = [
     ev: 'MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)' }),
   L('reward.tower-first-gold', 'monster-rewards', 'content', 'The Burning Tower\'s first-climb gold', {
     at: [at('src/data/tower.js', 'export const TOWER_FIRST_GOLD')],
-    def: 'the gold a hero\'s FIRST clear of landing 10, 20 and 30 pays the account, once for good (the server\'s twin is hr_tower_first_gold, 1365-tower-first-gold.sql): 8,500 gp a hero in all',
+    def: 'the gold a hero\'s FIRST clear of landing 10, 20 and 30 pays the account, once for good (the server\'s twin is hr_tower_first_gold, 1375-tower-first-gold.sql): 8,500 gp a hero in all',
     range: 'whole gp, rising by landing; a four to landing 20 earns 14,000 gp, under one Level 10 weapon (playtest loop 3, 2026-12-20)',
     touches: 'a Level 10 party\'s first evening; nothing after Floor 30', out: GOLD, f: [],
     tests: [['tests/tower-chest.mjs', 'TCH-FIRST the server pays the data\'s gold, once a hero a landing']], testReads: ['TOWER_FIRST_GOLD'],

@@ -12,7 +12,7 @@ export const SETTINGS = {
   'Show tips': 'Pokazuj porady',
   'Coach cards under the icons and criers\' calls in Local chat': 'Karty porad pod ikonami i wołanie heroldów na Czacie lokalnym',
   'Window opacity': 'Przezroczystość okien',
-  'Window and panel opacity': 'Przezroczystość okien i paneli',
+  'How solid every window and panel looks.': 'Jak bardzo okna i panele są nieprzezroczyste.',
   'Idle animations': 'Animacje spoczynku',
   'Idle breathing for heroes, townsfolk and monsters': 'Oddech stojących bohaterów, mieszkańców i potworów',
   'Monster names': 'Nazwy potworów',

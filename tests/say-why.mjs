@@ -240,16 +240,15 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways and each option's Choose, off while the hero hunts once it
-     has chosen (the server's hunt_open), with the line under the ways */
+  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways, and Start over, the one press that waits
+     for town (1366-talents-in-hunt.sql) */
   'src/shell/windows/character/talents.js': [
-    { cond: "sc.pending || !v.disc || (!v.can && !(k === 'route' && v.planning))", words: "text(root.querySelector('.hw-tl-when'), v.hunting && !v.can ? t('talents.after_hunt') : '')", where: 'Plan a route / Auto-pick: the line under them says it can change after the hunt, the next line asks for a weapon with none worn (the busy line says Spending… for a press)' },
-    { cond: 'sc.pending || !v.can', words: "text(root.querySelector('.hw-tl-when'), v.hunting && !v.can ? t('talents.after_hunt') : '')", where: 'Choose on an option: the same line under the ways (the busy line for a press)' },
-    { cond: 'v.hunting || sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Start over: in a hunt the line under the ways says so once the hero has chosen; with none left the button reads No more resets today' },
+    { cond: 'sc.pending || !v.disc', words: "if (!v.disc) return t('talents.no_weapon');", where: 'Plan a route / Auto-pick: the line under them asks for a weapon with none worn (the busy line says Spending… for a press)' },
+    { cond: 'v.hunting || sc.pending || !rq', words: "v.hunting ? t('talents.start_over_town') : !rq ? t('talents.reset_none')", where: 'Start over: the button itself reads Town only in a hunt, or No more resets today' },
   ],
-  /* the Roads map's band: the same toggle, the same rule and line (lane/talents-ux) */
+  /* the Roads map's band: its Reset waits for town as the tab's does (1366) */
   'src/shell/windows/talents/index.js': [
-    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Auto-pick: On / Off (the band): the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
+    { cond: 'hunting || sc.pending || !rq', words: "hunting ? t('talents.reset_town') : !rq ? t('talents.reset_none')", where: 'Reset (the band): the button itself reads Town only in a hunt, or No more resets today' },
   ],
   /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
   /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */
@@ -326,7 +325,7 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
-    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, nothing planned, reading the bag)' },
+    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, reading the bag); gone with no plan set' },
     { cond: '!!why', words: "(offWhy ? '. ' + offWhy : '')", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row line' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
     { cond: '!st.rules', words: "t('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
@@ -353,6 +352,14 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/piece-give.js': [
     { cond: 'sc.pending || !!w.off', words: 'text(b, w.text);', where: 'a Rare\'s Give: the press itself reads why ("No gifts left today", giveWords), and data-off-why says it on a press' },
   ],
+  /* lane/trait-reroll: the reroll's paid press and its Take / Keep say why on the panel's one line; a guide's Hire on its own row */
+  'src/shell/windows/inventory/reroll.js': [
+    { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
+  ],
+  'src/shell/windows/party-guide.js': [
+    { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
+  ],
   'src/shell/windows/inventory/imbue-line.js': [
     { cond: 'sc.pending || !!r.why', words: "text(li.querySelector('.hw-fit-need'), r.why)", where: 'an imbuement row\'s need line ("Leave the hunt to imbue", "Wear a piece here first", "Requires Level 60", "Not enough gold"), and data-off-why says it on a press' },
   ],
@@ -370,7 +377,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/storage.js': [
     { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow .hw-why'), gWhy);", where: 'Expand in Storage: the line under it says the bag is being read, at its top, the gold is being read, or how much more gold (expandBlock)' },
-    { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt)' },
+    { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
     { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
   'src/shell/windows/services.js': [
@@ -512,6 +519,7 @@ export const REASONS = Object.freeze({
     { cond: 'purseShort(ctx.character, r.price)', words: "t('clan.found_go', { gold: whole(r.price) }), ctx.character)", where: 'Found a clan with a purse the server says is short: the press itself reads "Need 100,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/widgets/party-panel.js': [
+    { cond: '!x.back', words: "x.back ? '' : refusalWords('party_full')", where: 'Rejoin party beside a fallen hero while no seat is left: the line above it says the party is full' },
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },
   ],
   'src/shell/widgets/party-hold.js': [],
@@ -535,7 +543,7 @@ export const REASONS = Object.freeze({
   ],
   /* Tend the field (1017-tend-the-field.sql): off only when the server's bill has nothing to do, and the bill's first line says so */
   'src/shell/windows/farm-tend.js': [
-    { cond: '!b.work', words: "if (!b.work) out.push(t('farm.tend_nothing'));", where: 'Tend the field: the bill above it reads "Nothing to tend right now", and every plot it leaves empty says why' },
+    { cond: '!b.work', words: "if (!b.work && !out.some(Boolean)) out.push(t('farm.tend_nothing'));", where: 'Tend the field: the bill above it reads "The field needs nothing now.", and every plot it leaves empty says why' },
   ],
   'src/shell/windows/configure-action.js': [
     { cond: 'off', words: "text(el.querySelector('.ca-need-t'), r.locked ? r.need || '' : '')", where: 'a locked row names what it needs under its name, whole in its title (rowNeed; UI audit 2026-11-18, phone-touch PH-1)' },

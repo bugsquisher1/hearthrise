@@ -7,7 +7,7 @@
 // a newcomer four usually sees one in its first hour or two (playtest loop 3, 2026-12-20: at 350, about 9 hours, a blind player's first came
 // after the minute it quit). The first find resets the row to 0 like any find, so the long-run
 // rate (src/data/drop-hours.js rare everyHours 15) does not move.
-// THE SERVER OWNS IT: supabase/migrations/1366-first-rare-sooner.sql seeds hero_pity 'rare' once, when a hero row is made (the twin of
+// THE SERVER OWNS IT: supabase/migrations/1376-first-rare-sooner.sql seeds hero_pity 'rare' once, when a hero row is made (the twin of
 // src/core/first-rare.js freshPity). The edge never reads this file: it reads the seeded row through hr_trait_drops_of like any pity.
 // tests/first-rare.mjs holds the first Rare (FR-1), the long run (FR-2) and the twin (FR-3) on the real engine.
 //

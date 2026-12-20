@@ -165,8 +165,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
   prop(pic, 'hidden', !drawn);
   style(pic, '--hw-tier', drawn ? String(home.tier) : null);
   text(root.querySelector('.hw-house-name'), home ? tierName(home.tier) : t('house.your_house'));
-  const who = nameOf(cs);
-  text(root.querySelector('.hw-house-note'), !home ? t('house.loading') : who ? t('house.head_note_named', { name: who }) : t('house.head_note'));
+  text(root.querySelector('.hw-house-note'), !home ? t('house.loading') : t('house.head_note'));
   /* THE DEED */
   const next = home ? home.tiers.find((x) => !x.owned) : null;
   /* only the next size is offered (Tyler's playtest 2026-12-07: every deed listed beside room "Upgrade" buttons read as
@@ -179,9 +178,9 @@ renderHouse.patch = function patchHouse(body, ctx) {
       const isNext = next === tier;
       text(li.querySelector('.hw-estate-n'), ROMAN[tier.tier] || String(tier.tier));
       text(li.querySelector('b'), tier.name);
-      const opens = home.rooms.filter((r) => r.opens === tier.tier && !r.held).map((r) => { const does = perkText(r.room, 1); return t(does ? 'house.deed_opens_room_does' : 'house.deed_opens_room', { room: r.name, does }); });
+      const opens = home.rooms.filter((r) => r.opens === tier.tier && !r.held).map((r) => t('house.deed_opens_room', { room: r.name }));
       const at = PROPERTY_TIERS[tier.tier], under = PROPERTY_TIERS[tier.tier - 1], beds = at && under ? at.plots - under.plots : 0;
-      const gives = [beds > 0 ? t('house.deed_beds', { count: beds }) : '', opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : ''].filter(Boolean).join(' · ');
+      const gives = [beds > 0 ? t('house.deed_beds', { count: beds }) : '', opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : ''].filter(Boolean).join(' ');
       text(li.querySelector('small'), tier.owned ? (tier.tier === home.tier ? t('house.deed_yours_home') : t('house.deed_yours'))
         : isNext ? gives || t('house.deed_next_home') : t('house.deed_after', { tier: tierName(tier.tier - 1) }));
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), isNext ? tier : null, purse, bag, bank);
@@ -191,7 +190,8 @@ renderHouse.patch = function patchHouse(body, ctx) {
     },
   });
   /* ROOMS */
-  rows(root.querySelector('.hw-rooms'), home ? home.rooms : [], {
+  /* what is built or can be, and what the next size opens: a room further off comes when it is next (Tyler 2026-12-19) */
+  rows(root.querySelector('.hw-rooms'), home ? home.rooms.filter((r) => r.level || r.opens <= home.tier + 1) : [], {
     key: (r) => r.room,
     build: () => element(ctx.doc, LINE(ASK_BTN)),
     patch: (li, r) => {
@@ -221,7 +221,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
   });
   /* STORAGE CHESTS */
   text(root.querySelector('.hw-chest-n'), chests ? t('house.chests_used', { used: whole(chests.used), cap: whole(chests.cap) }) : '');
-  rows(root.querySelector('.hw-chests'), chests ? chests.chests : [], {
+  rows(root.querySelector('.hw-chests'), chests ? chests.chests.filter((c) => c.built || (chests.next && chests.next.chest === c.chest)) : [], {
     key: (c) => c.chest,
     build: () => element(ctx.doc, LINE(ASK_BTN)),
     patch: (li, c) => {
@@ -229,9 +229,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
       const can = isNext && chests.next.canBuild;
       text(li.querySelector('.hw-estate-n'), '');
       text(li.querySelector('b'), c.name);
-      const prev = chests.chests[chests.chests.indexOf(c) - 1];
-      text(li.querySelector('small'), t('house.chest_stacks', { stacks: whole(c.stacks) }) + ' · ' + (c.built ? t('house.chest_built')
-        : isNext ? (can ? t('house.chest_next') : t('house.chest_needs', { tier: tierName(c.tier) })) : prev ? t('house.chest_after', { name: prev.name }) : t('house.chest_after_first')));
+      text(li.querySelector('small'), [t('house.chest_stacks', { stacks: whole(c.stacks) }), c.built ? t('house.chest_built') : can ? '' : t('house.chest_needs', { tier: tierName(c.tier) })].filter(Boolean).join(' '));
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), can ? c : null, purse, bag, bank);
       patchAsk(li.querySelector('[data-hs-act="house-ask"]'), 'chest', can ? c.chest : null, t('house.build'), can && afford && !sc.pending);
       cls(li, 'is-held', c.built);
@@ -249,6 +247,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
     text(cf.querySelector('.hw-confirm-q'), t(sc.ask.kind === 'chest' ? 'house.confirm_build' : 'house.confirm_buy', { name: step.label }));
     /* The gold is the ACCOUNT's (one purse, 2026-12-15-account-gold.sql); each material leaves this hero's bag first,
        then the account's Storage (2027-01-10-house-from-storage.sql), so each names where it comes from (matSource). */
+    const who = nameOf(cs);
     const mats = step.items.map((it) => matSource(it, bag, bank, who)).join(', ');
     text(cf.querySelector('.hw-confirm-note'), !mats ? t('house.confirm_cost', { price: gold(step.gold) }) : t('house.confirm_cost_mats', { price: gold(step.gold), mats }));
     text(yes, t('house.pay', { price: gold(step.gold) }));

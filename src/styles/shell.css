@@ -570,6 +570,13 @@
 .hh-tool.is-link:is(:hover, :focus-visible):not(:disabled) { background: none; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
 /* TAKE ME THERE (src/shell/goto.js): a link from a line that says where to get something to the window that does it. Inline in its
    sentence; the padding widens the press for a finger without moving the line. */
+/* DETAILS (src/shell/more.js): one fold, one look, in every window. The caret is the browser's own, so it turns with the fold. */
+.hs-more { margin: 6px 2px 0; }
+.hs-more[hidden] { display: none; }
+.hs-more > summary { display: list-item; width: fit-content; min-height: 0; cursor: pointer; list-style: disclosure-closed inside; }
+.hs-more[open] > summary { list-style-type: disclosure-open; }
+.hs-more-in { display: grid; gap: 6px; justify-items: start; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--steel-sep); }
+.hs-more-in > * { margin: 0; }
 .hs-goto, .hh-tool.is-link.is-inline {
   display: inline; min-height: 0; margin: -6px 0; padding: 6px 0; border: 0; background: none; cursor: pointer;
   font: inherit; color: var(--gold-2); text-align: inherit; text-decoration: underline; text-underline-offset: 3px;

@@ -49,7 +49,7 @@ export const HUNTING_TEXT = Object.freeze({
   tried_first: ', tried first',
   tried_after_slot: ', tried after slot {open}',
   in_backpack_in_this_hunt: '{have} {item} in backpack, {inHunt} in this hunt{wait}',
-  choose_an_action: 'Choose an action',
+  choose_an_action: 'Choose what this slot does.',
   whenever_it_is_ready: 'whenever it is ready.',
   vs: 'vs {name}',
   level: 'Level {level}',

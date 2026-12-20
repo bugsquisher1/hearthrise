@@ -46,6 +46,9 @@ try {
   const p0 = await price('bank.0'), p1 = await price('bank.1');
   const openStore = async () => {
     if (!(await page.$('.hw-store'))) await page.keyboard.press('t');
+    await page.waitForSelector('.hw-store .hw-store-more > summary');
+    /* Expand sits in Details (Tyler 2026-12-19) */
+    if (!(await page.isVisible('.hw-store [data-hs-act="expand"]'))) await page.click('.hw-store .hw-store-more > summary');
     await page.waitForSelector('.hw-store [data-hs-act="expand"]');
     await page.waitForTimeout(1500);   // the sheet's open transition finishes before any shot
   };

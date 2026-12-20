@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/trait-reroll, 2026-12-19; Tyler the same day asked for gold sinks): the Trait reroll (hr_reroll_quote, hr_trait_reroll, hr_reroll_pick; the table trait_rerolls). New bodies only. LIVE AT APPLY (switch trait_reroll true). MONEY: needs Security on S-131 first. EDGE: none. CLIENT: the bag's Reroll needs this first (src/session/trait-reroll.js)."
+}

@@ -4979,11 +4979,12 @@ jobs:
   # 2026-11-27 (lane/ci-job-budgets): + Death popup, moved here from in-page-46 (cancelled at its 44; see there), timeout 27 -> 40.
   # Each at its slowest of 12 runs (set pushes 45885226247..45931376842, rehearsals, nightly 45822566260): setup 0.4 + install
   # 0.7 + Town stands 6.8 + Death popup 11.2 (both 45900652922) = 19.1 min; x2 = 38, with 20 min for the install's own deadlines 40.
+  # 2026-12-20 (v0.3.31): timeout 40 -> 92. Cancelled at its 40 with 34 of 37 death-popup mutants caught (50587953954, a slow runner); about 46 min whole there, x2.
   in-page-24:
     runs-on: ubuntu-latest
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 40
+    timeout-minutes: 92
 
     steps:
       - uses: actions/checkout@v4

@@ -24,6 +24,9 @@
 //   groundTraits(hunt)  the names of the Traits a Rare found on that hunting ground may carry ([] for none): the cells the server rolls
 //                    there (the Trait slots it drops, drop-rate.js traitSlotsDropped, on an open Danger ground with a rank to roll; the server's hr_piece_traits
 //                    source and hr_piece_bases slots, generated from the same rows; tests/hunt-list-traits.mjs holds the two equal)
+//   traitHomes()     every Trait in the Book's terms, [{ id, name, slot, seat, ground, ranks }]: `ground` the hunting ground it drops on
+//                    today and `ranks` the depth each rank it drops at starts on there ([1, 8]: rank I from depth 1, rank II from depth 8),
+//                    or null and [] for a Trait no open ground drops (the same cells groundTraits reads, so no page sends a hero after one)
 //   itemTraits(id)   the Traits a plain item always carries, [{ id, rank }] ([] for none): a named piece's (a Tower weapon, the
 //                    Barrow-King's Mantle; gear-steps.js fixedTraitsOf, the server's hr_piece_fixed), so a screen names them through
 //                    this one door (tests/gear-steps.mjs GS-6), as it names a piece's (lane/d-tower-chests)
@@ -92,6 +95,19 @@ export function traitRule(id, rank) {
 /** The Traits plain item `id` always carries (the header's itemTraits), [{ id, rank }]; [] for none. */
 export const itemTraits = (id) => fixedTraitsOf(id);
 
+/* the Trait slots an open hunting ground `g` (an OPEN_GROUNDS row) drops a piece of, with a rank to roll: the roller's own rule */
+const slotsRolled = (g) => (g && Object.hasOwn(DANGER_GROUNDS, g.id) && DANGER_GROUNDS[g.id].maxRank >= 1 ? traitSlotsDropped(g, GEAR_STEPS.traitSlots) : []);
+
+/** Every Trait and where it drops today (the header's traitHomes), in the Trait rows' order. */
+export function traitHomes() {
+  const open = new Map();
+  for (const [hunt, g] of Object.entries(OPEN_GROUNDS)) for (const slot of slotsRolled(g)) open.set(g.id + ':' + slot, hunt);
+  return Object.entries(TRAITS).map(([id, row]) => {
+    const ground = open.get(row.source + ':' + row.slot) || null;
+    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[row.source].maxRank) : [] };
+  });
+}
+
 /* hunt ground id -> the names of the Traits a Rare found there may carry, read once a ground */
 const ON_GROUND = new Map();
 /** The names of the Traits a Rare piece found on hunting ground `huntId` may carry (the header's groundTraits), by Trait slot then name;
@@ -100,9 +116,8 @@ export function groundTraits(huntId) {
   if (typeof huntId !== 'string') return [];
   if (ON_GROUND.has(huntId)) return ON_GROUND.get(huntId);
   const g = Object.hasOwn(OPEN_GROUNDS, huntId) ? OPEN_GROUNDS[huntId] : null;
-  const row = g && Object.hasOwn(DANGER_GROUNDS, g.id) ? DANGER_GROUNDS[g.id] : null;
-  /* the cells the server rolls: each Trait slot the ground drops a piece of, holding the Traits whose home it is (the roller's own rule) */
-  const slots = row && row.maxRank >= 1 ? traitSlotsDropped(g, GEAR_STEPS.traitSlots) : [];
+  /* the cells the server rolls: each Trait slot the ground drops a piece of, holding the Traits whose home it is */
+  const slots = slotsRolled(g);
   const names = Object.freeze(slots.flatMap((s) => Object.keys(TRAITS).filter((id) => TRAITS[id].source === g.id && TRAITS[id].slot === s)
     .map((id) => TRAITS[id].name).sort()));
   ON_GROUND.set(huntId, names);

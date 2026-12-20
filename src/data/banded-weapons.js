@@ -21,7 +21,7 @@ const ROWS = Object.freeze({
   banded_wand: ['Banded Wand', 'oak_wand', 270, 'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it'],
 });
 export const BANDED_WEAPONS = Object.freeze(Object.keys(ROWS));
-export const BANDED_DESC = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) => [id, r[3]])));
+export const BANDED_DESC = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, [, , , line]]) => [id, line])));
 /** The banded weapon's Iron one, or null. */
 export const bandedFrom = (id) => (Object.prototype.hasOwnProperty.call(ROWS, id) ? ROWS[id][1] : null);
 /** The rows, each its Iron weapon's shape read from `items`. */

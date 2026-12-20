@@ -54,6 +54,13 @@ export const GEAR_ECONOMY = [
     touches: 'the BiS kit and the gear chase', out: [...KILL, ...SURVIVE], f: ['C-GEAR-ARMOR', 'P19'],
     perturb: P('the BiS kit reads them (grid-kit.mjs)', 'gearExchange'),
     ev: 'CONFIRMED (read)' }),
+  L('gear.banded', 'equipment', 'content', 'The banded weapons (the Level 20 step)', {
+    at: [at('src/data/banded-weapons.js', 'export const BANDED ='), at('src/data/banded-weapons.js', 'const ROWS =')],
+    def: 'one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one\'s; sold in the armory at SHOP_ARMORY hours of wage',
+    range: 'item Level over Iron\'s 20 and under Steel\'s 40',
+    touches: 'a hero from Level 20 until its first Steel drop', out: [...KILL], f: ['C-GEAR-WEAPON'],
+    perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
+    ev: 'CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)' }),
   L('gear.special-attributes', 'equipment', 'content', 'Special attributes on chest gear', {
     at: [at('src/data/special-attributes.js', 'export const SPECIAL_ATTRIBUTES'), at('src/data/special-attributes.js', 'export const SPECIAL_TIERS')],
     def: 'one attribute a piece at a size by gear tier (resistance 100 a tier capped 400; +skill 1..3 capped 6; crit 0.06..0.10 capped 0.60 ...)',

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4343acf1947441ad",
+ "authored": "7d70f87b9b36a8eb",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 250,
+  "levers": 251,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -80,7 +80,7 @@
    "spawn": 10,
    "monster-rewards": 24,
    "rare-drops": 9,
-   "equipment": 26,
+   "equipment": 27,
    "imbuements": 2,
    "economy": 50,
    "consumables": 10,
@@ -89,14 +89,14 @@
   "byClass": {
    "global": 140,
    "archetype": 30,
-   "content": 54,
+   "content": 55,
    "exception-intentional": 17,
    "exception-accidental": 9
   },
   "byPerturb": {
    "knob": 25,
    "not-playable:dead": 8,
-   "patch": 80,
+   "patch": 81,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
@@ -107,7 +107,7 @@
   },
   "byTest": {
    "asserted": 144,
-   "mentioned only": 87,
+   "mentioned only": 88,
    "none": 19
   },
   "flags": {
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 862,
-  "typed": 36549,
-  "files": 353,
-  "lever": 317,
+  "bindings": 864,
+  "typed": 36579,
+  "files": 354,
+  "lever": 319,
   "notLever": 545,
   "unclaimed": 0
  },
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -11700,6 +11700,73 @@
    "evidence": "CONFIRMED (read)"
   },
   {
+   "id": "gear.banded",
+   "category": "equipment",
+   "name": "The banded weapons (the Level 20 step)",
+   "sites": [
+    {
+     "file": "src/data/banded-weapons.js",
+     "line": 11,
+     "text": "export const BANDED = Object.freeze({ level: 20, iL: 30, tier: 2 });",
+     "binding": "BANDED"
+    },
+    {
+     "file": "src/data/banded-weapons.js",
+     "line": 14,
+     "text": "const ROWS = Object.freeze({",
+     "binding": "ROWS"
+    }
+   ],
+   "definition": "one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one's; sold in the armory at SHOP_ARMORY hours of wage",
+   "range": "item Level over Iron's 20 and under Steel's 40",
+   "touches": "a hero from Level 20 until its first Steel drop",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-GEAR-WEAPON"
+   ],
+   "reach": {
+    "feeds": 8,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "mentions": [
+     "tests/_off-scale.mjs",
+     "tests/account-gold.mjs",
+     "tests/accrual-engine.mjs",
+     "tests/alpha-windows-work.mjs",
+     "tests/area-spells-server.mjs",
+     "tests/arm-switches.mjs",
+     "tests/balance-calibration.mjs",
+     "tests/boss-hall-db.mjs"
+    ],
+    "mentionCount": 63,
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them",
+    "from": [
+     "src/data/banded-weapons.js: export const BANDED = Object.freeze({ level: 20, iL: 30, tier: 2 });",
+     "src/data/banded-weapons.js: const ROWS = Object.freeze({"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)"
+  },
+  {
    "id": "gear.special-attributes",
    "category": "equipment",
    "name": "Special attributes on chest gear",
@@ -11832,7 +11899,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11840,7 +11907,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11864,7 +11931,7 @@
    "sites": [
     {
      "file": "src/data/items.js",
-     "line": 29,
+     "line": 30,
      "text": "export const ITEMS={",
      "binding": "ITEMS"
     }
@@ -11933,15 +12000,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
-      "carrying": 881,
-      "distinct": 35,
+      "rows": 1228,
+      "carrying": 888,
+      "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 545,
       "distinct": 94,
       "low": -1,
@@ -13885,13 +13952,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 115,
+     "line": 116,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 265,
+     "line": 267,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14007,7 +14074,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 59,
+     "line": 60,
      "text": "export const BASIC_EFFECT_SHARE = 0.75;",
      "binding": "BASIC_EFFECT_SHARE"
     }
@@ -14070,7 +14137,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 108,
+     "line": 109,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -14403,7 +14470,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14411,7 +14478,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -15708,7 +15775,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 66,
+     "line": 67,
      "text": "export const BASIC_AMMO_PREMIUM = 0.5;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -15771,7 +15838,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 71,
+     "line": 72,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -20652,6 +20719,29 @@
     "v"
    ],
    "typed": 12,
+   "bindings": 1
+  },
+  "src/data/banded-weapons.js#BANDED": {
+   "pin": "count",
+   "keys": [
+    "iL",
+    "level"
+   ],
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/banded-weapons.js#ROWS": {
+   "pin": "count",
+   "keys": [
+    "banded_crossbow",
+    "banded_hatchets",
+    "banded_longbow",
+    "banded_staff",
+    "banded_sword",
+    "banded_wand",
+    "banded_warhammer"
+   ],
+   "typed": 7,
    "bindings": 1
   },
   "src/data/special-attributes.js#SPECIAL_ATTRIBUTES": {

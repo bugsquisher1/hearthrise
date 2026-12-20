@@ -2329,7 +2329,7 @@ const MUTANTS = [
   /* Andy 11-06 ("my tank at 0 hp"): the bar is the engine's HP, never below it, and a living unit never reads 0 (LV-34). */
   ['a living unit reads 0 HP (LV-34)', 'src/hunt-view/timeline.js', 'return { hp: Math.max(alive ? 1 : 0, Math.min(max, hp)), maxHp: max };', 'return { hp: Math.max(0, Math.min(max, hp)), maxHp: max };', /^LV-34: a living tank/],
   ["the book never takes a window's end (LV-34)", 'src/hunt-view/timeline.js', '    noteUnits(b.endUnits, b.toMs);', '', /^LV-34: the tank read/],
-  ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((next[1] - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
+  ['the HP no event explains is dropped (LV-34)', 'src/hunt-view/timeline.js', '      hp += Math.round(((ends - explained) * (t - base[0])) / (next[0] - base[0]));', '', /^LV-34: the tank read/],
   ['a bleed tick is booked twice (LV-34)', 'src/hunt-view/timeline.js', "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill') noteDelta(fresh);", "if (ev.type === 'dmg' || ev.type === 'heal' || ev.type === 'kill' || ev.type === 'status_tick') noteDelta(fresh);", /^LV-34: a bleed tick/],
   ['the live engine feeds no swing end (LV-34)', 'src/hunt-view/live-engine.js', 'endUnits: tl.endUnits, toMs: st.next, gone: tl.gone });', '});', /^LV-34: viewed/],
   ["a catch-up drops the swing's silent HP (LV-34)", 'src/hunt-view/live-engine.js', '        r[2] += Math.round((e[2] - s0[2] - (last.moved[u] || 0)) * f);\n', '', /^LV-34: a catch-up/],

@@ -125,4 +125,4 @@
 }
 
 /* what the picked job's trade is, under its name (work-jobs.js aboutHtml) */
-.hw-jobs-detail .hw-job-about { display: block; color: var(--ink-2); }
+.hw-jobs-detail .hw-job-about { display: block; margin: 2px 0 6px; color: var(--ink-2); }

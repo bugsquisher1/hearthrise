@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1357-trade-boards.sql — THE GATHERING AND CRAFTING BOARDS
+-- supabase/migrations/1359-trade-boards.sql — THE GATHERING AND CRAFTING BOARDS
 --   (lane/trade-boards, 2026-12-19; Tyler the same day: "no high scores for gathering/crafting?").
 --
--- STATUS: supabase/migration-notes/1357-trade-boards.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1359-trade-boards.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §4 self-check. EDGE: none. CLIENT: the boards' rows in src/data/honor-roll.js go live after this applies.
 --
@@ -86,7 +86,7 @@ given_lead as (
   join heroes h on h.user_id = g.user_id and h.slot = g.slot
   order by g.user_id, g.gold desc, g.slot
 ),
--- TRADES (1357-trade-boards.sql): a trade's XP is the account's. The account is shown as its highest hero still on the boards (the lowest
+-- TRADES (1359-trade-boards.sql): a trade's XP is the account's. The account is shown as its highest hero still on the boards (the lowest
 -- slot on a tie); an account with no hero left to show holds no place.
 lead as (
   select distinct on (h.user_id) h.user_id, h.slot, h.name

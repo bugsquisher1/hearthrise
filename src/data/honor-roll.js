@@ -29,7 +29,7 @@
 //   clan_power   cut on the server: clans have no client in the rebuild.
 //   renown, bosses   no server source (hr_lb_unsourced): never offered.
 //   stonemason, bountyHunter   no such skill in the catalogue: nobody can rank.
-// THE TRADES (Tyler 2026-12-19: "no high scores for gathering/crafting?"; 1357-trade-boards.sql): they left with the old skills (the bench cut) and
+// THE TRADES (Tyler 2026-12-19: "no high scores for gathering/crafting?"; 1359-trade-boards.sql): they left with the old skills (the bench cut) and
 //   are back as boards of accounts, off company_trade_xp: one a trade that ships, and their Levels added together.
 // GOLD GIVEN (Tyler 2026-11-04; 2027-02-27-gold-given.sql) answers the wealth board's three cuts: it reads a counter, never the purse; it only rises as gold
 //   leaves the game; and it counts only sinks with a daily cap, carries no prize and resets monthly. It ranks accounts, each shown as its lead hero.

@@ -434,7 +434,7 @@ export async function guard() {
   await db.query('update character_names set name = $2, canonical = hr_canon_display_name($2) where user_id = $1 and slot = 1', [HONEST, 'Wennetyr']);
   await refresh();
 
-  /* ── LB-17 — THE TRADES RANK ACCOUNTS (1357-trade-boards.sql). ──
+  /* ── LB-17 — THE TRADES RANK ACCOUNTS (1359-trade-boards.sql). ──
      One row an account whatever its heroes, its XP and its Level on the trades' own table, under its highest hero; the total counts
      every trade that ships, an untrained one at Level 1; the server's trades are the client's (src/data/trades.js). */
   const { TRADES } = await import(pathToFileURL(join(ROOT, 'src/data/trades.js')).href);
@@ -679,8 +679,8 @@ const BLIND2 = [["  if to_regclass('public.leaderboard_ranked') is null then\n"
    every mutant planted in VIEW above was undone by it — M1-M3, M6 and M9-M13 SLIPPED (exit 1, nothing in CI ran
    --mutate) and M4/M5 read CAUGHT only because that file's §0 pins refused the edited view, not because an LB arm saw
    them. The view-body mutants live in the file that now owns those bodies, with its §4 blinded. */
-/* 2026-12-19 (lane/trade-boards): 1357-trade-boards.sql restates the same three bodies whole, so the mutants moved again. */
-const TRADE = 'supabase/migrations/1357-trade-boards.sql';
+/* 2026-12-19 (lane/trade-boards): 1359-trade-boards.sql restates the same three bodies whole, so the mutants moved again. */
+const TRADE = 'supabase/migrations/1359-trade-boards.sql';
 const BLIND_TRADE = [["v_x21 bigint;\nbegin\n", "v_x21 bigint;\nbegin\n  return; -- MUTATION HARNESS: §4 disabled so the BEHAVIOUR is what fails\n"]];
 
 const MUTANTS = [

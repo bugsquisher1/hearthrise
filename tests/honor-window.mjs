@@ -24,7 +24,7 @@
 //         and says so honestly, with how to get on
 //   HP-5  a refusal reads in plain words and is asked again later, not on every tick
 //   HP-6  a row that is not the server's shape is not drawn
-//   HP-TRADE  a gathering or crafting board (1357-trade-boards.sql) ranks ACCOUNTS: Levels and XP, the account's row marked whichever hero is
+//   HP-TRADE  a gathering or crafting board (1359-trade-boards.sql) ranks ACCOUNTS: Levels and XP, the account's row marked whichever hero is
 //         viewed, the gap in XP (levels on the total); the picker heads them Gathering and Crafting
 //   HP-7  the boards offered are the server's sourced ones (Level, Total level, the catalogue skills, the trades that ship and their total):
 //         never wealth, clan power, renown, bosses or a skill no hero can have
@@ -68,7 +68,7 @@ const TOTAL = { ok: true, board: 'total_level', available: true, refreshed_at: A
 /* A board of ACCOUNTS (2027-02-27-gold-given.sql): the account's row is its lead hero's slot, whichever hero is on screen; the fixture's viewed hero is slot 0, its lead hero slot 1. */
 const GOLD = { ok: true, board: 'gold_given', available: true, refreshed_at: AT(1), total: 2, top: [row(1, 1, 'Osric', 0, 12000), row(2, 2, 'Wennet', 0, 9000, 1)],
   mine: [Object.assign(row(2, 2, 'Wennet', 0, 9000, 1), { near: [row(1, 1, 'Osric', 0, 12000), row(2, 2, 'Wennet', 0, 9000, 1)] })] };
-/* A trade's board (1357-trade-boards.sql): accounts too, by trade XP; the lead hero is slot 1. */
+/* A trade's board (1359-trade-boards.sql): accounts too, by trade XP; the lead hero is slot 1. */
 const trade = (board, rows2) => ({ ok: true, board, available: true, refreshed_at: AT(1), total: 2, top: rows2, mine: [Object.assign(clone(rows2[1]), { near: rows2 })] });
 const MINING = trade('trade:mining', [row(1, 1, 'Osric', 14, 52000), row(2, 2, 'Wennet', 11, 40000, 1)]);
 const TRADE_TOTAL = trade('trade_total', [row(1, 1, 'Osric', 31, 31), row(2, 2, 'Wennet', 30, 30, 1)]);

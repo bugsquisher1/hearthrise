@@ -196,7 +196,7 @@ async function checks(overrides, shots, opts) {
             /* ...and on a short screen the sticky foot is that one press, never a stack over the result (blind newcomer audit v0.3.10: 166 of 248 px at 750x342) */
             foot: Math.round(w.querySelector('.hsum-foot').getBoundingClientRect().height) };
         });
-        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg)
+        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg)
           || (vp.height < 540 && lead.foot > 64))
           fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to Meadowbrook Thicket alone, in view, no Hunt again, a phone\'s foot one press high');
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
@@ -236,7 +236,7 @@ async function checks(overrides, shots, opts) {
               /* ...and no "Next: Sell junk" beside it (blind newcomer audit v0.3.10: the coach's Next line argued with the gold press) */
               next: shown(w.querySelector('[data-hs-act="coach-next"]')) ? w.querySelector('[data-hs-act="coach-next"]').textContent : null };
           });
-          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg) || lead.next !== null)
+          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg) || lead.next !== null)
             fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit your party alone, in view, no Hunt again, no Next line');
         }
         await o.ctx.close();

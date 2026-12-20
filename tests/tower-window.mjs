@@ -563,7 +563,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       });
       const v = await afterOf();
       if (!v || !v.shown || v.head !== 'When the hunt ends' || v.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
-        || v.value !== 'train:melee' || v.note !== '122 gp/h, paid hourly in advance · up to 12 h · Out of gold: waits in town' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
+        || v.value !== 'train:melee' || v.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
         fails.push('TW-11 the Climb\'s door reads ' + JSON.stringify(v));
       /* ONE RULE OVER THE DOOR (v0.2.141 gate: the last shown stat row's divider stood 4 px over the foot's own rule): the last row the Climb's
          column shows draws no divider, whatever rows the server left empty (a solo hero: no Party row) */
@@ -1024,7 +1024,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!got || got.keysHead !== 'Keys earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys earned');
       if (got && got.death) fails.push('TW-6 the death popup opened for the Tower');
       /* QA pass 15 B: a death on Floor 69 read only "New best": the card's head names how the climb ended, like every end card */
-      if (!got || !/^Knocked out, no XP lost · Floor 33\b/.test(got.reason)) fails.push('TW-6 the end card\'s head names no end: ' + JSON.stringify(got && got.reason));
+      if (!got || !/^Knocked out, no XP lost\. Floor 33\b/.test(got.reason)) fails.push('TW-6 the end card\'s head names no end: ' + JSON.stringify(got && got.reason));
       /* a fall that cost nothing (QA gate 2026-11-17): no Bless step and no "Defeated" coach, no hunt advice on the top line */
       if (!got || got.steps.includes('bless') || /Defeated/.test(got.next) || /gathering/i.test(got.reason)) fails.push('TW-6 a free fall upsells: ' + JSON.stringify(got && [got.steps, got.next, got.reason]));
       if (shots) { await page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] .hs-win-body'); if (b) b.scrollTop = 0; }); await page.screenshot({ path: join(shots, 'tower-end-card-desktop-1440x900.png') }); }
@@ -1085,9 +1085,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { session: SID2, end_reason: 'party_member_left', keys: [], withheld: 0 }) });
       await replay(page);
       await page.keyboard.press('l');
-      await wait(page, () => /Party member left/.test(document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 8000);
+      await wait(page, () => /A party member left/.test(document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 8000);
       const gone = await cardOf();
-      if (!gone || gone.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Ended: Party member left' || /gathering/i.test(gone.reason) || gone.steps.includes('bless'))
+      if (!gone || gone.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Ended: A party member left' || /gathering/i.test(gone.reason) || gone.steps.includes('bless'))
         fails.push('TW-6 a climb a party member left reads ' + JSON.stringify(gone && [gone.rows, gone.reason, gone.steps]));
       if (errors.length) fails.push('TW-6 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -1206,7 +1206,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
   ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
-  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).join(' · ') :", "climb ? '' :"],
+  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
   ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],
   /* audit 2026-11-29 R-26: a number on the tower or the chest names what it counts */
   ['TW-4 a key slot\'s count names nothing again ("x0")', 'src/shell/windows/tower-chest.js', "t('tower.key_held', { count: whole(k.heldAll) })", "t('tower.count', { count: whole(k.heldAll) })"],

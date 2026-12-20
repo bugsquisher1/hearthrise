@@ -111,17 +111,17 @@ const ARMS = {
     const kinds = off.shown.map((r) => r.kind);
     if (JSON.stringify(kinds) !== '["outgrown","cannot_start","death"]' || off.more !== 1) out.push('with the line off the card reads ' + JSON.stringify(off));
     const say = Object.fromEntries(off.shown.map((r) => [r.kind, r.text]));
-    if (say.outgrown !== 'Tess: Mill Cellar outgrown') out.push('the outgrown row reads ' + JSON.stringify(say.outgrown));
-    if (say.cannot_start !== 'Dorn: bag full') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
+    if (say.outgrown !== 'Tess outgrew Mill Cellar.') out.push('the outgrown row reads ' + JSON.stringify(say.outgrown));
+    if (say.cannot_start !== 'Dorn\'s bag is full.') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
     /* a full bag's press opens the Inventory, a full Storage's the Storage window: Hunt prep empties neither */
     const full = (why) => { const r = X.N.needsRowsOf({ peers: () => peers, plan: { heroes: [{ slot: 3, state: 'no', why, name: 'Dorn' }] }, wearOn: false }).find((x) => x.kind === 'cannot_start'); return r && [r.text, r.label, r.go, r.slot].join('|'); };
-    if (full('bag_full') !== 'Dorn: bag full|Empty bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
-    if (full('storage_full') !== 'Dorn: Storage full|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
-    if (say.death !== 'Wren died · Death cost 4,200 Level XP · No Blessing active') out.push('the death row reads ' + JSON.stringify(say.death));
+    if (full('bag_full') !== 'Dorn\'s bag is full.|Empty bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
+    if (full('storage_full') !== 'Storage is full, so Dorn can\'t deposit.|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
+    if (say.death !== 'Wren died and lost 4,200 Level XP. No Blessing was active') out.push('the death row reads ' + JSON.stringify(say.death));
     if (off.shown.some((r) => /[;—–]/.test(r.text))) out.push('a row has a semicolon or a dash');
     const all = X.N.needsRowsOf({ peers: () => peers, plan, wearOn: false });
     const gear = all.find((r) => r.kind === 'gear_choice');
-    if (!gear || !/^Better gear waiting: \d+ heroe?s?$/.test(gear.text)) out.push('the gear row reads ' + JSON.stringify(gear));
+    if (!gear || !/^\d+ (hero has better gear in the bag|heroes have better gear in their bags)\.$/.test(gear.text)) out.push('the gear row reads ' + JSON.stringify(gear));
     /* with the company's line on, plain gear goes on at the next Start by itself: no decision */
     const on = X.N.rankNeeds(X.N.needsRowsOf({ peers: () => peers.map((p) => (p.slot === 2 ? p : p)), plan, wearOn: true }));
     const onGear = X.N.needsRowsOf({ peers: () => [peers[2]], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
@@ -142,16 +142,16 @@ ARMS['NY-GOLD'] = async (X) => {
   const rowOf = (p) => X.N.needsRowsOf({ peers: () => [p], plan: null, wearOn: false }).find((r) => r.kind === 'cannot_start') || null;
   const keep = (floor) => ({ hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: floor }) });
   const kept = rowOf(hero(0, 'Brannick', 'gold_out', keep(100000)));
-  if (!kept || kept.text !== 'Brannick keeps 100,000 gp in reserve and won\'t spend it' || kept.go !== 'prep' || kept.label !== 'Change reserve') out.push('a gold_out end reads ' + JSON.stringify(kept));
+  if (!kept || kept.text !== 'Brannick won\'t spend the 100,000 gp you wanted to keep.' || kept.go !== 'prep' || kept.label !== 'Change Gold to keep') out.push('a gold_out end reads ' + JSON.stringify(kept));
   const plain = rowOf(hero(0, 'Brannick', 'gold_out', { hunt_settings: null }));
-  if (!plain || plain.text !== 'Brannick reached the gold reserve') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
+  if (!plain || plain.text !== 'Brannick is down to the gold you wanted to keep.') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
   /* the yard bills no reserve (Tyler 2026-12-20: "gold reserve reached (300 gp)" over 1,038 gp and a 1,500 gp hour): its own words and door */
   const yard = hero(0, 'Brannick', 'gold_out', keep(300)), read = yard.read;
   yard.read = (k) => (k === 'hunt' ? Object.assign({}, read('hunt'), { hunt_id: 'training_yard_melee' }) : read(k));
   const trained = rowOf(yard);
   if (!trained || trained.text !== 'Brannick: Training ended (no gold for the next hour)' || trained.go !== 'train' || trained.label !== 'Train again') out.push('a yard out of gold reads ' + JSON.stringify(trained));
   const food = rowOf(hero(0, 'Brannick', 'heals_out', keep(100000)));
-  if (!food || food.text !== 'Brannick: out of food') out.push('a heals_out end reads ' + JSON.stringify(food));
+  if (!food || food.text !== 'Brannick ran out of food.') out.push('a heals_out end reads ' + JSON.stringify(food));
   return out;
 };
 
@@ -164,7 +164,7 @@ ARMS['NY-QA7'] = async (X) => {
   const withRes = (p, residue) => Object.assign({}, p, { record: { residue } });
   const now300 = hero(0, 'Brannick', 'gold_out', { hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: 300 }) });
   const ended = rowOf(withRes(now300, { huntSummaries: [{ id: sid, floor: 99999 }] }), 'cannot_start');
-  if (!ended || ended.text !== 'Brannick keeps 99,999 gp in reserve and won\'t spend it') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
+  if (!ended || ended.text !== 'Brannick won\'t spend the 99,999 gp you wanted to keep.') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
   if (rowOf(withRes(now300, { alerts: { seen: ['endread:' + sid] } }), 'cannot_start')) out.push('a ran-out row read on the away card came back');
   const tiers = [1, 2, 3].map((tier) => ({ tier, permille: 250, price: 100, held: false }));
   const spat = hero(1, 'Wren', 'died', { blessings: { tiers, permille: 0 },
@@ -198,9 +198,9 @@ ARMS['NY-NEAR'] = async (X) => {
   ];
   const row = X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'near_death');
   if (!row || row.slot !== 2 || row.go !== 'prep' || row.label !== 'Change the plan') out.push('the row reads ' + JSON.stringify(row));
-  else if (!/^Bryn near death \(3% health, .+, .+\)$/.test(row.text) || /[;—–:]/.test(row.text)) out.push('the row\'s words: ' + row.text);
+  else if (!/^.+ took Bryn down to 3% health with .+\.$/.test(row.text) || /[;—–:]/.test(row.text)) out.push('the row\'s words: ' + row.text);
   const swing = X.N.needsRowsOf({ peers: () => [peers[1]], plan: null, wearOn: true }).find((r) => r.kind === 'near_death');
-  if (!swing || !/^Wren near death \(8% health, [^,]+\)$/.test(swing.text)) out.push('a swing reads ' + JSON.stringify(swing && swing.text));
+  if (!swing || !/^[^,]+ took Wren down to 8% health\.$/.test(swing.text)) out.push('a swing reads ' + JSON.stringify(swing && swing.text));
   const calls = withReport(1, 'Wren', 'stamina', { low: { pm: 600, by: 'rat', blow: 'basic', at: 1 }, close: 3 });
   if (!X.N.needsRowsOf({ peers: () => [calls], plan: null, wearOn: true }).some((r) => r.kind === 'near_death')) out.push('three close calls are not Near death');
   /* QA pass 7: "Sol near death" a day later; read on an away card (alerts.seen endread:<session>), it is gone */
@@ -229,7 +229,7 @@ ARMS['NY-REGEAR'] = async (X) => {
     return { slot, status: 'open', read: (k) => env[k] };
   };
   const r1 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar')], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
-  if (!r1 || r1.go !== 'regear' || r1.label !== 'Equip upgrades and go back in' || JSON.stringify(r1.slots) !== '[2]' || r1.text !== 'Better gear unworn: 1 hero hunting') out.push('a hero out hunting reads ' + JSON.stringify(r1));
+  if (!r1 || r1.go !== 'regear' || r1.label !== 'Equip upgrades and go back in' || JSON.stringify(r1.slots) !== '[2]' || r1.text !== '1 hero is hunting with better gear in the bag.') out.push('a hero out hunting reads ' + JSON.stringify(r1));
   const r2 = X.N.needsRowsOf({ peers: () => [out0(2, room)], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
   if (r2) out.push('a boss room offers the press: ' + JSON.stringify(r2));
   const town = hero(1, 'Bryn', 'stamina', { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_helm: 1 }) });
@@ -246,7 +246,7 @@ ARMS['NY-RECRUITS'] = async (X) => {
   const offer = (ready) => ({ recruits: { ready, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] } });
   const row = (peers) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'recruits');
   const r1 = row([hero(0, 'Tess', 'stamina', offer(true))]);
-  if (!r1 || r1.text !== '3 recruits ready · Join Tess at Level 5' || r1.label !== 'Recruit' || r1.go !== 'recruits' || r1.slot !== 0) out.push('a ready press reads ' + JSON.stringify(r1));
+  if (!r1 || r1.text !== '3 recruits are ready to join Tess at Level 5.' || r1.label !== 'Recruit' || r1.go !== 'recruits' || r1.slot !== 0) out.push('a ready press reads ' + JSON.stringify(r1));
   const r2 = row([hero(0, 'Tess', 'stamina', offer(false))]);
   if (r2) out.push('a press not ready yet is a row: ' + JSON.stringify(r2));
   const r3 = row([hero(0, 'Tess', 'stamina', { recruits: null }), hero(1, 'Bryn', 'stamina', { recruits: null })]);
@@ -277,11 +277,11 @@ ARMS['NY-BLESS'] = async (X) => {
   const tiers = [{ tier: 1, permille: 500, price: 100, held: false }];
   const row = (over) => Object.assign({ id: 9, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 135906, xp_lost: { level: 135906 } }, over);
   const CASES = [
-    ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · A Blessing saved 135,905 Level XP and is now used up.', 'A Blessing saved 135,905 Level XP and is now used up.', 'Blessings saved 135,905 Level XP'],
-    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · A Blessing saved 135,905 Level XP + skill XP and is now used up.', 'A Blessing saved 135,905 Level XP and 40 Melee XP and is now used up.', 'Blessings saved 135,905 Level XP + skill XP'],
-    ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · A Blessing was used up.', 'A Blessing was used up.', ''],
-    ['none', row({ saved: null }), 'Ulla died · Death cost 135,906 Level XP · No Blessing active', 'You had no Blessing to cut the loss.', 'No Blessing active'],
-    ['not said', row({}), 'Ulla died · Death cost 135,906 Level XP', '', ''],
+    ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP and is now used up.', 'A Blessing saved 135,905 Level XP and is now used up.', 'Blessings saved 135,905 Level XP'],
+    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP + skill XP and is now used up.', 'A Blessing saved 135,905 Level XP and 40 Melee XP and is now used up.', 'Blessings saved 135,905 Level XP + skill XP'],
+    ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing was used up.', 'A Blessing was used up.', ''],
+    ['none', row({ saved: null }), 'Ulla died and lost 135,906 Level XP. No Blessing was active', 'You had no Blessing to cut the loss.', 'No Blessing was active'],
+    ['not said', row({}), 'Ulla died and lost 135,906 Level XP.', '', ''],
   ];
   for (const [name, r, needs, popup, report] of CASES) {
     const cs = hero(0, 'Ulla', 'died', { blessings: { tiers, permille: 0 }, death_log: [r] });
@@ -311,7 +311,7 @@ ARMS['NY-TOP'] = async (X) => {
   const at = (held, lv = 52) => hero(0, 'Tess', 'stamina', { ...pays(lv, PAYS[lv]), level: Object.assign({}, FIXTURE.level, { level: lv }), danger: { risk: 'steady', held: { [FORD]: held }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: held, cool: 0 } } });
   const rowAt = (held, lv) => X.N.needsRowsOf({ peers: () => [at(held, lv)], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
   const row = rowAt(top);
-  if (!row || row.go !== 'ground' || row.slot !== 0 || row.hunt !== SLAKE || row.text !== 'Tess: Ready for The Slake' || row.label !== 'Go') out.push('a hero held at the top reads ' + JSON.stringify(row));
+  if (!row || row.go !== 'ground' || row.slot !== 0 || row.hunt !== SLAKE || row.text !== 'Tess is ready for The Slake.' || row.label !== 'Go') out.push('a hero held at the top reads ' + JSON.stringify(row));
   if (rowAt(top - 1)) out.push('a hero one step under the top was told it outgrew the ground');
   /* QA pass 10: a Level 8 hero held at a ground's top read "Ready for: Coppercap Warrens" (32-50): no advice the Hunts list calls over its Level */
   for (const lv of [8, 49]) if (rowAt(top, lv)) out.push('a Level ' + lv + ' hero was told it is ready for The Slake (Levels 50-65): ' + JSON.stringify(rowAt(top, lv)));
@@ -331,7 +331,7 @@ ARMS['NY-TOP'] = async (X) => {
   const mTop = DANGER_GROUNDS[LAST].topStep;
   const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [LAST]: mTop },
     playing: { hunt: LAST, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
-  if (!mt || mt.text !== 'Tess: Max depth reached' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
+  if (!mt || mt.text !== 'Tess reached the deepest Depth.' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
   const none = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: {}, playing: null } })], plan: null, wearOn: true });
   if (none.some((r) => r.kind === 'outgrown')) out.push('a hero with nothing held was told it outgrew a ground');
   return out;
@@ -347,12 +347,12 @@ ARMS['NY-UNDER'] = async (X) => {
     danger: { risk: 'steady', held: { [FORD]: 560 }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: 560, cool: 0 } } });
   const rowOf = (peers) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'under_level') || null;
   const row = rowOf([at(0, 'Tess', 30, { wickstead: 900, [FORD]: 400 })]);
-  if (!row || row.text !== 'Tess: 10 Levels under Hask\'s Ford' || row.go !== 'ground' || row.slot !== 0) out.push('a Level 30 hero at Hask\'s Ford reads ' + JSON.stringify(row));
+  if (!row || row.text !== 'Tess is 10 Levels under Hask\'s Ford.' || row.go !== 'ground' || row.slot !== 0) out.push('a Level 30 hero at Hask\'s Ford reads ' + JSON.stringify(row));
   else if (!row.hunt || row.hunt === FORD || !/^Go to /.test(row.label)) out.push('the row sends a Level 30 hero to ' + JSON.stringify(row));
   if (rowOf([at(0, 'Tess', 31)])) out.push('a hero 9 Levels under was told it is far under');
   if (rowOf([at(0, 'Tess', 45)])) out.push('a hero on its own ground was told it is under it');
   const two = rowOf([at(0, 'Tess', 29), at(1, 'Wren', 20)]);
-  if (!two || two.slot !== 1 || two.text !== 'Wren: 20 Levels under Hask\'s Ford') out.push('the furthest under is not named first: ' + JSON.stringify(two));
+  if (!two || two.slot !== 1 || two.text !== 'Wren is 20 Levels under Hask\'s Ford.') out.push('the furthest under is not named first: ' + JSON.stringify(two));
   const none = rowOf([at(0, 'Tess', 30)]);
   if (!none || none.label !== '' || none.hunt !== null) out.push('with no advice said the row still offers a ground: ' + JSON.stringify(none));
   return out;

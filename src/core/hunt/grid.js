@@ -250,8 +250,10 @@ export function los(g, a, b) {
 /** The first walkable tile `taken` does not refuse, ring by ring out to r (GR-05). */
 export function freeNear(g, x, y, r, taken) {
   for (let d = 0; d <= r; d++) {
-    for (let dy = -d; dy <= d; dy++) {
-      for (let dx = -d; dx <= d; dx++) {
+    /* (0 - d, never -d: at d = 0 that is -0, and x + -0 makes a V8 double of a whole tile. One spawn placed on its own spot then made
+       a double of every unit's x and y and threw away most of the compiled engine mid-settle: lane/engine-cold-cost, about 15%) */
+    for (let dy = 0 - d; dy <= d; dy++) {
+      for (let dx = 0 - d; dx <= d; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
         const nx = x + dx; const ny = y + dy;
         if (walkable(g, nx, ny) && !(taken && taken(nx, ny))) return [nx, ny];

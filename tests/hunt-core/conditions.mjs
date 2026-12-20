@@ -663,6 +663,18 @@ const cases = {
     sc.atMs = 600; M.cond.checkStopRules(inst, sc);
     return h.ruleWait === null ? null : 'a wait on a removed rule survived: ' + JSON.stringify(h.ruleWait);
   },
+  /* THE BAR'S ROWS ARE READ ONCE (lane/engine-cold-cost): kept by the bar itself, so a new bar, and a bar grown in place, is read again. */
+  'lane-rows': (M) => {
+    const bar = rows([ab('turning_cut', [], 'and', 'w1'), ab('power_strike', [], 'and', 'w2')]);
+    const h = { slots: bar };
+    const ids = (lane) => M.cond.slotsFor(h, lane).map((r) => r.rule).join();
+    if (ids('ability') !== 'w1,w2' || ids('consume') !== '') return 'the bar reads ' + ids('ability') + ' / ' + ids('consume');
+    if (M.cond.slotsFor(h, 'ability') !== M.cond.slotsFor(h, 'ability')) return 'one bar is read twice';
+    h.slots = rows([ab('power_strike', [], 'and', 'w2')]);
+    if (ids('ability') !== 'w2') return 'a new bar answers the old rows: ' + ids('ability');
+    h.slots.push(bar[0]);
+    return ids('ability') === 'w2,w1' ? null : 'a bar grown in place answers the old rows: ' + ids('ability');
+  },
   /* ONE PACK FOR EVERY GROUP (Tyler 2026-11-08: "the difficulty should be unchanged"): a monster spawns at its row's HP for 1, 2, 3 or 4
      heroes and pays its row's whole kill: XP, every drop chance (a sure one too) and the Hearthfind, untouched. */
   'whole-kill': (M) => {
@@ -1348,6 +1360,8 @@ const mutants = [
   { name: 'the id is the slot position', case: 'stable-ids', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: s, at }); });', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: \'p\' + at, slot: s, at }); });']] },
   { name: 'the all-kept shortcut keeps a wait whose rule left the bar (lane/r-engine-profile part 2)', case: 'rekey',
     edits: [['src/core/hunt/conditions.js', '    if (!waits.length || !waits.every(([, key]) => kept(key))) {', '    if (!waits.length) {']] },
+  { name: 'a wait read against one bar stands on the next', case: 'rekey', edits: [['src/core/hunt/conditions.js', 'KEPT.get(u.ruleWait) === h.slots', 'KEPT.has(u.ruleWait)']] },
+  { name: 'a bar grown in place keeps its old rows', case: 'lane-rows', edits: [['src/core/hunt/conditions.js', '!by || by.n !== h.slots.length', '!by']] },
   { name: 'a bar edit keeps a dropped rule\'s state', case: 'rekey', edits: [['src/core/hunt/conditions.js', '    for (const [id, ms] of Object.entries(u.ruleHold)) if (ids.has(id)) hold[id] = int(ms);', '    for (const [id, ms] of Object.entries(u.ruleHold)) hold[id] = int(ms);']] },
   /* ONE PACK FOR EVERY GROUP (Tyler 2026-11-08): the old party scale, the yield share and the party-only hall, each planted back */
   { name: 'a lone hero\'s kill pays 55% of its row\'s XP', case: 'whole-kill', edits: [['src/core/hunt/damage.js', 'xp: Math.round(atTier(row, inst.tier).xp) }', "xp: Math.round(atTier(row, inst.tier).xp * (inst.world.units.filter((x) => x.side === 'hero').length === 1 ? 0.55 : 1)) }"]] },

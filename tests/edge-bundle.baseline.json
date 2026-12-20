@@ -1228,6 +1228,11 @@
         "bytes": 4049800,
         "on": "2026-12-20",
         "why": "lane/dummy-faster: the comment on the yard's 36,000 XP an hour and why (242 bytes); no new module"
+      },
+      {
+        "bytes": 4051417,
+        "on": "2026-12-20",
+        "why": "lane/engine-cold-cost: the bar's rows kept by lane, loops for callbacks on the cold settle path, and why (1.6 KB)"
       }
     ]
   }

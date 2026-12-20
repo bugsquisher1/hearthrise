@@ -27,9 +27,11 @@
 //         items closed, no press shows and the note says so
 //   TR-7  LABELS (Tyler 2026-11-14; lane/c-training-gear-arm before the items opened): the quote, the run, the stop and the item box
 //         show no line that says "you" or ends in a period; the refusals read as labels with the server's numbers (TR-0)
-//   TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423, the sheet held above the action bar): the status box whole above Stop, Stop in view,
+//   TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423, the sheet held above the action bar): the headline whole above Stop, Stop in view,
 //         in a sheet 330 px or shorter (750x342: a hunt's sheet is full height since set v0.3.9, 371 px at 922x423)
 //   TR-11 HOW LONG THE GOLD LASTS (Tyler 2026-12-20): said before Start and while it runs, each hour at its own fee
+//   TR-12 ONE HEADLINE, ONE NEXT STEP (Tyler 2026-12-19, docs/DESIGN_STANDARDS.md §3): the headline a sentence for before, during and after the gold
+//         ran out; Details closed as the window opens; the gold warning, the why and the press outside it
 //   TR-9  A STOP PENDING SAYS SO (post-140 audit C10): with the yard session in the hunt section and its Leave pending to the server's
 //         leave_at, Stop is off and the window says the hunt bar's words ("Leaving in Ns"), until the server ends the run
 //   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gp"; Cancel sends nothing; Buy in
@@ -159,9 +161,14 @@ async function checks() {
     return wait(page, () => !!document.querySelector('[data-hs-win="training"] .tw-train'), null, 4000);
   };
   /* TR-7 LABELS, NOT SENTENCES (Tyler 2026-11-14): every line the window shows outside an item's flavour reads as the genre's label, so
-     none says "you" and none ends in a period. */
+     none says "you" and none ends in a period but the headline, the window's one sentence (Tyler 2026-12-19, TR-12). */
   const sentences = (page) => page.evaluate(() => ((document.querySelector('[data-hs-win="training"]') || {}).innerText || '')
-    .split('\n').map((l) => l.trim()).filter((l) => /\byou(r)?\b/i.test(l) || /\.$/.test(l)));
+    .split('\n').map((l) => l.trim()).filter((l) => /\byou(r)?\b/i.test(l) || (/\.$/.test(l) && l !== document.querySelector('[data-hs-win="training"] .tw-lead').textContent.trim())));
+  /* TR-12 ONE HEADLINE, ONE NEXT STEP (docs/DESIGN_STANDARDS.md §3): the headline a sentence, Details closed as the window opens, and what costs gold outside it */
+  const headline = async (page, when, re) => { const v = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]');
+    return { lead: w.querySelector('.tw-lead').textContent, open: w.querySelector('.tw-more').open, folded: !!w.querySelector('.tw-more .tw-covers, .tw-more .tw-off-why, .tw-more .tw-go, .tw-more .tw-stop') }; });
+    if (!re.test(v.lead) || v.open || v.folded) fails.push('TR-12 ' + when + ': ' + JSON.stringify(v)); };
+  const details = (page) => page.click('[data-hs-win="training"] .tw-more > summary');
   const labelsOnly = async (page, when) => { const bad = await sentences(page); if (bad.length) fails.push('TR-7 ' + when + ': ' + JSON.stringify(bad)); };
   const offWhy = (page) => page.evaluate(() => { const b = document.querySelector('[data-hs-act="train-start"]'); return { off: !!b && b.disabled, why: (document.querySelector('[data-hs-win="training"] .tw-off-why') || {}).textContent || '' }; });
 
@@ -209,16 +216,17 @@ async function checks() {
       const { ctx, page, errors } = await open(s);
       if (!await openTraining(page)) fails.push('TR-2 the icon did not open the Training window');
       else {
-        const fee = await q(page, '.tw-fee'), xp = await q(page, '.tw-xp'), lvl = await q(page, '.tw-to-level');
-        if (fee !== '272 gp/h') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
+        const fee = await q(page, '.tw-go'), xp = await q(page, '.tw-xp'), lvl = await q(page, '.tw-to-level');
+        await headline(page, 'before a start', /^Pay gold to train a skill while not hunting\.$/);
+        if (fee !== 'Start training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
         /* TR-11: how long the purse lasts, said before the press */
         const covers = await q(page, '.tw-covers');
-        if (!/^Gold covers (\d+ of 12|the full 12) h$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
+        if (!/^Gold covers (\d+ of 12|the full 12) h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
-        await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-run'); return !!r && !r.hidden; }, null, 4000);
+        await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-stop'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');
         if (starts.length !== 1) fails.push('TR-2 hr_training_start sent ' + starts.length + ' times');
         else {
@@ -226,25 +234,23 @@ async function checks() {
           if (keys !== 'p_fee_seen,p_idem,p_skill,p_slot,p_where') fails.push('TR-2 the start names more or less than slot, skill, place, fee seen and key: ' + keys);
           if (starts[0].body.p_skill !== 'melee' || starts[0].body.p_where !== 'yard' || starts[0].body.p_fee_seen !== 272) fails.push('TR-2 the start body: ' + JSON.stringify(starts[0].body));
         }
-        const now = await q(page, '.tw-now'), clock = await q(page, '.tw-run-clock'), paid = await q(page, '.tw-run-paid');
-        if (now !== 'Training Melee') fails.push('TR-2 the run does not show: ' + JSON.stringify(now));
+        const clock = await q(page, '.tw-run-clock'), paid = await q(page, '.tw-run-paid');
+        await headline(page, 'the run', /^Tyler is training Melee (until the gold runs out|and stops) in \d+ (hour|minute)/);
         if (!/1 hour 5 minutes/.test(clock || '')) fails.push('TR-2 the clock is not the server\'s since: ' + JSON.stringify(clock));
-        const left = await q(page, '.tw-run-left');
-        if (!/^(Gold runs out|Stops) in: \d/.test(left || '')) fails.push('TR-11 the run does not say when it ends: ' + JSON.stringify(left));
         if (!/544 gp/.test(paid || '')) fails.push('TR-2 the paid line is not the server\'s: ' + JSON.stringify(paid));
         await labelsOnly(page, 'the run');
         if (SHOTS) await page.screenshot({ path: join(SHOTS, 'training-desktop-run.png') });
         await page.click('[data-hs-act="train-stop"]');
-        await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-ended'); return !!r && !r.hidden; }, null, 4000);
+        await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-go'); return !!r && !r.hidden; }, null, 4000);
         if (!s.calls.some((c) => c.name === 'hr_hunt_leave')) fails.push('TR-2 Stop did not send the hunt\'s Leave');
-        if (!/^Training stopped$/.test(await q(page, '.tw-ended') || '')) fails.push('TR-2 the window does not say why it ended: ' + JSON.stringify(await q(page, '.tw-ended')));
+        await headline(page, 'after Stop', /^Pay gold to train a skill while not hunting\.$/);
         await labelsOnly(page, 'after Stop');
       }
       if (errors.length) fails.push('TR-2 console: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     /* TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423: the sheet stands above the action bar while the yard runs, 275 px, and the sticky
-       foot, Stop and its answer, covered the status box's last lines): the box is whole above Stop, and Stop is whole in the sheet's view.
+       foot, Stop and its answer, covered the status box's last lines): the headline is whole above Stop, and Stop is whole in the sheet's view.
        The sheet must be as short as the gate's (the CONTROL): a hunt's sheet is full height since set v0.3.9 (d0115472a3), 371 px at 922x423,
        so the case runs at 750x342 (the critic audit's phone, 2026-12-11), where the full sheet is short again */
     {
@@ -258,16 +264,15 @@ async function checks() {
         const v = await page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="training"]'), body = w.querySelector('[data-hs-body]'), b = body.getBoundingClientRect();
           const k = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; };
-          return { win: Math.round(w.getBoundingClientRect().height), body: [Math.round(b.top), Math.round(Math.min(b.bottom, innerHeight))], run: k(w.querySelector('.tw-run')),
-            foot: k(w.querySelector('.tw-foot')), stop: k(w.querySelector('.tw-stop')), shown: !w.querySelector('.tw-run').hidden,
-            footPos: getComputedStyle(w.querySelector('.tw-foot')).position, lead: !!w.querySelector('.tw-lead').getClientRects().length };
+          return { win: Math.round(w.getBoundingClientRect().height), body: [Math.round(b.top), Math.round(Math.min(b.bottom, innerHeight))], run: k(w.querySelector('.tw-lead')),
+            foot: k(w.querySelector('.tw-foot')), stop: k(w.querySelector('.tw-stop')), shown: !w.querySelector('.tw-stop').hidden,
+            footPos: getComputedStyle(w.querySelector('.tw-foot')).position };
         });
-        if (!v.shown) fails.push('TR-10 CONTROL: the status box is not shown');
+        if (!v.shown) fails.push('TR-10 CONTROL: the running session is not shown');
         else if (v.win > 330) fails.push('TR-10 CONTROL: the sheet is not short (' + v.win + ' px over 330), so this proves nothing');
-        else if (v.run[1] > v.foot[0] + 1 || v.stop[0] < v.body[0] - 1 || v.stop[1] > v.body[1] + 1) fails.push('TR-10 on a phone the status box runs under Stop or Stop is off the sheet: ' + JSON.stringify(v));
-        /* ...and Stop stands in the flow right under the box, never in a sticky foot that grows with its answer over the box (the gate's state, just
-           after Start: the answer in the foot and the lead line above the box), and the lead line steps aside while a session runs */
-        else if (v.footPos === 'sticky' || v.stop[0] - v.run[1] > 24 || v.lead) fails.push('TR-10 on a phone a running session keeps the sticky foot or the lead line: ' + JSON.stringify(v));
+        else if (v.run[1] > v.foot[0] + 1 || v.stop[0] < v.body[0] - 1 || v.stop[1] > v.body[1] + 1) fails.push('TR-10 on a phone the headline runs under Stop or Stop is off the sheet: ' + JSON.stringify(v));
+        /* ...and Stop stands in the flow right under the headline, never in a sticky foot that grows with its answer over it (the gate's state, just after Start) */
+        else if (v.footPos === 'sticky' || v.stop[0] - v.run[1] > 24) fails.push('TR-10 on a phone a running session keeps the sticky foot: ' + JSON.stringify(v));
         if (SHOTS) await page.screenshot({ path: join(SHOTS, 'training-running-phone.png') });
       }
       if (errors.length) fails.push('TR-10 console: ' + errors.slice(0, 2).join(' | '));
@@ -363,15 +368,16 @@ async function checks() {
       const { ctx, page, errors } = await open(s);
       if (!await openTraining(page)) fails.push('TR-6 the icon did not open the Training window');
       else {
-        const xp = await q(page, '.tw-xp'), left = await q(page, '.tw-gear-left');
+        const xp = await q(page, '.tw-xp'), left = await q(page, '.tw-gear-use-text');
+        await details(page);
         if (xp !== '60,000 Melee XP/h at 200%') fails.push('TR-6 the rate is not the server\'s, with its 200%: ' + JSON.stringify(xp));
-        if (left !== 'Training Sword at 200%, 9 hours 30 minutes left') fails.push('TR-6 the hours left are not the server\'s: ' + JSON.stringify(left));
+        if (left !== 'Use Training Sword at 200% XP (9 hours 30 minutes left)') fails.push('TR-6 the hours left are not the server\'s: ' + JSON.stringify(left));
         const rowsOf = (sel) => page.evaluate((x) => [...document.querySelectorAll('[data-hs-win="training"] ' + x + ' .tw-gear-row')]
           .map((r) => r.querySelector('.tw-gear-name').textContent + ' | ' + r.querySelector('.tw-gear-fig').textContent), sel);
         const held = await rowsOf('.tw-gear-held'), shop = await rowsOf('.tw-gear-shop');
         if (held.join() !== 'Training Sword (12 h), bound | 1 in bag') fails.push('TR-6 the sealed ones held: ' + JSON.stringify(held));
         if (shop.join() !== 'Training Sword (12 h) | 250,000 gp,Training Sword (24 h) | 450,000 gp, need 150,000 more') fails.push('TR-6 the Arms Master\'s rows: ' + JSON.stringify(shop));
-        if (SHOTS) { await page.locator('[data-hs-win="training"] .tw-gear').scrollIntoViewIfNeeded(); await page.screenshot({ path: join(SHOTS, 'training-desktop-items.png') }); }
+        if (SHOTS) { await page.locator('[data-hs-win="training"] .tw-gear-buys').scrollIntoViewIfNeeded(); await page.screenshot({ path: join(SHOTS, 'training-desktop-items.png') }); }
         /* TR-8 BUY ASKS FIRST (the House dummy's pattern; the Coordinator 2026-11-16: 250,000 gold went on one click): Buy alone sends
            nothing and shows the item, its size and the server's price; Cancel sends nothing; Buy in the confirm sends the one purchase */
         const buyPress = '[data-hs-win="training"] .tw-gear-shop .tw-gear-row:first-child [data-hs-act="gear-buy"]';
@@ -403,7 +409,7 @@ async function checks() {
           if (keys !== 'p_idem,p_item,p_price_seen,p_slot' || buys[0].body.p_item !== 'training_sword_12h' || buys[0].body.p_price_seen !== 250000) fails.push('TR-6 the buy body: ' + JSON.stringify(buys[0].body));
         }
         await page.click('[data-hs-win="training"] .tw-gear-on');
-        await wait(page, () => /switched off/.test((document.querySelector('[data-hs-win="training"] .tw-gear-left') || {}).textContent || ''), null, 4000);
+        await wait(page, () => { const b = document.querySelector('[data-hs-win="training"] .tw-gear-on'); return !!b && !b.checked && !b.disabled; }, null, 4000);
         const flips = s.calls.filter((c) => c.name === 'hr_training_gear_switch');
         if (flips.length !== 1 || flips[0].body.p_skill !== 'melee' || flips[0].body.p_on !== false) fails.push('TR-6 the switch: ' + JSON.stringify(flips.map((c) => c.body)));
         await page.click('[data-hs-win="training"] .tw-gear-held [data-hs-act="gear-open"]');
@@ -419,7 +425,7 @@ async function checks() {
           const r = await offWhy(page);
           /* ...and the window is one line, what it is and when it opens: no price, no picker, no dead Start (2026-12-18) */
           const seen = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="training"] .tw-train > *')).filter((e) => e.getClientRects().length).map((e) => e.textContent).join(' | '));
-          if (seen !== 'Pay gold to train a skill while not hunting · Opens at Level 10') return 'the window shows ' + JSON.stringify(seen);
+          if (seen !== 'The Training Yard opens at Level 10 and trains a skill for gold.') return 'the window shows ' + JSON.stringify(seen);
           return r.off && r.why === 'Requires Level 10' ? null : 'Start ' + (r.off ? 'off' : 'ON') + ' with ' + JSON.stringify(r.why);
         }],
         /* 1201 (the designer, 2026-12-10): Defense trains at 15%, so its item's 9,000 is no other number the section carries; the quote's
@@ -428,6 +434,12 @@ async function checks() {
           const read = async (k) => { await page.click('[data-hs-act="skill"][data-skill="' + k + '"]'); await page.waitForTimeout(150); return q(page, '.tw-xp'); };
           const d = await read('defense'), m = await read('melee');
           return d === '9,000 Defense XP/h at 200%' && m === '30,000 Melee XP/h' ? null : JSON.stringify({ defense: d, melee: m });
+        }],
+        /* TR-12: a session that ran out of gold is the headline the next time the window opens */
+        ['gold ran out', SECTION({ last_stop: { reason: 'gold_out', skill: 'melee', at: iso(Date.now() - 3600000) } }), async (page) => {
+          await headline(page, 'after the gold ran out', /^Tyler ran out of gold while training Melee\.$/);
+          if (SHOTS) await page.screenshot({ path: join(SHOTS, 'training-desktop-gold-out.png') });
+          return null;
         }],
         ['closed', SECTION(GEAR({ shop: { on: false, today: 0, max: 10 } })), async (page) => {
           const r = await page.evaluate(() => ({ presses: document.querySelectorAll('[data-hs-win="training"] .tw-gear-press').length,

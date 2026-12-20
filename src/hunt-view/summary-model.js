@@ -205,7 +205,7 @@ const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count
  * @returns {{item:string, count:number, value?:number|null}[]}
  */
 export function rankLoot(rows) {
-  return (rows || []).slice().sort((a, b) => (isCache(b.item) - isCache(a.item)) || (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
+  return (rows || []).slice().sort((a, b) => (Number(isCache(b.item)) - Number(isCache(a.item))) || (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
 }
 
 /** The gear and Rares in these rows, { item: count }: what the away stamp keeps of a hunt's finds. */

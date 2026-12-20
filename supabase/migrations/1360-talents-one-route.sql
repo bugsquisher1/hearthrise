@@ -81,11 +81,6 @@ $a$,
      $b$  -- ONE ROUTE (1360-talents-one-route.sql): 'route' pays the hero's own plan alone (hr_talent_plan_walk), never the recommended road
   if disc is null or p_plan is null or p_plan = 'route' then return; end if;
 $b$),
-    (2, 'public.hr_talent_auto_set(integer,text,uuid)',
-     $a$  if p_plan is not null and p_plan not in ('party', 'solo') then
-$a$,
-     $b$  if p_plan is not null and p_plan not in ('party', 'solo', 'route') then
-$b$),
     -- (3) the plan's own order of moves, then map order
     (3, 'public.hr_talent_plan_steps(jsonb,jsonb,integer,boolean)',
      $a$  select array_agg(x.id order by x.seq), array_agg(x.kind order by x.seq), array_agg(d.value order by x.seq)
@@ -112,43 +107,6 @@ $a$,
   end if;
   for kv in select * from jsonb_each(p_nodes - 'order') loop
 $b$),
-    -- (5) the save takes the hero's one plan, and holds it for a hunt only while the rule is on
-    (5, 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
-     $a$  if not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = p_hunt) then
-$a$,
-     $b$  -- ONE ROUTE (1360-talents-one-route.sql): one plan a hero, under its one key
-  if p_hunt <> public.hr_talent_plan_ground(v_uid, p_slot) then
-$b$),
-    (6, 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
-     $a$  if p_hunt = public.hr_talent_plan_ground(v_uid, p_slot) then
-$a$,
-     $b$  -- ONE ROUTE (1360-talents-one-route.sql): the engine reads the plan only while the rule is on (hr_talents_engine_of), and it cannot go on mid-hunt
-  if (select ps.talent_auto from public.player_state ps where ps.user_id = v_uid and ps.slot = p_slot) is not null then
-$b$),
-    (7, 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
-     $a$       and (select count(*) from public.hero_talent_builds where user_id = v_uid and slot = p_slot) >= v_max then
-$a$,
-     $b$       and (select count(*) from public.hero_talent_builds where user_id = v_uid and slot = p_slot and hunt_id = p_hunt) >= v_max then
-$b$),
-    (8, 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
-     $a$public.hr_talent_spent(p_nodes), jsonb_build_object('nodes', p_nodes)$a$,
-     $b$public.hr_talent_spent(p_nodes - 'order'), jsonb_build_object('nodes', p_nodes)$b$),
-    (9, 'public.hr_talent_spend_plan(integer,text,uuid)',
-     $a$  v_ground := public.hr_hero_ground_of(v_uid, p_slot);
-$a$,
-     $b$  v_ground := public.hr_talent_plan_ground(v_uid, p_slot);
-$b$),
-    -- (10, 11) the envelope's section names the one plan and carries it alone
-    (10, 'public.hr_talents_view(uuid,integer)',
-     $a$    'plan_hunt', public.hr_hero_ground_of(p_user, p_slot),
-$a$,
-     $b$    -- ONE ROUTE (1360-talents-one-route.sql): the one plan's key, the ground the hero's next Start goes to, and whether it has yet to choose
-    'plan_hunt', public.hr_talent_plan_ground(p_user, p_slot), 'ground', public.hr_hero_ground_of(p_user, p_slot),
-    'asks', v_auto is null and public.hr_talent_asks(p_user, p_slot),
-$b$),
-    (11, 'public.hr_talents_view(uuid,integer)',
-     $a$from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot), '{}'::jsonb),$a$,
-     $b$from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot and b.hunt_id = public.hr_talent_plan_ground(p_user, p_slot)), '{}'::jsonb),$b$),
     -- (12) an account's first hero has not chosen yet
     (12, 'public.hr_create_character__as(integer,text)',
      $a$      (user_id, slot, hp, bank_cap, active_kind, active_id, active_since, accrued_to)
@@ -158,17 +116,6 @@ $a$,
       values (v_uid, v_slot, least(v_kit.hp, public.hr_max_hp(1, 0)), v_kit.bank_cap, 'idle', null, null, now(),
               -- ONE ROUTE (1360-talents-one-route.sql): an account's first hero has not chosen how its Talent points are spent: the client asks
               case when exists (select 1 from public.player_state o where o.user_id = v_uid) then 'party' end);
-$b$),
-    -- (13) the first answer counts in the hunt it is given in
-    (13, 'public.hr_talent_auto_set(integer,text,uuid)',
-     $a$  v_r := public.hr_hunt_open_refusal('talent_auto', v_uid, p_slot);
-  if v_r is not null then return v_r; end if;
-$a$,
-     $b$  -- ONE ROUTE (1360-talents-one-route.sql): but a hero's first answer, once, to Level 30: the first Level lands mid-hunt
-  if p_plan is null or not public.hr_talent_asks(v_uid, p_slot) or coalesce(public.hr_level_of(v_uid, p_slot), 1) > 30 then
-    v_r := public.hr_hunt_open_refusal('talent_auto', v_uid, p_slot);
-    if v_r is not null then return v_r; end if;
-  end if;
 $b$)) t(n, fn, find, repl)
     order by n loop
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
@@ -179,6 +126,222 @@ $b$)) t(n, fn, find, repl)
     execute replace(v_def, v_r.find, v_r.repl);
   end loop;
 end $mig$;
+
+-- ── §3b THE FOUR BODIES ALREADY PATCHED ONCE, WHOLE (patch-chain-guard PATCH-3) ──
+-- Each is the live image, or already this file's (a second apply); the bodies are today's with this file's lines in.
+do $mig$
+declare v_md5 text; r record;
+begin
+  for r in select * from (values
+      ('public.hr_talent_auto_set(integer,text,uuid)', '1d836c12502a80118cde544eb55b9071', '29356f61b2a97a1ed0462b63552ddb8d'),
+      ('public.hr_talent_build_save(integer,text,jsonb,uuid)', '978c4eade7cb168d70bb4a47da14982f', 'a822183a7568dbcf49b81748516eb029'),
+      ('public.hr_talent_spend_plan(integer,text,uuid)', '9365f961ddaa4f3961abdd04446b3587', '0654565f328f549760a10877d07a1551'),
+      ('public.hr_talents_view(uuid,integer)', '607b93a001cb186bcb63bb81c2530196', '178ec683fc7d727834007fda0da3cca6')) x(sig, pre, post) loop
+    select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
+    if v_md5 is null or v_md5 not in (r.pre, r.post) then
+      raise exception 'PIN: % is neither the live image nor this file''s (md5 %): another file moved it; re-derive', r.sig, v_md5; end if;
+  end loop;
+end $mig$;
+
+create or replace function public.hr_talent_auto_set(p_slot integer, p_plan text, p_idem uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare
+  v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_was text; w record; v_settle jsonb; v_pn int := 0; v_ph text;
+begin
+  -- STANDING RULE (1069-talent-standing-rule.sql): the hero's "Spend as suggested" setting: a plan word, or null (off). Turning it on
+  -- spends every point left now along the same walk; the rule spends each new point as its Level comes.
+  -- TALENTS PLAN (1073-talents-plan-server.sql): on, the walk is the rule's: the saved plan for the planned hunt first (never a vow), then the road.
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  if p_plan is not null and p_plan not in ('party', 'solo', 'route') then
+    return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  if not coalesce((select live from public.hr_talent_rules where id), false) then
+    return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'talents_closed')); end if;
+  v_verb := 'talent_auto:' || coalesce(p_plan, 'off');
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return v_r; end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  v_settle := public.hr_settle_first_noted('talent_auto', v_uid, p_slot);
+  if v_settle is not null then return v_settle; end if;
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return v_r; end if;
+  -- LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): turning the rule on spends now, and the commit's standing rule reads it:
+  -- set in town only.
+  -- ONE ROUTE (1360-talents-one-route.sql): but a hero's first answer, once, to Level 30: the first Level lands mid-hunt
+  if p_plan is null or not public.hr_talent_asks(v_uid, p_slot) or coalesce(public.hr_level_of(v_uid, p_slot), 1) > 30 then
+    v_r := public.hr_hunt_open_refusal('talent_auto', v_uid, p_slot);
+    if v_r is not null then return v_r; end if;
+  end if;
+  select talent_auto into v_was from public.player_state where user_id = v_uid and slot = p_slot;
+  if not found then
+    return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
+  update public.player_state set talent_auto = p_plan where user_id = v_uid and slot = p_slot and talent_auto is distinct from p_plan;
+  if p_plan is not null then
+    select p.n_spent, p.hunt into v_pn, v_ph from public.hr_talent_plan_walk(v_uid, p_slot, false) p;
+  end if;
+  select * into w from public.hr_talent_walk(v_uid, p_slot, p_plan);
+  insert into public.hero_talent_log (user_id, slot, verb, pick, n, level, meta)
+    values (v_uid, p_slot, 'auto', p_plan, v_pn + w.n_spent, w.lv, jsonb_build_object('was', v_was, 'discipline', w.disc)
+            || case when v_ph is not null then jsonb_build_object('plan_hunt', v_ph, 'plan_n', v_pn) else '{}'::jsonb end);
+  v_r := jsonb_build_object('ok', true, 'auto', p_plan, 'spent', v_pn + w.n_spent, 'talents', public.hr_talents_view(v_uid, p_slot));
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  -- the answer carries the hero as the setting left it (rule 11, tests/write-answers-state.mjs); the stored receipt a retry answers carries none
+  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));
+end $function$;
+
+create or replace function public.hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_why text; v_max int;
+begin
+  -- ROADS (1064-roads-sample.sql; 17 sections 11 and 14): a saved build for a hunt, checked whole against the catalogue (every node, value,
+  -- link, need, the borrow and vow counts); past the hero's Level is allowed (a plan), off the map never. p_nodes null deletes it.
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  if p_hunt is null or p_hunt !~ '^[a-z0-9_]{1,64}$' then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  if not coalesce((select live from public.hr_talent_rules where id), false) then
+    return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'talents_closed')); end if;
+  -- ONE ROUTE (1360-talents-one-route.sql): one plan a hero, under its one key
+  if p_hunt <> public.hr_talent_plan_ground(v_uid, p_slot) then
+    return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'unknown_hunt')); end if;
+  if p_nodes is not null then
+    v_why := public.hr_talent_build_problem(p_nodes);
+    if v_why is not null then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', v_why)); end if;
+  end if;
+  v_verb := 'talent_build:' || p_hunt || ':' || coalesce(md5(p_nodes::text), 'delete');
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return v_r; end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return v_r; end if;
+  if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
+    return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
+  -- TALENTS-ARMED (1141-talents-armed.sql; Security 2026-12-04 C-2, the lighting note): the saved build the standing rule walks while the hero
+  -- hunts (hr_talent_plan_ground's) holds for the hunt: saved in town only. A build for any other ground is a plan and saves any time.
+  -- ONE ROUTE (1360-talents-one-route.sql): the engine reads the plan only while the rule is on (hr_talents_engine_of), and it cannot go on mid-hunt
+  if (select ps.talent_auto from public.player_state ps where ps.user_id = v_uid and ps.slot = p_slot) is not null then
+    v_r := public.hr_hunt_open_refusal('talent_build', v_uid, p_slot);
+    if v_r is not null then return v_r; end if;
+  end if;
+  if p_nodes is null then
+    delete from public.hero_talent_builds where user_id = v_uid and slot = p_slot and hunt_id = p_hunt;
+    insert into public.hero_talent_log (user_id, slot, verb, node) values (v_uid, p_slot, 'build_delete', p_hunt);
+  else
+    select saved_builds_max into v_max from public.hr_talent_rules where id;
+    if not exists (select 1 from public.hero_talent_builds where user_id = v_uid and slot = p_slot and hunt_id = p_hunt)
+       and (select count(*) from public.hero_talent_builds where user_id = v_uid and slot = p_slot and hunt_id = p_hunt) >= v_max then
+      return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'too_many_builds')); end if;
+    insert into public.hero_talent_builds as b (user_id, slot, hunt_id, nodes, saved_at) values (v_uid, p_slot, p_hunt, p_nodes, now())
+      on conflict (user_id, slot, hunt_id) do update set nodes = excluded.nodes, saved_at = excluded.saved_at;
+    insert into public.hero_talent_log (user_id, slot, verb, node, n, meta)
+      values (v_uid, p_slot, 'build_save', p_hunt, public.hr_talent_spent(p_nodes - 'order'), jsonb_build_object('nodes', p_nodes));
+  end if;
+  v_r := jsonb_build_object('ok', true, 'talents', public.hr_talents_view(v_uid, p_slot));
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  -- the answer carries the hero as the press left it (rule 11, tests/write-answers-state.mjs); the stored receipt a retry answers carries none
+  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));
+end $function$;
+
+create or replace function public.hr_talent_spend_plan(p_slot integer, p_hunt text, p_idem uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare
+  v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_settle jsonb; v_ground text; p record;
+begin
+  -- TALENTS PLAN (1073-talents-plan-server.sql): every point the hero's saved plan for its planned hunt can take now, in map order (vows
+  -- included: the player's own press), under the hero's lock; one journal row, one answer with the envelope.
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  if p_hunt is null or p_hunt !~ '^[a-z0-9_]{1,64}$' then
+    return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  if not coalesce((select live from public.hr_talent_rules where id), false) then
+    return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'talents_closed')); end if;
+  v_verb := 'talent_plan:' || p_hunt;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return v_r; end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  v_settle := public.hr_settle_first_noted('talent_plan', v_uid, p_slot);
+  if v_settle is not null then return v_settle; end if;
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return v_r; end if;
+  -- LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): the engine reads the build at every boundary: spent in town only.
+  v_r := public.hr_hunt_open_refusal('talent_plan', v_uid, p_slot);
+  if v_r is not null then return v_r; end if;
+  if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
+    return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
+  -- the plan the screen showed must still be the server's: its ground is compared, never used to choose the build
+  v_ground := public.hr_talent_plan_ground(v_uid, p_slot);
+  if v_ground is distinct from p_hunt then
+    return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'plan_changed', 'plan_hunt', v_ground)); end if;
+  select * into p from public.hr_talent_plan_walk(v_uid, p_slot, true);
+  if p.hunt is null then
+    return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'no_plan', 'plan_hunt', v_ground)); end if;
+  if p.n_spent = 0 then
+    if p.why is null then
+      return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', 'plan_done', 'plan_hunt', v_ground)); end if;
+    return public.hr_note_rejection('talent_plan', p_slot, jsonb_build_object('ok', false, 'error', p.why, 'plan_hunt', v_ground));
+  end if;
+  insert into public.hero_talent_log (user_id, slot, verb, node, n, level, meta)
+    values (v_uid, p_slot, 'plan', p.hunt, p.n_spent, p.lv, jsonb_build_object('steps', p.steps, 'stopped', p.why));
+  v_r := jsonb_build_object('ok', true, 'spent', p.n_spent, 'talents', public.hr_talents_view(v_uid, p_slot));
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  -- the answer carries the hero as the press left it (rule 11, tests/write-answers-state.mjs); the stored receipt a retry answers carries none
+  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));
+end $function$;
+
+create or replace function public.hr_talents_view(p_user uuid, p_slot integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare r public.hr_talent_rules%rowtype; v_lv int; v_nodes jsonb; v_auto text;
+begin
+  -- ROADS (1064-roads-sample.sql): the envelope section `talents`; null while the switch is off (so no settle grants a node and no hero
+  -- pays an idle point) or for no hero. The engine reads `nodes` (hunt-settle.js memberInput); the card reads the rest.
+  -- STANDING RULE (1069-talent-standing-rule.sql): `auto`, the plan "Spend as suggested" spends new points for, or null (off).
+  -- TALENTS PLAN (1073-talents-plan-server.sql): `plan_hunt`, the ground whose saved build the rule and Spend on plan walk (hr_hero_ground_of).
+  select * into r from public.hr_talent_rules where id;
+  if not found or not r.live then return null; end if;
+  select ps.talent_auto into v_auto from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;
+  if not found then return null; end if;
+  v_lv := greatest(1, coalesce(public.hr_level_of(p_user, p_slot), 1));
+  v_nodes := coalesce((select t.nodes from public.hero_talents t where t.user_id = p_user and t.slot = p_slot), '{}'::jsonb);
+  return jsonb_build_object(
+    'live', true, 'level', v_lv, 'points', public.hr_talent_points(v_lv), 'spent', public.hr_talent_spent(v_nodes), 'nodes', v_nodes,
+    'auto', v_auto,
+    -- TALENTS-ARMED (1141-talents-armed.sql): `walk`, the saved build the standing rule walks first (hr_talent_plan_ground's), while the rule is on
+    'walk', case when v_auto is not null then public.hr_talent_walk_draft(p_user, p_slot) end,
+    -- ONE ROUTE (1360-talents-one-route.sql): the one plan's key, the ground the hero's next Start goes to, and whether it has yet to choose
+    'plan_hunt', public.hr_talent_plan_ground(p_user, p_slot), 'ground', public.hr_hero_ground_of(p_user, p_slot),
+    'asks', v_auto is null and public.hr_talent_asks(p_user, p_slot),
+    'borrowed', coalesce((select jsonb_agg(jsonb_build_object('move', o.borrow, 'opens_at', o.opens_at, 'open', o.opens_at is not null and v_lv >= o.opens_at)
+                                           order by o.node_id)
+                            from jsonb_each_text(v_nodes) e join public.hr_talent_options o on o.node_id = e.key and o.option_id = e.value
+                           where o.borrow is not null), '[]'::jsonb),
+    'vow_slots', (select count(*) from unnest(r.vow_slots) s where s <= v_lv),
+    'builds', coalesce((select jsonb_object_agg(b.hunt_id, b.nodes) from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot and b.hunt_id = public.hr_talent_plan_ground(p_user, p_slot)), '{}'::jsonb),
+    'reset', public.hr_talent_reset_quote(p_user, p_slot));
+end $function$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ─────────────
 -- (a) the helper is no client's; hygiene STRICT is green; every plan in force was copied.

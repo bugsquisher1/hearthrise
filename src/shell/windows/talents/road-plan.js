@@ -54,7 +54,7 @@ export function roadPlanOf(cs, tl) {
  */
 export function planFor(tl, plan, id, pick, suggestPlan) {
   if (!tl) return { nodes: null, why: words('talents_closed') };
-  const nodes = planRoute(tl.nodes, plan.draft, id, pick, suggestPlan);
+  const nodes = /** @type {Record<string, any>|null} */ (planRoute(tl.nodes, plan.draft, id, pick, suggestPlan));
   if (!nodes) return { nodes: null, why: '' };
   const bad = buildProblems(nodes);
   /* what this adds is paid after what the plan holds already */

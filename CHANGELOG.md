@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.30 — 2026-12-19 (Pick Your Path)
+
+**Talents are much simpler.** At your first Talent point you choose: Plan a route, or Auto-pick recommended route. A short walkthrough shows you around.
+
+**Plan a route.** It lists your weapon's skills with their choices in plain words. Your points go to your picks in order, even while you are away.
+
+**One plan for every hunt.** Each hero now has a single plan. It starts as the one you had saved for the place you hunt now. The full map is still there under Advanced.
+
+**Training on the dummy is faster.** It gives 36,000 XP an hour instead of 30,000, and Defense gives 5,400 instead of 4,500. The price per hour is the same.
+
+**The Training window says how long your gold lasts.** When training stops because the gold ran out, it now says so.
+
 ## v0.3.29 — 2026-12-19 (Off to Work)
 
 **Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay and take the same as before.

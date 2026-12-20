@@ -13,7 +13,8 @@
 //     loading   nothing answered yet and nothing refused: every Carry over is off
 //     off/why   the last ask was refused or lost (`why`: the server's code, or lost): every Carry over is off until the next answer
 //     pieceWhy  the server's word on the piece itself (signature, piece_worn, piece_escrowed), or null
-//     a target  { base, quote }: quote { ok: true, il, tier, fee, steps, parts: [{ ground, need, have }], bag, storage } or the server's
+//     a target  { base, quote }: quote { ok: true, il, tier, fee, steps, parts: [{ ground, need, have }], traits: [{ id, rank }] as the
+//               piece carries them after the move (1371-carry-ranks.sql; [] when the answer names none), gained (ranks), bag, storage } or the server's
 //               refusal { ok: false, error, fee?, parts?, short?, il?, tier?, pieceTier? }
 //   carryOver(account, cs, piece, target)   ONE hr_carry_over at the fee the server quoted for that target (target.quote.fee), nothing else
 //                of the client's. An ok answer IS the character (rule 11: taken, never read again) and drops the held quote; a refusal that
@@ -41,10 +42,16 @@ function partsOf(list) {
     .map((x) => Object.freeze({ ground: x.ground, need: x.need, have: count(x.have) ?? 0 })) : [];
 }
 
+/* The Traits as the server says the carry leaves them, whole or none. */
+function traitsOf(list) {
+  const out = Array.isArray(list) ? list.filter((x) => isObj(x) && id(x.id) && Number.isInteger(x.rank) && x.rank >= 1).map((x) => Object.freeze({ id: x.id, rank: x.rank })) : [];
+  return Array.isArray(list) && out.length === list.length ? out : [];
+}
+
 /* A target's quote as the server sent it, or null. */
 function quoteOf(q) {
   if (!isObj(q)) return null;
-  const facts = { il: count(q.il), tier: count(q.tier), fee: count(q.fee), steps: count(q.steps), parts: partsOf(q.parts), bag: count(q.bag) ?? 0,
+  const facts = { il: count(q.il), tier: count(q.tier), fee: count(q.fee), steps: count(q.steps), parts: partsOf(q.parts), traits: traitsOf(q.traits), gained: count(q.gained) ?? 0, bag: count(q.bag) ?? 0,
     storage: count(q.storage) ?? 0 };
   if (q.ok === true) return facts.fee === null ? null : Object.freeze({ ok: true, ...facts });
   const short = isObj(q.short) && id(q.short.ground) ? Object.freeze({ ground: q.short.ground, need: count(q.short.need) ?? 0, have: count(q.short.have) ?? 0 }) : null;

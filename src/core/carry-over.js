@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { GEAR_STEPS, CARRY, TRAITS } from '../data/danger.js';
 import { CARRY_RAISE, rankHeldAt } from '../data/carry-ranks.js';
-import { wage } from '../data/wage.js';
+import { wage, wagePrice } from '../data/wage.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -25,8 +25,7 @@ export function carryFee(steps, itemLevel) {
 
 /** The whole gold `gained` ranks cost a carry onto a base of item Level `itemLevel`, on top of carryFee; burned. */
 export function raiseFee(gained, itemLevel) {
-  const n = Math.max(0, Math.floor(Number(gained) || 0));
-  return Math.ceil((n * CARRY_RAISE.hoursPm * wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))) / 1000);
+  return wagePrice(Math.max(0, Math.floor(Number(gained) || 0)) * CARRY_RAISE.hoursPm, itemLevel);
 }
 
 /**

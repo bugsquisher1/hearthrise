@@ -49,6 +49,7 @@ export const SINKS = {
   cache_kind_bench: 'Materiais para temperar, encantar ou para a Grande Fogueira',
   cache_kind_coin: 'Ouro',
   cache_kind_trait: 'Uma peça Rara com um Traço',
+  cache_sells: 'A loja paga {gold}',
   cache_piece: 'Raro: {item}',
   cache_seat_tank: 'Para um herói que aguenta os golpes',
   cache_seat_healer: 'Para um herói que cura',

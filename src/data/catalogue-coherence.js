@@ -41,6 +41,7 @@ import { PREMIUM_LOGIN_REWARD } from './premium.js';
 import { HEARTHFIND_ITEMS, HEARTHFIND_TABLE } from './hearthfind.js';
 import { EFFECT_KINDS } from './item-effects.js';
 import { MONSTERS } from './monsters.js';
+import { CACHE_DROPS } from './ground-caches.js';
 import { NAMED_FUELS } from './hearth.js';
 import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
@@ -85,6 +86,9 @@ export const CODED_SOURCES = Object.freeze({
 /* ── USES AN ENGINE HARD-CODES ──────────────────────────────────────────────
    Same contract as CODED_SOURCES. */
 export const CODED_USES = Object.freeze({
+  /* a ground's sealed cache is opened in town, one of its three finds kept (1438-ground-caches.sql), or sold sealed on the Weighhouse */
+  ...Object.fromEntries(Object.values(CACHE_DROPS).flat().map((d) => [d.id, Object.freeze({ label: 'opened in town (hr_cache_open)',
+    file: 'supabase/migrations/1438-ground-caches.sql', needle: 'create or replace function public.hr_cache_open(' })])),
 });
 
 /* ── JUNK: the one use that is selling (the designer's rule, 09-crafting.md 4.18 call 1) ──

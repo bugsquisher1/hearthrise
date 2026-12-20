@@ -92,9 +92,10 @@ export function topLoot(heroes, loot, mates = [], self = '') {
   const named = finds.length > 1;
   const rows = finds.flatMap((h) => (h.loot || []).map(([it, n]) => ({ it, n, h }))).map(({ it, n, h }, i) => {
     const f = heroes && heroes.length ? lootFor(heroes, it) || noUse(h.hero || heroes[0], it) : null;
-    const by = named ? h.name || '' : '';
-    return { it, n, by, use: [by ? t('summary.found_by', { name: by }) : '', lootForWords(f)].filter(Boolean).join(' · '), i,
-      r: f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
+    const by = named ? h.name || '' : '', sealed = !!(ITEMS[it] && ITEMS[it].type === 'cache');
+    /* a sealed cache first, saying what it is for (blind player 2026-12-20: it sat unseen in Valuables) */
+    return { it, n, by, use: [by ? t('summary.found_by', { name: by }) : '', sealed ? t('summary.cache_found') : lootForWords(f)].filter(Boolean).join(' · '), i,
+      r: sealed ? -1 : f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
   });
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by }) => (named ? { it, n, use, by } : { it, n, use }));
 }

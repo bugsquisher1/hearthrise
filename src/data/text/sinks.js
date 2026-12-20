@@ -59,6 +59,7 @@ export const SINKS_TEXT = Object.freeze({
   cache_kind_coin: 'Gold',
   cache_kind_trait: 'A Rare piece with a Trait',
   cache_piece: 'Rare {item}',
+  cache_sells: 'The shop pays {gold}',
   cache_seat_tank: 'For a hero who takes the hits',
   cache_seat_healer: 'For a hero who heals',
   cache_seat_mage: 'For a hero who casts spells',

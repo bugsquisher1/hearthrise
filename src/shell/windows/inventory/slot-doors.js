@@ -20,6 +20,7 @@ import { imbueSectionOf } from '../../../session/item-sections.js';
 import { IMBUE_RULES } from '../../../data/imbue-rules.js';
 import { imbueSlotOf } from '../../imbue-words.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
+import { askCaches, cachesOf } from '../../../session/ground-caches.js';
 
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
@@ -142,8 +143,12 @@ export const cacheLineHtml = () => place('hw-cache-host');
 
 /** The cache panel (cache.js patchCache) while a press holds it open; the cache gone from the bag with no offer standing, it closes. */
 export function patchCacheLine(root, st, ctx) {
-  const sc = st.sc;
-  if (sc.cache && !st.qty.has(sc.cache.id) && !(cache.body && (cache.body.heldOffer(st.cs)))) sc.cache = null;
+  const sc = st.sc, held = cachesOf(st.cs);
+  /* AN OFFER THE SERVER HOLDS STANDS IN VIEW, a reload or a closed panel after (blind player 2026-12-20: a paid barrel's pick was lost when its
+     line left the bag): the quote read once a character session, more only while the panel is open (cache.js) */
+  if (!held.q && !held.loading && !held.off && st.account) askCaches(st.account, st.cs, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  if (!sc.cache && held.q && held.q.offer) sc.cache = { id: held.q.offer.item };
+  if (sc.cache && !st.qty.has(sc.cache.id) && !(held.q && held.q.offer)) sc.cache = null;
   const on = !!sc.cache;
   const el = drawn(root, ctx, 'hw-cache-host', on, on, cache, 'cacheLineHtml');
   if (el) cache.body.patchCache(el.firstElementChild, st, ctx);

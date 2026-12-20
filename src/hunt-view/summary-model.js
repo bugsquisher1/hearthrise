@@ -192,7 +192,9 @@ function countPairs(v) {
 }
 
 /* Gear a hero can wear (ammo is a supply), or a Rare row somewhere (the Hunts page's own test): the finds worth a line of their own. */
-const standout = (id) => { const it = ITEMS[id]; return !!(it && it.slot && it.slot !== 'ammo') || isRareItem(id); };
+const standout = (id) => { const it = ITEMS[id]; return !!(it && it.slot && it.slot !== 'ammo') || isRareItem(id) || isCache(id); };
+/* a sealed cache leads (blind player 2026-12-20: two barrels came and nothing said so; 1438-ground-caches.sql) */
+const isCache = (id) => !!(ITEMS[id] && ITEMS[id].type === 'cache');
 const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count : -1);
 
 /**
@@ -203,7 +205,7 @@ const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count
  * @returns {{item:string, count:number, value?:number|null}[]}
  */
 export function rankLoot(rows) {
-  return (rows || []).slice().sort((a, b) => (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
+  return (rows || []).slice().sort((a, b) => (isCache(b.item) - isCache(a.item)) || (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
 }
 
 /** The gear and Rares in these rows, { item: count }: what the away stamp keeps of a hunt's finds. */

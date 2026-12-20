@@ -60,8 +60,10 @@ function press(cs, name, send) {
     const ans = await send(globalThis.crypto.randomUUID());
     const b = ans && isObj(ans.body) ? ans.body : {};
     if (ans && ans.ok && b.ok === true) {
-      if (cs.status !== 'closed') await cs.load(b);
+      /* the quote first: the load repaints a bag the opened cache has left, and the panel stays only for an offer it already holds (blind player
+         2026-12-20: the last barrel paid and vanished with no pick). The bag the load brings then asks once more, a moved count. */
       HOLD.take(cs, KEY, b.cache, heldWords(cs));
+      if (cs.status !== 'closed') await cs.load(b);
       return { ok: true, took: offerOf(b.took), opened: isObj(b.opened) ? b.opened : null };
     }
     HOLD.take(cs, KEY, b.quote, heldWords(cs));

@@ -49,6 +49,7 @@ export const SINKS = {
   cache_kind_bench: 'Materiały do hartowania, do Nasyceń albo do Wielkiego Paleniska',
   cache_kind_coin: 'Złoto',
   cache_kind_trait: 'Rzadki przedmiot z Cechą',
+  cache_sells: 'Sklep płaci {gold}',
   cache_piece: 'Rzadki: {item}',
   cache_seat_tank: 'Dla bohatera, który przyjmuje ciosy',
   cache_seat_healer: 'Dla bohatera, który leczy',

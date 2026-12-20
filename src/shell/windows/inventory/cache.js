@@ -13,7 +13,7 @@
 //   cacheLineHtml()                        the panel's skeleton
 //   patchCache(box, st, ctx)               draws it from the held quote
 //   cacheOffWhy(st, c, item)               why Open is off, or '' · Pure
-//   offerRows(offer)                       the server's offer as rows · Pure
+//   offerRows(offer, st)                   the server's offer as rows, each with what it is worth to this hero · Pure on its reads
 //   actCache(st, action, el, repaint, send)   'cache-pay' and 'cache-keep'; false for any other action
 //   heldOffer(cs)                          the server holds an offer for this hero
 // ════════════════════════════════════════════════════════════════════════
@@ -28,6 +28,8 @@ import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { traitRules } from '../../piece-words.js';
 import { TRAITS } from '../../../data/traits.js';
 import { CACHE } from '../../../data/ground-caches.js';
+import { imbueJobLine } from '../../imbue-words.js';
+import { levelOf } from '../../../session/character-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
 
 const VERB = 'cache_open';
@@ -51,24 +53,28 @@ export function cacheOffWhy(st, c, item) {
   return '';
 }
 
-/* one offer's words: { head, rule } */
-function offerWords(o) {
+/* one offer's words: { head, rule }. What each is worth stands before the pick (blind player 2026-12-20: "only after keeping it did I learn"):
+   an imbuement's effect, hours and fee for this hero, and the shop's bid for the lot. `st` may be absent (a test's pure read). */
+function offerWords(o, st) {
   if (o.kind === 'coin') return { head: gold(o.qty), rule: t('sinks.cache_kind_coin') };
   if (o.kind === 'trait') {
     const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = TRAITS[o.trait] && TRAITS[o.trait].best ? TRAITS[o.trait].best.seat : null;
     return { head: t('sinks.cache_piece', { item: itemName(o.base) }),
       rule: [r.head + (r.text ? ': ' + r.text : ''), SEATS.has(seat) ? t('sinks.cache_seat_' + seat) : ''].filter(Boolean).join('. ') };
   }
-  return { head: o.qty > 1 ? whole(o.qty) + ' ' + itemNameFor(o.item, o.qty) : itemName(o.item), rule: t('sinks.cache_kind_' + o.kind) };
+  const lv = st ? levelOf(st.cs) : null, does = o.kind === 'bench' && lv ? imbueJobLine(o.item, lv.level) : '';
+  const bid = st && st.shop && st.shop.bids.has(o.item) ? st.shop.bids.get(o.item) : null;
+  return { head: o.qty > 1 ? whole(o.qty) + ' ' + itemNameFor(o.item, o.qty) : itemName(o.item),
+    rule: [does || t('sinks.cache_kind_' + o.kind), bid ? t('sinks.cache_sells', { gold: gold(bid * o.qty) }) : ''].filter(Boolean).join(' · ') };
 }
 
 /** True while the server holds an offer for this hero (the panel stays open for it). */
 export const heldOffer = (cs) => { const c = cachesOf(cs); return !!(c.q && c.q.offer); };
 
 /** The server's open offer as rows: [{ n, head, rule, trait }]; [] with none. Pure. */
-export function offerRows(offer) {
+export function offerRows(offer, st) {
   if (!offer) return [];
-  return offer.offers.map((o, n) => ({ n, ...offerWords(o), trait: o.kind === 'trait' }));
+  return offer.offers.map((o, n) => ({ n, ...offerWords(o, st), trait: o.kind === 'trait' }));
 }
 
 /** Draw the panel for the cache a press opened it on, asking the server when an answer is owed. */
@@ -78,7 +84,7 @@ export function patchCache(box, st, ctx) {
   attr(box, 'data-item', item);
   if (!item) return;
   askCaches(st.account, st.cs, opened, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
-  const c = cachesOf(st.cs), offer = c.q ? c.q.offer : null, list = offerRows(offer), off = offer ? '' : cacheOffWhy(st, c, item);
+  const c = cachesOf(st.cs), offer = c.q ? c.q.offer : null, list = offerRows(offer, st), off = offer ? '' : cacheOffWhy(st, c, item);
   text(box.querySelector('.hw-carry-head'), itemName(offer ? offer.item : item));
   const says = offer ? (offer.item === item ? t('sinks.cache_pick') : t('sinks.cache_other', { cache: itemName(offer.item) }))
     : t('sinks.cache_line', { count: CACHE.offers });

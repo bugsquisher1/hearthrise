@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { jobListOf, askJobQuotes, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
@@ -29,7 +29,9 @@ import { text, cls, prop, attr, style, rows, element } from '../../render/paint.
 import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
-import { shutWords, shortOf, holderOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
+import { spansHtml, patchSpans, spanCount } from './work-spans.js';
+import { catsCue } from './work-cats-cue.js';
+import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -225,6 +227,7 @@ function rowHtml(g, r, open = false) {
     + aboutHtml(r.trade)
     + '<small class="hw-job-inputs"></small><small class="hw-job-one"></small><small class="hw-job-quote hw-work-why"></small>'
     + '<button type="button" class="hh-tool hw-job-fetch" data-hs-act="tjob-fetch" hidden></button></span>'
+    + spansHtml(r.id)
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
@@ -376,6 +379,7 @@ function patchRow(cs, li, r, sc, v) {
     /* never over a number the player is typing */
     if (li.ownerDocument.activeElement !== amt) prop(amt, 'value', String(s.picked ? s.picked.count : q.count));
   }
+  patchSpans(li, q, s.picked ? s.picked.count : null, !!v.job || !!v.why, !!sc.pending);
   /* while a job runs the quote is unsaid and its room kept, so no row moves under the press: that room says why Start is off */
   text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : '');
   const quote = li.querySelector('.hw-job-quote');
@@ -457,7 +461,7 @@ export function patchJobsPane(root, ctx, sc) {
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
-  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || '');
+  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || jobHoldWords(cs));
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */
@@ -535,16 +539,6 @@ export function holdTyped(ctx, el, sc) {
   if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
 }
 
-/* The strip's more press stands while the strip runs past its edge, its end out of view, and its back press while its start is (read each
-   paint and each scroll of the strip). */
-function catsCue(pane) {
-  const strip = pane.querySelector('.hw-jobs-cats'), more = pane.querySelector('.hw-jobs-cats-more:not(.is-back)'), back = pane.querySelector('.hw-jobs-cats-more.is-back');
-  if (!strip || !more || !back) return;
-  const read = () => { prop(more, 'hidden', !(strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1)); prop(back, 'hidden', !(strip.scrollLeft > 1)); };
-  if (!strip.hasAttribute('data-cue')) { strip.setAttribute('data-cue', ''); strip.addEventListener('scroll', read, { passive: true }); }
-  read();
-}
-
 /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
 export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
@@ -565,6 +559,12 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
     startRow(ctx, id, sc, repaint);
     return true;
   }
+  if (action === 'tjob-span') {
+    const id = el.getAttribute('data-id'), w = jobListOf(cs).rows.find((x) => x.id === id), n = w ? spanCount(w.quote, Number(el.getAttribute('data-hours'))) : null;
+    if (n !== null && !sc.pending) pickCount(ctx.account, cs, id, n, repaint);
+    repaint();
+    return true;
+  }
   if (action === 'tjob-count') {
     /* an Amount typed: the server's quote for it (one ask), the row Loading… until it answers; Start sends that (a Start pressed meanwhile, too) */
     const n = Number.parseInt(el.value, 10), id = el.getAttribute('data-id');
@@ -579,7 +579,7 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
     if (!from || !item) return true;
     runIntent(sc, repaint, async () => {
       const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
-      if (r && r.ok) await cs.resync();
+      if (r && r.ok) { await cs.resync(); askAgain(cs); }
       return r;
     }, t('work.job_fetching'), () => t('work.job_fetched'), cs);
     return true;

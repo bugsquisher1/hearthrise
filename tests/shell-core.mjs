@@ -157,6 +157,16 @@ async function runTests(mods) {
     wm.float('equip', { x: 300, y: 200 });
     wm.clearWay();
     eq(wm.openIds(), ['equip'], 'only the window the player placed is left');
+    /* an Escape meant for a window that just closed itself opens no menu over the fight (playtest loop 11) */
+    const now = Date.now, { wm: w2 } = harness(WM);
+    try {
+      w2.open('bag'); w2.clearWay();
+      ok(w2.handleKey(key('Escape')), 'the Escape is consumed');
+      eq(w2.openIds(), [], 'nothing opens over the new hunt');
+      const at = now(); Date.now = () => at + 4000;
+      w2.handleKey(key('Escape'));
+      eq(w2.openIds(), ['settings'], 'later, Escape opens the escape row again');
+    } finally { Date.now = now; }
   });
   t('W4 focus raises a window to the top (Esc order follows)', () => {
     const { wm } = harness(WM, { width: 4000 });

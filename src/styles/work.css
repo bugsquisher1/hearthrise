@@ -72,6 +72,8 @@
 .hw-jobs-detail .hw-line-name > .hw-job-one:empty { display: none; }
 .hw-jobs-detail > .hw-work-row > .hw-ico { margin-top: 0; }
 .hw-jobs-detail .hw-job-name { white-space: normal; font-size: var(--t-body); }
+.hw-jobs-detail > .hw-work-row > .hw-job-spans { flex: 1 1 100%; display: flex; gap: 6px; }
+.hw-jobs-detail > .hw-work-row > .hw-job-spans[hidden] { display: none; }
 .hw-jobs-detail > .hw-work-row > .hw-job-amt { flex-direction: row; gap: 6px; margin: 0 0 0 auto; }
 .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 120px; }
 /* WHY DO THIS? (work-why.js): a fold across the card under Start, the reason then its numbers */
@@ -103,6 +105,7 @@
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
   .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-spans { display: none; }   /* no room: the Amount box says the same */
   .hs-win .hw-jpick { min-height: 40px; }
   /* THE LIST'S ROOM (QA phone pass 2026-12-11: the list showed 20 px at 667x375 and 35 at 844x390, never one whole job). The running job's
      line keeps one height, its presses' 40 px and a thin pad, so a Start or Stop moves no row (QR-START); the why is its second line while

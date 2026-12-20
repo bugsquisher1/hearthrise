@@ -17608,7 +17608,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 96,
+     "line": 97,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -17633,9 +17633,10 @@
      "tests/tally-hours.mjs",
      "tests/tally-ladder.mjs",
      "tests/tally-tasks.mjs",
+     "tests/tally-window-pure.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "mentioned only"
    },
    "perturb": {

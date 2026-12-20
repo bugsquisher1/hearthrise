@@ -741,6 +741,15 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 2, W, 14000);
         await pickJob('meal_b0');
         await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
+        /* BEFORE A START (playtest loop 11): the list says the job stops the hunt, and 1 h picks the count that fills an hour of the 4 h quote, at
+           the server's own quote for it; All day gives the whole count back */
+        const holds = await page.evaluate((w) => document.querySelector(w + ' .hw-jobs-why').textContent, W);
+        if (!/can't hunt while this job runs/.test(holds)) fails.push('AW-22 nothing says a job stops the hunt: ' + JSON.stringify(holds));
+        const amount = (n) => wait(page, ([w, c]) => document.querySelector(w + ' .hw-job[data-id="meal_b0"] .hw-job-count').value === c, [W, n], 6000);
+        await page.click(W + ' [data-hs-act="tjob-span"][data-hours="1"]');
+        if (!(await amount('2')) || !sent(s, 'hr_trade_job_count_quote').some((c) => c.body.p_count === 2)) fails.push('AW-22 the 1 h press did not pick an hour\'s count at the server\'s quote');
+        await page.click(W + ' [data-hs-act="tjob-span"][data-hours="0"]');
+        if (!(await amount('10'))) fails.push('AW-22 All day did not give the whole count back');
         /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own: the whole day's 10 (fit bar C5) */
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
@@ -1005,6 +1014,8 @@ const MUTANTS = [
   ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
+  ['AW-22 nothing says a job stops the hunt', 'src/shell/windows/work-jobs.js', 'v.why || v.offWhy || jobHoldWords(cs)', "v.why || v.offWhy || ''"],
+  ['AW-22 an hour picks the whole day', 'src/shell/windows/work-spans.js', '  if (!hours) return q.count;', '  if (hours < 2) return q.count;'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],

@@ -9,6 +9,7 @@
 //   jobHolders(cs, peers, party) the own heroes whose jobs hold that press, this one first: Hunts' one press stops them
 //   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
+//   jobHoldWords(cs)         what a job costs this hero before it starts: it can't hunt, nor can its party; or ''
 //   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
@@ -113,6 +114,15 @@ export function leaderJobHolds(cs, peers, block) {
     caller's hero only, 1106-party-pending-start.sql) by its own job alone (QA pass 9: a member's Rejoin was off under the leader's job). */
 export function pressJobBlock(cs, peers, party) {
   return party ? partyJobBlock(cs, peers) : jobBlock(cs);
+}
+
+/** WHAT A JOB COSTS BEFORE IT STARTS (playtest loop 11: "jobs and hunts exclude each other; nothing told me before I started"): this hero can't
+    hunt while it runs, and its party can't start without it. It stands while the job runs too, so the list under it never moves; '' while none
+    can start. Pure. */
+export function jobHoldWords(cs) {
+  if (startJobBlock(cs)) return '';
+  const name = nameOf(cs) || t('away.your_hero'), party = partyMembershipOf(cs);
+  return t(party && party.seats.length > 1 ? 'work.job_holds_party' : 'work.job_holds', { name });
 }
 
 /** Why this hero can start no job now, or ''. */

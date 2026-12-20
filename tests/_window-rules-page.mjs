@@ -68,6 +68,8 @@ export async function readWindows(o) {
     const inside = (b) => { for (let p = b.parentElement; p && p !== w; p = p.parentElement) if (blocks.has(p)) return true; return false; };
     for (const [b, shown] of blocks) if (shown && !b.closest(PRESS) && !inside(b)) for (const s of b.innerText.split('\n').map(say)) if (s.split(' ').length > 4) said.set(s, (said.get(s) || 0) + 1);
     for (const [s, n] of said) if (n > 1) hit('said-twice', n + ' times: ' + JSON.stringify(s));
+    /* a part that came out empty leaves its full stop standing alone */
+    for (const s of lines) if (/[\p{L}\d] [.,!?](?:\s|$)|\{\w+\}|\bundefined\b|\bNaN\b|\[object /u.test(s)) hit('broken-line', JSON.stringify(s.slice(0, 120)));
     /* words cut off, with no way to read the rest */
     for (const n of nodes) {
       if (!n.shown) continue;

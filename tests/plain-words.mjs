@@ -41,6 +41,9 @@ export const RULES = [
   { id: 'at-once-label', why: 'Nobody says "Heroes at once: 1".', instead: 'You can play one hero at a time.',
     hit: { en: (s) => /\bat once\s*(?:[:(·]|$)/i.test(s) && /^[^.!?]{0,24}\bat once/i.test(s) && !/^(?:all|do|half|too much)\b/i.test(s), 'pt-BR': (s) => /^[^.!?:]{0,24}(?:ao mesmo tempo|de uma vez)\s*:/i.test(s), 'pl-PL': (s) => /^[^.!?:]{0,24}(?:naraz|jednocześnie)\s*:/i.test(s) },
     bad: [['en', 'Heroes at once: {count} · Sign out to pick {name}'], ['en', 'Jobs at once (3)'], ['pt-BR', 'Heróis ao mesmo tempo: 1'], ['pl-PL', 'Bohaterowie naraz: 1']], good: [['en', 'Shields 2 allies at once, but each shield is weaker.'], ['en', 'You can play 2 heroes at once.']] },
+  { id: 'comma-telegram', why: 'A telegram with commas is still a telegram.', instead: "That didn't go through, and you weren't charged. Try again in 10 s.",
+    hit: { en: (s) => /, not charged\b|, retry(?: in)?\b|, resets at\b/i.test(s), 'pt-BR': (s) => /, não cobrad|, sem cobrança/i.test(s), 'pl-PL': (s) => /, nie pobrano/i.test(s) },
+    bad: [['en', 'Round in progress, not charged, retry in 10 s'], ['en', 'Daily limit: 5, resets at midnight UTC']], good: [['en', "You weren't charged. Try again in 10 s."]] },
   { id: 'machinery', why: 'A player plays a game, not a server.', instead: "Couldn't connect. Press it again.",
     hit: { en: has(['servers?', 'backend', 'instance', 'envelope', 'payload', 'projection', 'time(?:d )?out', 'null', 'undefined', 'NaN', 'numbers for', 'reads as', 'stale']), 'pt-BR': has(['servidor(?:es)?', 'instância', 'undefined']), 'pl-PL': has(['serwer\\p{L}*', 'instancj\\p{L}*', 'undefined']) },
     bad: [['en', 'No answer from the server, press again'], ['en', 'Numbers for the Plain Fire Rune at Melee 1.'], ['pt-BR', 'Sem resposta do servidor'], ['pl-PL', 'Brak odpowiedzi serwera']], good: [['en', "Couldn't connect. Press it again."], ['en', 'Half now, the rest over 10 s']] },
@@ -65,7 +68,6 @@ function has(words) { const re = any(words); return (/** @type {string} */ s) =>
 
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
 export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} */ ({
-  'en src/net/site-status.js': ['machinery', 'a real outage: the game is down, and I say so'],
 }));
 
 /** Every hit in `words`, and every ALLOW row that excuses nothing. Pure. */

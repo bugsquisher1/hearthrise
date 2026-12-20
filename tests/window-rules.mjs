@@ -16,6 +16,7 @@
 //   details-closed  what is tucked away starts tucked away
 //   said-twice      no sentence stands on the screen twice
 //   plain words     tests/plain-words.mjs's rules on the lines AS DRAWN, where pieces that each pass are strung into one that doesn't
+//   broken-line     no line with a part that came out empty or raw: "Makes 20 . Takes", {count}, undefined
 //   cut-text        no words cut off with no way to read the rest
 //   small-type      nothing under 12 px
 //   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · covered: no press lies under another
@@ -43,6 +44,7 @@ const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes
 
 /* A hit that is right as it stands: "<rule> <window or window/tab>": why. A row that excuses nothing is red (a whole walk only). */
 const ALLOW = Object.freeze({
+  'details-closed skills-trade': 'why a job is worth doing stands open until that kind of job has been done three times (tests/job-whys.mjs JW-FACTS)',
   'said-twice credits': 'two fonts by the same makers, each with its own license line',
 });
 
@@ -122,6 +124,7 @@ async function mutate(read) {
     ['details-closed', add('<details open><summary>Details</summary><p>The rest</p></details>')],
     ['said-twice', add('<p>Rats took over my mill last week.</p><p>Rats took over my mill last week.</p>')],
     ['dot-chain', add('<p><span>Party came home</span><span> · 3 heroes</span><span> · No XP lost</span></p>')],
+    ['broken-line', add('<p>Makes 20 . Takes 3 h</p>')],
     ['cut-text', add('<p data-css="width:60px;overflow:hidden;white-space:nowrap">A long line nobody can finish reading</p>')],
     ['small-type', add('<p data-css="font-size:9px">The small print</p>')],
     ['on-screen', { css: 'position:fixed;left:-300px;top:0' }],

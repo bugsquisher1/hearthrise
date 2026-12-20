@@ -1614,7 +1614,7 @@
   },
   "hr_flags": {
    "class": "operator_tunable",
-   "replay": 16,
+   "replay": 17,
    "wiped_at_cutover": false,
    "note": "THE SERVER FEATURE FLAGS (created 2026-09-13-town-presence.sql; the chain had no flag table before it — every arm switch was a `constant boolean := true` inside a function body, i.e. a migration and an apply window to change). One row per flag: key, enabled, note, updated_at. PUBLIC READ, no write policy and no write grant to any role including service_role, so the only writer is the owner. A rebuild seeds every flag at its SHIPPED DEFAULT, which for town_presence is OFF — fail-safe by construction: a restore-free rebuild closes a live surface rather than opening one. What is lost is the OPERATOR'S CURRENT CHOICE (a feature an operator had switched on comes back off) and the `note`/`updated_at` audit of when it was flipped. Cheap to re-assert: one UPDATE per flag. operator_tunable rather than seeded because the row's VALUE is an operations decision, not content. ⚠ live_value RECORDS town_presence = FALSE, AND THAT IS THE LIVE TRUTH TODAY (Security F2, 2026-09-13): production has the flag OFF, because 2026-09-13-town-presence-on.sql is STAGED. An earlier revision of this entry recorded TRUE - the state the apply will land in - which is the same class of mistake apply-order-honesty exists to catch: a deployment record that describes a future. A CHAIN REBUILD does produce TRUE (the ON file is in `order`), so the repo and production diverge on this one row until the Coordinator applies it - that is a KNOWN, NAMED window, not drift, and `expected_after` records what to move it to and how. Re-measure with `node tests/restore-census.mjs --live-sql` + --live-compare per lane C after the flip, and again if an operator ever uses the one-statement kill switch (2026-09-13-town-presence-off.sql). Only `key` and `enabled` are compared - the projection is built from the keys recorded here - so `note` and `updated_at` drift freely and cannot make this check permanently red.",
    "live_value": {
@@ -1645,7 +1645,8 @@
    },
    "expected_after": {
     "2026-09-13-town-presence-on.sql": "town_presence flips to enabled=true. Re-measure with `node tests/restore-census.mjs --live-sql` + --live-compare after the apply and move live_value; the census does not read this field, it is a note for the operator who does.",
-    "2026-12-17-beta-premium.sql": "adds beta_premium, enabled=true (every hero counts as premium during the closed beta; Tyler 2026-10-23). The replay rebuilds it ON (the replay harness then turns it off for its guards, as it opens the game). Re-measure live_value after the apply; it flips to false at the EA wipe (update public.hr_flags set enabled = false where key = 'beta_premium')."
+    "2026-12-17-beta-premium.sql": "adds beta_premium, enabled=true (every hero counts as premium during the closed beta; Tyler 2026-10-23). The replay rebuilds it ON (the replay harness then turns it off for its guards, as it opens the game). Re-measure live_value after the apply; it flips to false at the EA wipe (update public.hr_flags set enabled = false where key = 'beta_premium').",
+    "1386-wanderers.sql": "adds wanderers, enabled=true (made-up parties in the online count and on the presence strip; Tyler 2026-12-20). Off: update public.hr_flags set enabled = false where key = 'wanderers'. Re-measure live_value after the apply."
    }
   },
   "hr_flame_fuel": {
@@ -2628,6 +2629,11 @@
    "class": "seeded",
    "replay": 40,
    "note": "Generated unlock catalogue (2026-08-16-unlocks.generated.sql, by tools/gen-unlocks.mjs --check): merge rule, storage kind, ceiling, rung ladder per namespace. Rebuilt from repo, never restored. ⚠ PRODUCTION RUNS 65 AND A REBUILD PRODUCES 82 — see production.divergence_vs_repo; the whole delta is namespace='companion' (4 vs 21) and it is an apply-state issue, not a DR one. RULED 2026-08-30: a wholesale `delete from public.hr_unlocks;` in this very file destroyed the 17 rows 2026-08-22-companion-grant.sql had added when it was regenerated and re-applied on 2026-08-23. The fix is forward — supabase/migrations/2026-09-05-companion-unlock-catalogue-reseed.sql, STAGED/REVIEW-ONLY — and the replay pin stays 82 because the rebuild already produced them. ⚠ NEVER re-apply this file to production to 'refresh' the catalogue: it deletes 20 rows it does not own and silently flag-shapes the four shop companions. tests/unlock-catalogue-ownership.mjs measures that and proves the declared repair."
+  },
+  "hr_wanderers": {
+   "class": "seeded",
+   "replay": 20,
+   "note": "1386-wanderers.sql: twenty made-up players (name, a Level that climbs by the day, heroes, how keen, late or not) that hr_wanderers_now puts in the online count and on a ground's presence strip. Display text only: no account, hero or value. Rebuilt from repo, never a player's."
   },
   "hr_weapon_glows": {
    "class": "seeded",

@@ -102,7 +102,7 @@ export const SHOP_TEXT = Object.freeze({
   /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. Pieces that
      each beat what the slot wears are an upgrade the player picks (v0.3.12 playthrough: a Level 40 hero in the Practice Sword read "No clear
      upgrade" over a Steel Sword and a True Steel Sword); only a trade with the worn piece (a bane or a resistance it would lose) is no clear upgrade. */
-  upgrade_pick: 'Upgrade, pick one yourself: {ties}',
+  upgrade_pick: 'Upgrade: you choose between {ties}',
   upgrade_tie: 'No clear upgrade: {ties}',
   /* One tie's words when a plain stronger weapon in the bag would lose the worn one's bane (designer 2026-11-11): `more` is item.bane_more's line, the tooltip's. */
   upgrade_tie_bane: '{plain} hits harder, {bane} does {more}',

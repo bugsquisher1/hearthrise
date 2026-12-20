@@ -84,7 +84,7 @@ export const SHOP = {
   sell_junk: 'Vender toda a tralha',
   sell_junk_for: 'Vender toda a tralha por {total}',
   upgrade_adds_perk: 'dá {perk}',
-  upgrade_pick: 'Melhoria, escolha uma: {ties}',
+  upgrade_pick: 'Melhoria: escolha entre {ties}',
   upgrade_tie: 'Sem melhoria clara: {ties}',
   upgrade_tie_bane: '{plain} bate mais forte, {bane} faz {more}',
   upgrade_tie_resist: '{plain} dá {gain}, {worn} reduz {cuts}',

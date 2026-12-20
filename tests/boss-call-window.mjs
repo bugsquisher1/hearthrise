@@ -519,7 +519,7 @@ async function checks(overrides) {
       if (!b.haskFull.quiet) fails.push('BW-7 Captain Hask has a bar before anyone hurt him');
       if (b.king.quiet || b.king.name !== 'Rat King' || b.king.state !== '40%' || b.king.fill !== '40%' || b.king.marks !== 0 || b.king.wave || b.king.raging || !b.kingFull.quiet) fails.push('BW-7 the Rat King on his ground reads ' + JSON.stringify([b.king, b.kingFull]));
       if (!b.haskOver.quiet) fails.push('BW-7 a finished hunt at the Barrows still has his bar');
-      const FELL = ['Rat King||40%', 'Rat King||Defeated', 'Rat King||Defeated', 'Rat King|Win 3|Defeated', 'quiet', 'Rat King||40%', 'quiet', 'quiet'];
+      const FELL = ['Rat King||40%', 'Rat King||Defeated', 'Rat King||Defeated', 'Rat King|Wins: 3|Defeated', 'quiet', 'Rat King||40%', 'quiet', 'quiet'];
       if (JSON.stringify(r.fell) !== JSON.stringify(FELL)) fails.push('BW-9 the bar through a kill reads ' + JSON.stringify(r.fell));
       /* BW-8: THE SERIES ONCE IT RUNS. The bar says which fight of how many, the server's count; nothing for one fight's old room, a forged count or any other hunt. */
       if (b.second.series !== 'Fight 3 of 5' || b.second.name !== 'The Rat King') fails.push('BW-8 the bar of a series reads ' + JSON.stringify({ name: b.second.name, series: b.second.series }));

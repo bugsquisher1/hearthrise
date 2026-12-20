@@ -161,7 +161,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, S + '[data-hs-act="again"]', 'CP-TWICE', { dbl: true, ms: 700 });
         if (entered()) fails.push('CP-TWICE a double-click on Hunt again walked the hero in');
         const asked = await said();
-        if (!/^Enter anyway \| \d+ Levels under this ground · .*Press again to go$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
+        if (!/^Enter anyway \| \d+ Levels under this ground\. .*Press again to go\.$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
         await shot(page, 'again-asked');
         /* CP-LEAVE: closed and opened, at once and after the slide-out */
         for (const ms of [30, 500]) {
@@ -181,7 +181,7 @@ async function checks(overrides, shots, opts = {}) {
         else {
           await press(page, B, 'CP-BLESS', { ms: 400 });
           const q = await says(page, B, S + '.hh-intent-msg');
-          if (blessed() || !/^Sure\? \| Bless for 385 gp\? · Used up on death$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if (blessed() || !/^Sure\? \| Bless for 385 gp\? A death uses it up\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
           if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
           await apart(page);
           await press(page, B, 'CP-BLESS', { ms: 500 });
@@ -200,7 +200,7 @@ async function checks(overrides, shots, opts = {}) {
           /* (the plan's press shows on a ground the hero did not hunt last) */
           await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
           await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
-          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayWhen you Carry on | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayStarts when you press Carry on | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
           if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');
@@ -259,7 +259,7 @@ async function checks(overrides, shots, opts = {}) {
         const starts = () => sent(lead.s, 'hr_hunt_party_start').length;
         if (await card() !== 'Hunt again |  | -') fails.push('CP-SEAT CONTROL: the leader\'s card reads ' + JSON.stringify(await card()));
         await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 600 });
-        if (await card() !== 'Go without Mira | Mira is away | Wait' || starts()) fails.push('CP-SEAT the first Hunt again with Mira away reads ' + JSON.stringify(await card()) + ' and started ' + starts());
+        if (await card() !== 'Go without Mira | Mira is away. | Wait' || starts()) fails.push('CP-SEAT the first Hunt again with Mira away reads ' + JSON.stringify(await card()) + ' and started ' + starts());
         await press(p, S + W, 'CP-SEAT', { ms: 400 });
         if (await card() !== 'Hunt again |  | -' || starts()) fails.push('CP-SEAT Wait reads ' + JSON.stringify(await card()) + ' and started ' + starts());
         await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 400 });
@@ -704,13 +704,13 @@ async function checks(overrides, shots, opts = {}) {
           const floor = HUNT_INDEX[FAR].band[0];
           if (JSON.stringify(got.lines) !== JSON.stringify(['Bevis’s hunt has ended.'])) fails.push('CP-AWAY the alerts read ' + JSON.stringify(got.lines) + ': the ended line alone, the away line is the card\'s');
           if (got.beside) fails.push('CP-AWAY ' + got.beside + ' line(s) stand beside the away card');
-          if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
+          if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press again to go\.$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
           if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
-          if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
+          if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press again to go\.$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
           if (JSON.stringify(got.awaySent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to the return card\'s Hunt again sent ' + JSON.stringify(got.awaySent));
-          if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
+          if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
-          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
+          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
           if (JSON.stringify(got.bless) !== JSON.stringify(["Bless 2 heroes? It's free. One death uses a Blessing up.", 'Bless 2 heroes? The next one is free. Each one has its own price. One death uses a Blessing up.', 'Bless 2 heroes? The next one costs 40 gp. Each one has its own price. One death uses a Blessing up.'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }
@@ -814,7 +814,7 @@ async function checks(overrides, shots, opts = {}) {
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['Falls back under 45% health (31% for the tank) · No deaths'], steady = ['Falls back under 25% health (17% for the tank) · No deaths'];
+          const careful = ['You fall back under 45% health (31% for the tank), so nobody dies'], steady = ['You fall back under 25% health (17% for the tank), so nobody dies'];
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);

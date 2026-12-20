@@ -99,8 +99,7 @@
 .wk-trait-rule { grid-column: 1; margin: 0; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .wk-trait-home { grid-column: 2; grid-row: 1 / span 2; margin: 0; display: flex; flex-direction: column; font-size: var(--t-micro); line-height: 1.45; color: var(--ink); }
 .wk-trait-home > small { font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
-.wk-trait-home > .hs-goto { align-self: flex-start; color: var(--ink); text-decoration-color: var(--line-strong); }
-.wk-trait-home > .hs-goto:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
+.wk-trait-home > .hs-goto { align-self: flex-start; }
 .wk-trait > .hw-pips { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; margin-top: 5px; }
 .wk-trait-fixed { grid-column: 1 / -1; margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-3); }
 .wk-trait.is-later .wk-trait-name, .wk-trait.is-later .wk-trait-home { color: var(--ink-3); }

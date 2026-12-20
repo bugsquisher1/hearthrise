@@ -1,6 +1,6 @@
 {
   "note": "Ceilings, not targets: per file and error kind, counts may only fall. Written by node tests/typecheck-ratchet.mjs --write, which refuses a rise. Regenerate, never hand-merge.",
-  "total": 245,
+  "total": 242,
   "files": {
     "src/app/boot.js": {"TS2367":1,"TS2554":5},
     "src/app/world-pane.js": {"TS2322":1},
@@ -54,7 +54,7 @@
     "src/shell/shell.js": {"TS2339":35,"TS4104":1},
     "src/shell/widgets/action-bar.js": {"TS2554":2},
     "src/shell/window-manager.js": {"TS2339":3},
-    "src/shell/windows/character/sheet.js": {"TS2339":1,"TS2345":3},
+    "src/shell/windows/character/sheet.js": {"TS2339":1},
     "src/shell/windows/house.js": {"TS2353":1},
     "src/shell/windows/shop.js": {"TS2362":1,"TS2363":1},
     "src/world/atlas.js": {"TS2345":4},

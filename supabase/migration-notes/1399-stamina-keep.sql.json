@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20; playtest loops 8 to 10: three players came back to no stamina). hr_hunt_settle_session proves a stamina_kept end (the pool at most the dial's top), hr_hunt_settings_view sends stamina_keep. Both restated whole. EDGE: after this file. CLIENT: after the edge."
+  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20; playtest loops 8 to 10: three players came back to no stamina). hr_hunt_settle_session proves a stamina_kept end (the pool at most the dial's top), hr_hunt_settings_view sends stamina_keep. Both restated whole. EDGE: after this file. CLIENT: after the edge. EDGE-ORDER: before."
 }

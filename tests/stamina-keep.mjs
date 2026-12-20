@@ -17,6 +17,7 @@
 //
 // ci-step: in-page-8 | Stamina kept - a hunt leaves the player some, the pick, the settle proof
 // ci-run: node tests/stamina-keep.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/stamina-keep.mjs --mutate
 // Exit: 0 green, 1 red, 2 harness.
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';

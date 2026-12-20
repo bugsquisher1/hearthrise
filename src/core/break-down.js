@@ -9,9 +9,8 @@
 //
 // PURE ESM. No DOM, no clock, no RNG.
 // ════════════════════════════════════════════════════════════════════════
-import { CARRY } from '../data/gear-steps.js';
+import { CARRY, TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { TRAITS } from '../data/traits.js';
 
 /** The parts `piece` ({ id, traits: [{ id, rank }] }) breaks into, [{ id, qty }], or null when a Trait or its home's parts are unknown. */
 export function breakParts(piece) {

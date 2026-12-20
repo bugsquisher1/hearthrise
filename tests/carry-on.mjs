@@ -647,7 +647,7 @@ async function wordsArm() {
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
   /* ONLY A LINE THE STORE SELLS IS REFILLED (designer 2026-12-02, QA pass 6: the store sells Salted Shrimp, never Cooked Shrimp): the
      crafted line above promises nothing; a store line does, unless the reserve stops the store */
-  if (/store refills/i.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
+  if (/the store (?:sells|won't sell) more/i.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;

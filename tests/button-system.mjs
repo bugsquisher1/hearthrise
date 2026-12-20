@@ -63,6 +63,8 @@ export const CONTROLS = Object.freeze({
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
+  // talents (character/talents.js, talent-ask.js): the two ways to spend, a pair of wells; a skill's line, opened whole to its choices
+  'hw-tl-way': 'choice', 'hw-tl-head': 'row',
   // the chat's own: its tab's x and the "New messages" pill over the log
   'hc-x': 'head', 'hc-pill': 'head',
   // the top bar and the icon row (the HUD over the World, not a window): its icons, its group menus' lines, the hero tabs' tools

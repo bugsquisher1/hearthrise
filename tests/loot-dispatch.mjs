@@ -351,7 +351,16 @@ const ARMS = {
       const cl = sweep.indexOf('create or replace function public.hr_company_line_set(p_line text, p_value text, p_idem uuid)');
       if (cl < 0) return ['HARNESS: 1130-lever-sweep.sql no longer restates hr_company_line_set'];
       await db.exec(sweep.slice(cl, sweep.indexOf('end $fn$;', cl) + 'end $fn$;'.length));
+      /* 1360-talents-one-route.sql restated hr_talent_auto_set and hr_talent_spend_plan whole after 1130, whose §0 accepts only its pre or post
+         image: the bodies 1130 was written against (1073's and 1130's own pre images) go back first, then 1130, and 1360 again after it. */
+      const plans = readFileSync(join(ROOT, 'supabase', 'migrations', '1073-talents-plan-server.sql'), 'utf8').replace(/\r\n/g, '\n');
+      for (const fn of ['public.hr_talent_auto_set(', 'public.hr_talent_spend_plan(']) {
+        const at = plans.indexOf('create or replace function ' + fn);
+        if (at < 0) return ['HARNESS: 1073-talents-plan-server.sql no longer restates ' + fn];
+        await db.exec(plans.slice(at, plans.indexOf('end $fn$;', at) + 'end $fn$;'.length));
+      }
       await db.exec(sweep);
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1360-talents-one-route.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');

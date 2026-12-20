@@ -2613,7 +2613,7 @@ async function fallenPage(browser, base, vp, shots) {
       await page.waitForTimeout(300);
       const asked = await page.evaluate(() => { const m = document.querySelector('.hp-fell-msg'), b = document.querySelector('.hp-party .hh-panel-body').getBoundingClientRect(), q = m && m.getBoundingClientRect();
         return { words: m && m.textContent, seen: !!q && q.height > 0 && q.top >= b.top - 1 && q.bottom <= b.bottom + 1, foot: document.querySelector('.hp-msg').textContent }; });
-      if (!/Press again to go$/.test(asked.words || '') || !asked.seen || asked.foot) fails.push('UI-FALLEN [' + tag + '] the rejoin warning reads ' + JSON.stringify(asked));
+      if (!/Press again to go\.$/.test(asked.words || '') || !asked.seen || asked.foot) fails.push('UI-FALLEN [' + tag + '] the rejoin warning reads ' + JSON.stringify(asked));
       await shot('fallen-ask');
       await page.click('.hp-fell [data-hs-act="fallen-back"]');
       await page.waitForTimeout(900);

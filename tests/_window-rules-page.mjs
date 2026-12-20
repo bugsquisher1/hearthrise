@@ -159,7 +159,7 @@ export async function readWindows(o) {
       const what = name(e);
       if (skip.test(what + ' ' + kind(e))) continue;
       let moved = false;
-      const ob = new MutationObserver((m) => { if (m.some((x) => !(x.target instanceof Element && x.target.closest('.hs-world, [data-live]')))) moved = true; });
+      const ob = new MutationObserver((m) => { if (m.some((x) => x.attributeName !== 'data-live' && !(x.target instanceof Element && x.target.closest('.hs-world')))) moved = true; });
       ob.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
       const fields = () => $$('input, select, textarea').map((x) => x.value + '|' + x.checked).join('\n'), held = fields();   // a field's value is no mutation
       const focus = document.activeElement, slid = () => { moved = true; };

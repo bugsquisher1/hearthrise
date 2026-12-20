@@ -105,7 +105,7 @@ function gate(walks) {
       v.lines.forEach((l) => told.add(l));
       if (size === 'new hero') continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
-      else if (tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
+      else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }
   }
   if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);

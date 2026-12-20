@@ -20,6 +20,7 @@ import { marketWantPlace, marketWantPiecePlace, marketWantCancel } from '../../.
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { WANT_TRAITS } from '../../../session/edge-intents.js';
 import { refusalText } from '../../intent-words.js';
+import { withNeed } from '../../gear-gate.js';
 import { goldWords } from '../../market-model.js';
 import { slotPicks } from '../../market-pieces.js';
 import { WANT_RARITIES, wantedOf, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
@@ -223,7 +224,8 @@ export function patchWantedMine(root, v) {
     build: (w) => element(ctx.doc, '<li class="hw-line hw-mk-wrow"><span class="hw-ico">' + (w.kind === 'piece' ? slotGlyph(ctx.glyphs, w.crit.slot) : itemIconHtml(ctx.glyphs, w.item)) + '</span>'
       + '<span class="hw-line-name"><b></b></span><button type="button" class="hh-tool" data-hs-act="mw-cancel" data-wanted="' + esc(w.id) + '">' + t('controls.cancel') + '</button></li>'),
     patch: (li, w) => {
-      text(li.querySelector('b'), wantedLine(w, now));
+      /* what the item asks of this hero, as every row of the Weighhouse says it (gear-gate.js withNeed) */
+      text(li.querySelector('b'), w.kind === 'item' ? withNeed(v.cs, w.item, wantedLine(w, now)) : wantedLine(w, now));
       prop(li.querySelector('button'), 'disabled', sc.pending);
     },
   });

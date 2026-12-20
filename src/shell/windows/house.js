@@ -24,6 +24,7 @@
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { buyHome, buildChest } from '../../session/home-intents.js';
 import { bagOf, bankOf, goldOf, nameOf } from '../../session/item-sections.js';
+import { huntBagOf } from '../../session/hunt-sections.js';
 import { PROPERTY_TIERS } from '../../data/homestead-tiers.js';
 import { ROOM_PERKS } from '../../data/perks.js';
 import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
@@ -92,8 +93,11 @@ export function matSource(it, bag, bank, who) {
 /* A step's cost against the building hero's bag and the account's Storage, which the server takes in that order
    ('Oak Log 40 (12 in your bag + 30 in Storage)'): [{ key, label, where, places, short }] (`where`: a short material's source, `places` the same piece by piece for its links) and whether all of it is there. A count
    the server did not send is not invented: no bag means every line is short; no Storage means the bag alone. */
-export function costLines(step, purse, bag, bank) {
+export function costLines(step, purse, bag, bank, pack = null) {
   const held = new Map((bag || []).map((r) => [r.id, r.qty]));
+  /* ...and what the hero carries on its hunt, said beside a short line (the cache tester: "Cooked Shrimp 10 (none in bag or Storage)" over
+     144 on the food slot): the server builds from the bag and Storage only, so it is never counted, only named */
+  const out = new Map((pack || []).map((r) => [r.id, r.qty]));
   const stored = bank ? new Map(bank.map((r) => [r.id, r.qty])) : null;
   const lines = [{ key: 'gold', label: purse !== null && purse < step.gold ? t('house.cost_gold_short', { price: gold(step.gold), purse: whole(purse) }) : gold(step.gold),
     short: purse === null || purse < step.gold }];
@@ -105,14 +109,14 @@ export function costLines(step, purse, bag, bank) {
        each place a link to its window (Tyler 2026-11-08). */
     const places = short ? wherePlaces(it.id) : [];
     lines.push({ key: it.id, label: inBag === null ? t('house.cost_item', { item: itemName(it.id), qty: whole(it.qty) })
-      : t('house.cost_item_held', { item: itemName(it.id), qty: whole(it.qty), held: heldWords(inBag, inStorage) }), where: places.map((p) => p.words).join('. '), places, short });
+      : t('house.cost_item_held', { item: itemName(it.id), qty: whole(it.qty), held: short && out.get(it.id) ? t('house.held_hunting', { held: heldWords(inBag, inStorage), count: whole(out.get(it.id)) }) : heldWords(inBag, inStorage) }), where: places.map((p) => p.words).join('. '), places, short });
   }
   return { lines, afford: !lines.some((l) => l.short) };
 }
 
 const COST_HTML = () => '<ul class="hw-mats" aria-label="' + esc(t('house.cost_aria')) + '"></ul>';
 function patchCost(ctx, ul, step, purse, bag, bank) {
-  const c = step ? costLines(step, purse, bag, bank) : { lines: [], afford: false };
+  const c = step ? costLines(step, purse, bag, bank, huntBagOf(ctx.character)) : { lines: [], afford: false };
   rows(ul, c.lines, {
     key: (l) => l.key,
     build: () => element(ctx.doc, '<li class="hw-mat"><span></span> <small class="hw-mat-where"></small></li>'),

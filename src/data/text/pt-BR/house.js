@@ -22,6 +22,7 @@ export const HOUSE = {
   perk_trophy_mounts: 'uma parede de troféus com lugar para {count} troféus do bestiário',
   held_none: 'nada na bolsa',
   held_none_anywhere: 'nada na bolsa nem no Depósito',
+  held_hunting: '{held}, {count} na caçada',
   held_bag: '{count} na bolsa',
   held_storage: '{count} no Depósito',
   held_both: '{bag} na bolsa + {storage} no Depósito',

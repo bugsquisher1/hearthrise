@@ -23,6 +23,7 @@ export const HOUSE_TEXT = Object.freeze({
   /* A step's cost, line by line, against the bag and the Storage. */
   held_none: 'none in bag',
   held_none_anywhere: 'none in bag or Storage',
+  held_hunting: '{held}, {count} out on the hunt',
   held_bag: '{count} in bag',
   held_storage: '{count} in Storage',
   held_both: '{bag} in bag + {storage} in Storage',

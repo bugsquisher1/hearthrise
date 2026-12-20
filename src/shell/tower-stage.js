@@ -180,6 +180,10 @@ export function scrollToFloor(stage, m, floor) {
   const h = stage.clientHeight;
   if (!h) return false;
   let top = Math.max(0, Math.round(Math.min(m.y(floor) - h * 0.45, m.H - h)));
+  /* ...and down far enough for every hero's marker when they all fit (playtest loop 18: four heroes on Floors 40 and 41, the fourth stacked
+     under the third and scrolled out of view, so one climber looked missing) */
+  const ys = (m.marks || []).map((k) => k.y);
+  if (ys.length && Math.max(...ys) + MK_H - Math.min(...ys) <= h) top = Math.max(top, Math.min(Math.min(...ys) - MK_H / 2, Math.round(Math.max(...ys) + MK_H / 2 - h)));
   const cut = m.labels.find((l) => l.y - 14 < top && l.y + (l.tag ? 34 : 8) > top);
   if (cut) top = Math.round(cut.y + (cut.tag ? 34 : 8));
   style(stage.querySelector('.tt-shaft'), 'min-height', top + h + 'px');

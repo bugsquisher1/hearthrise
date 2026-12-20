@@ -354,6 +354,9 @@ async function wordsFails(root, fill = false) {
   if (!there.test(src)) out.push('the tip\'s Comes from reads: ' + src);
   if (!there.test(shortLine.where) || !shortLine.short) out.push('the House\'s short pelt line reads: ' + shortLine.where);
   const heldLine = costLines(step, 50000, [{ id: 'bear_pelt', qty: 5 }], []).lines.find((l) => l.key === 'bear_pelt');
+  /* the cache tester: what is out on the hunt is named beside a short line, never counted (the server builds from bag and Storage) */
+  const outLine = costLines({ gold: 1, items: [{ id: 'cooked_shrimp', qty: 10 }] }, 9, [], [], [{ id: 'cooked_shrimp', qty: 144 }]).lines.find((l) => l.key === 'cooked_shrimp');
+  if (!outLine || !outLine.short || !/none in bag or Storage, 144 out on the hunt/.test(outLine.label)) out.push('a short line with 144 on the hunt reads ' + JSON.stringify(outLine && outLine.label));
   if (heldLine.where) out.push('the House tells a hero holding the pelts where to get them: ' + heldLine.where);
   if (page !== '' || F.bigPullParts(GLADE, () => null).length) out.push('the Glade\'s page still says a harder hunt summons the bear: ' + page);
   const { ITEM_DESC } = await imp('src/data/item-descriptions.js');
@@ -412,6 +415,7 @@ const WORD_MUTANTS = [
   { name: 'the tip says a party summons it again (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return t('hunting.only_a_harder_hunt_at_summons_the'", "return 'Only a party or a harder hunt at ' + t('hunting.only_a_harder_hunt_at_summons_the'"]] },
   { name: 'the source line links the hunt, not the creature it summons (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', ": best ? { kind: 'monster', id: best.id } : null;", ": best ? { kind: 'hunt', hunt: best.g.hunt } : null;"]] },
   { name: 'the House\'s short line drops the source', edits: [['src/shell/windows/house.js', "const places = short ? wherePlaces(it.id) : [];", "const places = [];"]] },
+  { name: 'the House forgets what is out on the hunt', edits: [['src/shell/windows/house.js', 'held: short && out.get(it.id) ?', 'held: false ?']] },
   { name: 'the House tells everyone', edits: [['src/shell/windows/house.js', "const places = short ? wherePlaces(it.id) : [];", 'const places = wherePlaces(it.id);']] },
   { name: 'a hall boss\'s prize comes from nowhere again', edits: [['src/shell/hunt-ground-facts.js', "    if (boss && ((MONSTERS[boss] || {}).drops || []).some((d) => d && d.id === item)) standing.push({ g, names: [MONSTERS[boss].name] });\n", '']] },
   { name: 'the source names no ground', edits: [['src/shell/hunt-ground-facts.js', "droppedByWords(first.names, groundName(first.g)) + (more.length", "'Dropped by ' + listWords(first.names) + (more.length"]] },

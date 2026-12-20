@@ -21,6 +21,7 @@ export const HOUSE = {
   perk_trophy_mounts: 'ściana z miejscem na {count} [trofeum|trofea|trofeów] z bestiariusza',
   held_none: 'brak w torbie',
   held_none_anywhere: 'brak w torbie i Magazynie',
+  held_hunting: '{held}, {count} na polowaniu',
   held_bag: 'w torbie: {count}',
   held_storage: 'w Magazynie: {count}',
   held_both: 'w torbie: {bag} + w Magazynie: {storage}',

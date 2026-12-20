@@ -660,6 +660,12 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page); await page.waitForTimeout(400);
       const low = await marksOf(page, '[data-hs-win="tower"] .tt-climb-stage');
       if (low.ms.length !== 4 || low.lost.length) fails.push('TW-12 four heroes on floor 1 read ' + JSON.stringify(low.lost.length ? low.lost : low.ms));
+      /* playtest loop 18: four heroes on Floors 40 and 41, the stack's last marker opened under the stage's foot, one climber "missing" */
+      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], party: HOLTS.map((p, i) => Object.assign({}, p, { floor: i === 2 ? 41 : 40 })) });
+      await replay(page); await openTower(page); await page.waitForTimeout(400);
+      const seen = await page.evaluate(() => { const st = document.querySelector('[data-hs-win="tower"] .tt-climb-stage'), b = st.getBoundingClientRect();
+        return Array.from(st.querySelectorAll('.tt-mk')).map((m) => { const r = m.querySelector('.tt-mk-who').getBoundingClientRect(); return r.bottom <= b.bottom + 0.5 && r.top >= b.top - 0.5; }); });
+      if (seen.length !== 4 || seen.includes(false)) fails.push('TW-12 four heroes on Floors 40 and 41 open in view ' + JSON.stringify(seen));
       /* the end card */
       const hunt = Object.assign(clone(BASE_ENV.hunt), { hunt_id: 'the_burning_tower', ended: true, session_id: SID, session: Object.assign({}, BASE_ENV.hunt.session || {}, { end_reason: 'died', ended_at: new Date().toISOString() }) });
       s.env = Object.assign(clone(BASE_ENV), { hunt, name: 'Corrabelle Wintermos' });
@@ -1212,6 +1218,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
+  ['TW-12 a stacked marker opens out of view', 'src/shell/tower-stage.js', '  if (ys.length && Math.max(...ys) + MK_H - Math.min', '  if (false && Math.max(...ys) + MK_H - Math.min'],
   ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
   ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],

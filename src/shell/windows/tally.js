@@ -267,6 +267,15 @@ function patchEntry(li, h, st) {
   prop(drop, 'disabled', st.sc.pending);
 }
 
+/** Abandon `task` for this hero, then for every own hero that holds it too: one take reached them all (1203-tally-own-take.sql), so one
+    Abandon does (playtest loop 18: three heroes kept "Glade Poachers 0/24 not here" and her chat sent one to the Glade). The first's answer. */
+export async function dropForAll(account, cs, peers, task) {
+  const r = await dropTask(account, cs, task);
+  const holds = (o) => !!o && o !== cs && (tallyOf(o) || { held: [] }).held.some((h) => h.task === task);
+  if (r && r.ok) for (const o of (peers || []).filter(holds)) await dropTask(account, o, task);
+  return r;
+}
+
 function patchRow(li, r, st, folded = false) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
@@ -459,7 +468,7 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
       () => (first ? t('tally.taken_weight', { counts, weight: first.weight }) : t('tally.taken', { counts })));
     return true;
   }
-  if (action === 'drop') { run(() => dropTask(ctx.account, cs, task), t('tally.giving_up'), () => t('tally.given_up', { label: labelOf(task) })); return true; }
+  if (action === 'drop') { run(() => dropForAll(ctx.account, cs, ctx.peers(), task), t('tally.giving_up'), () => t('tally.given_up', { label: labelOf(task) })); return true; }
   if (action === 'weight') {
     const w = el.getAttribute('data-weight');
     run(() => setTally(ctx.account, cs, { weight: w }), t('tally.saving'), () => t('tally.weight_set', { weight: lower(weightWord(w)) }));

@@ -299,6 +299,7 @@
 .char-bar.is-stamina > i { background: var(--hud-fill-stamina); }
 .char-badge { display: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: var(--bg-0); font-size: var(--t-micro); font-weight: 700; line-height: 18px; text-align: center; }
 .char-badge.is-on { display: inline-block; }
+.char-tab > .char-badge.is-on { cursor: pointer; }
 /* on the role glyph's corner, taking no room of the name's (QA pass 10: four badges pushed the fourth hero under the Town press) */
 .char-tab > .char-badge { position: absolute; top: 0; right: calc(100% - 34px); box-sizing: border-box; height: 16px; padding: 0 4px; line-height: 16px; }
 /* A hero this tab has not open (character-strip.js .char-unopened; Andy 2026-11-09: "only showed 3 chars"): listed so none seems

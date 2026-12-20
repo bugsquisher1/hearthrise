@@ -41,6 +41,7 @@ import { glyphSvg } from '../launcher.js';
 import { refusalWords, refusalText, playCapOf, withNote } from '../intent-words.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { OPENS } from '../alert-goes.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
@@ -61,7 +62,6 @@ const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).h
 /* ...and so does the rare find's card, on the first Share. */
 const SHARE_CARD = new URL('../share-card.js', import.meta.url).href + new URL(import.meta.url).search;
 
-const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents', hunts: 'hunts', bless: 'shop', rename: 'characters' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
 const SHARE_WORDS = Object.freeze({
   copied: t('widgets.card_copied'), shared: t('widgets.card_shared'), saved: t('widgets.card_saved_to_downloads'),

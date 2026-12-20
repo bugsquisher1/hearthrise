@@ -105,6 +105,10 @@ export const HEROES_TEXT = Object.freeze({
   strip_all_title: 'All heroes on one screen (O)',
   strip_all_short: 'Heroes',
   strip_characters: 'Heroes',
+  /* a hero's alert number (src/app/character-strip.js badgeTitle): its hover lists the waiting lines, then says what a click does */
+  strip_alert_more: { one: '1 more', other: '{count} more' },
+  strip_alert_go: 'Click the number to go there',
+  strip_alert_hero: { one: '{name}: 1 alert', other: '{name}: {count} alerts' },
 
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
   create_title: 'Create your hero',

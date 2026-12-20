@@ -47,6 +47,7 @@ import { recruitsOf } from '../session/recruit-sections.js';
 import { companyOf, inviteAll, inviting, boldAsk, groupedWords } from '../shell/own-party.js';
 import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
+import { alertWindow } from '../shell/alert-goes.js';
 
 /** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
     sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
@@ -57,6 +58,24 @@ export function recruitsReady(heroes) {
     if (o && o.ready) return o.slots.length;
   }
   return 0;
+}
+
+/* How many of a hero's waiting lines its badge's hover names before "N more". */
+const BADGE_LINES = 4;
+/* How long a pointed-at alert line stays marked, and how many frames the strip waits for it while the hero's screen mounts. */
+const POINT_MS = 2400;
+const POINT_FRAMES = 90;
+
+/** The alerts a hero's badge counts, newest first: the alert centre's own lines (countFor counts the same ones). */
+const waitingOf = (alerts, slot) => (alerts ? alerts.list().filter((a) => a.slot === slot && !a.log) : []);
+
+/** WHAT A HERO'S BADGE COUNTS, SAID (Tyler 2026-12-20: "1 alert" on hover told him nothing): each waiting line in its own words, newest
+    first, then where a click on the number goes. Null with nothing waiting. Pure. */
+export function badgeTitle(lines) {
+  if (!lines || !lines.length) return null;
+  const said = lines.slice(0, BADGE_LINES).map((a) => a.text).filter(Boolean);
+  const more = lines.length - Math.min(lines.length, BADGE_LINES);
+  return said.concat(more > 0 ? [t('heroes.strip_alert_more', { count: more })] : [], [t('heroes.strip_alert_go')]).join('\n');
 }
 
 /** The menu target under a strip event: one of this account's own characters (its tab), or null. */
@@ -85,7 +104,7 @@ const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab
   + ROLE_HTML
   + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small>'
   + '<span class="char-bars" aria-hidden="true"><i class="char-bar is-hp"><i></i></i><i class="char-bar is-mana"><i></i></i><i class="char-bar is-stamina"><i></i></i></span></span>'
-  + '<span class="char-badge"></span></button></li>';
+  + '<span class="char-badge" data-app="alert"></span></button></li>';
 
 /* A hero this tab has not open: who, then Play and what the server last said of it (no glyph, no bars, no badge: nothing live).
    Play leads the second line, so a narrow strip (1280 px: the icon row takes most of it) cuts the status, never the name. */
@@ -118,7 +137,7 @@ function patchWhere(el, kind, glyphs) {
   el.hidden = !key;
 }
 
-function patchTab(li, x, viewed, glyphs, uid) {
+function patchTab(li, x, viewed, glyphs, uid, waiting) {
   const b = li.querySelector('.char-tab');
   attr(b, 'data-slot', String(x.slot));
   markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);
@@ -138,7 +157,8 @@ function patchTab(li, x, viewed, glyphs, uid) {
   const badge = li.querySelector('.char-badge');
   text(badge, x.alerts ? String(x.alerts) : '');
   cls(badge, 'is-on', x.alerts > 0);
-  attr(badge, 'title', x.alerts ? t('door.alerts', { count: x.alerts, alerts: x.alerts }).replace(/^, /, '') : null);   // what the number counts
+  attr(badge, 'title', x.alerts ? badgeTitle(waiting) || t('door.alerts', { count: x.alerts, alerts: x.alerts }).replace(/^, /, '') : null);   // what the number counts, in each line's words
+  attr(badge, 'data-slot', String(x.slot));
   attr(b, 'aria-label', x.name + ', ' + x.doing.text + (x.alerts ? t('door.alerts', { count: x.alerts, alerts: x.alerts }) : ''));
 }
 
@@ -238,7 +258,7 @@ export function mountCharacterStrip(host, o) {
           patch: (li, m) => {
             if (m.kind === 'ally') return patchAlly(li, m, g);
             if (m.kind === 'unopened') return patchUnopened(li, m.x, limit, full);
-            patchTab(li, m.x, viewed, g, o.account.userId);
+            patchTab(li, m.x, viewed, g, o.account.userId, waitingOf(o.alerts, m.x.slot));
             patchLead(li, !!u.party && m.leader, g);
           },
         });
@@ -258,6 +278,8 @@ export function mountCharacterStrip(host, o) {
     const waiting = all.reduce((n, x) => n + x.alerts, 0);
     text(allBadge, waiting ? String(waiting) : '');
     cls(allBadge, 'is-on', waiting > 0);
+    /* the Heroes badge's hover names whose lines wait, the number on each */
+    attr(allBadge, 'title', waiting ? all.filter((x) => x.alerts).map((x) => t('heroes.strip_alert_hero', { name: x.name, count: x.alerts })).join('\n') : null);
     fitDoing();   // last: Invite all and Recruit take room the tabs are fitted in
   }
 
@@ -342,6 +364,32 @@ export function mountCharacterStrip(host, o) {
     if (said && o.alerts) o.alerts.say(r.c.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });   // where the alert's own press says it
   }
 
+  /** A PRESS ON A HERO'S BADGE (boot.js; Tyler 2026-12-20: "if I click it to take me to it"): that hero is shown and its newest line is
+      followed where its own button leads (alert-goes.js alertWindow), the line closed when that press would have closed it. A line whose
+      button sends something is never sent from here: the line is marked on screen instead, its button left for the player. */
+  function alertGo(slot) {
+    const a = waitingOf(o.alerts, slot)[0] || null;
+    const go = alertWindow(a, o.account.character(slot));
+    return { win: go.win, done: go.done ? a.key : null, point: !go.win && a ? waitingOf(o.alerts, slot).map((x) => x.key) : null };
+  }
+
+  /** Mark the first of these alert lines that stands on screen, once the hero's screen has drawn it (the strip's press may mount it). */
+  let pointRun = 0;
+  function point(keys) {
+    const run = ++pointRun;
+    let frames = 0;
+    const find = () => {
+      if (run !== pointRun) return;
+      const li = keys.map((k) => doc.querySelector('.hw-alert [data-alert="' + (win.CSS && win.CSS.escape ? win.CSS.escape(k) : k) + '"]')).find(Boolean);
+      const row = li ? li.closest('.hw-alert') : null;
+      if (!row) { if (++frames < POINT_FRAMES) win.requestAnimationFrame(find); return; }
+      cls(row, 'is-pointed', true);
+      if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+      win.setTimeout(() => cls(row, 'is-pointed', false), POINT_MS);
+    };
+    find();
+  }
+
   const offs = new Map();
   function track() {
     const open = new Set(o.account.characters().map((cs) => cs.slot));
@@ -357,6 +405,8 @@ export function mountCharacterStrip(host, o) {
     patch,
     refused,
     invitePressed,
+    alertGo,
+    point,
     destroy() { win.clearTimeout(noteTimer); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
   };
 }

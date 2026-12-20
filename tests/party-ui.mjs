@@ -29,6 +29,8 @@
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
 //   UI-NAMES (QA pass 16) a reader hears one "Party leader", the leader's seat, and no "Not in a party" beside the seats
+//   UI-BADGE (Tyler 2026-12-20: "1 alert" said nothing) a hero's alert number says each waiting line in its own words and where a click goes;
+//         the click shows that hero and opens where the newest line's own button leads, and never sends a line's intent from the strip
 //   UI-RECRUIT (critic 2026-12-13 C1-F27) while the server says the recruits are ready, the strip has its own Recruit press beside All characters
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
@@ -192,6 +194,7 @@ async function load(base, gen = 0) {
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
     PT: await import(u('src/render/player-text.js')),
     STRIP: await import(u('src/app/character-strip.js')),
+    AG: await import(u('src/shell/alert-goes.js')),
     TP: await import(u('src/session/town-poll.js')),
     CFG: await import(u('src/session/config.js')),
   };
@@ -2471,6 +2474,34 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* UI-BADGE (Tyler 2026-12-20: "These alerts are annoying AF to figure out", the strip's hover said "1 alert"): the number's hover says each
+     waiting line in its own words, newest first, then where a click goes; past four lines it says how many more. A click follows the newest
+     line where its own button leads (alert-goes.js alertWindow) and never sends an intent: Start again opens the summary, Join opens nothing. */
+  await t('UI-BADGE', async () => {
+    const go = M.PT.t('heroes.strip_alert_go');
+    const line = (n) => ({ key: 'k' + n, slot: 0, text: 'Line ' + n });
+    if (M.STRIP.badgeTitle([]) !== null) return 'no line still has a hover';
+    const one = M.STRIP.badgeTitle([line(1)]);
+    if (one !== 'Line 1\n' + go) return 'one line reads ' + JSON.stringify(one);
+    const six = M.STRIP.badgeTitle([1, 2, 3, 4, 5, 6].map(line)).split('\n');
+    if (six.length !== 6 || six[0] !== 'Line 1' || six[3] !== 'Line 4' || six[4] !== M.PT.t('heroes.strip_alert_more', { count: 2 }) || six[5] !== go) return 'six lines read ' + JSON.stringify(six);
+    const ended = { read: (k) => (k === 'hunt' ? { ended: true, session_id: 's1' } : null) }, live = { read: (k) => (k === 'hunt' ? { ended: false, session_id: 's1' } : null) };
+    const W = M.AG.alertWindow, j = (x) => JSON.stringify(x);
+    const want = [
+      [{ kind: 'away', action: 'show' }, live, { win: 'away', done: false }],
+      [{ kind: 'ended', action: 'restart', session: 's1' }, ended, { win: 'hunt-summary', done: false }],
+      [{ kind: 'death', action: 'show' }, ended, { win: 'hunt-summary', done: true }],
+      [{ kind: 'low', action: 'show' }, live, { win: null, done: false }],
+      [{ kind: 'title', action: 'titles' }, live, { win: 'character', done: true }],
+      [{ kind: 'offer', action: 'offers' }, live, { win: 'market', done: true }],
+      [{ kind: 'invite', action: 'join' }, live, { win: null, done: false }],
+      [{ kind: 'spell', action: 'addspell' }, live, { win: null, done: false }],
+      [null, live, { win: null, done: false }],
+    ];
+    for (const [a, cs, w] of want) if (j(W(a, cs)) !== j(w)) return (a ? a.kind : 'no line') + ' leads to ' + j(W(a, cs)) + ', not ' + j(w);
+    return true;
+  });
+
   /* UI-RECRUIT (critic 2026-12-13 C1-F27): past the end card the only way to Recruit was "All characters". While the server's `recruits`
      section says an open hero's recruits are ready, the strip has its own press naming them; not before the Level, and not with none. */
   await t('UI-RECRUIT', async () => {
@@ -2667,6 +2698,16 @@ async function pageRules(overrides, shots) {
       const t0 = tabs.find((x) => x.slot === '0'), t1 = tabs.find((x) => x.slot === '1');
       if (!t0 || t0.name !== 'Tyler' || t0.doing !== 'Hunting in The Sewer' || t0.badge !== '1') fails.push('UI-1 [' + tag + '] tab 0 reads ' + JSON.stringify(t0));
       if (!t1 || t1.name !== 'Druid' || t1.doing !== 'In town, idle' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
+      /* UI-BADGE [page]: the number's hover is the waiting line's own words and where a click goes, never a bare "1 alert" */
+      const hover = await page.evaluate(() => { const b = document.querySelector('.char-tab[data-slot="0"] .char-badge'); return b && { title: b.getAttribute('title'), app: b.getAttribute('data-app'), slot: b.getAttribute('data-slot') }; });
+      if (!hover || hover.app !== 'alert' || hover.slot !== '0' || !hover.title || /^\d+ alerts?$/.test(hover.title) || !hover.title.endsWith('\nClick the number to go there'))
+        fails.push('UI-BADGE [' + tag + '] tab 0\'s number reads ' + JSON.stringify(hover));
+      /* ...and a click on Druid's number (an invite: Join sends) marks the invite's line on screen and sends nothing */
+      const badgeAt = s.calls.length;
+      await page.click('.char-tab[data-slot="1"] .char-badge');
+      const marked = await wait(page, () => !!document.querySelector('.hw-alert.is-pointed[data-kind="invite"]'), null, 3000);
+      const rpcs = s.calls.slice(badgeAt).filter((c) => PARTY_RPCS.includes(c.name)).map((c) => c.name);
+      if (!marked || rpcs.length) fails.push('UI-BADGE [' + tag + '] a click on the invite\'s number ' + JSON.stringify({ marked, rpcs }));
       /* UI-1b A TAB'S LINE IS WHOLE OR ITS SHORT WORD (QA pass 9: "Hunting in Meadowbrook T...", "Working: Pull T..."): on a strip too narrow
          for the whole lines every tab says Hunting or In town, and no line is cut; at the full width the whole lines come back */
       if (!vp.height || vp.height > 540) {
@@ -3075,6 +3116,9 @@ async function pageRules(overrides, shots) {
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
   ['a climb\'s end stands over the next hunt', 'src/shell/alerts.js', ' || (open && a.run && a.run !== open)) {', ') {'],
+  ['the badge names no more past four lines (UI-BADGE)', 'src/app/character-strip.js', "more > 0 ? [t('heroes.strip_alert_more', { count: more })] : []", "[]"],
+  ['Start again from the badge opens nothing (UI-BADGE)', 'src/shell/alert-goes.js', "if (a.action === 'restart') return { win: 'hunt-summary', done: false };", ""],
+  ['a death on screen still opens its ended hunt (UI-BADGE)', 'src/shell/alert-goes.js', "return { win: h && h.ended ? 'hunt-summary' : null, done: !!h && h.ended };", "return { win: null, done: false };"],
   /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
   ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
@@ -3359,6 +3403,8 @@ const PAGE_MUTANTS = [
   ["a member is offered the leader's hunt pick", 'src/styles/windows.css', '.hw-party-acts [hidden] { display: none; }', ''],
   ['Your party has no Leave', 'src/shell/windows/party-roster.js', "  return leaveOrDisband(ctx, ctx.character, sc, repaint, action);", "  return false;"],
   ['a tab press re-reads the character', 'src/app/boot.js', "    else if (what === 'show') goTo(slot, null);", "    else if (what === 'show') { goTo(slot, null); account.character(slot).load(); }"],
+  ['a click on a hero’s number does nothing (UI-BADGE)', 'src/app/boot.js', "    else if (what === 'alert') goToAlert(slot);\n", ""],
+  ['the badge says only a count (UI-BADGE)', 'src/app/character-strip.js', "x.alerts ? badgeTitle(waiting) || t(", "x.alerts ? t("],
   ['the strip shows no badge', 'src/app/character-strip.js', "  text(badge, x.alerts ? String(x.alerts) : '');", "  text(badge, '');"],
   /* the command centre loads on its first open (lane/boot-path-diet-2): UI-4 reads it once its door's line is gone */
   ['the command centre names no hero (UI-4)', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-name'), x.name);", "text(li.querySelector('.hw-char-name'), '');"],

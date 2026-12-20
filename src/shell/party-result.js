@@ -46,6 +46,13 @@ function spotOf(o, card, hunt) {
   return last ? (last.top !== null ? last.top + 1 : last.start) : null;
 }
 
+/* A CLIMB'S GOLD COUNTS WHAT ITS FIRST FLOORS PAID (playtest loop 12: 34,000 gp paid, and every hero's row read a loss): the server's own sum
+   for that climb (1375-tower-first-gold.sql), which the hunt's ledger leaves out */
+function firstGoldOf(o, card, hunt) {
+  const run = runRulesOf(hunt), sec = run && run.family !== 'catacomb' ? towerOf(o) : null, last = sec && sec.last;
+  return last && last.firstGold > 0 && last.session === String(card.id).toLowerCase() ? last.firstGold : 0;
+}
+
 /**
  * @param {object} cs  the hero on screen
  * @param {object} cur  its card (sanitized summary: hunt, at, ms, lvFrom, lvTo, xp, gold, train)
@@ -69,7 +76,7 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
     const on = !!h && !h.ended && h.huntId === cur.hunt && spotOf(o, null, cur.hunt) === 'on';
     if (o && !card && !on) continue;
     out.push({ seat: s.seat, name: o ? nameOf(o) || s.name : s.name, self: o === cs, own: !!o,
-      lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: card ? goldOf(card) : null,
+      lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: !card ? null : goldOf(card) === null ? null : goldOf(card) + firstGoldOf(o, card, cur.hunt),
       spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });
   }
   return out.length > 1 ? out : [];

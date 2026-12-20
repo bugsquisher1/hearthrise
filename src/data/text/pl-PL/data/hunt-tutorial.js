@@ -192,7 +192,7 @@ export const HUNT_TUTORIAL = {
   'Kill # Gray Wolf Pups, then collect # gp from Tamsin.': 'Zabij # [Szczenię|Szczenięta|Szczeniąt] Szarego Wilka, potem odbierz # gp u Tamsin.',
   'Press the Setup check mark on your bar, then New setup, then Save.': 'Kliknij ptaszek zestawów na pasku, potem Nowy zestaw, potem Zapisz.',
   'Press New setup, name it, then Save.': 'Kliknij Nowy zestaw, nazwij go, potem Zapisz.',
-  'Harvest on the Farm, then press Turnip Juice.': 'Zbierz rzepę na Farmie, potem kliknij Sok z Rzepy.',
+  'Harvest your turnips on the Farm, then press them into juice in Work.': 'Zbierz rzepę na Farmie, a potem wyciśnij z niej sok w Pracy.',
   'Put Turnip Juice in a slot before store juice.': 'Umieść Sok z Rzepy przed sokiem ze sklepu.',
   'Buy a House deed.': 'Kup akt Domu.',
   'Gather logs and ore for your first house.': 'Zbieraj kłody i rudę na pierwszy dom.',

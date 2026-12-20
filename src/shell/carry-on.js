@@ -66,7 +66,7 @@ export function carryToWords(plan, riskOf = null) {
     const ground = groundWords(h, riskOf);
     to.set(ground, (to.get(ground) || []).concat(h.name || t('away.your_hero')));
   }
-  return [...to].map(([ground, names]) => t('away.carry_go', { name: listWords(names, 4), ground })).join(' · ');
+  return [...to].map(([ground, names]) => t('away.carry_go', { name: listWords(names, 4), ground })).join('. ');
 }
 
 /** The plan's lines, one a hero, in slot order: where it goes, or that it stays and why (QA pass 13: a press never sends some and leaves one
@@ -98,7 +98,7 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
     if (crafted.length) parts.push(t('away.carry_short', { items: itemsWords(crafted) }));
     const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;
     if (sold.length) parts.push(Number.isSafeInteger(kept) ? t('away.carry_short_reserve', { items: itemsWords(sold), gold: gold(kept) }) : t('away.carry_short_store', { items: itemsWords(sold) }));
-    if (h.blessGold > 0) parts.push(t('away.carry_bless', { gold: gold(h.blessGold) }));
+    if (h.blessGold > 0) parts.push(t('away.carry_bless_line', { gold: gold(h.blessGold) }));
     if (h.loot) parts.push(t('away.carry_loot'));
     if (h.job && hasText('away.carry_job_' + h.job)) parts.push(t('away.carry_job_' + h.job));
     /* what the Start did on the way out: the pieces the server put on, a wear the gate refused (the wear's answer, carryOn `wore`), the
@@ -107,9 +107,16 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
     if (h.wearRefused) parts.push(t('away.carry_wear_refused'));
     if (h.seat === 'seated' && h.joins) parts.push(t('away.carry_seated', { partner: h.joins }));
     if (h.task) parts.push(t('away.carry_task'));
-    out.push({ slot: h.slot, go: h.state === 'go' || h.state === 'went', text: parts.join(' · ') });
+    out.push({ slot: h.slot, go: h.state === 'go' || h.state === 'went', text: parts[0] + (parts.length > 1 ? '. ' + parts.slice(1).join(' ') : '') });
   }
   return out;
+}
+
+/** SAID ONCE (DESIGN_STANDARDS §3): the press names every ground (carryToWords) and the card's rows say who works (`work`, their slots), so while the
+    press is on offer a line stands only for what they don't say: who stays and why, and what a trip takes, costs or is short of. Pure. */
+export function newsLinesOf(lines, plan, riskOf = null, work = []) {
+  const told = new Map(plan.heroes.filter((h) => h.state === 'go').map((h) => [h.slot, t('away.carry_go', { name: h.name || t('away.your_hero'), ground: groundWords(h, riskOf) })]));
+  return lines.filter((l) => !work.includes(l.slot) && told.get(l.slot) !== l.text);
 }
 
 /* The press's plan with what the server put on each hero first (carryOn `wore`), for the lines. */
@@ -164,9 +171,10 @@ export function patchCarry(el, ctx) {
   /* a hero that would walk in under its ground's floor is asked about first, as Enter does (go-ask.js, QA pass 10 F3); the ask goes when the plan it was about moves */
   const ask = live ? carryAskOf(ctx.account, s.plan) : null;
   if (s.asked && !(ask && ask.key === s.asked.key)) dropAsk(s);
+  const lines = live && !s.said ? newsLinesOf(list, s.plan, leadPlays.bind(null, ctx.account), work.map((o) => o.slot)) : list;
   const shown = live || (!!s.msg && list.length > 0) || s.pending;
-  prop(el, 'hidden', !shown);
-  rows(el.querySelector('.haway-carry-list'), shown ? list : [], {
+  prop(el, 'hidden', !shown || !lines.length);
+  rows(el.querySelector('.haway-carry-list'), shown ? lines : [], {
     key: (l) => String(l.slot),
     build: () => element(ctx.doc, '<li class="haway-carry-line"></li>'),
     patch: (li, l) => { text(li, l.text); cls(li, 'is-no', !l.go); },

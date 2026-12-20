@@ -23,7 +23,7 @@
 // ============================================================
 
 import { TALENT_NODES, NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../data/talents.js';
-import { spendProblem, optionsOf, suggestedOrder, suggestedPick, roadsFor, normalize, vowSlotsAt, buildProblems, pointsSpent } from './talents.js';
+import { planOrder, spendProblem, optionsOf, suggestedOrder, suggestedPick, roadsFor, normalize, vowSlotsAt, buildProblems, pointsSpent } from './talents.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const owns = (nodes, id) => id === 'hearth' || own(nodes, id);
@@ -220,13 +220,12 @@ export function plannedOf(nodesIn, draftIn) {
 }
 
 /**
- * THE PLAN'S NEXT STEP on the hero's build (the server's) at Level `level`: the first planned node, in the map's own order (a node only
- * after the one it leaves), whose one point the server's spend would take but for the points: { id, pick } (pick null for a plain
+ * THE PLAN'S NEXT STEP on the hero's build (the server's) at Level `level`: the first planned node, in the plan's own order (talents.js planOrder), whose one point the server's spend would take but for the points: { id, pick } (pick null for a plain
  * node), or null when the plan holds nothing buyable now (paid, or waiting on a Level: a vow slot).
  */
 export function nextPlanStep(nodesIn, draftIn, level) {
   const nodes = normalize(nodesIn), want = plannedOf(nodes, draftIn), draft = draftOf(nodes, draftIn);
-  for (const n of TALENT_NODES) {
+  for (const n of planOrder({ ...draft, order: draftIn && draftIn.order })) {
     if (!want.has(n.id)) continue;
     const pick = PICK_KINDS.includes(n.kind) ? draft[n.id] : null;
     if (FRONTIER_OK.has(spendProblem(nodes, n.id, pick, level))) return { id: n.id, pick };

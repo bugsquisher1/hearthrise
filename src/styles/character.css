@@ -109,6 +109,66 @@
 .hw-dl-more { display: none; margin: 0 2px 6px; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-dl-row.is-open .hw-dl-more { display: block; }
 
+/* ── The Talents tab (windows/character/talents.js) and the first point's popup (windows/talent-ask.js) ──
+   Two ways side by side, then the skills: one open at a time, its choices 1 of 3. */
+.hw-tl-points { margin: 0 2px 6px; font-size: var(--t-body); color: var(--ink-2); }
+.hw-tl-points.is-left { font-weight: 700; color: var(--gold-2); }
+.hw-tl-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hw-tl-way { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; padding: 8px 12px; text-align: left; cursor: pointer; color: var(--ink); font-family: var(--f-ui); background: var(--bg-2); border: 2px solid var(--steel-edge); }
+.hw-tl-way b { font-size: var(--t-small); font-weight: 700; }
+.hw-tl-way small { font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); }
+.hw-tl-way:hover:not([disabled]) { border-color: var(--gold-3); }
+.hw-tl-way[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-bg); }
+.hw-tl-way[aria-pressed="true"] b { color: var(--gold-2); }
+.hw-tl-way[disabled] { cursor: default; }
+.hw-tl-way[disabled]:not([aria-pressed="true"]) { opacity: .6; }
+.hw-tl-next { margin: 8px 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.hw-tl-next:empty, .hw-tl-when:empty { display: none; }
+.hw-tl-when { margin: 0 2px 8px; }
+.hw-tl-skills, .hw-tl-next, .hw-tl-ways { scroll-margin-top: 104px; }
+.hw-tl-skills { margin: 0; padding: 0; list-style: none; }
+.hw-tl-skill { border-top: 2px solid var(--steel-sep); }
+.hw-tl-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 4px 2px; text-align: left; cursor: pointer; color: var(--ink); font-family: var(--f-ui); background: none; border: 0; }
+.hw-tl-head::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 8px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.hw-tl-head[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.hw-tl-head .hw-line-name small { color: var(--ink-2); white-space: normal; }
+.hw-tl-skill.is-made .hw-tl-head .hw-line-name small { color: var(--gold-2); }
+.hw-tl-body { display: none; padding: 0 2px 8px; }
+.hw-tl-skill.is-open .hw-tl-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.hw-tl-body h4 { margin: 4px 0; font-size: var(--t-small); color: var(--ink-2); }
+.hw-tl-body .hw-line { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 4px; }
+.hw-tl-body .hw-line-name { display: contents; }
+.hw-tl-body .hw-line-name b { grid-area: 1 / 1; }
+.hw-tl-body .hw-line > :is(.hh-tool, .hw-tl-flag) { grid-area: 1 / 2; }
+.hw-tl-body .hw-line-name small { grid-column: 1 / -1; }
+.hw-tl-body .hw-line.is-current { background: var(--gold-bg); }
+.hw-tl-body .hw-line.is-current .hw-line-name b { color: var(--gold-2); }
+.hw-tl-body .hw-line-name b { white-space: normal; }
+.hw-tl-body .hw-line-name small { line-height: 1.35; }
+.hw-tl-body .hw-tl-says { color: var(--ink); }
+.hw-tl-flag { flex: none; font-size: var(--t-micro); color: var(--gold-2); }
+.hw-tl-flag:empty { display: none; }
+.hw-tl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
+.hw-tl-acts { display: none; }
+.hw-cs-talents.is-acts .hw-tl-acts { display: block; position: sticky; bottom: -12px; z-index: 2; margin: 0 -12px; padding: 8px 12px 12px; background: var(--bg-1); border-top: 2px solid var(--steel-sep); }
+.hw-cs-talents .hh-tool[hidden], .hw-tl-way small[hidden], .hw-tl-guide[hidden], .hw-tl-gives[hidden] { display: none; }
+.hw-tl-gives { margin: 10px 2px; }
+.hw-tl-gives summary { min-height: 32px; cursor: pointer; font-size: var(--t-small); color: var(--ink-2); }
+.hw-tl-more { justify-content: flex-start; }
+.hw-tl-guide { position: sticky; top: -12px; z-index: 3; margin: 0 0 8px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; padding: 6px 12px; background: var(--bg-3); border: 2px solid var(--gold); }
+.hw-tl-guide .hw-tl-row { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; }
+.hw-tl-guide p { margin: 0; font-size: var(--t-body); line-height: 1.4; color: var(--ink); }
+.hw-tl-guide-n { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-cs-talents .is-guided { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hta-lead { margin: 2px 2px 10px; font-size: var(--t-body); line-height: 1.45; color: var(--ink); }
+.hta .hdeath-actions { align-items: center; }
+.hta-later { flex: 1; font-size: var(--t-micro); color: var(--ink-2); }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .hw-tl-skill.is-open .hw-tl-body { grid-template-columns: 1fr; }
+  .hw-tl-guide p { font-size: var(--t-small); line-height: 1.35; }
+  .hw-tl-acts .hw-tl-row { flex-wrap: nowrap; }
+}
+
 /* ── The Faction tab (windows/character/faction.js) and the join prompt (windows/faction-join.js) ──
    The mark is a placeholder glyph in its side's color (antique gold, deep crimson) until the art lane's marks land. */
 .hw-tab[hidden], .hw-cs-faction .hh-tool[hidden] { display: none; }

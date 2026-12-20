@@ -10,10 +10,17 @@
 
 export const TRAINING_TEXT = Object.freeze({
   /* What the yard is, said once at the top. */
-  lead: 'Skill XP only, no stamina cost',
+  lead: 'Pay gold to train a skill while not hunting.',
+  lead_house: 'The home dummy trains {skill} with no fee.',
+  lead_gold_out: '{name} ran out of gold while training {skill}.',
+  lead_hours: '{name} trained {skill} for the full {hours}.',
+  lead_run: '{name} is training {skill}.',
+  lead_run_left: '{name} is training {skill} and stops in {time}.',
+  lead_run_gold: '{name} is training {skill} until the gold runs out in {time}.',
+  press_start_fee: 'Start training ({gold} gp/h)',
+  gear_use_left: 'Use {item} at 200% XP ({time} left)',
   /* under the yard's Level: what it is and when it opens, alone in the window */
-  lead_locked: 'Pay gold to train a skill while not hunting · Opens at Level {level}',
-  purse: 'Gold: {gold}',
+  lead_locked: 'The Training Yard opens at Level {level} and trains a skill for gold.',
 
   /* The choices. */
   skill_head: 'Skill',
@@ -23,13 +30,13 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* The picked skill's quote, every number the server's. */
   fee: '{gold} gp/h',
-  fee_house: 'No fee',
   xp: '{xp} {skill} XP/h',
   xp_item: '{xp} {skill} XP/h at 200%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
   to_level: '{skill} {level} within {hours}',
   max_hours: 'Max session: {hours} h',
-  paid_ahead: 'Paid hourly in advance',
+  covers: 'Gold covers {hours} of {max} h, paid hourly in advance',
+  covers_all: 'Gold covers the full {max} h, paid hourly in advance',
 
   /* The press and its answer. */
   press_start: 'Start training',
@@ -38,16 +45,13 @@ export const TRAINING_TEXT = Object.freeze({
   started: 'Training started',
 
   /* While it runs. */
-  run_now: 'Training {skill}',
-  run_where_yard: 'Training Yard, {gold} gp/h',
-  run_where_house: 'Home dummy, no fee',
   run_clock: 'Elapsed: {time}',
   run_paid: 'Paid: {gold} gp',
 
   /* Why the last run ended (the section's last_stop.reason, a training session's end reason): a label, never a hunt's words (Tyler
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
-  ended_gold_out: 'Training ended (out of gold)',
+  ended_gold_out: 'Training ended (no gold for the next hour)',
   ended_hours: 'Training ended ({hours} h reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',
@@ -78,8 +82,6 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE TRAINING ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14): labels, the server's numbers, and one card line. */
   gear_head: 'Training item',
-  gear_left: '{item} switched off, {time} left',
-  gear_left_on: '{item} at 200%, {time} left',
   gear_use: 'Use {item}',
   /* {item} is the catalogue's name with its size, "Training Sword (12 h)" (src/data/training.js). */
   gear_bound: '{item}, bound',

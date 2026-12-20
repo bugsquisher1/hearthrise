@@ -48,10 +48,11 @@ const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });
 
 export const TRAINING_RULES = Object.freeze({
   /* THE RATE: skill XP an hour of settled training, the same for every skill level and Level, at the yard and the house dummy
-     (Tyler 2026-11-14), each skill its TRAINING_RATE_PM share of it (Defense 15%, below). No XP perk, buff or pace dial moves it. The
+     (Tyler 2026-11-14; 36,000 since 2026-12-20, Tyler: "Training on the dummy should be faster": a hammer's hunted hour at Level 10 to 15 paid
+     36,200 to 37,100 Melee XP on live, so the yard stands just under it and hunting still pays Level XP and gold on top), each skill its TRAINING_RATE_PM share of it (Defense 15%, below). No XP perk, buff or pace dial moves it. The
      gate: tools/balance-sim/yard-table.mjs (one settled hour on the real engine pays exactly the skill's rate, and boostPermille of it
      while an item's hours last). */
-  xpPerHour: 30000,
+  xpPerHour: 36000,
   /* A hero trains from this Level on (the designer's 11-10 gate: the first hour stays a hunting hour). */
   minLevel: 10,
   /* A dummy's blow never takes a hero under this share (permille) of its max HP: nobody dies in the yard. */

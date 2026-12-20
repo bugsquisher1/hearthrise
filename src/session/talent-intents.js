@@ -5,7 +5,7 @@
 // section (src/session/talent-sections.js talentsOf) and sends intents naming a node and a pick, never a point count or a Level:
 //   spendTalent(account, cs, node, pick)  ONE hr_talent_spend(p_slot, p_node, p_pick, p_idem): one point on one node
 //   setTalentAuto(account, cs, plan)  ONE hr_talent_auto_set(p_slot, p_plan, p_idem) (1069-talent-standing-rule.sql): the standing rule
-//                                   "Spend as suggested", a plan word ('party' | 'solo') or null (off); turning it on spends every point
+//                                   "Spend as suggested", a plan word ('party' | 'solo' the recommended route, 'route' the hero's own) or null (off); turning it on spends every point
 //                                   left now. A SETTING the server holds (player_state.talent_auto), projected as the section's `auto`
 //   saveBuild(account, cs, hunt, nodes)   ONE hr_talent_build_save(p_slot, p_hunt, p_nodes, p_idem): a saved build (a plan, past the
 //                                   hero's Level allowed) for one ground, checked whole by the server; nodes null deletes it. A pasted
@@ -24,7 +24,7 @@ import { catchingUp, newIdem } from './catch-up.js';
 
 const NODE = /^[a-z_][a-z_0-9.]{0,63}$/;
 const PICK = /^[a-z_]{1,48}$/;
-const PLANS = new Set(['party', 'solo']);
+const PLANS = new Set(['party', 'solo', 'route']);
 const HUNT = /^[a-z0-9_]{1,64}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -66,7 +66,7 @@ export function spendTalent(account, cs, node, pick) {
 /** A saved build for ground `hunt` ({ nodeId: value }, or null to delete it). The server checks every node against its catalogue. */
 export function saveBuild(account, cs, hunt, nodes) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !HUNT.test(String(hunt))
-    || !(nodes === null || (isObj(nodes) && Object.keys(nodes).every((id) => NODE.test(id))))) return Promise.resolve({ ok: false, error: 'bad_intent' });
+    || !(nodes === null || (isObj(nodes) && Object.keys(nodes).every((id) => id === 'order' || NODE.test(id))))) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'talent_build', () => press(cs, 'talent_build', () => account.server.rpc('hr_talent_build_save', { p_slot: cs.slot, p_hunt: hunt, p_nodes: nodes, p_idem: newIdem() })));
 }
 

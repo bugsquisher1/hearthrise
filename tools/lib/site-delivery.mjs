@@ -69,6 +69,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
   'src/shell/windows/boss-call-pane.js': 'src/shell/windows/boss-door.js imports Call out by URL on the first ground whose boss can be called (lane/qa11-design)',
   'src/shell/windows/boss-hall-pane.js': 'src/shell/windows/boss-door.js imports the keyed hall by URL on the first ground that has one (lane/qa11-design)',
+  'src/shell/windows/talent-ask.js': 'src/shell/renderers.js imports the first Talent point\'s popup by URL on its first open (lane/talents-simple)',
   'src/shell/windows/plan-share.js': 'src/shell/windows/plan-share-door.js imports Share plan by URL on the window\'s first open (lane/qa12-fixes)',
   'src/shell/windows/clan.js': 'src/shell/windows/clan-door.js imports the Clan by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/work.js': 'src/shell/windows/work-door.js imports the Work window by URL on its first open (lane/merge-reds-1206b)',

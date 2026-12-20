@@ -50,6 +50,8 @@ const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q, makeExec } = H;
 const ROOT = H.ROOT;
 const SEWER = 'millrace_sewer';
+/* the key of a hero's one saved plan (1360-talents-one-route.sql) */
+const PLAN = 'hero';
 const SPAN = 10 * 60000;
 const COLORS = '{"head":1,"body":2,"legs":3,"feet":0}';
 const idem = () => crypto.randomUUID();
@@ -101,6 +103,11 @@ async function company(db, uid, name) {
   await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level((select at_level from public.hr_recruit_rules)) where user_id = $1 and slot = 0', [uid]);
   const r = await as(db, uid, 'select public.hr_recruit_company(null::text[], $1::uuid)', [idem()]);
   if (!r || r.ok !== true) return { err: 'the press answered ' + JSON.stringify(r && { ok: r.ok, error: r.error }) };
+  /* the first hero is asked how its points are spent (1360); a recruit is not. This company's leader answers Auto-pick */
+  if (await one(db, 'select live from public.hr_talent_rules where id')) {
+    const v = await as(db, uid, "select public.hr_talent_auto_set(0, 'party', $1::uuid)", [idem()]);
+    if (!v || v.ok !== true) return { err: 'the leader\'s Auto-pick answered ' + JSON.stringify(v && { ok: v.ok, error: v.error }) };
+  }
   return { uid, heroes: r.heroes };
 }
 /* The company's hunt through the client's doors: each recruit seated by the leader, ONE Start; then every session and the instance
@@ -301,7 +308,7 @@ async function planArm(db, M) {
       if (c.err) return c;
       const own = (await build(db, uid, 0)).nodes;
       const draft = { ...own, ...MEND };
-      const saved = await as(db, uid, 'select public.hr_talent_build_save(0, $1, $2::jsonb, $3::uuid)', [SEWER, JSON.stringify(draft), idem()]);
+      const saved = await as(db, uid, 'select public.hr_talent_build_save(0, $1, $2::jsonb, $3::uuid)', [PLAN, JSON.stringify(draft), idem()]);
       if (!saved || saved.ok !== true) return { err: 'the plan\'s save answered ' + JSON.stringify(saved && { ok: saved.ok, error: saved.error }) };
       await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(6) - 1 where user_id = $1 and slot = 0', [uid]);
       const pre = { level: await levelOf(db, uid, 0), build: await build(db, uid, 0) };
@@ -321,10 +328,10 @@ async function planArm(db, M) {
     const want = twinPlan(r.own, r.draft, r.level, r.disc);
     if (sameJson(want.nodes, spendSuggested(r.own, r.disc, 'party', r.level))) bad.push(`${tag} CONTROL: the plan and the road leave one build at Level ${r.level}, so this arm proves nothing`);
     if (!sameJson(r.build.nodes, want.nodes)) bad.push(`${tag} the Level ${r.level} settle left ${JSON.stringify(r.build.nodes)}; the plan's order makes ${JSON.stringify(want.nodes)}`);
-    if (r.planHunt !== SEWER) bad.push(`${tag} the section names plan_hunt ${JSON.stringify(r.planHunt)}, not the Sewer`);
+    if (r.planHunt !== PLAN) bad.push(`${tag} the section names plan_hunt ${JSON.stringify(r.planHunt)}, not the hero's one plan`);
     /* the row the settle that left Level 5 wrote, read at the Level it landed (the span may carry the leader on past it: lane/party-pay) */
     const paid = (x) => twinPlan(r.own, r.draft, x.level, r.disc).plan;
-    if (!r.log.some((x) => x.meta.plan_hunt === SEWER && x.level >= 6 && x.level <= r.level && Number(x.meta.plan_n) === paid(x) && x.n === pointsAt(x.level) - 4)) {
+    if (!r.log.some((x) => x.meta.plan_hunt === PLAN && x.level >= 6 && x.level <= r.level && Number(x.meta.plan_n) === paid(x) && x.n === pointsAt(x.level) - 4)) {
       bad.push(`${tag} the settle's spend is not journalled as the plan's: ${JSON.stringify(r.log)}`);
     }
   }
@@ -345,9 +352,9 @@ async function pressArm(db) {
     const c = await company(db, uid, 'Pressguard Ana');
     if (c.err) return [`${T} ${c.err}`];
     const [a, b] = [c.heroes[0].slot, c.heroes[1].slot];
-    const plan = (slot, nodes) => asClient(db, uid, 'select public.hr_talent_build_save($1, $2, $3::jsonb, $4::uuid)', [slot, SEWER, JSON.stringify(nodes), idem()]);
+    const plan = (slot, nodes) => asClient(db, uid, 'select public.hr_talent_build_save($1, $2, $3::jsonb, $4::uuid)', [slot, PLAN, JSON.stringify(nodes), idem()]);
     const pay = (slot, hunt, key = idem()) => asClient(db, uid, 'select public.hr_talent_spend_plan($1, $2, $3::uuid)', [slot, hunt, key]);
-    /* hero a: the setting off, so Level 12's points bank; its plan for the Sewer, the ground its plan sends it to */
+    /* hero a: the setting off, so Level 12's points bank; its one plan, whatever ground it is sent to */
     const off = await asClient(db, uid, 'select public.hr_talent_auto_set($1, null, $2::uuid)', [a, idem()]);
     const ground = await asClient(db, uid, 'select public.hr_hero_plan_set($1, $2, $3::uuid)', [a, SEWER, idem()]);
     if (!off || off.ok !== true || !ground || ground.ok !== true) return [`${T} the setting or the plan's ground answered ${JSON.stringify([off && off.error, ground && ground.error])}`];
@@ -360,11 +367,11 @@ async function pressArm(db) {
     const banked = all - (await build(db, uid, a)).spent;
     if (!(banked >= 2)) return [`${T} CONTROL: ${banked} points banked at Level 12`];
     const other = await pay(a, 'muster_barrows');
-    if (!other || other.error !== 'plan_changed' || other.plan_hunt !== SEWER || (await build(db, uid, a)).spent !== all - banked) {
+    if (!other || other.error !== 'plan_changed' || other.plan_hunt !== PLAN || (await build(db, uid, a)).spent !== all - banked) {
       bad.push(`${T} a press for another ground answered ${JSON.stringify(other)}`);
     }
     const key = idem();
-    const v = await pay(a, SEWER, key);
+    const v = await pay(a, PLAN, key);
     const want = twinPlan(own, draft, 12, null);
     const after = await build(db, uid, a);
     if (!v || v.ok !== true || v.spent !== banked || want.plan !== banked || !sameJson(after.nodes, want.nodes)
@@ -373,18 +380,18 @@ async function pressArm(db) {
         + ` and left ${JSON.stringify(after.nodes)}; the twin's ${want.plan} steps make ${JSON.stringify(want.nodes)}`);
     }
     const rows = await q(db, "select verb, n, node from public.hero_talent_log where user_id = $1 and slot = $2 and verb in ('plan', 'spend') order by id", [uid, a]);
-    if (rows.length !== 1 || rows[0].verb !== 'plan' || rows[0].n !== banked || rows[0].node !== SEWER) bad.push(`${T} the press journalled ${JSON.stringify(rows)}`);
-    const again = await pay(a, SEWER, key);
+    if (rows.length !== 1 || rows[0].verb !== 'plan' || rows[0].n !== banked || rows[0].node !== PLAN) bad.push(`${T} the press journalled ${JSON.stringify(rows)}`);
+    const again = await pay(a, PLAN, key);
     if (!again || again.ok !== true || 'envelope' in again || again.spent !== banked
         || Number(await one(db, "select count(*)::int from public.hero_talent_log where user_id = $1 and slot = $2 and verb = 'plan'", [uid, a])) !== 1) {
       bad.push(`${T} the same key answered ${JSON.stringify(again && { ok: again.ok, spent: again.spent, envelope: 'envelope' in again })}`);
     }
-    const none = await pay(a, SEWER);
+    const none = await pay(a, PLAN);
     if (!none || none.error !== 'no_points') bad.push(`${T} a press with no point left answered ${JSON.stringify(none)}`);
     /* past Level 30 the player's own press takes the plan's vow */
     await plan(a, { ...draft, ...VOW });
     await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(40) where user_id = $1 and slot = $2', [uid, a]);
-    const vow = await pay(a, SEWER);
+    const vow = await pay(a, PLAN);
     if (!vow || vow.ok !== true || (await build(db, uid, a)).nodes['vow.hold_fast'] !== true) {
       bad.push(`${T} the press at Level 40 left the plan's vow: ${JSON.stringify(vow && { ok: vow.ok, error: vow.error, spent: vow.spent })}`);
     }
@@ -398,7 +405,7 @@ async function pressArm(db) {
     const owed = Object.keys(VOW).filter((k) => k !== 'vow.hold_fast' && !Object.prototype.hasOwnProperty.call(ownB, k)).length;
     const row = await q(db, "select n, meta from public.hero_talent_log where user_id = $1 and slot = $2 and verb = 'suggested' and meta->>'standing' = 'true' and (meta->>'from_level')::int = 5", [uid, b]);
     if (bb.nodes['vow.hold_fast'] || bb.spent !== await points(db, 31) || !VOW_ROAD.every((k) => Object.prototype.hasOwnProperty.call(bb.nodes, k))
-        || !row.some((x) => x.meta.plan_hunt === SEWER && Number(x.meta.plan_n) === owed)) {
+        || !row.some((x) => x.meta.plan_hunt === PLAN && Number(x.meta.plan_n) === owed)) {
       bad.push(`${T} the standing rule at Level 31 left ${JSON.stringify({ vow: bb.nodes['vow.hold_fast'] || null, spent: bb.spent, row })} (the plan's ${owed} stones, never its vow)`);
     }
     return bad;
@@ -436,7 +443,7 @@ const MUTANTS = [
   { name: 'the plan pays a choice with no pick (was the client\'s, roads-window)', arm: 'press', want: /^RCO-PRESS one press answered/,
     fn: 'public.hr_talent_plan_steps(jsonb,jsonb,integer,boolean)', find: "                   then v_want[v_i] #>> '{}' end;", replace: '                   then null end;' },
   { name: 'the plan walked out of map order', arm: 'press', want: /^RCO-PRESS one press answered/,
-    fn: 'public.hr_talent_plan_steps(jsonb,jsonb,integer,boolean)', find: 'array_agg(x.id order by x.seq), array_agg(x.kind order by x.seq), array_agg(d.value order by x.seq)',
+    fn: 'public.hr_talent_plan_steps(jsonb,jsonb,integer,boolean)', find: 'array_agg(x.id order by o.at nulls last, x.seq), array_agg(x.kind order by o.at nulls last, x.seq), array_agg(d.value order by o.at nulls last, x.seq)',
     replace: 'array_agg(x.id order by x.id), array_agg(x.kind order by x.id), array_agg(d.value order by x.id)' },
   { name: 'Spend on plan answers no envelope', arm: 'press', want: /^RCO-PRESS one press answered/,
     fn: 'public.hr_talent_spend_plan(integer,text,uuid)', find: "  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));", replace: '  return v_r;' },

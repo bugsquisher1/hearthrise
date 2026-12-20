@@ -162,5 +162,4 @@ export const HUD = {
   tally_none: 'Tarefas de abate pagam ouro e armadura',
   tally_none_open: 'Abrir o quadro da Tamsin',
   steps_level: 'Termina no Nível {n}',
-  food_cook_why: 'Sem comida cozida · As caçadas compram {item}',
 };

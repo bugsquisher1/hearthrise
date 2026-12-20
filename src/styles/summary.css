@@ -131,25 +131,27 @@
 
 /* WHILE YOU WERE AWAY (src/shell/windows/away.js; Tyler 2026-12-07 "a studio-quality RPG results screen, not a log"): a centred card read top to
    bottom. How long, the head for the whole party, large (qa-mid-1211: "Away 24 h", in the UI face: it holds numbers, ART_DIRECTION 10); what
-   ended, said once, under it; a small table a hero a row, the numbers right-aligned in tabular figures, the gold's total under a rule; a hero at
-   a job a row of the jobs table, the same table; the best find; whether they can hunt now; ONE press. Everything else is under Details, quieter. */
-.haway-gone { margin: 2px 2px 10px; font-weight: 800; font-size: var(--t-h2); line-height: 1.2; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+   ended and why, in sentences, under it; a row a hero, what it is doing now and what the absence changed; the best find; then, under its own rule,
+   what to do next: a sentence and ONE press. What else needs the player follows; the rest is under Details, quieter. */
+.haway-gone { margin: 2px 2px 10px; font-weight: 700; font-size: var(--t-small); line-height: 1.3; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .haway-gone:has(+ .haway-lead:not(:empty)) { margin-bottom: 2px; }
-.haway-lead { margin: 0 2px 10px; font-size: var(--t-body); font-weight: 700; line-height: 1.35; color: var(--ink); }
-.haway-table { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-size: var(--t-small); font-variant-numeric: lining-nums tabular-nums; }
-.haway-table th, .haway-table td { padding: 3px 4px; text-align: left; font-weight: 400; }
-.haway-table thead th { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); border-bottom: 2px solid var(--steel-sep); }
-.haway-table tbody th { font-weight: 700; color: var(--gold-2); }
-.haway-table tbody td { color: var(--ink); }
-.haway-table .is-num { text-align: right; white-space: nowrap; }
-.haway-table tfoot th, .haway-table tfoot td { padding-top: 5px; border-top: 2px solid var(--steel-sep); font-weight: 700; color: var(--ink); }
+.haway-gone:has(+ .haway-lead:empty) { font-size: var(--t-lead); color: var(--ink); }
+/* THE ONE HEADLINE: what happened */
+.haway-lead { margin: 0 2px 12px; font-size: var(--t-lead); font-weight: 700; line-height: 1.35; color: var(--ink); }
+.haway-rows { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); margin: 0 2px 8px; padding: 0; list-style: none; }
+.haway-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 12px; padding: 5px 0; border-top: 2px solid var(--steel-sep); font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.haway-row > b { font-weight: 700; color: var(--gold-2); }
+.haway-nums { grid-column: 2; font-size: var(--t-small); }
+.haway-nums:empty { display: none; }
+.haway-total { margin: 0 2px 8px; font-size: var(--t-small); font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-tally { margin: 0 2px 8px; font-size: var(--t-small); font-weight: 700; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
 .haway-find { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-size: var(--t-small); }
 .haway-find small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); }
 .haway-find b { min-width: 0; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .haway-find em { font-style: normal; font-weight: 700; }
 .haway-find > :empty { display: none; }
-.haway-next { margin: 0 2px 2px; font-size: var(--t-body); font-weight: 700; line-height: 1.35; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
+.haway-next-head { margin: 12px 2px 2px; padding-top: 8px; border-top: 2px solid var(--steel-sep); font-family: var(--f-label); font-size: var(--t-small); color: var(--ink-2); }
+.haway-next { margin: 0 2px 2px; font-size: var(--t-body); font-weight: 700; line-height: 1.35; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 /* the Cook line (src/shell/cook-next.js): the bar buys store food, and a press to cook the raw food the heroes hold */
 .haway-cook { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 2px 2px 4px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .haway-lead-acts .hh-tool.is-primary { min-width: 160px; }
@@ -183,12 +185,13 @@
 .haway-carry { margin: 0 2px 8px; }
 .haway-carry > .haway-acts { display: none; }
 .haway-carry-head, .haway-needs-head { margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink-2); }
+.haway-cook > .hh-tool.is-link { padding-left: 0; }
 .haway-carry-list { margin: 0 0 4px; padding: 0; list-style: none; }
 .haway-carry-line { margin: 0 0 4px; font-size: var(--t-small); line-height: 1.25; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-carry-line.is-no { color: var(--ink-2); }
 .haway-carry-msg { display: none; }
 /* NEEDS YOU (../shell/needs-you.js): at most three decisions, each its line and its one press */
-.haway-needs { margin: 0 2px 6px; }
+.haway-needs { margin: 0 2px 8px; }
 .haway-needs-list { margin: 0; padding: 0; list-style: none; }
 .haway-need { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .haway-need .hh-tool { min-height: 32px; }
@@ -238,12 +241,14 @@
   .hsum-card > .hres { margin-bottom: 6px; }
   .hsum-when { margin: 0; }
   .hsum-title { font-size: var(--t-lead); }
-  .hres-lv, .haway-gone { font-size: var(--t-lead); }
+  .hres-lv { font-size: var(--t-lead); }
   .haway-acts .hh-tool, .haway-acts .hh-tool.is-primary { min-height: 44px; }
   /* THE AWAY CARD ON A PHONE: the one press a thumb wide, the foot stuck to the sheet's foot */
   .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }
   .haway-foot { position: sticky; z-index: 1; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
-  .haway.is-carry > .haway-lead-acts { bottom: 50px; }
+  /* the press in view with four heroes over it, Carry on or not */
+  .haway > .haway-lead-acts, .haway.is-carry > .haway-lead-acts { position: sticky; bottom: 50px; z-index: 1; margin: 0 -2px; padding: 6px 4px 8px; background: var(--bg-1); }
+  .haway:not(:has(> .haway-foot > :not([hidden]))) > .haway-lead-acts { bottom: 0; }
   .haway-foot > .hh-tool { flex: 1 1 auto; }
   .haway-foot > [data-hs-act="away-ok"] { flex: 0 0 auto; min-width: 64px; }
   .hres-level { margin-bottom: 4px; }

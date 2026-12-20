@@ -476,13 +476,13 @@ function sheetContract(R, cs, body) {
     'titlesOf yields ' + JSON.stringify(tt) + ' from ' + JSON.stringify(body.titles));
   /* talents (1064-roads-sample.sql; the switch is src/data/talents.js TALENT_RULES.live, read through the data the catalogue is generated
      from). DARK: the server projects null and the reader yields null (the tab stays hidden). LIT (the arming file): the hero's Roads as the
-     server holds them, a point a Level from Level 2; this hero's Level was written with "Spend as suggested" on (the column's default), so
-     the standing rule placed every point, the reader says none left and names the next fork, and the section carries the engine's `walk`
+     server holds them, a point a Level from Level 2; this account's first hero has not chosen how its points are spent (1360: `asks`, `auto`
+     null), so every point is left, the reader names the next fork, and the section carries the engine's `walk`
      (1141-talents-armed.sql) */
   const tlr = R.TL.talentsOf(cs, 'shield', 'party'), tls = body.talents;
   need('talents', R.TD.TALENT_RULES.live === true
     ? !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent
-      && tlr.left === tlr.points - tlr.spent && tlr.left === 0 && tlr.auto === 'party' && Object.prototype.hasOwnProperty.call(tls, 'walk')
+      && tlr.left === tlr.points - tlr.spent && tlr.left > 0 && tlr.auto === null && tlr.asks === true && typeof tls.ground === 'string' && tls.plan_hunt === 'hero' && Object.prototype.hasOwnProperty.call(tls, 'walk')
       && !!tlr.fork && tlr.fork.options.length === 3 && Object.keys(tlr.nodes).length === Object.keys(tls.nodes).length
     : tls === null && tlr === null,
     'talentsOf yields ' + JSON.stringify(tlr) + ' from ' + JSON.stringify(tls));

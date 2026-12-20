@@ -234,10 +234,10 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE ROADS (1064-roads-sample.sql; src/session/talent-intents.js): a node id and a pick, or a plan word; never a point count or a Level */
   hr_talent_spend: 'one Talent point on one Roads node, a node id and an option id or none; the server checks path, pick, points and slots against its catalogue (talent-intents.js spendTalent)',
   /* (hr_talent_spend_suggested, the Talents tab's one-shot press, left the client with lane/talents-ux: hr_talent_auto_set is the one
-     "Spend as suggested" control, and turning it on spends every point left; QA pass 18 P2-2) */
+     way-to-spend control, and turning it on spends every point left; QA pass 18 P2-2) */
   hr_talent_build_save: 'a saved build (a plan, past the Level allowed) for one ground: a ground id and node ids with their picks, checked whole against the server catalogue; spends nothing. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',
   /* 1069-talent-standing-rule.sql: the standing rule, a setting */
-  hr_talent_auto_set: 'the hero\'s "Spend as suggested" setting, a plan word or null (off); on spends every point left, the saved plan for the planned hunt first (1073), then the server\'s suggested road, never a vow (talent-intents.js setTalentAuto)',
+  hr_talent_auto_set: 'how the hero\'s points are spent: a plan word (the recommended route), \'route\' (its own plan, 1360) or null; on spends every point left, the saved plan for the planned hunt first (1073), then the server\'s suggested road, never a vow (talent-intents.js setTalentAuto)',
   /* 1063-level-costs.sql / 1064-roads-sample.sql: the Reset (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3); granted since 1064, called
      by the client now; MONEY (a gold sink), on the pre-EA Security list as S-8 */
   hr_talent_reset: 'every Talent point back at the price the section\'s `reset` quote names (0 for a free one): the price only compared under the hero\'s lock (quote_changed), the day\'s cap and the gold the server\'s; journalled (talent-intents.js resetTalents)',

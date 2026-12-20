@@ -379,7 +379,7 @@ function nowFacts(cs, hunt, now, idle = false) {
 function nowWords(cs, h, now, idle = false) {
   const f = nowFacts(cs, h, now, idle), ago = f.ago;
   const then = f.next && !idle ? SEP + f.next : '';
-  /* A TRAINING SESSION says its own label ("Training ended (out of gold), 2 h 5 min ago."), and no stamina. */
+  /* A TRAINING SESSION says its own label ("Training ended (no gold for the next hour), 2 h 5 min ago."), and no stamina. */
   if (f.training) {
     if (!f.ended) return SEP + t('training.away_still');
     return SEP + (ago ? t('training.away_ended_ago', { why: f.why, time: ago }) : f.why) + then;

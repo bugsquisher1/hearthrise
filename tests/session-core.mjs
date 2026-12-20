@@ -3472,6 +3472,9 @@ async function rules(M) {
 /* None since lane/c-skills-from-server (2026-11-10): the skill bars read the server's two XP marks (`skill_levels`) and the
    town ticker's burn check the server's Cooking level (retired with the bench, 09 4.17), where they took this build's curves. A new row needs its why here. */
 const CURVE_USE = Object.freeze({
+  /* How many yard hours a purse pays (lane/dummy-faster, Tyler 2026-12-20): each hour's fee follows the trained skill's level AT that hour, so
+     the forecast walks the curve from the server's XP. It names no level, gates nothing and is never sent: the server charges each hour. */
+  'src/session/training-sections.js': ['skillLevelFromXp'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],

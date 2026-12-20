@@ -8,7 +8,7 @@
 // docs/design/redesign/20-v030-the-roads.md section 4 (R-UI), 18-roads-review-ux.md, 17-talent-tree.md v3. One component: a window
 // over the World on desktop (src/data/shell-windows.js `talents`, offered only while the server sends the `talents` section, i.e. while
 // the Roads switch is on), a full-width sheet on a phone with the node card sliding in over the map (src/styles/roads.css).
-//   band   Points and Vows (the server's), Spend as suggested (the standing rule: a toggle drawn from the server's `auto`, ONE intent
+//   band   Points and Vows (the server's), Auto-pick (the standing rule: a toggle drawn from the server's `auto`, ONE intent
 //          a press, never flipped before the answer), the zoom tier (Country, Road, Node), Recenter
 //   map    ./map.js: every stone in one of four states, the route to the stone under the pointer or picked, its cost badge, the plan's
 //          stones (./road-plan.js: the server's saved build); over it Find talent and the filters (./find.js); the stage takes the keys
@@ -154,12 +154,12 @@ export function patchBody(body, ctx) {
   text(root.querySelector('.rdw-vows'), t('talents.vows_of', { held: whole(vw.held), open: whole(vw.open) }));
   /* no Vow slot open yet (Level 30): the count would be 0 of 0 */
   prop(bandStats[1], 'hidden', !vw.open);
-  /* Spend as suggested, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
+  /* Auto-pick, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
      press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while the hero
      hunts (every Talents verb answers hunt_open then: the line beside it says so) and while a press is out (its busy line says so) */
   const open = huntOf(cs);
   const hunting = !!open && !open.ended;
-  const on = !!(tl && tl.auto);
+  const on = !!(tl && tl.auto && tl.auto !== 'route');
   const go = root.querySelector('[data-hs-act="rd-auto"]');
   text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
   attr(go, 'aria-pressed', String(on));
@@ -173,7 +173,7 @@ export function patchBody(body, ctx) {
   const rb = root.querySelector('[data-hs-act="rd-reset"]');
   text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
   cls(rb, 'is-primary', sc.resetArm !== null);
-  /* what the asked Reset leaves: it turns Spend as suggested off, and idle points weaken the hero (talents.js UNSPENT_STEP_SHARE) */
+  /* what the asked Reset leaves: it turns Auto-pick off, and idle points weaken the hero (talents.js UNSPENT_STEP_SHARE) */
   const rn = root.querySelector('.rdw-reset-note');
   text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');
   prop(rn, 'hidden', sc.resetArm === null);
@@ -379,8 +379,9 @@ export function actBody(ctx, body, action, ev, el) {
   if (action === 'rd-auto') {
     const tl = tlOf();
     if (!tl) return true;
-    const on = !tl.auto;
-    runIntent(sc, repaint, () => setTalentAuto(ctx.account, cs, on ? PLAN : null), t('talents.spending'),
+    /* off is the hero's own route (1360): the plan alone, and a point with no pick waits for a Take */
+    const on = !tl.auto || tl.auto === 'route';
+    runIntent(sc, repaint, () => setTalentAuto(ctx.account, cs, on ? PLAN : 'route'), t('talents.spending'),
       (r) => (on && r.spent ? (r.spent === 1 ? t('talents.spent_one') : t('talents.spent_many', { count: whole(r.spent) })) : t(on ? 'talents.auto_on' : 'talents.auto_off')), cs);
     return true;
   }
@@ -390,7 +391,7 @@ export function actBody(ctx, body, action, ev, el) {
     if (!rq || sc.pending) return true;
     if (sc.resetArm !== rq.price) { sc.resetArm = rq.price; repaint(); return true; }
     sc.resetArm = null;
-    /* Spend as suggested would walk every point back onto the same road at the next settle, so the reset turns it off first (ONE intent
+    /* Auto-pick would walk every point back onto the same road at the next settle, so the reset turns it off first (ONE intent
        each, both the server's; a refused Off sends no reset) */
     runIntent(sc, repaint, async () => {
       if (tl.auto) { const off = await setTalentAuto(ctx.account, cs, null); if (!off.ok) return off; }

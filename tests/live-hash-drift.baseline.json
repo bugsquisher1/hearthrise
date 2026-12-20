@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 2919,
+ "replay_ms": 25055,
  "counts": {
-  "tracked_names": 1374,
-  "entries": 1171
+  "tracked_names": 1375,
+  "entries": 1172
  },
  "functions": [
   {
@@ -5515,11 +5515,13 @@
    "sig": "hr_create_character__as(p_slot integer, p_set text)",
    "name": "hr_create_character__as",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
     "1038-start-kits.sql",
-    "1097-start-body.sql"
+    "1097-start-body.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "fda5c8bfbc100fd993bbafdfe6970e38",
@@ -5528,11 +5530,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "fda5c8bfbc100fd993bbafdfe6970e38",
-    "norm_len": 9237,
+    "md5": "4483de2c7b2525f3cbabba89325ad105",
+    "norm_len": 9478,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_create_hero(p_slot integer, p_name text, p_colors jsonb, p_idem uuid, p_set text)",
@@ -21932,6 +21935,25 @@
    "agree": true
   },
   {
+   "sig": "hr_talent_asks(p_user uuid, p_slot integer)",
+   "name": "hr_talent_asks",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1360-talents-one-route.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "a3aed551327d535496495c60dd91b0cf",
+    "norm_len": 588,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1360-talents-one-route.sql, staged for v0.3.30 and not on production yet. Present and equal once it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_talent_auto_set(p_slot integer, p_plan text, p_idem uuid)",
    "name": "hr_talent_auto_set",
    "tracked_by": [
@@ -21941,7 +21963,8 @@
    "touched_by": [
     "1069-talent-standing-rule.sql",
     "1073-talents-plan-server.sql",
-    "1130-lever-sweep.sql"
+    "1130-lever-sweep.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "fbf7fc5431e00deb540b181f7bd3cc1e",
@@ -21950,20 +21973,23 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "fbf7fc5431e00deb540b181f7bd3cc1e",
-    "norm_len": 3748,
+    "md5": "7f1ecc251115f3c431ec13ded4b063d5",
+    "norm_len": 4007,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_build_problem(p_nodes jsonb)",
    "name": "hr_talent_build_problem",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1064-roads-sample.sql"
+    "1064-roads-sample.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "ae07975c37db3b3565493bc194634be6",
@@ -21972,11 +21998,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ae07975c37db3b3565493bc194634be6",
-    "norm_len": 2424,
+    "md5": "32dd83474def16ee97e8943722d0348f",
+    "norm_len": 3018,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",
@@ -21987,7 +22014,8 @@
    ],
    "touched_by": [
     "1064-roads-sample.sql",
-    "1141-talents-armed.sql"
+    "1141-talents-armed.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "24c7f340fff5f245f3ae91b7a5246018",
@@ -21996,11 +22024,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "24c7f340fff5f245f3ae91b7a5246018",
-    "norm_len": 4527,
+    "md5": "e3e4ab6420752d8d58d5c3ca727dc1e2",
+    "norm_len": 4818,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
@@ -22010,7 +22039,8 @@
     "restate"
    ],
    "touched_by": [
-    "1141-talents-armed.sql"
+    "1141-talents-armed.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
@@ -22019,20 +22049,23 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
-    "norm_len": 1055,
+    "md5": "1f2d1cbd9230f819ad07b3d627423fca",
+    "norm_len": 362,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_plan_steps(p_nodes jsonb, p_draft jsonb, p_level integer, p_vows boolean, OUT built jsonb, OUT n_spent integer, OUT steps jsonb, OUT why text)",
    "name": "hr_talent_plan_steps",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1073-talents-plan-server.sql"
+    "1073-talents-plan-server.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "393f60c0d3fe6c2142972a184ed01810",
@@ -22041,11 +22074,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "393f60c0d3fe6c2142972a184ed01810",
-    "norm_len": 3018,
+    "md5": "20337de449e0c7d1d600daf16a6ef783",
+    "norm_len": 3383,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_plan_walk(p_user uuid, p_slot integer, p_vows boolean, OUT n_spent integer, OUT hunt text, OUT lv integer, OUT why text, OUT steps jsonb)",
@@ -22202,7 +22236,8 @@
    ],
    "touched_by": [
     "1073-talents-plan-server.sql",
-    "1130-lever-sweep.sql"
+    "1130-lever-sweep.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "4552dcc00f6bbc93bb5b2242305f673e",
@@ -22211,11 +22246,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4552dcc00f6bbc93bb5b2242305f673e",
-    "norm_len": 3948,
+    "md5": "ad56f09a4ba373de9ba88adf8fe2a696",
+    "norm_len": 3952,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_problem(p_nodes jsonb, p_node text, p_pick text, p_level integer)",
@@ -22320,7 +22356,8 @@
     "restate"
    ],
    "touched_by": [
-    "1069-talent-standing-rule.sql"
+    "1069-talent-standing-rule.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "5b8b1aedd725a626fe2d620c9be7cf7b",
@@ -22329,11 +22366,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5b8b1aedd725a626fe2d620c9be7cf7b",
-    "norm_len": 2259,
+    "md5": "903e2b2f0fa095e96fb535a74063f27e",
+    "norm_len": 2411,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_walk_draft(p_user uuid, p_slot integer)",
@@ -22393,7 +22431,8 @@
     "1064-roads-sample.sql",
     "1069-talent-standing-rule.sql",
     "1073-talents-plan-server.sql",
-    "1141-talents-armed.sql"
+    "1141-talents-armed.sql",
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "16d3b671cb2ca61343904e11496ff0e1",
@@ -22402,11 +22441,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "16d3b671cb2ca61343904e11496ff0e1",
-    "norm_len": 2346,
+    "md5": "d1d931feed17fc8c3b6947ed2d3a52ba",
+    "norm_len": 2667,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "The replay runs 1360-talents-one-route.sql, staged for v0.3.30, which rewrites this body; production still has the one before it. Agrees again once 1360 is applied and this record is re-measured."
   },
   {
    "sig": "hr_tally_accept(p_slot integer, p_task text, p_weight text, p_idem uuid)",

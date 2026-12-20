@@ -74,6 +74,7 @@ function harness(WMmod, opts) {
     reducedMotion: () => env.reduced,
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
+    stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
   });
   const events = [];
   wm.subscribe((e) => events.push(e));
@@ -325,7 +326,7 @@ async function runTests(mods) {
     const make = (phone) => {
       const picks = [];
       const wm = WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => ({ width: 1440, height: 860 }), reducedMotion: () => false,
-        schedule: (fn) => fn(), keep: (id, open) => picks.push(id + ':' + open) });
+        schedule: (fn) => fn(), keep: (id, open) => picks.push(id + ':' + open), stack: () => true });
       return { wm, picks };
     };
     const { wm, picks } = make(false);
@@ -444,6 +445,33 @@ async function runTests(mods) {
     for (const id of ['hunt-party', 'skills-trade']) eq(L.find((p) => p.id === id).right, before[id], id + ' moved under Hunts');
     over.wm.open('friends');
     ok(over.wm.isOpen('hunts') && over.wm.isOpen('friends'), 'a window opened over Hunts made room by closing Hunts: ' + over.wm.openIds());
+  });
+  t('W31 one window at a time (Tyler 2026-12-20: "opening windows is cluttering"): a new window takes the place of the open one, a beside pair stays, Chat and pop-ups are never closed, Back returns', () => {
+    const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character'); wm.open('skills-trade');
+    eq(wm.openIds(), ['skills-trade'], 'two windows the table does not pair stayed open together on a screen with room for both');
+    wm.open('inventory'); wm.open('storage');
+    eq(wm.openIds(), ['inventory', 'storage'], 'the bag and Storage are a pair');
+    wm.open('shop');
+    eq(wm.openIds(), ['inventory', 'shop'], 'the Shop takes Storage\'s place beside the bag');
+    wm.open('character');
+    eq(wm.openIds(), ['inventory', 'character'], 'Character takes the Shop\'s place beside the bag');
+    wm.open('inspect');
+    eq(wm.openIds(), ['character', 'inspect'], 'Inspect pairs with Character, and the bag leaves (one partner at most)');
+    wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts lay over windows the table does not pair with it');
+    wm.open('chat'); wm.open('away');
+    eq(wm.openIds(), ['hunts', 'chat', 'away'], 'Chat or a pop-up closed the window under it');
+    wm.close('away'); wm.open('wiki');
+    eq(wm.openIds(), ['chat', 'wiki'], 'Chat is part of the screen: a new window never closes it');
+    wm.close('wiki');
+    wm.open('hunts');
+    wm.from('hunts', () => wm.goTo('shop', { tab: 'services' }));
+    eq(wm.openIds(), ['chat', 'shop'], 'a window opened from inside Hunts takes its place');
+    ok(wm.back('shop') && wm.openIds().join() === 'chat,hunts', 'Back from the Shop did not bring Hunts back: ' + wm.openIds());
+    const many = harness(WM, { windows: SW, width: 2560 });
+    many.wm.open('character'); many.wm.open('skills-trade');
+    eq(many.wm.openIds(), ['character', 'skills-trade'], 'the switch Keep several windows open leaves the dock its own rules');
   });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
@@ -879,7 +907,7 @@ async function runTests(mods) {
   t('W15c Chat opens where the player put it (Tyler 2026-12-19: Enter opened it bottom right): after a close, a reload and a phone turn, held on screen; Reset sends it home', () => {
     const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', startsOpen: 'chatOpen', typing: true }, { id: 'bag', label: 'Bag', key: 'b', width: 400 }];
     let kept = null, phone = false, size = { width: 1920, height: 1000 };
-    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept });
+    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept, stack: () => true });
     const at = (wm, id = 'chat') => { const e = wm.layout().find((x) => x.id === id); return [e.x, e.y, e.bottom]; };
     const wm = make();
     wm.handleKey(key('Enter'));
@@ -2239,6 +2267,10 @@ const MUTANTS = [
   { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * DOCK_MAX;' },
   { test: 'W18', file: WM_FILE, from: '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', to: '' },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
+  { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
+  { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },
+  { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
+  { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },
   { test: 'W19', file: WM_FILE, from: '    try { close(id); openWindow(to); }', to: '    try { close(id); }' },

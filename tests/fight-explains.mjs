@@ -99,9 +99,9 @@ async function checks(overrides, shots) {
       const end = await page.evaluate(() => { const x = document.querySelector('.ht-end'), b = x.closest('.ht-bar').getBoundingClientRect(), q = x.getBoundingClientRect(); return { words: x.textContent, seen: q.width > 0, inside: q.left >= b.left && q.right <= b.right, bar: Math.round(b.height) }; });
       if (end.words !== 'Ends at Level 5' || end.seen === phone || (!phone && !end.inside)) fails.push('FE-4 [' + tag + '] the steps do not say where they end: ' + JSON.stringify(end));
       /* FE-2 */
-      const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold reserve/], ['target', null, /attack first/],
+      const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold to keep/], ['target', null, /attack first/],
         ['stance', 'offensive', /deal 10% more damage and take 10% more\./], ['stance', 'balanced', /normal damage/], ['stance', 'defensive', /deal 10% less damage and take 15% less\./],
-        ['chase', null, /On: walks up/], ['distance', null, /Melee fights next to its target/]];
+        ['chase', null, /Chase is on, so your hero walks up/], ['distance', null, /A melee hero fights next to its target/]];
       const sent = () => s.calls.filter((c) => c.name === 'hr_action_set_options').length;
       for (const [id, val, re] of want) {
         if (phone && id === 'target') continue;

@@ -155,7 +155,9 @@ begin
   if v_md5 is distinct from '48880707ce62e4983addb9c2860063d9' and v_md5 is distinct from '12a12e4397595e7308273365bbe35125' then
     raise exception 'PIN: hr_farm_upgrade_plot is neither 2027-03-22-dead-plot-deed.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_tend_plan(uuid,integer,text,bigint)'::regprocedure;
-  if v_md5 is distinct from '6fef09833bb86aef739f6911dd7a6023' and v_md5 is distinct from '28c71002f97f85c6782789a30235142f' then
+  -- (909f0585: 1377-tend-new-plots.sql's splice of this file's own, a retry after it; this file keeps it, as it keeps 1121's)
+  if v_md5 is distinct from '6fef09833bb86aef739f6911dd7a6023' and v_md5 is distinct from '28c71002f97f85c6782789a30235142f'
+     and v_md5 is distinct from '909f0585b60be58b6e338d54394adcca' then
     raise exception 'PIN: hr_farm_tend_plan is neither 1017-tend-the-field.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_tend_view(uuid,integer)'::regprocedure;
   if v_md5 is distinct from '9900fb185cc4883e3687cf14719443b2' and v_md5 is distinct from '186d6d2878c6f4576defaf839fdb7a96' then
@@ -184,6 +186,9 @@ begin
     where p.oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and position('BAG-FULL-ENDS-HUNT (1094' in p.prosrc) > 0), ''), false);
   perform set_config('hr.keep_1079_harvest', coalesce((select pg_get_functiondef(p.oid) from pg_proc p
     where p.oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure and position('PRESS-KEY-FIRST, 1121-press-key-first.sql' in p.prosrc) > 0), ''), false);
+  -- and 1377-tend-new-plots.sql's hr_farm_tend_plan
+  perform set_config('hr.keep_1079_tend', coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+    where p.oid = 'public.hr_farm_tend_plan(uuid,integer,text,bigint)'::regprocedure and position('TEND-NEW-PLOTS' in p.prosrc) > 0), ''), false);
 end $keep$;
 
 -- ── §1 THE HEARTH'S BRIDGE: THE ITEM A FUEL RUN BURNS ────────────────────────────────────────────────────────────────────────
@@ -3888,6 +3893,11 @@ begin
     raise notice 'a retry after 1121-press-key-first.sql: its hr_farm_harvest is kept';
   end if;
   perform set_config('hr.keep_1079_harvest', '', false);
+  if coalesce(current_setting('hr.keep_1079_tend', true), '') <> '' then
+    execute current_setting('hr.keep_1079_tend');
+    raise notice 'a retry after 1377-tend-new-plots.sql: its hr_farm_tend_plan is kept';
+  end if;
+  perform set_config('hr.keep_1079_tend', '', false);
 end $keep$;
 
 -- ── §9 THE SWITCH: the job slice is the town work from this instant (09 4.11 row 1). THE LAST STATEMENT ─────────────────────

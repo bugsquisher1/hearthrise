@@ -24,7 +24,7 @@ export async function readWindows(o) {
     for (let i = 0; i < 60; i++) {
       await wait(50);
       const w = winOf(id);
-      if (w && w.querySelector('[data-hs-built]') && !w.querySelector('[data-hs-body] > [data-hs-door]')) { await wait(250); return w; }
+      if (w && w.querySelector('[data-hs-body] > *') && !w.querySelector('[data-hs-body] > [data-hs-door]')) { await wait(250); return w; }
     }
     return winOf(id);
   };

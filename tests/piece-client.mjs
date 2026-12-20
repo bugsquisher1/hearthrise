@@ -354,7 +354,7 @@ async function pure(base) {
   const healOn = (base) => SU.pieceSuits([tobin, orla, wenna], { id: C, base, rarity: 'rare', signature: null, traits: [{ id: 'behind_the_bar', rank: 1 }] }, tobin);
   if ((healOn('adept_gloves') || {}).cs !== wenna || healOn('studded_gloves')) out.push('PC-10b a healer\'s Trait on cloth and on leather suits ' + JSON.stringify([(healOn('adept_gloves') || {}).name, (healOn('studded_gloves') || {}).name]));
   const wAway = DL.pieceSuitWords(away, '12,931 gp', false), wHunt = DL.pieceSuitWords(away, '12,931 gp', true), wHome = DL.pieceSuitWords(home, '12,931 gp', false), wNone = DL.pieceSuitWords(null, '12,931 gp', false);
-  if (wAway.line !== 'Suits Orla' || wAway.press !== 'Equip on Orla' || wAway.off !== null || wAway.ask !== 'Suits Orla · Sell for 12,931 gp?') out.push('PC-10b the archer\'s row reads ' + JSON.stringify(wAway));
+  if (wAway.line !== 'Suits Orla' || wAway.press !== 'Equip on Orla' || wAway.off !== null || wAway.ask !== 'This suits Orla. Sell it for 12,931 gp?') out.push('PC-10b the archer\'s row reads ' + JSON.stringify(wAway));
   if (wHunt.off !== 'Orla is hunting') out.push('PC-10b while she hunts the press reads ' + JSON.stringify(wHunt));
   if (wHome.press !== '' || wHome.line !== 'Suits Orla') out.push('PC-10b on her own screen it reads ' + JSON.stringify(wHome));
   if (wNone.line !== '' || wNone.press !== '' || wNone.ask !== 'Sell for 12,931 gp?') out.push('PC-10b (CONTROL) a piece that suits nobody reads ' + JSON.stringify(wNone));

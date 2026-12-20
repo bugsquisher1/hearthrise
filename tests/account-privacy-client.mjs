@@ -219,7 +219,7 @@ async function checks(overrides) {
     }
     if (!(await wait(pg, (w) => document.querySelector(w + ' [data-said="data"]').textContent === 'Downloaded', WIN))) fails.push('APC-3 a saved file does not say Downloaded');
     await pg.click(WIN + ' [data-hs-act="export"]');
-    if (!(await wait(pg, (w) => /Daily limit/.test(document.querySelector(w + ' [data-said="data"]').textContent), WIN))) fails.push('APC-3 the daily limit does not read: "' + await pg.evaluate((w) => document.querySelector(w + ' [data-said="data"]').textContent, WIN) + '"');
+    if (!(await wait(pg, (w) => /reached today.s limit/.test(document.querySelector(w + ' [data-said="data"]').textContent), WIN))) fails.push('APC-3 the daily limit does not read: "' + await pg.evaluate((w) => document.querySelector(w + ' [data-said="data"]').textContent, WIN) + '"');
     const exports = io.asked.filter((a) => a.name === 'hr_account_export');
     if (exports.length !== 2 || exports.some((a) => Object.keys(a.body).length)) fails.push('APC-3 hr_account_export asked ' + JSON.stringify(exports) + ', want twice with no argument');
 

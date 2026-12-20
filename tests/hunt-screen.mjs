@@ -1005,7 +1005,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           && /Hunting in/.test(document.querySelector('[data-hs-win="hunts"] .hw-hunts-now').textContent));
         const w = await page.evaluate(() => ({ msg: document.querySelector('[data-hs-win="hunts"] .hh-intent-msg').textContent,
           now: document.querySelector('[data-hs-win="hunts"] .hw-hunts-now').textContent }));
-        if (/Heading to/.test(w.msg) || !/Hunting: /.test(w.now)) fails.push('HS-9 the Hunts window does not follow the server’s hunt: ' + JSON.stringify(w));
+        if (/Heading to/.test(w.msg) || !/^You're hunting /.test(w.now)) fails.push('HS-9 the Hunts window does not follow the server’s hunt: ' + JSON.stringify(w));
         /* HS-10: the server says the hunt is over: the top bar keeps the summary, never Leave hunt. Judged on a DEATH,
            the one ended hunt whose bar a player sees (v0.2.66 shell.js huntUp: an ordinary end opens its summary at
            once and the bar leaves with it; a death holds the summary back behind the death popup, followSummary). */
@@ -1715,7 +1715,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
         }
         const none = await card('meadowbrook_thicket');
-        if (!none || none.line !== '' || none.page.join('|') !== 'No record yet (hunt 10+ min)') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
+        if (!none || none.line !== '' || none.page.join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
         /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). */
         s.env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 20500, balance_h: -450 } } } };
         await pushEnvelope(page, s);

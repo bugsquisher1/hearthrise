@@ -1582,6 +1582,7 @@ async function panelLeftovers(base) {
    AW-82 packed own food the bar never names while it buys the store's: the bag's press is Put on the bar, which slots it in front of that store slot
    AW-83 the HUD's food counts only what the bar names; the rest is said as not on the bar
    AW-84 an item card shows its item Level, a worn slot's Temper and its imbuement's time left
+   AW-84b an item card's use banner names a material's one use, and a sealed cache's
    AW-85 Talents: the reset quote is read from the server's section, Reset sends that price, and "Spend as suggested" placing points at a
          level-up is told once (never on a load, never for a hero with the rule off) */
 async function playtestRules(base) {
@@ -1647,17 +1648,28 @@ async function playtestRules(base) {
   const share = settingsOf(csOf([{ ...slot('cooked_shark'), count: 73 }]));
   const split = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 12 }], [{ id: 'cooked_shark', qty: 280 }, { id: 'cooked_trout', qty: 50 }], share), share);
   if (split.n !== 73 || !split.idle || split.idle.qty !== 50) fails.push('AW-83c the town food socket counts ' + split.n + ', idle ' + JSON.stringify(split.idle) + ' (want 73, the slot\'s server count, and 50 Cooked Trout idle)');
-  /* AW-84 */
+  /* AW-84 (the item Level stands in the card's head since 2026-12-20: its label, then its number) */
   const { tipHtml } = await imp('src/shell/windows/item-tip.js');
   const plain = (s) => s.replace(/<[^>]+>/g, '|');
   const worn = plain(tipHtml('iron_helm', { worn: 'iron_helm', temper: { rank: 3, cap: 5, seated: true, itemLevel: 20 }, imbue: { name: 'Fire Ward', msLeft: 20 * 3600000 } }));
   const bag = plain(tipHtml('iron_helm', {}));
   const il = Math.floor(Number(ITEMS.iron_helm && (ITEMS.iron_helm.iL || ITEMS.iron_helm.reqLv)));
-  if (!worn.includes('|Item Level|23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
-  if (!(il > 0) || !bag.includes('|Item Level|' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  if (!worn.includes('|Item Level||23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
+  if (!(il > 0) || !bag.includes('|Item Level||' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  /* AW-84b the card's use banner: one colored use a material (rat tail: junk, sell) and a ground's sealed cache (type 'cache',
+     hunt drops release 3) */
+  const { useMarkOf } = await imp('src/shell/item-use.js');
+  const { ITEMS: CAT } = await imp('src/data/items.js');
+  const junk = useMarkOf('rat_tail');
+  if (!junk || junk.key !== 'sell' || !plain(tipHtml('rat_tail', {})).includes('|Sell|')) fails.push('AW-84b a rat tail\'s use reads ' + JSON.stringify(junk));
+  CAT.aw_test_cache = { name: 'Test Cache', type: 'cache', v: 10 };
+  const cache = useMarkOf('aw_test_cache');
+  const cacheCard = plain(tipHtml('aw_test_cache', {}));
+  delete CAT.aw_test_cache;
+  if (!cache || cache.key !== 'cache' || cache.glyph !== 'uiChest' || !cacheCard.includes('|Sealed cache|')) fails.push('AW-84b a sealed cache\'s use reads ' + JSON.stringify(cache) + ' ' + cacheCard.slice(0, 200));
   /* a Level-0 piece with two ranks seated is Item Level 2 (the local-world play: the card said none); arrows are a supply, no item Level */
   const leather = plain(tipHtml('leather_body', { worn: 'leather_body', temper: { rank: 2, cap: 1, seated: true, itemLevel: 0 } }));
-  if (!leather.includes('|Item Level|2|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
+  if (!leather.includes('|Item Level||2|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
   if (plain(tipHtml('mithril_arrows', {})).includes('Item Level')) fails.push('AW-84 an arrow\'s card names an item Level');
   /* AW-85 */
   const { talentsSectionOf } = await imp('src/session/talent-sections.js');
@@ -1729,7 +1741,7 @@ const MUTANTS = [
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],
-  ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(t('item.plant_it'));\n", ''],
+  ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(L('farm', t('item.plant_it')));\n", ''],
   /* lane/a-key-never-junk: the Hall Key back under Junk, so Sell all junk sells it */
   ['item truth: a key files as junk again', 'src/shell/bag-model.js', "  if (it.opens) return 'other';\n", ''],
   ['item truth: Sell all loot ignores the House', 'src/shell/bag-model.js', ' && !(needs && needs.has(r.id))', ''],

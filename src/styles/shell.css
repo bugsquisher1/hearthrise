@@ -611,8 +611,17 @@
    Its grip sits on the frame's top-right corner: drag right to widen, up to grow taller (window-sizes.js). */
 .hs-win.is-home { top: auto; }
 .hs-win.is-sized .hs-win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.hs-grip { position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; cursor: nesw-resize; touch-action: none; border-top: 2px solid var(--line-strong); border-right: 2px solid var(--line-strong); }
-.hs-grip:hover { border-color: var(--gold); }
+/* A resizable window's grips (src/shell/window-sizes.js): its top edge and its right edge along their length, and the top-right corner, marked
+   with two short gold rules that light under the pointer (Tyler 2026-12-20: the old corner outside the frame went unseen). */
+.hs-grip { position: absolute; z-index: 2; touch-action: none; }
+.hs-grip.is-top { top: -4px; left: 0; right: 14px; height: 8px; cursor: ns-resize; }
+.hs-grip.is-right { top: 14px; right: -4px; bottom: 0; width: 8px; cursor: ew-resize; }
+.hs-grip.is-corner { top: -4px; right: -4px; width: 18px; height: 18px; cursor: nesw-resize; }
+.hs-grip.is-corner::before, .hs-grip.is-corner::after { content: ""; position: absolute; top: 4px; right: 4px; background: var(--ink-3); }
+.hs-grip.is-corner::before { width: 12px; height: 2px; }
+.hs-grip.is-corner::after { width: 2px; height: 12px; }
+.hs-grip.is-corner:hover::before, .hs-grip.is-corner:hover::after { background: var(--gold); }
+.hs-grip.is-top:hover, .hs-grip.is-right:hover { background: color-mix(in srgb, var(--gold) 40%, transparent); }
 .hs-note { margin: 0 0 8px; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.4; }
 
 /* ── Rename in place (src/shell/inline-name.js): the name is a quiet button; while naming, the field takes its place ── */

@@ -125,6 +125,8 @@ export function validateWindowRows(rows) {
     /* a window open at start sits home in its corner: docked, it would take the dock's place before the player opened anything */
     if (r.startsOpen !== undefined && !(typeof r.startsOpen === 'string' && /^[a-z][A-Za-z0-9]{0,31}$/.test(r.startsOpen) && r.home === 'bl')) throw new Error('shell windows: ' + r.id + ' startsOpen names a residue field, on a home window');
     if (r.typing !== undefined && r.typing !== true) throw new Error('shell windows: ' + r.id + ' typing is true or absent');
+    /* a window with no title band draws its own top edge (Chat's tab strip: its drag and its close); only a home window, which is never a page's host */
+    if (r.bare !== undefined && !(r.bare === true && r.home === 'bl')) throw new Error('shell windows: ' + r.id + ' bare is true on a home window, or absent');
     if ((r.home || r.resizable) && !(r.height > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive height to sit home or resize');
     if ((r.home || r.resizable) && r.modal) throw new Error('shell windows: ' + r.id + ' a modal neither sits home nor resizes');
     if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');

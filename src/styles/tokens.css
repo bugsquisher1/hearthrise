@@ -439,6 +439,16 @@ body[data-theme="hearthlight"] {
   --world-hud-bg:       rgba(11, 12, 15, .92);   /* the HUD plate over the canvas is UI chrome: charcoal (.92: props stop reading through the analyzer's numbers) */
   --chat-bg:             color-mix(in srgb, var(--world-hud-bg) 72%, transparent);   /* the chat over the World (Tyler 10-22): the World shows through, its lines stay readable */
   --chat-crier-band:     color-mix(in srgb, var(--gold) 34%, var(--world-hud-bg));   /* a Town Crier's paid line: solid, so it never takes the World's color through the chat's plate */
+  --chat-bg-rest:        color-mix(in srgb, var(--world-hud-bg) 48%, transparent);   /* the chat at rest (no pointer, no caret in it): an MMO chat box's plate, the World well through it; its lines keep their shadow */
+  --chat-bg-on:          color-mix(in srgb, var(--world-hud-bg) 90%, transparent);   /* the chat under the pointer or the caret: near solid, for reading back */
+  /* THE CHANNEL INKS (src/shell/windows/chat.js, the All tab's marks and the field's channel button; Tyler 2026-12-20): one hue a channel,
+     none a rarity colour and none a role ink's, each >= 4.5:1 on the chat's plate. */
+  --chat-ch-global:      #979da7;   /* the hint ink: Global's mark stays quiet */
+  --chat-ch-trade:       #6fc2ae;   /* sage 3 */
+  --chat-ch-party:       #7fa6ee;   /* sky 3 */
+  --chat-ch-clan:        #8fcc6a;   /* moss 3 */
+  --chat-ch-system:      #e3c77e;   /* the gold ink */
+  --chat-ch-whisper:     #e095d2;   /* heather 3 */
   /* HUD gauge fills (src/styles/hunt.css .hh-gauge). The number on a gauge
      carries its own dark stroke, so a fill is chosen for its role and value,
      not for text contrast: hp a blood red one step under the --red text ink,

@@ -118,7 +118,12 @@
 //         four (a 448 px panel top-left) the open chat overlaps no World widget, the panel is wholly on
 //         screen, and a press on its foot line or its last seat reaches the panel (the chat shrinks below it,
 //         or slides right past it when the room left is under the resize floor)
-//   CW-PARTY [pure] inside a party Chat opens on Party, once a party (friends playthrough F13)
+//   CW-PARTY [pure] Chat opens on All, and inside a party All's field speaks to the party, once a party (friends playthrough F13)
+//   CW-ALL [pure] All gathers every talk channel and the open whispers in time order, each line marked with its channel; its field's
+//         button walks the channels the hero can speak in; a channel's own tab and its unread count are read while All is on screen
+//   TR-2  a Trade line pushed on chat:trade stands on All under its mark and on the Trade tab, whose field speaks to Trade
+//   TR-1  TRADE: TRADE_RULE.gapS is 1378-chat-trade.sql's gap; the verb takes kind 'trade', the read answers it, its topic is chat:trade
+//   CC-1  /g /t /p /c send to that channel, alone they point the field; /w still whispers
 //   CW-8d [pure] [page] ONLY A CHAT THE PLAYER OPENED STANDS IN A HUNT (QA pass 10: over monsters in a solo hunt at 1440, 1280 and 1024): a screen
 //         that comes up hunting has none, one open in town steps aside as a hunt starts, the pick that keeps it in town untouched; Enter opens
 //         it, it stays, the second Esc closes it (Settings stays shut), and back in town it stands at its home again
@@ -159,6 +164,7 @@ import { bootAnswer } from './_boot-answer.mjs';
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
 const NOTICE_SQL = await readFile(join(ROOT, 'supabase/migrations/2026-11-24-rare-broadcast.sql'), 'utf8');
+const TRADE_SQL = await readFile(join(ROOT, 'supabase/migrations/1378-chat-trade.sql'), 'utf8');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const OTHER = 'aaaaaaaa-0000-4000-8000-0000000000b1';
 const PARTY = 'party:dddddddd-0000-4000-8000-0000000000c1';
@@ -170,11 +176,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, cmds] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk };
+    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/social/chat-commands.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, cmds };
 }
 
 /* ── PURE ── */
@@ -206,19 +212,55 @@ async function pureRules(M) {
   const fails = [];
   const fail = (m) => fails.push(m);
   const { lineOf, partsOf, bodyOf } = M.lines;
-  // CW-PARTY (friends playthrough 2026-12-13 F13): inside a party Chat opens on Party, once a party; a tab picked after stands, and out of a party Global
+  // CW-PARTY (friends playthrough 2026-12-13 F13; the chat redesign 2026-12-20): Chat opens on All; a party joined points All's field at the
+  // party, a channel picked after stands, and out of a party it speaks to Global again
   {
-    const tabs = (party) => ['global', ...(party ? ['party'] : []), 'system'].map((id) => ({ id }));
-    const social = { chat: { party: null }, chatTab: null };
+    const PID = 'party:aaaaaaaa-0000-4000-8000-000000000001';
+    const tabs = (party) => ['all', 'global', 'trade', ...(party ? ['party'] : []), 'system'].map((id) => ({ id }));
+    const social = { chat: { party: null, shows: (id) => id !== 'party' || !!social.chat.party && id !== 'clan' }, chatTab: null, chatTo: null };
     const walk = [];
-    walk.push(M.chatWin.openTabOf(tabs(false), social, null));
-    social.chat.party = 'party:aaaaaaaa-0000-4000-8000-000000000001';
-    walk.push(M.chatWin.openTabOf(tabs(true), social, 'global'));
-    social.chatTab = 'global';
-    walk.push(M.chatWin.openTabOf(tabs(true), social, 'global'));
+    walk.push(M.chatWin.openTabOf(tabs(false), social, null) + '>' + M.chatWin.allSendOf(social));
+    social.chat.party = PID;
+    walk.push(M.chatWin.openTabOf(tabs(true), social, 'all') + '>' + M.chatWin.allSendOf(social));
+    social.chatTo = 'trade';
+    walk.push(M.chatWin.openTabOf(tabs(true), social, 'all') + '>' + M.chatWin.allSendOf(social));
     social.chat.party = null;
-    walk.push(M.chatWin.openTabOf(tabs(false), social, 'party'));
-    if (walk.join() !== 'global,party,global,global') fail('CW-PARTY Chat opens alone, in a new party, after Global was picked, out again on ' + walk.join());
+    walk.push(M.chatWin.openTabOf(tabs(false), social, 'party') + '>' + M.chatWin.allSendOf(social));
+    if (walk.join() !== 'all>global,all>party,all>trade,all>global') fail('CW-PARTY Chat opens alone, in a new party, after Trade was picked, out again on ' + walk.join());
+  }
+  // CW-ALL: one log of every channel, in time order, each marked; a whisper beside them
+  {
+    const L = (id, at) => ({ id, at });
+    const by = { global: [L('g1', 10), L('g2', 40)], trade: [L('t1', 20)], party: [L('p1', 30)], clan: [L('c1', 5)], system: [L('s1', 40)] };
+    const social = { chat: { shows: (id) => id !== 'clan', lines: (id) => by[id] || [] },
+      whispers: { conversations: () => [{ tab: 'w:x' }], lines: () => [L('w1', 35)] } };
+    const all = M.chatWin.allLinesOf(social).map((x) => x.ch + ':' + x.l.id).join(',');
+    if (all !== 'global:g1,trade:t1,party:p1,whisper:w1,global:g2,system:s1') fail('CW-ALL All reads ' + all);
+    const marks = M.chans.CHANNEL_MARK;
+    if (!marks || ['global', 'trade', 'party', 'clan', 'system', 'whisper'].some((k) => !marks[k] || !marks[k].mark)) fail('CW-ALL a channel has no mark: ' + JSON.stringify(marks));
+    const allRow = M.chans.CHAT_TABS[0];
+    if (!allRow || allRow.id !== 'all' || allRow.send !== null || allRow.unread !== false || allRow.merge !== true) fail('CW-ALL All is not the first, read-only, merging tab: ' + JSON.stringify(allRow));
+    if (M.chans.ALL_SOURCES.includes('combat') || M.chans.ALL_SOURCES.includes('all')) fail('CW-ALL All gathers ' + M.chans.ALL_SOURCES);
+  }
+  // CC-1: the channel commands
+  {
+    const c = (x) => JSON.stringify(M.cmds.chatCommand(x, []));
+    const want = [['/t WTS [[item:bronze_sword]] 40g', { kind: 'channel', channel: 'trade', body: 'WTS [[item:bronze_sword]] 40g' }], ['/p', { kind: 'channel', channel: 'party', body: '' }],
+      ['/G hello', { kind: 'channel', channel: 'global', body: 'hello' }], ['/clan hi', { kind: 'channel', channel: 'clan', body: 'hi' }],
+      ['/w Mira hi', { kind: 'whisper', id: null, name: 'Mira', body: 'hi' }], ['/tradex hi', { kind: 'refuse', error: 'chat_unknown_command' }]];
+    for (const [text, out] of want) if (c(text) !== JSON.stringify(out)) fail('CC-1 ' + JSON.stringify(text) + ' read ' + c(text));
+  }
+  // TR-1: the Trade channel's gap is the migration's, and the migration names the channel everywhere it must
+  {
+    const gap = M.chans.TRADE_RULE && M.chans.TRADE_RULE.gapS;
+    const secs = Array.from(TRADE_SQL.matchAll(/m\.channel = 'trade'[\s\S]{0,120}?make_interval\(secs => (\d+)\)|v_last \+ make_interval\(secs => (\d+)\)/g)).map((m) => Number(m[1] || m[2]));
+    if (!(gap > 0) || secs.length !== 2 || secs.some((x) => x !== gap)) fail('TR-1 TRADE_RULE.gapS ' + gap + ' is not 1378-chat-trade.sql\'s gap ' + JSON.stringify(secs));
+    for (const must of ["p_kind not in ('global', 'trade', 'party', 'clan')", "m.channel = 'trade' and m.created_at >= v_floor", "('chat:global', 'chat:system', 'chat:trade')", "p_channel in ('global', 'system', 'trade')"])
+      if (!TRADE_SQL.includes(must)) fail('TR-1 1378-chat-trade.sql lost ' + must);
+    if (M.lines.tabOfChannel('trade', null, null) !== 'trade') fail('TR-1 a Trade line has no tab');
+    const trade = M.chans.CHAT_TABS.find((x) => x.id === 'trade');
+    if (!trade || trade.send !== 'trade' || trade.needs) fail('TR-1 the Trade tab does not send to trade for everyone: ' + JSON.stringify(trade));
+    if (M.chans.SLOW_MODE_WORDS.trade(1) !== 'Trade lines stand ' + gap + ' seconds apart. You can send again in 1 second.') fail('TR-1 the wait reads ' + M.chans.SLOW_MODE_WORDS.trade(1));
   }
   // CW-8d, the rule itself: the window manager's calls in, its closes and opens out
   {
@@ -334,7 +376,7 @@ async function pureRules(M) {
     await tick(); await tick();
     const chat = soc.chat;
     if (chat.lines('global').length !== 1) fail('CL-3 the history did not land in Global');
-    if (rt.listening() !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(rt.live));
+    if (rt.listening() !== 'global,system,trade') fail('CL-3 listening to ' + JSON.stringify(rt.live));
     if (chat.shows('party') || chat.shows('clan') || chat.shows('local')) fail('CL-3 a Party, Clan or Local tab shows out of a party and a clan');
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
     await tick();
@@ -353,7 +395,7 @@ async function pureRules(M) {
     const win = chat.lines('global');
     if (win.length !== 1 || win[0].parts.map((x) => x.text || '[' + x.item + ']').join('') !== 'what the ***** happened [bronze_sword]')
       fail('CL-4 the window after a re-read is not the server lines: ' + JSON.stringify(win.map((x) => x.parts)));
-    if (!chat.shows('party') || !chat.shows('clan') || rt.listening() !== 'global,system,' + PARTY + ',' + CLAN) fail('CL-3 a party and a clan did not add their channels: ' + JSON.stringify(rt.live));
+    if (!chat.shows('party') || !chat.shows('clan') || rt.listening() !== 'global,system,trade,' + PARTY + ',' + CLAN) fail('CL-3 a party and a clan did not add their channels: ' + JSON.stringify(rt.live));
     // UN-1
     chat.view('global', true);
     rt.push(row({ body: 'seen' }));
@@ -428,10 +470,10 @@ async function pureRules(M) {
     const cap = M.chans.CHAT_LIMITS.realtimeBindingsMax;
     const got = [];
     let joins = 0;
-    const leave = r.chat(UID, ['global', 'system', 'global', PARTY, CLAN, 'local:town', 'system'], (row) => got.push(row), () => joins++);
-    if (live() !== 3 || r.bindings() !== 3 || cap < 3) fail('RT-1 Global and System (each named twice), a party, a clan and a Local name took ' + live() + ' joins (want 3, cap ' + cap + ')');
+    const leave = r.chat(UID, ['global', 'system', 'trade', 'global', PARTY, CLAN, 'local:town', 'system'], (row) => got.push(row), () => joins++);
+    if (live() !== 4 || r.bindings() !== 4 || cap < 4) fail('RT-1 Global and System (each named twice), Trade, a party, a clan and a Local name took ' + live() + ' joins (want 4, cap ' + cap + ')');
     const topics = chans.map((c) => c.topic).join(',');
-    if (topics !== 'chat:global,chat:system,chat:inbox:' + UID) fail('RT-2 the joins are ' + topics);
+    if (topics !== 'chat:global,chat:system,chat:trade,chat:inbox:' + UID) fail('RT-2 the joins are ' + topics);
     if (chans.some((c) => !c.opts || !c.opts.config || c.opts.config.private !== true)) fail('RT-2 a chat topic was joined as a PUBLIC channel');
     if (chans.some((c) => Object.keys(c.events).some((k) => !/^broadcast:(line|lines|whisper|social|clan)$/.test(k)))) fail('RT-2 a join listens to something other than broadcast line/lines/whisper/social/clan: ' + JSON.stringify(chans.map((c) => Object.keys(c.events))));
     const on = (topic, event) => { const c = chans.find((x) => x.topic === topic && !x.gone); return (c && c.events['broadcast:' + event]) || (() => {}); };
@@ -447,7 +489,7 @@ async function pureRules(M) {
     if (joins !== 2) fail('RT-2 two (re)joins told onJoin ' + joins + ' times');
     const wgot = [];
     r.whispers(UID, (row) => wgot.push(row));
-    if (live() !== 3) fail('RT-1 a whisper subscription took a second inbox join (' + live() + ')');
+    if (live() !== 4) fail('RT-1 a whisper subscription took a second inbox join (' + live() + ')');
     on('chat:inbox:' + UID, 'whisper')({ payload: { t: 'whisper', line: { id: 'w1' } } });
     if (wgot.map((x) => x && x.id).join(',') !== 'w1' || got.length !== 2) fail('RT-2 a whisper reached ' + JSON.stringify({ wgot, got }));
     leave();
@@ -1299,7 +1341,7 @@ async function asideInHunt(browser, base) {
         const t0 = await look();
         if (!t0.chat || !t0.home || t0.hunt) { fails.push('CW-8d [' + tag + '] CONTROL: in town Chat is not open at its home: ' + JSON.stringify(t0)); continue; }
         if (vp.asked) {
-          await page.click('[data-hs-win="chat"] .hs-close');
+          await page.click('[data-hs-win="chat"] .hc-shut');
           await page.waitForTimeout(300);
           await page.mouse.click(vp.width / 2, 120);
           await page.keyboard.press('Enter');
@@ -1531,7 +1573,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       }
       if (shots) await page.screenshot({ path: join(shots, 'online-' + tag + '.png') });
       await page.keyboard.press('Enter');
-      if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-log.is-talk.is-on li'))) { fails.push('CW-1 [' + tag + '] the chat did not open on Global with its history'); await ctx.close(); continue; }
+      if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-log.is-talk.is-on li'))) { fails.push('CW-1 [' + tag + '] the chat did not open on All with its history'); await ctx.close(); continue; }
       // CW-1
       /* The server's broadcast of a stored line (2026-12-26-chat-broadcast.sql): topic chat:global, event line. */
       const n = await page.evaluate(() => window.__hub.send('chat:global', { t: 'line', line: { id: '00000000-0000-4000-8000-00000000f001', channel: 'global',
@@ -1539,18 +1581,19 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         body: 'look [[item:bronze_sword]]', created_at: new Date(Date.UTC(2026, 9, 18, 9, 5)).toISOString() } }, 'line'));
       if (n !== 1) fails.push('CW-1 [' + tag + '] the page did not listen to Global (' + n + ' handlers took the line)');
       /* on the row itself, not a fixed 400 ms: a loaded runner paints it later (run 50126692628); a line never drawn still reads null */
-      await page.waitForFunction(() => document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="00000000-0000-4000-8000-00000000f001"]'), null, { timeout: 8000 }).catch(() => {});
+      /* Chat opens on All (the chat redesign, 2026-12-20): the line stands there under its channel's mark, keyed by its channel */
+      await page.waitForFunction(() => document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="global:00000000-0000-4000-8000-00000000f001"]'), null, { timeout: 8000 }).catch(() => {});
       const line = await page.evaluate(() => {
-        const li = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="00000000-0000-4000-8000-00000000f001"]');
+        const li = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="global:00000000-0000-4000-8000-00000000f001"]');
         if (!li) return null;
-        return { time: li.querySelector('.hc-time').textContent, name: li.querySelector('.hc-name').textContent, cls: li.querySelector('.hc-name').className,
+        return { mark: li.querySelector('.hc-ch') && li.querySelector('.hc-ch').textContent, time: li.querySelector('.hc-time').textContent, name: li.querySelector('.hc-name').textContent, cls: li.querySelector('.hc-name').className,
           title: li.querySelector('.hc-title') && li.querySelector('.hc-title').textContent,
           tag: li.querySelector('.hc-tag') && li.querySelector('.hc-tag').textContent, glyph: !!li.querySelector('.hc-role svg'),
           link: li.querySelector('.hc-link') && li.querySelector('.hc-link').textContent, last: li === li.parentElement.lastElementChild,
           body: getComputedStyle(li.querySelector('.hc-body')).display };
       });
       const hhmm = await page.evaluate(() => { const d = new Date(Date.UTC(2026, 9, 18, 9, 5)); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); });
-      if (!line || line.time !== hhmm || line.name !== 'Bramble' || line.title !== 'the Wolfer' || !/is-tank/.test(line.cls) || !/\[34/.test(line.tag || '') || !line.glyph
+      if (!line || line.mark !== 'Global' || line.time !== hhmm || line.name !== 'Bramble' || line.title !== 'the Wolfer' || !/is-tank/.test(line.cls) || !/\[34/.test(line.tag || '') || !line.glyph
         || line.link !== '[Bronze Sword]' || !line.last || line.body !== 'inline') fails.push('CW-1 [' + tag + '] the line reads ' + JSON.stringify(line));
       // CW-HAVORA: the Havora window (the sinks' tests have no browser): the real CSS and markup, a pane taller than the window. The day's line and the answer to a press stand whole at
       // the window's foot wherever the pane is scrolled to, and the pane's end is reachable above them, so nothing is cut off at the foot. tests/town-shows.mjs reads its wording.
@@ -1662,8 +1705,23 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (seen < 44) fails.push('CW-CRIER [' + tag + '] with the bar open the log is ' + seen + ' px tall');
         await crierBtn.click();
       }
+      // TR-2: a Trade line pushed on chat:trade (1378-chat-trade.sql hr_chat_topic) lands on All under the Trade mark, and on the Trade tab
+      const nt = await page.evaluate(() => window.__hub.send('chat:trade', { t: 'line', line: { id: '00000000-0000-4000-8000-00000000f0a1', channel: 'trade',
+        from_id: 'aaaaaaaa-0000-4000-8000-0000000000b1', from_name: 'Bramble', from_slot: 0, from_level: 34, from_weapon: 'shield', from_role: 'healer',
+        body: 'Selling [[item:bronze_sword]], 40 gp or best offer', created_at: new Date().toISOString() } }, 'line'));
+      if (nt !== 1) fails.push('TR-2 [' + tag + '] the page did not listen to Trade (' + nt + ' handlers took the line)');
+      const tradeMark = await wait(page, () => { const li = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="trade:00000000-0000-4000-8000-00000000f0a1"]');
+        return !!li && (li.querySelector('.hc-ch.is-trade') || {}).textContent === 'Trade'; }, null, 3000);
+      if (!tradeMark) fails.push('TR-2 [' + tag + '] the Trade line is not on All under its mark');
+      if (shots) await page.screenshot({ path: join(shots, 'chat-all-' + tag + '.png') });
+      await page.click('[data-hs-win="chat"] [data-tab="trade"]');
+      if (!await wait(page, () => !!document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="00000000-0000-4000-8000-00000000f0a1"]') && /Buy, sell or trade/.test(document.querySelector('.hc-field').placeholder), null, 3000))
+        fails.push('TR-2 [' + tag + '] the Trade tab does not hold its line or its field does not say Trade');
+      await page.click('[data-hs-win="chat"] [data-tab="all"]');
       // CW-2
-      /* a clan mate's line arrives in this account's own inbox (1041-social-clans.sql hr_chat_broadcast) */
+      /* off All (which reads every channel it gathers), on Trade: a clan mate's line arrives in this account's own inbox (1041-social-clans.sql hr_chat_broadcast) */
+      await page.click('[data-hs-win="chat"] [data-tab="trade"]');
+      await page.waitForTimeout(300);
       await page.evaluate((clan) => window.__hub.send('chat:inbox:11111111-2222-3333-4444-555555555555', { t: 'line', line: { id: '00000000-0000-4000-8000-00000000f002', channel: clan,
         from_id: 'aaaaaaaa-0000-4000-8000-0000000000b1', from_name: 'Bramble', from_slot: 0, from_level: 34, from_weapon: 'shield', from_role: null,
         body: 'down here', created_at: new Date().toISOString() } }, 'line'), CLAN);
@@ -1676,7 +1734,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       if (await page.evaluate(() => document.querySelector('[data-hs-win="chat"] [data-tab="clan"]').classList.contains('is-unread'))) fails.push('CW-2 [' + tag + '] the dot stayed on the tab on screen');
       const place = await page.evaluate(() => document.querySelector('.hc-field').placeholder);
       if (!/clan/.test(place)) fails.push('CW-2 [' + tag + '] Clan\'s field says "' + place + '"');
-      await page.click('[data-hs-win="chat"] [data-tab="global"]');
+      await page.click('[data-hs-win="chat"] [data-tab="all"]');
       if (shots) await page.screenshot({ path: join(shots, 'chat-' + tag + '.png') });
       // WH-NAME (QA pass 14: "/w Maelis" read "Player not found" while she was online, and the note stood after her whisper came): a name no
       // conversation or friend holds goes to the server AS A NAME; its answer opens her tab; a name the server does not know says so, and
@@ -1691,12 +1749,14 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       await page.evaluate((uid) => window.__hub.send('chat:inbox:' + uid, { t: 'whisper', line: { id: '00000000-0000-4000-8000-00000000f0b' + Math.floor(Math.random() * 9), from_id: 'aaaaaaaa-0000-4000-8000-0000000000c8',
         from_name: 'Nobody', from_slot: 0, from_level: 3, from_weapon: 'sword', from_role: null, to_id: uid, to_name: 'Quill', body: 'here now', created_at: new Date().toISOString() } }, 'whisper'), UID);
       if (!await wait(page, () => !(document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent, null, 3000)) fails.push('WH-NAME [' + tag + '] her whisper came and the note still says ' + JSON.stringify(await msg()));
-      await page.click('[data-hs-win="chat"] [data-tab="global"]');
+      await page.click('[data-hs-win="chat"] [data-tab="all"]');
       await page.fill('.hc-field', '/w maelis hello');
       await page.press('.hc-field', 'Enter');
-      if (!await wait(page, () => { const b = document.querySelector('[data-hs-win="chat"] [data-tab="w:aaaaaaaa-0000-4000-8000-0000000000c7"]'); return !!b && /Maelis/.test(b.textContent) && b.getAttribute('aria-selected') === 'true'; }, null, 3000))
+      /* sent from All, the conversation's tab opens beside it and All stays on screen, the whisper under its mark (an MMO's main tab) */
+      if (!await wait(page, () => { const b = document.querySelector('[data-hs-win="chat"] [data-tab="w:aaaaaaaa-0000-4000-8000-0000000000c7"]'); return !!b && /Maelis/.test(b.textContent)
+        && document.querySelector('[data-hs-win="chat"] [data-tab="all"]').getAttribute('aria-selected') === 'true'; }, null, 3000))
         fails.push('WH-NAME [' + tag + '] "/w maelis" opened no Maelis tab: ' + JSON.stringify([await msg(), await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] [data-tab]')).map((b) => b.getAttribute('data-tab') + ':' + b.textContent))]));
-      await page.click('[data-hs-win="chat"] [data-tab="global"]');
+      await page.click('[data-hs-win="chat"] [data-tab="all"]');
       // CW-3
       /* CW-3 starts from an empty field whatever an earlier case left in it (CW-CRIER above asserts its own yes empties it) */
       await page.fill('.hc-field', '');
@@ -1775,15 +1835,15 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       // renders the hero's current name; the catch-up after a re-join reads it), and its menu target with it.
       /* A step whose window a mutant (or a real break) closed is a RECORDED fail naming what is open, never a
          30 s click timeout that kills the sweep with every later mutant unjudged (v0.2.44 run 40131714242). */
-      const globalTab = !phone && await page.$('[data-hs-win="chat"]:not(.is-leaving) [data-tab="global"]');
-      if (!phone && !globalTab) fails.push('CW-10 [' + tag + '] no chat Global tab to press; open windows: '
+      const globalTab = !phone && await page.$('[data-hs-win="chat"]:not(.is-leaving) [data-tab="all"]');
+      if (!phone && !globalTab) fails.push('CW-10 [' + tag + '] no chat All tab to press; open windows: '
         + JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win]')).map((w) => w.getAttribute('data-hs-win') + (w.classList.contains('is-leaving') ? '(leaving)' : '')))));
       if (globalTab) {
         const R = (name) => row({ id: '00000000-0000-4000-8000-0000000c0010', from_name: name, body: 'renamed later', created_at: new Date().toISOString() });
         await globalTab.click();
         s.recent = [R('Bree Hollow')];
         await page.evaluate(() => window.__hub.join('chat:global'));
-        const sel = '[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="00000000-0000-4000-8000-0000000c0010"] .hc-name';
+        const sel = '[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="global:00000000-0000-4000-8000-0000000c0010"] .hc-name';
         if (!await wait(page, (q) => { const b = document.querySelector(q); return b && b.textContent === 'Bree Hollow'; }, sel, 3000)) fails.push('CW-10 [' + tag + '] the caught-up line did not show');
         s.recent = [R('Bree Marsh')];
         await page.evaluate(() => window.__hub.join('chat:global'));
@@ -1926,7 +1986,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       } else {
         if (!c0.floating || c0.left !== 12 || c0.bottom !== c0.home || c0.overBar) fails.push('CW-7 [' + tag + '] the chat did not open at the bottom-left, clear of the bar: ' + JSON.stringify(c0));
         if (!(c0.alpha < 0.9 && c0.alpha > 0.3) || !(c0.px >= 12)) fails.push('CW-7 [' + tag + '] the chat is not see-through and readable: ' + JSON.stringify(c0));
-        const g = c0.grip && await page.locator('[data-hs-win="chat"] .hs-grip').boundingBox();
+        const g = c0.grip && await page.locator('[data-hs-win="chat"] .hs-grip.is-corner').boundingBox();
         if (!g) fails.push('CW-7 [' + tag + '] the chat has no grip');
         else {
           const puts0 = s.calls.filter((c) => c.name === 'hr_put_client_states').length;
@@ -1951,8 +2011,25 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(300);
           const c2 = await chatBox();
           if (!c2 || c2.w !== c1.w || c2.h !== c1.h || c2.left !== 12 || c2.bottom !== c2.home || c2.overBar) fails.push('CW-7 [' + tag + '] after a reload the chat is ' + JSON.stringify(c2) + ', not ' + JSON.stringify(c1));
+          /* CW-7c (Tyler 2026-12-20 "not being able to resize the window is crazy"): the top edge alone grows it up, the right edge alone
+             grows it right, each along its length, not only at the corner */
+          if (c2) {
+            const edge = async (sel, dx, dy) => {
+              const b = await page.locator('[data-hs-win="chat"] .hs-grip.' + sel).boundingBox();
+              if (!b) return null;
+              const x = sel === 'is-top' ? b.x + b.width / 3 : b.x + b.width / 2, y = sel === 'is-top' ? b.y + b.height / 2 : b.y + b.height / 2;
+              await page.mouse.move(x, y); await page.mouse.down();
+              await page.mouse.move(x + dx, y + dy, { steps: 5 }); await page.mouse.up();
+              await page.waitForTimeout(400);
+              return chatBox();
+            };
+            const r1 = await edge('is-right', -40, 0);
+            if (!r1 || r1.w !== c2.w - 40 || r1.h !== c2.h || r1.left !== c2.left) fails.push('CW-7c [' + tag + '] the right edge did not narrow the chat alone: ' + JSON.stringify(c2) + ' -> ' + JSON.stringify(r1));
+            const r2 = r1 && await edge('is-top', 0, 10);
+            if (!r2 || r2.h !== r1.h - 10 || r2.w !== r1.w || r2.bottom !== r1.bottom) fails.push('CW-7c [' + tag + '] the top edge did not lower the chat alone: ' + JSON.stringify(r1) + ' -> ' + JSON.stringify(r2));
+          }
           /* CW-7b (Tyler 2026-12-19): dragged off its home by its head, Enter opens it there after a reload */
-          const head = await page.locator('[data-hs-win="chat"] [data-hs-drag]').first().boundingBox();
+          const head = await page.locator('[data-hs-win="chat"] [data-hs-drag]:visible').first().boundingBox();
           await page.mouse.move(head.x + 60, head.y + 10);
           await page.mouse.down();
           await page.mouse.move(head.x + 360, head.y - 70, { steps: 6 });
@@ -2031,8 +2108,15 @@ const PURE_MUTANTS = [
   ['a line shows before the server answers', 'src/social/chat-store.js', "    const ans = await askVia(this._account, 'chat_send',", "    this._push(tab, Object.assign({}, this.lines(tab)[0], { id: 'optimistic' }), false);\n    const ans = await askVia(this._account, 'chat_send',"],
   ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab)) this._unread.set(tab, this.unread(tab) + 1);", ''],
   ['a closed window still counts as on screen', 'src/social/chat-store.js', " && this._now() - s.at < 1000; }", "; }"],
-  ['the party channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.clan]"],
-  ['the clan channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.party]"],
+  ['the party channel is not listened to', 'src/social/chat-store.js', "['global', 'system', 'trade', this.party, this.clan]", "['global', 'system', 'trade', this.clan]"],
+  ['the clan channel is not listened to', 'src/social/chat-store.js', "['global', 'system', 'trade', this.party, this.clan]", "['global', 'system', 'trade', this.party]"],
+  ['TR-1 the Trade channel is not listened to', 'src/social/chat-store.js', "['global', 'system', 'trade', this.party, this.clan]", "['global', 'system', this.party, this.clan]"],
+  ['TR-1 a Trade line has no tab', 'src/social/chat-lines.js', "  if (channel === 'trade') return 'trade';\n", ''],
+  ['TR-1 the gap drifts from the migration', 'src/data/chat-channels.js', 'export const TRADE_RULE = Object.freeze({ gapS: 30 });', 'export const TRADE_RULE = Object.freeze({ gapS: 20 });'],
+  ['CW-ALL All loses the order of time', 'src/shell/windows/chat.js', '.sort((a, b) => (a[0].l.at - b[0].l.at) || (a[1] - b[1]))', '.sort((a, b) => a[1] - b[1])'],
+  ['CW-ALL All leaves the whispers out', 'src/shell/windows/chat.js', "  for (const c of social.whispers.conversations()) for (const l of social.whispers.lines(c.tab)) out.push({ l, ch: 'whisper' });\n", ''],
+  ['CW-PARTY a party joined leaves All on Global', 'src/data/chat-channels.js', "export const ALL_SEND = Object.freeze(['party', 'global']);", "export const ALL_SEND = Object.freeze(['global']);"],
+  ['CC-1 /t goes out on Global', 'src/social/chat-commands.js', "t: 'trade', trade: 'trade'", "t: 'global', trade: 'global'"],
   ['a Global batch is dropped', 'src/social/realtime.js', 'lines: (m) => { for (const row of linesOf(m)) onRow(row); }', 'lines: () => {}'],
   ['an incoming whisper counts nothing', 'src/social/whispers.js', "&& this._now() - s.at < 1000)) c.unread++;", "&& this._now() - s.at < 1000)) c.unread += 0;"],
   ['a block leaves the lines up', 'src/social/blocks.js', "    if (on === true && who) this._onBlocked(who.id);\n", ''],

@@ -445,7 +445,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await wait(page, () => document.querySelector('.hb-bar') && document.querySelector('.ht-bar'));
         if (tag.startsWith('in town')) { if (await wait(page, () => document.querySelector('[data-hs-win="away"] [data-hs-act="away-ok"]'))) await page.click('[data-hs-win="away"] [data-hs-act="away-ok"]'); await wait(page, () => !document.querySelector('[data-hs-win="away"]'), null, 4000); }
         else await page.keyboard.press('Enter');
-        if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000))) fails.push('HR-17 CONTROL ' + tag + ': no Chat');
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"] .hc-bar'), null, 5000))) fails.push('HR-17 CONTROL ' + tag + ': no Chat');
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
         /* 897x700 (live audit 2026-12-07): the strip under the hunt bar stood over the Party panel's header */
         for (const [w, h] of [[1280, 720], [1093, 614], [1024, 576], [897, 700]]) {
@@ -470,7 +470,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (chat) {
             await size(page, 1920, 1080);
             await page.keyboard.press('Enter');
-            await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000);
+            await wait(page, () => document.querySelector('[data-hs-win="chat"] .hc-bar'), null, 5000);
           }
           for (const [w, h] of SIZES) {
             const at = w + 'x' + h + (chat ? ' with Chat open' : '');
@@ -495,7 +495,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if (high.up) {
         await size(high.page, 1920, 1080);
         await high.page.keyboard.press('Enter');
-        if (!(await wait(high.page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000))) fails.push('HR-4 CONTROL: Chat did not open over the moved panel\'s column');
+        if (!(await wait(high.page, () => document.querySelector('[data-hs-win="chat"] .hc-bar'), null, 5000))) fails.push('HR-4 CONTROL: Chat did not open over the moved panel\'s column');
         await size(high.page, 1920, 1080);
         const t = await presses(high.page, '.ha-analyzer .hs-wfold');
         if (!t.length || !t[0].ok) fails.push('HR-4 1920x1080: Chat lies over the panel moved into its column: ' + JSON.stringify(t[0] || null));
@@ -507,9 +507,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const { ctx, page, up } = await open((env) => { partyOf4(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [900, 400] } }); }, { width: 1024, height: 600 });
       if (up) {
         await page.keyboard.press('Enter');
-        await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'));
+        await wait(page, () => document.querySelector('[data-hs-win="chat"] .hc-bar'));
         await settle(page);
-        const close = await presses(page, '.hs-win-head .hs-close', '[data-hs-win="chat"]');
+        const close = await presses(page, '.hc-bar .hc-shut', '[data-hs-win="chat"]');
         if (!close.length || !close[0].ok) fails.push('HR-5 a wide Chat at 1024x600 has no head to press: ' + JSON.stringify(close[0] || null));
         const tall = await page.evaluate(() => document.querySelector('[data-hs-win="chat"]').getBoundingClientRect().height);
         if (tall < 100) fails.push('HR-5 a wide Chat at 1024x600 is a ' + Math.round(tall) + ' px sliver');

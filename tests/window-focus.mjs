@@ -399,7 +399,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await out.click('.hs-launchers > [data-hs-open="inventory"]');
       await shut(out, 'inventory');
       /* ...and Chat, the HUD's own window, passes it only from the World: never from a control inside it */
-      if (await out.$('[data-hs-win="chat"] .hs-close')) { await out.focus('[data-hs-win="chat"] .hs-close'); await twice('on the X of Chat'); }
+      if (await out.$('[data-hs-win="chat"] .hc-shut')) { await out.focus('[data-hs-win="chat"] .hc-shut'); await twice('on the X of Chat'); }
       else fails.push('WF-9 fixture: no Chat open out hunting');
       /* ...and from the World: a held key, however long, is one press, and one press only asks (the bar's status line says so); Escape lets
          it go and opens nothing; a second press after the wait asks again; two presses leave, once */

@@ -153,7 +153,7 @@ export function mountShell(root, o) {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', row.label);
     /* one band for every window: glyph, Back, title, ?, key, Close (./window-head.js) */
-    el.innerHTML = headFor(ctx, row)
+    el.innerHTML = (row.bare ? '' : headFor(ctx, row))   // a bare row draws its own top edge (Chat's tab strip)
       /* the coach's card when it points into this window (coach() below), above the body: it covers nothing */
       + '<div class="hs-win-coach"></div>'
       + '<div class="hs-win-body" data-hs-body></div>' + gripHtml(row);

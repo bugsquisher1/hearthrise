@@ -595,12 +595,12 @@ export async function checks(overrides, shots, opts = {}) {
     if (runs('WD-CRIER')) { // WD-CRIER: the Crier's bar loads on its button's first press; lost once it says so; shut while it loads it stays shut
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
       const BTN = '[data-hs-win="chat"] .hc-crier-open', BAR = '[data-hs-win="chat"] .hc-crier';
-      if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="global"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no Global tab');
+      if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="all"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no All tab');
       else {
         await page.route('**/rpc/hr_town_sinks_view*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, hunting: false, level: 12,
           powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 300, booked_s: 0, last: null }, round: { n: 0, per_day: 3, price: 5000, seconds: 45, book_s: 180, booked_s: 0, last: null },
           crier: { n: 0, per_day: 5, price: 1000, min_level: 1, max_letters: 120, gap_s: 30, wait_s: 0, on: true, last_line: null } }) }));
-        await page.click('[data-hs-win="chat"] [data-tab="global"]');
+        await page.click('[data-hs-win="chat"] [data-tab="all"]');
         const lost = await lose(page, 'src/shell/windows/chat-crier.js');
         await page.click(BTN);
         if (!(await wait(page, ([q, x]) => { const b = document.querySelector(q); return !!b && b.classList.contains('is-on') && ((b.querySelector(':scope > [data-hs-door]') || {}).textContent || '') === x; }, [BAR, LOST], 4000))) fails.push('WD-CRIER a lost file reads ' + JSON.stringify(await page.evaluate((q) => (document.querySelector(q) || {}).textContent, BAR)));
@@ -620,9 +620,9 @@ export async function checks(overrides, shots, opts = {}) {
     if (runs('WD-CRIER')) { // WD-CRIER: shut while it loads
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       const BTN = '[data-hs-win="chat"] .hc-crier-open', BAR = '[data-hs-win="chat"] .hc-crier';
-      if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="global"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no Global tab');
+      if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="all"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no All tab');
       else {
-        await page.click('[data-hs-win="chat"] [data-tab="global"]');
+        await page.click('[data-hs-win="chat"] [data-tab="all"]');
         const go = await hold(page, 'src/shell/windows/chat-crier.js');
         await page.click(BTN);
         if (!(await wait(page, ([q, x]) => ((document.querySelector(q + ' > [data-hs-door]') || {}).textContent || '') === x, [BAR, LOADING], 3000))) fails.push('WD-CRIER a bar still loading has no line');

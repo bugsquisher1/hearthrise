@@ -161,7 +161,7 @@ async function main() {
     await gm.page.click(WIN + ' [data-hs-act="gm-mute"]');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
     await saidIs(gm.page, /muted/);
-    await p.page.click('[data-hs-win="chat"] [data-tab="global"]');
+    await p.page.click('[data-hs-win="chat"] [data-tab="all"]');
     await p.page.fill('[data-hs-win="chat"] .hc-field', 'anyone there');
     await p.page.press('[data-hs-win="chat"] .hc-field', 'Enter');
     /* the words are the refusal row's (src/data/refusal-words.js muted), never a phrase typed here: a reworded row turned this red for no reason */

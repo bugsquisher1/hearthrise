@@ -13,7 +13,7 @@ import { CATACOMB_ARMOR as data_catacomb_armor_CATACOMB_ARMOR, CATACOMB_ATTRS as
 import { CATACOMB_WING_HUNTS as data_catacomb_wings_CATACOMB_WING_HUNTS } from '../data/catacomb-wings.js';
 import { ITEMS as data_catalogue_coherence_ITEMS, MONSTERS as data_catalogue_coherence_MONSTERS, SHOP_OFFERS as data_catalogue_coherence_SHOP_OFFERS, SKILLS_DEF as data_catalogue_coherence_SKILLS_DEF } from '../data/catalogue-coherence.js';
 import { CHAMPION_DESC as data_champions_CHAMPION_DESC, CHAMPION_ITEMS as data_champions_CHAMPION_ITEMS } from '../data/champions.js';
-import { CHAT_TABS as data_chat_channels_CHAT_TABS, COMMAND_WORDS as data_chat_channels_COMMAND_WORDS, CRIER as data_chat_channels_CRIER } from '../data/chat-channels.js';
+import { CHANNEL_MARK as data_chat_channels_CHANNEL_MARK, CHAT_TABS as data_chat_channels_CHAT_TABS, COMMAND_WORDS as data_chat_channels_COMMAND_WORDS, CRIER as data_chat_channels_CRIER } from '../data/chat-channels.js';
 import { CATACOMB_KEYS as data_chests_CATACOMB_KEYS, CHESTS as data_chests_CHESTS, CHEST_ITEM_DESC as data_chests_CHEST_ITEM_DESC, CHEST_ITEM_ROWS as data_chests_CHEST_ITEM_ROWS, CHEST_KEYS as data_chests_CHEST_KEYS, CHEST_OUTFITS as data_chests_CHEST_OUTFITS, KEY_FAMILIES as data_chests_KEY_FAMILIES } from '../data/chests.js';
 import { FLOAT_TYPES as data_combat_text_FLOAT_TYPES, LOG_TYPES as data_combat_text_LOG_TYPES } from '../data/combat-text.js';
 import { COMPANIONS as data_companions_COMPANIONS } from '../data/companions.js';
@@ -170,7 +170,7 @@ export const WORD_TABLES = [
   data_catacomb_wings_CATACOMB_WING_HUNTS,
   data_catalogue_coherence_ITEMS, data_catalogue_coherence_MONSTERS, data_catalogue_coherence_SHOP_OFFERS, data_catalogue_coherence_SKILLS_DEF,
   data_champions_CHAMPION_DESC, data_champions_CHAMPION_ITEMS,
-  data_chat_channels_CHAT_TABS, data_chat_channels_COMMAND_WORDS, data_chat_channels_CRIER,
+  data_chat_channels_CHANNEL_MARK, data_chat_channels_CHAT_TABS, data_chat_channels_COMMAND_WORDS, data_chat_channels_CRIER,
   data_chests_CATACOMB_KEYS, data_chests_CHESTS, data_chests_CHEST_ITEM_DESC, data_chests_CHEST_ITEM_ROWS, data_chests_CHEST_KEYS, data_chests_CHEST_OUTFITS, data_chests_KEY_FAMILIES,
   data_combat_text_FLOAT_TYPES, data_combat_text_LOG_TYPES,
   data_companions_COMPANIONS,

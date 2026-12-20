@@ -6,7 +6,7 @@
 // the topics allowed to hear it (supabase/migrations/2026-12-26-chat-broadcast.sql
 // hr_chat_broadcast / hr_whisper_broadcast), and realtime.messages RLS lets a
 // player join only the public chat topics and its own inbox:
-//   chat:global · chat:system                       one join per public channel shown
+//   chat:global · chat:system · chat:trade          one join per public channel shown (Trade: 1378-chat-trade.sql)
 //   chat:inbox:<uid>                                ONE join per account: the whispers
 //                                                   TO it (event 'whisper'), the lines of
 //                                                   its party and of its clan (event 'line'),
@@ -24,15 +24,15 @@
 // whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), clan(uid, onWord), bindings() }, each subscription returning leave().
 // onJoin() runs after EVERY (re)join of a topic the subscription listens on, so
 // its store re-reads the history it may have missed while the socket was down:
-// a blip loses nothing. ONE CLIENT HOLDS AT MOST THREE CHAT JOINS, under
-// CHAT_LIMITS.realtimeBindingsMax: Global and System (a channel named twice joins
+// a blip loses nothing. ONE CLIENT HOLDS AT MOST FOUR CHAT JOINS, under
+// CHAT_LIMITS.realtimeBindingsMax: Global, System and Trade (a channel named twice joins
 // once), and the inbox, shared by the party, the clan and the whispers, which counts
 // once and is refused past the ceiling. There is no Local channel (GR-69).
 // ════════════════════════════════════════════════════════════════════════
 
 import { CHAT_LIMITS } from '../data/chat-channels.js';
 
-const PUBLIC = /^(global|system)$/;
+const PUBLIC = /^(global|system|trade)$/;
 /* a party's or a clan's lines: each member's copy arrives in its own inbox */
 const INBOX = /^(party|clan):[0-9a-f-]{36}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -99,7 +99,7 @@ export function createSocialRealtime(client, token) {
       let viaInbox = false;
       const named = new Set();
       for (const c of (channels || []).filter((x) => typeof x === 'string' && (PUBLIC.test(x) || INBOX.test(x)))) {
-        if (named.has(c)) continue;   // a channel named twice joins once: Global and System are the only public joins
+        if (named.has(c)) continue;   // a channel named twice joins once: Global, System and Trade are the only public joins
         named.add(c);
         if (INBOX.test(c)) {
           if (viaInbox) continue;   // one inbox listener carries the party's and the clan's lines

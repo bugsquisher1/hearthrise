@@ -27,12 +27,12 @@
 // System lines are the server's notices (channel 'system') and the account's
 // alerts (src/shell/alerts.js: rare drops, knock-outs, low supplies, ended hunts).
 // ════════════════════════════════════════════════════════════════════════
-import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
+import { CHAT_TABS, CHAT_LIMITS, ALL_SOURCES } from '../data/chat-channels.js';
 import { lineOf, systemLine, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { askVia } from '../session/intent-ledger.js';
 
-const SERVER_TABS = Object.freeze(['global', 'party', 'clan', 'system']);
+const SERVER_TABS = Object.freeze(['global', 'trade', 'party', 'clan', 'system']);
 const SEND_KIND = Object.freeze(Object.fromEntries(CHAT_TABS.filter((t) => t.send).map((t) => [t.id, t.send])));
 
 export class ChatStore {
@@ -103,9 +103,11 @@ export class ChatStore {
   /* The window says what it shows on every paint (4 Hz); a report older than a second means it closed. */
   view(tab, open) {
     this._screen = { tab, open: !!open, at: this._now() };
-    if (open && this._unread.get(tab)) { this._unread.delete(tab); this._changed(); }
+    /* All shows every channel it gathers, so each of them is read while it is on screen */
+    const seen = tab === 'all' ? ALL_SOURCES.filter((x) => this._unread.get(x)) : this._unread.get(tab) ? [tab] : [];
+    if (open && seen.length) { for (const x of seen) this._unread.delete(x); this._changed(); }
   }
-  _onScreen(tab) { const s = this._screen; return s.open && s.tab === tab && this._now() - s.at < 1000; }
+  _onScreen(tab) { const s = this._screen; return s.open && (s.tab === tab || (s.tab === 'all' && ALL_SOURCES.includes(tab))) && this._now() - s.at < 1000; }
 
   /* The key that says the server's channels may have moved: the viewed character and its party. */
   _keyOf(cs) {
@@ -151,16 +153,16 @@ export class ChatStore {
     return true;
   }
 
-  /* THE TOPICS: Global and System joined ONCE (a re-read on a switch or a party change is the history, so they are never left and joined
+  /* THE TOPICS: Global, System and Trade joined ONCE (a re-read on a switch or a party change is the history, so they are never left and joined
      again, each join a catch-up read), and the inbox's line listener (a party's and a clan's lines arrive in the account's inbox) while the
      hero has either. A join the gate says the start read covers asks nothing. */
   _listen() {
     if (!this._rt) return;
-    const channels = ['global', 'system', this.party, this.clan].filter(Boolean);
+    const channels = ['global', 'system', 'trade', this.party, this.clan].filter(Boolean);
     const onRow = (row) => { if (this._take(row, true)) this._changed(); };
     const caught = this._gate ? this._gate.wrap(this._caught) : this._caught;
-    if (!this._leavePublic) this._leavePublic = this._rt.chat(this._account.userId, channels.slice(0, 2), onRow, caught);
-    const inbox = channels.slice(2);
+    if (!this._leavePublic) this._leavePublic = this._rt.chat(this._account.userId, channels.slice(0, 3), onRow, caught);
+    const inbox = channels.slice(3);
     if (inbox.length > 0 === this._inbox) return;
     this._inbox = inbox.length > 0;
     if (this._leaveInbox) { this._leaveInbox(); this._leaveInbox = null; }

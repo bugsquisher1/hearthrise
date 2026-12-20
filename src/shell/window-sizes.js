@@ -46,9 +46,17 @@ export function placeStore(heroes) {
   };
 }
 
-/** The grip's markup for a resizable row (inside its frame). */
+/* THE GRIPS (Tyler 2026-12-20: "not being able to resize the window is crazy": the one 16 px corner outside the frame went unseen). A home
+   window stands on the bottom-left, so its free edges are the top and the right: each is a grip along its whole length, and the top-right
+   corner is a marked grip that takes both. */
+const GRIPS = Object.freeze([['xy', 'is-corner'], ['y', 'is-top'], ['x', 'is-right']]);
+
+/** The grips' markup for a resizable row (inside its frame): the top edge, the right edge, the marked corner. */
 export function gripHtml(row) {
-  return row.resizable ? '<span class="hs-grip" data-hs-grip="' + esc(row.id) + '" role="separator" aria-label="' + t('shell.resize', { label: esc(row.label) }) + '" title="' + t('shell.drag_to_resize') + '"></span>' : '';
+  if (!row.resizable) return '';
+  const label = t('shell.resize', { label: esc(row.label) }), tip = t('shell.drag_to_resize');
+  return GRIPS.map(([axis, at]) => '<span class="hs-grip ' + at + '" data-hs-grip="' + esc(row.id) + '" data-hs-grip-axis="' + axis + '"'
+    + (axis === 'xy' ? ' role="separator" aria-label="' + label + '" title="' + tip + '"' : ' aria-hidden="true"') + '></span>').join('');
 }
 
 /**
@@ -63,8 +71,10 @@ export function pressGrip(e, o) {
   const start = o.wm.sizeOf(id);
   if (!start || !start.h) return false;
   e.preventDefault();
-  const sx = e.clientX, sy = e.clientY;
-  const move = (m) => { o.wm.setSize(id, { w: start.w + (m.clientX - sx), h: start.h - (m.clientY - sy) }, true); };
+  const sx = e.clientX, sy = e.clientY, axis = grip.getAttribute('data-hs-grip-axis') || 'xy';
+  const move = (m) => {
+    o.wm.setSize(id, { w: axis === 'y' ? start.w : start.w + (m.clientX - sx), h: axis === 'x' ? start.h : start.h - (m.clientY - sy) }, true);
+  };
   const up = () => {
     o.host.removeEventListener('pointermove', move);
     o.host.removeEventListener('pointerup', up);

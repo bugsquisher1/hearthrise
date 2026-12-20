@@ -25,6 +25,7 @@
 //   typing   true: a window opened to type in (Chat). An open by a press hands its field the caret (takeCaret); its key
 //            while it is open hands the caret back instead of closing it; the open at start leaves the caret alone
 //   resizable true: a grip resizes it, the size kept per character (src/shell/window-sizes.js)
+//   bare     true: no title band; the window's body draws its own top edge, its drag and its close (Chat)
 //   height   the starting height of a home or resizable row, CSS px
 //   share    the most of the World's width a home row takes until the player sizes it (QA pass 13: at 1280x720 Chat stood on half the hero)
 //   tabKeys  { letter: tab }: more shortcuts, each opening this window on that tab (window-manager.js openTab)
@@ -177,7 +178,8 @@ export const SHELL_WINDOWS = Object.freeze([
      `besideCoach`: the coach's card stays up while it is open (played 2026-11-10: Chat is the window a new player leaves open, and with it open
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
-  Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
+  /* BARE (Tyler 2026-12-20 "the chat menu is clunky"): no title band; its tab strip is its top edge, the drag and the × (windows/chat.js). */
+  Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true, bare: true,
     startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281 }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */

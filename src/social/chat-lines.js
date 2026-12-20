@@ -185,6 +185,7 @@ export function npcLine(id, name, parts, at, o = {}) {
 /** Which fixed tab a chat line belongs to, given the party and clan channels the server named (there is no Local tab, GR-69). */
 export function tabOfChannel(channel, party, clan) {
   if (channel === 'global') return 'global';
+  if (channel === 'trade') return 'trade';
   if (channel === 'system') return 'system';
   if (party && channel === party) return 'party';
   if (clan && channel === clan) return 'clan';

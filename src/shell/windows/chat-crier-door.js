@@ -20,7 +20,8 @@ export function crierMarkHtml() {
 
 /** The button on the input's row (built once, with the chat's skeleton). */
 export function crierButtonHtml() {
-  return '<button type="button" class="hh-tool is-link hc-crier-open" data-hs-act="crier" aria-expanded="false">' + esc(CRIER.label) + '</button>';
+  /* one short word beside the field (the chat redesign, 2026-12-20: "Town Crier" in two stacked lines crowded it); its full name on hover and to a reader */
+  return '<button type="button" class="hh-tool is-link hc-crier-open" data-hs-act="crier" aria-expanded="false" title="' + esc(CRIER.label) + '" aria-label="' + esc(CRIER.label) + '">' + esc(CRIER.mark) + '</button>';
 }
 
 /** The bar's place under the input (built once, with the chat's skeleton). */

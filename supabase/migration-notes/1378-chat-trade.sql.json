@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/chat-redesign, 2026-12-20; Tyler: \"no trade channel is crazy\"). A Trade chat channel: hr_chat_send takes kind 'trade' (channel 'trade', one line an account every 30 s, refused trade_wait with wait_s), hr_chat_recent answers its last 50 lines, hr_chat_topic names chat:trade and the realtime receive policy lets an admitted player join it. Each line is pushed once by hr_chat_broadcast as System's are. EDGE: none. CLIENT: lane/chat-redesign (the Trade and All tabs). Not on the money list: no gold, item or XP moves."
+}

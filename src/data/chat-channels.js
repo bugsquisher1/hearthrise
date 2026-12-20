@@ -12,7 +12,11 @@
 //                'clan' only while the account is in a clan (the server's answer
 //                names the clan's channel: hr_chat_recent's `clan`)
 //   unread       false: the tab never shows an unread dot (the combat log
-//                streams for as long as a hunt runs)
+//                streams for as long as a hunt runs; All is every channel at once)
+//   merge        true: the tab shows every talk tab's lines in time order, each
+//                with its channel's mark (All)
+//   tab          false: a channel with no tab of its own; its lines read on All
+//                (Global)
 // The server names the concrete channel (the party, the clan): the client
 // never sends one (supabase/migrations/2026-10-25-chat-channels.sql). There is
 // no Local tab: hunts are instanced, so 'here' is a party, which has its tab, and
@@ -24,20 +28,53 @@
  * @typedef {object} ChatTab
  * @property {string} id
  * @property {string} label
- * @property {'global'|'party'|'clan'|null} send
+ * @property {'global'|'trade'|'party'|'clan'|null} send
  * @property {string} placeholder
  * @property {'party'|'clan'} [needs]
  * @property {false} [unread]
+ * @property {true} [merge]
+ * @property {false} [tab]
  */
 
 /** @type {ReadonlyArray<Readonly<ChatTab>>} */
 export const CHAT_TABS = Object.freeze([
-  Object.freeze({ id: 'global', label: 'Global', send: 'global', placeholder: 'Message everyone…' }),
+  /* ALL (Tyler 2026-12-20 "take layouts from other games that do it successfully"): every channel in one log, each line marked with its
+     channel, as an MMO's main chat tab reads. It sends to the channel its picker holds (ALL_SEND below). It counts no unread: it is the room. */
+  Object.freeze({ id: 'all', label: 'All', send: null, placeholder: 'Message everyone…', unread: false, merge: true }),
+  /* Global has no tab of its own (`tab: false`): its lines read on All, as an MMO's room channel does in the main tab, and the strip keeps to
+     one row at the box's starting width. Its lines, its sends and the Town Crier are All's while the field's button says Global. */
+  Object.freeze({ id: 'global', label: 'Global', send: 'global', placeholder: 'Message everyone…', tab: false }),
+  /* TRADE (Tyler 2026-12-20 "no trade channel is crazy"): buying and selling, apart from Global's talk, with a slower slow mode of its own
+     (TRADE_RULE). Item links work here as in every channel. */
+  Object.freeze({ id: 'trade', label: 'Trade', send: 'trade', placeholder: 'Buy, sell or trade…' }),
   Object.freeze({ id: 'party', label: 'Party', send: 'party', placeholder: 'Message the party…', needs: 'party' }),
   Object.freeze({ id: 'clan', label: 'Clan', send: 'clan', placeholder: 'Message your clan…', needs: 'clan' }),
   Object.freeze({ id: 'system', label: 'System', send: null, placeholder: 'Game notices, alerts and drops' }),
   Object.freeze({ id: 'combat', label: 'Combat', send: null, placeholder: 'Combat log', unread: false }),
 ]);
+
+/* THE TABS THE ALL TAB GATHERS, in the order its channel marks are told apart: every talk tab but All itself and Combat. */
+export const ALL_SOURCES = Object.freeze(['global', 'trade', 'party', 'clan', 'system']);
+
+/* WHERE A LINE TYPED ON ALL GOES: the first of these the hero can speak in (a party's own talk first, as in a party the player is
+   talking to the party: friends playthrough 2026-12-13 F13), until the player picks another on the field's channel button or types a
+   channel command (/g /t /p /c). */
+export const ALL_SEND = Object.freeze(['party', 'global']);
+
+/* A line's channel mark on All: the short word and the channel's colour token (src/styles/tokens.css). */
+export const CHANNEL_MARK = Object.freeze({
+  global: Object.freeze({ mark: 'Global', tone: 'global' }),
+  trade: Object.freeze({ mark: 'Trade', tone: 'trade' }),
+  party: Object.freeze({ mark: 'Party', tone: 'party' }),
+  clan: Object.freeze({ mark: 'Clan', tone: 'clan' }),
+  system: Object.freeze({ mark: 'System', tone: 'system' }),
+  whisper: Object.freeze({ mark: 'Whisper', tone: 'whisper' }),
+});
+
+/* THE TRADE CHANNEL'S PACE (1378-chat-trade.sql hr_chat_send reads this number; tests/chat-social.mjs TR-1 holds the two equal): one
+   account's Trade lines stand at least this many seconds apart, so an offer is said, not shouted. Global's crowd-based slow mode is
+   for talk; a sell line repeated every few seconds is the spam every MMO's trade channel fights. JUDGMENT. */
+export const TRADE_RULE = Object.freeze({ gapS: 30 });
 
 /* THE TOWN CRIER's words on the Global tab (src/shell/windows/chat-crier.js). Prices and counts are the server's. */
 export const CRIER = Object.freeze({
@@ -69,9 +106,9 @@ export const CHAT_LIMITS = Object.freeze({
   /* An OPEN Clan window reads its roster again this often (src/shell/windows/clan.js; QA pass 16 A): a join, a leave, a rank and who is
      online push this account nothing. 4 a minute while open, inside hr_clan_roster's clan:read limit of 30. */
   clanRosterMs: 15000,
-  /* Private broadcast topics one client may join for chat at once (src/social/realtime.js): global and
-     system are two, and the account's inbox (its whispers, its party's lines and its clan's lines) is the
-     third; the rest is slack. Each join is one authorization and one socket subscription on Realtime,
+  /* Private broadcast topics one client may join for chat at once (src/social/realtime.js): global,
+     system and trade are three, and the account's inbox (its whispers, its party's lines and its clan's lines) is the
+     fourth; the rest is slack. Each join is one authorization and one socket subscription on Realtime,
      so the ceiling is a cost bound, not a feature (2026-12-26-chat-broadcast.sql, 1041-social-clans.sql). */
   realtimeBindingsMax: 5,
   /* After a topic (re)joins, the history is re-read this long later, once for the whole burst of joins,
@@ -111,10 +148,12 @@ export const FRIEND_LINK = Object.freeze({ newAccountHours: 24 });
 /* A '/' command's refusals in the chat field (src/social/chat-commands.js): short labels, a hint each. */
 export const COMMAND_WORDS = Object.freeze({
   whisper_usage: 'Whisper: /w Name message',
+  channel_closed: 'You are not in that channel',
   whisper_unknown: 'Player not found · Right-click a name, then Message',
   chat_unknown_command: 'Unknown command · Whisper: /w Name message',
 });
 
 export const SLOW_MODE_WORDS = Object.freeze({
   wait: (s) => 'Global is busy. You can send again in ' + s + (s === 1 ? ' second.' : ' seconds.'),
+  trade: (s) => 'Trade lines stand ' + TRADE_RULE.gapS + ' seconds apart. You can send again in ' + s + (s === 1 ? ' second.' : ' seconds.'),
 });

@@ -122,7 +122,7 @@ try {
   // ── SW-5 ──
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-hs-win="chat"] .hc-field', { timeout: 15000 });
-  await page.click('[data-hs-win="chat"] [data-tab="global"]');
+  await page.click('[data-hs-win="chat"] [data-tab="all"]');
   await page.click('[data-hs-win="chat"] [data-hs-act="crier"]');
   const cryWords = await waitText('[data-hs-win="chat"] .hc-cry', /Cry it: 1,000 gp/);
   step('SW-5 the Town Crier\'s button reads the server\'s price', cryWords, await textOf('[data-hs-win="chat"] .hc-crier'));

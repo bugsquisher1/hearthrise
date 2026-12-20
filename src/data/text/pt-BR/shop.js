@@ -117,7 +117,7 @@ export const SHOP = {
   outfit_heroes: '{count} heróis',
   outfit_words: '{who}. Sobram {left}',
   outfit_busy: 'Comprando {n} de {count}',
-  outfit_done: '{count} peças compradas e equipadas por {total}',
+  outfit_done: '{count} peças compradas por {total} e já equipadas',
   temper_note: 'Cada grau soma 1 Nível de Item a um espaço de equipamento para sempre, mesmo quando você troca a peça.',
   temper_none: 'Vista equipamento para dar têmpera',
   temper_opens: 'Abre no Nível {level}.',

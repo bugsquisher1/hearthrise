@@ -20,7 +20,7 @@ export const COACH = {
   tower_title: 'A Torre Ardente',
   tower: 'Abra o menu Cidade, escolha Torre Ardente e pressione Entrar.',
   hearth_title: 'Mais itens raros com Ossos',
-  hearth: 'Abra o menu Cidade, escolha Fogueira e pressione Queimar tudo. Com fogo, caem mais itens raros.',
+  hearth: 'Abra o menu Cidade, escolha Fogueira e pressione Queimar tudo. Com a Fogueira acesa, caem mais itens raros.',
   hearth_in: 'Pressione Queimar tudo para aumentar sua sorte.',
   next_hearth: 'Queime seus Restos na Fogueira',
   tamsin_owes_title: 'Ratos resolvidos',

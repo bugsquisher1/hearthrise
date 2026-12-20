@@ -473,7 +473,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      about 1.6x the same heroes alone in the Thicket. A party card, so never on a solo hero's way. RIGHT AFTER THE PARTY IS MADE (02-architecture 8b.1
      finding 1, lane/ux-next-step): played, "Sell junk" stood between the recruit press and the best hunt of the hour; the end card's Back in town keeps it. */
   /* HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20: a four went straight down, met her board at minute 17 and took nothing mid-hunt) */
-  step('sewer_task', 'Tamsin pays for the Rat King',
+  step('sewer_task', 'Tamsin will pay you to beat the Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),

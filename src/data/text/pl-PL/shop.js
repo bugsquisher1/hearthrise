@@ -115,7 +115,7 @@ export const SHOP = {
   outfit_heroes: 'Bohaterowie: {count}',
   outfit_words: '{who}. Zostanie {left}',
   outfit_busy: 'Kupowanie {n} z {count}',
-  outfit_done: 'Kupione i założone przedmioty: {count}, za {total}',
+  outfit_done: 'Kupiono i założono {count} szt. za {total}',
   temper_note: 'Każda ranga dodaje 1 Poziom Przedmiotu do miejsca na sprzęt na stałe, nawet gdy zmienisz w nim przedmiot.',
   temper_none: 'Załóż sprzęt, aby go hartować',
   temper_opens: 'Otwiera się na Poziomie {level}.',

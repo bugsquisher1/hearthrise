@@ -1020,7 +1020,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const face = await page.evaluate(() => { const c = document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-face'); return c ? c.getAttribute('data-face-of') : 'none'; });
       if (face !== 'outfit_knight|4.9.3.0') fails.push('TW-6 the end card\'s face reads ' + JSON.stringify(face));
       /* the run drawn: 21 to 32 up the stack (12 floors at 8 CSS px), the hero at the top, New Best over the old best, the key's landing */
-      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None | First time paid: 5,000 gp | Key limit reached: 1 not dropped'
+      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None | First-clear reward: 5,000 gp | Key limit reached: 1 not dropped'
         || /died|\byou\b/i.test(got.text + got.reason)) fails.push('TW-6 the end card reads ' + JSON.stringify(got));
       if (!got || got.keys.join() !== 'Bronze Key x1 | Floor 30' || got.run !== 12 * 8 || got.marks.join() !== 'you:Floor 32'
         || got.labels.join(' | ') !== 'New Best | 30 Bronze | 27 Old best | 21 Start') fails.push('TW-6 the run on the tower reads ' + JSON.stringify(got && [got.keys, got.run, got.marks, got.labels]));

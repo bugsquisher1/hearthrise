@@ -1045,7 +1045,7 @@ export const ITEM_DESCRIPTIONS = {
   'An iron warhammer with brass bands round the head, so it can hit harder and not crack': 'Żelazny młot bojowy z mosiężnymi okuciami na głowicy, żeby bił mocniej i nie pękł',
   'A pair of iron hatchets with brass bands behind the edge. The cuts go deeper': 'Para żelaznych toporków z mosiężnymi okuciami za ostrzem. Tną głębiej',
   'A longbow with steel bands on both limbs. It\'s hard to draw, and the arrow flies faster for it': 'Długi łuk ze stalowymi okuciami na obu ramionach. Trudno go naciągnąć, ale strzała leci szybciej',
-  'An oak crossbow with a banded steel bow. It takes a strong arm to load': 'Dębowa kusza z okutym stalowym łuczyskiem. Trzeba silnej ręki, żeby ją naładować',
-  'An oak staff bound in steel bands, steady enough to carry a stronger mend': 'Dębowy kostur spięty stalowymi okuciami, dość mocny na silniejsze leczenie',
+  'An oak crossbow with a banded steel bow. It takes a strong arm to load': 'Dębowa kusza z okutym stalowym łuczyskiem. Trzeba silnej ręki, żeby ją naciągnąć',
+  'An oak staff bound in steel bands, steady enough for stronger healing spells': 'Dębowy kostur spięty stalowymi okuciami, dość mocny na silniejsze leczenie',
   'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it': 'Dębowa różdżka z cienkimi stalowymi okuciami na całej długości, żeby silniejsze zaklęcie jej nie rozłupało',
 };

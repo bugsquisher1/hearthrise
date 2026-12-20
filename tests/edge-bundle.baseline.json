@@ -1238,6 +1238,11 @@
         "bytes": 4053185,
         "on": "2026-12-20",
         "why": "lane/plain-words: the talents, hunt end reasons, Risk and condition lines the edge bundles with their data are whole sentences now (1.7 KB of words, no new module)"
+      },
+      {
+        "bytes": 4058280,
+        "on": "2026-12-20",
+        "why": "the plain-words rewrite of the engine's own lines (1.7 KB) and the banded weapons with the playtest fixes (v0.3.33)"
       }
     ]
   }

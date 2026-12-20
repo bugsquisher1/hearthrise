@@ -114,7 +114,7 @@ export const TOWER = {
   end_key_floors: 'Andares {from} a {to}',
   end_new_best: 'Novo Recorde',
   end_old_best: 'Recorde antigo',
-  end_first: 'Prêmio de primeira vez',
+  end_first: 'Prêmio da primeira vitória',
   gold: '{gold} gp',
   end_rank_up: '{rank} (+{plus})',
   end_passed: 'Ultrapassados',

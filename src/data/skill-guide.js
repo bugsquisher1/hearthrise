@@ -36,13 +36,13 @@ export const SKILL_GUIDE = Object.freeze({
 /* WHAT A TRADE IS, in a sentence where a player first meets it (Tyler 2026-12-19, at "Needs Woodcrafting 11": "what is wood crafting?"): the
    picked job's card and each job's tooltip in the Work window (src/shell/windows/work-jobs.js). What it makes, then the jobs that raise it. */
 export const TRADE_ABOUT = Object.freeze({
-  mining: 'Mining digs ore for Smithing and essence for Runecutting. Mine jobs train it',
-  woodcutting: 'Woodcutting fells trees, and the logs go to Woodcrafting. Chop jobs train it',
-  fishing: 'Fishing brings in raw fish for Cooking. Catch jobs train it',
-  farming: 'Farming grows the crops for Cooking and drinks. Pull jobs and your Farm plots train it',
-  cooking: 'Cooking makes the food that heals you on a hunt and the drinks that restore mana. Cook, Press and Brew jobs train it',
-  smithing: 'Smithing turns ore into bars, then arrowheads, whetstones and tempering salts. Smelt, Forge, Grind and Mix jobs train it',
-  woodcrafting: 'Woodcrafting turns logs into planks, arrows and bolts. Saw and Fletch jobs train it',
-  runecutting: 'Runecutting makes the runes your spells use up. Cut jobs train it',
-  artificing: 'Artificing makes imbuements, which add a bonus to the gear you wear. Make jobs train it',
+  mining: 'Mining digs ore for Smithing and essence for Runecutting. Train it with Mine jobs',
+  woodcutting: 'Woodcutting fells trees, and the logs go to Woodcrafting. Train it with Chop jobs',
+  fishing: 'Fishing brings in raw fish for Cooking. Train it with Catch jobs',
+  farming: 'Farming grows the crops for Cooking and drinks. Train it with Pull jobs and on your Farm plots',
+  cooking: 'Cooking makes the food that heals you on a hunt and the drinks that restore mana. Train it with Cook, Press and Brew jobs',
+  smithing: 'Smithing turns ore into bars, then arrowheads, whetstones and tempering salts. Train it with Smelt, Forge, Grind and Mix jobs',
+  woodcrafting: 'Woodcrafting turns logs into planks, arrows and bolts. Train it with Saw and Fletch jobs',
+  runecutting: 'Runecutting makes the runes your spells use up. Train it with Cut jobs',
+  artificing: 'Artificing makes imbuements, which add a bonus to the gear you wear. Train it with Make jobs',
 });

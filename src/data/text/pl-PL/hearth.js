@@ -19,7 +19,7 @@ export const HEARTH = {
   burned_kept: 'Spalono: {n}. Zostało {kept}, bo ogień jest pełny.',
   keep_full: 'Trzymaj pełny',
   keep_two_thirds: 'Trzymaj 2/3',
-  stoke_note: 'Spala zbędne Szczątki podczas polowania. Kości zostawia na runy, więc te spal tutaj.',
+  stoke_note: 'Spala zbędne Szczątki podczas polowania. Kości zostawia na runy, a jeśli chcesz je spalić, zrób to tutaj.',
   stoke_setting: 'Ustawianie…',
   stoke_set: 'Samospalanie: {rule}',
   sell_rest: 'Sprzedawaj resztę',

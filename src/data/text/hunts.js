@@ -88,7 +88,7 @@ export const HUNTS_TEXT = Object.freeze({
   best_none: 'No record yet. Hunt {min} minutes to set one.',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
-  est_line: 'Est. {xp} Level XP/h',
+  est_line: 'About {xp} Level XP/h',
 
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },

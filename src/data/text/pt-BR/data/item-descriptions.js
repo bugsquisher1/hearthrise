@@ -1046,6 +1046,6 @@ export const ITEM_DESCRIPTIONS = {
   'A pair of iron hatchets with brass bands behind the edge. The cuts go deeper': 'Um par de machadinhas de ferro com cintas de latão atrás do fio. Os cortes vão mais fundo',
   'A longbow with steel bands on both limbs. It\'s hard to draw, and the arrow flies faster for it': 'Um arco longo com cintas de aço nos dois braços. É duro de puxar, e a flecha voa mais rápido por isso',
   'An oak crossbow with a banded steel bow. It takes a strong arm to load': 'Uma besta de carvalho com o arco de aço cintado. É preciso braço forte para carregar',
-  'An oak staff bound in steel bands, steady enough to carry a stronger mend': 'Um cajado de carvalho preso com cintas de aço, firme o bastante para uma cura mais forte',
+  'An oak staff bound in steel bands, steady enough for stronger healing spells': 'Um cajado de carvalho reforçado com cintas de aço, firme o bastante para uma cura mais forte',
   'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it': 'Uma varinha de carvalho com finas cintas de aço ao longo dela, para um feitiço mais forte não rachar a madeira',
 };

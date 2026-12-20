@@ -114,7 +114,7 @@ export const TOWER = {
   end_key_floors: 'Piętra od {from} do {to}',
   end_new_best: 'Nowy Rekord',
   end_old_best: 'Stary rekord',
-  end_first: 'Nagroda za pierwszy raz',
+  end_first: 'Nagroda za pierwsze przejście',
   gold: '{gold} gp',
   end_rank_up: '{rank} (+{plus})',
   end_passed: 'Wyprzedzeni',

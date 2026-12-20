@@ -35,7 +35,7 @@ export const COACH_TEXT = Object.freeze({
   tower_title: 'The Burning Tower',
   tower: 'Open the Town menu, pick Burning Tower and press Enter.',
   /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
-  hearth_title: 'Better drops from Bones',
+  hearth_title: 'Burn Bones for better drops',
   hearth: 'Open the Town menu, pick Hearth and press Burn all. A lit fire gives more rare drops.',
   hearth_in: 'Press Burn all to raise your luck.',
   next_hearth: 'Burn your Remains at the Hearth',
@@ -102,8 +102,8 @@ export const COACH_TEXT = Object.freeze({
   /* Tamsin's wolves */
   tamsins_task: 'Open Tamsin\'s tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
-  tamsins_task_party: 'Open Tamsin\'s tally (Q) and press Take on {label}.',
-  tamsins_task_party_in: 'Press Take on {label}.',
+  tamsins_task_party: 'Open Tamsin\'s tally (Q) and press Take next to {label}.',
+  tamsins_task_party_in: 'Press Take next to {label}.',
   tamsins_task_in: 'Pick {weight} armor, then press Take on {label}.',
   tamsins_task_in_any: 'Pick an armor weight, then press Take on {label}.',
   tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin.',

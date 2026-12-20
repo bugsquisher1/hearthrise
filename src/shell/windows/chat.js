@@ -243,20 +243,19 @@ function patchTalk(body, ctx, social, st) {
   social.whispers.view(whisper ? tab : null, true);
 }
 
-/* THE FIELD'S CHANNEL BUTTON: where a line goes, in that channel's ink. On All a press moves it to the next channel the hero can speak in;
-   on a channel's own tab it only says so. */
+/* THE FIELD'S CHANNEL BUTTON, on All: where a line goes, in that channel's ink; a press moves it to the next channel the hero can speak in. A
+   channel's own tab needs none: its field's words already say who hears it. */
 function patchTo(body, social, st) {
   const to = body.querySelector('.hc-to');
   const all = !!(ROW[st.tab] && ROW[st.tab].merge);
-  const ch = isWhisperTab(st.tab) ? 'whisper' : social ? sendTabOf(social, st.tab) : null;
+  const ch = all && social ? sendTabOf(social, st.tab) : null;
   const mark = ch && CHANNEL_MARK[ch];
   prop(to, 'hidden', !mark);
   if (!mark) return;
   text(to, mark.mark);
   attr(to, 'data-tone', mark.tone);
-  prop(to, 'disabled', !all);
-  attr(to, 'title', all ? t('social.talking_in_press_to_change', { channel: mark.mark }) : t('social.talking_in', { channel: mark.mark }));
-  attr(to, 'aria-label', all ? t('social.talking_in_press_to_change', { channel: mark.mark }) : t('social.talking_in', { channel: mark.mark }));
+  attr(to, 'title', t('social.talking_in_press_to_change', { channel: mark.mark }));
+  attr(to, 'aria-label', t('social.talking_in_press_to_change', { channel: mark.mark }));
 }
 
 function patchInput(body, ctx, social, st) {

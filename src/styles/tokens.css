@@ -437,7 +437,6 @@ body[data-theme="hearthlight"] {
   --world-chip-blood:    #8e1f1f;
   --world-chip-spark:    #e6dcbc;
   --world-hud-bg:       rgba(11, 12, 15, .92);   /* the HUD plate over the canvas is UI chrome: charcoal (.92: props stop reading through the analyzer's numbers) */
-  --chat-bg:             color-mix(in srgb, var(--world-hud-bg) 72%, transparent);   /* the chat over the World (Tyler 10-22): the World shows through, its lines stay readable */
   --chat-crier-band:     color-mix(in srgb, var(--gold) 34%, var(--world-hud-bg));   /* a Town Crier's paid line: solid, so it never takes the World's color through the chat's plate */
   --chat-bg-rest:        color-mix(in srgb, var(--world-hud-bg) 48%, transparent);   /* the chat at rest (no pointer, no caret in it): an MMO chat box's plate, the World well through it; its lines keep their shadow */
   --chat-bg-on:          color-mix(in srgb, var(--world-hud-bg) 90%, transparent);   /* the chat under the pointer or the caret: near solid, for reading back */

@@ -248,7 +248,10 @@ export class ChatStore {
       for (const a of alerts.list().slice().reverse()) {
         if (this._alertSeen.has(a.id)) continue;
         this._alertSeen.add(a.id);
-        this._push('system', systemLine('alert:' + a.id, a.text, this._serverNow()), true);
+        /* a line in chat stays put, so an away card keeps only its past (`said`): its "Still hunting" now is the card's, never a log's,
+           or the All tab would say it hours after the hunt ended (hud-reachable HR-7) */
+        const text = a.kind === 'away' && !a.ended && a.said ? a.said : a.text;
+        this._push('system', systemLine('alert:' + a.id, text, this._serverNow()), true);
         any = true;
       }
       if (any) this._changed();

@@ -658,6 +658,13 @@ async function checks(overrides, shots, opts) {
           if (r.key === 'escape') { await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2000 }).catch(() => null); await page.waitForTimeout(300); }
           await openWin(page, pressOf(r.key), r.id);
           if (!(await wait(page, (w) => document.querySelector('.hs-win[data-hs-win="' + w + '"]:not(.is-leaving)'), r.id, 1500))) { fails.push('AW-94 ' + r.key + ' did not open ' + r.id); continue; }
+          /* a bare row (Chat, Tyler 2026-12-20) wears no band: its own top edge drags it and closes it */
+          if (r.bare) {
+            const edge = await page.evaluate((id) => { const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]');
+              return { head: !!w.querySelector(':scope > .hs-win-head'), drag: !!w.querySelector('[data-hs-drag="' + id + '"]'), close: !!w.querySelector('[data-hs-drag] [data-hs-close="' + id + '"]'), title: !!w.querySelector('[data-hs-title]') }; }, r.id);
+            if (edge.head || !edge.drag || !edge.close || !edge.title) fails.push('AW-94 the bare ' + r.id + ' reads ' + JSON.stringify(edge) + ', want no band, and a top edge that drags, closes and names it');
+            continue;
+          }
           const head = await page.evaluate((id) => {
             const h = document.querySelector('.hs-win[data-hs-win="' + id + '"] > .hs-win-head');
             if (!h) return null;

@@ -30,7 +30,6 @@ export const SOCIAL = {
   close_this_conversation: 'Zamknij tę rozmowę',
   chat: 'Czat',
   close_chat: 'Zamknij czat',
-  talking_in: 'Kanał: {channel}',
   talking_in_press_to_change: 'Kanał: {channel}. Kliknij, aby zmienić, albo wpisz /g (Globalny), /t (Wymiana), /p (Drużyna) lub /c (Klan).',
   unread: ', nieprzeczytane: {unread}',
   loading_chat: 'Wczytywanie czatu…',

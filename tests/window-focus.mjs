@@ -135,17 +135,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     if (rows.length < 18) fails.push('WF-1 CONTROL: the catalogue holds only ' + rows.length + ' windows with a key');
     for (const r of rows) {
       /* Chat opened afresh by its key, not raised */
-      if (r.typing) { await page.click('[data-hs-win="' + r.id + '"] .hs-close'); await shut(page, r.id); }
+      if (r.typing) { await page.click('[data-hs-win="' + r.id + '"] [data-hs-close="' + r.id + '"]'); await shut(page, r.id); }
       await drop(page);
       await page.keyboard.press(keyOf(r));
       if (r.typing) {
         if (!(await wait(page, () => document.activeElement && document.activeElement.matches('.hc-field'), null, 3000))) fails.push('WF-1 ' + r.id + ': its key put no caret in its field: ' + JSON.stringify(await at(page)));
-        await page.click('[data-hs-win="' + r.id + '"] .hs-close');   // one the player opened takes the Escape that opens Settings
+        await page.click('[data-hs-win="' + r.id + '"] [data-hs-close="' + r.id + '"]');   // one the player opened takes the Escape that opens Settings
         await shut(page, r.id);
         continue;
       }
       if (!(await opened(page, r.id))) { fails.push('WF-1 fixture: ' + r.key + ' did not open ' + r.id + ': ' + JSON.stringify(await at(page)) + ' ' + (await page.evaluate(() => Array.from(document.querySelectorAll('.hs-win')).map((w) => w.getAttribute('data-hs-win') + (w.matches('.is-leaving') ? ' leaving' : '')).join()))); continue; }
-      if (!(await holds(page, r.id))) { fails.push('WF-1 ' + r.id + ': opened by ' + r.key + ' it took no focus: ' + JSON.stringify(await at(page))); await page.click('[data-hs-win="' + r.id + '"] .hs-close'); continue; }
+      if (!(await holds(page, r.id))) { fails.push('WF-1 ' + r.id + ': opened by ' + r.key + ' it took no focus: ' + JSON.stringify(await at(page))); await page.click('[data-hs-win="' + r.id + '"] [data-hs-close="' + r.id + '"]'); continue; }
       const f = await at(page);
       if (f.wrole !== 'dialog' || !f.wname || f.wname !== f.title) fails.push('WF-1 ' + r.id + ': a reader hears ' + JSON.stringify([f.wrole, f.wname]) + ' for "' + f.title + '"');
       if (r.id === 'hunts' && !f.first) fails.push('WF-8 H put the focus on ' + JSON.stringify(f) + ', not on the picked line');
@@ -153,9 +153,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if ((await at(page)).inside !== r.id || (await at(page)).frame) fails.push('WF-1 ' + r.id + ': a Tab from its frame stands at ' + JSON.stringify(await at(page)));
       await page.keyboard.press('Shift+Tab');
       await drop(page);
-      await page.evaluate((i) => { const w = document.querySelector('.hs-win[data-hs-win="' + i + '"] .hs-close'); w.focus(); }, r.id);
+      await page.evaluate((i) => { const w = document.querySelector('.hs-win[data-hs-win="' + i + '"] [data-hs-close="' + i + '"]'); w.focus(); }, r.id);
       await page.keyboard.press('Escape');
-      if (!(await shut(page, r.id))) { fails.push('WF-1 ' + r.id + ': Escape did not close it'); await page.click('[data-hs-win="' + r.id + '"] .hs-close').catch(() => {}); }
+      if (!(await shut(page, r.id))) { fails.push('WF-1 ' + r.id + ': Escape did not close it'); await page.click('[data-hs-win="' + r.id + '"] [data-hs-close="' + r.id + '"]').catch(() => {}); }
       const after = await at(page);
       if (!after.none) fails.push('WF-1 ' + r.id + ': closed, the focus is at ' + JSON.stringify(after) + ', want nothing, as before it opened');
       if (await page.evaluate(() => !!document.querySelector('.hs-win[tabindex]'))) fails.push('WF-1 ' + r.id + ': a frame is a stop after it gave the focus back');

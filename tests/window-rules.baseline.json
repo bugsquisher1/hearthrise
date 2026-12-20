@@ -46,7 +46,7 @@
   "play-cap": 11,
   "faction-join": 165,
   "talent-ask": 66,
-  "chat": 32,
+  "chat": 59,
   "chat/system": 27,
   "chat/combat": 34,
   "friends": 79,
@@ -65,7 +65,9 @@
   "account": 155,
   "plan-share": 18,
   "monster": 20,
-  "game-master": 5
+  "game-master": 5,
+  "chat/trade": 29,
+  "chat/party": 29
  },
  "phone": {
   "hunts": 113,
@@ -134,6 +136,8 @@
   "account": 66,
   "plan-share": 24,
   "monster": 20,
-  "game-master": 5
+  "game-master": 5,
+  "chat/trade": 33,
+  "chat/party": 33
  }
 }

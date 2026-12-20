@@ -2518,7 +2518,7 @@ async function placeholdersFit(page, tag, where, fails) {
 }
 async function placeholdersInTown(page, tag, fails) {
   for (const id of ['chat', 'clan', 'friends', 'settings', 'storage', 'wiki', 'inventory']) {
-    await page.evaluate(() => { for (const b of document.querySelectorAll('.hs-close')) b.click(); });
+    await page.evaluate(() => { for (const b of document.querySelectorAll('.hs-close, .hc-shut')) b.click(); });
     await page.waitForTimeout(150);
     await pressBar(page, id, { tap: true }).catch(() => null);
     if (!((await waitWin(page, id, 4000)) || await page.$('[data-hs-win="' + id + '"] input'))) { fails.push('PH-43 [' + tag + '] CONTROL: ' + id + ' did not open'); continue; }

@@ -675,9 +675,8 @@ select.ca-token { field-sizing: content; }
 .hc-log.is-talk .hc-line.in-clan .hc-body { color: var(--chat-ch-clan); }
 .hc-log.is-talk .hc-line.in-whisper .hc-body { color: var(--chat-ch-whisper); }
 /* the field's channel button: where a line goes, in that channel's ink; a press moves it on (All), elsewhere it only says so */
-.hc-to { flex: none; min-height: 32px; padding: 0 8px; border: 1px solid currentColor; border-radius: 0; background: none; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); cursor: pointer; }
-.hc-to:disabled { cursor: default; border-color: transparent; padding: 0 2px; }
-.hc-to:not(:disabled):hover { background: var(--bg-3); }
+.hc-to { flex: none; min-height: 32px; padding: 0 6px; border: 1px solid currentColor; border-radius: 0; background: none; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); cursor: pointer; }
+.hc-to:hover { background: var(--bg-3); }
 .hc-to[hidden] { display: none; }
 .hc-to[data-tone="global"] { color: var(--chat-ch-global); }
 .hc-to[data-tone="trade"] { color: var(--chat-ch-trade); }
@@ -687,6 +686,13 @@ select.ca-token { field-sizing: content; }
 /* Send stays on the field's line and an empty answer line takes no room: both are the messages' (they had 0 px in a hunt at 1280x720).
    The field keeps its words' 140 px (PH-43); the Crier is one short word beside it */
 .hs-win.is-sized .hc-field { flex-basis: 140px; }
+/* A NARROW BOX (1024x768: Chat is 283 px, PH-43) keeps the field's words whole: the field takes the first row, the channel button and
+   the Crier the row under it */
+.hc-input { container: chat-input / inline-size; }
+@container chat-input (max-width: 360px) {
+  .hs-win .hc-input .hc-field { order: -1; flex-basis: 100%; }
+  .hs-win .hc-input .hc-to { margin-right: auto; }
+}
 /* Enter sends, as in every MMO's chat box: no Send button on a desktop (a phone's sheet keeps it, thumb-sized) */
 .hs-win[data-hs-win="chat"] .hc-send { display: none; }
 .hs-win.is-sized .hc-crier-open { padding: 0 2px; font-size: var(--t-micro); }

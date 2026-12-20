@@ -19,7 +19,6 @@ export const SOCIAL_TEXT = Object.freeze({
   close_this_conversation: 'Close this conversation',
   chat: 'Chat',
   close_chat: 'Close chat',
-  talking_in: 'Talking in {channel}',
   talking_in_press_to_change: 'Talking in {channel}. Click to switch, or type /g (Global), /t (Trade), /p (Party) or /c (Clan).',
   unread: ', {unread} unread',
   loading_chat: 'Loading chat…',

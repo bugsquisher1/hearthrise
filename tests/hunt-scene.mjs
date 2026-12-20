@@ -55,7 +55,8 @@
 //         pose lists dead stands until its kill plays in the window behind it, then lies as its corpse
 //   SC-12 THE LEVEL-UP MOMENT: "Level N" rises over the viewed hero once when the
 //         server's Level goes up, never on a mount or reload, and not when its
-//         Combat text toggle is off (designer 2026-10-22)
+//         Combat text toggle is off (designer 2026-10-22); the same rise raises ONE level-up sound cue (its
+//         `levelup` chime, Tyler 2026-12-20), with the toggle off too, never on a mount
 //   SC-27 A BLOW MID-STEP (QA 12-06 #2): a unit whose blow lands while it walks turns to its foe and swings
 //   SC-28 PASSING BY (QA 12-06 #7): a monster walking past a hero, fighting someone else, keeps its line (no S12 bow-out)
 //   SC-25 ITS OWN PACE (QA 12-06 #8): a server-track step rolls at the unit's measured pace, never a fixed tile time
@@ -149,7 +150,11 @@ async function load(base) {
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
+    HS: await u('src/hunt-view/hunt-sounds.js'),
+    SW: await u('src/data/sound-switches.js'),
   };
+  M.cueSoundOf = M.HS.cueSoundOf;
+  M.SOUND_CUE = M.SW.SOUND_CUE;
   const manifests = {};
   for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
   M.manifests = manifests;
@@ -950,6 +955,9 @@ async function rules(M) {
     /* the server's Level rides its own `level` block; the Level XP stands still, so only the server's word moves the Level (lane/c-level-from-server) */
     const lv = (version, serverNow, L) => { const e = envelope(version, serverNow); e.state = Object.assign({}, e.state, { level_xp: xpAt(3) }); e.level = { xp: xpAt(3), level: L, into: 0, need: 100 }; return e; };
     const levelFloats = (f) => f.floats.filter((x) => /^Level \d+$/.test(x.text));
+    /* the scene raises its sound cues on the page (sound-cues.js huntCue); here the page is globalThis, heard for the run */
+    const levelCues = [];
+    const hear = (e) => { const d = e.detail; if (d && d.ev && d.ev.type === 'level' && M.cueSoundOf(d) === 'levelup') levelCues.push(d.ev.level); };
     const run = async (off) => {
       const clock = { t: C0 };
       const cs = session(M, clock, [lv(7, S0, 4), lv(8, S0 + 1000, 5)]);
@@ -957,15 +965,26 @@ async function rules(M) {
       if (off) cs.setResidue('combatText', M.F.withFloat(cs, 'level', 'regular', false));
       const v = viewer(M, cs);
       const mount = levelFloats(v.at(at(S0 + 500)));
+      const cuesAtMount = levelCues.length;
       clock.t = C0 + 1000;
       await cs.load();
       const up = levelFloats(v.at(at(S0 + 1100)));
       const later = levelFloats(v.at(at(S0 + 1200)));
-      return { mount, up, later };
+      return { mount, up, later, cuesAtMount };
     };
-    const on = await run(false), off = await run(true);
+    const page = new EventTarget();
+    const had = globalThis.dispatchEvent;
+    globalThis.dispatchEvent = (e) => page.dispatchEvent(e);
+    page.addEventListener(M.SOUND_CUE, hear);
+    let on, off, onCues, offCues;
+    try {
+      on = await run(false); onCues = levelCues.splice(0);
+      off = await run(true); offCues = levelCues.splice(0);
+    } finally { if (had) globalThis.dispatchEvent = had; else delete globalThis.dispatchEvent; }
     ok('SC-12', on.mount.length === 0 && on.up.length === 1 && on.up[0].text === 'Level 5' && on.later.length === 1 && off.up.length === 0,
       'the Level rose 4 -> 5 on the server: mount ' + JSON.stringify(on.mount) + ', after ' + JSON.stringify(on.up) + ', a frame later ' + on.later.length + ', toggle off ' + JSON.stringify(off.up));
+    ok('SC-12', on.cuesAtMount === 0 && off.cuesAtMount === 0 && JSON.stringify(onCues) === '[5]' && JSON.stringify(offCues) === '[5]',
+      'the Level rise rings the level-up chime once (toggle on and off), never on a mount: on ' + JSON.stringify(onCues) + ', off ' + JSON.stringify(offCues) + ', at mount ' + on.cuesAtMount + '/' + off.cuesAtMount);
   }
 
   { // SC-IDLE: a standing unit's idle turns on the clock, on one edge for everyone (a held hunt paints at the clip's rate, never once per unit), never in step
@@ -1310,6 +1329,7 @@ const MUTANTS = [
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
   ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);', '          corpse = null;'],
   ['a Level rise plays no moment', 'src/hunt-view/scene.js', '    if (p) floats.push({ text: t(\'battle.level_3\', { lv }),', '    if (false) floats.push({ text: t(\'battle.level_3\', { lv }),'],
+  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "    huntCue({ type: 'level', u: read.viewed,", "    if (false) huntCue({ type: 'level', u: read.viewed,"],
   ['a mount plays a level-up it never saw', 'src/hunt-view/scene.js', 'const up = lastLevel !== null && lv > lastLevel;', 'const up = lv > (lastLevel || 0);'],
   ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "!read.shown('level', false)", 'false'],
   ['a miss floats its word again (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': addFloat(ev.t, 'miss', 'miss', 'miss', start); glance(ev, start); break;"],

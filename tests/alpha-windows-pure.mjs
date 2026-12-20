@@ -772,7 +772,7 @@ async function planRules(base) {
       const { summaryOf } = await imp('src/shell/command-model.js');
       const { t: tx } = await imp('src/render/player-text.js');
       const out = summaryOf({ slot: 0, read: (k) => (k === 'state' ? { active_kind: 'combat', active_id: 'mill_cellar' } : null), record: { residue: {} } });
-      if (out.doing.kind !== 'hunting' || out.readyLine !== tx('heroes.ready_hunting') || out.bagValue !== null) fails.push('AW-21 a hunting hero\'s card reads ' + JSON.stringify([out.doing.kind, out.readyLine, out.bagValue]));
+      if (out.doing.kind !== 'hunting' || out.readyLine !== '' || !out.doing.text || out.bagValue !== null) fails.push('AW-21 a hunting hero\'s card reads ' + JSON.stringify([out.doing.kind, out.readyLine, out.bagValue]));
       if (tx('hunts.party_lead', { count: 1 }) !== 'Party leader, 1 hero') fails.push('AW-21 a party of one reads ' + tx('hunts.party_lead', { count: 1 }));
       const cmp = JSON.stringify(BM.compare('banded_legguards', 'dawn_platelegs'));
       if (cmp !== '[{"label":"Physical damage taken","delta":30,"text":"−3%"}]') fails.push('AW-21 the Banded Legguards against Dawnsteel Platelegs read ' + cmp + ', not the 3% alone');

@@ -97,7 +97,7 @@ export const PANES_TEXT = Object.freeze({
   what_went_wrong: 'What went wrong',
   i_clicked_leave_hunt_and_the_screen: 'I clicked Leave hunt and the screen froze for a few seconds...',
   include_a_picture_of_the_game_view: 'Include a picture of the game view',
-  sent_with_it_version_character_hunt: 'Your version, character, hunt, errors and screen size are sent with it.',
+  sent_with_it_version_character_hunt: 'It also sends your version, hero, hunt, errors and screen size.',
   send_report: 'Send report',
   sending: 'Sending…',
   search_settings: 'Search settings',

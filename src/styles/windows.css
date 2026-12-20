@@ -1153,6 +1153,8 @@
 .hw-char-gauges .hh-gauge-text { line-height: 16px; }
 .hw-char-facts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-char-ready { color: var(--green); }
+/* a hunting hero's line above says where it is, so its ready word is empty: an empty fact takes no gap */
+.hw-char-facts > span:empty { display: none; }
 .hw-command .hw-tools .hw-primary:not(.is-on) { display: none; }
 .hw-char-do { display: flex; flex-direction: column; gap: 4px; }
 /* The phone's routes in this sheet (characters.js): an Invite on each other hero, the icons by name, Character list and

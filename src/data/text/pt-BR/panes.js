@@ -96,7 +96,7 @@ export const PANES = {
   what_went_wrong: 'O que deu errado',
   i_clicked_leave_hunt_and_the_screen: 'Cliquei em Sair da caçada e a tela travou por alguns segundos...',
   include_a_picture_of_the_game_view: 'Incluir uma imagem da tela do jogo',
-  sent_with_it_version_character_hunt: 'Sua versão, personagem, caçada, erros e tamanho da tela vão junto.',
+  sent_with_it_version_character_hunt: 'Também envia sua versão, herói, caçada, erros e tamanho da tela.',
   send_report: 'Enviar relatório',
   search_settings: 'Buscar nos ajustes',
   setting_categories: 'Categorias de ajustes',

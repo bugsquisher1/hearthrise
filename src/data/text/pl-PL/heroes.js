@@ -23,7 +23,6 @@ export const HEROES = {
   hp_unknown: 'HP –',
   mana_unknown: 'Mana –',
   bag_worth: 'Wartość torby: {gold}',
-  ready_hunting: 'Na polowaniu',
   party_in: 'Drużyna: {hunt}',
   party_leads: 'Przywódca drużyny: {hunt}',
   party_in_bare: 'W drużynie',

@@ -96,7 +96,7 @@ export const PANES = {
   what_went_wrong: 'Co poszło nie tak',
   i_clicked_leave_hunt_and_the_screen: 'Po kliknięciu Opuść polowanie ekran zamarł na kilka sekund...',
   include_a_picture_of_the_game_view: 'Dołącz obrazek widoku gry',
-  sent_with_it_version_character_hunt: 'Razem z nim wysyłamy wersję gry, postać, polowanie, błędy i rozmiar ekranu.',
+  sent_with_it_version_character_hunt: 'Wysyłamy też wersję gry, bohatera, polowanie, błędy i rozmiar ekranu.',
   send_report: 'Wyślij zgłoszenie',
   search_settings: 'Szukaj ustawień',
   setting_categories: 'Kategorie ustawień',

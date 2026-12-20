@@ -1472,7 +1472,7 @@ const ENGINE_ARMS = {
     }
     /* (3) a Ranger with Steel named on the bar and Bronze loaded, or Steel loaded (its one ability looses no shot,
        so every arrow spent is a basic's). The Steel slot is a RULE (a condition that always holds): a rule fires ahead
-       of the worn ammo (conditions.js attackOrder, Andy #63), a plain bar slot only once the worn ammo runs out. */
+       of the worn ammo, and so does a plain bar slot (conditions.js attackOrder, Tyler 2026-12-20: the ammo you pick is the ammo you shoot). */
     const food = { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }], join: 'and' };
     const ranger = (ammo, bar, bag, o) => () => [memberIn(M, 'a', Object.assign({ role: 'ranger', level: 30, gold: 5000, bar: ['hunters_mark'].concat(bar), bag,
       equipment: { weapon: 'shortbow', ammo } }, o || {}))];

@@ -444,7 +444,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
 /* 1374-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 is APPLIED history and this forward file carries it
    whole. The seven are priced for the Sell tab; no ground, spawn, bound or end reason moves. ORDER: after 1360. EDGE: the hr-accrue carrying the items right after. */
-export const OUT_NAME = '1374-banded-weapons-hunt-sessions-catalogue.generated.sql';
+/* 1390-ammo-sheaf (thread "Make ammo choice clear and worth it", Tyler 2026-12-20: "both iron and steel are 1 g per 2 shots? whats the point of
+   that"): 1374 is APPLIED history and this forward file carries it whole. Only hr_hunt_basic_supplies.sheaf moves (supply-basics.js
+   AMMO_SHEAF: Plain Iron Arrows 4, Plain Iron Bolts 3, the rest 2). ORDER: after 1389. EDGE: the hr-accrue with the same src/core after it. */
+export const OUT_NAME = '1390-ammo-sheaf-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

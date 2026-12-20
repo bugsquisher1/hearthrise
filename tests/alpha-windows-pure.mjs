@@ -1190,6 +1190,11 @@ async function itemTruthRules(base) {
   if (/Nothing uses /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (!noDrink.includes('Drink: none on the action bar. Nothing uses the 78 Turnip Juice in the bag')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
+  /* ...AND IN STORAGE, where a job's goods land and a start draws what the bar names (playtest loop 12: 1,460 juice there, the store's bought) */
+  const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { turnip_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
+  if (!lines(inStorage(starter)).includes('Not on the action bar: 1,460 Turnip Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));
+  const bars = beforeLines(inStorage(starter)).filter((l) => l.bar).map((l) => l.bar).join() + '|' + beforeLines(inStorage([slot('cooked_shrimp'), slot('turnip_juice')])).filter((l) => l.bar).length;
+  if (bars !== 'turnip_juice|0') fails.push('AW-60 Put on the bar for juice in Storage reads ' + bars);
   /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
      stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
      stack the bar names carries none */
@@ -1583,6 +1588,7 @@ async function panelLeftovers(base) {
    AW-82 packed own food the bar never names while it buys the store's: the bag's press is Put on the bar, which slots it in front of that store slot
    AW-83 the HUD's food counts only what the bar names; the rest is said as not on the bar
    AW-84 an item card shows its item Level, a worn slot's Temper and its imbuement's time left
+   AW-84b an item card's use banner names a material's one use, and a sealed cache's
    AW-85 Talents: the reset quote is read from the server's section, Reset sends that price, and "Spend as suggested" placing points at a
          level-up is told once (never on a load, never for a hero with the rule off) */
 async function playtestRules(base) {
@@ -1611,6 +1617,9 @@ async function playtestRules(base) {
   const archer = stOf([['mithril_arrows', 2000], ['bronze_arrows', 50]], BOW);
   if (String(primaryOf(archer, 'mithril_arrows')) !== 'equip,Equip') fails.push('AW-81 2,000 Mithril Arrows in the bag offer ' + JSON.stringify(primaryOf(archer, 'mithril_arrows')) + ', want Equip (load them)');
   if ((primaryOf(archer, 'bronze_arrows') || [])[0] === 'equip') fails.push('AW-81 the loaded Bronze Arrows offer Equip again');
+  /* a whetstone is worn in the same slot by a blade (a hunt-drops playtest at Level 16: no Equip on it) */
+  const blade = stOf([['iron_whetstone', 40], ['coarse_whetstone', 9]], { weapon: 'iron_sword', ammo: 'coarse_whetstone' });
+  if (String(primaryOf(blade, 'iron_whetstone')) !== 'equip,Equip' || (primaryOf(blade, 'coarse_whetstone') || [])[0] === 'equip') fails.push('AW-81 the whetstones offer ' + JSON.stringify([primaryOf(blade, 'iron_whetstone'), primaryOf(blade, 'coarse_whetstone')]));
   const { pickUpgrades, companyWearLines } = await imp('src/core/upgrade-pick.js');
   const ranged = (level) => ({ ranged: { xp: 1, level } });
   const quiver = (bag, level, equipment = BOW) => pickUpgrades({ bag: bag.map(([id, qty]) => ({ id, qty })), equipment, skills: ranged(level), level }).ops.ammo || null;
@@ -1648,17 +1657,28 @@ async function playtestRules(base) {
   const share = settingsOf(csOf([{ ...slot('cooked_shark'), count: 73 }]));
   const split = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 12 }], [{ id: 'cooked_shark', qty: 280 }, { id: 'cooked_trout', qty: 50 }], share), share);
   if (split.n !== 73 || !split.idle || split.idle.qty !== 50) fails.push('AW-83c the town food socket counts ' + split.n + ', idle ' + JSON.stringify(split.idle) + ' (want 73, the slot\'s server count, and 50 Cooked Trout idle)');
-  /* AW-84 */
+  /* AW-84 (the item Level stands in the card's head since 2026-12-20: its label, then its number) */
   const { tipHtml } = await imp('src/shell/windows/item-tip.js');
   const plain = (s) => s.replace(/<[^>]+>/g, '|');
   const worn = plain(tipHtml('iron_helm', { worn: 'iron_helm', temper: { rank: 3, cap: 5, seated: true, itemLevel: 20 }, imbue: { name: 'Fire Ward', msLeft: 20 * 3600000 } }));
   const bag = plain(tipHtml('iron_helm', {}));
   const il = Math.floor(Number(ITEMS.iron_helm && (ITEMS.iron_helm.iL || ITEMS.iron_helm.reqLv)));
-  if (!worn.includes('|Item Level|23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
-  if (!(il > 0) || !bag.includes('|Item Level|' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  if (!worn.includes('|Item Level||23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
+  if (!(il > 0) || !bag.includes('|Item Level||' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  /* AW-84b the card's use banner: one colored use a material (rat tail: junk, sell) and a ground's sealed cache (type 'cache',
+     hunt drops release 3) */
+  const { useMarkOf } = await imp('src/shell/item-use.js');
+  const { ITEMS: CAT } = await imp('src/data/items.js');
+  const junk = useMarkOf('rat_tail');
+  if (!junk || junk.key !== 'sell' || !plain(tipHtml('rat_tail', {})).includes('|Sell|')) fails.push('AW-84b a rat tail\'s use reads ' + JSON.stringify(junk));
+  CAT.aw_test_cache = { name: 'Test Cache', type: 'cache', v: 10 };
+  const cache = useMarkOf('aw_test_cache');
+  const cacheCard = plain(tipHtml('aw_test_cache', {}));
+  delete CAT.aw_test_cache;
+  if (!cache || cache.key !== 'cache' || cache.glyph !== 'uiChest' || !cacheCard.includes('|Sealed cache|')) fails.push('AW-84b a sealed cache\'s use reads ' + JSON.stringify(cache) + ' ' + cacheCard.slice(0, 200));
   /* a Level-0 piece with two ranks seated is Item Level 2 (the local-world play: the card said none); arrows are a supply, no item Level */
   const leather = plain(tipHtml('leather_body', { worn: 'leather_body', temper: { rank: 2, cap: 1, seated: true, itemLevel: 0 } }));
-  if (!leather.includes('|Item Level|2|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
+  if (!leather.includes('|Item Level||2|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
   if (plain(tipHtml('mithril_arrows', {})).includes('Item Level')) fails.push('AW-84 an arrow\'s card names an item Level');
   /* AW-85 */
   const { talentsSectionOf } = await imp('src/session/talent-sections.js');
@@ -1693,7 +1713,8 @@ const MUTANTS = [
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id);', ' || TEMPER_SPENDS.has(id);'],
-  ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
+  ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
+  ['a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
@@ -1730,7 +1751,7 @@ const MUTANTS = [
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],
-  ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(t('item.plant_it'));\n", ''],
+  ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(L('farm', t('item.plant_it')));\n", ''],
   /* lane/a-key-never-junk: the Hall Key back under Junk, so Sell all junk sells it */
   ['item truth: a key files as junk again', 'src/shell/bag-model.js', "  if (it.opens) return 'other';\n", ''],
   ['item truth: Sell all loot ignores the House', 'src/shell/bag-model.js', ' && !(needs && needs.has(r.id))', ''],
@@ -1751,7 +1772,8 @@ const MUTANTS = [
   ['item truth: panel: a full bag says nothing', 'src/shell/windows/inventory/index.js', "  return used >= cap ? t('satchel.bag_full", "  return false ? t('satchel.bag_full"],
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
-  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, carried, barNames(s)) : '';", "const spare = '';"],
+  ['item truth: Before you go never looks in Storage', 'src/shell/hunt-go.js', 'const could = drawable(carried, stored);', 'const could = carried;'],
+  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s)) : '';", "const spare = '';"],
   ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));", 'const barNames = () => new Set();'],
   ['item truth: no drink slot, no word', 'src/shell/hunt-go.js', "if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'", "if (false) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'"],
   ['item truth: panel: own stock goes behind the store again', 'src/shell/bar-assign.js', 'const store = named ? -1 : storeSlotFor(wire, id);', 'const store = -1;'],

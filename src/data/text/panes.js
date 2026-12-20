@@ -81,7 +81,6 @@ export const PANES_TEXT = Object.freeze({
   each: 'each{gold}',
   for: ', {bid} for {qty}',
   market: 'Market',
-  locked: 'Locked',
   bulk_sales_never_take_it: 'Bulk sales never take it.',
   on_pickup: 'On pickup',
   loot_plan: 'Loot plan',

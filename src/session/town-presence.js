@@ -48,6 +48,11 @@
 // again starts its hero there: a switch is not a move), else the server's stand.
 // When the server moves the stand (a new activity, back from a hunt, a counter)
 // the World walks the hero there from where it is (me(), display only).
+// A HERO AT WORK WALKS BACK TO ITS STATION BY ITSELF (Tyler 2026-12-20: "i click to one thats doing sawing and he's just
+// walking to a tree", "they should move to the location without being selected"): a steered tile outlives a switch
+// (hr_town_here keeps it), so a hero switched away from, or left, off its work stand stood there for everyone until it
+// was viewed again. Parked at work and off its stand, it publishes the walk to its stand, then lets its steered tile go
+// (hr_town_move with no map: a hero at work keeps its body) so the server stands it on its stand, facing its work.
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_PRESENCE, TOWN_DIRS } from '../data/town-presence.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
@@ -58,6 +63,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAP_ID = /^[a-z0-9_]{1,40}$/;
 const STATION = /^[a-z0-9_]{1,40}$/;
 const ROLE = /^[a-z_]{1,32}$/;
+/* a walk's pace, tiles a second: the World's (src/world/steer-local.js WALK_TILES_PER_S) and the server's (hr_town_bodies_at) */
+const WALK_TILES_PER_S = 3.2;
+/* walks back to a work stand a parked hero sends for one stand before it gives up (a server that keeps it off: never a loop) */
+const HOME_TRIES = 2;
 const OUTFIT = /^[a-z0-9_]{1,32}$/;
 /* a catalogue's words (hr_title_of): "the Wolfer". Never a player's text, and refused here if it ever isn't plain words */
 const TITLE = /^[A-Za-z][A-Za-z' -]{0,39}$/;
@@ -188,6 +197,8 @@ export class TownPresence {
     this._listeners = new Set();
     this._dead = false;
     this._parked = false;     // not on screen, still standing in town (another character is viewed)
+    this._homing = null;      // parked at work off its stand: { due } when its walk back ends and its steered tile is let go
+    this._homed = null;       // { key, n }: walks back sent for this stand since it was parked (at most HOME_TRIES: never a loop)
     this._hereAt = -Infinity; // the last keepalive (the account's: town-here.js sets it)
     /* THE KEEPALIVE IS THE ACCOUNT'S (town-here.js): every hero due on a map in one hr_town_here */
     this._herald = o.here || new TownHere({ server: o.server, now: this._now, limits: this.limits });
@@ -208,6 +219,7 @@ export class TownPresence {
   show(map) {
     const m = typeof map === 'string' && MAP_ID.test(map) ? map : null;
     if (this._dead) return;
+    this._homing = null;   // viewed: the World walks it (world-boot.js sends a hero at work to its stand)
     if (m === this._map) {
       /* viewed again in the town it stands in: read the people again */
       if (m && this._parked) { this._parked = false; this.read(); this._changed(); }
@@ -325,7 +337,40 @@ export class TownPresence {
     if (!this._map) { this.stand(); return; }
     this._parked = true;
     this._known = new Map(); this._walkers = []; this._readAt = null; this._cursor = null;
+    this._homed = null;
+    this._homeToWork();
     this._changed();
+  }
+
+  /* PARKED AT WORK, OFF ITS STAND: walk it back (see the header). From where the World last walked it, else where the server shows it. */
+  _homeToWork() {
+    if (!this._parked || this._dead || !this._map || this._homing) return;
+    const m = this.me();
+    if (!m || !m.work) return;
+    const [ax, ay] = m.at;
+    const p = this._want || this._sent || m;
+    if (p.x === ax && p.y === ay && p.gx === ax && p.gy === ay) return;
+    const key = standKey(m);
+    if (this._homed && this._homed.key === key && this._homed.n >= HOME_TRIES) return;
+    this._homed = { key, n: this._homed && this._homed.key === key ? this._homed.n + 1 : 1 };
+    if (p.gx !== ax || p.gy !== ay) {
+      this._want = Object.freeze({ map: this._map, x: p.x, y: p.y, gx: ax, gy: ay, dir: Math.abs(ax - p.x) >= Math.abs(ay - p.y) ? (ax < p.x ? 'w' : 'e') : (ay < p.y ? 'n' : 's') });
+      this._flush();
+    }
+    const walkMs = (Math.hypot(ax - p.x, ay - p.y) / WALK_TILES_PER_S) * 1000;
+    this._homing = { due: this._now() + walkMs + this.limits.pollMs };
+  }
+
+  /* The walk back is over: the steered tile goes, the body stays (a hero at work keeps it: hr_town_move), on its stand. */
+  _homeTick() {
+    const h = this._homing;
+    if (!h) return;
+    if (!samePlace(this._want, this._sent)) this._flush();   // the walk's publish waited on publishMinMs, or was lost
+    if (this._now() < h.due) return;
+    this._homing = null;
+    this._want = null; this._sent = null;
+    this._server.rpc('hr_town_move', { p_slot: this._slot, p_map: null, p_x: null, p_y: null, p_gx: null, p_gy: null, p_dir: null })
+      .then(() => { if (!this._dead && this._parked) this.here(); }, () => {});
   }
 
   /**
@@ -389,13 +434,16 @@ export class TownPresence {
     const moved = standKey(s) !== standKey(this._me);
     this._me = s;
     /* the server moved an unviewed body (back from a hunt, a new activity): where the World last left it is gone */
-    if (moved && this._parked) { this._want = null; this._sent = null; }
+    if (moved && this._parked) { this._want = null; this._sent = null; this._homing = null; }
+    /* an unviewed hero at work stood off its stand (left there, or steered before this page opened): it walks back */
+    if (this._parked) this._homeToWork();
     if (moved) this._changed();
   }
 
   _tick() {
     if (this._parked) {
-      if (this._busy()) { this._leave(); return; }
+      if (this._busy()) { this._homing = null; this._leave(); return; }
+      this._homeTick();
       if (this._now() - this._stampAt() >= this._herald.pace()) this.here();
       return;
     }

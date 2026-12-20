@@ -390,8 +390,7 @@ function patchRow(cs, li, r, sc, v) {
   const fetch = li.querySelector('.hw-job-fetch');
   if (fetch) {
     prop(fetch, 'hidden', !holder);
-    prop(fetch, 'disabled', !!sc.pending);
-    text(fetch, t('work.job_fetch'));
+    prop(fetch, 'disabled', !!sc.pending); text(fetch, t('work.job_fetch'));
     attr(fetch, 'data-slot', holder ? String(holder.slot) : null);
     attr(fetch, 'data-item', holder ? holder.item : null);
   }
@@ -450,22 +449,19 @@ export function patchJobsPane(root, ctx, sc) {
   /* ...and Collect's and Stop's own answer is the job's result line: once it is up, theirs goes (QA pass 11: "Stopped" stood 30 s beside "Last job: Cook Shrimp stopped") */
   if (last && last.id === sc.ended && [t('work.job_collected'), t('work.job_stopped')].includes(sc.msg)) sc.msg = '';
   const lastEl = pane.querySelector('.hw-jobs-last'), lastLine = lastLineOf(job, last, list.rows);
-  text(lastEl, lastLine);
-  attr(lastEl, 'title', lastLine || null);
-  /* WHAT THE HERO CAN START, FIRST (the bench's old Can make order; played on a local world: a new hero's list opened on five shut
-     imbuements and its Cook Shrimp sat below the fold): the jobs the server quotes open, then the shut ones, each by the Level that
-     opens it, the server's order kept between equals. Display order only: every row and number is the server's. */
+  text(lastEl, lastLine); attr(lastEl, 'title', lastLine || null);
+  /* WHAT THE HERO CAN START, FIRST (a new hero's Cook Shrimp sat below five shut imbuements): the jobs the server quotes open, then the shut ones by
+     the Level that opens each, the server's order kept between equals. Display order only. */
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { purse, job, off: list.off, why: startJobBlock(cs), hold: '', held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
+  const v = { purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
-  v.hold = v.why || v.offWhy ? '' : jobHoldWords(cs);
-  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || v.hold);
-  /* the hold alone is the card's line under Start on a desktop; a sheet keeps it over the rows (work.css) */
-  cls(pane.querySelector('.hw-jobs-why'), 'is-hold', !!v.hold);
+  if (v.why || v.offWhy) v.hold = '';
+  const whyEl = pane.querySelector('.hw-jobs-why');
+  text(whyEl, v.why || v.offWhy || v.hold); cls(whyEl, 'is-hold', !!v.hold);   // the hold is the card's line on a desktop, over the rows on a sheet (work.css)
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

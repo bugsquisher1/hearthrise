@@ -442,10 +442,10 @@ async function checks(overrides) {
         /* BW-9 (playtest loop 7: "boss kills have no fanfare"): one bar, one session, patched through a kill; `have` the server's natural wins */
         const fell = (() => {
           const el = document.createElement('div'); el.innerHTML = B.renderBossBar();
-          let hp = 400, have = 2, t = 1000, ended = false, gate = true;
+          let hp = 400, have = 2, t = 1000, ended = false, gate = true, loot = null;
           const cs = { read: (k) => (k === 'hunt' ? { session_id: 's9', hunt_id: 'millrace_sewer', ended, pose: { units: [{ u: 5, kind: 'rat_king', side: 'monster', boss: true, name: 'Rat King', hp, hp_max: 1000 }] } }
-            : k === 'entry_gates' && gate ? { calls: { rat_king: { boss: 'rat_king', need: 10, have, ok: false, short: [] } } } : null), timeline: { hpAt: () => null }, now: () => t };
-          const read = () => { B.renderBossBar.patch(el, { character: cs }); const q = (s) => el.querySelector(s).textContent; return el.classList.contains('is-quiet') ? 'quiet' : [q('.hs-boss-name'), q('.hs-boss-series'), q('.hs-boss-state')].join('|'); };
+            : k === 'entry_gates' && gate ? { calls: { rat_king: { boss: 'rat_king', need: 10, have, ok: false, short: [] } } } : k === 'hunt_analyzer' && loot ? { session_id: 's9', hero: { loot }, party: null } : null), timeline: { hpAt: () => null }, now: () => t };
+          const read = () => { B.renderBossBar.patch(el, { character: cs }); const q = (s) => el.querySelector(s).textContent; return el.classList.contains('is-quiet') ? 'quiet' : [q('.hs-boss-name'), q('.hs-boss-series'), q('.hs-boss-state')].concat(el.querySelector('.hs-boss-add').hidden ? [] : q('.hs-boss-add-name')).join('|'); };
           const out = [read()];
           hp = 0; t += 100; out.push(read());
           t += 9000; out.push(read());                  // the server's count is late: still said
@@ -453,6 +453,9 @@ async function checks(overrides) {
           t += 6100; out.push(read());
           hp = 400; out.push(read()); hp = 1000; out.push(read());   // he healed up: no kill
           hp = 400; read(); hp = 0; read(); ended = true; out.push(read());
+          /* what he dropped (loop 13): only what no lesser monster drops, and only with the server's count; a rat's tail in the same save is not his news */
+          const drop = (was, now) => { ended = false; loot = was; hp = 1000; read(); hp = 400; read(); hp = 0; t += 100; read(); have += 1; loot = now; t += 100; const said = read(); t += 60000; read(); return said; };
+          out.push(drop({ rat_tail: 4, knotted_tails: 1 }, { rat_tail: 9, knotted_tails: 1, crown_shard: 1 }), drop({ rat_tail: 4 }, { rat_tail: 9 }));
           return out; })();
         /* BW-8: a series' session as it ended, out of stamina after 3 of 5 fights, 2 of them won; and one fight won with no fee (Open Halls) */
         const CALL = { fights: 5, fight: 3, won: 2, fee: 50, stamina_ms: 120000, paid_gold: 150, paid_stamina_ms: 360000 };
@@ -519,7 +522,7 @@ async function checks(overrides) {
       if (!b.haskFull.quiet) fails.push('BW-7 Captain Hask has a bar before anyone hurt him');
       if (b.king.quiet || b.king.name !== 'Rat King' || b.king.state !== '40%' || b.king.fill !== '40%' || b.king.marks !== 0 || b.king.wave || b.king.raging || !b.kingFull.quiet) fails.push('BW-7 the Rat King on his ground reads ' + JSON.stringify([b.king, b.kingFull]));
       if (!b.haskOver.quiet) fails.push('BW-7 a finished hunt at the Barrows still has his bar');
-      const FELL = ['Rat King||40%', 'Rat King||Defeated', 'Rat King||Defeated', 'Rat King|Wins: 3|Defeated', 'quiet', 'Rat King||40%', 'quiet', 'quiet'];
+      const FELL = ['Rat King||40%', 'Rat King||Defeated', 'Rat King||Defeated', 'Rat King|Wins: 3|Defeated', 'quiet', 'Rat King||40%', 'quiet', 'quiet', 'Rat King|Wins: 4|Defeated|Dropped: Grate-Iron Sliver', 'Rat King|Wins: 5|Defeated|Nothing rare dropped this time'];
       if (JSON.stringify(r.fell) !== JSON.stringify(FELL)) fails.push('BW-9 the bar through a kill reads ' + JSON.stringify(r.fell));
       /* BW-8: THE SERIES ONCE IT RUNS. The bar says which fight of how many, the server's count; nothing for one fight's old room, a forged count or any other hunt. */
       if (b.second.series !== 'Fight 3 of 5' || b.second.name !== 'The Rat King') fails.push('BW-8 the bar of a series reads ' + JSON.stringify({ name: b.second.name, series: b.second.series }));
@@ -592,6 +595,7 @@ const MUTANTS = [
   { name: 'a mark in the wrong place', file: 'src/shell/widgets/boss-bar.js', from: "'left', (ph.enragePm / 10) + '%'", to: "'left', (ph.addsPm / 10) + '%'", want: /BW-7/ },
   { name: 'the bar reads the snapshot, not the instant shown', file: 'src/shell/widgets/boss-bar.js', from: 'const hp = played ? played.hp : x ? x.hp : NaN, max = played ? played.maxHp : x ? x.hpMax : 0;', to: 'const hp = x ? x.hp : NaN, max = x ? x.hpMax : 0;', want: /BW-7/ },
   { name: 'the bar stands on every hunt', file: 'src/shell/widgets/boss-bar.js', from: "cls(el, 'is-quiet', !boss && !fell);", to: "cls(el, 'is-quiet', false);", want: /BW-7/ },
+  { name: 'a kill never says what he dropped', file: 'src/shell/widgets/boss-bar.js', from: "prop(el.querySelector('.hs-boss-add'), 'hidden', !fell.drop);", to: "prop(el.querySelector('.hs-boss-add'), 'hidden', true);", want: /BW-9/ },
   { name: 'the bar goes the instant he dies', file: 'src/shell/widgets/boss-bar.js', from: 'const fell = fellOf(cs, h, boss);', to: 'const fell = null;', want: /BW-9/ },
   { name: 'a boss who healed up reads Defeated', file: 'src/shell/widgets/boss-bar.js', from: 'e.pm === 0 || ', to: 'true || ', want: /BW-9/ },
   { name: 'a ground boss with no lines has no bar', file: 'src/shell/widgets/boss-bar.js', from: "|| !row?.boss) continue;", to: "|| !row?.boss || !row.phases) continue;", want: /BW-7 the Rat King on his ground/ },

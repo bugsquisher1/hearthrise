@@ -1386,7 +1386,7 @@ const cases = {
     if (!home || home.id !== 'home' || home.text !== 'Chop 27 Normal Logs while stamina refills.' || home.anchor !== 'crafting'
         || !home.ring || home.ring.job !== 'log_b0' || home.ring.count !== 27) return 'the house card reads ' + JSON.stringify(home && [home.text, home.anchor, home.ring]);
     const juice = say(R({ ...after, home: { owned: true, next: null }, land: { ready: { turnip: 2 } }, bag: {} }));
-    if (!juice || juice.id !== 'harvest_juice' || juice.text !== 'Open the Farm and press Harvest, then press Turnip Juice.') return 'the juice card reads ' + JSON.stringify(juice && juice.text);
+    if (!juice || juice.id !== 'harvest_juice' || juice.text !== 'Harvest your turnips on the Farm, then press them into juice in Work.') return 'the juice card reads ' + JSON.stringify(juice && juice.text);
     if (juice.anchor !== 'farm') return 'crops ready and the juice card points at ' + juice.anchor;
     /* Harvested: "Cook your turnips", so the ring goes to the bench's press; it stayed on the Farm, with nothing left to press there (door panel 2026-11-04) */
     const cook = say(R({ ...after, home: { owned: true, next: null }, land: { ready: {} }, bag: { turnip: 3 } }));
@@ -1404,6 +1404,9 @@ const cases = {
       const sip = say(R({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: sup }));
       if (sip && sip.id === 'juice_slot') return 'a hero who bought ' + (sup ? '1 store drink' : 'nothing (in town)') + ' is asked to slot own juice';
     }
+    /* juice pressed at Work lands in Storage: asked at once (playtest loop 12) */
+    const pressed = say(R({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: {}, carried: {}, bank: { turnip_juice: 1460 }, supplies: storeJuice(1) }));
+    if (!pressed || pressed.id !== 'juice_slot') return 'juice in Storage asks nothing: ' + JSON.stringify(pressed && pressed.id);
     /* the player put Flame Strike on the bar, store rune on (the kit's sword sets hold no rune spell: playtest 2026-10-29 #9) */
     const fs = { type: 'ability', id: 'flame_strike', store: 'plain_fire_rune', conditions: [], enabled: true, usable: true, count: null };
     const runeless0 = after.slots.filter((s) => !(s && s.type === 'ability' && M.abilities.ABILITIES[s.id] && M.abilities.ABILITIES[s.id].rune));
@@ -2751,7 +2754,7 @@ const mutants = [
   { name: 'a gathering skill opens the Weighhouse card', case: 'tutorial-reactive',
     edits: [['src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)']] },
   { name: 'the own-juice card asks a hero who hardly drinks (core-loop 10-31)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "when: [{ kind: 'carries', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }),", "when: [{ kind: 'carries', item: 'turnip_juice' }] }),"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),", "{ kind: 'carries', item: 'turnip_juice' }] }] }),"]] },
   /* ("What next hides a made piece's bench level" and "a weapon recipe back on the bench" retired with the bench cut, 2026-11-28: no bench
      row is left to plant, and the gear line has no "made in" words to hide. The three Hearth card mutants, its fuel count, its ringed
      stack and its Inner Flame end, retired with the card and the skill, lane/cloud-retire-flame-skill 2026-12-05) */

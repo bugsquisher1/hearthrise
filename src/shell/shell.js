@@ -58,7 +58,7 @@ import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
-import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
+import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js'; import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
@@ -444,7 +444,7 @@ export function mountShell(root, o) {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && takeFresh(cs) && !deathPopupOf(cs) && !wm.isOpen('death')) queueMicrotask(() => { if (!wm.isOpen('away')) wm.open('hunt-summary'); });
+    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !wm.isOpen('death')) queueMicrotask(() => openEnd(ctx, wm));
   }
 
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */

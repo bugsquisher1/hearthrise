@@ -545,6 +545,8 @@ select.ca-token { field-sizing: content; }
 /* ammo: its price stands once, under "g per shot" (playtest 2026-12-01), so its empty column 1 takes no room */
 .ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; }
 .ca-row.is-ammo .ca-c[data-c="1"], .ca-run[data-run="ammo"] .ca-head .ca-c[data-c="1"] { display: none; }
+/* food and drink: what one heals, what one costs, gold per 100 points (Tyler 2026-12-20) */
+.ca-row.is-supply, .ca-run[data-run="food"] .ca-head, .ca-run[data-run="drink"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 108px; }
 .ca-head { position: sticky; top: 0; z-index: 1; min-height: 28px; background: var(--bg-1); font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); }
 .ca-head .ca-c { text-align: right; }
 .ca-head .ca-name { font: inherit; }
@@ -574,25 +576,43 @@ select.ca-token { field-sizing: content; }
 .ca-row .ca-c[data-c="0"] { color: var(--hud-hp-ink); }
 .ca-row.is-mana .ca-c[data-c="0"] { color: var(--hud-mana-ink); }
 .ca-row .ca-sort { color: var(--ink); font-weight: 700; }
-.ca-row.is-store .ca-c[data-c="3"], .ca-row.is-none .ca-c { color: var(--ink-3); }
+.ca-row.is-none .ca-c { color: var(--ink-3); }
 .ca-pinned { display: none; position: sticky; top: 0; z-index: 2; }
 .ca-pinned.is-on { display: block; border-bottom: 1px solid var(--line-soft); }
-.ca-pinned .ca-row { min-height: 32px; }
+.ca-pinned .ca-row { min-height: 32px; grid-template-columns: var(--icon-1) minmax(0, 1fr); }
+.ca-pinned .ca-namebox { flex-direction: row; align-items: baseline; justify-content: flex-start; }
+.ca-pin-label { margin-right: 8px; font-size: var(--t-micro); color: var(--ink-3); }
+.ca-row.is-pin .ca-name::before { content: none; }
 /* The column heads stick UNDER the pinned pick, not behind it: both at top 0 hid the heads and slid rows half under the pin. */
 .ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }
 .ca-empty { margin: 0; padding: 12px 8px; font-size: var(--t-small); color: var(--ink-3); }
 .ca-empty:empty, .ca-all[hidden] { display: none; }
 .ca-all { margin: 8px; }
 /* The detail: the hovered row against the pick, one fact a line; no boxes. */
-.ca-detail { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
+.ca-detail { min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
 .ca-detail p { margin: 0; }
-.ca-d-head { display: flex; align-items: center; gap: 8px; }
+.ca-d-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.ca-d-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--bg-0); box-shadow: var(--hw-well); }
 .ca-d-icon:empty { display: none; }
-.ca-d-name { font-size: var(--t-lead); color: var(--ink); }
-.ca-vs { font-size: var(--t-micro); color: var(--ink-3); }
-.ca-cmp { margin: 0; padding: 0; list-style: none; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-.ca-cmp li:last-child { font-weight: 700; }
-.ca-waste { color: var(--gold-2); }
+.ca-d-title { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ca-d-name { font-family: var(--f-display); font-size: var(--t-small); font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+.ca-d-kind { font-size: var(--t-micro); color: var(--ink-3); }
+.ca-d-kind:empty { display: none; }
+/* a food or drink's two numbers, big, side by side in a sunk strip */
+.ca-d-stats { display: none; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; background: var(--line-soft); }
+.ca-d-stats.is-on { display: grid; }
+.ca-d-stat { padding: 6px 10px; background: var(--surf-sunken); }
+.ca-d-stat dt { font-family: var(--f-label); font-size: var(--t-micro); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+.ca-d-stat dd { margin: 0; font-family: var(--f-display); font-size: var(--t-h2); line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.ca-d-stat.is-amount dd { color: var(--hud-hp-ink); }
+.ca-d-stats.is-mana .ca-d-stat.is-amount dd { color: var(--hud-mana-ink); }
+/* the pick against the hovered row, under its own small head */
+.ca-d-cmp { display: none; }
+.ca-d-cmp.is-on { display: block; }
+.ca-vs { font-family: var(--f-label); font-size: var(--t-micro); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+.ca-cmp { margin: 2px 0 0; padding: 0; list-style: none; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+/* the waste: a callout, its bar in gold */
+.ca-waste { padding: 6px 10px; border-left: 3px solid var(--gold-2); background: var(--gold-bg); color: var(--ink); }
 .ca-src { padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .ca-eff, .ca-req { font-size: var(--t-micro); color: var(--ink-3); }
 .ca-eff, .ca-req { white-space: pre-line; }
@@ -978,6 +998,7 @@ label.st-line { cursor: pointer; }
   /* (the gold and cooldown columns, data-c 1, give way to the detail beside the list) */
   .ca-head, .ca-row { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; column-gap: 6px; padding: 0 4px; }
   .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 140px; }
+  .ca-row.is-supply, .ca-run[data-run="food"] .ca-head, .ca-run[data-run="drink"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 108px; }
   /* The heads stick to the sheet's scroller while their run scrolls under them: solid, so no row reads through. */
   .ca-head { min-height: 24px; background: var(--bg-0); }
   .ca-head .ca-c[data-c="1"], .ca-row .ca-c[data-c="1"] { display: none; }

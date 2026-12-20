@@ -2395,7 +2395,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;', to: 'if (!h || h.sessionId !== a.session) return null;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: '  return !job || job.id !== id || now < job.endsAt;', to: '  return true;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: 'at: Math.floor(clock), h: job.recipe }', to: 'at: Math.floor(clock) + 1, h: job.recipe }' },
-  { test: 'R3b', file: 'src/shell/away-work.js', from: "action: still ? 'work' : 'show'", to: "action: 'show'" },
+  { test: 'R3b', file: 'src/shell/away-work.js', from: "action: 'work', button: still", to: "action: 'show', button: still" },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'if (isWorkStamp(was) && (!h || h.ended)) {', to: 'if (false) {' },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text;', to: 'return a.text;' },
   { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },

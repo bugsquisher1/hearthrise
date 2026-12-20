@@ -925,22 +925,21 @@ async function checks(overrides, shots, opts) {
             AW.renderAway.patch(body, ctx);
             spans.push([body.querySelector('.haway-gone').textContent, ...Array.from(body.querySelectorAll('.haway-place'), (e) => e.textContent)].join(' | '));
           }
-          /* A DAY OF TOWN WORK (qa-mid-1211): the head is the party's span, no hero's job; each job a row of the jobs table, none in Details */
+          /* A DAY OF TOWN WORK (qa-mid-1211): the head is the party's span, no hero's job; each job a row, none in Details */
           list.splice(0, list.length, ...all.map((cs, i) => ({ key: 'w' + cs.slot, slot: cs.slot, kind: 'away', work: 'town:job:j' + cs.slot, session: null, action: 'show', button: 'See your hero',
             msg: '', pending: false, at: 0, facts: { name: cs.read('name'), gone: 86460000, body: cs.read('name') + ' at work: Cook Shrimp · Job done', job: 'Cook Shrimp', left: i ? 600000 : null,
-              made: i ? null : 292, item: 'Cooked Shrimp', xp: i ? null : 502 } })));
+              made: i ? null : 292, item: 'Cooked Shrimp', xp: i ? null : 502, trade: 'Cooking' } })));
           AW.renderAway.patch(body, ctx);
           const lead = body.querySelector('.haway-lead'), shown = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
           const work = [body.querySelector('.haway-gone').textContent, getComputedStyle(body.querySelector('.haway-gone')).fontFamily.includes('Cinzel') ? 'Cinzel' : 'UI', shown(lead) ? lead.textContent : '(none)',
-            shown(body.querySelector('.haway-table:not(.haway-jobs)')) ? 'hunt table' : '(no hunt table)',
-            ...Array.from(body.querySelectorAll('.haway-jobs tbody tr'), (tr) => Array.from(tr.children, (c) => c.textContent).join(' / ')),
+            ...Array.from(body.querySelectorAll('.haway-rows > li'), (li) => Array.from(li.children, (c) => c.textContent).filter(Boolean).join(' / ')),
             Array.from(body.querySelectorAll('.haway-why'), (e) => e.textContent).join('') || '(no job words in Details)'];
           host.remove();
           return { out, spans, work };
         });
         const SPANS = ['Away 10 h 23 min | x | x', 'Away 12 h 16 min | x | x', 'Away 30 min | x · Away 10 h 23 min | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
-        const WORK = ['Away 24 h 1 min', 'UI', '(none)', '(no hunt table)', 'Bevis / Cook Shrimp / 292 Cooked Shrimp / +502', 'Corra / Cook Shrimp / 10 m left / ', '(no job words in Details)'];
+        const WORK = ['Away 24 h 1 min', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Done in 10 min.', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
         for (const a of asked.out) {
           if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
@@ -968,8 +967,8 @@ const MUTANTS = [
   ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],
   ['AW-109 stamps a few minutes apart read as two absences', 'src/shell/windows/away.js', 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', 'const ONE_SPAN_MS = 60000;'],
   ['AW-109 a day of town work heads the card with one hero\'s job (qa-mid-1211)', 'src/shell/away-party.js', "  if (!hunts.length) return '';", "  if (!hunts.length) { const w = (list || []).find((a) => a && a.work); return w ? w.facts.body : ''; }"],
-  ['AW-109 the jobs are no table, each job said under Details (qa-mid-1211)', 'src/shell/windows/away.js', "text(li.querySelector('.haway-why'), a.work || shared ? '' : b.why);", "text(li.querySelector('.haway-why'), shared ? '' : b.why); prop(jobTable, 'hidden', true);"],
-  ['AW-109 the head is set in Cinzel again (qa-mid-1211)', 'src/styles/summary.css', '.haway-gone { margin: 2px 2px 10px; font-weight: 800;', '.haway-gone { margin: 2px 2px 10px; font-family: var(--f-display); font-weight: 800;'],
+  ['AW-109 the jobs are no rows, each job said under Details (qa-mid-1211)', 'src/shell/windows/away.js', "text(li.querySelector('.haway-why'), a.work || shared || b.yardOver ? '' : b.why);", "text(li.querySelector('.haway-why'), shared ? '' : b.why); prop(root.querySelector('.haway-rows'), 'hidden', true);"],
+  ['AW-109 the head is set in Cinzel again (qa-mid-1211)', 'src/styles/summary.css', '.haway-gone { margin: 2px 2px 10px; font-weight: 700;', '.haway-gone { margin: 2px 2px 10px; font-family: var(--f-display); font-weight: 700;'],
   ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
   ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, Array', 'return panels.concat(Array'],
   ['AW-108 the plates never hear the panel open', 'src/shell/shell.js', ' for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }', ' }'],

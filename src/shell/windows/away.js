@@ -24,7 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { whole, gold } from '../../render/format.js';
+import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
 import { goldFig } from '../result-block.js';
@@ -33,6 +33,7 @@ import { awayNowOf, STAMP_EVERY_MS, LEAVE_EVERY_MS } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { nameOf } from '../../session/item-sections.js';
 import { spanWords, staminaFreeOf, staminaShort } from '../after-hunt.js';
 import { outgrownGroundOf, aloneWay } from '../back-in-town.js';
 import { heldCard } from '../launcher-coach.js';
@@ -53,7 +54,7 @@ import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
-import { resultsOf, jobsOf, bestOf, endedLineOf, nextOf, storeBillOf, awayTalentOf, tallyPaidOf } from '../away-party.js';
+import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js';
 import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js';
@@ -62,7 +63,7 @@ import { targetOf } from '../goto.js';
    job takes (../cook-next.js), as { slot, job, raw, n, store }; null for none */
 function cookLineOf(ctx, list) {
   const heroes = [ctx.character].concat(list.map((a) => heroOf(ctx, a))).filter(Boolean);
-  for (const cs of heroes) { const c = cookNextOf(cs); if (c) return Object.assign({ slot: cs.slot }, c); }
+  for (const cs of heroes) { const c = cookNextOf(cs); if (c) return Object.assign({ slot: cs.slot, name: nameOf(cs) || t('away.your_hero') }, c); }
   return null;
 }
 
@@ -113,7 +114,7 @@ const restartable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainedBy(hunt) &&
    ground (audit 2026-11-19 L2: "Go to Meadowbrook Thicket", the summary foot's own press), else the Hunt summary */
 const outgrownOf = (cs) => { const h = cs && huntOf(cs); return !!h && h.ended && h.endReason === 'outgrown'; };
 /* the window a press opens, a hero's own or a Needs you row's; `train`, `work` and `farm` are the stamina-free loops too (../after-hunt.js staminaFreeOf) */
-const OPENS = { bag: 'inventory', storage: 'storage', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
+const OPENS = { hunts: 'hunts', bag: 'inventory', storage: 'storage', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
 /**
  * One hero's block as it reads now: the result (a hunt's, two server answers), the best find, the line under it, and its press.
  * `go`: 'again' (the server's restart), 'train' (the Training window), 'summary' (that hero's Hunt summary) or 'show' / 'bag' (that hero).
@@ -150,6 +151,8 @@ export function awayBlockOf(cs, a) {
       .filter(Boolean).join(' · ');
     /* a training session is no hunt (Tyler 2026-11-16): its door is the Training window, never "See the hunt" */
     go = 'train'; label = now.ended ? t('training.card_again') : t('training.world_open');
+    /* the yard wants gold the purse lacks: a hunt earns it, loot sells for it; Train again would be refused (Tyler 2026-12-20) */
+    if (now.ended && shortOfGold(a, cs)) { const hunt = rested(cs); go = hunt ? 'hunts' : 'bag'; label = t(hunt ? 'away.go_hunt' : 'away.go_sell'); }
   } else if (now && now.ended) {
     why = now.why;
     when = [now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.next].filter(Boolean).join(' · ');
@@ -159,6 +162,8 @@ export function awayBlockOf(cs, a) {
     if (restartable(f.hunt) && a.session && !outgrownOf(cs) && !partyMembershipOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
     else if (ground) { go = 'ground'; label = t('summary.go_ground', { ground: ground.name }); }
     else { go = 'summary'; label = t('away.card_summary'); }
+    /* gold stopped it and is still short: the loot first, Hunt again would stop at once */
+    if (go === 'again' && shortOfGold(a, cs)) { go = 'bag'; label = t('away.go_sell'); }
     /* STAMINA SHORT (audit 2026-11-19 L4, the day-2 return: 1 h 9 min of 12 h and one press, Hunt again on the same ground): the loops this
        hero has open that use none, each a press (../after-hunt.js staminaFreeOf, the server's sections); its line unless the end already said them */
     if (staminaShort(cs)) {
@@ -174,7 +179,7 @@ export function awayBlockOf(cs, a) {
     : told && cs && a.session ? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';   // a descent's rooms, as its end card says them
   /* THE LEDGER LINES (19-power-ledger L7, ../hunt-report.js ledgerLines) under it: healing by source, damage taken by seat, supplies by depth */
   const ledger = depthWords ? ledgerLines(depth) : [];
-  /* a job's place is the job (its row under Details names it as a hunter's names its ground; its words are the jobs table's) */
+  /* a job's place is the job (its row under Details names it as a hunter's names its ground; its words are the card's row) */
   return { name: f.name || '', place: a.work ? f.job || '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
     /* the Trait pieces the absence found (the server's `pieces` section: the rows of the stamp's hunt since, found by this hero) */
     pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],
@@ -183,6 +188,7 @@ export function awayBlockOf(cs, a) {
     built: builtLine(builtWhileAway(cs, a)),
     ground: ground ? ground.hunt : null, rest,
     /* the card's foot offers the viewed hero's Hunt summary once its hunt has ended (the loot, the trip home) */
+    yardOver: !!now && now.training && now.ended && f.tookOver !== true,
     summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };
 }
 
@@ -205,29 +211,27 @@ function blessOf(cs, f) {
   return row && blessingsMissing(cs) === true ? deathWords(cs, { session: f.deathSession, row }).bless : '';
 }
 
-/** The skeleton (built once): the results screen (how long, what ended, the hunters' table, the jobs table, the best find, can they hunt now),
-    its ONE press and its answer, then Details (the store bill, the Talent line, a work built, what needs the player, the Carry on plan, each
-    hero's own row). The two tables are one level: a hero a row, whatever it did (qa-mid-1211). */
+/** The skeleton (built once): the results screen (how long, what ended, a row a hero whatever it did, the best find), what to do next and its ONE
+    press with its answer, then Details (what else needs the player, the store bill, the Talent line, a work built, each hero's own row). */
 export function renderAway() {
   return '<div class="haway"><p class="haway-gone"></p><p class="haway-lead"></p>'
-    + '<table class="haway-table" hidden><thead><tr><th scope="col">' + t('away.col_hero') + '</th><th scope="col" class="is-num">' + t('away.col_level') + '</th>'
-    + '<th scope="col" class="is-num">' + t('away.col_gold') + '</th></tr></thead><tbody></tbody>'
-    + '<tfoot hidden><tr><th scope="row">' + t('away.col_total') + '</th><td></td><td class="is-num haway-t-gold"></td></tr></tfoot></table>'
-    + '<table class="haway-table haway-jobs" hidden><thead><tr><th scope="col">' + t('away.col_hero') + '</th><th scope="col">' + t('away.col_job') + '</th>'
-    + '<th scope="col">' + t('away.col_made') + '</th><th scope="col" class="is-num">' + t('away.col_xp') + '</th></tr></thead><tbody></tbody></table>'
+    + '<ul class="haway-rows"></ul><p class="haway-total" hidden></p>'
     + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><em class="haway-find-rar"></em><b></b><small class="haway-find-who"></small></p>'
-    + '<p class="haway-next"></p>'
-    /* the bar buys store food while a hero holds raw food a Cook job takes (../cook-next.js; critic audit 2026-12-11 P1-2) */
-    + '<p class="haway-cook" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-cook"></button></p>'
+    /* WHAT TO DO NEXT, one sentence and one press (Tyler 2026-12-20) */
+    + '<p class="haway-next-head">' + t('away.next_head') + '</p><p class="haway-next"></p>'
     /* where Carry on sends each hero and what it uses, over the press that does it (QoL audit 2026-12-18: it stood under Details, unread) */
     + renderCarry()
     + '<div class="haway-acts haway-lead-acts"><p class="haway-carry-to" hidden></p><button type="button" class="hh-tool is-primary haway-lead-go" data-hs-act="away-ok"></button></div>'
     + '<p class="hh-intent-msg haway-lead-msg" role="status" aria-live="polite"></p>'
     + '<details class="haway-each"><summary class="haway-each-head">' + t('away.card_details') + '</summary>'
+    /* what a player does sometimes waits here (DESIGN_STANDARDS §3): what else needs them, and the Cook job for a hero whose bar buys store food
+       (../cook-next.js) */
+    + renderNeeds()
+    + '<p class="haway-cook" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-cook"></button></p>'
     + '<p class="haway-party haway-bill" hidden></p>'
     + '<p class="haway-party haway-talent" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-talents">' + t('away.card_talent_open') + '</button></p>'
     + '<p class="haway-party haway-built" hidden></p>'
-    + renderNeeds() + '<ol class="haway-heroes"></ol></details>'
+    + '<ol class="haway-heroes"></ol></details>'
     + '<div class="hsum-actions haway-foot"><button type="button" class="hh-tool is-link" data-hs-act="away-summary" hidden>' + t('away.card_summary') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="away-ok">' + t('away.card_ok') + '</button></div></div>';
 }
@@ -243,20 +247,16 @@ function heroRow(ctx) {
     + '<p class="hh-intent-msg haway-msg" role="status" aria-live="polite"></p></li>');
 }
 
-/* THE TABLE'S CELLS: a Level before and after ("8 → 11", one figure when it held), the gold signed. */
-const levelCell = (r) => (r.from === null || r.to === null ? '' : r.from === r.to ? String(r.to) : r.from + ' → ' + r.to);
-const goldCell = (v) => (v === null ? '' : (v < 0 ? '−' : '+') + gold(Math.abs(v)));
-
 /**
  * THE CARD'S ONE PRESS (Tyler 2026-12-07: "ONE primary next action"): Rest (the card read, the heroes rest in town) while every hero is out of
- * stamina, whatever a plan would send for minutes; else Carry on while the server's plan sends a hero; else the first line's own next move
- * (Hunt again, the next ground, its summary).
+ * stamina, whatever a plan would send for minutes; else Carry on while the server's plan sends a hero; else the next move of `free`, the first hero
+ * with nothing to do (../away-party.js freeLineOf: Hunt again, the next ground, a new job); else OK, everyone is busy.
  * Pure: { act, a?, label? }.
  */
-export function leadOf(list, carry, next) {
+export function leadOf(free, carry, next) {
   if (next && next.rest) return { act: 'away-ok', label: t('away.lead_rest') };
   if (carry) return { act: 'away-carry' };
-  return list.length ? { act: 'away-go', a: list[0] } : { act: 'away-ok', label: t('away.card_ok') };
+  return free ? { act: 'away-go', a: free } : { act: 'away-ok', label: t('away.card_ok') };
 }
 
 renderAway.patch = function patchAway(body, ctx) {
@@ -267,9 +267,9 @@ renderAway.patch = function patchAway(body, ctx) {
   const carry = patchCarry(root.querySelector('.haway-carry'), ctx);
   cls(root, 'is-carry', carry);
   /* what needs a decision, from the server's projection: the heroes' envelopes and the server's Carry on plan */
-  /* ...each row's words, and its press only where the hero's own block below does not carry the same move (needs-you.js pressHeld) */
+  /* ...each row's words, and its press only where the card's one press is not the same move (needs-you.js pressHeld) */
   const blocks = new Map(list.map((a) => [a, awayBlockOf(own(a), a)]));
-  const held = list.map((a) => blocks.get(a).go + ':' + a.slot);
+  const next = nextOf(list, own), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
   /* a hero's press: its words ("Sending…" while its ask is out), its go */
   const pressOf = (el, a) => {
     text(el, a.pending ? t('heroes.sending') : againArmed(ctx, a) ? t('controls.enter_anyway') : blocks.get(a).label);
@@ -284,25 +284,16 @@ renderAway.patch = function patchAway(body, ctx) {
   const one = oneSpanOf(list);
   text(root.querySelector('.haway-gone'), awayFor(one));
   text(root.querySelector('.haway-lead'), endedLineOf(list, own));
-  const res = resultsOf(list), table = root.querySelector('.haway-table');
-  prop(table, 'hidden', !res.rows.length);
-  rows(table.querySelector('tbody'), res.rows, {
+  /* a row a hero, hunters and workers alike (../away-party.js heroesOf): what it is doing now, then what the absence changed */
+  rows(root.querySelector('.haway-rows'), heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }), {
     key: (r) => r.key,
-    build: () => element(ctx.doc, '<table><tbody><tr><th scope="row"></th><td class="is-num"></td><td class="is-num"></td></tr></tbody></table>').querySelector('tr'),
-    patch: (tr, r) => { const c = tr.children; text(c[0], r.name); text(c[1], levelCell(r)); text(c[2], goldCell(r.gold)); },
+    build: () => element(ctx.doc, '<li class="haway-row"><b></b><span class="haway-said"></span><small class="haway-nums"></small></li>'),
+    patch: (li, r) => { text(li.querySelector('b'), r.name); text(li.querySelector('.haway-said'), r.said); text(li.querySelector('.haway-nums'), r.nums); },
   });
-  /* the Total row sums the gold alone: Levels are each hero's own (qa-mid-1211, "Party +20" in the Level column) */
-  const foot = table.querySelector('tfoot');
-  prop(foot, 'hidden', !res.total);
-  text(foot.querySelector('.haway-t-gold'), res.total ? goldCell(res.total.gold) : '');
-  /* a hero at a job, a row at the hunters' level: the job, what it made or its time left, the trade XP (the server's result) */
-  const jobs = jobsOf(list), jobTable = root.querySelector('.haway-jobs');
-  prop(jobTable, 'hidden', !jobs.length);
-  rows(jobTable.querySelector('tbody'), jobs, {
-    key: (r) => r.key,
-    build: () => element(ctx.doc, '<table><tbody><tr><th scope="row"></th><td></td><td></td><td class="is-num"></td></tr></tbody></table>').querySelector('tr'),
-    patch: (tr, r) => { const c = tr.children; text(c[0], r.name); text(c[1], r.job); text(c[2], r.result); text(c[3], r.xp); },
-  });
+  /* two hunters or more: the gold summed, never the Levels, which are each hero's own (qa-mid-1211, "Party +20" in the Level column) */
+  const res = resultsOf(list), totalEl = root.querySelector('.haway-total');
+  text(totalEl, res.total && res.total.gold !== null ? t('away.total_gold', { gold: goldWords(res.total.gold) }) : '');
+  prop(totalEl, 'hidden', !totalEl.textContent);
   /* a Trait piece the absence found leads it, "Rare" in the Rare ink, its Traits and who found it (blind newcomer audit v0.3.10) */
   /* ...else the find a hero of the account can use, or one that sells high, never a copy of what they wear (../loot-for.js lootFor) */
   const heroes = [ctx.character].concat(ctx.peers().filter((p) => p !== ctx.character)).filter(Boolean);
@@ -320,16 +311,15 @@ renderAway.patch = function patchAway(body, ctx) {
   const paid = tallyPaidOf(list, own), tallyEl = root.querySelector('.haway-tally');
   text(tallyEl, paid);
   prop(tallyEl, 'hidden', !paid);
-  const next = nextOf(list, own);
   text(root.querySelector('.haway-next'), next ? next.text : '');
   const cook = cookLineOf(ctx, list), cookEl = root.querySelector('.haway-cook'), cookGo = cookEl.querySelector('button');
   prop(cookEl, 'hidden', !cook);
-  text(cookEl.querySelector('span'), cook ? t('hud.food_cook_why', { item: itemName(cook.store) }) + ' · ' : '');
+  text(cookEl.querySelector('span'), cook ? t('away.cook_why', { name: cook.name, item: itemName(cook.store) }) : '');
   text(cookGo, cook ? cookLink(cook).words : '');
   attr(cookGo, 'data-slot', cook ? String(cook.slot) : null);
   attr(cookGo, 'data-job', cook ? cook.job : null);
   /* THE ONE PRESS, and what it answered */
-  const lead = leadOf(list, carry, next), go = root.querySelector('.haway-lead-go'), cp = carryPressOf(ctx), to = root.querySelector('.haway-carry-to');
+  const go = root.querySelector('.haway-lead-go'), cp = carryPressOf(ctx), to = root.querySelector('.haway-carry-to');
   /* where the press sends whom, beside it whatever the card is scrolled to */
   text(to, carry ? cp.to : '');
   prop(to, 'hidden', !carry || !cp.to);
@@ -375,7 +365,8 @@ renderAway.patch = function patchAway(body, ctx) {
         patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · ')); },
       });
       /* ...and a job's words are its row in the jobs table, never said again here */
-      text(li.querySelector('.haway-why'), a.work || shared ? '' : b.why);
+      /* ...nor the yard's end, which the head says whole ("Training ended (out of gold)" read as a third answer) */
+      text(li.querySelector('.haway-why'), a.work || shared || b.yardOver ? '' : b.why);
       /* what it does now and since when (a yard that took over, still training; ended so long ago), its own */
       text(li.querySelector('.haway-when'), b.when);
       const go = li.querySelector('[data-hs-act="away-go"]');

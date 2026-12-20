@@ -17,6 +17,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **The Training window says how long your gold lasts.** When training stops because the gold ran out, it now says so.
 
+**While you were away is easier to read.** Each hero gets one row in plain sentences, and the window gives you one next step. The numbers wait under Details.
+
 ## v0.3.29 — 2026-12-19 (Off to Work)
 
 **Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay and take the same as before.

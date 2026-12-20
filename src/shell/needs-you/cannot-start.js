@@ -44,7 +44,7 @@ export default Object.freeze({
       /* THE YARD spends no reserve (Tyler 2026-12-20: "gold reserve reached (300 gp)" over 1,038 gp and a 1,500 gp hour): its own words, its own door */
       if (trainedBy(h.huntId)) return { text: t('training.alert_ended', { name: who, why: endedWords({ reason: h.endReason }) }), label: t('training.card_again'), go: 'train', slot: cs.slot };
       return { text: h.endReason === 'gold_out' ? goldOutRow(cs, who, h.sessionId) : t('away.needs_ran_out', { name: who, thing: t('away.needs_thing_' + h.endReason) }),
-        label: t('away.needs_change_plan'), go: 'prep', slot: cs.slot };
+        label: t(h.endReason === 'gold_out' && sessionFloorOf(cs, h.sessionId) !== 0 ? 'away.needs_change_reserve' : 'away.needs_change_plan'), go: 'prep', slot: cs.slot };
     }
     return null;
   },

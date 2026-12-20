@@ -508,6 +508,15 @@ function startApp(win) {
     account.view(slot);
   }
 
+  /** A press on a hero's alert number: show the hero, open where its newest line leads, and close or point at that line. */
+  function goToAlert(slot) {
+    if (!strip || !Number.isInteger(slot)) return;
+    const go = strip.alertGo(slot);
+    goTo(slot, go.win);
+    if (go.done && alerts) alerts.dismiss(go.done);
+    if (go.point) strip.point(go.point);
+  }
+
   /* A HERO THE STRIP LISTS AS NOT OPEN (character-strip.js; Andy 2026-11-09: a reload reopens only this tab's heroes): one press
      opens it beside the others and shows it, while the server's play-at-once limit has a seat (AccountSession.open answers
      'limit' and sends nothing when it has none); else the strip says why in a plain line. */
@@ -531,6 +540,8 @@ function startApp(win) {
     else if (what === 'characters') showCharacters();
     else if (what === 'play') play(slot);
     else if (what === 'show') goTo(slot, null);
+    /* a hero's alert badge (character-strip.js alertGo): that hero, and where its newest line leads */
+    else if (what === 'alert') goToAlert(slot);
     else if (what === 'open-hero') openHero(slot);
     else if (what === 'all') { if (pane && e.detail < 2) pane.shell.toggle('characters'); }
     /* the strip's Recruit (character-strip.js recruitsReady): All characters, opened, never closed by the press */

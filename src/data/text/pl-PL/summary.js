@@ -64,7 +64,7 @@ export const SUMMARY = {
   deposit_words: 'Z planem Odłóż: {names}, zwalnia {count} [miejsce|miejsca|miejsc] w torbie',
   bless_n: 'Pobłogosław: {names}',
   bless_none: 'Bez Błogosławieństwa',
-  bless_does: 'Śmierć kosztuje o {pct} mniej XP i zużywa Błogosławieństwo.',
+  bless_does: 'Błogosławieństwo zmniejsza stratę XP po śmierci o {pct}. Jedna śmierć je zużywa.',
   bless_free: 'Jest darmowe do Poziomu {level}.',
   bless_cost: 'Kosztuje {total}.',
   buy_next: 'Następny zakup: {what}',

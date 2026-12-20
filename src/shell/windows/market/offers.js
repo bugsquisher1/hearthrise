@@ -112,8 +112,8 @@ export function patchOffers(v) {
   text(outNone, view && !yours.length ? t('shop.offer_out_none') : '');
   cls(outNone, 'is-on', !!(view && !yours.length));
   /* an empty list needs no head over it: its one line says it (Tyler 2026-12-19) */
-  prop(pane.querySelector('.hw-mk-in-head'), 'hidden', !!view && !forYou.length);
-  prop(pane.querySelector('.hw-mk-out-head'), 'hidden', !!view && !yours.length);
+  cls(pane.querySelector('.hw-mk-in-head'), 'is-on', !view || forYou.length > 0);
+  cls(pane.querySelector('.hw-mk-out-head'), 'is-on', !view || yours.length > 0);
   text(pane.querySelector('.hw-mk-in-more'), view && view.forYouTotal > forYou.length
     ? t('shop.offer_in_more', { shown: whole(forYou.length), total: whole(view.forYouTotal) }) : '');
 

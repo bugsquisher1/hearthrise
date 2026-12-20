@@ -64,7 +64,7 @@ export const SUMMARY = {
   deposit_words: { one: 'Marcados como Depositar: {names}, libera 1 espaço na bolsa', other: 'Marcados como Depositar: {names}, libera {count} espaços na bolsa' },
   bless_n: 'Abençoar {names}',
   bless_none: 'Sem Bênção',
-  bless_does: 'Uma morte custa {pct} menos XP e gasta a Bênção.',
+  bless_does: 'Uma Bênção reduz em {pct} o XP que uma morte custa. Uma morte a gasta.',
   bless_free: 'É grátis até o Nível {level}.',
   bless_cost: 'Custa {total}.',
   buy_next: 'Próxima compra: {what}',

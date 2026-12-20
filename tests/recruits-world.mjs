@@ -64,7 +64,7 @@ try {
   await p.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
   await p.page.waitForSelector('[data-hs-win="characters"] .hw-recruits:not([hidden]) [data-hs-act="recruit-go"]', { timeout: 20000 });
   const pane = await p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="characters"] .hw-recruits');
-    return { lead: el.querySelector('.hw-recruits-lead').textContent, jobs: Array.from(el.querySelectorAll('.hw-recruit-job b')).map((b) => b.textContent),
+    return { lead: el.querySelector('.hw-recruits-lead').textContent, jobs: Array.from(el.querySelectorAll('.hw-recruit-way')).map((b) => b.selectedOptions[0].textContent.trim()),
       press: el.querySelector('[data-hs-act="recruit-go"]').textContent, off: el.querySelector('[data-hs-act="recruit-go"]').disabled }; });
   step('RW-3 three recruits, a shield, a healer and a bow, the press on', pane.jobs.join() === 'Sword and shield,Staff,Bow and crossbow' && pane.press === 'Recruit 3 heroes' && !pane.off
     && /^3 recruits are ready to join Recra at Level 5\. Pick a weapon/.test(pane.lead), JSON.stringify(pane));

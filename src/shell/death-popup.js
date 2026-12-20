@@ -146,6 +146,7 @@ export function deathWayWords(cs, d) {
 /* Did this hero's party (or the hero) fight with a Healer? The server's party section, else the hero's own role. */
 const hasHealer = (cs) => ((partyOf(cs) || {}).members || []).some((m) => m.role === 'healer') || (settingsOf(cs) || {}).role === 'healer';
 
+const afterLead = (s, lead) => (s.startsWith(lead) ? s.slice(lead.length) : s);
 const xpName = (k) => (k === 'level' ? t('shell.level') : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k);
 /* "1,200 Level XP, 40 Melee XP and 12 Defense XP", Level first. */
 const xpWords = (m) => {
@@ -183,13 +184,14 @@ export function deathWords(cs, d) {
   const story = summariesOf(cs).find((s) => s.id === d.session);
   return {
     title: diedWords(who, row.hunt, row.monster),
-    what: story && story.deaths.length ? story.deaths[0] : '',
+    /* the title already says who died: the story starts at its first blow (death-explain.js leads with "<name> died.") */
+    what: story && story.deaths.length ? afterLead(story.deaths[0], t('battle.died', { name: who }) + '. ') : '',
     why: whyWords(cs, d),
     /* xp null: the server has not priced it (an older row); say nothing rather than guess. */
     lost: Object.keys(row.xpLost).length ? t('death.lost', { xp: xpWords(row.xpLost) }) : row.xp === null ? '' : t('death.lost_none'),
     /* A death can take a Level (Tyler 2026-11-09): said only when the server's row shows the Level fell. */
     level: Number.isInteger(row.levelFrom) && Number.isInteger(row.levelTo) && row.levelTo < row.levelFrom
-      ? t('death.level_dropped', { name: who, from: row.levelFrom, to: row.levelTo }) : '',
+      ? t('death.level_dropped', { from: row.levelFrom, to: row.levelTo }) : '',
     /* undefined: the server did not say whether a Blessing was used, so nothing is said about one. */
     saved: row.saved === undefined ? ''
       : row.saved === null ? t('death.no_blessing', { free: freeWords(cs) })

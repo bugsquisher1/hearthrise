@@ -290,7 +290,7 @@ async function checks(overrides) {
       await press(o.page, '[data-hs-act="call-go"]', 'BW-11');
       await o.page.waitForTimeout(500);
       let msg = await o.page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (!/Requires 10 Rat King wins, not charged/.test(msg)) fails.push('BW-11 a call_wins refusal reads ' + JSON.stringify(msg));
+      if (!/You need 10 Rat King wins first\. You weren't charged\./.test(msg)) fails.push('BW-11 a call_wins refusal reads ' + JSON.stringify(msg));
       if (sent(o.s, 'hr_boss_call').length !== 1) fails.push('BW-11 the happy press sent ' + sent(o.s, 'hr_boss_call').length + ' calls');
       await o.ctx.close();
       answer = () => ({ ok: false, error: 'party_wins', boss_call: QUOTE({ available: false, why: 'party_wins', who: 'Tessaly', wins: wins(10, [{ name: 'Tessaly', have: 9 }]) }) });
@@ -299,7 +299,7 @@ async function checks(overrides) {
       await press(o.page, '[data-hs-act="call-go"]', 'BW-11');
       await o.page.waitForTimeout(500);
       msg = await o.page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (!/Tessaly: Rat King wins 9\/10, nobody charged/.test(msg)) fails.push('BW-11 a party_wins refusal reads ' + JSON.stringify(msg));
+      if (!/Tessaly: 9 of 10 Rat King wins\. Nobody was charged\./.test(msg)) fails.push('BW-11 a party_wins refusal reads ' + JSON.stringify(msg));
       if (o.errors.length) fails.push('BW-11 console errors: ' + o.errors.join(' | ').slice(0, 300));
       await o.ctx.close();
     }
@@ -350,7 +350,7 @@ async function checks(overrides) {
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
       await page.waitForTimeout(500);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (!/not charged/.test(msg)) fails.push('BW-3 the answer reads ' + JSON.stringify(msg));
+      if (!/You weren't charged\./.test(msg)) fails.push('BW-3 the answer reads ' + JSON.stringify(msg));
       if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 60 gp.') fails.push('BW-3 the page still reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       await press(page, '[data-hs-act="call-warn"]', 'BW-3');
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
@@ -366,7 +366,7 @@ async function checks(overrides) {
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
       await page.waitForTimeout(500);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (msg !== 'Pick 1 to 25 fights, not charged') fails.push('BW-3 a refused count reads ' + JSON.stringify(msg));
+      if (msg !== 'Pick 1 to 25 fights. You weren\'t charged.') fails.push('BW-3 a refused count reads ' + JSON.stringify(msg));
       await ctx.close();
     }
     /* BW-4 */
@@ -513,7 +513,7 @@ async function checks(overrides) {
       if (sr.free.line !== 'Fight won. Paid 2 min of stamina.') fails.push('BW-8 one fight with no fee reads ' + JSON.stringify(sr.free.line));
       if (sr.none.line !== null || sr.forged.line !== null || sr.lost !== null || sr.none.call !== null) fails.push('BW-8 a room with no series, or a forged one, has a line: ' + JSON.stringify([sr.none.line, sr.forged.line, sr.lost]));
       if (!/^Out of stamina for another fight/.test(sr.words.stamina) || !/^Out of gold for another fight/.test(sr.words.gold)) fails.push('BW-8 a series cut short reads ' + JSON.stringify(sr.words));
-      if (!/^Out of stamina · /.test(sr.words.ground) || !/^Out of stamina · /.test(sr.words.hall)) fails.push('BW-8 a normal hunt, or a hall, reads a series\' end: ' + JSON.stringify(sr.words));
+      if (!/^Ran out of stamina$/.test(sr.words.ground) || !/^Ran out of stamina$/.test(sr.words.hall)) fails.push('BW-8 a normal hunt, or a hall, reads a series\' end: ' + JSON.stringify(sr.words));
       await ctx.close();
     }
   } finally {

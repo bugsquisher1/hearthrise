@@ -14,6 +14,17 @@ Read this before reporting a feature, content batch or UI change as done. It add
 | 7 | It's balanced: any number change is backed by a sim, the analyzer or vitals, or is marked unverified | numbers |
 | 8 | It's safe: no regression in the touched screens + combat + inventory, the error states have been seen | screenshots / tests |
 
+### The self-review (every lane that touched a word or a window, before LANE DONE)
+The checks (`plain-words`, `read-receipts`, `window-rules`) catch what a machine can. These are the rest. Open each window you touched in the real game at 1440×900 and 844×390, look at the picture, and answer in the `LANE DONE:` commit. A "no" is fixed before handover, never noted for later.
+1. I read every new line out loud. I would say it, in those words, to a friend across a table.
+2. A player who has never seen this window knows what it is for and what to press next within three seconds.
+3. I took one thing away, or I can say why nothing can go.
+4. Nothing here explains itself. If a control needs a sentence beside it, the control is wrong.
+5. Every press answers at once, and everything that is off says why where the player is looking.
+6. It looks like the window beside it: same spacing, same head, same buttons, and nothing is there only to fill space.
+7. I tried it as a new hero with nothing, as a busy hero with everything, and with the longest name that fits.
+8. Somebody who didn't make it has looked at the picture and read the words.
+
 The report says, in separate lists: **done and verified**, **done and not verified**, **assumptions**. "Production-ready" is never written without lines 1–8 carrying evidence.
 
 ## 2. The review score (art-director and game-designer reviews only)

@@ -5,16 +5,16 @@
 
 export const GLOW_TEXT = Object.freeze({
   head: 'Weapon Glow',
-  lead: 'Cosmetic only · Shows on any weapon',
+  lead: 'Cosmetic only. A glow shows on any weapon.',
   none: 'None',
   owned: 'Owned',
   worn: 'Equipped',
-  next: 'Next · {name} · {price}',
+  next: 'Next: {name} for {price}',
   all: 'Every gold glow owned',
   /* a tier past the next: what it needs first and its price, scaled from the server's next price by the tiers' hours (display only) */
-  needs: 'Needs {name} · {price}',
+  needs: 'Needs {name} first ({price})',
   needs_bare: 'Needs {name}',
-  short: 'Need {price} · You have {purse}',
+  short: 'You need {price} and have {purse}.',
   confirm: 'Buy {name}?',
   pay: 'Pay {price}',
   buying: 'Buying…',

@@ -495,7 +495,7 @@ const ARMS = {
     if (!good || good.count !== 5 || good.max !== 5 || 'price' in good) out.push('the reader reads ' + JSON.stringify(good));
     if (X.ITEM.setupSlotsOf(cs(undefined)) !== null || X.ITEM.setupSlotsOf(cs({ max: 5 })) !== null) out.push('a section with no count is not null');
     /* THE FULL LINE AND THE REFUSAL: the server's count, nothing to buy */
-    const full = 'This hero\'s 4 setup slots are full. Delete one to save a new setup.';
+    const full = 'You already have 4 setups saved, and that\'s the most you can have. Delete one to save a new setup.';
     if (X.WORDS.setupFullWords(4) !== full) out.push('the full line reads ' + X.WORDS.setupFullWords(4));
     if (/\bbuy\b|\bgp\b|\d,\d{3}/i.test(X.WORDS.setupFullWords(4))) out.push('the full line offers a purchase');
     if (X.WORDS.setupBuyWords !== undefined) out.push('setup-words.js still words a purchase');
@@ -619,9 +619,9 @@ const ARMS = {
       if (v.ok || v.why) out.push(what + ' may swap or says ' + JSON.stringify(v));
     }
     const bow = use({ preset: 2, discipline: 'ranged' }, 0, worn);
-    if (bow.ok || bow.why !== 'Town only: needs a bow or crossbow') out.push('a bow setup over a sword and shield: ' + JSON.stringify(bow));
+    if (bow.ok || bow.why !== 'This setup needs a bow or a crossbow. You can only equip it in town.') out.push('a bow setup over a sword and shield: ' + JSON.stringify(bow));
     const strange = use({ preset: 2, discipline: 'lute' }, 0, worn);
-    if (strange.ok || strange.why !== 'Town only: needs another weapon') out.push('an unknown list: ' + JSON.stringify(strange));
+    if (strange.ok || strange.why !== 'This setup needs another weapon. You can only equip it in town.') out.push('an unknown list: ' + JSON.stringify(strange));
     if (!X.IW.refusalWords('setup_needs_weapon') || X.IW.refusalWords('setup_needs_weapon') === X.RW.REFUSAL_FALLBACK) out.push('setup_needs_weapon has no plain line');
     return out;
   },

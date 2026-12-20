@@ -18,15 +18,15 @@ export const TOWN_TEXT = Object.freeze({
     end_carried: 'Carried up, no XP lost',
     /* the same fall on its party's lines and panel (summary-model.js runFallWords) */
     seat_carried: 'Carried up',
-    alert_carried: '{name}: carried up from the Catacombs · No XP lost',
+    alert_carried: '{name} was carried up from the Catacombs and lost no XP.',
     /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Party came home · {member} carried up · No XP lost',
+    alert_home: 'Your party came home. {member} was carried up and lost no XP.',
     end_rooms: 'Rooms cleared: {rooms}',
   }),
   clan: Object.freeze({
     /* the alerts (src/shell/social-watch.js, 1127-clan-nudge.sql) */
     invite_alert: '{by} invited you to {name}',
-    removed_alert: 'Removed from {name} by {by}',
+    removed_alert: '{by} removed you from {name}',
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
     /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */
@@ -60,7 +60,7 @@ export const TOWN_TEXT = Object.freeze({
     own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
     own_full: '{who} took {task}. It goes to {heroes} when there is room.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
-    paid_heroes: 'Tamsin paid {count} heroes for their tallies · {gold}',
+    paid_heroes: 'Tamsin paid {count} heroes {gold} for their tallies',
   }),
   wiki: Object.freeze({
     loading: 'Loading the Book…',
@@ -80,14 +80,14 @@ export const TOWN_TEXT = Object.freeze({
     off_party_hunting: 'Party member still hunting',
     bad_floor: 'Floor not available',
     off_level: 'Requires Level {level}',
-    refused_seat_level: '{name}: Level {level}, requires {need}',
+    refused_seat_level: '{name} is Level {level}, and this requires Level {need}.',
     not_ready: 'Not available yet',
     loot_item: '{item} x{count}',
     /* KEY FAMILIES (Tyler 2026-11-16): the cap is chests OPENED a week per hero per family, and a family's held keys have a limit. Both
        numbers and the family's name are the server's (src/session/tower-sections.js familyOf, hr_chest_section's families). */
     key_family: '{name} Keys',
     /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
-    off_no_key: 'Key not held',
+    off_no_key: 'You don\'t have this key',
     off_week: 'Weekly limit reached ({max})',
     /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
     family_sword: 'Sword',
@@ -122,8 +122,8 @@ export const TOWN_TEXT = Object.freeze({
     /* "What happened" on a climb's card and in its Just now (death-explain.js words): a Tower fall costs nothing, so it never says "died". */
     fell: '{name} was knocked out',
     fell_blow: 'The last blow',
-    alert_spat: '{name}: knocked out in the Burning Tower · No XP lost',
+    alert_spat: '{name} was knocked out in the Burning Tower and lost no XP.',
     /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Party came home · {member} knocked out · No XP lost',
+    alert_home: 'Your party came home. {member} was knocked out and lost no XP.',
   }),
 });

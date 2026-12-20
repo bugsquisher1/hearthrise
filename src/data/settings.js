@@ -68,8 +68,8 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('sound', 'Sound', 'Sound effects and their volume.'),
   cat('chat_social', 'Chat & Social', 'Blocked players.'),
   cat('controls', 'Controls', 'Keys.'),
-  cat('account', 'Account', 'Your data, and deleting your account'),
-  cat('help', 'Help', 'How Hearthrise works, and how to report a problem'),
+  cat('account', 'Account', 'Your data, and deleting your account.'),
+  cat('help', 'Help', 'How Hearthrise works, and how to report a problem.'),
 ]);
 
 const NO_BIND = Object.freeze({ store: 'none' });
@@ -108,7 +108,7 @@ const LOOK_ROWS = [row({
   id: 'ui.tips',
   category: 'interface',
   label: TIPS.label,
-  help: 'Coach cards under the icons and criers\' calls in Local chat',
+  help: 'Shows coach cards under the icons and the criers\' calls in Local chat.',
   type: 'toggle',
   default: TIPS.defaultOn,
   bind: Object.freeze({ store: 'switch', field: TIPS.field, sw: TIPS }),
@@ -126,7 +126,7 @@ const LOOK_ROWS = [row({
   id: 'ui.idleMotion',
   category: 'interface',
   label: IDLE_MOTION.label,
-  help: 'Idle breathing for heroes, townsfolk and monsters',
+  help: 'Heroes, townsfolk and monsters breathe while they stand still.',
   type: 'toggle',
   default: IDLE_MOTION.defaultOn,
   bind: Object.freeze({ store: 'switch', field: IDLE_MOTION.field, sw: IDLE_MOTION }),
@@ -135,7 +135,7 @@ const LOOK_ROWS = [row({
   id: 'ui.monsterNames',
   category: 'interface',
   label: MONSTER_NAMES.label,
-  help: 'Monster names in hunts, bosses always shown',
+  help: 'Shows monster names in hunts. Boss names always show.',
   type: 'toggle',
   default: MONSTER_NAMES.defaultOn,
   bind: Object.freeze({ store: 'switch', field: MONSTER_NAMES.field, sw: MONSTER_NAMES }),
@@ -144,7 +144,7 @@ const LOOK_ROWS = [row({
   id: 'ui.showEveryWindow',
   category: 'interface',
   label: SHOW_EVERY_WINDOW.label,
-  help: 'List every window in the top bar, even ones you have not reached yet',
+  help: 'Lists every window in the top bar, even ones you haven\'t reached yet.',
   type: 'toggle',
   default: SHOW_EVERY_WINDOW.defaultOn,
   bind: Object.freeze({ store: 'switch', field: SHOW_EVERY_WINDOW.field, sw: SHOW_EVERY_WINDOW }),
@@ -166,12 +166,12 @@ const FX_ROWS = FX_ALPHA.map((f) => row({
 /* ── Sound (fit bar A4, owner 2026-12-12; src/data/sounds.js): the player's switch and volume, kept for every hero ── */
 const SOUND_ROWS = [row({
   id: 'sound.on', category: 'sound', label: 'Sound effects',
-  help: 'Hits, loot, Level ups, buying and selling',
+  help: 'Plays a sound for hits, loot, Level ups, buying and selling.',
   type: 'toggle', default: SOUND_ON.defaultOn,
   bind: Object.freeze({ store: 'switch', field: SOUND_ON.field, sw: SOUND_ON }),
 }), row({
   id: 'sound.volume', category: 'sound', label: 'Sound volume',
-  help: 'How loud the sound effects play',
+  help: 'How loud the sound effects play.',
   type: 'slider', default: SOUND_VOLUME.initial,
   options: Object.freeze({ min: SOUND_VOLUME.min, max: SOUND_VOLUME.max, step: SOUND_VOLUME.step, unit: '%' }),
   bind: Object.freeze({ store: 'switch', field: SOUND_VOLUME.field, sw: SOUND_VOLUME }),
@@ -180,7 +180,7 @@ const SOUND_ROWS = [row({
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */
 const LAYOUT_ROW = row({
   id: 'ui.hudWindow', category: 'interface', label: 'HUD layout',
-  help: 'Fade a panel, reset one you moved, or reset all',
+  help: 'Fade a panel, put back one you moved, or reset them all.',
   type: 'action', open: 'hud',
 });
 const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
@@ -202,7 +202,7 @@ const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && 
   type: 'hotkey', key: w.key,
 })).concat(HOTKEYS.map((k, i) => row(Object.assign({
   id: 'key.shell' + i, category: 'controls', label: k.does,
-  help: 'Keys open windows, hunts play themselves', type: 'hotkey', key: k.key,
+  help: 'Keys open windows. Hunts play themselves.', type: 'hotkey', key: k.key,
 }, k.help ? { help: k.help } : {}))));
 
 /* ── Help: how the game works (src/data/how-to-play.js HELP_NOTES, read-only notes the search finds),
@@ -210,21 +210,21 @@ const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && 
 const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 'help', label: n.label, help: n.text, type: 'note' })), row({
   /* The Book (src/shell/windows/wiki.js: the Chronicle and the wiki): its icon is on the top bar since the bar's groups (2026-11-16); Help is a door too, and the slash. */
   id: 'help.wiki', category: 'help', label: 'Book',
-  help: 'Your hero\'s story so far, then every skill, hunting ground and formula',
+  help: 'Read your hero\'s story so far, then every skill, hunting ground and formula.',
   type: 'action', open: 'wiki',
 }), row({
   id: 'help.report', category: 'help', label: 'Report a problem',
-  help: 'Report a problem to the team',
+  help: 'Tell the team what went wrong.',
   type: 'action', open: 'report',
 }), row({
   /* the icons' CC BY 3.0 credit, the fonts and the bundled libraries (src/data/credits.js) */
   id: 'help.credits', category: 'help', label: 'Credits',
-  help: 'Who made the icons, fonts and libraries',
+  help: 'See who made the icons, fonts and libraries.',
   type: 'action', open: 'credits',
 }), row({
   /* THE SESSION-RECORDING SWITCH (src/data/privacy.js, src/session/replay-pref.js): the player's choice, kept for every hero. */
   id: 'help.replay', category: 'help', label: REPLAY.label,
-  help: 'Screen recording for the team, typed text and chat hidden',
+  help: 'Records your screen for the team. Typed text and chat are hidden.',
   type: 'toggle', default: REPLAY.defaultOn,
   bind: Object.freeze({ store: 'switch', field: REPLAY.field, sw: REPLAY }),
 })];
@@ -232,11 +232,11 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
 /* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1322-account-privacy.sql). Both open the one window. ── */
 const ACCOUNT_ROWS = [row({
   id: 'account.data', category: 'account', label: 'Download my data',
-  help: 'Everything the game keeps about your account, as a file',
+  help: 'You get everything the game keeps about your account, as a file.',
   type: 'action', open: 'account',
 }), row({
   id: 'account.delete', category: 'account', label: 'Delete account',
-  help: 'Delete your account and every hero, with ' + ACCOUNT_GRACE_DAYS + ' days to change your mind',
+  help: 'Deletes your account and every hero. You have ' + ACCOUNT_GRACE_DAYS + ' days to change your mind.',
   type: 'action', open: 'account',
 })];
 

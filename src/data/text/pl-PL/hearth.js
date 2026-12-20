@@ -16,7 +16,7 @@ export const HEARTH = {
   burn_label: 'Spal wszystko: {item}',
   burning: 'Palenie…',
   burned: 'Spalono: {n}',
-  burned_kept: 'Spalono: {n} · zostało {kept}, ogień pełny',
+  burned_kept: 'Spalono: {n}. Zostało {kept}, bo ogień jest pełny.',
   keep_full: 'Trzymaj pełny',
   keep_two_thirds: 'Trzymaj 2/3',
   stoke_note: 'Spala zbędne Szczątki podczas polowania. Kości zostawia na runy, więc te spal tutaj.',

@@ -103,13 +103,13 @@ const NAMES = { 1: 'Knight', 2: 'Druid', 101: 'Rat King', 102: 'Slime' };
 const names = { name: (u) => NAMES[u] || 'Someone', isHero: (u) => u < 100 };
 
 /* The fixture: Knight (1) is hit by the Rat King (101) three times in the last 6 s, last healed 6 s before the death;
-   Druid (2) is nearly dry and its heal rule 'Knight below 50%' waited for mana. */
+   Druid (2) is nearly dry and its Mend (the rule's label is the action's id, conditions.js noteWait) waited for mana. */
 const T = 100000;
 const STREAM = [
   { id: (T - 15000) + '.0', type: 'dmg', atMs: T - 15000, u: 102, t: 1, amount: 99 },          // outside the 10 s window
   { id: (T - 8000) + '.0', type: 'heal', atMs: T - 8000, u: 2, t: 1, amount: 60 },
   { id: (T - 7000) + '.0', type: 'dmg', atMs: T - 7000, u: 101, t: 1, amount: 42, ability: 'basic' },
-  { id: (T - 6500) + '.0', type: 'rule_wait', atMs: T - 6500, u: 2, t: 1, rule: 'heal_knight_50', rule_label: 'Knight below 50%', why: 'mana' },
+  { id: (T - 6500) + '.0', type: 'rule_wait', atMs: T - 6500, u: 2, t: 1, rule: 'heal_knight_50', rule_label: 'mend', why: 'mana' },
   { id: (T - 5000) + '.0', type: 'dmg', atMs: T - 5000, u: 101, t: 1, amount: 38 },
   { id: (T - 2000) + '.0', type: 'dmg', atMs: T - 2000, u: 101, t: 1, amount: 51 },
   { id: T + '.0', type: 'death', atMs: T, u: 1, monster: 'rat_king', xpLost: { level: 120 } },
@@ -136,10 +136,12 @@ async function runTests(M) {
     eq(out.kind, 'death', 'one death');
     const f = out.deaths[0];
     ok(f.name === 'Knight', 'names the dead hero: ' + f.name);
-    ok(f.lines[0].includes('3 Rat King hits (42, 38, 51)'), 'the blows and amounts: ' + f.lines[0]);
-    ok(f.lines[0].includes('no heal for 8 s'), 'the healing gap: ' + f.lines[0]);
-    ok(f.lines[0].includes('Druid at 4 mana'), 'the empty mana: ' + f.lines[0]);
-    ok(f.lines[0].includes("Druid at 4 mana. Rule 'Knight below 50%' was waiting for mana."), 'the rule that waited, its own sentence: ' + f.lines[0]);
+    ok(f.lines[0].includes('Rat King hit 3 times (42, 38, 51).'), 'the blows and amounts: ' + f.lines[0]);
+    ok(f.lines[0].includes('The last heal was 8 seconds earlier.'), 'the healing gap: ' + f.lines[0]);
+    ok(f.lines[0].includes('Druid was at 4 mana.'), 'the empty mana: ' + f.lines[0]);
+    ok(f.lines[0].includes('Druid was at 4 mana. Mend was waiting for mana.'), 'the action that waited, its own sentence: ' + f.lines[0]);
+    /* every fact a whole sentence (Tyler 2026-12-19): no "Knight died: 3 Rat King hits (42, 38, 51), no heal for 8 s" telegram */
+    eq(f.lines[0], 'Knight died. Rat King hit 3 times (42, 38, 51). The last heal was 8 seconds earlier. Druid was at 4 mana. Mend was waiting for mana.', 'the whole explanation');
     ok(!/;/.test(f.lines.join(' ')), 'no semicolon joins the reasons (copy 11-06): ' + f.lines.join(' | '));
     ok(f.lines[1] === 'The killing blow was 51 from Rat King.', 'the killing blow: ' + f.lines[1]);
     eq(f.damageByType, [{ type: 'physical', total: 131 }], 'damage by type');
@@ -155,7 +157,7 @@ async function runTests(M) {
     const rec = recorded(STREAM.concat(STREAM.slice(2, 6)), MD);   // the next settle restates the window's tail
     eq(rec.events().length, STREAM.length, 'a restated event is not kept twice');
     const f = EX.explainDeaths(rec.events(), { whoOf }).deaths[0];
-    ok(f.lines[0].includes('3 Rat King hits (42, 38, 51)') && !f.lines[0].includes('6 Rat King'), 'three blows, not six: ' + f.lines[0]);
+    ok(f.lines[0].includes('Rat King hit 3 times (42, 38, 51).') && !f.lines[0].includes('hit 6 times'), 'three blows, not six: ' + f.lines[0]);
     eq(f.hits, 3, 'hit count');
     /* the timeline's own key form dedupes the same way */
     const r2 = MD.createRecorder({ names });
@@ -166,9 +168,9 @@ async function runTests(M) {
     const plain = STREAM.filter((e) => e.type !== 'rule_wait');
     const f = EX.explainDeaths(recorded(plain, MD).events(), { whoOf }).deaths[0];
     ok(!f.lines[0].includes('99'), 'the 15 s old blow is not blamed: ' + f.lines[0]);
-    ok(!f.lines[0].includes('rule'), 'no rule clause without rule events: ' + f.lines[0]);
+    ok(!/was waiting|fired/.test(f.lines[0]), 'no rule clause without rule events: ' + f.lines[0]);
     const bare = EX.explainDeaths(recorded([{ id: '1.0', type: 'death', atMs: 1, u: 5 }], MD).events(), { whoOf }).deaths[0];
-    ok(bare.lines[0].startsWith('Someone died:'), 'a bare death still reads: ' + bare.lines[0]);
+    ok(bare.lines[0].startsWith('Someone died. '), 'a bare death still reads: ' + bare.lines[0]);
   });
 
   await t('D4 a wipe explains every hero that fell', () => {
@@ -183,8 +185,8 @@ async function runTests(M) {
     for (const r of END_ORDER) ok(/^[A-Z][^]*\S$/.test(MD.endWords(r)) && MD.endWords(r) !== 'Hunt ended', r + ' has its own words (a label, Tyler 2026-11-14)');
     ok(MD.endWords('nonsense') === 'Hunt ended', 'an unknown reason still reads');
     /* out of stamina: why, how it comes back, and what the hero has now (panel 2026-11-01: "Your stamina ran out." and nothing else) */
-    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + ' · Stamina: 5 h 46 min', 'the stamina end says what is rested');
-    eq(MD.END_WORDS.stamina, 'Out of stamina · Stamina refills 1 h per hour', 'the stamina end says why and how it comes back');
+    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min back now, and you get 1 h of stamina back every hour.', 'the stamina end says what is rested');
+    eq(MD.END_WORDS.stamina, 'Ran out of stamina', 'the stamina end says why');
     eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', null), MD.END_WORDS.stamina, 'an older hunt, or a server that has not said: no number');
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
   });
@@ -199,7 +201,7 @@ async function runTests(M) {
     ok(!('fell' in HR.reportFacts(rep, { reason: 'boss_time', hunt: 'millrace_sewer_called' })), 'another end names no fall');
     const card = SUM.sanitizeSummaries([{ id: 'sess-room', hunt: 'millrace_sewer_called', at: 1, reason: 'fell_back', ms: 1, report: facts }])[0];
     eq(card.report.fell, ['Bram', 217, 'rat_king_called'], 'the card keeps it');
-    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Fell back, Bram at 21% (Rat King)', 'Fell back'], 'the end card');
+    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Fell back when Rat King took Bram to 21% health', 'Fell back'], 'the end card');
     eq(BL.lossLine({ hunt: 'millrace_sewer_called', reason: 'fell_back', fight: { boss_pm: 940, fired: { eat: 5 } }, role: 'melee_dps' }).split('\n')[0], 'Lost with the boss at 94% HP', 'the losing line reads it as a loss');
   });
 
@@ -276,11 +278,11 @@ async function runTests(M) {
     const card = (session) => MD.sanitizeSummaries([MD.buildSummary(MD.endedSessionOf(csOf(session)), null, [])])[0];
     const f = card(sess());
     eq([f.reason, f.forfeit], ['server', true], 'the stored card keeps the forfeit');
-    eq(MD.endWords(f.reason, f.forfeit), 'Stopped by the server · Last minutes not counted', 'the forfeit sentence');
+    eq(MD.endWords(f.reason, f.forfeit), 'The game had to stop this hunt. The last few minutes didn\'t count.', 'the forfeit sentence');
     const plain = card(sess({ forfeit: false }));
     eq([plain.forfeit, MD.endWords(plain.reason, plain.forfeit)], [false, MD.END_WORDS.server], 'a plain server end keeps its own words');
     const left = card(sess({ end_reason: 'left' }));
-    ok(/^Left the hunt · .*not counted$/.test(MD.endWords(left.reason, left.forfeit)), 'a forfeit after Leave says both');
+    ok(/^You left the hunt\. .*didn't count\.$/.test(MD.endWords(left.reason, left.forfeit)), 'a forfeit after Leave says both');
     eq(MD.endWords('died', true), MD.END_WORDS.died, 'a forfeit flag never rewrites another reason');
     for (const w of Object.values(MD.FORFEIT_WORDS).concat(Object.values(MD.END_WORDS))) ok(!/maintenance/i.test(w), 'no maintenance claim: ' + w);
   });
@@ -292,7 +294,7 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home · A party member knocked out · No XP lost', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
@@ -398,7 +400,7 @@ async function runTests(M) {
     ok(await cs.load(), 'the ended envelope applied');
     eq(store.length, 1, 'one residue write for the ended session');
     ok(store[0][1][0].id === 'sess-9' && store[0][1][0].reason === 'died', 'the card is for the ended session');
-    ok(store[0][1][0].deaths.some((d) => d.includes('3 ') && d.includes('hits')), 'the card carries the explanation: ' + JSON.stringify(store[0][1][0].deaths));
+    ok(store[0][1][0].deaths.some((d) => d.includes('hit 3 times (42, 38, 51).')), 'the card carries the explanation: ' + JSON.stringify(store[0][1][0].deaths));
     /* The put goes and the server echoes it, then a later copy has lost the card, so the record holds no card
        and only the recorder's own once-per-session rule can stop a second write. */
     await cs.flushResidue();
@@ -514,7 +516,7 @@ async function runTests(M) {
     const card = M.REC.summariesOf(cs)[0];
     eq(card && card.standing, [['first_flame', 11 * H]], 'the card holds First Flame +11 h and nothing for the side the hunt did not raise');
     const W = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    eq(W.resultOf(card).ups, ['First Flame standing +11 h'], 'the card\'s line');
+    eq(W.resultOf(card).ups, ['First Flame Standing +11 h'], 'the card\'s line');
     eq(MD.standingLine('sess-8', cs.record.residue.huntStart, { first_flame: 12 * H }), [], 'another session\'s stamp gives no line');
     eq(MD.standingLine('sess-9', { s: 'sess-9', lv: 5, sk: {} }, { first_flame: 12 * H }), [], 'a stamp from before the factions gives no line');
     const S = M.RES.sanitizeResidueField('huntStart', { s: 'sess-9', lv: 5, sk: {}, fx: { first_flame: -1, 'x y': 3, last_ember: 5 } });
@@ -725,11 +727,11 @@ async function runTests(M) {
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
     eq(steps({ rules: { locked: new Set(['sticky_core', 'wolf_pelt']), loot: rules.loot } }).steps.map((s) => s.id), ['equip', 'sell', 'bless'], 'a locked Deposit stack is not a step');
-    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'It is free until Level 30.'], 'Bless names the tiers not on');
+    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'It\'s free below Level 30.'], 'Bless names the tiers not on');
     /* ONE LINE ON WHAT A BLESSING DOES (L03, retention R6), from the server's tier rows: each tier's permille counts the ones under it, so the top
        tier's is the cut with all of them on */
     const said = { tiers: [{ tier: 1, price: 0, held: false, permille: 250 }, { tier: 2, price: 0, held: false, permille: 500 }, { tier: 3, price: 0, held: false, permille: 750 }], freeUntil: 30 };
-    eq(steps({ blessings: said }).steps[3].words, 'A Blessing cuts the XP a death costs by 75%. One death uses it up. It is free until Level 30.', 'Bless says what a Blessing does');
+    eq(steps({ blessings: said }).steps[3].words, 'A Blessing cuts the XP a death costs by 75%. One death uses it up. It\'s free below Level 30.', 'Bless says what a Blessing does');
     eq(steps({ blessings: { ...said, tiers: said.tiers.map((x) => ({ ...x, price: 1000, held: x.tier === 1 })) }, purse: 5000 }).steps[3].words,
       'A Blessing cuts the XP a death costs by 75%. One death uses it up. It costs 2,000 gp.', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */
@@ -827,7 +829,7 @@ async function runTests(M) {
     eq(at({ bagGrow: { next: { gold: 3000, adds: 20 } } }).kind, 'weapon', 'the weapon before a 3,000 gp bag rung');
     /* short of it, the Shop's own goal line (no find: a drop is not bought) names it as the nearest, with how much more */
     const short = NB.shopGoals({ purse: 15000, equipment: club, skills: sk, level: 7, prefer: 'medium', chosen: null, shop, dummy: null, home: null, bag: [], bank: [], block: null })[0];
-    eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
+    eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more.')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
     /* at 10 it is gearBuy's plain buy (the armory alone on the shelf here: a cheaper jewel the Level now wears goes first, the cheapest rule) */
     const arms = { offers: offers.filter((o) => SB.SHOP_ARMORY.items.includes(o.item)), bids: new Map() };
     eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
@@ -924,8 +926,9 @@ async function runTests(M) {
     const rg = goals({ purse: 30000, equipment: geared, skills: sk15, level: 15, ring, bag: [{ id: 'tower_key_bronze', qty: 1 }] })[0];
     eq(rg && [rg.kind, rg.title, targetOf(rg.place)], ['ring', 'Next buy: Key Ring (' + GL.KEY_RING_GOLD.toLocaleString('en-US') + ' gp)', { win: 'inventory', tab: null, find: null }], 'a key in the bag: the ring');
     /* (a room's words carry the server's rung name, "Cellar — Root Cellar", the House catalogue's own: not this line's words) */
-    const said = [hour, two, wk].flat().flatMap((g) => [g.title, g.kind === 'room' ? '' : g.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
-    eq(said, [], 'every line a label, no full stop, semicolon or dash');
+    /* (2026-12-19, plain words: two facts under a goal are two sentences, never strung on a dot; the title stays a label) */
+    const said = [hour, two, wk].flat().flatMap((g) => [/\.$/.test(g.title) ? g.title : '', g.kind !== 'room' && /;|—| · /.test(g.words) ? g.words : '', /;|—| · /.test(g.title) ? g.title : '']).filter(Boolean);
+    eq(said, [], 'every title a label, and no line with a semicolon, a dash or facts strung on a dot');
 
     /* FROM A SESSION: the server's glow quote reaches the Shop's line */
     const env = () => {
@@ -991,7 +994,7 @@ async function runTests(M) {
     eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
-    eq(hg && [hg.title, hg.words.startsWith('Buy in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    eq(hg && [hg.title, hg.words.startsWith('Buy it in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
     const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
     eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
@@ -1186,11 +1189,11 @@ async function runTests(M) {
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
-      ['party', '3 recruits ready', 'Brenna has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.', 'Recruit your party', 'navProfile',
+      ['party', '3 recruits ready', 'Brenna is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.', 'Recruit your party', 'navProfile',
         { kind: 'recruits' }, 'Hunt on at Meadowbrook Thicket'],
       'the first Level 5 with the recruits ready: Recruit your party, then Go on alone');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
-      'Brenna: Meadowbrook Thicket outgrown · 3 recruits ready (Level 8) · Sewer: party recommended', 'a later ground says the recruits\' Level');
+      'Brenna outgrew Meadowbrook Thicket. 3 recruits are ready at Level 8, and the Sewer is best with a party.', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
     /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: a lone hero's Go on alone opened Hunts on the Thicket, and Tamsin's
        wolves, Sell and Bless never had a turn): its press is "Go", a walk through town, never a link straight to Hunts; the plain Next ground
@@ -1358,7 +1361,7 @@ async function runTests(M) {
     eq(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }], bagGrow: grow }).kind, 'bag', 'the bag at 1,000 over the chest at 1,500, a shelf before it');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
-    eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden · Need 100 gp more', 'short of all of them: the nearest');
+    eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
     /* (no tool shelf since the bench cut: no tool item and no gathering skill is left in src/data) */
     /* A REFILL, when the caller gives the server's quote (only after a hunt that ran out of stamina, nextBuyOf) */
     /* a bought hunting block (1058-hunting-blocks.sql): item-sections.js huntBlockOf's shape */
@@ -1376,7 +1379,7 @@ async function runTests(M) {
     eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: House (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
     eq(shelf({ equipment: noGloves, home: short, bagGrow: grow }).kind, 'bag', 'what can be bought now stands first');
     eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
-    eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30 · Need 100 gp more', 'and with no find, the nearest, all it needs');
+    eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30. Need 100 gp more.', 'and with no find, the nearest, all it needs');
     eq([shelf({ equipment: noGloves, refill }).kind, shelf({ refill }).kind], ['find', 'refill'], 'a refill behind a find');
     eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.iron_belt', item: 'iron_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
     const said = [shelf(all), bagRow, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
@@ -1416,7 +1419,7 @@ async function runTests(M) {
     const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
     eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
       ['block', 'Hunting block (53,616 gp)', '+2 h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
-    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee · Need 100,000 gp more', { win: 'house', tab: null, find: null }]],
+    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee. Need 100,000 gp more.', { win: 'house', tab: null, find: null }]],
       'a purse short of both: the nearest goal with what it needs, and no block');
     eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
     /* never a find (a drop is not bought): the bare gloves slot names nothing gold buys here, so the line is the deed it waits on */
@@ -1606,7 +1609,7 @@ const MUTANTS = [
   { test: 'A3', file: SESSION, from: 'for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record', to: 'for (const [f, v] of Object.entries({ ...this._sent })) this._record' },
   { test: 'A4', file: 'src/session/residue-put.js', from: 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', to: 'cs._pending = {};' },
   { test: 'A4', file: RESIDUE, from: 'if (back === undefined || JSON.stringify(back) !== JSON.stringify(v)) out[f] = v;', to: 'out[f] = v;' },
-  { test: 'D1', file: EXPLAIN, from: "parts.push(plural(g.amounts.length, t('battle.hit', { who: g.who }), t('battle.hits', { who: g.who }))", to: "parts.push(plural(1, t('battle.hit', { who: g.who }), t('battle.hits', { who: g.who }))" },
+  { test: 'D1', file: EXPLAIN, from: "t('battle.hit_times', { count: g.amounts.length,", to: "t('battle.hit_times', { count: 1," },
   { test: 'D1', file: EXPLAIN, from: "else if (to - lastHeal >= 3000)", to: "else if (false)" },
   { test: 'D1', file: EXPLAIN, from: "for (const o of who.others || []) if", to: "for (const o of []) if" },
   { test: 'D1', file: EXPLAIN, from: "rules.push(t('battle.rule_was_waiting', { w: ruleName(w)", to: "rules.push(t('battle.rule_fired', { count: 1, n: 1, w: ruleName(w)" },

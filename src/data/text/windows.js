@@ -18,14 +18,14 @@ export const WINDOWS_TEXT = Object.freeze({
   chat_peek_none: 'Chat',
 
   /* Each window's one help line: what it is for, in a sentence or two. @sentence: the ? button teaches the window, a label can't. */
-  help_hunts: 'Pick a hunt, then press Enter',
-  help_talents: 'Drag to move · Wheel or pinch to zoom · Press a square or a diamond to read it',
-  help_inventory: 'Press a stack: Equip, Use or Sell',
-  help_storage: 'Press a stack: move to bag or back',
-  help_wiki: 'Chronicle · Search skills, grounds and formulas',
-  help_shop: 'Tools, gear and loot · Blessings under Services',
-  help_skills: 'Start a job, see the trades',
-  help_configure: 'Pick what this slot does, then when it fires',
-  help_prep: 'Pick a setup · Press Use before a hunt',
+  help_hunts: 'Pick a hunt, then press Enter.',
+  help_talents: 'Drag to move, and use the wheel or a pinch to zoom. Press a square or a diamond to read it.',
+  help_inventory: 'Press a stack to equip, use or sell it.',
+  help_storage: 'Press a stack to move it to your bag or back.',
+  help_wiki: 'Search for skills, hunting grounds and formulas.',
+  help_shop: 'Buy tools and gear, and sell your loot. Blessings are under Services.',
+  help_skills: 'Start a job or look through the trades.',
+  help_configure: 'Pick what this slot does, then when it fires.',
+  help_prep: 'Pick a setup and press Use before a hunt.',
   key_to: 'to',
 });

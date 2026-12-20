@@ -26,7 +26,7 @@ export const HEARTH_TEXT = Object.freeze({
   burn_label: 'Burn all {item}',
   burning: 'Burning…',
   burned: 'Burned {n}',
-  burned_kept: 'Burned {n} · {kept} kept, fire full',
+  burned_kept: 'Burned {n}. Kept {kept} because the fire is full.',
 
   /* the auto-burn rule (the plan's stoke rule): how full a hunt's spare Remains keep the fire */
   stoke_label: 'Auto-burn',

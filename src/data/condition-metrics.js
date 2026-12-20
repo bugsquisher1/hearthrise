@@ -120,7 +120,7 @@ export const METRICS = Object.freeze([
   Object.freeze({ id: 'target_is_boss', say: 'my target is a boss', value: 'bool', ops: Object.freeze(['eq']) }),
   /* (its subject is its unit: "I have at most 5 of my food left") */
   Object.freeze({ id: 'item_qty', say: 'I have', subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 100000]),
-    subject: Object.freeze({ item: 'of this slot’s item left', food: 'of my food left', drink: 'of my drinks left', ammo: 'of the loaded ammo left' }) }),
+    subject: Object.freeze({ item: 'of this item left', food: 'of my food left', drink: 'of my drinks left', ammo: 'of the loaded ammo left' }) }),
   Object.freeze({ id: 'effect_missing', say: 'an effect', value: 'effect', ops: Object.freeze(['has_effect', 'lacks_effect']),
     /* Whose effect: my target, me, or the ally this slot's conditions picked (its heal target; else the lowest ally).
        The effect ids are the status registry's (statuses.js), never invented here. */

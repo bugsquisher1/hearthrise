@@ -21,10 +21,9 @@ export const FACTIONS_TEXT = Object.freeze({
 
   /* The join prompt. Its terms are labels, above the Join presses, in the order they happen (the faction QA 2026-11-19 #2, #7): the
      side lock starts the moment a hero joins, and a swap is hunting time on the new side's grounds. A Join press asks first. */
-  term_cost: 'Joining is free.',
-  term_limits: 'Every ground and party stays open to you.',
-  term_rewards: 'Hunting for your side earns Standing, which unlocks outfits.',
-  term_lock: 'You stay with your side for at least {days}.',
+  term_cost: 'Joining is free, and you can still hunt anywhere with anyone.',
+  term_rewards: 'Hunting for your side earns Standing, which unlocks its outfits.',
+  term_lock: 'You stay with your side for at least {days}. Swapping after that takes {time} of hunting on the other side\'s grounds.',
   term_swap: 'After that, swapping takes {time} of hunting on the other side\'s grounds.',
   join_press: 'Join the {side}',
   confirm_join: 'Join the {side}?',
@@ -33,7 +32,7 @@ export const FACTIONS_TEXT = Object.freeze({
   press_back: 'Back',
   not_now: 'Not now',
   close: 'Close',
-  later: 'You can also pick later in Character → Faction (C).',
+  later: 'You can also pick later on the Faction tab in Character (C).',
   busy_join: 'Joining…',
   joined: 'Joined the {side}',
 
@@ -57,15 +56,15 @@ export const FACTIONS_TEXT = Object.freeze({
   /* during a swap the hero is still on its side: its own grounds pay its standing, the new side's grounds pay swap time only (the
      board's 2026-11-14 Morrow Hills §6, hr_faction_credit; the faction QA 2026-11-19 #3) */
   swap_to: 'Swapping to: {side}',
-  swap_earns: 'Swap time from: {side} grounds',
+  swap_earns: 'Hunt on {side} grounds to earn swap time.',
   swap_left: 'Swap: {time} left',
   swap_done: 'Swap: ready to finish',
-  swap_cost: 'Swap cost: {time} on {side} grounds',
+  swap_cost: 'Swapping takes {time} of hunting on {side} grounds.',
   confirm_swap: 'Swap to the {side}?',
-  confirm_swap_lock: 'Side lock: {days} after the swap',
+  confirm_swap_lock: 'You stay with them for at least {days} after the swap.',
   press_cancel_swap: 'Cancel swap',
   confirm_cancel: 'Cancel the swap?',
-  cancel_loses: 'Swap time lost: {time}',
+  cancel_loses: 'You lose the {time} of swap time you\'ve earned.',
   busy_cancel: 'Canceling the swap…',
   swap_cancelled: 'Swap canceled',
   next_swap_days: { one: 'Next swap: in {count} day', other: 'Next swap: in {count} days' },
@@ -88,7 +87,7 @@ export const FACTIONS_TEXT = Object.freeze({
   piece_needs: 'It unlocks at {time} of {side} Standing.',
   /* The Outfit tab's faction looks (the designer 2026-11-18): a locked outfit's or add-on's requirement, from the server's own number;
      the outfit's one card picks its add-on, each by a short name. */
-  look_requires: 'Requires {side} standing: {time}',
+  look_requires: 'Requires {time} of {side} Standing',
   addon_head: 'Add-on',
   addon_none: 'None',
   addon_flamebearer_shield: 'Shield',
@@ -98,7 +97,7 @@ export const FACTIONS_TEXT = Object.freeze({
   addon_unknown: 'Add-on',
   /* the side a ground pays standing to, on its Hunts page (a hunt row's standingFor), and what a hunt earned, on its summary */
   ground_side: 'Standing: {side}',
-  summary_standing: '{side} standing +{time}',
+  summary_standing: '{side} Standing +{time}',
   /* the Outfit tab's title for a worn look this client has no row for */
   look_unknown: 'Outfit',
   piece_held: 'Claimed',
@@ -107,9 +106,9 @@ export const FACTIONS_TEXT = Object.freeze({
   claimed: '{piece} claimed',
 
   /* Refusals that carry the server's numbers. */
-  short_standing: '{piece}: requires {need} {side} standing (have {have})',
-  short_swap: 'Swap: requires {need} on their grounds (done {have})',
-  cooldown: 'Recently swapped · Next swap: {time}',
+  short_standing: '{piece} requires {need} of {side} Standing (you have {have}).',
+  short_swap: 'The swap takes {need} of hunting on their grounds (you have {have}).',
+  cooldown: 'You swapped too recently. Next swap in {time}.',
   /* a span under a minute, as the labels read it ("Standing: 0 h") */
   no_time: '0 h',
   days: { one: '{count} day', other: '{count} days' },

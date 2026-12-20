@@ -45,15 +45,15 @@ async function pure(base) {
     const r = { rules: [['e1', 'power_strike', 0, 40, '', 'd', 400], ['d_food', 'salted_trout', 1, 499, '', 'h', 30], ['d_drink', 'thin_turnip_juice', 2, 0, 'never_true', '', -1]] };
     const sup = [['salted_shrimp', 'store', 483], ['salted_trout', 'store', 16]];
     const said = W.rulesLines(r, null, sup).map((l) => l.text);
-    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times · 40% of own damage', 'Salted Trout used 16 times · 3% of own healing', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
-    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times · 3% of own healing', 'a card with no supplies to read');
-    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times · 3% of own healing', 'a slot that ate its own food alone');
+    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times, for 40% of your damage', 'Salted Trout used 16 times, for 3% of your healing', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
+    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a card with no supplies to read');
+    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a slot that ate its own food alone');
   }
 
   { // QW-SUP
     const W = await imp('src/shell/hunt-report.js');
     is('QW-SUP', [W.earnedLine({ goldH: 4812, wasteH: 0 }), W.ledgerLines({ sup: [[1, 0]] })[0], t('hud.an_supplies_cost'), t('hud.an_supplies_h')],
-      ['Coins and loot/hr: 4,812 · Store supplies/hr: 0', 'Store supplies/hr at Depth 1: 0', 'Store supplies cost', 'Store supplies per hour'], 'the gold an hour of supplies');
+      ['Coins and loot per hour: 4,812. Supplies bought per hour: 0.', 'Supplies bought per hour at Depth 1: 0', 'Supplies bought', 'Supplies bought per hour'], 'the gold an hour of supplies');
   }
 
   { // QW-HELP
@@ -61,10 +61,10 @@ async function pure(base) {
     const { RECRUITS } = await imp('src/data/recruits.js');
     const note = (id) => (HELP_NOTES.find((n) => n.id === id) || {}).text || '';
     const town = note('town'), heroes = note('heroes');
-    if (!town.split('\n').includes('At a job: stop it before a hunt') || /stops the job/i.test(town)) fails.push('QW-HELP Help\'s job rule is not Hunts\' (Stop the job first): ' + JSON.stringify(town));
+    if (!town.split('\n').includes('Stop a job before you start a hunt.') || /stops the job/i.test(town)) fails.push('QW-HELP Help\'s job rule is not Hunts\' (Stop the job first): ' + JSON.stringify(town));
     if (!/Stop the job first/.test(t('work.block_job', { name: 'Cook Shrimp' }))) fails.push('QW-HELP Hunts no longer says Stop the job first');
-    if (!town.includes('Crafting: uses materials from the bag, then Storage') || /uses the bag$/m.test(town)) fails.push('QW-HELP crafting reads ' + JSON.stringify(town));
-    if (heroes.split('\n')[0] !== 'You start with one hero' || !heroes.includes('Level ' + RECRUITS.atLevel + ': ') || /from the start/.test(heroes)) fails.push('QW-HELP heroes read ' + JSON.stringify(heroes));
+    if (!town.includes('Crafting uses materials from your bag first, then Storage.') || /uses the bag$/m.test(town)) fails.push('QW-HELP crafting reads ' + JSON.stringify(town));
+    if (heroes.split('\n')[0] !== 'You start with one hero.' || !heroes.includes('At Level ' + RECRUITS.atLevel + ', ') || /from the start/.test(heroes)) fails.push('QW-HELP heroes read ' + JSON.stringify(heroes));
     if (HELP_NOTES.some((n) => /Cook all|Axes or hammer|and tools/.test(n.text))) fails.push('QW-HELP a note names a press, a weapon or a Shop row the game does not have');
   }
 
@@ -73,16 +73,16 @@ async function pure(base) {
     const st = (left) => ({ shownMs: left, capMs: 12 * H });
     is('QW-STAM', [S.staminaNowWords(st(13 * H + 17 * 60000), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(5 * H), { boughtToday: 0, blockMs: 2 * H }),
       S.staminaNowWords(st(5 * H), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
-    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h · Day: 12 h + bought', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
+    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Your day is 12 h plus what you bought.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
   }
 
   { // QW-UNIT
     const WJ = await imp('src/shell/windows/work-jobs.js');
     const nb = (s) => s.replace(/ /g, ' ');
     is('QW-UNIT', [WJ.quoteWords({ ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0 }, '9 h', 1, 'turnip'), WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 0, ruleMs: 0 }, '1 h', 1, 'copper_ore')],
-      ['Makes about 20,878 Turnips · Time ' + nb('9 h'), 'Makes 20 Copper Ore · Time ' + nb('1 h')], 'a quote\'s goods');
+      ['Makes about 20,878 Turnips. Takes ' + nb('9 h') + '.', 'Makes 20 Copper Ore. Takes ' + nb('1 h') + '.'], 'a quote\'s goods');
     const row = { id: 'qa15_turnips', face: 'turnip', quote: { ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0, lenMs: 9 * H } };
-    is('QW-UNIT', WJ.quoteLine({ read: () => undefined }, row, { job: null, purse: 0 }), 'Makes about 20,878 Turnips · Time ' + nb('9 h'), 'a Jobs row\'s line');
+    is('QW-UNIT', WJ.quoteLine({ read: () => undefined }, row, { job: null, purse: 0 }), 'Makes about 20,878 Turnips. Takes ' + nb('9 h') + '.', 'a Jobs row\'s line');
   }
 
   { // QW-MINUS
@@ -121,7 +121,7 @@ async function pure(base) {
 
   { // QW-AWAY
     const PR = await imp('src/shell/windows/party-roster.js'), PA = await imp('src/shell/windows/party.js');
-    is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'The last hunt used 149 Cooked Shrimp more than you have in the bag and Storage.', 'the short line');
+    is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'You\'re 149 Cooked Shrimp short of what the last hunt used.', 'the short line');
     is('QW-AWAY', [PA.inviteeName({ ok: true, invited: 'Avalyn' }, 'avalyn'), PA.inviteeName({ ok: true }, 'avalyn')], ['Avalyn', 'avalyn'], 'the invite line\'s name');
     const lv = (...l) => l.map((level) => ({ level }));
     is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(6, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar');
@@ -132,9 +132,9 @@ async function pure(base) {
 const MUTANTS = [
   ['QW-RECAP a slot names its last food for every bite', 'src/shell/hunt-report.js', 'const more = own < n ? loose.filter((id) => consumeKind(id) === k) : [];', 'const more = [];'],
   ['QW-RECAP the rule\'s count stands for its food', 'src/shell/hunt-report.js', 'out.push([uses, own || n, kind, pm]);', 'out.push([uses, n, kind, pm]);'],
-  ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Store supplies/hr at Depth {depth}: {gold}',", "ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',"],
-  ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nAt a job: stop it before a hunt\\n', '\\nStarting a hunt stops the job\\n'],
-  ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero\\nLevel '", "'All 4 hero slots are yours from the start\\nLevel '"],
+  ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Supplies bought per hour at Depth {depth}: {gold}',", "ledger_sup: 'Supplies an hour at Depth {depth}: {gold}',"],
+  ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nStop a job before you start a hunt.\\n', '\\nStarting a hunt stops the job.\\n'],
+  ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero.\\nAt Level '", "'All 4 hero slots are yours from the start.\\nAt Level '"],
   ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', ': st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', ': st.capMs;'],
   ['QW-STAM under the cap reads the bought day', 'src/shell/widgets/stamina-buy.js', 'const day = st.shownMs <= st.capMs ? st.capMs :', 'const day = false ? st.capMs :'],
   ['QW-STAM over the day reads "of"', 'src/shell/widgets/stamina-buy.js', 'return st.shownMs <= day ?', 'return true ?'],
@@ -146,7 +146,7 @@ const MUTANTS = [
   ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Press this key to open or close the ' + w.label + ' window.',", "help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',"],
   ['QW-CROP every field has a crop of its own', 'src/shell/windows/farm-tend.js', 'return !!all && (all.plant.length > 0 ||', 'return true || (all.plant.length > 0 ||'],
   ['QW-KEYS Help keeps its keys on touch', 'src/shell/windows/settings.js', '(keyless ? withoutKeys(l) : l)', 'l'],
-  ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} more than you have in the bag and Storage.',", "{items}',"],
+  ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} short of what the last hunt used.',\n", "{items} short.',\n"],
   ['QW-AWAY the invite names the box\'s spelling', 'src/shell/windows/party.js', "r && typeof r.invited === 'string' && r.invited ? r.invited : typed", 'typed'],
   ['QW-AWAY an outgrown ground stays the party\'s', 'src/shell/windows/party-roster.js', 'if (Number.isInteger(g.endsAtLevel) && lv.some((l) => l >= g.endsAtLevel)) return true;', ''],
 ];

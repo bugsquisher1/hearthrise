@@ -90,7 +90,17 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
     if (id && (!sc.page || sc.page.id !== id)) readItem(ctx, cs, sc, id);
     return true;
   }
-  if (ev.type === 'click' && action === 'refresh') { if (!sc.pending) { sc.known.clear(); sc.knownAt.clear(); endWaits(sc); rereadAll(ctx, cs, sc); } return true; }
+  if (ev.type === 'click' && action === 'refresh') {
+    if (!sc.pending) {
+      sc.known.clear(); sc.knownAt.clear(); endWaits(sc);
+      /* the press answers on the window's line: with nothing new to show, Refresh looked dead */
+      sc.msg = t('market.refreshing');
+      repaint();
+      const done = () => { if (sc.msg === t('market.refreshing')) { sc.msg = sc.readMsg ? '' : t('market.refreshed'); repaint(); } };
+      rereadAll(ctx, cs, sc).then(done, done);
+    }
+    return true;
+  }
   const o = { ctx, cs, sc, body, repaint };
   return actBrowse(o, action, ev, el) || actSell(o, action, ev, el) || actOffers(o, action, ev, el) || actLedger(o, action, ev, el) || false;
 };

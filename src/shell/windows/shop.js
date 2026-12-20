@@ -72,7 +72,7 @@ const QTYS = Object.freeze([1, 5, 10, 25, 50, 100]);
 /* The Buy tab's lists, by the server's offer kind: [kind, heading, the one line under it]. The gear line says
    why it is there (designer 2026-10-22: Defense trains only in armour; monsters drop the big pieces). */
 const BUY_GROUPS = Object.freeze([
-  ['gear', t('town.gear'), t('town.weapons_armor_and_accessories_armor')],
+  ['gear', t('town.gear'), t('shop.gear_note')],
   ['tool', t('town.tools'), ''],
   /* The seed counter (designer 2026-10-22): one seed grows one crop on a farm plot. The Shop sells a seed only to a hero
      the field would let plant it (1089-shop-seed-gate.sql, audit 2026-11-29 R-14: a Farming 1 hero paid for a Carrot Seed
@@ -129,7 +129,7 @@ export function renderShop() {
     + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div>'
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
+    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button><p class="hs-note hw-sell-spare-say" hidden></p></div>' + moreHtml('<ul class="hw-sell-note"></ul>', 'hw-sell-more')
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">' + t('town.nothing_to_sell') + '</p></section>'
     + '<section class="hw-pane" data-pane="wardrobe">' + WARDROBE.html() + '</section>'
     + '<section class="hw-pane" data-pane="services">' + servicesPaneHtml() + '</section>'
@@ -217,8 +217,7 @@ export const spareNames = (lines) => (lines.length > 1 ? listWords(lines.map((l)
 /* What Sell all junk leaves out and why, so its price and the list under it add up (say-why). */
 function sellNote(plan, kept, spare) {
   const parts = [];
-  /* a line each, behind Details: the question names every piece before anything is sold */
-  if (spare.lines.length) parts.push(t('shop.spare_keeps'));
+  /* a line each, behind Details (what Sell spare gear keeps is said beside its press, patchSell) */
   if (kept.ids.length) parts.push(t('shop.junk_keeps', { count: kept.ids.length }));
   if (plan.capped) parts.push(t('shop.sale_cap', { n: whole(sellQty(Infinity)) }));
   return parts;
@@ -300,6 +299,10 @@ function patchSell(root, st, ctx) {
   prop(sb, 'hidden', !spare.lines.length);
   text(sb, spare.lines.length ? t('town.sell_spare_gear_for', { total: gold(spare.total) }) : '');
   prop(sb, 'disabled', sc.pending);
+  /* what the press keeps, in one sentence beside it: a lone button over a fold said nothing (plain-words) */
+  const say = root.querySelector('.hw-sell-spare-say');
+  prop(say, 'hidden', !spare.lines.length);
+  text(say, spare.lines.length ? t('shop.spare_keeps') : '');
   const notes = sellNote(plan, kept, spare);
   rows(root.querySelector('.hw-sell-note'), notes, { key: (n) => n, build: () => element(ctx.doc, '<li></li>'), patch: (li, n) => text(li, n) });
   showMore(root.querySelector('.hw-sell-more'), notes.length > 0);

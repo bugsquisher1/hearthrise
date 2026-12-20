@@ -264,13 +264,13 @@ const SHIELD_NODES = [
       opt('bright_shelter', 'Bright Shelter', '+6% healing received while shielded', [healIn(60, 'shielded')])],
     way('Guarding Stone', 'Shelter: +10% shield on allies near fall-back', [mod('shelter', { nearFallPm: 100 })])),
   /* THE VOWS (17 section 7): beside the country's first crossroads; +18 on the condition, −8 always; never a max-health cost */
-  node({ id: 'vow.hold_fast', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Hold Fast', tip: 'Enemies on you can\'t switch targets · −3% damage dealt',
+  node({ id: 'vow.hold_fast', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Hold Fast', tip: 'Enemies attacking you can\'t switch targets. In return, you deal 3% less damage.',
     effects: [unitRule({ noSwitch: true }), step('offense', -8, 'vow.hold_fast')] }),
-  node({ id: 'vow.bodyguard', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Bodyguard', tip: 'Take 30% of damage dealt to back-row allies within 2 tiles · −3% damage dealt · Party only',
+  node({ id: 'vow.bodyguard', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Bodyguard', tip: 'In a party, you take 30% of the damage dealt to back-row allies within 2 tiles. In return, you deal 3% less damage.',
     effects: [unitRule({ guardPm: 300, guardR: 2 }), step('offense', -8, 'vow.bodyguard')] }),
-  node({ id: 'vow.cold_iron', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Cold Iron', tip: 'Hit in melee: Chill the attacker 2 s · −3% damage dealt',
+  node({ id: 'vow.cold_iron', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Cold Iron', tip: 'When an enemy hits you in melee, it\'s Chilled for 2 s. In return, you deal 3% less damage.',
     effects: [react('chill_on_hit_taken', 'hit_taken', 'status', { status: 'chill', ms: 2000, melee: true }), step('offense', -8, 'vow.cold_iron')] }),
-  node({ id: 'vow.last_stand', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Last Stand', tip: 'Near fall-back: −20% damage taken · −3% damage dealt',
+  node({ id: 'vow.last_stand', kind: 'vow', country: S, after: ['challenge.x1'], n: 'Last Stand', tip: 'When you\'re low on health, you take 20% less damage. In return, you deal 3% less damage.',
     effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),
 ];
 
@@ -325,13 +325,13 @@ const RESTORATION_NODES = [
       opt('mending_ward', 'Mending Ward', '+6% healing received while the ward holds', [healIn(60, null, 'warded')]),
       opt('deep_ward', 'Deep Ward', '+30% shield · +6 s cooldown', [mod('protective_ward', { outPm: 300, cdMs: 6000 })])],
     way('Tank\'s Ward', 'Ward: +10% shield on your tank', [mod('protective_ward', { tankPm: 100 })])),
-  node({ id: 'vow.watchful_healing', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Watchful Healing', tip: 'Enemy winding up: +20% healing · −3% healing',
+  node({ id: 'vow.watchful_healing', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Watchful Healing', tip: 'While an enemy winds up a big attack, you heal 20% more. In return, you always heal 3% less.',
     effects: [mod('*heal', { onWindupPm: 200, outPm: -30 })] }),
-  node({ id: 'vow.still_mind', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Still Mind', tip: '3 s without casting: +50% mana regen · +10% spell mana cost',
+  node({ id: 'vow.still_mind', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Still Mind', tip: 'After 3 s without casting, your mana comes back 50% faster. In return, your spells cost 10% more mana.',
     effects: [unitRule({ stillMs: 3000, stillRegenPm: 500 }), mod('*spell', { manaPm: 100 })] }),
-  node({ id: 'vow.battle_healer', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Battle Healer', tip: 'Green Sickness +20% damage · −3% healing',
+  node({ id: 'vow.battle_healer', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Battle Healer', tip: 'Green Sickness deals 20% more damage. In return, you heal 3% less.',
     effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),
-  node({ id: 'vow.lifeline', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Lifeline', tip: 'Ally near fall-back: next heal instant, no mana · 10 s per ally · −3% healing',
+  node({ id: 'vow.lifeline', kind: 'vow', country: R, after: ['greater_mend.x1'], n: 'Lifeline', tip: 'When an ally is low on health, your next heal on them is instant and costs no mana. This works once every 10 s for each ally. In return, you heal 3% less.',
     effects: [react('free_heal_near_fall', 'near_fall', 'cast', { move: '*heal', free: true, clockMs: 10000, per: 'target' }), mod('*heal', { outPm: -30 })] }),
 ];
 
@@ -381,14 +381,14 @@ const SWORD_NODES = [
     way('Ready Blade', 'Parry −1 s cooldown', [mod('parry', { cdMs: -1000 })])),
   /* THE VOWS (17 section 7): Single Combat's "Brutes and bosses" and Flowing Cuts' last move have no seam. Single Combat is the lone
      duelist now, and Parrying Blade takes Flowing Cuts' place */
-  node({ id: 'vow.single_combat', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Single Combat', tip: 'Alone: +6.5% damage · −3% damage dealt',
+  node({ id: 'vow.single_combat', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Single Combat', tip: 'When you hunt alone, you deal 6.5% more damage. In return, you always deal 3% less.',
     effects: [step('offense', 18, 'single_combat', 'solo'), step('offense', -8, 'vow.single_combat')] }),
-  node({ id: 'vow.duelists_guard', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Duelist\'s Guard', tip: 'After Power Strike: −6% damage taken for 4 s · +3% damage taken',
+  node({ id: 'vow.duelists_guard', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Duelist\'s Guard', tip: 'After Power Strike, you take 6% less damage for 4 s. In return, you always take 3% more.',
     effects: [step('defense', 18, 'duelists_guard', 'cast:power_strike:4000'), step('defense', -8, 'vow.duelists_guard')] }),
-  node({ id: 'vow.pressing_attack', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Pressing Attack', tip: 'Power Strike and Flame Strike hit again for 15% 2 s later · +3% damage taken',
+  node({ id: 'vow.pressing_attack', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Pressing Attack', tip: 'Power Strike and Flame Strike hit again for 15% of the damage 2 s later. In return, you take 3% more damage.',
     effects: [react('press_power', 'hit', 'echo', { of: 'power_strike', pm: 150, ms: 2000 }), react('press_flame', 'hit', 'echo', { of: 'flame_strike', pm: 150, ms: 2000 }),
       step('defense', -8, 'vow.pressing_attack')] }),
-  node({ id: 'vow.parrying_stance', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Parrying Blade', tip: 'Hit in melee: attacker Weakened 4 s · −3% damage dealt',
+  node({ id: 'vow.parrying_stance', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Parrying Blade', tip: 'When an enemy hits you in melee, it\'s Weakened for 4 s. In return, you deal 3% less damage.',
     effects: [react('parry_weaken', 'hit_taken', 'status', { status: 'weakened', ms: 4000, melee: true }), step('offense', -8, 'vow.parrying_stance')] }),
 ];
 
@@ -422,13 +422,13 @@ const CLUB_NODES = [
     way('Split Plate', 'Stagger: Armor Break 4 s', [react('stagger_break', 'hit', 'status', { of: 'stagger', status: 'armor_break', ms: 4000 })])),
   /* THE VOWS (17 section 7): Crushing Blows' "Brutes", Aftershock's Stagger and Braced's "all on cooldown" have no seam. Crushing Blows breaks
      armor on any hit now, Quake takes Aftershock's place on Turning Blow, Braced is the lone club, Heavy Hand takes Lingering Blows' place */
-  node({ id: 'vow.crushing_blows', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Crushing Blows', tip: 'Hits: Armor Break 6 s · once per 6 s a target · −3% damage dealt',
+  node({ id: 'vow.crushing_blows', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Crushing Blows', tip: 'Your hits cause Armor Break for 6 s, once every 6 s on each target. In return, you deal 3% less damage.',
     effects: [react('crush_break', 'hit', 'status', { status: 'armor_break', clockMs: 6000, per: 'target' }), step('offense', -8, 'vow.crushing_blows')] }),
-  node({ id: 'vow.quake', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Quake', tip: 'Turning Blow: Chill 2 s · −3% damage dealt',
+  node({ id: 'vow.quake', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Quake', tip: 'Turning Blow also Chills enemies for 2 s. In return, you deal 3% less damage.',
     effects: [react('quake_chill', 'hit', 'status', { of: 'turning_cut', status: 'chill', ms: 2000 }), step('offense', -8, 'vow.quake')] }),
-  node({ id: 'vow.braced', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Braced', tip: 'Alone: −6% damage taken · −3% damage dealt',
+  node({ id: 'vow.braced', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Braced', tip: 'When you hunt alone, you take 6% less damage. In return, you deal 3% less damage.',
     effects: [step('defense', 17, 'braced', 'solo'), step('offense', -8, 'vow.braced')] }),
-  node({ id: 'vow.heavy_hand', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Heavy Hand', tip: 'Turning Blow +20% damage · +3% damage taken',
+  node({ id: 'vow.heavy_hand', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Heavy Hand', tip: 'Turning Blow deals 20% more damage. In return, you take 3% more damage.',
     effects: [mod('turning_cut', { outPm: 200 }), step('defense', -8, 'vow.heavy_hand')] }),
 ];
 
@@ -465,13 +465,13 @@ const AXE_NODES = [
     way('Keen Bits', 'Gash +5% damage', [mod('gash', { outPm: 50 })])),
   /* THE VOWS (17 section 7): Bleed's cap (Open Wounds), its cooldowns per bleeding enemy (Frenzy), an execute line (Bleed Out) and Bleed
      landing at once (Clean Cuts) have no seam. Each keeps its job and its best and worst cell through a piece the engine has */
-  node({ id: 'vow.open_wounds', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Open Wounds', tip: 'Crits: 2 Bleed stacks · −3% damage dealt',
+  node({ id: 'vow.open_wounds', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Open Wounds', tip: 'Your critical hits add 2 Bleed stacks. In return, you deal 3% less damage.',
     effects: [react('crit_bleed_one', 'crit', 'status', { status: 'bleed' }), react('crit_bleed_two', 'crit', 'status', { status: 'bleed' }), step('offense', -8, 'vow.open_wounds')] }),
-  node({ id: 'vow.frenzy', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Frenzy', tip: 'Kills: Rend ready 2 s sooner · +3% damage taken',
+  node({ id: 'vow.frenzy', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Frenzy', tip: 'Each kill makes Rend ready 2 s sooner. In return, you take 3% more damage.',
     effects: [react('frenzy_reset', 'kill', 'reset', { move: 'rend', ms: 2000, capMs: 4000 }), step('defense', -8, 'vow.frenzy')] }),
-  node({ id: 'vow.bleed_out', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Bleed Out', tip: 'Bleed +40% damage · −3% damage dealt',
+  node({ id: 'vow.bleed_out', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Bleed Out', tip: 'Bleed deals 40% more damage. In return, you deal 3% less damage.',
     effects: [mod('rend', { statusPm: 400 }), step('offense', -8, 'vow.bleed_out')] }),
-  node({ id: 'vow.clean_cuts', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Clean Cuts', tip: 'Kills carry 50% of the overkill to the nearest enemy · −3% damage dealt',
+  node({ id: 'vow.clean_cuts', kind: 'vow', country: DA, after: ['rend.x1'], n: 'Clean Cuts', tip: 'When you kill an enemy, 50% of the leftover damage hits the nearest one. In return, you deal 3% less damage.',
     effects: [react('clean_carry', 'kill', 'carry', { pm: 500, r: 2, capPm: 200 }), step('offense', -8, 'vow.clean_cuts')] }),
 ];
 
@@ -530,13 +530,13 @@ const RANGED_NODES = [
     way('Hot Pitch', 'Flame Volley +5% damage', [mod('flame_volley', { outPm: 50 })])),
   /* THE VOWS (17 section 7): the bow's reach, a mark's length, enemies within 2 tiles and an extra target have no seam. Long Range and Point
      Blank are the bow's party and lone stances, Marked Prey rides the mark's cast, Hail of Arrows its two pack shots */
-  node({ id: 'vow.long_range', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Long Range', tip: 'In a party: +6.5% damage · +3% damage taken',
+  node({ id: 'vow.long_range', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Long Range', tip: 'In a party, you deal 6.5% more damage. In return, you take 3% more damage.',
     effects: [step('offense', 18, 'long_range', 'party'), step('defense', -8, 'vow.long_range')] }),
-  node({ id: 'vow.point_blank', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Point Blank', tip: 'Alone: +6.5% damage · +3% damage taken',
+  node({ id: 'vow.point_blank', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Point Blank', tip: 'When you hunt alone, you deal 6.5% more damage. In return, you take 3% more damage.',
     effects: [step('offense', 18, 'point_blank', 'solo'), step('defense', -8, 'vow.point_blank')] }),
-  node({ id: 'vow.marked_prey', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Marked Prey', tip: 'After Hunter\'s Mark: +6.5% damage for 8 s · −3% damage dealt',
+  node({ id: 'vow.marked_prey', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Marked Prey', tip: 'After Hunter\'s Mark, you deal 6.5% more damage for 8 s. In return, you always deal 3% less.',
     effects: [step('offense', 18, 'marked_prey', 'cast:hunters_mark:8000'), step('offense', -8, 'vow.marked_prey')] }),
-  node({ id: 'vow.hail_of_arrows', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Hail of Arrows', tip: 'Raking Shot and Flame Volley +20% damage · −3% damage dealt',
+  node({ id: 'vow.hail_of_arrows', kind: 'vow', country: RA, after: ['precision_shot.x1'], n: 'Hail of Arrows', tip: 'Raking Shot and Flame Volley deal 20% more damage. In return, you deal 3% less damage.',
     effects: [mod('raking_shot', { outPm: 200 }), mod('flame_volley', { outPm: 200 }), step('offense', -8, 'vow.hail_of_arrows')] }),
 ];
 
@@ -590,13 +590,13 @@ const DESTRUCTION_NODES = [
     way('Second Skin', 'Arcane Barrier +10% shield', [mod('arcane_barrier', { outPm: 100 })])),
   /* THE VOWS (17 section 7): "can't cast" has no seam, so each Focus pays in the other element's damage. Held together their damage
      cancels and two vow slots buy only a tile and 2 s of Chill: a poor trade, never a free one */
-  node({ id: 'vow.cold_focus', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Cold Focus', tip: 'Frost spells +20% damage · Chill +2 s · Fireball −20% damage',
+  node({ id: 'vow.cold_focus', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Cold Focus', tip: 'Your frost spells deal 20% more damage and Chill lasts 2 s longer. In return, Fireball deals 20% less damage.',
     effects: [mod('frost_lance', { outPm: 200 }), mod('hoarfrost', { outPm: 200, statusMs: 2000 }), mod('fireball', { outPm: -200 })] }),
-  node({ id: 'vow.fire_focus', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Fire Focus', tip: 'Fireball +20% damage · +1 tile radius · Frost spells −20% damage',
+  node({ id: 'vow.fire_focus', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Fire Focus', tip: 'Fireball deals 20% more damage and reaches 1 tile farther. In return, your frost spells deal 20% less damage.',
     effects: [mod('fireball', { outPm: 200, side: 2 }), mod('frost_lance', { outPm: -200 }), mod('hoarfrost', { outPm: -200 })] }),
-  node({ id: 'vow.barrier_mage', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Barrier Mage', tip: 'Arcane Barrier breaks: cast it again · once per 20 s · −3% damage dealt',
+  node({ id: 'vow.barrier_mage', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Barrier Mage', tip: 'When Arcane Barrier breaks, you cast it again, once every 20 s. In return, you deal 3% less damage.',
     effects: [react('barrier_recast', 'shield_break', 'cast', { move: 'arcane_barrier', clockMs: 20000 }), step('offense', -8, 'vow.barrier_mage')] }),
-  node({ id: 'vow.heavy_casting', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Heavy Casting', tip: '+20% spell damage · +50% cooldowns',
+  node({ id: 'vow.heavy_casting', kind: 'vow', country: DE, after: ['frost_lance.x1'], n: 'Heavy Casting', tip: 'Your spells deal 20% more damage. In return, their cooldowns are 50% longer.',
     effects: [mod('*spell', { outPm: 200, cdPm: 500 })] }),
 ];
 
@@ -612,7 +612,7 @@ const BORDER_NODES = [
       opt('guarded_mend', 'Guarded Mend', '+20% Greater Mend on taunting allies', [mod('greater_mend', { tauntingPm: 200 })]),
       opt('taunting_guard', 'Taunting Guard', 'Challenge: shield of 2% max health per enemy taunted', [react('challenge_shields', 'taunt', 'shield', { pm: 20 })])] }),
   node({ id: 'border.shield_restoration.vow', kind: 'vow', countries: SR, after: ['border.shield_restoration.x'], n: 'Shield Priest',
-    needs: { crossroadsIn: SR }, tip: 'Challenge cast: heal yourself 3% max health · −3% healing on others',
+    needs: { crossroadsIn: SR }, tip: 'When you cast Challenge, you heal 3% of your max health. In return, you heal others 3% less.',
     effects: [react('challenge_self_heal', 'taunt', 'heal', { pm: 30, to: 'self' }), mod('*heal', { outPm: -30 })] }),
 ];
 
@@ -637,14 +637,14 @@ const MORE_BORDERS = [
     [opt('wide_wounds', 'Wide Wounds', 'Turning Blow: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),
       opt('crushing_cuts', 'Crushing Cuts', 'Stagger: 1 Bleed stack', [react('stagger_bleed', 'hit', 'status', { of: 'stagger', status: 'bleed' })]),
       opt('heavy_bleed', 'Heavy Bleed', 'Bleed +15% damage', [mod('rend', { statusPm: 150 })])],
-    { n: 'Butcher', tip: 'Crits: Armor Break 6 s · −3% damage dealt',
+    { n: 'Butcher', tip: 'Your critical hits cause Armor Break for 6 s. In return, you deal 3% less damage.',
       effects: [react('butcher_break', 'crit', 'status', { status: 'armor_break' }), step('offense', -8, 'border.club_dual_axe.vow')] }),
   ...border('dual_axe', 'ranged', ['rend', 'raking_shot'],
     [opt('barbed_arrows', 'Barbed Arrows', 'Hits: 1 Bleed stack · once per 4 s a target',
       [react('barbed_bleed', 'hit', 'status', { status: 'bleed', clockMs: 4000, per: 'target' })], true),
       opt('hamstring', 'Hamstring', 'Rend: Chill 2 s', [react('rend_chill', 'hit', 'status', { of: 'rend', status: 'chill', ms: 2000 })], 'solo'),
       opt('skinners_draw', 'Skinner\'s Draw', 'Kills: +3% mana', [react('skinner_mana', 'kill', 'mana', { pm: 30 })])],
-    { n: 'Blood Trail', tip: 'Hits: 1 Bleed stack · once per 2 s a target · −3% damage dealt',
+    { n: 'Blood Trail', tip: 'Your hits add 1 Bleed stack, once every 2 s on each target. In return, you deal 3% less damage.',
       effects: [react('trail_bleed', 'hit', 'status', { status: 'bleed', clockMs: 2000, per: 'target' }), step('offense', -8, 'border.dual_axe_ranged.vow')] }),
   ...border('ranged', 'destruction', ['hunters_mark', 'frost_lance'],
     [opt('mana_arrows', 'Mana Arrows', 'Precision Shot +20% damage · +6 mana', [mod('precision_shot', { outPm: 200, mana: 6 })], true),
@@ -652,28 +652,28 @@ const MORE_BORDERS = [
         [react('volley_chill', 'hit', 'status', { of: 'flame_volley', status: 'chill', ms: 2000 }), mod('flame_volley', { outPm: -150 })]),
       opt('hexed_arrows', 'Hexed Arrows', 'Precision Shot: Sapped 6 s · −10% damage',
         [react('precision_sap', 'hit', 'status', { of: 'precision_shot', status: 'sapped' }), mod('precision_shot', { outPm: -100 })], 'party')],
-    { n: 'Spellbow', tip: 'Hits: Chill 2 s · once per 4 s a target · −3% damage dealt',
+    { n: 'Spellbow', tip: 'Your hits Chill the enemy for 2 s, once every 4 s on each target. In return, you deal 3% less damage.',
       effects: [react('spellbow_chill', 'hit', 'status', { status: 'chill', ms: 2000, clockMs: 4000, per: 'target' }), step('offense', -8, 'border.ranged_destruction.vow')] }),
   ...border('destruction', 'shield', ['hoarfrost', 'challenge'],
     [opt('cold_shoulder', 'Cold Shoulder', 'Frost Slam: Weakened', [mod('frost_slam', { also: 'weakened' })], true),
       opt('rime_plate', 'Rime Plate', 'Hit in melee: attacker Chilled 2 s · once per 6 s',
         [react('rime_chill', 'hit_taken', 'status', { status: 'chill', ms: 2000, melee: true, clockMs: 6000 })], 'solo'),
       opt('frozen_guard', 'Frozen Guard', 'After Hoarfrost: −3% damage taken for 4 s', [step('defense', 8, 'frozen_guard', 'cast:hoarfrost:4000')])],
-    { n: 'Winter Guard', tip: 'Hits: Sapped 4 s · once per 6 s a target · −3% damage dealt',
+    { n: 'Winter Guard', tip: 'Your hits leave the enemy Sapped for 4 s, once every 6 s on each target. In return, you deal 3% less damage.',
       effects: [react('winter_sap', 'hit', 'status', { status: 'sapped', ms: 4000, clockMs: 6000, per: 'target' }), step('offense', -8, 'border.destruction_shield.vow')] }),
   ...border('restoration', 'sword', ['circle_of_renewal', 'flame_strike'],
     [opt('mending_strike', 'Mending Strike', 'Flame Strike heals the lowest-health ally for 25% of damage dealt',
       [react('flame_mend', 'hit', 'heal', { of: 'flame_strike', pm: 250, to: 'lowest' })], true),
       opt('mana_strike', 'Mana Strike', 'Power Strike hits: +2% mana', [react('power_mana', 'hit', 'mana', { of: 'power_strike', pm: 20 })]),
       opt('second_strike', 'Second Strike', 'After Mend: +4% damage for 4 s', [step('offense', 11, 'second_strike', 'cast:mend:4000')], 'solo')],
-    { n: 'Mending Blade', tip: 'Hits: 8% of damage heals the lowest-health ally · −3% healing',
+    { n: 'Mending Blade', tip: 'Your hits heal the ally lowest on health for 8% of the damage. In return, you heal 3% less.',
       effects: [react('blade_mend', 'hit', 'heal', { pm: 80, to: 'lowest' }), mod('*heal', { outPm: -30 })] }),
   /* (lane/roads-wave3) Stagger for Power Strike: the sword cast both moves this town lent, so it paid a point for nothing */
   ...border('sword', 'club', ['flame_strike', 'stagger'],
     [opt('tempered_strikes', 'Tempered Strikes', 'After Turning Blow: +3% damage for 3 s', [step('offense', 8, 'tempered_strikes', 'cast:turning_cut:3000')], true),
       opt('cutting_weight', 'Swinging Weight', 'Turning Blow +15% damage · +2 mana', [mod('turning_cut', { outPm: 150, mana: 2 })]),
       opt('iron_rhythm', 'Iron Rhythm', 'Turning Blow hits: +0.5% mana', [react('turn_mana', 'hit', 'mana', { of: 'turning_cut', pm: 5 })])],
-    { n: 'Smith\'s Arm', tip: 'After Turning Blow: +6.5% damage for 4 s · Power Strike +2 s cooldown',
+    { n: 'Smith\'s Arm', tip: 'After Turning Blow, you deal 6.5% more damage for 4 s. In return, Power Strike takes 2 s longer to be ready.',
       effects: [step('offense', 18, 'smiths_arm', 'cast:turning_cut:4000'), mod('power_strike', { cdMs: 2000 })] }),
   ...border('destruction', 'restoration', ['frost_lance', 'greater_mend'],
     [opt('cold_mercy', 'Cold Mercy', 'Frost Lance heals the lowest-health ally for 20% of damage dealt',
@@ -681,13 +681,13 @@ const MORE_BORDERS = [
       opt('sick_fire', 'Sick Fire', 'Fireball: Sick 6 s · −15% damage',
         [react('fireball_sicken', 'hit', 'status', { of: 'fireball', status: 'sickness' }), mod('fireball', { outPm: -150 })], 'party'),
       opt('still_water', 'Still Water', 'After Hoarfrost: +6% healing received for 4 s', [healIn(60, 'cast:hoarfrost:4000')])],
-    { n: 'Hedge Healer', tip: 'Mend +40% healing · also heals the lowest-health ally for 40% · −3% damage dealt',
+    { n: 'Hedge Healer', tip: 'Mend heals 40% more, and also heals the ally lowest on health for 40% of the amount. In return, you deal 3% less damage.',
       effects: [mod('mend', { outPm: 400, alsoPm: 400, alsoPick: 'lowest' }), step('offense', -8, 'border.destruction_restoration.vow')] }),
   ...border('sword', 'shield', ['turning_cut', 'challenge'],
     [opt('pressing_guard', 'Pressing Guard', 'After Challenge: +4% damage for 4 s', [step('offense', 11, 'pressing_guard', 'cast:challenge:4000')], true),
       opt('shield_wall', 'Shield Wall', 'While you hold a taunt: +3% damage', [step('offense', 8, 'shield_wall', 'taunting')]),
       opt('covering_strike', 'Covering Strike', 'After Flame Strike: −3% damage taken for 4 s', [step('defense', 8, 'covering_strike', 'cast:flame_strike:4000')], 'solo')],
-    { n: 'Off Tank', tip: 'While you hold a taunt: −6% damage taken · −3% damage dealt',
+    { n: 'Off Tank', tip: 'While enemies are taunted, you take 6% less damage. In return, you deal 3% less damage.',
       effects: [step('defense', 17, 'off_tank', 'taunting'), step('offense', -8, 'border.sword_shield.vow')] }),
 ];
 

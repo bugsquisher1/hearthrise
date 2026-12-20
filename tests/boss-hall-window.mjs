@@ -258,7 +258,7 @@ async function checks(overrides) {
     if (!pn.noHall.hidden) fails.push('BH-1 a ground with no hall shows the section');
     /* Labels (lane/d-labels-sweep, Tyler 2026-11-14 "Those are much better"): the food floor, then the "What wins" label over the tips. */
     if (pn.shrimp.bars !== 'Bring Salted Lobster or better on every bar What wins'
-      || pn.shrimp.tips !== 'Healer: Greater Mend under 85%|Everyone: Eat under 75%' || pn.shrimp.food !== 'Slot 1: Salted Shrimp too weak here · Use Salted Lobster') fails.push('BH-1 the hall\'s food and bar lines read ' + JSON.stringify(pn.shrimp));
+      || pn.shrimp.tips !== 'Healer: Greater Mend under 85%|Everyone: Eat under 75%' || pn.shrimp.food !== 'Salted Shrimp in slot 1 is too weak here. Use Salted Lobster.') fails.push('BH-1 the hall\'s food and bar lines read ' + JSON.stringify(pn.shrimp));
     /* QA pass 5: the hall's measured four reads as advice, and the party it would take is named from each seat's own kit (a ranger is a Ranger) */
     {
       const P = await import(new URL('../src/shell/windows/boss-hall-pane.js', import.meta.url).href);
@@ -266,7 +266,7 @@ async function checks(overrides) {
       if (got.join('|') !== 'Recommended: a tank, a healer, a hammer and a mage|Your party: Melee (shield), Healer, Ranger, Mage') fails.push('BH-1 the hall reads the party as ' + JSON.stringify(got));
     }
     /* the hall's door says it in the one weak-food rule's words, naming the slot (the full-game audit's A25: "Change that slot" named none) */
-    if (pn.peer.food !== 'Mender\'s slot 1: Salted Shrimp too weak here · Use Salted Lobster') fails.push('BH-1 a party hero\'s weak food reads ' + JSON.stringify(pn.peer));
+    if (pn.peer.food !== 'Salted Shrimp in Mender\'s slot 1 is too weak here. Use Salted Lobster.') fails.push('BH-1 a party hero\'s weak food reads ' + JSON.stringify(pn.peer));
     if (pn.lobster.food !== null || !pn.plainBars) fails.push('BH-1 the food line shows on Salted Lobster, or a hall with no advice shows a bar line: ' + JSON.stringify([pn.lobster, pn.plainBars]));
     if (pn.otherSetup.food !== null) fails.push('BH-1 the hall judges the bar on now while another setup is picked to go: ' + JSON.stringify(pn.otherSetup));
     for (const [k, x] of Object.entries(pn)) if (/[{}]/.test(Object.values(x).join(' '))) fails.push('BH-1 ' + k + ' left a slot unfilled: ' + JSON.stringify(x));
@@ -304,7 +304,7 @@ async function checks(overrides) {
       fails.push('BH-1 Krell\'s hall food line reads ' + JSON.stringify(kf));
     /* BH-1 one food a hero: the door names the stronger of the hall's floor and the hero's Level's food, and a party hero under it is told */
     const kd = r.krellTable.door;
-    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar What wins' || !/^Mender's slot 1: Salted Lobster .* Use Salted Swordfish$/.test(kd.food85 || '')
+    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar What wins' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
       || kd.card5 !== 'Bring Salted Lobster or better on every bar What wins') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */

@@ -564,8 +564,8 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
-  if (txt[1] !== 'Bryn: stays in town (no stamina left)' || txt[2] !== 'Tess: waiting for Marlow (party leader)' || txt[3] !== 'Dorn: stays in town (left the hunt)' || txt[4] !== 'Ash: hunting Mill Cellar') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
   {
@@ -623,7 +623,7 @@ async function wordsArm() {
        party this account fills, asks nothing */
     const NEAR = { hunt: MG, state: 'go' }, mine = acct(levelled(B, 20), levelled(H, 20));
     const stay = G.carryAskOf(mine, { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }, { slot: 2, name: 'Hew', ...NEAR }] });
-    if (!stay || stay.words !== 'Fenn stays in town · Press again to go' || G.askedPressWords(stay) !== 'Go without Fenn' || !/:without:Fenn$/.test(stay.key)) bad.push('CO-WORDS a Carry on that leaves a friend in town asks ' + JSON.stringify(stay));
+    if (!stay || stay.words !== 'Fenn stays in town. Press again to go.' || G.askedPressWords(stay) !== 'Go without Fenn' || !/:without:Fenn$/.test(stay.key)) bad.push('CO-WORDS a Carry on that leaves a friend in town asks ' + JSON.stringify(stay));
     const out = (c) => Object.assign({}, c, { read: (k) => (k === 'party' ? Object.assign({}, c.read('party'), { members: seatRows.map((r) => Object.assign({}, r, { hunting: r.seat === 1 })) }) : c.read(k)) });
     const none = [G.carryAskOf(acct(out(levelled(B, 20)), out(levelled(H, 20))), { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] }),
       G.carryAskOf(acct(levelled(B, 20), levelled(who(1, 'Fenn', 'steady', 1), 20), levelled(H, 20)), { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] })];
@@ -651,9 +651,9 @@ async function wordsArm() {
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
-  if (!/\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. The last hunt used 3 Salted Shrimp more than you have\. The store sells more during the hunt\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
+  if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. During the hunt the store only sells Salted Shrimp\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
-  if (!/\. The last hunt used 5 Cooked Shrimp more than you have in the bag and Storage\. The last hunt used 3 Salted Shrimp more than you have\. The store won't sell more, because you keep 100,000 gp in reserve\.$/.test(kept)
+  if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. Your hero won't buy more, because you asked to keep 100,000 gp\.$/.test(kept)
       || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* NEWCOMER AUDIT 2026-12-11 #5: "Hunt again, all four" re-used Bold unsaid and a Level 8 tank died; the press names the Risk its party goes
@@ -677,10 +677,10 @@ async function wordsArm() {
     const press = () => S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
     const paid = () => asked.filter((n) => n === 'hr_carry_on').length;
     await press();
-    if (!/^Bless again: 450 gp · Press again to go$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
+    if (!/^Bless again: 450 gp\. Press again to go\.$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
     sc.msg = '';
     await press();
-    if (paid() || !/Press again to go$/.test(sc.msg)) bad.push('CO-WORDS a bill that left the screen was paid on one press: ' + JSON.stringify(asked));
+    if (paid() || !/Press again to go\.$/.test(sc.msg)) bad.push('CO-WORDS a bill that left the screen was paid on one press: ' + JSON.stringify(asked));
     await press();
     if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
   }
@@ -1021,7 +1021,7 @@ async function dressArm(db, M) {
     }
     const off = await run('off');
     if (off.worn.body || off.worn.helmet || off.open !== 2 || off.wearSent.length) bad.push('CO-DRESS with the line off the tank went out in ' + JSON.stringify(off.worn) + ' after ' + off.wearSent.length + ' wear asks');
-    if (!off.needs.shown.some((r) => r.kind === 'gear_choice' && /Better gear waiting: 1 hero$/.test(r.text))) bad.push('CO-DRESS with the line off Needs you reads ' + JSON.stringify(off.needs));
+    if (!off.needs.shown.some((r) => r.kind === 'gear_choice' && /^1 hero has better gear in the bag\.$/.test(r.text))) bad.push('CO-DRESS with the line off Needs you reads ' + JSON.stringify(off.needs));
     return bad;
   });
 }
@@ -1547,7 +1547,7 @@ async function homeArm(db, M) {
     await companyOut(db, M);
     await leaveLands(db, M, A, 0);
     if (await endsOf(db, A) !== oneEnd(['left', 'open', 'open', 'open'])) { bad.push(`CO-HOME the leader's Leave sent the company home: ${await endsOf(db, A)}`); return; }
-    const hers = ['Wren: stays in town (left the hunt)'].concat(['Bryn', 'Tess', 'Dorn'].map((n) => n + ': hunting Meadowbrook Thicket'));
+    const hers = ['Wren stays in town: left the hunt.'].concat(['Bryn', 'Tess', 'Dorn'].map((n) => n + ' is hunting Meadowbrook Thicket.'));
     for (const later of [0, 3600]) {
       await shift(db, later);
       const p = await plan(db, A);
@@ -1591,7 +1591,7 @@ async function homeArm(db, M) {
     if (await endsOf(db, A) !== oneEnd(['stamina', 'party_member_left', 'party_member_left', 'party_member_left'])) bad.push(`CO-HOME HARNESS: the leader's stamina ended ${await endsOf(db, A)}`);
     await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 0', [A]);
     const p = await plan(db, A);
-    if (statesOf(p) !== '0:no/no_stamina 1:go 2:go 3:go' || words(p)[0] !== 'Wren: stays in town (no stamina left)') bad.push(`CO-HOME stamina: spent, the plan reads ${statesOf(p)}, the card ${JSON.stringify(words(p)[0])}`);
+    if (statesOf(p) !== '0:no/no_stamina 1:go 2:go 3:go' || words(p)[0] !== 'Wren stays in town: no stamina left.') bad.push(`CO-HOME stamina: spent, the plan reads ${statesOf(p)}, the card ${JSON.stringify(words(p)[0])}`);
     await shift(db, 3600);
     await pressed('stamina', party);
   });
@@ -1608,7 +1608,7 @@ async function homeArm(db, M) {
     await leaveLands(db, M, A, 0);
     if (await endsOf(db, A) !== oneEnd(['left', 'open', 'open', 'open'])) { bad.push(`CO-HOME HARNESS: under The rest hunt on the Leave ended ${await endsOf(db, A)}`); return; }
     const mid = await plan(db, A);
-    if (JSON.stringify(words(mid)) !== JSON.stringify(['Wren: stays in town (left the hunt)'].concat(['Bryn', 'Tess', 'Dorn'].map((n) => n + ': hunting Meadowbrook Thicket')))) bad.push(`CO-HOME the rest hunt on: the card reads ${JSON.stringify(words(mid))}`);
+    if (JSON.stringify(words(mid)) !== JSON.stringify(['Wren stays in town: left the hunt.'].concat(['Bryn', 'Tess', 'Dorn'].map((n) => n + ' is hunting Meadowbrook Thicket.')))) bad.push(`CO-HOME the rest hunt on: the card reads ${JSON.stringify(words(mid))}`);
     /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the line said while the party hunts plays from the party's seed horizon
        (34 s past the saved clock), so the hunt is saved to the press, a window runs past the horizon, and Bryn's stamina runs out after it */
     await settleNow(db, M);
@@ -1622,7 +1622,7 @@ async function homeArm(db, M) {
     await shift(db, 3600);
     const p = await plan(db, A);
     if (statesOf(p) !== '0:parked/left 1:go 2:go 3:go') bad.push(`CO-HOME a lone stop: the plan reads ${statesOf(p)}`);
-    if (words(p)[0] !== 'Wren: stays in town (left the hunt)') bad.push(`CO-HOME a lone stop: the card reads ${JSON.stringify(words(p)[0])}`);
+    if (words(p)[0] !== 'Wren stays in town: left the hunt.') bad.push(`CO-HOME a lone stop: the card reads ${JSON.stringify(words(p)[0])}`);
     const v = await press(db, A, p.gold);
     if (!v || v.went !== 3 || (await openOf(db, A)).some((o) => o.slot === 0)) bad.push(`CO-HOME a lone stop: the press sent ${statesOf(v)}`);
   });
@@ -1633,7 +1633,7 @@ async function homeArm(db, M) {
     await homeTogether(db, A, 0);
     await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 3', [A]);
     let p = await plan(db, A);
-    if (statesOf(p) !== '0:go 1:go 2:go 3:no/no_stamina' || words(p)[3] !== 'Dorn: stays in town (no stamina left)') bad.push(`CO-HOME one stays: the plan reads ${statesOf(p)}, the card ${JSON.stringify(words(p))}`);
+    if (statesOf(p) !== '0:go 1:go 2:go 3:no/no_stamina' || words(p)[3] !== 'Dorn stays in town: no stamina left.') bad.push(`CO-HOME one stays: the plan reads ${statesOf(p)}, the card ${JSON.stringify(words(p))}`);
     await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot in (1, 2)', [A]);
     p = await plan(db, A);
     if (statesOf(p) !== '0:parked/left 1:no/no_stamina 2:no/no_stamina 3:no/no_stamina' || p.go !== 0) bad.push(`CO-HOME the company stays: the plan reads ${statesOf(p)}`);
@@ -1660,7 +1660,7 @@ async function homeArm(db, M) {
     if (await endsOf(db, A) !== own) bad.push(`CO-HOME HARNESS: a guest party ended ${await endsOf(db, A)} / ${await endsOf(db, B)}`);
     const p = await plan(db, A), b = await plan(db, B);
     if (statesOf(p) !== (leaver === A ? '0:parked/left 1:no/party_leader' : '0:no/party_leader 1:no/party_leader') || p.go !== 0) bad.push(`CO-HOME a guest of another leader: the plan reads ${statesOf(p)}`);
-    if (words(p)[1] !== 'Bryn: waiting for Marlow (party leader)') bad.push(`CO-HOME a guest of another leader: the card reads ${JSON.stringify(words(p))}`);
+    if (words(p)[1] !== 'Bryn is waiting for Marlow, the party leader.') bad.push(`CO-HOME a guest of another leader: the card reads ${JSON.stringify(words(p))}`);
     if (statesOf(b) !== (leaver === A ? '0:go' : '0:parked/left')) bad.push(`CO-HOME the other account's leader: its plan reads ${statesOf(b)}`);
   });
   /* (h) THE WHOLE ACCOUNT'S PRESS WITH ONE HERO AT A JOB: it never hunted, so it stays planned beside its partner unseated, and a hero taken out by hand alone stays too */
@@ -1752,7 +1752,7 @@ async function homeViewed(db, M) {
     await S.pressCarry(ctx, () => {}, () => {});
     const said = p ? S.carryLinesOf(p).map((l) => l.text) : [];
     if (JSON.stringify(asked.filter(([n]) => /carry_on/.test(n)).map(([n, s]) => n + ':' + s)) !== '["hr_carry_on_plan:null","hr_carry_on:null"]') bad.push('CO-HOME the card with a hero at a job asked ' + JSON.stringify(asked));
-    if (said[0] !== 'Wren: stays in town (left the hunt)' || said[3] !== 'Dorn: training') bad.push('CO-HOME the card with a hero at a job reads ' + JSON.stringify(said));
+    if (said[0] !== 'Wren stays in town: left the hunt.' || said[3] !== 'Dorn is training.') bad.push('CO-HOME the card with a hero at a job reads ' + JSON.stringify(said));
   }
   return bad;
 }
@@ -1876,7 +1876,7 @@ const MUTANTS = [
   { name: 'the press updates no hero (takes no envelope, reads none)', arm: 'viewed', want: /^CO-VIEWED after the press/, src: ['src/session/carry-on-intents.js',
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
-    "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_training', { name }) });"] },
+    "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
   { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },
   { name: 'the press hides who stays in town', arm: 'words', want: /^CO-WORDS the (press|card's press) reads/, src: ['src/shell/carry-on.js',
@@ -1900,7 +1900,7 @@ const MUTANTS = [
     "const k = h.hunt + ':' + h.risk;", 'const k = h.hunt;'] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
-    "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
+    "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null, items", '    const kept = null, items'] },
   /* designer 2026-12-02: a crafted line the store never sells is promised a refill */
   { name: 'a bill that left the screen is paid on one press (QA9 F1 sweep)', arm: 'words', want: /^CO-WORDS a bill that left the screen/, src: ['src/shell/carry-on.js',
     'if (key && !askStands(sc, key)) {', 'if (key && !(sc.asked && sc.asked.key === key)) {'] },

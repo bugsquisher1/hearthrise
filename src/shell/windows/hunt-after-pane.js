@@ -61,7 +61,7 @@ export function patchAfter(det, ctx, v) {
   });
   if (pick.value !== c.picked) pick.value = c.picked;
   prop(pick, 'disabled', !!v.off || !!v.now);
-  text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' · ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
+  text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
   /* the company's Wear upgrades, as the server holds it; shown once the section has come, off while a press is out */
   const co = companyPlanOf(ctx.character), wear = sec.querySelector('.hw-after-wear:not(.hw-after-keep)'), keep = sec.querySelector('.hw-after-keep');
   prop(wear, 'hidden', !co);

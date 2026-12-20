@@ -12,7 +12,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* the Tally widget's folded title when every held task is done (src/shell/widgets/tally-hud.js) */
   tally_done: 'Done',
   /* Who lives here: one note under the line names each area caster's spells (src/shell/windows/hunt-detail.js), so no card grows a line. */
-  casts: '{name} casts: {spells}',
+  casts: '{name} casts {spells}.',
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Your party: {roles}',
   hall_recommended: 'Recommended: {who}',
@@ -23,12 +23,12 @@ export const HUNTS_TEXT = Object.freeze({
   /* "Bring your heroes" empty because this account's other heroes sit in a party this one is not in (audit 2026-11-15 F23):
      who, whose party, and the way out. {names} is a list ("Corwen, Ilsa and Maren"); {count} how many it names. Labels (Tyler 2026-11-14). */
   party_others_in: {
-    one: 'In {leader}\'s party: {names} (switch to them, press Leave party)',
-    other: 'In {leader}\'s party: {names} (switch to each, press Leave party)',
+    one: '{names} is in {leader}\'s party. Switch to that hero and press Leave party.',
+    other: '{names} are in {leader}\'s party. Switch to each one and press Leave party.',
   },
   party_others_in_a: {
-    one: 'In another party: {names} (switch to them, press Leave party)',
-    other: 'In another party: {names} (switch to each, press Leave party)',
+    one: '{names} is in another party. Switch to that hero and press Leave party.',
+    other: '{names} are in another party. Switch to each one and press Leave party.',
   },
   /* A ground where a hero alone spends more on food than the hunt pays (supplies.js healerWanted, measured): said under the ground's
      name to a party with no Healer. A warning, never a gate. {monster} is the ground's hardest hitter. The party_size shape. */
@@ -47,7 +47,7 @@ export const HUNTS_TEXT = Object.freeze({
   far_above_level: 'Much higher risk, better loot',
   /* on Careful and Steady nobody dies; under the entry a hero's blows and heals land weaker (src/core/hunt/amount.js underEntrySteps) */
   above_level_safe: 'Fewer kills, better loot',
-  far_above_safe: 'Few kills, low pay',
+  far_above_safe: 'Few kills, little XP or gold',
   /* further under, where the store bill passes the pay (hunt-list.js LOSES_GOLD_UNDER, measured) */
   far_may_lose: 'Few kills, can lose gold',
   far_loses_gold: 'Few kills, loses gold',
@@ -67,10 +67,9 @@ export const HUNTS_TEXT = Object.freeze({
   /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
      (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
   room_die: 'Can die (no fall back)',
-  room_safe: 'Falls back under {pct}% health ({tank}% for the tank) · No deaths',
+  room_safe: 'You fall back under {pct}% health ({tank}% for the tank), so nobody dies',
   room_leader: 'Can die only on Bold',
   room_warned: 'Party warned',
-  seat_level: '{name}, Level {level}',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',
   seats_under_safe: { one: 'Under Level {level}: {who}', other: 'Under Level {level}: {who}' },
@@ -86,7 +85,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* This hero's bests. */
   best_rate: '{xp} Level XP/h, balance {gold}/h',
   best: 'Best: {rate}',
-  best_none: 'No record yet (hunt {min}+ min)',
+  best_none: 'No record yet. Hunt {min} minutes to set one.',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
   est_line: 'Est. {xp} Level XP/h',
@@ -120,8 +119,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Hunt here next',
   /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
-  plan_when: 'When you Carry on',
-  plan_goes: 'Carry on goes here',
+  plan_when: 'Starts when you press Carry on',
+  plan_goes: 'Pressing Carry on brings you here',
   plan_set: 'Undo next hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
@@ -131,34 +130,34 @@ export const HUNTS_TEXT = Object.freeze({
   head_before: 'Before entering',
   head_party: 'With a party',
   rares_per: 'chance per kill of its creature',
-  per_kill_alone: 'chance per kill, hunting alone',
-  per_kill_party: 'chance per kill, party of {n} (one hero gets each drop)',
+  per_kill_alone: 'chance per kill when you hunt alone',
+  per_kill_party: 'chance per kill in a party of {n} (each drop goes to one hero)',
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
   traits_line: 'Rare gear found here can carry one of these bonuses: {names}.',
   /* the lead line over the list */
-  lead_hunting: 'Hunting: {ground} · Leave to switch',
+  lead_hunting: 'You\'re hunting {ground}. Leave to pick another hunt.',
   lead_leaving: 'Leaving {ground}',
-  lead_party_out: 'Hunting: {ground} · Pick a ground to move the party',
-  lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
+  lead_party_out: 'You\'re hunting {ground}. Pick a ground to move your party there.',
+  lead_rejoin: 'Your party is hunting {ground}. Rejoin to go back.',
   /* a hero new to the party, that never went (hunts.js rejoinWord) */
-  lead_join: 'Your party is hunting {ground} · Join to hunt with them',
-  lead_room: 'Your party is in {ground} · No way in until the fight ends',
+  lead_join: 'Your party is hunting {ground}. Join to hunt with them.',
+  lead_room: 'Your party is in {ground}. You can\'t get in until the fight ends.',
   rejoin: 'Rejoin',
   join: 'Join',
   /* R-12: own heroes in no party that Enter alone would leave behind */
-  alone_left: 'Staying in town: {names} · Bring them to hunt together',
+  alone_left: '{names} will stay in town. Bring them to hunt together.',
   /* Bold at the ground's floor Level: a death takes a Level, under the floor */
   bold_floor: 'Bold: a death drops {who} under Level {level}',
   bold_floor_you: 'Bold: a death drops you under Level {level}',
-  lead_follower: 'Party leader picks the hunt',
-  lead_party: 'Pick a hunt, then Enter with party',
+  lead_follower: 'Your party leader picks the hunt.',
+  lead_party: 'Pick a hunt, then press Enter with party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
-  lead_solo: 'Pick a hunt, then Enter',
-  off_follower: 'Party: {leader} picks the hunt',
+  lead_solo: 'Pick a hunt, then press Enter.',
+  off_follower: '{leader} leads the party and picks the hunt.',
   /* the leader home while its party hunts on (QA pass 10 F13): no other ground starts till every seat is in */
-  off_party_out: 'Party still hunting {ground}',
+  off_party_out: 'Your party is still hunting {ground}.',
   /* THE LEADER MOVES THE PARTY (src/shell/party-move.js, newcomer audit 2026-12-11): one press brings every own hero home, then the party goes */
   move_here: 'Move party here',
   move_risk: 'Restart on {stance}',
@@ -168,8 +167,8 @@ export const HUNTS_TEXT = Object.freeze({
   party_home_done: 'Party is home',
   /* A ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel), reached by this hero or a seat (hunt-list.js seatsOutgrown): Enter is off,
      the door would refuse it. {level} the exit Level, {who} "Wren, Level 5" per seat. */
-  off_outgrown: 'Outgrown at Level {level} · Pick a harder ground',
-  off_outgrown_party: 'Ground outgrown at Level {level}: {who}',
+  off_outgrown: 'You outgrew this ground at Level {level}. Pick a harder one.',
+  off_outgrown_party: 'This ground ends at Level {level}, and {who} outgrew it.',
   /* ...and the server's own seat refusal of it (hr_hunt_party_start not_ready, a seat's `outgrown`), after the hero's name: "Wren has outgrown Mill Cellar" */
   seat_outgrown: 'has outgrown {ground}',
   seat_outgrown_that: 'that ground',
@@ -179,7 +178,7 @@ export const HUNTS_TEXT = Object.freeze({
   party_lead: { one: 'Party leader, {count} hero', other: 'Party leader, {count} heroes' },
   party_invite: 'Invite a player',
   /* @sentence: how a second hero joins; the Characters screen is a step a label can't name */
-  party_others: 'Bring other heroes: open Heroes',
+  party_others: 'To bring your other heroes, open Heroes.',
   party_bring: 'Bring {name}',
   /* every hero of this account in town and in no party, in one press (hunt-detail.js, party-intents.js bringOwnHeroes) */
   party_bring_all: 'Bring all',
@@ -195,21 +194,21 @@ export const HUNTS_TEXT = Object.freeze({
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
   /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
-  stance_line_careful: 'Can\'t die · Low pay',
-  stance_line_steady: 'Can\'t die · Mid pay',
-  stance_line_bold: 'Can die · Goes deeper',
+  stance_line_careful: 'Can\'t die · Shallow',
+  stance_line_steady: 'Can\'t die · Deeper',
+  stance_line_bold: 'Can die · Deepest',
   /* under the ground's entry: the same without the pay (company-pane.js) */
   stance_under_careful: 'Can\'t die · Backs off',
   stance_under_steady: 'Can\'t die · Safe depth',
-  stance_under_bold: 'Can die · Goes deeper',
+  stance_under_bold: 'Can die · Deepest',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
   stance_top_bold: 'Can die · Top Depth',
-  bold_no_deeper: 'Bold goes no deeper',
-  stance_saved: 'Risk saved: {stance} (from next hunt)',
-  stance_saved_now: 'Risk saved: {stance}',
-  stance_next_is: 'Next hunt: {stance}',
+  bold_no_deeper: 'Bold goes no deeper here.',
+  stance_saved: 'Risk set to {stance}, starting with your next hunt.',
+  stance_saved_now: 'Risk set to {stance}.',
+  stance_next_is: 'Your next hunt is on {stance}.',
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_after: 'Safer after a death, this hunt only',
+  stance_after: 'A death made this hunt safer.',
   stance_next: 'Applies from next hunt',
   stance_leader: 'Risk set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
@@ -217,44 +216,44 @@ export const HUNTS_TEXT = Object.freeze({
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
-  depth_new: 'New ground, starts at Depth 1',
+  depth_new: 'Your first hunt here starts at Depth 1',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
   depth_how: 'How Depth works',
   depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
-  depth_how_pays: 'Each Depth has tougher monsters and pays more XP, gold and loot. A kill at Depth {of} pays about two to four times the XP of one at Depth 1.',
-  depth_how_low: 'A ground above your Level does not pay less XP a kill. You earn less there because you kill slower and stay shallower.',
+  depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
+  depth_how_low: 'You get the same XP for a kill on a ground above your Level. You earn less there because you kill slower and stay shallower.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
-  est_hour: 'Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
-  est_steady: 'On Steady: Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
+  est_hour: 'About {xp} Level XP and {gold} gp an hour{each}, before supplies.',
+  est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
   est_each: ' each',
   /* the recommendation with both its numbers, over the list */
   advice: '{ground} suits you best now: about {xp} Level XP and {gold} gp an hour{each}.',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
-  party_warned: 'Party warned · Press again to go',
+  party_warned: 'Your party was warned. Press again to go.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
-  party_not_warned: 'Party not warned · {why}',
+  party_not_warned: 'Your party wasn\'t warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
-  enter_anyway_hint: 'Press again to go',
+  enter_anyway_hint: 'Press again to go.',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
-  bag_near: '{name}: bag {used} of {cap}',
+  bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
   plan_anyway_hint: 'Press Set anyway to plan it',
   /* one press sending heroes to their own grounds (src/shell/go-ask.js groupAskOf): {who} is seats_under's line */
   ask_ground: '{ground}: {who}',
   gathering: 'Gathering the party for {ground}…',
-  party_on_way: 'Party heading to {ground}',
+  party_on_way: 'Your party is heading to {ground}.',
   /* A LEADER'S START TAKES THE SEATS THAT ARE HERE (1127-party-start-leaves-away.sql; QA pass 15 B): the ask before it, its two presses,
      and the line after it when a seat stayed in town (its seat kept, it joins the hunt when it is back) */
-  seat_away: '{names} is away',
-  seats_away: '{names} are away',
+  seat_away: '{names} is away.',
+  seats_away: '{names} are away.',
   go_without: 'Go without {names}',
   /* a Carry on sends this account's heroes only: the friend in the party it would leave in town (go-ask.js friendsLeftOf) */
   stay_town: '{names} stays in town',
   stay_town_many: '{names} stay in town',
   wait: 'Wait',
-  party_left: '{names}: away, seat kept',
+  party_left: '{names} stayed in town and kept a spot in the party.',
   setting_off: 'Setting off for {ground}…',
   on_way: 'Heading to {ground}',
   hall_party_tip: 'Party: ',

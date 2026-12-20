@@ -7,5 +7,5 @@ export const DOOR_TEXT = Object.freeze({
   town: 'Town',
   home: 'Home',
   loading_world: 'Loading world…',
-  world_failed_to_load_reload_the_page: 'World failed to load, reload the page',
+  world_failed_to_load_reload_the_page: 'The world didn\'t load. Reload the page.',
 });

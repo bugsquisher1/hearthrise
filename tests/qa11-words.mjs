@@ -67,23 +67,23 @@ async function pure(base) {
     const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
     const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
     if (said[0] !== 'Can die (no fall back)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 of 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
-    if (!/^Blessings: none \(first: 900 gp/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
+    if (!/^You have no Blessing to cut the XP you lose when you die\. The first costs 900 gp in the Shop, under Services\.$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
     /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
-    if (safe.join(' / ') !== 'Falls back under 45% health (31% for the tank) · No deaths / Falls back under 25% health (17% for the tank) · No deaths') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
+    if (safe.join(' / ') !== 'You fall back under 45% health (31% for the tank), so nobody dies / You fall back under 25% health (17% for the tank), so nobody dies') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
     if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Can die only on Bold') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
   { // QW-CHAT a chat line sent too fast says it is messages; every other chat refusal keeps its own words
     const IW = await imp('src/shell/intent-words.js'), send = readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8');
     const said = ['rate_limited', 'http_429'].map((c) => IW.refusalWords(c, 'chat'));
-    if (said.join('|') !== 'Too many messages, try again|Too many messages, try again' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
+    if (said.join('|') !== 'Too many messages at once. Try again in a moment.|Too many messages at once. Try again in a moment.' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
       fails.push('QW-CHAT the chat rate limit reads ' + JSON.stringify(said));
   }
 
   { // QW-GOLD
     const at = (hunt, under, risk) => (HL.rangeWords(row(hunt), row(hunt).band[0] - under, 0, risk) || '').split('\n')[1];
-    const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, low pay', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
+    const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, little XP or gold', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
     const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [24, CAN], [25, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [10, CAN], [34, CAN], [35, LOSES]]],
       ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[25, CAN], [29, CAN], [30, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
       ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[10, CAN], [29, CAN], [30, LOSES]]],
@@ -104,8 +104,8 @@ async function pure(base) {
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Low pay"], ['bold', 30, 'Can die · Goes deeper'], ['bold', 60, 'Can die · Goes deeper'],
-      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Mid pay"], ['careful', null, "Can't die · Low pay"]];
+    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Shallow"], ['bold', 30, 'Can die · Deepest'], ['bold', 60, 'Can die · Deepest'],
+      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Deeper"], ['careful', null, "Can't die · Shallow"]];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
@@ -114,14 +114,14 @@ async function pure(base) {
     for (const t of TALLY_TASKS) {
       const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
-      if (t.hunt === 'mill_cellar') { if (!/, 3 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      if (t.hunt === 'mill_cellar') { if (!/, about 3 m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
       /* one time a row, the one for how the hero plays now (Tyler 2026-12-19) */
       const four = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
-      if (!/^Level \d+, about [\d.]+–[\d.]+ [hm]$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
+      if (!/^Level \d+, about [\d.]+ [hm]$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
     }
     const wolves = TW.rowLevelParts({ task: 'thicket_gray_wolves', bandMin: 5 }).join(' · ');
-    if (wolves !== 'Level 5, about 30–60 m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5, about 45 m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */
     const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
@@ -148,20 +148,20 @@ async function pure(base) {
     const MD = await imp('src/hunt-view/summary-model.js'), AH = await imp('src/shell/after-hunt.js'), NY = (await imp('src/shell/needs-you/cannot-start.js')).default;
     const s = { reason: 'gold_out', gold: 400, lootValue: 100, balance: -700 };
     const at = (floor) => MD.reasonWords(s, 'Wren', null, floor);
-    if (at(0) !== 'Out of gold · Coins 400 gp · Supplies 1,200 gp' || MD.goldOutWords({}, 0) !== 'Out of gold · No more store supplies') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
-    if (!/^Gold reserve reached \(300 gp\)/.test(at(300)) || MD.goldOutWords({}, null) !== 'Gold reserve reached') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
+    if (at(0) !== 'You ran out of gold. Supplies cost 1,200 gp and the hunt earned 400 gp in coins.' || MD.goldOutWords({}, 0) !== 'You ran out of gold, so you stopped buying supplies.') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
+    if (!/^You're down to the 300 gp you wanted to keep\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Down to the gold you wanted to keep') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
     const ended = { ended: true, endedAtMs: 0, endReason: 'gold_out', huntId: 'meadowbrook_thicket', sessionId: 'x' };
     const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, Object.assign({}, ended, { goldFloor: floor }), 3600000, null, true) || {}).next;
     if (tip(0) !== 'away.next_gold_gone' || tip(300) !== 'away.next_gold' || tip(null) !== 'away.next_gold') fails.push('QW-BROKE the tip reads ' + JSON.stringify([tip(0), tip(300), tip(null)]));
     const card = AH.endCardAfter(cs({ state: { active_kind: 'idle' }, hunt: { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended', entered_at: '1969-12-31T20:00:00Z', ended_at: '1969-12-31T23:59:00Z' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: 0 } }), '5d1c0f2e-0000-4000-8000-0000000000aa');
-    if (card !== 'Tip: sell loot or pack supplies') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
+    if (card !== 'Sell some loot, or pack your own supplies.') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
     const RP = await imp('src/shell/hunt-report.js'), rep = { word: 'safe', low: null, close: 0, dry: [], ranOut: 'gold_out', deaths: [], rules: [], depth: null };
-    const ran = (floor) => RP.riskLines(rep, null, { floor }).map((l) => l.text).find((x) => /^Hunt ended/.test(x));
-    if (ran(0) !== 'Hunt ended · Out of gold' || ran(300) !== 'Hunt ended · Gold reserve reached') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
+    const ran = (floor) => RP.riskLines(rep, null, { floor }).map((l) => l.text).find((x) => /^The hunt ended/.test(x));
+    if (ran(0) !== 'The hunt ended when you ran out of gold' || ran(300) !== 'The hunt ended when you were down to the gold you wanted to keep') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
     const sid = '5d1c0f2e-0000-4000-8000-0000000000aa';
     const hero = (floor) => cs({ name: 'Wren', hunt: { session_id: sid, hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: sid, hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: floor } });
     const need = (floor) => (NY.rowOf({ peers: () => [hero(floor)], plan: null }) || {}).text;
-    if (need(0) !== 'Wren: out of gold' || !/^Wren keeps 300 gp in reserve and won't spend it$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
+    if (need(0) !== 'Wren ran out of gold.' || !/^Wren won't spend the 300 gp you wanted to keep\.$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
   }
 
   { // QW-HOME
@@ -195,7 +195,7 @@ async function pure(base) {
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
     const line = (ready, ...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level, recruits: ready === null ? null : offer(ready, levels.length) })));
     const lines = [line(false, 3), line(true, 5), line(true, 5, 5), line(null, 5, 5, 5, 5)];
-    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in Heroes | Heroes: 2 of 4 · Recruit more in Heroes | ') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
+    if (lines.join(' | ') !== 'Heroes: 1 of 4. You recruit more at Level 5. | Heroes: 1 of 4. Open Heroes in the game to recruit more. | Heroes: 2 of 4. Open Heroes in the game to recruit more. | ') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));
@@ -225,7 +225,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Goes deeper'", "stance_line_bold: 'Can die · High pay'"],
+  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Deepest'", "stance_line_bold: 'Can die · High pay'"],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],

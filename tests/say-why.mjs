@@ -510,6 +510,7 @@ export const REASONS = Object.freeze({
     { cond: 'purseShort(ctx.character, r.price)', words: "t('clan.found_go', { gold: whole(r.price) }), ctx.character)", where: 'Found a clan with a purse the server says is short: the press itself reads "Need 100,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/widgets/party-panel.js': [
+    { cond: '!x.back', words: "x.back ? '' : refusalWords('party_full')", where: 'Rejoin party beside a fallen hero while no seat is left: the line above it says the party is full' },
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },
   ],
   'src/shell/widgets/party-hold.js': [],

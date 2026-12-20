@@ -299,17 +299,17 @@ function patchFallen(el, list, sc, doc) {
   prop(ul, 'hidden', !list.length);
   rows(ul, list, {
     key: (x) => x.slot,
-    build: () => element(doc, '<li class="hp-fell"><p class="hp-fell-who"></p><p class="hp-fell-how"></p><p class="hp-fell-why"></p><p class="hp-fell-now"></p>'
+    build: () => element(doc, '<li class="hp-fell"><p class="hp-fell-who"></p><p class="hp-fell-how"></p><p class="hp-fell-why"></p><p class="hp-fell-now"></p><p class="hp-fell-full"></p>'
       + '<button type="button" class="hh-tool" data-hs-act="fallen-back"></button></li>'),
     patch: (li, x) => {
       text(li.querySelector('.hp-fell-who'), t('death.title', { name: x.name }));
       text(li.querySelector('.hp-fell-how'), x.how);
       text(li.querySelector('.hp-fell-why'), x.why);
       text(li.querySelector('.hp-fell-now'), x.now);
+      text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'));
       const b = li.querySelector('button');
       attr(b, 'data-slot', String(x.slot));
       prop(b, 'disabled', sc.pending || !x.back);
-      attr(b, 'title', x.back ? null : refusalWords('party_full'));
       text(b, t(askStands(sc, BACK_ASK + x.slot) ? 'controls.enter_anyway' : 'death.rejoin'));
     },
   });

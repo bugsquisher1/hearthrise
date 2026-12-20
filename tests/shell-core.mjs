@@ -1592,7 +1592,7 @@ async function runTests(mods) {
       const line = awayLine(centre);
       ok(line, 'the return raised no card: ' + JSON.stringify(centre.list().map((a) => a.kind)));
       ok(/^Away 13 h 0 min · Ashwick hunted Mosslight Glade · Level 57 to 58, \+[\d,]+ Level XP · /.test(line.text), 'the hunt the yard took over is told: ' + line.text);
-      ok(line.text.includes('Ashwick died in Mosslight Glade · Killed by Warband Captain · Death cost: 441,672 Level XP · 3 Blessings saved 1,325,016 Level XP, used up'),
+      ok(line.text.includes('Ashwick was killed by Warband Captain in Mosslight Glade · Death cost: 441,672 Level XP · 3 Blessings saved 1,325,016 Level XP, used up'),
         'the death is told, in the server\'s numbers: ' + line.text);
       ok(/Ashwick: training Melee at the yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'then the yard, its levels and where it stands: ' + line.text);
       eq([line.session, line.id], [S2, 'away:' + S1 + ':' + T0], 'the card follows the yard, and is told once, by its stamp');

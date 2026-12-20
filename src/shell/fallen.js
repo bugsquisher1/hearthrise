@@ -117,10 +117,16 @@ export async function rejoinPress(ctx, cs) {
   return backToParty(ctx.account, cs, way.mate, async (hunt) => {
     if (roomOfHunt(hunt)) return { ok: true, seated: true };
     await settleTownActivity(cs);
-    await wearForStart(ctx.account, cs, [cs]);
     const s = settingsOf(cs);
-    return cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0);
+    return wearForStart(ctx.account, cs, [cs])
+      .then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0));
   });
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });
+/** The press from a line or the popup: what came of it stands as its own line; a refusal is the caller's to show. */
+export async function rejoinAndSay(ctx, cs) {
+  const r = await rejoinPress(ctx, cs);
+  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r) });
+  return r;
+}

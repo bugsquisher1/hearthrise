@@ -18,7 +18,7 @@ import { deathPopupOf, deathWords, deathWayWords, blessingsMissing } from '../de
 import { nameOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
-import { wayBackOf, rejoinAsk, rejoinPress, rejoinedWords } from '../fallen.js';
+import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { asksFirst, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
@@ -91,10 +91,8 @@ async function rejoin(ctx, body) {
   if (sc.pending) return;
   const ask = rejoinAsk(cs, wayOf(ctx));
   if (asksFirst(sc, ask && { key: 'back', words: ask.words })) { repaint(); return; }
-  const r = await runIntent(sc, repaint, () => rejoinPress(ctx, cs), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), () => '', cs);
-  if (!r.ok) return;
-  ctx.wm.close('death');
-  if (ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r) });
+  const r = await runIntent(sc, repaint, () => rejoinAndSay(ctx, cs), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), () => '', cs);
+  if (r.ok) ctx.wm.close('death');
 }
 
 renderDeath.act = function actDeath(ctx, body, action, ev) {

@@ -2592,7 +2592,7 @@ async function fallenPage(browser, base, vp, shots) {
     druid.hunt = alone;
     if (!(await openBoth(page, base))) return ['UI-FALLEN [' + tag + '] CONTROL: two characters did not open'];
     const read = () => page.evaluate(() => Array.from(document.querySelectorAll('.hp-fell')).map((li) => Array.from(li.children).map((c) => c.textContent).join(' / ') + (li.getClientRects().length ? '' : ' (unseen)')).join());
-    const want = /^Druid died \/ Killed by Sump Slime \/ .* \/ Hunting alone in .+ \/ Rejoin party$/;
+    const want = /^Druid died \/ Killed by Sump Slime \/ .*Hunting alone in .+ \/ Rejoin party$/;
     await page.waitForTimeout(400);
     await shot('fallen-folded');
     /* a phone's party panel starts folded: its red edge says a fallen hero is in it, and one press shows him */

@@ -20,6 +20,7 @@
 // (hr_tower_start), and a refusal re-reads the character so the list on screen is the server's again.
 // ════════════════════════════════════════════════════════════════════════
 import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sections.js';
+import { TOWER_FIRST_GOLD } from '../../data/tower.js';
 import { startClimb } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
 import { goingOwn } from '../go-ask.js';
@@ -130,7 +131,7 @@ export function renderTower(ctx) {
     + '<p class="tt-best"><b class="tt-big"></b><span class="tt-rank" hidden><span class="tt-k">' + esc(t('tower.rank')) + '</span><b class="tt-v"></b></span></p></section>'
     + '<section class="tt-box tt-next"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.next_head')) + '</h3>'
     + '<div class="tt-next-row"><span class="tt-key-well"><img class="tt-key-ico" alt="" width="32" height="32" decoding="async"></span>'
-    + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
+    + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-first" hidden></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
     + '<section class="tt-box tt-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
     + STATS.map(([id, key]) => '<div class="tt-row" data-row="' + id + '"><span class="tt-k">' + esc(t(key)) + '</span><span class="tt-v"></span></div>').join('')
     + '</div></section></div></div>'
@@ -190,6 +191,10 @@ function patchNext(root, tw) {
   prop(box, 'hidden', !k);
   if (!k) return;
   attr(box.querySelector('.tt-key-ico'), 'src', PIXEL_DIR + k.item + '.png');
+  /* THE FIRST CLIMBS PAY (1365): the gold waiting on the way to the first key, nearer than it */
+  const first = TOWER_FIRST_GOLD.find((x) => x.landing > tw.bestFloor), pay = box.querySelector('.tt-first');
+  prop(pay, 'hidden', !first);
+  text(pay, first ? t('tower.first_gold', { floor: first.landing, gold: whole(first.gold) }) : '');
   text(box.querySelector('.tt-next-name'), k.name || '');
   text(box.querySelector('.tt-next-floor'), t('tower.start_floor', { floor: next }));
   const lit = tw.bestFloor - (next - every);
@@ -270,7 +275,9 @@ renderTower.patch = function patchTower(body, ctx) {
   if (sc.closeOnHunt && hunting) {
     sc.closeOnHunt = false;
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('tower') : null;   // ...and the window whose link opened it (Havora's Hearth tab)
-    queueMicrotask(() => { ctx.wm.close('tower'); if (by && by !== 'tower') ctx.wm.close(by); });
+    queueMicrotask(() => { ctx.wm.close('tower'); if (by && by !== 'tower') ctx.wm.close(by);
+      /* the Hunts window left open under this one came back over the climb (playtest loop 3, 2026-12-20) */
+      if (ctx.wm.isOpen && ctx.wm.isOpen('hunts')) ctx.wm.close('hunts'); });
   }
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('tower') : null;
   if (want && offered(cs, want)) { sc.tab = want; sc.msg = ''; sc.story = false; }

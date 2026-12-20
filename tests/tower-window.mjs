@@ -216,6 +216,7 @@ const climbView = (page) => page.evaluate(() => {
     optionText: Array.from(w.querySelectorAll('.tt-start-pick option')).map((o) => o.textContent), pane: w.querySelector('[data-pane="climb"]').textContent,
     best: w.querySelector('.tt-big').textContent, rank: w.querySelector('.tt-rank').hidden ? null : w.querySelector('.tt-rank').textContent,
     next: next.hidden ? null : next.querySelector('.tt-next-name').textContent + ' | ' + next.querySelector('.tt-next-floor').textContent + ' | ' + next.querySelector('.tt-key-ico').getAttribute('src'),
+    first: w.querySelector('.tt-first').hidden ? null : w.querySelector('.tt-first').textContent,
     pips: Array.from(w.querySelectorAll('.tt-pip')).map((p) => (p.classList.contains('is-on') ? 1 : 0)).join(''),
     lands, labels, marks, darks, ticks,
     startOn: (() => { const sel = w.querySelector('.tt-foot .tt-start-pick'); return sel ? sel.options[sel.selectedIndex]?.textContent || '' : null; })(), go: go.disabled ? 'off' : 'on', why: w.querySelector('.tt-off-why').textContent, gate: Array.from(w.querySelectorAll('.tt-gate li')).map((li) => li.textContent),
@@ -332,6 +333,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
           fails.push('TW-2 Before entering reads ' + JSON.stringify(v && v.before));
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
           fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
+        /* the gold waiting on the way to the first key (1365): the next landing the hero has not cleared */
+        if (!v || v.first !== 'Floor 30: 5,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
         if (!v || v.starts.join() !== '0,10,20*' || v.optionText.join() !== 'Floor 1,Floor 11,Floor 21') fails.push('TW-2 the Start Floor select reads ' + JSON.stringify(v && [v.starts, v.optionText]));
         if (!v || v.go !== 'on' || v.why || v.startOn !== 'Floor 21') fails.push('TW-2 Enter in town with a listed floor is ' + JSON.stringify(v && [v.go, v.why, v.startOn]));
         /* THE TOWER: a landing every 10th floor to a little past the best, each in its key's metal (Bronze from 10, Silver from 40, the
@@ -986,7 +989,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env = Object.assign(clone(BASE_ENV), { hunt: ended, outfit: { worn: 'knight', owned: ['knight'], base: { head: 4, body: 9, legs: 3, feet: 0 } }, blessings: BLESS, death_log: [{ id: 1, at: new Date().toISOString(), hunt: 'the_burning_tower', session: SID, monster: 'rat', xp: 0, xp_lost: 0, saved: 0 }] });
       /* the climb's place on the board when it ended (2027-04-30-tower-board.sql last.board): #12, three heroes passed, the best of them Bram */
       const BOARD = { rank: 12, passed: 3, name: 'Bram' };
-      const last = (bestBefore) => ({ session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 1, best_before: bestBefore, board: BOARD });
+      const last = (bestBefore) => ({ session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 1, first_gold: 5000, best_before: bestBefore, board: BOARD });
       s.tower = section({ best: 32, checkpoints: [0, 10, 20, 30], last: last(27) });
       await replay(page);
       await page.keyboard.press('l');
@@ -1011,7 +1014,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const face = await page.evaluate(() => { const c = document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-face'); return c ? c.getAttribute('data-face-of') : 'none'; });
       if (face !== 'outfit_knight|4.9.3.0') fails.push('TW-6 the end card\'s face reads ' + JSON.stringify(face));
       /* the run drawn: 21 to 32 up the stack (12 floors at 8 CSS px), the hero at the top, New Best over the old best, the key's landing */
-      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None | Key limit reached: 1 not dropped'
+      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None | First time paid: 5,000 gp | Key limit reached: 1 not dropped'
         || /died|\byou\b/i.test(got.text + got.reason)) fails.push('TW-6 the end card reads ' + JSON.stringify(got));
       if (!got || got.keys.join() !== 'Bronze Key x1 | Floor 30' || got.run !== 12 * 8 || got.marks.join() !== 'you:Floor 32'
         || got.labels.join(' | ') !== 'New Best | 30 Bronze | 27 Old best | 21 Start') fails.push('TW-6 the run on the tower reads ' + JSON.stringify(got && [got.keys, got.run, got.marks, got.labels]));
@@ -1035,7 +1038,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!got || got.keys.join() !== 'Bronze Key x3 | Floors 10 to 30,Silver Key x1 | Floor 40' || got.keysHead !== 'Keys earned')
         fails.push('TW-6 a climb past four landings says its keys ' + JSON.stringify(got && [got.keysHead, got.keys]));
       /* a climb that set no record (the server's best_before null): no New Best, no old best, no Rank or Passed (its board place is no news); with no key, Climb again is the press */
-      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { keys: [], withheld: 0 }) });
+      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { keys: [], withheld: 0, first_gold: 0 }) });
       await replay(page);
       await page.keyboard.press('l');
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows .tt-row'), null, 8000);
@@ -1079,7 +1082,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const SID2 = '0a0a0a0a-0000-4000-8000-00000000c1b1';
       const left = Object.assign(clone(ended), { session_id: SID2, session: Object.assign({}, ended.session, { end_reason: 'party_member_left' }) });
       s.env = Object.assign(clone(s.env), { hunt: left, death_log: [] });
-      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { session: SID2, end_reason: 'party_member_left', keys: [], withheld: 0 }) });
+      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { session: SID2, end_reason: 'party_member_left', keys: [], withheld: 0, first_gold: 0 }) });
       await replay(page);
       await page.keyboard.press('l');
       await wait(page, () => /Party member left/.test(document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 8000);
@@ -1202,6 +1205,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
+  ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
+  ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
   ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
   ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).join(' · ') :", "climb ? '' :"],
   ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],

@@ -5,17 +5,17 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/first-rare.mjs — A NEW HERO'S FIRST RARE, AND THE LONG-RUN RARE, ON THE REAL ENGINE (lane v0311-rare-rate, 2026-12-13).
 //
-// The designer's call (2026-12-13): a hero's FIRST Rare comes early, about 8 to 10 hunted hours from a fresh start, so a newcomer four
-// usually sees one on its first evening; the long-run Rare stays one in 15 hunted hours a hero (src/data/drop-hours.js rare everyHours).
+// The designer's call (2026-12-13): a hero's FIRST Rare comes early, about 4 hunted hours from a fresh start (8 to 10 until playtest loop 3,
+// 2026-12-20), so a newcomer four usually sees one in its first hour or two; the long-run Rare stays one in 15 hunted hours a hero (src/data/drop-hours.js rare everyHours).
 // The dial is src/data/first-rare.js FIRST_RARE.owedPm: a new hero starts its Rare pity that many thousandths of a find owed
-// (src/core/first-rare.js freshPity), the server seeds the same row when a hero is made (1243-first-rare-pity.sql), and the first find
+// (src/core/first-rare.js freshPity), the server seeds the same row when a hero is made (1366-first-rare-sooner.sql), and the first find
 // resets it to 0 like any find. MEASURED before the dial (0): a fresh hero's first Rare at 16.6 h (120 lives to Level 20), Levels 1-10
-// one Rare in 80 hero-hours; at 350, about 8.5 h.
+// one Rare in 80 hero-hours; at 350, about 8.5 h; at 1500, 4.1 h.
 //
 //   FR-1  THE FIRST RARE: the newcomer four as LEVEL_PACE.newPlayer has it (its party, recruits, Steady), on the grounds the Hunts window
 //         advises (life.mjs policy rec, the server's Trait roll with each hero's pity where the server seeds a new hero: life.mjs
 //         newHeroRoll), LIVES seeded lives each to HORIZON hunted hours a hero: the MEAN hunted hours a hero takes to its first Rare,
-//         held to FIRST_HOURS [8, 10] x [0.75, 1.25].
+//         held to FIRST_HOURS [3.5, 5] x [0.75, 1.25].
 //         HOW IT IS READ (fix/v0311-first-rare-ci, 2026-12-14): the engine plays every kill and calls the real roller
 //         (src/core/trait-roll.js rollKillFor) with the kill's real chance; the life watches each hero's Rare pity row as the roller
 //         writes it (the miss adds round(p0 x PITY_UNIT): the kill's p0, exactly) and keeps the row on its no-find path (a find's reset to
@@ -34,7 +34,7 @@
 //   FR-2  THE LONG RUN: the real roller (src/core/trait-roll.js traitSwing / rollKillFor) at each newcomer ground's reference hold (depth
 //         x1), four heroes at the ground's reference kills a head an hour, each starting as a new hero: the mean hunted hours between a
 //         hero's finds after its first, held to LONG_HOURS (15) x [0.8, 1.2] on each ground
-//   FR-3  THE SERVER'S TWIN: supabase/migrations/1243-first-rare-pity.sql seeds hero_pity 'rare' at freshPity().rare, after insert on
+//   FR-3  THE SERVER'S TWIN: supabase/migrations/1366-first-rare-sooner.sql seeds hero_pity 'rare' at freshPity().rare, after insert on
 //         player_state, never over a row already there, and seeds no Very Rare
 //
 //   node tests/first-rare.mjs             the guard (LIVES lives in parallel child processes: about 40 s on 2 cores free)
@@ -42,7 +42,7 @@
 //                                         (an FR-1 mutant one life, in the same pool as the baseline's; FR-2 the roller; FR-3 the text)
 //   --jobs N                              at most N child processes (measuring a smaller runner)
 //
-// mutant-anchors: src/data/first-rare.js, src/data/party.js, src/data/drop-hours.js, supabase/migrations/1243-first-rare-pity.sql
+// mutant-anchors: src/data/first-rare.js, src/data/party.js, src/data/drop-hours.js, supabase/migrations/1366-first-rare-sooner.sql
 //
 // A red FR-1: the first Rare moved (content, kill rate, depth or the dial): re-set src/data/first-rare.js FIRST_RARE.owedPm and regenerate its SQL
 // twin as a new forward file. A red FR-2: the long-run Rare moved (drop-hours.js rare, PERSONAL_LOOT pity, the roller).
@@ -56,7 +56,7 @@ import { isMain } from './_is-main.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SELF = fileURLToPath(import.meta.url);
-export const FIRST_HOURS = Object.freeze([8, 10]);
+export const FIRST_HOURS = Object.freeze([3.5, 5]);
 export const FIRST_TOL = 0.25;
 export const LONG_TOL = 0.2;
 /* the long-run Rare the designer holds (2026-12-12 and 2026-12-13): one in 15 hunted hours a hero at the reference. A constant, not read
@@ -68,7 +68,7 @@ export const HORIZON = 14;
 export const TO_LEVEL = 24;
 /* a life also ends when every hero's survival is under this: its tail past the horizon is then under 1e-4 x the hours of one find */
 const DONE_S = 1e-4;
-const MIGRATION = 'supabase/migrations/1243-first-rare-pity.sql';
+const MIGRATION = 'supabase/migrations/1366-first-rare-sooner.sql';
 const LONG_GROUNDS = Object.freeze(['mill_cellar', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade']);
 const LONG_HERO_HOURS = 2400;
 
@@ -213,16 +213,16 @@ async function twin(root) {
 }
 
 const MUTANTS = [
-  { line: 'FR-1', what: 'no first-Rare start (a new hero at no pity)', edits: [['src/data/first-rare.js', '{ owedPm: 350 }', '{ owedPm: 0 }']], migr: ['350000000', '0'] },
-  { line: 'FR-1', what: 'a first-Rare start of two finds (the first Rare in the first hour or two)', edits: [['src/data/first-rare.js', '{ owedPm: 350 }', '{ owedPm: 2000 }']], migr: ['350000000', '2000000000'] },
+  { line: 'FR-1', what: 'no first-Rare start (a new hero at no pity)', edits: [['src/data/first-rare.js', '{ owedPm: 1500 }', '{ owedPm: 0 }']], migr: ['1500000000', '0'] },
+  { line: 'FR-1', what: 'a first-Rare start of eight finds (the first Rare in the first hour)', edits: [['src/data/first-rare.js', '{ owedPm: 1500 }', '{ owedPm: 8000 }']], migr: ['1500000000', '8000000000'] },
   { line: 'FR-2', what: 'the Rare one in 25 hours (drop-hours.js)', edits: [['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15,', 'rare: Object.freeze({ everyHours: 25,']] },
   { line: 'FR-2', what: 'pity\'s base share at 600 (the long-run rate over the stated one)', edits: [['src/data/party.js', 'pityBasePm: 341,', 'pityBasePm: 600,']] },
-  { line: 'FR-3', what: 'the server seeds another start than the data', edits: [[MIGRATION, "'rare', 350000000)", "'rare', 500000000)"]] },
+  { line: 'FR-3', what: 'the server seeds another start than the data', edits: [[MIGRATION, "'rare', 1500000000)", "'rare', 500000000)"]] },
   { line: 'FR-3', what: 'the server seed overwrites a found hero\'s pity', edits: [[MIGRATION, 'on conflict (user_id, slot, rarity) do nothing;', 'on conflict (user_id, slot, rarity) do update set misses = excluded.misses;']] },
 ];
-/* an FR-1 mutant's lives: one is enough, the drifts read 2 h and 16 h against a band of 6-12.5 h and a life-to-life SD of 0.09 h */
+/* an FR-1 mutant's lives: one is enough, the drifts read under 2 h and 16 h against a band of 2.6-6.25 h and a life-to-life SD of 0.09 h */
 const MUTANT_LIVES = 1;
-const TREES = ['tools/balance-sim', 'tools/lib', 'tests/hunt-core/fixtures', 'tests/_is-main.mjs', 'supabase/functions/hr-accrue', 'src/shell', 'src/session', 'src/render', 'supabase/migrations/1243-first-rare-pity.sql'];
+const TREES = ['tools/balance-sim', 'tools/lib', 'tests/hunt-core/fixtures', 'tests/_is-main.mjs', 'supabase/functions/hr-accrue', 'src/shell', 'src/session', 'src/render', 'supabase/migrations/1366-first-rare-sooner.sql'];
 
 async function main() {
   const argv = process.argv, arg = (k) => { const i = argv.indexOf(k); return i > 0 ? argv[i + 1] : null; };

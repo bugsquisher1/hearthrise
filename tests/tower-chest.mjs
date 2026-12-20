@@ -10,7 +10,7 @@
 //   node tests/tower-chest.mjs --arm=odds   one arm
 //   node tests/tower-chest.mjs --mutate     every planted defect must turn its arm red (--mutant=<part of a name>)
 //
-// mutant-anchors: src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
+// mutant-anchors: src/data/tower.js, supabase/migrations/1365-tower-first-gold.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
 //
 //   TCH-DATA    the table is the formulas' (first landings 40 / 80 / 120 / 140 where the floor's Level reaches the weapons' item Level, odds 16 / 8 / 4 / 2%
 //               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +4% of base a dry key to 3x at 50);
@@ -26,6 +26,9 @@
 //               settle): one key a landing the run cleared in the bag (the landing's own key row), one tower_key ledger row each, the two
 //               doors alike; a second climb the same week through the same landings mints them AGAIN (no weekly earn cap); the open
 //               table on a run's own row, split over windows, each landing once
+//   TCH-FIRST   the gold of a hero's first climbs (1365-tower-first-gold.sql; playtest loop 3): the server's rows are src/data/tower.js TOWER_FIRST_GOLD's,
+//               all under the first key's landing; a real climb on both doors pays each landing it clears past the hero's best once, at commit, with
+//               the window still settling; a second climb through the same landings pays nothing; the section's last climb says the sum
 //   TCH-HELD    the held limit: a hero at the Tower family's held_max (bag plus Storage) gets no new key, the skip journalled with no item;
 //               under it again, keys drop again; keys of another family never count
 //   TCH-RING    THE KEY RING (lane/c-key-ring, Tyler 2026-11-16), the happy path: locked, the section offers it at the server's price; the
@@ -335,6 +338,55 @@ async function mintArm(db, M) {
   }
   return bad;
 }
+/* ── TCH-FIRST ── */
+async function firstArm(db, M) {
+  const bad = [];
+  const { TOWER_FIRST_GOLD } = await import(pathToFileURL(join(M.root, 'src/data/tower.js')).href + V);
+  const rows = (await q(db, 'select landing, gold::int from public.hr_tower_first_gold order by landing')).map((r) => r.landing + '=' + r.gold).join(',');
+  const data = TOWER_FIRST_GOLD.map((r) => r.landing + '=' + r.gold).join(',');
+  if (rows !== data) bad.push(`TCH-FIRST the server pays ${rows}, the data says ${data}`);
+  if (TOWER_FIRST_GOLD.some((r) => r.landing % 10 || M.CH.keyForLanding(r.landing))) bad.push('TCH-FIRST a paid landing is no landing, or a key waits there already');
+  const paid = async () => q(db, "select (meta->>'landing')::int as l, gold::int as g from public.player_ledger where user_id = $1 and intent = 'tower_first' order by 1", [UID]);
+  for (const door of ['closed', 'viewed']) {
+    const r = await H.inTx(db, async () => {
+      const h = await C.climber(db, M, { level: 40, landing: 0, before: () => kitUp(db) });
+      const before = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID]));
+      try { await C.drive(db, M, door, h); } catch (e) { return { err: String(e.message).slice(0, 400) }; }
+      const held = (await paid()).length;
+      const mid = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID]));
+      await db.exec('set constraints public.hr_tower_first_pay immediate');
+      const after = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID]));
+      const best = Number(await one(db, "select best_landing from public.tower_progress where user_id = $1 and hunt_id = 'the_burning_tower'", [UID]));
+      return { before, held, mid, after, best, rows: await paid() };
+    });
+    const tag = `TCH-FIRST the ${door === 'closed' ? 'browser closed' : 'hunt viewed'}:`;
+    if (r.err) { bad.push(`${tag} ${r.err}`); continue; }
+    const want = TOWER_FIRST_GOLD.filter((x) => x.landing <= r.best);
+    if (!want.length) { bad.push(`${tag} CONTROL: the climb cleared no landing (best ${r.best})`); continue; }
+    if (r.held) bad.push(`${tag} ${r.held} landing(s) paid before the commit, inside the settle`);
+    if (JSON.stringify(r.rows.map((x) => [x.l, x.g])) !== JSON.stringify(want.map((x) => [x.landing, x.gold]))) bad.push(`${tag} to landing ${r.best} paid ${JSON.stringify(r.rows)}`);
+    if (r.after - r.mid !== want.reduce((n, x) => n + x.gold, 0)) bad.push(`${tag} the purse moved ${r.after - r.mid} at commit`);
+  }
+  /* the record is the claim: the same landings again pay nothing, the next one its own, and the last climb says what it paid */
+  const again = await H.inTx(db, async () => {
+    await H.character(db, M, UID, { level: 12, inv: {}, gold: 0 });
+    await db.query("update public.hr_feature_switches set scope = 'accounts', accounts = array[$1::uuid] where switch_id = 'burning_tower'", [UID]);
+    await db.exec('set constraints public.hr_tower_first_pay immediate');
+    const out = [];
+    for (const top of [23, 23, 31]) {
+      const sid = idem();
+      await db.query(`insert into public.tower_runs (session_id, user_id, slot, instance_id, hunt_id, start_floor, started_at) values ($1::uuid, $2, 0, $3::uuid, 'the_burning_tower', 1, now() - make_interval(secs => ${10 - out.length}))`, [sid, UID, idem()]);
+      await one(db, 'select public.hr_tower_write($1, 0, $2::uuid, $3::jsonb, $4, now())', [UID, sid, JSON.stringify({ lo: 1, n: top }), top * 5]);
+      await db.query("update public.tower_runs set ended_at = now(), end_reason = 'died' where session_id = $1::uuid", [sid]);
+      out.push(Number((await one(db, 'select public.hr_tower_section($1, 0)', [UID])).last.first_gold));
+    }
+    return out;
+  });
+  const sum = (a, b) => TOWER_FIRST_GOLD.filter((x) => x.landing > a && x.landing <= b).reduce((n, x) => n + x.gold, 0);
+  if (JSON.stringify(again) !== JSON.stringify([sum(0, 20), 0, sum(20, 30)])) bad.push(`TCH-FIRST three climbs to 23, 23 and 31 say they paid ${JSON.stringify(again)}`);
+  return bad;
+}
+
 /* ONE UTC WEEK FOR BOTH CLIMBS. The mint arm's second climb runs 70 minutes after the first plus its span (about 1 h 50 m in all)
    and proves the SAME week's landings mint again (no weekly earn cap). Started inside that reach of Monday 00:00 UTC, the second climb's
    clock is in the next week, where a weekly cap would rightly mint again, so the "keys drop once a week" mutant read green: it ESCAPED on
@@ -958,10 +1010,14 @@ async function selfcheckAt(db, M) {
   });
 }
 
-const ARMS = { data: dataArm, odds: oddsArm, mint: mintArm, held: heldArm, ring: ringArm, open: openArm, forged: forgedArm, outfit: outfitArm,
+const ARMS = { data: dataArm, odds: oddsArm, mint: mintArm, first: firstArm, held: heldArm, ring: ringArm, open: openArm, forged: forgedArm, outfit: outfitArm,
   selfcheck: selfcheckArm };
 const CHEST_SQL = 'supabase/migrations/2027-04-27-tower-chest.sql';
 const MUTANTS = [
+  { name: 'a landing pays every climb', arm: 'first', want: /^TCH-FIRST three climbs/, fn: 'public.hr_tower_first_pay()',
+    find: "  if tg_op = 'UPDATE' then v_from := coalesce(old.best_landing, 0); end if;\n  if coalesce(new.best_landing, 0) <= v_from then return null; end if;", replace: '' },
+  { name: 'the data and the server pay different gold', arm: 'first', want: /^TCH-FIRST the server pays/, file: 'src/data/tower.js',
+    from: 'landing: 20, gold: 2500', to: 'landing: 20, gold: 2600' },
   { name: 'the chance ignores the warmth', arm: 'data', want: /^TCH-DATA the server's chance/, fn: 'public.hr_chest_chance_ppm(integer,integer,integer)',
     find: 'least(greatest(coalesce(p_dry, 0), 0)::bigint * l.warmth_step_pm, l.warmth_cap_pm - 1000)', replace: '0' },
   { name: 'the warmth has no cap', arm: 'open', want: /^TCH-OPEN the cap/, fn: 'public.hr_chest_chance_ppm(integer,integer,integer)',

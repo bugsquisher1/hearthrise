@@ -174,6 +174,14 @@ export const WORLD = [
     tests: [['tests/tower-climb.mjs', 'a climb']], testReads: ['TOWER_RULES'],
     perturb: NP('not-in-runs', 'tools/balance-sim/tower-curve.mjs plays climbs apart from the matrix'),
     ev: 'MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)' }),
+  L('reward.tower-first-gold', 'monster-rewards', 'content', 'The Burning Tower\'s first-climb gold', {
+    at: [at('src/data/tower.js', 'export const TOWER_FIRST_GOLD')],
+    def: 'the gold a hero\'s FIRST clear of landing 10, 20 and 30 pays the account, once for good (the server\'s twin is hr_tower_first_gold, 1365-tower-first-gold.sql): 8,500 gp a hero in all',
+    range: 'whole gp, rising by landing; a four to landing 20 earns 14,000 gp, under one Level 10 weapon (playtest loop 3, 2026-12-20)',
+    touches: 'a Level 10 party\'s first evening; nothing after Floor 30', out: GOLD, f: [],
+    tests: [['tests/tower-chest.mjs', 'TCH-FIRST the server pays the data\'s gold, once a hero a landing']], testReads: ['TOWER_FIRST_GOLD'],
+    perturb: NP('not-in-runs', 'the matrix plays no climb'),
+    ev: 'CONFIRMED (tests/tower-chest.mjs --arm=first on the replayed chain)' }),
   L('mon.boss-kinds', 'monster-stats', 'archetype', 'Boss kinds and the ramp', {
     at: [at('src/data/bosses.js', 'export const BOSS_KINDS')],
     def: 'a boss is its base stat role (the elite) x its encounter\'s row: ground and keeper HP x3.125, blow x1.1, the elite\'s to-hit, a blow held to 33% of the floor hero; hall (a keyed hall\'s boss on its switch, src/core/hunt/hall-formula.js) HP x22, blow x2.7, to-hit +0.45, defense and evasion x2.3, held to 65%; add (a hall\'s named add) HP x1, blow x2, to-hit +0.45, defense and evasion x2, held to 40%; XP x1.043 of the elite for every kind; and its blow ramps rampPm a minute of fight to rampCapPm (ground 40 to x1.4, hall 60 to x1.6, keeper 100 to x1.8, add none)',

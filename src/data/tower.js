@@ -78,6 +78,15 @@ export const TOWER_RULES = Object.freeze({
   pay: Object.freeze({ payPm: 500, refKillsHead: 300 }),
 });
 
+/* THE FIRST CLIMBS PAY (playtest loop 3, 2026-12-20: a Level 10 party fell on floor 20 with nothing to show; the first key is Floor 40's): the gold
+   a hero's FIRST clear of a landing pays the account, once for good. The server's twin is hr_tower_first_gold (1365-tower-first-gold.sql), which
+   pays it; tests/tower-chest.mjs TCH-FIRST holds the two equal. A party of four to floor 20 earns about two thirds of a Level 10 weapon */
+export const TOWER_FIRST_GOLD = Object.freeze([
+  Object.freeze({ landing: 10, gold: 1000 }),
+  Object.freeze({ landing: 20, gold: 2500 }),
+  Object.freeze({ landing: 30, gold: 5000 }),
+]);
+
 /* THE FLOORS' QUESTIONS, in turn, one a band (towerMixOf): `reach` a Danger-scale role (monster-roles.js), `role` a stat role
    (balance-sheet.js MONSTER_ROLES), `size` the monsters a room holds (2..8, a full box), `name` what the Tower window calls the band.
    The order is the climb's: it opens on a line a front can hold, and every sixth band asks the same question again, deeper. */

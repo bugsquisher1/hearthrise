@@ -33,21 +33,21 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 24 | 13 | 0 | 4 | 7 | 2 | 14 | 16 |
+| Monster XP and loot values | 25 | 13 | 0 | 5 | 7 | 2 | 15 | 17 |
 | Equipment stats and progression | 27 | 10 | 5 | 11 | 1 | 0 | 18 | 19 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **251** | 140 | 30 | 55 | 26 | 25 | 140 | 144 |
+| **All** | **252** | 140 | 30 | 56 | 26 | 25 | 141 | 145 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 864 (in 354 files, 36579 typed numbers) |
-| Claimed by a lever | 319 |
+| Top-level bindings in the rule code that hold a typed number | 865 (in 354 files, 36584 typed numbers) |
+| Claimed by a lever | 320 |
 | Claimed by a not-a-lever reason | 545 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
@@ -306,6 +306,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `mon.boss-rooms` Boss room clocks (halls and called bosses) | Monster HP, damage, armor, resistances and behavior | no run plays a hall. The hall grader at Levels 25, 52 and 75 is owed (13-build-plan) |
 | not-in-runs | `mon.run-rooms` Tower and Catacomb rooms | Monster HP, damage, armor, resistances and behavior | tools/balance-sim/tower-curve.mjs plays climbs apart from the matrix |
 | not-in-runs | `party.under-floor` Under-floor Level share | Party bonuses and interactions | every matrix cell seats one Level (mixed-Level cells are owed: 13-build-plan MM-19, OC1 to OC3) |
+| not-in-runs | `reward.tower-first-gold` The Burning Tower's first-climb gold | Monster XP and loot values | the matrix plays no climb |
 | not-in-runs | `roles.close-alone` The hero roles that slip the close when they hunt alone | Monster HP, damage, armor, resistances and behavior | played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row. No matrix run plans a stance |
 | not-in-runs | `roles.table` Monster roles (reach, range, splash, held, blow) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe with --styles (lineups) against the roles-off candidate. No matrix run plans a stance |
 | not-in-runs | `sustain.mana-seconds` The reference healer's mana in seconds of casting | Regeneration | a definition checked against the heal row and the pool, not a dial the engine reads yet |

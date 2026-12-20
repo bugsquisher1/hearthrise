@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "7d70f87b9b36a8eb",
+ "authored": "c9e783f4d021262c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 251,
+  "levers": 252,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -77,8 +77,8 @@
    "leech": 2,
    "regen": 6,
    "monster-stats": 36,
+   "monster-rewards": 25,
    "spawn": 10,
-   "monster-rewards": 24,
    "rare-drops": 9,
    "equipment": 27,
    "imbuements": 2,
@@ -89,7 +89,7 @@
   "byClass": {
    "global": 140,
    "archetype": 30,
-   "content": 55,
+   "content": 56,
    "exception-intentional": 17,
    "exception-accidental": 9
   },
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 56,
+   "not-playable:not-in-runs": 57,
    "variant": 5,
    "not-playable:not-built": 24,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 144,
+   "asserted": 145,
    "mentioned only": 88,
    "none": 19
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 864,
-  "typed": 36579,
+  "bindings": 865,
+  "typed": 36584,
   "files": 354,
-  "lever": 319,
+  "lever": 320,
   "notLever": 545,
   "unclaimed": 0
  },
@@ -6752,13 +6752,13 @@
     },
     {
      "file": "src/data/tower.js",
-     "line": 181,
+     "line": 190,
      "text": "export const CATACOMB_RULES = Object.freeze({",
      "binding": "CATACOMB_RULES"
     },
     {
      "file": "src/data/tower.js",
-     "line": 84,
+     "line": 93,
      "text": "export const TOWER_MIXES = Object.freeze([",
      "binding": "TOWER_MIXES"
     }
@@ -6814,6 +6814,57 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)"
+  },
+  {
+   "id": "reward.tower-first-gold",
+   "category": "monster-rewards",
+   "name": "The Burning Tower's first-climb gold",
+   "sites": [
+    {
+     "file": "src/data/tower.js",
+     "line": 84,
+     "text": "export const TOWER_FIRST_GOLD = Object.freeze([",
+     "binding": "TOWER_FIRST_GOLD"
+    }
+   ],
+   "definition": "the gold a hero's FIRST clear of landing 10, 20 and 30 pays the account, once for good (the server's twin is hr_tower_first_gold, 1365-tower-first-gold.sql): 8,500 gp a hero in all",
+   "range": "whole gp, rising by landing; a four to landing 20 earns 14,000 gp, under one Level 10 weapon (playtest loop 3, 2026-12-20)",
+   "touches": "a Level 10 party's first evening; nothing after Floor 30",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/tower-chest.mjs",
+      "what": "TCH-FIRST the server pays the data's gold, once a hero a landing",
+      "reads": [
+       "TOWER_FIRST_GOLD"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/tower-chest.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix plays no climb",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (tests/tower-chest.mjs --arm=first on the replayed chain)"
   },
   {
    "id": "mon.boss-kinds",
@@ -11751,7 +11802,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13842,13 +13893,13 @@
    "sites": [
     {
      "file": "src/data/first-rare.js",
-     "line": 16,
-     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 350 });",
+     "line": 17,
+     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 1500 });",
      "binding": "FIRST_RARE"
     }
    ],
-   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
-   "range": "the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)",
+   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1366-first-rare-sooner.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
+   "range": "the first Rare 3.5 to 5 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (playtest loop 3, 2026-12-20; 8 to 10 before)",
    "touches": "when a newcomer four sees its first Rare (its first evening)",
    "outcomes": [
     "netPerH",
@@ -13884,7 +13935,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h)"
+   "evidence": "MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h; 1500 reads 4.1 h, 2026-12-20)"
   },
   {
    "id": "imbue.parts",
@@ -20281,6 +20332,15 @@
     "size"
    ],
    "typed": 6,
+   "bindings": 1
+  },
+  "src/data/tower.js#TOWER_FIRST_GOLD": {
+   "pin": "count",
+   "keys": [
+    "gold",
+    "landing"
+   ],
+   "typed": 5,
    "bindings": 1
   },
   "src/data/bosses.js#BOSS_KINDS": {

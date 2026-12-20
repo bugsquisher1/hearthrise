@@ -90,8 +90,12 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-key-ico { width: 64px; height: 64px; image-rendering: pixelated; }
 .tt-next-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tt-next-name { color: var(--ink); white-space: nowrap; }
+/* the gold a first climb pays (1365), under the next key: nearer than it, and the line a new party climbs for */
+.tt-first { color: var(--gold); font-size: var(--t-micro); }
 .tt-next-floor { color: var(--ink-2); font-size: var(--t-micro); }
 .tt-pips { display: flex; gap: 4px; margin-top: 4px; }
+/* four lines beside the key: the gold takes the pips' spare space, so the Climb rows keep their place */
+.tt-first:not([hidden]) + .tt-pips { margin-top: 0; }
 .tt-pip { width: 14px; height: 14px; background: var(--bg-0); box-shadow: var(--steel-well); }
 .tt-pip.is-on { background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-3), inset 2px 2px 0 var(--gold-2); }
 .tt-rows { display: flex; flex-direction: column; }

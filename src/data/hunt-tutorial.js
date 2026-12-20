@@ -529,10 +529,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('food_when', 'Eat on time',
     'Press the food slot and set its HP',
     'action_bar', orGotIt({ kind: 'food_cond' }), { gotIt: true, when: [SPENDING_FOOD, { kind: 'food_slot' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
+  /* NOT A LESSON OF THE THICKET'S ALONE (playtest loop 3, 2026-12-20): a four in the Sewer never met it, and bought food over 146 free Shrimp) */
   /* Was "Order matters": the lesson is what it costs, not slot arithmetic (first-hour play 2026-10-31). */
   step('food_order', 'Own food first',
     'Move your own food ahead of store food',
-    'action_bar', orGotIt({ kind: 'food_order' }), { gotIt: true, when: [LESSON, SPENDING_FOOD, { kind: 'food_order_bad' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
+    'action_bar', orGotIt({ kind: 'food_order' }), { gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD, { kind: 'food_order_bad' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
   /* A SPELL IS A CHOICE (designer 2026-10-29, lane/a-starter-bars; 2026-11-05 for the bow and the axes): a melee hero's default bar
      holds no rune spell (Flame Strike and Rend each measured against the first grounds, rule-subjects.js; the bow's holds Flame Volley
      since the balance audit's fix 7, 2026-11-19, so a bow, like a caster, is offered nothing here), so the hero
@@ -541,7 +542,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      pick, on the real controls. Adding it or Got it finishes it; a hero who adds it with no rune met "Spells need runes". */
   step('first_spell', 'Try a rune spell',
     'Press an empty slot, then Spells',
-    'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }],
+    'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }],
       /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> rune */
       hooks: ['[data-hs-win="configure-action"] .ca-rs[data-store="{store}"]', '[data-hs-win="configure-action"] .ca-row[data-id="{spell}"]',
         '[data-hs-win="configure-action"] .ca-tab[data-tab="spells"]'] }),
@@ -584,9 +585,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* HOME FROM THE CELLAR, IN ORDER (Tyler 2026-12-19: equip the gear, add to the bar, recruit, then the harder ground, each explained). Tamsin
      pays by herself on the way home (the hunt summary says so); Equip upgrades and Sell junk (above) lead while there is gear to wear or junk to sell; then the bar,
      the recruits and what each is for, and the party's ground. Each is one press away from done and never a wall (Got it). */
+  /* ...and on in the Sewer until it is read (playtest loop 3, 2026-12-20: two hours without knowing it had Mend). Neither this nor the rune spell's card is
+     `knowledge`: a company of four recruits read as an account that knew the game already. A bar card taught to one hero is taught to the account (account-coach.js) */
   step('add_skill', t('coach.add_skill_title'), t('coach.add_skill_any'),
-    'action_bar', READ, { reactive: true, knowledge: true, gotIt: true,
-      when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: THICKET }, { kind: 'unvisited', hunt: SEWER }] }),
+    'action_bar', READ, { reactive: true, gotIt: true,
+      when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'any', of: [{ kind: 'unvisited', hunt: THICKET }, { kind: 'in_hunt', hunt: SEWER }] }] }),
   step('recruit_town', t('coach.recruit_town_title'), t('coach.recruit_town', { count: RECRUITS.count }),
     'characters', orGotIt({ atLeast: 2, kind: 'heroes' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'recruits_ready' }],
       hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
@@ -1610,8 +1613,8 @@ export function nextGoal(facts) {
   const deed = deedLine(facts, offer);
   if (deed && windowShown(facts, 'house') && !(hall && hall.text === deed)) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
   /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
-  /* ...only in town: every Take is off mid-hunt (QA pass 11 F8) */
-  if (facts.tally && facts.tally.held === 0 && !facts.huntId) {
+  /* ...only in town: every Take is off mid-hunt (QA pass 11 F8). And not once today's pays are spent (playtest loop 3) */
+  if (facts.tally && facts.tally.held === 0 && facts.tally.capped !== true && !facts.huntId) {
     lines.push(t('coach.goal_tally'));
     ids.push('tally');
   }

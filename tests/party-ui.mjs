@@ -2002,7 +2002,7 @@ async function pureRules(M, base) {
      heroes in town, is the Hunt summary while that hero's hunt is over and "See the hunt" while one is open. */
   await t('AL-QA11', async () => {
     const AT = '2026-12-02T19:28:00.5+00:00', OLD = '2026-12-02T18:00:00+00:00';
-    const run = async ({ ground, mine, theirs, first, at = AT, off = null }) => {
+    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false }) => {
       const srv = fakeServer();
       srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
       srv.env[1].party.self_seat = 1;
@@ -2014,10 +2014,12 @@ async function pureRules(M, base) {
       acc.view(2);
       if (off) M.AL.setAlertShown(cs[0], off, false);
       for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+      const live = [clone(srv.env[0].hunt), clone(srv.env[1].hunt)];
       const end = (env, sid, o) => { env.hunt = Object.assign({}, env.hunt, { session_id: sid, hunt_id: ground, ended: true, session: Object.assign({}, env.hunt.session, { phase: 'ended' }, o) }); };
       end(srv.env[1], '5d1c0f2e-0000-4000-8000-0000000000c1', { end_reason: mine, ended_at: AT });
       end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
       await cs[first].load(); await cs[1 - first].load(); await cs[first].load();
+      if (next) for (const i of [0, 1]) { srv.env[i].hunt = Object.assign({}, live[i], { session_id: '5d1c0f2e-0000-4000-8000-0000000000d' + i, ended: false }); await cs[i].load(); }
       return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
     };
     const RUN = 'the_burning_tower';
@@ -2028,6 +2030,9 @@ async function pureRules(M, base) {
       if (JSON.stringify(got) !== JSON.stringify(want)) return 'one end (record ' + first + ' first) reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
       const old = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD });
       if (!/Mira: knocked out in the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
+      /* (playtest loop 3, 2026-12-20: three "knocked out in the Burning Tower" lines stood over the next hunt for five minutes) */
+      const after = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD, next: true });
+      if (after) return 'a climb\'s end still stands over the next hunt: ' + JSON.stringify(after);
       const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'party' });
       if (shut !== 'Mira: knocked out in the Burning Tower · No XP lost') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
     }
@@ -3000,6 +3005,7 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['a climb\'s end stands over the next hunt', 'src/shell/alerts.js', ' || (open && a.run && a.run !== open)) {', ') {'],
   /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
   ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
@@ -3196,7 +3202,7 @@ const PURE_MUTANTS = [
   ['the party panel reads a climb\'s fall as a death (QA pass 11)', 'src/shell/widgets/party-panel.js', 'seatEndWords(m.ended.why, m.ended.hunt)', 'seatEndWords(m.ended.why)'],
   ['the rest read a climb\'s fall as a death (QA pass 11)', 'src/shell/party-end-lines.js', 'why: seatEndWords(s.ended.why, s.ended.hunt), name: hero };', 'why: seatEndWords(s.ended.why), name: hero };'],
   ['an own hero\'s fall in a climb is a death to its account (QA pass 11)', 'src/shell/party-end-lines.js', 'why: seatEndWords(s.ended.why, s.ended.hunt), name: on[0].name };', 'why: seatEndWords(s.ended.why), name: on[0].name };'],
-  ['the way home from a climb wears the skull (QA pass 11)', 'src/shell/alerts.js', "out.push(runRulesOf(h.huntId) ? { id:", "out.push(false ? { id:"],
+  ['the way home from a climb wears the skull (QA pass 11)', 'src/shell/alerts.js', "out.push(runRulesOf(h.huntId) ? /** @type {any} */ ({ id:", "out.push(false ? ({ id:"],
   ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runFallWords(hunt) : null", 'null'],
   ['the alert reads a climb\'s fall as a death (F11)', 'src/shell/party-end-lines.js', 'runHomeWords(h.endReason, h.endBy, h.huntId) ||', ''],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || say('A party member')", "say('A party member')"],

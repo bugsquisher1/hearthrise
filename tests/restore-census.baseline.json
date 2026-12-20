@@ -2518,6 +2518,11 @@
    "replay": 7,
    "note": "Generated catalogue (2027-02-28-titles-catalogue.generated.sql from src/data/titles.js): one row per title: words, price, kills, monsters. Empty, no title can be claimed and a worn one reads as none; nothing is charged. Rebuilt from repo, never restored."
   },
+  "hr_tower_first_gold": {
+   "class": "seeded",
+   "replay": 3,
+   "note": "1365-tower-first-gold.sql: the gold a hero's first clear of Burning Tower landing 10, 20 and 30 pays, once for good; the twin of src/data/tower.js TOWER_FIRST_GOLD (tests/tower-chest.mjs TCH-FIRST). Empty, a first climb pays nothing and no error says so. Rebuilt from repo, never restored."
+  },
   "hr_tower_floors": {
    "class": "seeded",
    "replay": 1730,

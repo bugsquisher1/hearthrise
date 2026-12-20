@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20): a hero made from now on starts 1.5 Rares owed instead of 0.35, so its first Rare comes about 4 hunted hours in instead of 8.5 (measured, tests/first-rare.mjs). Heroes already made keep their row; the long-run rate does not move. After 1243. EDGE: none."
+}

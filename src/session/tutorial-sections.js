@@ -241,7 +241,7 @@ export function tutorialFactsOf(cs, sh) {
     home: homeFacts(cs), gold: goldOf(cs), chest: chestFact(cs),
     staminaMs: stamina ? stamina.msLeft : null,
     /* `tasks`: the held rows by task, each the server's count and whether it is done. `paidTasks`: the tasks she paid in the last day. */
-    tally: tally ? { held: tally.held.length, paid: tally.recent.length, weight: !!tally.weight,
+    tally: tally ? { held: tally.held.length, paid: tally.recent.length, weight: !!tally.weight, capped: tally.paidToday >= tally.perDay,
       tasks: Object.fromEntries(tally.held.map((h) => [h.task, { kills: h.kills, target: h.target, done: h.done }])),
       paidTasks: Array.from(new Set(tally.recent.map((p) => p.task))) } : null,
     /* THE RECRUIT PRESS (1053-recruits.sql, Tyler RD-Q6 a): the server's offer ({ ready, count, level }), or null when there is none */

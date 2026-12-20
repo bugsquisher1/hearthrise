@@ -1054,7 +1054,7 @@ export const ITEM_DESCRIPTIONS = {
   'Iron boots with a brass band around each ankle. You can hear them on stone': 'Żelazne buty z mosiężną obręczą wokół kostki. Na kamieniu słychać je z daleka',
   'Iron gauntlets with brass bands over the knuckles': 'Żelazne rękawice z mosiężnymi okuciami na knykciach',
   'A wide iron belt held shut by two brass bands': 'Szeroki żelazny pas spięty dwiema mosiężnymi obręczami',
-  'A leather hood with a thin steel band sewn inside the brim': 'Skórzany kaptur z cienką stalową obręczą wszytą w brzeg',
+  'A leather hood with a thin steel band sewn inside the front edge': 'Skórzany kaptur z cienką stalową obręczą wszytą w brzeg',
   'A leather jacket with steel bands over the ribs. It still bends when you draw a bow': 'Skórzany kaftan ze stalowymi pasami na żebrach. Nadal nie krępuje przy naciąganiu łuku',
   'Leather chaps with steel bands down the thighs': 'Skórzane spodnie ze stalowymi pasami wzdłuż ud',
   'Soft leather boots with a steel band around the heel': 'Miękkie skórzane buty ze stalową obręczą na pięcie',

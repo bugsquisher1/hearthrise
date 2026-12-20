@@ -17,7 +17,7 @@ const ROWS = Object.freeze({
   banded_boots: ['Banded Boots', 'iron_boots', 'Iron boots with a brass band around each ankle. You can hear them on stone'],
   banded_gauntlets: ['Banded Gauntlets', 'iron_gauntlets', 'Iron gauntlets with brass bands over the knuckles'],
   banded_belt: ['Banded Belt', 'iron_belt', 'A wide iron belt held shut by two brass bands'],
-  banded_leather_helmet: ['Banded Leather Hood', 'studded_helmet', 'A leather hood with a thin steel band sewn inside the brim'],
+  banded_leather_helmet: ['Banded Leather Hood', 'studded_helmet', 'A leather hood with a thin steel band sewn inside the front edge'],
   banded_leather_body: ['Banded Leather Body', 'studded_body', 'A leather jacket with steel bands over the ribs. It still bends when you draw a bow'],
   banded_leather_pants: ['Banded Leather Chaps', 'studded_pants', 'Leather chaps with steel bands down the thighs'],
   banded_leather_boots: ['Banded Leather Boots', 'studded_boots', 'Soft leather boots with a steel band around the heel'],

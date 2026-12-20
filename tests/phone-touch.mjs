@@ -2387,7 +2387,7 @@ async function townBarWords(page, tag, fails) {
     return { slot: s ? { off: s.classList.contains('is-off'), label: s.getAttribute('aria-label') } : null, food: (document.querySelector('.is-food .hb-socket-k') || {}).textContent };
   });
   if (!m.slot) fails.push('PH-45 [' + tag + '] CONTROL: no Turnip Juice slot on the bar');
-  else if (m.slot.off || /Out of/.test(m.slot.label) || !/No Turnip Juice in bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
+  else if (m.slot.off || /Out of/.test(m.slot.label) || !/You have no Turnip Juice in your bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
   if (!/^Food: \d[\d,]* gp$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
 }
 

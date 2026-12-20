@@ -30,6 +30,8 @@ export const TRADES = {
   'Pull Carrots': 'Zbierz Marchew',
   'Smelt Iron Bars': 'Wytop Żelazne Sztabki',
   'Saw Oak Planks': 'Potnij Dębowe Deski',
+  'Roast Wolf Meat': 'Upiecz Wilcze Mięso',
+  'Grill Bear Steaks': 'Ugrilluj Niedźwiedzie Steki',
   'Cook Trout': 'Ugotuj Pstrągi',
   'Press Carrot Juice': 'Wyciśnij Sok z Marchwi',
   'Grind Iron Whetstones': 'Wyszlifuj Żelazne Osełki',

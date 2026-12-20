@@ -49,6 +49,12 @@ import { ELEMENTS } from './elements.js';
 export const IMBUE = Object.freeze({
   hours: 20,
   steps: 2,
+  /* THE FIRST IMBUEMENTS (lane/hunt-drops-2, 2026-12-20; the hunt-drops design, approved by Tyler: "imbuements open from Level 15 at half
+     size"): no made imbuement stands under openBand, and one under fullBand is smallPm of its size. fullBand is 40 and not 45, because the
+     Fire Ward players wear today is made from a Level 40 ground's weed and keeps its whole size */
+  openBand: 15,
+  fullBand: 40,
+  smallPm: 500,
   /* the most a conditional row fires at on one blow: one tier of steps (04 guard 3, GEAR_STEPS.conditionalStepsMax) */
   fireMax: 20,
   lifeRungPm: 250,
@@ -83,15 +89,40 @@ export const IMBUE_RULES = Object.freeze({
     part: 'mudlark_hook', best: { ground: 'krells_hold', seat: 'melee' }, tip: 'Life Leech {pct}%' }),
   mana_leech: row({ name: 'Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana', leech: { of: 'mana', pm: 10 },
     part: 'urn_shard', best: { ground: 'pyre_field', seat: 'mage' }, tip: 'Mana Leech {pct}%' }),
+  /* THE FIRST FIVE (lane/hunt-drops-2, 2026-12-20), made on the first four grounds, each from one ground's part and best on another. MEASURED
+     the same way (Lab: the played four, 6 seeds x 4 h): Wickstead's swarm takes 55% of the hammer's damage, the Glade's brutes 54% of it and
+     deal 40% of what the front takes there. No early ground deals an element worth a Ward, so the first Ward answers a role. The two leeches
+     are the big ones' sizes, halved by their band (imbueStepsAt) */
+  swarm_edge: row({ name: 'Swarm Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'swarm' }, key: 'edge_swarm', fire: 4,
+    part: 'briar_burr', best: { ground: 'wickstead', seat: 'melee' }, tip: '+{pct}% damage vs Swarms' }),
+  small_brute_edge: row({ name: 'Small Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute_small', fire: 4,
+    part: 'kobold_scale', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: '+{pct}% damage vs Brutes' }),
+  brute_ward: row({ name: 'Brute Ward', kind: 'ward', raises: 'defense', when: { metric: 'target_role', eq: 'brute' }, key: 'ward_brute', fire: 5,
+    part: 'barn_wasp_sting', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: '−{pct}% damage from Brutes' }),
+  small_life_leech: row({ name: 'Small Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life_small', leech: { of: 'hp', pm: 20 },
+    part: 'culvert_bat_fang', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: 'Life Leech {pct}%' }),
+  small_mana_leech: row({ name: 'Small Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana_small', leech: { of: 'mana', pm: 10 },
+    part: 'mosslight_tendril', best: { ground: 'millrace_sewer', seat: 'mage' }, tip: 'Mana Leech {pct}%' }),
+});
+
+/* THE EARLY GROUNDS' PARTS: the grounds under Level 40 are rows of hunts.js and monsters.js, not packs, so the few of their parts an imbuement is
+   made from name their home here: [ground, its hunt's band floor]. tests/imbue.mjs IM-1 reads the two tables and holds every row */
+export const EARLY_PART_HOME = Object.freeze({
+  briar_burr: Object.freeze(['meadowbrook_thicket', 5]),
+  kobold_scale: Object.freeze(['millrace_sewer', 5]),
+  culvert_bat_fang: Object.freeze(['millrace_sewer', 5]),
+  barn_wasp_sting: Object.freeze(['wickstead', 10]),
+  mosslight_tendril: Object.freeze(['mosslight_glade', 16]),
 });
 
 /* the ground whose pack carries an item, that ground's entry Level (its hunt's band floor) and whether v0.3.0 opens it */
 const PART_HOME = (() => {
   const out = new Map();
   for (const p of GROUND_PACKS) for (const id of Object.keys(p.items || {})) if (!out.has(id)) out.set(id, { ground: p.id, band: p.hunt.band[0], open: p.status === 'open' });
+  for (const [id, [ground, band]] of Object.entries(EARLY_PART_HOME)) if (!out.has(id)) out.set(id, { ground, band, open: true });
   return out;
 })();
-const OPEN_GROUNDS = new Set(GROUND_PACKS.filter((p) => p.status === 'open').map((p) => p.id));
+const OPEN_GROUNDS = new Set([...GROUND_PACKS.filter((p) => p.status === 'open').map((p) => p.id), ...Object.values(EARLY_PART_HOME).map(([g]) => g)]);
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 /* what a condition may name: a role the monsters play, an element a blow carries (anything else would never hold) */
 const METRICS = Object.freeze({ target_role: (v) => own(MONSTER_ROLES, v), hit_element: (v) => ELEMENTS.includes(v) });
@@ -99,11 +130,11 @@ const METRICS = Object.freeze({ target_role: (v) => own(MONSTER_ROLES, v), hit_e
 /** The item a made imbuement is: one stack an imbuement id (its band and quality ride the stack, 21 section 3.4). */
 export const imbueItemOf = (id) => 'imbue_' + id;
 
-/** The band of an imbuement made from its part: the entry Level of the part's home ground (null for a part no pack carries). */
+/** The band of an imbuement made from its part: the entry Level of the part's home ground, never under IMBUE.openBand (null for a part with no home). */
 export const imbueBandOf = (id) => {
   const r = own(IMBUE_RULES, id) ? IMBUE_RULES[id] : null;
   const home = r ? PART_HOME.get(r.part) : null;
-  return home ? home.band : null;
+  return home ? Math.max(IMBUE.openBand, home.band) : null;
 };
 
 /** The imbuement parts, item id -> the imbuement ids it makes (catalogue-coherence's use for the part). */

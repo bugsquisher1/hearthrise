@@ -62,7 +62,9 @@ export function imbueStepsAt(band, heroLevel) {
   const b = whole(band), L = whole(heroLevel);
   if (!b || !L || b > L + GEAR_STEPS.wearAhead) return 0;
   /* the contest curve (src/core/trades.js behindPm's, the one power walk powSquare): a good n steps behind does 1 / (1 + powerStep)^n */
-  return IMBUE.steps / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));
+  /* one made on a ground under IMBUE.fullBand is smallPm of the size (lane/hunt-drops-2) */
+  const size = b < IMBUE.fullBand ? (IMBUE.steps * IMBUE.smallPm) / 1000 : IMBUE.steps;
+  return size / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));
 }
 
 /** THE WORN SET AS THE FIGHT PLAYS IT, from the server's list [{ id, band, msLeft }] read at `fromMs` (the hero's settled_to): an unknown

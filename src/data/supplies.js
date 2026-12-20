@@ -63,6 +63,8 @@ export const SUPPLY_ROWS = Object.freeze([
   [H, 'cooked_shrimp', true], [H, 'cooked_trout', true], [H, 'cooked_pikeperch', true], [H, 'cooked_goldgill', true],
   [H, 'cooked_lobster', true], [H, 'cooked_swordfish', true], [H, 'cooked_frostfin', true], [H, 'cooked_shark', true],
   [H, 'cooked_moonfish', true],
+  // the roasts, from the meat a hunt drops (trades.js KINDS.roast)
+  [H, 'roast_wolf', true], [H, 'bear_steak', true],
   /* buff: none since the bench cut (09-crafting 4.17): every feast left with it, and the draught line is Alchemy's, after v0.3.0 */
   // ammo — arrows and bolts (Woodcrafting), runes (Runecutting), whetstones (Smithing)
   [A, 'bronze_arrows', true], [A, 'iron_arrows', true], [A, 'iron_bolts', true],

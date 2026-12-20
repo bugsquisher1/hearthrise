@@ -113,7 +113,7 @@ export default definePack({
       /* THE CASTER (monster-roles.js; the wings): the lime goes over the back row, and Lime Sack is the Caster's wind-up on the formula */
       role: 'caster',
       spells: ['lime_sack'],
-      drops: [{ id: 'bones', ch: 0.5, band: 'common' }, { id: 'gold_bar', ch: 0.3, band: 'common' }, { id: 'carters_hook', ch: 0.08, band: 'uncommon' }],
+      drops: [{ id: 'bones', ch: 0.5, band: 'common' }, { id: 'carters_hook', ch: 0.08, band: 'uncommon' }],
       hp: 315, atk: 191, aim: 176, evasion: 61, def: 14, xp: 3578, gp: [46, 139], formula: true },
     keeper_dunn: {
       name: 'Keeper Dunn', icon: '🕯️', tier: 6, level: 181, cls: 'undead', family: 'Undead', speed: 2800,

@@ -141,7 +141,7 @@ export const SHIPPED = Object.freeze({
     'burnt_food', 'carrot', 'carrot_seed',
     'cooked_frostfin', 'cooked_lobster',
     'cooked_moonfish', 'cooked_shark', 'cooked_shrimp',
-    'cooked_swordfish', 'cooked_trout',
+    'cooked_swordfish', 'cooked_trout', 'bear_steak', 'roast_wolf',
     'emberfruit', 'emberfruit_seed', 'frostfin', 'goldenroot',
     'goldenroot_seed', 'goldgill', 'lobster', 'moonbloom',
     'moonbloom_seed', 'moonfish', 'pikeperch', 'potato', 'potato_seed', 'pumpkin',

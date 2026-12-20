@@ -27,7 +27,7 @@ Kwiat Kwiaty Kwiatów;Latarnia Latarnie Latarni;Lejce Lejce Lejców;List Listy L
 Miecz Miecze Mieczy;Miecznik Mieczniki Mieczników;Mięso Mięsa Mięs;Mitenki Mitenki Mitenek;Młot Młoty Młotów;Moneta Monety Monet;Mroźnopłetw Mroźnopłetwy Mroźnopłetwów
 Muł Muły Mułów;Nagolenice Nagolenice Nagolenic;Napierśnik Napierśniki Napierśników;Nasiono Nasiona Nasion;Naszyjnik Naszyjniki Naszyjników;Nić Nici Nici;Nit Nity Nitów
 Nogawice Nogawice Nogawic;Nóż Noże Noży;Obręcz Obręcze Obręczy;Obroża Obroże Obroży;Ochrona Ochrony Ochron;Odłamek Odłamki Odłamków;Odznaka Odznaki Odznak;Ogon Ogony Ogonów
-Ogony Ogony Ogonów;Oko Oczy Oczu;Okruch Okruchy Okruchów;Okruchy Okruchy Okruchów;Okucie Okucia Okuć;Opończa Opończe Opończy;Osad Osady Osadów;Osełka Osełki Osełek;Ostroga Ostrogi Ostróg
+Ogony Ogony Ogonów;Pieczeń Pieczenie Pieczeni;Oko Oczy Oczu;Okruch Okruchy Okruchów;Okruchy Okruchy Okruchów;Okucie Okucia Okuć;Opończa Opończe Opończy;Osad Osady Osadów;Osełka Osełki Osełek;Ostroga Ostrogi Ostróg
 Ostrze Ostrza Ostrzy;Oścień Ościenie Ościeni;Owijki Owijki Owijek;Pajęczyna Pajęczyny Pajęczyn;Pancerz Pancerze Pancerzy;Pancerzyk Pancerzyki Pancerzyków;Pantofle Pantofle Pantofli;Pas Pasy Pasów
 Pawęż Pawęże Pawęży;Pazur Pazury Pazurów;Peleryna Peleryny Peleryn;Perła Perły Pereł;Pęd Pędy Pędów;Pensy Pensy Pensów;Pętla Pętle Pętli;Pieczęć Pieczęcie Pieczęci;Pierścień Pierścienie Pierścieni
 Pijawka Pijawki Pijawek;Piła Piły Pił;Pióro Pióra Piór;Placek Placki Placków;Plaster Plastry Plastrów;Płaszcz Płaszcze Płaszczy;Płyta Płyty Płyt;Pobijak Pobijaki Pobijaków

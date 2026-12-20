@@ -27,7 +27,7 @@ import { SKILL_GUIDE } from '../../data/skill-guide.js';
 import { nextUnlock, nextUnlocks } from '../../data/skill-unlocks.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
 import { rows, text, cls, style, attr, element } from '../../render/paint.js';
-import { whole } from '../../render/format.js';
+import { whole, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { glyphSvg } from '../launcher.js';
 import { TRADES } from '../../data/trades.js';
@@ -150,14 +150,31 @@ function jobsOf(trade) {
   return NEXT_JOBS.get(trade) || [];
 }
 
-/** A trade's unlock line at the server's Level: { one, more, all } (the first job the next Level that opens one opens, how many more open
-    there, every one of them by name). Pure. */
-export function tradeUnlockLine(trade, level) {
+/** THE WORK TO A TRADE LEVEL (Tyler 2026-12-20, the fast start): the hours of work from the server's `xp` to trade Level `level` on the
+    trades' one table, as words ("3 h", "45 m"), or '' when it is reached or unknown. A worked second is one XP on the newest rungs, so this
+    is the time on them; rounded to whole hours from 2 h and to 5 minutes under. Display only. Pure. */
+export function workToLevel(level, xp) {
+  const tbl = tradeXpTable(), to = tbl[level - 1], have = Number(xp);
+  if (!Number.isSafeInteger(to) || !Number.isFinite(have) || to <= have) return '';
+  const ms = (to - have) * 1000, H = 3600000, M5 = 300000;
+  return hoursWords(ms >= 2 * H ? Math.round(ms / H) * H : Math.max(M5, Math.round(ms / M5) * M5));
+}
+
+/** A trade's next line, the Level `R` that opens `names` (the first named): { one, more, all }, with the work to it when the server's
+    `xp` is known ("Lv 11 in 3 h: Mine Iron Ore", and in full "Mine Iron Ore opens at Level 11, about 3 h of work away."). Pure. */
+export function tradeLevelLine(R, names, xp) {
+  const time = xp === undefined || xp === null ? '' : workToLevel(R, xp);
+  const more = names.length > 1 ? t('work.skill_more', { count: names.length - 1 }) : '';
+  if (!time) return { one: t('work.skill_next', { level: R, name: names[0] }), more, all: t('work.skill_next', { level: R, name: names.join(', ') }) };
+  return { one: t('work.skill_next_in', { level: R, time, name: names[0] }), more, all: t('work.skill_next_work', { level: R, time, name: names.join(', ') }) };
+}
+
+/** A trade's unlock line at the server's Level (and XP, for the work to it): { one, more, all } (the first job the next Level that opens
+    one opens, how many more open there, every one of them by name). Pure. */
+export function tradeUnlockLine(trade, level, xp = null) {
   const next = jobsOf(trade).filter((j) => j.R > level);
   if (!next.length) return { one: '', more: '', all: '' };
-  const at = next.filter((j) => j.R === next[0].R);
-  return { one: t('work.skill_next', { level: next[0].R, name: at[0].name }), more: at.length > 1 ? t('work.skill_more', { count: at.length - 1 }) : '',
-    all: t('work.skill_next', { level: next[0].R, name: at.map((j) => j.name).join(', ') }) };
+  return tradeLevelLine(next[0].R, next.filter((j) => j.R === next[0].R).map((j) => j.name), xp);
 }
 
 /** A trade's { level, into, need } for the bar: the server's Level and XP, the marks from the trades' one table; null when the server's XP
@@ -212,7 +229,7 @@ tradeLedger.patch = function patchTradeLedger(body, ctx, nextLine = null) {
         cls(li, 'is-nobar', !p);
         if (p) patchSkillProgress(li, p, 0);
         else text(li.querySelector('.hw-skill-xp'), t('shell.n_xp', { n: whole(r.xp) }));
-        const u = nextLine ? nextLine(ctx.character, id, r.level) : tradeUnlockLine(id, r.level);
+        const u = nextLine ? nextLine(ctx.character, id, r.level, r.xp) : tradeUnlockLine(id, r.level, r.xp);
         const next = li.querySelector('.hw-skill-next');
         text(next.querySelector('.hw-skill-one'), u.one);
         text(next.querySelector('.hw-skill-more'), u.more);

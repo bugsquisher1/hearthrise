@@ -41,6 +41,8 @@ export const WORK = {
   rule_on: 'Compra até {n} por dia',
   rule_off_done: 'Compra diária desligada',
   skill_next: 'Nv {level}: {name}',
+  skill_next_in: 'Nv {level} em {time}: {name}',
+  skill_next_work: '{name} abre no Nível {level}, a cerca de {time} de trabalho.',
   skill_next_gate: '{name} · {gate}',
   row_level: 'Requer {skill} {level}',
   job_now_landed: '{name} fica pronto em {left}. Já no Depósito: {n} {item}.',

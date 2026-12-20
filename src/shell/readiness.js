@@ -23,7 +23,7 @@ import { itemName } from './widgets/bits.js';
 import { whole, hoursWords } from '../render/format.js';
 import { supplyWords, weakFoodLine } from './hunt-go.js';
 import { heroGroundOf } from './widgets/first-target.js';
-import { t } from '../render/player-text.js';
+import { t, hasText } from '../render/player-text.js';
 
 /**
  * @param {object} cs a CharacterSession
@@ -53,7 +53,8 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
   if (s) {
     for (const l of supplyWords(s, cs, carried).lines) {
       checks.push({ id: l.id, ok: !l.short, text: l.text });
-      if (l.short) short.push('0 ' + l.id);
+      /* a short line in a few words ("no ammo"), never the line's id */
+      if (l.short) short.push(hasText('prep.ready_short_' + l.id) ? t('prep.ready_short_' + l.id) : l.text);
     }
     const v = heroVitalsOf(cs);
     const weak = weakFoodLine(s, ground || null, v.level, v.hpMax);
@@ -80,7 +81,7 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
   return { name, ready: short.length === 0, checks, short };
 }
 
-/** "Ranger: 0 ammo, no stamina" or "Tyler: ready" (an empty food or drink slot is a heads-up, never short). */
+/** "Ranger: no ammo, no stamina" or "Tyler: ready" (an empty food or drink slot is a heads-up, never short). */
 export function readinessLine(r) {
   return r.name + ': ' + (r.ready ? t('prep.ready_word') : r.short.join(', '));
 }

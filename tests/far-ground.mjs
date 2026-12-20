@@ -53,7 +53,7 @@ export const WORDS = Object.freeze([
   [40, 'krells_hold', 'careful', 'loses', ['hammer', true], ['hammer', false]], [10, 'muster_barrows', 'steady', 'loses', ['bow', true], ['bow', false]],
   [5, 'coppercap_warrens', 'steady', 'loses', ['bow', true], ['bow', false]],
 ]);
-const SAYS = Object.freeze({ low: 'Few kills, low pay', can: 'Few kills, can lose gold', loses: 'Few kills, loses gold' });
+const SAYS = Object.freeze({ low: 'Few kills, little XP or gold', can: 'Few kills, can lose gold', loses: 'Few kills, loses gold' });
 export const SAFE = Object.freeze(['careful', 'steady']);
 export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
 const HOURS = 1, SEEDS = 2;

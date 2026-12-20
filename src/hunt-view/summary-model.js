@@ -179,7 +179,7 @@ export function reasonWords(s, hero, msLeft, floor) {
     : s.reason ? endWords(s.reason, s.forfeit, s.by, hero, s.why, s.hunt) : t('summary.end_plain');
   if (s.reason !== 'stamina' || !Number.isFinite(msLeft)) return why;
   const m = Math.floor(msLeft / 60000);
-  return t('summary.stamina_now', { why, left: t('battle.min', { math: (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) }) });
+  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: t('battle.min', { math: (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) }) });
 }
 
 /* A tally's loot / supplies, whichever shape the server sent: {item: n}, [{item, count}] or {item: {own, store}}. */

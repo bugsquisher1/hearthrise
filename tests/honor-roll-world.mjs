@@ -122,7 +122,7 @@ try {
   const r2 = await readRoll(a.page);
   step('HW-4 an empty board says so and tells the viewer how to get on', fishing && r2.lines.length === 0
     && r2.empty === 'No Fishing entries yet'
-    && r2.you === 'Not ranked yet. Train Fishing to earn a place: Catch jobs in the Work window.', JSON.stringify(r2));
+    && r2.you === 'Not ranked yet. Train Fishing to earn a place.', JSON.stringify(r2));
   await a.shot('honor-fishing-empty');
   const total = await pick(a.page, 'total_level');
   const r3 = await readRoll(a.page);

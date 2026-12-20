@@ -73,7 +73,8 @@ renderDeath.patch = function patchDeath(body, ctx) {
     text(p, w[k]);
     cls(p, 'is-on', !!w[k]);
   }
-  const bless = root.querySelector('[data-hs-act="death-bless"]');
+  /* ONE GOLD PRESS, THE NEXT STEP: the Blessings while the hero lacks one (the death just cost what one would have cut), else OK */
+  const bless = root.querySelector('[data-hs-act="death-bless"]'), lacks = blessingsMissing(ctx.character) === true;
   text(bless, w.bless);
   prop(bless, 'hidden', blessingsMissing(ctx.character) !== true);
   const way = root.querySelector('[data-hs-act="death-way"]'), sc = saidOf(ctx.character), back = wayOf(ctx);

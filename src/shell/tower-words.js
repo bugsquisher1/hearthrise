@@ -73,6 +73,8 @@ export function climbEnd(tw, card, towerHunt) {
   else if (typeof card.reason === 'string' && Object.hasOwn(END_WORDS, card.reason)) rows.push({ id: 'out', k: t('tower.end_ended'), v: END_WORDS[card.reason] });
   /* the mode's own death loss, the server's: none in the Tower */
   if (card.reason === 'died' && tw && tw.pays && tw.pays.deathLossPm === 0) rows.push({ id: 'xp', k: t('tower.end_xp'), v: t('tower.none') });
+  /* the gold its first landings paid (1375-tower-first-gold.sql), the server's own sum for this climb */
+  if (run && run.firstGold > 0) rows.push({ id: 'first', k: t('tower.end_first'), v: t('tower.gold', { gold: whole(run.firstGold) }), gold: true });
   /* the keys the family's held limit kept back (the mint's tower_key_withheld rows): the card says why they did not drop */
   if (run && run.withheld > 0) rows.push({ id: 'withheld', k: t('tower.end_withheld'), v: t('tower.end_not_dropped', { count: run.withheld }) });
   /* every landing a run clears mints its key (no weekly earn cap, Tyler 2026-11-16): one entry a kind */

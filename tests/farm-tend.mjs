@@ -187,7 +187,7 @@ async function run(mutant) {
       'FT-2 the answer reads ' + JSON.stringify(r.body));
     bill = FT.farmTendOf(cs);
     ok(!!bill && !FT.tendHasWork(bill) && WT.tendPress(cs, sc) === null, 'FT-2 the next bill still has work: ' + JSON.stringify(bill));
-    ok(r.ok && /^Harvested \d+ Turnips? · Planted 1 plot · Watered 2 plots · \+[\d,]+ Farming XP$/.test(WT.tendLine(r, (x) => x.error)),
+    ok(r.ok && /^Harvested \d+ Turnips?\. Planted 1 plot\. Watered 2 plots\. \+[\d,]+ Farming XP\.$/.test(WT.tendLine(r, (x) => x.error)),
       'FT-2 the line after the press reads ' + JSON.stringify(r.ok && WT.tendLine(r, (x) => x.error)));
 
     // ── FT-3 ──
@@ -233,7 +233,7 @@ async function run(mutant) {
       'FT-4 the press at the bill\'s gold answered ' + JSON.stringify(paid) + ' (purse ' + (await purse(A)) + ', plots ' + JSON.stringify(await plots(A)) + ')');
     ok(Number(await one("select count(*)::text from public.player_ledger where user_id = $1 and intent = 'farm_tend_seed' and qty = 1 and gold = $2 and purse = 2", [A, -P])) === 1,
       'FT-4 the bought seed is not journalled once (qty 1, gold minus its price, the purse after)');
-    ok(paid.ok && new RegExp('Bought 1 Turnip Seed for ' + P + ' gp · .*Plot 2: empty \\(no Turnip Seed, not enough gold\\)$').test(WT.tendLine(paid, (x) => x.error)),
+    ok(paid.ok && new RegExp('Bought 1 Turnip Seed for ' + P + ' gp\\. .*Plot 2 stays empty\\. You have no Turnip Seed and not enough gold to buy it\\.$').test(WT.tendLine(paid, (x) => x.error)),
       'FT-4 the line after the press reads ' + JSON.stringify(paid.ok && WT.tendLine(paid, (x) => x.error)));
 
     // ── FT-5 ── plot 1 stands empty; the seeds are in Storage this time

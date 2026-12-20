@@ -65,7 +65,7 @@ export function sanitizeSummary(v) {
     /* THE PLAYER CLOSED IT (QA pass 8: the summary with its Equip, Bless and Sell was gone for good after one reload): until then its hunt bar
        keeps the way back to it across reloads (summary-recorder.js summaryDone). Display state only. */
     closed: v.closed === true,
-    /* ...and it has been on screen: a switch of heroes does not open it again (summary-recorder.js passSeen) */
+    /* ...and it has been on screen: a switch of heroes does not open it again (summary-recorder.js passEnded) */
     ...(v.seen === true ? { seen: true } : {}),
   };
 }

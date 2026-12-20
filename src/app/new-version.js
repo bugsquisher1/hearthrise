@@ -28,7 +28,7 @@ import { readServed } from '../session/server.js';
 import { say } from '../data/lang.js';
 
 export const NEW_VERSION_COPY = Object.freeze({
-  line: say('New version available, reload to update'),
+  line: say('A new version is ready. Reload to update.'),
   reload: say('Reload'),
   later: say('Later'),
 });

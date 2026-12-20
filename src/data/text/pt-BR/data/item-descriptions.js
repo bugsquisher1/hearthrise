@@ -1041,4 +1041,11 @@ export const ITEM_DESCRIPTIONS = {
   'A juniper crossbow weighted heavy so it hits harder. It is harder to aim': 'Uma besta de zimbro com mais peso para bater mais forte. É mais difícil de mirar',
   'A rowan crossbow balanced true so it lands where you aim. It hits a little lighter': 'Uma besta de sorveira equilibrada para acertar onde você mira. Bate um pouco mais leve',
   'A rowan crossbow weighted heavy so it hits harder. It is harder to aim': 'Uma besta de sorveira com mais peso para bater mais forte. É mais difícil de mirar',
+  'An iron sword with brass bands hammered round the blade. It holds an edge a plain one loses': 'Uma espada de ferro com cintas de latão marteladas em volta da lâmina. Mantém o fio que uma comum perde',
+  'An iron warhammer with brass bands round the head, so it can hit harder and not crack': 'Um martelo de guerra de ferro com cintas de latão na cabeça, para bater mais forte sem rachar',
+  'A pair of iron hatchets with brass bands behind the edge. The cuts go deeper': 'Um par de machadinhas de ferro com cintas de latão atrás do fio. Os cortes vão mais fundo',
+  'A longbow with steel bands on both limbs. It\'s hard to draw, and the arrow flies faster for it': 'Um arco longo com cintas de aço nos dois braços. É duro de puxar, e a flecha voa mais rápido por isso',
+  'An oak crossbow with a banded steel bow. It takes a strong arm to load': 'Uma besta de carvalho com o arco de aço cintado. É preciso braço forte para carregar',
+  'An oak staff bound in steel bands, steady enough for stronger healing spells': 'Um cajado de carvalho reforçado com cintas de aço, firme o bastante para uma cura mais forte',
+  'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it': 'Uma varinha de carvalho com finas cintas de aço ao longo dela, para um feitiço mais forte não rachar a madeira',
 };

@@ -46,7 +46,7 @@ async function run(base) {
   ok('PG-3', read('src/shell/widgets/stamina-buy.js').includes("q.party ? 'hud.stam_quote_one'"), 'a party of one reads "One block" in the panel');
   /* PG-6 */
   const none = { name: 'Turnip', attempts: 0, plain: 0, fine: 0, master: 0, refunded: 143, xp: 0 };
-  ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped · Fee returned', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
+  ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped. You got the fee back.', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
   ok('PG-6', JW.nothingMadeWords({ ...none, attempts: 2, plain: 2, xp: 40 }) === '' && JW.nothingMadeWords(null) === '', 'a job that worked a set loses its made line');
   ok('PG-6', read('src/shell/windows/work-jobs.js').includes("job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last',"), 'the Work window does not draw it');
   /* PG-7 */

@@ -187,6 +187,8 @@ export function patchWorks(pane, ctx) {
   text(root.querySelector('.hv-count[data-of="works"]'), w ? todayWords(w) : '');
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   text(pane.querySelector('.hv-works-me'), w ? meWords(w) : '');
+  /* no head over an empty plaque: it stood over the day's limit line as if that were the plaque (the plain-words pass 2026-12-19) */
+  prop(pane.querySelector('.hv-works-head'), 'hidden', !(w && w.plaque.length));
   rows(pane.querySelector('.hv-works-plaque'), w ? w.plaque : [], { key: (r) => String(r.place), build: () => plaqueRow(pane.ownerDocument), patch: patchPlaqueRow });
   /* THE READ: once per opening, after a gift, and every ASK_MS while on show (a read, never the record) */
   const due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;

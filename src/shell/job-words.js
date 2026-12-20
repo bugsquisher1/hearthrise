@@ -42,8 +42,8 @@ export function shortfallWords(r) {
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
   const made = Number.isSafeInteger(r.sets) ? n(r.sets) : n(r.plain) + n(r.fine) + n(r.master);
   const failed = Math.max(0, n(r.attempts) - made), unstarted = n(r.refunded);
-  return [failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
-    .filter(Boolean).join(' · ');
+  return listWords([failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
+    .filter(Boolean));
 }
 
 const pos =(v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);

@@ -153,7 +153,7 @@ export function prepRed(stored, carried, want, lines = beforeLines) {
   if (!new RegExp(`^Drink: ${n(want.stored)} Turnip Juice in Storage, then Thin Turnip Juice`).test(s.text || '')) out.push('SF-PREP juice only in Storage reads ' + JSON.stringify(s.text) + `, want its share ${n(want.stored)}`);
   if (JSON.stringify(s.take) !== JSON.stringify([{ item: 'turnip_juice', qty: want.stored }])) out.push('SF-PREP juice only in Storage offers ' + JSON.stringify(s.take) + `, want Withdraw ${n(want.stored)} Turnip Juice`);
   const c = drinkOf(carried);
-  if (!new RegExp(`^Drink: 40 Turnip Juice \\(${n(want.carried)} in Storage\\), then Thin Turnip Juice`).test(c.text || '') || /put it on the bar/.test(c.text || '')) out.push('SF-PREP juice carried reads ' + JSON.stringify(c.text) + `, want 40 and its share ${n(want.carried)}`);
+  if (!new RegExp(`^Drink: 40 Turnip Juice \\(${n(want.carried)} in Storage\\), then Thin Turnip Juice`).test(c.text || '') || /Nothing uses/.test(c.text || '')) out.push('SF-PREP juice carried reads ' + JSON.stringify(c.text) + `, want 40 and its share ${n(want.carried)}`);
   return out;
 }
 /* SF-PREP's Storage: more juice than the hero's hunt is worth (1197-party-storage-draw.sql: a start draws its share, the rest stays) */

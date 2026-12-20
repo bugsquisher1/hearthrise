@@ -11,12 +11,11 @@
 export const HEROES_TEXT = Object.freeze({
   /* A TITLE EARNED (src/shell/town-news.js; QA audit 2026-11-18 A24: titles unlocked with nobody told). {title} its name, {price} the
      server's, {count} how many more are waiting. */
-  title_ready: 'New title for {name}: {title} · Claim for {price} in Character → Titles',
-  title_ready_free: 'New title for {name}: {title} · Claim in Character → Titles',
-  title_ready_more: { one: 'New titles for {name}: {title} +1 more · Claim in Character → Titles',
-    other: 'New titles for {name}: {title} +{count} more · Claim in Character → Titles' },
+  title_ready: '{name} earned the title {title}. Claim it for {price}.',
+  title_ready_free: '{name} earned the title {title}. It\'s free to claim.',
+  title_ready_more: { one: '{name} earned {title} and 1 more title.', other: '{name} earned {title} and {count} more titles.' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
-  title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
+  title_ready_heroes: '{count} heroes earned new titles.',
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
@@ -42,7 +41,6 @@ export const HEROES_TEXT = Object.freeze({
   mana_unknown: 'Mana –',
   bag_worth: 'Bag worth {gold}',
   /* a hunting hero's card (QA pass 3: it read Ready to hunt): the server's hunt pointer says it is out */
-  ready_hunting: 'On a hunt',
   party_in: 'Party: {hunt}',
   party_leads: 'Party leader: {hunt}',
   /* no ground picked yet (QA pass 9: "Party leader: a hunt") */
@@ -55,34 +53,34 @@ export const HEROES_TEXT = Object.freeze({
   new_name: 'New name',
   confirm_aria: 'Confirm the new name',
   rename_head: 'Rename {name}',
-  rename_unpriced: 'Rename price not set yet',
-  rename_quote: 'Rename cost: {price} at Level {level}',
-  rename_hunting: '{name}: hunting · Rename after the hunt',
-  rename_today: '{name}: already renamed today (1 per day)',
-  rename_cant: '{name}: can\'t rename now',
-  rename_short: 'Gold: {gold}',
+  rename_unpriced: 'Loading the rename price…',
+  rename_quote: 'A rename costs {price} at Level {level}.',
+  rename_hunting: '{name} is hunting. Rename after the hunt.',
+  rename_today: '{name} was already renamed today. You get 1 rename a day.',
+  rename_cant: '{name} can\'t be renamed right now.',
+  rename_short: 'You have {gold}.',
   rename_price: 'Rename for {price}',
   confirm_q: 'Change {name} to {typed} for {price}?',
-  confirm_note: 'No refund · {name} becomes free for others',
+  confirm_note: 'No refunds. Other players can take the name {name} after this.',
   pay: 'Pay {price}',
-  name_length: 'Names: 3 to 20 letters, numbers and spaces',
+  name_length: 'A name is 3 to 20 letters, numbers and spaces.',
   name_same: 'Same name',
   renaming: 'Renaming…',
   renamed: 'Renamed to {name}',
   /* A NAME A GAME MASTER TOOK BACK (1325-mod-force-rename-heroes.sql): the alert line, and the panel's free branch */
-  rename_needed: '{name} needs a new name · Name reset by a Game Master',
+  rename_needed: 'A Game Master reset {name}\'s name. Choose a new one.',
   rename_free_head: 'Choose a new name for {name}',
-  rename_moderated: 'Name reset by a Game Master · New name free',
+  rename_moderated: 'A Game Master reset this name. The new one is free.',
   rename_free: 'Save name',
 
   /* Parties and alerts. */
   parties_head: 'Parties',
-  parties_some: { one: 'In a party: {count} of {total} heroes', other: 'In a party: {count} of {total} heroes' },
-  parties_none: 'No heroes in a party',
-  parties_how_phone: 'Invite: press Invite on a hero, or hold a name',
-  parties_how: 'Invite: right-click a player or a hero tab',
+  parties_some: { one: '1 of your {total} heroes is in a party.', other: '{count} of your {total} heroes are in a party.' },
+  parties_none: 'None of your heroes are in a party.',
+  parties_how_phone: 'To invite someone, press Invite on a hero or hold a name.',
+  parties_how: 'To invite someone, right-click a player or a hero\'s tab.',
   sending: 'Sending…',
-  invite_failed: 'Invite failed, try again',
+  invite_failed: 'The invite didn\'t go through. Try again.',
   alerts_from: 'Alerts from {name}',
   /* each Alerts checkbox's screen-reader name (characters.js alertBoxName) */
   alert_box: '{name}\'s alerts: {alert}',
@@ -95,7 +93,7 @@ export const HEROES_TEXT = Object.freeze({
   strip_play_title: 'Play {name} too',
   strip_full: { one: 'You can play 1 hero at a time. Sign out to pick {name}.',
     other: 'You can play {count} heroes at a time. Sign out to swap in {name}.' },
-  strip_open_failed: '{name} didn’t load, try again',
+  strip_open_failed: '{name} didn’t load. Try again.',
   /* ONE PARTY, ONE UNIT (src/app/party-unit.js): the frame's head, and another player's hero standing in it */
   strip_party: 'Party of {count}',
   strip_ally_hunting: 'Hunting',
@@ -116,7 +114,7 @@ export const HEROES_TEXT = Object.freeze({
   create_dyes: '{region} color',
   create_name: 'Name',
   /* two recruits typed one name (QA pass 11 A14: "Name taken" named neither) */
-  recruits_same: 'Two recruits named {name} · Pick another name',
+  recruits_same: 'Two recruits are named {name}. Pick another name for one of them.',
   create_name_hint: '3 to 20 characters',   // fits the phone's 200 px form (QA pass 14: "3 to 20 letters or num"); a refusal names the rule whole
   create_go: 'Play',
   create_more: 'More below',
@@ -128,15 +126,15 @@ export const HEROES_TEXT = Object.freeze({
   create_region_part: '{region}: {part}',
   /* where the colors stand before a weapon is picked: the weapon sets the outfit they dye */
   colors_pick_first: 'Pick a weapon first',
-  name_short: 'Name: 3 to 20 characters',
-  name_long: 'Name: 3 to 20 characters',
+  name_short: 'A name needs 3 to 20 characters.',
+  name_long: 'A name needs 3 to 20 characters.',
   name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',
-  name_reserved: 'Name reserved, try another',
-  name_blocked: 'Name not allowed, try another',
-  create_failed: 'Hero not created, try again',
+  name_reserved: 'That name is reserved. Try another.',
+  name_blocked: 'That name isn\'t allowed. Try another.',
+  create_failed: 'Your hero wasn\'t created. Try again.',
   creating: 'Creating hero…',
   entering: 'Starting…',
-  enter_failed: 'Hero created, press Play again',
+  enter_failed: 'Your hero was created, but the game didn\'t open. Press Play again.',
   /* THE WEAPON PICK (GR-24, chapter 08 section 2.1): a card for each way to fight, none picked for the player */
   create_pick: 'How this hero fights',
   pick_needed: 'Pick how this hero fights first',
@@ -151,7 +149,7 @@ export const HEROES_TEXT = Object.freeze({
   recruits_roles: 'A strong party has one hero holding the monsters (Sword and shield), one healing (Staff) and two dealing damage. Pick how each recruit fights.',
   /* any hero equips any weapon in town (how-to-play.js HOW_YOU_FIGHT_LEAD) */
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
-  recruits_work: 'Between hunts every hero also works a trade in town (Work): mining, fishing, farming, cooking and more. Trade Levels are shared by all your heroes.',
+  recruits_work: 'Between hunts, every hero can also work a trade in town, like mining, fishing, farming or cooking. Open Work to start one. Trade Levels are shared by all your heroes.',
   recruits_next: 'Then open Hunts and take your party to the Sewer.',
   recruits_wait: { one: '{count} recruit joins you when {name} reaches Level {at}.', other: '{count} recruits join you when {name} reaches Level {at}.' },
   recruits_lead: { one: '{count} recruit is ready to join {name} at Level {level}. Pick a weapon for them.', other: '{count} recruits are ready to join {name} at Level {level}. Pick a weapon for each one.' },
@@ -160,7 +158,7 @@ export const HEROES_TEXT = Object.freeze({
   recruits_way: 'Fights with',
   recruits_go: { one: 'Recruit 1 hero', other: 'Recruit {count} heroes' },
   recruiting: 'Recruiting…',
-  recruits_done: 'Joined: {names} · Ready in town',
+  recruits_done: '{names} joined you. They\'re waiting in town.',
   /* the same press seated them in the first hero's party (recruits-pane.js) */
   recruits_partied: '{names} joined your party',
 

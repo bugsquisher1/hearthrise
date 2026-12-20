@@ -59,7 +59,9 @@ const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 
   entered_at: new Date(START).toISOString(), end_reason: 'stamina', risk_end: 'steady', danger_end: 632, tally: { kills: 50, report: REPORT } } });
 const HERO = Object.freeze({ kills: 50, xp: { level: 9000 }, coins: 7000, loot_value: 2624, waste: 1900, balance: 7724,
   per_hour: { xp: 4500, gold: 4812, waste: 950, balance: 3862 } });
-const EARNED = 'Coins and loot/hr: 4,812 · Store supplies/hr: 950';
+/* the earned facts, one a row on the hunt summary (earnedParts); the return card's one line says each as a sentence (earnedLine) */
+const EARNED_ROWS = ['Coins and loot per hour: 4,812', 'Supplies bought per hour: 950'];
+const EARNED = EARNED_ROWS.map((x) => x + '.').join(' ');
 
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */
 const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,
@@ -120,16 +122,16 @@ const ARMS = {
   'GE-HUNTS': async (X) => {
     const out = [];
     const on = (risk) => ({ danger: { risk, held: {}, playing: null }, gold_estimate: GOLD });
-    const EST = 'Est. 140,000 Level XP/h · 7,200 gp/h (before supplies)';
+    const EST = 'About 140,000 Level XP and 7,200 gp an hour, before supplies.';
     const steady = goldLineOf(X, on(null));
     if (steady !== EST || goldLineOf(X, on('steady')) !== EST) out.push('a plan with no Risk reads ' + JSON.stringify(steady));
-    for (const r of ['careful', 'bold']) if (goldLineOf(X, on(r)) !== 'On Steady: ' + EST) out.push(r + ' reads ' + JSON.stringify(goldLineOf(X, on(r))));
+    for (const r of ['careful', 'bold']) if (goldLineOf(X, on(r)) !== 'On Steady, about 140,000 Level XP and 7,200 gp an hour, before supplies.') out.push(r + ' reads ' + JSON.stringify(goldLineOf(X, on(r))));
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null } }) !== '') out.push('a line before the section came');
     if (goldLineOf(X, { gold_estimate: GOLD }) !== '') out.push('a line before the danger section came (no Risk known)');
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line where nobody measured');
     const seats = (n) => ({ id: '11111111-0000-4000-8000-00000000000a', hunt: M, max: 4, open: true, self_seat: 0, leader_seat: 0, members: Array.from({ length: n }, (_, i) => ({ seat: i, name: 'H' + i, level: 63, weapon: 'shield', hunting: false })) });
     const inParty = goldLineOf(X, { ...on('steady'), party: seats(4) }), byItself = goldLineOf(X, { ...on('steady'), party: seats(1) });
-    if (inParty !== 'Est. 140,000 Level XP/h · 7,200 gp/h each (before supplies)' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
+    if (inParty !== 'About 140,000 Level XP and 7,200 gp an hour each, before supplies.' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
     return out;
   },
   'GE-REPORT': async (X) => {
@@ -141,11 +143,12 @@ const ARMS = {
     const card = X.HSUM.sanitizeSummary(X.SM.buildSummary(s, an, [], null, null, null, f));
     if (!card || card.goldH !== 4812 || card.wasteH !== 950) out.push('the card keeps ' + JSON.stringify(card && { goldH: card.goldH, wasteH: card.wasteH }));
     const lines = X.REP.riskLines(card.report, card.xpH, card).map((l) => l.text);
-    if (lines[lines.length - 1] !== EARNED) out.push('the risk block ends on ' + JSON.stringify(lines[lines.length - 1]));
-    if (!/^Held Depth/.test(lines[lines.length - 2] || '')) out.push('the earned line does not follow the cause line: ' + JSON.stringify(lines));
+    if (JSON.stringify(lines.slice(-2)) !== JSON.stringify(EARNED_ROWS)) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-2)));
+    const cause = X.REP.causeParts(card.report.depth);
+    if (!cause.length || !/^Held Depth/.test(cause[0]) || JSON.stringify(lines.slice(-2 - cause.length, -2)) !== JSON.stringify(cause)) out.push('the earned rows do not follow the cause rows: ' + JSON.stringify(lines));
     /* off the scale: no cause line, so no earned line beside a number the Hunts window never showed */
     const tier = X.HR.reportFacts(X.RS.reportFrom(REPORT), { hunt: 'the_burning_tower', risk: null, step: null, enteredMs: START });
-    if (X.REP.riskLines(tier, null, card).some((l) => l.text === EARNED)) out.push('an earned line off the scale');
+    if (X.REP.riskLines(tier, null, card).some((l) => EARNED_ROWS.includes(l.text))) out.push('an earned line off the scale');
     /* the return card: from the stored card, and from the analyzer while it reads the session (no card yet) */
     const back = X.AWAY.awayBlockOf(csOf({}, [card]), { session: 's7', facts: { hunt: M } });
     if (!back.cause.endsWith(' ' + EARNED) || !/^Held Depth/.test(back.cause)) out.push('the return card reads ' + JSON.stringify(back.cause));
@@ -154,7 +157,7 @@ const ARMS = {
     if (X.REC.earnRatesOf(csOf({ hunt_analyzer: { tier: 'basic', session: { id: 's9', hunt: M }, hero: HERO } }), 's8') !== null) out.push('another session\'s rates were read');
     const unrated = Object.assign({}, HERO); delete unrated.per_hour;
     if (X.REC.earnRatesOf(csOf({ hunt_analyzer: { tier: 'basic', session: { id: 's8', hunt: M }, hero: unrated } }), 's8') !== null) out.push('an unrated hunt has rates');
-    if (X.REP.earnedLine({ goldH: 4812, wasteH: null }) !== 'Coins and loot/hr: 4,812' || X.REP.earnedLine(null) !== '') out.push('no supplies or no rates read wrong');
+    if (X.REP.earnedLine({ goldH: 4812, wasteH: null }) !== 'Coins and loot per hour: 4,812.' || X.REP.earnedLine(null) !== '') out.push('no supplies or no rates read wrong');
     const forged = X.HSUM.sanitizeSummary({ id: 's7', goldH: 'lots', wasteH: Infinity });
     if (forged.goldH !== null || forged.wasteH !== null) out.push('the residue kept a forged rate: ' + JSON.stringify(forged));
     return out;
@@ -188,7 +191,7 @@ const MUTANTS = [
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],
   ['the residue drops the gold an hour', 'GE-REPORT', 'src/session/hunt-summaries.js', 'goldH: num(v.goldH)', 'goldH: null'],
   ['the return card drops the earned line', 'GE-REPORT', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session), depth)', "''"],
-  ['the report drops the earned line', 'GE-REPORT', 'src/shell/hunt-report.js', "const earned = cause ? earnedLine(rates, r.depth) : '';", "const earned = '';"],
+  ['the report drops the earned line', 'GE-REPORT', 'src/shell/hunt-report.js', '  if (cause.length) for (const l of earnedParts(rates, r.depth)) out.push({ text: l });\n', ''],
 ];
 
 async function runAll(X, only) {

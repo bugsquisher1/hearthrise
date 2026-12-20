@@ -303,7 +303,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
             msg: document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hh-intent-msg').textContent }), bless);
           if (!refused) fails.push('IP-3 a refused purchase left no refused mark on its button');
           if (after.sending) fails.push('IP-3 a refused purchase stayed pending');
-          if (!/^Prices changed, check the total and try again$/.test(after.msg)) fails.push('IP-3 the window does not say why: ' + JSON.stringify(after.msg));
+          if (!/^Prices changed\. Check the total and try again\.$/.test(after.msg)) fails.push('IP-3 the window does not say why: ' + JSON.stringify(after.msg));
         }
         if (await page.evaluate(() => !!document.querySelector('[data-live-overlay]'))) fails.push('IP-5 the overlay shows without ?debug=live');
         if (errors.length) fails.push('IP-1 console errors: ' + errors.join(' | ').slice(0, 300));
@@ -311,7 +311,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     // IP-6: each size, a job Start and a hunt Enter, each refused by the play cap (per account only: 1183-play-cap-account.sql).
-    const OWN = 'Four heroes already playing on this account, stop one first';
+    const OWN = 'Four heroes are already playing on this account. Stop one first.';
     for (const [tag, viewport] of [['1440x900', { width: 1440, height: 900 }], ['922x423', { width: 922, height: 423 }], ['667x375', { width: 667, height: 375 }]]) {
       const { ctx, page, errors, s } = await inTown(viewport);
       s.rpcNo = { hr_trade_job_start: { ok: false, error: 'too_many_playing', max: 4 }, hr_hunt_enter: { ok: false, error: 'too_many_playing', max: 4 } };

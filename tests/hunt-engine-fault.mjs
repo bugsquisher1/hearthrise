@@ -186,7 +186,7 @@ const ARMS = {
         where session_id = any ($1::uuid[]) and kind = 'hunt' and intent = 'window_forfeit' and meta->>'code' = 'engine_fault'`, [h.sids]);
       if (rows[0].n !== 4 || rows[0].g !== 0) problems.push(`the end journalled ${rows[0].n} window_forfeit rows (gold ${rows[0].g}); want 4 at gold 0`);
       const words = await import(pathToFileURL(join(ROOT, 'src', 'hunt-view', 'summary-model.js')).href);
-      if (!/^Stopped by the server/.test(words.endWords('server', true)) || !/^Left the hunt/.test(words.endWords('left', true))) {
+      if (!/^The game had to stop this hunt\. /.test(words.endWords('server', true)) || !/^You left the hunt\. /.test(words.endWords('left', true))) {
         problems.push(`the summary reads "${words.endWords('server', true)}" / "${words.endWords('left', true)}" for the two ends`);
       }
     } finally { cure(); }

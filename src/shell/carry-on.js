@@ -41,7 +41,7 @@ import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
 import { askedPressWords, carryAskOf, leadPlays } from './go-ask.js';
 
-const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
+const itemsWords = (lines) => listWords(lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)));   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
 const lower = (s) => (s && /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
@@ -84,10 +84,10 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
       continue;
     }
     /* taken out by the player's own hand, that hero alone (1120: a Leave that brought the party home goes back with it) */
-    if (h.state === 'parked') { out.push({ slot: h.slot, go: false, text: t('away.carry_no', { name, why: lower(END_WORDS[h.why] || END_WORDS.left) }) }); continue; }
+    if (h.state === 'parked') { out.push({ slot: h.slot, go: false, text: t('away.carry_no', { name, why: lower(END_WORDS[h.why] || END_WORDS.left).replace(/\.$/, '') }) }); continue; }
     if (h.state === 'no') {
       out.push({ slot: h.slot, go: false, text: h.why === 'party_leader' && h.leader ? t('away.carry_leader', { name, leader: h.leader })
-        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });
+        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\.$/, '') }) });
       continue;
     }
     const parts = [t('away.carry_go', { name, ground: groundWords(h, riskOf) })];
@@ -95,9 +95,9 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
     if (h.storage.length) parts.push(t('away.carry_storage', { items: itemsWords(h.storage) }));
     /* only a line the store sells is refilled in the hunt (designer 2026-12-02): a crafted line comes from the bag alone */
     const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);
-    if (crafted.length) parts.push(t('away.carry_short', { items: itemsWords(crafted) }));
-    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;
-    if (sold.length) parts.push(Number.isSafeInteger(kept) ? t('away.carry_short_reserve', { items: itemsWords(sold), gold: gold(kept) }) : t('away.carry_short_store', { items: itemsWords(sold) }));
+    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null, items = itemsWords(h.short);   // the shortfall is said once
+    if (h.short.length) parts.push(!sold.length ? t('away.carry_short', { items }) : Number.isSafeInteger(kept) ? t('away.carry_short_reserve', { items, gold: gold(kept) })
+      : crafted.length ? t('away.carry_short_mixed', { items, sold: listWords(sold.map((l) => itemNameFor(l.item, 2))) }) : t('away.carry_short_store', { items }));
     if (h.blessGold > 0) parts.push(t('away.carry_bless_line', { gold: gold(h.blessGold) }));
     if (h.loot) parts.push(t('away.carry_loot'));
     if (h.job && hasText('away.carry_job_' + h.job)) parts.push(t('away.carry_job_' + h.job));
@@ -279,7 +279,7 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   const danger = carryAskOf(ctx.account, plan);
   const key = [plan.gold > 0 ? 'gold:' + plan.gold + ':' + slots.join() : '', danger ? danger.key : ''].filter(Boolean).join('|');
   if (key && !askStands(sc, key)) {
-    armAsk(sc, key, [plan.gold > 0 ? t('away.carry_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).join(' · '));
+    armAsk(sc, key, [plan.gold > 0 ? t('away.carry_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).map((s) => (/[.!?…]$/.test(s) ? s : s + '.')).join(' '));
     repaint();
     return;
   }

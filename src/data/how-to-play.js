@@ -95,45 +95,44 @@ export const HOW_YOU_FIGHT = Object.freeze([
 const note = (id, label, text) => Object.freeze({ id, label, text });
 
 export const HELP_NOTES = Object.freeze([
+  /* Each line is one short sentence a person would say (Tyler 2026-12-19: no "Label: fragment" telegrams, no arrow trails). */
   note('idle', 'Auto-fight',
-    'Pick a hunt: the hero walks, fights and loots on its own\nAction bar: what to use and when'),
+    'Pick a hunt and your hero walks, fights and loots on its own.\nThe action bar decides what your hero uses and when.'),
   note('away', 'Offline hunting',
-    'Hunts keep running with the game closed\nEnds on: no stamina, death, no gold for supplies, Leave hunt'),
+    'Hunts keep running with the game closed.\nA hunt ends when you run out of stamina, die, can\'t pay for supplies, or press Leave hunt.'),
   note('stamina', 'Stamina',
-    'Hunting: one minute of stamina a minute\nOutside a hunt: refills minute for minute, even offline\nMax: ' + STAMINA_MAX_MS.free / 3600000
-    + ' hours, ' + STAMINA_MAX_MS.premium / 3600000 + ' with premium\nMore: buy a hunting block, ' + RULED.hunt.blockMin / 60 + ' hours, '
-    + RULED.hunt.perDay + ' a day'),
-  /* THE DANGER SCALE (02 package 3, 12-targets 2.6; lane/first-hour-rewrite) */
+    'Hunting uses one minute of stamina a minute.\nOutside a hunt it refills just as fast, even offline.\nYou can hold up to ' + STAMINA_MAX_MS.free / 3600000
+    + ' hours, or ' + STAMINA_MAX_MS.premium / 3600000 + ' with premium.\nA hunting block adds ' + RULED.hunt.blockMin / 60 + ' hours, and you can buy '
+    + RULED.hunt.perDay + ' a day.'),
   note('depth', 'Depth and Risk',
-    'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well\nIt backs off when a fight gets too close\nEach Depth has tougher monsters and pays more XP, gold and loot\n'
-    + 'Risk: Careful, Steady or Bold, set once a ground\nSteady: the default\nBold: deeper and better pay, the only Risk that can die'),
-  /* THE ROADS (17-talent-tree.md; the Talents tab while the server offers it) */
+    'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
+    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
-    'A Talent point every Level from ' + TALENT_RULES.opensAt + '\nAuto-pick recommended route: each point is spent for you\n'
-    + 'Plan a route: choose your own picks, and each point goes to the next one\nBoth keep spending while you are away. Change it in Character → Talents outside a hunt'),
+    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nChoose "Auto-pick recommended route" and each point is spent for you.\n'
+    + 'Choose "Plan a route" to line up your own picks, and each point goes to the next one.\nBoth keep spending while you\'re away. You can change it in Character, under Talents.'),
   note('weapon', 'Weapons and styles',
-    'No classes: the weapon sets the style\nSword and shield: hold monsters\nHatchets or a club: hit hard up close\nBow or crossbow: shoot from range\nWand and spellbook: cast spells\nStaff: heal\nSwitch: equip another weapon from the bag'),
+    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
-    'Food heals, drink restores mana\nCarried supplies: used first, free\nStore supplies: gold each use, the hunt ends when gold runs out\nRaw fish and meat: Cook in the bag opens its Cooking job'),
+    'Food heals and drink restores mana.\nSupplies you carry are used first and cost nothing.\nStore supplies cost gold each time you use one, and the hunt ends when your gold runs out.\nFor raw fish and meat, press Cook in your bag to open its Cooking job.'),
   note('bar', 'Action bar',
-    'Each slot: one spell, food or drink, up to 3 conditions\nThe first slot that can fire, fires\nPut the most important slot first'),
+    'Each slot holds one spell, food or drink, with up to 3 conditions.\nThe first slot that can fire, fires.\nPut your most important slot first.'),
   note('loot', 'Selling and keeping loot',
-    'Loot lands in the bag as it drops\nMaterials: used by recipes, the House or Tempering\nJunk: Shop → Sell all junk\nSell spare gear: outgrown armor and weapons, never worn or Rare\nPlans: set Sell or Deposit once in an item\'s menu\nDispatch loot: every plan in one press, in town'),
+    'Loot goes into your bag as it drops.\nMaterials are used by recipes, the House or Tempering.\nIn the Shop, Sell all junk sells your junk in one press.\nSell spare gear sells armor and weapons too weak for you now, never what you wear or anything Rare.\nSet an item to Sell or Deposit once in its menu, and that\'s its plan.\nDispatch loot carries out every plan in one press, in town.'),
   note('gold', 'Gold',
-    'Store supplies: gold as they are used\nShop: starter weapons, gloves, belts, capes, jewelry and seeds\nServices: stamina and Blessings'),
+    'Store supplies cost gold as you use them.\nThe Shop sells starter weapons, gloves, belts, capes, jewelry and seeds.\nServices sells stamina and Blessings.'),
   note('armour', 'Armor and Defense',
-    'Defense: rises only in armor, from blows taken\nMonster drops: helmets, bodies, legs and boots\nGloves and belts: the Shop\n'
-    + WEIGHT_ORDER.map(weightSentence).join('\n') + '\nWeights mix freely, any piece at its Level'),
+    'Defense only rises while you wear armor, from the blows you take.\nMonsters drop helmets, bodies, legs and boots.\nThe Shop sells gloves and belts.\n'
+    + WEIGHT_ORDER.map(weightSentence).join('\n') + '\nYou can mix weights freely and wear any piece at its Level.'),
   note('farm', 'Farm',
-    'Farm (J): plant a seed in an empty plot\nStarting kit: turnip seeds\nCrops grow while hunting or offline\nWatering: twice as fast for 2 hours\nHarvest and replant: the same crop again\nHarvest only: the plot is left empty\nSome crops grow back after a harvest'),
+    'Open the Farm (J) and plant a seed in an empty plot.\nYour starting kit has turnip seeds.\nCrops grow while you hunt or are offline.\nWatering makes a crop grow twice as fast for 2 hours.\nThe Harvest and replant button plants the same crop again.\nThe Harvest only button leaves the plot empty.\nSome crops grow back after a harvest.'),
   note('levels', 'Level and skills',
-    'Every kill earns Level XP\nEach Level: more health and mana\nGear: worn by Level\nOwn skill: arrows, whetstones and runes\nCombat skills: rise with use\nLevel: no cap'),
+    'Every kill earns Level XP.\nEach Level gives you more health and mana.\nEach piece of gear has a Level you must reach to wear it.\nArrows, whetstones and runes need their own skill instead.\nCombat skills rise as you use them.\nLevels have no cap.'),
   note('town', 'Work in town',
-    'Between hunts: gather, farm and craft in town\nWork (G): press a skill, then a job\nJobs: keep going offline\nCrafting: uses materials from the bag, then Storage\nMade goods: Storage\nAt a job: stop it before a hunt\nWhen the hunt ends: back to the job, wait or train'),
+    'Between hunts, your heroes can gather, farm and craft in town.\nOpen Work (G), press a skill, then a job.\nJobs keep going while you\'re offline.\nCrafting uses materials from your bag first, then Storage.\nWhat you make goes to Storage.\nStop a job before you start a hunt.\nWhen the hunt ends, your hero can go back to the job, wait or train.'),
   note('heroes', 'Several heroes',
-    'You start with one hero\nLevel ' + RECRUITS.atLevel + ': ' + RECRUITS.count + ' recruits join in one press\nAll ' + (RECRUITS.count + 1) + ' heroes play at once\nOwn heroes join the party at once'),
+    'You start with one hero.\nAt Level ' + RECRUITS.atLevel + ', you recruit ' + RECRUITS.count + ' more heroes in one press.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'Only on Bold: Careful and Steady fall back first\nThe hunt ends, the hero returns to town\nCost: ' + Math.round(DEATH_XP_LOSS * 100) + '% of Level XP, at most ' + DEATH_HOURS + ' hours of progress, can take a Level\nBlessing: Shop → Services, free below Level ' + BLESSING.freeUntilLevel),
+    'You can only die on Bold. On Careful and Steady, your heroes fall back first.\nWhen you die, the hunt ends and your hero returns to town.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

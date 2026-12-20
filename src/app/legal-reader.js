@@ -26,7 +26,7 @@ export const LEGAL_DOCS = Object.freeze({
   credits: Object.freeze({ title: AUTH_COPY.credits, file: null }),
 });
 
-const FAILED_HTML = '<p>' + say('Page failed to load') + '</p>';
+const FAILED_HTML = '<p>' + say('The page didn\'t load.') + '</p>';
 const CREDITS_URL = new URL('../render/credits.js', import.meta.url).href + new URL(import.meta.url).search;
 /** The Credits body: HTML, or null when its module did not come. */
 function readCredits() {

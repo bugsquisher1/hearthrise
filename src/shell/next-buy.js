@@ -46,6 +46,7 @@ import { wherePlaces } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { huntEquipOf } from '../session/hunt-equip-sections.js';
 import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, huntBlockOf, keyRingOf } from '../session/item-sections.js';
 import { weaponGlowOf } from '../session/weapon-glow-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
@@ -57,6 +58,11 @@ import { homeOf, chestsOf } from '../session/home-sections.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
 
 /* A BUY'S NAME AND PRICE, one string ({what}), so Next buy and the Shop's Saving for row name the same thing (designer 2026-12-11, lane/gold-economy). */
+/* Two facts under a goal are two sentences, never strung on a dot; one alone stands as it is. */
+const sentences = (parts) => {
+  const list = parts.filter(Boolean);
+  return list.length < 2 ? list.join('') : list.map((p) => (/[.!?\u2026]$/.test(p) ? p : p + '.')).join(' ');
+};
 const what = (name, price, level) => (Number.isInteger(level) ? t('summary.what_price_at', { name, price: gold(price), level }) : t('summary.what_price', { name, price: gold(price) }));
 const buyLine = (w) => t('summary.buy_next', { what: w });
 
@@ -100,22 +106,29 @@ const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierA
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
    buy sold Leather Gloves, medium, to a heavy hero at Level 9 and they stayed on to 85) is the plan's weight rule now: the pair still fills a
    bare slot, and a heavy piece of their tier or higher moves them off (designer ruling 2b of 2026-11-18). */
-function gearBuy(o) {
+export function gearPicks(o) {
   const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && x.price <= o.purse && ITEMS[x.item] && ITEMS[x.item].slot);
-  if (!offers.length) return null;
-  const price = new Map(offers.map((x) => [x.item, x.price]));
+  if (!offers.length) return [];
+  const price = new Map(offers.map((x) => [x.item, x.price])), offer = new Map(offers.map((x) => [x.item, x.offer]));
   const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
   const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));
-  if (!picks.length) return null;
   /* POWER FIRST (critics 2026-12-13 C1-F7, C2-F14: "Banded Signet (390 gp)" named from Level 10 to 21 while the Iron Warhammer, +16 damage,
      sat covered and unnamed): the weapon the purse covers, then a bare slot, then the cheapest, then by id (one answer for one envelope) */
   picks.sort((a, b) => (Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || (Number(!!a.replaces) - Number(!!b.replaces)) || (price.get(a.id) - price.get(b.id)) || (a.id < b.id ? -1 : 1));
-  const p = picks[0];
+  return picks.map((p) => Object.assign({}, p, { gold: price.get(p.id), offer: offer.get(p.id) }));
+}
+
+/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
+export const gearPicksOf = (cs, plan) => (Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)) : []);
+
+function gearBuy(o) {
+  const p = gearPicks(o)[0];
+  if (!p) return null;
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
-  const w = what(itemName(p.id), price.get(p.id));
-  return { kind: 'gear', gold: price.get(p.id), what: w, title: buyLine(w),
+  const w = what(itemName(p.id), p.gold);
+  return { kind: 'gear', gold: p.gold, what: w, title: buyLine(w),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
       : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };
@@ -344,12 +357,15 @@ export function nextBuy(o) {
   if (buy) return buy;
   if (!fronts.length) return null;
   const near = fronts[0].row, short = near.gold - o.purse;
-  return Object.assign({}, near, { short, words: [near.words, t('summary.buy_need', { short: gold(short) })].filter(Boolean).join(' · ') });
+  return Object.assign({}, near, { short, words: sentences([near.words, t('summary.buy_need', { short: gold(short) })]) });
 }
 
 /* What nextBuy reads, from what the server sent (`plan`: the bag's own Equip upgrades, upgrade-line.js upgradeOf, put on first). */
 function inputsOf(cs, plan) {
-  const eq = equipmentOf(cs) || {};
+  /* a piece put on in a hunt left the bag at the press and is worn a minute later: it counts as worn (playtest loop 2026-12-20: "Next buy:
+     Iron Warhammer" while it was on its way onto the hero) */
+  const eq = Object.assign({}, equipmentOf(cs) || {});
+  for (const p of huntEquipOf(cs)) { if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item; }
   const lv = levelOf(cs), tally = tallyOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
@@ -367,11 +383,32 @@ export function nextBuyOf(cs, plan) {
    it is bought:
      buy    nextBuy's answer for GOLD: the same shelf and order as Back in town (a Shop piece, the room, deed, chest, bag rung or dummy skill
             the purse covers, else the nearest with "Need N more"), never a find (a drop is not bought) and never the refill (its own row)
+     next   THE NEXT WEAPON (playtest loop 2026-12-20: at Level 17 with 315,000 gold the Shop named a 2,010,600 gp glow): the hero's next weapon
+            of its own family and the ground that drops it, when the Shop sells none it is close to; it stands before a goal that is only a look
      save   SAVING FOR (designer 2026-12-11, lane/gold-economy): the cheapest rung on the whole shelf past the purse, with "Need N more",
             so a purse always has a goal past what it covers; none when buy is itself short
      block  the next bought hunting block, only while the server sells one now and the purse holds its price
    Labels, never sentences. DISPLAY ONLY: every price, rung and gate is the server's section; the press opens the window where the buy is
    made (goto.js targetOf) and sends nothing, and the server prices it again there. */
+
+/* The next weapon of the hero's own family past the one worn, that a monster drops: the lowest Level first, and where. One row or null. */
+const familyOf = (it) => [it.weaponType, it.twoHanded === true, it.discipline || ''].join('|');
+function nextWeapon(o) {
+  const worn = ITEMS[(o.equipment || {}).weapon], level = Number.isInteger(o.level) ? o.level : null;
+  if (!worn || level === null) return null;
+  const at = (it) => Number(it.iL) || 0;
+  const found = Object.entries(ITEMS).filter(([id, it]) => it && it.slot === 'weapon' && familyOf(it) === familyOf(worn) && at(it) > at(worn) && Number(it.reqLv) > 0
+      && fitsLevel(it, level) && !inBag(o, id))
+    .sort((a, b) => (a[1].reqLv - b[1].reqLv) || (at(a[1]) - at(b[1])) || (a[0] < b[0] ? -1 : 1));
+  for (const [id, it] of found) {
+    const w = wherePlaces(id).find((x) => x.place && x.place.kind === 'hunt');
+    if (w) return { kind: 'next', title: t('shop.goal_next', { item: itemName(id), level: it.reqLv }), words: w.words, icon: id, place: w.place };
+  }
+  return null;
+}
+
+/* A goal that is only a look: the weapon glow and the hall's works. */
+const LOOKS = ['glow', 'work'];
 
 /**
  * The Shop's goal rows, pure over the server's sections: nextBuy's inputs plus `block` (item-sections.js huntBlockOf). [] with no purse read.
@@ -385,7 +422,7 @@ export function shopGoals(o) {
      its next buy still names what it grows toward; none when the buy above is already short (it is that goal) */
   const ahead = buy && Number.isSafeInteger(buy.short) ? null : SHELF.flatMap((read) => read(shelf)).filter((r) => r.gold > o.purse && r.kind !== 'refill')
     .sort((a, b) => a.gold - b.gold)[0];
-  const save = ahead ? { kind: 'save', title: t('shop.goal_save', { what: ahead.what }), words: [ahead.words, t('summary.buy_need', { short: gold(ahead.gold - o.purse) })].filter(Boolean).join(' · '),
+  const save = ahead ? { kind: 'save', title: t('shop.goal_save', { what: ahead.what }), words: sentences([ahead.words, t('summary.buy_need', { short: gold(ahead.gold - o.purse) })]),
     icon: ahead.icon || null, glyph: ahead.glyph, place: ahead.place, short: ahead.gold - o.purse } : null;
   /* THE HALL'S GOAL (newcomer audit v0.3.10): the House deed or the next work the purse covers, when the buy above names something else */
   const h = hallRows(shelf)[0];
@@ -396,13 +433,15 @@ export function shopGoals(o) {
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
   /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
      as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
-  return [ready(buy), hall || save, block].filter(Boolean);
+  /* power before a look: the next weapon stands in a look's place, unless the Shop has the hero's next one */
+  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) && !weaponRows(shelf).length ? nextWeapon(shelf) : null;
+  return [ready(buy), next || hall || save, block].filter(Boolean);
 }
 
 /* A deed the purse covers, its materials in hand: "Ready to buy: House (26,000 gp)" and where it is bought. Any other row as it is. */
 function ready(r) {
   if (!r || r.kind !== 'deed' || r.waits || !r.what || Number.isSafeInteger(r.short)) return r;
-  return Object.assign({}, r, { title: t('shop.goal_ready', { what: r.what }), words: [t('shop.goal_where_house'), r.words].filter(Boolean).join(' · ') });
+  return Object.assign({}, r, { title: t('shop.goal_ready', { what: r.what }), words: sentences([t('shop.goal_where_house'), r.words]) });
 }
 
 /** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */

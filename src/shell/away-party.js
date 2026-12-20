@@ -193,7 +193,7 @@ export function endedLineOf(list, heroOf) {
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP): the run's own words for its fall */
   const fellOf = (a) => runFallWords(huntOf(heroOf(a)).huntId);
   const dead = died.filter((a) => !fellOf(a));
-  if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ' · ' : '') + fellOf(died[0]).own;
+  if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ': ' : '') + fellOf(died[0]).own;
   if (shared && dead.length === died.length) return saidOf(hunts, states[0], heroOf);
   const names = dead.map(named).join(', ');
   const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];
@@ -223,6 +223,11 @@ export function freeLineOf(list, heroOf) {
   return free.find((a) => !a.work) || free[0] || null;
 }
 
+/** Does Tamsin owe any hero of these lines for a finished task, with a pay left today (its `tally` section)? Pure. */
+export function owedOf(list, heroOf) {
+  return (list || []).some((a) => { const y = tallyOf(heroOf(a)); return !!y && y.paidToday < y.perDay && y.held.some((h) => h.done === true); });
+}
+
 /**
  * WHAT THE PLAYER CAN DO NOW, in a sentence or two over the one press. From each hero's own stamina section (hunt-sections.js staminaOf: the
  * server's pool, at its rest step for a hero in town): everyone busy, nothing to do; every free hero out (under READY_MS) resting, when the
@@ -236,6 +241,8 @@ export function nextOf(list, heroOf) {
   const hunters = huntLines(lines).map((a) => ({ a, cs: heroOf(a) })).filter((x) => x.cs && staminaOf(x.cs));
   const st = (x) => staminaOf(x.cs), named = (x) => x.a.facts.name || t('away.your_hero');
   if (!lead) {
+    /* her pay waits in town (playtest loops 4 and 5: "Nothing needs you yet" over 18,800 gp) */
+    if (owedOf(lines, heroOf)) return { text: t('away.next_tally'), rest: false };
     const out = hunters.filter((x) => !trains(x.a, x.cs));
     return { text: out.length ? t('away.next_hunting', { time: spanWords(Math.min(...out.map((x) => st(x).shownMs))) }) : t('away.next_busy'), rest: false };
   }
@@ -294,7 +301,7 @@ export function storeBillOf(list) {
   if (!total) return '';
   const top = paid.reduce((b, a) => (!b || a.facts.paid > b.facts.paid ? a : b), null);
   const share = paid.length > 1 && top.facts.name && Number.isSafeInteger(top.facts.looted) && top.facts.paid >= BILL_SHARE * top.facts.looted;
-  return t('away.card_bill', { gold: gold(total) }) + (share ? ' · ' + t('away.card_bill_share', { name: top.facts.name, gold: gold(top.facts.paid) }) : '');
+  return t('away.card_bill', { gold: gold(total) }) + (share ? ' (' + t('away.card_bill_share', { name: top.facts.name, gold: gold(top.facts.paid) }) + ')' : '');
 }
 
 /**
@@ -316,5 +323,5 @@ export function awayTalentOf(list, heroOf) {
   const points = left.reduce((n, x) => n + x.n, 0);
   const parts = [auto.length ? (auto.length === 1 && auto[0].facts.name ? t('away.card_talent_auto_one', { name: auto[0].facts.name }) : t('away.card_talent_auto', { count: auto.length })) : '',
     points ? t('away.card_talent_left', { count: points, n: whole(points) }) : ''].filter(Boolean);
-  return { text: t('away.card_talent', { what: parts.join(' · ') }), slot: (left.length ? left[0].a : auto[0]).slot };
+  return { text: t('away.card_talent', { what: parts.join(', ') }), slot: (left.length ? left[0].a : auto[0]).slot };
 }

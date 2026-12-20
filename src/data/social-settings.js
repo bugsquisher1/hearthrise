@@ -16,7 +16,7 @@ export const SOCIAL_SETTINGS = Object.freeze([
     id: 'social.blocked',
     category: 'chat_social',
     label: 'Blocked players',
-    help: 'Hides their chat, blocks messages, friend requests and inspect',
+    help: 'You don\'t see their chat, and they can\'t message, add or inspect you.',
     type: 'action',
     open: 'friends',
   }),

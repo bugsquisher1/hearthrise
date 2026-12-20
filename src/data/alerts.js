@@ -75,7 +75,7 @@ export const ALERT_KINDS = Object.freeze([
      and a hero's next Level REPLACES its last line (`replaces`; re-read 2026-12-11: the Level 5 line stood at Level 10) */
   Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'Open Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes', replaces: true }),
   /* A bench run watched in town finished on its own (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word). */
-  Object.freeze({ id: 'work', label: 'Town work done', glyph: 'uiHourglass', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
+  Object.freeze({ id: 'work', label: 'Job done', glyph: 'uiHourglass', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */
   Object.freeze({ id: 'title', label: 'Titles earned', glyph: 'navCharacter', action: 'titles', button: 'Open Titles', fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),
   /* A Game Master took a hero's name back (town-news.js renameNewsOf, 1325-mod-force-rename-heroes.sql): the Characters window on it. It waits. */

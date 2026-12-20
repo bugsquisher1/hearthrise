@@ -5,6 +5,7 @@ import { CROSSING_OPTIONS as core_talents_CROSSING_OPTIONS } from '../core/talen
 import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
+import { BANDED_DESC as data_banded_weapons_BANDED_DESC } from '../data/banded-weapons.js';
 import { DOORS_TEXT as data_beta_doors_DOORS_TEXT } from '../data/beta-doors.js';
 import { BOSS_CALLS as data_boss_calls_BOSS_CALLS, BOSS_CALL_WORDS as data_boss_calls_BOSS_CALL_WORDS, CALL_ITEMS as data_boss_calls_CALL_ITEMS, CALL_ITEM_DESC as data_boss_calls_CALL_ITEM_DESC } from '../data/boss-calls.js';
 import { BOSS_HALLS as data_boss_halls_BOSS_HALLS, BOSS_HALL_WORDS as data_boss_halls_BOSS_HALL_WORDS } from '../data/boss-halls.js';
@@ -110,7 +111,7 @@ import { LAUNCHER_GROUPS as data_shell_windows_LAUNCHER_GROUPS, SHELL_WINDOWS as
 import { SHIELD_DESC as data_shields_SHIELD_DESC, SHIELD_ITEMS as data_shields_SHIELD_ITEMS } from '../data/shields.js';
 import { SHOP_OFFERS as data_shops_SHOP_OFFERS, SUPPLY_PRICE_LIST as data_shops_SUPPLY_PRICE_LIST } from '../data/shops.js';
 import { SIGNATURES as data_signatures_SIGNATURES } from '../data/signatures.js';
-import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE } from '../data/skill-guide.js';
+import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE, TRADE_ABOUT as data_skill_guide_TRADE_ABOUT } from '../data/skill-guide.js';
 import { SKILLS_DEF as data_skills_SKILLS_DEF } from '../data/skills.js';
 import { SLOT_DESC as data_slot_ladders_SLOT_DESC, SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
@@ -161,6 +162,7 @@ export const WORD_TABLES = [
   data_abilities_ABILITIES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,
+  data_banded_weapons_BANDED_DESC,
   data_beta_doors_DOORS_TEXT,
   data_boss_calls_BOSS_CALLS, data_boss_calls_BOSS_CALL_WORDS, data_boss_calls_CALL_ITEMS, data_boss_calls_CALL_ITEM_DESC,
   data_boss_halls_BOSS_HALLS, data_boss_halls_BOSS_HALL_WORDS,
@@ -266,7 +268,7 @@ export const WORD_TABLES = [
   data_shields_SHIELD_DESC, data_shields_SHIELD_ITEMS,
   data_shops_SHOP_OFFERS, data_shops_SUPPLY_PRICE_LIST,
   data_signatures_SIGNATURES,
-  data_skill_guide_SKILL_GUIDE,
+  data_skill_guide_SKILL_GUIDE, data_skill_guide_TRADE_ABOUT,
   data_skills_SKILLS_DEF,
   data_slot_ladders_SLOT_DESC, data_slot_ladders_SLOT_ITEMS,
   data_social_menu_MENU_ENTRIES,

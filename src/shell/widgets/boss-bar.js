@@ -1,8 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/widgets/boss-bar.js — A BOSS'S BAR (Tyler 2026-11-05: "phases"): a called room's boss (src/data/boss-calls.js), a keyed
 // hall's (src/data/boss-halls.js; the Krell's Hold design: "Krell's health with lines drawn at 50 and 25, the phase words under it, and one
-// more line for the next flare"), and a ground's boss with the same two lines (Captain Hask, src/data/grounds/muster_barrows;
-// src/core/hunt/boss-phases.js).
+// more line for the next flare"), and every ground's boss: one with the same two lines (Captain Hask, src/data/grounds/muster_barrows;
+// src/core/hunt/boss-phases.js) and one with none (the Rat King), whose bar is his name and HP alone (playtest loop 2026-12-19: two blind
+// players in a row could not tell he was the boss, or whether they were winning).
 //
 // His name, his HP at the instant the world shows (the timeline's, as his sprite's own bar reads it), and a mark on each of his two lines.
 // Past a line it says what that line brought. Under it, while one stands, a NAMED ADD's name and his HP or his enrage (piece 6), and, for a
@@ -10,7 +11,7 @@
 // prediction holds (live-engine.js spellWait), moved back to the instant shown. Display only: nothing reads it, and each envelope and
 // each server commit replace the prediction it comes from. Quiet when no boss is being fought, so the widget takes no room. Built once,
 // patched in place.
-// WHICH BOSS: in a room, the room's boss for the whole fight (the room is the fight). On a ground, a boss with lines who stands hurt at
+// WHICH BOSS: in a room, the room's boss for the whole fight (the room is the fight). On a ground, a boss who stands hurt at
 // the instant shown: the party is on him. Before the first blow, and once a reset heals him, the bar steps aside.
 // ════════════════════════════════════════════════════════════════════════
 import { BOSS_CALL_WORDS, isGuarded } from '../../data/boss-calls.js';
@@ -53,11 +54,11 @@ function bossPmOf(cs, h, monster) {
   return pms.length ? Math.max(...pms) : null;
 }
 
-/* A GROUND'S BOSS BEING FOUGHT: the standing boss with lines (monsters.js `phases`) the instant shown has hurt, the lowest if two. */
+/* A GROUND'S BOSS BEING FOUGHT: the standing boss (monsters.js `boss`) the instant shown has hurt, the lowest if two. */
 function groundBossOf(cs, h) {
   let best = null;
   for (const { kind, x, row, pm } of shownUnits(cs, h)) {
-    if ((x && (x.side !== 'monster' || x.alive === false)) || !row?.boss || !row.phases) continue;
+    if ((x && (x.side !== 'monster' || x.alive === false)) || !row?.boss) continue;
     if (pm === null || pm <= 0 || pm >= 1000) continue;
     if (!best || pm < best.pm) best = { monster: kind, name: row.name, pm };
   }
@@ -100,11 +101,11 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   const cs = ctx.character;
   const h = huntOf(cs);
   const boss = bossOf(cs, h);
-  const ph = boss ? (MONSTERS[boss.monster] || {}).phases : null;
-  cls(el, 'is-quiet', !ph);
-  if (!ph) return;
+  const ph = boss ? (MONSTERS[boss.monster] || {}).phases || null : null;
+  cls(el, 'is-quiet', !boss);
+  if (!boss) return;
   const now = boss.pm === null ? 1000 : boss.pm;
-  const raging = now <= ph.enragePm, wave = now <= ph.addsPm;
+  const raging = !!ph && now <= ph.enragePm, wave = !!ph && now <= ph.addsPm;
   text(el.querySelector('.hs-boss-name'), boss.name);
   /* A CALL OUT SERIES: which fight of how many, the server's count (hunt-sections.js huntOf `call`); nothing on any other hunt. */
   text(el.querySelector('.hs-boss-series'), h.call ? BOSS_CALL_WORDS.series.now.replace('{fight}', String(h.call.fight)).replace('{fights}', String(h.call.fights)) : '');
@@ -113,8 +114,11 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   cls(box, 'is-wave', wave && !raging);
   cls(box, 'is-raging', raging);
   style(el.querySelector('.hs-boss-fill'), 'width', (now / 10) + '%');
-  style(el.querySelector('.hs-boss-mark.is-adds'), 'left', (ph.addsPm / 10) + '%');
-  style(el.querySelector('.hs-boss-mark.is-enrage'), 'left', (ph.enragePm / 10) + '%');
+  for (const k of ['.is-adds', '.is-enrage']) prop(el.querySelector('.hs-boss-mark' + k), 'hidden', !ph);
+  if (ph) {
+    style(el.querySelector('.hs-boss-mark.is-adds'), 'left', (ph.addsPm / 10) + '%');
+    style(el.querySelector('.hs-boss-mark.is-enrage'), 'left', (ph.enragePm / 10) + '%');
+  }
   /* the named add while he stands (a hall's: a named add stands nowhere else, so a ground's wave shows none) */
   const add = wave ? namedAddOf(cs, h) : null;
   const addBox = el.querySelector('.hs-boss-add');

@@ -43,8 +43,8 @@ export const BOSS_HALLS = {
   'calls up {names} and his adds to shield him and attack non-tanks': 'przyzywa pomoc ({names} i sługi), która go osłania i atakuje wszystkich poza tankami',
   'calls up {names} to attack non-tanks': 'przyzywa pomoc ({names}), która atakuje wszystkich poza tankami',
   'calls up {names} to shield him and attack non-tanks': 'przyzywa pomoc ({names}), która go osłania i atakuje wszystkich poza tankami',
-  'Requires {key}, nothing used': 'Wymaga: {key}, nic nie zużyto',
-  'Hall not open, nothing used': 'Sala zamknięta, nic nie zużyto',
-  'Party not ready, nothing used': 'Drużyna niegotowa, nic nie zużyto',
-  'Party still hunting, nothing used': 'Drużyna wciąż poluje, nic nie zużyto',
+  'You need {key}. Nothing was used.': 'Potrzebujesz: {key}. Nic nie zużyto.',
+  'The hall isn\'t open. Nothing was used.': 'Sala nie jest otwarta. Nic nie zużyto.',
+  'Your party isn\'t ready. Nothing was used.': 'Twoja drużyna nie jest gotowa. Nic nie zużyto.',
+  'Your party is still hunting. Nothing was used.': 'Twoja drużyna wciąż poluje. Nic nie zużyto.',
 };

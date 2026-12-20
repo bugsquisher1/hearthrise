@@ -49,10 +49,10 @@ async function pure(base) {
     is('QV-DEATH', [both, bare].map((r) => DT.lostWords(parsed(r))), ['15,149 Level XP + skill XP lost', '15,149 Level XP lost'], 'the Deaths tab, closed');
     const dead = (r) => ND.rowOf({ peers: () => [cs({ name: 'Rook', death_log: [r], blessings: { held: [], tiers: [{ tier: 1, permille: 320, price: 110, held: false }], permille: 0 },
       hunt: { ended: true, session: { id: U(1), hunt: 'millrace_sewer', end_reason: 'died', phase: 'ended', entered_at: '2026-11-01T00:00:00Z', ended_at: '2026-11-01T00:20:00Z' }, session_id: U(1), hunt_id: 'millrace_sewer' } })] });
-    const need = [both, bare].map((r) => { const d = dead(r); return d ? d.text.split(' · ')[1] : null; });
-    is('QV-DEATH', need, ['Death cost 15,149 Level XP + skill XP', 'Death cost 15,149 Level XP'], 'Needs you');
-    is('QV-DEATH', DE.deathWords(cs({ name: 'Rook', death_log: [both] }), { session: U(1), row: parsed(both) }).lost, 'Death cost: 15,149 Level XP and 1,200 Melee XP', 'the popup');
-    is('QV-DEATH', DE.deathBlessingWords(parsed(blest)), 'Blessing saved 300 Level XP + skill XP, used up', 'the Blessing\'s label');
+    const need = [both, bare].map((r) => { const d = dead(r); return d ? d.text : null; });
+    is('QV-DEATH', need, ['Rook died and lost 15,149 Level XP + skill XP. No Blessing was active.', 'Rook died and lost 15,149 Level XP. No Blessing was active.'], 'Needs you');
+    is('QV-DEATH', DE.deathWords(cs({ name: 'Rook', death_log: [both] }), { session: U(1), row: parsed(both) }).lost, 'You lost 15,149 Level XP and 1,200 Melee XP.', 'the popup');
+    is('QV-DEATH', DE.deathBlessingWords(parsed(blest)), 'A Blessing saved 300 Level XP + skill XP and is now used up.', 'the Blessing\'s label');
   }
 
   { // QV-DUMMY
@@ -120,7 +120,7 @@ const MUTANTS = [
   ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('training.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
   ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
-  ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'Boss room,", "call_only: 'Call him out, boss room,"],
+  ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'That\\'s a boss room.", "call_only: 'Call him out, boss room."],
   ['QV-SYSTEM a late line stands last', 'src/social/chat-store.js', 'while (at && list[at - 1].at > l.at) at--;', ''],
   ['QV-SYSTEM an alert stands at this browser\'s clock', 'src/social/chat-store.js', "a.text, this._serverNow()), true)", "a.text, this._now()), true)"],
   ['QV-PARTY Leave stays on mid-hunt', 'src/shell/widgets/party-panel.js', 'm.seat === r.selfSeat && m.hunting', 'false'],

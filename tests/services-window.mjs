@@ -151,7 +151,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         /* audit 2026-11-30 P4-b: the held tier said "Owned" twice (its line and its button) */
         if ((rows[0].t.match(/owned/gi) || []).length !== 1) fails.push('SV-3 the owned tier says Owned ' + (rows[0].t.match(/owned/gi) || []).length + ' times: ' + JSON.stringify(rows[0].t));
         const note = await txt(page, '.hw-bless-note');
-        if (note !== 'Blessings are free until Level 30.') fails.push('SV-3 the note reads ' + JSON.stringify(note));
+        if (note !== 'Blessings are free below Level 30.') fails.push('SV-3 the note reads ' + JSON.stringify(note));
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless"][data-tier="2"]', 'SV-3');
         /* SV-12 (audit 2026-11-29b B-10): a paid Blessing asks first, at the server's price; nothing is sent until the confirmation */
         await page.waitForTimeout(150);

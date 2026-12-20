@@ -422,7 +422,7 @@ const ARMS = {
     const costOf = (acc, slot, each, none) => { const cs = acc.character(slot), hunt = advisedHunt(cs), gold = hunt && cs.read('gold_estimate').grounds[hunt].gold;
       if (none) return hunt ? 'CONTROL: a company with a Level 1 reads ' + hunt : '';   // (this replay plays the Cellar off the scale: nothing measured, nothing said)
       if (!(gold > 0)) p.push('CONTROL: the server sent ' + NAMES[slot] + ' no pay: ' + JSON.stringify(cs.read('gold_estimate')));
-      return 'Price: About ' + Math.max(1, Math.round(each / gold)) + ' h of hunting pay in ' + (hunt && HUNT_INDEX[hunt].name); };
+      return 'That\'s about ' + Math.max(1, Math.round(each / gold)) + ' h of hunting pay in ' + (hunt && HUNT_INDEX[hunt].name) + '.'; };
     const p1 = await price(db, 1), p2 = await price(db, 2);
     const { gold: g } = await imp('src/render/format.js');
     await company(db, M, { third: true });
@@ -435,7 +435,7 @@ const ARMS = {
       const wren0 = staminaOf(acc.character(0)).msLeft;
       const panel = await panelOf(acc, 1);
       let l = panel.read();
-      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn · ' + g(p1) + ' each',
+      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn, ' + g(p1) + ' each',
         skip: '', go: 'Buy +2 h each for ' + g(2 * p1) };
       if (l.cost !== costOf(acc, 1, p1)) p.push(`Bryn's panel cost reads "${l.cost}", want "${costOf(acc, 1, p1)}"`);
       for (const [k, v] of Object.entries(want)) if (l[k] !== v) p.push(`Bryn's panel ${k} reads "${l[k]}", want "${v}"`);
@@ -457,7 +457,7 @@ const ARMS = {
       /* the day's second, both at n 2: one price each again, and the price says more hours */
       panel.repaint();
       l = panel.read();
-      if (l.for !== 'For Wren and Bryn · ' + g(p2) + ' each' || l.cost !== costOf(acc, 1, p2)) p.push('after one block Bryn\'s panel reads ' + JSON.stringify(l));
+      if (l.for !== 'For Wren and Bryn, ' + g(p2) + ' each' || l.cost !== costOf(acc, 1, p2)) p.push('after one block Bryn\'s panel reads ' + JSON.stringify(l));
       /* Tess, seated with another account's hero: her own block, and Marlow named */
       const tess = await panelOf(acc, 2);
       const t = tess.read();

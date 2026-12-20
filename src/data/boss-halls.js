@@ -164,9 +164,9 @@ export const BOSS_HALL_WORDS = Object.freeze({
   /* The verb's own refusals, each moving nothing (supabase/migrations/2027-04-20-boss-hall.sql): each says nothing was used. */
   refused: Object.freeze({
     hall_leader: 'Party leader only',
-    no_key: 'Requires {key}, nothing used',
-    hall_unknown: 'Hall not open, nothing used',
-    not_ready: 'Party not ready, nothing used',
-    party_hunting: 'Party still hunting, nothing used',
+    no_key: 'You need {key}. Nothing was used.',
+    hall_unknown: 'The hall isn\'t open. Nothing was used.',
+    not_ready: 'Your party isn\'t ready. Nothing was used.',
+    party_hunting: 'Your party is still hunting. Nothing was used.',
   }),
 });

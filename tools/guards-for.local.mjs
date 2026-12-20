@@ -84,14 +84,20 @@ export const pickTests = (entries, byHand = new Set()) => new Map([...entries]
    reads that. Any changed client module picks these; the site build's boot path (tools/build-site.mjs --check, SITE-10) is named beside them. */
 export const GRAPH_GUARDS = Object.freeze(['tests/module-preload.mjs']);
 export const clientModule = (f) => /^src\/.+\.js$/.test(f) && !f.startsWith('src/vendor/');
+/* WHAT A PLAYER READS AND SEES (Tyler, 2026-12-20: the same writing and the same cluttered windows came back after every audit). Each reads the whole
+   game, so no diff names it: any change to a module or a sheet picks all three, and no lane hands over without them. */
+export const PLAYER_GUARDS = Object.freeze(['tests/plain-words.mjs', 'tests/read-receipts.mjs', 'tests/window-rules.mjs']);
+export const playerFile = (f) => clientModule(f) || /^src\/.+\.css$/.test(f);
 
 /** The shortlist's rule: guard-deps touchedBy, then every test a fixture's run reaches (harness-deps), touchedBy's reason first, then the
     page's graph guards for a changed client module. Pure. */
-export function touchedFor(changed, sources, graph, graphGuards = GRAPH_GUARDS) {
+export function touchedFor(changed, sources, graph, graphGuards = GRAPH_GUARDS, playerGuards = PLAYER_GUARDS) {
   const t = touchedBy(changed, sources);
   for (const [k, why] of harnessPicks(changed, { graph, seeds: [...t.keys()] })) if (!t.has(k)) t.set(k, why);
   const client = changed.find(clientModule);
   if (client) for (const g of graphGuards) if (sources.has(g) && !t.has(g)) t.set(g, 'reads every client module\'s imports (' + basename(client) + ')');
+  const seen = changed.find(playerFile);
+  if (seen) for (const g of playerGuards) if (sources.has(g) && !t.has(g)) t.set(g, 'reads and opens the whole game as a player does (' + basename(seen) + ')');
   return t;
 }
 
@@ -322,6 +328,9 @@ async function selftest() {
         const t = impl.touchedFor(['src/shell/social-watch.js'], s, hg), v = impl.touchedFor(['src/vendor/x-1.0.0.js', 'tests/other.mjs'], s, hg);
         return t.has('tests/module-preload.mjs') && !t.has('tests/other.mjs') && !v.has('tests/module-preload.mjs'); })(),
         'a client module\'s edit picks the page\'s graph guard (qa15-social: social-watch.js gained the whole text table, +39 KB to the sign-in form, and no test was listed); a vendor file does not'],
+      [(() => { const s = new Map([...PLAYER_GUARDS, 'tests/other.mjs'].map((g) => [g, '// names nothing'])), all = (c) => PLAYER_GUARDS.every((g) => impl.touchedFor(c, s, hg).has(g));
+        return all(['src/shell/social-watch.js']) && all(['src/styles/work.css']) && !all(['supabase/migrations/1-x.sql']); })(),
+        'a module\'s or a sheet\'s edit picks the three guards that read and open the game as a player does (lane/plain-words); a migration does not'],
       [!lean.has('tests/unit-sim.mjs') && !lean.has('tests/roster-ui.mjs') && hp(['src/shell/windows/party-roster.js']).size === 0,
         'LEAN: a test\'s own named file is not followed down its imports (unit-sim names combat-sim.js; roster-ui a window that imports the edited data)'],
       [['src/core/hunt/danger.js', 'src/core/combat-sim.js', 'src/data/monsters.js', 'src/data/danger.js', 'src/data/start-kit.js'].every((f) => onTree([f]).has(EP)),
@@ -399,6 +408,7 @@ async function selftest() {
     /* THROUGH A FIXTURE (2026-11-29) */
     ['fixtures are not followed (the 11-29 gap: the econ lane\'s danger.js went red first on next)', { ...real, harness: () => new Map() }],
     ['main lists touchedBy alone', { ...real, touchedFor: (c, s) => touchedBy(c, s) }],
+    ['a client module\'s edit skips what a player reads and sees (lane/plain-words)', { ...real, touchedFor: (c, s, g) => touchedFor(c, s, g, GRAPH_GUARDS, []) }],
     ['a client module\'s edit picks no page-graph guard (lane/signin-weight)', { ...real, touchedFor: (c, s, g) => touchedFor(c, s, g, []) }],
     ['a fixture loaded by a path string is not followed (engine-parity\'s join(ROOT, …play-ground.mjs))', { ...real, harness: (c, o) => harnessPicks(c, o, { loads: () => false }) }],
     ['the engine\'s imports below a fixture are not followed (only what it names)', { ...real,

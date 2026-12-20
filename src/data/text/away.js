@@ -11,7 +11,7 @@ export const AWAY_TEXT = Object.freeze({
   your_hero: 'Hero',
   /* Out of stamina (after-hunt.js NEXT.stamina): what uses none while it comes back. {loops} the free_* words this hero has open
      (after-hunt.js staminaFreeOf: "train at the yard, work a job or farm"). */
-  next_stamina: 'While stamina refills: {loops}',
+  next_stamina: 'While your stamina refills, you can {loops}.',
   free_yard: 'train at the yard',
   free_work: 'work a job',
   free_farm: 'farm',
@@ -24,7 +24,7 @@ export const AWAY_TEXT = Object.freeze({
   free_go_work: 'Jobs',
   free_go_farm: 'Farm',
   /* A training session that reached its longest run (after-hunt.js TRAIN_NEXT). */
-  next_train_again: 'Tip: start training again',
+  next_train_again: 'You can start training again.',
   /* A span over two days (after-hunt.js spanWords): whole days, rounded down. */
   span_days: { one: '{count} day', other: '{count} days' },
   /* A span under a minute (after-hunt.js spanWords): whole seconds, never "0 min". */
@@ -73,8 +73,8 @@ export const AWAY_TEXT = Object.freeze({
   lead_ended_party: 'Your party\'s hunts ended.',
   /* THE CARD IN SENTENCES (Tyler 2026-12-20, "this is confusing"; src/shell/away-party.js). now_* what a hero is doing now, beside its name ({job} "Mine
      Copper Ore"); lead_yard_* a training session's end, which is no hunt; next_* what the player can do, over the one press; go_* that press */
-  lead_gold_kept_one: '{name} stopped hunting. More supplies would have used the {gold} you keep in reserve.',
-  lead_gold_kept_party: 'Your party stopped hunting. More supplies would have used the gold you keep in reserve.',
+  lead_gold_kept_one: '{name} stopped hunting. You\'re down to the {gold} you wanted to keep.',
+  lead_gold_kept_party: 'Your party stopped hunting. You\'re down to the gold you wanted to keep.',
   lead_yard_hunting_one: '{name} is still training.',
   lead_yard_hunting_party: 'Your heroes are still training.',
   lead_yard_hours_one: '{name} trained the full time.',
@@ -100,6 +100,7 @@ export const AWAY_TEXT = Object.freeze({
   next_head: 'What to do next',
   next_ready_one: '{name} has stamina to hunt for {time}.',
   next_busy: 'Everyone is busy. Nothing needs you right now.',
+  next_tally: 'A task for Tamsin is done. Leave the hunt when you like, and she pays you in town.',
   next_job: '{name} is free for a new job.',
   next_earn: 'The next hour of training costs {fee} and you have {gold}. A hunt earns the rest.',
   next_sell: 'Sell some loot first, so there\'s gold to spend.',
@@ -107,7 +108,7 @@ export const AWAY_TEXT = Object.freeze({
   go_sell: 'Open Inventory',
   work_next: 'Pick a new job',
   cook_why: '{name} has no cooked food, so hunts buy {item}.',
-  needs_change_reserve: 'Change reserve',
+  needs_change_reserve: 'Change Gold to keep',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
@@ -115,14 +116,14 @@ export const AWAY_TEXT = Object.freeze({
   next_ready: 'Your heroes have stamina to hunt for {time}.',
   next_some: '{n} of {count} heroes have stamina to hunt.',
   /* Tamsin's pay while away, once for the party: {tasks} the tasks she paid, {gold} the sum */
-  card_tally: 'Tally done: {tasks} · {gold}',
+  card_tally: 'Tasks done: {tasks} ({gold})',
   /* the one press while every hero is out of stamina: the card read, the heroes rest in town */
   lead_rest: 'Rest',
   /* THE PARTY'S LINES UNDER THE TOTALS (src/shell/away-party.js, lane/ux-first-screen-2, 8b.4). The store bill: {gold} what the store took for
      supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}), said as part of the first
      figure (qa-mid-1211: "· Mirela 32,541 gp" read as a second bill) */
-  card_bill: 'Store supplies: {gold}',
-  card_bill_share: "{name}'s share {gold}",
+  card_bill: 'Supplies bought: {gold}',
+  card_bill_share: '{name}\'s share: {gold}',
   /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
   card_talent: 'Talents: {what}',
   card_talent_auto: { one: 'spent for {count} hero', other: 'spent for {count} heroes' },
@@ -134,18 +135,18 @@ export const AWAY_TEXT = Object.freeze({
   card_best: 'Best find',
   card_still: 'Still hunting',
   card_still_stamina: 'Still hunting, {time} of stamina left',
-  card_ended_when: 'Ended {time} ago',
+  card_ended_when: 'It ended {time} ago.',
   /* the stamina the hero has now ({time}), the server's: "now", since it sits beside an end that ran it out */
   card_stamina: 'Stamina now: {time}',
   card_summary: 'Hunt summary',
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the
      Rare chance it rolled at, the server's own (flame-sections.js flameHuntOf). One of the three, by what the server says happened. */
-  card_flame: 'Hearth: burned {n} Remains · Luck +{pct}%',
-  card_flame_burned: 'Hearth: burned {n} Remains',
-  card_flame_luck: 'Hearth: Luck +{pct}%',
-  card_flame_sold: 'Sold the rest for {gold} gold',
-  card_flame_sold_only: 'Hearth: sold the rest for {gold} gold',
+  card_flame: 'The Great Hearth burned {n} Remains for +{pct}% Luck.',
+  card_flame_burned: 'The Great Hearth burned {n} Remains.',
+  card_flame_luck: 'The Great Hearth gave +{pct}% Luck.',
+  card_flame_sold: 'The rest sold for {gold} gold.',
+  card_flame_sold_only: 'The Great Hearth sold the rest for {gold} gold.',
   /* Under the Gold figure, which is what the purse kept (QA audit 2026-11-18 A6): {looted} the coins, {paid} the store's supplies. */
   card_gold_both: '{looted} in coins, {paid} on supplies',
   card_gold_looted: '{looted} in coins',
@@ -155,24 +156,24 @@ export const AWAY_TEXT = Object.freeze({
   /* A hero still training: its door is the Training window (a training session is no hunt, Tyler 2026-11-16). */
   /* {doing} is the server's job in words ("mining the Copper Rock", party-sections.js townActivityWords). */
   /* {time} is "5 h 45 min", from the hunt's end (plus the walk home) to the server's now. */
-  after_waited: 'Waited in town: {time}',
+  after_waited: 'Waited in town for {time}.',
   /* The one next thing that would have filled the time, by what ended the hunt (after-hunt.js NEXT). */
   /* Any other automatic end: what comes next is the hunt page's own control (Tyler 2026-11-15, the itinerary). */
-  next_gather: 'Tip: set When the hunt ends',
-  next_died: 'Tip: Hunts → Risk → Steady',
+  next_gather: 'To keep your hero busy, open Hunts and choose an option under When the hunt ends.',
+  next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'Tip: Party → Out of stamina or supplies → The rest hunt on',
-  next_longer: 'Tip: longer hunt (up to stamina left)',
-  next_food: 'Tip: pack more food',
-  next_ammo: 'Tip: pack more ammo',
-  next_runes: 'Tip: pack more runes',
-  next_gold: 'Tip: lower the gold reserve or pack supplies',
-  next_gold_gone: 'Tip: sell loot or pack supplies',
+  next_party: 'Open Party and find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".',
+  next_longer: 'You can set a longer hunt, up to the stamina you have left.',
+  next_food: 'Pack more food next time.',
+  next_ammo: 'Pack more ammo next time.',
+  next_runes: 'Pack more runes next time.',
+  next_gold: 'Lower Gold to keep in Hunt prep, or pack your own supplies.',
+  next_gold_gone: 'Sell some loot, or pack your own supplies.',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
-  next_outgrown: 'Next: recruit your party, then take it to the Sewer',
+  next_outgrown: 'Recruit your party, then take it to the Sewer.',
   /* gold_out with food or drink in the bag that no slot of the bar uses (after-hunt.js spareSupplyOf): {item} its name. */
-  next_bar: 'Tip: put {item} on the bar',
+  next_bar: 'Put {item} on your action bar, so you use it before buying more.',
 
   /* WHEN THE HUNT ENDS (Tyler 2026-11-15, the itinerary; src/shell/hunt-after.js). The hunt page's one control: its heading,
      its choices ({doing} the server's job in words, {skill} a skill's name) and the line under the picked one. */
@@ -181,35 +182,35 @@ export const AWAY_TEXT = Object.freeze({
   opt_job: 'Go back to {doing}',
   opt_train: 'Train {skill} at the yard',
   note_wait: 'Waits in town',
-  note_job: 'Works until stopped',
+  note_job: 'Works until you stop the job.',
   /* {n} what the bench still had to make, the server's count. */
   note_job_left: 'Makes the last {n}',
-  note_no_job: 'Waits in town (no job to resume)',
+  note_no_job: 'There\'s no job to go back to, so your hero waits in town.',
   /* {fee} the yard's fee for an hour at this hero's skill, {hours} its longest stay; both the server's. Each hour is billed whole at its
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
-  train_cost: '{fee} gp/h, paid hourly in advance · up to {hours} h · Out of gold: waits in town',
-  train_level: 'Yard from Level {level}',
-  train_party: 'Leave the party to train',
-  after_hunting: 'Change this after the hunt',
+  train_cost: 'Costs {fee} gp an hour, for up to {hours} hours. If you run out of gold, your hero waits in town.',
+  train_level: 'The yard opens at Level {level}.',
+  train_party: 'Leave the party to train.',
+  after_hunting: 'You can change this when the hunt ends.',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
-  then_wait: 'After this: wait in town',
-  then_job: 'After this: back to {doing}',
-  then_job_left: 'After this: back to {doing} ({n} left)',
-  then_train: 'After this: train {skill} at the yard',
+  then_wait: 'After this, your hero waits in town.',
+  then_job: 'After this, your hero goes back to {doing}.',
+  then_job_left: 'After this, your hero goes back to {doing} ({n} left).',
+  then_train: 'After this, your hero trains {skill} at the yard.',
   /* ...and once it happened: the hero is back at that job (src/shell/after-hunt.js), on the summary and the away card */
   went_job: 'Back to {doing}',
   /* What came of the ended hunt's choice, on the summary and the away card. */
-  done_pending: '{name}: heading to the yard ({skill})',
-  done_started: '{name}: training {skill} at the yard',
-  done_gold: '{name} waited in town · Yard: {fee} gp/h',
-  done_gold_purse: '{name} waited in town · Yard: {fee} gp/h · Gold: {purse}',
-  done_level: '{name} waited in town · Yard requires Level {level}',
-  done_party: '{name} waited in town · Leave the party to train',
-  done_no_train: '{name} waited in town · Can\'t train {skill}',
+  done_pending: '{name} is heading to the yard to train {skill}.',
+  done_started: '{name} is training {skill} at the yard.',
+  done_gold: '{name} waited in town. You couldn\'t pay the Training Yard\'s {fee} gp an hour.',
+  done_gold_purse: '{name} waited in town. The Training Yard costs {fee} gp an hour, and you had {purse}.',
+  done_level: '{name} waited in town. The yard requires Level {level}.',
+  done_party: '{name} waited in town. Leave the party to train.',
+  done_no_train: '{name} waited in town. You can\'t train {skill} at the yard.',
   /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
-  done_keep: '{name}: heading back out',
-  done_kept: '{name}: kept going · {ground}',
+  done_keep: '{name} is heading back out.',
+  done_kept: '{name} kept hunting {ground}.',
 
   /* CARRY ON (Tyler RULED 27-1, 2026-11-20; src/shell/carry-on.js, 1024-carry-on.sql): the return card's one press for the whole account, and
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}
@@ -225,23 +226,25 @@ export const AWAY_TEXT = Object.freeze({
   /* a crafted line the store never sells (designer 2026-12-02, QA pass 6): no refill is promised */
   /* what is short is of what the last hunt USED (1024 hr_carry_on_plan_of: its spend less the bag and Storage), said as that (QA pass 15 B:
      "Short: 149 Cooked Shrimp" said neither what nor why) */
-  carry_short: 'The last hunt used {items} more than you have in the bag and Storage.',
+  carry_short: 'You\'re {items} short of what the last hunt used.',
   /* a line the store sells (BASIC_INDEX, src/data/supply-basics.js) */
-  carry_short_store: 'The last hunt used {items} more than you have. The store sells more during the hunt.',
+  carry_short_store: 'You\'re {items} short of what the last hunt used. The store sells more during the hunt.',
   /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
-  carry_short_reserve: 'The last hunt used {items} more than you have. The store won\'t sell more, because you keep {gold} in reserve.',
+  /* {sold} is the part of {items} the store has */
+  carry_short_mixed: 'You\'re {items} short of what the last hunt used. During the hunt the store only sells {sold}.',
+  carry_short_reserve: 'You\'re {items} short of what the last hunt used. Your hero won\'t buy more, because you asked to keep {gold}.',
   carry_bless: 'Bless again: {gold}',
   carry_bless_line: 'Blesses again for {gold}.',
   carry_loot: 'Runs the loot plan first.',
   carry_job_gather: 'Stops gathering.',
   carry_job_artisan: 'Stops crafting.',
   carry_job_training: 'Stops training.',
-  carry_no: '{name}: stays in town ({why})',
-  carry_leader: '{name}: waiting for {leader} (party leader)',
+  carry_no: '{name} stays in town: {why}.',
+  carry_leader: '{name} is waiting for {leader}, the party leader.',
   /* a hero at a job (1073): it stays at it, and the press leaves it out */
   carry_working: '{name} is working: {job}',
-  carry_busy: '{name}: hunting {ground}',
-  carry_training: '{name}: training',
+  carry_busy: '{name} is hunting {ground}.',
+  carry_training: '{name} is training.',
   carry_went: { one: '{count} hero sent out', other: '{count} heroes sent out' },
   carry_went_none: 'No heroes sent out',
   /* The end card's press for a party of the player's own heroes (21-combat change 9): {count} the party's own heroes. */
@@ -253,10 +256,10 @@ export const AWAY_TEXT = Object.freeze({
 
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',
-  line_wear_tip: 'Equips better gear from the bag before each hunt',
+  line_wear_tip: 'Equips better gear from the bag before each hunt.',
   /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
   line_keep: 'Keep going',
-  line_keep_tip: 'Starts the next hunt when one ends, on the Recommended ground',
+  line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground.',
   line_on: 'On',
   line_off: 'Off',
   /* ONE label for the one rule, on the party's switch and the plan code's row (1093-party-rule.sql: the leader's line is the party's). It names
@@ -269,49 +272,49 @@ export const AWAY_TEXT = Object.freeze({
   carry_wore: 'Equipped {items}.',
   carry_wear_refused: 'Gear unchanged.',
   carry_task: 'Took Tamsin\'s task.',
-  carry_joins: '{name}: joins {partner} after this hunt',
+  carry_joins: '{name} joins {partner} after this hunt.',
   carry_seated: 'Joined {partner}\'s party.',
 
   /* "NEEDS YOU" (designer D-2 section 2.3): one row a kind, three shown, the rest counted. src/shell/needs-you.js. */
   needs_head: 'Needs you',
   needs_more: { one: '{count} more', other: '{count} more' },
-  needs_outgrown: '{name}: {ground} outgrown',
+  needs_outgrown: '{name} outgrew {ground}.',
   /* the top of a Danger-scale ground (src/shell/needs-you/outgrown.js, lane/r10): a label, the next open ground on the scale, a Go button */
   /* under the card's Level XP when the hero died: the figure is what it kept (QA pass 10) */
-  card_xp_net: 'after a death cost of {xp}',
-  needs_top_next: '{name}: Ready for {ground}',
-  needs_top_max: '{name}: Max depth reached',
+  card_xp_net: 'after losing {xp} to a death',
+  needs_top_next: '{name} is ready for {ground}.',
+  needs_top_max: '{name} reached the deepest Depth.',
   needs_top_go: 'Go',
   /* far under the floor of the ground it hunts (src/shell/needs-you/under-level.js) */
-  needs_under: { one: '{name}: {count} Level under {ground}', other: '{name}: {count} Levels under {ground}' },
-  needs_bag_full: '{name}: bag full',
+  needs_under: { one: '{name} is {count} Level too low for {ground}.', other: '{name} is {count} Levels too low for {ground}.' },
+  needs_bag_full: '{name}\'s bag is full.',
   needs_empty_bag: 'Empty bag',
-  needs_storage_full: '{name}: Storage full',
+  needs_storage_full: 'Storage is full, so {name} can\'t deposit.',
   needs_open_storage: 'Open Storage',
-  needs_ran_out: '{name}: out of {thing}',
+  needs_ran_out: '{name} ran out of {thing}.',
   /* gold_out is the gold to keep reached, not an empty purse (src/shell/needs-you/cannot-start.js): {gold} the hero's reserve, the server's */
-  needs_gold_out: '{name} keeps {gold} in reserve and won\'t spend it',
-  needs_gold_out_plain: '{name} reached the gold reserve',
-  needs_gold_gone: '{name}: out of gold',
+  needs_gold_out: '{name} won\'t spend the {gold} you wanted to keep.',
+  needs_gold_out_plain: '{name} is down to the gold you wanted to keep.',
+  needs_gold_gone: '{name} ran out of gold.',
   needs_thing_heals_out: 'food',
   needs_thing_runes_out: 'runes',
   needs_thing_ammo_out: 'ammo',
   needs_change_plan: 'Change the plan',
   /* the death's own Blessing is joined after these, from the server's death row (src/shell/death-popup.js deathBlessingWords) */
-  needs_death: '{name} died · Death cost {xp}',
-  needs_death_some: '{name} died',
+  needs_death: '{name} died and lost {xp}.',
+  needs_death_some: '{name} died.',
   needs_bless: 'Bless',
-  needs_gear: { one: 'Better gear waiting: {count} hero', other: 'Better gear waiting: {count} heroes' },
+  needs_gear: { one: '{count} hero has better gear in the bag.', other: '{count} heroes have better gear in their bags.' },
   needs_gear_choose: 'Choose',
-  needs_gear_hunting: { one: 'Better gear unworn: {count} hero hunting', other: 'Better gear unworn: {count} heroes hunting' },
+  needs_gear_hunting: { one: '{count} hero is hunting with better gear in the bag.', other: '{count} heroes are hunting with better gear in their bags.' },
   needs_regear: 'Equip upgrades and go back in',
   /* ...while it runs: {s} the seconds to the server's leave instant */
   regear_busy: 'Coming home…',
-  regear_in: 'Home in {s} s · Keep this page open',
-  regear_soon: 'Coming home · Keep this page open',
+  regear_in: 'Home in {s} s. Keep this page open.',
+  regear_soon: 'Coming home. Keep this page open.',
   regear_going: 'Going back in…',
-  regear_dress: 'Equipping and going back in · Keep this page open',
+  regear_dress: 'Equipping and going back in. Keep this page open.',
   /* the recruit press (src/shell/needs-you/recruits.js, 1053-recruits.sql): {count} the recruits, {name} the first hero, {level} their Level */
-  needs_recruits: { one: '{count} recruit ready · Joins {name} at Level {level}', other: '{count} recruits ready · Join {name} at Level {level}' },
+  needs_recruits: { one: '{count} recruit is ready to join {name} at Level {level}.', other: '{count} recruits are ready to join {name} at Level {level}.' },
   needs_recruits_go: 'Recruit',
 });

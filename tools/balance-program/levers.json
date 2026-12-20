@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "916aff31852cdb68",
+ "authored": "f892ef2f9e3ee75c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 252,
+  "levers": 254,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -77,10 +77,10 @@
    "leech": 2,
    "regen": 6,
    "monster-stats": 36,
+   "monster-rewards": 25,
    "spawn": 10,
-   "monster-rewards": 24,
    "rare-drops": 9,
-   "equipment": 26,
+   "equipment": 27,
    "imbuements": 2,
    "economy": 52,
    "consumables": 10,
@@ -89,25 +89,25 @@
   "byClass": {
    "global": 142,
    "archetype": 30,
-   "content": 54,
+   "content": 56,
    "exception-intentional": 17,
    "exception-accidental": 9
   },
   "byPerturb": {
    "knob": 25,
    "not-playable:dead": 8,
-   "patch": 80,
+   "patch": 81,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 56,
+   "not-playable:not-in-runs": 57,
    "variant": 5,
    "not-playable:not-built": 26,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 146,
-   "mentioned only": 87,
+   "asserted": 147,
+   "mentioned only": 88,
    "none": 19
   },
   "flags": {
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 867,
-  "typed": 36562,
-  "files": 355,
-  "lever": 320,
-  "notLever": 547,
+  "bindings": 871,
+  "typed": 36599,
+  "files": 356,
+  "lever": 323,
+  "notLever": 548,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -6752,13 +6752,13 @@
     },
     {
      "file": "src/data/tower.js",
-     "line": 181,
+     "line": 190,
      "text": "export const CATACOMB_RULES = Object.freeze({",
      "binding": "CATACOMB_RULES"
     },
     {
      "file": "src/data/tower.js",
-     "line": 84,
+     "line": 93,
      "text": "export const TOWER_MIXES = Object.freeze([",
      "binding": "TOWER_MIXES"
     }
@@ -6814,6 +6814,57 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)"
+  },
+  {
+   "id": "reward.tower-first-gold",
+   "category": "monster-rewards",
+   "name": "The Burning Tower's first-climb gold",
+   "sites": [
+    {
+     "file": "src/data/tower.js",
+     "line": 84,
+     "text": "export const TOWER_FIRST_GOLD = Object.freeze([",
+     "binding": "TOWER_FIRST_GOLD"
+    }
+   ],
+   "definition": "the gold a hero's FIRST clear of landing 10, 20 and 30 pays the account, once for good (the server's twin is hr_tower_first_gold, 1375-tower-first-gold.sql): 8,500 gp a hero in all",
+   "range": "whole gp, rising by landing; a four to landing 20 earns 14,000 gp, under one Level 10 weapon (playtest loop 3, 2026-12-20)",
+   "touches": "a Level 10 party's first evening; nothing after Floor 30",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/tower-chest.mjs",
+      "what": "TCH-FIRST the server pays the data's gold, once a hero a landing",
+      "reads": [
+       "TOWER_FIRST_GOLD"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/tower-chest.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix plays no climb",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (tests/tower-chest.mjs --arm=first on the replayed chain)"
   },
   {
    "id": "mon.boss-kinds",
@@ -8649,7 +8700,7 @@
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9480,7 +9531,7 @@
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9557,7 +9608,7 @@
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9626,7 +9677,7 @@
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11207,7 +11258,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 85,
+    "mentionCount": 86,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11700,6 +11751,73 @@
    "evidence": "CONFIRMED (read)"
   },
   {
+   "id": "gear.banded",
+   "category": "equipment",
+   "name": "The banded weapons (the Level 20 step)",
+   "sites": [
+    {
+     "file": "src/data/banded-weapons.js",
+     "line": 11,
+     "text": "export const BANDED = Object.freeze({ level: 20, iL: 30, tier: 2 });",
+     "binding": "BANDED"
+    },
+    {
+     "file": "src/data/banded-weapons.js",
+     "line": 14,
+     "text": "const ROWS = Object.freeze({",
+     "binding": "ROWS"
+    }
+   ],
+   "definition": "one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one's; sold in the armory at SHOP_ARMORY hours of wage",
+   "range": "item Level over Iron's 20 and under Steel's 40",
+   "touches": "a hero from Level 20 until its first Steel drop",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-GEAR-WEAPON"
+   ],
+   "reach": {
+    "feeds": 8,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "mentions": [
+     "tests/_off-scale.mjs",
+     "tests/account-gold.mjs",
+     "tests/accrual-engine.mjs",
+     "tests/alpha-windows-work.mjs",
+     "tests/area-spells-server.mjs",
+     "tests/arm-switches.mjs",
+     "tests/balance-calibration.mjs",
+     "tests/boss-hall-db.mjs"
+    ],
+    "mentionCount": 65,
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them",
+    "from": [
+     "src/data/banded-weapons.js: export const BANDED = Object.freeze({ level: 20, iL: 30, tier: 2 });",
+     "src/data/banded-weapons.js: const ROWS = Object.freeze({"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)"
+  },
+  {
    "id": "gear.special-attributes",
    "category": "equipment",
    "name": "Special attributes on chest gear",
@@ -11817,7 +11935,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 133,
+    "mentionCount": 134,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11832,7 +11950,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11840,7 +11958,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11864,7 +11982,7 @@
    "sites": [
     {
      "file": "src/data/items.js",
-     "line": 29,
+     "line": 30,
      "text": "export const ITEMS={",
      "binding": "ITEMS"
     }
@@ -11915,7 +12033,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 133,
+    "mentionCount": 134,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11933,15 +12051,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
-      "carrying": 881,
-      "distinct": 35,
+      "rows": 1228,
+      "carrying": 888,
+      "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 545,
       "distinct": 94,
       "low": -1,
@@ -13916,13 +14034,13 @@
    "sites": [
     {
      "file": "src/data/first-rare.js",
-     "line": 16,
-     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 350 });",
+     "line": 17,
+     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 1500 });",
      "binding": "FIRST_RARE"
     }
    ],
-   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
-   "range": "the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)",
+   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1376-first-rare-sooner.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
+   "range": "the first Rare 3.5 to 5 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (playtest loop 3, 2026-12-20; 8 to 10 before)",
    "touches": "when a newcomer four sees its first Rare (its first evening)",
    "outcomes": [
     "netPerH",
@@ -13958,7 +14076,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h)"
+   "evidence": "MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h; 1500 reads 4.1 h, 2026-12-20)"
   },
   {
    "id": "imbue.parts",
@@ -14026,13 +14144,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 115,
+     "line": 116,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 265,
+     "line": 267,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14148,7 +14266,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 59,
+     "line": 60,
      "text": "export const BASIC_EFFECT_SHARE = 0.75;",
      "binding": "BASIC_EFFECT_SHARE"
     }
@@ -14211,7 +14329,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 108,
+     "line": 109,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -14526,7 +14644,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 133,
+    "mentionCount": 134,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14544,7 +14662,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14552,7 +14670,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1221,
+      "rows": 1228,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -14943,7 +15061,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 85,
+    "mentionCount": 86,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15849,7 +15967,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 66,
+     "line": 67,
      "text": "export const BASIC_AMMO_PREMIUM = 0.5;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -15912,7 +16030,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 71,
+     "line": 72,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -20365,6 +20483,15 @@
    "typed": 6,
    "bindings": 1
   },
+  "src/data/tower.js#TOWER_FIRST_GOLD": {
+   "pin": "count",
+   "keys": [
+    "gold",
+    "landing"
+   ],
+   "typed": 5,
+   "bindings": 1
+  },
   "src/data/bosses.js#BOSS_KINDS": {
    "pin": "count",
    "keys": [
@@ -20801,6 +20928,29 @@
     "v"
    ],
    "typed": 12,
+   "bindings": 1
+  },
+  "src/data/banded-weapons.js#BANDED": {
+   "pin": "count",
+   "keys": [
+    "iL",
+    "level"
+   ],
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/banded-weapons.js#ROWS": {
+   "pin": "count",
+   "keys": [
+    "banded_crossbow",
+    "banded_hatchets",
+    "banded_longbow",
+    "banded_staff",
+    "banded_sword",
+    "banded_wand",
+    "banded_warhammer"
+   ],
+   "typed": 7,
    "bindings": 1
   },
   "src/data/special-attributes.js#SPECIAL_ATTRIBUTES": {

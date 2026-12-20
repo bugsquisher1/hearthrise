@@ -21,6 +21,7 @@ import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { levelOf } from '../../session/character-sections.js';
 import { TRADES, KINDS } from '../../data/trades.js';
+import { TRADE_ABOUT } from '../../data/skill-guide.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
@@ -168,7 +169,7 @@ export function jobsPaneHtml(aside = '', railFoot = '', dayHtml = '') {
 function pickHtml(g, r) {
   return '<li class="hw-jobs-line" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '"><button type="button" class="hw-jpick" data-hs-act="tjob-pick" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico">' + itemIconHtml(g, r.face) + '</span>'
-    + '<span class="hw-jpick-name"><b></b><small class="hw-jpick-sub"><span class="hw-jpick-lv"></span><span class="hw-jpick-sep"> · </span><span class="hw-jpick-why"></span></small></span></button></li>';
+    + '<span class="hw-jpick-name"><b></b><small class="hw-jpick-sub"><span class="hw-jpick-lv"></span><span class="hw-jpick-why"></span></small></span></button></li>';
 }
 
 /** THE QUOTE'S LINE short of an input: "Needs 146 Turnips, have 0" and where it comes from as a link, the dot between them the line's own
@@ -186,18 +187,20 @@ export function pickWords(cs, r, v) {
   if (!q) return t('share.state_unread');
   if (!q.ok) return shutWords(cs, r);
   if (poorOf(q, v.purse)) return feeShort(cs, q.fee);
-  const parts = [];
-  if (q.lenMs !== null && Number.isFinite(q.lenMs)) parts.push(keep(hoursWords(q.lenMs)));
-  parts.push(q.fee > 0 ? keep(gold(q.fee)) : t('work.jobs_free'));
-  return parts.join(' · ');
+  /* one short phrase, never two values on a dot: "8 m for 226 gp", "8 m, free" */
+  const time = q.lenMs !== null && Number.isFinite(q.lenMs) ? keep(hoursWords(q.lenMs)) : '';
+  if (!time) return q.fee > 0 ? keep(gold(q.fee)) : t('work.jobs_free');
+  return q.fee > 0 ? t('work.pick_time_fee', { time, fee: keep(gold(q.fee)) }) : t('work.pick_time_free', { time });
 }
 
 function patchPick(cs, li, r, sc, v) {
   text(li.querySelector('.hw-jpick-name b'), r.name);
-  attr(li.querySelector('.hw-jpick'), 'title', r.name);
+  /* a trade is explained where its name is first read: here on a hover, and in the picked job's card in plain sight */
+  attr(li.querySelector('.hw-jpick'), 'title', [r.name, TRADE_ABOUT[r.trade]].filter(Boolean).join('\n'));
   /* the trade Level first ("Smithing 1", or "Needs Smithing 11" in bold while it is short), then the decision */
   const short = !!r.quote && r.quote.error === 'rung_locked';
-  text(li.querySelector('.hw-jpick-lv'), short ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
+  /* an open job says its time and fee alone: its trade Level is met, and the card names it (plain-words: "Cooking 1 · 8 m · 226 gp") */
+  text(li.querySelector('.hw-jpick-lv'), short ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : '');
   text(li.querySelector('.hw-jpick-why'), short && !v.job ? '' : pickWords(cs, r, v));
   const open = !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse);
   cls(li, 'is-locked', !open);
@@ -207,18 +210,22 @@ function patchPick(cs, li, r, sc, v) {
   cls(li.querySelector('.hw-jpick-lv'), 'is-short', short);
 }
 
+/** What the job's trade is and which jobs raise it, a line in the card (Tyler 2026-12-19, at "Needs Woodcrafting 11"). Pure. */
+export const aboutHtml = (trade) => (TRADE_ABOUT[trade] ? '<small class="hw-job-about">' + esc(TRADE_ABOUT[trade]) + '</small>' : '');
+
 /* THE PICKED JOB'S CARD (the work row's layout, windows.css .hw-work-row): what it makes, its name with the trade Level that opens it, what
    one attempt uses, then the server's quote or why it is shut; the Amount and Start under it. */
 function rowHtml(g, r, open = false) {
   return '<div class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
-    + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
-    + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small></span>'
+    + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv"></small></span>'
+    + aboutHtml(r.trade)
+    + '<small class="hw-job-inputs"></small><small class="hw-job-one"></small><small class="hw-job-quote hw-work-why"></small></span>'
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
     + '" aria-label="' + esc(amountWords(r.id)) + '" title="' + esc(amountWords(r.id)) + '"><small class="hw-job-unit">' + esc(unitWords(r.id)) + '</small></span>'
-    + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>' + whyHtml(open) + '</div>';
+    + '<button type="button" class="hh-tool is-primary hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>' + whyHtml(open) + '</div>';
 }
 
 /** WHAT THE AMOUNT COUNTS: a kit's batches (each lands perTryOf goods), any other row's times (one try a time, a miss makes nothing): the box's
@@ -254,8 +261,8 @@ export function quoteWords(q, hours, per = 1, face = null) {
     : about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
   const n = about ? q.made : q.count;
   const words = t(key, { count: whole(q.count), made: whole(n), item: face ? itemNameFor(face, n) : '', hunt: kit ? keep(huntWords(q.made, per)) : '',
-    fee: keep(gold(q.fee)), hours: keep(hours) }).replace(/ {2,}/g, ' ');
-  return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
+    fee: keep(gold(q.fee)), hours: keep(hours) }).replace(/ {2,}/g, ' ').replace(/ \./g, '.');
+  return q.ruleMs > 0 ? words + ' ' + t('work.job_quote_rule') : words;
 }
 
 /* the time left on a countdown: seconds under a minute, never "0 m" while time is left (audit 2026-12-07: "Collect in 0 m" for a minute) */
@@ -277,6 +284,12 @@ export function jobLineOf(job, now) {
   return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server'), shown: true };
 }
 
+/* Facts side by side are sentences, each with its own full stop, never strung on dots; one alone stands as it is. */
+const sentences = (parts) => {
+  const list = parts.filter(Boolean);
+  return list.length < 2 ? list.join('') : list.map((p) => (/[.!?\u2026]$/.test(p) ? p : p + '.')).join(' ');
+};
+
 /** THE LAST JOB'S LINE: what it made, its XP, why it made fewer, then what it took and handed back by place (1190); '' while a job runs.
     Every number the server's result. Pure. */
 export function lastLineOf(job, last, rows) {
@@ -287,8 +300,8 @@ export function lastLineOf(job, last, rows) {
   const lastRecipe = last ? rows.find((r) => r.id === last.recipe) : null;
   const line = job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
     name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
-    xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' }) + (short ? ' · ' + short : '');
-  return job || !last ? line : [line, tookWords(last.took), backWords(last.back)].filter(Boolean).join(' · ');
+    xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' });
+  return job || !last ? line : sentences([line, nothingMadeWords(last) ? '' : short, tookWords(last.took), backWords(last.back)]);
 }
 
 /** The start's done: its answer's own `job.took` held as words (sc.took) beside "Job started". */
@@ -299,7 +312,7 @@ export function startedSaid(sc, ans) {
 }
 
 /** The window's answer line: "Job started · Used 146 Raw Shrimp from Storage" while Job started stands, else the answer. Pure. */
-export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sc.msg + ' · ' + sc.took : sc.msg);
+export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sentences([sc.msg, sc.took]) : sc.msg);
 
 /* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
 const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
@@ -359,7 +372,8 @@ function patchRow(cs, li, r, sc, v) {
     /* never over a number the player is typing */
     if (li.ownerDocument.activeElement !== amt) prop(amt, 'value', String(s.picked ? s.picked.count : q.count));
   }
-  /* while a job runs the quote is unsaid and its room kept, so no row moves under the press */
+  /* while a job runs the quote is unsaid and its room kept, so no row moves under the press: that room says why Start is off */
+  text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : '');
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');
   if (!v.job) patchParts(quote, quoteParts(short, said));
@@ -374,7 +388,10 @@ function patchRow(cs, li, r, sc, v) {
   cls(li, 'is-locked', !(q && q.ok) || poor);
   /* the running job's own row reads as on (the line above has its Stop) */
   cls(li, 'is-on', !!v.job && v.job.recipe === r.id);
-  cls(li.querySelector('.hw-work-lv'), 'is-short', !!q && q.error === 'rung_locked');
+  /* the trade and the Level that opens the job: "Cooking 1" once it is met, "Needs Cooking 11" in bold while it is short */
+  const lvShort = !!q && q.error === 'rung_locked', lv = li.querySelector('.hw-work-lv');
+  text(lv, lvShort ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
+  cls(lv, 'is-short', lvShort);
 }
 
 /** The listed row of the job just run (the one running or waiting for Collect, else the last), or undefined when it can't start again. Pure. */
@@ -426,7 +443,8 @@ export function patchJobsPane(root, ctx, sc) {
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {}, offWhy: listWhyOf(list) };
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
-  text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : v.offWhy) || '\u00a0');   // a no-break space holds its line
+  /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
+  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || '');
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

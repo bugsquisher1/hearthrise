@@ -178,6 +178,9 @@
 .rdw-spent { margin: 6px 0 8px; }
 .rdw-spent .hs-sub { margin: 0 0 2px; }
 .rdw-spent ul { margin: 0; padding: 0; list-style: none; }
+/* a long pick list wraps under its own points, and the skill keeps one line */
+.rdw-spent .rdw-row { align-items: baseline; margin: 0 0 4px; line-height: 1.35; }
+.rdw-spent .rdw-row span { flex: none; }
 /* the plan's rows under the points (plan.js), set off by one steel rule */
 .rdw-plan { margin-top: 10px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--steel-sep); }
 .rdw-planned { color: var(--gold-3); }

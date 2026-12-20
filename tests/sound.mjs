@@ -19,21 +19,26 @@
 //          the watch, the rules and the player are never a static import of the boot path (SITE-10): the door asks for
 //          the watch by URL, the site build bundles it as a runtime entry, the cue reaches it as an event
 //
+//   SND-8  a chime (boss, Level, rare, buy, sell) that played leaves one line in the chat's System tab, and nothing else does
+//
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
 // ci-run: node tests/sound.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUNDS, SOUND_DIR, SOUND_ON } from '../src/data/sounds.js';
+import { SOUNDS, SOUND_DIR, SOUND_ON, ASK_LATE_MS } from '../src/data/sounds.js';
 import { SOUND_VOLUME } from '../src/data/sound-switches.js';
 import { huntSoundOf, cueDue, cueSoundOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
 import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
 import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
+import { cueLine, askLine } from '../src/shell/sound-lines.js';
+import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
+import { MONSTERS } from '../src/data/monsters.js';
 import { SETTINGS } from '../src/data/settings.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 
@@ -103,6 +108,9 @@ ok(askSoundOf({ verb: 'vendor_sell_many', result: { ok: true } }, true) === 'sel
 ok(askSoundOf({ verb: 'trade_job', result: { ok: true } }, true) === 'work', 'SND-4 town work');
 ok(askSoundOf({ verb: 'talent_spend', result: { ok: true } }, true) === null, 'SND-4 an ask with no row: silent');
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: false, error: 'gold' } }, true) === 'refuse', 'SND-4 a pressed refusal');
+ok(askSoundOf({ verb: 'shop_buy', result: { ok: true } }, false) === null, 'SND-4 a buy the press did not start (a follow-up): silent');
+ok(askSoundOf({ verb: 'shop_buy', ms: ASK_LATE_MS + 1, result: { ok: true } }, true) === null && askSoundOf({ verb: 'shop_buy', ms: 300, result: { ok: true } }, true) === 'buy', 'SND-4 a slow answer is silent, a quick one plays');
+ok(askSoundOf({ verb: 'market_list', result: { ok: true } }, true) === 'loot', 'SND-4 a listing is no sale');
 ok(askSoundOf({ verb: 'tally_view', result: { ok: false, error: 'gold' } }, false) === null, 'SND-4 a background refusal: silent');
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: false, error: 'closed' } }, true) === null, 'SND-4 a closed session: silent');
 
@@ -175,7 +183,8 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   const docL = {}, ledgerL = new Set();
   page2.win.setTimeout = (fn) => setTimeout(fn, 0);
   page2.win.document = { hidden: false, addEventListener: (k, fn) => { docL[k] = fn; }, removeEventListener() {} };
-  const account = { characters: () => [], intents: { subscribe: (fn) => { ledgerL.add(fn); return () => ledgerL.delete(fn); } } };
+  const notes = [];
+  const account = { social: { chat: { note: (text, news) => notes.push([text, news]) } }, characters: () => [], intents: { subscribe: (fn) => { ledgerL.add(fn); return () => ledgerL.delete(fn); } } };
   const w = mountSoundWatch(page2.win, account);
   page2.fire('pointerdown');
   await new Promise((r) => setTimeout(r, 5));
@@ -196,23 +205,46 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   send('begin', { id: 2, verb: 'tally_accept' });   // a follow-up the game chains on in a later task
   send('end', { id: 2, verb: 'tally_accept', result: { ok: false, error: 'busy' } });
   ok(started() === n, 'SND-4b a refused ask the press did not begin is silent');
+  docL.keydown({ key: 'Enter' });
   send('begin', { id: 3, verb: 'shop_buy' });
-  send('end', { id: 3, verb: 'shop_buy', result: { ok: true } });
+  send('end', { id: 3, verb: 'shop_buy', result: { ok: true, paid: 500 } });
   ok(started() === n + 1, 'SND-4b an accepted buy plays buy');
+  ok(notes.length === 1 && notes[0][0] === 'Paid 500 gp.' && notes[0][1] === false, 'SND-8 ...and its line is in the System chat, read already: ' + JSON.stringify(notes));
   const cueAt = { start: 1000, now: 1000, drawnAt: 990, read: { viewed: 1, units }, isHero: r.isHero, isBoss: r.isBoss };
-  page2.fire(SOUND_CUE, { detail: { ev: { type: 'level', u: 1, skill: 'level' }, at: cueAt, heavy: false } });
+  page2.fire(SOUND_CUE, { detail: { ev: { type: 'level', u: 1, skill: 'level', level: 7 }, at: cueAt, heavy: false } });
   ok(started() === n + 2, 'SND-4b a hunt cue the scene raised plays through the watch (levelup)');
+  ok(notes.length === 2 && /reaches Level 7\./.test(notes[1][0]) && notes[1][1] === true, 'SND-8 a Level that chimed is said in the System chat: ' + JSON.stringify(notes[1]));
+  page2.fire(SOUND_CUE, { detail: { ev: { type: 'level', u: 1, skill: 'level', level: 8 }, at: cueAt, heavy: false } });
+  ok(notes.length === 2, 'SND-8 a chime held back by its gap leaves no line');
   w.destroy();
   await new Promise((r) => setTimeout(r, 450));
   page2.fire(SOUND_CUE, { detail: { ev: { type: 'rare_drop' }, at: cueAt, heavy: false } });
   ok(started() === n + 2, 'SND-4b after destroy the watch hears no cue');
 }
 
+/* SND-8: what a chime says */
+{
+  const read = { viewed: 1, huntId: 'millrace_sewer', self: { name: 'Mira' }, heroes: new Map([[1, { name: 'Mira' }], [2, { name: 'Tankard' }]]) };
+  const d = (ev) => ({ ev, at: { read, kindOf: () => 'rat_king' } });
+  ok(cueLine('boss', d({ type: 'kill', u: 2, t: 9 })) === 'Tankard defeats ' + MONSTERS.rat_king.name + '.', 'SND-8 a boss: who felled whom: ' + cueLine('boss', d({ type: 'kill', u: 2, t: 9 })));
+  ok(cueLine('levelup', d({ type: 'level', u: 1, level: 6 })) === 'Mira reaches Level 6.', 'SND-8 a Level: ' + cueLine('levelup', d({ type: 'level', u: 1, level: 6 })));
+  ok(/^Rare drop for Tankard: /.test(cueLine('rare', d({ type: 'rare_drop', u: 2, item: 'bronze_sword' }), [])), 'SND-8 a party member\'s rare');
+  const mira = (off) => ({ read: (k) => (k === 'hunt' ? { session_id: 's1', hunt_id: 'millrace_sewer', hero: { unit: 1, name: 'Mira' } } : undefined), record: { residue: { alerts: { off } } } });
+  const find = d({ type: 'rare_drop', u: 1, item: 'bronze_sword' });
+  ok(cueLine('rare', find, [mira([])]) === null && /^Rare drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
+  ok(['hit', 'crit', 'kill', 'death'].every((id) => cueLine(id, d({ type: 'kill', u: 1, t: 9 })) === null), 'SND-8 a blow or a fall is no chime: no line');
+  ok(askLine('sell', { result: { paid: 1200 } }) === 'The shop paid 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
+  const chat = new ChatStore({ account: { viewed: null, characters: () => [] }, now: () => 1000 });
+  chat.note('Paid 5 gp.', false); chat.note('Mira reaches Level 6.', true);
+  ok(chat.lines('system').length === 2 && chat.lines('system').every((l) => l.system === true) && chat.unread('system') === 1, 'SND-8 the chat keeps both lines; only the news is unread');
+}
+
 /* SND-7 */
 const scene = readFileSync(join(ROOT, 'src/hunt-view/scene.js'), 'utf8');
-const onEvent = scene.slice(scene.indexOf('function onEvent('), scene.indexOf('switch (ev.type)', scene.indexOf('function onEvent(')));
-ok(/^ {4}huntCue\(ev, \{ start, now, drawnAt, read, isHero, isBoss \}\);/m.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
+const onEvent = scene.slice(scene.indexOf('function onEvent('), scene.indexOf('return true;\n  }', scene.indexOf('function onEvent(')));
+ok(/^ {4}huntCue\(ev, \{ start: land, now, drawnAt, read, isHero, isBoss, kindOf \}\);/m.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
 ok(onEvent.indexOf('keys.has(ev.key)') < onEvent.indexOf('huntCue('), 'SND-7 huntCue runs after the once-per-key check');
+ok(/num\(ev\.t, ev\.amount, land = hit\(ev, start\)\)/.test(onEvent) && onEvent.indexOf('dead.has(ev.t)) return true') < onEvent.indexOf('huntCue('), 'SND-7 a shot sounds as it lands, and a second death of one corpse is silent');
 const bootSrc = readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8'), halfSrc = readFileSync(join(ROOT, 'src/app/game-half.js'), 'utf8');
 ok(/G\.mountSoundWatch\(win, account\)/.test(bootSrc), 'SND-7 boot mounts the sound watch (through the game half)');
 const importsOf = (src) => Array.from(src.matchAll(/^(?:import|export)[^;]*?from\s*'([^']+)'/gm), (m) => m[1]);
@@ -227,4 +259,4 @@ ok(SETTINGS.some((s) => s.id === 'sound.on' && s.category === 'sound') && SETTIN
 ok(statSync(join(ROOT, 'tools/audio/make-sfx.mjs')).size > 0, 'SND-7 the recipe ships beside the files');
 
 if (fails) { console.log(`sound: ${fails} failed`); process.exit(1); }
-console.log('✓ sound: SND-1..7 green');
+console.log('✓ sound: SND-1..8 green');

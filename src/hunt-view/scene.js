@@ -249,11 +249,11 @@ export function createHuntScene(o) {
       if (kick) kicks.push({ at: land, amp: kick });
     };
     hook.played(ev, start);
-    huntCue(ev, { start, now, drawnAt, read, isHero, isBoss });   // its sound on the blow's instant, only while on screen (sound-cues.js)
+    let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
       /* (a status_tick floats nothing: its own `dmg` or `heal` carries what landed and on whom, a Mending tick's never a damage number) */
-      case 'dmg': if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(ev.t, ev.amount, hit(ev, start)); break;
+      case 'dmg': if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(ev.t, ev.amount, land = hit(ev, start)); break;
       case 'miss': glance(ev, start); break;
       case 'heal': {
         if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start);
@@ -302,6 +302,7 @@ export function createHuntScene(o) {
       case 'spell_end': marks.close(ev.u); break;
       default: break;
     }
+    huntCue(ev, { start: land, now, drawnAt, read, isHero, isBoss, kindOf });   // its sound as it shows, only while on screen (sound-cues.js)
     const r = EVENT_FX[ev.type];
     if (r && !(r.monsterOnly && isHero(ev.t))) {
       const who = r.at === 'viewed' ? read.viewed : ev[r.at];

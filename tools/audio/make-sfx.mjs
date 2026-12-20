@@ -59,7 +59,7 @@ function level(x, db) {
   for (let i = 0; i < x.length; i++) x[i] *= g; return x;
 }
 // Per-sound loudness: frequent sounds sit low, rare big moments sit high.
-const LEVEL = { click: -20, hit: -16, crit: -14, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -14, rare: -12, levelup: -12, boss: -11, death: -16 };
+const LEVEL = { click: -20, hit: -16, crit: -15, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -19, rare: -12, levelup: -12, boss: -11, death: -16 };
 function trim(x) { let e = x.length; while (e > 1 && Math.abs(x[e - 1]) < 1e-4) e--; const y = x.slice(0, e); const f = Math.min(y.length, Math.floor(0.004 * SR)); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; }
 
 // A body dropping: a low knock, a short scuff, a smaller second knock. `p` scales its pitch.
@@ -86,16 +86,16 @@ const SOUNDS = {
   levelup: () => { const o = buf(1.4); const lead = [[72, 0, 0.1], [76, 0.1, 0.1], [79, 0.2, 0.1], [84, 0.3, 0.45]]; lead.forEach(([n, at, dur]) => voice(o, { at, dur, f0: note(n), duty: 0.5, vol: 0.18, d: 0.1, s: 0.6, r: 0.2, vib: at > 0.25 ? 0.008 : 0 })); lead.forEach(([n, at, dur]) => voice(o, { at, dur, f0: note(n - 5), duty: 0.25, vol: 0.08, d: 0.1, s: 0.5, r: 0.2 })); voice(o, { dur: 0.3, f0: note(48), wave: 'tri', vol: 0.3, s: 0.8, r: 0.1 }); voice(o, { at: 0.3, dur: 0.45, f0: note(48), wave: 'tri', vol: 0.3, s: 0.8, r: 0.25 }); return echo(lowpass(o, 6000), 0.14, 0.25, 0.25); },
   // A hit landing: low thump plus noise crack.
   hit: () => { const o = buf(0.18); voice(o, { dur: 0.06, f0: 180, f1: 60, wave: 'sine', vol: 0.6, d: 0.06, s: 0, r: 0.04 }); voice(o, { dur: 0.03, f0: 9000, f1: 2000, wave: 'noise', vol: 0.35, d: 0.03, s: 0, r: 0.03 }); return lowpass(o, 3500); },
-  // A critical: harder hit with a metallic zing.
-  crit: () => { const o = buf(0.35); voice(o, { dur: 0.08, f0: 220, f1: 55, wave: 'sine', vol: 0.6, d: 0.08, s: 0, r: 0.05 }); voice(o, { dur: 0.05, f0: 12000, f1: 3000, wave: 'noise', vol: 0.4, d: 0.05, s: 0, r: 0.03 }); voice(o, { at: 0.02, dur: 0.12, f0: note(91), f1: note(86), duty: 0.125, vol: 0.12, d: 0.12, s: 0, r: 0.12 }); return lowpass(o, 6000); },
+  // A heavy blow: a deeper, harder hit. No ring: a chime is for a moment the chat names (owner 2026-12-19).
+  crit: () => { const o = buf(0.3); voice(o, { dur: 0.12, f0: 240, f1: 60, wave: 'tri', vol: 0.6, d: 0.12, s: 0, r: 0.06 }); voice(o, { dur: 0.05, f0: 9000, f1: 2000, wave: 'noise', vol: 0.4, d: 0.05, s: 0, r: 0.03 }); return lowpass(o, 2800); },
   // A creature falls: a soft body drop, low and short, under the fight's blows. Three versions, so a pack never repeats itself.
   kill: () => thud(1), 'kill-2': () => thud(0.9), 'kill-3': () => thud(1.1),
   // A hero dies: a heavier drop with one low tone that fades (owner 2026-12-19: the old two-second tune grated).
   death: () => { const o = buf(1.3); voice(o, { dur: 0.22, f0: 190, f1: 75, wave: 'tri', vol: 0.6, a: 0.004, d: 0.22, s: 0, r: 0.1 }); voice(o, { dur: 0.08, f0: 2000, f1: 500, wave: 'noise', vol: 0.2, d: 0.08, s: 0, r: 0.04 }); voice(o, { at: 0.1, dur: 0.2, f0: note(50), wave: 'tri', vol: 0.26, a: 0.03, d: 0.2, s: 0.5, r: 0.8 }); voice(o, { at: 0.1, dur: 0.2, f0: note(57), wave: 'sine', vol: 0.14, a: 0.03, d: 0.2, s: 0.5, r: 0.7 }); return lowpass(o, 1400); },
   // A boss falls: drum roll into a big chord.
   boss: () => { const o = buf(2.2); for (let i = 0; i < 6; i++) voice(o, { at: i * 0.06, dur: 0.04, f0: 4000, wave: 'noise', vol: 0.12 + i * 0.03, d: 0.04, s: 0, r: 0.03 }); voice(o, { at: 0.36, dur: 0.15, f0: 120, f1: 45, wave: 'sine', vol: 0.7, d: 0.15, s: 0, r: 0.1 }); [[67, 0.36], [72, 0.48], [76, 0.6], [79, 0.72]].forEach(([n, at]) => voice(o, { at, dur: 0.9 - (at - 0.36), f0: note(n), duty: 0.5, vol: 0.14, d: 0.3, s: 0.5, r: 0.5, vib: 0.008 })); voice(o, { at: 0.72, dur: 0.6, f0: note(84), duty: 0.25, vol: 0.1, d: 0.3, s: 0.5, r: 0.5, vib: 0.01 }); voice(o, { at: 0.36, dur: 0.9, f0: note(43), wave: 'tri', vol: 0.35, s: 0.8, r: 0.4 }); return echo(lowpass(o, 6000), 0.16, 0.3, 0.3); },
-  // Town work finished: an anvil ting (inharmonic partials).
-  work: () => { const o = buf(1.0); [[1, 0.3], [2.76, 0.15], [5.4, 0.08], [8.93, 0.04]].forEach(([m, v]) => voice(o, { dur: 0.01, f0: 880 * m, wave: 'sine', vol: v, a: 0.001, d: 0.01, s: 0.8, r: 0.8 })); voice(o, { dur: 0.01, f0: 10000, wave: 'noise', vol: 0.2, d: 0.01, s: 0, r: 0.01 }); return o; },
+  // Town work starts: two dull hammer knocks on wood.
+  work: () => { const o = buf(0.5); [[0, 1], [0.17, 0.85]].forEach(([at, v]) => { voice(o, { at, dur: 0.05, f0: 330, f1: 210, wave: 'tri', vol: 0.5 * v, a: 0.002, d: 0.05, s: 0, r: 0.04 }); voice(o, { at, dur: 0.02, f0: 5000, f1: 2000, wave: 'noise', vol: 0.25 * v, d: 0.02, s: 0, r: 0.01 }); }); return lowpass(o, 1800); },
   // Server said no: low double buzz.
   refuse: () => { const o = buf(0.3); voice(o, { dur: 0.07, f0: 160, duty: 0.5, vol: 0.18, s: 0.8, r: 0.02 }); voice(o, { at: 0.1, dur: 0.1, f0: 120, duty: 0.5, vol: 0.18, s: 0.8, r: 0.04 }); return lowpass(o, 1800); },
 };

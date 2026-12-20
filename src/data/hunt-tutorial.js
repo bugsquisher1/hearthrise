@@ -968,7 +968,7 @@ const FACTS = Object.freeze({
   /* a party personal best on any ground (the server's): this hero has hunted in a party, so it knows how to make one */
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
-  /* a point to tell about: one left; spent: none left. A POINT "Spend as suggested" SPENT IS THE TALENT LINE'S ALONE (src/shell/talent-news.js;
+  /* a point to tell about: one left; spent: none left. A POINT THE STANDING RULE SPENT IS THE TALENT LINE'S ALONE (src/shell/talent-news.js;
      designer re-read 2026-12-11: the card and the line said the same thing), so with the rule on and none left the card is passed by */
   talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0),
   talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0),

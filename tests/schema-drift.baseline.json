@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-20",
- "digest": "cfd845383636ed9bb6045930a05698ceb3fb709275e77844e5f11621c85fa68d",
+ "digest": "23cceb4191af772645769ee027199b2889beec8147bbebc6515ceb1ff330002f",
  "counts": {
   "relations": 438,
-  "functions": 1191,
+  "functions": 1193,
   "policies": 127,
   "indexes": 637,
   "triggers": 151,
@@ -1237,6 +1237,8 @@
    "hr_party_settle_current(p_party uuid)",
    "hr_perks_of(p_user uuid, p_slot integer)",
    "hr_piece_book(p_rarity text, p_item_level integer, p_top_rank integer)",
+   "hr_piece_break(p_slot integer, p_piece uuid, p_idem uuid)",
+   "hr_piece_break_parts(p_piece trait_pieces)",
    "hr_piece_depth_of(p_hunt text, p_step integer)",
    "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
    "hr_piece_give_rules(OUT window_h integer, OUT day_max integer)",

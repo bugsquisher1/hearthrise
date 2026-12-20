@@ -1558,7 +1558,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const quietFrom = errors.length;
         o.loadDown = true;
         await page.reload({ waitUntil: 'load' });
-        const waits = await wait(page, () => /No answer from the server/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
+        const waits = await wait(page, () => /Couldn.t connect/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
         if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;

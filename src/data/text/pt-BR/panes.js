@@ -51,7 +51,7 @@ export const PANES = {
   crafting: 'Produzindo',
   banned: 'Conta banida',
   muted: 'Conta silenciada',
-  on_this_hunt_s_behind_the_server_seat: 'Nesta caçada, {lags} s atrás do servidor, lugar {seat}',
+  on_this_hunt_s_behind_the_server_seat: 'Nesta caçada, {lags} s de atraso, lugar {seat}',
   hunted_ended: 'Caçou em {name}, terminou: {endreason}',
   refused_today_x: 'Recusado hoje: {intent} {code} x{n}',
   nobody_is_online_or_playing: 'Ninguém está online nem jogando.',

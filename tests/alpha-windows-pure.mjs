@@ -1345,10 +1345,10 @@ async function panelLeftovers(base) {
     const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
     if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
-    if (line !== 'In a party: 4 of 4 heroes · Invite: right-click a player or a hero tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
+    if (line !== '4 of your 4 heroes are in a party. To invite someone, right-click a player or a hero\'s tab.' || !/\. To invite someone, press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* QA pass 11 A14: a full party has nobody to invite, "Uses 2 Bronze Bar" took no plural, one name typed twice answered "Name taken", and the rename line
        ran its price into the purse */
-    if (CW.partiesLine(4, 4, false, true) !== 'In a party: 4 of 4 heroes') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
+    if (CW.partiesLine(4, 4, false, true) !== '4 of your 4 heroes are in a party.') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
     const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
     if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
@@ -1498,7 +1498,7 @@ async function panelLeftovers(base) {
       };
       const taken = await refused({ ok: false, error: 'name_taken', index: 1 }, ['Morra', 'Lark']);
       const short = await refused({ ok: false, error: 'bad_name', index: 0, reason: 'length' }, ['Bo', '']);
-      if (taken !== 'Lark · Name taken|Lark' || short !== 'Bo · Names: 3 to 20 letters, numbers and spaces|Bo') fails.push('AW-63x a refused name reads ' + JSON.stringify([taken, short]));
+      if (taken !== 'Lark: Name taken|Lark' || short !== 'Bo: Names are 3 to 20 letters, numbers and spaces.|Bo') fails.push('AW-63x a refused name reads ' + JSON.stringify([taken, short]));
     }
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
        ended with nothing logged says the log is kept on screen only */
@@ -1710,7 +1710,7 @@ const MUTANTS = [
   ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
   ['qa9: AW-63s an Alerts box reads "on"', 'src/shell/windows/characters.js', "    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));\n", ''],
   ['qa11: a party home reads the ground it last took', 'src/shell/windows/characters.js', '!party.hunt || !party.anyHunting', '!party.hunt'],
-  ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + ' · ' + t(", "  return full ? count : count + ' ' + t("],
+  ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + ' ' + t(", "  return full ? count : count + t("],
   ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
   ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', 'stored.get(p.own.id) || 0 : p.own.n - bag;', 'stored.get(p.own.id) || 0 : 0;'],
@@ -1838,7 +1838,7 @@ const MUTANTS = [
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
   ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],
   ['qa9: AW-63x the press scrolls out of a phone\'s window', 'src/styles/windows.css', '.hw-recruits-do { position: sticky; bottom: 0;', '.hw-recruits-do {'],
-  ['qa9: AW-63x a refused name is not named', 'src/shell/windows/recruits-pane.js', "return typed ? typed + ' · ' + refusalText(r) : null;", 'return null;'],
+  ['qa9: AW-63x a refused name is not named', 'src/shell/windows/recruits-pane.js', "return typed ? typed + ': ' + refusalText(r) : null;", 'return null;'],
   ['qa9: AW-63t the Recruit press seats recruits in a friend\'s party (FF round 3 pass I)', 'src/shell/windows/recruits-pane.js', 'ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated', 'ans.heroes.length) seated'],
   ['qa9: AW-63y the press writes down no seat it owes', 'src/shell/windows/recruits-pane.js', 'noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);', ';'],
   ['qa9: AW-63y a load pulls in a hero sent hunting', 'src/session/recruit-intents.js', 'if (partyMembershipOf(cs) || huntOf(cs) ||', 'if (partyMembershipOf(cs) ||'],

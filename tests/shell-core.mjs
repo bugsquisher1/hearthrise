@@ -1821,7 +1821,7 @@ async function runTests(mods) {
       cs.env = env([row('ratcatcher', 'the Ratcatcher', 2500, 2500, 1500), row('wolfer', 'the Wolfslayer', 10, 5000, 3000)]);
       for (const fn of cs.subs) fn(cs, 'changed');
       const line = centre.list().find((a) => a.kind === 'title');
-      ok(line && line.text === 'New title for Cass: Ratcatcher · Claim for 1,500 gp in Character → Titles' && line.action === 'titles' && line.button === 'Open Titles',
+      ok(line && line.text === 'Cass earned the title Ratcatcher. Claim it for 1,500 gp.' && line.action === 'titles' && line.button === 'Open Titles',
         'the title earned: ' + JSON.stringify(line));
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(centre.list().filter((a) => a.kind === 'title').length === 1, 'told once');
@@ -1829,7 +1829,7 @@ async function runTests(mods) {
       cs.env = env([row('ratcatcher', 'the Ratcatcher', 2600, 2500, 1500), row('wolfer', 'the Wolfslayer', 5000, 5000, 3000), row('gamekeeper', 'the Warden', 3000, 2500, 10000, true)]);
       for (const fn of cs.subs) fn(cs, 'changed');
       const lines = centre.list().filter((a) => a.kind === 'title').map((a) => a.text);
-      ok(lines.length === 2 && lines[0] === 'New title for Cass: Wolfslayer · Claim for 3,000 gp in Character → Titles', 'the next title: ' + JSON.stringify(lines));
+      ok(lines.length === 2 && lines[0] === 'Cass earned the title Wolfslayer. Claim it for 3,000 gp.', 'the next title: ' + JSON.stringify(lines));
       centre.destroy();
       /* a new page: what was told stays told (the saved list) */
       const again = centreOf(cs, 1);
@@ -1840,7 +1840,7 @@ async function runTests(mods) {
       const many = centreOf(manyCs, 1);
       for (const fn of manyCs.subs) fn(manyCs, 'changed');
       const all = many.list().filter((a) => a.kind === 'title');
-      ok(all.length === 1 && all[0].text === 'New titles for Cass: Ratcatcher +2 more · Claim in Character → Titles', 'three at once: ' + JSON.stringify(all.map((a) => a.text)));
+      ok(all.length === 1 && all[0].text === 'Cass earned Ratcatcher and 2 more titles.', 'three at once: ' + JSON.stringify(all.map((a) => a.text)));
       many.destroy();
     });
 

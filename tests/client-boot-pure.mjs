@@ -189,7 +189,7 @@ async function pure(base) {
       const free = [1, 2, 3].slice(n - 1);
       for (const ready of [false, true]) {
         const got = await screen(heroes, offer(free, ready));
-        const want = 'Heroes: ' + n + ' of 4 · Recruit more ' + (ready ? 'in Heroes' : 'at Level 5');
+        const want = 'Heroes: ' + n + ' of 4. ' + (ready ? 'Open Heroes in the game to recruit more.' : 'You recruit more at Level 5.');
         if (got.slots !== Object.keys(heroes).join() || got.line !== want || got.creates) fails.push('B-9a ' + n + ' heroes, the press ' + (ready ? 'ready' : 'waiting') + ': ' + JSON.stringify(got) + ', want the heroes alone and ' + JSON.stringify(want));
       }
     }
@@ -222,7 +222,7 @@ async function pure(base) {
       let rows = await acct.roster();
       const what = lost.error || lost.body.error;
       if (rows.some((r) => !r.unknown || r.exists) || M.SO.rowsShown(rows).length) fails.push('B-9u ' + what + ': the first read unanswered reads as ' + JSON.stringify(rows) + ' and shows ' + JSON.stringify(M.SO.rowsShown(rows)));
-      if (/data-app="create"|Empty slot/.test(card(rows)) || !/No answer from the server/.test(card(rows))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
+      if (/data-app="create"|Empty slot/.test(card(rows)) || !/Couldn't connect/.test(card(rows).replace(/&#39;|&#x27;/g, "'"))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
       if (acct.lastRoster() !== null || told) fails.push('B-9u ' + what + ': an unanswered read was kept as the roster');
       if (waits.length !== 1 || !(waits[0].ms > 0 && waits[0].ms <= 2000)) fails.push('B-9u ' + what + ': the read is not asked again by itself soon: ' + JSON.stringify(waits.map((w) => w.ms)));
       if (!waits.length) continue;

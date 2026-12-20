@@ -66,7 +66,7 @@ export const HUD_TEXT = Object.freeze({
   stam_premium_left: 'Premium: {day} h hunting day · {left}',
   stam_unpriced: 'No block price yet',
   stam_quote: 'One block: +{hours} for {price}',
-  stam_day: 'Blocks today: {n} of {max} · Price rises per block',
+  stam_day: 'Blocks today: {n} of {max}. Each one costs more than the last.',
   stam_go: 'Buy',
   stam_go_for: 'Buy for {price}',
   stam_go_plus: 'Buy +{hours} for {price}',
@@ -128,7 +128,7 @@ export const HUD_TEXT = Object.freeze({
   leaving_now: 'Leaving now…',
   leaving_late: 'Still leaving…',
   leaving_lost: 'No connection yet…',
-  leaving_slow: 'Waiting for server…',
+  leaving_slow: 'Still connecting…',
   leaving_in: 'Leaving in {s} s',
   /* @sentence: the phone's one line under the bar says what the countdown is for */
   leave_why: 'Leaves after the current fight',
@@ -146,7 +146,7 @@ export const HUD_TEXT = Object.freeze({
   steps_depth_aria: 'Depth {depth} of {of}',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
   leave_again: 'Press again to leave',
-  leave_twice: 'Leave hunt? Backspace again · Esc to stay',
+  leave_twice: 'Leave the hunt? Press Backspace again to leave, or Esc to stay.',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */
   an_title: 'Hunt analyzer',

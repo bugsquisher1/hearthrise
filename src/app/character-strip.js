@@ -266,7 +266,7 @@ export function mountCharacterStrip(host, o) {
   const widest = new Map();
   function holdWidths(rows, seen) {
     const heads = Array.from(list.querySelectorAll('.char-unit-head'));
-    const room = host.clientWidth - [...beside, ...heads].reduce((n, e) => n + e.offsetWidth, 0) - STRIP_AIR_PX;
+    const room = host.clientWidth - (parseFloat(host.style.paddingRight) || 0) - [...beside, ...heads].reduce((n, e) => n + e.offsetWidth, 0) - STRIP_AIR_PX;
     const now = rows.map((r) => (seen ? Math.ceil(r.getBoundingClientRect().width) : 0));
     rows.forEach((r, i) => {
       const slot = r.firstElementChild.getAttribute('data-slot'), w = Math.max(widest.get(slot) || 0, now[i]);

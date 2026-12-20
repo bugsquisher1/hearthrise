@@ -22,6 +22,8 @@
 //         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone
 //   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone;
 //         a climb (qa-mid-1211 e) lists every hero of the party, each with the floor its own run ended on, "Climbing" while it still climbs
+//   PU-6  THE LAST STAND: a hero down in the Tower hands the screen to an own hero still climbing, and the last one down hands it back, the first
+//         hero's summary open; never with a window open, for an old end, or after a press on another hero's tab
 //   PU-5  THE YARD IN A PARTY says what to do ("Leave the party to train"), never "Training is solo"
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
@@ -56,6 +58,7 @@ async function pure(base) {
     WA: await import(u('src/shell/widgets/alerts.js')),
     PR: await import(u('src/shell/party-result.js')),
     PT: await import(u('src/render/player-text.js')),
+    LS: await import(u('src/shell/last-stand.js')),
   };
   const fails = [];
 
@@ -145,6 +148,26 @@ async function pure(base) {
     if (M.PR.partySpotHead(TOWER) !== 'Floor' || M.PR.partySpotHead('unmarked_bone_wing') !== 'Room') fails.push('PU-4 the run column heads read ' + M.PR.partySpotHead(TOWER) + ' / ' + M.PR.partySpotHead('unmarked_bone_wing'));
   }
 
+  { // PU-6 the last stand (playtest loop 13: three climbs of five ended in town while two heroes fought on)
+    const T0 = Date.parse(NOW), TOWER = 'the_burning_tower', sid = (n) => '5555555' + n + '-0000-4000-8000-000000000000', all = [0, 1, 2, 3];
+    const tower = (run) => ({ hunt: TOWER, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 }, best_floor: 34, record: 34, checkpoints: [0], run, last: null, party: [] });
+    const hunt = (n, over) => ({ session_id: sid(n), hunt_id: TOWER, ended: over, session: { end_reason: over ? 'death' : null, ended_at: over ? NOW : null } });
+    const make = (n, over, at = T0) => Object.assign(partyHero(n, all, [], { tower: tower(over ? null : { session: sid(n), start: 1, top: 33, floor: 34 }), hunt: hunt(n, over) }),
+      { serverNow: () => T0 + 2000, record: { residue: { huntSummaries: over ? [{ id: sid(n), hunt: TOWER, at, ms: 600000, lvFrom: 13, lvTo: 13, xp: 1, gold: 0, loot: [], supplies: [], deaths: [] }] : [] } } });
+    const world = (heroes, at, account, open = ['chat']) => {
+      const did = [], ctx = { character: heroes[at], account, peers: () => heroes, goTo: (s, w) => did.push('to ' + s + ':' + w) };
+      return { ctx, did, end: () => { M.LS.openEnd(ctx, { isOpen: (id) => open.includes(id), openIds: () => open, open: (id) => did.push('open ' + id) }); return did.join(); } };
+    };
+    const acct = {}, up = [make(0, true), make(1, true), make(2, true), make(3, false)], down = [...up.slice(0, 3), make(3, true)];
+    const fell = world(up, 0, acct).end(), over = world(down, 3, acct), stands = M.LS.standOver(over.ctx), back = over.end(), after = M.LS.standOver(over.ctx);
+    if (fell !== 'to 3:null' || !stands || back !== 'to 0:hunt-summary' || after) fails.push('PU-6 the last stand did ' + JSON.stringify([fell, stands, back, after]));
+    const own = [world(up, 0, {}, ['chat', 'inventory']).end(), world([make(0, true, T0 - 600000), ...up.slice(1)], 0, {}).end(), world(down, 0, {}).end()].join(' / ');
+    if (own !== 'open hunt-summary / open hunt-summary / open hunt-summary') fails.push('PU-6 a window open, an old end, a whole party down did ' + own);
+    const left = {}; world(up, 0, left).end();
+    const other = world(down, 1, left);
+    if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
+  }
+
   { // PU-5 the yard in a party
     const w = M.PT.t('away.train_party') + ' / ' + M.PT.t('away.done_party', { name: 'Alma' });
     if (/solo/i.test(w) || !/Leave the party to train/.test(w)) fails.push('PU-5 the yard in a party reads ' + w);
@@ -153,6 +176,8 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
+  ['the last stand never goes back to the first hero', 'src/shell/last-stand.js', 'if (watch && ctx.peers()', 'if (false && ctx.peers()'],
   ['the first floors\' gold is not in the party\'s rows', 'src/shell/party-result.js', ' + firstGoldOf(o, card, cur.hunt)', ''],
   ['the party is no unit in the top bar', 'src/app/party-unit.js', "    if (!p) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }", "    if (true) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }"],
   ['the crown is on every seat', 'src/app/party-unit.js', 'const leader = s.seat === u.p.leader;', 'const leader = true;'],

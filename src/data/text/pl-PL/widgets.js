@@ -56,6 +56,8 @@ export const WIDGETS = {
   the_boss: 'Boss',
   boss_fell: 'Pokonany',
   boss_win: 'Zwycięstwa: {n}',
+  boss_dropped: 'Zdobycz: {items}',
+  boss_no_rare: 'Tym razem nie wypadło nic rzadkiego',
   holds_every_lap: 'Trzyma w każdym okrążeniu',
   holding_this_lap: 'Trzyma w tym okrążeniu',
   holds_every_lap_from_next_lap: 'Od następnego okrążenia trzyma w każdym',

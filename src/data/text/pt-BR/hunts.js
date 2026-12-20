@@ -123,7 +123,7 @@ export const HUNTS = {
   stance_reading: 'Carregando o Risco…',
   depth_now: 'Agora na Profundidade {depth} de {of}',
   depth_held: 'Última mantida: Profundidade {depth} de {of}',
-  depth_new: 'Sua primeira caçada aqui começa na Profundidade 1',
+  depth_new: 'Começa na Profundidade 1, então rende menos no início',
   depth_how: 'Como a Profundidade funciona',
   depth_how_moves: 'Toda área tem {of} Profundidades. Seu grupo desce por conta própria enquanto as lutas vão bem, e recua quando uma fica perigosa demais.',
   depth_how_pays: 'Cada Profundidade tem monstros mais fortes, que dão mais XP, ouro e espólios. Um abate na Profundidade {of} dá umas duas a quatro vezes o XP de um na Profundidade 1.',

@@ -58,7 +58,7 @@ function firstGoldOf(o, card, hunt) {
  * @param {object} cur  its card (sanitized summary: hunt, at, ms, lvFrom, lvTo, xp, gold, train)
  * @param {object[]} peers  the account's open heroes
  * @param {(o: object) => object[]} cardsOf  a hero's kept cards (summary-recorder.js summariesOf)
- * @returns {{seat: number, name: string, self: boolean, own: boolean, lvFrom: number|null, lvTo: number|null, xp: number|null, gold: number|null,
+ * @returns {{seat: number, name: string, self: boolean, own: boolean, slot: number|null, lvFrom: number|null, lvTo: number|null, xp: number|null, gold: number|null,
  *   spot: number|'on'|null}[]}
  */
 export function partyResultRows(cs, cur, peers, cardsOf) {
@@ -75,7 +75,7 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
     const h = o && !card ? huntOf(o) : null;
     const on = !!h && !h.ended && h.huntId === cur.hunt && spotOf(o, null, cur.hunt) === 'on';
     if (o && !card && !on) continue;
-    out.push({ seat: s.seat, name: o ? nameOf(o) || s.name : s.name, self: o === cs, own: !!o,
+    out.push({ seat: s.seat, name: o ? nameOf(o) || s.name : s.name, self: o === cs, own: !!o, slot: o ? o.slot : null,
       lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: !card ? null : goldOf(card) === null ? null : goldOf(card) + firstGoldOf(o, card, cur.hunt),
       spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });
   }

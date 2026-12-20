@@ -44,3 +44,4 @@ Your final message, at most 600 words:
 4. **Bugs**, each with steps and whether it happened twice.
 5. **Best moments** (at most 3).
 6. Your Level, gold and play clock at the end.
+7. **Words you did not understand** when the game first used them, and where you were.

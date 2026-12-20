@@ -1033,7 +1033,7 @@ const ARMS = {
       const seen = PS.noticesOf({ read: (k) => body[k] });
       return { risk: n[0].risk, words: PW.noticeWords(seen[0], { name: 'Flow B', ground: PS.huntName(hunt) }) };
     };
-    const line = (word, hunt = on) => 'Flow A picked ' + PS.huntName(hunt) + (word ? ' on ' + word : '') + ', above Flow B’s Level' + (word === 'Bold' ? ' · Death risk' : '');
+    const line = (word, hunt = on) => 'Flow A picked ' + PS.huntName(hunt) + (word ? ' on ' + word : '') + ', above Flow B’s Level' + (word === 'Bold' ? '. Flow B can die there.' : '');
     const want = async (why, hunt, r, word) => {
       const t = await told(hunt);
       if (t.bad || t.risk !== r || t.words !== line(word, hunt)) p.push(why + ' tells B ' + JSON.stringify(t) + ', want ' + JSON.stringify([r, line(word, hunt)]));
@@ -1055,7 +1055,7 @@ const ARMS = {
     await want('a stance the catalogue does not hold', on, null, '');
     /* A BOSS ROOM (1117-boss-room-risk.sql, BR-1): B is told on the one Risk that can kill, whatever its Level, in the room's own words; on the safe two nobody is */
     const BH = await client('src/data/boss-halls.js');
-    for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold · Death risk'], ['steady', ''], ['careful', '']]) {
+    for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold. Flow B can die there.'], ['steady', ''], ['careful', '']]) {
       if (err(await as(db, A, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [room, r, idem()])) !== 'ok') p.push('HARNESS: the leader\'s room Risk ' + r + ' was refused');
       await db.query('delete from public.party_notices where user_id = $1', [B]);
       await db.query('delete from public.hr_rate_counters');

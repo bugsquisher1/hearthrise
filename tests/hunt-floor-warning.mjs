@@ -266,13 +266,13 @@ async function run(base) {
   /* a boss room the leader opens on the one Risk that can kill (BR-1, 12-targets 15.2 part 6): the boss and the Risk, never a Level */
   const RH = await import(pathToFileURL(join(base, 'src/data/boss-halls.js')).href);
   const inRoom = (hunt, risk) => PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt, risk }, { name: 'Sorrel', ground: 'x', room: RH.roomOfHunt(hunt) });
-  ok('G3', inRoom('millrace_sewer_called', 'bold') === 'Wren calls out the Rat King on Bold · Death risk' && inRoom('krells_hold_hall', 'bold') === 'Wren opens Lord Krell’s hall on Bold · Death risk',
+  ok('G3', inRoom('millrace_sewer_called', 'bold') === 'Wren calls out the Rat King on Bold. Sorrel can die there.' && inRoom('krells_hold_hall', 'bold') === 'Wren opens Lord Krell’s hall on Bold. Sorrel can die there.',
     'a room on Bold reads ' + JSON.stringify([inRoom('millrace_sewer_called', 'bold'), inRoom('krells_hold_hall', 'bold')]));
   ok('G3', inRoom('millrace_sewer_called', 'steady') === 'Wren calls out the Rat King on Steady' && RH.roomOfHunt('mosslight_glade') === null, 'a room on Steady reads ' + inRoom('millrace_sewer_called', 'steady'));
   const onRisk = (risk, kind = 'ground_warn') => PW.noticeWords({ kind, who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade' });
   ok('G3', onRisk('careful') === 'Wren picked Mosslight Glade on Careful, above Sorrel’s Level' && onRisk('steady') === 'Wren picked Mosslight Glade on Steady, above Sorrel’s Level',
     'on a safe Risk the member is told ' + JSON.stringify([onRisk('careful'), onRisk('steady')]));
-  ok('G3', onRisk('bold') === 'Wren picked Mosslight Glade on Bold, above Sorrel’s Level · Death risk', 'on Bold the member is told ' + JSON.stringify(onRisk('bold')));
+  ok('G3', onRisk('bold') === 'Wren picked Mosslight Glade on Bold, above Sorrel’s Level. Sorrel can die there.', 'on Bold the member is told ' + JSON.stringify(onRisk('bold')));
   ok('G3', [null, undefined, 'no_such_stance', 'toString', 7].every((r) => onRisk(r) === told) && onRisk('bold', 'left') === 'Wren left the party',
     'with no Risk it knows the member is told ' + JSON.stringify([null, 'no_such_stance', 'toString'].map((r) => onRisk(r))) + ', a leave ' + JSON.stringify(onRisk('bold', 'left')));
   /* QA pass 9 F8: no Level XP held, none to lose ("Death: about −0 Level XP") */

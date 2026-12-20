@@ -218,7 +218,7 @@ const hero = (slot, o = {}) => {
 /* RC-11 */
 {
   const k = ALERT_INDEX.tally;
-  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes for their tallies · 18,800 gp', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes 18,800 gp for their tallies', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
 }
 
 /* RC-12 */

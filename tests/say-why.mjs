@@ -426,7 +426,7 @@ export const REASONS = Object.freeze({
   ],
   /* THE HUNT PREP BUILDER (lane/b-hunt-prep-builder, 2026-11-11): the setups column and the builder's copy of one setup. */
   'src/shell/windows/hunt-prep/setups.js': [
-    { cond: 'hunting && !swap.ok', words: "(swap && swap.why ? ', ' + swap.why : '')", where: 'Use in a hunt (Tyler 2026-11-17, bar only): a setup of another weapon type says "Town only: needs ..." on its own line; the setup in use reads In use' },
+    { cond: 'hunting && !swap.ok', words: "(swap && swap.why ? '. ' + swap.why : '')", where: 'Use in a hunt (Tyler 2026-11-17, bar only): a setup of another weapon type says "Requires ... Use it in town." on its own line; the setup in use reads In use' },
     { cond: 'noNew', words: "setupFullWords(count)", where: 'New and its Save: the window line (full: delete one, nothing is for sale), the town-only note (hunting), the none line (no presets)' },
     { cond: 'sc.pending || hunting || !pickedRow', words: "t('prep.town_only')", where: 'Use equipped: the town-only note; with no setup picked there is nothing to replace (the none line)' },
   ],
@@ -508,7 +508,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/clan.js': [
     { cond: 'st.pending || full', words: "text(b, full ? t('clan.full')", where: 'Join on a full clan: the press reads "Clan full", beside its row\'s "12 of 12 members"' },
-    { cond: '!quoted', words: "t('clan.found_wait')", where: 'Found a clan before the server quotes the price: the press reads "Waiting for the price"' },
+    { cond: '!quoted', words: "t('clan.found_wait')", where: 'Found a clan before the server quotes the price: the press reads "Getting the price…"' },
     { cond: 'purseShort(ctx.character, r.price)', words: "t('clan.found_go', { gold: whole(r.price) }), ctx.character)", where: 'Found a clan with a purse the server says is short: the press itself reads "Need 100,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/widgets/party-panel.js': [
@@ -517,7 +517,7 @@ export const REASONS = Object.freeze({
   'src/shell/widgets/party-hold.js': [],
   /* THE PARTY'S ONE RULE (1093-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
-    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "Out of stamina or supplies · Brenna picks"' },
+    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "Out of stamina or supplies (Brenna picks)"' },
   ],
   'src/shell/widgets/hunt-topbar.js': [],
   'src/shell/context-menu.js': [

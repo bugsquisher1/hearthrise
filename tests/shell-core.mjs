@@ -1003,13 +1003,13 @@ async function runTests(mods) {
     /* A FRIEND'S END SAYS WHAT ENDED IT (friends' panel 2026-11-01: a leader's stamina read "left the hunt"), the server's end_by_why */
     const sentHome = (why) => { const e = env(T0 + H2, true), r = e.read; return Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), session: { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: why } } : r(k)) }); };
     const tired = AR.awayRecapOf(sentHome('stamina'));
-    ok(tired && /Party came home · Bramwell out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
+    ok(tired && /Party came home\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
     const walked = AR.awayRecapOf(sentHome(null));
     ok(walked && /Party came home · Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
     /* A RUN KILLS NOBODY (QA pass 11): a climb's own end, and the fall of a friend in one, in the run's words on the return line; a hunt's keep Died */
     const runEnd = (hunt, reason, by) => { const e = env(T0 + H2, true), r = e.read; return AR.awayRecapOf(Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), hunt_id: hunt, session: { end_reason: reason, end_by: by } } : r(k)) })).text; };
     const falls = [['the_burning_tower', 'died', undefined, / · Knocked out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
-      ['the_burning_tower', 'party_member_died', 'Beryl', / · Party came home · Beryl knocked out · No XP lost/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Party came home · Beryl died/]];
+      ['the_burning_tower', 'party_member_died', 'Beryl', / · Party came home\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Party came home · Beryl died/]];
     for (const [hunt, reason, by, want] of falls) ok(want.test(runEnd(hunt, reason, by)), hunt + ' ' + reason + ' on the return line: ' + runEnd(hunt, reason, by));
     /* THE RETURN SAYS WHAT NEXT (panel 2026-11-01): the stamina left, how long ago a hunt ended, the stamina rested since; never "1:1" */
     const withStamina = (cs, ms, at) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'stamina' ? { ms, max_ms: 43200000 } : k === 'hunt' && at ? { ...r(k), session: { ...r(k).session, ended_at: at } } : r(k)) }); };
@@ -1985,7 +1985,7 @@ async function runTests(mods) {
       eq(loops(card({ env: { party: { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
         members: [{ seat: 0, name: 'Wrenna', level: 12, weapon: 'sword' }, { seat: 1, name: 'Mira', level: 12, weapon: 'bow' }] } } })),
       [WORK, 'farm:Farm'], 'in a party: no yard (training is solo)');
-      /* QA pass 10 F12: the server refuses a seat's restart always ("Party hunts one ground, leave it to change"): its press is the Hunt summary */
+      /* QA pass 10 F12: the server refuses a seat's restart always ("A party hunts one ground. Leave the party to hunt somewhere else."): its press is the Hunt summary */
       eq(card({ env: { party: { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
         members: [{ seat: 0, name: 'Wrenna', level: 12, weapon: 'sword' }, { seat: 1, name: 'Mira', level: 12, weapon: 'bow' }] } } }).go, 'summary', 'in a party: the press is the Hunt summary, never a refused restart');
       /* another end with stamina short: the line of its own heads the presses */
@@ -2077,7 +2077,7 @@ async function runTests(mods) {
       const said = (c) => c.list().filter((a) => /hunts on alone/.test(a.text)).map((a) => a.text);
       const [alma, ferrin] = pair(), both = [alma, ferrin], acct = { viewed: 9, character: (n) => both.find((o) => o.slot === n), characters: () => both, subscribe: () => () => {} };
       const c = AL.createAlertCenter(acct, { track: () => {}, clock: () => 0 });
-      eq(said(c), ['Alma: Left the hunt · Ferrin hunts on alone'], 'CONTROL: Ferrin hunts on, and Alma says so');
+      eq(said(c), ['Alma: Left the hunt. Ferrin hunts on alone.'], 'CONTROL: Ferrin hunts on, and Alma says so');
       /* Ferrin's own hunt ends: his record says so, Alma's party section (older) still shows him hunting */
       ferrin.env.hunt = envOf(1, false, S[1]).hunt;
       for (const fn of ferrin.subs) fn(ferrin, 'changed');

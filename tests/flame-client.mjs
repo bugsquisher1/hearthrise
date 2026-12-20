@@ -146,7 +146,7 @@ async function pure(base) {
   if (calls.length) out.push('FC-4 a malformed press reached the server: ' + JSON.stringify(calls));
   /* the refusals the panel can meet read in the Hearth's own words (src/data/refusal-words.js) */
   const RW = await u('src/data/refusal-words.js');
-  if (RW.REFUSAL_VERB_WORDS.flame_burn.flame_full !== 'Flame is full · 0 burned' || !RW.REFUSAL_VERB_WORDS.flame_stoke.hunt_open) out.push('FC-4 the refusal words are missing');
+  if (RW.REFUSAL_VERB_WORDS.flame_burn.flame_full !== 'The Flame is full, so nothing was burned.' || !RW.REFUSAL_VERB_WORDS.flame_stoke.hunt_open) out.push('FC-4 the refusal words are missing');
   return out;
 }
 

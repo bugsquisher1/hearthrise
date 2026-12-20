@@ -169,13 +169,13 @@ async function checks(overrides) {
     const [on0, same3, bow4] = off8.rows;
     if (!off8.over || !off8.add || !off8.fresh || !off8.why) fails.push('PN-8 with a hunt open New and Use equipped read ' + JSON.stringify(off8));
     if (!on0 || !on0.use || !/^In use, /.test(on0.small)) fails.push('PN-8 the setup in use offers Use in a hunt: ' + JSON.stringify(on0));
-    if (!same3 || same3.use || /Town only/.test(same3.small)) fails.push('PN-8 a setup of the worn weapon type cannot swap in a hunt: ' + JSON.stringify(same3));
-    if (!bow4 || !bow4.use || !/, Town only: needs a bow or crossbow$/.test(bow4.small)) fails.push('PN-8 a setup of another weapon type reads ' + JSON.stringify(bow4));
+    if (!same3 || same3.use || /Use it in town/.test(same3.small)) fails.push('PN-8 a setup of the worn weapon type cannot swap in a hunt: ' + JSON.stringify(same3));
+    if (!bow4 || !bow4.use || !/\. Requires a bow or a crossbow\. Use it in town\.$/.test(bow4.small)) fails.push('PN-8 a setup of another weapon type reads ' + JSON.stringify(bow4));
     await page.click(ROW(3) + ' .hw-use');
     await page.waitForTimeout(600);
     const ap8 = sent(s, 'hr_hunt_preset_apply');
     if (ap8.length !== 1 || ap8[0].body.p_slot !== 0 || ap8[0].body.p_preset !== 3 || !ap8[0].body.p_idem) fails.push('PN-8 Use in a hunt sent ' + JSON.stringify(ap8.map((c) => c.body)));
-    if (await msgOf(page) !== 'Bar swapped, gear kept') fails.push('PN-8 a mid-hunt Use reads "' + await msgOf(page) + '"');
+    if (await msgOf(page) !== 'Bar swapped. Your gear stays the same.') fails.push('PN-8 a mid-hunt Use reads "' + await msgOf(page) + '"');
     // PN-1
     await page.click(ROW(0) + ' .hs-name');
     const field = ROW(0) + ' .hs-name-edit';
@@ -242,7 +242,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     const late = await page.evaluate(() => ({ msg: document.querySelector('.hb-plaque .hh-intent-msg').textContent, name: document.querySelector('.hb-set .hs-name-t').textContent,
       off: document.querySelector('.hb-set .hs-name').disabled }));
-    if (!/^No answer from the server/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
+    if (!/^Couldn't connect\. Try again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
       fails.push('PN-10 a rename the server never answers left ' + JSON.stringify(late) + (errors.length > thrown ? ' and threw: ' + errors[thrown] : ''));
     s.hang = false;
     // after a reload, everything reads from the server's record
@@ -258,7 +258,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     /* PN-11 none saved is said as one plain sentence, beside a bar that still names its set (Tyler 2026-12-19) */
     const noneLine = await page.evaluate(() => ({ line: document.querySelector('.hw-presets-none.is-on')?.textContent || '', bar: document.querySelector('.hb-set .hs-name-t')?.textContent || '' }));
-    if (!noneLine.bar || noneLine.line !== 'You have not saved a setup yet.') fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
+    if (!noneLine.bar || noneLine.line !== 'You haven\'t saved a setup yet.') fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
     // PN-8 back in town: the hunt has ended; setups 0 and 2 exist, so the next is number 1.
     s.env.hunt.ended = true;
     /* the setup in use after a mid-hunt swap: another setup's gear is still on (the server's wearing false) */

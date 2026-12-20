@@ -1120,7 +1120,7 @@ async function pureRules(M, base) {
     if (rpc !== 'hr_hunt_party_join_with' || args.p_slot !== 0 || args.p_invite !== '33333333-0000-4000-8000-000000000001' || typeof args.p_idem !== 'string'
         || JSON.stringify(args.p_bring) !== '[3,2,1]' || Object.keys(args).length !== 4) return 'the Join sent ' + JSON.stringify(calls[0]);
     if (calls.filter((c) => c[0] === 'load').length !== 4) return 'the Join did not re-read every hero of the account: ' + JSON.stringify(calls);
-    if (M.PW.joinedWords(r) !== 'Bryn and Kip joined the party · Isa stays: out hunting') return 'the Join reads ' + JSON.stringify(M.PW.joinedWords(r));
+    if (M.PW.joinedWords(r) !== 'Bryn and Kip joined the party. Isa is out hunting and stays behind.') return 'the Join reads ' + JSON.stringify(M.PW.joinedWords(r));
     /* Leave party from a friend's party: this account's heroes there leave together, then stay grouped (the first leads) */
     const mixedPeople = [{ seat: 0, user: F, slot: 0, name: 'Bryn' }, { seat: 1, user: F, slot: 2, name: 'Kip' }, { seat: 2, user: UID, slot: 0, name: 'Eddie' }, { seat: 3, user: UID, slot: 1, name: 'Hank' }];
     const mixed = Object.assign(company(false, 0, '55555555-0000-4000-8000-00000000000f'), { members: [seat(0, 'Bryn', 'bow'), seat(1, 'Kip', 'staff'), seat(2, 'Eddie', 'hammer'), seat(3, 'Hank', 'shield')] });
@@ -1156,7 +1156,7 @@ async function pureRules(M, base) {
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
       W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Party full · Your newest heroes step out when a friend joins', 'Party out hunting · Invite when it comes home', 'Party full',
+    const want = ['', 'Your party is full. Your newest heroes step out when a friend joins.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
       'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
@@ -1406,7 +1406,7 @@ async function pureRules(M, base) {
     const who = (o) => (o === ivo ? 'Ivo' : 'Fay');
     const w1 = M.PEL.warnedOf(pa, fay, note, who), w2 = M.PEL.warnedOf(pa, ivo, note, who);
     if (!w1 || w1.names !== 'Fay and Ivo' || w1.go !== 3 || w2.go !== 3 || !w2 || w1.seat !== w2.seat || w1.party !== PAIR) return 'the stepped-out pair reads ' + JSON.stringify([w1, w2]);
-    if (M.PW.noticeWords(note, { name: w1.names }) !== 'Bryn joined, Fay and Ivo stepped out to make room') return 'the line reads ' + JSON.stringify(M.PW.noticeWords(note, { name: w1.names }));
+    if (M.PW.noticeWords(note, { name: w1.names }) !== 'Bryn joined, so Fay and Ivo stepped out to make room') return 'the line reads ' + JSON.stringify(M.PW.noticeWords(note, { name: w1.names }));
     return true;
   });
 
@@ -1591,7 +1591,7 @@ async function pureRules(M, base) {
     if (LABEL !== 'Out of stamina or supplies' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
     /* (lane/d-tower-dials 2026-12-11) the plan code's row names the switch by the same label, and the switch's tip names the rule's other
        ends and the ones that send only that hero home (party-leave.js title; hunt-sessions.js END_ORDER, LEAVES_ALONE, ENDS_ALONE) */
-    const TIP = 'Also a gold reserve reached, a stop rule met or a ground outgrown · Leaving, dying or a full bag sends only that hero home';
+    const TIP = 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.';
     if (M.PT.t('share.part_if_one_falls') !== LABEL || M.PT.t('party.rule_tip') !== TIP) return 'the plan row and the tip read ' + JSON.stringify([M.PT.t('share.part_if_one_falls'), M.PT.t('party.rule_tip')]);
     /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
     const ruleOf = (dom, ctx) => {
@@ -1665,14 +1665,14 @@ async function pureRules(M, base) {
     one.members = one.members.slice(0, 1);
     const pOne = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? one : undefined) });
     const stepOne = M.PRO.nextStep(pOne, { anyHunting: false, isLeader: true, members: pOne.seats, leaderSeat: 0 });
-    if (stepOne !== 'Invited: Corin, Dalla and Edrin · Waiting for an answer') return 'a party of one with invites out reads ' + JSON.stringify(stepOne);
+    if (stepOne !== 'You invited Corin, Dalla and Edrin. Waiting for an answer.') return 'a party of one with invites out reads ' + JSON.stringify(stepOne);
     const two = Object.assign(andyParty({ hunting: false }), { invited: ['Edrin'] });
     const pTwo = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? two : undefined) });
     const stepTwo = M.PRO.nextStep(pTwo, { anyHunting: false, isLeader: true, members: pTwo.seats, leaderSeat: 0 });
-    if (stepTwo !== 'Leader: pick a hunt, then Enter with party · Invited: Edrin') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
+    if (stepTwo !== 'Pick a hunt, then press Enter with party. Still waiting on Edrin.') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
     const none = M.PRO.nextStep(M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? Object.assign(andyParty({ hunting: false }), { invited: [] }) : undefined) }),
       { anyHunting: false, isLeader: true, members: [{ seat: 0 }], leaderSeat: 0 });
-    if (none !== 'Party of one: invite a player or pick a hunt') return 'a party of one with no invite out reads ' + JSON.stringify(none);
+    if (none !== 'You\'re a party of one. Invite a player or pick a hunt.') return 'a party of one with no invite out reads ' + JSON.stringify(none);
     /* the came-home words */
     const left = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: 'Mira' }, 'Tyler');
     const fell = M.AL.cameHomeLine({ endReason: 'party_member_died', endBy: 'Mira' }, 'Tyler');
@@ -1682,7 +1682,7 @@ async function pureRules(M, base) {
     }
     /* A RUN KILLS NOBODY (QA pass 10 F11: "Party came home · Beryl died" beside Beryl's own "spat out of the Burning Tower · No XP lost") */
     const run = ['the_burning_tower', 'unmarked_bone_wing', 'mill_cellar'].map((huntId) => M.AL.cameHomeLine({ huntId, endReason: 'party_member_died', endBy: 'Beryl' }, 'Alma'));
-    if (run[0] !== 'Party came home · Beryl knocked out · No XP lost' || run[1] !== 'Party came home · Beryl carried up · No XP lost' || M.SM.endWords('party_member_died', false, 'Beryl', 'Alma', null, 'the_burning_tower') !== run[0] || run[2] !== 'Party came home · Beryl died' || M.AL.cameHomeLine({ huntId: 'the_burning_tower', endReason: 'party_member_left', endBy: 'Beryl' }, 'Alma') !== 'Party came home · Beryl left the hunt') return 'a climb\'s fall brings the party home as ' + JSON.stringify(run);
+    if (run[0] !== 'Party came home. Beryl was knocked out and lost no XP.' || run[1] !== 'Party came home. Beryl was carried up and lost no XP.' || M.SM.endWords('party_member_died', false, 'Beryl', 'Alma', null, 'the_burning_tower') !== run[0] || run[2] !== 'Party came home · Beryl died' || M.AL.cameHomeLine({ huntId: 'the_burning_tower', endReason: 'party_member_left', endBy: 'Beryl' }, 'Alma') !== 'Party came home · Beryl left the hunt') return 'a climb\'s fall brings the party home as ' + JSON.stringify(run);
     const sum = [M.SM.endWords('party_member_left', false, 'Mira', 'Tyler'), M.SM.endWords('party_member_died', false, 'Mira', 'Tyler')];
     if (sum[0] !== left || sum[1] !== fell) return 'the summary says ' + JSON.stringify(sum);
     /* THE TRANSITION, THE REST HUNT ON, on the fixture's hunting party (Tyler seat 0 leads, Mira seat 1) */
@@ -1703,7 +1703,7 @@ async function pureRules(M, base) {
     await tcs.load();
     if (M.HS.huntOf(tcs).ended) return 'CONTROL: under The rest hunt on the fixture ended Tyler\'s hunt';
     if (!states().endsWith('|Mira:Left the hunt')) return 'the board reads ' + states() + ' (want Mira: Left the hunt)';
-    if (JSON.stringify(partyLines()) !== JSON.stringify(['Mira: Left the hunt · Tyler hunts on alone'])) return 'the rest were told ' + JSON.stringify(partyLines());
+    if (JSON.stringify(partyLines()) !== JSON.stringify(['Mira: Left the hunt. Tyler hunts on alone.'])) return 'the rest were told ' + JSON.stringify(partyLines());
     await tcs.load();
     if (partyLines().length !== 1) return 'a re-read told the rest again: ' + JSON.stringify(partyLines());
     /* QA pass 5: Mira back in the hunt drops the line; a second leave's line closes on its close and stays closed */
@@ -1728,12 +1728,12 @@ async function pureRules(M, base) {
       const p = M.PS.partyMembershipOf(sec(0)), row = p.seats.find((x) => x.seat === 1);
       const own = M.PEL.ownSeatEnd(sec(1)), rest = M.PEL.seatEnds(p, 'Alma', () => false);
       const got = [M.PL.seatEndWords('died', hunt), M.PP.stateWords(row), rest.map((x) => x.text).join(), own && own.text];
-      const want = [word, word, 'Beryl: ' + word + ' · Alma hunts on alone', 'Beryl: ' + word + ' · Alma hunts on alone'];
+      const want = [word, word, 'Beryl: ' + word + '. Alma hunts on alone.', 'Beryl: ' + word + '. Alma hunts on alone.'];
       if (JSON.stringify(got) !== JSON.stringify(want)) return 'a fall in ' + hunt + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
       const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
       if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
     }
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Down to kept gold' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
       /* a full bag sends only that hero home (lane/bag-full-party): the rest read why, under either rule */
       || M.PL.seatEndWords('bag_full') !== 'Bag full') {
       return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out', 'bag_full'].map(M.PL.seatEndWords));
@@ -1761,7 +1761,7 @@ async function pureRules(M, base) {
     await tcs.load();
     if (ruleOf(tdom, tctx) !== LABEL + ':.e+e') return 'after starting again the leader reads ' + ruleOf(tdom, tctx);
     /* A RUN'S WAY HOME WEARS NO SKULL (QA pass 11): Mira's fall in a climb or a descent brings Tyler home as party news; in a hunt it stays a death */
-    for (const [n, hunt, kind, said] of [['1', 'the_burning_tower', 'party', 'Mira knocked out'], ['2', 'unmarked_bone_wing', 'party', 'Mira carried up'], ['3', 'mill_cellar', 'death', 'Mira died']]) {
+    for (const [n, hunt, kind, said] of [['1', 'the_burning_tower', 'party', 'Mira was knocked out'], ['2', 'unmarked_bone_wing', 'party', 'Mira was carried up'], ['3', 'mill_cellar', 'death', 'Mira died']]) {
       const id = '5d1c0f2e-0000-4000-8000-0000000000b' + n;
       tsrv.env[0].hunt = Object.assign(clone(FIXTURE.characters[0].hunt), { session_id: id, hunt_id: hunt, ended: true });
       tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { id, end_reason: 'party_member_died', end_by: 'Mira', ended_at: AT, phase: 'ended' });
@@ -1789,7 +1789,7 @@ async function pureRules(M, base) {
     const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
     await a.load(); await b.load();
     const lines = (c) => c.list().filter((x) => x.kind === 'party').map((x) => x.text);
-    if (lines(centre).length !== 1 || !/^Torva: Died · /.test(lines(centre)[0])) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre));
+    if (lines(centre).length !== 1 || !/^Torva: Died\. /.test(lines(centre)[0])) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre));
     await a.flushResidue(); await b.flushResidue();
     const acc2 = account(M, srv);
     const centre2 = M.AL.createAlertCenter(acc2);
@@ -1821,7 +1821,7 @@ async function pureRules(M, base) {
     const a = (await acc.open(0)).session;
     await a.load();
     const line = lines(centre)[0];
-    if (!line || !/^Piet: Died · /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
+    if (!line || !/^Piet: Died\. /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
     centre.dismiss(line.key);
     const b = (await acc.open(1)).session;
     await b.load();
@@ -1939,7 +1939,7 @@ async function pureRules(M, base) {
     const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
     await a.load(); await b.load();
     const line = lines(centre)[0];
-    if (!line || !/^Mirelle: Left the hunt · /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
+    if (!line || !/^Mirelle: Left the hunt\. /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
     centre.dismiss(line.key);
     await a.flushResidue(); await b.flushResidue();
     for (const order of [[0, 1], [1, 0]]) {
@@ -1979,9 +1979,9 @@ async function pureRules(M, base) {
       return centre.list().find((a) => a.id.startsWith('boldpick:')) || null;
     };
     const bare = await read();
-    if (!bare || bare.text !== 'Bramwell picked Bold · Annika can die here · Not blessed' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
+    if (!bare || bare.text !== 'Bramwell picked Bold, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
     const blessed = await read({ held: true });
-    if (!blessed || blessed.text !== 'Bramwell picked Bold · Annika can die here' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
+    if (!blessed || blessed.text !== 'Bramwell picked Bold, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
     for (const [why, o] of [['on Steady', { from: 'steady' }], ['as the leader', { seat: 0 }],
       ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
       const got = await read(o);
@@ -2024,12 +2024,12 @@ async function pureRules(M, base) {
     for (const first of [0, 1]) {
       const got = [await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first }), await run({ ground: 'mill_cellar', mine: 'died', theirs: 'party_member_died', first }),
         await run({ ground: 'mill_cellar', mine: 'left', theirs: 'party_member_left', first })];
-      const want = ['Party came home · Mira knocked out · No XP lost', 'Party came home · Mira died', 'Party came home · Mira left the hunt'];
+      const want = ['Party came home. Mira was knocked out and lost no XP.', 'Party came home · Mira died', 'Party came home · Mira left the hunt'];
       if (JSON.stringify(got) !== JSON.stringify(want)) return 'one end (record ' + first + ' first) reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
       const old = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD });
-      if (!/Mira: knocked out in the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
+      if (!/Mira was knocked out in the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
       const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'party' });
-      if (shut !== 'Mira: knocked out in the Burning Tower · No XP lost') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
+      if (shut !== 'Mira was knocked out in the Burning Tower and lost no XP.') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
     }
     /* the door */
     const door = async (hunt) => {
@@ -2129,7 +2129,7 @@ async function pureRules(M, base) {
       left(srv.env[1]);
       for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => (m.seat === 1 ? Object.assign({}, m, { hunting: false, unit: null, ended: { why: 'left', at: AT } }) : m));
       await cs[first].load(); await cs[1 - first].load();
-      const want = viewed === 1 ? [] : ['Mira: Left the hunt · Tyler hunts on alone'];
+      const want = viewed === 1 ? [] : ['Mira: Left the hunt. Tyler hunts on alone.'];
       if (JSON.stringify(said(centre)) !== JSON.stringify(want)) return 'b (record ' + first + ' first, hero ' + viewed + ' on screen) one leave read ' + JSON.stringify(said(centre)) + ', want ' + JSON.stringify(want);
       const line = centre.list().find((x) => x.kind === 'party');
       if (line && line.slot !== 1) return 'b the line is slot ' + line.slot + '\'s, want the hero that left';
@@ -2190,7 +2190,7 @@ async function pureRules(M, base) {
     const scale = Object.values(HUNT_GROUNDS).filter((x) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, x.id));
     if (scale.length < 5) return 'CONTROL: only ' + scale.length + ' scale grounds found';
     for (const g of scale) for (const roles of [['tank', 'melee_dps'], ['tank', 'ranger', 'mage', 'healer'], ['mage', 'mage', 'mage', 'mage'], [null, 'ranger']]) {
-      const said = L(roles, g.hunt), want = 'Party bonus: more XP and gold each (holds deeper in ' + M.PS.huntName(g.hunt) + ')';
+      const said = L(roles, g.hunt), want = 'A party hunts deeper in ' + M.PS.huntName(g.hunt) + ', so each of you gets more XP and gold.';
       if (said !== want) return JSON.stringify(roles) + ' on ' + g.id + ' reads ' + JSON.stringify(said) + ', want ' + JSON.stringify(want);
       if (/Classes|vs solo|Mix /.test(said)) return g.id + ' still reads the class line';
     }
@@ -2200,14 +2200,14 @@ async function pureRules(M, base) {
       return M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs));
     };
     const shown = tab([seat(0, 'shield'), seat(1, 'ranged')], 'mill_cellar');
-    if (shown !== 'Party bonus: more XP and gold each (holds deeper in ' + M.PS.huntName('mill_cellar') + ')') return 'in town the tab reads ' + JSON.stringify(shown);
+    if (shown !== 'A party hunts deeper in ' + M.PS.huntName('mill_cellar') + ', so each of you gets more XP and gold.') return 'in town the tab reads ' + JSON.stringify(shown);
     if (tab([seat(0, 'shield', true), seat(1, 'ranged', true)], 'mill_cellar') !== '') return 'the line stayed once the party hunts';
     /* QA pass 15 B: a party past the Cellar's exit Level was told to hold deeper in the Cellar */
     const past = tab([seat(0, 'shield', false, 6), seat(1, 'ranged', false, 6)], 'mill_cellar');
-    if (!/^Party bonus: /.test(past) || past.includes(M.PS.huntName('mill_cellar'))) return 'a party that outgrew its last ground reads ' + JSON.stringify(past);
+    if (!/^A party hunts deeper in /.test(past) || past.includes(M.PS.huntName('mill_cellar'))) return 'a party that outgrew its last ground reads ' + JSON.stringify(past);
     if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a party line';
     const fresh = tab([seat(0, 'shield'), seat(1, 'wand')], null);
-    return (fresh && /^Party bonus: more XP and gold each \(holds deeper in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
+    return (fresh && /^A party hunts deeper in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
   });
 
   /* PR-TRUTH (blind panel 2026-11-01): what the server knows, said. A swapped weapon changes the role, the class line and the panel; a friend's
@@ -2218,17 +2218,17 @@ async function pureRules(M, base) {
       members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: w1, hunting: false }, { seat: 1, name: 'Wrenna', level: 6, weapon: w2, hunting: false }] });
     const look = (p) => { const cs = { read: (k) => (k === 'party' ? p : undefined) }; return [M.PP.rosterOf(cs).members.map((m) => m.role).join(), M.PS.partyMembershipOf(cs).seats.map((s) => s.role).join(), M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs))]; };
     const before = look(party('shield', 'shield')), after = look(party('shield', 'ranged'));
-    if (before[0] !== 'tank,tank' || before[2] !== 'Party bonus: more XP and gold each (holds deeper in Meadowbrook Thicket)') return 'two shields read ' + JSON.stringify(before);
-    const thicketSaid = 'Party bonus: more XP and gold each (holds deeper in Meadowbrook Thicket)';
+    if (before[0] !== 'tank,tank' || before[2] !== 'A party hunts deeper in Meadowbrook Thicket, so each of you gets more XP and gold.') return 'two shields read ' + JSON.stringify(before);
+    const thicketSaid = 'A party hunts deeper in Meadowbrook Thicket, so each of you gets more XP and gold.';
     if (after[0] !== 'tank,ranger' || after[1] !== 'tank,ranger' || after[2] !== thicketSaid) return 'a swap to a bow reads ' + JSON.stringify(after) + ', the measured line is ' + JSON.stringify(thicketSaid);
     /* (2) WHY A FRIEND CAME HOME, on both surfaces. */
     const why = (r, by, w) => M.AL.cameHomeLine({ endReason: r, endBy: by, endWhy: w }, 'Wrenna');
-    if (why('party_member_left', 'Bramwell', 'stamina') !== 'Party came home · Bramwell out of stamina') return 'a stamina end reads ' + why('party_member_left', 'Bramwell', 'stamina');
+    if (why('party_member_left', 'Bramwell', 'stamina') !== 'Party came home. Bramwell ran out of stamina.') return 'a stamina end reads ' + why('party_member_left', 'Bramwell', 'stamina');
     if (why('party_member_left', 'Bramwell', 'left') !== 'Party came home · Bramwell left the hunt') return 'a plain leave reads ' + why('party_member_left', 'Bramwell', 'left');
     if (why('party_member_died', 'Bramwell', 'died') !== 'Party came home · Bramwell died') return 'a death reads ' + why('party_member_died', 'Bramwell', 'died');
     if (why('party_member_left', 'Bramwell', 'no_such_reason') !== 'Party came home · Bramwell left the hunt') return 'an unknown reason reads ' + why('party_member_left', 'Bramwell', 'no_such_reason');
     /* a full bag brings the party home only from a boss room (lane/bag-full-party, ENDS_ALONE), and says so, never "left the hunt" */
-    if (why('party_member_left', 'Bramwell', 'bag_full') !== 'Party came home · Bramwell’s bag is full') return 'a full bag reads ' + why('party_member_left', 'Bramwell', 'bag_full');
+    if (why('party_member_left', 'Bramwell', 'bag_full') !== 'Party came home. Bramwell’s bag is full.') return 'a full bag reads ' + why('party_member_left', 'Bramwell', 'bag_full');
     /* ONE END, ONE LINE (party-end-lines.js onCard): an own hero home with a full bag or a death while the one on screen hunts on under
        All come home is no "soon": the one on screen is not coming home with it, so its line is a toast, not the System tab's alone */
     {
@@ -2241,12 +2241,12 @@ async function pureRules(M, base) {
       const got = ['stamina', 'bag_full', 'died'].map((r) => M.PEL.onCard(home(r), account));
       if (got.join() !== 'soon,,') return 'with All come home the card is said to tell ' + JSON.stringify(got) + ' (stamina, a full bag, a death)';
     }
-    if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Party came home · Bramwell out of stamina') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
+    if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Party came home. Bramwell ran out of stamina.') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
     if (M.SM.endedSessionOf({ read: (k) => (k === 'hunt' ? { session_id: 's', ended: true, session: { id: 's', end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'stamina', ended_at: '2026-10-17T12:30:00Z' } } : null) }).why !== 'stamina') return 'the ended session drops end_by_why';
     /* (3) THE NOTICES: every kind's words; then one line, once, on the server's id. One notice in the centre at a time, since the mutant
        "an alert fires on every read" recurses through setResidue, and two lines rotating in `seen` never settle: it would hang, not go red. */
     for (const [kind, who, want] of [['declined', 'Wrenna', 'Wrenna declined the party invite'], ['removed', 'Bramwell', 'Bramwell removed Tyler from the party'],
-      ['disbanded', 'Bramwell', 'Bramwell closed the party'], ['left', 'Solace', 'Solace left the party'], ['dropped', 'Solace', 'Solace lost their party seat (away too long)'], ['no_such_kind', 'X', '']]) {
+      ['disbanded', 'Bramwell', 'Bramwell closed the party'], ['left', 'Solace', 'Solace left the party'], ['dropped', 'Solace', 'Solace was away too long and lost their spot in the party'], ['no_such_kind', 'X', '']]) {
       const got = M.PW.noticeWords({ kind, who }, { name: 'Tyler' });
       if (got !== want) return kind + ' reads ' + JSON.stringify(got);
     }
@@ -2270,7 +2270,7 @@ async function pureRules(M, base) {
        One notice in the record at a time (the section is replaced by each read), so the last line is that read's. */
     const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', ON = (w) => 'Bramwell picked Mosslight Glade on ' + w + ', above Tyler’s Level';
     const picks = () => centre.list().filter((a) => a.kind === 'partywarn' && !a.session).map((a) => a.text);
-    for (const [n, risk, want] of [[1, 'bold', ON('Bold') + ' · Death risk'], [2, 'steady', ON('Steady')], [3, 'careful', ON('Careful')], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
+    for (const [n, risk, want] of [[1, 'bold', ON('Bold') + '. Tyler can die there.'], [2, 'steady', ON('Steady')], [3, 'careful', ON('Careful')], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
       srv.env[0].party_notices = [{ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk }];
       await cs.load();
       const read = M.PS.noticesOf(cs), got = centre.list().find((a) => a.id === 'party:' + id(n));
@@ -2283,10 +2283,10 @@ async function pureRules(M, base) {
     const far = (n, hunt, risk) => ({ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt, risk });
     srv.env[0].party_notices = [far(8, 'mosslight_glade', 'bold'), far(9, 'mosslight_glade', 'steady'), far(1, 'mosslight_glade', 'bold')];
     await cs.load();
-    if (picks().join('|') !== ON('Bold') + ' · Death risk') return 'two picks in one read stand as ' + JSON.stringify(picks());
+    if (picks().join('|') !== ON('Bold') + '. Tyler can die there.') return 'two picks in one read stand as ' + JSON.stringify(picks());
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }, ...srv.env[0].party_notices];
     await cs.load();
-    if (picks().join('|') !== ON('Bold') + ' · Death risk' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
+    if (picks().join('|') !== ON('Bold') + '. Tyler can die there.' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }];
     await cs.load();
     if (picks().length || !lines().some((a) => a.text === 'Solace left the party')) return 'a far pick the server lists no longer reads ' + JSON.stringify(lines().map((a) => a.text));
@@ -2319,7 +2319,7 @@ async function pureRules(M, base) {
     /* (5) WORDS A DEAD END CANNOT HIDE IN. */
     if (M.FR.answerWords({ done: 'Invite sent to Mira.' }, '') !== 'Invite sent to Mira.') return 'a friends-row invite that worked reads ' + JSON.stringify(M.FR.answerWords({ done: 'Invite sent to Mira.' }, ''));
     if (!/Leave your hunt to invite/.test(M.IW.refusalText({ error: 'hunt_open', verb: 'party_invite' }))) return 'an invite on a hunt reads ' + M.IW.refusalText({ error: 'hunt_open', verb: 'party_invite' });
-    if (M.IW.refusalText({ error: 'already_in_party' }) !== 'Already in a party · Leave in the Party window') return 'already_in_party reads ' + M.IW.refusalText({ error: 'already_in_party' });
+    if (M.IW.refusalText({ error: 'already_in_party' }) !== 'Already in a party. Leave it in the Party window first.') return 'already_in_party reads ' + M.IW.refusalText({ error: 'already_in_party' });
     return true;
   });
 
@@ -2931,7 +2931,7 @@ async function pageRules(overrides, shots) {
         await page.click(P + '[data-hs-act="invite-name"]');
         await wait(page, (q) => /in a party/.test((document.querySelector(q + '.hh-intent-msg') || {}).textContent || ''), P, 3000);
         const said = await page.evaluate((q) => (document.querySelector(q + '.hh-intent-msg') || {}).textContent || '', P);
-        if (said !== 'Already in a party: Tyler (switch to them, press Leave party)') fails.push('UI-18 [' + tag + '] an invite refused already_in_party reads ' + JSON.stringify(said));
+        if (said !== 'Tyler is already in a party. Switch to them and press Leave party.') fails.push('UI-18 [' + tag + '] an invite refused already_in_party reads ' + JSON.stringify(said));
         await page.click(P + '.hw-tab[data-tab="invites"]');
         await shot('party-invites');
         const acc1 = sent(s, 'hr_hunt_party_join_with').length;
@@ -2972,7 +2972,7 @@ async function pageRules(overrides, shots) {
             || v.next !== 'Waiting for Tyler to pick a hunt.') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
           /* PR-CLASS on the page: the fixture's shield and bow, on the party's Sewer row (2 heroes of 2 classes). */
           {
-            const said = 'Party bonus: more XP and gold each (holds deeper in The Sewer)';
+            const said = 'A party hunts deeper in The Sewer, so each of you gets more XP and gold.';
             if (v.classLine !== said) fails.push('UI-9 [' + tag + '] the class line reads ' + JSON.stringify(v.classLine) + ', the measured line is ' + JSON.stringify(said));
           }
           await shot('party-town');
@@ -3234,7 +3234,7 @@ const PURE_MUTANTS = [
   ['a line about something that happened is judged as a live one (AL-LIVE)', 'src/shell/alerts.js', 'const LIVE = /^(?:low|lowstam):/;', 'const LIVE = /^(?:low|lowstam|out):/;'],
   ['only a friend\'s stamina is live: a supply line stands when the store pays (AL-LIVE)', 'src/shell/alerts.js', 'const LIVE = /^(?:low|lowstam):/;', 'const LIVE = /^(?:lowstam):/;'],
   ['a live line goes with its hunt\'s end (AL-LIVE)', 'src/shell/alerts.js', "const unsaid = (id) => !!open && LIVE.test(id) && id.split(':')[1] === open && !said.has(id);", 'const unsaid = (id) => LIVE.test(id) && !said.has(id);'],
-  ['a solo invite on a hunt reads as a bare refusal (PR-TRUTH)', 'src/data/refusal-words.js', "party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'Party out hunting · Invite when it comes home' }),", "party_invite: Object.freeze({ party_hunting: 'Party out hunting · Invite when it comes home' }),"],
+  ['a solo invite on a hunt reads as a bare refusal (PR-TRUTH)', 'src/data/refusal-words.js', "party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'Your party is out hunting. Invite when it comes home.' }),", "party_invite: Object.freeze({ party_hunting: 'Your party is out hunting. Invite when it comes home.' }),"],
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],

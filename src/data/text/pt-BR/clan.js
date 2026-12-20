@@ -25,7 +25,7 @@ export const CLAN = {
   found_head: 'Fundar um clã',
   found_name: 'Nome do clã',
   found_tag: 'Sigla',
-  found_tag_hint: '2 a 4 letras',
+  found_tag_hint: 'Sigla, 2 a 4 letras',
   found_open: 'Qualquer um pode entrar',
   found_wait: 'Buscando o preço…',
   found_done: 'Você fundou {name} e é o líder.',

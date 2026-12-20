@@ -264,7 +264,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (addons.length) fails.push('FW-3 add-ons with no art are offered: ' + addons.join(', '));
       if (/Art in progress|arrive later/.test(await tabText(page))) fails.push('FW-3 the tab still promises art: ' + (await tabText(page)).slice(-200));
       await page.click('[data-hs-act="fx-claim"][data-piece="flamebearer"]');
-      const said = await wait(page, () => /requires 25 h First Flame standing \(have 24 h\)/.test(document.querySelector('.hw-cs-faction .hh-intent-msg')?.textContent || ''));
+      const said = await wait(page, () => /requires 25 h of First Flame Standing \(you have 24 h\)/.test(document.querySelector('.hw-cs-faction .hh-intent-msg')?.textContent || ''));
       const sent = verbs(s);
       const keys = sent.length ? Object.keys(sent[0].body).sort().join(',') : '';
       if (sent.length !== 1 || sent[0].name !== 'hr_faction_outfit_claim' || keys !== 'p_idem,p_piece,p_slot' || sent[0].body.p_piece !== 'flamebearer') fails.push('FW-3 Claim sent ' + JSON.stringify(sent));
@@ -313,7 +313,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await page.waitForTimeout(200);
       x = await state();
       if (verbs(s).length) fails.push('FW-4 a Swap press sent ' + verbs(s).map((c) => c.name) + ' before its Confirm');
-      if (x.ask !== 'Swap to the Last Ember? | Swap cost: 10 h on Last Ember grounds | Side lock: 7 days after the swap' || x.swap !== 'none') fails.push('FW-4 the swap confirm reads ' + JSON.stringify(x));
+      if (x.ask !== 'Swap to the Last Ember? | Swapping takes 10 h of hunting on Last Ember grounds. | You stay with them for at least 7 days after the swap.' || x.swap !== 'none') fails.push('FW-4 the swap confirm reads ' + JSON.stringify(x));
       await press(page, '.hw-cs-faction [data-hs-act="fx-back"]', 'FW-4');
       await page.waitForTimeout(200);
       if ((await state()).ask !== null || (await state()).swap !== 'on') fails.push('FW-4 Back left the confirm up: ' + JSON.stringify(await state()));
@@ -327,13 +327,13 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       /* AN OPEN SWAP: the hero is still on its side, so the lines say where the swap time comes from and never "no standing" (QA #3) */
       x = await again({ faction: 'first_flame', swap: { to: 'last_ember', started_at: iso(Date.now() - DAY), ms: 10 * H - (4 * H + 10 * 60000), need_ms: 10 * H } });
       if (x.line !== 'Swap: 4 h 10 m left' || x.finish !== 'off' || x.swap !== 'none' || x.cancel !== 'on') fails.push('FW-4 an open swap reads ' + JSON.stringify(x));
-      if (x.to !== 'Swapping to: Last Ember' || x.from !== 'Swap time from: Last Ember grounds' || /no standing/i.test(await tabText(page))) fails.push('FW-4 an open swap says ' + JSON.stringify([x.to, x.from]) + ' in ' + (await tabText(page)).slice(0, 240));
+      if (x.to !== 'Swapping to: Last Ember' || x.from !== 'Hunt on Last Ember grounds to earn swap time.' || /no standing/i.test(await tabText(page))) fails.push('FW-4 an open swap says ' + JSON.stringify([x.to, x.from]) + ' in ' + (await tabText(page)).slice(0, 240));
       /* CANCEL (QA #4): asks first with the swap time it loses, then ONE hr_faction_swap_cancel naming the slot and a key */
       s.calls.length = 0;
       await press(page, '[data-hs-act="fx-cancel"]', 'FW-4');
       await page.waitForTimeout(200);
       x = await state();
-      if (verbs(s).length || x.ask !== 'Cancel the swap? | Swap time lost: 5 h 50 m' || x.cancel !== 'none' || x.finish !== 'none') fails.push('FW-4 Cancel swap asks ' + JSON.stringify(x) + ', sent ' + verbs(s).map((c) => c.name));
+      if (verbs(s).length || x.ask !== 'Cancel the swap? | You lose the 5 h 50 m of swap time you\'ve earned.' || x.cancel !== 'none' || x.finish !== 'none') fails.push('FW-4 Cancel swap asks ' + JSON.stringify(x) + ', sent ' + verbs(s).map((c) => c.name));
       await press(page, '.hw-cs-faction [data-hs-act="fx-confirm"]', 'FW-4');
       await page.waitForTimeout(500);
       sent = verbs(s);

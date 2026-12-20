@@ -449,7 +449,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The Town Works (2027-03-04-town-works.sql hr_town_works_give): src/shell/sink-words.js says those with a number. */
   not_a_project: 'Havora isn\'t building that',
   bad_amount: 'Whole gold pieces only',
-  works_limit: 'You\'ve given the 25,000 gp limit for today. Give more after midnight UTC.',
+  works_limit: 'You\'ve given all you can today. Give more after midnight UTC.',
   works_over: 'Over today\'s limit',
   works_short: 'More than the Works still needs',
   works_small: 'Smallest gift: 100 gp',
@@ -475,7 +475,7 @@ export const REFUSAL_WORDS = Object.freeze({
   server_error: 'Something went wrong on my end. Nothing changed.',
   engine_unconfigured: 'The game is starting up. Try again in a moment.',
   tick_failed: 'Something went wrong on my end. Nothing changed.',
-  refused: 'That didn\'t go through. Nothing changed.',
+  refused: 'That wasn\'t allowed. Nothing changed.',
   apply_failed: 'That didn\'t go through. Nothing changed.',
   sqlstate: 'Something went wrong on my end. Nothing changed.',
   idem_required: 'That didn\'t work. Nothing changed.',

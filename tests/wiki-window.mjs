@@ -400,8 +400,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           fails.push(...checkTable('WK-3', id, tb.rows, hero));
         }
         const skillWords = tables.skill_xp ? tables.skill_xp.text : '';
-        if (!skillWords.includes('Combat skills: no max Level')) fails.push('WK-3 the combat skill page does not say "Combat skills: no max Level"');
-        if (CAP !== null && !skillWords.includes('Gathering and crafting: max Level ' + CAP)) fails.push('WK-3 the combat skill page does not say "Gathering and crafting: max Level ' + CAP + '"');
+        if (!skillWords.includes('Combat skills have no max Level.')) fails.push('WK-3 the combat skill page does not say "Combat skills have no max Level."');
+        if (CAP !== null && !skillWords.includes('Gathering and crafting skills stop at Level ' + CAP + '.')) fails.push('WK-3 the combat skill page does not say "Gathering and crafting skills stop at Level ' + CAP + '."');
         if (CAP === null && /Gathering and crafting/.test(skillWords)) fails.push('WK-3 the combat skill page names a cap for gathering and crafting, which no skill has');
         const death = await page.evaluate((w) => (document.querySelector(w + ' .wk-page[data-wk-id="death"]') || {}).textContent || '', W);
         if (!death || /Never below/i.test(death)) fails.push('WK-3 the death page reads ' + JSON.stringify(death.slice(0, 160)));

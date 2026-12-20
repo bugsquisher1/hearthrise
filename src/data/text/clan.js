@@ -31,7 +31,7 @@ export const CLAN_TEXT = Object.freeze({
   found_head: 'Found a clan',
   found_name: 'Clan name',
   found_tag: 'Tag',
-  found_tag_hint: '2 to 4 letters',
+  found_tag_hint: 'Tag, 2 to 4 letters',
   found_open: 'Anyone can join',
   found_go: 'Found for {gold} gp',
   found_wait: 'Getting the price…',

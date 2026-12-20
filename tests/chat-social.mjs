@@ -880,7 +880,7 @@ async function pureRules(M) {
       for (let i = 0; i < 5; i++) await tick();
       const inv = said.find((c) => c.kind === 'claninvite'), out = said.find((c) => c.kind === 'clan');
       if (!inv || inv.text !== 'Kell invited you to [PWD] Probe Wardens' || inv.clanId !== 'eeeeeeee-0000-4000-8000-0000000000e1') fail('CN-2 an invite said ' + JSON.stringify(inv) + ' (QA 15 B: no toast, chat line or badge)');
-      if (!out || out.text !== 'Removed from [PWD] Probe Wardens by Kell') fail('CN-2 a removal said ' + JSON.stringify(out));
+      if (!out || out.text !== 'Kell removed you from [PWD] Probe Wardens') fail('CN-2 a removal said ' + JSON.stringify(out));
       if (reads() !== r0 + 1) fail('CN-2 a removal re-read the channels ' + (reads() - r0) + ' time(s), want once (QA 15 B: the Clan tab stood until a reload)');
       /* the server's not_in_clan on a send heals the tab too, with or without the push */
       soc.chat.clan = 'clan:eeeeeeee-0000-4000-8000-0000000000e1';
@@ -1634,7 +1634,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         const cry = async () => { await page.click('[data-hs-win="chat"] .hc-cry'); await page.waitForTimeout(650); await page.click('[data-hs-win="chat"] .hc-cry'); };
         await page.fill('.hc-field', 'see www.example.test');
         await cry();
-        if (!await wait(page, () => /No web addresses, not charged/.test((document.querySelector('[data-hs-win="chat"] .hc-crier-msg') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] a refused line says nothing');
+        if (!await wait(page, () => /Web addresses aren't allowed\. You weren't charged\./.test((document.querySelector('[data-hs-win="chat"] .hc-crier-msg') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] a refused line says nothing');
         if ((await page.$$('[data-hs-win="chat"] .hc-line.is-crier')).length) fails.push('CW-CRIER [' + tag + '] a refused line was drawn');
         if (!await answered(page, '[data-hs-win="chat"] .hc-cry')) fails.push('CW-CRIER [' + tag + '] the Cry button stayed busy after its refusal');
         await page.fill('.hc-field', 'selling rat tails');
@@ -1874,7 +1874,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         await page.click('[data-hs-win="friends"] [data-hs-act="unblock"]');
         await page.waitForTimeout(500);
         const r2 = await read();
-        if (r2.msg !== 'Too many changes, try again') fail2('a refused Unblock reads "' + r2.msg + '"');
+        if (r2.msg !== 'Too many changes at once. Try again in a moment.') fail2('a refused Unblock reads "' + r2.msg + '"');
         /* Inspect from the row's menu asks for THAT hero (the server's slot), not the account's any one */
         const n0 = s.calls.filter((c) => c.name === 'hr_inspect').length;
         await page.click('[data-hs-win="friends"] .hf-list.is-friends .hf-row .hf-who', { button: 'right' });

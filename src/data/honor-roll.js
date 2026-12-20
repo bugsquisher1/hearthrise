@@ -40,16 +40,16 @@ import { SKILL_GUIDE } from './skill-guide.js';
 import { TRADES } from './trades.js';
 
 /* A skill board: its name from SKILLS_DEF, where it is trained from SKILL_GUIDE (one wording, the Skills window's). */
-const trained = (board, group, id, name, accounts, how) => Object.freeze({
+const trained = (board, group, id, name, accounts) => Object.freeze({
   id: board + ':' + id, group, label: name, reads: 'level', accounts, glyph: SKILL_GUIDE[id].glyph,
   why: SKILL_GUIDE[id].where,
   empty: 'No ' + name + ' entries yet',
-  join: 'Train ' + name + ' to earn a place: ' + how,
+  join: 'Train ' + name + ' to earn a place.',   // how is the board's own line above it (why), said once
 });
-const skill = (id, group) => trained('skill', group, id, SKILLS_DEF[id].name, false, SKILL_GUIDE[id].where.charAt(0).toLowerCase() + SKILL_GUIDE[id].where.slice(1));
+const skill = (id, group) => trained('skill', group, id, SKILLS_DEF[id].name, false);
 /* The trades of one stage that ship, in TRADES' order: a new trade row brings its board (the server's list is hr_lb_trades()). */
 const trades = (stage, group) => Object.keys(TRADES).filter((id) => TRADES[id].ships === 'v030' && TRADES[id].stage === stage)
-  .map((id) => trained('trade', group, id, TRADES[id].name, true, SKILL_GUIDE[id].where));   // a job's name keeps its capital: "Cook and Press jobs"
+  .map((id) => trained('trade', group, id, TRADES[id].name, true));
 
 export const HONOR_BOARDS = Object.freeze([
   Object.freeze({ id: 'level', group: 'Hunting', label: 'Level', reads: 'level', glyph: 'uiSkull',
@@ -73,9 +73,9 @@ export const HONOR_BOARDS = Object.freeze([
     empty: 'No entries yet',
     join: 'Finish a job in the Work window to earn a place.' }),
   Object.freeze({ id: 'gold_given', group: 'Town', label: 'Gold Given', reads: 'gold', accounts: true, glyph: 'uiCoinStack',
-    why: 'Gold given to Havora this UTC month, resets on the 1st',
+    why: 'Gold given to Havora this month. The count starts over on the 1st, UTC.',
     empty: 'No gifts this month yet',
-    join: 'Give gold to Havora: Works, powders, rounds, Crier' }),
+    join: 'Give gold to Havora through the Works, powders, rounds or the Crier.' }),
 ]);
 
 /** The row for a board id, or null. */

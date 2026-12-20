@@ -38,6 +38,9 @@ import { judge } from './plain-words.mjs';
 const BASE = new URL('./window-rules.baseline.json', import.meta.url);
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i < 0 ? '' : argv[i + 1]; };
 const SIZES = /** @type {const} */ ([['desktop', 1440, 900], ['phone', 844, 390]]);
+/* excused only once a press of the walk has changed the plan, which not every run's presses do: never called stale */
+const AFTER_PRESS = new Set(['details-closed tower']);
+const PRESSED = 'desktop, pressed';
 const LEAVES = 'sign.?out|delete|wipe|reset|reload';   // a press that ends the walk
 const only = opt('--only') ? opt('--only').split(',') : null;
 const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes(id));
@@ -77,9 +80,15 @@ try {
     for (const [size, width, height] of SIZES) {
       await p.page.setViewportSize({ width, height });
       await p.page.waitForTimeout(400);
-      walks.push([size, await read({ press: size === 'desktop' })]);
+      walks.push([size, await read({})]);
       console.log(size + ' read: ' + took());
     }
+    /* THE PRESSES COME LAST (playtest loop 12): pressed between the two reads, they recruited heroes and took jobs, how many landed hung on the machine's
+       speed, and one commit read 0 windows too full on a busy PC and 8 on an idle one. The pressed walk answers to every rule but density. */
+    await p.page.setViewportSize({ width: SIZES[0][1], height: SIZES[0][2] });
+    await p.page.waitForTimeout(400);
+    walks.push([PRESSED, await read({ press: true })]);
+    console.log(PRESSED + ': ' + took());
     code = gate(walks);
   }
 } catch (e) { console.error('window-rules harness error:', e && e.stack || e); code = 2; } finally { await world.close().catch(() => {}); }
@@ -103,12 +112,12 @@ function gate(walks) {
       for (const h of v.hits) hit(size, v.view, h.rule, h.what);
       for (const h of judge(v.lines.filter((l) => !told.has(l)).map((text) => ({ lang: 'en', id: v.view, text })), {})) hit(size, v.view, h.rule, JSON.stringify(h.text));
       v.lines.forEach((l) => told.add(l));
-      if (size === 'new hero') continue;
+      if (size === 'new hero' || size === PRESSED) continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
       else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }
   }
-  if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);
+  if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k) && !AFTER_PRESS.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);
   if (argv.includes('--write')) { writeFileSync(BASE, JSON.stringify(base, null, 1) + '\n'); console.log('window-rules: baseline written'); }
   for (const [line, sizes] of out) console.log('  ' + line.slice(0, 260) + '  (' + sizes.join(', ') + ')');
   console.log(`window-rules: ${views} views read, ${pressed} presses pressed, ${out.size} hit(s), ${took()}`);

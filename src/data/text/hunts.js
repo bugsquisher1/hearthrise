@@ -118,7 +118,7 @@ export const HUNTS_TEXT = Object.freeze({
   plan_here: 'Hunt here next',
   /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
   plan_when: 'Starts when you press Carry on',
-  plan_goes: 'Carry on will come here',
+  plan_goes: 'Pressing Carry on brings you here',
   plan_set: 'Undo next hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
@@ -192,15 +192,15 @@ export const HUNTS_TEXT = Object.freeze({
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
   /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
-  stance_line_careful: 'Can\'t die · Shallow',
-  stance_line_steady: 'Can\'t die · Deeper',
-  stance_line_bold: 'Can die · Deepest',
+  stance_line_careful: 'Shallow and safe',
+  stance_line_steady: 'Deeper and safe',
+  stance_line_bold: 'Deepest and deadly',
   /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'Can\'t die · Backs off',
-  stance_under_steady: 'Can\'t die · Safe depth',
-  stance_under_bold: 'Can die · Deepest',
+  stance_under_careful: 'Safe and backs off',
+  stance_under_steady: 'Safe depth',
+  stance_under_bold: 'Deepest and deadly',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Can die · Top Depth',
+  stance_top_bold: 'Top Depth and deadly',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',
@@ -251,7 +251,7 @@ export const HUNTS_TEXT = Object.freeze({
   stay_town: '{names} stays in town',
   stay_town_many: '{names} stay in town',
   wait: 'Wait',
-  party_left: '{names} stayed in town, still in the party.',
+  party_left: '{names} stayed in town and kept a spot in the party.',
   setting_off: 'Setting off for {ground}…',
   on_way: 'Heading to {ground}',
   hall_party_tip: 'Party: ',

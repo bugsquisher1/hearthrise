@@ -175,7 +175,7 @@ async function checks(overrides) {
     await page.waitForTimeout(600);
     const ap8 = sent(s, 'hr_hunt_preset_apply');
     if (ap8.length !== 1 || ap8[0].body.p_slot !== 0 || ap8[0].body.p_preset !== 3 || !ap8[0].body.p_idem) fails.push('PN-8 Use in a hunt sent ' + JSON.stringify(ap8.map((c) => c.body)));
-    if (await msgOf(page) !== 'Bar swapped. Your gear stays the same.') fails.push('PN-8 a mid-hunt Use reads "' + await msgOf(page) + '"');
+    if (await msgOf(page) !== 'I swapped your action bar. Your gear stays the same.') fails.push('PN-8 a mid-hunt Use reads "' + await msgOf(page) + '"');
     // PN-1
     await page.click(ROW(0) + ' .hs-name');
     const field = ROW(0) + ' .hs-name-edit';

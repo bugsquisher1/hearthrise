@@ -9,7 +9,7 @@
 
 export const MONSTER_TEXT = Object.freeze({
   /* A page with nothing picked. */
-  none: 'Pick a monster on any hunt\'s page to see its facts.',
+  none: 'Pick a monster on any hunt\'s page to read about it.',
   open_hunts: 'Open Hunts',
 
   /* Under the name. */

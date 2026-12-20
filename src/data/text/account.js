@@ -68,7 +68,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   keep_network: 'Couldn\'t connect, so your account is still set to be deleted. Try again.',
   keep_account_gone: 'This account has already been deleted',
   keep_rate_limited: 'Too many tries at once. Wait a minute.',
-  keep_other: 'Your account isn\'t kept yet. Try again.',
+  keep_other: 'That didn\'t go through, so your account is still set to be deleted. Try again.',
   /* @sentence: past the 7 days the purge has begun and nothing can stop it. */
   keep_purge_started: 'Too late to keep this account. Its 7 days have passed and its deletion has begun.',
 });

@@ -72,7 +72,7 @@ export const PARTY_TEXT = Object.freeze({
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */
-  seat_gold: 'Down to kept gold',
+  seat_gold: 'Out of gold to spend',
   seat_home: 'Back in town',
   /* a full bag is that hero's own end, never the party's (lane/bag-full-party): "Wren: Bag full · The rest hunt on" */
   seat_bag: 'Bag full',

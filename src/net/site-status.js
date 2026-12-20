@@ -25,7 +25,7 @@ export const SITE_WORDS = Object.freeze({
   soon: say('Update at {time}. The game pauses for a few minutes.'),
   deploy: say('Updating the game. Back in a few minutes.'),
   outage: say('The game is down. I\'m working on it.'),
-  unreachable: say('Couldn\'t connect. Reconnecting…'),
+  unreachable: say('I couldn\'t connect. I\'m reconnecting…'),
 });
 
 const ms = (v) => (typeof v === 'string' && v ? Date.parse(v) : NaN);

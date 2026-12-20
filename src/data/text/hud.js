@@ -48,7 +48,7 @@ export const HUD_TEXT = Object.freeze({
   food_store_town_title: 'No food in {where}. Your bar buys {item} for about {price} each, depending on Depth.',
   food_none_title: 'No food in {where}, and no store food on your bar.',
   /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
-  food_idle: 'You have {item} ×{n} in {where}, but it isn\'t on your bar.',
+  food_idle: 'You have {item} in {where}, but it isn\'t on your bar.',
   food_buys: 'Your bar buys {item} for {price} each.',
   /* the bar buys store food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2): a press to Work on that job */
   food_cook: 'Cook {n} {item}',

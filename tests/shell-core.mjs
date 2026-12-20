@@ -2365,7 +2365,7 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.'", to: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: "next_party: 'Open Party and set Out of stamina or supplies to The rest hunt on.'", to: "next_party: 'Open Party and set Leave if anyone leaves.'" },
+  { test: 'R3p', file: 'src/data/text/away.js', from: "next_party: 'Open Party and find Out of stamina or supplies. Set it to The rest hunt on.'", to: "next_party: 'Open Party and set Leave if anyone leaves.'" },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To stay busy, set When the hunt ends", to: "next_gather: 'To stay busy, set After the hunt" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',

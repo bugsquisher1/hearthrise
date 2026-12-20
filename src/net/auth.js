@@ -103,12 +103,12 @@ export const AUTH_COPY = Object.freeze({
   linkSent: say('A new link is on its way. It can land in spam.'),
   passwordSet: say('Your new password is saved. You\'re signed in.'),
   passwordFailed: say('That reset link has expired. Ask for a new one from the sign-in screen.'),
-  network: say('Couldn\'t connect. Check your connection and try again.'),
+  network: say('I couldn\'t connect. Check your connection and try again.'),
   signedOut: say('You were signed out. Sign in again.'),
   loadFailed: say('Hearthrise couldn\'t finish loading. Check your connection and reload the page.'),
   /* the Reconnecting screen (src/app/boot.js showReconnecting) */
   reconnecting: say('Reconnecting'),
-  reconnectLine: say('Couldn\'t connect. Trying again…'),
+  reconnectLine: say('I couldn\'t connect. I\'m trying again…'),
   signInAgain: say('Sign in again'),
   /* the sign-in screen's Credits page (src/app/legal-reader.js) */
   credits: say('Credits'),

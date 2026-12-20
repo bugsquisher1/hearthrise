@@ -67,7 +67,7 @@ export const REPORT_TEXT = Object.freeze({
   /* coins and loot, so it never reads as a second Balance an hour beside the card's (audit 2026-11-29 R-18) */
   /* STORE supplies: the gold the hunt paid the store; carried food and drink cost none, so a hunt fed from the bag reads 0 here and its counts stand in
      Supplies used (QA pass 15: "Supplies/hr at Depth 1: 0" beside 3 Shrimp eaten). The analyzer's rows say it the same way (hud.js an_supplies_*). */
-  earned: 'Store supplies an hour: {supplies}',
+  earned: 'Supplies bought an hour: {supplies}',
   earned_only: 'Coins and loot an hour: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
@@ -76,10 +76,10 @@ export const REPORT_TEXT = Object.freeze({
   ledger_heal_party: 'Party healing: {list}',
   ledger_took: 'Damage taken: {list}',
   /* in a party: why two heroes of one hunt earn two amounts */
-  ledger_xp: 'Each hero gets Level XP for a kill by their own Level',
+  ledger_xp: 'Each hero\'s Level XP for a kill depends on their own Level',
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
-  ledger_sup: 'Store supplies an hour at Depth {depth}: {gold}',
+  ledger_sup: 'Supplies bought an hour at Depth {depth}: {gold}',
 
   /* THE RULES BLOCK */
   rules_head: 'What the bar did',
@@ -95,7 +95,7 @@ export const REPORT_TEXT = Object.freeze({
   why_out_of_range: 'out of range',
   /* a store use waits while the purse and the loot it may sell sit under the gold to keep plus the price: the end card's own words for it
      (summary.end_gold_out), never "not enough gold" over a purse of thousands (QA pass 6) */
-  why_gold_short: 'down to your kept gold',
+  why_gold_short: 'down to the gold you wanted to keep',
   why_level: 'locked at this Level',
   /* the move's own row keeps it (src/hunt-view/hunt-report.js heldBack): its skill level, or the company it casts in */
   why_unlock: 'requires {skill} {level}',

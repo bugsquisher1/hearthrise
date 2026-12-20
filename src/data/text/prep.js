@@ -37,14 +37,14 @@ export const PREP_TEXT = Object.freeze({
   /* While hunting (Tyler 2026-11-17, "Bar only, keep gear"): Use swaps the bar; New and Use equipped take the worn gear, in town. */
   town_only: 'During a hunt, a setup only changes your action bar. Change gear in town.',
   /* A row's Use, off in a hunt: the setup fights with another weapon type (its ability list, the server's discipline). */
-  needs_shield: 'Requires a sword and a shield. Use it in town.',
-  needs_sword: 'Requires a sword with no shield. Use it in town.',
-  needs_dual_axe: 'Requires hatchets. Use it in town.',
-  needs_club: 'Requires a club or a hammer. Use it in town.',
-  needs_ranged: 'Requires a bow or a crossbow. Use it in town.',
-  needs_destruction: 'Requires a wand. Use it in town.',
-  needs_restoration: 'Requires a staff. Use it in town.',
-  needs_weapon: 'Requires another weapon. Use it in town.',
+  needs_shield: 'This setup needs a sword and a shield. Use it in town.',
+  needs_sword: 'This setup needs a sword with no shield. Use it in town.',
+  needs_dual_axe: 'This setup needs hatchets. Use it in town.',
+  needs_club: 'This setup needs a club or a hammer. Use it in town.',
+  needs_ranged: 'This setup needs a bow or a crossbow. Use it in town.',
+  needs_destruction: 'This setup needs a wand. Use it in town.',
+  needs_restoration: 'This setup needs a staff. Use it in town.',
+  needs_weapon: 'This setup needs another weapon. Use it in town.',
 
   /* FIGHTS AS: read only, the worn weapon decides it. A dim role says how to get it. */
   fights_as: 'Fights as',
@@ -121,7 +121,7 @@ export const PREP_TEXT = Object.freeze({
   saved_on: 'Saved and equipped {name}',
   putting_on: 'Equipping setup…',
   swapping: 'Swapping bar…',
-  bar_swapped: 'Bar swapped. Your gear stays the same.',
+  bar_swapped: 'I swapped your action bar. Your gear stays the same.',
   put_on: 'Setup equipped',
   replaced: 'Replaced {name} with your worn gear and bar',
   deleting: 'Deleting…',
@@ -146,7 +146,7 @@ export const PREP_TEXT = Object.freeze({
      Cooked Shark no slot named, and the hunt bought store Lobster) */
   carry_note: 'You only use what\'s on your action bar.',
   carry_none: 'Nothing to carry in',
-  carry_line: '{have} in your backpack, {inHunt} in this hunt',
+  carry_line: '{have} in your bag, {inHunt} in this hunt',
   carry_press: 'Carry {n}',
   put_on_bar: 'Put on the bar',
   putting_on_bar: 'Putting it on the bar…',
@@ -165,8 +165,8 @@ export const PREP_TEXT = Object.freeze({
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.
      `_free` while the next one costs nothing, `_cost` once it has a price, the bare row if the server hasn't said which. */
-  blessings_none: 'No blessings to cut the XP you lose when you die. Buy one in the Shop, under Services.',
-  blessings_none_cost: 'No blessings to cut the XP you lose when you die. The first costs {price} in the Shop, under Services.',
+  blessings_none: 'You have no Blessing, so dying costs you full XP. Buy one in the Shop, under Services.',
+  blessings_none_cost: 'You have no Blessing, so dying costs you full XP. The first costs {price} in the Shop, under Services.',
   blessings_some: 'Blessings: {on} of {of}. You lose {pct}% less XP when you die.',
   blessings_some_cost: 'Blessings: {on} of {of}. You lose {pct}% less XP when you die. The next costs {price}.',
   blessings_all: 'Blessings: {of} of {of}. You lose {pct}% less XP when you die.',

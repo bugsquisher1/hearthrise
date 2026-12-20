@@ -20,7 +20,7 @@ export const TOWN_TEXT = Object.freeze({
     seat_carried: 'Carried up',
     alert_carried: '{name} was carried up from the Catacombs and lost no XP.',
     /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Party came home. {member} was carried up and lost no XP.',
+    alert_home: 'Your party came home. {member} was carried up and lost no XP.',
     end_rooms: 'Rooms cleared: {rooms}',
   }),
   clan: Object.freeze({
@@ -121,6 +121,6 @@ export const TOWN_TEXT = Object.freeze({
     fell_blow: 'The last blow',
     alert_spat: '{name} was knocked out in the Burning Tower and lost no XP.',
     /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Party came home. {member} was knocked out and lost no XP.',
+    alert_home: 'Your party came home. {member} was knocked out and lost no XP.',
   }),
 });

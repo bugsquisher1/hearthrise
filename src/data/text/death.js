@@ -26,7 +26,7 @@ export const DEATH_TEXT = Object.freeze({
   level_dropped: 'You dropped from Level {from} to Level {to}.',
   /* No Blessing was held. {free} is free_until while Blessings are free for this hero, else nothing. */
   no_blessing: 'You had no Blessing to cut the loss.{free}',
-  free_until: ' They\'re free until Level {level}.',
+  free_until: ' They\'re free below Level {level}.',
   /* {count} is how many Blessings the death used up (the row's `blessings`), {xp} what they kept. */
   blessing_kept: { one: 'A Blessing saved {xp} and is now used up.', other: '{count} Blessings saved {xp} and are now used up.' },
   blessing_used: { one: 'A Blessing was used up.', other: '{count} Blessings were used up.' },
@@ -41,12 +41,12 @@ export const DEATH_TEXT = Object.freeze({
   out_of: 'Out of {item}',
   /* the alert's and System chat's line: {died} is title_by, {now} a now_ row */
   died_now: '{died}. {now}.',
-  died_by: 'Died, killed by {monster}',
+  died_by: 'Killed by {monster}',
   now_town: 'Back in town',
   now_alone: 'Hunting alone in {ground}',
   now_training: 'Training in town',
   now_work: 'Working in town',
-  going_back: '{name}: going back to the party…',
+  going_back: '{name} is going back to the party…',
   back_going: '{name} is on the way back to the party',
   back_seated: '{name} is back in the party',
   /* WHAT WOULD HAVE HELPED, at the Level died at (death-popup.js whyWords): advice, kept as short sentences. A boss room (a call

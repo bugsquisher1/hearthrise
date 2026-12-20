@@ -41,7 +41,7 @@ export const HUD = {
   food_store_title: 'Nie masz jedzenia {where}. Pasek kupuje {item} po {price} za sztukę.',
   food_store_town_title: 'Nie masz jedzenia {where}. Pasek kupuje {item} po około {price} za sztukę, zależnie od Głębi.',
   food_none_title: 'Nie masz jedzenia {where} ani jedzenia ze sklepu na pasku.',
-  food_idle: 'Masz {item} ×{n} {where}, ale nie ma tego na pasku.',
+  food_idle: 'Masz {item} {where}, ale nie ma tego na pasku.',
   food_buys: 'Pasek kupuje {item} po {price} za sztukę.',
   food_cook: 'Ugotuj: {n} {item}',
   stam_ask: 'Kupić {hours} wigoru za {price}?',

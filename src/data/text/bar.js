@@ -124,7 +124,7 @@ export const BAR_TEXT = Object.freeze({
   weapons_melee_no_shield: 'Melee weapon (no shield)',
 
   /* Food, drink and ammo. */
-  spread: 'Half right away, the rest over {secs} s',
+  spread: 'Half now, the rest over {secs} s',
   type_drink: 'A drink that restores mana',
   type_food: 'Food that restores health',
   restores_mana: 'Restores {amount} mana',
@@ -176,7 +176,7 @@ export const BAR_TEXT = Object.freeze({
   heal_warning_heal: 'Heal earlier',
   blocked_by: 'Never fires. {action} in slot {slot} always goes first.',
   shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',
-  holding: 'You\'re holding the pack, so there\'s nothing to Challenge.',
+  holding: 'Every monster is already on you, so there\'s nothing to Challenge.',
   /* A spell that casts only in a party (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"):
      the card, the tooltip, the greyed slot while the hero hunts alone, and Configure action's line for a hero with no party (Tyler
      2026-11-09: "Make that callout clear to the player"). */
@@ -212,7 +212,7 @@ export const BAR_TEXT = Object.freeze({
      The prep page's shape (prep.food_weak); {heal} what one {food} heals, {hp} the hero's full HP. */
   food_weak: '{food} is too weak here. Use {want}.',
   food_weak_hp: '{food} heals only {heal} of your {hp} HP. Use {want}.',
-  out_store_off: 'You\'re out, and you chose to leave the hunt.',
+  out_store_off: 'You\'re out, and you set this slot to leave the hunt when that happens.',
   out_no_store: 'You\'re out, and the store doesn\'t sell it.',
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a

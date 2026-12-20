@@ -104,8 +104,8 @@ async function pure(base) {
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Shallow"], ['bold', 30, 'Can die · Deepest'], ['bold', 60, 'Can die · Deepest'],
-      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Deeper"], ['careful', null, "Can't die · Shallow"]];
+    const reads = [['careful', 54, "Safe and backs off"], ['careful', 55, "Shallow and safe"], ['bold', 30, 'Deepest and deadly'], ['bold', 60, 'Deepest and deadly'],
+      ['steady', 30, "Safe depth"], ['steady', 60, "Deeper and safe"], ['careful', null, "Shallow and safe"]];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
@@ -149,7 +149,7 @@ async function pure(base) {
     const s = { reason: 'gold_out', gold: 400, lootValue: 100, balance: -700 };
     const at = (floor) => MD.reasonWords(s, 'Wren', null, floor);
     if (at(0) !== 'You ran out of gold. Supplies cost 1,200 gp and the hunt earned 400 gp in coins.' || MD.goldOutWords({}, 0) !== 'You ran out of gold, so you stopped buying supplies.') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
-    if (!/^You're down to the 300 gp you wanted to keep\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Down to your kept gold') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
+    if (!/^You're down to the 300 gp you wanted to keep\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Down to the gold you wanted to keep') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
     const ended = { ended: true, endedAtMs: 0, endReason: 'gold_out', huntId: 'meadowbrook_thicket', sessionId: 'x' };
     const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, Object.assign({}, ended, { goldFloor: floor }), 3600000, null, true) || {}).next;
     if (tip(0) !== 'away.next_gold_gone' || tip(300) !== 'away.next_gold' || tip(null) !== 'away.next_gold') fails.push('QW-BROKE the tip reads ' + JSON.stringify([tip(0), tip(300), tip(null)]));
@@ -225,7 +225,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Deepest'", "stance_line_bold: 'Can die · High pay'"],
+  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Deepest and deadly'", "stance_line_bold: 'Can die · High pay'"],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],

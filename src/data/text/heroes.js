@@ -134,7 +134,7 @@ export const HEROES_TEXT = Object.freeze({
   create_failed: 'Your hero wasn\'t created. Try again.',
   creating: 'Creating hero…',
   entering: 'Starting…',
-  enter_failed: 'Your hero is created. Press Play again.',
+  enter_failed: 'Your hero was created, but the game didn\'t open. Press Play again.',
   /* THE WEAPON PICK (GR-24, chapter 08 section 2.1): a card for each way to fight, none picked for the player */
   create_pick: 'How this hero fights',
   pick_needed: 'Pick how this hero fights first',

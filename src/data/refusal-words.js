@@ -141,7 +141,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Buy the House first',
     works_complete: 'Every work built',
-    work_daily_cap: 'Daily limit reached. It resets at midnight UTC.',
+    work_daily_cap: 'You\'ve hit today\'s limit. It resets at midnight UTC.',
     work_out_of_order: 'Works are built in order',
     bad_work: 'Not a hall work',
     bad_quote: 'I couldn\'t get the price. Try again.',
@@ -192,7 +192,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     busy: 'This hero is busy',
     rung_locked: 'Trade Level too low',
     band_locked: 'Hunt a ground of this metal first',
-    work_cap: 'No job time left today. It resets at midnight UTC.',
+    work_cap: 'You have no job time left today. It resets at midnight UTC.',
     count_cap: 'More than one work day',
     quote_changed: 'The price changed. Check it again.',
     short_inputs: 'Not enough materials',
@@ -478,8 +478,8 @@ export const REFUSAL_WORDS = Object.freeze({
   hearth_busy: 'The Great Hearth is busy. Try again soon.',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */
   not_a_show: 'Havora doesn\'t sell that',
-  show_limit: 'Daily limit reached. It resets at midnight UTC.',
-  show_busy: 'The town is already booked. You weren\'t charged.',
+  show_limit: 'You\'ve hit today\'s limit. It resets at midnight UTC.',
+  show_busy: 'Someone already booked that. You weren\'t charged.',
   crier_off: 'The Crier is off duty. You weren\'t charged.',
   crier_word: 'That word isn\'t allowed. You weren\'t charged.',
   crier_link: 'Web addresses aren\'t allowed. You weren\'t charged.',
@@ -594,11 +594,11 @@ export const REFUSAL_WORDS = Object.freeze({
   rank_max: 'Fully tempered',
   kits_owed: 'No Tempering Salts for this metal yet',
   nothing_to_seat: 'Nothing to re-seat',
-  two_handed: 'That weapon takes two hands. Unequip your off-hand first.',
-  would_confiscate: 'This hero is busy. Stop what it\'s doing first.',
+  two_handed: 'That weapon takes two hands. Take off your off-hand first.',
+  would_confiscate: 'This hero is busy. Stop what they\'re doing first.',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */
   stamina_full: 'Stamina full',
-  block_limit: 'You\'ve bought every block for today. More come at midnight UTC.',
+  block_limit: 'You\'ve bought all the stamina you can today. More comes at midnight UTC.',
   stamina_ahead: 'Stamina full',
   /* Bought town work (1071-work-blocks.sql): a work block is today's, sold only while today can still use it whole. */
   day_ending: 'There\'s not enough of today left to use it. Try after midnight UTC.',
@@ -606,7 +606,7 @@ export const REFUSAL_WORDS = Object.freeze({
   offer_answered: 'Already answered',
   offer_closed: 'Not offered yet',
   /* Town work (1059-company-trades.sql hr_apply): the hero's town work for the day is used up (Tyler 2026-11-22 CR-Q3 b). */
-  work_cap: 'No job time left today. It resets at midnight UTC.',
+  work_cap: 'You have no job time left today. It resets at midnight UTC.',
   /* a kit-trade job (1073-k1-job-slice.sql): more attempts than one work day, and materials short across the bag and Storage */
   count_cap: 'More than one work day',
   short_inputs: 'Not enough materials',
@@ -687,7 +687,7 @@ export const REFUSAL_WORDS = Object.freeze({
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
   outgrown: 'You\'ve outgrown this ground. Pick a harder one.',
-  activity_running: 'This hero is busy. Stop what it\'s doing first.',
+  activity_running: 'This hero is busy. Stop what they\'re doing first.',
   /* A hero at a trade job does nothing else (1073 hr_trade_job_busy; 1080-job-busy-truth.sql: every hunt door says so by name). */
   trade_job_open: 'This hero is at a job. Stop the job first.',
   same_hunt: 'Already hunting there',
@@ -765,7 +765,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_weapon: 'Unknown weapon',
   no_character: 'Pick a character first',
   /* The party. */
-  already_in_party: 'Already in a party. Leave it in the Party window first.',
+  already_in_party: 'You\'re already in a party. Leave it in the Party window first.',
   party_full: 'Party full',
   bad_bring: 'Those heroes can’t join together',
   no_party: 'Party gone',
@@ -780,8 +780,8 @@ export const REFUSAL_WORDS = Object.freeze({
   party_gold: 'A party member doesn\'t have enough gold for a fight. Nobody was charged.',
   call_unknown: 'Nobody answers that call. You weren\'t charged.',
   /* Natural wins before the call (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the quote's `wins` has the numbers; the pane says them. */
-  call_wins: 'You need more wins on his ground first. You weren\'t charged.',
-  party_wins: 'A party member needs more wins on his ground first. Nobody was charged.',
+  call_wins: 'You need more wins on this boss\'s ground first. You weren\'t charged.',
+  party_wins: 'A party member needs more wins on this boss\'s ground first. Nobody was charged.',
   call_only: 'That\'s a boss room. Use Call out on the ground\'s page.',
   called_pays: 'Called fights pay nothing',
   /* A keyed hall (2027-04-20-boss-hall.sql). The press's own section reads src/data/boss-halls.js, with the key's name; these are the codes' lines anywhere else. */
@@ -808,7 +808,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_leave: 'Pick who comes home again',
   plan_expired: 'They took too long to come home. Nothing was sent.',
   plan_replaced: 'Replaced by a newer press',
-  moved_on: 'They were sent out again. Nothing was sent.',
+  moved_on: 'They went out hunting again, so nothing was sent.',
   already_hunting: 'Party already hunting',
   away: 'Player away',
   /* the Shop's refusal of a row it does not sell (hr-accrue catalogue.js offerRefusal); the party finder's use went with it (FB-12) */

@@ -1740,7 +1740,7 @@ async function pureRules(M, base) {
       const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
       if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
     }
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Down to kept gold' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Out of gold to spend' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
       /* a full bag sends only that hero home (lane/bag-full-party): the rest read why, under either rule */
       || M.PL.seatEndWords('bag_full') !== 'Bag full') {
       return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out', 'bag_full'].map(M.PL.seatEndWords));
@@ -2326,7 +2326,7 @@ async function pureRules(M, base) {
     /* (5) WORDS A DEAD END CANNOT HIDE IN. */
     if (M.FR.answerWords({ done: 'Invite sent to Mira.' }, '') !== 'Invite sent to Mira.') return 'a friends-row invite that worked reads ' + JSON.stringify(M.FR.answerWords({ done: 'Invite sent to Mira.' }, ''));
     if (!/Leave your hunt to invite/.test(M.IW.refusalText({ error: 'hunt_open', verb: 'party_invite' }))) return 'an invite on a hunt reads ' + M.IW.refusalText({ error: 'hunt_open', verb: 'party_invite' });
-    if (M.IW.refusalText({ error: 'already_in_party' }) !== 'Already in a party. Leave it in the Party window first.') return 'already_in_party reads ' + M.IW.refusalText({ error: 'already_in_party' });
+    if (M.IW.refusalText({ error: 'already_in_party' }) !== 'You\'re already in a party. Leave it in the Party window first.') return 'already_in_party reads ' + M.IW.refusalText({ error: 'already_in_party' });
     return true;
   });
 

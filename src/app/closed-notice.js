@@ -23,7 +23,7 @@ const SAY = Object.freeze({
   closed: say('Not on the invite list yet'),
   unanswered: say('Couldn\'t connect. Try again.'),
   copied: say('Copied'),
-  selected: say('Couldn\'t copy it. The id is selected, so copy it yourself.'),
+  selected: say('I couldn\'t copy it. The ID is selected, so copy it yourself.'),
 });
 
 /** Copy `value`: the clipboard, else the browser's copy of a selection. 'copied', or 'selected' with `el` left selected. */

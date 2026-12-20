@@ -188,7 +188,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
   end_no_kills: 'No kills in {min} min, so try an easier ground',
-  end_gold_out: 'Down to your kept gold',
+  end_gold_out: 'Down to the gold you wanted to keep',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not
      gold until it is sold, so it is not in the sum. The _floor form is for a card that has no tally to say it with.
@@ -219,7 +219,7 @@ export const SUMMARY_TEXT = Object.freeze({
   forfeit_server: 'The game had to stop this hunt. The last few minutes didn\'t count.',
   forfeit_left: 'You left the hunt. The last few minutes didn\'t count.',
   forfeit_removed: '{name} removed you from the hunt. The last few minutes didn\'t count.',
-  stamina_now: '{why}. You have {left} back now, and stamina refills 1 h every hour.',
+  stamina_now: '{why}. You have {left} back now, and you get 1 h of stamina back every hour.',
   /* Hunt again, off for a party member */
   again_elsewhere: 'Your party is hunting somewhere else.',
   again_leader: 'Your party leader picks the hunt.',

@@ -114,14 +114,14 @@ export const COACH_TEXT = Object.freeze({
   talent_point_in: 'Press Talents, then choose how your points are spent.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'Your hero goes deeper as it hunts. Deeper monsters are tougher and give more.',
+  depth: 'Your hero goes deeper as it hunts. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Fell back',
   fell_back: 'Your party backed off one Depth to stay alive. Your Risk decides when it does that.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Pick a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
-  risk_pick_in: 'You\'re on Steady, and it can\'t die. Bold goes deeper for more XP and loot, but your heroes can die.',
+  risk_pick_in: 'You\'re on Steady, where your heroes can\'t die. Bold goes deeper for more XP and loot, but they can die there.',
   /* a Blessing matters only where a hero can die: Bold, or after a death */
   bless_title: 'Bless before Bold',
   /* stamina low: the redesign's top-up is a hunting block (src/data/time-blocks.js) */
@@ -134,7 +134,7 @@ export const COACH_TEXT = Object.freeze({
   bar_intro: 'Press a slot to change what it does.',
   why_waits: 'Press {slot} to change when it fires.',
   spell_runes: 'Press {slot}, pick {rune}, then Save.',
-  food_when: 'Press {slot} and set its HP with − or +.',
+  food_when: 'Press {slot} and use − or + to set the HP it eats at.',
   food_when_to: 'Press {slot} and set it to {pct}% HP.',
   food_when_both: 'Press {slot} and {other}, and set both to {pct}% HP.',
   food_order_lower: 'Press {slot} and lower it to {pct}% HP.',
@@ -247,7 +247,7 @@ export const COACH_TEXT = Object.freeze({
   sewer_role_healer: '{name} heals',
   sewer_target_title: 'Target',
   sewer_target: 'Your hero hits whatever {tank} is fighting. Change it under Target.',
-  sewer_target_any: 'Target sets which monster your hero hits first. Follow hits whatever the tank is fighting.',
+  sewer_target_any: 'Target sets which monster your hero hits first. Pick Follow to hit whatever the tank is fighting.',
   sewer_distance_title: 'Distance',
   sewer_distance: 'Distance sets how far a hero stands from its target. Keep ranged heroes back.',
   sewer_bar_title: 'Your action bar',

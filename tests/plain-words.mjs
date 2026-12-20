@@ -35,7 +35,7 @@ export const RULES = [
     hit: each((s) => /→/.test(s) && !CHANGE.test(s)),
     bad: [['en', 'Tip: Hunts → Risk → Steady'], ['en', 'Work → Collect'], ['en', 'Press {slot} → {tab} → {spell}'], ['pt-BR', 'Loja → Serviços → Abençoar'], ['pl-PL', 'Sklep → Usługi']],
     good: [['en', 'Open Hunts and set Risk to Steady.'], ['en', '{skill} {from} → {to}'], ['en', 'Level 3 → 4']] },
-  { id: 'dot-chain', why: 'Facts strung on dots are a telegram. A line is one sentence, or a name and one fact.', instead: 'Party came home. {member} was carried up and lost no XP.',
+  { id: 'dot-chain', why: 'Facts strung on dots are a telegram. A line is one sentence, or a name and one fact.', instead: 'Your party came home. {member} was carried up and lost no XP.',
     hit: each((s) => (s.match(/ · /g) || []).length > 1),
     bad: [['en', 'Party came home · {member} carried up · No XP lost'], ['pl-PL', 'Włączone · {left} · Koniec {when}']], good: [['en', 'Level 24 · common']] },
   { id: 'at-once-label', why: 'Nobody says "Heroes at once: 1".', instead: 'You can play one hero at a time.',

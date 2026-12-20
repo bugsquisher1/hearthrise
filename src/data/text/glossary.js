@@ -36,7 +36,7 @@ export const GLOSSARY_TEXT = Object.freeze({
 
   /* your hero */
   word_level: 'Level',
-  tip_level: 'Your hero\'s main number. It only goes up by killing monsters, and there\'s no max.',
+  tip_level: 'Your hero\'s main number. You raise it only by killing monsters, and there\'s no max.',
   word_defense: 'Defense',
   tip_defense: 'Makes monsters miss you more. It trains while you get hit wearing armor.',
   word_roads: 'Talents',

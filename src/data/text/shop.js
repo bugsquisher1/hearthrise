@@ -247,7 +247,7 @@ export const SHOP_TEXT = Object.freeze({
   terms_cut: 'Cut: {cut}% per sale',
   terms_net: 'Net: {net}',
   piece_terms_time: 'Listed: {days} days, unsold back to Rares',
-  piece_under: 'That\'s below the shop\'s price. Ask {ask} or more to match it.',
+  piece_under: 'That\'s below the Shop\'s price. Ask {ask} or more to match it.',
   piece_list_for: 'List for {price}',
   piece_match: 'Match shop {ask}',
   piece_last: 'Last price {ask}',

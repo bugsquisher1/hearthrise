@@ -155,7 +155,8 @@ export function rowsOf(d) {
   for (let rank = 1; rank <= G.traitSteps.length; rank++) for (const il of [60, 80, 200]) {
     const q = d.carry.carryQuote({ slot: 'weapon', tier: 3, traits: [{ id: trait, rank }] }, { slot: 'weapon', tier: 4, traits: [], itemLevel: il });
     if (!q.ok) throw new Error('gen-flame-temper: the pinned carry-over quote is refused: ' + q.why);
-    pins.carry.push([q.steps, il, q.fee]);
+    /* hr_carry_fee prices steps alone: what a rank gained adds is hr_carry_fee_at's, pinned by gen-carry-over.mjs (lane/carry-rank) */
+    pins.carry.push([G.traitSteps[rank - 1], il, d.carry.carryFee(G.traitSteps[rank - 1], il)]);
   }
   return {
     F, T, I, P, C, G, slots, itemLevels, imbues, kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,

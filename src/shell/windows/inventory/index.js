@@ -28,7 +28,8 @@ import { text, cls, prop, style } from '../../../render/paint.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
-import { stateOf } from './state.js';
+import { stateOf, scratchOf } from './state.js';
+import { carryHtml } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
@@ -53,7 +54,9 @@ export function renderInventory(ctx) {
        under both columns, why Dispatch is off under it, so the grid takes the window's height */
     + '<div class="hw-inv-foot"><span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
     + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
-    + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div></div>';
+    + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div>'
+    /* Carry over, a page of this window (carry.js): shown alone while a press holds it open */
+    + carryHtml() + '</div>';
 }
 
 /** What a bag at or past its spaces means (midgame panel 2026-11-01: "114 of 100 spaces" with no word): the server's rule, 1094-bag-full-ends-hunt.sql: a full bag ends the hunt, and a bag a hunt's walk home or a once-ever reward left over its cap only shrinks. Pure. */
@@ -158,7 +161,7 @@ function seatFoot(root, phone) {
 function fitNow(root) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => { const phone = view.matchMedia(MOBILE_QUERY).matches; seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); snapBag(root, phone); };
+  const fit = () => { if (root.classList.contains('is-carry')) return; const phone = view.matchMedia(MOBILE_QUERY).matches; seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); snapBag(root, phone); };
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;
@@ -191,11 +194,29 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
   fitNow(root);
+  if (root.classList.contains('is-carry')) { backToLine(root, st); return; }
   keepPickClear(root, st);
   showSlotLine(root, st);
+  backToLine(root, st);
   if (!st.sc.menu) closeFloatMenu(ctx.doc, st.sc.menuOwner || null);   // its own menu only: a world or chat menu stays open
 };
 
+/* CARRY OVER SHUT: the slot line is back where the press was, and the press has the hand again (keys and readers go on from there). */
+function backToLine(root, st) {
+  const { sc } = st, was = sc.carryFrom;
+  if (sc.carry) { sc.carryFrom = sc.carry; return; }
+  if (!was) return;
+  sc.carryFrom = null;
+  const b = root.querySelector('.hw-piece-fits [data-hs-act="carry-piece"][data-piece="' + was.replace(/[^\w-]/g, '') + '"]');
+  if (!b) return;
+  b.closest('.hw-fit').scrollIntoView({ block: 'nearest' });
+  b.focus({ preventScroll: true });
+}
+
+/* the head while Carry over's page stands: its name, and Back to the bag (window-head.js paintHead) */
+const carrying = (ctx) => !!(ctx.character && scratchOf(ctx.character).carry);
+renderInventory.inner = (ctx) => (carrying(ctx) ? 'carry-back' : null);
+renderInventory.title = (ctx) => (carrying(ctx) ? t('bag.carry') : null);
 renderInventory.events = INVENTORY_EVENTS;
 renderInventory.act = function act(ctx, body, action, ev, el) {
   return actInventory(ctx, body, action, ev, el, () => renderInventory.patch(body, ctx));

@@ -219,19 +219,6 @@ export const BAG_TEXT = Object.freeze({
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',
   carry: 'Carry over',
-  carry_head: 'Carry over · {traits}',
-  carry_destroys: 'Destroys: {name}',
-  /* what moves, to what, and what it costs (blind playthrough 2026-12-13, C1-F22, C2-F17: "Work: 1 h of 10 h left today" read as 1 h left) */
-  carry_moves: 'Moves its Traits onto a plain piece from bag or Storage',
-  carry_work: 'Costs {need} of Work · {left} left today',
-  carry_to: 'To: {name} · Item Level {level}',
-  carry_needs: 'Needs: {parts} · {gold}',
-  carry_parts: '{need} parts from {ground} (have {have})',
-  carry_short: 'Requires {need} parts from {ground}, have {have}',
-  carry_none: 'No plain base for this slot in bag or Storage',
-  carry_asking: 'Reading the price…',
-  carry_ask: 'Destroys {name}. Carry over onto {base}?',
-  carry_sure: 'Carry over?',
   carrying: 'Carrying over…',
   carried: 'Carried over onto {name}',
 });

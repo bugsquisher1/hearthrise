@@ -10,7 +10,9 @@
 -- (13 rows), hr_carry_parts (120 parts of 25 home grounds), rewritten whole; hr_carry_need(traits) and
 -- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 224 quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
--- ORDER: 1143 in its name, before 1144-carry-over.sql (its reader); after 1071 (hr_piece_traits, each Trait's home) and 1069
+-- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (3 rows), the two raise prices on hr_carry_terms, and
+-- hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at 120 quotes of the core.
+-- ORDER: before 1379-carry-ranks.sql (the reader of the four new functions); after 1071 (hr_piece_traits, each Trait's home) and 1069
 --   (hr_carry_rules). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply
 --   is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
@@ -44,21 +46,31 @@ create table if not exists public.hr_carry_parts (
   item_id text not null check (item_id ~ '^[a-z0-9_]{1,64}$'),
   primary key (hunt_id, item_id)
 );
+alter table public.hr_carry_terms add column if not exists raise_hours_pm int not null default 1500 check (raise_hours_pm > 0);
+alter table public.hr_carry_terms add column if not exists raise_parts int not null default 2 check (raise_parts > 0);
+create table if not exists public.hr_carry_ranks (
+  rank       int primary key check (rank >= 1),
+  item_level int not null unique check (item_level >= 0)
+);
 do $mig$
 declare t text;
 begin
-  foreach t in array array['hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts'] loop
+  foreach t in array array['hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts', 'hr_carry_ranks'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_carry_terms is '1407-hunt-drops-carry-over-catalogue.generated.sql: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account. Generated; no client read.';
+comment on table public.hr_carry_terms is '1407-hunt-drops-carry-over-catalogue.generated.sql: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account; raise_hours_pm and raise_parts are what each Trait rank a carry adds costs. Generated; no client read.';
+comment on table public.hr_carry_ranks is '1407-hunt-drops-carry-over-catalogue.generated.sql: the item Level each Trait rank starts at on carried gear (src/data/carry-ranks.js). Generated; no client read.';
 comment on table public.hr_carry_slots is '1407-hunt-drops-carry-over-catalogue.generated.sql: the equip slots a Trait slot fits (gear-steps.js traitSlots). Generated; no client read.';
 comment on table public.hr_carry_parts is '1407-hunt-drops-carry-over-catalogue.generated.sql: the rare parts of each ground a Trait calls home, any mix of which pays its carry. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
-insert into public.hr_carry_terms (id, tier_steps, tier_min, day_max) values (true, 20, 0, 60)
-on conflict (id) do update set tier_steps = excluded.tier_steps, tier_min = excluded.tier_min, day_max = excluded.day_max;
+insert into public.hr_carry_terms (id, tier_steps, tier_min, day_max, raise_hours_pm, raise_parts) values (true, 20, 0, 60, 1500, 2)
+on conflict (id) do update set tier_steps = excluded.tier_steps, tier_min = excluded.tier_min, day_max = excluded.day_max,
+  raise_hours_pm = excluded.raise_hours_pm, raise_parts = excluded.raise_parts;
+delete from public.hr_carry_ranks;
+insert into public.hr_carry_ranks (rank, item_level) values (1, 0), (2, 40), (3, 80);
 delete from public.hr_carry_slots s where (s.trait_slot, s.equip_slot) not in (values
   ('belt', 'belt'), ('body', 'body'), ('boots', 'boots'), ('cape', 'cape'), ('earrings', 'earrings'), ('gloves', 'gloves'),
   ('helmet', 'helmet'), ('necklace', 'necklace'), ('pants', 'pants'), ('ring', 'ring1'), ('ring', 'ring2'), ('shield', 'shield'),
@@ -168,6 +180,68 @@ begin
 end $fn$;
 revoke execute on function public.hr_carry_steps(jsonb) from public, anon, authenticated, service_role;
 
+create or replace function public.hr_carry_raised(p_traits jsonb, p_item_level int)
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v jsonb := '[]'::jsonb; t jsonb; v_top int;
+begin
+  -- CARRY-OVER (1407-hunt-drops-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `traits`): the Traits as a carry onto item Level p_item_level leaves them, in
+  -- their order: each at the highest rank that gear holds (hr_carry_ranks), never under the rank it has. Every other key of a Trait stays.
+  -- null for a list hr_carry_need refuses, or no item Level.
+  if p_item_level is null or public.hr_carry_need(p_traits) is null then return null; end if;
+  select max(r.rank) into v_top from public.hr_carry_ranks r where r.item_level <= p_item_level;
+  if v_top is null then return null; end if;
+  for t in select value from jsonb_array_elements(p_traits) with ordinality e(value, n) order by e.n loop
+    v := v || jsonb_build_array(t || jsonb_build_object('rank', greatest((t->>'rank')::int, v_top)));
+  end loop;
+  return v;
+end $fn$;
+
+create or replace function public.hr_carry_gained(p_traits jsonb, p_item_level int)
+returns int language sql stable set search_path = public, pg_catalog as $fn$
+  -- CARRY-OVER (1407-hunt-drops-carry-over-catalogue.generated.sql): the ranks a carry onto item Level p_item_level adds, all Traits together; null where hr_carry_raised is.
+  select (select sum((a.value->>'rank')::int) from jsonb_array_elements(x.after) a)::int - (select sum((b.value->>'rank')::int) from jsonb_array_elements(p_traits) b)::int
+    from (select public.hr_carry_raised(p_traits, p_item_level) as after) x where x.after is not null
+$fn$;
+
+create or replace function public.hr_carry_need_at(p_traits jsonb, p_item_level int)
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v_after jsonb; v jsonb; b record; v_more int;
+begin
+  -- CARRY-OVER (1407-hunt-drops-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `parts`): hr_carry_need at the ranks the Traits end with, and raise_parts more
+  -- of a Trait's home for each rank it gains. null where hr_carry_raised is.
+  v_after := public.hr_carry_raised(p_traits, p_item_level);
+  if v_after is null then return null; end if;
+  v := public.hr_carry_need(v_after);
+  select t.raise_parts into v_more from public.hr_carry_terms t where t.id;
+  for b in select pt.source, sum((a.value->>'rank')::int - (o.value->>'rank')::int)::int as gained
+             from jsonb_array_elements(p_traits) with ordinality o(value, n)
+             join jsonb_array_elements(v_after) with ordinality a(value, n) on a.n = o.n
+             join public.hr_piece_traits pt on pt.trait_id = o.value->>'id' group by pt.source loop
+    v := v || jsonb_build_object(b.source, (v->>b.source)::int + b.gained * v_more);
+  end loop;
+  return v;
+end $fn$;
+
+create or replace function public.hr_carry_fee_at(p_traits jsonb, p_item_level int)
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v_after jsonb;
+begin
+  -- CARRY-OVER (1407-hunt-drops-carry-over-catalogue.generated.sql; src/core/carry-over.js carryQuote `fee`): hr_carry_fee at the ranks the Traits end with, and raise_hours_pm
+  -- milli-hours of the new base's wage for each rank gained, rounded up (raiseFee). null where hr_carry_raised is.
+  v_after := public.hr_carry_raised(p_traits, p_item_level);
+  if v_after is null then return null; end if;
+  return public.hr_carry_fee(public.hr_carry_steps(v_after), p_item_level)
+       + (select ceil(public.hr_carry_gained(p_traits, p_item_level)::numeric * t.raise_hours_pm * public.hr_wage(greatest(1, p_item_level)) / 1000)::bigint
+            from public.hr_carry_terms t where t.id);
+end $fn$;
+do $mig$
+declare v_fn text;
+begin
+  foreach v_fn in array array['hr_carry_raised', 'hr_carry_gained', 'hr_carry_need_at', 'hr_carry_fee_at'] loop
+    execute format('revoke all on function public.%I(jsonb,integer) from public, anon, authenticated, service_role', v_fn);
+  end loop;
+end $mig$;
+
 -- ── §3 SELF-CHECK (CLAUDE.md §4) ─────────────────────────────────────────────
 do $mig$
 declare v_r record;
@@ -182,7 +256,10 @@ begin
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
               where has_table_privilege(g.r, 'public.hr_carry_terms', 'select') or has_table_privilege(g.r, 'public.hr_carry_slots', 'select')
                  or has_table_privilege(g.r, 'public.hr_carry_parts', 'select')
-                 or has_function_privilege(g.r, 'public.hr_carry_need(jsonb)', 'execute') or has_function_privilege(g.r, 'public.hr_carry_steps(jsonb)', 'execute')) then
+                 or has_function_privilege(g.r, 'public.hr_carry_need(jsonb)', 'execute') or has_function_privilege(g.r, 'public.hr_carry_steps(jsonb)', 'execute')
+                 or has_table_privilege(g.r, 'public.hr_carry_ranks', 'select')
+                 or has_function_privilege(g.r, 'public.hr_carry_raised(jsonb,integer)', 'execute') or has_function_privilege(g.r, 'public.hr_carry_gained(jsonb,integer)', 'execute')
+                 or has_function_privilege(g.r, 'public.hr_carry_need_at(jsonb,integer)', 'execute') or has_function_privilege(g.r, 'public.hr_carry_fee_at(jsonb,integer)', 'execute')) then
     raise exception 'VERIFY(b): a client role reads the carry catalogue'; end if;
   for v_r in select * from (values
   ('[{"id":"ash_walker","rank":1}]'::jsonb, '{"charwood":3}'::jsonb, 4), ('[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 7), ('[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 10),
@@ -268,5 +345,74 @@ begin
      or public.hr_carry_need('[{"id": "file_breaker", "rank": 9}]'::jsonb) is not null or public.hr_carry_need('[{"id": "file_breaker", "rank": "1.5"}]'::jsonb) is not null
      or public.hr_carry_steps('[{"id": "file_breaker", "rank": 0}]'::jsonb) is not null then
     raise exception 'VERIFY(c): a list that is no Trait list was priced'; end if;
-  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes; all green', 13, 120, 25, 224;
+  for v_r in select * from (values
+  ('[{"id":"ash_walker","rank":1}]'::jsonb, 0, '[{"id":"ash_walker","rank":1}]'::jsonb, '{"charwood":3}'::jsonb, 33621::bigint), ('[{"id":"ash_walker","rank":1}]'::jsonb, 39, '[{"id":"ash_walker","rank":1}]'::jsonb, '{"charwood":3}'::jsonb, 39128::bigint),
+  ('[{"id":"ash_walker","rank":1}]'::jsonb, 40, '[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":6}'::jsonb, 91410::bigint), ('[{"id":"ash_walker","rank":1}]'::jsonb, 79, '[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":6}'::jsonb, 106814::bigint),
+  ('[{"id":"ash_walker","rank":1}]'::jsonb, 80, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":9}'::jsonb, 168397::bigint), ('[{"id":"ash_walker","rank":1}]'::jsonb, 160, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":9}'::jsonb, 231753::bigint),
+  ('[{"id":"ash_walker","rank":2}]'::jsonb, 0, '[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 58837::bigint), ('[{"id":"ash_walker","rank":2}]'::jsonb, 39, '[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 68473::bigint),
+  ('[{"id":"ash_walker","rank":2}]'::jsonb, 40, '[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 68746::bigint), ('[{"id":"ash_walker","rank":2}]'::jsonb, 79, '[{"id":"ash_walker","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 80331::bigint),
+  ('[{"id":"ash_walker","rank":2}]'::jsonb, 80, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":7}'::jsonb, 141808::bigint), ('[{"id":"ash_walker","rank":2}]'::jsonb, 160, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":7}'::jsonb, 195161::bigint),
+  ('[{"id":"ash_walker","rank":3}]'::jsonb, 0, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 84052::bigint), ('[{"id":"ash_walker","rank":3}]'::jsonb, 39, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 97819::bigint),
+  ('[{"id":"ash_walker","rank":3}]'::jsonb, 40, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 98209::bigint), ('[{"id":"ash_walker","rank":3}]'::jsonb, 79, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 114758::bigint),
+  ('[{"id":"ash_walker","rank":3}]'::jsonb, 80, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 115219::bigint), ('[{"id":"ash_walker","rank":3}]'::jsonb, 160, '[{"id":"ash_walker","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 158568::bigint),
+  ('[{"id":"bailey_stand","rank":1}]'::jsonb, 0, '[{"id":"bailey_stand","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 33621::bigint), ('[{"id":"bailey_stand","rank":1}]'::jsonb, 39, '[{"id":"bailey_stand","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 39128::bigint),
+  ('[{"id":"bailey_stand","rank":1}]'::jsonb, 40, '[{"id":"bailey_stand","rank":2}]'::jsonb, '{"krells_hold":6}'::jsonb, 91410::bigint), ('[{"id":"bailey_stand","rank":1}]'::jsonb, 79, '[{"id":"bailey_stand","rank":2}]'::jsonb, '{"krells_hold":6}'::jsonb, 106814::bigint),
+  ('[{"id":"bailey_stand","rank":1}]'::jsonb, 80, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":9}'::jsonb, 168397::bigint), ('[{"id":"bailey_stand","rank":1}]'::jsonb, 160, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":9}'::jsonb, 231753::bigint),
+  ('[{"id":"bailey_stand","rank":2}]'::jsonb, 0, '[{"id":"bailey_stand","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 58837::bigint), ('[{"id":"bailey_stand","rank":2}]'::jsonb, 39, '[{"id":"bailey_stand","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 68473::bigint),
+  ('[{"id":"bailey_stand","rank":2}]'::jsonb, 40, '[{"id":"bailey_stand","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 68746::bigint), ('[{"id":"bailey_stand","rank":2}]'::jsonb, 79, '[{"id":"bailey_stand","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 80331::bigint),
+  ('[{"id":"bailey_stand","rank":2}]'::jsonb, 80, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":7}'::jsonb, 141808::bigint), ('[{"id":"bailey_stand","rank":2}]'::jsonb, 160, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":7}'::jsonb, 195161::bigint),
+  ('[{"id":"bailey_stand","rank":3}]'::jsonb, 0, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 84052::bigint), ('[{"id":"bailey_stand","rank":3}]'::jsonb, 39, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 97819::bigint),
+  ('[{"id":"bailey_stand","rank":3}]'::jsonb, 40, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 98209::bigint), ('[{"id":"bailey_stand","rank":3}]'::jsonb, 79, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 114758::bigint),
+  ('[{"id":"bailey_stand","rank":3}]'::jsonb, 80, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 115219::bigint), ('[{"id":"bailey_stand","rank":3}]'::jsonb, 160, '[{"id":"bailey_stand","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 158568::bigint),
+  ('[{"id":"banded_oath","rank":1}]'::jsonb, 0, '[{"id":"banded_oath","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 33621::bigint), ('[{"id":"banded_oath","rank":1}]'::jsonb, 39, '[{"id":"banded_oath","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 39128::bigint),
+  ('[{"id":"banded_oath","rank":1}]'::jsonb, 40, '[{"id":"banded_oath","rank":2}]'::jsonb, '{"bellstone_cut":6}'::jsonb, 91410::bigint), ('[{"id":"banded_oath","rank":1}]'::jsonb, 79, '[{"id":"banded_oath","rank":2}]'::jsonb, '{"bellstone_cut":6}'::jsonb, 106814::bigint),
+  ('[{"id":"banded_oath","rank":1}]'::jsonb, 80, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":9}'::jsonb, 168397::bigint), ('[{"id":"banded_oath","rank":1}]'::jsonb, 160, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":9}'::jsonb, 231753::bigint),
+  ('[{"id":"banded_oath","rank":2}]'::jsonb, 0, '[{"id":"banded_oath","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 58837::bigint), ('[{"id":"banded_oath","rank":2}]'::jsonb, 39, '[{"id":"banded_oath","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 68473::bigint),
+  ('[{"id":"banded_oath","rank":2}]'::jsonb, 40, '[{"id":"banded_oath","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 68746::bigint), ('[{"id":"banded_oath","rank":2}]'::jsonb, 79, '[{"id":"banded_oath","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 80331::bigint),
+  ('[{"id":"banded_oath","rank":2}]'::jsonb, 80, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":7}'::jsonb, 141808::bigint), ('[{"id":"banded_oath","rank":2}]'::jsonb, 160, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":7}'::jsonb, 195161::bigint),
+  ('[{"id":"banded_oath","rank":3}]'::jsonb, 0, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 84052::bigint), ('[{"id":"banded_oath","rank":3}]'::jsonb, 39, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 97819::bigint),
+  ('[{"id":"banded_oath","rank":3}]'::jsonb, 40, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 98209::bigint), ('[{"id":"banded_oath","rank":3}]'::jsonb, 79, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 114758::bigint),
+  ('[{"id":"banded_oath","rank":3}]'::jsonb, 80, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 115219::bigint), ('[{"id":"banded_oath","rank":3}]'::jsonb, 160, '[{"id":"banded_oath","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 158568::bigint),
+  ('[{"id":"banked_coals","rank":1}]'::jsonb, 0, '[{"id":"banked_coals","rank":1}]'::jsonb, '{"ox_road":3}'::jsonb, 33621::bigint), ('[{"id":"banked_coals","rank":1}]'::jsonb, 39, '[{"id":"banked_coals","rank":1}]'::jsonb, '{"ox_road":3}'::jsonb, 39128::bigint),
+  ('[{"id":"banked_coals","rank":1}]'::jsonb, 40, '[{"id":"banked_coals","rank":2}]'::jsonb, '{"ox_road":6}'::jsonb, 91410::bigint), ('[{"id":"banked_coals","rank":1}]'::jsonb, 79, '[{"id":"banked_coals","rank":2}]'::jsonb, '{"ox_road":6}'::jsonb, 106814::bigint),
+  ('[{"id":"banked_coals","rank":1}]'::jsonb, 80, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":9}'::jsonb, 168397::bigint), ('[{"id":"banked_coals","rank":1}]'::jsonb, 160, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":9}'::jsonb, 231753::bigint),
+  ('[{"id":"banked_coals","rank":2}]'::jsonb, 0, '[{"id":"banked_coals","rank":2}]'::jsonb, '{"ox_road":4}'::jsonb, 58837::bigint), ('[{"id":"banked_coals","rank":2}]'::jsonb, 39, '[{"id":"banked_coals","rank":2}]'::jsonb, '{"ox_road":4}'::jsonb, 68473::bigint),
+  ('[{"id":"banked_coals","rank":2}]'::jsonb, 40, '[{"id":"banked_coals","rank":2}]'::jsonb, '{"ox_road":4}'::jsonb, 68746::bigint), ('[{"id":"banked_coals","rank":2}]'::jsonb, 79, '[{"id":"banked_coals","rank":2}]'::jsonb, '{"ox_road":4}'::jsonb, 80331::bigint),
+  ('[{"id":"banked_coals","rank":2}]'::jsonb, 80, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":7}'::jsonb, 141808::bigint), ('[{"id":"banked_coals","rank":2}]'::jsonb, 160, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":7}'::jsonb, 195161::bigint),
+  ('[{"id":"banked_coals","rank":3}]'::jsonb, 0, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":5}'::jsonb, 84052::bigint), ('[{"id":"banked_coals","rank":3}]'::jsonb, 39, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":5}'::jsonb, 97819::bigint),
+  ('[{"id":"banked_coals","rank":3}]'::jsonb, 40, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":5}'::jsonb, 98209::bigint), ('[{"id":"banked_coals","rank":3}]'::jsonb, 79, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":5}'::jsonb, 114758::bigint),
+  ('[{"id":"banked_coals","rank":3}]'::jsonb, 80, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":5}'::jsonb, 115219::bigint), ('[{"id":"banked_coals","rank":3}]'::jsonb, 160, '[{"id":"banked_coals","rank":3}]'::jsonb, '{"ox_road":5}'::jsonb, 158568::bigint),
+  ('[{"id":"barred_door","rank":1}]'::jsonb, 0, '[{"id":"barred_door","rank":1}]'::jsonb, '{"coppercap_warrens":3}'::jsonb, 33621::bigint), ('[{"id":"barred_door","rank":1}]'::jsonb, 39, '[{"id":"barred_door","rank":1}]'::jsonb, '{"coppercap_warrens":3}'::jsonb, 39128::bigint),
+  ('[{"id":"barred_door","rank":1}]'::jsonb, 40, '[{"id":"barred_door","rank":2}]'::jsonb, '{"coppercap_warrens":6}'::jsonb, 91410::bigint), ('[{"id":"barred_door","rank":1}]'::jsonb, 79, '[{"id":"barred_door","rank":2}]'::jsonb, '{"coppercap_warrens":6}'::jsonb, 106814::bigint),
+  ('[{"id":"barred_door","rank":1}]'::jsonb, 80, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":9}'::jsonb, 168397::bigint), ('[{"id":"barred_door","rank":1}]'::jsonb, 160, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":9}'::jsonb, 231753::bigint),
+  ('[{"id":"barred_door","rank":2}]'::jsonb, 0, '[{"id":"barred_door","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 58837::bigint), ('[{"id":"barred_door","rank":2}]'::jsonb, 39, '[{"id":"barred_door","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 68473::bigint),
+  ('[{"id":"barred_door","rank":2}]'::jsonb, 40, '[{"id":"barred_door","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 68746::bigint), ('[{"id":"barred_door","rank":2}]'::jsonb, 79, '[{"id":"barred_door","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 80331::bigint),
+  ('[{"id":"barred_door","rank":2}]'::jsonb, 80, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":7}'::jsonb, 141808::bigint), ('[{"id":"barred_door","rank":2}]'::jsonb, 160, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":7}'::jsonb, 195161::bigint),
+  ('[{"id":"barred_door","rank":3}]'::jsonb, 0, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 84052::bigint), ('[{"id":"barred_door","rank":3}]'::jsonb, 39, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 97819::bigint),
+  ('[{"id":"barred_door","rank":3}]'::jsonb, 40, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 98209::bigint), ('[{"id":"barred_door","rank":3}]'::jsonb, 79, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 114758::bigint),
+  ('[{"id":"barred_door","rank":3}]'::jsonb, 80, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 115219::bigint), ('[{"id":"barred_door","rank":3}]'::jsonb, 160, '[{"id":"barred_door","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 158568::bigint),
+  ('[{"id":"behind_the_bar","rank":1}]'::jsonb, 0, '[{"id":"behind_the_bar","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 33621::bigint), ('[{"id":"behind_the_bar","rank":1}]'::jsonb, 39, '[{"id":"behind_the_bar","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 39128::bigint),
+  ('[{"id":"behind_the_bar","rank":1}]'::jsonb, 40, '[{"id":"behind_the_bar","rank":2}]'::jsonb, '{"mosslight_glade":6}'::jsonb, 91410::bigint), ('[{"id":"behind_the_bar","rank":1}]'::jsonb, 79, '[{"id":"behind_the_bar","rank":2}]'::jsonb, '{"mosslight_glade":6}'::jsonb, 106814::bigint),
+  ('[{"id":"behind_the_bar","rank":1}]'::jsonb, 80, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":9}'::jsonb, 168397::bigint), ('[{"id":"behind_the_bar","rank":1}]'::jsonb, 160, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":9}'::jsonb, 231753::bigint),
+  ('[{"id":"behind_the_bar","rank":2}]'::jsonb, 0, '[{"id":"behind_the_bar","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 58837::bigint), ('[{"id":"behind_the_bar","rank":2}]'::jsonb, 39, '[{"id":"behind_the_bar","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 68473::bigint),
+  ('[{"id":"behind_the_bar","rank":2}]'::jsonb, 40, '[{"id":"behind_the_bar","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 68746::bigint), ('[{"id":"behind_the_bar","rank":2}]'::jsonb, 79, '[{"id":"behind_the_bar","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 80331::bigint),
+  ('[{"id":"behind_the_bar","rank":2}]'::jsonb, 80, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":7}'::jsonb, 141808::bigint), ('[{"id":"behind_the_bar","rank":2}]'::jsonb, 160, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":7}'::jsonb, 195161::bigint),
+  ('[{"id":"behind_the_bar","rank":3}]'::jsonb, 0, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 84052::bigint), ('[{"id":"behind_the_bar","rank":3}]'::jsonb, 39, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 97819::bigint),
+  ('[{"id":"behind_the_bar","rank":3}]'::jsonb, 40, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 98209::bigint), ('[{"id":"behind_the_bar","rank":3}]'::jsonb, 79, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 114758::bigint),
+  ('[{"id":"behind_the_bar","rank":3}]'::jsonb, 80, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 115219::bigint), ('[{"id":"behind_the_bar","rank":3}]'::jsonb, 160, '[{"id":"behind_the_bar","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 158568::bigint),
+  ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, 0, '[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":8}'::jsonb, 117673::bigint), ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, 39, '[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":8}'::jsonb, 136946::bigint),
+  ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, 40, '[{"id":"ash_walker","rank":2},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":11}'::jsonb, 189619::bigint), ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, 79, '[{"id":"ash_walker","rank":2},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":11}'::jsonb, 221571::bigint),
+  ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, 80, '[{"id":"ash_walker","rank":3},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":14}'::jsonb, 283616::bigint), ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, 160, '[{"id":"ash_walker","rank":3},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":14}'::jsonb, 390320::bigint),
+  ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, 0, '[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, '{"charwood":5,"krells_hold":4}'::jsonb, 142888::bigint), ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, 39, '[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, '{"charwood":5,"krells_hold":4}'::jsonb, 166292::bigint),
+  ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, 40, '[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, '{"charwood":5,"krells_hold":4}'::jsonb, 166955::bigint), ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, 79, '[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, '{"charwood":5,"krells_hold":4}'::jsonb, 195088::bigint),
+  ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, 80, '[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":3}]'::jsonb, '{"charwood":5,"krells_hold":7}'::jsonb, 257027::bigint), ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, 160, '[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":3}]'::jsonb, '{"charwood":5,"krells_hold":7}'::jsonb, 353728::bigint)) p(traits, il, after, parts, fee) loop
+    if public.hr_carry_raised(v_r.traits, v_r.il) is distinct from v_r.after or public.hr_carry_need_at(v_r.traits, v_r.il) is distinct from v_r.parts
+       or public.hr_carry_fee_at(v_r.traits, v_r.il) is distinct from v_r.fee then
+      raise exception 'VERIFY(d): % onto item Level % carries as %, % parts, % gold in SQL; %, % and % in the core', v_r.traits, v_r.il, public.hr_carry_raised(v_r.traits, v_r.il),
+        public.hr_carry_need_at(v_r.traits, v_r.il), public.hr_carry_fee_at(v_r.traits, v_r.il), v_r.after, v_r.parts, v_r.fee; end if;
+  end loop;
+  if public.hr_carry_raised('[{"id": "no_such_trait", "rank": 1}]'::jsonb, 80) is not null or public.hr_carry_fee_at('[]'::jsonb, 80) is not null
+     or public.hr_carry_need_at('[{"id": "file_breaker", "rank": 1}]'::jsonb, null) is not null then
+    raise exception 'VERIFY(d): a list that is no Trait list, or no item Level, was raised'; end if;
+  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 120, 25, 224, 120;
 end $mig$;

@@ -9,6 +9,8 @@
 //   grounds   one page per open ground (src/data/hunt-grounds.js OPEN_GROUNDS, named by src/data/hunts.js): its
 //             Level band, its monsters and its Rares and materials with the chance per kill, read through
 //             src/shell/hunt-ground-facts.js, the same reads the Hunts window draws
+//   traits    one row per Trait (src/data/traits.js through source-names.js traitHomes), by gear slot then its ground's Level: the ground it
+//             drops on today and its top rank there, a named piece players can find that always carries it, or neither (it doesn't drop yet)
 //   formulas  the hit, damage and death rules: each states its constants (`terms`, read from the engine's
 //             tables) and works one example by CALLING the engine's own function (`example.result`), so the page
 //             can never say one thing while a hunt does another: tests/wiki-window.mjs recomputes every example
@@ -31,7 +33,10 @@ import { MAX_LEVEL, isCapped, skillXpForLevel, charXpForLevel } from '../core/xp
 import { COMBAT_BALANCE, WEAKNESS_BONUS, playerCombatRolls, monsterAccuracy, monsterMaxHit } from '../core/combat.js';
 import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
-import { residentsOf, raresOf, materialsOf } from './hunt-ground-facts.js';
+import { residentsOf, raresOf, materialsOf, dropHuntsOf } from './hunt-ground-facts.js';
+import { traitHomes } from '../render/source-names.js';
+import { GEAR_STEPS } from '../data/gear-steps.js';
+import { CARRY_RANK_FROM } from '../data/carry-ranks.js';
 import { GLOSSARY } from '../data/glossary.js';
 
 /**
@@ -103,6 +108,22 @@ export function groundPages(equipment) {
       drops: rares.concat(mats) };
   });
 }
+
+/** The Traits section: [{ id, name, slot, home: { hunt, name, band, rank } | null, fixed: [{ item, rank, hunt }], rank }], by gear slot (the paper
+    doll's order of traitSlots) then Level. `home` the ground that drops it today and its top rank there; `fixed` the named items that always
+    carry it AND drop on an open ground; a Trait with neither can't be found yet (rank 0), and no page may name a ground for it. */
+export function traitPages() {
+  const at = (hunt) => (shownBand(hunt) || [0])[0];
+  return traitHomes().map((x) => {
+    const home = x.ground ? { hunt: x.ground, name: huntName(x.ground), band: shownBand(x.ground), rank: x.ranks.length } : null;
+    const fixed = x.fixed.map((f) => ({ item: f.item, rank: f.rank, hunt: dropHuntsOf(f.item)[0] || null })).filter((f) => f.hunt);
+    return { id: x.id, name: x.name, slot: x.slot, home, fixed, rank: home ? home.rank : Math.max(0, ...fixed.map((f) => f.rank)) };
+  }).sort((a, b) => TRAIT_SLOTS.indexOf(a.slot) - TRAIT_SLOTS.indexOf(b.slot) || at((a.home || a.fixed[0] || {}).hunt) - at((b.home || b.fixed[0] || {}).hunt) || (a.name < b.name ? -1 : 1));
+}
+/** The gear slots a Trait sits in, in the order the Book lists them. */
+export const TRAIT_SLOTS = Object.freeze(['weapon', 'shield', 'helmet', 'body', 'pants', 'boots', 'gloves', 'belt', 'cape', 'necklace', 'ring', 'earrings']);
+/** Where each rank comes from, rank I first: [{ level, il }], the ground Level it drops from and the item Level Carry over gives it at. */
+export const rankSources = () => GEAR_STEPS.rankFrom.map((level, i) => ({ level, il: CARRY_RANK_FROM[i] }));
 
 /** The worked examples' monster: the first creature a hero meets (lowest ground first) that has some defense, so every term of every
     example counts; else the first it meets; never a boss. */

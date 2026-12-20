@@ -74,8 +74,14 @@ async function pure(base) {
      inside its 300 to 1000 band), at item Level 80's wage of 17,726 gold an hour */
   const pm = dd.CARRY.hoursPerStepPm, feeOf = (steps) => Math.ceil((steps * pm * 17726) / 1000);
   if (!(Number.isInteger(pm) && pm >= 300 && pm <= 1000)) out.push('TS-5 the carry fee dial hoursPerStepPm ' + pm + ' is outside its 300 to 1000 band');
+  /* a carried Trait grows (lane/carry-rank 2026-12-20): rank 1 onto item Level 80 lands at rank 3, at rank 3's steps and parts, and 1.5 hours
+     and 2 parts more for each of the two ranks gained; a rank is never lost, and one that does not grow pays its own rank alone */
   const q1 = C.carryQuote(from, { slot: 'weapon', tier: 4, traits: [], itemLevel: 80 });
-  if (!q1.ok || q1.steps !== 4 || q1.parts[traits.TRAITS[a].source] !== 3 || q1.fee !== feeOf(4)) out.push('TS-5 a rank 1 carry onto item Level 80 quotes ' + JSON.stringify(q1));
+  if (!q1.ok || q1.traits[0].rank !== 3 || q1.gained !== 2 || q1.steps !== 10 || q1.parts[traits.TRAITS[a].source] !== 9 || q1.fee !== feeOf(10) + 2 * 26589) out.push('TS-5 a rank 1 carry onto item Level 80 quotes ' + JSON.stringify(q1));
+  for (const [rank, il, want] of [[1, 39, 1], [1, 40, 2], [1, 79, 2], [2, 20, 2], [3, 0, 3]]) {
+    const q = C.carryQuote({ slot: 'weapon', tier: 0, traits: [{ id: a, rank }] }, { slot: 'weapon', tier: 4, traits: [], itemLevel: il });
+    if (!q.ok || q.traits[0].rank !== want || q.gained !== want - rank) out.push('TS-5 rank ' + rank + ' onto item Level ' + il + ' lands at ' + JSON.stringify(q.traits) + ', want rank ' + want);
+  }
   const q2 = C.carryQuote({ slot: 'weapon', tier: 3, traits: [{ id: a, rank: 3 }, { id: b, rank: 3 }] }, { slot: 'weapon', tier: 3, traits: [], itemLevel: 80 });
   const parts2 = Object.values(q2.parts || {}).reduce((x, y) => x + y, 0);
   if (!q2.ok || q2.steps !== 20 || parts2 !== 10 || q2.fee !== feeOf(20)) out.push('TS-5 a Very Rare\'s two rank 3 Traits quote ' + JSON.stringify(q2) + ', want both, 10 parts, ' + (20 * pm / 1000) + ' h');
@@ -115,6 +121,9 @@ const MUTANTS = [
   ['a Very Rare carries one Trait', 'src/core/carry-over.js', '  for (const tr of traits) {', '  for (const tr of traits.slice(0, 1)) {'],
   ['the carry fee ignores its dial', 'src/core/carry-over.js', 'Math.ceil((s * CARRY.hoursPerStepPm * wage(', 'Math.ceil((s * 500 * wage('],
   ['the carry fee ignores the new base\'s Level', 'src/core/carry-over.js', 'wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))', 'wage(60)'],
+  ['a carried Trait never grows', 'src/core/carry-over.js', 'Math.max(was, rankHeldAt(t.itemLevel))', 'was'],
+  ['a carry lowers a rank', 'src/core/carry-over.js', 'Math.max(was, rankHeldAt(t.itemLevel))', 'rankHeldAt(t.itemLevel)'],
+  ['a rank gained costs no gold', 'src/core/carry-over.js', ' + raiseFee(gained, t.itemLevel)', ''],
   ['the parts ignore rank', 'src/core/carry-over.js', 'CARRY.partsBase + rank;', 'CARRY.partsBase + 1;'],
   ['a rank takes the kit of the band below', 'src/core/trades.js', "export const temperKitAt = (itemLevel) => faceOf('temper_kit', bandOf(itemLevel));", "export const temperKitAt = (itemLevel) => faceOf('temper_kit', Math.max(0, bandOf(itemLevel) - 1));"],
   ['the defense part reads no Temper', 'src/core/hunt/amount.js', '    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot);', '    const il = itemLevelOf(it);'],

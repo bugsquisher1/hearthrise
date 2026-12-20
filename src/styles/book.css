@@ -66,3 +66,55 @@
   .wk-table th, .wk-table td { padding-right: 10px; }
   .ck-toc { columns: 1; }
 }
+
+/* ── TRAITS (wiki-traits.js, docs/design/redesign/carry-and-traits-ui.md) ── */
+.wk-trait-lead { margin-bottom: 6px; color: var(--ink); }
+/* a folded explanation: its summary is the short answer, the rest opens under it */
+.wk-fold, .wk-page.wk-fold { padding: 0; border-top: 1px solid var(--steel-sep); }
+.wk-fold[hidden] { display: none; }
+.wk-page.wk-fold[open] { padding-bottom: 4px; }
+.wk-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 2px; cursor: pointer; list-style: none; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
+.wk-fold > summary::-webkit-details-marker { display: none; }
+.wk-fold > summary::before { content: ''; flex: none; border: solid transparent; border-width: 4px 0 4px 6px; border-left-color: var(--ink-3); }
+.wk-fold[open] > summary::before { transform: rotate(90deg); }
+.wk-fold > summary:hover { color: var(--gold-2); }
+.wk-fold > summary:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.wk-fold > .wk-text { margin: 0 2px 8px 16px; max-width: 62ch; }
+/* the slot filter and the rank shown: they stay at the top of the page while the list scrolls */
+.wk-trait-tools { position: sticky; top: -10px; z-index: 1; margin: 0 -2px; padding: 10px 2px 6px; background: var(--bg-1); border: solid var(--steel-sep); border-width: 1px 0; }
+.wk-trait-tools > .hw-cats { margin-bottom: 6px; }
+.wk-trait-rank { display: flex; align-items: center; gap: 12px; }
+.wk-trait-rank > .hh-segs { flex: none; }
+.wk-trait-say { flex: 1; min-width: 0; margin: 0; font-size: var(--t-micro); line-height: 1.3; color: var(--ink-2); }
+/* the list's column heads, once, under the tools */
+.wk-trait-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) 84px; column-gap: 14px; margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-3); }
+.wk-trait-cols > :last-child { text-align: right; white-space: nowrap; }
+.wk-trait-group[hidden], .wk-trait-tools[hidden], .wk-trait-lead[hidden] { display: none; }
+.wk-trait-h { margin: 14px 0 2px; }
+.wk-trait-none { margin: 6px 2px 0; }
+/* a Trait: its name and what it does, where it drops, the ranks it drops at. A row, never a card. */
+.wk-page.wk-trait { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) 84px; column-gap: 14px; align-items: start; padding: 7px 2px 8px; border-top: 1px solid var(--line-soft); }
+.wk-trait-h + .wk-page.wk-trait { border-top: 0; }
+.wk-trait-name { grid-column: 1; margin: 0; font-family: var(--f-ui); font-size: var(--t-small); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--ink); }
+.wk-trait-rule { grid-column: 1; margin: 0; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.wk-trait-home { grid-column: 2; grid-row: 1 / span 2; margin: 0; display: flex; flex-direction: column; font-size: var(--t-micro); line-height: 1.45; color: var(--ink); }
+.wk-trait-home > small { font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
+.wk-trait-home > .hs-goto { align-self: flex-start; color: var(--ink); text-decoration-color: var(--line-strong); }
+.wk-trait-home > .hs-goto:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
+.wk-trait > .hw-pips { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; margin-top: 5px; }
+.wk-trait-fixed { grid-column: 1 / -1; margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-3); }
+.wk-trait.is-later .wk-trait-name, .wk-trait.is-later .wk-trait-home { color: var(--ink-3); }
+.wk-trait.is-later .wk-trait-rule { color: var(--ink-3); }
+.wk-trait-later { margin-top: 14px; }
+.wk-trait-later > summary { font-weight: 400; color: var(--ink-2); }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .wk-trait-tools { position: static; padding-top: 8px; }
+  .hs-win .wk-trait-slots.hw-cats { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .wk-trait-cols { grid-template-columns: minmax(0, 1fr) auto; }
+  .wk-trait-cols > :nth-child(2) { display: none; }
+  .wk-trait-tools .hw-cat { flex: none; min-height: 36px; }
+  .wk-trait-rank { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .wk-page.wk-trait { grid-template-columns: minmax(0, 1fr) auto; }
+  .wk-trait-home { grid-column: 1 / -1; grid-row: auto; flex-direction: row; gap: 8px; margin-top: 2px; }
+  .wk-trait > .hw-pips { grid-column: 2; }
+}

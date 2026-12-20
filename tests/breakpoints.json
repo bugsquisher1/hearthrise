@@ -11,15 +11,16 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-12-19",
+  "measured": "2026-12-20",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 30,
+      "count": 33,
       "files": {
         "app.css": 7,
-        "book.css": 1,
-        "character.css": 1,
+        "book.css": 2,
+        "carry.css": 1,
+        "character.css": 2,
         "hunt.css": 1,
         "market.css": 1,
         "notice.css": 1,
@@ -37,9 +38,10 @@
     },
     {
       "query": "(prefers-reduced-motion: reduce)",
-      "count": 10,
+      "count": 11,
       "files": {
         "app.css": 2,
+        "carry.css": 1,
         "roads.css": 1,
         "shell.css": 3,
         "tower.css": 1,

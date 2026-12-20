@@ -1311,6 +1311,11 @@
    "replay": 120,
    "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/grounds): the rare parts of each ground a Trait calls home. Empty, every carry is short_parts. Rebuilt from repo, never restored."
   },
+  "hr_carry_ranks": {
+   "class": "seeded",
+   "replay": 3,
+   "note": "Generated catalogue (1378-carry-ranks-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/carry-ranks.js): the item Level each Trait rank is held from, the rank a carry raises to. Empty, every carry keeps its rank. Rebuilt from repo, never restored."
+  },
   "hr_carry_rules": {
    "class": "seeded",
    "replay": 1,
@@ -1324,7 +1329,7 @@
   "hr_carry_terms": {
    "class": "seeded",
    "replay": 1,
-   "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/gear-steps.js): carry-over's tier rule and its day fuse an account. Empty, every carry and read is refused (no rule). Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/gear-steps.js and src/data/carry-ranks.js): carry-over's tier rule, its price a rank raised and its day fuse an account. Empty, every carry and read is refused (no rule). Rebuilt from repo, never restored."
   },
   "hr_castle_buildings": {
    "class": "seeded",

@@ -371,7 +371,7 @@ async function pure(base) {
     const a = card(b0, 'mill_cellar');
     if (a.line !== 'Best 12,400 Level XP/h' || (a.page || []).join('|') !== 'Best: 12,400 Level XP/h, balance 3,100 gp/h') fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
     const none = card(b0, 'meadowbrook_thicket');
-    if (none.line !== '' || (none.page || []).join('|') !== 'No record yet (hunt 10+ min)') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
+    if (none.line !== '' || (none.page || []).join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
     /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). Its record is LOWER than the
        one it replaces (the line shows the higher of a ground's records since one kind of hunt, so a merged stale 12,400 would win and show) */
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 9800, balance_h: -450 } } } };

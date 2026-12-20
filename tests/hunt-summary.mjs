@@ -641,8 +641,13 @@ async function runTests(M) {
     ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
     /* a switch to a hero whose hunt had already ended opens nothing, seen or not (playtest loop 5: the four heroes' cards, one a press) */
     const passed = await reload(cs);
-    M.REC.passEnded(passed);
-    ok(!M.REC.takeFresh(passed), 'a press on a hero\'s tab opens no summary of a hunt that had ended');
+    const mate = await reload(cs);
+    M.REC.passEnded(passed, [mate]);
+    ok(M.REC.takeFresh(passed), 'a hunt no card has told yet opens on the switch');
+    const told = await reload(cs);
+    ok(M.REC.takeFresh(mate), 'CONTROL: the mate\'s own card opened');
+    M.REC.passEnded(told, [mate]);
+    ok(!M.REC.takeFresh(told), 'a press on a hero\'s tab opens no summary of a hunt a mate\'s card told');
     M.REC.summaryClosedBy(cs2);
     ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
     const cs3 = await reload(cs2);

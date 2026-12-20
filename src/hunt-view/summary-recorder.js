@@ -166,7 +166,7 @@ export function attach(cs) {
   if (a) return a;
   const names = namerOf(cs);
   /* `prevStart`: the start stamp a newer session's replaced, `pastDone`: the earlier sessions recordPast has judged (recordPast) */
-  a = { rec: createRecorder({ names }), sid: null, hunt: null, done: new Set(), fresh: null, passed: null, live: null, liveSig: '', prevStart: null, pastDone: new Set() };
+  a = { rec: createRecorder({ names }), sid: null, hunt: null, done: new Set(), fresh: null, passed: null, shown: null, live: null, liveSig: '', prevStart: null, pastDone: new Set() };
   ATTACHED.set(cs, a);
   cs.timeline.subscribe((ev) => { a.rec.add(ev, (u) => vitalsOf(cs, u)); });
   cs.subscribe(() => {
@@ -299,12 +299,15 @@ export function summarySeen(cs) {
   if (h && h.ended && all.some((x) => x.id === h.sessionId && x.seen !== true)) cs.setResidue('huntSummaries', all.map((x) => (x.id === h.sessionId ? Object.assign({}, x, { seen: true }) : x)));
 }
 
-/** A switch of the hero on screen: the summary of a hunt that had ended by then does not open by itself (2026-12-18: an old one popped up at a
-    press on a hero's tab; playtest loop 5: each of the four heroes' own did, once a hunt, over the open window, though the first card had told
-    the whole company's). Its hunt bar's Summary is the way back, and a reload on this hero opens it still. */
-export function passEnded(cs) {
-  const a = attach(cs), h = huntOf(cs);
-  a.passed = h && h.ended ? h.sessionId : null;
+/** A switch of the hero on screen: the summary of a hunt a party mate's card has told does not open by itself (2026-12-18: an old one popped up at
+    a press on a hero's tab; playtest loop 5: each of the four heroes' own did, over the open window, though the first card had told the whole
+    company's). A hunt that ended unseen still opens (DP-7). Its hunt bar's Summary is the way back, and a reload on this hero opens it. `mates`:
+    the account's other heroes in its party. */
+export function passEnded(cs, mates) {
+  const a = attach(cs), over = (c) => { const h = huntOf(c); return h && h.ended ? h.sessionId : null; };
+  const told = over(cs) !== null && (mates || []).some((m) => m !== cs && over(m) !== null && attach(m).shown === over(m));
+  const own = summariesOf(cs).some((x) => x.id === over(cs) && x.seen === true);
+  a.passed = told || own ? over(cs) : null;
 }
 
 /** True once per freshly ended hunt: the shell opens the window when it is. */
@@ -312,5 +315,6 @@ export function takeFresh(cs) {
   const a = attach(cs);
   const f = a.fresh;
   a.fresh = null;
+  if (f !== null) a.shown = f;
   return f !== null && f !== a.passed;
 }

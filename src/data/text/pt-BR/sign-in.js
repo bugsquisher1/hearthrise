@@ -9,7 +9,6 @@ export const SIGN_IN = { src: {
   'Copied': 'Copiado',
   'Not open yet': 'Ainda não aberto',
   'Later': 'Mais tarde',
-  'Heroes at once: {limit}. Close one first.': 'Heróis ao mesmo tempo: {limit}. Feche um primeiro.',
   'Check again': 'Verificar de novo',
   'Not on the invite list yet': 'Ainda não está na lista de convites',
   'Connection failed, try again': 'Falha de conexão, tente de novo',

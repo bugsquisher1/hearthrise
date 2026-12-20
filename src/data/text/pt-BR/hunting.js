@@ -52,7 +52,7 @@ export const HUNTING = {
   tried_first: ', tentado primeiro',
   tried_after_slot: ', tentado depois do espaço {open}',
   in_backpack_in_this_hunt: '{have} {item} na mochila, {inHunt} nesta caçada{wait}',
-  choose_an_action: 'Escolha uma ação',
+  choose_an_action: 'Escolha o que este espaço faz.',
   whenever_it_is_ready: 'sempre que estiver pronto.',
   vs: 'contra {name}',
   no_finished_hunts_yet: 'Nenhuma caçada terminada ainda',

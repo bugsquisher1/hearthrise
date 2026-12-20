@@ -256,9 +256,9 @@ async function checks(overrides) {
     await reload(page);
     await openPrep(page);
     await page.waitForTimeout(300);
-    /* PN-11 none saved names the bar's set, so the plaque's name and this line agree (first-30 play 2026-11-12) */
+    /* PN-11 none saved is said as one plain sentence, beside a bar that still names its set (Tyler 2026-12-19) */
     const noneLine = await page.evaluate(() => ({ line: document.querySelector('.hw-presets-none.is-on')?.textContent || '', bar: document.querySelector('.hb-set .hs-name-t')?.textContent || '' }));
-    if (!noneLine.bar || noneLine.line !== 'Not saved: ' + noneLine.bar) fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
+    if (!noneLine.bar || noneLine.line !== 'You have not saved a setup yet.') fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
     // PN-8 back in town: the hunt has ended; setups 0 and 2 exist, so the next is number 1.
     s.env.hunt.ended = true;
     /* the setup in use after a mid-hunt swap: another setup's gear is still on (the server's wearing false) */

@@ -38,7 +38,7 @@ export function factionHtml() {
     + '<p class="hs-note hw-fx-neutral"></p>'
     + '<div class="hw-fx-acts"><button type="button" class="hh-tool is-primary hw-fx-choose" data-hs-act="fx-choose">' + esc(t('factions.press_choose')) + '</button></div>'
     + '<h3 class="hw-cs-head is-on">' + esc(t('factions.standing_head')) + '</h3><ul class="hw-ledger hw-fx-standing"></ul>'
-    + '<p class="hs-note">' + esc(t('factions.standing_note')) + '<br>' + esc(t('factions.standing_kept')) + '</p>'
+    + '<p class="hs-note">' + esc(t('factions.standing_note')) + '</p>'
     + '<div class="hw-fx-swap"><h3 class="hw-cs-head">' + esc(t('factions.swap_head')) + '</h3>'
     + '<p class="hw-fx-line hw-fx-swap-state"></p><p class="hs-note hw-fx-swap-to"></p><p class="hw-fx-line hw-fx-swap-from"></p>'
     + '<blockquote class="hw-fx-said"><p></p><cite></cite></blockquote>'

@@ -594,7 +594,7 @@ async function checks(overrides, shots) {
             }
             return { n: vit.length, names: vit.map((v) => v.querySelector('dt').textContent), bad };
           }, vp[2] || 0);
-          if (['Max health', 'Max mana', 'Regeneration', 'Speed'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
+          if (['Max health', 'Max mana'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
           if (r.bad.length) fails.push('CW-7 at ' + vp.join('x') + ': ' + r.bad.join('; '));
         } else fails.push('CW-7 the window did not open at ' + vp.join('x'));
         await ctx.close();

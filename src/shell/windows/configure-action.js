@@ -217,6 +217,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   if (!on) return;
   const d = s.draft;
   const off = s.pending;
+  /* an empty slot asks for one thing, the pick: no condition, no move and no facts pane until it has an action (Tyler 2026-12-19) */
+  cls(root, 'is-unpicked', !d.action.id);
   /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag. */
   const bag = carriedOf(cs);
   const v = viewOf(cs);
@@ -270,7 +272,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* THE TABLE: runs of rows, the pick pinned at the top of the well */
   /* ...what this hero can use now (and the slot's own pick), the rest behind "Show all 26" (2026-12-18: a Level 1 hero read 23 locked moves) */
   const all = table.runs.reduce((n, run) => n + run.rows.length, 0);
-  const now = table.runs.map((run) => Object.assign({}, run, { rows: run.rows.filter((r) => !r.locked || r === picked) }));
+  const now = table.runs.map((run) => Object.assign({}, run, { rows: run.rows.filter((r) => (!r.locked && !r.none) || r === picked) }));
   const more = !v.all && now.some((run) => run.rows.length) && now.reduce((n, run) => n + run.rows.length, 0) < all;
   const every = root.querySelector('.ca-all');
   prop(every, 'hidden', !more);

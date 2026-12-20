@@ -93,8 +93,8 @@ export const HEROES_TEXT = Object.freeze({
   strip_level: 'Level {level}',
   strip_level_doing: 'Level {level}, {doing}',
   strip_play_title: 'Play {name} too',
-  strip_full: { one: 'Heroes at once: 1 · Sign out to pick {name}',
-    other: 'Heroes at once: {count} · Sign out to swap in {name}' },
+  strip_full: { one: 'You can play 1 hero at a time. Sign out to pick {name}.',
+    other: 'You can play {count} heroes at a time. Sign out to swap in {name}.' },
   strip_open_failed: '{name} didn’t load, try again',
   /* ONE PARTY, ONE UNIT (src/app/party-unit.js): the frame's head, and another player's hero standing in it */
   strip_party: 'Party of {count}',
@@ -153,10 +153,8 @@ export const HEROES_TEXT = Object.freeze({
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
   recruits_work: 'Between hunts every hero also works a trade in town (Work): mining, fishing, farming, cooking and more. Trade Levels are shared by all your heroes.',
   recruits_next: 'Then open Hunts and take your party to the Sewer.',
-  recruits_wait: { one: '{count} recruit · Joins when {name} reaches Level {at}',
-    other: '{count} recruits · Join when {name} reaches Level {at}' },
-  recruits_lead: { one: '{count} recruit ready (joins {name} at Level {level}) · Type a name or leave empty',
-    other: '{count} recruits ready (join {name} at Level {level}) · Type names or leave empty' },
+  recruits_wait: { one: '{count} recruit joins you when {name} reaches Level {at}.', other: '{count} recruits join you when {name} reaches Level {at}.' },
+  recruits_lead: { one: '{count} recruit is ready to join {name} at Level {level}. Pick a weapon for them.', other: '{count} recruits are ready to join {name} at Level {level}. Pick a weapon for each one.' },
   recruits_name: 'Name (optional)',
   /* each recruit's way, a pick of the six (1214-recruit-way-pick.sql) */
   recruits_way: 'Fights with',

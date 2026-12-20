@@ -1738,6 +1738,12 @@ async function character(db, M, uid, o) {
   await asUser(db, uid);
   const c = await one(db, 'select public.hr_create_character(0)');
   if (!c || c.created !== true) throw new Error('probe character refused: ' + JSON.stringify(c));
+  /* an account's first hero starts not having chosen how its Talent points are spent (1360-talents-one-route.sql), so a probe at Level 60 would hunt
+     with none: every probe here answered Auto-pick, as each did before 1360. An arm that wants another answer sets it; `talentAsks` leaves it unasked. Read off the catalogue: a
+     replay may end before the column or the word */
+  if (!o.talentAsks && await one(db, "select to_regprocedure('public.hr_talent_asks(uuid,integer)') is not null")) {
+    await db.query("update public.player_state set talent_auto = 'party' where user_id = $1 and slot = 0 and talent_auto is null", [uid]);
+  }
   await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [uid]);
   if (!o.keepKit) await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
   /* THE KIT'S BODY PIECE (1097-start-body.sql, the designer's NK-1) comes off too: every arm here models its own hero (a doomed Level 5, a

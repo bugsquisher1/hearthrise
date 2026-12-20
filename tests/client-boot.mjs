@@ -1612,7 +1612,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           return { text: n && n.textContent, px: n && parseFloat(getComputedStyle(n).fontSize), on: !!r && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
             play: b && getComputedStyle(b.querySelector('.char-unopened-play')).display, shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
             open: document.querySelectorAll('.char-tab').length }; });
-        if (!capped || !said || cap.text !== 'Heroes at once: 1 · Sign out to pick Fennick' || !(cap.px >= 12) || !cap.on
+        if (!capped || !said || cap.text !== 'You can play 1 hero at a time. Sign out to pick Fennick.' || !(cap.px >= 12) || !cap.on
           || cap.play !== 'none' || cap.shown !== '0' || cap.open !== 1 || reads() !== before)
           fails.push('B-9 at the play-at-once limit a press on Fennick, not open, reads ' + JSON.stringify({ capped: !!capped, said: !!said, ...cap, asked: reads() - before }));
       }
@@ -1630,7 +1630,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.click('.auth-submit');
       await wait(page, () => document.querySelectorAll('.char-row').length === 2);
       const lead = await page.evaluate(() => Array.from(document.querySelectorAll('.auth-lead')).map((p) => p.textContent).join(' | '));
-      if (!/\| Heroes at once: up to 4( \||$)/.test(lead) || await page.$('[data-app="buy-slot"]') || await page.$('.slot-offer')
+      if (/Room for|at a time|Heroes:/.test(lead) || await page.$('[data-app="buy-slot"]') || await page.$('.slot-offer')
         || await page.$('.char-row.is-empty') || await page.$('[data-app="create"]'))
         fails.push('B-11 the line over two heroes of four reads ' + JSON.stringify(lead) + ', or a slot is still for sale or shown empty');
       /* B-11b (UI audit 2026-11-18): each hero's row shows its own figure, drawn, at a whole 2x or more, at the desktop and the phone widths */

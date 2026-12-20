@@ -19,6 +19,7 @@ import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { moreHtml } from '../more.js';
 import '../../data/text/late/hearth.js';
 import { glossHtml } from '../../render/gloss.js';
 
@@ -44,12 +45,14 @@ export function renderHearth() {
     + '<p class="hfl-lead">' + esc(t('hearth.lead')) + '</p>'
     + '<h3 class="hw-ledger-head is-on hfl-luck"></h3>'
     + '<span class="hw-skill-bar hfl-bar" role="meter" aria-label="' + esc(t('hearth.fire_meter')) + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
-    + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-full"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-title"></p>'
+    + '<p class="hs-note hfl-full"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
     + '<ul class="hw-ledger hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
+    /* DETAILS (Tyler 2026-12-19): the fire's own numbers and the burning a hunt does by itself */
+    + moreHtml('<p class="hs-note hfl-height"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-title"></p>'
     + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
     + segs + '</span></p><p class="hs-note hfl-sell"><button type="button" class="hh-seg" data-hs-act="flame-sell-rest">' + esc(t('hearth.sell_rest')) + '</button></p>'
-    + '<p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>'
+    + '<p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>')
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 

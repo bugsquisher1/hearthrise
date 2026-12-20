@@ -128,7 +128,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (errors.length) fails.push('SV-1 console errors: ' + errors.join(' | ').slice(0, 300));
         // SV-2
         const quote = await txt(page, '.hw-stam-quote');
-        if (!/^\+2 h for 1,400/.test(quote || '') || !/Blocks\u00a0today:\u00a01\u00a0of\u00a02/.test(quote || '')) fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
+        if (quote !== 'You can buy 1 more today. Each one costs more than the last.') fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
         /* the quote stands under its stamina line on the tab's 8 px rhythm (visual pass 2: a bare paragraph, the browser's 16 px above and below) */
         const gap = await page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', a = document.querySelector(p + '.hw-stam-now'), b = document.querySelector(p + '.hw-stam-quote');
           return a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
@@ -151,7 +151,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         /* audit 2026-11-30 P4-b: the held tier said "Owned" twice (its line and its button) */
         if ((rows[0].t.match(/owned/gi) || []).length !== 1) fails.push('SV-3 the owned tier says Owned ' + (rows[0].t.match(/owned/gi) || []).length + ' times: ' + JSON.stringify(rows[0].t));
         const note = await txt(page, '.hw-bless-note');
-        if (note !== 'Each Blessing: −32% death XP loss · Used up on death · Free until Level 30') fails.push('SV-3 the note reads ' + JSON.stringify(note));
+        if (note !== 'Blessings are free until Level 30.') fails.push('SV-3 the note reads ' + JSON.stringify(note));
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless"][data-tier="2"]', 'SV-3');
         /* SV-12 (audit 2026-11-29b B-10): a paid Blessing asks first, at the server's price; nothing is sent until the confirmation */
         await page.waitForTimeout(150);

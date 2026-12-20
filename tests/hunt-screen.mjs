@@ -455,7 +455,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (t0.dist !== '3' || t0.stance !== 'balanced' || t0.chase !== 'false' || t0.gold !== '') fails.push('HS-27 in town the panel does not show only the server\'s values: ' + JSON.stringify(t0));
         /* the gold to keep says what it does, in plain words under the field (Tyler 10-25), and the server's cap on it (QA pass 8), at the 12 px floor or more */
         const note = await page.evaluate((p) => { const n = document.querySelector(p + ' .is-gold + .hb-pl-note'); return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize) } : null; }, P);
-        if (!note || note.t !== 'Below this: no more supplies, hunt ends · Max ' + GOLD_FLOOR.max.toLocaleString('en-US') || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
+        if (!note || note.t !== 'When your gold drops to this, you stop buying supplies, and the hunt ends when they run out. The highest you can set is ' + GOLD_FLOOR.max.toLocaleString('en-US') + '.' || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');
         await until(() => s.sent('hr_action_set_options').length > before);
@@ -1206,7 +1206,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       let iso = null;
       const { ctx, page, s, errors, up } = await open({ prep: (sc) => { sc.clock = () => Date.now(); iso = (ago) => new Date(sc.clock() - ago).toISOString(); } });
       if (up) {
-        s.env.hunt = Object.assign({}, s.env.hunt, { hunt_id: 'training_yard_melee' });
+        s.env.hunt = Object.assign({}, s.env.hunt, { hunt_id: 'training_yard_melee', session: Object.assign({}, s.env.hunt.session, { hours_limit: 2 }) });   // 340 gp at 170 an hour
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'combat', active_id: 'training_yard_melee' });
         s.env.skills = Object.assign({}, s.env.skills, { melee: { xp: skillXpForLevel('melee', 20) + 1000, level: 20 } });   // the server's skill_levels follow (_server-level.mjs)
         s.env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12,
@@ -1230,9 +1230,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         const ok = await wait(page, () => /^Training Melee/.test(document.querySelector('.ht-bar .ht-ground').textContent), null, 4000);
         const r = await read();
-        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^11:[34]\d:\d\d left$/.test(r.clock) || r.fee !== '170 gp/h'
+        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^0?1:(39:\d\d|40:00) left$/.test(r.clock) || r.fee !== '170 gp/h'
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
-          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", time left, 170 gp/h, Stop training): ' + JSON.stringify(r));
+          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
         if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per hour 170 gp/.test(r.train)
           || !/Paid so far 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
@@ -1715,7 +1715,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
         }
         const none = await card('meadowbrook_thicket');
-        if (!none || none.line !== 'No record yet' || none.page.join('|') !== 'No record yet (hunt 10+ min)') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
+        if (!none || none.line !== '' || none.page.join('|') !== 'No record yet (hunt 10+ min)') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
         /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). */
         s.env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 20500, balance_h: -450 } } } };
         await pushEnvelope(page, s);

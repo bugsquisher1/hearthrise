@@ -35,6 +35,7 @@ import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools }
 import { advancedHtml, patchAdvanced } from './advanced.js';
 import { actInventory, commitSeen, INVENTORY_EVENTS } from './actions.js';
 import { t } from '../../../render/player-text.js';
+import { moreHtml } from '../../more.js';
 
 /** The skeleton (built once per opening). */
 export function renderInventory(ctx) {
@@ -45,7 +46,7 @@ export function renderInventory(ctx) {
     + '<div class="hw-inv-cols">' + dollHtml(g)
     + '<div class="hw-inv-side"><div class="hw-inv-scroll"><div class="hw-inv-grid" data-hs-act="grid">' + gridHtml() + '</div></div>'
     /* under the bag, about the bag: the armor worn, what it is worth, Advanced view */
-    + '<div class="hw-inv-under">' + weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + t('satchel.advanced_view') + '</label></div>'
+    + '<div class="hw-inv-under">' + moreHtml(weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + t('satchel.advanced_view') + '</label>', 'hw-inv-more') + '</div>'
     + pieceStripHtml()
     + '<p class="hw-why hw-over"></p>'
     + slotLineHtml() + toolsHtml(g) + advancedHtml() + '</div></div>'

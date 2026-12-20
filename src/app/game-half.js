@@ -33,7 +33,7 @@ export { renderAccountLeaving } from './account-leaving.js';
 export { keepAccount } from '../session/account-privacy.js';
 export { firstHuntWithin } from './first-hunt.js';
 export { finishRecruits } from './party-unit.js';
-export { askWords } from './slot-offer.js';
+export { askWords, fullWords } from './slot-offer.js';
 export { characterListHtml, loadingCardHtml } from './character-list.js';
 export { drawRosterFaces } from './roster-faces.js';
 export { paintWhatsNew } from './whats-new.js';

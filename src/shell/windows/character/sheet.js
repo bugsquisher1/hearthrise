@@ -23,16 +23,19 @@ import { text, cls, style, attr, prop } from '../../../render/paint.js';
 import { whole, hoursMinutes } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
+import { moreHtml } from '../../more.js';
 import { combatLedger } from '../skills.js';
 import { sheetXpLine } from '../../live-events-view.js';
 import { dec } from '../../../data/lang.js';
 
 /* [key, label] of each number line; a line shows only when its value exists. A value is a number and its unit, a genre stat
    line ("Hit chance 69%"); what it is measured against is its tooltip, so no value wraps (UI audit 2026-11-18 #8). */
-const VITALS = Object.freeze([['hp', t('sheet.max_health')], ['mana', t('sheet.max_mana')], ['regen', t('sheet.regeneration')], ['speed', t('sheet.speed')], ['cap', t('sheet.bag_space')], ['stamina', t('sheet.stamina')]]);
+const VITALS = Object.freeze([['hp', t('sheet.max_health')], ['mana', t('sheet.max_mana')], ['stamina', t('sheet.stamina')]]);
+/* ...and the ones a player looks up, not at, behind Details (Tyler 2026-12-19) */
+const VITALS_MORE = Object.freeze([['regen', t('sheet.regeneration')], ['speed', t('sheet.speed')], ['cap', t('sheet.bag_space')]]);
 const VITAL_TIPS = Object.freeze({ regen: t('sheet.health_and_mana_recovery_every_hero'), speed: t('sheet.walking_speed_in_tiles_a_second'), cap: t('sheet.spaces_in_the_bag') });
-const COMBAT = Object.freeze([['damage', t('sheet.damage')], ['accuracy', t('sheet.hit_chance')], ['crit', t('sheet.critical_chance')], ['defence', t('sheet.defense')],
-  ['dodge', t('sheet.dodge')], ['absorb', t('sheet.absorb')], ['ward', t('sheet.ward')], ['steady', t('sheet.damage_cut')]]);
+const COMBAT = Object.freeze([['damage', t('sheet.damage')], ['accuracy', t('sheet.hit_chance')], ['defence', t('sheet.defense')], ['absorb', t('sheet.absorb')]]);
+const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')], ['dodge', t('sheet.dodge')], ['ward', t('sheet.ward')], ['steady', t('sheet.damage_cut')]]);
 /* What each line means and what it is measured against, for its tooltip (ruling K7: Heavy = Absorb, Medium = Dodge, Light = Ward;
    a blow meets them in that order: dodge, absorb, resistances, ward, then health). The engine prices the armor lines against a
    monster of the hero's own Level: a stronger one gets through more. */
@@ -48,6 +51,7 @@ const XP_SOURCES = Object.freeze([['perks', t('sheet.home_and_renown')], ['buffs
 /* What Level is, for its tooltip (CORE_MODEL.md §1-2). */
 const LEVEL_TIP = t('sheet.level_xp_monster_kills_only_each_level');
 
+/** One line of a list: `r` is [key, label]. @param {readonly any[]} r @param {string} kind @param {any} [tips] */
 const lineHtml = ([k, l], kind, tips) => '<div class="hw-cs-line" data-' + kind + '="' + k + '"'
   + (tips && tips[k] ? ' title="' + esc(tips[k]) + '"' : '') + '><dt>' + esc(l) + '</dt><dd></dd></div>';
 const signedPct = (f) => (f > 0 ? '+' : '') + dec(Math.round(f * 1000) / 10) + '%';
@@ -66,9 +70,10 @@ export function sheetHtml() {
     + '<h3 class="hw-cs-head">' + t('sheet.combat') + '</h3><dl class="hw-cs-list hw-cs-combat">' + COMBAT.map((r) => lineHtml(r, 'combat', COMBAT_TIPS)).join('') + '</dl>'
     + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="hh-tool is-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>' + esc(t('controls.retry')) + '</button></p>'
     + '<h3 class="hw-cs-head hw-cs-bhead">' + t('sheet.bestiary') + '</h3><div class="hw-cs-best"><span class="hw-skill-bar" role="meter" aria-label="' + t('sheet.bestiary_completion') + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span><small class="hw-cs-btext"></small></div>'
+    + moreHtml('<dl class="hw-cs-list">' + COMBAT_MORE.map((r) => lineHtml(r, 'combat', COMBAT_TIPS)).join('') + VITALS_MORE.map((r) => lineHtml(r, 'vital', VITAL_TIPS)).join('') + '</dl>'
     + '<h3 class="hw-cs-head hw-cs-xhead">' + t('sheet.experience_bonuses') + '</h3><dl class="hw-cs-list hw-cs-xp">' + XP_SOURCES.map((r) => lineHtml(r, 'xp')).join('')
     + '<div class="hw-cs-line hw-cs-total"><dt>' + t('sheet.total') + '</dt><dd></dd></div><div class="hw-cs-line" data-xp="event"><dt></dt><dd></dd></div></dl>'
-    + '<p class="hw-cs-note hw-cs-xnone">' + t('sheet.none_right_now') + '</p>'
+    + '<p class="hw-cs-note hw-cs-xnone">' + t('sheet.none_right_now') + '</p>')
     + '</div></div></section>';
 }
 

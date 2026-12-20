@@ -3115,7 +3115,7 @@ const PURE_MUTANTS = [
   ['the Join brings no one (UI-FRIEND)', 'src/session/party-intents.js', 'bring: bringOrder(cs, others).slice(0, 3).map((o) => o.slot) };', 'bring: [] };'],
   ['the Join brings by slot, not by job (UI-FRIEND)', 'src/session/party-sections.js', "return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };", "return 0; };"],
   ['the Join re-reads only the invited hero (UI-FRIEND)', 'src/session/party-intents.js', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs].concat(others)));', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs]));'],
-  ['a hero passed over goes unsaid (UI-FRIEND)', 'src/data/party-words.js', "    + passed.map((x) => ' · ' + (x.error", "    + [].map((x) => ' · ' + (x.error"],
+  ['a hero passed over goes unsaid (UI-FRIEND)', 'src/data/party-words.js', "    + passed.map((x) => '. ' + (x.error", "    + [].map((x) => '. ' + (x.error"],
   ['Leave party from a friend\'s party takes one hero (UI-FRIEND)', 'src/session/party-intents.js', "const own = ids.size > 1 ? peers.filter(", "const own = false ? peers.filter("],
   ['the heroes that left together are not regrouped (UI-FRIEND)', 'src/session/party-intents.js', "      try { await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: o.slot, p_idem: newIdem() }); } catch (e) { break; }\n", ''],
   ['Bring skips the company\'s own pair (UI-FRIEND)', 'src/session/party-sections.js', "  if (!p) return true;\n  const mine", "  if (!p) return true;\n  return false;\n  const mine"],
@@ -3264,7 +3264,7 @@ const PURE_MUTANTS = [
   ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/party-end-lines.js', 'far(a) ? now.find(far) : null;', 'far(a) ? now.filter(far).pop() : null;'],
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
-  ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? ' · ' + say(RISK_KILLS) : '')", "' · ' + say(RISK_KILLS)"],
+  ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
   /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
   ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Your party came home. {member}’s bag is full.',\n", ''],
   ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', '(p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason))', 'p.leaveTogether === true'],

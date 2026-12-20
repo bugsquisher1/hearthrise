@@ -168,7 +168,7 @@ async function pure(base) {
     ok('MPC-3', sheet(30000, { purse: null }).why === '', 'an unread purse stops the press');
     const under = sheet(18886);
     const even = M.evenAskOf(rules, 18886);
-    ok('MPC-3', under.why === '' && under.under === "That's below the shop's price. Ask " + even.toLocaleString('en-US') + ' or more to match it.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
+    ok('MPC-3', under.why === '' && under.under === "That's below the Shop's price. Ask " + even.toLocaleString('en-US') + ' or more to match it.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
     ok('MPC-3', good.under === '', 'a sale netting more than the store warns');
     ok('MPC-3', P.pieceSheet({ rules, piece: Object.assign({}, piece, { sell: null }), ask: 30000, ceiling: null, purse: 200000 }).why !== '', 'a piece the store prices at nothing may be listed');
     const chips = P.pieceChips(rules, piece, 31000);

@@ -84,7 +84,7 @@ export const WIDGETS = {
   drinking: 'Pije',
   targeted: 'Na celowniku',
   left_the_party: 'Poza drużyną',
-  press_sure_to_disband_the_party: 'Kliknij Na pewno?, aby rozwiązać drużynę',
+  press_sure_to_disband_the_party: 'Aby rozwiązać drużynę, kliknij „Na pewno?”',
   disbanding: 'Rozwiązywanie…',
   party_disbanded: 'Drużyna rozwiązana',
   removing: 'Usuwanie…',

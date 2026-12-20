@@ -1063,9 +1063,9 @@ const MUTANTS = [
   ['jobs: a kit forgets its hunting hours', 'src/shell/windows/work-jobs.js', '  return hoursWords(h >= 1 ? Math.round(h) * 3600000 : ', '  return hoursWords(h >= 0 ? Math.round(h) * 3600000 : '],
   ['jobs: a value breaks across a line', 'src/shell/windows/work-jobs.js', "const keep = (s) => String(s).replace(/ /g, '\\u00a0');", 'const keep = (s) => String(s);'],
   ['jobs: a shut band reads its inputs in the server\'s order', 'src/shell/job-words.js', 'for (const id of inputs.slice().sort((a, b) => dropHuntsOf(a).length - dropHuntsOf(b).length)) {', 'for (const id of inputs) {'],
-  ['jobs: a quote hides the work rule', 'src/shell/windows/work-jobs.js', "  return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;", '  return words;'],
+  ['jobs: a quote hides the work rule', 'src/shell/windows/work-jobs.js', "  return q.ruleMs > 0 ? words + ' ' + t('work.job_quote_rule') : words;", '  return words;'],
   /* QA mid 12-11 */
-  ['jobs: a quote\'s time names nothing (qa-mid-1211 a)', 'src/data/text/work.js', "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · Time {hours}',", "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · {hours}',"],
+  ['jobs: a quote\'s time names nothing (qa-mid-1211 a)', 'src/data/text/work.js', "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours}.',", "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). {hours}.',"],
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],

@@ -205,7 +205,7 @@ async function run(root) {
 const MUTANTS = [
   ['RW8', 'the dummy asks for a home by name only (Tyler 12-06)', 'src/data/refusal-words.js', "no_home: 'You need a House first. Buy one on the Deed tab in House.'", "no_home: 'Requires the House'"],
   ['RW8', 'a deed refusal drops its source', 'src/data/refusal-words.js', "prereq_property_tier: 'You need a bigger home. Buy the next one on the Deed tab in House.'", "prereq_property_tier: 'Requires the next home'"],
-  ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "[said, seatsWhy(r)].filter(Boolean).join(' · ')", 'said'],
+  ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "return why ? said + ' ' + why + '.' : said;", 'return said;'],
   ['RW7', 'the hall drops its seats', 'src/session/boss-intents.js', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: [] });'],
   ['RW7', 'any refusal names seats', 'src/shell/intent-words.js', "const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];", 'const seats = r && Array.isArray(r.seats) ? r.seats : [];'],
   ['RW1', 'the Iron Platelegs code loses its line and its family', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],

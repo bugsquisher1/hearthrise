@@ -288,7 +288,7 @@ const MUTANTS = [
   { test: 'W17', file: 'src/data/text/market.js', from: "'{minLevel}. You can still browse.'", to: "'{minLevel} You can still browse.'", why: 'the locked line runs on' },
   { test: 'W18', file: SELL, from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the stack warning sits under a phone\'s List row' },
   { test: 'W18', file: 'src/shell/windows/market/sell-pieces.js', from: '<div class="hw-mk-do"><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>', to: '<p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p><div class="hw-mk-do">', why: 'the Rare warning sits under a phone\'s List row' },
-  { test: 'W16', file: MODEL, from: "  if (closed === true && !s) return '×' + whole(qty) + '. ' + shop + '.';\n", to: '', why: 'a closed Market Sell rows wait on a read that never comes' },
+  { test: 'W16', file: MODEL, from: "  if (closed === true && !s) return '×' + whole(qty) + (shop ? '.' + shop : '');\n", to: '', why: 'a closed Market Sell rows wait on a read that never comes' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: "plan.qty > 0 ? 'go' : 'ask'", to: "'go'", why: 'a Market buy goes through on one press (audit B-10)' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: 'a.total === plan.total && ', to: '', why: 'a moved price buys on the old confirmation' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "  return sc.forSale !== null && !sc.forSale.length ? {", to: '  return false ? {', why: 'an open market with nothing for sale shows an empty list' },

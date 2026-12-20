@@ -115,7 +115,7 @@ export const AWAY = {
   after_waited: 'Czekanie w mieście: {time}.',
   next_gather: 'Żeby bohater nie czekał bezczynnie, otwórz Polowania i wybierz opcję w polu Po polowaniu.',
   next_died: 'Otwórz Polowania i ustaw Ryzyko na Zwykłe.',
-  next_party: 'Otwórz Drużynę i znajdź pole Koniec wigoru lub zapasów. Wybierz tam opcję Reszta poluje dalej.',
+  next_party: 'Otwórz Drużynę i znajdź pole „Koniec wigoru lub zapasów”. Wybierz tam „Reszta poluje dalej”.',
   next_longer: 'Możesz ustawić dłuższe polowanie, na ile starczy wigoru.',
   next_food: 'Następnym razem zabierz więcej jedzenia.',
   next_ammo: 'Następnym razem zabierz więcej amunicji.',

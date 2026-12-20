@@ -120,7 +120,7 @@ const MUTANTS = [
   ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('training.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
   ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
-  ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'Boss room,", "call_only: 'Call him out, boss room,"],
+  ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'That\\'s a boss room.", "call_only: 'Call him out, boss room."],
   ['QV-SYSTEM a late line stands last', 'src/social/chat-store.js', 'while (at && list[at - 1].at > l.at) at--;', ''],
   ['QV-SYSTEM an alert stands at this browser\'s clock', 'src/social/chat-store.js', "a.text, this._serverNow()), true)", "a.text, this._now()), true)"],
   ['QV-PARTY Leave stays on mid-hunt', 'src/shell/widgets/party-panel.js', 'm.seat === r.selfSeat && m.hunting', 'false'],

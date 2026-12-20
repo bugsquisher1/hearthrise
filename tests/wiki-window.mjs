@@ -545,7 +545,7 @@ const MUTANTS = [
   ['the XP tables head a column with a bracket term', 'src/data/text/wiki.js', "xp_total: 'Total XP',", "xp_total: 'Curve',"],
   /* the data has no capped skill since the bench cut, so the mutant names one the page must not: a mutant to `null` would change nothing */
   ['the combat skill page names a cap no skill has', 'src/shell/wiki-model.js', 'cap: Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null }', 'cap: MAX_LEVEL }'],
-  ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress\\nBlessings: {cuts}',", "combat skill progress\\nNever below Level 1\\nBlessings: {cuts}',"],
+  ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress.\\nBlessings shrink", "combat skill progress.\\nNever below Level 1.\\nBlessings shrink"],
   ['the wiki states a base rating the engine does not use', 'src/shell/wiki-model.js', 'terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak:', 'terms: { base: TO_HIT.base + 5, min: TO_HIT.min, max: TO_HIT.max, weak:'],
   ['Settings, Help has no door to the Wiki', 'src/data/settings.js', "  type: 'action', open: 'wiki',", "  type: 'action', open: 'report',"],
   ['the search never finds a page', 'src/shell/windows/wiki-body.js', 'const on = q ? findText(p).includes(q) :', 'const on = q ? false :'],

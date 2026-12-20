@@ -625,14 +625,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
           const inView = (e, low) => { const r = q(e); return r.height > 0 && r.top >= v.top - 1 && r.bottom <= low + 1; };
           const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length && e.checkVisibility());
           return { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: inView(w.querySelector('.tt-go'), v.bottom), rules: Array.from(w.querySelectorAll('.hs-more .tt-rules-box .tt-row')).filter((e) => !e.hidden).length,
-            beside: ((b, g) => b.height > 0 && b.right <= g.left + 1 && b.top < g.bottom && g.top < b.bottom + 24)(q(w.querySelector('.tt-before-box')), q(w.querySelector('.tt-go'))),
+            beside: ((b, p, g) => b.height > 0 && inView(w.querySelector('.tt-before-box'), v.bottom) && b.bottom <= g.top + 1 && p.height > 0 && p.right <= g.left + 1 && p.top < g.bottom && g.top < p.bottom)(q(w.querySelector('.tt-before-box')), q(w.querySelector('.tt-start-pick')), q(w.querySelector('.tt-go'))),
             closed: !w.querySelector('.tt-side .hs-more').open, under: shown('.tt-before li, .hw-after-pick, .tt-start-pick').filter((e) => !inView(e, v.bottom)).length };
         });
         if (!(f.bar > 0) || f.bottom > f.bar) fails.push('TW-12 [' + at + '] the window ends at ' + f.bottom + ', under the bar\'s top ' + f.bar);
         if (f.h < 460) fails.push('TW-12 [' + at + '] the window is cut to ' + f.h + ' px with the room above the bar empty');
         if (!f.go) fails.push('TW-12 [' + at + '] Enter is not whole in the window\'s view');
-        /* the foot is short since the rules fold away, so stacked boxes no longer run under the scroll: the supplies stand beside the press */
-        if (!f.beside) fails.push('TW-12 [' + at + '] the supplies do not stand beside Enter');
+        /* the foot is short since the rules fold away: the supplies read whole across it, and the Start Floor stands beside Enter under them (lane/declutter 2026-12-19) */
+        if (!f.beside) fails.push('TW-12 [' + at + '] the supplies do not read over the Start Floor beside Enter');
         /* the climb's rules wait in Details, every one of them (Tyler 2026-12-19) */
         if (!f.closed) fails.push('TW-12 [' + at + '] the Tower opens with its rules unfolded');
         if (!(f.rules > 3)) fails.push('TW-12 CONTROL [' + at + '] ' + f.rules + ' rules shown');

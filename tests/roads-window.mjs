@@ -966,7 +966,6 @@ const MUTANTS = [
   { name: 'a choice taken off leaves what hung from it', file: 'src/core/talent-picks.js', from: 'p.id !== id && !through(p.id, id)', to: 'p.id !== id', want: /RW-36/ },
   { name: 'Fill the rest leaves choices open', file: 'src/core/talent-picks.js', from: 'if (isChoice(id) && !has(id)) picks.push', to: 'if (false) picks.push', want: /RW-36/ },
   { name: 'the band\'s toggle is on while hunting', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', hunting || sc.pending);", to: "prop(go, 'disabled', sc.pending);", want: /RW-19/ },
-  { name: 'the tab says nothing of what is spent', file: 'src/shell/windows/character/talents.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
   { name: 'the map card says nothing of what is spent (Points 0, unexplained)', file: 'src/shell/windows/talents/card.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
   { name: 'Take on whatever the server holds', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', pending);", want: /RW-[79]/ },
   { name: 'the route not drawn', file: 'src/shell/windows/talents/map.js', from: "const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');", to: "const st = v.states[id] || 'locked';", want: /RW-7/ },

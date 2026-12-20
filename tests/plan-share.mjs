@@ -272,7 +272,7 @@ const MUTANTS = [
   { arm: 'SH-TAMPER', why: 'the build is not checked whole', over: () => swap('src/core/plan-code.js', "return buildProblems(out).length ? { error: 'bad_build' } : { nodes: out };", 'return { nodes: out };') },
   { arm: 'SH-ROUND', why: 'the build is left out of the code', over: () => swap('src/core/plan-code.js', "f.push('b=' + buildText(nodes));", '') },
   { arm: 'SH-PASTE', why: 'the press sends nothing', over: () => swap('src/session/plan-share.js', "if (!row || row.state !== 'send') continue;", 'continue;') },
-  { arm: 'SH-PASTE', why: 'the code shares the spent nodes, not the ground\'s saved build', over: () => swap('src/session/plan-share.js', '(ground && roads.builds[ground]) || roads.nodes', 'roads.nodes') },
+  { arm: 'SH-PASTE', why: 'the code shares the spent nodes, not the hero\'s saved plan', over: () => swap('src/session/plan-share.js', 'roads.builds[PLAN_KEY] || roads.nodes', 'roads.nodes') },
   { arm: 'SH-PASTE', why: 'saveBuild spends instead of saving', over: () => swap('src/session/talent-intents.js', "account.server.rpc('hr_talent_build_save', { p_slot: cs.slot, p_hunt: hunt, p_nodes: nodes, p_idem: newIdem() })",
     "account.server.rpc('hr_talent_spend_suggested', { p_slot: cs.slot, p_plan: 'party', p_idem: newIdem() })") },
   { arm: 'SH-LOOK', why: 'the code box is a resizable well again', over: () => swap('src/styles/windows.css', 'field-sizing: content; resize: none;', 'resize: vertical;') },

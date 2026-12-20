@@ -12,6 +12,7 @@ export const AWAY_TEXT = Object.freeze({
   /* Out of stamina (after-hunt.js NEXT.stamina): what uses none while it comes back. {loops} the free_* words this hero has open
      (after-hunt.js staminaFreeOf: "train at the yard, work a job or farm"). */
   next_stamina: 'While your stamina refills, you can {loops}.',
+  next_kept: 'You can hunt again now.',
   free_yard: 'train at the yard',
   free_work: 'work a job',
   free_farm: 'farm',
@@ -52,6 +53,8 @@ export const AWAY_TEXT = Object.freeze({
   lead_hunting_party: 'Your party is still hunting.',
   lead_stamina_one: '{name} ran out of stamina.',
   lead_stamina_party: 'Your party ran out of stamina.',
+  lead_stamina_kept_one: '{name} came home and kept some stamina for you.',
+  lead_stamina_kept_party: 'Your party came home and kept some stamina for you.',
   lead_hours_one: '{name} hunted the full time.',
   lead_hours_party: 'Your party hunted the full time.',
   lead_died_one: '{name} died.',
@@ -108,11 +111,15 @@ export const AWAY_TEXT = Object.freeze({
   go_hunt: 'Pick a hunt',
   go_sell: 'Open Inventory',
   work_next: 'Pick a new job',
+  next_tower: 'The Burning Tower is open to you. If you lose a fight there, you keep all your XP.',
+  tower_next: 'See the Tower',
   cook_why: '{name} has no cooked food, so hunts buy {item}.',
   needs_change_reserve: 'Change Gold to keep',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
+  /* ...and what an idle hero can do meanwhile, said after either (the press is Pick a new job) */
+  next_rest_work: 'Jobs use no stamina.',
   next_rest_now: 'Out of stamina. Full again soon.',
   next_ready: 'Your heroes have stamina to hunt for {time}.',
   next_some: '{n} of {count} heroes have stamina to hunt.',
@@ -305,6 +312,9 @@ export const AWAY_TEXT = Object.freeze({
   needs_death: '{name} died and lost {xp}.',
   needs_death_some: '{name} died.',
   needs_bless: 'Bless',
+  needs_unblessed: { one: '{name} has no Blessing. It\'s free until Level {level}.', other: '{count} heroes have no Blessing. It\'s free until Level {level}.' },
+  needs_bless_all: { one: 'Bless', other: 'Bless all' },
+  needs_blessed: { one: '{count} hero is blessed.', other: '{count} heroes are blessed.' },
   needs_gear: { one: '{count} hero has better gear in the bag.', other: '{count} heroes have better gear in their bags.' },
   needs_gear_choose: 'Choose',
   needs_gear_hunting: { one: '{count} hero is hunting with better gear in the bag.', other: '{count} heroes are hunting with better gear in their bags.' },

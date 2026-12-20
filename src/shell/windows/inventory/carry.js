@@ -4,7 +4,7 @@
 //
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press turns the whole window to this page,
 // and the head's Back (index.js renderInventory.inner) turns it back. Top to bottom, one thing each:
-//     Move Soft Scale onto another piece.                                         How it works (the Book)
+//     Move <its Trait> onto another piece.                                         How it works (the Book)
 //     the stage    old piece, Destroyed -> new piece; each Trait as it WILL be: its rank, what it does, what it was
 //     Carry onto   one row a plain piece from the bag or Storage, a radio group: the pick repaints the stage and the foot
 //     the foot     the one sentence in the way · Parts · Work · [Carry over · 35,452 gp]

@@ -54,9 +54,9 @@ export const GEAR_ECONOMY = [
     touches: 'the BiS kit and the gear chase', out: [...KILL, ...SURVIVE], f: ['C-GEAR-ARMOR', 'P19'],
     perturb: P('the BiS kit reads them (grid-kit.mjs)', 'gearExchange'),
     ev: 'CONFIRMED (read)' }),
-  L('gear.banded', 'equipment', 'content', 'The banded weapons (the Level 20 step)', {
-    at: [at('src/data/banded-weapons.js', 'export const BANDED ='), at('src/data/banded-weapons.js', 'const ROWS =')],
-    def: 'one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one\'s; sold in the armory at SHOP_ARMORY hours of wage',
+  L('gear.banded', 'equipment', 'content', 'The banded weapons and armor (the Level 20 step)', {
+    at: [at('src/data/banded-weapons.js', 'export const BANDED ='), at('src/data/banded-weapons.js', 'const ROWS ='), at('src/data/banded-armor.js', 'const BOOK ='), at('src/data/banded-armor.js', 'export function bandedArmorRowsOf')],
+    def: 'one weapon a family and one armor piece a weight and slot (book 1.5 of its Level 10 piece\'s), worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one\'s; sold in the armory at SHOP_ARMORY hours of wage',
     range: 'item Level over Iron\'s 20 and under Steel\'s 40',
     touches: 'a hero from Level 20 until its first Steel drop', out: [...KILL], f: ['C-GEAR-WEAPON'],
     perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
@@ -263,7 +263,7 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)' }),
   L('imbue.rules', 'imbuements', 'global', 'Imbuements: 2 steps each, 20 hunted hours, the fee', {
     at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  feeHoursPm: 400,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 50 },")],
-    def: 'three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band, no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)',
+    def: 'three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)',
     range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 3, lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee 0.2 to 0.6 (21 section 3.2)',
     touches: 'a consumable choice in place of a draught; Remains to the bench as well as the fire', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
     tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band']], testReads: ['IMBUE', 'IMBUE_RULES'],

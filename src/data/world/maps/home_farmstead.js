@@ -43,9 +43,13 @@ export default Object.freeze({
     { id: 'hedge', x: 0, y: 17 }, { id: 'pine', x: 0, y: 3 }, { id: 'pine', x: 20, y: 18 }, { id: 'pine', x: 36, y: 4 },
     { id: 'pine', x: 20, y: 0 }, { id: 'hm_chicken_coop', x: 32, y: 5 }, { id: 'hm_hay_wagon', x: 34, y: 8 }, { id: 'hm_woodshed', x: 34, y: 4 },
     { id: 'hm_scarecrow_garden', x: 27, y: 5 }, { id: 'hm_milk_stand', x: 31, y: 8 }, { id: 'hm_water_pump', x: 25, y: 9 }, { id: 'hm_stone_well', x: 30, y: 6 },
-    { id: 'bookshelf', x: 9, y: 4 }, { id: 'bookshelf', x: 11, y: 4 }, { id: 'candelabra', x: 12, y: 10 }, { id: 'rug', x: 9, y: 8 },
-    { id: 'hay_bale', x: 30, y: 10 }, { id: 'barrel_planter', x: 27, y: 10 }, { id: 'pine', x: 0, y: 5 }, { id: 'pine', x: 1, y: 11 },
-    { id: 'oak', x: 2, y: 16 }, { id: 'pine', x: 28, y: 8 },
+    { id: 'bookshelf', x: 9, y: 4 }, { id: 'bookshelf', x: 11, y: 4 }, { id: 'hay_bale', x: 30, y: 10 }, { id: 'barrel_planter', x: 27, y: 10 },
+    { id: 'bed', x: 5, y: 9 }, { id: 'chest', x: 6, y: 9 }, { id: 'bed', x: 7, y: 9 }, { id: 'chest', x: 8, y: 9 },
+    { id: 'bed', x: 9, y: 9 }, { id: 'chest', x: 10, y: 9 }, { id: 'shield_wall', x: 13, y: 3 }, { id: 'rug', x: 5, y: 10 },
+    { id: 'rug', x: 7, y: 10 }, { id: 'rug', x: 9, y: 10 }, { id: 'chair_side', x: 11, y: 13 }, { id: 'table', x: 12, y: 13 },
+    { id: 'table', x: 13, y: 13 }, { id: 'table', x: 14, y: 13 }, { id: 'candelabra', x: 12, y: 8 }, { id: 'candelabra', x: 18, y: 10 },
+    { id: 'barrel_planter', x: 14, y: 4 }, { id: 'barrel_planter', x: 20, y: 8 }, { id: 'rug', x: 12, y: 11 }, { id: 'pine', x: 0, y: 5 },
+    { id: 'pine', x: 1, y: 11 }, { id: 'oak', x: 2, y: 16 }, { id: 'pine', x: 28, y: 8 },
   ]),
   buildings: Object.freeze([
     { id: 'cottage', rect: [4, 3, 18, 14], wall: null, floor: null, doors: [[16, 16]], windows: [], chimney: null, painted: true },
@@ -55,5 +59,5 @@ export default Object.freeze({
   stations: Object.freeze({ idle: [15, 6] }),
   exits: Object.freeze([{ x: 36, y: 18, to: 'town_common' }]),
   start: Object.freeze([8, 13]),
-  maskHash: '4c6dcc6c',
+  maskHash: '0bf019f8',
 });

@@ -56,7 +56,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { towerOf } from '../../session/tower-sections.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { TOWER_RULES, runRulesOf } from '../../data/tower.js';
-import { climbEnd } from '../tower-words.js';
+import { climbEnd, wallWords } from '../tower-words.js';
+import { levelOf } from '../../session/character-sections.js';
 import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
@@ -146,6 +147,12 @@ export function resultOf(cur) {
         : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' },
     ],
   };
+}
+
+/** A PARTY'S CLIMB SAYS ITS FIGURES ONCE (playtest loop 9: this hero's Level, XP and gold stood under the party's table again, and pushed the tower
+    out of view): under the table only what it does not hold, the kills and their time. Pure. */
+export function climbResult(r, crew) {
+  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f.key === 'kills' || f.key === 'ms') }) : r;
 }
 
 /**
@@ -264,7 +271,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        "Spat out" row sat below the fold): its end in the run's own words ("Spat out, no XP lost", as a descent's "Carried up, no XP lost"),
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const wall = wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -286,7 +294,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
     const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
     patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
-    patchResult(root.querySelector('.hres'), resultOf(cur));
+    patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : resultOf(cur));
     /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's, live or ended, names this hero (qa-late-1211 d) */
     patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null, nameOf(cs) || '', crew.length > 1);
     /* the details: each only when the server sent it, and none on a training card */

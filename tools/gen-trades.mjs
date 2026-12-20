@@ -50,8 +50,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1283-two-grounds-trade-formulas-catalogue is APPLIED history; 1299-six-grounds-trade-formulas-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 /* 1299-six-grounds-trade-formulas-catalogue is APPLIED history; 1389-trade-fast-start-trade-formulas-catalogue (lane/trade-early-curve, Tyler 2026-12-20): hr_trade_xp on
    the fast start (src/data/trades.js table.early 6), every Level's XP at or under 1299's. */
-/* 1389 ships with v0.3.34; 1414-junk-cut-trade-formulas-catalogue (lane/hunt-drops-2): the roasts and the five early imbuements. */
-export const OUT_NAME = '1414-junk-cut-trade-formulas-catalogue.generated.sql';
+/* 1389 ships with v0.3.34; 1433-junk-cut-trade-formulas-catalogue (lane/hunt-drops-2): the roasts and the five early imbuements. */
+export const OUT_NAME = '1433-junk-cut-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

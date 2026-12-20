@@ -49,6 +49,7 @@ export function targetOf(place) {
   if (place.kind === 'bag') return { win: 'inventory', tab: null, find: null };
   /* the Book, on a section and one of its pages (windows/wiki-body.js): Carry over's "How it works" */
   if (place.kind === 'book') return { win: 'wiki', tab: place.tab || null, find: place.find || null };
+  if (place.kind === 'tower') return { win: 'tower', tab: 'climb', find: null };
   /* the recruit press lives in All characters (windows/recruits-pane.js) */
   if (place.kind === 'recruits') return { win: 'characters', tab: null, find: null };
   return null;

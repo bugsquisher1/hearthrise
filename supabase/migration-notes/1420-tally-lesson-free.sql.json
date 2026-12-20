@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20; playtest loop 11). Tamsin's lesson task (the board's first) takes none of the day's three pays the first time a hero is paid for it: claim ordinal 0, left out of paid_today. hr_tally_claim and hr_tally_section restated whole. MONEY: on the pre-EA Security list. No edge change. CLIENT: any time."
+}

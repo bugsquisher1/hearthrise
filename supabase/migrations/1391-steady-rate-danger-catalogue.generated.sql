@@ -14,7 +14,7 @@
 -- band (floor < reference < top, measured: tools/balance-program/redesign/r10). The engine climbs no step past a ground's top and pays no more
 -- there, so each coin ceiling below is read at min(gapMax, top - reference). A staged ground (the Catacombs' two wings) is judged by the
 -- generator and left out of the rows until it opens.
--- ORDER: 1411 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
+-- ORDER: 1391 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
 -- readers). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is
 -- byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from
@@ -104,9 +104,9 @@ alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
 revoke all on public.hr_danger_rules, public.hr_danger_stances, public.hr_danger_grounds from public, anon, authenticated, service_role;
-comment on table public.hr_danger_rules is '1411-junk-cut-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
-comment on table public.hr_danger_stances is '1411-junk-cut-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
-comment on table public.hr_danger_grounds is '1411-junk-cut-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
+comment on table public.hr_danger_rules is '1391-steady-rate-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
+comment on table public.hr_danger_stances is '1391-steady-rate-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
+comment on table public.hr_danger_grounds is '1391-steady-rate-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_danger_rules;
@@ -121,33 +121,33 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('ash_gardens', 80, 25, 1062, 3894),
+  ('ash_gardens', 80, 25, 1062, 3882),
   ('bellstone_cut', 85, 80, 1062, 19021),
   ('charwood', 50, 20, 1062, 3438),
-  ('cobalt_delvings', 130, 85, 1062, 5365),
-  ('coppercap_warrens', 80, 25, 1062, 7092),
-  ('gallowgate', 90, 40, 1062, 3501),
+  ('cobalt_delvings', 130, 85, 1062, 5348),
+  ('coppercap_warrens', 80, 25, 1062, 7006),
+  ('gallowgate', 90, 40, 1062, 3477),
   ('hasks_ford', 590, 555, 1426, 8770),
   ('krells_hold', 40, 0, 1062, 8264),
   ('lime_kilns', 130, 75, 1062, 5572),
   ('meadowbrook_thicket', 110, 0, 1062, 65145),
-  ('mill_cellar', 120, 0, 1062, 165235),
-  ('millrace_sewer', 60, 0, 1062, 10466),
-  ('mosslight_glade', 60, 0, 1062, 14215),
+  ('mill_cellar', 120, 0, 1062, 163572),
+  ('millrace_sewer', 60, 0, 1062, 10410),
+  ('mosslight_glade', 60, 0, 1062, 14200),
   ('muster_barrows', 610, 520, 1426, 9116),
   ('pyre_field', 50, 0, 1062, 6517),
   ('sallow_moss', 120, 65, 1062, 5050),
   ('the_icehouse', 160, 125, 1062, 12501),
   ('the_slake', 100, 45, 1062, 7612),
-  ('the_tanyards', 130, 70, 1062, 6843),
-  ('wickstead', 80, 35, 1062, 24075);
+  ('the_tanyards', 130, 70, 1062, 6801),
+  ('wickstead', 80, 35, 1062, 23847);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)
 returns numeric language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l numeric := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (1411-junk-cut-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
+  -- DANGER-SCALE (1391-steady-rate-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
   -- Level 40 (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from
   -- pauseAt on (the company's Level takes what the one before it took).
   select * into r from public.hr_danger_rules where id;
@@ -162,7 +162,7 @@ create or replace function public.hr_danger_level_xp_max(p_level int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (1411-junk-cut-danger-catalogue.generated.sql): ceil(danger.js levelShareXp at the gap ceiling): the most one kill alone pays a hero of Level p_level.
+  -- DANGER-SCALE (1391-steady-rate-danger-catalogue.generated.sql): ceil(danger.js levelShareXp at the gap ceiling): the most one kill alone pays a hero of Level p_level.
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
   return ceil((public.hr_char_xp_for_level(v_l + 1) - public.hr_char_xp_for_level(v_l))::numeric
@@ -212,15 +212,15 @@ begin
   for v_r in select * from (values
     (1, 0.005555555555555556::numeric, 728::bigint),
     (4, 0.044444444444444446::numeric, 676::bigint),
-    (5, 0.044444444444444446::numeric, 2790::bigint),
-    (6, 0.08888888888888889::numeric, 2667::bigint),
-    (8, 0.35555555555555557::numeric, 1570::bigint),
-    (9, 0.7111111111111111::numeric, 921::bigint),
-    (40, 4.968944099378882::numeric, 2614::bigint),
-    (60, 6.818181818181818::numeric, 5471::bigint),
-    (75, 7.936507936507937::numeric, 7768::bigint),
-    (300, 14.705882352941176::numeric, 30559::bigint),
-    (1000, 18.073377914332188::numeric, 337951::bigint)) p(l, hours, xp_max) loop
+    (5, 0.044444444444444446::numeric, 1906::bigint),
+    (6, 0.08888888888888889::numeric, 1776::bigint),
+    (8, 0.35555555555555557::numeric, 1419::bigint),
+    (9, 0.7111111111111111::numeric, 1110::bigint),
+    (40, 4.968944099378882::numeric, 2605::bigint),
+    (60, 6.818181818181818::numeric, 5464::bigint),
+    (75, 7.936507936507937::numeric, 7763::bigint),
+    (300, 14.705882352941176::numeric, 30556::bigint),
+    (1000, 18.073377914332188::numeric, 337949::bigint)) p(l, hours, xp_max) loop
     if abs(public.hr_danger_hours_for(v_r.l) - v_r.hours) > 0.000001 then
       raise exception 'VERIFY(c): Level % takes % h in SQL, % in the engine', v_r.l, public.hr_danger_hours_for(v_r.l), v_r.hours; end if;
     if abs(public.hr_danger_level_xp_max(v_r.l) - v_r.xp_max) > 1 then

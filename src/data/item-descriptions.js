@@ -16,6 +16,7 @@ import { DRINK_DESC } from './drinks.js';
 import { IMBUE_DESC } from './imbuements.js';
 import { STYLE_GEAR_DESC } from './style-gear.js';
 import { BANDED_DESC } from './banded-weapons.js';
+import { BANDED_ARMOR_DESC } from './banded-armor.js';
 import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
@@ -88,7 +89,7 @@ export const ITEM_DESC = {
   ...CHAMPION_DESC,   // W0: the five field champions' relics
   ...DRINK_DESC,      // lane S2: the six mana drinks
   ...IMBUE_DESC,      // lane c-loot-loop: the imbuement slot's items
-  ...BANDED_DESC,
+  ...BANDED_DESC, ...BANDED_ARMOR_DESC,
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill
@@ -180,7 +181,7 @@ export const ITEM_DESC = {
   'rat_kings_knot': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns marsh-gas blue. It\'s the Rat King\'s knotted tails',
   'mosslight_clump': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire glows blue-green. It\'s moss off a Walking Vine',
   'verdigris_cake': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns copper green. It\'s scraped off Coppercap\'s pots',
-  'bronze_bar': 'A bar of bronze, smelted from twice the copper ore. It\'s the first mixed metal you can make',
+  'bronze_bar': 'A bar of bronze, smelted from copper ore. It\'s the first metal you can make',
   'bronze_belt': 'A sturdy bronze belt that you can hang your gear on',
   'bronze_boots': 'Bronze boots for someone who\'s just starting out',
   'bronze_gauntlets': 'Bronze gauntlets that protect your hands in your first fights',
@@ -206,7 +207,7 @@ export const ITEM_DESC = {
   'cooked_shrimp': 'A warm handful of cooked shrimp. It\'s the first thing every new cook learns to make',
   'cooked_swordfish': 'A thick swordfish steak. It\'s a big meal, and it makes you hit harder',
   'cooked_trout': 'Trout crisped over the coals. Eat it and your skills train a little faster',
-  'copper_ore': 'Soft copper ore, smelted into copper bars, or into bronze at twice the ore',
+  'copper_ore': 'Soft copper ore. Smelt it into bronze bars at the forge',
   'copper_ring': 'A plain copper ring that gives your attack and strength a small boost',
   'dark_sigil': 'A sigil with runes cut into it that\'s always cold to the touch',
   'dawn_bar': 'A glowing bar of dawnsteel. A smith forges it into Dawnsteel Arrowheads and grinds it into Dawnsteel Whetstones',
@@ -412,7 +413,7 @@ export const ITEM_DESC = {
   'shark': 'A slab of raw shark from open water. Sear it and it\'s a big meal',
   'shortbow': 'A simple carved shortbow for shooting at close range',
   'shrimp': 'A pinch of pink shellfish pulled raw from the shallows. Cook it before you trust it',
-  'silk_thread': 'Fine thread wound off spider webs and the silk caps on a wasp nest. It goes into cloth, wand grips and bowstrings',
+  'silk_thread': 'Fine thread wound off spider webs and the silk caps on a wasp nest. You need it to build the Library, the Glasshouse and the Lathe at your House',
   'slagheart_core': 'A Hunt boss\'s molten heart, and it\'s still glowing',
   'slime_gel': 'Wobbly ooze scraped off a dead slime. The shop takes it, and nobody asks what for',
   'small_fang': 'A little fang from a small animal. Klappa set teeth like this into his club',
@@ -481,7 +482,7 @@ export const ITEM_DESC = {
   'willow_longbow': 'A bendy willow longbow that holds steady for a good shot',
   'willow_plank': 'A flexible willow plank, mid-tier crafting timber',
   'willow_staff': 'A bendy willow staff that makes your heals stronger',
-  'wolf_pelt': 'A gray wolf pelt that gets tanned into leather for light armor',
+  'wolf_pelt': 'A gray wolf pelt. It goes on the first Trophy Wall at your House',
   'worldroot_seed': 'A seed cut from the root of the world tree. It doesn\'t do anything, it\'s just a keepsake for whoever found it',
   'wraith_veil': 'A wraith\'s torn shroud, cold to the touch. It burns in the Great Hearth like dry paper',
   'wyrm_gilding': 'Gold flaked off an old wyrm\'s scales. You won\'t find much that\'s rarer',

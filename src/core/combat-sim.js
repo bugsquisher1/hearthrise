@@ -46,7 +46,7 @@
 
 import { COMBAT_BALANCE } from './combat.js';
 import { endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
-import { ENDS_ALONE, LEAVES_ALONE } from '../data/hunt-sessions.js';
+import { ENDS_ALONE, LEAVES_ALONE, staminaKeepMs } from '../data/hunt-sessions.js';
 import { createRng } from './rng.js';
 import { charLevelFromXp } from './xp.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
@@ -361,6 +361,10 @@ export function simulateHuntInstance(inst, ctx) {
     const ends = Math.min(...members.map((m) => Number(m.hs.huntFromMs) || 0)) + room.limitMs;
     for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true }); }
   }
+  /* THE STAMINA A HUNT LEAVES OVER (hunt-sessions.js STAMINA_KEEP): the leader's pick, a plain hunt's alone; a room, a run and a yard have their own ends */
+  const keeper = members.find((m) => m.hero.lead === true) || members[0];
+  const keepMs = room || tw || train || !keeper ? 0 : staminaKeepMs(keeper.hero.staminaKeep);
+  for (const m of members) m.hs.staminaKeepMs = keepMs;
   /* NO WORLD, NO PLACED HERO: a unit id names a unit of a world that is gone (a stored world of
      another field list restarts: world-state decodeStored), so every member re-enters the fresh one. */
   if (!world) for (const m of members) m.unitId = null;

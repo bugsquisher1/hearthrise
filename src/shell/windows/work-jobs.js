@@ -16,9 +16,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { jobListOf, askJobQuotes, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
+import { moveStorageMany } from '../../session/storage-intents.js';
 import { levelOf } from '../../session/character-sections.js';
 import { TRADES, KINDS } from '../../data/trades.js';
 import { TRADE_ABOUT } from '../../data/skill-guide.js';
@@ -28,7 +29,9 @@ import { text, cls, prop, attr, style, rows, element } from '../../render/paint.
 import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
-import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
+import { spansHtml, patchSpans, spanCount } from './work-spans.js';
+import { catsCue } from './work-cats-cue.js';
+import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -173,8 +176,10 @@ function pickHtml(g, r) {
 
 /** THE QUOTE'S LINE short of an input: "Needs 146 Turnips, have 0" and where it comes from as a link, the dot between them the line's own
     (format.js SEP_PART: never at a line's end, qa-mid-1211 b: "have 0 ·" stood alone when the link wrapped); else the server's words. Pure. */
-export function quoteParts(short, said) {
+export function quoteParts(short, said, holder = null) {
   if (!short) return [said];
+  /* another hero's bag holds it: who, and the press under it fetches it (never the ground it drops on) */
+  if (holder) return [short.head + '. ' + t('work.job_held_by', { name: holder.name, qty: whole(holder.qty) })];
   return [short.head].concat(short.places.length ? [SEP_PART].concat(placesParts(short.places)) : []);
 }
 
@@ -219,12 +224,16 @@ function rowHtml(g, r, open = false) {
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv"></small></span>'
     + aboutHtml(r.trade)
-    + '<small class="hw-job-inputs"></small><small class="hw-job-one"></small><small class="hw-job-quote hw-work-why"></small></span>'
+    + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small>'
+    + '<button type="button" class="hh-tool hw-job-fetch" data-hs-act="tjob-fetch" hidden></button></span>'
+    + spansHtml(r.id)
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
     + '" aria-label="' + esc(amountWords(r.id)) + '" title="' + esc(amountWords(r.id)) + '"><small class="hw-job-unit">' + esc(unitWords(r.id)) + '</small></span>'
-    + '<button type="button" class="hh-tool is-primary hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>' + whyHtml(open) + '</div>';
+    + '<button type="button" class="hh-tool is-primary hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>'
+    /* the line under Start: what a Start costs (the hero can't hunt), or while a job runs why it is off (Tyler 2026-12-20: it was printed over Start) */
+    + '<small class="hw-job-one"></small>' + whyHtml(open) + '</div>';
 }
 
 /** WHAT THE AMOUNT COUNTS: a kit's batches (each lands perTryOf goods), any other row's times (one try a time, a miss makes nothing): the box's
@@ -353,7 +362,7 @@ const offWhyOf = (v, said) => v.why || (v.job ? t('work.jobs_one') : v.offWhy) |
 
 function patchRow(cs, li, r, sc, v) {
   text(li.querySelector('.hw-job-name'), r.name);
-  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, inputWords(r)));
+  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, [imbueJobLine(r.face, (levelOf(cs) || {}).level), inputWords(r)].filter(Boolean).join('. ')));
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);
@@ -371,11 +380,21 @@ function patchRow(cs, li, r, sc, v) {
     /* never over a number the player is typing */
     if (li.ownerDocument.activeElement !== amt) prop(amt, 'value', String(s.picked ? s.picked.count : q.count));
   }
+  patchSpans(li, q, s.picked ? s.picked.count : null, !!v.job || !!v.why, !!sc.pending);
   /* while a job runs the quote is unsaid and its room kept, so no row moves under the press: that room says why Start is off */
-  text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : '');
+  text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : v.hold || '');
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');
-  if (!v.job) patchParts(quote, quoteParts(short, said));
+  const holder = holderOf(v.peers, cs, short);
+  if (!v.job) patchParts(quote, quoteParts(short, said, holder));
+  const fetch = li.querySelector('.hw-job-fetch');
+  if (fetch) {
+    prop(fetch, 'hidden', !holder);
+    prop(fetch, 'disabled', !!sc.pending);
+    text(fetch, t('work.job_fetch'));
+    attr(fetch, 'data-slot', holder ? String(holder.slot) : null);
+    attr(fetch, 'data-item', holder ? holder.item : null);
+  }
   const go = li.querySelector('[data-hs-act="work-go"]'), off = !startable(s, v);
   /* A COUNT BEING QUOTED KEEPS ITS START (QA pass 16 B: typing a count, then Start, only committed the number): the field's change lands as
      the press goes down and asks the count's quote, so an off Start here would eat the press. It stays on, and its press waits for that
@@ -439,11 +458,14 @@ export function patchJobsPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {}, offWhy: listWhyOf(list) };
+  const v = { purse, job, off: list.off, why: startJobBlock(cs), hold: '', held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
-  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || '');
+  v.hold = v.why || v.offWhy ? '' : jobHoldWords(cs);
+  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || v.hold);
+  /* the hold alone is the card's line under Start on a desktop; a sheet keeps it over the rows (work.css) */
+  cls(pane.querySelector('.hw-jobs-why'), 'is-hold', !!v.hold);
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */
@@ -521,16 +543,6 @@ export function holdTyped(ctx, el, sc) {
   if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
 }
 
-/* The strip's more press stands while the strip runs past its edge, its end out of view, and its back press while its start is (read each
-   paint and each scroll of the strip). */
-function catsCue(pane) {
-  const strip = pane.querySelector('.hw-jobs-cats'), more = pane.querySelector('.hw-jobs-cats-more:not(.is-back)'), back = pane.querySelector('.hw-jobs-cats-more.is-back');
-  if (!strip || !more || !back) return;
-  const read = () => { prop(more, 'hidden', !(strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1)); prop(back, 'hidden', !(strip.scrollLeft > 1)); };
-  if (!strip.hasAttribute('data-cue')) { strip.setAttribute('data-cue', ''); strip.addEventListener('scroll', read, { passive: true }); }
-  read();
-}
-
 /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
 export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
@@ -551,12 +563,29 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
     startRow(ctx, id, sc, repaint);
     return true;
   }
+  if (action === 'tjob-span') {
+    const id = el.getAttribute('data-id'), w = jobListOf(cs).rows.find((x) => x.id === id), n = w ? spanCount(w.quote, Number(el.getAttribute('data-hours'))) : null;
+    if (n !== null && !sc.pending) pickCount(ctx.account, cs, id, n, repaint);
+    repaint();
+    return true;
+  }
   if (action === 'tjob-count') {
     /* an Amount typed: the server's quote for it (one ask), the row Loading… until it answers; Start sends that (a Start pressed meanwhile, too) */
     const n = Number.parseInt(el.value, 10), id = el.getAttribute('data-id');
     sc.typed = Object.assign(sc.typed || {}, { [id]: true });
     if (!sc.pending) pickCount(ctx.account, cs, id, Number.isFinite(n) ? n : 1, () => { if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint(); });
     repaint();
+    return true;
+  }
+  if (action === 'tjob-fetch') {
+    /* the holder's own deposit, on its own session; then this hero's record is read, so its quotes are asked on the new Storage */
+    const from = ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
+    if (!from || !item) return true;
+    runIntent(sc, repaint, async () => {
+      const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
+      if (r && r.ok) { await cs.resync(); askAgain(cs); }
+      return r;
+    }, t('work.job_fetching'), () => t('work.job_fetched'), cs);
     return true;
   }
   if (action === 'tjob-collect') {

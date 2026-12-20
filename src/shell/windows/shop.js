@@ -43,6 +43,9 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
 import { shopGoalsOf } from '../next-buy.js';
+import { wearInputOf, weightOf } from '../../core/upgrade-pick.js';
+import { bandedArmorFrom } from '../../data/banded-armor.js';
+import { ITEMS } from '../../data/items.js';
 import { outfitHeroes, outfitPlan, outfitPress, outfitWords } from '../party-outfit.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
@@ -175,13 +178,20 @@ function patchGoals(root, st, ctx) {
   });
 }
 
+/** The gear list's offers for this hero: the banded armor (src/data/banded-armor.js) in three weights is three lists of six, so only the weight Equip
+    upgrades would dress it in stands there (upgrade-pick.js preferredWeight), all three while the hero has none yet. Every other offer stays. Pure over the sections. */
+export function shelfFor(cs, offers) {
+  const weight = wearInputOf((k) => cs.read(k), cs.slot).prefer;
+  return weight ? offers.filter((o) => bandedArmorFrom(o.item) === null || weightOf(ITEMS[o.item]) === weight) : offers;
+}
+
 function patchBuy(root, st, ctx) {
   patchGoals(root, st, ctx);
   /* The server's offers as the session reads them: gear and tools (item-sections.js shopOf drops any other kind),
      each kind under its own heading, in the server's order. */
   const offers = st.shop ? st.shop.offers : [];
   for (const [kind] of BUY_GROUPS) {
-    const mine = offers.filter((o) => o.kind === kind);
+    const mine = shelfFor(st.cs, offers.filter((o) => o.kind === kind));
     for (const el of root.querySelectorAll('.hw-buy-head[data-kind="' + kind + '"], .hw-buy-note[data-kind="' + kind + '"]')) cls(el, 'is-on', mine.length > 0);
     rows(root.querySelector('.hw-buy-list[data-kind="' + kind + '"]'), mine, {
       key: (o) => o.offer,

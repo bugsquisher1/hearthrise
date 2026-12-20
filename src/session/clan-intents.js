@@ -39,7 +39,7 @@ export function memberOf(m) {
   if (!o || typeof o.id !== 'string' || !UUID.test(o.id) || !str(o.name, 24) || !CLAN_RANKS.includes(o.role)) return null;
   const doing = obj(o.doing);
   return { id: o.id, name: o.name, slot: int(o.slot), role: o.role, level: int(o.level), online: o.online === true,
-    doing: doing && typeof doing.kind === 'string' ? { kind: doing.kind, hunt: str(doing.hunt) } : null, joinedMs: int(o.joined_ms) };
+    doing: doing && typeof doing.kind === 'string' ? { kind: doing.kind, hunt: str(doing.hunt), trade: str(doing.trade) } : null, joinedMs: int(o.joined_ms) };
 }
 
 /* One ask: `call(server)` names the RPC (so tests/client-intent-surface.mjs reads every name this file sends). */

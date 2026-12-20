@@ -114,8 +114,10 @@ export const MUTANTS = {
       'h.id = (v_m->>\'session\')::uuid and h.ended_at is not null) then', 'h.id = (v_m->>\'session\')::uuid) then'] },
   pay_to_hero_gold: { arm: 'TT-3', why: 'the gold is credited without moving the account purse',
     db: ['public.hr_tally_claim(uuid,integer,uuid)', 'v_purse := public.hr_purse_move(p_user, v_r.gold, 0);', 'v_purse := public.hr_purse_of(p_user);'] },
+  lesson_counts: { arm: 'TT-3', why: 'her lesson\'s first pay takes one of the day\'s three',
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', 'v_free := v_r.task_id = v_lesson and not exists', 'v_free := false and not exists'] },
   no_cap: { arm: 'TT-4', why: 'the per-day cap is never read: a fourth task pays (ordinal 4 is refused by the CHECK)',
-    db: ['public.hr_tally_claim(uuid,integer,uuid)', 'if v_n >= v_cfg.paid_per_day then', 'if false then'] },
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', 'if not v_free and v_n >= v_cfg.paid_per_day then', 'if false then'] },
   pay_twice: { arm: 'TT-5', why: 'a paid task stays done: the next settle or visit pays it again',
     db: ['public.hr_tally_claim(uuid,integer,uuid)', '      delete from public.hero_tally_tasks where user_id = p_user and slot = p_slot and place = v_r.place;\n',
       '      null;\n'] },
@@ -354,6 +356,16 @@ const ARMS = {
       const inv = Number(await one(db, "select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'apprentice_helmet'), 0)::text", [U]));
       if (inv !== 1) problems.push(`${door}: the bag holds ${inv} Apprentice Hat, want 1`);
       if (await heldRow(db, U, CELLAR)) problems.push(`${door}: the paid task is still held (keep was off)`);
+      /* HER LESSON TAKES NONE OF THE DAY'S THREE PAYS, ONCE (1420, playtest loop 11): the first pay is ordinal 0, the same task again is the day's 1 */
+      const day = async () => ({ ords: (await q(db, 'select ordinal from public.hero_tally_claims where user_id = $1 order by ordinal', [U])).map((c) => c.ordinal).join(), paid: ((await one(db, "select public.hr_state_of($1, 0)->'tally'", [U])) || {}).paid_today });
+      const first = await day();
+      if (first.ords !== '0' || first.paid !== 0) problems.push(`${door}: the lesson's first pay counted against the day: ${JSON.stringify(first)}`);
+      const again = await take(db, U, CELLAR, 'light');
+      if (!again || again.ok !== true) problems.push(`${door}: CONTROL: the second take was refused: ${JSON.stringify(again)}`);
+      await finish(db, U, CELLAR);
+      await rpc(db, U, 'select public.hr_tally_collect(0, $1::uuid)', [idem()]);
+      const second = await day();
+      if (second.ords !== '0,1' || second.paid !== 1) problems.push(`${door}: the lesson paid again reads ${JSON.stringify(second)}, want the day's first pay`);
       await db.query('rollback to savepoint tt3');
     }
     return problems;

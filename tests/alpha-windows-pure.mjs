@@ -204,6 +204,8 @@ async function planRules(base) {
     const at = (huntId) => ({ read: (k) => ({ hunt: { session_id: 's-1', hunt_id: huntId, ended: false, session: {}, hero: {}, pose: { units: [] } },
       state: { active_kind: 'combat' }, inventory: { bones: 3 }, bag_rules: { locked: [], loot: { bones: 'sell' } } })[k] });
     /* (the fuel run's own block, the sixth, left with the fuel runs, 2026-12-05) */
+    const spent = [false, true].map((o) => useBlock({ read: () => null }, { chest: {} }, { heldAll: 0 }, o)).join('|');
+    if (spent !== 'You don\'t have this key|That was your last key') fails.push('AW-PURE the chest with no key left says ' + spent);
     const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
     const yard = said(at('training_yard_melee')), hunt = said(at('wickstead'));
     const busy = 'Not available while training';
@@ -672,9 +674,9 @@ async function planRules(base) {
     if (ops2(tank) !== '{"weapon":"iron_sword"}' || UP.upgradeWords(tank) !== 'Upgrade: Iron Sword (+' + d('iron_sword', 'practice_sword', 'atkB') + ' Melee accuracy)') fails.push('AW-21 a sword-and-shield hero with Iron Swords at Level 15 reads ' + ops2(tank) + ' / ' + UP.upgradeWords(tank));
     if (Object.keys(plan({ weapon: 'practice_sword' }, [['iron_sword']], lv1, IT0.iron_sword.reqLv - 1).ops).length) fails.push('AW-21 an Iron Sword goes on under its Level');
     /* A TIE OF UPGRADES IS AN UPGRADE (v0.3.12 playthrough: a Level 40 hero in the Practice Sword was told "No clear upgrade" over a Steel Sword and a True Steel
-       Sword, each one alone an upgrade): the tie stays the player's pick, as the server's Start leaves it (the core's pick), and the line says it is an upgrade */
+       Sword, each one alone an upgrade): a tie of plain pieces goes on by itself (playtest loop 6, 2026-12-20: five better pieces stayed in the bag) */
     const twoUp = plan({ weapon: 'practice_sword', shield: 'practice_shield' }, [['steel_sword'], ['steel_sword_true']], lv1, 40);
-    if (ops2(twoUp) !== '{}' || UP.upgradeWords(twoUp) !== 'Upgrade, pick one on the doll: Weapon: Steel Sword or True Steel Sword')
+    if (ops2(twoUp) !== '{"weapon":"steel_sword"}' || twoUp.choices.length || !UP.upgradeWords(twoUp).startsWith('Upgrade: Steel Sword '))
       fails.push('AW-21 a Level 40 Practice Sword hero with a Steel Sword and a True Steel Sword reads ' + ops2(twoUp) + ' / ' + JSON.stringify(twoUp.choices) + ' / ' + UP.upgradeWords(twoUp));
     /* A BANE IS A PLUS (designer re-read 2026-11-11: Level 16 in the Practice Sword with 6 Bramble Blades in the bag): the blade goes on and its preview names the bane, the
        engine's clamped number; a worn bane is never traded away for plain numbers, and the tooltip says what the bane is. */
@@ -823,7 +825,7 @@ async function planRules(base) {
     if (Object.keys(rings('banded_signet_follow', 'banded_signet_keen', ['banded_signet_surge']).ops).length) fails.push('AW-21 a Surge ring silently takes a Keen ring\'s place');
     const pick = rings('banded_signet_follow', 'banded_signet', ['banded_signet_keen', 'banded_signet_surge']);
     if (ops2(pick) !== '{}' || JSON.stringify(pick.choices) !== '[{"slot":"ring2","ids":["banded_signet_keen","banded_signet_surge"]}]'
-      || UP.upgradeWords(pick) !== 'Upgrade, pick one on the doll: Ring 2: Banded Signet (Keen) or Banded Signet (Surge)')
+      || UP.upgradeWords(pick) !== 'Upgrade: you choose between Ring 2: Banded Signet (Keen) or Banded Signet (Surge)')
       fails.push('AW-21 Keen and Surge rings over a plain one read ' + ops2(pick) + ' / ' + JSON.stringify(pick.choices) + ' / ' + UP.upgradeWords(pick));
     /* A RESISTANCE COUNTS ONLY WHERE IT PLAYS, THE SAME LEVEL-BAND WAY AS A BANE (lane/a-next-steps; lane/c-krell-uniques gives gear `resistPm`: Krell's Tollgate fire, the
        Banded Legguards physical). Level 17 hunts Wickstead, where the Turncoat's Smoke Pot is fire; Level 20 has no fire on any ground. The rows are made here for the
@@ -909,11 +911,11 @@ async function planRules(base) {
   if (ops2(step) !== '{"body":"iron_platebody","helmet":"iron_helm","pants":"iron_platelegs"}' || !UP.upgradeWords(step).endsWith('Set bonus lost: +1% critical chance'))
     fails.push('AW-21 a full Bronze set at Level 16 would put on ' + ops2(step) + ': ' + UP.upgradeWords(step));
   if (/Set bonus lost/.test(UP.upgradeWords(stepOf({ weapon: 'bronze_sword', body: 'bronze_platebody' }, ['iron_platebody'])))) fails.push('AW-21 a step that ends no set says it ends one');
-  /* A tie that stands says why the button is off (playtest 2026-10-29 #11: the line was hidden, nothing said). */
+  /* Plain and Fitted tied: the plain cut goes on over the worn piece too (playtest loop 6, 2026-12-20). */
   const cutBag = (slots) => bagOf(slots.flatMap((id) => [id + '_fitted', id + '_reinforced', id]));
   const tieSaid = UP.upgradeWords(UP.upgradePlan({ equipment: { ...kit, helmet: 'bronze_helm', boots: 'bronze_boots' }, bag: cutBag(['iron_helm', 'iron_boots']), skills: lv1, level: 12, chosen: 'heavy' }));
-  if (tieSaid !== 'Upgrade, pick one on the doll: Helmet: Iron Helm or Fitted Iron Helm. Boots: Iron Boots or Fitted Iron Boots')
-    fails.push('AW-21 a standing tie reads ' + JSON.stringify(tieSaid));
+  if (!/^Upgrade: Iron Helm .* and Iron Boots /.test(tieSaid))
+    fails.push('AW-21 a plain and a Fitted piece that both beat the worn one read ' + JSON.stringify(tieSaid));
   /* AN EMPTY SLOT NEVER WAITS FOR A CUT (2026-12-18: every hero's Helmet, Legs and Boots stayed empty for the first day with "Wear upgrades" on, over the plain, Fitted and
      Reinforced pieces in the bag). Bare: the plain one, whatever the bag's order, the higher tier before it, the cut that beats bare where no plain one is held (a Reinforced Bronze Helm costs accuracy, so it is never one). Worn: nothing
      is replaced, the tie above stands. The hero who locked a stack never finds it on, and one listed on the Market is out of the bag (market escrow). */
@@ -1743,7 +1745,7 @@ const MUTANTS = [
   ['item truth: panel: a line with no room for its words stays a line (post-140 C12)', 'src/shell/launcher-coach.js', "  if (p.classList.contains('is-line') && words.clientWidth < Math.min(words.scrollWidth, LINE_WORDS_MIN_PX)) {", '  if (false) {'],
   ['item truth: panel: a card stood whole goes back to a line on the next paint (post-140 C12)', 'src/shell/launcher-coach.js', "  if (p.getAttribute('data-fit') === 'whole') { if (!more.hidden) more.hidden = true; return; }\n", ''],
   ['item truth: panel: More runs into the words (post-140 C12)', 'src/shell/launcher-coach.js', "    + (line ? ' <button type=\"button\" class=\"hs-coach-more\"", "    + (line ? '<button type=\"button\" class=\"hs-coach-more\""],
-  ['item truth: panel: the line over her board goes', 'src/shell/windows/tally.js', "  return !tally.weight ? (suggest ? '' : t('tally.no_weight')) : tally.held.length >= tally.heldMax ? t('tally.board_full', { n: countWord(tally.heldMax) }) : '';", "  return '';"],
+  ['item truth: panel: the line over her board goes', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');\n", "  return '';\n"],
   ['item truth: panel: the sale hides its rares', 'src/shell/item-lore.js', "rare.length ? t('item.sells_rares', { items: listWords(rare) }) : ''", "''"],
   ['item truth: panel: a coach card takes the window', 'src/shell/launcher-coach.js', "(line ? ' is-line' : '')", "''"],
   ['item truth: panel: a full bag says nothing', 'src/shell/windows/inventory/index.js', "  return used >= cap ? t('satchel.bag_full", "  return false ? t('satchel.bag_full"],
@@ -1775,10 +1777,10 @@ const MUTANTS = [
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, undoing the 139 audit's B6): (1) a bare armor slot takes any weight that beats bare, and with
      no piece of the hero's weight in a tie the one that guards most; (2) a worn piece off the weight chosen at Tamsin's moves to it, never to a lower tier */
   ['plans: AW-21 a bare armor slot waits for the hero\'s weight (B6 back, ruling 2b)', 'src/core/upgrade-pick.js', "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen)\n", "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen) && !(!curIt && o.prefer && ARMOUR_SLOTS.includes(slot) && weightOf(it) !== o.prefer)\n"],
-  ['plans: AW-21 a bare slot waits for a weight the bag doesn\'t hold', 'src/core/upgrade-pick.js', "if (bare) front = [front.reduce(", "if (bare && !front.some((c) => ITEMS[c.id].cut)) front = [front.reduce("],
+  ['plans: AW-21 a bare slot waits for a weight the bag doesn\'t hold', 'src/core/upgrade-pick.js', "if (bare || front.every((c) => plainTie(c, front[0]))) front = [front.reduce(", "if (bare && !front.some((c) => ITEMS[c.id].cut)) front = [front.reduce("],
   ['plans: AW-21 a worn piece off the chosen weight never moves (ruling 2b)', 'src/core/upgrade-pick.js', "  if (offWeight(cur, chosen)) return weightOf(it) === chosen && notLower(it, cur);\n", ''],
   ['plans: AW-21 an empty slot takes a Fitted or Reinforced cut over the plain piece', 'src/core/upgrade-pick.js', "(cut(a) - cut(c)) || ", ""],
-  ['plans: AW-21 a tie is broken over a worn piece', 'src/core/upgrade-pick.js', "if (bare) front = [front.reduce(", "if (true) front = [front.reduce("],
+  ['plans: AW-21 a tie is broken over a worn piece', 'src/core/upgrade-pick.js', "if (bare || front.every((c) => plainTie(c, front[0]))) front = [front.reduce(", "if (true) front = [front.reduce("],
   ['plans: AW-21 the server wears a locked stack', 'src/core/upgrade-pick.js', " && !locked.has(id)).map(", ").map("],
   ['plans: AW-21 a worn piece off the chosen weight moves to a lower tier (ruling 2b)', 'src/core/upgrade-pick.js', " && notLower(it, cur);\n", ";\n"],
   ['plans: AW-21 a move to the chosen weight hides what it gives up (ruling 2b)', 'src/shell/upgrade-plan.js', '.concat((p.costs || []).slice(0, gains))', ''],

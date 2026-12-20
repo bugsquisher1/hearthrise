@@ -92,19 +92,6 @@ export function topLoot(heroes, loot) {
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use }) => ({ it, n, use }));
 }
 
-/** The bag's sidegrades for this hero (live v0.3.12), never a locked stack or one in `skip`: [{ id, words }]. Pure over the sections. */
-export function sidegradesOf(cs, bag, rules, skip) {
-  const out = [];
-  for (const r of bag || []) {
-    if (!r || !r.id || (rules && rules.locked && rules.locked.has(r.id)) || (skip && skip.has(r.id))) continue;
-    const j = judgeFor(cs, r.id);
-    if (!j || j.verdict !== 'sidegrade') continue;
-    const trade = tradeWords(j);
-    out.push({ id: r.id, words: trade ? t('summary.side_piece', { name: itemName(r.id), trade }) : itemName(r.id) });
-  }
-  return out;
-}
-
 /* Another weight's armor worth its place in the bag: of the best armor tier `equipment` wears, or over. An older tier is nobody's find at that
    hero's hunts, and every kind holds a bag space (the review, 2026-12-20: the bag filled with pieces no sale ever took). */
 const tierOf = (id) => Number((ITEMS[id] || {}).tier) || 0;

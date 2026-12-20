@@ -68,7 +68,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece, breakPiece } from '../../../session/piece-intents.js';
-import { pieceSuits } from '../../piece-suits.js';
+import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive } from './slot-doors.js';
@@ -197,7 +197,7 @@ function wearPieceIn(st, repaint, slot, id) {
     for any wear; the server's refusal is said as its own. The viewed hero's row answers. */
 function wearPieceOn(st, repaint, id) {
   const sc = st.sc, p = freePiece(st, id);
-  const suit = p && st.account && typeof st.account.characters === 'function' ? pieceSuits(st.account.characters(), p, st.cs) : null;
+  const suit = p && st.account && typeof st.account.characters === 'function' ? pieceGoesOn(st.account.characters(), p, st.cs) : null;
   if (sc.pending || !suit || suit.mine) return;
   const slot = pieceSlotOf(p);
   const why = huntGear(suit.cs) ? t('bag.piece_suit_hunting', { name: suit.name }) : wearBlock(suit.cs, p.base, slot);

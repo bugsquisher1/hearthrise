@@ -18,7 +18,7 @@
 //         the dearest
 //   RC-8  can they hunt now and for how long: still hunting (the stamina the first runs out of), every hero out (when the last is full: Rest),
 //         every hero able (for how long), some of each
-//   RC-9  the one press: Rest while every hero is out of stamina, else Carry on while the plan sends a hero, else the first hero's own next move
+//   RC-9  the one press: while every hero is out of stamina a job for an idle one (Rest with none idle), else Carry on while the plan sends a hero, else the first hero's own next move
 //   RC-10 TAMSIN PAID WHILE AWAY (Tyler 2026-12-07: four Rat King tallies paid, tally_pay 4,700 gp each, and nothing told him): the pays at or after
 //         each hero's stamp are one line for the party, the tasks once and the gold summed; an older pay and a pay told twice are not counted
 //   RC-11 her pay to several heroes at once is ONE toast for the party with the gold summed (src/data/alerts.js `merge`)
@@ -180,12 +180,26 @@ const hero = (slot, o = {}) => {
   const of = (m) => (a) => m[a.slot];
   const out = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 10 * 60000 }) }));
   check('RC-8', !!out && out.rest && out.text === 'Out of stamina. Full again in 12 h 0 min.', 'every hero out: rest, until the last is full (' + JSON.stringify(out) + ')');
+  /* playtest loop 8: "Rest" only closed the card while four heroes stood idle, and "Everyone is busy" was said over them */
+  const spent = of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 0 }) }), idle = [{ slot: 1, name: 'Yeva' }];
+  const put = nextOf(two, spent, idle), press = leadOf(two[0], true, put);
+  check('RC-8', put.rest && put.work === 1 && put.text === 'Out of stamina. Full again in 12 h 0 min. Jobs use no stamina.', 'every hero out, one idle: a job (' + JSON.stringify(put) + ')');
+  check('RC-9', press.act === 'away-work' && press.slot === 1 && press.label === 'Pick a new job', 'the press finds the idle hero a job (' + JSON.stringify(press) + ')');
+  const jobs = [{ slot: 0, key: 'w0', still: true, work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }], stood = nextOf(jobs, () => null, idle);
+  check('RC-8', stood.work === 1 && stood.text === 'Yeva is free for a new job.', 'one at work, one idle: never Everyone is busy (' + JSON.stringify(stood) + ')');
   const ready = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 6 * H }), 1: hero(1, { reason: 'stamina', ms: 4 * H }) }));
   check('RC-8', !!ready && !ready.rest && ready.text === 'Your heroes have stamina to hunt for 4 h 0 min.', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
   const some = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 6 * H }) }));
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
   check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3 h 0 min of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  /* playtest loop 9: the best hour of the game was never pointed at */
+  const climb = (best, level) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
+    const sec = { tower: { hunt: TOWER_RULES.hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: best }, level: { xp: 1, level, into: 1, need: 2 } };
+    return Object.assign({}, h, { read: (k) => sec[k] || h.read(k) }); });
+  const up = climb(0, 10), go = leadOf(null, false, up);
+  check('RC-8', up.tower === 0 && /Burning Tower/.test(up.text) && go.act === 'away-tower' && go.slot === 0, 'a Level 10 hero who never climbed is sent to the Tower (' + JSON.stringify([up, go]) + ')');
+  check('RC-8', /Nothing needs you/.test(climb(12, 10).text) && /Nothing needs you/.test(climb(0, 9).text), 'never once climbed, nor under its Level');
   /* her pay waits, so something does (playtest loops 4 and 5); not once the day's pays are spent */
   const owed = (paid) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H }), tally = { held: [{ task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', place: 1, kills: 5, target: 5, done: true }], recent: [], paid_today: paid, per_day: 3, held_max: 3, weight: null, order: [] };
     return Object.assign({}, h, { read: (k) => (k === 'tally' ? tally : h.read(k)) }); }).text;

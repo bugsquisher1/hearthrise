@@ -1060,6 +1060,9 @@ async function loop5(S, M, tag, rows) {
 
   await step(2, 'hunt until stamina ends the day', async (t) => {
     const top = HUNTS.filter((h) => GROUNDED.has(h.id) && h.band[0] <= combatOf(p.env)).sort((a, b) => b.band[0] - a.band[0])[0];
+    /* the whole day is the step's subject: this hero keeps no stamina back (hunt-sessions.js STAMINA_KEEP, tests/stamina-keep.mjs) */
+    const pick = await S.rpc(p.uid, `select public.hr_action_set_options(0, 0, $2::jsonb, $1::uuid) r`, [uuid(), JSON.stringify({ stamina_keep: 0 })]);
+    t.ok(pick && pick.ok === true, `the stamina pick was refused: ${brief(pick)}`);
     await p.enter(t, top.id, { cooked_shark: 1500 });
     day = await p.hunt(t, 13 * 60);
     const sess = day.session || {};

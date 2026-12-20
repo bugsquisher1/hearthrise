@@ -247,6 +247,9 @@ const banesLost = (now, after) => MONSTER_CLASSES.filter((c) => after.banes[c] <
 const resistsLost = (now, after) => resistsIn(now, after).filter((k) => resistOf(after, k) < resistOf(now, k)).map((k) => ({ resist: k, pct: (resistOf(now, k) - resistOf(after, k)) / 10 }));
 const same = (a, b) => DIMS.every((k) => Math.abs(a[k] - b[k]) < EPS) && perksIn(a, b).every((p) => perkOf(a, p) === perkOf(b, p))
   && MONSTER_CLASSES.every((c) => baneSide(a, b, c) === 0) && resistsIn(a, b).every((k) => resistOf(a, k) === resistOf(b, k));
+/* Two pieces that differ only in plain numbers: no Trait on either, the same perks, banes and resistances where they play. */
+const plainTie = (x, y) => !x.carries && !y.carries && perksIn(x.after, y.after).every((p) => perkOf(x.after, p) === perkOf(y.after, p))
+  && MONSTER_CLASSES.every((c) => baneSide(x.after, y.after, c) === 0) && resistsIn(x.after, y.after).every((k) => resistOf(x.after, k) === resistOf(y.after, k));
 /* A weapon that plays what the worn one plays: its family (hunt-roles.js roleWeaponOf: sword, hammer, axe, wand, staff, ranged), the same grip (a bow and a crossbow share
    their family, and a crossbow can hold a shield), and the worn set's role unmoved. Empty hands have no family, so they stay the player's choice of style. */
 const sameHands = (id, cur, worn) => roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur]) && !!ITEMS[id].twoHanded === !!ITEMS[cur].twoHanded
@@ -342,8 +345,9 @@ function bestFor(slot, worn, left, o, wasBare = false) {
     if (mine.length) front = mine;
   }
   const key = (c) => c.id + (c.piece ? ':' + c.piece.id : '');
-  /* AN EMPTY SLOT NEVER WAITS (played 2026-11-04, 12-18: plain and Fitted tied, so Helmet, Legs and Boots stayed bare a day). A worn one's tie is the player's. */
-  if (bare) front = [front.reduce((a, c) => (bareFirst(c, a, key) ? c : a))];
+  /* NO TIE OF PLAIN PIECES WAITS: an empty slot (played 2026-11-04, 12-18) or a worn one (playtest loop 6: five pieces sat in the bag because two better
+     ones tied). Each beats what is worn, so one goes on; a swap by hand sticks, since the others do not beat it. A tie over a Trait, a perk, a bane or a resistance is the player's. */
+  if (bare || front.every((c) => plainTie(c, front[0]))) front = [front.reduce((a, c) => (bareFirst(c, a, key) ? c : a))];
   front.sort((a, b) => (key(a) < key(b) ? -1 : 1));
   if (front.some((c) => !same(c.after, front[0].after))) return { choice: front.map((c) => c.id) };
   /* ONE PRESS DOES WHAT TWO WOULD: a bare slot's pick off the chosen weight is followed by the move the next press would make (a heavy bow hero's

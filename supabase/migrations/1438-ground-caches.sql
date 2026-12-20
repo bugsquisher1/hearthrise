@@ -382,3 +382,225 @@ begin
     'opened', jsonb_build_object('item', p_item, 'n', v_n, 'fee', v_n * v_fee, 'items', v_items, 'coin', v_coin, 'pieces', v_pieces, 'left', v_have - v_n));
 end $fn$;
 
+-- ── §6 THE LOOT PLANS ADMIT THE OPEN PLANS ───────────────────────────────────
+-- hr_loot_dispatch moves `deposit` and `sell` stacks alone and the pickup filter acts on `ignore` alone, so neither touches a stack with an open
+-- plan. hr_loot_plan_copy asks hr_loot_plan_refusal, so it carries one over.
+alter table public.player_item_rules drop constraint if exists player_item_rules_loot_rule_check;
+alter table public.player_item_rules drop constraint if exists player_item_rules_loot_rule_ck;
+alter table public.player_item_rules add constraint player_item_rules_loot_rule_ck
+  check (loot_rule in ('keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin'));
+
+CREATE OR REPLACE FUNCTION public.hr_loot_plan_refusal(p_item text, p_plan text)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+  select case
+    when p_plan is null or p_plan in ('keep', 'ignore') then null
+    -- an open plan (1438-ground-caches.sql) is for a ground's cache alone
+    when p_plan in (select p.plan from public.hr_cache_plans p) then case when exists (select 1 from public.hr_cache_grounds g where g.item_id = p_item) then null else 'not_a_cache' end
+    -- the hero's starting kit (generated from src/data/start-kit.js) is never SOLD by a plan (no
+    -- minting from the kit; the market's listable rule, 2027-01-12, refuses it too); it may be
+    -- DEPOSITED, as Storage already takes it one stack at a time (Coordinator 2026-10-25).
+    when p_plan = 'sell' and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)
+      or exists (select 1 from public.hr_start_equipment k where k.item_id = p_item)) then 'start_kit'
+    -- sell only what the vendor prices (the catalogue vendor_sell and the pickup sale priced with).
+    when p_plan = 'sell' and not exists (select 1 from public.hr_hunt_vendor_value v where v.item_id = p_item and v.unit > 0)
+      then 'item_not_sellable'
+    else null end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.hr_loot_rule_set(p_slot integer, p_item text, p_rule text, p_idem uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+-- Restated by 2027-01-23-loot-dispatch.sql: the item's loot plan (keep | deposit | sell, run by
+-- hr_loot_dispatch in town) or the pickup filter (ignore). The plan's refusals by item are
+-- hr_loot_plan_refusal's (start_kit, item_not_sellable, not_a_cache), the one answer Dispatch asks too.
+-- 1438-ground-caches.sql: a cache may hold an open plan, run by hr_cache_open_many.
+declare
+  v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_why text; v_row public.player_item_rules%rowtype;
+begin
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then
+    return public.hr_note_rejection('loot_rule_set', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection('loot_rule_set', p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  if p_item is null or p_item !~ '^[a-z0-9_]{1,64}$' or p_rule is null or p_rule not in ('keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin') then
+    return public.hr_note_rejection('loot_rule_set', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  v_verb := 'loot_rule_set:' || p_item || ':' || p_rule;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return public.hr_note_rejection('loot_rule_set', p_slot, v_r); end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  if not exists (select 1 from public.hr_items where item_id = p_item) then
+    return public.hr_note_rejection('loot_rule_set', p_slot, jsonb_build_object('ok', false, 'error', 'unknown_item', 'item', p_item)); end if;
+  v_why := public.hr_loot_plan_refusal(p_item, p_rule);
+  if v_why is not null then
+    return public.hr_note_rejection('loot_rule_set', p_slot, jsonb_build_object('ok', false, 'error', v_why, 'item', p_item)); end if;
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  -- LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2, E-2): the commit reads the loot rule (the pickup filter): set in town only.
+  v_r := public.hr_hunt_open_refusal('loot_rule_set', v_uid, p_slot);
+  if v_r is not null then return v_r; end if;
+  if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
+    return public.hr_note_rejection('loot_rule_set', p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
+  select * into v_row from public.player_item_rules where user_id = v_uid and slot = p_slot and item_id = p_item for update;
+  perform public.hr_item_rule_put(v_uid, p_slot, p_item, v_row.locked, p_rule, v_row.restock);
+  v_r := jsonb_build_object('ok', true, 'bag_rules', public.hr_bag_rules_view(v_uid, p_slot));
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  return v_r;
+end $function$;
+
+-- ── §6b THE GRANTS AND THE CLIENT SURFACE ────────────────────────────────────
+do $mig$
+declare v_sig text; v_role text;
+begin
+  foreach v_sig in array array['public.hr_cache_quote(integer)', 'public.hr_cache_open(integer,text,bigint,uuid)', 'public.hr_cache_pick(integer,uuid,integer,uuid)',
+                               'public.hr_cache_open_many(integer,text,bigint,uuid)'] loop
+    execute format('revoke execute on function %s from public, anon, service_role', v_sig);
+    execute format('grant execute on function %s to authenticated', v_sig);
+    foreach v_role in array array['hr_engine', 'hr_tick'] loop
+      if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on function %s from %I', v_sig, v_role); end if;
+    end loop;
+  end loop;
+  if to_regclass('public.hr_gm_wall_allow') is not null then
+    insert into public.hr_gm_wall_allow (rpc, why) values ('hr_cache_quote', 'its own caches'), ('hr_cache_open', 'its own caches'), ('hr_cache_pick', 'its own caches'),
+      ('hr_cache_open_many', 'its own caches') on conflict (rpc) do update set why = excluded.why;
+  end if;
+end $mig$;
+delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_cache_quote', 'hr_cache_open', 'hr_cache_pick', 'hr_cache_open_many');
+insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
+  ('hr_cache_quote', 'p_slot integer', 'authenticated',
+   'added 1438-ground-caches.sql (lane/hunt-drops-3): read-only - the fee of each cache in the hero''s bag and the offer it has open, 30 a minute'),
+  ('hr_cache_open', 'p_slot integer, p_item text, p_fee bigint, p_idem uuid', 'authenticated',
+   'added 1438-ground-caches.sql (lane/hunt-drops-3): MONEY - takes one cache and the server''s fee and draws its offers; refuses quote_changed, a day fuse an account'),
+  ('hr_cache_pick', 'p_slot integer, p_offer uuid, p_n integer, p_idem uuid', 'authenticated',
+   'added 1438-ground-caches.sql (lane/hunt-drops-3): MINTS one of the server''s own offers (goods, gold or a rank 1 Trait piece), once an opened cache'),
+  ('hr_cache_open_many', 'p_slot integer, p_item text, p_fee bigint, p_idem uuid', 'authenticated',
+   'added 1438-ground-caches.sql (lane/hunt-drops-3): MONEY - opens a stack whose loot rule opens it, the rule picking, at most one press'' worth');
+
+-- ── §7 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
+-- (a) the draw: over many draws every offer is the catalogue's, the kinds are distinct, and a Trait piece shows at about one in trait_one_in.
+-- (b) the paid press: one cache and the fee leave once, a replay moves nothing, a second cache waits (offer_open), another fee, an empty
+--     purse, no cache, no cache item and another account's offer are refused and move nothing.
+-- (c) the pick: each kind pays what it says once; a Trait piece lands at rank 1 on the ground's own base; a closed offer pays nothing.
+-- (d) the plan: an open plan on a cache alone; no plan no opening; the stack opens, the rule's kind is taken; the day fuse holds.
+-- (e) the dark switch, the grants, nothing leaked.
+do $$
+declare
+  v_u uuid := gen_random_uuid(); v_o uuid := gen_random_uuid(); v jsonb; v_k uuid := gen_random_uuid(); v_c text; v_fee bigint; v_coin bigint; v_g bigint; v_one jsonb;
+  v_id uuid; v_t int := 0; v_n int; v_on boolean; c_draws constant int := 600; v_terms public.hr_cache_terms%rowtype; v_trait jsonb; v_row public.trait_pieces%rowtype;
+begin
+  select f.enabled into v_on from public.hr_flags f where f.key = 'ground_caches';
+  select * into v_terms from public.hr_cache_terms where id;
+  select g.item_id, g.fee, g.coin into v_c, v_fee, v_coin from public.hr_cache_grounds g where exists (select 1 from public.hr_cache_traits t where t.cache = g.item_id)
+    order by g.step, g.item_id limit 1;
+  begin
+    insert into auth.users (id) values (v_u), (v_o);
+    insert into public.player_state (user_id, slot) values (v_u, 0), (v_o, 0);
+    update public.hr_flags set enabled = true where key in ('ground_caches', 'trait_pieces');
+    insert into public.account_wallet (user_id, gold) values (v_u, 10000000), (v_o, 10000000) on conflict (user_id) do update set gold = excluded.gold;
+    insert into public.player_inventory (user_id, slot, item_id, qty) values (v_u, 0, v_c, 60), (v_o, 0, v_c, 2);
+    -- (a)
+    for i in 1 .. c_draws loop
+      v := public.hr_cache_draw(v_u, 0, v_c);
+      if jsonb_array_length(v) <> v_terms.offers or (select count(distinct x->>'kind') from jsonb_array_elements(v) x) <> v_terms.offers then
+        raise exception 'VERIFY(a): a draw of the wrong shape: %', v; end if;
+      if exists (select 1 from jsonb_array_elements(v) x where not case x->>'kind'
+           when 'coin' then (x->>'qty')::bigint = v_coin
+           when 'trait' then (x->>'rank')::int = 1 and exists (select 1 from public.hr_cache_traits t where t.cache = v_c and t.trait_id = x->>'trait' and t.base = x->>'base' and t.slot = x->>'slot')
+           else exists (select 1 from public.hr_cache_rows r where r.cache = v_c and r.kind = x->>'kind' and r.item_id = x->>'item' and r.qty = (x->>'qty')::int) end) then
+        raise exception 'VERIFY(a): an offer off the catalogue: %', v; end if;
+      if exists (select 1 from jsonb_array_elements(v) x where x->>'kind' = 'trait') then v_t := v_t + 1; end if;
+    end loop;
+    -- five standard deviations either side
+    if abs(v_t - c_draws::numeric / v_terms.trait_one_in) > 5 * sqrt(c_draws::numeric / v_terms.trait_one_in) then
+      raise exception 'VERIFY(a): % of % caches offered a Trait piece, one in % expected', v_t, c_draws, v_terms.trait_one_in; end if;
+    if public.hr_cache_draw(v_u, 0, 'bones') is not null then raise exception 'VERIFY(a): bones drew a cache'; end if;
+    -- (b)
+    perform set_config('request.jwt.claim.sub', v_u::text, true);
+    v := public.hr_cache_quote(0);
+    if coalesce(v->>'ok', 'false') <> 'true' or (v->'caches'->v_c->>'fee')::bigint is distinct from v_fee or v->>'offer' is not null then raise exception 'VERIFY(b): the quote answered %', v; end if;
+    if public.hr_cache_open(0, v_c, v_fee - 1, gen_random_uuid())->>'error' is distinct from 'quote_changed' then raise exception 'VERIFY(b): another fee was taken'; end if;
+    if public.hr_cache_open(0, 'bones', v_fee, gen_random_uuid())->>'error' is distinct from 'unknown_cache' then raise exception 'VERIFY(b): bones were opened'; end if;
+    v := public.hr_cache_open(0, v_c, v_fee, v_k);
+    if coalesce(v->>'ok', 'false') <> 'true' or jsonb_array_length(v->'cache'->'offer'->'offers') <> v_terms.offers then raise exception 'VERIFY(b): the press answered %', v->>'error'; end if;
+    v_id := (v->'cache'->'offer'->>'id')::uuid;
+    if public.hr_purse_of(v_u) <> 10000000 - v_fee or (select i.qty from public.player_inventory i where i.user_id = v_u and i.slot = 0 and i.item_id = v_c) <> 59 then
+      raise exception 'VERIFY(b): the fee or the cache left otherwise'; end if;
+    v := public.hr_cache_open(0, v_c, v_fee, v_k);
+    if v->>'replayed' is distinct from 'true' or (v->'cache'->'offer'->>'id')::uuid is distinct from v_id or public.hr_purse_of(v_u) <> 10000000 - v_fee then
+      raise exception 'VERIFY(b): a replayed key moved something'; end if;
+    if public.hr_cache_open(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'offer_open' then raise exception 'VERIFY(b): a second cache opened over a standing offer'; end if;
+    perform set_config('request.jwt.claim.sub', v_o::text, true);
+    if public.hr_cache_pick(0, v_id, 0, gen_random_uuid())->>'error' is distinct from 'no_offer' then raise exception 'VERIFY(b): another account''s offer was picked'; end if;
+    update public.account_wallet set gold = v_fee - 1 where user_id = v_o;
+    v := public.hr_cache_open(0, v_c, v_fee, gen_random_uuid());
+    if v->>'error' is distinct from 'insufficient_gold' or v ? 'cache' or exists (select 1 from public.cache_offers where user_id = v_o)
+       or (select i.qty from public.player_inventory i where i.user_id = v_o and i.slot = 0 and i.item_id = v_c) <> 2
+       or coalesce((select d.opened from public.cache_days d where d.user_id = v_o), 0) <> 0 then raise exception 'VERIFY(b): an empty purse opened a cache: %', v; end if;
+    -- (c)
+    perform set_config('request.jwt.claim.sub', v_u::text, true);
+    if public.hr_cache_pick(0, v_id, v_terms.offers, gen_random_uuid())->>'error' is distinct from 'not_offered' then raise exception 'VERIFY(c): a place past the offers was picked'; end if;
+    select jsonb_build_object('kind', 'trait', 'trait', t.trait_id, 'rank', 1, 'slot', t.slot, 'base', t.base) into v_trait from public.hr_cache_traits t where t.cache = v_c order by t.trait_id, t.base limit 1;
+    for v_one in select * from (select jsonb_build_object('kind', r.kind, 'item', r.item_id, 'qty', r.qty) from (select distinct on (kind) * from public.hr_cache_rows where cache = v_c order by kind, item_id) r
+                                union all select jsonb_build_object('kind', 'coin', 'qty', v_coin) union all select v_trait) q(o) loop
+      delete from public.cache_offers where user_id = v_u;
+      v_id := gen_random_uuid(); v_k := gen_random_uuid();
+      insert into public.cache_offers (user_id, slot, id, item_id, offers) values (v_u, 0, v_id, v_c, jsonb_build_array(v_one));
+      v_g := public.hr_purse_of(v_u);
+      select coalesce(sum(i.qty), 0) into v_n from public.player_inventory i where i.user_id = v_u and i.slot = 0 and i.item_id = v_one->>'item';
+      v := public.hr_cache_pick(0, v_id, 0, v_k);
+      if coalesce(v->>'ok', 'false') <> 'true' or v->'took' is distinct from v_one or v->'cache'->>'offer' is not null then raise exception 'VERIFY(c): picking % answered %', v_one, v->>'error'; end if;
+      if public.hr_cache_pick(0, v_id, 0, v_k)->>'replayed' is distinct from 'true' or public.hr_cache_pick(0, v_id, 0, gen_random_uuid())->>'error' is distinct from 'no_offer' then
+        raise exception 'VERIFY(c): a closed offer was picked again'; end if;
+      if public.hr_purse_of(v_u) - v_g <> case when v_one->>'kind' = 'coin' then v_coin else 0 end then raise exception 'VERIFY(c): picking % moved the purse otherwise', v_one; end if;
+      if v_one ? 'item' and (select sum(i.qty) from public.player_inventory i where i.user_id = v_u and i.slot = 0 and i.item_id = v_one->>'item') <> v_n + (v_one->>'qty')::int then
+        raise exception 'VERIFY(c): picking % landed otherwise', v_one; end if;
+      if (select count(*) from public.trait_pieces p where p.user_id = v_u) <> case when v_one->>'kind' = 'trait' then 1 else 0 end then raise exception 'VERIFY(c): % left the wrong pieces', v_one; end if;
+    end loop;
+    select * into v_row from public.trait_pieces p where p.user_id = v_u;
+    if v_row.base <> v_trait->>'base' or v_row.traits <> jsonb_build_array(jsonb_build_object('id', v_trait->>'trait', 'rank', 1)) or v_row.rarity <> 'rare' or v_row.escrow is not null then
+      raise exception 'VERIFY(c): the Trait piece was written otherwise: %', to_jsonb(v_row); end if;
+    -- (d)
+    if public.hr_cache_open_many(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'no_plan' then raise exception 'VERIFY(d): a stack with no plan was opened'; end if;
+    if public.hr_loot_rule_set(0, 'bones', 'open_gear', gen_random_uuid())->>'error' is distinct from 'not_a_cache' then raise exception 'VERIFY(d): bones took an open plan'; end if;
+    if coalesce(public.hr_loot_rule_set(0, v_c, 'open_coin', gen_random_uuid())->>'ok', 'false') <> 'true' then raise exception 'VERIFY(d): a cache refused its open plan'; end if;
+    v_g := public.hr_purse_of(v_u); v_k := gen_random_uuid();
+    select i.qty into v_n from public.player_inventory i where i.user_id = v_u and i.slot = 0 and i.item_id = v_c;
+    v := public.hr_cache_open_many(0, v_c, v_fee, v_k);
+    if coalesce(v->>'ok', 'false') <> 'true' or (v->'opened'->>'n')::int <> least(v_n, v_terms.press_max) or (v->'opened'->>'left')::int <> v_n - (v->'opened'->>'n')::int
+       or public.hr_purse_of(v_u) <> v_g + (v->'opened'->>'coin')::bigint - (v->'opened'->>'n')::int * v_fee then raise exception 'VERIFY(d): the stack answered % (%)', v->'opened', v->>'error'; end if;
+    v_g := public.hr_purse_of(v_u);
+    if public.hr_cache_open_many(0, v_c, v_fee, v_k)->>'replayed' is distinct from 'true' or public.hr_purse_of(v_u) <> v_g then raise exception 'VERIFY(d): a replayed stack opened again'; end if;
+    update public.cache_days set opened = v_terms.day_max - 1 where user_id = v_u;
+    if (public.hr_cache_open_many(0, v_c, v_fee, gen_random_uuid())->'opened'->>'n')::int is distinct from 1
+       or public.hr_cache_open_many(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'cache_day_cap'
+       or public.hr_cache_open(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'cache_day_cap' then raise exception 'VERIFY(d): the day fuse let one past'; end if;
+    -- (e)
+    update public.hr_flags set enabled = false where key = 'ground_caches';
+    if public.hr_cache_quote(0)->>'error' is distinct from 'not_open' or public.hr_cache_open(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'not_open'
+       or public.hr_cache_pick(0, v_id, 0, gen_random_uuid())->>'error' is distinct from 'not_open' or public.hr_cache_open_many(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'not_open' then
+      raise exception 'VERIFY(e): a dark verb answered'; end if;
+    raise exception using errcode = 'HRT62', message = 'ground-caches §7 complete - rolling back';
+  exception when sqlstate 'HRT62' then
+    null;
+  end;
+  perform set_config('request.jwt.claim.sub', '', true);
+  if exists (select 1 from unnest(array['anon', 'service_role']) g(r), unnest(array['public.hr_cache_quote(integer)', 'public.hr_cache_open(integer,text,bigint,uuid)',
+       'public.hr_cache_pick(integer,uuid,integer,uuid)', 'public.hr_cache_open_many(integer,text,bigint,uuid)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
+     or exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
+       'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
+     or has_table_privilege('authenticated', 'public.cache_offers', 'select') or has_table_privilege('authenticated', 'public.cache_days', 'select') then
+    raise exception 'VERIFY(e): a verb, a helper or a table is reachable by the wrong role'; end if;
+  if (select count(*) from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_cache_quote', 'hr_cache_open', 'hr_cache_pick', 'hr_cache_open_many')) <> 4 then
+    raise exception 'VERIFY(e): the client surface does not name the four verbs'; end if;
+  perform public.hr_assert_grant_hygiene(true);
+  if exists (select 1 from public.player_state where user_id in (v_u, v_o)) or exists (select 1 from public.trait_pieces where user_id in (v_u, v_o))
+     or exists (select 1 from public.player_ledger where user_id in (v_u, v_o)) or exists (select 1 from public.cache_offers where user_id in (v_u, v_o))
+     or exists (select 1 from public.cache_days where user_id in (v_u, v_o)) then raise exception 'VERIFY(e): §7 LEAKED a probe row'; end if;
+  if (select f.enabled from public.hr_flags f where f.key = 'ground_caches') is distinct from v_on then raise exception 'VERIFY(e): the switch moved'; end if;
+  raise notice 'ground-caches: the cache and the fee leave once, the server draws and pays one offer, the plan opens a stack, refusals move nothing; all green';
+end $$;

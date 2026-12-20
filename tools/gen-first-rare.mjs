@@ -87,9 +87,14 @@ end $fn$;
 revoke all on function public.hr_first_rare_pity() from public, anon, authenticated, service_role;
 
 -- ── §2 THE TRIGGER ───────────────────────────────────────────────────────────
-drop trigger if exists hr_first_rare_pity on public.player_state;
-create trigger hr_first_rare_pity after insert on public.player_state
-  for each row execute function public.hr_first_rare_pity();
+-- made only where it is missing: a drop and create would hold every hero's row shut until the commit, and only the body moves here
+do $mig$
+begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.player_state'::regclass and tgname = 'hr_first_rare_pity') then
+    create trigger hr_first_rare_pity after insert on public.player_state
+      for each row execute function public.hr_first_rare_pity();
+  end if;
+end $mig$;
 
 -- ── §3 SELF-CHECK (executed; every probe row rolled back) ───────────────────
 -- (a) a hero made through hr_create_character reads its Rare pity at the seed and no Very Rare row; (b) the read hands the roller that

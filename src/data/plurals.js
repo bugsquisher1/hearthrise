@@ -15,7 +15,7 @@ import { manyIn } from './lang.js';
 const MASS = new Set(['Chitin', 'Choirbone', 'Cider', 'Coal', 'Cordial', 'Dust', 'Emberfruit', 'Essence', 'Fleece', 'Food', 'Frostfin', 'Fur', 'Gel', 'Gilding',
   'Goldenroot', 'Goldgill', 'Ichor', 'Jelly', 'Juice', 'Lobster', 'Meat', 'Moonbloom', 'Moonfish', 'Mortar', 'Ore', 'Pikeperch', 'Pithwood', 'Shark', 'Shrimp',
   'Steel', 'Swordfish', 'Tallow', 'Tea', 'Thread', 'Trout', 'Weed', 'Wheat', 'Wire']);
-const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', Tomato: 'Tomatoes', Staff: 'Staves' });
+const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', Tomato: 'Tomatoes', Staff: 'Staves', Wolf: 'Wolves' });
 
 /** The name of more than one; `n` the count beside it, where there is one (Polish counts three ways). Pure.
     @param {string} name
@@ -23,6 +23,8 @@ const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', 
 export function manyName(name, n) {
   const other = manyIn(name, n);
   if (other !== null) return other;
+  /* a roast is counted as meat: "23 Roast Wolf" (blind player 2026-12-20: "Roast Wolfs") */
+  if (/^Roast /.test(String(name))) return name;
   /* "Bundle of Bolts": the counted word is the one before "of" ("Bundles of Bolts"), whatever the rest is */
   const of = /^(.+?) of (.+)$/.exec(String(name));
   if (of) return manyName(of[1]) + ' of ' + of[2];

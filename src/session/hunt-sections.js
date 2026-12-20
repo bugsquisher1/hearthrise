@@ -488,6 +488,12 @@ function partyViewOf(v, hero, price) {
   return party ? Object.assign(party, { kills: hero.kills }) : null;
 }
 
+/** The stamina this hero's hunts leave over, whole minutes, the server's (hunt_settings.stamina_keep, 1399-stamina-keep.sql); null when it has not said. */
+export function staminaKeepOf(cs) {
+  const raw = section(cs, 'hunt_settings');
+  return raw && Number.isSafeInteger(raw.stamina_keep) && raw.stamina_keep >= 0 ? raw.stamina_keep : null;
+}
+
 /** `hunt_analyzer`: the server's session stats, hero and party. Null for a free character or no hunt. */
 /** The gold this hero keeps, the server's floor (hunt_settings.gold_floor, hr_hunt_settings_view: the floor it keeps, hr_hunt_limits
     gold_floor_default when unset, 2027-01-25-town-defaults.sql): a store use never takes the purse below it, and a hunt that cannot

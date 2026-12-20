@@ -85,6 +85,8 @@ export const DOCK_ROOM_PX = 490;
 export function overBar(cap, need, rise = false) { return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap; }
 
 /* The slash opens the Wiki: every letter is a window's or WASD's. */
+/* how long after a hunt's start closes the windows an Escape still means them */
+const CLEARED_MS = 3000;
 const KEY_RE = /^([a-z]|\/|enter|escape)$/;
 
 /** Throws on a catalogue the manager cannot honour; returns the rows by id. */
@@ -450,9 +452,12 @@ export function createWindowManager(o) {
     try { return fn(); } finally { opener = was; }
   }
 
+  let clearedAt = -Infinity;
   function onEscape() {
     const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));
     if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);
+    /* the window this press was for closed itself a moment ago (clearWay): it opens no menu over the new fight (playtest loop 11, three times) */
+    if (Date.now() - clearedAt < CLEARED_MS) return true;
     for (const r of rows.values()) if (r.escape) return openWindow(r.id);
     return false;
   }
@@ -507,7 +512,7 @@ export function createWindowManager(o) {
   function placedAt(id) { const f = isHome(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
   /** THE WAY INTO A HUNT, CLEARED (playtest loops 3 and 4: Talents, Character and Heroes left open lay over the new fight): every open window closes but
       the home ones (Chat) and any the player dragged to its own place. */
-  function clearWay() { for (const id of live()) if (!isHome(id) && !floating.has(id)) close(id); }
+  function clearWay() { clearedAt = Date.now(); for (const id of live()) if (!isHome(id) && !floating.has(id)) close(id); }
   /** Every home window back to its home, open or not. */
   function goHome() {
     for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); }

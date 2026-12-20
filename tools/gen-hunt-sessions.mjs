@@ -153,7 +153,7 @@ import { DRINK_ITEMS } from '../src/data/drinks.js';
 import { ACTION_SET_LIMITS, TARGET_MODES, DEFAULT_TARGET_MODE, HERO_DISTANCE } from '../src/data/rule-subjects.js';
 import { SESSION_LIMITS, END_ORDER, NO_FIGHT_END_MIN, NO_KILL_END_MIN, STAMINA_LOW_MIN, SESSIONS_KEPT, DEATH_XP_LOSS, STAMINA_MAX_MS,
   RESUMABLE_KINDS, RESUME_AFTER_END, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY, ACTION_SET_OPTIONS, VALUE_HEADROOM,
-  DEFAULT_RESUME, EVENT_COPY, GATHER_SHARE, coverSellable } from '../src/data/hunt-sessions.js';
+  DEFAULT_RESUME, EVENT_COPY, GATHER_SHARE, STAMINA_KEEP, coverSellable } from '../src/data/hunt-sessions.js';
 import { CONSUMABLE_RULES, CONSUMABLES } from '../src/data/consumables.js';
 import { ATTACK_KINDS } from '../src/data/condition-metrics.js';
 import { attackItem } from '../src/core/hunt/conditions.js';
@@ -444,7 +444,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
 /* 1374-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 is APPLIED history and this forward file carries it
    whole. The seven are priced for the Sell tab; no ground, spawn, bound or end reason moves. ORDER: after 1360. EDGE: the hr-accrue carrying the items right after. */
-export const OUT_NAME = '1415-junk-cut-hunt-sessions-catalogue.generated.sql';
+/* 1396-banded-armor-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1374 is staged before it and this forward file carries it
+   whole. The eighteen banded armor pieces are added; no row moves. */
+/* 1398-stamina-keep-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; hunt-sessions.js STAMINA_KEEP): 1384 is staged before it and this forward file carries it
+   whole. stamina_kept joins the end reasons, its range the limits, stamina_keep the set's options. Read by 1399-stamina-keep.sql, right after it. */
+export const OUT_NAME = '1436-ground-caches-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -676,6 +680,8 @@ export function catalogueRows(src = {}) {
     distance_min: S.distance.min, distance_max: S.distance.max,
     density_min: DENSITY_PICK.min, density_max: DENSITY_PICK.max,
     gather_share_min: GATHER_SHARE.min, gather_share_max: GATHER_SHARE.max,
+    /* The stamina a hunt may leave over (1387's settle proof reads the most). */
+    stamina_keep_min: STAMINA_KEEP.min, stamina_keep_max: STAMINA_KEEP.max,
     party_max: S.partyMax,
     /* The no-fight end's span (hr_hunt_settle_session proves a no_fight end against it). */
     no_fight_min: NO_FIGHT_END_MIN,

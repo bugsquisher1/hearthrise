@@ -13,7 +13,7 @@
 --   hr_temper_kits (8 rows, lane/tp-server-1: the Temper kit a band, 21 D-14; a band with no row, or whose kit is no hr_items row
 --     yet, is refused kits_owed, never sold for gold alone). hr_temper_rules.kit_item, 1063's one kit column, is no longer written: it
 --     stays a null column with no reader while 1063-flame-temper-catalogue.generated.sql (STAGED) is in the replay, since that file writes it.
---   hr_item_levels (1053 gear rows: the iL a scale ground's drop carries, else its Level requirement)
+--   hr_item_levels (1071 gear rows: the iL a scale ground's drop carries, else its Level requirement)
 --   hr_imbue_rules (10 rows), hr_imbue_levers (1 row), hr_loot_rules (1 row), hr_carry_rules (1 row)
 --     hr_imbue_levers.ramp_level has no reader once 1078-imbue-fee-timer.sql lands (the fee reads the band, 21 D-19). It stays, written,
 --     while 1063-flame-temper-catalogue.generated.sql (STAGED) is in the replay: that file's insert names it (not null) and its piece and
@@ -26,7 +26,7 @@
 -- READERS: 1063-flame-temper.sql (the verbs, the settle's decay and timers, the sections), restated for the kit a band and the band lock by
 --   1071-tp-im-server.sql. The drop roller (lane/drop-formula) reads hr_flame_luck_pm, hr_flame_top_rank_pm and the loot twins at its
 --   window's start.
--- ORDER: 1412 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
+-- ORDER: 1432 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
 --   if missing, rows rewritten whole, functions restated: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables and internal functions, revoked from every client role. No value moves here.
 -- REVERSIBLE: drop the functions and the tables (after 1063-flame-temper.sql's readers are gone).
@@ -308,10 +308,28 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('archmage_pants_fitted', 100),
   ('archmage_pants_reinforced', 100),
   ('bakers_cap', 60),
+  ('banded_belt', 30),
+  ('banded_boots', 30),
   ('banded_crossbow', 30),
+  ('banded_gauntlets', 30),
   ('banded_hatchets', 30),
+  ('banded_helm', 30),
+  ('banded_leather_belt', 30),
+  ('banded_leather_body', 30),
+  ('banded_leather_boots', 30),
+  ('banded_leather_gloves', 30),
+  ('banded_leather_helmet', 30),
+  ('banded_leather_pants', 30),
   ('banded_legguards', 120),
   ('banded_longbow', 30),
+  ('banded_platebody', 30),
+  ('banded_platelegs', 30),
+  ('banded_robe_belt', 30),
+  ('banded_robe_body', 30),
+  ('banded_robe_boots', 30),
+  ('banded_robe_gloves', 30),
+  ('banded_robe_helmet', 30),
+  ('banded_robe_pants', 30),
   ('banded_signet', 20),
   ('banded_staff', 30),
   ('banded_sword', 30),
@@ -1517,13 +1535,14 @@ begin return (select case when array_position(v.qualities, p_quality) is null th
     from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE APPLY FEE AT THE BAND (src/core/imbue.js applyFee; lane/imbue-fee-timer, 21 D-19): fee_hours_pm of wage at the imbuement's band, no
--- ramp, whole gold up. Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section `imbues` shows it
+-- ramp, whole gold up; one under band 40 does half the work, so it costs half (IMBUE.smallPm). Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section `imbues` shows it
 -- (1078-imbue-fee-timer.sql), so the price a player reads is the price the verb takes. 1063's catalogue's hr_imbue_fee(int, int), the piece
 -- and ramp fee, stays callable for 1063-flame-temper.sql, 1071 and 1077 in the replay and is dropped by 1078.
 create or replace function public.hr_imbue_fee(p_band int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
-begin return (select ceil(v.fee_hours_pm::numeric * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
+begin return (select ceil((case when greatest(1, coalesce(p_band, 1)) < 40 then v.fee_hours_pm::numeric * 500 / 1000::numeric else v.fee_hours_pm::numeric end)
+              * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
     from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE BAND LOCK (src/core/imbue.js imbueStepsAt, which counts 0 past it): an imbuement of band b is worn by a hero of Level L only when
@@ -1583,7 +1602,7 @@ do $mig$
 declare v_r record; v_j jsonb; v_t text;
 begin
   if (select count(*) from public.hr_flame_levels) <> 99 or (select count(*) from public.hr_flame_fuel) <> 6
-     or (select count(*) from public.hr_temper_slots) <> 13 or (select count(*) from public.hr_item_levels) <> 1053
+     or (select count(*) from public.hr_temper_slots) <> 13 or (select count(*) from public.hr_item_levels) <> 1071
      or (select count(*) from public.hr_imbue_rules) <> 10 or (select sum(slot_pm) from public.hr_temper_slots) <> 1000
      or (select count(*) from public.hr_temper_kits) <> 8 then
     raise exception 'VERIFY(a): a catalogue table is not the data''s'; end if;
@@ -1931,11 +1950,11 @@ begin
     if public.hr_imbue_life_ms(v_r.q) <> v_r.ms then raise exception 'VERIFY(m): a % imbuement lasts % ms in SQL, % in JS', v_r.q, public.hr_imbue_life_ms(v_r.q), v_r.ms; end if;
   end loop;
   for v_r in select * from (values
-    (0, 5173::bigint),
-    (1, 5173::bigint),
-    (15, 5470::bigint),
-    (16, 5492::bigint),
-    (20, 5580::bigint),
+    (0, 2587::bigint),
+    (1, 2587::bigint),
+    (15, 2735::bigint),
+    (16, 2746::bigint),
+    (20, 2790::bigint),
     (40, 6044::bigint),
     (45, 6166::bigint),
     (50, 6290::bigint),
@@ -2068,5 +2087,5 @@ begin
   if has_function_privilege('authenticated', 'public.hr_temper_kit_at(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_imbue_wearable(integer,integer)', 'execute') then
     raise exception 'VERIFY(r): a client role runs the kit or band-lock twin'; end if;
-  raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1053 item Levels, 10 imbuements; every twin pinned; all green';
+  raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1071 item Levels, 10 imbuements; every twin pinned; all green';
 end $mig$;

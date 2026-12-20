@@ -260,7 +260,10 @@
 .hw-pocket.is-locked .hw-lock { display: block; }
 .hw-barkey { position: absolute; left: 1px; top: -1px; font-size: var(--t-micro); font-weight: 700; line-height: 1; color: var(--gold-2); paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
 .hw-barkey:empty { display: none; }
-.hw-need { top: 11px; color: var(--red); }   /* under the key: the Level a piece still asks (pockets.js patchNeed) */
+/* GEAR THIS HERO CAN'T WEAR YET (pockets.js patchNeed): the whole pocket dims under a red wash, the Level it asks in its card, never a number in
+   the corner beside the bar key and the count (inventory review 2026-12-20: a red "10" on an Iron Helm read as ten helms) */
+.hw-pocket.is-short { background: color-mix(in srgb, var(--red) 22%, var(--bg-1)); }
+.hw-pocket.is-short .hw-ico { opacity: 0.5; filter: grayscale(0.7); }
 .hw-pick { display: none; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 56px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .hw-pick > .hw-pick-why { margin: 0 0 4px; }
 .hw-pick.is-on { display: flex; }
@@ -390,7 +393,15 @@
 /* THE GRID TAKES THE HEIGHT (UI audit 2026-11-18 UI-5): the bag's sunk well runs down the column to the lines under it, its free spaces drawn
    as empty pockets (grid.js freeSpaces); the column's foot is the window's (.hw-inv-foot), so nothing but the bag's own lines stand under it. */
 [data-hs-win="inventory"] .hw-inv-scroll > .hw-inv-grid { flex: 1 0 auto; }
-[data-hs-win="inventory"] .hw-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+/* THE KINDS ARE ONE PICK BESIDE THE SEARCH AT EVERY WIDTH (inventory review 2026-12-20): the row of nine ran out of the window at "Valu" at
+   1280, 1440 and 1920 wide, Valuables and Other out of reach, and longer still in Portuguese and Polish. The phone's pick, the same element. */
+[data-hs-win="inventory"] .hw-cats { display: none; }
+[data-hs-win="inventory"] .hw-catpick:not(.is-off) { display: block; flex: none; }
+/* ...as wide as the kind it names, so the search keeps the room it needs to read */
+[data-hs-win="inventory"] .hw-find :is(.hw-catpick, .hw-sort select) { field-sizing: content; }
+/* THE BAG STAYS IN VIEW (inventory review 2026-12-20: a slot's list, Equip upgrades or a sale's confirm scrolled the column and took the bag off
+   the top): the grid's box is pinned to the column's top while what stands under it scrolls beneath, so the bag is always where the eye left it. */
+[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { position: sticky; top: 0; z-index: 2; background: var(--bg-1); }
 /* The tabs and the search share a line: at 1366x768 the bag kept 97 px between its toolbar and its foot, two rows beside a cut doll (door panel 2026-11-04). */
 [data-hs-win="inventory"] .hw-inv-head { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px; }
 [data-hs-win="inventory"] .hw-inv-head > .hw-tabs { flex: none; margin-bottom: 0; }
@@ -490,6 +501,10 @@
 .hw-worn .hw-ico .hh-icon, .hw-fit .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 .hw-worn-name { flex: 1; font-weight: 700; color: var(--ink); }
 .hw-fits { margin: 0; padding: 0; list-style: none; }
+/* the weaker pieces' fold under the slot's list (doll.js weakerFit): one quiet link that counts them */
+.hw-worse { margin: 4px 2px 0; }
+.hw-worse[hidden] { display: none; }
+.hw-worse[open] > summary { margin-bottom: 2px; }
 /* the account's free Trait pieces under the bag (doll.js pieceStripHtml), each its own framed pocket */
 .hw-piece-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 2px 0; }
 .hw-piece-strip[hidden] { display: none; }
@@ -1059,7 +1074,7 @@
   [data-hs-win="inventory"] :is(.hw-inv-head, .hw-inv-cols, .hw-inv-side) { display: contents; }
   [data-hs-win="inventory"] :is(.hw-tabs, .hw-find, .hw-cats, .hw-inv-scroll) { grid-column: 2; }
   [data-hs-win="inventory"] .hw-doll { grid-column: 1; grid-row: 1 / span 4; }
-  [data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { overflow-y: visible; }
+  [data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { overflow-y: visible; position: static; }
   /* EQUIP UPGRADES OVER THE BAG (critic audit 2026-12-11, 750x342: the coach says "Bag, then Equip upgrades" and it stood at y 474, under the
      whole grid): while it offers something it is the bag column's first row, over the tabs, the doll beside it as ever. */
   [data-hs-win="inventory"] .hw-inv:has(.hw-upgrade.is-on) { grid-template-rows: auto auto auto auto 1fr; }

@@ -708,7 +708,7 @@ async function checks(overrides, shots, opts) {
         };
         const m = await menuOf('wolf_pelt');
         const want = [['keep', 'Keep', 'true', false], ['deposit', 'Deposit', 'false', false], ['sell', 'Sell', 'false', false], ['ignore', 'Don\'t pick up', 'false', false]];
-        if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('Loot plan') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
+        if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('When you Dispatch loot') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
         /* AW-32b NO WORD TWICE (UI audit 2026-11-18: the menu listed "Sell" twice, the sale now and the loot plan): every entry reads apart */
         const twice = m.labels.filter((w, i) => m.labels.indexOf(w) !== i);
         if (twice.length || !m.labels.includes('Sell now')) fails.push('AW-32b the item menu repeats ' + JSON.stringify(twice) + ' in ' + JSON.stringify(m.labels));

@@ -20,8 +20,10 @@ export const BAG_TEXT = Object.freeze({
   locked_first: 'Unlock it first.',
   link: 'Link in chat',
   plans_loading: 'Loading loot plans…',
-  loot_plan: 'Loot plan',
   on_pickup: 'On pickup',
+  on_dispatch: 'When you Dispatch loot',
+  weaker_pieces: Object.freeze({ one: '{n} weaker piece', other: '{n} weaker pieces' }),
+  more: 'More',
   /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
   fuel_burned: 'Burned in the Great Hearth',
   fuel_burned_flame: 'Burned in the Great Hearth. Your luck rises.',

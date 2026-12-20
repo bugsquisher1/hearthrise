@@ -111,9 +111,16 @@ function showSlotLine(root, st) {
   const col = [root.querySelector('.hw-inv-side'), root, root.closest('[data-hs-body]')]
     .find((e) => e && e.clientHeight && e.scrollHeight > e.clientHeight + 1 && view.getComputedStyle(e).overflowY !== 'visible');
   if (!col) return;
-  const box = col.getBoundingClientRect(), top = line.getBoundingClientRect().top;
-  if (top >= box.top - 1 && top + SLOT_LINE_SHOWN_PX <= box.bottom) return;
-  col.scrollTop += top - box.top - 4;
+  const box = col.getBoundingClientRect(), top = line.getBoundingClientRect().top, seen = seenTop(col, view);
+  if (top >= seen - 1 && top + SLOT_LINE_SHOWN_PX <= box.bottom) return;
+  col.scrollTop += top - seen - 4;
+}
+
+/* Where a scrolling column's view starts: under the bag when the bag is pinned to its top (windows.css: the grid's box is sticky in the column
+   beside the doll), else the column's own top. */
+function seenTop(col, view) {
+  const bag = col.querySelector(':scope > .hw-inv-scroll');
+  return bag && view.getComputedStyle(bag).position === 'sticky' ? bag.getBoundingClientRect().bottom : col.getBoundingClientRect().top;
 }
 
 /* The doll's wells fit its column on each patch, and at once when the window's box, its columns' box or the World changes (the cap the
@@ -155,10 +162,17 @@ function seatFoot(root, phone) {
   if (root.style.getPropertyValue('--hw-doll-w') !== w) { if (w) root.style.setProperty('--hw-doll-w', w); else root.style.removeProperty('--hw-doll-w'); }
 }
 
+/* A press brought into view (a focus, a scrollIntoView) lands under the pinned bag, never behind it: the column's scroll padding is the bag's height. */
+function padUnderBag(root, view) {
+  const side = root.querySelector('.hw-inv-side'), bag = side && side.querySelector(':scope > .hw-inv-scroll');
+  const pad = bag && view.getComputedStyle(bag).position === 'sticky' ? bag.offsetHeight + 'px' : '';
+  if (side && side.style.scrollPaddingTop !== pad) side.style.scrollPaddingTop = pad;
+}
+
 function fitNow(root) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => { const phone = view.matchMedia(MOBILE_QUERY).matches; seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); snapBag(root, phone); };
+  const fit = () => { const phone = view.matchMedia(MOBILE_QUERY).matches; seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); snapBag(root, phone); padUnderBag(root, view); };
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;

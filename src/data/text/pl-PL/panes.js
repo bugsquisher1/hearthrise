@@ -7,6 +7,7 @@ export const PANES = {
   ok: 'OK',
   loot_plan: 'Plan łupów',
   on_pickup: 'Po podniesieniu',
+  locked: 'Zablokowane',
   offline: 'Offline',
   a_heros_name: 'Imię bohatera',
   equipped: 'Założone',

@@ -1324,7 +1324,7 @@ const MUTANTS = [
   ['TW-6 QA: a party member leaving says nothing', 'src/shell/tower-words.js', "Object.hasOwn(END_WORDS, card.reason)) rows.push(", 'false) rows.push('],
   ['TW-6 QA: a climb upsells the Blessings', 'src/shell/back-in-town.js', 'const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;', 'const free = false;'],
   ['TW-9 QA: the bundle\'s strip offers Sell', 'src/shell/windows/inventory/state.js', "  if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];\n", ''],
-  ['TW-9 QA: the bundle\'s tip says sell it', 'src/shell/item-lore.js', "out.push(L('other', t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label })));", 'void 0;'],
+  ['TW-9 QA: the bundle\'s tip says sell it', 'src/shell/item-lore.js', "out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));", 'void 0;'],
   ['TW-9 QA: the menu\'s first Use shuts the menu', 'src/shell/windows/inventory/actions.js', "if (btn) { text(btn, t('bag.bundle_confirm')); attr(btn, 'data-armed', 'true'); return; }", 'void btn;'],
   ['TW-9 a menu opened again uses the bundle unasked (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', "  if (btn ? btn.getAttribute('data-armed') !== 'true' : !askStands(st.sc, 'bundle:' + id)) st.sc.bundleArm = null;\n", ''],
   ['TW-9 QA: a super-rare sale is not named', 'src/shell/windows/inventory/state.js', "supers ? t('bag.confirm_super_rares', { count: supers }) : ''", "''"],

@@ -56,6 +56,7 @@ export const HUNTING = {
   in_backpack_in_this_hunt: '{item}: w plecaku {have}, na tym polowaniu {inHunt}{wait}',
   choose_an_action: 'Wybierz, co robi to miejsce.',
   whenever_it_is_ready: 'gdy tylko jest gotowe.',
+  vs: 'kontra {name}',
   no_finished_hunts_yet: 'Brak zakończonych polowań',
   just_now: 'Przed chwilą',
   top_loot: 'Najlepsze łupy',

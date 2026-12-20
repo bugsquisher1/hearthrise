@@ -217,14 +217,14 @@ export const BAR_TEXT = Object.freeze({
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a
      row against the picked one, what a big heal wastes, where a row's uses come from. */
-  /* Food and drink read three columns (Tyler 2026-12-20, "this is confusing": 0.07 g per HP, a column of "store"): what one heals, what
-     one costs (the store's price, or how many of your own you hold), and whole gold per 100 points, the sorted column. */
   col_heals: 'Heals',
-  col_cost: 'Cost',
-  col_per_100_hp: 'Per 100 HP',
-  col_carry: 'Supply',
+  col_gold: 'Gold',
+  /* (one line each, UI audit 2026-11-18: "g per HP, cheapest first" stood four lines tall over a phone's list; the column's
+     bold numbers show the order) */
+  col_per_hp: 'g per HP',
+  col_carry: 'Carried',
   col_mana: 'Mana',
-  col_per_100_mana: 'Per 100 mana',
+  col_per_mana: 'g per mana',
   col_damage: 'Damage',
   col_per_shot: 'g / {n} shots',
   col_cooldown: 'Cooldown',
@@ -250,11 +250,8 @@ export const BAR_TEXT = Object.freeze({
   secs: '{secs} s',
   no_spells: 'No spells yet',
   no_food: 'No food or drink yet',
-  cell_none: 'None',
-  cell_in_bag: '{n} in bag',
-  cell_none_in_bag: 'none left',
-  /* the pinned pick over the list: its name only (its numbers stood above the column heads with nothing naming them) */
-  pin_label: 'In this slot',
+  cell_store: 'store',
+  cell_none: 'none',
   verb_cast: 'Cast',
   verb_shoot: 'Shoot with',
   verb_drink: 'Drink',
@@ -262,34 +259,15 @@ export const BAR_TEXT = Object.freeze({
   the_loaded_ammo: 'the loaded ammo',
   note_loaded: 'Worn ammo first, then the store',
   note_shot: 'After worn ammo, then the store',
-  cmp_heals_more: 'Heals {n} more',
-  cmp_heals_less: 'Heals {n} less',
-  cmp_mana_more: 'Restores {n} more mana',
-  cmp_mana_less: 'Restores {n} less mana',
-  cmp_gold_more: 'Costs {n} gp more',
-  cmp_gold_less: 'Costs {n} gp less',
-  cmp_same_heal: 'Heals the same',
-  cmp_same_mana: 'Restores the same mana',
-  cmp_same_gold: 'Costs the same',
-  cmp_per_more: '{ratio}× the gold for each HP',
-  cmp_per_more_mana: '{ratio}× the gold for each point of mana',
-  /* the detail pane's head (src/shell/action-table.js kindLine) and its two numbers */
-  kind_store_food: 'Food from the store, bought as you eat it',
-  kind_store_drink: 'Drink from the store, bought as you drink it',
-  kind_own_food: 'Your own food, {n} carried',
-  kind_own_drink: 'Your own drink, {n} carried',
-  kind_own_none_food: 'Your own food, none carried',
-  kind_own_none_drink: 'Your own drink, none carried',
-  stat_heals: 'Heals',
-  stat_restores: 'Restores',
-  stat_cost: 'Costs',
-  stat_cost_own: 'Free',
-  stat_gp: '{n} gp',
-  vs_picked: 'Versus {name}, your current pick',
-  waste_hp: 'At {pct}% health you\'ll only be missing {missing} HP, so {lost} of this food\'s {amount} HP would go to waste.',
-  waste_mana: 'At {pct}% mana you\'ll only be missing {missing} mana, so {lost} of this drink\'s {amount} mana would go to waste.',
-  effect_food: 'Heals {now} HP right away, then {later} more over {secs} seconds. Food and drink share a {lane}-second cooldown.',
-  effect_drink: 'Restores {now} mana right away, then {later} more over {secs} seconds. Food and drink share a {lane}-second cooldown.',
+  cmp_hp_use: '{diff} HP a use',
+  cmp_mana_use: '{diff} mana a use',
+  cmp_gold_use: '{diff} gp a use',
+  cmp_gold_per_hp: '{ratio}× the gold per HP',
+  cmp_gold_per_mana: '{ratio}× the gold per mana',
+  waste_hp: 'At {pct}% health you\'re missing only {missing} HP, so {lost} of the {amount} it heals is wasted.',
+  waste_mana: 'At {pct}% mana you\'re missing only {missing}, so {lost} of the {amount} it restores is wasted.',
+  effect_food: 'Half now, the rest over {secs} s. {lane} s cooldown.',
+  effect_drink: 'Half now, the rest over {secs} s. {lane} s cooldown.',
   /* A CONDITION'S WORDS (src/shell/bar-draft.js conditionWords, conditionTip): whose effect, a yes/no denied, and the short label the
      slot's hover title reads ("Target health below 30%", "Target Bleed stacks 3+", "Last move: Rend"). {label} is the test's
      own label (src/data/condition-metrics.js tip), {unit} a percent's % or nothing. */

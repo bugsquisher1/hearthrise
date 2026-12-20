@@ -269,22 +269,15 @@ export function rareSaleWords(lines) {
   return rare.length ? t('item.sells_rares', { items: listWords(rare) }) : '';
 }
 
-/* one line of what an item is for, with the use it names */
-const L = (use, text) => ({ use, text });
-
 /* "A", "A, and B", "A, B, and C". */
 const jobListWords = (a) => (a.length <= 1 ? a.join('') : t('shell.and_2', { x: a.slice(0, -1).join(', '), a: a[a.length - 1] }));
 
 /** What it is for, in plain words. */
-export const usesOf = (id) => useLinesOf(id).map((l) => l.text);
-
-/** What it is for, each line with the use it names (item-use.js USE_MARKS keys, "craft:<trade>" for a trade's jobs, "other" else), so the
-    card can leave out the line its use banner already says. */
-export function useLinesOf(id) {
+export function usesOf(id) {
   /* a Signature (no catalogue row) is worn, never shop stock: its slot, not "Shop won't buy it" (visual read 2026-11-26) */
   if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {
     const meta = EQUIP_SLOT_META[SIGNATURES[id].slot];
-    return [L('gear', t('item.worn_in', { slot: ((meta && meta.label) || SIGNATURES[id].slot).toLowerCase() }))];
+    return [t('item.worn_in', { slot: ((meta && meta.label) || SIGNATURES[id].slot).toLowerCase() })];
   }
   const it = ITEMS[id] || {};
   const r = index().get(id);
@@ -297,36 +290,36 @@ export function useLinesOf(id) {
       if (job) { if (!b.jobs.includes(job)) b.jobs.push(job); } else b.items.push(itemName(outId));
     }
     /* a job's name holds its own "and" ("Set a Road Carnelian in a Banded Signet"), so a list with one takes a comma before its last */
-    for (const [skill, b] of bySkill) out.push(L('craft:' + skill, t('item.used_in', { skill: skillName(skill), items: b.jobs.length ? jobListWords([...new Set(b.items)].concat(b.jobs)) : listWords(b.items) })));
+    for (const [skill, b] of bySkill) out.push(t('item.used_in', { skill: skillName(skill), items: b.jobs.length ? jobListWords([...new Set(b.items)].concat(b.jobs)) : listWords(b.items) }));
   }
   const k = kindOf(id);
-  if (k === 'gear') out.push(L('gear', t('item.worn_in', { slot: ((EQUIP_SLOT_META[it.slot] && EQUIP_SLOT_META[it.slot].label) || it.slot).toLowerCase() })));
-  if (k === 'ammo') out.push(L('other', ammoUse(id, it)));
-  if (k === 'food') out.push(L('other', t('item.eat_heals', { heals: it.heals })));
-  if (k === 'drink') out.push(L('other', t('item.drink_restores', { mana: DRINK_ITEMS[id].mana })));
+  if (k === 'gear') out.push(t('item.worn_in', { slot: ((EQUIP_SLOT_META[it.slot] && EQUIP_SLOT_META[it.slot].label) || it.slot).toLowerCase() }));
+  if (k === 'ammo') out.push(ammoUse(id, it));
+  if (k === 'food') out.push(t('item.eat_heals', { heals: it.heals }));
+  if (k === 'drink') out.push(t('item.drink_restores', { mana: DRINK_ITEMS[id].mana }));
   /* The company flame's Remains (bones and what is left of a monster): where they burn, never "sell it" (ruling 2026-10-14, Brannoc
      10-22). The stoke rule and the Hearth panel's Burn spend them (src/data/inner-flame.js REMAINS; the fuel runs retired 2026-12-05). */
-  if (isRemains(id)) out.push(L('hearth', t('item.burn_remains')));
+  if (isRemains(id)) out.push(t('item.burn_remains'));
   /* A named fuel: a burst of the company's Inner Flame (1155: no old skill XP, no Level asked), and the square's fire takes its
      colour for everyone */
   const named = namedFuelOf(id);
-  if (named) out.push(L('hearth', t('item.burn_flame', { flame: FLAMES[named.flame].words })));
+  if (named) out.push(t('item.burn_flame', { flame: FLAMES[named.flame].words }));
   /* Raw food that cooks (playtest 10-22: Raw Wolf Meat read as 1 gp loot): its Cooking job, the bag's Cook opens it. */
   const cook = cookOf(id);
-  if (cook) out.push(L('cook', t('item.cook_it', { skill: skillName(cook.trade), level: cook.R })));
-  if (it.seed) out.push(L('farm', t('item.plant_it')));
+  if (cook) out.push(t('item.cook_it', { skill: skillName(cook.trade), level: cook.R }));
+  if (it.seed) out.push(t('item.plant_it'));
   /* A training item (src/data/training.js): opened in the Training window into the hero's hours for its skill, never "sell it" */
-  if (it.type === 'training' && it.training) out.push(L('other', t('item.train_open', { hours: it.training.hours, skill: skillName(it.training.skill) })));
+  if (it.type === 'training' && it.training) out.push(t('item.train_open', { hours: it.training.hours, skill: skillName(it.training.skill) }));
   /* An outfit's bundle (chests.js CHEST_OUTFITS): used once, the hero owns the outfit for good, never "sell it" (QA gate 2026-11-17) */
-  if (it.type === 'outfit_bundle' && typeof it.outfit === 'string' && Object.hasOwn(OUTFIT_ROWS, it.outfit)) out.push(L('other', t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label })));
-  if (houseSpends(id)) out.push(L('house', t('item.house_asks')));
-  if (temperSpends(id)) out.push(L('temper', t('item.temper_asks')));
-  if (carrySpends(id)) out.push(L('carry', t('item.carry_asks')));
+  if (it.type === 'outfit_bundle' && typeof it.outfit === 'string' && Object.hasOwn(OUTFIT_ROWS, it.outfit)) out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));
+  if (houseSpends(id)) out.push(t('item.house_asks'));
+  if (temperSpends(id)) out.push(t('item.temper_asks'));
+  if (carrySpends(id)) out.push(t('item.carry_asks'));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
-  if (imb) out.push(L('imbue', t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() })));
+  if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */
-  if (!out.length) out.push(L('sell', Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only')));
+  if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;
 }
 

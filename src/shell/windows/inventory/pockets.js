@@ -21,7 +21,6 @@ import { nameWithTraits } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
 import { ITEMS } from '../../../data/items.js';
 import { dec } from '../../../data/lang.js';
-import { useMarkOf } from '../../item-use.js';
 
 /** A corner count in four characters: 1.4k, 12k, 1.2kk, rounded DOWN (a stack never reads more than it holds; format.js short rounds). Pure. */
 export function cornerCount(qty) {
@@ -32,9 +31,7 @@ export function cornerCount(qty) {
 
 /** A pocket's markup for item `id`; `act` is its [data-hs-act]. Its name carries a named piece's Trait (piece-words.js nameWithTraits). */
 export function pocketHtml(id, glyphs, act) {
-  /* what the item is mainly for, as a band in its use's colour along the pocket's foot (item-use.js, windows.css .hw-pocket[data-use]) */
-  const mark = useMarkOf(id);
-  return '<li class="hw-pocket is-' + kindOf(id) + '"' + (mark ? ' data-use="' + mark.key + '"' : '') + ' role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(nameWithTraits(id)) + '">'
+  return '<li class="hw-pocket is-' + kindOf(id) + '" role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(nameWithTraits(id)) + '">'
     + '<span class="hw-ico">' + itemIconHtml(glyphs, id) + '</span>'
     + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small><small class="hw-barkey hw-need"></small></li>';
 }

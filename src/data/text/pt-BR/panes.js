@@ -7,6 +7,7 @@ export const PANES = {
   ok: 'OK',
   loot_plan: 'Plano de espólios',
   on_pickup: 'Ao pegar',
+  locked: 'Trancado',
   offline: 'Offline',
   a_heros_name: 'Nome de um herói',
   equipped: 'Equipado',

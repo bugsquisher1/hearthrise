@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4343acf1947441ad",
+ "authored": "92f3dd03a3e2670c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 250,
+  "levers": 252,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -82,12 +82,12 @@
    "rare-drops": 9,
    "equipment": 26,
    "imbuements": 2,
-   "economy": 50,
+   "economy": 52,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 140,
+   "global": 142,
    "archetype": 30,
    "content": 54,
    "exception-intentional": 17,
@@ -102,11 +102,11 @@
    "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 56,
    "variant": 5,
-   "not-playable:not-built": 24,
+   "not-playable:not-built": 26,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 144,
+   "asserted": 146,
    "mentioned only": 87,
    "none": 19
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 862,
-  "typed": 36549,
-  "files": 353,
-  "lever": 317,
+  "bindings": 865,
+  "typed": 36559,
+  "files": 354,
+  "lever": 320,
   "notLever": 545,
   "unclaimed": 0
  },
@@ -7966,7 +7966,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8035,7 +8035,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8569,7 +8569,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9688,7 +9688,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9757,7 +9757,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9825,7 +9825,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10014,7 +10014,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10081,7 +10081,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11207,7 +11207,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 81,
+    "mentionCount": 84,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13711,6 +13711,147 @@
    "evidence": "STATED (21 section 2.3)"
   },
   {
+   "id": "reroll.price",
+   "category": "economy",
+   "name": "Trait reroll: the price of another Trait",
+   "sites": [
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 27,
+     "text": "rankHoursPm: Object.freeze([1000, 2000, 3500]),",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 29,
+     "text": "growthMax: 12,                   // the price stops growing here (about 130 times the first), under the purse's per-call clamp",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 30,
+     "text": "offers: 2,                       // the Traits a reroll shows beside the piece's own",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 31,
+     "text": "dayMax: 60,                      // a server fuse, not a balance number: an account's rerolls in a UTC day",
+     "binding": "REROLL"
+    }
+   ],
+   "definition": "rankHoursPm[rank-1] / 1000 hours of wage at the piece's item Level, times growthNum / growthDen for each reroll that piece has had, growing for at most growthMax; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse",
+   "range": "rank I 0.5 to 2 hours, each rank 1.5 to 2 times the last, growth 1.3 to 1.8, offers 1 to 3",
+   "touches": "how long a good Rare lives, and where a full purse goes",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/trait-reroll-db.mjs",
+      "what": "TR-1 the server asks this price, TR-3 the pool",
+      "reads": [
+       "REROLL"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/client-intent-surface.mjs",
+     "tests/gold-sinks-client.mjs",
+     "tests/trait-reroll-db.mjs"
+    ],
+    "mentionCount": 3,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "a press in town, outside a hunted cell",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (lane/trait-reroll 2026-12-19: rank I at item Level 20 is 13,950 gold)"
+  },
+  {
+   "id": "guide.price",
+   "category": "economy",
+   "name": "Party guide: the price and the gain of a share",
+   "sites": [
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 37,
+     "text": "tracker: Object.freeze({ n: 1, luckPm: 60, xpPm: 0 }),",
+     "binding": "GUIDES"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 38,
+     "text": "drillmaster: Object.freeze({ n: 2, luckPm: 0, xpPm: 40 }),",
+     "binding": "GUIDES"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 42,
+     "text": "shares: 4,                       // the most shares one guide takes",
+     "binding": "GUIDE_TERMS"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 43,
+     "text": "shareHoursPm: 1000,              // hours of wage (permille) the first share costs",
+     "binding": "GUIDE_TERMS"
+    }
+   ],
+   "definition": "one guide a party's next hunt: a share costs shareHoursPm / 1000 hours of wage at the party's highest hero Level, half as much again for each share already bought; the Tracker adds luckPm a share to the Rare chance (with the hearth flame, never past FLAME.luckMaxPm), the Drillmaster xpPm a share to a kill's Level XP",
+   "range": "shares 3 to 5, shareHours 0.5 to 2, luckPm 40 to 80, xpPm 25 to 60",
+   "touches": "the party's gold against its next hunt's finds or Levels",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/party-guide-db.mjs",
+      "what": "PG: the price, the shares, the luck and the Level XP on both paths",
+      "reads": [
+       "GUIDES",
+       "GUIDE_TERMS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/party-guide-db.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "bought in town, outside a hunted cell",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (lane/trait-reroll 2026-12-19: four shares at Level 60 cost about 133,000 gold)"
+  },
+  {
    "id": "loot.pity",
    "category": "rare-drops",
    "name": "Personal loot pity: growth and the base share",
@@ -14802,7 +14943,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 81,
+    "mentionCount": 84,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -21062,6 +21203,36 @@
     "hoursPerStepPm"
    ],
    "typed": 1,
+   "bindings": 1
+  },
+  "src/data/group-sinks.js#REROLL": {
+   "pin": "count",
+   "keys": [
+    "dayMax",
+    "growthMax",
+    "growthNum",
+    "rankHoursPm"
+   ],
+   "typed": 5,
+   "bindings": 1
+  },
+  "src/data/group-sinks.js#GUIDES": {
+   "pin": "count",
+   "keys": [
+    "luckPm",
+    "xpPm"
+   ],
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/group-sinks.js#GUIDE_TERMS": {
+   "pin": "count",
+   "keys": [
+    "graceMin",
+    "growthNum",
+    "shares"
+   ],
+   "typed": 3,
    "bindings": 1
   },
   "src/data/party.js#PERSONAL_LOOT": {

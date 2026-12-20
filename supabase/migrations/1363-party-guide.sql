@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/1363-party-guide.sql — A PARTY HIRES ONE GUIDE FOR ITS NEXT HUNT, SHARE BY SHARE: A TRACKER FOR MORE RARES OR A
 --   DRILLMASTER FOR MORE LEVEL XP (lane/trait-reroll, 2026-12-19; Tyler the same day: "We need gold sinks that are fun and give players a
---   real decision to make with their group."; 13-security-list.md S-131; the catalogue is 1361-group-sinks-catalogue.generated.sql).
+--   real decision to make with their group."; 13-security-list.md S-132; the catalogue is 1361-group-sinks-catalogue.generated.sql).
 --
 -- STATUS: supabase/migration-notes/1363-party-guide.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name, after 1361. RESTATES THREE BODIES, each pinned in §0 to the image it was written over:
@@ -53,7 +53,7 @@
 --   kicked, or the party can close before it hunts: the gold is gone, and the confirm says so. Names shown are the party's own members'.
 --   A Rare sells to the Store for about 1 to 1.4 hours of wage (hr_piece_store_bid) and lands once in about 15 hunted hours a hero: five
 --   heroes on a 14 hour day find about one more with four shares (8.1 hours of wage), so the Tracker never pays for himself in Store gold.
---   ON THE PRE-EA SECURITY LIST (S-131).
+--   ON THE PRE-EA SECURITY LIST (S-132).
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- A hunt start: one primary-key read of party_guides (none: a solo session's instance is its own id) and one row when a guide goes. A settle:

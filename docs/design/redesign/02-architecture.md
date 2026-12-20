@@ -168,7 +168,7 @@ This package carries the owner's confirmed requirement of 2026-11-21: gear may u
 - **Why there is no one best roll.** Six rules hold it. (1) Every Trait of a rank has the same power budget, measured on the ground and seat that suit it best. (2) Traits answer monster roles, so the best Trait changes with the ground. (3) Traits are tied to a job, so a front hero's best roll is nothing to a healer. (4) Party-wide Traits do not stack, so a four wants four different ones. (5) Some Traits are trades, with a gain and a cost. (6) Rank is a small range, so which Trait matters more than how high. The math lane holds a target for it: no Trait is the top pick in more than a set share of ground and seat cells.
 - **Where a Trait can roll is knowledge.** A monster family has its own Trait pool, and the bestiary shows it once the page is far enough along. Chasing a Trait means choosing a ground.
 - **Carry-over.** A crafter can move one Trait from an old piece to a new base of the same slot. The old piece is destroyed. A great roll can stay with a hero for life, old gear always has a buyer, and the profession that does it always has work. Package 5 proposes Artificing.
-- **No reroll for gold.** A reroll button turns every Trait into a slot machine with one right answer. Trading and carry-over are the ways to fix a bad roll.
+- **Rerolls cost gold (Tyler 2026-12-19).** A reroll shows two other Traits of the same slot and rank, and the owner takes one or keeps theirs. The price climbs by half each time on one piece, so a good Trait is worth keeping.
 - **Gear trades.** Every piece can be sold to another player. A piece with a Trait is listed as itself, not as a stack.
 - **The moment.** A Trait drop gets its own line on the return card. A Signature drop gets a reveal, a line in the town, a mark on the hall, and a card the player can share.
 
@@ -262,7 +262,7 @@ This package carries the owner's confirmed requirement of 2026-11-21: gear may u
 | Named pieces that change how a skill plays | Signatures | Nothing new. It confirms the Signature is the right top step | Already the design |
 | Number ranges on every property | A Trait's rank of 1 to 3 | Nothing more. Wide ranges make one best roll, the top of each range | **Cut** beyond three ranks |
 | Many properties on one piece, split into kinds | Not used | More to read on every drop and a solved best set. The decision does not grow with the count | **Cut**. Two Traits is the most |
-| Spending currency to reroll or build a piece | Carry-over at a bench | A reroll bench makes every piece a slot machine with one right answer. Carry-over keeps a found Trait alive and burns old gear, which is the part worth having | **Cut** rerolls. Keep carry-over |
+| Spending currency to reroll or build a piece | Carry-over at a bench | A reroll bench makes every piece a slot machine with one right answer. Carry-over keeps a found Trait alive and burns old gear, which is the part worth having | **Adopt** a reroll for gold only, at a climbing price and the same rank (Tyler 2026-12-19). Keep carry-over |
 | Sets: wear several named pieces for a bonus | Not used | A set decides every slot at once, so the per-piece choice this design is built on goes away | **Cut** |
 | Combinations: certain things together make a new result | Possible later as pairs: two named Traits worn together wake a third rule | Discovery, and a reason to trade for a matching piece. But it is another layer to learn before the first layer is proven | **Hold**. Look again once five Traits have been played (SPECULATIVE) |
 

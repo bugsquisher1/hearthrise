@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/1362-trait-reroll.sql — A RARE'S TRAIT REROLLED FOR GOLD: PAY, SEE TWO OTHER TRAITS OF ITS SLOT, TAKE ONE OR KEEP
 --   YOURS (lane/trait-reroll, 2026-12-19; Tyler the same day: "Can we put a gold sink in to reroll traits on gear maybe?";
---   13-security-list.md S-130; the catalogue is 1361-group-sinks-catalogue.generated.sql).
+--   13-security-list.md S-131; the catalogue is 1361-group-sinks-catalogue.generated.sql).
 --
 -- STATUS: supabase/migration-notes/1362-trait-reroll.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name, after 1361. It restates NO existing body: every function here is new, so no pin of another file
@@ -56,7 +56,7 @@
 -- Three authenticated verbs naming a slot, a piece id, a Trait id and a gold figure, reaching only the caller's own heroes and pieces
 --   (auth.uid()). The gold figure only refuses. Nothing is minted: gold is destroyed, no piece is made, rank and rarity never move, and the
 --   Store's bid (hr_piece_store_bid) reads rarity, item Level and rank, so a reroll never sells for more. A Trait may be written only from
---   the server's own offer row. ON THE PRE-EA SECURITY LIST (S-130).
+--   the server's own offer row. ON THE PRE-EA SECURITY LIST (S-131).
 -- COST: off the settle path (no section, no engine read, no trigger). A press is one hero lock, one key, one piece row and one hr_apply.
 -- EDGE: none. CLIENT: src/session/trait-reroll.js, src/shell/windows/inventory/reroll.js.
 -- REVERSIBLE: drop the seven functions, trait_rerolls, their baseline rows and the switch row. A Trait already taken stays, as the ledger says.

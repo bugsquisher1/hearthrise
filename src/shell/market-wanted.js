@@ -73,7 +73,7 @@ function timeLeft(at, now) {
   return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
 }
 
-/** The piece a Wanted names: "a Rare Helmet with Last File or Worrier, rank II or better". */
+/** The piece a Wanted names: "a Rare Helmet with <Trait> or <Trait> at rank II or better" (its Traits by name, any of them). */
 export function critWords(c) {
   const traits = c.traits.map((id) => nameOf(id) || id);
   return t('market.want_piece_what', { rarity: t('item.rarity_' + c.rarity), slot: slotWords(c.slot) })

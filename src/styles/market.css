@@ -119,7 +119,8 @@
 .hw-mk-lead-h { margin: 0; font-size: var(--t-lead); line-height: 1.3; color: var(--ink); }
 .hw-mk-lead-p { margin: 6px 0 0; max-width: 52ch; font-size: var(--t-small); line-height: 1.45; color: var(--ink-2); }
 .hw-mk-sbid { margin: 2px 0 8px; font-size: var(--t-small); line-height: 1.4; color: var(--gold-2); }
-.hw-mk-wantfoot .hw-mk-field > label { min-width: 150px; }
+.hw-mk-wantfoot .hw-mk-field > label { flex: none; width: 170px; }
+.hw-mk-wrow .hw-ico svg { width: var(--icon-1); height: var(--icon-1); color: var(--ink-2); }
 .hw-mk-wantfoot .hw-mk-terms { margin-top: 2px; }
 .hw-mk-wback[hidden], .hw-mk-wopen[hidden], .hw-mk-wsec[hidden], .hw-mk-sale-h[hidden], .hw-mk-pwant[hidden], .hw-mk-pwform[hidden], .hw-mk-pwopen[hidden], .hw-mk-pwtr[hidden] { display: none; }
 /* the piece Wanted under Rares: its press beside the list, and its form in the list's place */
@@ -202,8 +203,17 @@
   .hw-mk-racts { min-width: 0; }
   .hw-mk-facts { margin-bottom: 6px; }
   /* Wanted on a phone: the labels shrink to the sheet's, the lead stays one short headline */
-  .hw-mk-wantfoot .hw-mk-field > label, .hw-mk-pwform .hw-mk-field > label { min-width: 0; width: 96px; }
-  .hw-mk-lead { margin: 6px 12px 2px; }
+  .hw-mk-pwform .hw-mk-field > label { min-width: 0; width: 96px; }
+  /* the two fields share one row over the pinned press, the headline over them; its second line waits behind the press's words */
+  .hw-mk-wfields { display: flex; gap: 10px; margin: 6px 12px 0; }
+  .hw-mk-wfields .hw-mk-field { flex: 1 1 0; min-width: 0; margin: 0; }
+  .hw-mk-wantfoot .hw-mk-field > label { flex: 0 1 auto; width: auto; min-width: 0; }
+  .hw-mk-lead .hw-mk-lead-p { display: none; }
+  /* an item nobody sells: its name and the headline lead, the form follows at once (no kind line, no lore to scroll past) */
+  .hw-mk-page:has(.hw-mk-lead.is-on) :is(.hw-mk-lore, .hw-mk-kind, .hw-mk-ico) { display: none; }
+  .hw-mk-page:has(.hw-mk-lead.is-on) .hw-mk-head { margin-bottom: 0; }
+  .hw-mk-page:has(.hw-mk-lead.is-on) .hw-mk-lead { margin-top: 2px; }
+  .hw-mk-lead { margin: 4px 0 2px; }
   .hw-mk-lead-h { font-size: var(--t-body); }
   .hw-mk-pwtraits { flex-wrap: wrap; overflow-x: visible; }
   .hw-mk-pwform .hw-hd-page { padding: 6px 10px; }

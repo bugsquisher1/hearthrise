@@ -268,6 +268,7 @@ async function checks(overrides, shots, opts) {
         await wait(P.page, (w) => !!document.querySelector(w + '[data-hs-act="mk-pick"]'), W, 8000);
         await pickItem(P.page, 'shortbow', 'shortbow');
         await wait(P.page, (w) => /Nobody is selling/.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
+        await P.page.waitForTimeout(200);
         await shot(P.page, 'wanted-empty-922x423');
         await P.page.evaluate(() => { const b = document.querySelector('[data-hs-win="market"] .hs-win-back, [data-hs-win="market"] [data-hs-act="back"]'); if (b) b.click(); });
         await P.page.waitForTimeout(300);

@@ -12,8 +12,9 @@
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
-import { ITEMS } from '../../../data/items.js';
 import { itemIconHtml } from '../../widgets/bits.js';
+import { glyphSvg } from '../../launcher.js';
+import { DOLL } from '../inventory/doll.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { marketWantPlace, marketWantPiecePlace, marketWantCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
@@ -35,9 +36,9 @@ const whole0 = (raw) => { const n = Math.floor(Number(raw)); return Number.isSaf
 
 /** The item page's Wanted foot (beside Buy's, one of the two on at a time), and its lead for an item nobody sells. */
 export function wantFootHtml() {
-  return '<div class="hw-mk-foot hw-mk-wantfoot">'
+  return '<div class="hw-mk-foot hw-mk-wantfoot"><div class="hw-mk-wfields">'
     + '<div class="hw-mk-field"><label for="hw-mk-wqty">' + t('market.how_many') + '</label><span class="hw-mk-chips"><input id="hw-mk-wqty" type="number" min="1" step="1" class="hh-num" data-hs-act="mw-qty"></span></div>'
-    + '<div class="hw-mk-field"><label for="hw-mk-weach">' + t('market.want_most_each') + '</label><span class="hw-mk-chips"><input id="hw-mk-weach" type="number" min="1" step="1" class="hh-num" data-hs-act="mw-each"></span></div>'
+    + '<div class="hw-mk-field"><label for="hw-mk-weach">' + t('market.want_most_each') + '</label><span class="hw-mk-chips"><input id="hw-mk-weach" type="number" min="1" step="1" class="hh-num" data-hs-act="mw-each"></span></div></div>'
     + '<p class="hw-mk-terms hw-mk-wterms"></p>'
     + '<div class="hw-mk-do"><p class="hw-why hw-mk-why"></p><button type="button" class="hh-tool hw-mk-wback" data-hs-act="mw-back">' + t('market.want_buy_instead') + '</button>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mw-post"></button></div></div>';
@@ -204,11 +205,10 @@ async function runPieceWant(o) {
 export const wantedMineHtml = () => '<div class="hw-mk-wsec"><h4 class="hw-hd-h hw-mk-want-h">' + t('market.want_head') + ' <small class="hw-mk-want-n"></small></h4><ul class="hw-ledger hw-mk-wanted"></ul>'
   + '<h4 class="hw-hd-h hw-mk-sale-h">' + t('market.for_sale') + '</h4></div>';
 
-/* a piece Wanted's icon: the first catalogue piece of its slot */
-const SLOT_ICON = new Map();
-function slotBase(slot) {
-  if (!SLOT_ICON.has(slot)) SLOT_ICON.set(slot, Object.keys(ITEMS).find((id) => ITEMS[id].slot === slot) || null);
-  return SLOT_ICON.get(slot);
+/* a piece Wanted's icon: the paper doll's ghost glyph for its slot (a ring's, the first ring's) */
+function slotGlyph(glyphs, slot) {
+  const row = DOLL.find(([id]) => id === slot || id === slot + '1');
+  return row ? glyphSvg(glyphs, row[2]) : '';
 }
 
 /** Paint My listings' Wanted: one line each with Cancel; the section stands only while the account has one. */
@@ -220,7 +220,7 @@ export function patchWantedMine(root, v) {
   text(root.querySelector('.hw-mk-want-n'), list.length && sc.mine.maxWanted ? t('market.want_count', { n: whole(list.length), max: whole(sc.mine.maxWanted) }) : '');
   rows(root.querySelector('.hw-mk-wanted'), list, {
     key: (w) => w.id,
-    build: (w) => element(ctx.doc, '<li class="hw-line hw-mk-wrow"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, w.kind === 'piece' ? slotBase(w.crit.slot) : w.item) + '</span>'
+    build: (w) => element(ctx.doc, '<li class="hw-line hw-mk-wrow"><span class="hw-ico">' + (w.kind === 'piece' ? slotGlyph(ctx.glyphs, w.crit.slot) : itemIconHtml(ctx.glyphs, w.item)) + '</span>'
       + '<span class="hw-line-name"><b></b></span><button type="button" class="hh-tool" data-hs-act="mw-cancel" data-wanted="' + esc(w.id) + '">' + t('controls.cancel') + '</button></li>'),
     patch: (li, w) => {
       text(li.querySelector('b'), wantedLine(w, now));

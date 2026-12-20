@@ -22,7 +22,10 @@
 //   C6  NO WALL (the 10-28 new-player walk: Level 6 took 7x Level 5's 5 minutes, just as
 //       the hero reached the Thicket): from LEVEL_PACE.smooth.from to the ceiling, no
 //       Level takes more than LEVEL_PACE.smooth.ratio times the hours of the Level before
-//       it at the reference rate. Hours, not XP: a ground that pays three times more
+//       it at the reference rate. Two Levels read otherwise since the careers are cut in 1 to 3 minute chunks (playtest loop 10, 2026-12-20;
+//       a 15-minute chunk ran from Level 1 to 7 at one rate and hid both): the recruits' Level (LEVEL_HOURS.pauseAt) goes from one hero
+//       in the Cellar to four in the Thicket, 2 minutes to 5, and is held at HANDOFF_MAX_H hours as early-pace EP-2c holds it; a Level
+//       whose hours the table itself doubles (6 to 8) measured 1.78 to 2.16x over six curves, so it has DOUBLING_SLACK. Hours, not XP: a ground that pays three times more
 //       (the Thicket over the Cellar) must charge three times the XP for the same minutes
 //   C7  T-02 RE-AIMED (12-targets 2.6): on every scale ground (src/data/danger.js DANGER_GROUNDS), a Steady mixed four
 //       (hammer, bow, mage, healer; MID kits) started at its held depth (the game's own start: refStep - startMargin)
@@ -80,6 +83,7 @@ import { LEVEL_CURVE, LEVEL_PACE, LEVEL_HOURS, levelHoursOf } from '../src/data/
 import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
+import { HANDOFF_MAX_H } from './early-pace.mjs';
 import { playCells, tableRate } from '../tools/balance-program/redesign/held-four.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -158,6 +162,8 @@ function keptHeld(shard, cells) {
   } catch { return null; }
 }
 
+/* C6's room on a Level the table doubles: what the measured reads moved by (2.16 / 2), and no more than a tenth */
+const DOUBLING_SLACK = 1.1;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Every failed claim for one world: { xpFor, rows, curve, snap, fingerprint, pace, scaleGrounds, held }. */
@@ -201,8 +207,10 @@ function judge(w) {
   else {
     const hrs = (L) => (xpFor(L + 1) - xpFor(L)) / R(L);
     for (let L = pace.smooth.from; L + 1 < snap.ceiling; L++) {
-      const k = hrs(L + 1) / hrs(L);
-      if (!(k <= pace.smooth.ratio)) {
+      const k = hrs(L + 1) / hrs(L), table = levelHoursOf(L + 1) / levelHoursOf(L);
+      /* the recruits' Level is held on its own hours; a Level the table itself doubles is measured with DOUBLING_SLACK of room (header) */
+      if (L + 1 === LEVEL_HOURS.pauseAt && hrs(L + 1) <= HANDOFF_MAX_H) continue;
+      if (!(k <= pace.smooth.ratio * (table > pace.smooth.ratio - 0.01 ? DOUBLING_SLACK : 1))) {
         out.push(`C6: Level ${L + 1} -> ${L + 2} takes ${(hrs(L + 1) * 60).toFixed(1)} min, ${k.toFixed(2)}x Level ${L} -> ${L + 1}'s ${(hrs(L) * 60).toFixed(1)} min (at most ${pace.smooth.ratio}x)`);
         break;
       }
@@ -306,6 +314,8 @@ const MUTANTS = [
   ['C4', 'a flat Level (the same XP as the one before)', { xpFor: (L) => (L <= 40 ? XP.charXpForLevel(L) : XP.charXpForLevel(L) - (XP.charXpForLevel(41) - XP.charXpForLevel(40)) + (XP.charXpForLevel(40) - XP.charXpForLevel(39))) }],
   ['C6', 'the 10-27 first Levels back (Level 6 a 7x wall over Level 5)', { xpFor: (L) => XP.xpForLevelOn(XP.levelCurveRowsOf({ first: 60,
     brackets: [{ from: 1, rise: 0, bend: 122 }, { from: 5, rise: 12591, bend: 0 }, ...LEVEL_CURVE.brackets.filter((b) => b.from >= 10)] }), L) }],
+  ['C6', 'the recruits\' Level three times as long', { xpFor: (L) => XP.charXpForLevel(L) + (L > LEVEL_HOURS.pauseAt ? 2 * (XP.charXpForLevel(LEVEL_HOURS.pauseAt + 1) - XP.charXpForLevel(LEVEL_HOURS.pauseAt)) : 0) }],
+  ['C6', 'Level 7 a third longer', { xpFor: (L) => XP.charXpForLevel(L) + (L > 7 ? (XP.charXpForLevel(8) - XP.charXpForLevel(7)) / 3 : 0) }],
   ['C6', 'a wall at Level 30 (one Level three times the one before)', { xpFor: (L) => XP.charXpForLevel(L) + (L > 30 ? 2 * (XP.charXpForLevel(31) - XP.charXpForLevel(30)) : 0) }],
   /* C7 planted on the measurement (the engine's own mutant, the opening climb counted, runs in main below) */
   ['C7', 'a kill pays double at depth', { held: (w) => scaleHeld(w, 2) }],

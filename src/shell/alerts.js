@@ -165,7 +165,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true,
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log, ...partyEndFold(cs, h),
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone

@@ -40,6 +40,8 @@
 
 import { TOWER_KEY_FAMILY } from '../data/chests.js';
 import { say } from '../data/lang.js';
+import { TOWER_RULES } from '../data/tower.js';
+import { levelOf } from './character-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const WORD = /^[a-z0-9_]{1,64}$/;
@@ -192,6 +194,13 @@ export function chestOf(c) {
 
 
 /** The section, checked field by field and frozen, or null when the server did not send it (the switch is off). */
+/** THE TOWER WAITS FOR ITS FIRST CLIMB (playtest loop 9: the best hour of the game was found by poking a menu after quitting): the server offers it,
+    the hero is at its Level and has never cleared a floor. The window and the server judge the rest of the party. */
+export function towerWaits(cs) {
+  const tw = towerOf(cs), lv = levelOf(cs);
+  return !!tw && !tw.run && tw.bestFloor === 0 && !!lv && lv.level >= TOWER_RULES.minLevel;
+}
+
 export function towerOf(cs) {
   const s = cs && typeof cs.read === 'function' ? cs.read('tower') : undefined;
   if (!isObj(s) || !word(s.hunt)) return null;

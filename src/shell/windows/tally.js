@@ -28,7 +28,7 @@ import { huntName } from '../../session/party-sections.js';
 import { equipmentOf } from '../../session/item-sections.js';
 import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
-import { TALLY_KEEPER, TALLY_RULES, tallyTask } from '../../data/tally-tasks.js';
+import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
 import { whole, gold, sepHtml, SEP_PART, withSeps } from '../../render/format.js';
@@ -147,7 +147,12 @@ export function takeWhyOf(tally, hunting, suggest) {
   if (!tally || hunting) return '';
   /* her day's pay is used up: said once over the board, not on every row */
   if (tally.weight && cappedOf(tally) && tally.held.length < tally.heldMax) return t('tally.board_after_reset');
-  return !tally.weight ? (suggest ? '' : t('tally.no_weight')) : tally.held.length >= tally.heldMax ? t('tally.board_full', { n: countWord(tally.heldMax) }) : '';
+  if (!tally.weight) return suggest ? '' : t('tally.no_weight');
+  if (tally.held.length >= tally.heldMax) return t('tally.board_full', { n: countWord(tally.heldMax) });
+  /* WHAT A NEW TASK WOULD GET OF TODAY'S PAY (playtest loop 11: three carried tasks took the whole next day's pay unannounced). The first task
+     takes none of it the first time (1420-tally-lesson-free.sql), so a held one is not counted */
+  const left = tally.perDay - tally.paidToday - tally.held.filter((x) => x.task !== TALLY_TASKS[0].id).length;
+  return left <= 0 ? t('tally.board_spent', { n: countWord(tally.perDay) }) : left === 1 && tally.held.length ? t('tally.board_last') : '';
 }
 
 /**

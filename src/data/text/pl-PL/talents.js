@@ -237,7 +237,7 @@ export const TALENTS = {
   pick_first: 'Otwórz umiejętność i wybierz, co chcesz następne.',
   all_chosen: 'Wszystkie wybory gotowe. Nowe punkty wzmacniają pierwszą umiejętność.',
   next_now: 'Następny punkt: {move}, {name}',
-  next_at: 'Następne: {move}, {name} na Poziomie {level}',
+  next_at: 'Twoje punkty zbliżają cię do ulepszenia {name} dla umiejętności {move}. Odblokujesz je na Poziomie {level}.',
   pick_at: '{name} na Poziomie {level}',
   choices_open: '{count} [wybór|wybory|wyborów]',
   choice_n: 'Wybór {n}: weź 1 z 3',

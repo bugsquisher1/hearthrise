@@ -67,11 +67,13 @@
 .hw-jobs-detail .hw-line-name > :is(.hw-job-inputs, .hw-job-quote) { margin-left: calc(-8px - var(--job-ico)); font-size: var(--t-small); line-height: 1.35; }
 .hw-jobs-detail .hw-line-name > .hw-job-inputs { margin-top: 6px; }
 .hw-jobs-detail .hw-line-name > .hw-job-quote { margin-top: 4px; color: var(--ink); }
-/* it stands in the quote's kept room while a job runs, so nothing under it moves */
-.hw-jobs-detail .hw-line-name { position: relative; }
-.hw-jobs-detail .hw-line-name > .hw-job-one { position: absolute; right: 0; margin: 4px 0 0 calc(-8px - var(--job-ico)); font-size: var(--t-small); line-height: 1.35; white-space: normal; }
+/* it stands in the quote's kept room while a job runs (its own line is taken back under it), so nothing under it moves and it is never over the name */
+.hw-jobs-detail .hw-line-name > .hw-job-one { margin: 4px 0 -1lh calc(-8px - var(--job-ico)); font-size: var(--t-small); line-height: 1.35; white-space: normal; }
+.hw-jobs-detail .hw-line-name > .hw-job-one:empty { display: none; }
 .hw-jobs-detail > .hw-work-row > .hw-ico { margin-top: 0; }
 .hw-jobs-detail .hw-job-name { white-space: normal; font-size: var(--t-body); }
+.hw-jobs-detail > .hw-work-row > .hw-job-spans { flex: 1 1 100%; display: flex; gap: 6px; }
+.hw-jobs-detail > .hw-work-row > .hw-job-spans[hidden] { display: none; }
 .hw-jobs-detail > .hw-work-row > .hw-job-amt { flex-direction: row; gap: 6px; margin: 0 0 0 auto; }
 .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 120px; }
 /* WHY DO THIS? (work-why.js): a fold across the card under Start, the reason then its numbers */
@@ -103,6 +105,7 @@
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
   .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-spans { display: none; }   /* no room: the Amount box says the same */
   .hs-win .hw-jpick { min-height: 40px; }
   /* THE LIST'S ROOM (QA phone pass 2026-12-11: the list showed 20 px at 667x375 and 35 at 844x390, never one whole job). The running job's
      line keeps one height, its presses' 40 px and a thin pad, so a Start or Stop moves no row (QR-START); the why is its second line while
@@ -137,6 +140,7 @@
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-ico { display: none; }
   .hs-win .hw-jobs-detail .hw-work-top { min-height: 0; }
   .hs-win .hw-jobs-detail .hw-line-name > :is(.hw-job-inputs, .hw-job-quote, .hw-job-one) { margin: 0; font-size: var(--t-micro); line-height: inherit; }
+  .hs-win .hw-jobs-detail .hw-line-name > .hw-job-one { margin-bottom: -1lh; }
   .hs-win .hw-jobs-detail .hw-job-name { font-size: var(--t-small); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 0; }
   /* the sheet keeps its list: the fold is the desktop card's */

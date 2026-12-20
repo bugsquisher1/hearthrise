@@ -34,7 +34,7 @@ export const KEEP_GOING = Object.freeze({
 
 /* THE ENDS IT MAY NEVER CARRY ON AFTER, whatever a future edit puts in the list: the hunting day, a death and its party twin, the
    player's own clock and hand, gold gone, the rooms and the climb, a hero that cannot fight, the kill switch. */
-export const NEVER_KEEP_GOING = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'gold_out', 'stamina', 'hours',
+export const NEVER_KEEP_GOING = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'gold_out', 'stamina', 'stamina_kept', 'hours',
   'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /** The list's problems, [] when it holds. Pure. */

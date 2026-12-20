@@ -237,7 +237,7 @@ export const TALENTS = {
   pick_first: 'Abra uma habilidade e escolha o que quer em seguida.',
   all_chosen: 'Todas as escolhas foram feitas. Novos pontos fortalecem sua primeira habilidade.',
   next_now: 'Próximo ponto: {move}, {name}',
-  next_at: 'A seguir: {move}, {name} no Nível {level}',
+  next_at: 'Próximo talento: {name}, uma melhoria de {move}. Ele é desbloqueado no Nível {level}.',
   pick_at: '{name} no Nível {level}',
   choices_open: { one: '{count} escolha', other: '{count} escolhas' },
   choice_n: 'Escolha {n}: fique com 1 de 3',

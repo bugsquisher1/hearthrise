@@ -46,9 +46,9 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 876 (in 358 files, 36640 typed numbers) |
-| Claimed by a lever | 326 |
-| Claimed by a not-a-lever reason | 550 |
+| Top-level bindings in the rule code that hold a typed number | 880 (in 359 files, 36749 typed numbers) |
+| Claimed by a lever | 328 |
+| Claimed by a not-a-lever reason | 552 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -96,7 +96,6 @@ Each row below is a flag on a lever, with its evidence label. The sources are th
 | redundant | `damage.combined-cap-unused` The exported second damage ceiling | A second ceiling beside MAX_TOTAL_DAMAGE_MULT 1.90. The two disagree and neither binds | 44 X-DORMANT-FACTORS, CONFIRMED |
 | redundant | `skill.magic-xp` Magic XP a mana spent | Two stacked constants: 1.5 for every cast times the row's own multiplier (1.6 on 30 rows, 0.25 on 16, 0 on 2), so no row uses 1.0 and a caster's real rate is 2.4 | 44 P-X48, CONFIRMED |
 | redundant | `skill.town-xp-dial` Global town-skill XP dial | Inner Flame's recipe XP is authored at 40 so that 40 x 0.39 lands 15.6: two numbers to say one | 44 P-X24, CONFIRMED |
-| redundant | `level.curve` Level XP curve | Brackets at 10, 15 and 16 exist only to give back XP taken from Levels 7 to 9 with the total at Level 21 held (a one-Level bracket at 15 with a rise of 74,323 beside 4,630 and 300) | 44 P-X02, CONFIRMED |
 | redundant | `spell.floor` Beginner's floor on a cast | A second number on every row for one rule. The clean form is one floor on power | 44 X-SPELL-FLOOR, CONFIRMED |
 | redundant | `spell.mana-cost` Spell mana costs | Mana a version is a hand-written x1.2 ladder typed on 16 spell rows | 44 S-X03, HYPOTHESIS (not read row by row) |
 | redundant | `spell.roll-low` Spell roll floor | The same rule written twice with two constants (hitLowPm 500 here, SPELL_ROLL.lowPm 500 for monster spells) | 44 X-ROLL-TWINS, CONFIRMED |

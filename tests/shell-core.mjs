@@ -157,6 +157,16 @@ async function runTests(mods) {
     wm.float('equip', { x: 300, y: 200 });
     wm.clearWay();
     eq(wm.openIds(), ['equip'], 'only the window the player placed is left');
+    /* an Escape meant for a window that just closed itself opens no menu over the fight (playtest loop 11) */
+    const now = Date.now, { wm: w2 } = harness(WM);
+    try {
+      w2.open('bag'); w2.clearWay();
+      ok(w2.handleKey(key('Escape')), 'the Escape is consumed');
+      eq(w2.openIds(), [], 'nothing opens over the new hunt');
+      const at = now(); Date.now = () => at + 4000;
+      w2.handleKey(key('Escape'));
+      eq(w2.openIds(), ['settings'], 'later, Escape opens the escape row again');
+    } finally { Date.now = now; }
   });
   t('W4 focus raises a window to the top (Esc order follows)', () => {
     const { wm } = harness(WM, { width: 4000 });
@@ -2455,7 +2465,7 @@ const MUTANTS = [
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: " || !RESUME_AFTER_END.includes(h.endReason)) return null;", to: ') return null;' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: "if (st.active_kind !== 'idle') return null;", to: '' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: "hours: 'away.next_longer', ", to: '' },
-  { test: 'R3n', file: 'src/shell/after-hunt.js', from: "\n  stamina: 'away.next_stamina', party_member_left:", to: '\n  party_member_left:' },
+  { test: 'R3n', file: 'src/shell/after-hunt.js', from: "\n  stamina: 'away.next_stamina', stamina_kept: 'away.next_kept', party_member_left:", to: '\n  party_member_left:' },
   /* R3p: a party end the hero's box chose names the box (post-140 audit C1) */
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party', party_member_died: 'away.next_party',", to: ',' },
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */

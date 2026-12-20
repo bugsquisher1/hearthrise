@@ -60,19 +60,20 @@ async function world(root) {
   const G = await import(u('src/data/hunt-grounds.js'));
   const { HUNT_INDEX } = await import(u('src/data/hunts.js'));
   const { contractXpPerH } = await import(u('src/data/balance-sheet.js'));
+  const { hoursForLevel } = await import(u('src/core/hunt/danger.js') + sourceQuery(root));
   const huntOf = (g) => HUNT_INDEX[G.HUNT_GROUNDS[g].hunt || g];
   const OPEN = (Array.isArray(G.OPEN_GROUNDS) ? G.OPEN_GROUNDS : Object.keys(G.OPEN_GROUNDS)).filter((g) => !huntOf(g).staged);
   const { DANGER_GROUNDS } = await import(u('src/data/danger.js') + sourceQuery(root));
   /* the step a hunt opens at for a hero who never held one on the ground: its openStep, else its band's floor (1105-first-hunt-floor.sql) */
   const floorStepOf = (g) => { const r = DANGER_GROUNDS[g]; return !r ? 0 : Number.isInteger(r.openStep) ? r.openStep : Number.isInteger(r.floorStep) ? r.floorStep : 0; };
-  loaded = { root, R, BUILD, recommendedHunt, G, OPEN, floorOf: (g) => huntOf(g).band[0], topOf: (g) => huntOf(g).band[1], floorStepOf, contractXpPerH };
+  loaded = { root, R, BUILD, recommendedHunt, G, OPEN, floorOf: (g) => huntOf(g).band[0], topOf: (g) => huntOf(g).band[1], floorStepOf, contractXpPerH, hoursForLevel };
   return loaded;
 }
 
 /** One life: `party` (styles) on `policy` from Level 1 until every seat reaches `to` or `maxHours` pass. `xp` ({ charLevelFromXp,
     charXpForLevel }) reads Levels on another curve than the game's (a caller's planted curve; the engine keeps the game's).
     Returns { hours, reached, miles, trace, bank, contractXpPerH }: miles['seat:Level'] = { h, bank, ground, tier, skills }. */
-export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20, onChunk = null, recruits = null, traitDrops = null, stop = null }) {
+export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20, onChunk = null, recruits = null, traitDrops = null, fine = false, stop = null }) {
   if (!Array.isArray(party) || !party.length || !POLICIES.includes(policy) || !(to > 1) || !(maxHours > 0)) throw new Error('playLife: bad arguments');
   const W = await world(root), { R, recommendedHunt, T, G, OPEN, floorOf, topOf, floorStepOf } = W, XP = xp || R.XP;
   const seats = party.map(() => ({ levelXp: 0, skills: {} }));
@@ -82,6 +83,11 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
   const hunting = () => seats.slice(0, on);
   const bank = party.map(() => ({ coin: 0, loot: 0, store: 0, deaths: 0 }));
   const lv = (s) => XP.charLevelFromXp(s.levelXp);
+  /* XP as the hours the table gives it: a kill pays a share of the hero's own Level, so inside a chunk the hours go evenly, the XP does not */
+  const refHours = (x) => { const L = R.XP.charLevelFromXp(x), a = R.XP.charXpForLevel(L), b = R.XP.charXpForLevel(L + 1);
+    let t = b > a ? ((x - a) / (b - a)) * W.hoursForLevel(L) : 0;
+    for (let q = 1; q < L; q++) t += W.hoursForLevel(q);
+    return t; };
   const trace = [], miles = {};
   let hours = 0, chunk = 0, held = null;
   /* risk: the life plays the Danger scale as the server does (a stance, each hunt opening startMargin steps under the step last held on that
@@ -93,18 +99,21 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
   let going = null;
   while (hours < maxHours && Math.min(...hunting().map(lv)) < to) {
     const levels = hunting().map(lv), L = Math.min(...levels);
-    const chunkH = L < 8 ? 0.25 : L < 12 ? 0.5 : 1;
-    let ground = recommendedHunt(levels).hunt, tier = 'normal', extra = {};
+    /* fine (tests/early-pace.mjs): three minutes under Level 8. A quarter hour keeps the first hero alone past the recruits' Level 5, and dates the
+       Levels it spans by raw XP, which reads Level 7 at 3x Level 6's time on a curve whose XP an hour is level from 5 on (2026-12-20) */
+    const chunkH = L < 5 && fine ? 0.02 : L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1,
+    /* the ground goes by the engine's Levels: on a planted curve (xp) a hero the Cellar has ended for would else replay an empty hunt for ever */ engineLv = hunting().map((s) => R.XP.charLevelFromXp(s.levelXp));
+    let ground = recommendedHunt(engineLv).hunt, tier = 'normal', extra = {};
     /* the idle newcomer stays in the Cellar for its first 6 hours, or until the Cellar's hunt ends for it (hunt-grounds.js endsAtLevel: the
        end card then names the advised ground, which it takes) */
     if (policy === 'idle') {
       const exit = G.HUNT_GROUNDS.mill_cellar.endsAtLevel;
-      if (hours < 6 && !(Number.isInteger(exit) && Math.max(...levels) >= exit)) ground = 'mill_cellar';
+      if (hours < 6 && !(Number.isInteger(exit) && Math.max(...engineLv) >= exit)) ground = 'mill_cellar';
       extra = { startBar: true, gear: { starter: true }, profile: undefined };
     }
     /* the new player as played: the Cellar until it ends, then the end card's ground with Hunt again until the hero passes its band */
     if (policy === 'new') {
-      const exit = G.HUNT_GROUNDS.mill_cellar.endsAtLevel, top = Math.max(...levels);
+      const exit = G.HUNT_GROUNDS.mill_cellar.endsAtLevel, top = Math.max(...engineLv);
       if (!(Number.isInteger(exit) && top >= exit)) ground = 'mill_cellar';
       else {
         if (held === null || top > topOf(held)) held = ground;
@@ -127,10 +136,10 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
       for (const k of Object.keys({ ...x.raw.skillXp, ...x.raw.xpLostSkill })) s.skills[k] = Math.max(0, (s.skills[k] || 0) + (x.raw.skillXp[k] || 0) - (x.raw.xpLostSkill[k] || 0));
       b.coin += x.raw.coin; b.loot += x.raw.income - x.raw.coin; b.store += x.raw.store; b.deaths += x.deaths;
     });
-    /* a Level crossed inside the chunk is dated by linear interpolation of the chunk's XP (career.mjs) */
+    /* a Level crossed inside the chunk is dated by linear interpolation of the chunk's XP (career.mjs), or of the hours that XP is worth (fine) */
     hunting().forEach((s, i) => {
       for (let q = XP.charLevelFromXp(before[i]) + 1; q <= lv(s); q++) {
-        const need = XP.charXpForLevel(q), f = s.levelXp > before[i] ? (need - before[i]) / (s.levelXp - before[i]) : 1;
+        const need = XP.charXpForLevel(q), clock = fine ? refHours : (x) => x, t0 = clock(before[i]), f = s.levelXp > before[i] ? (clock(need) - t0) / (clock(s.levelXp) - t0) : 1;
         if (miles[i + ':' + q] === undefined) miles[i + ':' + q] = { h: Math.round((hours + f * h) * 100) / 100, exactH: hours + f * h, bank: { ...bank[i] }, ground, tier,
           skills: Object.fromEntries(R.COMBAT_SKILLS.map((k) => [k, R.XP.skillLevelFromXp(k, s.skills[k] || 0)])) };
       }

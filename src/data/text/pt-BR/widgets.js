@@ -54,6 +54,8 @@ export const WIDGETS = {
   basic_attack: 'Ataque básico',
   drag_to_move: 'Arraste para mover',
   the_boss: 'O chefe',
+  boss_fell: 'Derrotado',
+  boss_win: 'Vitórias: {n}',
   holds_every_lap: 'Segura em todas as voltas',
   holding_this_lap: 'Segurando nesta volta',
   holds_every_lap_from_next_lap: 'Segura em todas as voltas a partir da próxima',

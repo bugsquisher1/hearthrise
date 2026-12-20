@@ -45,6 +45,8 @@ export const TALLY = {
   board_loading: 'Wczytywanie tablicy…',
   board_hunting: 'Więcej zleceń weźmiesz w mieście.',
   board_full: 'Masz już maksimum zleceń ({n}). Najpierw skończ albo porzuć jedno.',
+  board_spent: 'Na dziś masz już {n} zlecenia od Tamsin. Za kolejne zapłaci dopiero jutro.',
+  board_last: 'Dziś zapłaci jeszcze za jedno zlecenie.',
   board_after_reset: 'Tamsin na dziś skończyła wypłaty. Za zlecenie wzięte teraz zapłaci po odnowieniu.',
   far_ask: 'To zlecenie jest znacznie ponad twój Poziom. Naciśnij jeszcze raz, aby je wziąć.',
   take_held_why: 'To zlecenie już masz',

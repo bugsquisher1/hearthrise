@@ -36,7 +36,7 @@ const groundLink = (hunt) => linkHtml(huntName(hunt), targetOf({ kind: 'hunt', h
 function rowHtml(x) {
   const only = !x.home && x.fixed.length ? x.fixed[0] : null;
   const home = x.home ? groundLink(x.home.hunt) + (x.home.band ? '<small>' + esc(t('wiki.band', { lo: x.home.band[0], hi: x.home.band[1] })) + '</small>' : '')
-    : only ? '<span>' + esc(t('wiki.trait_only', { item: itemName(only.item) })) + '</span>' + groundLink(only.hunt) : '<span>' + esc(t('wiki.trait_no_drop')) + '</span>';
+    : only ? groundLink(only.hunt) + '<small>' + esc(t('wiki.trait_only', { item: itemName(only.item) })) + '</small>' : '<span>' + esc(t('wiki.trait_no_drop')) + '</span>';
   return '<article class="wk-page wk-trait' + (x.rank ? '' : ' is-later') + '" data-wk-sec="traits" data-wk-id="' + esc(x.id) + '" data-hs-find="' + esc(x.id) + '" data-slot="' + esc(x.slot) + '">'
     + '<h4 class="wk-trait-name">' + esc(x.name) + '</h4><p class="wk-trait-rule"></p><p class="wk-trait-home">' + home + '</p>'
     + (x.rank ? pipsHtml(x.rank, { label: t('wiki.trait_pips', { rank: rankWord(x.rank) }) }) : '')

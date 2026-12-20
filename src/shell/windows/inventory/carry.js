@@ -172,6 +172,7 @@ export function patchCarry(page, st, ctx, o) {
   attr(b, 'data-hs-act', done ? 'wear-piece' : 'carry-to');
   attr(b, 'data-piece', done ? p.id : null);
   text(b, done ? t('controls.equip') : asking ? t('controls.sure') : row && row.quote.fee !== null ? t('carry.pay', { gold: gold(row.quote.fee) }) : t('bag.carry'));
+  prop(b, 'hidden', !!(need && need.short));   // a Level away: the line says it, and there is nothing to press
   prop(b, 'disabled', sc.pending || !!off || (!done && !row));
   attr(b, 'data-off-why', off || null);
   handTo(page, sc, { waits: c.loading || sc.pending });

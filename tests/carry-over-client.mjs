@@ -146,9 +146,9 @@ async function pure(base) {
   if (order !== 'e d a c f:parts b:gold') out.push('CC-4 the rows stand ' + order);
   if (rows.cant.map((x) => x.base).join() !== 'g') out.push('CC-4 the pieces that can never take it read ' + rows.cant.map((x) => x.base).join());
   const up = CA.traitHtml({ id: 'first_rank', rank: 3 }, 1), same = CA.traitHtml({ id: 'first_rank', rank: 2 }, 2), top = CA.traitHtml({ id: 'first_rank', rank: 3 }, 3);
-  if ((up.match(/is-new/g) || []).length !== 2 || !/Up from \S*\d/.test(up) || /needs Item Level/.test(up)) out.push('CC-4 a Trait going from I to III reads ' + up);
-  if (/is-new|Up from/.test(same) || !same.includes('Rank III needs Item Level 80 or higher.')) out.push('CC-4 a Trait that stays at II reads ' + same);
-  if (/is-new|Up from|needs Item Level/.test(top)) out.push('CC-4 a Trait at its top rank reads ' + top);
+  if ((up.match(/is-new/g) || []).length !== 2 || !/It was \S*\d/.test(up) || /needs Item Level/.test(up)) out.push('CC-4 a Trait going from I to III reads ' + up);
+  if (/is-new|It was/.test(same) || !same.includes('Rank III needs Item Level 80 or higher.')) out.push('CC-4 a Trait that stays at II reads ' + same);
+  if (/is-new|It was|needs Item Level/.test(top)) out.push('CC-4 a Trait at its top rank reads ' + top);
   return out;
 }
 

@@ -612,7 +612,7 @@ const MUTANTS = [
   ['a rank\'s press leaves the sentences at rank I (WK-9)', 'src/shell/windows/wiki-traits.js', "traitRule(row.getAttribute('data-wk-id'), rank)", "traitRule(row.getAttribute('data-wk-id'), 1)"],
   ['a search never opens the fold it found (WK-9)', 'src/shell/windows/wiki-traits.js', 'if (hit && !d.open)', 'if (false && !d.open)'],
   ['the search never finds a page', 'src/shell/windows/wiki-body.js', 'const on = q ? findText(p).includes(q) :', 'const on = q ? false :'],
-  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki-body.js', "s = { tab: 'chronicle', query: '' }", "s = { tab: 'skills', query: '' }"],
+  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki-body.js', "s = { tab: 'chronicle',", "s = { tab: 'skills',"],
   ['a title with no kills opens its page', 'src/shell/chronicle-model.js', '(kills.get(id) || 0) >= 1', '(kills.get(id) || 0) >= 0'],
   ['any title\'s kills open the Rat King\'s page', 'src/shell/chronicle-model.js', "if (o.kind === 'kills') return o.titles.some((id) => (kills.get(id) || 0) >= 1);", "if (o.kind === 'kills') return Array.from(kills.values()).some((n) => n >= 1);"],
   ['the latest hunt opens nothing', 'src/session/hunt-sections.js', '  if (h && h.huntId) seen.add(h.huntId);\n  return seen;', '  return seen;'],

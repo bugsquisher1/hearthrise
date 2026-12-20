@@ -16,7 +16,7 @@ export const CARRY_TEXT = Object.freeze({
   old: 'Destroyed',
   from_bag: 'From your bag',
   from_storage: 'From Storage',
-  up: 'Up from {was}.',
+  up: 'It was {was}.',
   next: 'Rank {rank} needs Item Level {level} or higher.',
   rank_aria: 'Rank {rank} of 3',
   rank_up_aria: 'Rank {rank} of 3, up from rank {from}',

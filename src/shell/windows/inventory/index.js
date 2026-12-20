@@ -193,7 +193,9 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
   fitNow(root);
-  if (!root.classList.contains('is-carry')) { keepPickClear(root, st); showSlotLine(root, st); }
+  if (root.classList.contains('is-carry')) { backToLine(root, st); return; }
+  keepPickClear(root, st);
+  showSlotLine(root, st);
   backToLine(root, st);
   if (!st.sc.menu) closeFloatMenu(ctx.doc, st.sc.menuOwner || null);   // its own menu only: a world or chat menu stays open
 };

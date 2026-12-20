@@ -13,7 +13,7 @@
 //   SD-3  the body's line with a free Trait piece: Carry over turns the window to its page (the head says Carry over and holds Back), one row a
 //         piece the server quoted, the best first, the press at the server's fee; the arrows move the pick, the first press only asks, Back and
 //         Escape go back to the line (nothing sent)
-//   SD-5  the second press carries it: the page shows the piece as it is now, its Trait grown, and Equip; one carry in the ledger
+//   SD-5  the second press carries it: the page shows the piece as it is now, its Trait grown, and Equip, or only the Level it asks (70 here, the hero's 40); one carry in the ledger
 //   SD-6  How it works opens the Book on its Traits, with Carry over's fold open
 //   SD-4  no console errors, nothing left the machine
 // mutant-anchors: none — a manual walk of the real game
@@ -81,7 +81,7 @@ try {
   const read = () => page.evaluate(() => {
     const win = document.querySelector('.hs-win[data-hs-win="inventory"]'), p = win.querySelector('.hw-co'), s = (q) => { const el = p.querySelector(q); return el ? el.textContent : null; };
     return { head: win.querySelector('.hs-win-title').textContent, back: !!win.querySelector('[data-hs-act="carry-back"]'), open: win.querySelector('.hw-inv').classList.contains('is-carry'),
-      doll: win.querySelector('.hw-doll').getClientRects().length, lead: s('.hw-co-lead > span'), trait: s('.hw-co-trait'), why: s('.hw-co-foot > .hw-why'), btn: s('.hw-co-foot > button'), off: (p.querySelector('.hw-co-foot > button') || {}).disabled,
+      doll: win.querySelector('.hw-doll').getClientRects().length, lead: s('.hw-co-lead > span'), trait: s('.hw-co-trait'), why: s('.hw-co-foot > .hw-why'), btn: s('.hw-co-foot > button'), hidden: (p.querySelector('.hw-co-foot > button') || {}).hidden, off: (p.querySelector('.hw-co-foot > button') || {}).disabled,
       rows: [...p.querySelectorAll('.hw-co-list li')].map((li) => li.querySelector('b').textContent + (li.getAttribute('aria-checked') === 'true' ? '*' : '')), focus: document.activeElement.className + '|' + (document.activeElement.getAttribute('data-hs-act') || '') };
   });
   const carried = async () => (await sql("select count(*)::int as n from public.player_ledger where user_id = $1 and (intent like 'carry_over:%' or intent like 'imbue\\_apply:%')", [uid]))[0].n;
@@ -118,7 +118,7 @@ try {
   await page.click('.hw-co-foot > button');
   await page.waitForFunction(() => { const b = document.querySelector('.hw-co-stage.is-done'); return !!b; }, null, { timeout: 15000 }).catch(() => {});
   const done = await read();
-  step('SD-5 the page shows the piece as it is now, and Equip', done.open && done.lead === 'Your Rune Platebody now has First Rank III.' && done.btn === 'Equip', JSON.stringify(done));
+  step('SD-5 the page shows the piece as it is now, its Level asked in words and no dead press', done.open && done.lead === 'Your Rune Platebody now has First Rank III.' && done.btn === 'Equip' && done.hidden && /70/.test(done.why), JSON.stringify(done));
   step('SD-5 one carry in the ledger', (await carried()) === 1);
   if (shots) { await page.waitForTimeout(600); await a.shot('carry-done'); await page.setViewportSize({ width: 922, height: 423 }); await page.waitForTimeout(400); await a.shot('carry-done-phone'); await page.setViewportSize({ width: 1440, height: 900 }); }
 

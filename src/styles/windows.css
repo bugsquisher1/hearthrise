@@ -1812,6 +1812,8 @@
   .hw-co-card > .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
   .hw-co-arrow { border-width: 5px 0 5px 7px; }
   .hw-co-trait { padding-top: 8px; }
+  /* the pieces to choose from show under the stage before a scroll */
+  .hw-co-card.is-new > .hw-co-tag, .hw-co-stage:not(.is-done) .hw-co-up { display: none; }
   .hw-co-ranks { font-size: var(--t-lead); }
 }
 

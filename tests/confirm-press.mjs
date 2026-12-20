@@ -711,7 +711,7 @@ async function checks(overrides, shots, opts = {}) {
           if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
           if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
-          if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Free · Used up on death', 'Bless 2 heroes? Next is free · Each priced when bought · Used up on death', 'Bless 2 heroes? Next costs 40 gp · Each priced when bought · Used up on death'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
+          if (JSON.stringify(got.bless) !== JSON.stringify(["Bless 2 heroes? It's free. One death uses a Blessing up.", 'Bless 2 heroes? The next one is free. Each one has its own price. One death uses a Blessing up.', 'Bless 2 heroes? The next one costs 40 gp. Each one has its own price. One death uses a Blessing up.'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }
         /* CP-CLAN-NO (pre-EA Security review part D, D-3: a clan's invite alert had Accept and no way to say no): the line is made from the

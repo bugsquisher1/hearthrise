@@ -86,7 +86,7 @@ export const SATCHEL = {
   bag_spaces_used: 'Espaços usados na bolsa',
   bag_full_sell_or_deposit_to_make_room: 'Bolsa cheia: venda ou deposite para abrir espaço',
   of_spaces: '{used} de {cap} espaços',
-  all_selected_are_locked_nothing_sold: 'Todos os selecionados têm tranca · Nada vendido',
+  all_selected_are_locked_nothing_sold: 'Tudo o que você selecionou tem tranca, então nada foi vendido.',
   no_shop_price_yet: 'Ainda sem preço na loja',
   sell: 'Vender {itemName}?',
   stacks_have_no_shop_price_and_stays: { one: '{unpriced} pilha não tem preço na loja e fica.', other: '{unpriced} pilhas não têm preço na loja e ficam.' },

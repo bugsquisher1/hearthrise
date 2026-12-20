@@ -235,9 +235,9 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
     const X = await import(pathToFileURL(join(base, 'src/shell/windows/market/state.js')).href);
     const sc = { msg: '', cancels: new Map() };
     ok('W19', X.cancelWord(sc, 'a') === 'Cancel' && X.cancelAsks(sc, 'a', 'storage', 12) === true, 'one press on Cancel takes the listing down');
-    ok('W19', sc.msg === 'Cancel this listing? · Goods go back to Storage · 12 gold fee not refunded', 'the question reads ' + JSON.stringify(sc.msg));
+    ok('W19', sc.msg === "Cancel this listing? The goods go back to Storage. You don't get the 12 gold fee back.", 'the question reads ' + JSON.stringify(sc.msg));
     ok('W19', X.cancelWord(sc, 'a') === 'Cancel it' && X.cancelWord(sc, 'b') === 'Cancel', 'the asked row alone reads its answer');
-    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /back to Rares · Listing fee not refunded$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
+    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /back to Rares\. You don't get the listing fee back\.$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
     ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === false, 'the second press does not go');
     X.cancelKey(sc, 'c');
     ok('W19', X.cancelAsks(sc, 'c', 'storage', 5) === false, 'a press whose answer was lost asks again');

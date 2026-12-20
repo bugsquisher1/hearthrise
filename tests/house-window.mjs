@@ -155,7 +155,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const HS = await import(new URL('../src/session/home-sections.js', import.meta.url).href);
     const home = HS.homeOf({ read: (k) => clone(SECTIONS)[k] });   // as the window reads it: the held rooms marked (HELD_HOME_ROOMS)
     const said = [H.boughtWords(home, 'property.homestead', 'House'), H.boughtWords(home, 'room.garden.2', 'Garden: Herb Rows')];
-    if (JSON.stringify(said) !== JSON.stringify(['Bought the House · Opens the Garden', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
+    if (JSON.stringify(said) !== JSON.stringify(['Bought the House. It opens the Garden.', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
   }
   try {
     {

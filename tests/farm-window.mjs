@@ -287,7 +287,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');
         if (by0 !== 'Planted by Bren') fails.push('FW-7 plot 0 says ' + JSON.stringify(by0) + ', want "Planted by Bren"');
         const by3 = await txt(page, W + '.hw-plot[data-plot="3"] .hw-plot-by');
-        if (!/^Planted by Alda · Extra plot: gone once harvested$/.test(by3 || '') || !(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-plot[data-plot="3"]').classList.contains('is-extra')))) fails.push('FW-7 the extra plot says ' + JSON.stringify(by3));
+        if (!/^Planted by Alda\. This extra plot goes away after you harvest it\.$/.test(by3 || '') || !(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-plot[data-plot="3"]').classList.contains('is-extra')))) fails.push('FW-7 the extra plot says ' + JSON.stringify(by3));
         if (!/^You can plant 2 plots\. 1 extra plot disappears after you harvest it\.$/.test((await txt(page, W + '.hw-farm-land')) || '')) fails.push('FW-7 the land line reads ' + JSON.stringify(await txt(page, W + '.hw-farm-land')));
         const lone = await txt(page, W + '.hw-plot[data-plot="3"] .hw-harvest');
         if (lone !== 'Harvest') fails.push('FW-7 the extra plot\'s one button reads ' + JSON.stringify(lone) + ', want "Harvest" (it never replants)');
@@ -296,7 +296,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = s.calls.filter((c) => /harvest/.test(c.name));
         if (hv.length !== 1 || hv[0].name !== 'hr_farm_harvest' || hv[0].body.p_plot_idx !== 3 || hv[0].body.p_slot !== 0) fails.push('FW-7 the extra plot\'s Harvest sent ' + JSON.stringify(hv));
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/Harvested 2 Turnips/.test(line || '') || !/Extra plot gone$/.test(line || '')) fails.push('FW-7 the line reads ' + JSON.stringify(line));
+        if (!/Harvested 2 Turnips/.test(line || '') || !/Extra plot gone\.$/.test(line || '')) fails.push('FW-7 the line reads ' + JSON.stringify(line));
       }
       await ctx.close();
     }
@@ -307,7 +307,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('FW-8 console errors: ' + errors.join(' | ').slice(0, 300));
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');
-        if (by0 !== 'Planted by Alda · Regrows 4 more times') fails.push('FW-8 the growing tomato says ' + JSON.stringify(by0));
+        if (by0 !== 'Planted by Alda. Regrows 4 more times.') fails.push('FW-8 the growing tomato says ' + JSON.stringify(by0));
         const labels = (i) => page.evaluate((n) => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot[data-plot="' + n + '"] button.hh-tool')].map((b) => [b.getAttribute('data-hs-act'), b.textContent]), i);
         const l1 = await labels(1);
         if (JSON.stringify(l1) !== JSON.stringify([['leave', 'Harvest (grows back 3 more times)'], ['clear', 'Harvest and clear']])) fails.push('FW-8 the ready tomato\'s buttons read ' + JSON.stringify(l1));
@@ -325,7 +325,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = s.calls.filter((c) => /harvest/.test(c.name)).slice(1);
         if (hv.length !== 1 || hv[0].name !== 'hr_farm_harvest' || hv[0].body.p_plot_idx !== 1) fails.push('FW-8 Harvest (grows back) sent ' + JSON.stringify(hv));
         const line2 = await txt(page, W + '.hh-intent-msg');
-        if (!/^Harvested 2 Tomatoes, .* · Regrows \(2 more times after\)$/.test(line2 || '')) fails.push('FW-8 the regrow line reads ' + JSON.stringify(line2));
+        if (!/^Harvested 2 Tomatoes, .*\. It grows back, and 2 more times after that\.$/.test(line2 || '')) fails.push('FW-8 the regrow line reads ' + JSON.stringify(line2));
       }
       await ctx.close();
     }
@@ -369,7 +369,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const pl = sent(s, 'hr_farm_plant').map((c) => c.body.p_plot_idx + ':' + c.body.p_crop);
         if (pl.join() !== '0:carrot,2:carrot,3:carrot') fails.push('FW-9 the plants sent ' + JSON.stringify(pl) + ', want plot 0, then 2 and 3 in order, then stop');
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/^Planted Carrot in 1 plot · Stopped at plot 4: No seed/.test(line || '')) fails.push('FW-9 the sweep\'s line reads ' + JSON.stringify(line));
+        if (!/^Planted Carrot in 1 plot\. Stopped at plot 4: No seed/.test(line || '')) fails.push('FW-9 the sweep\'s line reads ' + JSON.stringify(line));
       }
       await ctx.close();
     }
@@ -382,7 +382,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const link = W + '.hw-seeds li[data-crop="carrot"] small .hs-goto';
       /* the dot before the link is the line's own (format.js sepHtml), never a word left at a line's end when the link wraps (qa-mid-1211 b) */
       const dot = await page.evaluate((q) => { const a = document.querySelector(q), d = a && a.previousElementSibling; return !!d && d.classList.contains('hh-sep'); }, link);
-      if (!/^Grows in 6 h · No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
+      if (!/^Grows in 6 h\. No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
         fails.push('FW-10 the carrot row reads ' + JSON.stringify(said) + ' with the link ' + JSON.stringify(await txt(page, link)) + (dot ? '' : ', its dot a word'));
       else if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] [data-hs-act="sow"]').disabled)))
         fails.push('FW-10 a crop with no seed can be planted');
@@ -428,7 +428,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           if (t1.length !== 1 || t1[0].body.p_slot !== 0 || t1[0].body.p_crop !== null || t1[0].body.p_gold !== 5 || typeof t1[0].body.p_idem !== 'string')
             fails.push('FW-11 the press sent ' + JSON.stringify(t1.map((c) => c.body)));
           const line = await txt(page, W + '.hh-intent-msg');
-          if (line !== 'Harvested 3 Turnips · Planted 1 plot · Watered 2 plots · +1,260 Farming XP · Bought 1 Turnip Seed for 5 gp') fails.push('FW-11 the line reads ' + JSON.stringify(line));
+          if (line !== 'Harvested 3 Turnips. Planted 1 plot. Watered 2 plots. +1,260 Farming XP. Bought 1 Turnip Seed for 5 gp.') fails.push('FW-11 the line reads ' + JSON.stringify(line));
         }
         /* Plant with: Turnip in every plot it plants, the server's compact bill for it, then one press carrying that crop and that gold */
         await page.selectOption(W + '[data-hs-act="tendcrop"]', 'turnip');

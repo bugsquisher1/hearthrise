@@ -97,7 +97,6 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   blessing: 'Blessing…',
   services: 'Services',
   gear: 'Gear',
-  weapons_armor_and_accessories_armor: 'Weapons, armor and accessories · Armor trains Defense',
   tools: 'Tools',
   seeds: 'Seeds',
   one_seed_one_crop_on_a_farm_plot: 'One seed, one crop on a farm plot',

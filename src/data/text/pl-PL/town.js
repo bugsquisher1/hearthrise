@@ -98,7 +98,6 @@ export const TOWN = {
   bless_for_free: 'Pobłogosław za darmo',
   needs: 'Wymaga {roman}',
   services: 'Usługi',
-  weapons_armor_and_accessories_armor: 'Broń, pancerze i dodatki · Pancerz trenuje Obronę',
   tools: 'Narzędzia',
   seeds: 'Nasiona',
   one_seed_one_crop_on_a_farm_plot: 'Jedno nasiono, jeden plon z grządki',

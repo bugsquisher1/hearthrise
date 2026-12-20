@@ -16,7 +16,7 @@ export const HEARTH = {
   burn_label: 'Queimar tudo: {item}',
   burning: 'Queimando…',
   burned: '{n} queimados',
-  burned_kept: '{n} queimados · {kept} guardados, fogo cheio',
+  burned_kept: '{n} queimados. {kept} guardados, porque o fogo está cheio.',
   keep_full: 'Manter cheio',
   keep_two_thirds: 'Manter em 2/3',
   stoke_note: 'Queima os Restos de sobra enquanto você caça. Os Restos que uma receita usa ficam guardados.',

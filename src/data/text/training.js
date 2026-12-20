@@ -10,7 +10,7 @@
 
 export const TRAINING_TEXT = Object.freeze({
   /* What the yard is, said once at the top. */
-  lead: 'Pay gold to train a skill while not hunting.',
+  lead: 'Pay gold to train a skill while you\'re not hunting.',
   lead_house: 'The home dummy trains {skill} with no fee.',
   lead_gold_out: '{name} ran out of gold while training {skill}.',
   lead_hours: '{name} trained {skill} for the full {hours}.',
@@ -33,10 +33,10 @@ export const TRAINING_TEXT = Object.freeze({
   xp: '{xp} {skill} XP/h',
   xp_item: '{xp} {skill} XP/h at 200%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
-  to_level: '{skill} {level} within {hours}',
+  to_level: 'You\'ll reach {skill} {level} within {hours}.',
   max_hours: 'Max session: {hours} h',
-  covers: 'Gold covers {hours} of {max} h, paid hourly in advance',
-  covers_all: 'Gold covers the full {max} h, paid hourly in advance',
+  covers: 'Your gold covers {hours} of {max} h. You pay each hour in advance.',
+  covers_all: 'Your gold covers the full {max} h. You pay each hour in advance.',
 
   /* The press and its answer. */
   press_start: 'Start training',
@@ -59,7 +59,7 @@ export const TRAINING_TEXT = Object.freeze({
      {why} one of the labels above, {time} how long ago it ended. */
   away_trained: '{name} trained {skill} {at}',
   away_still: 'Still training',
-  away_ended_ago: '{why} · {time} ago',
+  away_ended_ago: '{why} ({time} ago)',
   alert_ended: '{name}: {why}',
 
   /* Why Start is off, said before the press; the same words answer the server's refusal. */
@@ -73,9 +73,9 @@ export const TRAINING_TEXT = Object.freeze({
   /* Storage and the bag's Deposit at the yard (src/shell/storage-model.js storeAwayWords): "Storage is in town" read as if the hero had left it */
   busy_storage: 'Stop training to use Storage',
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
-  busy_hunts: '{doing} {at} · Stop training to pick a hunt',
+  busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
-  in_party: 'Social → Party → Leave party to train this hero',
+  in_party: 'You can\'t train in a party. Open Social, go to Party and press Leave party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',
@@ -107,13 +107,13 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE HOUSE DUMMY (the House window). */
   dummy_head: 'Training dummy',
-  dummy_lead: 'Train a combat skill at home · No hourly fee · One per account',
+  dummy_lead: 'Train a combat skill at home with no hourly fee. Your account gets one dummy.',
   dummy_owned: 'Unlocked',
   dummy_locked: 'Locked',
   dummy_next: 'Next unlock: {price} gp',
   dummy_all: 'All skills unlocked',
   dummy_needs_home: 'Requires the {home}',
-  dummy_short: 'Next unlock: {price} gp · Gold: {purse}',
+  dummy_short: 'The next unlock costs {price} gp and you have {purse}.',
   /* under the House's own price line */
   dummy_need: 'Need {gold} more',
   dummy_in_use: 'In use: {who}',

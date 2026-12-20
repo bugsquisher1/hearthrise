@@ -320,7 +320,7 @@ async function jobWordRules(base) {
   want('a raise re-reads the hero', RF.refusedByServer(raised), true);
   want('a raise for its own hero', IW.refusalText(RF.refusalOf(raised), busy), 'Working: Catch Shrimp · Stop the job first');
   want('a raise for another player\'s', IW.refusalText(RF.refusalOf(raised), at(null)), 'A hero is at a job · Stop the job first');
-  /* A REFUSED START, in the server's own numbers (QA P1-5: "Still saving, try again") */
+  /* A REFUSED START, in the server's own numbers (QA P1-5: "Still saving. Try again in a moment.") */
   /* a refusal that throws (a strict text reader on a missing row) reads as words the arm can judge, so the mutant below is caught, not a harness stop */
   const no = (body) => { try { return IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null)); } catch (e) { return 'threw: ' + e.message; } };
   want('busy with a hunt', no({ error: 'busy', doing: 'hunt' }), 'Leave the hunt first');
@@ -330,8 +330,8 @@ async function jobWordRules(base) {
   want('busy with a job', no({ error: 'busy', doing: 'trade_job' }), 'Already at a job');
   want('rung_locked', no({ error: 'rung_locked', trade: 'smithing', need: 21, level: 3 }), 'Requires Smithing 21, now 3');
   want('short_inputs', no({ error: 'short_inputs', item: 'copper_ore' }), 'Not enough Copper Ore');
-  want('quote_changed', no({ error: 'quote_changed' }), 'Price changed, check it again');
-  want('work_cap', no({ error: 'work_cap' }), 'No job time left today · Resets 00:00 UTC');
+  want('quote_changed', no({ error: 'quote_changed' }), 'The price changed. Check it again.');
+  want('work_cap', no({ error: 'work_cap' }), 'No job time left today. It resets at midnight UTC.');
   want('a collect the sweep made first', IW.refusalText({ ok: false, error: 'no_job', verb: 'trade_job_end' }, at(null)), 'Already collected');
   want('a collect too early', IW.refusalText({ ok: false, error: 'not_due', verb: 'trade_job_end' }, at(null)), 'Not done yet');
   /* EVERY SHUT ROW SAYS WHY, with the hero's own number (QA 9, 10, 16): the Level now, the fee and what is missing, the good and where it comes from */

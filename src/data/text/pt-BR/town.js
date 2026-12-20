@@ -97,7 +97,6 @@ export const TOWN = {
   bless_for_free: 'Abençoar de graça',
   needs: 'Requer {roman}',
   services: 'Serviços',
-  weapons_armor_and_accessories_armor: 'Armas, armaduras e acessórios · Armadura treina Defesa',
   tools: 'Ferramentas',
   seeds: 'Sementes',
   one_seed_one_crop_on_a_farm_plot: 'Uma semente, uma cultura em um canteiro',

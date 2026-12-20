@@ -221,10 +221,10 @@ async function checks() {
         if (fee !== 'Start training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
-        if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
+        if (!/^You'll reach Melee 21 within 5 hours\.$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
         /* TR-11: how long the purse lasts, said before the press */
         const covers = await q(page, '.tw-covers');
-        if (!/^Gold covers (\d+ of 12|the full 12) h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
+        if (!/^Your gold covers (\d+ of 12|the full 12) h\. You pay each hour in advance\.$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
         await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-stop'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');
@@ -321,7 +321,7 @@ async function checks() {
     /* TR-3 */
     for (const [label, o, want, pick] of [
       ['hunting', { hunt: clone(BASE_ENV.hunt) }, /^Not available while hunting$/, null],
-      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^Social → Party → Leave party to train this hero$/, null],
+      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^You can't train in a party\. Open Social, go to Party and press Leave party\.$/, null],
       ['short', { gold: 100 }, /^Not enough gold \(need 272, have 100\)$/, null],
       ['busy', { training: SECTION({ dummy: DUMMY({ busy: 'Mira' }) }) }, /^Dummy in use by Mira$/, 'defense'],
     ]) {

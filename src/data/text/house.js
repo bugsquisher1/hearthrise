@@ -41,7 +41,7 @@ export const HOUSE_TEXT = Object.freeze({
   tier_n: 'tier {n}',
   your_house: 'House',
   loading: 'Loading the house…',
-  head_note: 'All your heroes share this house. Building uses your gold, then materials from this hero\'s bag and from Storage.',
+  head_note: 'All your heroes share this house. Building uses your gold, then materials from your bag and from Storage.',
 
   /* The deed. */
   deed_yours: 'Owned',
@@ -98,17 +98,17 @@ export const HOUSE_TEXT = Object.freeze({
   buying: 'Buying…',
   bought: 'Bought the {name}',
   /* a deed's answer, with the rooms it opened (critic 2026-12-13 C1-F13); {rooms} deed_opens_room's, joined */
-  bought_opens: 'Bought the {name} · Opens {rooms}',
+  bought_opens: 'Bought the {name}. It opens {rooms}.',
 
   /* THE HALL'S WORKS (src/shell/windows/house-works.js, 12-targets 9.5): shown once the account holds the House deed (12-targets 9.5b). {name} a work
      (src/data/hall-works.js), {price} the server's quote, {n} the server's daily limit. */
   works_head: 'Hall Works',
-  works_lead: 'Each one stands in the yard of your home · No stats',
+  works_lead: 'Each one stands in the yard of your home. They add no stats.',
   works_count: '{owned} of {count}',
-  works_next: 'Next · {name} · {price}',
+  works_next: 'Next: {name} for {price}',
   works_all: 'Every work built',
-  works_day_cap: 'Daily limit: {n} works · Resets 00:00 UTC',
-  works_short: 'Costs {price} · You have {purse}',
+  works_day_cap: 'You can build {n} works a day. More at midnight UTC.',
+  works_short: 'It costs {price} and you have {purse}.',
   /* the works rule's switch (1103-works-rule-switch.sql): the server's rule, shown once the works card was answered */
   works_rule: 'Save for the next work',
   works_rule_on: 'On',

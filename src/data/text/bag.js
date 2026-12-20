@@ -17,14 +17,14 @@ export const BAG_TEXT = Object.freeze({
   bar_loading: 'Loading the bar…',
   shop_loading: 'Loading the shop…',
   shop_wont: 'Shop won\'t buy this',
-  locked_first: 'Locked · Unlock first',
+  locked_first: 'Locked. Unlock it first.',
   link: 'Link in chat',
   plans_loading: 'Loading loot plans…',
   loot_plan: 'Loot plan',
   on_pickup: 'On pickup',
   /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
   fuel_burned: 'Burned in the Great Hearth',
-  fuel_burned_flame: 'Burned in the Great Hearth · luck rises',
+  fuel_burned_flame: 'Burned in the Great Hearth. Your luck rises.',
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's), the item card's stat names */
   stat_max_hp: 'Max health',
   stat_max_mana: 'Max mana',
@@ -41,7 +41,7 @@ export const BAG_TEXT = Object.freeze({
   plan_copy_q: 'Copy {from}\'s loot plan to {to}: {count} items',
   plan_copy_q_one: 'Copy {from}\'s loot plan to {to}: 1 item',
   plan_copy_q_unread: 'Copy {from}\'s loot plan to {to}',
-  plan_copy_note: 'Items {from} keeps: reset to Keep (locks unchanged)',
+  plan_copy_note: 'Items {from} keeps are reset to Keep. Locks don\'t change.',
   plan_copy_yes: 'Copy',
   plan_copy_busy: 'Copying…',
   plan_copy_done: 'Loot plan copied from {from}',
@@ -73,7 +73,7 @@ export const BAG_TEXT = Object.freeze({
   /* the first press arms the use (a tradeable item, used for good): the second unlocks it */
   bundle_confirm: 'Press again to unlock for good',
   /* a shield over a two-handed weapon (or the reverse) takes the other hand off: the first press says which (inventory/actions.js wear) */
-  unequips_hands: 'Unequips {item} (two-handed) · Press Sure? to equip',
+  unequips_hands: 'This unequips {item}, because a two-handed weapon needs both hands. Press Sure? to equip.',
   bundle_busy: 'Unpacking…',
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */
@@ -176,17 +176,17 @@ export const BAG_TEXT = Object.freeze({
   /* the Valuables pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
   rares_below: 'Rare pieces: {n}, shown below',
   /* a search under a category that finds nothing there names the categories it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
-  none_found_in: 'No matches · Found in {cats}',
+  none_found_in: 'No matches here. Found in {cats}.',
   piece_sell_ask: 'Sell for {gold}?',
   /* WHO OF THE ACCOUNT A FREE RARE SUITS (src/shell/piece-suits.js): on its row, the press that puts it on that hero, and Sell's second words */
   piece_suits: 'Suits {name}',
   piece_wear_on: 'Equip on {name}',
   piece_suit_hunting: '{name} is hunting',
-  piece_sell_ask_suit: 'Suits {name} · Sell for {gold}?',
+  piece_sell_ask_suit: 'This suits {name}. Sell it for {gold}?',
   piece_worn_on: '{name} wears it now',
   piece_sold: 'Sold for {gold}',
-  piece_store_none: 'The store does not buy this',
-  piece_sales_spent: 'No more sales to the store today',
+  piece_store_none: 'The shop won\'t buy this',
+  piece_sales_spent: 'The shop won\'t buy more today',
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
@@ -197,10 +197,10 @@ export const BAG_TEXT = Object.freeze({
      with what it does for this hero, what it replaces, and Imbue at the server's fee. {effect} is the card's own line (shell/imbue-words.js) */
   imbue_head: 'Imbuement',
   imbue_none: 'None',
-  imbue_worn: '{name} · {effect} · {left} left',
-  imbue_have: '{hours} h · {count} held',
-  imbue_replaces: '{hours} h · Replaces {name} ({left} left)',
-  imbue_press: 'Imbue · {gold}',
+  imbue_worn: '{name}: {effect} ({left} left)',
+  imbue_have: 'Lasts {hours} h. You have {count}.',
+  imbue_replaces: 'Lasts {hours} h. Replaces {name} ({left} left).',
+  imbue_press: 'Imbue for {gold}',
   imbue_plain: 'Imbue',
   imbue_ask: 'Replace {name} for {gold}?',
   imbue_busy: 'Imbuing…',

@@ -12060,8 +12060,8 @@
      {
       "table": "src/data/items.js ITEMS",
       "rows": 1446,
-      "carrying": 672,
-      "distinct": 108,
+      "carrying": 707,
+      "distinct": 106,
       "low": -1,
       "high": 213
      }

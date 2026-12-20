@@ -104,7 +104,7 @@ export function gearStats(base) {
      not fit the profile is refused (a row the generator must not guess at) */
   const cut = base.cut ? cutDelta(base.cut, base.profile) : null;
   if (base.cut && !cut) throw new Error('gear-stats: cut ' + base.cut + ' does not fit profile ' + base.profile);
-  const out = {};
+  const out = {}, moves = [];
   const even = p.even || {};
   for (const k of GEAR_STAT_FIELDS) {
     /* a field listed under `even` is the same on every piece of the profile (GEAR_EVEN_SHARE_PM in place of the slot's share) */
@@ -113,8 +113,15 @@ export function gearStats(base) {
     let v = pk ? roundStat(k, (pk * (byEven ? GEAR_EVEN_SHARE_PM : share) * budget * rarityPm) / 1e9) : 0;
     /* the cut's move, rounded on its own and never under one point, so a cut is never its base's twin nor a lesser copy at a low item Level */
     const ck = cut && cut[k] ? cut[k] : 0;
-    if (ck) v += Math.sign(ck) * Math.max(1, Math.abs(roundStat(k, (ck * share * budget * rarityPm) / 1e9)));
+    if (ck) moves.push([k, Math.sign(ck), Math.max(1, Math.abs(roundStat(k, (ck * share * budget * rarityPm) / 1e9))), v]);
     if (v !== 0) out[k] = v;
+  }
+  /* never more than half of a stat the base has: 300 permille of the slot is all of a cloth robe's armor (the review, 2026-12-20). One cap for
+     both sides, so the trade stays even and a piece's two cuts stay each other's mirror; a stat the base lacks or is short of caps nothing */
+  const cap = moves.reduce((m, [, , , v]) => (v > 0 ? Math.min(m, Math.max(1, Math.floor(v / 2))) : m), Infinity);
+  for (const [k, sign, n, v] of moves) {
+    const to = v + sign * Math.min(n, cap);
+    if (to !== 0) out[k] = to; else delete out[k];
   }
   return Number.isInteger(base.levelsUp) && base.levelsUp > 0 ? finer(base, p, out) : out;
 }

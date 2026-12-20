@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/break-down.mjs — A FREE RARE BREAKS DOWN INTO PARTS OF ITS TRAIT'S HOME GROUND, ONCE (1408-break-down.sql, src/core/break-down.js; lane/hunt-drops,
-// 2026-12-20; docs/design/redesign/13-security-list.md S-132).
+// 2026-12-20; docs/design/redesign/13-security-list.md S-138).
 //
 //   node tests/break-down.mjs            the guard
 //   node tests/break-down.mjs --mutate   the proof: each planted defect turns its case red
@@ -140,7 +140,7 @@ async function guard({ mutate, words } = {}) {
   /* BD-5 */
   const row = { id: '11111111-1111-4111-8111-000000000001', rarity: 'rare', traits: T };
   const w = words.breakWords;
-  if (w(row, false, null).text !== 'Break down' || !/^Break down for 4 [A-Z]/.test(w(row, true, null).text)) out.push('BD-5 the press reads ' + JSON.stringify([w(row, false, null), w(row, true, null)]));
+  if (w(row, false, null).text !== 'Break down' || !/^The shop pays .+ gp\. Break it down for 4 [A-Z].* instead\?$/.test(w({ ...row, sell: 6465 }, true, null).text) || !/^This suits Sol\. Break it down for 4 [A-Z]/.test(w(row, true, null, 'Sol').text)) out.push('BD-5 the press reads ' + JSON.stringify([w(row, false, null), w(row, true, null)]));
   if (w(row, true, 'Out hunting').off !== 'Out hunting') out.push('BD-5 the press stays on in a hunt');
   if (w({ ...row, rarity: 'signature' }, false, null) !== null) out.push('BD-5 a Signature offers Break down');
   return out;
@@ -156,7 +156,7 @@ const MUTANTS = [
   ['BD-4', 'a worn piece breaks', { sql: { fn: BREAK, find: 'v_r := public.hr_carry_piece_refusal(v_p);', repl: 'v_r := null;' } }],
   ['BD-4', 'another account\'s piece breaks', { sql: { fn: BREAK, find: 'where id = p_piece and user_id = v_uid for update', repl: 'where id = p_piece for update' } }],
   ['BD-4', 'a hunting hero breaks pieces into its bag', { sql: { fn: BREAK, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;' } }],
-  ['BD-5', 'the ask never names the parts', { words: (w) => ({ ...w, breakWords: (p, asking, away) => w.breakWords(p, false, away) }) }],
+  ['BD-5', 'the ask never names the parts', { words: (w) => ({ ...w, breakWords: (p, asking, away, name) => w.breakWords(p, false, away, name) }) }],
 ];
 
 if (isMain(import.meta.url)) {

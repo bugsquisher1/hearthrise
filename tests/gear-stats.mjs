@@ -352,6 +352,7 @@ function stepLadder(o) {
       const mv = cutDelta(cut, o.GS.profileKeyOf(b)) || {};
       const up = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) > (b[k] || 0)), down = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) < (b[k] || 0));
       const want = (sign) => Object.keys(mv).filter((k) => Math.sign(mv[k]) === sign);
+      for (const k of down) if (b[k] > 1 && (r[k] || 0) < b[k] / 2) out.push('GSF-12 ' + id + ' keeps ' + (r[k] || 0) + ' of its base\'s ' + b[k] + ' ' + k + ': a cut gives up at most half');
       if (up.join() !== want(1).join() || down.join() !== want(-1).join()) out.push('GSF-12 ' + id + ' moves ' + JSON.stringify({ up, down }) + ', its cut ' + JSON.stringify({ up: want(1), down: want(-1) }) + ': a cut is a trade of its two numbers');
     }
   }
@@ -459,6 +460,7 @@ const MUTANTS = [
   ['GSF-12', 'a cut that only adds (a plain upgrade)', (o) => { const r = o.items.iron_helm_reinforced; o.items = { ...o.items, iron_helm_reinforced: { ...r, atkB: o.items.iron_helm.atkB } }; }],
   ['GSF-12', 'a Fine piece that only looks better', (o) => { const b = o.items.iron_helm; o.items = { ...o.items, iron_helm_fine: { ...o.items.iron_helm_fine, ...Object.fromEntries(GEAR_STAT_FIELDS.map((k) => [k, b[k]])) } }; }],
   ['GSF-12', 'a Fine piece at its base\'s item Level', (o) => { o.items = { ...o.items, iron_helm_fine: { ...o.items.iron_helm_fine, iL: o.items.iron_helm.iL } }; }],
+  ['GSF-12', 'a Fitted robe with no armor left', (o) => { const r = { ...o.items.apprentice_body_fitted }; delete r.defB; o.items = { ...o.items, apprentice_body_fitted: r }; }],
   ['GSF-12', 'a cut sized a tier up', (o) => { o.items = { ...o.items, iron_sword_heavy: { ...o.items.iron_sword_heavy, iL: o.items.iron_sword_heavy.iL + 10 } }; }],
   ['GSF-12', 'a cut priced over its base', (o) => { o.items = { ...o.items, steel_helm_fitted: { ...o.items.steel_helm_fitted, v: o.items.steel_helm_fitted.v * 2 } }; }],
   ['GSF-12', 'a cut row gone', (o) => { const { iron_sword_true, ...r } = o.items; void iron_sword_true; o.items = r; }],

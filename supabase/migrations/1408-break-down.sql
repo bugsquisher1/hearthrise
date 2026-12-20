@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/1408-break-down.sql — BREAK DOWN: A FREE RARE BECOMES PARTS OF THE GROUND ITS TRAIT CALLS HOME (lane/hunt-drops,
---   2026-12-20; the approved drops redesign; 13-security-list.md S-132; the rule is src/core/break-down.js).
+--   2026-12-20; the approved drops redesign; 13-security-list.md S-138; the rule is src/core/break-down.js).
 --
 -- STATUS: supabase/migration-notes/1408-break-down.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name, after 1407-hunt-drops-carry-over-catalogue.generated.sql (the parts of the new Traits' homes).
@@ -39,7 +39,7 @@
 --   Parts are minted only by destroying a piece the server rolled, at most once a piece (the row is gone in the same transaction). Their bids sum
 --   to under the store's bid for the piece at every item Level and rank (tests/break-down.mjs BD-2), so breaking is never a richer sale that
 --   walks round the store's day fuse. A pending reroll offer goes with the piece (trait_rerolls on delete cascade). ON THE PRE-EA SECURITY
---   LIST (S-132).
+--   LIST (S-138).
 -- COST: off the settle path. A press is one hero lock, one key, one piece row and one hr_apply.
 -- REVERSIBLE: flip `piece_break` false. A piece already broken stays broken; its ledger row holds it whole.
 -- ════════════════════════════════════════════════════════════════════════

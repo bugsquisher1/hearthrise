@@ -9,12 +9,14 @@
 //   sidegrade  a cut that trades with the worn piece: the player's call, never swept by a sale
 //   later      a higher tier the hero does not meet yet
 // A piece no hero has one for is either FOR ANOTHER WEIGHT (plain armor of a weight its finder does not wear, core/prize-fit.js offWeightFor:
-// every hero finds some, lane/hunt-drops 2026-12-20), which Sell spare gear never takes, so it waits for a player who wears it, or it is SPARE:
+// every hero finds some, lane/hunt-drops 2026-12-20), which Sell spare gear leaves while it is of the finder's tier or over, so it waits for a
+// player who wears it, or it is SPARE:
 // the Back in town Sell spare gear row (bag-model.js spareSale, with the sidegrades, the later and the other-weight pieces kept out). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
 import { judgePiece } from '../core/upgrade-pick.js';
 import { offWeightFor } from '../core/prize-fit.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
+import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
 import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { gainsOf } from './upgrade-plan.js';
@@ -103,15 +105,23 @@ export function sidegradesOf(cs, bag, rules, skip) {
   return out;
 }
 
+/* Another weight's armor worth its place in the bag: of the best armor tier `equipment` wears, or over. An older tier is nobody's find at that
+   hero's hunts, and every kind holds a bag space (the review, 2026-12-20: the bag filled with pieces no sale ever took). */
+const tierOf = (id) => Number((ITEMS[id] || {}).tier) || 0;
+export function offWeightKept(equipment, id) {
+  const worn = Object.values(equipment).filter((x) => (ITEMS[x] || {}).type === 'armor').map(tierOf);
+  return offWeightFor(equipment, id) && tierOf(id) >= Math.max(0, ...worn);
+}
+
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale), never what
- * Equip upgrades would put on, a sidegrade or a piece the hero grows into, armor of a weight the hero does not wear, a Rare or a locked stack. One sale's plan.
+ * Equip upgrades would put on, a sidegrade or a piece the hero grows into, armor of another weight of the hero's tier or over, a Rare or a locked stack. One sale's plan.
  * `heroes`: the account's open heroes, `cs` among them (a hood the mage would wear is no spare of the tank's: 2026-12-18): a piece any of them has a use for
  * stays. A hero the page does not have open is not read.
  */
 export function spareOf(cs, bag, rules, shop, heroes) {
   const wanted = upgradeWanted(upgradeOf(cs));
   for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
-  for (const { id } of bag) if (offWeightFor(equipmentOf(cs) || {}, id)) wanted.add(id);
+  for (const { id } of bag) if (offWeightKept(equipmentOf(cs) || {}, id)) wanted.add(id);
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted, isRare: isRareOnly });
 }

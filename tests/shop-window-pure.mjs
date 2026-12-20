@@ -170,16 +170,16 @@ async function pure(base) {
     const tank = hero(0, { name: 'Hollis', equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, inventory: { apprentice_helmet: 1, bronze_helm: 1 }, shop: { offers: [], bids: { apprentice_helmet: 9, bronze_helm: 10 } } });
     const bram = hero(1, { name: 'Bram', equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: {} });
     const press = (peers) => { renderShop.act({ character: tank, doc: null, peers: () => peers }, {}, 'sell-spare', { type: 'click' }, { getAttribute: () => null }); const c = scratchOf(tank).confirm; return c ? c.lines.map((l) => l.item).join() : ''; };
-    /* ...and the hood, another weight's, is in nobody's sale (lane/hunt-drops, 2026-12-20) */
-    if (press([tank]) !== 'bronze_helm') fails.push('SH-7 the tank alone sells ' + press([tank]));
+    /* ...and the hood, another weight's of an older tier, goes with it (lane/hunt-drops, 2026-12-20) */
+    if (press([tank]) !== 'apprentice_helmet,bronze_helm') fails.push('SH-7 the tank alone sells ' + press([tank]));
     scratchOf(tank).confirm = null;
-    if (press([tank, bram]) !== '') fails.push('SH-7 with a bare-headed plate hero open the Shop sells ' + press([tank, bram]));
+    if (press([tank, bram]) !== 'apprentice_helmet') fails.push('SH-7 with a bare-headed plate hero open the Shop sells ' + press([tank, bram]));
     const { spareNames } = await imp('src/shell/windows/shop.js');
     const asked = [spareNames(['bronze_helm', 'leather_boots'].map((item) => ({ item }))), spareNames(['bronze_helm', 'leather_boots', 'bronze_boots', 'iron_helm', 'iron_boots', 'iron_sword'].map((item) => ({ item })))].join(' | ');
     if (asked !== 'Bronze Helm and Leather Boots. | Bronze Helm, Leather Boots, Bronze Boots, Iron Helm and 2 more.') fails.push('SH-7 the spare question names ' + asked);
     const { rulesOf } = await imp('src/session/item-sections.js');
     const row = (townStepsOf(tank, new Map(), [], null, undefined, [tank, bram]).steps.find((x) => x.id === 'spare') || {}).lines || [];
-    if (rulesOf(tank) && row.length) fails.push('SH-7 the end card sells ' + JSON.stringify(row));
+    if (rulesOf(tank) && row.map((l) => l.item).join() !== 'apprentice_helmet') fails.push('SH-7 the end card sells ' + JSON.stringify(row));
     if (!rulesOf(tank)) fails.push('SH-7 CONTROL: the tank\'s item rules are not read');
   }
 

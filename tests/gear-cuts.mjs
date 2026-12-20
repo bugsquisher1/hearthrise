@@ -180,13 +180,14 @@ export function check(o) {
   if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
   const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
   if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
-  /* GC-7: Hollis in plate and Bram, new to it, with a bare head; the bag holds a light hood, another weight's for both, and a Bronze Helm */
+  /* GC-7: Hollis in plate and Bram, new to it, with a bare head; the bag holds two light hoods, another weight's for
+     both, one a tier under what Hollis wears and one of his own tier, and a Bronze Helm. The old hood goes, the new one waits for who wears it */
   const hero = (slot, name, equipment, level) => { const s = { name, equipment, level: { xp: 1, level, into: 0, need: 100 }, skills: HERO.skills }; return { slot, status: 'ready', read: (k) => s[k], record: { residue: {} } }; };
   const tank = hero(0, 'Hollis', { weapon: 'iron_sword', helmet: 'iron_helm' }, 15), bram = hero(1, 'Bram', { weapon: 'bronze_sword', body: 'bronze_platebody' }, 1);
-  const bag7 = [{ id: HOOD, qty: 1 }, { id: 'bronze_helm', qty: 1 }], shop7 = { bids: new Map([[HOOD, 9], ['bronze_helm', 10]]), store: null };
+  const bag7 = [{ id: HOOD, qty: 1 }, { id: 'adept_helmet', qty: 1 }, { id: 'bronze_helm', qty: 1 }], shop7 = { bids: new Map([[HOOD, 9], ['adept_helmet', 40], ['bronze_helm', 10]]), store: null };
   const sale = (heroes) => o.spare(tank, bag7, { locked: new Set(), loot: {} }, shop7, heroes).lines.map((l) => l.item).join();
-  if (sale([tank]) !== 'bronze_helm') out.push('GC-7 Hollis alone sells ' + sale([tank]) + ', want the Bronze Helm and never the hood, another weight\'s');
-  if (sale([tank, bram]) !== '') out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want nothing');
+  if (sale([tank]) !== HOOD + ',bronze_helm') out.push('GC-7 Hollis alone sells ' + sale([tank]) + ', want the old hood and the Bronze Helm, never the hood of his own tier');
+  if (sale([tank, bram]) !== HOOD) out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want the old hood alone');
   return out;
 }
 
@@ -202,6 +203,8 @@ const MUTANTS = [
   ['GC-9', 'only its own weight again', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => f(d) === 1); }; }],
   ['GC-9', 'every weight whole', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => (f(d) > 0 ? 1 : 0)); }; }],
   ['GC-9', 'another weight on its own die', (o) => { o.roll = (t, m, rng, fit) => rollDropTable(t, m, rng, fit && ((d) => { const s = fit(d); return s > 0 && s < 1 ? rng.next() < s : s; })); }],
+  ['GC-7', 'the hood of his own tier sold too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: [...r.lines, { item: 'adept_helmet', qty: 1 }] }; }; }],
+  ['GC-7', 'an outgrown hood never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => b.id !== HOOD), rules, shop, heroes); }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
   ['GC-1', 'the die bent toward the standard piece', (o) => { o.cutOfDrop = (id, u) => cutOfDrop(id, u * u); }],

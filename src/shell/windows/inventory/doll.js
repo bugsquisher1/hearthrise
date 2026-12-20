@@ -324,13 +324,15 @@ export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.
 /** Does piece `p` offer Reroll? A Rare with its one Trait (1368-trait-reroll.sql: the server refuses the rest, and judges the press). Pure. */
 export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 1;
 
-/** Break down's press on piece `p` (1408-break-down.sql): what it says, the parts named once asked, and why it is off (`away`: this hero is
-    hunting, whose bag the hunt holds). null for a piece that never breaks (a Signature, a Trait with no home parts). Pure. */
-export function breakWords(p, asking, away) {
+/** Break down's press on piece `p` (1408-break-down.sql): what it says, the parts named once asked with whom the piece suits (`name`) or what the
+    store pays, and why it is off (`away`: this hero is hunting, whose bag the hunt holds). null for a piece that never breaks (a Signature, a Trait with no home parts). Pure. */
+export function breakWords(p, asking, away, name) {
   const parts = carriesOver(p) ? breakParts(p) : null;
   if (!parts) return null;
   if (away) return { text: t('bag.break_down'), off: away };
-  return { text: asking ? t('bag.break_ask', { parts: parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ') }) : t('bag.break_down'), off: null };
+  if (!asking) return { text: t('bag.break_down'), off: null };
+  const names = parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ');
+  return { text: name ? t('bag.break_ask_suit', { name, parts: names }) : t('bag.break_ask', { gold: gold(p.sell || 0), parts: names }), off: null };
 }
 function patchRerollPress(b, sc, id) {
   attr(b, 'data-piece', id);
@@ -418,7 +420,7 @@ function patchPieceFits(line, st, ctx, o) {
       if (rerollB) patchRerollPress(rerollB, sc, p.id);
       const breakB = li.querySelector('[data-hs-act="break-piece"]');
       if (breakB) {
-        const bw = breakWords(p, sc.breakPiece === p.id, o.locked ? o.lockWhy : null);
+        const bw = breakWords(p, sc.breakPiece === p.id, o.locked ? o.lockWhy : null, suit && suit.name);
         prop(breakB, 'hidden', !bw);
         text(breakB, bw ? bw.text : '');
         cls(breakB, 'is-primary', !!bw && !bw.off && sc.breakPiece === p.id);
@@ -449,7 +451,7 @@ export function dollTip(ctx, st, el, action) {
   const pid = el.getAttribute('data-piece');
   const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
   showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
-    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece,
+    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece, free: action !== 'slot' && !!piece,
     /* a worn slot's Temper and imbuement, the server's (item-tip.js) */
     ...(action === 'slot' ? { temper: (temperStepsOf(st.cs) || {})[slot] || null, imbue: (imbuesOf(st.cs) || {})[slot] || null } : {}) });
 }

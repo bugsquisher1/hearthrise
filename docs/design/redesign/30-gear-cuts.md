@@ -12,9 +12,9 @@ Tyler, 2026-12-12: back from a hunt he wants upgrades and real choices, sell or 
 
 - Every plain armor piece (plate, leather, cloth lines) and every plain weapon past the practice kit drops in one of four shapes: the **standard** piece (30%), one of two **cuts** (25% each), or **Fine** (20%).
 - Armor: **Reinforced** (more Defense, less accuracy) and **Fitted** (more accuracy, less Defense). Weapons: **True** (more accuracy, less damage) and **Heavy** (more damage, less accuracy). Accuracy and damage are the piece's own style (melee, ranged or magic).
-- A cut is its base piece: the same item Level, wear Level, tier, slot and price. It moves 300 permille of the slot's stat budget from one number to the other, never less than one point each way. No cut is a plain upgrade over its base (`tests/gear-stats.mjs` GSF-12).
+- A cut is its base piece: the same item Level, wear Level, tier, slot and price. It moves 300 permille of the slot's stat budget from one number to the other, never less than one point each way and never more than half of a number the base has (a cloth robe has little Defense to give). No cut is a plain upgrade over its base (`tests/gear-stats.mjs` GSF-12).
 - **Fine** is a plainly better find, never a trade: three item Levels over its base at the same wear Level, tier and slot. No number is lower, at least one is higher, and a penalty stays its base's. A whole Fine kit is 3 steps, under a sixth of a tier, so the next tier plain always beats it. It sells for 1.5 times its base.
-- **Another weight.** A hero also lands the plain armor of the two weights it does not wear, at a quarter of that armor's pace (`OFF_WEIGHT_PM`, `src/core/prize-fit.js` lootShareOf). Its own weight's pace does not move, and another way's weapons, off-hands and named pieces never land. These pieces are for a hero, or a player, who wears that weight: the end card says so, and Sell spare gear leaves them.
+- **Another weight.** A hero also lands the plain armor of the two weights it does not wear, at a quarter of that armor's pace (`OFF_WEIGHT_PM`, `src/core/prize-fit.js` lootShareOf). Its own weight's pace does not move, and another way's weapons, off-hands and named pieces never land. These pieces are for a hero, or a player, who wears that weight: the end card says so, and Sell spare gear leaves the ones of the tier the hero wears, or over. Older ones go with the rest.
 - The shape is picked by where the drop's own die fell inside the row's chance, so no draw is added and every seeded stream is unchanged (`tests/gear-cuts.mjs` GC-2).
 - A cut sells for its base's price (GC-3), so no income band moves.
 
@@ -32,4 +32,4 @@ A four comes home from the Glade. Top loot says, under each piece, whose it is: 
 
 - No random stat rolls: a shape is fixed and readable, so a player can learn what a Heavy weapon does. Rolls would hide the choice behind numbers.
 - Rares keep their own bases (Traits are their choice).
-- A hero's own plain pieces drop as often as before: the shapes turn identical stacks into a few kinds (more choice, a little more bag space), and Sell spare gear clears the rest in one press.
+- A hero's own plain pieces drop as often as before: the shapes turn identical stacks into a few kinds (more choice), and another weight's armor adds about 8 to 13 kinds over an 8 hour hunt. Sell spare gear clears the outgrown ones in one press.

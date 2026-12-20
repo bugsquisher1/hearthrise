@@ -31,14 +31,14 @@ How to play:
 - `watch` is for waiting. A minute watched is a real minute of your evening, spent looking at the screen. If three minutes of watching with nothing to do would bore you, say so; that is the most useful thing you can tell us. In the first ten minutes watch one minute or less at a time, so you see what a player sees.
 - Do not use `away` until you would really leave. A player who closes the game meaning to come back has not quit; one who closes it with no reason to come back has.
 - **The quit moment.** The first time you honestly would close the tab and not come back, write `QUIT: minute N` with the reason in your own words. Be a fair judge: neither kind to the game nor hunting for an excuse. Boredom, confusion, a broken thing or a goal too far away all count. A small annoyance does not.
-- After the quit moment, keep playing to minute 45 at least (or 20 minutes past the quit, whichever is later), to see what it would have shown you. If you never want to quit, play until the clock reads 2:00 and stop there.
+- After the quit moment, keep playing to minute 45 at least (or 20 minutes past the quit, whichever is later), to see what it would have shown you. If you never want to quit, play until you have spent 2 hours at the screen and stop there. Time spent `away` does not count, so keep a running total of it in your notes.
 - This is a test copy: no other players are online, chat is empty and there is no sound. Do not count that against the game. Anything else that looks broken, count.
 - Do not stop the seat.
 
 Keep notes in `NOTES` as you go (create it): minute, what you did, what you expected, what you got, how it felt. Separate what you saw from what you guess. Before you call something a bug, try it twice.
 
 Your final message, at most 600 words:
-1. **Quit:** the minute and the reason, or "did not quit by 2:00".
+1. **Quit:** the minute and the reason, or "did not quit in 2 hours at the screen"; and how long you were away in all.
 2. **What kept you playing** up to then, and what you were looking forward to at that point.
 3. **Top 3 complaints**, worst first: what happened, at what minute, why it mattered, which screenshot shows it.
 4. **Bugs**, each with steps and whether it happened twice.

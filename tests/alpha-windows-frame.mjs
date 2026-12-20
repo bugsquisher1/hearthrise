@@ -717,8 +717,9 @@ async function checks(overrides, shots, opts) {
         await openWin(page, 'y', 'hunt-party');
         await page.keyboard.press('g'); await page.waitForTimeout(250);
         await page.keyboard.press('h'); await page.waitForTimeout(350);
-        const three = (await rects()).map((x) => x.id).sort().join();
-        if (three !== 'hunt-party,hunts,skills-trade') fails.push('AW-94 at 1440 Hunts closed the windows under it: ' + three);
+        /* one window at a time (Tyler 2026-12-20, window-manager.js): Hunts takes the place of windows it does not pair with */
+        const one = (await rects()).map((x) => x.id).sort().join();
+        if (one !== 'hunts') fails.push('AW-94 at 1440 Hunts left windows it does not pair with open: ' + one);
         /* a bar slot pressed in Hunt prep opens Configure action as its page, not a second window */
         if (!(await openWin(page, 'p', 'hunt-prep')) || !(await wait(page, () => document.querySelector('[data-hs-win="hunt-prep"] .hb-slot[data-slot="0"]'), null, 3000))) fails.push('AW-94 CONTROL: Hunt prep shows no bar slot');
         else {

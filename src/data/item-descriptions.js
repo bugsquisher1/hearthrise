@@ -20,6 +20,7 @@ import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
 import { CHEST_ITEM_DESC } from './chests.js';
+import { CACHE_ITEM_DESC } from './ground-caches.js';
 import { CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { TOWER_WEAPON_DESC } from './tower-weapons.js';
 import { GEAR_ITEMS, STEP_MATERIALS } from './gear-tiers.js';
@@ -91,6 +92,7 @@ export const ITEM_DESC = {
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill
+  ...CACHE_ITEM_DESC,    // the ground caches
   ...CHEST_ITEM_DESC,    // lane/c-tower-chest: the Tower's four keys and its Cinders
   /* lane/c-catacombs: the Catacomb armor that ships now, its flavour line (the house's: no digit, no closing stop). The attribute's sentence
      with its number is the card's, from the item's own field and CATACOMB_ATTRS say (catacomb-armor.js), never a written line */

@@ -21,6 +21,7 @@ import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { TRAINING_GEAR_ITEM_ROWS } from './training.js';
 import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
+import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
@@ -62,6 +63,8 @@ export const ITEMS={
   ...DRINK_ITEMS,
   /* The imbuement slot's items, one per monster (src/data/imbuements.js, designer 2026-10-21). New ids only. */
   ...IMBUE_ITEMS,
+  /* the ground caches (src/data/ground-caches.js): one sealed cache an open ground */
+  ...CACHE_ITEMS,
   /* The five shields (src/data/shields.js, Tyler 2026-10-23): the Shop's, two made, a drop and its reforge. New ids only. */
   ...SHIELD_ITEMS,
   /* The fist line's wraps, tiers 1 and 2 (src/data/fists.js): HIDDEN, in the catalogue only while its sample is live. New ids only. */

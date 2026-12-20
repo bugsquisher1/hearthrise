@@ -405,8 +405,6 @@ const ARMS = {
   'SL-STRIP': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Strip', 24 * 30]]);
-    /* an empty ground: no made-up party either (1386-wanderers.sql, tests/wanderers-db.mjs) */
-    await db.query("update public.hr_flags set enabled = false where key = 'wanderers'");
     const ground = await one(db, 'select hunt_id from public.hr_hunt_grounds order by hunt_id limit 1');
     const v = await as(db, A, 'select public.hr_ground_presence(0, $1)', [ground]);
     if (!v || v.ok !== true || v.total !== 0 || (v.parties || []).length) bad.push('an empty ground reads ' + JSON.stringify(v));

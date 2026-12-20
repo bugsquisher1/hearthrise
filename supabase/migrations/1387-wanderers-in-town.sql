@@ -10,7 +10,7 @@
 -- hr_wanderers         + uid (a uuid from md5 of the id, what a client sees as the player's id), role (melee_dps, ranger, healer or
 --                      mage) and colors (the town's four dye indexes)
 -- THE TOWN             hr_town_view adds the wanderers working in town (gathering, crafting, at the hearth, or about the square) to its
---                      walkers: one body each, on a free stand of its work's station (a stand no real body holds; the highest first),
+--                      walkers: one body each, on a free stand of its work's station (a stand no real body holds; the lowest first, as a real body takes one),
 --                      drawn like any hero (name, Level, role, colors, no outfit, no title). A delta answer names as gone the ones that
 --                      were in town at its cursor and are not now. Hunters are not in town, as with players.
 -- A PRESS ON ONE       every client verb that names another player answers a wanderer the way a real player who can't be reached is
@@ -177,7 +177,7 @@ create or replace function public.hr_town_wanderers(p_map text, p_inst int, p_vi
 returns table (uid uuid, x int, y int, walker jsonb)
 language sql stable security definer set search_path = public, pg_catalog as $fn$
   -- WANDERERS-IN-TOWN (1387-wanderers-in-town.sql). A station a job: a gatherer at the farm, mine, shore or wood; a crafter at a forge,
-  -- bench, kitchen or the rune block; the hearth; or about the square. Each takes the free stands of its station from the top, by id.
+  -- bench, kitchen or the rune block; the hearth; or about the square. Each takes the lowest free stands of its station, after the real bodies, by id.
   with w as (
     select n.id, n.name, n.level, n.kind, x.uid, x.role, x.colors,
            case n.kind
@@ -192,7 +192,7 @@ language sql stable security definer set search_path = public, pg_catalog as $fn
        and not exists (select 1 from public.hr_wanderer_blocks b where b.user_id = p_viewer and b.wanderer_id = n.id)),
   wn as (select w.*, row_number() over (partition by w.station_id order by w.id) as k from w),
   free as (
-    select s.station_id, s.stand_no, s.x, s.y, s.dir, st.role as st_role, row_number() over (partition by s.station_id order by s.stand_no desc) as k
+    select s.station_id, s.stand_no, s.x, s.y, s.dir, st.role as st_role, row_number() over (partition by s.station_id order by s.stand_no) as k
       from public.hr_town_stands s join public.hr_town_stations st on st.map_id = s.map_id and st.station_id = s.station_id
      where s.map_id = p_map and not s.overflow
        and not exists (select 1 from public.town_bodies b where b.map_id = p_map and b.inst = p_inst and b.station_id = s.station_id and b.stand_no = s.stand_no))

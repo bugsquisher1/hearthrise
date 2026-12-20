@@ -514,6 +514,7 @@ export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, 
   if (!raw) {
     if (!keepClosed) await openTheGame(db);
     await premiumPerCharacter(db);
+    await noWanderers(db);
     await fixtureHeroDoor(db);
     if (!liveCalendar) await quietCalendar(db);
   }
@@ -553,6 +554,17 @@ async function premiumPerCharacter(db) {
       update public.hr_flags set enabled = false where key = 'beta_premium' and enabled;
     end if;
   end $beta$;`);
+}
+
+/* THE WANDERERS (supabase/migrations/1386-wanderers.sql, 1387-wanderers-in-town.sql) put made-up players in the online count,
+   on a ground's strip and in town, by the wall clock. The replay guards count and list REAL players, so after the chain the
+   harness turns them off; tests/wanderers-db.mjs turns them on inside its own transactions. No schema object or row count moves. */
+async function noWanderers(db) {
+  await db.exec(`do $wand$ begin
+    if to_regclass('public.hr_flags') is not null then
+      update public.hr_flags set enabled = false where key = 'wanderers' and enabled;
+    end if;
+  end $wand$;`);
 }
 
 /* THE FIXTURES' HERO DOOR (supabase/migrations/1345-hero-slots-recruits.sql) takes hr_create_character, the hero with no

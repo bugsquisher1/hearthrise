@@ -862,7 +862,9 @@
   "hr_hearth_fire_day": "A day's count toward the shared fire's cap per account. No value: the fire is everyone's weekend bonus, and a lost row only lets an account add to it again that day.",
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
   "hr_frame_memo": "Push bookkeeping, not progress: per hero topic, the version and section hashes of the last frame pushed (1076-frame-delta.sql), so the next frame carries only what moved. Losing every row makes each open hero's next frame whole, once; nothing a player owns or sees changes.",
-  "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again."
+  "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again.",
+  "hr_wanderer_blocks": "A block of a made-up player: lost, the wanderer shows again and can be blocked again. No value.",
+  "hr_wanderer_touches": "The presses players made on made-up players: a diagnostic count, no value."
  },
  "tables": {
   "account_bank": {
@@ -2629,6 +2631,16 @@
    "class": "seeded",
    "replay": 40,
    "note": "Generated unlock catalogue (2026-08-16-unlocks.generated.sql, by tools/gen-unlocks.mjs --check): merge rule, storage kind, ceiling, rung ladder per namespace. Rebuilt from repo, never restored. ⚠ PRODUCTION RUNS 65 AND A REBUILD PRODUCES 82 — see production.divergence_vs_repo; the whole delta is namespace='companion' (4 vs 21) and it is an apply-state issue, not a DR one. RULED 2026-08-30: a wholesale `delete from public.hr_unlocks;` in this very file destroyed the 17 rows 2026-08-22-companion-grant.sql had added when it was regenerated and re-applied on 2026-08-23. The fix is forward — supabase/migrations/2026-09-05-companion-unlock-catalogue-reseed.sql, STAGED/REVIEW-ONLY — and the replay pin stays 82 because the rebuild already produced them. ⚠ NEVER re-apply this file to production to 'refresh' the catalogue: it deletes 20 rows it does not own and silently flag-shapes the four shop companions. tests/unlock-catalogue-ownership.mjs measures that and proves the declared repair."
+  },
+  "hr_wanderer_blocks": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "1387-wanderers-in-town.sql: a player's block of a made-up player (one row per account and wanderer), written only by hr_block_set's wanderer branch; it keeps that wanderer off the account's strip and town. Not player value: lost, the wanderer shows again and the player can block it again."
+  },
+  "hr_wanderer_touches": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "1387-wanderers-in-town.sql: each press a player made on a made-up player (inspect, whisper, friend, invite, block, unblock, report), append-only, written only by hr_wanderer_reply. What we learn from the wanderers. Diagnostic, not player value: a rebuild starts it empty."
   },
   "hr_wanderers": {
    "class": "seeded",

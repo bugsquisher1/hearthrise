@@ -45,8 +45,6 @@ const same = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.s
 /* A: hero 0 hunts with the game closed, hero 1 open in town. B: open in town. C: open in town, appearing offline. */
 async function world(db) {
   await db.query('update public.hr_hunt_config set enabled = true where id');
-  /* the real count only: the made-up players (1386-wanderers.sql) are tests/wanderers-db.mjs's */
-  await db.query("update public.hr_flags set enabled = false where key = 'wanderers'");
   const hunt = await one(db, `select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id
     where not exists (select 1 from public.hr_training_grounds t where t.hunt_id = g.hunt_id)
       and not exists (select 1 from public.hr_ground_session_modes m where m.hunt_id = g.hunt_id and m.mode_id <> 'hunt') order by coalesce(h.band_min, 0), g.hunt_id limit 1`);

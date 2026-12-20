@@ -90,7 +90,7 @@ import { itemName } from './widgets/bits.js';
 import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
-import { baneKindName } from './bag-model.js';
+import { baneKindName, compare } from './bag-model.js';
 import { dec, joinWords } from '../data/lang.js';
 
 export { meets, offWeight, weightFits, preferredWeight, threatsAt } from '../core/upgrade-pick.js';
@@ -162,6 +162,9 @@ export function upgradePlan(o) {
   const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
   return {
     ops: p.ops,
+    /* what the hero wears now and its Level, so upgradeCompare can say what each pick changes against the set it goes into */
+    worn: Object.assign({}, (o && o.equipment) || {}), level: o && Number.isInteger(o.level) ? o.level : null,
+    style: p.picks.length && STYLES.includes(p.picks[0].after.style) ? p.picks[0].after.style : null,
     picks: p.picks.map((k) => {
       const pc = k.piece ? freeOf(k.piece) : null;
       return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces)),
@@ -217,4 +220,40 @@ export function upgradeWords(plan, names = 2, gains = 1) {
   const ends = plan.picks.reduce((n, p) => n + num(p.ends), 0);
   return t('shell.upgrade') + ': ' + joinWords(named) + (ends > EPS ? t('shell.set_bonus_lost_critical_chance', { math: Math.round(ends * 1000) / 10 }) : '')
     + (left.length ? t('shell.pick_on_the_doll', { left: joinWords(left) }) : '');
+}
+
+
+/* each style's own lines in the compare (bag-model.js STATS): its accuracy, its damage, its skill */
+const STYLE_LINES = Object.freeze({ melee: [t('shell.melee_accuracy'), t('shell.melee_damage'), t('bag.stat_melee_plus')],
+  ranged: [t('shell.ranged_accuracy'), t('shell.ranged_damage'), t('bag.stat_ranged_plus')], magic: [t('shell.magic_accuracy'), t('shell.magic_damage'), t('bag.stat_magic_plus')] });
+
+/**
+ * WHAT EQUIP UPGRADES CHANGES, PIECE BY PIECE (Tyler 2026-12-20: "if i have an upgrade to equip, show me what is going to change"): each pick as
+ * the piece that goes on, the one it takes off, and every number that moves, in the item tooltip's own compare (bag-model.js compare: the same
+ * words, signs and colors as "vs Iron Sword" on a hover). The picks go on in order, so each is weighed against the set as the ones before left it
+ * (max health and mana read the whole set). A perk or a Trait the compare has no line for is its gain's words; a set bonus a pick ends is a loss.
+ * @returns {{ slot:string, id:string, piece?:string, name:string, replaces:string|null, moves:{label:string, delta:number, text:string}[] }[]}  [] with nothing to put on. Pure.
+ */
+export function upgradeCompare(plan) {
+  if (!plan || !Array.isArray(plan.picks) || !plan.picks.length) return [];
+  const worn = Object.assign({}, plan.worn || {});
+  /* the hero fights in one style (the worn weapon's, which Equip upgrades never changes): another style's accuracy and damage are no change to it */
+  const off = new Set(STYLES.filter((x) => plan.style && x !== plan.style).flatMap((x) => STYLE_LINES[x]));
+  const out = [];
+  for (const p of plan.picks) {
+    const moves = compare(p.id, p.replaces, Number.isInteger(plan.level) ? { level: plan.level, equipment: Object.assign({}, worn) } : null).filter((m) => m.text && !off.has(m.label));
+    /* what the compare has no line for: a jewelry perk, a Trait (a free Rare's or a Tower piece's) */
+    for (const g of p.gains || []) if (g.perk || g.label === 'trait') moves.push({ label: '', delta: 1, text: g.text });
+    if (p.ends) moves.push({ label: '', delta: -1, text: t('shell.set_bonus_lost_line', { math: Math.round(p.ends * 1000) / 10 }) });
+    worn[p.slot] = p.id;
+    out.push({ slot: p.slot, id: p.id, ...(p.piece ? { piece: p.piece } : {}), name: p.name || itemName(p.id), replaces: p.replaces || null, moves });
+  }
+  return out;
+}
+
+/** The slots Equip upgrades leaves to the player, as one line under the picks ("Ring 2: pick on the doll"), or ''. Pure. */
+export function upgradeLeftWords(plan) {
+  const left = plan && Array.isArray(plan.choices) ? plan.choices.map((c) => (EQUIP_SLOT_META[c.slot] || {}).label || c.slot) : [];
+  /* the one-line preview's own words (shell.pick_on_the_doll), standing on a line of their own here, so without the joining ". " */
+  return left.length ? t('shell.pick_on_the_doll', { left: joinWords(left) }).replace(/^\.\s*/, '') : '';
 }

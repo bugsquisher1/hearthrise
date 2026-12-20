@@ -137,6 +137,15 @@ async function pure() {
   /* Two copper rings fill both ring slots; the one-line preview names the change. */
   const rings = plan({ weapon: 'bronze_sword' }, [['copper_ring', 2]]);
   if (ops(rings) !== '{"ring1":"copper_ring","ring2":"copper_ring"}' || upgradeWords(rings) !== 'Upgrade: Copper Ring ×2 (+1 Melee accuracy each)') fails.push('AW-21 two rings: ' + ops(rings) + ' / ' + upgradeWords(rings));
+  /* WHAT CHANGES, PIECE BY PIECE (Tyler 2026-12-20: "if i have an upgrade to equip, show me what is going to change"): each pick names what it goes
+     in against and every number it moves for this hero's style, the hover's own compare; a sword hero's sword reads no Magic or Ranged line. */
+  const { upgradeCompare } = await imp('src/shell/upgrade-plan.js');
+  const swap = upgradeCompare(plan({ weapon: 'bronze_sword', body: 'bronze_platebody' }, [['iron_sword'], ['leather_gloves']], lv1, 30));
+  const said = swap.map((r) => r.name + ' vs ' + (r.replaces || 'empty') + ': ' + r.moves.map((m) => (m.text + ' ' + m.label).trim() + (m.delta > 0 ? '' : '!')).join(', ')).join(' | ');
+  const ironRow = swap.find((r) => r.id === 'iron_sword');
+  if (!ironRow || ironRow.replaces !== 'bronze_sword' || !ironRow.moves.length || ironRow.moves.some((m) => !(m.delta > 0) || /Magic|Ranged/.test(m.label))
+    || !swap.some((r) => r.id === 'leather_gloves' && r.replaces === null) || /Magic|Ranged/.test(said)) fails.push('AW-21 the upgrade compare reads ' + said);
+  if (upgradeCompare({ picks: [] }).length || upgradeCompare(null).length) fails.push('AW-21 an empty plan has compare rows');
   /* A worn piece is never traded away: the plate Bronze Belt (more Defense) never replaces a worn Leather Belt (its critical chance). */
   const worn = plan({ weapon: 'bronze_sword', belt: 'leather_belt' }, [['bronze_belt']]);
   if ('belt' in worn.ops) fails.push('AW-21 Equip upgrades traded away a worn belt: ' + ops(worn));

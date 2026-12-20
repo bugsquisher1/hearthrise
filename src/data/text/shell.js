@@ -163,6 +163,7 @@ export const SHELL_TEXT = Object.freeze({
   more_pieces: Object.freeze({ one: '{more} more piece', other: '{more} more pieces' }),
   set_bonus_lost_critical_chance: '. Set bonus lost: +{math}% critical chance',
   pick_on_the_doll: '. {left}: pick on the doll',
+  set_bonus_lost_line: 'Set bonus lost: −{math}% critical chance',
   show_name: 'Show {name}',
   minimize: 'Minimize {name}',
   minimize_2: 'Minimize',

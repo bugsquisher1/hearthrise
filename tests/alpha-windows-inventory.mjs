@@ -815,10 +815,13 @@ async function checks(overrides, shots, opts) {
       if (up) aw21: {
         await openWin(page, 'b', 'inventory');
         await page.waitForTimeout(250);
-        const pre = await page.evaluate(() => { const l = document.querySelector('.hw-inv .hw-upgrade'); return { on: l.classList.contains('is-on'), q: l.querySelector('.hw-upgrade-q').textContent, off: l.querySelector('button').disabled }; });
+        /* WHAT CHANGES (Tyler 2026-12-20): a row a piece, its name, what it goes in against and each number it moves (upgrade-plan.js upgradeCompare) */
+        const pre = await page.evaluate(() => { const l = document.querySelector('.hw-inv .hw-upgrade'); const r = Array.from(l.querySelectorAll('.hw-up-row'));
+          return { on: l.classList.contains('is-on'), q: r.map((x) => x.querySelector('b').textContent + ' (' + x.querySelector('.hw-up-vs').textContent + ': ' + x.querySelector('.hw-up-moves').textContent + ')').join(' | '),
+            gain: r.length ? r[0].querySelector('.hw-up-moves .is-gain').textContent : '', off: l.querySelector('button').disabled }; });
         /* Every step below presses or reads this line: when it is already wrong the catch is made, so stop here rather than click a line a mutant
            reshaped (nightly run 42678595702: a 6 s click timeout on a loaded runner read as HARNESS, not the catch it was). */
-        if (!pre.on || pre.off || !/^Upgrade: Iron Helm \(\+\d+ Absorb armor\)/.test(pre.q) || /Steel|Mithril|Rune/.test(pre.q)) { fails.push('AW-21 the preview line is wrong before the press: ' + JSON.stringify(pre)); break aw21; }
+        if (!pre.on || pre.off || !/^Iron Helm \(vs empty slot: \+\d+ Absorb armor/.test(pre.q) || !/^\+\d+ Absorb armor$/.test(pre.gain) || !/Steel Sword \(vs /.test(pre.q) || /Mithril|Rune/.test(pre.q)) { fails.push('AW-21 the preview line is wrong before the press: ' + JSON.stringify(pre)); break aw21; }
         /* THE DOLL LISTS WHAT FITS (first session 2026-12-17: "pick one on the doll", and a pressed slot showed its name alone, its pieces drawn into the
            Imbue block's hidden list): the helmet slot lists the bag's Iron Helm, its press on and reachable, the line's own list in view. The slot closes again after. */
         await page.click('.hw-slot[data-slot="helmet"]');
@@ -881,8 +884,8 @@ async function checks(overrides, shots, opts) {
         if (await page.evaluate(() => document.querySelector('.hw-shop .hw-upgrade').classList.contains('is-on'))) fails.push('AW-21 the Shop offers Equip upgrades before any gear purchase');
         await page.click('.hw-shop [data-hs-act="buy"][data-offer="supply.leather_gloves"]');
         await wait(page, () => document.querySelector('.hw-shop .hw-upgrade.is-on'), null, 3000);
-        const shopLine = await page.evaluate(() => document.querySelector('.hw-shop .hw-upgrade-q').textContent);
-        if (!/^Upgrade: Copper Ring \(\+/.test(shopLine)) fails.push('AW-21 after a gear purchase the Shop offers ' + JSON.stringify(shopLine));
+        const shopLine = await page.evaluate(() => { const r = document.querySelector('.hw-shop .hw-up-row'); return r ? r.querySelector('b').textContent + ': ' + r.querySelector('.hw-up-moves').textContent : ''; });
+        if (!/^Copper Ring: \+/.test(shopLine)) fails.push('AW-21 after a gear purchase the Shop offers ' + JSON.stringify(shopLine));
         /* ...right under the answer, both in view with the list still at its top (beta audit 2026-12-18: the line stood 1,300 px down; a window
            this low holds the fixture's short list as the live one's long list stands in any) */
         const foot = await page.evaluate(() => { const box = document.querySelector('[data-hs-win="shop"] .hs-win-body'); box.style.maxHeight = '220px'; box.scrollTop = 0;

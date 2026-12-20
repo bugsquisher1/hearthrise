@@ -359,7 +359,7 @@ renderShop.patch = function patchShop(body, ctx) {
   /* Right after a gear purchase: put on what is now better, without four menus (designer, gold-sinks 2026-10-22), on the Buy tab alone. */
   const wear = st.sc.wear && st.sc.tab === 'buy';
   patchUpgradeLine(root, wear ? upgradeOf(cs) : { picks: [] }, wear, st.sc.pending,
-    { locked: gearLockWhy(cs, 'upgrades'), msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '' });
+    { locked: gearLockWhy(cs, 'upgrades'), msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '', glyphs: ctx.glyphs });
   cls(root, 'is-pending', st.sc.pending);
 };
 

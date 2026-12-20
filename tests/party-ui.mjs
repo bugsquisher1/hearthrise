@@ -2843,6 +2843,8 @@ async function pageRules(overrides, shots) {
         await page.click(go);
         if (!(await page.evaluate((q) => document.querySelector(q).disabled, go))) fails.push('UI-3 [' + tag + '] Enter with party stayed on while the intent was in flight');
         await page.waitForTimeout(700);
+        /* a slow runner is still gathering at 700 ms: the answer is what the arm reads */
+        await page.waitForFunction((q) => !/^Gathering/.test((document.querySelector(q) || {}).textContent || 'Gathering'), W + '.hh-intent-msg', { timeout: 8000 }).catch(() => {});
         const st = sent(s, 'hr_hunt_party_start').slice(before);
         if (st.length !== 1 || Object.keys(st[0].body).sort().join() !== 'p_hunt,p_idem,p_slot' || st[0].body.p_slot !== 0 || st[0].body.p_hunt !== 'millrace_sewer') fails.push('UI-3 [' + tag + '] Start sent ' + JSON.stringify(st.map((c) => c.body)));
         const said = await page.evaluate((q) => document.querySelector(q).textContent, W + '.hh-intent-msg');

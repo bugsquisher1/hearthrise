@@ -831,8 +831,8 @@ async function pureRules(M, base) {
     if (M.IW.refusalText(r) !== 'Nobody went in. Mira is away.') return 'the not-ready words are ' + JSON.stringify(M.IW.refusalText(r));
     /* THE FAR PICK'S WARNING, REFUSED OR LOST: its words say the party was not warned and why, a burst how long to wait; a burst re-reads nobody (A20). */
     const rpc = srv.rpc;
-    for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Party not warned · Too many changes, try again in a minute'],
-      [{ ok: false, status: 0, error: 'network', closed: false }, 'No answer from the server']]) {
+    for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.'],
+      [{ ok: false, status: 0, error: 'network', closed: false }, 'Couldn\'t connect. Try again.']]) {
       srv.calls.length = 0;
       srv.rpc = async (n, args) => (n === 'hr_hunt_party_warn' ? (srv.calls.push([n, args]), answer) : rpc(n, args));
       const w = await M.PI.warnPartyGround(acc, c0, 'krells_hold');
@@ -1647,7 +1647,7 @@ async function pureRules(M, base) {
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'rate_limited' };
     await press('rule-all-home');
-    if (dom.el.querySelector('.hp-msg').textContent !== 'Too many changes, try again') return 'the refusal reads ' + JSON.stringify(dom.el.querySelector('.hp-msg').textContent);
+    if (dom.el.querySelector('.hp-msg').textContent !== 'Too many changes at once. Try again in a moment.') return 'the refusal reads ' + JSON.stringify(dom.el.querySelector('.hp-msg').textContent);
     v = ruleOf(dom, ctx);
     if (srv.calls.some((c) => c[0] === 'hr_load') || v !== LABEL + ':+e.e') return 'a refusal changed the switch: ' + v;
     srv.reply = { ok: true };
@@ -2783,7 +2783,7 @@ async function pageRules(overrides, shots) {
         await pushEnvelope(page, s, 0);
         /* A WARNING THAT DID NOT LAND ARMS NOTHING (the server's burst limit, twice; a dropped connection reads so too, PI-2): the line says the party was not warned and
            why (and how long to wait), the button asks as before, nothing started, and the next press asks and tells again. */
-        for (const [reply, want] of [[{ ok: false, error: 'rate_limited' }, 'Party not warned · Too many changes, try again in a minute'], [{ ok: false, error: 'rate_limited' }, 'Party not warned · Too many changes, try again in a minute']]) {
+        for (const [reply, want] of [[{ ok: false, error: 'rate_limited' }, 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.'], [{ ok: false, error: 'rate_limited' }, 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.']]) {
           const warns = sent(s, 'hr_hunt_party_warn').length, starts = sent(s, 'hr_hunt_party_start').length;
           s.warnReplies.push(reply);
           await page.click(go);
@@ -3201,7 +3201,7 @@ const PURE_MUTANTS = [
   ['the alert reads a climb\'s fall as a death (F11)', 'src/shell/party-end-lines.js', 'runHomeWords(h.endReason, h.endBy, h.huntId) ||', ''],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || say('A party member')", "say('A party member')"],
   ['a warning that did not land does not say the party was not told (PI-2)', 'src/session/party-intents.js', "Object.assign({}, r, { verb: 'hunt_party_warn' })", 'r'],
-  ['a burst of warnings does not say the wait (PI-2)', 'src/data/refusal-words.js', "hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes, try again in a minute' }),", 'hunt_party_warn: Object.freeze({}),'],
+  ['a burst of warnings does not say the wait (PI-2)', 'src/data/refusal-words.js', "hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes at once. Try again in a minute.' }),", 'hunt_party_warn: Object.freeze({}),'],
   ['a dropped far pick stands its two minutes (PR-TRUTH, 1115)', 'src/shell/party-end-lines.js', 'return far(a) && (!pick || pick.id !== a.id);', 'return !!pick && pick.id !== a.id;'],
   ['an older far pick stands beside the newest (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', '      if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }\n', ''],
   ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/party-end-lines.js', 'far(a) ? now.find(far) : null;', 'far(a) ? now.filter(far).pop() : null;'],

@@ -10,8 +10,8 @@
 export const JEWEL_TEXT = Object.freeze({
   /* What stops a row, the first thing missing, in the server's order. */
   requires: 'Requires {skill} {need}, have {have}',
-  limit_hallmark: 'Daily limit: {limit} Hallmarks, resets at midnight UTC',
-  limit_reforge: 'Daily limit: {limit} reforges, resets at midnight UTC',
+  limit_hallmark: 'You\'ve made all {limit} Hallmarks for today. More come at midnight UTC.',
+  limit_reforge: 'You\'ve used all {limit} reforges for today. More come at midnight UTC.',
   bars_short: 'Needs {need} {bar} (you have {have})',
   gem_short: 'You need a {gem}. {where}The Weighhouse sells them too.',
   gold_short: 'Need {gold} more',

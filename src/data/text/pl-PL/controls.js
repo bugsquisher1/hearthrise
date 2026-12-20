@@ -15,7 +15,7 @@ export const CONTROLS = {
   cancel: 'Anuluj',
   back: 'Wstecz',
   retry: 'Ponów',
-  load_failed: 'Nie wczytano, kolejna próba',
+  load_failed: 'Nie udało się wczytać. Próbuję ponownie…',
   loading: 'Wczytywanie…',
   take: 'Weź',
   take_anyway: 'Weź mimo to',

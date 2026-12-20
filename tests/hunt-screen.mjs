@@ -1678,7 +1678,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.waitForTimeout(300);
         const short = await why(9);
         const need = await page.evaluate(() => document.querySelector('.hb-slot[data-slot="9"] .hb-count').textContent);
-        if (short.text !== 'Waiting: needs 3 or more heroes under 80% health, party of 2' || short.off || !short.wait || !short.glyph || need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short) + ', its corner ' + JSON.stringify(need));
+        if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.off || !short.wait || !short.glyph || need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short) + ', its corner ' + JSON.stringify(need));
         await sweep('the bar with a slot waiting on a party');
         delete S.slots[9];
         delete S.role; delete S.discipline;

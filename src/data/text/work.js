@@ -143,7 +143,7 @@ export const WORK_TEXT = Object.freeze({
   job_gone: 'Already collected',
   /* the list's own lines over the rows, while its last read was refused or lost (every Start is off until the next one) */
   jobs_fast: 'Too fast, job prices update shortly',
-  jobs_lost: 'Job prices not loaded, trying again',
+  jobs_lost: 'Couldn\'t load job prices. Trying again…',
   /* A HERO AT A JOB DOES NOTHING ELSE, AND A HUNTING HERO STARTS NONE (src/shell/job-words.js): what the press says while it is off, and the
      hero's line in the strip and the roster */
   doing: 'Working: {name}',

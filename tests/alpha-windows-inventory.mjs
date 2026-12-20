@@ -675,7 +675,7 @@ async function checks(overrides, shots, opts) {
         await page.fill('[data-hs-win="inventory"] .hw-q', 'tail');
         await page.waitForTimeout(700);
         v = await seen();
-        if (v.from !== 'Search failed, try again' || v.rows.length || v.none) fails.push('AW-75 a refused search reads ' + JSON.stringify(v));
+        if (v.from !== 'The search didn\'t work. Try again.' || v.rows.length || v.none) fails.push('AW-75 a refused search reads ' + JSON.stringify(v));
       } else fails.push('AW-75 the screen did not mount');
       if (release) release();
       await ctx.close();

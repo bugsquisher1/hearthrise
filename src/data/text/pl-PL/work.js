@@ -100,7 +100,7 @@ export const WORK = {
   job_stopped: 'Zatrzymano',
   job_gone: 'Już odebrano',
   jobs_fast: 'Za szybko, ceny prac zaraz się odświeżą',
-  jobs_lost: 'Nie wczytano cen prac, kolejna próba',
+  jobs_lost: 'Nie udało się wczytać cen prac. Próbuję ponownie…',
   doing: 'Pracuje: {name}',
   doing_due: 'Praca gotowa: {name}',
   block_job: 'Twoja praca ({name}) jeszcze trwa. Najpierw ją zatrzymaj.',

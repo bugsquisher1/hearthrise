@@ -78,9 +78,10 @@ export const COACH_TEXT = Object.freeze({
   next_recruit_town: 'Get your recruits',
   go_below: 'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.',
   go_below_in: 'Press Enter with party. The monsters here are harder and made for a party of four.',
-  /* a finished trade job holds its hero until it is collected (the hunt doors say so too) */
+  /* a finished trade job holds its hero until it is collected: the server refuses a hunt while the job is unsettled (trade_job_open), and its own
+     sweep collects a finished job within about a minute (1073-k1-job-slice.sql section 5), so the line never says "until you do" */
   job_due_title: 'Job done',
-  job_due: 'Open Work and press Collect. Your hero can\'t hunt until you do.',
+  job_due: 'Open Work and press Collect. Your hero can hunt again once the job is collected.',
   job_due_in: 'Press Collect.',
   /* THE FARM, from town (audit 2026-11-18 A4): the way there first, since the Farm lives in the Town menu */
   plant_land: 'Open the Town menu, pick Farm (J) and plant your Turnip Seeds.',

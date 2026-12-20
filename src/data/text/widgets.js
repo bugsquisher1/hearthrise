@@ -18,7 +18,7 @@ export const WIDGETS_TEXT = Object.freeze({
   slot_2: 'Slot {li}: {actionName}',
   empty_press_to_configure: 'empty, press to configure',
   never_fires: ', never fires',
-  empty_press_to_set_a_spell_rune_or: 'Empty, press to set a spell, rune or item',
+  empty_press_to_set_a_spell_rune_or: 'This slot is empty. Press it to set a spell, rune or item.',
   back_to_slot_1: 'Back to slot 1',
   set: 'Set {preset}',
   putting_it_on_the_bar: 'Putting it on the bar…',

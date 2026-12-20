@@ -422,7 +422,7 @@ async function checks(overrides, shots, opts) {
     }
 
     if (runs('AW-18q', 'AW-18m')) { // AW-18q PRESSES QUEUE, AW-18m DEPOSIT ALL MATERIALS (audit 2026-11-18 A8: a full bag at Level 45 took 46 shift-clicks to empty, and two
-      // presses a second dropped some and met "Too many changes, try again"). A stateful stub: each answer moves the server's own counts.
+      // presses a second dropped some and met "Too many changes at once. Try again in a moment."). A stateful stub: each answer moves the server's own counts.
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });

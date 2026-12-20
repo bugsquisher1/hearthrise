@@ -1760,7 +1760,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!(await landOnNotice(page))) fails.push('B-7 the closed answer did not show the closed notice');
       else if (notice) {
         const said = await page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
-        if (!/Invite only: account not on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this account id to your inviter/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
+        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this account id to your inviter/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
         if (!said.includes(UID)) fails.push('B-7 the notice does not show the account id: ' + JSON.stringify(said));
         if (/qa@example\.test/.test(said)) fails.push('B-7 the notice shows more of the account than its id');
 
@@ -1785,7 +1785,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^Connection failed, try again$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 

@@ -61,7 +61,7 @@ export const SATCHEL = {
   nothing_in_bag_fits_here: 'Nic z torby tu nie pasuje',
   in_the_bag: 'w torbie',
   searching: 'Szukanie…',
-  search_failed_try_again: 'Szukanie nie powiodło się, spróbuj ponownie',
+  search_failed_try_again: 'Wyszukiwanie się nie udało. Spróbuj ponownie.',
   also_found: 'Znaleziono też',
   in_storage_shared: 'W magazynie, wspólne',
   this_character: 'Ten bohater',

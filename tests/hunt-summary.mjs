@@ -1162,7 +1162,7 @@ async function runTests(M) {
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
-      ['party', '3 recruits ready', 'Brenna has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.', 'Recruit your party', 'navProfile',
+      ['party', '3 recruits ready', 'Brenna is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.', 'Recruit your party', 'navProfile',
         { kind: 'recruits' }, 'Hunt on at Meadowbrook Thicket'],
       'the first Level 5 with the recruits ready: Recruit your party, then Go on alone');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,

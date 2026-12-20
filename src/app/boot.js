@@ -433,7 +433,7 @@ function startApp(win) {
       openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? G.fullWords(r.limit)
-        : r.reason === 'error' ? G.askWords('open') : say('Hero failed to load, try again soon');
+        : r.reason === 'error' ? G.askWords('open') : say('Your hero didn\'t load. Try again soon.');
       return false;
     }
     if (a !== account) return false;

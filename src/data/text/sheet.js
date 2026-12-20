@@ -92,5 +92,5 @@ export const SHEET_TEXT = Object.freeze({
   unequipped: '{name} unequipped',
   equipped_2: '{name} equipped',
   claiming: 'Claiming…',
-  claimed_press_equip_to_show_it: '{name} claimed, press Equip to show it',
+  claimed_press_equip_to_show_it: 'You claimed {name}. Press Equip to show it.',
 });

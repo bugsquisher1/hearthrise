@@ -232,7 +232,7 @@ export const HUNTS_TEXT = Object.freeze({
   telling: 'Notifying party…',
   party_warned: 'Party warned · Press again to go',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
-  party_not_warned: 'Party not warned · {why}',
+  party_not_warned: 'Your party wasn\'t warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */

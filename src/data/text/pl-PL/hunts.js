@@ -147,7 +147,7 @@ export const HUNTS = {
   joined: '{name} dołącza do drużyny',
   telling: 'Powiadamianie drużyny…',
   party_warned: 'Drużyna ostrzeżona · Kliknij ponownie, aby iść',
-  party_not_warned: 'Drużyna nieostrzeżona · {why}',
+  party_not_warned: 'Drużyna nie dostała ostrzeżenia. {why}',
   enter_anyway_hint: 'Kliknij ponownie, aby iść',
   bag_near: '{name}: torba {used} z {cap}',
   plan_anyway_hint: 'Kliknij Ustaw mimo to, aby zaplanować',

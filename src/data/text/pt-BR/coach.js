@@ -21,7 +21,7 @@ export const COACH = {
   tower: 'Abra o menu Cidade, escolha Torre Ardente e pressione Entrar.',
   tamsin_owes_title: 'Ratos resolvidos',
   job_due_title: 'Serviço pronto',
-  job_due: 'Abra Trabalho e pressione Receber. Seu herói não pode caçar antes disso.',
+  job_due: 'Abra Trabalho e pressione Receber. Seu herói volta a poder caçar depois que o serviço é recebido.',
   job_due_in: 'Pressione Receber.',
   plant_land: 'Abra o menu Cidade, escolha Fazenda (J) e plante suas Sementes de Nabo.',
   plant_land_in: 'Pressione Plantar em cada canteiro vazio.',

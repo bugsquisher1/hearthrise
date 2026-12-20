@@ -160,7 +160,7 @@ export const HUNT_TUTORIAL = {
   'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.': 'Abra Caçadas, escolha O Esgoto e pressione Entrar com o grupo. Os monstros de lá são mais difíceis, feitos para um grupo de quatro.',
   'Press Enter with party. The monsters here are harder and made for a party of four.': 'Pressione Entrar com o grupo. Os monstros daqui são mais difíceis, feitos para um grupo de quatro.',
   'Open Hunts and choose a Risk.': 'Abra Caçadas e defina um Risco.',
-  'Open Work and press Collect. Your hero can\'t hunt until you do.': 'Abra Trabalho e pressione Receber. Seu herói não pode caçar antes disso.',
+  'Open Work and press Collect. Your hero can hunt again once the job is collected.': 'Abra Trabalho e pressione Receber. Seu herói volta a poder caçar depois que o serviço é recebido.',
   'Press Collect.': 'Pressione Receber.',
   'Open Inventory and press Equip upgrades.': 'Abra o Inventário e pressione Equipar melhorias.',
   'Press Equip upgrades.': 'Pressione Equipar melhorias.',

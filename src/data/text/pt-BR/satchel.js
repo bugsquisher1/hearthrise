@@ -61,7 +61,7 @@ export const SATCHEL = {
   nothing_in_bag_fits_here: 'Nada na bolsa serve aqui',
   in_the_bag: 'na bolsa',
   searching: 'Buscando…',
-  search_failed_try_again: 'A busca falhou, tente de novo',
+  search_failed_try_again: 'A busca não deu certo. Tente de novo.',
   also_found: 'Também encontrado',
   in_storage_shared: 'No Depósito, compartilhado',
   nowhere_else: 'Em nenhum outro lugar',

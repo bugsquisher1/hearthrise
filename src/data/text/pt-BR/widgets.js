@@ -34,7 +34,7 @@ export const WIDGETS = {
   slot_2: 'Espaço {li}: {actionName}',
   empty_press_to_configure: 'vazio, pressione para configurar',
   never_fires: ', nunca dispara',
-  empty_press_to_set_a_spell_rune_or: 'Vazio, pressione para definir um feitiço, runa ou item',
+  empty_press_to_set_a_spell_rune_or: 'Este espaço está vazio. Pressione para definir um feitiço, runa ou item.',
   back_to_slot_1: 'Voltar ao espaço 1',
   set: 'Definir {preset}',
   moving_it: 'Movendo…',

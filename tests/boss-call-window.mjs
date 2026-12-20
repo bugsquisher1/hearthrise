@@ -290,7 +290,7 @@ async function checks(overrides) {
       await press(o.page, '[data-hs-act="call-go"]', 'BW-11');
       await o.page.waitForTimeout(500);
       let msg = await o.page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (!/Requires 10 Rat King wins, not charged/.test(msg)) fails.push('BW-11 a call_wins refusal reads ' + JSON.stringify(msg));
+      if (!/You need 10 Rat King wins first\. You weren't charged\./.test(msg)) fails.push('BW-11 a call_wins refusal reads ' + JSON.stringify(msg));
       if (sent(o.s, 'hr_boss_call').length !== 1) fails.push('BW-11 the happy press sent ' + sent(o.s, 'hr_boss_call').length + ' calls');
       await o.ctx.close();
       answer = () => ({ ok: false, error: 'party_wins', boss_call: QUOTE({ available: false, why: 'party_wins', who: 'Tessaly', wins: wins(10, [{ name: 'Tessaly', have: 9 }]) }) });
@@ -299,7 +299,7 @@ async function checks(overrides) {
       await press(o.page, '[data-hs-act="call-go"]', 'BW-11');
       await o.page.waitForTimeout(500);
       msg = await o.page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (!/Tessaly: Rat King wins 9\/10, nobody charged/.test(msg)) fails.push('BW-11 a party_wins refusal reads ' + JSON.stringify(msg));
+      if (!/Tessaly: 9 of 10 Rat King wins\. Nobody was charged\./.test(msg)) fails.push('BW-11 a party_wins refusal reads ' + JSON.stringify(msg));
       if (o.errors.length) fails.push('BW-11 console errors: ' + o.errors.join(' | ').slice(0, 300));
       await o.ctx.close();
     }
@@ -366,7 +366,7 @@ async function checks(overrides) {
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
       await page.waitForTimeout(500);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (msg !== 'Pick 1 to 25 fights, not charged') fails.push('BW-3 a refused count reads ' + JSON.stringify(msg));
+      if (msg !== 'Pick 1 to 25 fights. You weren\'t charged.') fails.push('BW-3 a refused count reads ' + JSON.stringify(msg));
       await ctx.close();
     }
     /* BW-4 */

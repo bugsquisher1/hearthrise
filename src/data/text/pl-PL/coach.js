@@ -23,7 +23,7 @@ export const COACH = {
   tamsin_owes_title: 'Szczury pokonane',
   tamsin_owes: 'Zlecenie gotowe: {label}, {count}. Kliknij Opuść polowanie i odbierz zapłatę u Tamsin w mieście.',
   job_due_title: 'Praca skończona',
-  job_due: 'Otwórz Pracę i kliknij Odbierz. Do tego czasu bohater nie może polować.',
+  job_due: 'Otwórz Pracę i kliknij Odbierz. Bohater może znów polować, gdy praca zostanie odebrana.',
   job_due_in: 'Kliknij Odbierz.',
   plant_land: 'Otwórz menu Miasto, wybierz Farmę (J) i posadź Nasiona Rzepy.',
   plant_land_in: 'Kliknij Posadź na każdej pustej grządce.',

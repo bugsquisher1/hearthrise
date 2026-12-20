@@ -95,7 +95,7 @@ export const WORK = {
   job_stopped: 'Parado',
   job_gone: 'Já recebido',
   jobs_fast: 'Rápido demais, os preços dos serviços atualizam em breve',
-  jobs_lost: 'Preços dos serviços não carregaram, tentando de novo',
+  jobs_lost: 'Não foi possível carregar os preços dos serviços. Tentando de novo…',
   doing: 'Trabalhando: {name}',
   doing_due: 'Serviço pronto: {name}',
   block_job: 'Seu serviço ({name}) ainda está em andamento. Pare o serviço primeiro.',

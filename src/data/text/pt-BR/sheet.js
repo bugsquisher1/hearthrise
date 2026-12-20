@@ -91,5 +91,5 @@ export const SHEET = {
   unequipping: 'Tirando…',
   unequipped: 'Tirado: {name}',
   equipped_2: 'Equipado: {name}',
-  claimed_press_equip_to_show_it: '{name}: seu agora, pressione Equipar para mostrar',
+  claimed_press_equip_to_show_it: 'Você recebeu {name}. Pressione Equipar para exibir.',
 };

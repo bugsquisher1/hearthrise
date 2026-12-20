@@ -160,7 +160,7 @@ export const HUNT_TUTORIAL = {
   'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.': 'Otwórz Polowania, wybierz Kanały i kliknij Wejdź z drużyną. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
   'Press Enter with party. The monsters here are harder and made for a party of four.': 'Kliknij Wejdź z drużyną. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',
   'Open Hunts and choose a Risk.': 'Otwórz Polowania i ustaw Ryzyko.',
-  'Open Work and press Collect. Your hero can\'t hunt until you do.': 'Otwórz Pracę i kliknij Odbierz. Do tego czasu bohater nie może polować.',
+  'Open Work and press Collect. Your hero can hunt again once the job is collected.': 'Otwórz Pracę i kliknij Odbierz. Bohater może znów polować, gdy praca zostanie odebrana.',
   'Press Collect.': 'Kliknij Odbierz.',
   'Open Inventory and press Equip upgrades.': 'Otwórz Ekwipunek i kliknij Załóż ulepszenia.',
   'Press Equip upgrades.': 'Kliknij Załóż ulepszenia.',

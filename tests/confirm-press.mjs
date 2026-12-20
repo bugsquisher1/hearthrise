@@ -467,7 +467,7 @@ async function checks(overrides, shots, opts = {}) {
           /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Sure?" and nothing sent */
           const FOUND = K + '[data-hs-act="found"]';
           for (const [nm, tg, want] of [['X', 'WRD', 'Name must be 3 to 24 letters or digits'], ['Old Guard', 'WRD', 'Clan name taken'], ['The Wardens', 'W', 'Tag must be 2 to 4 letters or digits'],
-            ['Game Master', 'GM', 'Name reserved, pick another']]) {
+            ['Game Master', 'GM', 'That name is reserved. Pick another.']]) {
             await page.fill(K + '.hcl-fname', nm); await page.fill(K + '.hcl-ftag', tg);
             const before = paid();
             await press(page, FOUND, 'CP-GOLD', { ms: 700 });

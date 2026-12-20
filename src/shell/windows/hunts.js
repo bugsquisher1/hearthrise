@@ -440,7 +440,7 @@ function patchPage(det, ctx, sc, v) {
 }
 
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
-export const roomRefused = (said, r) => [said, seatsWhy(r)].filter(Boolean).join(' · ');
+export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? said + ' ' + why + '.' : said; };
 
 renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   /* THE LIST BY KEY (keys-2): Up and Down, Home and End pick a ground as a press does; Enter on the line presses the page's Enter.

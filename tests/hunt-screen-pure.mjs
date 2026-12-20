@@ -353,7 +353,7 @@ async function pure(base) {
     S.slots[9] = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'allies_below', op: 'gte', value: 3, subject: 'under_80' }], join: 'and', usable: true };
     cs = characterOf(env);
     const short = whyOf(M, cs, 9) || {};
-    if (short.text !== 'Waiting: needs 3 or more heroes under 80% health, party of 2' || short.strike || !short.glyph || short.need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short));
+    if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.strike || !short.glyph || short.need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short));
     sweep(cs, 'the bar with a slot waiting on a party');
     delete S.slots[9];
     delete S.role; delete S.discipline;

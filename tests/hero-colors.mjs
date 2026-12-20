@@ -551,9 +551,9 @@ const ARMS = {
     if (X.OF.dyeKeyOf(C1) !== '1.2.3.4') out.push('dyeKeyOf reads ' + X.OF.dyeKeyOf(C1));
     /* THE WORDS, the design's, with the server's number */
     const said = (body) => X.IW.refusalText(X.REF.refusalOf({ ok: true, body: Object.assign({ ok: false }, body) }));
-    if (said({ error: 'colors_same' }) !== 'Same colors, not charged') out.push('colors_same says ' + said({ error: 'colors_same' }));
-    if (said({ error: 'colors_limit', per_day: R.perDay }) !== `Daily limit: ${R.perDay} color changes, resets at midnight UTC`) out.push('colors_limit says ' + said({ error: 'colors_limit', per_day: R.perDay }));
-    if (said({ error: 'colors_limit', per_day: 3 }) !== 'Daily limit: 3 color changes, resets at midnight UTC') out.push('a moved row still says ' + said({ error: 'colors_limit', per_day: 3 }));
+    if (said({ error: 'colors_same' }) !== 'Those are the colors you already have. You weren\'t charged.') out.push('colors_same says ' + said({ error: 'colors_same' }));
+    if (said({ error: 'colors_limit', per_day: R.perDay }) !== `You've used today's color changes (${R.perDay}). More come at midnight UTC.`) out.push('colors_limit says ' + said({ error: 'colors_limit', per_day: R.perDay }));
+    if (said({ error: 'colors_limit', per_day: 3 }) !== 'You\'ve used today\'s color changes (3). More come at midnight UTC.') out.push('a moved row still says ' + said({ error: 'colors_limit', per_day: 3 }));
     if (!X.IW.refusalWords('colors_limit') || X.IW.refusalWords('colors_limit') === X.RW.REFUSAL_FALLBACK) out.push('colors_limit has no plain line');
     /* THE TRY-ON TELLS THE TRUTH: every part by its name; the druid says why it has none, and that the colors stay */
     const knight = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, false);

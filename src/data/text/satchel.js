@@ -49,7 +49,7 @@ export const SATCHEL_TEXT = Object.freeze({
   in_the_bag: 'in the bag',
   searching: 'Searching…',
   all_characters: 'All heroes',
-  search_failed_try_again: 'Search failed, try again',
+  search_failed_try_again: 'The search didn\'t work. Try again.',
   also_found: 'Also found',
   in_storage_shared: 'In storage, shared',
   this_character: 'This hero',

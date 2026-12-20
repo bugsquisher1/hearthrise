@@ -34,7 +34,7 @@ export const WIDGETS = {
   slot_2: 'Miejsce {li}: {actionName}',
   empty_press_to_configure: 'puste, kliknij, aby ustawić',
   never_fires: ', nigdy nie zadziała',
-  empty_press_to_set_a_spell_rune_or: 'Puste, kliknij, aby ustawić zaklęcie, runę lub przedmiot',
+  empty_press_to_set_a_spell_rune_or: 'To miejsce jest puste. Kliknij je, aby ustawić zaklęcie, runę albo przedmiot.',
   back_to_slot_1: 'Powrót do miejsca 1',
   set: 'Ustaw: {preset}',
   moving_it: 'Przenoszenie…',

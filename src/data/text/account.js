@@ -16,10 +16,10 @@ export const ACCOUNT_TEXT = Object.freeze({
   data_go: 'Download my data',
   data_busy: 'Preparing…',
   data_done: 'Downloaded',
-  data_export_limit: 'Daily limit reached, try tomorrow',
-  data_rate_limited: 'Too many tries, wait a minute',
+  data_export_limit: 'You\'ve reached today\'s limit. Try again tomorrow.',
+  data_rate_limited: 'Too many tries at once. Wait a minute.',
   data_network: 'Couldn\'t connect. Try again.',
-  data_other: 'Download failed, try again',
+  data_other: 'The download didn\'t work. Try again.',
 
   /* The Delete account form */
   delete_title: 'Delete account',
@@ -42,8 +42,8 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* @sentence: a refusal must say that nothing was deleted. */
   refused_password: 'Wrong password. Nothing was deleted.',
   /* @sentence: a refusal must say that nothing was deleted, and what to do. */
-  refused_stale_signin: 'Your sign-in could not be confirmed, so nothing was deleted. Enter your password again.',
-  refused_rate_limited: 'Too many tries, wait a minute',
+  refused_stale_signin: 'Your sign-in couldn\'t be confirmed, so nothing was deleted. Enter your password again.',
+  refused_rate_limited: 'Too many tries at once. Wait a minute.',
   /* No answer may still have been a yes: the press again asks the same request. */
   refused_network: 'Couldn\'t connect. Pressing it again is safe.',
   refused_gm_account: 'A Game Master account is removed by the team',
@@ -67,8 +67,8 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* @sentence: the account is still waiting, which the player must know. */
   keep_network: 'Couldn\'t connect, so your account is still set to be deleted. Try again.',
   keep_account_gone: 'This account has already been deleted',
-  keep_rate_limited: 'Too many tries, wait a minute',
-  keep_other: 'Not kept yet, try again',
+  keep_rate_limited: 'Too many tries at once. Wait a minute.',
+  keep_other: 'Your account isn\'t kept yet. Try again.',
   /* @sentence: past the 7 days the purge has begun and nothing can stop it. */
   keep_purge_started: 'Too late to keep this account. Its 7 days have passed and its deletion has begun.',
 });

@@ -15,7 +15,7 @@ export const CONTROLS = {
   cancel: 'Cancelar',
   back: 'Voltar',
   retry: 'Repetir',
-  load_failed: 'Não carregou, tentando de novo',
+  load_failed: 'Não foi possível carregar. Tentando de novo…',
   loading: 'Carregando…',
   take: 'Aceitar',
   take_anyway: 'Aceitar mesmo assim',

@@ -77,7 +77,7 @@ async function pure(base) {
   { // QW-CHAT a chat line sent too fast says it is messages; every other chat refusal keeps its own words
     const IW = await imp('src/shell/intent-words.js'), send = readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8');
     const said = ['rate_limited', 'http_429'].map((c) => IW.refusalWords(c, 'chat'));
-    if (said.join('|') !== 'Too many messages, try again|Too many messages, try again' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
+    if (said.join('|') !== 'Too many messages at once. Try again in a moment.|Too many messages at once. Try again in a moment.' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
       fails.push('QW-CHAT the chat rate limit reads ' + JSON.stringify(said));
   }
 

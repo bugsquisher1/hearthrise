@@ -91,5 +91,5 @@ export const SHEET = {
   unequipping: 'Zdejmowanie…',
   unequipped: 'Zdjęto: {name}',
   equipped_2: 'Założono: {name}',
-  claimed_press_equip_to_show_it: 'Odebrano: {name}. Kliknij Załóż, aby go pokazać',
+  claimed_press_equip_to_show_it: 'Tytuł {name} jest twój. Kliknij Załóż, aby go pokazać.',
 };

@@ -7,7 +7,7 @@ export const BAG = {
   plan_open_gear: 'Abrir, ficar com o equipamento',
   plan_open_parts: 'Abrir, ficar com as peças',
   plan_open_coin: 'Abrir, ficar com o ouro',
-  plan_cache_only: 'Só baús podem ter um plano de espólios de abrir',
+  plan_cache_only: 'O plano “Abrir” só vale para baús.',
   cache_planned: { one: 'Seu plano abriu 1 baú.', other: 'Seus planos abriram {count} baús.' },
   cache_planned_gold: 'Saíram {gold} deles.',
   on_bar: 'Na barra (tecla {key})',

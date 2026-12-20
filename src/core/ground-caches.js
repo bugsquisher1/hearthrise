@@ -29,8 +29,7 @@ import { isShield } from '../data/shields.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
 import { wagePrice } from '../data/wage.js';
-import { traitBasesOf } from './drop-rate.js';
-import { rollableCells } from './trait-roll.js';
+import { traitBasesOf, rollableCells } from './drop-rate.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const weightOf = (it) => (it && it.armourClass ? ARMOUR_WEIGHT[it.armourClass] : null) || null;

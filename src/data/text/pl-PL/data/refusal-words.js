@@ -546,5 +546,5 @@ export const REFUSAL_WORDS = {
   'Pick one of the things shown.': 'Wybierz jedną z pokazanych rzeczy.',
   'You\'ve opened all the caches you can today.': 'Na dziś to już wszystkie skrzynki, jakie można otworzyć.',
   'Pick how to open this cache first.': 'Najpierw wybierz, jak otworzyć tę skrzynkę.',
-  'Only a cache can have an Open loot plan': 'Plan łupów z otwieraniem działa tylko na skrzynkach',
+  'Only sealed caches can be set to Open.': 'Plan „Otwórz” można ustawić tylko dla skrzynek.',
 };

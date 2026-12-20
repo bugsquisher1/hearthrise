@@ -40,7 +40,7 @@ export const SINKS = {
   cache_ask: 'Pagar {gold} para abrir? Esse ouro não volta mais.',
   cache_opening: 'Abrindo…',
   cache_pick: 'Fique com uma. As outras somem quando você escolher.',
-  cache_other: 'Você ainda não terminou de abrir: {cache}. Escolha uma recompensa primeiro.',
+  cache_other: 'Você ainda está abrindo {cache}. Escolha uma recompensa primeiro.',
   cache_keep: 'Pegar',
   cache_keeping: 'Salvando…',
   cache_kept: 'Você ficou com {thing}.',

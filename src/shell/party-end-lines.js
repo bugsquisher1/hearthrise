@@ -8,6 +8,7 @@ import { RISKS } from '../data/danger.js';
 import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
 import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
+import { monsterName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
 import { runRulesOf } from '../data/tower.js';
@@ -88,14 +89,15 @@ export function boldPickLine(account, cs, who) {
     text: t(bare ? 'party.bold_pick_bare' : 'party.bold_pick', vars), ...(bare ? { action: 'bless', button: t('death.bless') } : null) };
 }
 
-export function seatEnds(p, hero, ownSeat) {
+export function seatEnds(p, hero, ownSeat, killer = () => null) {
   const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
   /* THE SEAT THAT JUST CAME HOME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): a seat's
      end stays on the party section while the rest hunt on, so only the newest end is news; an older one was said when it happened */
   const ends = p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : [];
   const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
   return ends.filter((s) => (s.ended.at || '') === newest && !ownSeat(p.id, s.seat)).map((s) => {
-    const vars = { member: s.name, why: seatEndWords(s.ended.why, s.ended.hunt), name: hero };
+    const by = killer(s);   // a friend's death names its killer (fallen.js seatKiller)
+    const vars = { member: s.name, why: by ? t('death.died_by', { monster: monsterName(by) }) : seatEndWords(s.ended.why, s.ended.hunt), name: hero };
     return { id: seatEndId(p, s), kind: 'party', session: null,
       text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
   });

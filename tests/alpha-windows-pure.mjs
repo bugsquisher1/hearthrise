@@ -269,7 +269,7 @@ async function planRules(base) {
   {
     const { t } = await imp('src/render/player-text.js');
     const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
-    if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Hunt here next' || t('hunts.plan_when') !== 'When you ' + t('away.carry_press')) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
+    if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Hunt here next' || t('hunts.plan_when') !== 'Starts when you press ' + t('away.carry_press')) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
   }
   /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
   {
@@ -1242,10 +1242,10 @@ async function panelLeftovers(base) {
   const party = (isLeader, hunting, hunt) => ({ me: 1, isLeader, hunt, seats: [{ seat: 0, hunting }, { seat: 1, hunting: false }] });
   const how = (p, h) => { const r = againRoute(p, h); return (r.how || 'off') + (r.why ? ':' + r.why : ''); };
   if (how(null, 'mill_cellar') !== 'enter') fails.push('AW-61 a lone hero\'s Hunt again: ' + how(null, 'mill_cellar'));
-  if (how(party(false, false, 'mill_cellar'), 'mill_cellar') !== 'off:Party leader picks the hunt') fails.push('AW-61 a member\'s Hunt again: ' + how(party(false, false, 'mill_cellar'), 'mill_cellar'));
+  if (how(party(false, false, 'mill_cellar'), 'mill_cellar') !== 'off:Your party leader picks the hunt.') fails.push('AW-61 a member\'s Hunt again: ' + how(party(false, false, 'mill_cellar'), 'mill_cellar'));
   if (how(party(true, false, 'mill_cellar'), 'mill_cellar') !== 'party') fails.push('AW-61 the leader\'s Hunt again: ' + how(party(true, false, 'mill_cellar'), 'mill_cellar'));
   if (how(party(false, true, 'mill_cellar'), 'mill_cellar') !== 'enter') fails.push('AW-61 a member going back in: ' + how(party(false, true, 'mill_cellar'), 'mill_cellar'));
-  if (!/^off:Party hunting elsewhere/.test(how(party(true, true, 'wickstead'), 'mill_cellar'))) fails.push('AW-61 Hunt again elsewhere with the party out: ' + how(party(true, true, 'wickstead'), 'mill_cellar'));
+  if (!/^off:Your party is hunting somewhere else\./.test(how(party(true, true, 'wickstead'), 'mill_cellar'))) fails.push('AW-61 Hunt again elsewhere with the party out: ' + how(party(true, true, 'wickstead'), 'mill_cellar'));
   /* THE ROSTER LINE: a training session reads as one, an idle hero as none. (A fuel run past its end, the line's other half, left with the fuel
      runs and the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05.) */
   const { heroOf } = await imp('src/session/roster-read.js');
@@ -1332,7 +1332,7 @@ async function panelLeftovers(base) {
   /* AW-63 the panels' round 3 (2026-11-01). */
   const { enterOffWords } = await imp('src/shell/windows/hunts.js');
   if (enterOffWords(null) !== '' || enterOffWords({ isLeader: true }) !== '') fails.push('AW-63 Enter off reads ' + enterOffWords(null));
-  if (!/^Party: Mira picks the hunt/.test(enterOffWords({ isLeader: false, leaderName: 'Mira' }))) fails.push('AW-63 a member\'s Enter reads ' + enterOffWords({ isLeader: false, leaderName: 'Mira' }));
+  if (!/^Mira leads the party and picks the hunt\./.test(enterOffWords({ isLeader: false, leaderName: 'Mira' }))) fails.push('AW-63 a member\'s Enter reads ' + enterOffWords({ isLeader: false, leaderName: 'Mira' }));
   /* AW-63q (QA pass 9): All characters said "Party leader: a hunt" with no ground picked, and ran its two labels together */
   {
     const CW = await imp('src/shell/windows/characters.js');
@@ -1512,7 +1512,7 @@ async function panelLeftovers(base) {
     const left = { isLeader: false, leaderName: 'Brenna', hunt: 'mill_cellar', me: 1, seats: [{ seat: 0, name: 'Brenna', level: 3, hunting: true }, { seat: 1, name: 'Corin', level: 3, hunting: false, ended: { why: 'left', at: null, hunt: 'mill_cellar' } }] };
     /* QA pass 14: a hero new to the party, that never went, reads Join; one the server says came home from it reads Rejoin */
     const fresh = { ...left, seats: [left.seats[0], { seat: 1, name: 'Corin', level: 3, hunting: false, ended: null }] };
-    if (HW.rejoinWord(left) !== 'hunts.rejoin' || HW.rejoinWord(fresh) !== 'hunts.join' || !/· Join to hunt with them$/.test(HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: fresh })))
+    if (HW.rejoinWord(left) !== 'hunts.rejoin' || HW.rejoinWord(fresh) !== 'hunts.join' || !/\. Join to hunt with them\.$/.test(HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: fresh })))
       fails.push('AW-63b the way in reads ' + JSON.stringify([HW.rejoinWord(left), HW.rejoinWord(fresh), HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: fresh })]));
     const rj = HW.rejoinOf(left, null);
     if (rj !== 'mill_cellar' || HW.enterOffWords(left, rj, 'mill_cellar') !== '' || HW.enterOffWords(left, rj, 'meadowbrook_thicket') === '') fails.push('AW-63b a member who left the party hunt has no Rejoin: ' + rj);
@@ -1524,7 +1524,7 @@ async function panelLeftovers(base) {
     /* ...and the leader's way back (QA pass 10 F13: home while its party hunted on, it read a live Enter with party, refused "Party still hunting"): Rejoin on the
        ground the party is on, Enter off with its why on any other; a leader whose party is all home starts as ever */
     const lead = { ...left, isLeader: true };
-    if (HW.rejoinOf(lead, null) !== 'mill_cellar' || HW.enterOffWords(lead, 'mill_cellar', 'mill_cellar') !== '' || HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket') !== 'Party still hunting Mill Cellar'
+    if (HW.rejoinOf(lead, null) !== 'mill_cellar' || HW.enterOffWords(lead, 'mill_cellar', 'mill_cellar') !== '' || HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket') !== 'Your party is still hunting Mill Cellar.'
       || HW.rejoinOf({ ...lead, seats: lead.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.enterOffWords(lead, null, 'meadowbrook_thicket') !== '') fails.push('AW-63b a leader home from its party\'s hunt reads ' + JSON.stringify([HW.rejoinOf(lead, null), HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket')]));
     const sewer = { hunt: 'millrace_sewer', band: [5, 12] };
     const four = { me: 0, seats: [{ seat: 0, name: 'Brenna', level: 5 }, { seat: 1, name: 'Dalla', level: 5 }, { seat: 2, name: 'Edrin', level: 6 }] };

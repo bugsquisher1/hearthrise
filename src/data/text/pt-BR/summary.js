@@ -55,6 +55,7 @@ export const SUMMARY = {
   for_later: '{name} ainda vai usar',
   for_weight: 'Não é o seu tipo de armadura',
   for_spare: 'Sobra',
+  found_by: 'Achado por {name}',
   sell_words: 'Marcados como Vender: {names}',
   always: 'Vender sempre estes',
   always_words: 'Definir Vender em {names}',

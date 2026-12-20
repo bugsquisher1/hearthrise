@@ -31,8 +31,10 @@ export const CACHE = Object.freeze({
      reference (the Lab, six grounds, 288 hero hours: one every 1.6 h at an authored 2), so 2.4 is one about every two hunted hours */
   everyHours: 2.4,
   feeHoursPm: 100,      // what opening one burns (band 50 to 200)
-  coinHoursPm: 333,     // the coin offer
-  saleHoursPm: 70,      // what the shop pays for a sealed one
+  /* the coin offer. 333 -> 150 (security review 2026-12-20): at 333 a player taking coin from every cache added about 11% to a hunt's coin,
+     against the drops design's 5% and a game already long on gold. At 150 coin on every cache nets about +2.5% (150 - 100 fee, every 2.4 h) */
+  coinHoursPm: 150,
+  saleHoursPm: 40,      // what the shop pays for a sealed one: under the coin offer's 50 over the fee, so opening pays best (was 70 with coin at 333)
   offers: 3,
   parts: 6,
   kits: 3,              // Temper kits in a bench offer (TEMPER_STEPS.kitHoursPm: about a third of an hour's worth)

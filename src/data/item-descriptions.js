@@ -29,6 +29,7 @@ import { SHIELD_ITEMS } from './shields.js';
 import { SLOT_ITEMS } from './slot-ladders.js';
 import { CUT_OF } from './gear-cuts.js';
 import { ITEMS } from './items.js';
+import { aName, namedMany } from './plurals.js';
 
 /* THE LINES OF A TIER WITH HOMES (lane/gear-phase-b; src/data/gear-tiers.js STEP_MATERIALS). A tier brings four words (its metal, wood, leather and cloth)
    and each word one line here, its root; every piece the lane adds reads "A <its name>." and its word's line, so a new tier is four lines
@@ -514,8 +515,16 @@ const CUT_LINES = Object.freeze({
   heavy: '{a} weighted heavy so it hits harder. It is harder to aim',
   fine: 'Somebody took their time making this. It\'s better than the plain one',
 });
-const named = (n) => { const w = String(n).toLowerCase(); return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w; };
+/* ...and a piece named in the plural says "they" (playtest 2026-12-20: "A leather boots ... It sits stiff") */
+const CUT_LINES_MANY = Object.freeze({
+  reinforced: '{a} reinforced to turn a blow better. They sit stiff when you swing',
+  fitted: '{a} fitted close so they move with you. They stop a little less',
+  true: '{a} balanced true so they land where you aim. They hit a little lighter',
+  heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
+  fine: CUT_LINES.fine,
+});
+/* "A bronze helm", and a name in the plural with none ("Leather boots", never "A leather boots": plurals.js aName) */
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
-  if (ITEMS[c.base]) ITEM_DESC[id] = CUT_LINES[c.cut].replace('{a}', named(ITEMS[c.base].n));
+  if (ITEMS[c.base]) ITEM_DESC[id] = (namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n));
 }

@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: d348f0360bb90b83b1e946a34f40b5d75e3a08c468e56deec45c6c85d5af8f00
+--   catalogue digest: ffbc0a8df33a1853ab46de2e4efcbbe305a8eb1f20eb089800d4c310b770c8dd
 --   rows: 1452 items (27 untradeable) ·
 --         1127 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 212 activities ·
@@ -980,26 +980,26 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('burners_rake_tine','Burner''s Rake Tine',true,null,212,null,null,null,false,null,false),
   ('burnmasters_maul','Burnmaster''s Maul',true,'weapon',14300,'level',90,null,false,null,true),
   ('burnt_food','Burnt Food',true,null,1,null,null,null,false,null,false),
-  ('cache_ash_gardens','Sower''s Urn',true,'cache',1300,null,null,null,false,null,false),
-  ('cache_bellstone_cut','Deserters'' Arms Crate',true,'cache',990,null,null,null,false,null,false),
-  ('cache_charwood','Collier''s Coal Sack',true,'cache',1600,null,null,null,false,null,false),
-  ('cache_cobalt_delvings','Delver''s Powder Keg',true,'cache',1600,null,null,null,false,null,false),
-  ('cache_coppercap_warrens','Foreman''s Crate',true,'cache',1000,null,null,null,false,null,false),
-  ('cache_gallowgate','Body-Taker''s Coffin',true,'cache',1700,null,null,null,false,null,false),
-  ('cache_hasks_ford','Hask''s Toll Chest',true,'cache',1100,null,null,null,false,null,false),
-  ('cache_krells_hold','Gatekeeper''s Chest',true,'cache',1300,null,null,null,false,null,false),
-  ('cache_lime_kilns','Lime Burner''s Barrel',true,'cache',1400,null,null,null,false,null,false),
-  ('cache_meadowbrook_thicket','Lost Traveler''s Trunk',true,'cache',920,null,null,null,false,null,false),
-  ('cache_mill_cellar','Miller''s Savings Jar',true,'cache',910,null,null,null,false,null,false),
-  ('cache_millrace_sewer','Tosher''s Strongbox',true,'cache',920,null,null,null,false,null,false),
-  ('cache_mosslight_glade','Poacher''s Sack',true,'cache',960,null,null,null,false,null,false),
-  ('cache_muster_barrows','Barrow Urn',true,'cache',1100,null,null,null,false,null,false),
-  ('cache_pyre_field','Provost''s Chest',true,'cache',1200,null,null,null,false,null,false),
-  ('cache_sallow_moss','Turf Cutter''s Basket',true,'cache',1400,null,null,null,false,null,false),
-  ('cache_the_icehouse','Frozen Barrel',true,'cache',1100,null,null,null,false,null,false),
-  ('cache_the_slake','Bargeman''s Crate',true,'cache',1100,null,null,null,false,null,false),
-  ('cache_the_tanyards','Brannock''s Hide Chest',true,'cache',1300,null,null,null,false,null,false),
-  ('cache_wickstead','Granary Barrel',true,'cache',940,null,null,null,false,null,false),
+  ('cache_ash_gardens','Sower''s Urn',true,'cache',740,null,null,null,false,null,false),
+  ('cache_bellstone_cut','Deserters'' Arms Crate',true,'cache',570,null,null,null,false,null,false),
+  ('cache_charwood','Collier''s Coal Sack',true,'cache',890,null,null,null,false,null,false),
+  ('cache_cobalt_delvings','Delver''s Powder Keg',true,'cache',890,null,null,null,false,null,false),
+  ('cache_coppercap_warrens','Foreman''s Crate',true,'cache',590,null,null,null,false,null,false),
+  ('cache_gallowgate','Body-Taker''s Coffin',true,'cache',970,null,null,null,false,null,false),
+  ('cache_hasks_ford','Hask''s Toll Chest',true,'cache',610,null,null,null,false,null,false),
+  ('cache_krells_hold','Gatekeeper''s Chest',true,'cache',720,null,null,null,false,null,false),
+  ('cache_lime_kilns','Lime Burner''s Barrel',true,'cache',780,null,null,null,false,null,false),
+  ('cache_meadowbrook_thicket','Lost Traveler''s Trunk',true,'cache',530,null,null,null,false,null,false),
+  ('cache_mill_cellar','Miller''s Savings Jar',true,'cache',520,null,null,null,false,null,false),
+  ('cache_millrace_sewer','Tosher''s Strongbox',true,'cache',530,null,null,null,false,null,false),
+  ('cache_mosslight_glade','Poacher''s Sack',true,'cache',550,null,null,null,false,null,false),
+  ('cache_muster_barrows','Barrow Urn',true,'cache',640,null,null,null,false,null,false),
+  ('cache_pyre_field','Provost''s Chest',true,'cache',680,null,null,null,false,null,false),
+  ('cache_sallow_moss','Turf Cutter''s Basket',true,'cache',830,null,null,null,false,null,false),
+  ('cache_the_icehouse','Frozen Barrel',true,'cache',620,null,null,null,false,null,false),
+  ('cache_the_slake','Bargeman''s Crate',true,'cache',630,null,null,null,false,null,false),
+  ('cache_the_tanyards','Brannock''s Hide Chest',true,'cache',750,null,null,null,false,null,false),
+  ('cache_wickstead','Granary Barrel',true,'cache',540,null,null,null,false,null,false),
   ('candle_cap','Candle Cap',true,null,272,null,null,null,false,null,false),
   ('captain_medal','Captain Medal',true,null,700,null,null,null,false,null,false),
   ('carrier_strap','Carrier''s Strap',true,null,192,null,null,null,false,null,false),
@@ -4321,7 +4321,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, 'd348f0360bb90b83b1e946a34f40b5d75e3a08c468e56deec45c6c85d5af8f00', now())
+  values (true, 'ffbc0a8df33a1853ab46de2e4efcbbe305a8eb1f20eb089800d4c310b770c8dd', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4569,7 +4569,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest d348f0360bb90b83b1e946a34f40b5d75e3a08c468e56deec45c6c85d5af8f00',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest ffbc0a8df33a1853ab46de2e4efcbbe305a8eb1f20eb089800d4c310b770c8dd',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

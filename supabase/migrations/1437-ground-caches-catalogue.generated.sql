@@ -82,13 +82,13 @@ delete from public.hr_cache_traits;
 delete from public.hr_cache_rows;
 delete from public.hr_cache_grounds;
 insert into public.hr_cache_grounds (item_id, hunt_id, step, fee, coin) values
-  ('cache_ash_gardens', 'ash_gardens', 90, 1845, 6144), ('cache_bellstone_cut', 'bellstone_cut', 24, 1418, 4721), ('cache_charwood', 'charwood', 136, 2217, 7382),
-  ('cache_cobalt_delvings', 'cobalt_delvings', 136, 2217, 7382), ('cache_coppercap_warrens', 'coppercap_warrens', 32, 1464, 4874), ('cache_gallowgate', 'gallowgate', 157, 2411, 8027),
-  ('cache_hasks_ford', 'hasks_ford', 40, 1511, 5032), ('cache_krells_hold', 'krells_hold', 85, 1809, 6022), ('cache_lime_kilns', 'lime_kilns', 104, 1951, 6497),
-  ('cache_meadowbrook_thicket', 'meadowbrook_thicket', 5, 1314, 4376), ('cache_mill_cellar', 'mill_cellar', 1, 1294, 4307), ('cache_millrace_sewer', 'millrace_sewer', 5, 1314, 4376),
-  ('cache_mosslight_glade', 'mosslight_glade', 16, 1373, 4572), ('cache_muster_barrows', 'muster_barrows', 55, 1605, 5342), ('cache_pyre_field', 'pyre_field', 70, 1704, 5672),
-  ('cache_sallow_moss', 'sallow_moss', 118, 2063, 6870), ('cache_the_icehouse', 'the_icehouse', 45, 1542, 5133), ('cache_the_slake', 'the_slake', 50, 1573, 5237),
-  ('cache_the_tanyards', 'the_tanyards', 95, 1882, 6267), ('cache_wickstead', 'wickstead', 10, 1341, 4464);
+  ('cache_ash_gardens', 'ash_gardens', 90, 1845, 2768), ('cache_bellstone_cut', 'bellstone_cut', 24, 1418, 2127), ('cache_charwood', 'charwood', 136, 2217, 3325),
+  ('cache_cobalt_delvings', 'cobalt_delvings', 136, 2217, 3325), ('cache_coppercap_warrens', 'coppercap_warrens', 32, 1464, 2196), ('cache_gallowgate', 'gallowgate', 157, 2411, 3616),
+  ('cache_hasks_ford', 'hasks_ford', 40, 1511, 2267), ('cache_krells_hold', 'krells_hold', 85, 1809, 2713), ('cache_lime_kilns', 'lime_kilns', 104, 1951, 2927),
+  ('cache_meadowbrook_thicket', 'meadowbrook_thicket', 5, 1314, 1971), ('cache_mill_cellar', 'mill_cellar', 1, 1294, 1940), ('cache_millrace_sewer', 'millrace_sewer', 5, 1314, 1971),
+  ('cache_mosslight_glade', 'mosslight_glade', 16, 1373, 2060), ('cache_muster_barrows', 'muster_barrows', 55, 1605, 2407), ('cache_pyre_field', 'pyre_field', 70, 1704, 2555),
+  ('cache_sallow_moss', 'sallow_moss', 118, 2063, 3095), ('cache_the_icehouse', 'the_icehouse', 45, 1542, 2313), ('cache_the_slake', 'the_slake', 50, 1573, 2359),
+  ('cache_the_tanyards', 'the_tanyards', 95, 1882, 2823), ('cache_wickstead', 'wickstead', 10, 1341, 2011);
 insert into public.hr_cache_rows (cache, kind, item_id, qty, keys) values
   ('cache_ash_gardens', 'gear', 'rune_boots_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'), ('cache_ash_gardens', 'gear', 'rune_hatchets_fine', 1, '{axe}'),
   ('cache_ash_gardens', 'gear', 'rune_helm_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'), ('cache_ash_gardens', 'gear', 'rune_platebody_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'),
@@ -437,7 +437,7 @@ begin
     where not exists (select 1 from public.hr_items i where i.item_id = x.id);
   if v is not null then raise exception 'VERIFY(b): the server does not know %', v; end if;
   select string_agg(g.item_id, ', ') into v from public.hr_cache_grounds g
-    where g.fee <> div(100 * public.hr_wage(g.step) + 999, 1000) or g.coin <> div(333 * public.hr_wage(g.step) + 999, 1000);
+    where g.fee <> div(100 * public.hr_wage(g.step) + 999, 1000) or g.coin <> div(150 * public.hr_wage(g.step) + 999, 1000);
   if v is not null then raise exception 'VERIFY(c): a fee or a coin offer is not its hours of wage: %', v; end if;
   select string_agg(g.hunt_id, ', ') into v from public.hr_piece_grounds g where not exists (select 1 from public.hr_cache_grounds c where c.hunt_id = g.hunt_id);
   if v is not null then raise exception 'VERIFY(d): an open ground has no cache: %', v; end if;

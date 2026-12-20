@@ -117,6 +117,9 @@ async function pure(base) {
     const rows = M.PR.partyResultRows(cs, cur, [cs, peer], (o) => cards[o.slot] || []);
     const said = rows.map((r) => [r.name, r.self ? 'me' : r.own ? 'own' : 'ally', r.xp, r.gold].join(':')).join(' ');
     if (said !== 'Brenna:me:1000:120 Ferrin:own:900:100 Wen:ally::') fails.push('PU-4 the rows read ' + said);
+    /* playtest 2026-12-20: Top loot told the viewed hero's finds alone; the party's other OWN heroes' cards of the hunt are read for it, never an ally's */
+    const mates = JSON.stringify(M.PR.mateCardsOf(cs, cur, [cs, peer], (o) => cards[o.slot] || []).map((m) => [m.hero.slot, m.name]));
+    if (mates !== '[[1,"Ferrin"]]') fails.push('PU-4 the party\'s finds are read from ' + mates + ', want Ferrin\'s card alone');
     if (M.PR.partyResultRows(hero(5, { now: NOW, name: 'Solo' }), cur, [], () => []).length) fails.push('PU-4 a hero alone has party rows');
     if (M.PR.partySpotHead('millrace_sewer') !== '' || rows.some((r) => r.spot !== null)) fails.push('PU-4 a hunting ground has a floor column');
     /* critic 1 F23 (2026-12-13): a card with no start stamp (a hero not on screen as the hunt began) reads its Level now, never a dash */

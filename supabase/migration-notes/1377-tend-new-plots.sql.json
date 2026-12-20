@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20; playtest loop 6: a new plot stayed empty through three tends). hr_farm_tend_plan, no crop picked: an empty plot inside the field takes the crop most of the field grows (a tie: the lowest plot's), so the Tend press plants it at the bill's gold. An empty field still asks for a pick. Patched by its one line, the rest of 1079's body unchanged. EDGE: none. CLIENT: none needed. On the EA Security list (farm seeds)."
+}

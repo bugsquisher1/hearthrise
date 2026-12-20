@@ -6,7 +6,7 @@
 -- STATUS: supabase/migration-notes/1365-job-landing.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its CLAUDE.md §4 self-check (§4 below).
--- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-130 (a new client verb that credits goods and XP).
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-133 (a new client verb that credits goods and XP).
 --
 -- ── THE RULE ─────────────────────────────────────────────────────────────────
 -- A job's goods and XP landed only when it ended or was stopped: hours. Now the open page asks each time one more try is done on the

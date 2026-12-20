@@ -328,3 +328,4 @@
 {"id":"f439b61f","on":"2026-12-20","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":1265}},"why":"the away card in sentences: a row a hero, what to do next, the Carry on lines (lane/away-plain)"}
 {"id":"d8ef7424","on":"2026-12-20","move":{"town":{"gzipBytes":110}},"why":"the away card says the yard's price and the purse, and the yard's own Needs you row (lane/away-plain)"}
 {"id":"3e78d1e4","on":"2026-12-20","move":{"town":{"gzipBytes":382}},"why":"a running job puts its finished tries in Storage while its player is online (town-poll.js landDoneTries, trade-intents.js landTradeJob)"}
+{"id":"922b34a2","on":"2026-12-20","move":{"sign-in":{"gzipBytes":143},"town":{"gzipBytes":1829}},"why":"a hero's death says who, to what, where now, and one press back to its party (src/shell/fallen.js, its words in three languages)"}

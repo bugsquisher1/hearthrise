@@ -30,7 +30,10 @@
 //
 // IT KEEPS ONE SIZE (Tyler 2026-12-19: "the party window keeps growing and shrinking when things change"): a seat's state, a tank's turn, the
 // press's answer and the own heroes' Leave each have a line that is there whether or not it says anything (hunt.css), so only a seat
-// joining or leaving, or the player's own press, changes the panel's height.
+// joining or leaving, a hero falling out of the party, or the player's own press, changes the panel's height.
+//
+// A FALLEN HERO STANDS UNDER THE SEATS UNTIL IT IS BACK (Tyler 2026-12-19, ../fallen.js): who killed it, what it does now, and Rejoin party,
+// on its own screen and on every own hero of the party it fell out of.
 //
 // Built once; each member is a keyed row (src/render/paint.js rows), patched in
 // place. The expand toggle and the intent scratch live on the panel element.
@@ -48,12 +51,13 @@ import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
-import { gaugeHtml, patchGauge, panelHtml } from './bits.js';
+import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
 import { foldOpen, setFold } from '../hud-folds.js';
+import { fallenOf, seatKiller, wayBackOf, rejoinAsk, rejoinPress, rejoinedWords } from '../fallen.js';
 import { t } from '../../render/player-text.js';
 
 function memberHtml(glyphs) {
@@ -133,6 +137,7 @@ export function seatOffline(people, social, seat) {
 /* "Away, seat kept 7 min" (the server's seat_ms, whole minutes up); else what the hunt says it is doing. Exported for tests/party-ui.mjs (PR-4). */
 export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
+  if (m.killer) return t('death.killed', { monster: monsterName(m.killer) });
   if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
   if (m.away) return m.seatMs === null ? t('widgets.away') : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });
   /* The server says a seat's stamina only once it is low: their hunt ends with it, and the ticked boxes with theirs. */
@@ -285,15 +290,45 @@ function patchRecruitRows(list, seats, doc) {
 }
 
 /** No seat but this hero's own: what a phone's Party panel folds on until the player says otherwise (hud-widgets.js). */
-export function heroIsAlone(cs) {
-  return rosterOf(cs).members.length < 2;
+export function heroIsAlone(cs, account = null) {
+  return rosterOf(cs).members.length < 2 && !fallenOf(account, cs).length;
+}
+
+function patchFallen(el, list, sc, doc) {
+  const ul = el.querySelector('.hp-fallen');
+  prop(ul, 'hidden', !list.length);
+  rows(ul, list, {
+    key: (x) => x.slot,
+    build: () => element(doc, '<li class="hp-fell"><p class="hp-fell-who"></p><p class="hp-fell-how"></p><p class="hp-fell-why"></p><p class="hp-fell-now"></p><p class="hp-fell-full"></p>'
+      + '<button type="button" class="hh-tool" data-hs-act="fallen-back"></button></li>'),
+    patch: (li, x) => {
+      text(li.querySelector('.hp-fell-who'), t('death.title', { name: x.name }));
+      text(li.querySelector('.hp-fell-how'), x.how);
+      text(li.querySelector('.hp-fell-why'), x.why);
+      text(li.querySelector('.hp-fell-now'), x.now);
+      text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'));
+      const b = li.querySelector('button');
+      attr(b, 'data-slot', String(x.slot));
+      prop(b, 'disabled', sc.pending || !x.back);
+      text(b, t(askStands(sc, BACK_ASK + x.slot) ? 'controls.enter_anyway' : 'death.rejoin'));
+    },
+  });
+}
+const BACK_ASK = 'back:';
+/* REJOIN PARTY for a fallen own hero, on screen or not: it asks what Enter asks, then goes (../fallen.js rejoinPress) */
+function backAct(ctx, sc, repaint, btn) {
+  const x = fallenOf(ctx.account, ctx.character).find((f) => String(f.slot) === btn.getAttribute('data-slot'));
+  if (!x || sc.pending) return;
+  const ask = rejoinAsk(x.cs, wayBackOf(ctx.account, x.cs));
+  if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
+  runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
 
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
 export function renderPartyPanel() {
   return panelHtml('hp-party', t('widgets.party'),
     '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>' + foldButtonHtml(t('widgets.party')),
-    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
+    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ul class="hp-fallen" hidden></ul><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
     + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>' + t('widgets.supplies_each_hero_pays_their_own') + '</p></div>');
@@ -308,6 +343,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);   // ...and "Not in a party" is said to nobody beside seats
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
+  for (const m of r.members) m.killer = m.ended ? seatKiller(ctx.account, ctx.character, m) : null;
+  patchFallen(el, fallenOf(ctx.account, ctx.character), sc, ctx.doc);
   rows(el.querySelector('.hp-members'), r.members, {
     key: (m) => m.seat,
     build: () => element(ctx.doc, memberHtml(ctx.glyphs)),
@@ -360,5 +397,6 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
   if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
+  if (action === 'fallen-back') backAct(ctx, sc, repaint, btn);
   if (action === 'kick') removeSeat(ctx, cs, sc, repaint, btn);
 };

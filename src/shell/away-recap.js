@@ -232,7 +232,7 @@ function diedWords(cs, session, card = false) {
   const row = log ? log.find((r) => r.session === session) : null;
   if (!row) return '';
   const w = deathWords(cs, { session, row });
-  return [w.title, w.killed, w.lost, card ? '' : w.level, w.saved].filter(Boolean).map(bare).join(SEP);
+  return [w.title, w.lost, card ? '' : w.level, w.saved].filter(Boolean).map(bare).join(SEP);
 }
 
 /* A line's id is its stamp's, so it is told once whichever session it follows. */

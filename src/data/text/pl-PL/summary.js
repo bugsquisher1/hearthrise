@@ -15,7 +15,6 @@ export const SUMMARY = {
   sold: 'Sprzedano za {gold}',
   party_head: 'Drużyna',
   end_fell_back: 'Odwrót',
-  died_in: '{name} ginie {ground:w}',
   name_refill: 'Blok polowania',
   buy_deed_words: 'Otwiera: {rooms}',
   fig_xp: 'XP Poziomu',

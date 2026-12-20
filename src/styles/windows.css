@@ -1196,7 +1196,7 @@
   font-size: var(--t-small); color: var(--ink);
 }
 .hw-alert[data-kind="rare"] { box-shadow: inset 4px 0 0 var(--gold); }
-.hw-alert[data-kind="fall"] { box-shadow: inset 4px 0 0 var(--red); }
+.hw-alert:is([data-kind="fall"], [data-kind="death"]) { box-shadow: inset 4px 0 0 var(--red); }
 .hw-alert-glyph { display: grid; place-items: center; flex: none; color: var(--ink-2); }
 .hw-alert[data-kind="rare"] .hw-alert-glyph { color: var(--gold-2); }
 .hw-alert-glyph .hs-glyph { width: 18px; height: 18px; }

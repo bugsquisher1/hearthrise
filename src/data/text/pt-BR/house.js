@@ -62,7 +62,7 @@ export const HOUSE = {
   room_next: '{now}. A seguir vem {next}: {nextDoes}.',
   room_next_does: '{now}: {does}. A seguir vem {next}: {nextDoes}.',
   chests_used: '{used} de {cap} pilhas em uso',
-  chest_stacks: 'O Depósito guarda mais {stacks} pilhas.',
+  chest_stacks: 'Abre espaço para mais {stacks} pilhas.',
   chest_built: 'Já está construído.',
   chest_needs: 'Requer: {tier}.',
   confirm_build: 'Construir: {name}?',

@@ -61,7 +61,7 @@ export const HOUSE = {
   room_next: '{now}. Następne: {next}, {nextDoes}.',
   room_next_does: '{now}: {does}. Następne: {next}, {nextDoes}.',
   chests_used: 'Zajęte stosy: {used} z {cap}',
-  chest_stacks: 'Magazyn mieści o {stacks} [stos|stosy|stosów] więcej.',
+  chest_stacks: 'Daje miejsce na {stacks} [stos|stosy|stosów] więcej.',
   chest_built: 'Zbudowano.',
   chest_needs: 'Wymaga: {tier}.',
   confirm_build: 'Zbudować? {name}',

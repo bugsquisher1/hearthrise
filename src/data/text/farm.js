@@ -36,7 +36,7 @@ export const FARM_TEXT = Object.freeze({
   tier_head: 'Soil',
   purse: 'Gold: {gold}',
   land_room: { one: 'You can plant {count} plot.', other: 'You can plant {count} plots.' },
-  land_extra: { one: '{count} extra plot goes once it is harvested.', other: '{count} extra plots go once they are harvested.' },
+  land_extra: { one: '{count} extra plot disappears after you harvest it.', other: '{count} extra plots disappear after you harvest them.' },
 
   /* One plot. */
   plot_aria_ready: '{crop}, ready',
@@ -117,7 +117,7 @@ export const FARM_TEXT = Object.freeze({
   /* The plot tier. */
   tier_grows: 'Your soil grows {crops}.',
   tier_next: 'Better soil adds {crops}. It needs Farming {level}.',
-  tier_top: 'It is the best soil there is.',
+  tier_top: 'Your soil is the best there is.',
   tier_crop_needs: '{crop} (Farming {level})',
   improve: 'Improve the soil for {price}',
   improve_top: 'Top tier',

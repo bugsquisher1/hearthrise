@@ -16,7 +16,7 @@ export const FARM = {
   refused_farm_level_too_low: 'Nível de Agricultura baixo demais para a próxima categoria',
   refused_stale_level: 'Os canteiros mudaram · Confira o preço',
   refused_max_plot_level: 'Canteiros na categoria máxima',
-  tier_top: 'É a melhor terra que existe.',
+  tier_top: 'Sua terra é a melhor que existe.',
   refused_no_seed_for_sale: 'Semente não vendida na Loja',
   refused_quote_changed: 'O preço da semente mudou · Confira e pressione de novo',
   refused_nothing_to_tend: 'Nada para cuidar',

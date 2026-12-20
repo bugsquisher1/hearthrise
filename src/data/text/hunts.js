@@ -134,7 +134,7 @@ export const HUNTS_TEXT = Object.freeze({
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
-  traits_line: 'A Rare found here can carry one of these bonuses: {names}.',
+  traits_line: 'Rare gear found here can carry one of these bonuses: {names}.',
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',

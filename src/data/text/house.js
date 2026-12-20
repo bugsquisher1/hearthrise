@@ -75,7 +75,7 @@ export const HOUSE_TEXT = Object.freeze({
 
   /* The Storage chests. */
   chests_used: '{used} of {cap} stacks used',
-  chest_stacks: 'Storage holds {stacks} more stacks.',
+  chest_stacks: 'It adds room for {stacks} more stacks.',
   chest_built: 'It is built.',
   chest_needs: 'It needs the {tier}.',
 

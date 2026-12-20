@@ -151,7 +151,7 @@ export const SHOP_TEXT = Object.freeze({
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',
-  temper_note: 'Tempering makes a gear slot stronger for good, even when you swap what is in it.',
+  temper_note: 'Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it.',
   temper_none: 'Wear gear to temper it',
   temper_opens: 'Opens at Level {level}.',
   temper_status: '{slot} · Temper {rank} / {max} · Item Level {level}',
@@ -185,9 +185,9 @@ export const SHOP_TEXT = Object.freeze({
   store_spent: 'Town goods limit reached today',
   store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
-  spare_keeps: 'Sell spare gear keeps what you wear, better gear and Rares.',
+  spare_keeps: 'Sell spare gear never sells what you wear, better gear or Rares.',
   sale_cap: 'Max {n} per sale',
-  junk_keeps: { one: 'Sell all junk keeps {count} Material stack.', other: 'Sell all junk keeps {count} Material stacks.' },
+  junk_keeps: { one: 'Sell all junk leaves {count} Material stack in your bag.', other: 'Sell all junk leaves {count} Material stacks in your bag.' },
   /* TRADE BETWEEN PLAYERS (1092-market-reserved.sql; 13-market.md 2.10 "list for a friend"): the Weighhouse's Trade tab
      (src/shell/windows/market/offers.js). An offer is a listing from Storage that only the named player sees and can take,
      on the book's own fee and cut. Labels (Tyler 2026-11-14). {name} is always the server's name for a player. */

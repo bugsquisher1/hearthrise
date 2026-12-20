@@ -64,7 +64,7 @@ export const PREP_TEXT = Object.freeze({
   stance_more: 'You deal {dealt}% more damage and take {taken}% more.',
   stance_less: 'You deal {dealt}% less damage and take {taken}% less.',
   target: 'Target',
-  target_line: 'The monster you attack first.',
+  target_line: 'Pick which monster you attack first.',
   distance: 'Distance',
   chase: 'Chase',
   closer: 'Closer',
@@ -78,7 +78,7 @@ export const PREP_TEXT = Object.freeze({
   gold_word: 'gp',
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
   gold_max: 'Held at max {gold}',
-  gold_line_max: 'You stop buying supplies at this much gold, and the hunt ends when they run out. The most you can keep is {gold}.',
+  gold_line_max: 'When your gold drops to this, you stop buying supplies, and the hunt ends when they run out. The highest you can set is {gold}.',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action bar',

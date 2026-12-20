@@ -8,7 +8,7 @@
 // (tools/gen-trait-pieces.mjs OUT_NAME): a Trait rolls on its home ground (hr_piece_traits.source) when that ground is served
 // (hr_piece_grounds, max_rank 1 or more) and holds a base in the Trait's slot (hr_piece_bases).
 //   HLT-1  for every hunting ground, groundTraits names exactly the server's cells there, by slot then name, and the line reads
-//          "A Rare found here can carry one of these bonuses: a, b." (or nothing where none rolls)
+//          "Rare gear found here can carry one of these bonuses: a, b." (or nothing where none rolls)
 //   HLT-2  non-vacuity: at least three grounds of the Hunts list name Traits, the first-hour Cellar among them (lane loot-choices 2026-12-12:
 //          every ground rolls a Rare from Level 1), and a ground the server does not serve names none
 //   HLT-4  the Hunts window's ? explains the word Trait (src/data/glossary.js), so the names above are never the only thing said of them
@@ -61,7 +61,7 @@ function serverNames(ground) {
   return slots.flatMap((s) => on.filter((t) => t.slot === s).map((t) => TRAITS[t.id].name).sort());
 }
 
-const SAID = (names) => 'A Rare found here can carry one of these bonuses: ' + names.join(', ') + '.';
+const SAID = (names) => 'Rare gear found here can carry one of these bonuses: ' + names.join(', ') + '.';
 
 function check(read, words) {
   const fails = [];

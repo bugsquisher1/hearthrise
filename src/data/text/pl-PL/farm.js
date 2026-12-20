@@ -16,7 +16,7 @@ export const FARM = {
   refused_farm_level_too_low: 'Za niski poziom Rolnictwa na lepszą ziemię',
   refused_stale_level: 'Grządki się zmieniły · Sprawdź cenę',
   refused_max_plot_level: 'Najlepsza możliwa ziemia',
-  tier_top: 'To najlepsza możliwa ziemia.',
+  tier_top: 'Twoja ziemia jest najlepsza z możliwych.',
   refused_no_seed_for_sale: 'Sklep nie sprzedaje tego nasiona',
   refused_quote_changed: 'Cena nasion się zmieniła · Sprawdź i kliknij ponownie',
   refused_nothing_to_tend: 'Nie ma czego doglądać',

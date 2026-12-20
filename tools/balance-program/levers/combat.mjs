@@ -200,13 +200,13 @@ export const COMBAT = [
 
   /* ── 3. LEVEL SCALING ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('level.curve', 'level-scaling', 'global', 'Level XP curve', {
-    at: [at('src/data/core-model.js', '  first: 210'), at('src/data/core-model.js', ', rise: ', { count: 17 })],
-    def: 'total Level XP to a Level: first 210, then 17 brackets of rise and bend; from 300 a step = first + 350000 m + 100 m^2',
+    at: [at('src/data/core-model.js', '  first: 210'), at('src/data/core-model.js', ', rise: ', { count: 16 })],
+    def: 'total Level XP to a Level: first 210, then 16 brackets of rise and bend; from 300 a step = first + 350000 m + 100 m^2',
     range: 'rising; the totals are exact to Level 63,243 (44 P-X45). Generated SQL hr_level_curve must match (tools/gen-level-curve.mjs)',
     touches: 'hours to every Level, and a death\'s cost (6% of the total)', out: ['hoursPerLevel', 'netLevelXpPerH'], f: ['P01'],
     tests: [['tests/level-curve.mjs', 'the curve and its SQL twin'], ['tests/start-kit-pace.mjs', 'a new player\'s first Levels in their hours']], testReads: ['LEVEL_CURVE'],
     perturb: K('levelCurve', 'the knob scales first and every rise together'),
-    
+    flags: [flag('redundant', 'Brackets at 10, 15 and 16 exist only to give back XP taken from Levels 7 to 9 with the total at Level 21 held (a one-Level bracket at 15 with a rise of 74,323 beside 4,630 and 300)', '44 P-X02, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
   L('level.hours', 'level-scaling', 'global', 'Hours a Level takes', {
     at: [at('src/data/core-model.js', 'export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 20, pauseAt: 5 });')],

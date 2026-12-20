@@ -74,26 +74,22 @@
    Level 16 -> 17 at 2.2x Level 15 -> 16 (the step's XP 1.95x, the Glade's first hour 11% under Wickstead's last). Step 16 now rises 20,000 (was
    78,683) and steps 17-20 climb 12,036 a Level (was 300) to the same step 21, so step 16 costs 1.24x step 15 (on the re-measure the four's first
    Glade hours paid 42,911 an hour against Wickstead's 54,262 at 15) and every threshold from Level 17 only falls (58,683 to 196,000 XP less):
-   no Level lost. Forward file 1224-level-curve-four-from-ten.
-   STEPS 4-17 LEVELLED 2026-12-20 (playtest loop 5, the four reviews): a kill pays a share of its Level's step over that Level's hours, so XP an
-   hour read 145k at Level 5 and 48k at Level 9 and every player called it a slump. The hours (LEVEL_HOURS) stay; each step is now its hours x a
-   rate that only rises, 44k at Level 5 to 53k at 16. Every threshold only falls: no Level lost. Forward file 1367-level-curve-steady-rate. */
+   no Level lost. Forward file 1224-level-curve-four-from-ten. */
 export const LEVEL_CURVE = Object.freeze({
   first: 210,
   brackets: Object.freeze([
     Object.freeze({ from: 1, rise: 199, bend: 0 }),
     Object.freeze({ from: 2, rise: 389, bend: 0 }),
     Object.freeze({ from: 3, rise: 762, bend: 0 }),
-    Object.freeze({ from: 4, rise: 390, bend: 0 }),
-    Object.freeze({ from: 5, rise: 2200, bend: 0 }),
-    Object.freeze({ from: 6, rise: 4350, bend: 0 }),
-    Object.freeze({ from: 7, rise: 8900, bend: 0 }),
-    Object.freeze({ from: 8, rise: 18100, bend: 0 }),
-    Object.freeze({ from: 9, rise: 22000, bend: 0 }),
-    Object.freeze({ from: 10, rise: 8000, bend: 0 }),
-    Object.freeze({ from: 11, rise: 8200, bend: 0 }),
-    Object.freeze({ from: 16, rise: 8328, bend: 0 }),
-    Object.freeze({ from: 17, rise: 12036, bend: 0 }),
+    Object.freeze({ from: 4, rise: 4881, bend: 0 }),
+    Object.freeze({ from: 5, rise: 5872, bend: 0 }),
+    Object.freeze({ from: 6, rise: 8687, bend: 0 }),
+    Object.freeze({ from: 7, rise: 8000, bend: 0 }),
+    Object.freeze({ from: 8, rise: 5002, bend: 0 }),
+    Object.freeze({ from: 9, rise: 30000, bend: 0 }),
+    Object.freeze({ from: 10, rise: 3758, bend: 0 }),
+    Object.freeze({ from: 15, rise: 20000, bend: 0 }),
+    Object.freeze({ from: 16, rise: 12036, bend: 0 }),
     Object.freeze({ from: 21, rise: 14454, bend: 657 }),
     Object.freeze({ from: 50, rise: 78689, bend: 162 }),
     Object.freeze({ from: 110, rise: 70000, bend: 100 }), /* 2026-11-19: past the ceiling, fit by hand to the contract (no hero there) */

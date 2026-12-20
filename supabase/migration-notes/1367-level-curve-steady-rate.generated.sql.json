@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20): hr_level_curve's rows for steps 4 to 17, so Level XP an hour never falls from Level 5 to 17. Hours a Level are the same. Every threshold only falls, so no hero loses a Level and some gain one. The danger catalogue after it pays by the new steps. EDGE: the hr-accrue with the same core-model.js right after."
-}

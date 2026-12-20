@@ -2591,7 +2591,7 @@ async function fallenPage(browser, base, vp, shots) {
     const alone = Object.assign(clone(tyler.hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000f2', hunt_id: 'mill_cellar' });
     druid.hunt = alone;
     if (!(await openBoth(page, base))) return ['UI-FALLEN [' + tag + '] CONTROL: two characters did not open'];
-    const read = () => page.evaluate(() => Array.from(document.querySelectorAll('.hp-fell')).map((li) => Array.from(li.children).map((c) => c.textContent).join(' / ') + (li.getClientRects().length ? '' : ' (unseen)')).join());
+    const read = () => page.evaluate(() => Array.from(document.querySelectorAll('.hp-fell')).map((li) => Array.from(li.children).filter((c) => !c.matches('.hp-fell-msg')).map((c) => c.textContent).join(' / ') + (li.getClientRects().length ? '' : ' (unseen)')).join());
     const want = /^Druid died \/ Killed by Sump Slime \/ .*Hunting alone in .+ \/ Rejoin party$/;
     await page.waitForTimeout(400);
     await shot('fallen-folded');
@@ -2605,6 +2605,16 @@ async function fallenPage(browser, base, vp, shots) {
     if (vp.height > 540 && !want.test(await read())) fails.push('UI-FALLEN [' + tag + '] his party mate\'s screen says ' + JSON.stringify(await read()));
     await shot('fallen-mate');
     if (vp.height > 540) {
+      /* what the press asks stands under it and in sight, not at the panel's foot (live check 2026-12-20: 11,023 Level XP named below the fold) */
+      druid.level = { xp: 300, level: 3, into: 0, need: 100 };
+      await pushEnvelope(page, s, 1);
+      await page.waitForTimeout(400);
+      await page.click('.hp-fell [data-hs-act="fallen-back"]');
+      await page.waitForTimeout(300);
+      const asked = await page.evaluate(() => { const m = document.querySelector('.hp-fell-msg'), b = document.querySelector('.hp-party .hh-panel-body').getBoundingClientRect(), q = m && m.getBoundingClientRect();
+        return { words: m && m.textContent, seen: !!q && q.height > 0 && q.top >= b.top - 1 && q.bottom <= b.bottom + 1, foot: document.querySelector('.hp-msg').textContent }; });
+      if (!/Press again to go$/.test(asked.words || '') || !asked.seen || asked.foot) fails.push('UI-FALLEN [' + tag + '] the rejoin warning reads ' + JSON.stringify(asked));
+      await shot('fallen-ask');
       await page.click('.hp-fell [data-hs-act="fallen-back"]');
       await page.waitForTimeout(900);
       if (!s.calls.some((c) => c.name === 'hr_hunt_party_invite_own' && c.body.p_slot === 0 && c.body.p_other_slot === 1)) fails.push('UI-FALLEN [' + tag + '] Rejoin party did not plan him in: ' + JSON.stringify(s.calls.slice(-4).map((c) => c.name)));

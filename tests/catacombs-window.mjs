@@ -320,7 +320,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await page.click('[data-hs-win="tower"] .tk-wing[data-wing="bone"]');
       await wait(page, () => document.querySelector('[data-hs-win="tower"] .tk-start-pick')?.value === '20');
       await page.click('[data-hs-win="tower"] .tk-go');
-      await wait(page, () => /^Descent started: /.test(document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || ''));
+      await wait(page, () => / started the descent\.$/.test(document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || ''));
       const sent = verbs(s);
       if (sent.length !== 1 || sent[0].name !== 'hr_catacomb_start' || Object.keys(sent[0].body).sort().join() !== 'p_idem,p_landing,p_slot,p_wing'
         || sent[0].body.p_wing !== 'bone' || sent[0].body.p_landing !== 20 || sent[0].body.p_slot !== 0 || !/^[0-9a-f-]{36}$/.test(sent[0].body.p_idem))
@@ -384,7 +384,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page, 'catacomb');
       const l0 = loads(s);
       await page.click('[data-hs-win="tower"] .tk-go');
-      const said = await wait(page, () => (document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || '').includes('Bram: Level 8, requires 10'));
+      const said = await wait(page, () => (document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || '').includes('Bram is Level 8, and this requires Level 10.'));
       if (!said || loads(s) <= l0) fails.push('CT-3 a catacomb_party_level refusal reads ' + JSON.stringify(await page.evaluate(() => document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent)) + ' after ' + (loads(s) - l0) + ' re-reads');
       if (errors.length) fails.push('CT-3 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -475,7 +475,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const say = (hunt) => D.explainDeaths(evs, { whoOf: R.whoOf, words: R.fallWordsOf(hunt) }).deaths.map((d) => d.lines.join(' ')).join(' ');
         return { bone: say('unmarked_bone_wing'), tower: say('the_burning_tower') };
       }).catch((e) => ({ error: String(e && e.message || e) }));
-      if (!/^Ashby was carried up: /.test(falls.bone || '') || !/^Ashby was knocked out: /.test(falls.tower || '')) fails.push('CT-5 a fall in What happened reads ' + JSON.stringify(falls));
+      if (!/^Ashby was carried up\. /.test(falls.bone || '') || !/^Ashby was knocked out\. /.test(falls.tower || '')) fails.push('CT-5 a fall in What happened reads ' + JSON.stringify(falls));
       if (errors.length) fails.push('CT-5 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -630,7 +630,7 @@ const MUTANTS = [
   ['CT-1 the tab shows with the switch off', 'src/shell/windows/tower.js', "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', !cat);", "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', false);"],
   ['CT-1 a forged tab press shows the tab with no section', 'src/shell/windows/tower.js', "const offered = (cs, id) => TABS.includes(id) && (id !== 'catacomb' || !!catacombOf(cs));", 'const offered = (cs, id) => TABS.includes(id);'],
   ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, cs, w.wing, door)', 'startDescent(ctx.account, cs, w.wing, 0)'],
-  ['CT-2 the Catacombs\' door hides When the hunt ends', 'src/shell/windows/tower-catacombs.js', "    + afterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
+  ['CT-2 the Catacombs\' door hides When the hunt ends', 'src/shell/windows/tower-catacombs.js', "    + after + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
   ['CT-2 the start the last descent used is forgotten', 'src/shell/windows/tower-catacombs.js', '  if (w.lastStart !== null && w.checkpoints.includes(w.lastStart)) return w.lastStart;', '  if (false) return 0;'],
   ['CT-2 a door past the record is a press', 'src/shell/windows/tower-catacombs.js', "      prop(b, 'disabled', pending || !listed);", "      prop(b, 'disabled', pending);"],
   ['CT-2 a door names another wing\'s key', 'src/session/catacomb-sections.js', '  return cat.chest.keys.filter((k) => k.ground === w.hunt)', '  return cat.chest.keys.filter((k) => k.family === \'catacomb\')'],

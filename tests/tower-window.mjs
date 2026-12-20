@@ -40,7 +40,7 @@
 //   TW-10 THE DOOR'S LEVEL (2027-05-05-entry-gates.sql, Tyler 2026-11-18): Enter is on only when the server's entry_gates.tower says ok; under
 //         the Level it reads "Requires Level 10" (the server's need) and sends nothing, a seat under it is named ("Bran: Level 8") after a
 //         reload, no gate from the server reads "Checking…" and stays off; at the Level the press is sent; with the window open a
-//         tower_party_level refusal says "Bran: Level 8, requires 10", re-reads, and Enter shuts on the new gate; tower_level says the need
+//         tower_party_level refusal says "Bran is Level 8, and this requires Level 10.", re-reads, and Enter shuts on the new gate; tower_level says the need
 //   TW-11 WHEN THE HUNT ENDS AT THE DOOR (the designer, 2026-11-18: a climb's end runs the one plan, so it is shown before Enter): the
 //         Climb's foot draws the server's plan (hr_hunt_after_section) over Enter, its choices, the picked one and the yard's fee
 //         (hr_training_section); a change sends ONE hr_hunt_after_set and no Tower verb, the re-read shows the server's choice; with no
@@ -328,7 +328,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         /* BEFORE ENTERING, AS A HUNT'S CARD SAYS IT (audit 2026-11-18 A5: 56 Salted Shrimp from the store, 794 gp, and no word before Enter): the bar's
            food and drink, its runes with the store's price a cast and the gold the store is paid from, above Enter, one label a line; no Blessings line
            (a Tower death takes nothing). The fixture's bar: 14 Cooked Trout, 6 Goldenroot Tea, Fire runes then the store's Plain Fire Rune. */
-        if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
+        if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | You carry 5 Cooked Shrimp that your action bar doesn\'t use | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
           fails.push('TW-2 Before entering reads ' + JSON.stringify(v && v.before));
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
           fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
@@ -359,7 +359,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         v = await climbView(page);
         if (!v || v.startOn !== 'Floor 11' || lbl(10).tag !== 'Start 11' || lbl(20).tag !== '') fails.push('TW-2 a landing tapped picks ' + JSON.stringify(v && [v.startOn, lbl(10), lbl(20)]));
         await page.click('[data-hs-win="tower"] .tt-go');
-        await wait(page, () => /^Climb started: /.test(document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || ''));
+        await wait(page, () => / started the climb\.$/.test(document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || ''));
         const sent = verbs(s);
         if (sent.length !== 1 || sent[0].name !== 'hr_tower_start' || Object.keys(sent[0].body).sort().join() !== 'p_idem,p_landing,p_slot' || sent[0].body.p_landing !== 10 || sent[0].body.p_slot !== 0)
           fails.push('TW-2 Enter sent ' + JSON.stringify(sent));
@@ -496,7 +496,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!v || v.go !== 'off' || v.why !== 'Requires Level 10' || v.gate.length) fails.push('TW-10 one hero under the Level reads ' + JSON.stringify(v && [v.go, v.why, v.gate]));
       /* ...and what the Tower is and when it opens stands on top, with no foot to dress for a door that is shut (2026-12-18) */
       const shutDoor = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="tower"]'), seen = (q) => { const e = w.querySelector(q); return !!e && e.getClientRects().length > 0; }; return [seen('.tt-locked') ? w.querySelector('.tt-locked').textContent : '', seen('.tt-climb-foot')].join('|'); });
-      if (await shutDoor() !== 'Climb floors for keys to the Hearth Chest · Opens at Level 10|false') fails.push('TW-10 under the Level the window leads with ' + await shutDoor());
+      if (await shutDoor() !== 'The Burning Tower opens at Level 10. Climb its floors to win keys for the Hearth Chest.|false') fails.push('TW-10 under the Level the window leads with ' + await shutDoor());
       await page.evaluate(() => document.querySelector('[data-hs-win="tower"] .tt-go').click());
       await page.waitForTimeout(300);
       if (verbs(s).length) fails.push('TW-10 an Enter held off by the Level sent ' + verbs(s).map((c) => c.name));
@@ -523,7 +523,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await page.waitForTimeout(400);   // the opening's own re-read has landed: the count below is the refusal's
       const before = loads(s);
       await page.click('[data-hs-win="tower"] .tt-go');
-      const said = await wait(page, () => (document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || '') === 'Bran: Level 8, requires 10');
+      const said = await wait(page, () => (document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || '') === 'Bran is Level 8, and this requires Level 10.');
       if (!said) fails.push('TW-10 a seat\'s refusal reads ' + JSON.stringify((await climbView(page)).msg));
       if (loads(s) <= before) fails.push('TW-10 a tower_party_level refusal did not re-read the character');
       const shut = await wait(page, () => { const w = document.querySelector('[data-hs-win="tower"]'); return !!w && w.querySelector('.tt-go').disabled && w.querySelector('.tt-gate li')?.textContent === 'Bran: Level 8'; });
@@ -623,7 +623,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const f = await page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), q = (e) => e.getBoundingClientRect(), bar = q(document.querySelector('.hb-bar')), v = q(body), gap = 0;
           const inView = (e, low) => { const r = q(e); return r.height > 0 && r.top >= v.top - 1 && r.bottom <= low + 1; };
-          const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length);
+          const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length && e.checkVisibility());
           return { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: inView(w.querySelector('.tt-go'), v.bottom), rules: Array.from(w.querySelectorAll('.hs-more .tt-rules-box .tt-row')).filter((e) => !e.hidden).length,
             closed: !w.querySelector('.tt-side .hs-more').open, under: shown('.tt-before li, .hw-after-pick, .tt-start-pick').filter((e) => !inView(e, v.bottom)).length };
         });
@@ -689,7 +689,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const read = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="tower"]');
         if (!w) return null;
-        const r = (e) => (e && e.getClientRects().length ? e.getBoundingClientRect() : null), body = w.querySelector('[data-hs-body]'), v = body.getBoundingClientRect();
+        /* drawn: a press inside a closed fold (When the hunt ends, 2026-12-19) keeps a box and is on no screen */
+        const r = (e) => (e && e.getClientRects().length && e.checkVisibility() ? e.getBoundingClientRect() : null), body = w.querySelector('[data-hs-body]'), v = body.getBoundingClientRect();
         const msg = r(w.querySelector('.hh-intent-msg')), foot = r(w.querySelector('.tt-climb-foot')), stage = r(w.querySelector('.tt-climb-stage'));
         const presses = Array.from(w.querySelectorAll('.tt-climb-foot :is(select, button)')).map(r).filter(Boolean);
         return { tabs: Math.round(r(w.querySelector('.hw-tabs')).top - v.top), words: w.querySelector('.hh-intent-msg').textContent, seen: !!msg && msg.top >= v.top && msg.bottom <= v.bottom + 1,
@@ -902,7 +903,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
       if (c.fams.length || c.resets || c.use !== 'on' || c.all !== 'on') fails.push('TW-7 with no family row the pane reads ' + JSON.stringify([c.fams, c.resets, c.use, c.all]));
-      /* NO KEYS, ONE COUNT (qa-mid-1211 d: "Keys: 0" over "Keys held 0 / 120"): the family row says it, and "Keys: 0" only stands with no family row */
+      /* NO KEYS, ONE COUNT (qa-mid-1211 d: "Keys: 0" over "Keys held 0 / 120"): the family row says it, and "You have no keys yet." only stands with no family row */
       s.tower = section({ held: {}, families: [fam('tower', 2, 0)] });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
@@ -910,7 +911,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ held: {}, families: null });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.none !== 'Keys: 0' || c.fams.length) fails.push('TW-7 with no keys and no family row the pane reads ' + JSON.stringify([c.none, c.fams]));
+      if (c.none !== 'You have no keys yet.' || c.fams.length) fails.push('TW-7 with no keys and no family row the pane reads ' + JSON.stringify([c.none, c.fams]));
       if (errors.length) fails.push('TW-7 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -1064,7 +1065,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const say = (hunt) => D.explainDeaths(evs, { whoOf: R.whoOf, words: R.fallWordsOf(hunt) }).deaths.map((d) => d.lines.join(' ')).join(' ');
         return { v, tower: say('the_burning_tower'), hunt: say('mill_cellar') };
       }).catch((e) => ({ error: String(e && e.message || e) }));
-      if (!/^Ashby was knocked out: 1 Gray Wolf hit \(42\)/.test(falls.tower || '') || /died|killing/i.test(falls.tower || '') || !/^Ashby died: /.test(falls.hunt || ''))
+      if (!/^Ashby was knocked out\. Gray Wolf hit once \(42\)\./.test(falls.tower || '') || /died|killing/i.test(falls.tower || '') || !/^Ashby died\. /.test(falls.hunt || ''))
         fails.push('TW-6 a fall in What happened reads ' + JSON.stringify(falls));
       /* THE FLOOR CLOCK never reads past the floor's own limit, a floor's or a landing's (QA gate 2026-11-17: "3:03 left" on a three-minute
          floor, the prediction's next room standing a stair ahead of the clock it is read against): the page's own module, on the section */
@@ -1216,7 +1217,7 @@ const MUTANTS = [
     "k.from < k.landing ? t('tower.end_key_floors', { from: whole(k.from), to: whole(k.landing) }) : t('tower.start_floor', { floor: k.landing })", "t('tower.start_floor', { floor: k.landing })"],
   ['TW-6 a kind\'s lowest landing is not kept', 'src/shell/tower-words.js', ' had.from = Math.min(had.from, m.landing); }', ' }'],
   /* TW-11, When the hunt ends at the door (lane/d-catacomb-gold-platinum, the designer's ruling 2026-11-18) */
-  ['TW-11 the Climb\'s door hides When the hunt ends', 'src/shell/windows/tower.js', "    + afterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
+  ['TW-11 the Climb\'s door hides When the hunt ends', 'src/shell/windows/tower.js', "    + foldedAfterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
   ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "  if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });\n", ''],
   ['TW-11 a change of plan at the door is never sent', 'src/shell/windows/tower.js', "  if (action === 'after' || action === 'after-wear') return actAfter(", "  if (action === 'after-x') return actAfter("],
   /* TW-10, the door's Level (lane/c-entry-gates) */

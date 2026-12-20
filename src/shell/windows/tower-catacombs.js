@@ -83,7 +83,7 @@ export function descentBlock(cs, cat, w, door, peers) {
 }
 
 /** The pane's skeleton (inside the Tower window, built once). */
-export function catacombHtml() {
+export function catacombHtml(after = afterHtml()) {
   return '<p class="tt-now tk-now" hidden></p>'
     + '<div class="tk-wings" role="radiogroup" aria-label="' + esc(t('catacomb.wings_head')) + '"></div>'
     + '<div class="tk-body">'
@@ -106,11 +106,12 @@ export function catacombHtml() {
     + '<ul class="hw-before tk-before"></ul></section>'
     /* WHEN THE HUNT ENDS under it (the designer, 2026-11-18: a descent's end runs the hero's plan as a hunt's does, so the door shows it;
        ./hunt-after-pane.js, patched and sent by tower.js) */
-    + afterHtml() + '<label class="tt-start-row"><span class="tt-k">' + esc(t('catacomb.start_head')) + '</span>'
-    + '<select class="hh-select tk-start-pick" data-hs-act="cat-door"></select></label>'
     + '<p class="hw-why tk-off-why"></p><ul class="hw-before tk-gate"></ul>'
     /* a member held by the leader's job: the way out beside the reason that names it (QA pass 9 item 7, as the Climb door's: tower.js takes the press) */
     + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + esc(t('controls.leave_party')) + '</button>'
+    /* the plan, folded by the Tower window as at the Climb's door (tower.js foldedAfterHtml) */
+    + after + '<label class="tt-start-row"><span class="tt-k">' + esc(t('catacomb.start_head')) + '</span>'
+    + '<select class="hh-select tk-start-pick" data-hs-act="cat-door"></select></label>'
     + '<button type="button" class="hh-tool is-primary tk-go" data-hs-act="cat-enter">' + esc(t('controls.enter')) + '</button></div>';
 }
 

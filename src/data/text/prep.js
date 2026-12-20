@@ -16,7 +16,7 @@ export const PREP_TEXT = Object.freeze({
   /* THE SETUPS COLUMN. */
   setups: 'Setups',
   setups_what: 'A setup saves your gear, action bar and fighting style.',
-  setups_none: 'You have not saved a setup yet.',
+  setups_none: 'You haven\'t saved a setup yet.',
   in_use: 'In use',
   /* the setup in use after a mid-hunt swap: its bar is on, another setup's gear is still worn */
   in_use_bar: 'In use (bar only)',
@@ -35,16 +35,16 @@ export const PREP_TEXT = Object.freeze({
   use_equipped_ask: 'Replace {name} with worn gear?',
   count_line: '{n} of {max} setups',
   /* While hunting (Tyler 2026-11-17, "Bar only, keep gear"): Use swaps the bar; New and Use equipped take the worn gear, in town. */
-  town_only: 'Mid-hunt: bar swap only, gear changes in town',
+  town_only: 'During a hunt, a setup only changes your action bar. Change gear in town.',
   /* A row's Use, off in a hunt: the setup fights with another weapon type (its ability list, the server's discipline). */
-  needs_shield: 'Town only: needs a sword and shield',
-  needs_sword: 'Town only: needs a sword, no shield',
-  needs_dual_axe: 'Town only: needs hatchets',
-  needs_club: 'Town only: needs a club or hammer',
-  needs_ranged: 'Town only: needs a bow or crossbow',
-  needs_destruction: 'Town only: needs a wand',
-  needs_restoration: 'Town only: needs a staff',
-  needs_weapon: 'Town only: needs another weapon',
+  needs_shield: 'Requires a sword and a shield. Use it in town.',
+  needs_sword: 'Requires a sword with no shield. Use it in town.',
+  needs_dual_axe: 'Requires hatchets. Use it in town.',
+  needs_club: 'Requires a club or a hammer. Use it in town.',
+  needs_ranged: 'Requires a bow or a crossbow. Use it in town.',
+  needs_destruction: 'Requires a wand. Use it in town.',
+  needs_restoration: 'Requires a staff. Use it in town.',
+  needs_weapon: 'Requires another weapon. Use it in town.',
 
   /* FIGHTS AS: read only, the worn weapon decides it. A dim role says how to get it. */
   fights_as: 'Fights as',
@@ -73,12 +73,12 @@ export const PREP_TEXT = Object.freeze({
   chase_off: { one: 'You stay {count} tile away.', other: 'You stay {count} tiles away.' },
   /* THE GOLD RESERVE (core/action-rules.js floorOf): a store buy never takes the purse below it; one that would sells this hunt's
      loot, cheapest first, just enough to pay, and only when that is not enough does the hunt end gold_out. */
-  gold: 'Gold reserve',
-  keep_at_least: 'Gold reserve, gp',
+  gold: 'Gold to keep',
+  keep_at_least: 'Gold to keep, in gp',
   gold_word: 'gp',
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
-  gold_max: 'Held at max {gold}',
-  gold_line_max: 'When your gold drops to this, you stop buying supplies, and the hunt ends when they run out. The highest you can set is {gold}.',
+  gold_max: 'The most you can keep is {gold}.',
+  gold_line_max: 'When you\'re down to this much gold, you stop buying supplies. The hunt ends when they run out. You can keep up to {gold}.',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action bar',
@@ -87,10 +87,10 @@ export const PREP_TEXT = Object.freeze({
   slot_filled: 'Slot {n}: {name}',
   slot_off: 'Off',
   slot_always: 'Fires when ready',
-  sorted: 'Sorted: moves, food and drink, then ammo',
-  cleared: 'Cleared (weapon moves kept)',
+  sorted: 'Sorted. Spells come first, then food and drink, then ammo.',
+  cleared: 'Cleared. Your weapon\'s spells stay on the bar.',
   /* a label, not a sentence (Tyler 2026-11-14: everything outside lore is a genre-standard label) */
-  basic_loaded: 'Basic setup: unsaved',
+  basic_loaded: 'This is the basic setup. Save to keep it.',
   /* THE BASIC SETUP PRESS names what it loads under its name: the weapon type the server says the setup fights as (its ability
      discipline, src/data/basic-setups.js), bare hands on the club's list (builder.js basicPress). Tyler 2026-11-17: he did not find it. */
   basic_for: 'Basic setup: {weapon}',
@@ -107,7 +107,7 @@ export const PREP_TEXT = Object.freeze({
   /* THE FOOTER. */
   save_and_use: 'Save and use',
   unsaved: 'Unsaved changes',
-  changed: 'Bar changed · Load again to save',
+  changed: 'Your bar changed after you opened this. Press Load again before you save.',
   load_again: 'Load again',
   reading_setup: 'Loading setup…',
   ready_head: 'Ready to hunt?',
@@ -117,13 +117,13 @@ export const PREP_TEXT = Object.freeze({
   saving: 'Saving…',
   saved: 'Saved {name}',
   /* saved while the hero hunts: the hunt takes it after the server's hold (src/shell/windows/hunt-prep/builder.js savedWords) */
-  saved_live: 'Saved {name} · Applies in about 30 s',
+  saved_live: 'Saved {name}. It takes effect in about 30 seconds.',
   saved_on: 'Saved and equipped {name}',
   putting_on: 'Equipping setup…',
   swapping: 'Swapping bar…',
-  bar_swapped: 'Bar swapped, gear kept',
+  bar_swapped: 'Bar swapped. Your gear stays the same.',
   put_on: 'Setup equipped',
-  replaced: 'Replaced {name} with worn gear and bar',
+  replaced: 'Replaced {name} with your worn gear and bar',
   deleting: 'Deleting…',
   deleted: 'Deleted {name}',
   renaming: 'Renaming…',
@@ -131,12 +131,12 @@ export const PREP_TEXT = Object.freeze({
 
   /* STORE FOOD TOO WEAK HERE (src/shell/weak-food.js, the one rule): a ground's Before you go and a keyed hall's door. {where} the bar's
      slots holding it (food_where*), {food} the bar's best store food, {want} its Level's. */
-  food_weak: '{where}: {food} too weak here · Use {want}',
+  food_weak: '{food} in {where} is too weak here. Use {want}.',
   /* the same with the server's numbers, when it has sent this hero's HP: {heal} what one {food} heals, {hp} the hero's full HP */
-  food_weak_hp: '{where}: {food} heals {heal} of {hp} HP · Use {want}',
+  food_weak_hp: '{food} in {where} heals only {heal} of {hp} HP. Use {want}.',
   /* {n} the slot number ("4"), or the numbers ("4 and 6"); {name} another hero of this account in the party */
-  food_where: 'Slot {n}',
-  food_where_many: 'Slots {n}',
+  food_where: 'slot {n}',
+  food_where_many: 'slots {n}',
   food_where_peer: '{name}\'s slot {n}',
   food_where_peer_many: '{name}\'s slots {n}',
 
@@ -144,11 +144,10 @@ export const PREP_TEXT = Object.freeze({
   carry_head: 'Carry into this hunt',
   /* what the hunt spends: only what a bar slot names (bar-assign.js; fast-forward playtest 2026-12-06: "carried first" read true over 400
      Cooked Shark no slot named, and the hunt bought store Lobster) */
-  carry_note: 'Used only when a bar slot names it',
+  carry_note: 'You only use what\'s on your action bar.',
   carry_none: 'Nothing to carry in',
-  carry_line: '{have} in backpack, {inHunt} in hunt',
+  carry_line: '{have} in your backpack, {inHunt} in this hunt',
   carry_press: 'Carry {n}',
-  not_on_bar: 'not on the bar',
   put_on_bar: 'Put on the bar',
   putting_on_bar: 'Putting it on the bar…',
   /* A FOOD OR DRINK THE BAR NAMES, NONE CARRIED, SOME IN STORAGE (QA pass 7: a job's goods land in Storage and a hunt packs the bag):
@@ -166,19 +165,19 @@ export const PREP_TEXT = Object.freeze({
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.
      `_free` while the next one costs nothing, `_cost` once it has a price, the bare row if the server hasn't said which. */
-  blessings_none: 'Blessings: none (Shop → Services)',
-  blessings_none_cost: 'Blessings: none (first: {price}, Shop → Services)',
-  blessings_some: 'Blessings: {on} of {of}, −{pct}% death XP loss',
-  blessings_some_cost: 'Blessings: {on} of {of}, −{pct}% death XP loss, next {price}',
-  blessings_all: 'Blessings: {of} of {of}, −{pct}% death XP loss',
+  blessings_none: 'No blessings to cut the XP you lose when you die. Buy one in the Shop, under Services.',
+  blessings_none_cost: 'No blessings to cut the XP you lose when you die. The first costs {price} in the Shop, under Services.',
+  blessings_some: 'Blessings: {on} of {of}. You lose {pct}% less XP when you die.',
+  blessings_some_cost: 'Blessings: {on} of {of}. You lose {pct}% less XP when you die. The next costs {price}.',
+  blessings_all: 'Blessings: {of} of {of}. You lose {pct}% less XP when you die.',
   /* How long the gold lasts (readiness.js): the gold, and the analyzer's supply spend an hour on the running hunt or, in town, the last one. */
   /* BEFORE YOU GO's own lines (src/shell/hunt-go.js). {left} "2 h 5 min"; {gold} "500 gp"; {setup} a setup's name. */
-  go_bare_food: 'HP returns only between fights',
+  go_bare_food: 'Your HP only comes back between fights',
   /* the store buys the food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2) */
   go_cook: 'Cook {n} {item} in Work',
-  go_bare_drink: 'Mana returns only between fights',
+  go_bare_drink: 'Your mana only comes back between fights',
   go_no_cast: 'Nothing to cast',
-  go_no_tamsin: 'Tamsin tasks count elsewhere: {counts}',
+  go_no_tamsin: 'Your Tamsin tasks don\'t count here. They count {counts}.',
   go_no_food_drink: 'Food and drink: none',
   go_other_setup: 'Supplies: set by {setup}’s bar',
   go_no_weapon: 'Weapon: none',
@@ -186,29 +185,30 @@ export const PREP_TEXT = Object.freeze({
   go_stamina_low: 'Stamina: {left} left',
   go_stamina: 'Stamina: {left}',
   go_gold: 'Gold: {gold}',
-  go_gold_under: 'Gold: {gold}, under your {keep} reserve (no supplies bought)',
-  go_no_gold: 'Gold: none (hunt ends when supplies run out)',
+  go_gold_under: 'Gold: {gold}. That\'s under the {keep} you want to keep, so you won\'t buy supplies.',
+  go_no_gold: 'Gold: none. The hunt ends when your supplies run out.',
   /* EVERY HERO'S CHECKLIST (src/shell/readiness.js); a hero not named yet reads heroes.slot_name. */
   ready_loading: 'Loading this hero…',
   ready_short_loading: 'not loaded yet',
   ready_weapon: 'Weapon: {item}',
   ready_no_weapon: 'Weapon: none',
   ready_short_weapon: 'no weapon',
+  ready_short_ammo: 'no ammo',
   /* the bag's spaces (src/shell/readiness.js; a full bag ends the hunt): short from 80 of 100 */
   ready_bag: 'Bag: {used} of {cap} spaces',
   ready_short_bag: 'bag nearly full',
   ready_short_bag_full: 'bag full',
   /* Before you go: an own hero the press sends whose bag is at the near-full line (src/shell/hunt-go.js beforeLines) */
   go_bag_of: '{name}’s bag: {used} of {cap} spaces',
-  ready_bar_later: 'Action bar: set when a hunt is picked',
+  ready_bar_later: 'Your action bar is checked when you pick a hunt.',
   ready_stamina: 'Stamina: {left} left',
   ready_no_stamina: 'Stamina: none',
   ready_short_stamina: 'no stamina',
   /* the bar's store food heals less than the hero's ground is measured safe on (readiness.js, the one weak-food rule) */
   ready_short_food_weak: 'weak food',
   gold_only: 'Gold: {gold} gp',
-  gold_spend_now: 'Gold: {gold} gp, about {hours} h at {spend} gp/h on this hunt',
-  gold_spend_last: 'Gold: {gold} gp, about {hours} h at {spend} gp/h last hunt',
+  gold_spend_now: 'Gold: {gold} gp. That lasts about {hours} h of this hunt, at {spend} gp an hour.',
+  gold_spend_last: 'Gold: {gold} gp. That lasts about {hours} h, at the {spend} gp an hour your last hunt cost.',
   ready_word: 'ready',
   roles: 'Other ways to fight',
 });

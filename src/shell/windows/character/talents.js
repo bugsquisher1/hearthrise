@@ -155,7 +155,7 @@ function patchSkills(root, ctx, sc, v) {
       text(li.querySelector('.hw-tl-head b'), moveName(s.move));
       const made = s.choices.map((id) => (held(id) ? pickName(id, held(id)) : planned.has(id) ? t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) }) : '')).filter(Boolean);
       const off = bar && !bar.has(s.move) ? [t('talents.not_on_bar')] : [];
-      text(li.querySelector('.hw-tl-head small'), (made.length ? made : [t('talents.choices_open', { count: s.choices.length })]).concat(off).join(' · '));
+      text(li.querySelector('.hw-tl-head small'), (made.length ? made : [t('talents.choices_open', { count: s.choices.length })]).concat(off).join(', '));
       cls(li, 'is-made', made.length > 0);
       if (!on) return;
       s.choices.forEach((id, i) => {
@@ -212,7 +212,7 @@ function patchGuide(root, sc, v) {
 const signed = (v) => (v > 0 ? '+' : '−') + dec(Math.abs(v));
 const pctOf = (pm) => signed(Math.round(pm) / 10);
 const secOf = (ms) => signed(Math.round(ms / 100) / 10);
-/* a move's sum, its parts in one line ("Reach +1 · Damage −0.6%") */
+/* a move's sum, its parts in one line ("Reach +1, Damage −0.6%") */
 function moveWords(o) {
   const out = [];
   if (o.outPm) out.push(t(ABILITIES[o.move] && heals(ABILITIES[o.move]) ? 'talents.total_out_heal' : 'talents.total_out_damage', { value: pctOf(o.outPm) }));
@@ -225,7 +225,7 @@ function moveWords(o) {
   if (o.statusMs) out.push(t('talents.total_status', { value: secOf(o.statusMs) }));
   if (o.holdMs) out.push(t('talents.total_hold', { value: secOf(o.holdMs) }));
   if (o.penaltyPm) out.push(t('talents.total_borrowed', { value: pctOf(-o.penaltyPm) }));
-  return out.join(' · ');
+  return out.join(', ');
 }
 /* a condition's label: "In a party", "After Turning Blow (4 s)" */
 function whenWords(w) {
@@ -234,7 +234,7 @@ function whenWords(w) {
   return t('talents.total_when_' + w);
 }
 const powerWords = (r) => [r.offense ? t('talents.total_damage') + ' ' + t('talents.total_pct', { value: signed(r.offense) }) : '',
-  r.defense ? t('talents.total_taken') + ' ' + t('talents.total_pct', { value: signed(-r.defense) }) : ''].filter(Boolean).join(' · ');
+  r.defense ? t('talents.total_taken') + ' ' + t('talents.total_pct', { value: signed(-r.defense) }) : ''].filter(Boolean).join(', ');
 
 /* THE TOTAL GAINED (session/talent-sections.js totalsOf): what the server's build gives at the hero's Level, line by line */
 function patchTotals(root, ctx, tl, roleKey) {
@@ -308,7 +308,7 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   if (action === 'tl-fill' && v.planning && v.can) { sc.tlDraft = fillRoute(tl.nodes, v.draft, v.disc); sc.msg = ''; return again(); }
   if (action === 'tl-undo') { sc.tlDraft = undefined; ask.planning = false; sc.msg = ''; return again(); }
   if (action === 'tl-save' && v.planning && v.can) {
-    runIntent(sc, repaint, () => saveRoute(ctx, cs, sc, v.draft, v.dirty), t('talents.planning'), (r) => [t('talents.route_saved'), spentWords(r, '')].filter(Boolean).join(' · '), cs);
+    runIntent(sc, repaint, () => saveRoute(ctx, cs, sc, v.draft, v.dirty), t('talents.planning'), (r) => [t('talents.route_saved'), spentWords(r, '')].filter(Boolean).join('. '), cs);
     return true;
   }
   if (action === 'tl-reset') {

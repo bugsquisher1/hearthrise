@@ -232,7 +232,7 @@ async function planRules(base) {
   const { sharedCooldownOf } = await imp('src/shell/action-facts.js');
   const wire = (id) => ({ action: { type: 'ability', id }, conditions: [], enabled: true });
   const waits = sharedCooldownOf([wire('power_strike'), wire('flame_strike')], 1);
-  if (waits !== 'Shared cooldown: slot 1 (Power Strike)') fails.push('AW-27 a spell sharing a cooldown reads ' + JSON.stringify(waits));
+  if (waits !== 'Shares a cooldown with Power Strike in slot 1.') fails.push('AW-27 a spell sharing a cooldown reads ' + JSON.stringify(waits));
   const STORE = FIXTURE.hunt_settings.store;
   const slot = (type, id, count) => ({ action: { type, id }, conditions: [], join: 'and', usable: true, count });
   const sess = (o) => { const e = Object.assign({ hunt_settings: { preset: 0, presets: [], slots: [], store: STORE }, state: { gold: 500 }, inventory: {},
@@ -262,7 +262,7 @@ async function planRules(base) {
     const bar = { preset: 0, presets: [], slots: [slot('consume', 'salted_shrimp', null)], store: STORE, gold_floor: 300 };
     const g = (gp) => (beforeLines(sess({ hunt_settings: bar, state: { gold: gp } })).find((l) => l.id === 'gold') || {});
     const under = g(120), over = g(5000);
-    if (!under.short || !/under your 300 gp reserve/.test(under.text || '') || over.short || /reserve/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
+    if (!under.short || !/under the 300 gp you want to keep/.test(under.text || '') || over.short || /want to keep/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
   }
   /* AW-27w FIRST-HOUR LABELS (QA pass 8): Tamsin's cards name her icon and key, never "Town →" (the header's Town press is another control);
      the plan press is a short label, not "Go here at the next Start" */
@@ -305,7 +305,7 @@ async function planRules(base) {
      hero's Level is told it in red with the fix, on every ground from its band's first Level, the server's Level (none sent: nothing) */
   const fedAt = (hunt, store, level) => say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_lobster', 100), slot('consume', store, null)], store: STORE },
     inventory: { cooked_lobster: 100 }, ...(level ? { level: { xp: 1, level, into: 0, need: 1000 } } : {}) }), { hunt });
-  const weakLine = (food, want) => '!Slot 2: ' + food + ' too weak here · Use ' + want;
+  const weakLine = (food, want) => '!' + food + ' in slot 2 is too weak here. Use ' + want + '.';
   const fedReads = [fedAt('muster_barrows', 'salted_shrimp', 55), fedAt('muster_barrows', 'salted_trout', 55), fedAt('the_slake', 'salted_shrimp', 50), fedAt('mosslight_glade', 'salted_shrimp', 16),
     fedAt('muster_barrows', 'salted_lobster', 55), fedAt('millrace_sewer', 'salted_shrimp', 8), fedAt('muster_barrows', 'salted_shrimp', null)];
   const fedWant = [weakLine('Salted Shrimp', 'Salted Lobster'), weakLine('Salted Trout', 'Salted Lobster'), weakLine('Salted Shrimp', 'Salted Lobster'), weakLine('Salted Shrimp', 'Salted Trout')];
@@ -323,7 +323,7 @@ async function planRules(base) {
       gladePrep: prepSays(glade, 'mosslight_glade'), lobsterPrep: prepSays(heroAt('salted_lobster', 55, 845), 'muster_barrows'),
       /* under the Barrows' band (Level 5) its floor says nothing, as its page does (the 139 audit's B2): the range line says what is wrong */
       underPrep: prepSays(heroAt('salted_shrimp', 5, 190), 'muster_barrows') };
-    const want = 'Slot 2: Salted Shrimp heals 72 of 845 HP · Use Salted Lobster', gladeWant = 'Slot 2: Salted Shrimp heals 72 of 384 HP · Use Salted Trout';
+    const want = 'Salted Shrimp in slot 2 heals only 72 of 845 HP. Use Salted Lobster.', gladeWant = 'Salted Shrimp in slot 2 heals only 72 of 384 HP. Use Salted Trout.';
     if (got.barrowsCard !== '!' + want || got.barrowsPrep.food !== want || !/: weak food$/.test(got.barrowsPrep.line)
       || got.gladeCard !== '!' + gladeWant || got.gladePrep.food !== gladeWant || !/: weak food$/.test(got.gladePrep.line) || got.lobsterPrep.food || /weak food/.test(got.lobsterPrep.line)
       || got.underPrep.food || /weak food/.test(got.underPrep.line))
@@ -348,26 +348,26 @@ async function planRules(base) {
        the band's first Level the measured floor speaks */
     const atFive = ['hasks_ford', 'the_slake', 'muster_barrows', 'pyre_field', 'krells_hold'].map((g) => prepAt('salted_shrimp', g, 5, 190));
     const edge = [prepAt('salted_shrimp', 'muster_barrows', 54, 840), prepAt('salted_shrimp', 'muster_barrows', 55, 845)];
-    if (atFive.some(Boolean) || edge[0] !== '' || edge[1] !== 'Slot 1: Salted Shrimp heals 72 of 845 HP · Use Salted Lobster')
+    if (atFive.some(Boolean) || edge[0] !== '' || edge[1] !== 'Salted Shrimp in slot 1 heals only 72 of 845 HP. Use Salted Lobster.')
       fails.push('AW-27 the food lines under and at a band read ' + JSON.stringify(atFive.concat(edge)));
     const prep = [prepAt('salted_shrimp', 'muster_barrows', 56, 850), prepAt('salted_trout', 'muster_barrows', 64, 990),
       prepAt('salted_lobster', 'muster_barrows', 65, 1011), prepAt('salted_shrimp', 'muster_barrows', 65, 1011), prepAt('salted_shrimp', 'the_slake', 50, 819),
       prepAt('salted_shrimp', 'krells_hold', 85, 1208), prepAt('salted_swordfish', 'krells_hold', 88, 1305)];
-    if (prep[0] !== 'Slot 1: Salted Shrimp heals 72 of 850 HP · Use Salted Lobster'
-      || prep[1] !== 'Slot 1: Salted Trout heals 120 of 990 HP · Use Salted Lobster' || prep[2] !== '' || prep[3] !== 'Slot 1: Salted Shrimp heals 72 of 1,011 HP · Use Salted Lobster'
-      || prep[4] !== 'Slot 1: Salted Shrimp heals 72 of 819 HP · Use Salted Lobster' || prep[5] !== 'Slot 1: Salted Shrimp heals 72 of 1,208 HP · Use Salted Swordfish' || prep[6] !== '')
+    if (prep[0] !== 'Salted Shrimp in slot 1 heals only 72 of 850 HP. Use Salted Lobster.'
+      || prep[1] !== 'Salted Trout in slot 1 heals only 120 of 990 HP. Use Salted Lobster.' || prep[2] !== '' || prep[3] !== 'Salted Shrimp in slot 1 heals only 72 of 1,011 HP. Use Salted Lobster.'
+      || prep[4] !== 'Salted Shrimp in slot 1 heals only 72 of 819 HP. Use Salted Lobster.' || prep[5] !== 'Salted Shrimp in slot 1 heals only 72 of 1,208 HP. Use Salted Swordfish.' || prep[6] !== '')
       fails.push('AW-27 the weak store food at the hero\'s Level reads ' + JSON.stringify(prep));
     /* ...naming every slot that holds it, and with no server store row for the food it says nothing (no client copy of a heal) */
     const two = settingsView({ preset: 0, slots: [slot('consume', 'salted_shrimp', null), slot('consume', 'cooked_lobster', 9), slot('consume', 'salted_shrimp', null)], store: STORE });
     const said = [weakFoodWords('prep', weakFoodOf(two, 'salted_trout'), 0), weakFoodWords('prep', weakFoodOf(two, 'salted_trout'), 990, 'Bryony'),
       weakFoodWords('prep', weakFoodOf(Object.assign({}, two, { store: [] }), 'salted_trout'), 990)];
-    if (said[0] !== 'Slots 1 and 3: Salted Shrimp too weak here · Use Salted Trout' || said[1] !== 'Bryony\'s slots 1 and 3: Salted Shrimp heals 72 of 990 HP · Use Salted Trout' || said[2] !== '')
+    if (said[0] !== 'Salted Shrimp in slots 1 and 3 is too weak here. Use Salted Trout.' || said[1] !== 'Salted Shrimp in Bryony\'s slots 1 and 3 heals only 72 of 990 HP. Use Salted Trout.' || said[2] !== '')
       fails.push('AW-27 the weak food line\'s slots read ' + JSON.stringify(said));
     const facts = (o) => Object.assign({ set: bar('salted_shrimp'), bag: [], hero: { mana: 0 }, worn: null, skills: {}, pack: null, party: 1, alone: true, holding: false, test: null,
       ground: 'muster_barrows', level: 56, hpMax: 850 }, o);
     const on = (id, o) => slotWhy(slot('consume', id, null), facts(o));
     const why = [on('salted_shrimp'), on('salted_shrimp', { party: 4 }), on('salted_shrimp', { ground: 'the_slake' }), on('salted_lobster'), on('salted_shrimp', { ground: null }), on('cooked_shrimp')];
-    if (why.slice(0, 3).some((x) => !x || x.code !== 'food_weak' || x.strike !== false || x.text !== 'Salted Shrimp: heals 72 of 850 HP · Use Salted Lobster')
+    if (why.slice(0, 3).some((x) => !x || x.code !== 'food_weak' || x.strike !== false || x.text !== 'Salted Shrimp heals only 72 of your 850 HP. Use Salted Lobster.')
       || why.slice(3).some((x) => x && x.code === 'food_weak')) fails.push('AW-27 the bar\'s weak food slot reads ' + JSON.stringify(why));
     const notes = [healerNote('muster_barrows', 56, 'melee', false), healerNote('muster_barrows', 56, 'ranged', false), healerNote('muster_barrows', 56, 'magic', false),
       healerNote('muster_barrows', 56, 'melee', true), healerNote('muster_barrows', 65, 'melee', false), healerNote('the_slake', 50, 'melee', false)];
@@ -382,23 +382,23 @@ async function planRules(base) {
   const spell = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [leaving('flame_strike')], store: STORE } }));
   /* (a rune spell spends any tier of its family, so the line names and counts the family: lane b-spell-content) */
   /* ...and says the fix: a style's default bar meets a new hero here first (designer 2026-10-29, lane/a-starter-bars) */
-  if (spell !== 'Runes: no Fire runes carried. Flame Strike will not fire, pick Plain Fire Rune (1 gp) on the slot | Food and drink: none | Stamina: 8 h 0 min') fails.push('AW-27 a spell with no rune reads ' + JSON.stringify(spell));
+  if (spell !== 'Runes: no Fire runes carried. Flame Strike won\'t fire until you pick Plain Fire Rune (1 gp) on the action bar | Food and drink: none | Stamina: 8 h 0 min') fails.push('AW-27 a spell with no rune reads ' + JSON.stringify(spell));
   /* two spells of two families (the Mage's default Frost Lance and Arcane Barrier): both named, each family's store rune */
   const RUNES = STORE.concat([['plain_ice_rune', 'chalked_ice_rune'], ['plain_earth_rune', 'chalked_earth_rune']].map(([id, partner]) => ({ ...STORE.find((r) => r.id === 'plain_fire_rune'), id, partner })));
   const two = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [leaving('frost_lance'), leaving('arcane_barrier')], store: RUNES } }));
-  if (!/^Runes: no Ice runes carried, no Earth runes carried\. Frost Lance and Arcane Barrier will not fire, pick Plain Ice Rune \(1 gp\) or Plain Earth Rune \(1 gp\) on the slot/.test(two))
+  if (!/^Runes: no Ice runes carried, no Earth runes carried\. Frost Lance and Arcane Barrier won't fire until you pick Plain Ice Rune \(1 gp\) or Plain Earth Rune \(1 gp\) on the action bar/.test(two))
     fails.push('AW-27 two struck spells read ' + JSON.stringify(two));
   /* AW-27 what casts, then what won't (first-hour play 2026-10-31: "no Fire runes of yours, then Plain Fire Rune from the store,
      then no Ice runes of yours, then no Earth runes of yours"); two spells of one family name its store rune once */
   const stored = (id, store) => ({ action: { type: 'ability', id, store }, conditions: [], join: 'and', usable: true, count: 0 });
   const mix = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [stored('fireball', 'plain_fire_rune'), leaving('frost_lance')], store: RUNES } }));
-  if (!mix.startsWith('Runes: Plain Fire Rune (1 gp per 2 casts). Frost Lance will not fire, pick Plain Ice Rune (1 gp) on the slot')) fails.push('AW-27 a live spell beside a struck one reads ' + JSON.stringify(mix));
+  if (!mix.startsWith('Runes: Plain Fire Rune (1 gp per 2 casts). Frost Lance won\'t fire until you pick Plain Ice Rune (1 gp) on the action bar')) fails.push('AW-27 a live spell beside a struck one reads ' + JSON.stringify(mix));
   /* the rune ladder: a named deeper rune is said at its own price; one above the level is no promise: the spell will not fire, and the fix is the family's Plain */
   const SCORED_ROW = { ...STORE.find((r) => r.id === 'plain_fire_rune'), id: 'plain_scored_fire_rune', partner: 'scored_fire_rune', price: 8 };
   const deep = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [stored('fireball', 'plain_scored_fire_rune')], store: RUNES.concat([SCORED_ROW]) } }));
   if (!deep.startsWith('Runes: Scored Fire Rune (8 gp per 2 casts) |')) fails.push('AW-27 a deeper store rune reads ' + JSON.stringify(deep));
   const short = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [{ ...stored('fireball', 'plain_scored_fire_rune'), usable: false, why: 'store_level' }], store: RUNES.concat([SCORED_ROW]) } }));
-  if (!short.startsWith('Runes: no Fire runes carried. Fireball will not fire, pick Plain Fire Rune (1 gp) on the slot')) fails.push('AW-27 a store rune above the level reads ' + JSON.stringify(short));
+  if (!short.startsWith('Runes: no Fire runes carried. Fireball won\'t fire until you pick Plain Fire Rune (1 gp) on the action bar')) fails.push('AW-27 a store rune above the level reads ' + JSON.stringify(short));
   const WATER = RUNES.concat([{ ...STORE.find((r) => r.id === 'plain_fire_rune'), id: 'plain_water_rune', partner: 'chalked_water_rune' }]);
   const same = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [stored('greater_mend', 'plain_water_rune'), stored('circle_of_renewal', 'plain_water_rune')], store: WATER } }));
   if (!same.startsWith('Runes: Plain Water Rune (1 gp per 2 casts) |')) fails.push('AW-27 two spells of one family read ' + JSON.stringify(same));
@@ -464,10 +464,10 @@ async function planRules(base) {
   const noneFree = blessed([], 0), oneOn = blessed([1], 450), allOn = blessed([1, 2, 3], 450);
   /* AW-97 while the Blessings are free, Before you go says nothing of them: the summary's Bless step is the one place (first-30 play 2026-11-12) */
   if (/Blessing/.test(noneFree)) fails.push('AW-97 no Blessings, free, still nags before you go: ' + JSON.stringify(noneFree));
-  if (!oneOn.endsWith("Blessings: 1 of 3, \u221225% death XP loss, next 450 gp")) fails.push('AW-27 one Blessing reads ' + JSON.stringify(oneOn));
-  if (!allOn.endsWith('Blessings: 3 of 3, \u221275% death XP loss')) fails.push('AW-27 every Blessing reads ' + JSON.stringify(allOn));
+  if (!oneOn.endsWith('Blessings: 1 of 3. You lose 25% less XP when you die. The next costs 450 gp.')) fails.push('AW-27 one Blessing reads ' + JSON.stringify(oneOn));
+  if (!allOn.endsWith('Blessings: 3 of 3. You lose 75% less XP when you die.')) fails.push('AW-27 every Blessing reads ' + JSON.stringify(allOn));
   const nonePaid = blessed([], 450), oneFree = blessed([1], 0);
-  if (!nonePaid.endsWith("Blessings: none (first: 450 gp, Shop → Services)")) fails.push('AW-27 no Blessings, priced, reads ' + JSON.stringify(nonePaid));
+  if (!nonePaid.endsWith('No blessings to cut the XP you lose when you die. The first costs 450 gp in the Shop, under Services.')) fails.push('AW-27 no Blessings, priced, reads ' + JSON.stringify(nonePaid));
   if (/Blessing/.test(oneFree)) fails.push('AW-97 one Blessing, the rest free, still nags before you go: ' + JSON.stringify(oneFree));
   /* AW-27 A MOVE THE WORN WEAPON CAN'T USE SPENDS NOTHING: a club hero is not warned about Flame Volley's runes (QA 2026-11-04) */
   const clubSay = say(sess({ hunt_settings: { preset: 0, presets: [], discipline: 'club', slots: [slot('ability', 'flame_volley', 0), slot('ability', 'power_strike', 0)], store: RUNES } }));
@@ -490,7 +490,7 @@ async function planRules(base) {
   /* AW-27 A BOW WITH NOTHING LOADED WON'T ATTACK, AND THE PAGE SAYS SO BEFORE ENTER (the kit's bow: 0 kills in 7 minutes) */
   const bowSet = (o) => sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [], store: STORE }, inventory: { bronze_arrows: 50 }, ...o });
   const empty = say(bowSet({ equipment: { weapon: 'practice_bow' } }));
-  if (!empty.startsWith("!Ammo: none loaded (no attacks). Inventory → Bronze Arrows → Put on the bar")) fails.push('AW-27 a bow with nothing loaded reads ' + JSON.stringify(empty));
+  if (!empty.startsWith('!Ammo: none loaded, so you can\'t attack. Open Inventory and put Bronze Arrows on the bar')) fails.push('AW-27 a bow with nothing loaded reads ' + JSON.stringify(empty));
   const full = say(bowSet({ equipment: { weapon: 'practice_bow', ammo: 'bronze_arrows' } }));
   if (!full.startsWith('Ammo: Bronze Arrows (loaded), never runs out')) fails.push('AW-27 a bow with the free arrow reads ' + JSON.stringify(full));
   const paid = say(bowSet({ equipment: { weapon: 'practice_bow', ammo: 'iron_arrows' }, inventory: { iron_arrows: 9 } }));
@@ -499,11 +499,11 @@ async function planRules(base) {
   /* AW-27 WARNED, NEVER BLOCKED, AND THE WORDS AGREE (the panel 2026-11-01): the hunt screen says what prep said of a bow with
      nothing to shoot; no weapon is said at prep; a held task that does not count here is said; the Sewer's words admit the lone hero who
      walks in; "an Iron Boots"; "Bow or Crossbow or Bow or crossbow"; creation and prep agree on the free arrow. */
-  if (!/^none loaded \(no attacks\)/.test(noShotWords(bowSet({ equipment: { weapon: 'practice_bow' } })))) fails.push('AW-27 the hunt screen is silent on a bow with nothing to shoot: ' + JSON.stringify(noShotWords(bowSet({ equipment: { weapon: 'practice_bow' } }))));
+  if (!/^none loaded, so you can't attack/.test(noShotWords(bowSet({ equipment: { weapon: 'practice_bow' } })))) fails.push('AW-27 the hunt screen is silent on a bow with nothing to shoot: ' + JSON.stringify(noShotWords(bowSet({ equipment: { weapon: 'practice_bow' } }))));
   if (noShotWords(bowSet({ equipment: { weapon: 'practice_bow', ammo: 'bronze_arrows' } }))) fails.push('AW-27 the hunt screen warns a loaded bow');
   if (!say(sess({ equipment: {} })).startsWith('!Weapon: none |')) fails.push('AW-27 no weapon reads ' + JSON.stringify(say(sess({ equipment: {} }))));
   const TASK = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 0, target: 120, keep: false, done: false }], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [] };
-  if (!/Tamsin tasks count elsewhere: Giant Rats in .+/.test(say(sess({ tally: TASK }), { hunt: 'meadowbrook_thicket' }))) fails.push('AW-27 a held task elsewhere reads ' + JSON.stringify(say(sess({ tally: TASK }), { hunt: 'meadowbrook_thicket' })));
+  if (!/Your Tamsin tasks don't count here\. They count Giant Rats in .+\./.test(say(sess({ tally: TASK }), { hunt: 'meadowbrook_thicket' }))) fails.push('AW-27 a held task elsewhere reads ' + JSON.stringify(say(sess({ tally: TASK }), { hunt: 'meadowbrook_thicket' })));
   if (/Tamsin/.test(say(sess({ tally: TASK }), { hunt: 'mill_cellar' }))) fails.push('AW-27 a task that counts here is warned about');
   const { heroWords, huntRows } = await imp('src/shell/hunt-list.js');
   const sewer = huntRows().find((r) => r.hunt === 'millrace_sewer');
@@ -550,10 +550,10 @@ async function planRules(base) {
   const fed = noStore([slot('consume', 'cooked_shrimp', 0)], { cooked_trout: 12 });
   const fedR = readinessOf(fed);
   const fedSaid = [readinessLine(fedR), fedR.checks.filter((c) => c.id === 'food').map((c) => (c.ok ? '' : '!') + c.text).join(), say(fed)].join(' || ');
-  if (fedSaid !== 'Brannoc: ready || Food: no Cooked Shrimp left. Carried: 12 Cooked Trout, put it on the bar || Food: no Cooked Shrimp left. Carried: 12 Cooked Trout, put it on the bar | Stamina: 8 h 0 min')
+  if (fedSaid !== 'Brannoc: ready || Food: no Cooked Shrimp left. Nothing uses the 12 Cooked Trout in the bag || Food: no Cooked Shrimp left. Nothing uses the 12 Cooked Trout in the bag | Stamina: 8 h 0 min')
     fails.push('AW-8 an empty food slot with spare food in the bag reads ' + JSON.stringify(fedSaid));
   const shooter = readinessOf(sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [{ action: { type: 'attack_with_item', id: 'loaded' }, conditions: [], join: 'and', usable: true }], store: STORE, supplySource: 'own', onEmpty: 'stop' }, inventory: {}, name: 'Brannoc' }));
-  if (readinessLine(shooter) !== 'Brannoc: 0 ammo') fails.push('AW-8 a bar that shoots with no ammo reads ' + JSON.stringify(readinessLine(shooter)));
+  if (readinessLine(shooter) !== 'Brannoc: no ammo') fails.push('AW-8 a bar that shoots with no ammo reads ' + JSON.stringify(readinessLine(shooter)));
   /* AW-64 HUNT PREP READS WHAT THE HERO CAN USE NOW (Andy #74, live 11-02: Eddie with 2,000 Cooked Swordfish in his hunt bag read
      "Food: the store, 432 gp each as used", Fremulon "Ammo: the store as used"; Enter MOVES supplies out of the bag, and the ledger
      shows neither ever paid). Prep and Before you go print ONE reader; in a hunt and in town say the same; every tier of food, drink,
@@ -580,7 +580,7 @@ async function planRules(base) {
     { chalked_fire_rune: 7342, cooked_swordfish: 2000 }, { weapon: 'steel_hatchets', ammo: 'steel_whetstone' }];
   const FREMULON = [[shoot('loaded'), shoot('bronze_arrows'), shoot('barbed_arrows'), eat('cooked_swordfish'), eat('thin_carrot_juice')],
     { mithril_arrows: 27300, coarse_whetstone: 26340, bronze_arrows: 2600, cooked_swordfish: 150, cooked_shrimp: 25 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }];
-  const FREMULON_SAYS = 'Ammo: no Steel Arrows left, then Bronze Arrows, never runs out, 27,300 Mithril Arrows not on the bar';
+  const FREMULON_SAYS = 'Ammo: no Steel Arrows left, then Bronze Arrows, never runs out. Nothing uses the 27,300 Mithril Arrows in the bag';
   const want64 = [
     ['Eddie food', 'food', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Food: 2,000 Swordfish Steaks, then Salted Swordfish (' + gp('salted_swordfish') + ')'],
     ['Eddie drink', 'drink', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Drink: Thin Carrot Juice (' + gp('thin_carrot_juice') + ')'],
@@ -593,9 +593,9 @@ async function planRules(base) {
     /* a whetstone or a rune is no one's shot, and the free rung ends the line */
     ['no whetstone in the arrows', 'ammo', ['A', 'ranger', [shoot('loaded')], { coarse_whetstone: 30000, chalked_fire_rune: 40, bronze_arrows: 5 }, { weapon: 'willow_longbow', ammo: 'bronze_arrows' }], 'Ammo: Bronze Arrows (loaded), never runs out'],
     /* the worn slot empty, own stock behind: the store is reached only when it is gone, and idle stock is said beside it */
-    ['store with stock idle', 'ammo', ['A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots), 9 Mithril Arrows not on the bar'],
+    ['store with stock idle', 'ammo', ['A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots). Nothing uses the 9 Mithril Arrows in the bag'],
     /* a slot switched Off spends nothing */
-    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Carried: 5 Cooked Shrimp, put it on the bar'],
+    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Shrimp in the bag'],
   ];
   /* every tier, every line: own stock counted, then its store row at the server's price */
   const KIND_64 = { heal: ['food', 'Food'], mana: ['drink', 'Drink'] };
@@ -621,7 +621,7 @@ async function planRules(base) {
     ['a Mithril slot under its Ranged, Bronze behind it', UNDER, [[shoot('mithril_arrows'), shoot('bronze_arrows')], { mithril_arrows: 9, bronze_arrows: 5 }, BOW], 'Ammo: Bronze Arrows, never runs out, Mithril Arrows: Requires Ranged ' + MITH + ', now ' + UNDER],
     ['the same bar at the level', MITH, [[shoot('mithril_arrows'), shoot('bronze_arrows')], { mithril_arrows: 9, bronze_arrows: 5 }, BOW], 'Ammo: 9 Mithril Arrows, then Bronze Arrows, never runs out'],
     ['a stack under its Ranged no slot names', UNDER, [[], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots)'],
-    ['nothing else to shoot', UNDER, [[shoot('mithril_arrows')], { mithril_arrows: 9 }, BOW], 'Ammo: none loaded (no attacks). Empty slot → Ammo → pick a store shot, Mithril Arrows: Requires Ranged ' + MITH + ', now ' + UNDER],
+    ['nothing else to shoot', UNDER, [[shoot('mithril_arrows')], { mithril_arrows: 9 }, BOW], 'Ammo: none loaded, so you can\'t attack. Press an empty bar slot, open the Ammo tab and pick ammo from the store, Mithril Arrows: Requires Ranged ' + MITH + ', now ' + UNDER],
   ]) {
     const cs = atRanged(level)('A', 'ranger', ...args);
     if (beforeOf(cs, 'ammo') !== text) fails.push('AW-64 ' + what + ', Before you go reads ' + JSON.stringify(beforeOf(cs, 'ammo')));
@@ -656,7 +656,7 @@ async function planRules(base) {
   const an = { hero: { per_hour: { waste: 500 } } };
   const prepSaid = (ended) => readinessOf(sess({ hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended }, hunt_analyzer: an,
     stamina: { ms: 27000000, at: '2026-10-22T00:00:00Z', max_ms: 28800000 } })).checks.filter((c) => c.id === 'stamina' || c.id === 'gold-now').map((c) => c.text).join(' | ');
-  const prepWant = (which) => 'Stamina: 7 h 30 m left | Gold: 500 gp, about 1 h at 500 gp/h ' + which;
+  const prepWant = (which) => 'Stamina: 7 h 30 m left | Gold: 500 gp. That lasts about 1 h' + (which === 'last hunt' ? ', at the 500 gp an hour your last hunt cost.' : ' of this hunt, at 500 gp an hour.');
   for (const [ended, which] of [[true, 'last hunt'], [false, 'on this hunt']]) {
     if (prepSaid(ended) !== prepWant(which)) fails.push('AW-8 Hunt prep ' + (ended ? 'in town' : 'mid-hunt') + ' reads ' + JSON.stringify(prepSaid(ended)));
   }
@@ -1065,16 +1065,16 @@ async function planRules(base) {
     if (!big || big[0].max !== 100000 || big[0].have !== 250000) fails.push('AW-65 a stack past one carry offers ' + JSON.stringify(big));
     const pack = carryRows(hunting(open));
     const food = reasonOf(bar[0], { slots: bar, store: STORE }, [], null, null, null, pack);
-    if (!food || !food.strike || food.text !== 'None in this hunt, 40 Cooked Shrimp in backpack (press to carry in)') fails.push('AW-65 the struck food slot reads ' + JSON.stringify(food));
+    if (!food || !food.strike || food.text !== 'None in this hunt. You have 40 Cooked Shrimp in your backpack. Press to carry them in.') fails.push('AW-65 the struck food slot reads ' + JSON.stringify(food));
     const rune = reasonOf(spell, { slots: bar, store: STORE, discipline: 'destruction', supplySource: 'mine', onEmpty: 'end' }, [], null, null, null, pack);
-    if (!rune || rune.text !== 'No Fire rune in this hunt, 14 in backpack (press to carry in)') fails.push('AW-65 the struck rune spell reads ' + JSON.stringify(rune));
+    if (!rune || rune.text !== 'No Fire rune in this hunt. You have 14 in your backpack. Press to carry them in.') fails.push('AW-65 the struck rune spell reads ' + JSON.stringify(rune));
     /* RUNE-TRUTH (2027-02-21-hunt-carry-in.sql): the server struck a spell whose runes are all above the hero's level: the slot says that, not "the server says". */
     const locked = reasonOf({ ...spell, usable: false, why: 'rune_level' }, { slots: bar, store: STORE, discipline: 'destruction', supplySource: 'mine', onEmpty: 'end' }, [{ id: 'graven_fire_rune', qty: 2 }], null, null, null, null);
-    if (!locked || locked.code !== 'rune_level' || !locked.strike || !/^Can't cast Fire runes yet/.test(locked.text)) fails.push('AW-65 a spell whose runes are above the level reads ' + JSON.stringify(locked));
+    if (!locked || locked.code !== 'rune_level' || !locked.strike || !/^You can't cast Fire runes yet\. Carry a lower tier\.$/.test(locked.text)) fails.push('AW-65 a spell whose runes are above the level reads ' + JSON.stringify(locked));
     /* THE RUNE LADDER (2027-03-08-rune-ladder-slots.sql): a store rune above the hero's level says which rune and what it needs, not "the server says". */
     const SCORED = STORE.concat([{ ...STORE.find((r) => r.id === 'plain_fire_rune'), id: 'plain_scored_fire_rune', partner: 'scored_fire_rune', price: 8 }]);
     const over = reasonOf({ ...spell, action: { ...spell.action, store: 'plain_scored_fire_rune' }, usable: false, why: 'store_level' }, { slots: bar, store: SCORED, discipline: 'destruction', supplySource: 'mine', onEmpty: 'switch' }, [], null, null, { magic: { xp: 1, level: SCORED_MAGIC - 1 } }, null);
-    if (!over || over.code !== 'store_level' || !over.strike || !new RegExp('^Scored Fire Rune requires Magic ' + SCORED_MAGIC + ', pick a lower rune').test(over.text)) fails.push('AW-65 a store rune above the level reads ' + JSON.stringify(over));
+    if (!over || over.code !== 'store_level' || !over.strike || !new RegExp('^Scored Fire Rune requires Magic ' + SCORED_MAGIC + '\\. Pick a lower rune').test(over.text)) fails.push('AW-65 a store rune above the level reads ' + JSON.stringify(over));
     /* ...and a slot the server calls ready is not struck by the browser, whatever the backpack says (the hunt bag holds its runes). */
     const ready = reasonOf({ ...spell, usable: true }, { slots: bar, store: STORE, discipline: 'destruction', supplySource: 'mine', onEmpty: 'end' }, [{ id: 'chalked_fire_rune', qty: 2 }], null, null, null, []);
     if (ready) fails.push('AW-65 a spell with runes in the hunt bag and none in the backpack reads ' + JSON.stringify(ready));
@@ -1087,13 +1087,13 @@ async function planRules(base) {
     const [under] = carryFor(archer(UNDER), waitSlot.action) || [];
     if (!under || under.id !== 'mithril_arrows' || under.max !== 40 || under.wait !== 'Requires Ranged ' + MITH + ', now ' + UNDER) fails.push('AW-65 a shot waiting for its level offers ' + JSON.stringify(under));
     const waits = reasonOf(waitSlot, shotSet, [], null, null, { ranged: { xp: 1, level: UNDER } }, carryRows(archer(UNDER)));
-    if (!waits || waits.code !== 'skill' || !waits.strike || waits.text !== 'Requires Ranged ' + MITH + ', now ' + UNDER + ', next ammo fires meanwhile') fails.push('AW-65 a waiting shot with its stack in the backpack reads ' + JSON.stringify(waits));
+    if (!waits || waits.code !== 'skill' || !waits.strike || waits.text !== 'Requires Ranged ' + MITH + ', now ' + UNDER + '. Your next ammo fires until then.') fails.push('AW-65 a waiting shot with its stack in the backpack reads ' + JSON.stringify(waits));
     const [atLevel] = carryFor(archer(MITH), waitSlot.action) || [];
     if (!atLevel || atLevel.wait !== null) fails.push('AW-65 a shot at its level still says it waits: ' + JSON.stringify(atLevel));
     const woke = reasonOf(waitSlot, shotSet, [], null, null, { ranged: { xp: 1, level: MITH } }, carryRows(archer(MITH)));
-    if (!woke || woke.code !== 'stock' || woke.text !== 'None in this hunt, 40 Mithril Arrows in backpack (press to carry in)') fails.push('AW-65 at its level the shot in the backpack reads ' + JSON.stringify(woke));
+    if (!woke || woke.code !== 'stock' || woke.text !== 'None in this hunt. You have 40 Mithril Arrows in your backpack. Press to carry them in.') fails.push('AW-65 at its level the shot in the backpack reads ' + JSON.stringify(woke));
     const none = reasonOf(bar[0], { slots: bar, store: STORE }, [], null, null, null, null);
-    if (!none || none.text !== 'Out of Cooked Shrimp: next food or drink slot takes over') fails.push('AW-65 with nothing in the bag the food slot reads ' + JSON.stringify(none));
+    if (!none || none.text !== 'You\'re out of Cooked Shrimp. Your next food or drink slot takes over.') fails.push('AW-65 with nothing in the bag the food slot reads ' + JSON.stringify(none));
   }
   return fails;
 }
@@ -1184,11 +1184,11 @@ async function itemTruthRules(base) {
   const lines = (cs) => beforeLines(cs).map((l) => l.text).join(' | ');
   const starter = [slot('cooked_shrimp'), slot('salted_shrimp'), slot('thin_turnip_juice')];
   const unused = lines(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
-  if (!unused.includes('Carried: 78 Turnip Juice, put it on the bar') || !unused.includes('Carried: 112 Cooked Trout, put it on the bar')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  if (!unused.includes('Nothing uses the 78 Turnip Juice in the bag') || !unused.includes('Nothing uses the 112 Cooked Trout in the bag')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
   const named = lines(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 }));
-  if (/Carried: /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
+  if (/Nothing uses /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
-  if (!noDrink.includes('Drink: no bar slot. Carried: 78 Turnip Juice')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
+  if (!noDrink.includes('Drink: none on the action bar. Nothing uses the 78 Turnip Juice in the bag')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
   /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
      stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
      stack the bar names carries none */
@@ -1207,7 +1207,7 @@ async function itemTruthRules(base) {
       noneWords(st('rare', [{ ...PIECE, worn: { slot: 0, equip_slot: 'earrings' } }])), noneWords({ ...st('rare', [PIECE]), items: [] })];
     /* ...and a search that finds nothing under its pick names the picks it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
     said.push(noneWords(st('gear', [], 'bone')), noneWords(st('gear', [], 'rook')));
-    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches · Found in Materials', 'No matches', 'Rare pieces: 1, shown below', 'No matches · Found in Materials', 'No matches'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
+    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches here. Found in Materials.', 'No matches', 'Rare pieces: 1, shown below', 'No matches here. Found in Materials.', 'No matches'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
   }
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));
@@ -1808,7 +1808,7 @@ const MUTANTS = [
   ['plans: AW-21 a worn bane keeps the blade in silence (designer small call 2, 2026-11-11)', 'src/core/upgrade-pick.js', '  if (!front.length) return tradeOf(slot, cur, now, fits, worn, o, set);', '  if (!front.length) return null;'],
   ['plans: AW-25 the death line ignores the Blessings', 'src/shell/hunt-list.js', '  const cut = Number.isInteger(cutPermille) && cutPermille > 0 ?', '  const cut = false ?'],
   ['plans: AW-32 a plan that ran reads nothing set', 'src/shell/loot-dispatch.js', "Object.values(rules.loot).some((v) => MOVES.has(v)) ? t('shop.dispatch_all_moved')", "false ? t('shop.dispatch_all_moved')"],
-  ['plans: AW-27 a shared cooldown reads as never firing', 'src/data/text/bar.js', "  shared_cooldown: 'Shared cooldown: slot {slot} ({action})',", "  shared_cooldown: 'Never fires: slot {slot} ({action})',"],
+  ['plans: AW-27 a shared cooldown reads as never firing', 'src/data/text/bar.js', "  shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',", "  shared_cooldown: 'Never fires. {action} in slot {slot} always goes first.',"],
   ['plans: Equip upgrades sees no worth in a ring\'s perks', 'src/core/upgrade-pick.js', '  for (const p of perksIn(a, b)) { if (perkOf(a, p) < perkOf(b, p)) return false; if (perkOf(a, p) > perkOf(b, p)) more = true; }\n', ''],
   ['plans: Before you go names a struck spell without its fix', 'src/shell/hunt-go.js', "fixes: fixes.length ? t('hunting.pick_on_the_slot'", "fixes: fixes.length > 9 ? t('hunting.pick_on_the_slot'"],
   ['plans: AW-27 store food too weak for the ground goes unsaid', 'src/shell/hunt-go.js', '    const weak = weakFoodLine(s, o && o.hunt, v.level, v.hpMax);\n    if (weak) out.push(weak);\n', ''],

@@ -257,7 +257,7 @@ const cases = {
     if (said && (said.code === 'alone' || said.strike)) return 'in a party the slot reads ' + JSON.stringify(said);
     /* THE WORDS: its card says the rule in its numbers (the bar's tooltip and Configure action's), and nothing about the company it casts in */
     const card = M.F.factsOf({ type: 'ability', id: 'green_sickness' });
-    if (!card.numbers.includes('Hunting alone: +100% damage') || card.alone !== null) return 'its card reads ' + JSON.stringify(card.numbers) + ' / ' + JSON.stringify(card.alone);
+    if (!card.numbers.includes('+100% damage when you hunt alone') || card.alone !== null) return 'its card reads ' + JSON.stringify(card.numbers) + ' / ' + JSON.stringify(card.alone);
     const stray = Object.keys(M.AD.ABILITIES).filter((id) => id !== 'green_sickness' && M.F.factsOf({ type: 'ability', id }).numbers.some((n) => /alone/i.test(n)));
     if (stray.length) return 'a move with no alone rule says it has one: ' + stray.join(', ');
     const draft = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
@@ -267,7 +267,7 @@ const cases = {
     const slam = M.W.slotWhy(slotOf('frost_slam', []), tank);
     if (!slam || slam.code !== 'party_only' || !slam.strike) return 'a lone tank\'s Frost Slam reads ' + JSON.stringify(slam);
     const note = M.W.setupNote({ action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' }, 1, 'tank');
-    return /^Party only\b/.test(note) ? null : 'Configure action for a lone tank\'s Frost Slam reads ' + JSON.stringify(note);
+    return /^Only works in a party\b/.test(note) ? null : 'Configure action for a lone tank\'s Frost Slam reads ' + JSON.stringify(note);
   },
   'configure-note': (M) => {
     const draft = (id) => ({ action: { type: 'ability', id }, conditions: M.conditions.suggestedConditions({ type: 'ability', id }), join: 'and' });

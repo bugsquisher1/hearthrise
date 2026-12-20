@@ -587,7 +587,7 @@ select.ca-token { field-sizing: content; }
 .ca-waste { color: var(--gold-2); }
 .ca-src { padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .ca-eff, .ca-req { font-size: var(--t-micro); color: var(--ink-3); }
-.ca-eff { white-space: pre-line; }
+.ca-eff, .ca-req { white-space: pre-line; }
 .ca-vs:empty, .ca-cmp:empty, .ca-waste:empty, .ca-src:empty, .ca-eff:empty, .ca-req:empty, .ca-d-none:empty { display: none; }
 .ca-d-none { padding-top: 8px; color: var(--ink-3); }
 /* A rune spell's supply (configure-runes.js, Tyler 2026-11-08): the carried runes it spends, then the rune shop or leaving the hunt. */

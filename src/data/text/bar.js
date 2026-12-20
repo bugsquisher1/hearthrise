@@ -19,34 +19,34 @@ export const BAR_TEXT = Object.freeze({
   /* WHAT EACH FIGHT CONTROL DOES, one line each in the bar's tooltip (src/shell/widgets/fight-tips.js; the owner's first hour, 2026-12-18). A
      fighting style's line is its numbers (prep.stance_more). Distance is in tiles; "melee" is a hero whose weapon reaches the next tile only. */
   tip_setup: 'Setup',
-  tip_setup_line: 'This bar and these fight settings · Press to rename',
+  tip_setup_line: 'Your saved bar and fight settings. Press to rename it.',
   tip_prep: 'Hunt prep',
   tip_prep_line: 'Build, save and switch setups',
   tip_more: 'More fight settings',
-  tip_more_line: 'Gold reserve and effects',
+  tip_more_line: 'Gold to keep and effects',
   tip_target_line: 'Which monster to attack first',
-  tip_chase_melee: 'On: walks up to its target',
-  tip_chase_ranged: 'On: walks to its Distance from the target',
-  tip_chase_away: 'Off: steps away when a monster gets close',
-  tip_chase_hold: 'Off: holds its spot in a fight',
-  tip_distance_ranged: 'Tiles to keep from its target',
-  tip_distance_melee: 'For ranged heroes · Melee fights next to its target',
-  tip_distance_away: 'Too far for melee · Set 1 or turn Chase on',
+  tip_chase_melee: 'Chase is on, so your hero walks up to its target.',
+  tip_chase_ranged: 'Chase is on, so your hero walks up to its Distance from the target.',
+  tip_chase_away: 'Chase is off, so your hero steps away when a monster gets close.',
+  tip_chase_hold: 'Chase is off, so your hero holds its spot in a fight.',
+  tip_distance_ranged: 'How many tiles your hero keeps from its target.',
+  tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
+  tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
      one ground, remembered per ground, so the line under it names the ground. Labels, not sentences (Tyler 2026-11-14). */
   first_target: 'First target',
   first_target_none: 'None',
   first_target_on: 'First target on {ground}',
-  first_target_note_on: '{ground}: {monster} first',
-  first_target_note_off: '{ground}: none set',
+  first_target_note_on: 'In {ground}, you attack {monster} first.',
+  first_target_note_off: 'You have no first target in {ground}.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
-  first_target_unknown: 'Waiting for server',
+  first_target_unknown: 'Still connecting…',
 
   /* What the worn weapon can shoot or cast. */
-  shot_waits: '{need}, next ammo fires meanwhile',
-  shot_whetstone: 'Whetstone, never fires',
-  shot_rune: 'Rune, never fires',
-  shot_nobody: 'No weapon shoots this, never fires',
+  shot_waits: '{need}. Your next ammo fires until then.',
+  shot_whetstone: 'This is a whetstone, so it never fires.',
+  shot_rune: 'This is a rune, so it never fires.',
+  shot_nobody: 'No weapon shoots this, so it never fires.',
   shot_wrong_weapon: 'Requires a {weapons}',
   shot_no_weapon: 'No weapon equipped',
   cast_wrong_weapon: 'Requires a {weapons}',
@@ -55,7 +55,7 @@ export const BAR_TEXT = Object.freeze({
   target_taunt: 'Taunts nearby monsters',
   target_mark: 'Marks the target',
   target_enemy: 'Hits the target',
-  target_prefers: 'Hits the target · First target: {roles}',
+  target_prefers: 'Hits the target. Goes for {roles} first.',
   target_area: 'Hits monsters around the target',
   /* a line says how long it is, a ring how far it reaches and how many it can hit (the area abilities: Raking Shot, Turning Blow) */
   target_line: 'Hits every monster on a {len}-tile line',
@@ -98,12 +98,12 @@ export const BAR_TEXT = Object.freeze({
   effect_status_for: 'Causes {status} for {secs} s',
   effect_status_for_slow: 'Causes {status} for {secs} s, {pct}% slower attacks and casts',
   effect_status_for_taken: 'Causes {status} for {secs} s, {pct}% more damage taken',
-  effect_status_for_parry: 'Next attack within {secs} s: no damage',
+  effect_status_for_parry: 'You take no damage from its next attack within {secs} s',
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
   effect_interrupt: 'Interrupts a wind-up',
-  effect_push: 'Next attack {secs} s later',
+  effect_push: 'Delays its next attack by {secs} s',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
-  effect_alone: 'Hunting alone: +{pct}% damage',
+  effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
   unlock: 'Unlocks at {skill} {level}',
   unlock_wait: 'Requires {skill} {level}, now {have}',
@@ -124,13 +124,13 @@ export const BAR_TEXT = Object.freeze({
   weapons_melee_no_shield: 'Melee weapon (no shield)',
 
   /* Food, drink and ammo. */
-  spread: 'Half at once, rest over {secs} s',
-  type_drink: 'Drink: restores mana',
-  type_food: 'Food: restores health',
+  spread: 'Half right away, the rest over {secs} s',
+  type_drink: 'A drink that restores mana',
+  type_food: 'Food that restores health',
   restores_mana: 'Restores {amount} mana',
   restores_health: 'Restores {amount} health',
-  type_loaded: 'Ammo: uses the loaded ammo',
-  type_ammo: 'Ammo: used as you shoot',
+  type_loaded: 'Shoots the ammo you have loaded',
+  type_ammo: 'Ammo, used up as you shoot',
 
   /* WHAT ONE USE COSTS, its one line (Tyler 2026-11-08, "Yes, cost line only"; src/shell/cast-facts.js costLine): the mana, then
      the rune, food, drink or shot the next use spends, at the store's price, as many as you have, or none left. */
@@ -174,46 +174,46 @@ export const BAR_TEXT = Object.freeze({
   heal_warning_hp: 'HP {hp}',
   heal_warning_eat: 'Eat earlier',
   heal_warning_heal: 'Heal earlier',
-  blocked_by: 'Never fires: slot {slot} ({action}) goes first',
-  shared_cooldown: 'Shared cooldown: slot {slot} ({action})',
-  holding: 'Holding the pack, nothing to Challenge',
+  blocked_by: 'Never fires. {action} in slot {slot} always goes first.',
+  shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',
+  holding: 'You\'re holding the pack, so there\'s nothing to Challenge.',
   /* A spell that casts only in a party (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"):
      the card, the tooltip, the greyed slot while the hero hunts alone, and Configure action's line for a hero with no party (Tyler
      2026-11-09: "Make that callout clear to the player"). */
   party_only: 'Party only',
-  party_only_alone: 'Party only (no effect solo)',
+  party_only_alone: 'Only works in a party. Alone it does nothing.',
 
   /* Why a slot cannot fire now. */
-  waiting: { one: '{n} in backpack (press to carry in)', other: '{n} in backpack (press to carry in)' },
-  waiting_item: { one: '{n} {item} in backpack (press to carry in)', other: '{n} {item} in backpack (press to carry in)' },
+  waiting: { one: 'You have {n} in your backpack. Press to carry it in.', other: 'You have {n} in your backpack. Press to carry them in.' },
+  waiting_item: { one: 'You have {n} {item} in your backpack. Press to carry it in.', other: 'You have {n} {item} in your backpack. Press to carry them in.' },
   unknown_ability: 'Unknown ability',
-  inactive: '{ability}: not in the game yet (needs its rune)',
+  inactive: '{ability} isn\'t in the game yet.',
   no_weapon_any: 'No weapon equipped',
   no_weapon: 'No weapon equipped',
   weapon_cant_use: 'Requires {weapons}',
-  rune_needs_a: 'No {rune}: pick the store rune',
-  rune_needs_an: 'No {rune}: pick the store rune',
-  rune_needs_a_packed: 'No {rune} in this hunt, {waiting}',
-  rune_needs_an_packed: 'No {rune} in this hunt, {waiting}',
-  rune_leaves: 'No runes selected: hero leaves the hunt on cast',
-  rune_leaves_packed: 'No selected runes in this hunt, {waiting}',
-  no_shot: 'No ammo: put arrows or bolts on the bar',
-  rune_level: 'Can\'t cast {runes} yet: carry a lower tier',
-  store_level: 'Store rune too high, pick a lower one',
-  store_level_named: '{name} requires {needs}, pick a lower rune',
+  rune_needs_a: 'You have no {rune}. Pick the store rune for this slot.',
+  rune_needs_an: 'You have no {rune}. Pick the store rune for this slot.',
+  rune_needs_a_packed: 'No {rune} in this hunt. {waiting}',
+  rune_needs_an_packed: 'No {rune} in this hunt. {waiting}',
+  rune_leaves: 'You\'re out of runes for this spell, so you\'ll leave the hunt when it casts.',
+  rune_leaves_packed: 'None of the runes you picked are in this hunt. {waiting}',
+  no_shot: 'You have no ammo. Put arrows or bolts on the bar.',
+  rune_level: 'You can\'t cast {runes} yet. Carry a lower tier.',
+  store_level: 'The store rune is too high for you. Pick a lower one.',
+  store_level_named: '{name} requires {needs}. Pick a lower rune.',
   server_refused: 'Can\'t use now',
-  mana_short: 'Needs {mana} mana, have {have}',
-  none_in_hunt: 'None in this hunt, {waiting}',
-  none_left: 'Out of {item}: next food or drink slot takes over',
+  mana_short: 'Needs {mana} mana (you have {have})',
+  none_in_hunt: 'None in this hunt. {waiting}',
+  none_left: 'You\'re out of {item}. Your next food or drink slot takes over.',
   /* in town with a later slot of its kind (action-facts.js none_town): no alarm, a new hero's own juice waits there */
-  none_town: 'No {item} in bag: next {kind} slot is used',
-  store_off: 'When out: leaves the hunt',
+  none_town: 'You have no {item} in your bag, so your next {kind} slot is used.',
+  store_off: 'When this runs out, you leave the hunt.',
   /* A store food under the Level's (core/store-food.js), while the hero hunts: the slot still fires.
      The prep page's shape (prep.food_weak); {heal} what one {food} heals, {hp} the hero's full HP. */
-  food_weak: '{food}: too weak here · Use {want}',
-  food_weak_hp: '{food}: heals {heal} of {hp} HP · Use {want}',
-  out_store_off: 'Out · Set to leave the hunt',
-  out_no_store: 'Out, store doesn\'t sell it',
+  food_weak: '{food} is too weak here. Use {want}.',
+  food_weak_hp: '{food} heals only {heal} of your {hp} HP. Use {want}.',
+  out_store_off: 'You\'re out, and you chose to leave the hunt.',
+  out_no_store: 'You\'re out, and the store doesn\'t sell it.',
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a
      row against the picked one, what a big heal wastes, where a row's uses come from. */
@@ -264,10 +264,10 @@ export const BAR_TEXT = Object.freeze({
   cmp_gold_use: '{diff} gp a use',
   cmp_gold_per_hp: '{ratio}× the gold per HP',
   cmp_gold_per_mana: '{ratio}× the gold per mana',
-  waste_hp: 'At {pct}%: only {missing} HP missing, {lost} of {amount} wasted',
-  waste_mana: 'At {pct}%: only {missing} mana missing, {lost} of {amount} wasted',
-  effect_food: 'Half now, rest over {secs} s · Cooldown: {lane} s',
-  effect_drink: 'Half now, rest over {secs} s · Cooldown: {lane} s',
+  waste_hp: 'At {pct}% you\'re only missing {missing} HP, so {lost} of the {amount} is wasted.',
+  waste_mana: 'At {pct}% you\'re only missing {missing} mana, so {lost} of the {amount} is wasted.',
+  effect_food: 'Half now, the rest over {secs} s. {lane} s cooldown.',
+  effect_drink: 'Half now, the rest over {secs} s. {lane} s cooldown.',
   /* A CONDITION'S WORDS (src/shell/bar-draft.js conditionWords, conditionTip): whose effect, a yes/no denied, and the short label the
      slot's hover title reads ("Target health below 30%", "Target Bleed stacks 3+", "Last move: Rend"). {label} is the test's
      own label (src/data/condition-metrics.js tip), {unit} a percent's % or nothing. */

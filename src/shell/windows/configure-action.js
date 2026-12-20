@@ -320,7 +320,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   text(root.querySelector('.ca-eff'), f && named.type === 'ability' ? [f.type].concat(f.effect).filter(Boolean).join('\n') : effectLine(shown));
   /* The spell card's requirement, the level it unlocks at (an area ability's `unlock`), and an alone spell's callout beside it
      (Tyler 2026-11-09: "Make that callout clear to the player"). */
-  text(root.querySelector('.ca-req'), f && f.requires ? [f.requires, f.unlock, f.alone].filter(Boolean).join(' · ') : '');
+  text(root.querySelector('.ca-req'), f && f.requires ? [f.requires, f.unlock, f.alone].filter(Boolean).join('\n') : '');
   /* A rune spell's supply (configure-runes.js): the carried runes it may spend, then the rune shop or leaving the hunt. It is the
      PICK's supply, so it shows only while the pane shows the pick: a hovered bolt under a Water spell's slot read "No Water runes". */
   const showsPick = !!shown && keyOf(shown.action) === keyOf(d.action);

@@ -668,7 +668,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE WEIGHHOUSE AT LEVEL 5 (market release 1, 2026-12-20): the Thicket's floor, past the first hour (coach-rest.js FIRST_HOUR_BELOW), when
      a hero's first Rares and stacks start to matter. Two sentences, what it is and why it beats the shop: a player's Wanted pays more. */
   step('weighhouse', 'The Weighhouse is open',
-    'Players buy and sell here. Anything another player wants, they\'ll pay more for than the shop.',
+    'Players buy and sell here. If another player wants something you have, they\'ll pay more than the shop does.',
     'market', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'market_open', below: WANT_BELOW }] }),
   step('roll_of_honor', 'Leaderboards',
     'Press Leaderboards to see where you stand.',

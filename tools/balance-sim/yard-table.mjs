@@ -35,10 +35,10 @@ export const ROLES = Object.freeze({ melee: 'melee_dps', ranged: 'ranger', magic
 const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
 /* THE RULING'S NUMBERS, held HERE and not read from the data: the gate checks that the data and the engine pay what Tyler ruled, so a
    change to the rate changes this line in the same commit, on purpose (the designer's 30,000; Tyler's "2:1" with the item; the designer's
-   Defense dial, 15%: 4,500 and 9,000). */
-export const RATE = 30000;
-export const ITEM_RATE = 60000;
-export const SKILL_RATES = Object.freeze({ melee: [RATE, ITEM_RATE], ranged: [RATE, ITEM_RATE], magic: [RATE, ITEM_RATE], defense: [4500, 9000] });
+   Defense dial, 15%: 4,500 and 9,000; 2026-12-19, lane/dummy-faster: 36,000, so 72,000 with the item and Defense 5,400 and 10,800). */
+export const RATE = 36000;
+export const ITEM_RATE = 72000;
+export const SKILL_RATES = Object.freeze({ melee: [RATE, ITEM_RATE], ranged: [RATE, ITEM_RATE], magic: [RATE, ITEM_RATE], defense: [5400, 10800] });
 
 /** The gate's rows on the tree at `root`: [{ skill, place, level, skillLevel, item, xp, want, other, levelXp, coin, items, cut }]. */
 export async function yardTable(root, o = {}) {
@@ -118,7 +118,7 @@ async function selftest() {
   const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   const cases = [
     ['the clean tree reads green', [], false],
-    ['a planted rate of 31,000 reads red', [['src/data/training.js', '  xpPerHour: 30000,', '  xpPerHour: 31000,']], true],
+    ['a planted rate of 31,000 reads red', [['src/data/training.js', '  xpPerHour: 36000,', '  xpPerHour: 31000,']], true],
     ['Defense back at the whole rate reads red', [['src/data/training.js', 'defense: 150 });', 'defense: 1000 });']], true],
     ['a per-blow pay reads red', [['src/core/hunt-rewards.js', '  if (ctx.train) return trainingSwing(members, events, unitOf);\n', '']], true],
     ['an item\'s extra paid to another skill reads red', [['src/core/hunt/training.js', "  if (units > 0) call(m.fx, 'addFixedXp', train.skill, units / XP_FRAC_SCALE);",

@@ -598,7 +598,7 @@ async function readers(root) {
 
 /* The real body: a premium two-hero party, six minutes settled, then ONE player-door settle. */
 async function realBody(db, M, H) {
-  const P = { ...H.STRONG, premium: true, options: { gather_share: 10,
+  const P = { ...H.STRONG, premium: true, talentAsks: true, options: { gather_share: 10,
     stop_rules: [{ conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and', forMs: 60000 }] } };
   /* The named setup is saved in TOWN, before the hunt opens: hr_hunt_preset_save refuses an open hunt (hunt_open). */
   const h = await H.hunter(db, M, { party: [{ ...P }, { ...P }], beforeEnter: async () => {

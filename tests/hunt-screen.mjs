@@ -1206,7 +1206,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       let iso = null;
       const { ctx, page, s, errors, up } = await open({ prep: (sc) => { sc.clock = () => Date.now(); iso = (ago) => new Date(sc.clock() - ago).toISOString(); } });
       if (up) {
-        s.env.hunt = Object.assign({}, s.env.hunt, { hunt_id: 'training_yard_melee' });
+        s.env.hunt = Object.assign({}, s.env.hunt, { hunt_id: 'training_yard_melee', session: Object.assign({}, s.env.hunt.session, { hours_limit: 2 }) });   // 340 gp at 170 an hour
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'combat', active_id: 'training_yard_melee' });
         s.env.skills = Object.assign({}, s.env.skills, { melee: { xp: skillXpForLevel('melee', 20) + 1000, level: 20 } });   // the server's skill_levels follow (_server-level.mjs)
         s.env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12,
@@ -1230,9 +1230,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         const ok = await wait(page, () => /^Training Melee/.test(document.querySelector('.ht-bar .ht-ground').textContent), null, 4000);
         const r = await read();
-        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^11:[34]\d:\d\d left$/.test(r.clock) || r.fee !== '170 gp/h'
+        if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^0?1:(39:\d\d|40:00) left$/.test(r.clock) || r.fee !== '170 gp/h'
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
-          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", time left, 170 gp/h, Stop training): ' + JSON.stringify(r));
+          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
         if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per hour 170 gp/.test(r.train)
           || !/Paid so far 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {

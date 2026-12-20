@@ -791,6 +791,11 @@ async function checks(overrides, shots, opts) {
           if (end.length !== 1 || end[0].body.p_early !== true || end[0].body.p_slot !== 0) fails.push('AW-22 Stop sent ' + JSON.stringify(end.map((c) => c.body)));
           const last = await say(W + ' .hw-jobs-last');
           if (!/^Last job: 2 Cooked Shrimp in Storage · \+1,440 Cooking XP$/.test(last || '')) fails.push('AW-22 after the Stop the last job reads ' + JSON.stringify(last));
+          /* AW-22b the work left and a long last job each stand whole at this width, never cut (live v0.3.31: "Res…", "Raw S…") */
+          const cut = await page.evaluate((w) => { const d = document.querySelector(w + ' .hw-work-day'), l = document.querySelector(w + ' .hw-jobs-last'), was = l.textContent;
+            l.textContent = 'Last job: 146 Cooked Shrimp in Storage · +251 Cooking XP · Used 146 Raw Shrimp';
+            const out = { day: d.scrollWidth - d.clientWidth, last: Math.max(l.scrollWidth - l.clientWidth, l.scrollHeight - l.clientHeight), w: innerWidth }; l.textContent = was; return out; }, W);
+          if (cut.day > 1 || cut.last > 2) fails.push('AW-22 the Work window cuts its two top lines: ' + JSON.stringify(cut));
           /* the result line is the Stop's answer (QA pass 11: "Stopped" stood 30 s beside it) */
           const stop = await say(W + ' .hw-trade > .hh-intent-msg');
           if (stop) fails.push('AW-22 the last job is up and the window still says ' + JSON.stringify(stop));
@@ -985,6 +990,7 @@ const MUTANTS = [
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
+  ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl.firstElementChild, !day ? '' : leftMs > 0", "  text(dayEl.firstElementChild, true ? '' : leftMs > 0"],
   /* (the hearth line's two, never shown and its Stop sending nothing, and the watched fuel run's re-read, retired with the fuel runs:
      lane/cloud-retire-flame-skill 2026-12-05) */

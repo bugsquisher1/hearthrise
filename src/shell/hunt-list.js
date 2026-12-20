@@ -32,7 +32,7 @@ import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { paysOf, estimateOf } from '../session/gold-estimate-sections.js';
 import { levelDeathShare, levelDeathLoss } from '../core/action-rules.js';
-import { whole, gold } from '../render/format.js';
+import { whole, gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 const PACK_QTY_MAX = 100000;
@@ -219,7 +219,7 @@ export function seatsOutgrown(r, party, level) {
 export function outgrownWords(r, seats, party) {
   if (!seats.length) return '';
   if (!party) return t('hunts.off_outgrown', { level: r.endsAt });
-  return t('hunts.off_outgrown_party', { level: r.endsAt, who: seats.map((s) => t('hunts.seat_level', { name: s.name, level: s.level })).join(', ') });
+  return t('hunts.off_outgrown_party', { level: r.endsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
 }
 
 /** "Under Level 16 (death risk): Sorrel (9), Oren (12)" or '' for nobody; on Careful and Steady, which fall back before a death, no death is

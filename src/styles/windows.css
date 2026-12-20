@@ -614,10 +614,12 @@
 .hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
 /* each Risk says what it does under its name, the picked one bright (company-pane.js) */
-.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px 6px; line-height: 1.15; }
+/* ...with room to read (Tyler 2026-12-19: "three cramped stacked cells"): a line's air between the name and its two facts, and a wider press */
+.hw-stance .hh-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; padding: 3px 14px; line-height: 1.25; }
 .hw-stance .hh-seg small { font-size: var(--t-micro); font-weight: 400; white-space: nowrap; }
 /* the plan's press says what it plans under its name */
-.hw-hd-foot .hw-plan-here { min-height: 40px; padding: 2px 8px; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+/* ...and stands on the foot's second line, beside the depth, so the Risk and Enter keep the first to themselves (2026-12-19: four things squeezed on one row) */
+.hw-hd-foot .hw-plan-here { order: 3; margin-left: auto; min-height: 40px; padding: 4px 12px; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; }
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
@@ -1064,7 +1066,7 @@
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
   .hw-hd-foot .hw-primary { order: -1; }
-  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; }
+  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
   .hw-hd-foot .hw-plan-here small { display: none; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */

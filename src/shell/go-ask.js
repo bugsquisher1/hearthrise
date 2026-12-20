@@ -33,6 +33,8 @@ import { t } from '../render/player-text.js';
 import { listWords, whole } from '../render/format.js';
 
 let ROWS = null;
+/* a label closed as a sentence, so the asks of one line read one after the other (Tyler 2026-12-19: no facts strung on dots) */
+const sentence = (s) => (/[.!?…]$/.test(s) ? s : s + '.');
 const rowOf = (hunt) => (ROWS || (ROWS = new Map(huntRows().map((r) => [r.hunt, r])))).get(hunt) || null;
 
 /**
@@ -68,7 +70,7 @@ export function enterAskOf(o) {
   if (!away.length) return ask;
   const names = away.map((s) => s.name);
   return { key: (ask ? ask.key : r.hunt) + ':without:' + away.map((s) => s.seat).join(), tell: ask ? ask.tell : false, without: names,
-    words: [t(names.length > 1 ? 'hunts.seats_away' : 'hunts.seat_away', { names: listWords(names) }), ask && ask.words].filter(Boolean).join(' · ') };
+    words: [t(names.length > 1 ? 'hunts.seats_away' : 'hunts.seat_away', { names: listWords(names) }), ask && ask.words].filter(Boolean).join(' ') };
 }
 
 /* The rule's floor half: a seat under the ground's floor (told first), this account's idle heroes, this hero above whom it stands. */
@@ -76,9 +78,9 @@ function floorAskOf(o, lead) {
   const { r, party, level } = o;
   /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
   const under = lead ? seatsUnder(r, lead, level).under : [];
-  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: underWords(r, under, o.risk) + ' · ' + t('hunts.party_warned'), tell: true };
+  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: sentence(underWords(r, under, o.risk)) + ' ' + t('hunts.party_warned'), tell: true };
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
-  if (alone) return { key: r.hunt + ':alone', words: alone + ' · ' + t('hunts.enter_anyway_hint'), tell: false };
+  if (alone) return { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false };
   return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
@@ -108,9 +110,9 @@ export function fullBagsOf(heroes) {
    that fills further or is cleared asks afresh ("Wren: bag 97 of 100 · Press again to go"). */
 function withBags(ask, full, hunt) {
   if (!Array.isArray(full) || !full.length) return ask;
-  const words = full.map((b) => t('hunts.bag_near', { name: b.name, used: whole(b.used), cap: whole(b.cap) })).join(' · ');
+  const words = full.map((b) => t('hunts.bag_near', { name: b.name, used: whole(b.used), cap: whole(b.cap) })).join(' ');
   const key = 'bag:' + full.map((b) => b.name + '=' + b.used).join(',');
-  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: words + ' · ' + ask.words }) : { key: hunt + ':' + key, words: words + ' · ' + t('hunts.enter_anyway_hint'), tell: false };
+  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: words + ' ' + ask.words }) : { key: hunt + ':' + key, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
 }
 
 /** THE SEATS A LEADER'S START WOULD LEAVE IN TOWN: another seat the server says is away (its page closed past the server's minute) and not
@@ -126,7 +128,7 @@ export const askedPressWords = (ask) => (ask && Array.isArray(ask.without) && as
     names the server read): "Party heading to The Sewer · Corwenna: away, seat kept". Pure. */
 export function partyWentWords(hunt, res) {
   const left = res && Array.isArray(res.left) ? res.left.filter((x) => x && typeof x.name === 'string' && x.name).map((x) => x.name.slice(0, 40)) : [];
-  return [t('hunts.party_on_way', { ground: huntName(hunt) }), left.length ? t('hunts.party_left', { names: listWords(left) }) : ''].filter(Boolean).join(' · ');
+  return [t('hunts.party_on_way', { ground: huntName(hunt) }), left.length ? t('hunts.party_left', { names: listWords(left) }) : ''].filter(Boolean).join(' ');
 }
 
 /* The Level the server states for this hero, or null. */
@@ -143,7 +145,7 @@ export function goAskOf(cs, hunt, how = {}) {
   const blessed = blessingsOf(cs), lv = levelOf(cs);
   /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */
   const range = rangeWords(r, level, blessed ? blessed.permille : 0, risk, lv && Number.isInteger(lv.xp) ? lv.xp : null, stakesOf(how.heroes, cs));
-  return Object.assign(ask, { words: (range ? range.split('\n') : []).concat(ask.words).join(' · ') });
+  return Object.assign(ask, { words: (range ? range.split('\n') : []).concat(ask.words).map(sentence).join(' ') });
 }
 
 /** The ask of Set as next hunt, the plan a Carry on follows: the same rule, its press named. */
@@ -168,7 +170,7 @@ export function groupAskOf(heroes) {
   if (!by.size) return withBags(null, full, 'go');
   const list = [...by];
   return withBags({ key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
-    words: list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).concat(t('hunts.enter_anyway_hint')).join(' · ') }, full, 'go');
+    words: list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).concat(t('hunts.enter_anyway_hint')).join(' ') }, full, 'go');
 }
 
 /* THE RISK A HERO'S PARTY STARTS ON IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
@@ -220,5 +222,5 @@ export function carryAskOf(account, plan) {
   const left = friendsLeftOf(account, plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });
-  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: stay + ' · ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };
+  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: sentence(stay) + ' ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };
 }

@@ -248,13 +248,13 @@ insert into public.hr_flags (key, enabled, note) values
 -- hr_trade_quotes_of (a row's count is what the time left fits), 1110 hr_trade_job_close (a meal-line set lands an hour of uses).
 -- Remembered here, before §3 restates them, and put back by this file's last block (§10), as 1090's body is.
 -- So too 1129-terms-at-start.sql's hr_trade_job_start (the Storage room its settle will need, decided at the start; lane/sec-fix-b) and
--- its hr_trade_job_close (the job's own `out`, which still carries 1110's mark). And 1360-job-landing.sql's hr_trade_jobs_view (`landed`).
+-- its hr_trade_job_close (the job's own `out`, which still carries 1110's mark). And 1365-job-landing.sql's hr_trade_jobs_view (`landed`).
 do $keep$
 begin
   perform set_config('hr.keep_1073_quotes', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_trade_quotes_of', 'hr_trade_job_close', 'hr_trade_job_start', 'hr_trade_jobs_view')
       and (position('JOB-QUOTE-TIME (1109' in p.prosrc) > 0 or position('MEAL-SET-KIT (1110' in p.prosrc) > 0
-           or position('TERMS-AT-START (1129' in p.prosrc) > 0 or position('JOB-LANDING (1360' in p.prosrc) > 0)), ''), false);
+           or position('TERMS-AT-START (1129' in p.prosrc) > 0 or position('JOB-LANDING (job-landing' in p.prosrc) > 0)), ''), false);
 end $keep$;
 
 -- ── §3 INTERNAL ──────────────────────────────────────────────────────────────

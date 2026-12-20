@@ -270,7 +270,7 @@ export function jobLineOf(job, now) {
   if (!job) return { words: '', collect: false, why: null, shown: false };
   if (job.due) return { words: t('work.job_due', { name: job.name }), collect: true, why: null, shown: true };
   const left = job.endsAt - now;
-  /* what this job already put in Storage, the server's count (1360-job-landing.sql) */
+  /* what this job already put in Storage, the server's count (1365-job-landing.sql) */
   const made = job.landed && job.face ? job.landed.made : 0, time = keep(leftWords(Math.max(0, left)));
   if (left > 0) return { words: made > 0 ? t('work.job_now_landed', { name: job.name, left: time, n: whole(made), item: itemNameFor(job.face, made) })
     : t('work.job_now', { name: job.name, left: time }), collect: false, why: t('work.job_wait_left', { left: leftWords(left) }), shown: false };

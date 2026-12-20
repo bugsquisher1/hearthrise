@@ -40,7 +40,7 @@
 //   TJ-PURSE   the fee and the inputs are one charge (the bench tax's T-GOLD and T-RACE, re-aimed by lane/bench-cut-guards): a purse one gold
 //              short, or emptied by another hero after the quote, starts nothing: insufficient_gold, the inputs back where they lay, no row, no
 //              job, THE KEY FREE; the same key then starts it once; a purse of exactly the fee ends at 0, never under
-//   TJ-LAND    A RUNNING JOB LANDS ITS FINISHED TRIES (1360-job-landing.sql): three jobs, each run twice on one seed. One has the page open: the
+//   TJ-LAND    A RUNNING JOB LANDS ITS FINISHED TRIES (1365-job-landing.sql): three jobs, each run twice on one seed. One has the page open: the
 //              real client's landDoneTries asks at uneven moments, Storage and the section grow by whole tries, the job runs on, and between
 //              tries it asks nothing. The other has the browser closed. Both end the same (sweep, the day's cap, a Stop): goods, XP, work
 //              day, purse, result and the journal's sums. A second ask lands nothing; a yield cut under a running job never takes back or
@@ -577,7 +577,7 @@ const ARMS = {
     const p = [];
     await lit(db);
     const land = (u, role) => as(db, u, 'select public.hr_trade_job_land(0) as r', [], role);
-    const sums = async (u, job) => js(sorted(await one(db, `select jsonb_object_agg(x.reason, x.n) from (select meta->>'reason' as reason,
+    const sums = async (u, job) => js5(sorted(await one(db, `select jsonb_object_agg(x.reason, x.n) from (select meta->>'reason' as reason,
       sum(case when meta->>'reason' = 'trade_xp' then (meta->>'xp')::bigint + (meta->>'worked_ms')::bigint else coalesce(qty, gold) end)::text as n
       from public.player_ledger where user_id = $1 and meta->>'job' = $2 group by 1) x`, [u, job.id])));
     /* a whole count to its end; a day's cap under way (work left for part of it); a Stop midway with sets handed back (a yield over 1000, which no
@@ -638,6 +638,14 @@ const ARMS = {
           }
         }
         await pin(db, new Date(endMs + (plan.stopAt ? 0 : MIN)).toISOString());
+        if (open && !plan.stopAt) {
+          /* asked past the end, before the sweep: the job's own end is the last instant it pays for */
+          await pin(db, new Date(endMs + 2 * HOUR).toISOString());
+          await land(u);
+          const g = await bank(db, u, job.face) - bank0, w = expected(job, endMs - t0).plain;
+          if (g !== w) p.push(plan.name + ': a landing two hours past the end holds ' + g + ', the job ends at ' + w);
+          await pin(db, new Date(endMs + MIN).toISOString());
+        }
         if (plan.stopAt) await end(db, u, true); else await sweep(db);
         const got = await landed(db, u, job);
         if (!got.result) { p.push(plan.name + ': never settled'); break; }
@@ -645,12 +653,13 @@ const ARMS = {
         if (got.plain - bank0 !== want.plain || got.result.attempts !== want.attempts) p.push(plan.name + (open ? ' open' : ' closed') + ': landed ' + js(got) + ', settleJob says ' + js(want));
         const ins = {};
         for (const item of Object.keys(job.inputs)) ins[item] = await bank(db, u, item);
-        out.push(js({ ...got, result: { ...got.result, job: 0 }, ins, purse: await purse(db, u), sums: await sums(u, job) }));
+        out.push(js5({ ...sorted(got), result: { ...got.result, job: 0 }, ins, purse: await purse(db, u), sums: await sums(u, job) }));
         if (plan.back && !(got.result.returned > 0)) p.push('CONTROL: the job handed no set back');
         if (plan.name === 'with misses' && !(got.result.sets < got.result.attempts)) p.push('CONTROL: the job that misses missed nothing');
       }
       if (plan.back) await db.exec(yieldFn);
-      if (out[0] !== out[1]) p.push(plan.name + ': open ' + out[0] + ' is not closed ' + out[1]);
+      const at0 = [...(out[0] || '')].findIndex((c, k) => c !== (out[1] || '')[k]);
+      if (out[0] !== out[1]) p.push(plan.name + ': open ...' + String(out[0]).slice(Math.max(0, at0 - 60), at0 + 120) + ' is not closed ...' + String(out[1]).slice(Math.max(0, at0 - 60), at0 + 120));
     }
     /* THE CATALOGUE CUT UNDER A RUNNING JOB: every later roll smaller. What landed stays, no try that landed is refunded, nothing goes under */
     await pin(db, at('10:00'));
@@ -1928,7 +1937,7 @@ const MUTANTS = [
     find: 'if v_unused > 0 and j.fee > 0 then', repl: 'if false then' },
   { arm: 'TJ-STOP', name: 'the refund is the whole fee, attempted sets included', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'v_fee_back := j.fee - ((j.fee * (j.count - v_unused) + j.count - 1) / j.count);', repl: 'v_fee_back := j.fee;' },
-  /* 1360-job-landing.sql */
+  /* 1365-job-landing.sql */
   { arm: 'TJ-LAND', name: 'THE SETTLE PAYS AGAIN WHAT LANDED', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', find: '  v_had := j.landed;', repl: "  v_had := '{}'::jsonb;" },
   { arm: 'TJ-LAND', name: 'a landing forgets what it landed', fn: 'public.hr_trade_job_land(integer)', find: 'update public.trade_jobs set landed = v_sum where id = j.id;', repl: '' },
   { arm: 'TJ-LAND', name: 'a landing pays the whole job so far, every time', fn: 'public.hr_trade_job_land(integer)', find: 'v_d := v_d || jsonb_build_object(v_k, v_now - v_was);', repl: 'v_d := v_d || jsonb_build_object(v_k, v_now);' },

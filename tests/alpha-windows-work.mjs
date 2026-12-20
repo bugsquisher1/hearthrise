@@ -436,7 +436,7 @@ async function jobWordRules(base) {
   await step(1000); await step(1500); await step(5000); await step(16000); await step(16000); await step(20000);
   ended.sections.trade_jobs = { trades: {}, job: null }; await step(90000);
   if (asked.join() !== 'false,true,false,true,false,true,false' || loads !== 3) fails.push('AW-J2 a job past its end was read ' + loads + ' times: ' + asked.join());
-  /* A RUNNING JOB'S FINISHED TRIES LAND (1360-job-landing.sql): one ask a try done past what the section says landed, none between tries, none
+  /* A RUNNING JOB'S FINISHED TRIES LAND (1365-job-landing.sql): one ask a try done past what the section says landed, none between tries, none
      past the end, none on a server that sends no `landed`; an ask that brought nothing waits; the line says what is in Storage */
   const lj = (o) => job({ attempt_ms: 240000, count: 60, ends_at: new Date(t0 + 4 * 3600000).toISOString(), started_at: new Date(t0).toISOString(), ...o });
   const lh = hero({ trade_jobs: { trades: {}, job: lj({ landed: { tries: 0, made: 0 } }) } }, t0); lh.status = 'live'; lh.slot = 2; lh.load = async () => true;
@@ -770,6 +770,20 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const back = await jobLine();
           if (!back || !back.on || !/^Cook Shrimp is done in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          /* A RUNNING JOB'S FINISHED TRIES (1365-job-landing.sql): the page asks by itself, once, and the line counts the goods; the job runs on */
+          const held = s.env.trade_jobs.job;
+          s.env.trade_jobs.job = Object.assign({}, held, { started_at: s.clock(-9 * 60000), ends_at: s.clock(3 * 3600000), attempt_ms: 240000, landed: { tries: 0, made: 0 } });
+          const call0 = s.onCall;
+          s.onCall = (name, b) => { if (name === 'hr_trade_job_land') s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { landed: { tries: 2, made: 292 } }); call0(name, b); };
+          await pushEnvelope(page, s);
+          const told = await wait(page, (w) => /292 Cooked Shrimp in Storage so far\.$/.test((document.querySelector(w + ' .hw-jobs-now .hw-burying-q') || {}).textContent || ''), W, 9000);
+          await page.waitForTimeout(1500);
+          const lands = sent(s, 'hr_trade_job_land');
+          if (!told || lands.length !== 1 || lands[0].body.p_slot !== 0) fails.push('AW-22 two tries done under a running job: the line reads ' + JSON.stringify(await jobLine()) + ', the page asked ' + JSON.stringify(lands.map((c) => c.body)));
+          s.onCall = call0;
+          s.env.trade_jobs.job = held;
+          await pushEnvelope(page, s);
+          await page.waitForTimeout(400);
           /* Stop: ONE hr_trade_job_end, early; the server lands what is done and the line says the last job */
           await page.click(W + ' [data-hs-act="tjob-stop"]');
           await page.waitForTimeout(900);
@@ -965,7 +979,8 @@ const MUTANTS = [
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
-  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', '    for (const p of ctx.peers()) settleDoneJob(p);\n', ''],
+  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleDoneJob(p); ', ''],
+  ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],

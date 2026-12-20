@@ -1143,7 +1143,7 @@ Band 6 sits under the 0.8 to 1.0 this page wants on a planned 12 hour day (0.72)
 
 *Read with care.* The pace table again applies one burn to the whole career. The first principle holds: nothing here asks a player to repeat a choice. A job runs on its count and the work-block rule, a new band's rows appear in the Work window with the record, and a stone is picked on the bar once like an arrow.
 
-### 4.16b Goods land as they are made (Tyler 2026-12-19, lane/job-landing, `1360-job-landing.sql`)
+### 4.16b Goods land as they are made (Tyler 2026-12-19, lane/job-landing, `1365-job-landing.sql`)
 
 While a player is online, each try a running job finishes puts its goods and XP in Storage at once, and the job runs on. Nobody has to stop a job to use what it made. The open page asks when a try's time is up (every open hero, watched or not) and the server decides. With the browser closed nothing lands until the job ends, as before, and a page opened midway lands the tries so far. The total is the same either way, to the last good. Stop still hands back the sets not started and their share of the fee. The Work window's line says how many are in Storage so far.
 

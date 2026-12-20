@@ -47,7 +47,7 @@ export function settleDoneJob(cs) {
 const JOBS = new WeakMap();
 
 /**
- * A RUNNING JOB'S FINISHED TRIES LAND WHILE SOMEONE IS ONLINE (Tyler 2026-12-19: he had to stop a job to get its goods; 1360-job-landing.sql).
+ * A RUNNING JOB'S FINISHED TRIES LAND WHILE SOMEONE IS ONLINE (Tyler 2026-12-19: he had to stop a job to get its goods; 1365-job-landing.sql).
  * Each time one more try is done on the server's clock than the section says has landed, ONE hr_trade_job_land: the server decides how many,
  * and its envelope replaces the record. Every open hero, watched or not; a page opened midway lands the tries so far at once. An ask that
  * brought nothing waits as settleDoneJob's does. The end is not asked here: the sweep's settle has it. Returns true when it asked.
@@ -62,7 +62,8 @@ export function landDoneTries(account, cs) {
   let a = LANDS.get(cs);
   if (!a || a.key !== key) { a = { key, at: -Infinity, n: 0, busy: !!(a && a.busy) }; LANDS.set(cs, a); }
   const now = typeof cs.now === 'function' ? cs.now() : Date.now();
-  if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;
+  const rest = Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n);
+  if (a.busy || now - a.at < rest) return false;
   a.busy = true;
   a.at = now;
   a.n += 1;

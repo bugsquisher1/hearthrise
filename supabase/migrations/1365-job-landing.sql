@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1360-job-landing.sql — A RUNNING TOWN JOB PUTS EACH FINISHED TRY IN STORAGE WHILE ITS PLAYER IS ONLINE
+-- supabase/migrations/1365-job-landing.sql — A RUNNING TOWN JOB PUTS EACH FINISHED TRY IN STORAGE WHILE ITS PLAYER IS ONLINE
 --   (lane/job-landing, 2026-12-19; Tyler the same day: "Kind of sucks i have to stop doing a task in order for it to land in my storage ...
 --   Isn't there a better way if i'm actively online?").
 --
--- STATUS: supabase/migration-notes/1360-job-landing.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1365-job-landing.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its CLAUDE.md §4 self-check (§4 below).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-130 (a new client verb that credits goods and XP).
@@ -49,8 +49,8 @@ do $mig$
 declare r record; v_md5 text;
 begin
   for r in select * from (values
-      ('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', '9a2d294a33a1142b58b26149a1587790', '2171eb969515ac2fc3eb23ffbdcbdb5e'),
-      ('public.hr_trade_jobs_view(uuid,integer)', 'b0683ab0666b2f03c87761300b0e7e3c', '062ad582cae614333ea1a6678887dcbe')) x(sig, pre, post) loop
+      ('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', '9a2d294a33a1142b58b26149a1587790', 'a1e2700647686146d5f6f73540d21681'),
+      ('public.hr_trade_jobs_view(uuid,integer)', 'b0683ab0666b2f03c87761300b0e7e3c', '5ef4530b993e171810466da8b33db475')) x(sig, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null or v_md5 not in (r.pre, r.post) then
       raise exception 'PIN: % prosrc md5 is %, neither its image nor this file''s own: another file moved it; re-derive', r.sig, v_md5; end if;
@@ -68,7 +68,7 @@ declare
   v_had jsonb; v_d jsonb := '{}'::jsonb; v_sum jsonb := '{}'::jsonb; v_k text; v_was bigint; v_now bigint; v_made bigint; v_n bigint;
   v_retd jsonb := '{}'::jsonb; l record; v_kind text; v_intent text; v_landed jsonb;
 begin
-  -- JOB-LANDING (1360-job-landing.sql): THE TRIES A RUNNING JOB HAS FINISHED GO TO STORAGE NOW, the job left running. The contract is this
+  -- JOB-LANDING (job-landing.sql): THE TRIES A RUNNING JOB HAS FINISHED GO TO STORAGE NOW, the job left running. The contract is this
   -- file's header. No key: a second call finds nothing new. The caller names a hero and nothing else.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trade_jobs') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
@@ -166,7 +166,7 @@ do $mig$ begin
 end $mig$;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_trade_job_land', 'p_slot integer', 'authenticated',
-   'added 1360-job-landing.sql (lane/job-landing): MONEY - the caller''s own hero''s running job puts its finished tries in Storage; a slot and nothing else, the server''s clock and seed; a second call lands nothing')
+   'added 1365-job-landing.sql (lane/job-landing): MONEY - the caller''s own hero''s running job puts its finished tries in Storage; a slot and nothing else, the server''s clock and seed; a second call lands nothing')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §2 THE SETTLE, RESTATED WHOLE (1192-job-took-from.sql's image, less what already landed) ──
@@ -191,7 +191,7 @@ begin
   v_full := public.hr_trade_job_bound(j.kind, j.rung, j.level, false, 0, 1000, j.count, 1000000000000);
   if v_full is null or v_stop is null then raise exception using errcode = 'HRJ02', message = 'trade job: the catalogue refuses job ' || j.id; end if;
   v_end := greatest(j.started_at, least(j.started_at + ((v_full->>'spent_ms')::bigint * interval '1 millisecond'), v_stop));
-  -- JOB-LANDING (1360-job-landing.sql): what this job already put in Storage (hr_trade_job_land); its end is never before that instant
+  -- JOB-LANDING (job-landing.sql): what this job already put in Storage (hr_trade_job_land); its end is never before that instant
   v_had := j.landed;
   v_end := greatest(v_end, j.started_at + coalesce((v_had->>'ms')::bigint, 0) * interval '1 millisecond');
   if not coalesce(p_early, false) and v_end > p_at then
@@ -343,7 +343,7 @@ begin
       'count', v_open.count, 'fee', v_open.fee, 'level', v_open.level, 'started_at', v_open.started_at, 'ends_at', v_end,
       'attempt_ms', (public.hr_trade_job_bound(v_open.kind, v_open.rung, v_open.level, false, 0, 1000, 1, 1000000000000)->>'spent_ms')::bigint,
       'due', v_end <= now(),
-      -- JOB-LANDING (1360-job-landing.sql): the tries whose goods are in Storage already, and those goods
+      -- JOB-LANDING (job-landing.sql): the tries whose goods are in Storage already, and those goods
       'landed', jsonb_build_object('tries', coalesce((v_open.landed->>'attempts')::bigint, 0),
         'made', (coalesce((v_open.landed->>'plain')::bigint, 0) + coalesce((v_open.landed->>'fine')::bigint, 0)
                  + coalesce((v_open.landed->>'master')::bigint, 0)) * v_open.out));
@@ -366,9 +366,9 @@ declare
   v_got bigint; v_sum bigint;
 begin
   for r in select * from (values
-      ('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', '2171eb969515ac2fc3eb23ffbdcbdb5e'),
-      ('public.hr_trade_jobs_view(uuid,integer)', '062ad582cae614333ea1a6678887dcbe'),
-      ('public.hr_trade_job_land(integer)', 'a50793bfb63847782f68593d5573b38e')) x(sig, post) loop
+      ('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', 'a1e2700647686146d5f6f73540d21681'),
+      ('public.hr_trade_jobs_view(uuid,integer)', '5ef4530b993e171810466da8b33db475'),
+      ('public.hr_trade_job_land(integer)', '6e5b52c82f20aa11aa5e221486c0b7b9')) x(sig, post) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure(r.sig)) is distinct from r.post then
       raise exception 'job-landing §4(a): % did not land on its image', r.sig; end if;
   end loop;

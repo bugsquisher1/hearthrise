@@ -8,7 +8,7 @@
 //   endTradeJob(account, cs, early)                 ONE hr_trade_job_end(p_slot, p_early, p_idem): collect a finished job (early false: the
 //                                                   server answers not_due until its own clock says it is done) or stop it now (early true)
 //   landTradeJob(account, cs)                       ONE hr_trade_job_land(p_slot): the running job's finished tries go to Storage now, the
-//                                                   job left running (1360-job-landing.sql). No press: town-poll.js landDoneTries asks it, and a
+//                                                   job left running (1365-job-landing.sql). No press: town-poll.js landDoneTries asks it, and a
 //                                                   second ask lands nothing, so it has no key and no pending state
 //   stopTradeJobs(account, heroes)                  that Stop for each of `heroes`, one after another: the press that frees a party to hunt
 // The goods, their quality, the XP and every time are the server's (its seed, its clock). On ok the hero is taken from the answer's

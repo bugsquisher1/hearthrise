@@ -289,7 +289,7 @@ export function pointerCardOf(cs, sh) {
   const skill = ROLE_SKILL[role];
   return nextGoal({ charLevel: f.charLevel, role, skillLevel: sk && skill && sk[skill] ? sk[skill].level : null,
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
-    gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
+    gold: f.gold, slotsOwned: f.slotsOwned, home: f.home, bag: f.bag, bank: f.bank,
     roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits, hearth: f.hearth, huntId: f.huntId,
     training: trainingRunOf(cs), advised: f.advised, shown: f.shown, works: hallWorksOf(cs) });
 }

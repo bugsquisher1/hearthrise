@@ -202,6 +202,10 @@ async function pure(base) {
     /* QA blind 12-11: the first deed is the House itself, so it is not bought "in the House" */
     const deedGoal = (name) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 9000, roster: [], visited: new Set(), huntId: 'x', home: { next: { name, gold: 100, items: [] } } }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (/the House in the House/.test(deedGoal('House')) || !/Buy the House/.test(deedGoal('House')) || !/Buy the Cellar in the House/.test(deedGoal('Cellar'))) fails.push('QW-UNIT the deed goal reads ' + JSON.stringify([deedGoal('House'), deedGoal('Cellar')]));
+    /* playtest loop 16: "Buy the Farmstead" with no Copper Ore or Planks; a deed is named only once its materials are held, Storage's too */
+    const farm = (bag, bank) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 400000, roster: [], visited: new Set(), huntId: 'x', bag, bank,
+      home: { next: { name: 'Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 50 }, { id: 'normal_plank', qty: 20 }] } } }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
+    if (/Farmstead/.test(farm({}, {})) || !/Farmstead/.test(farm({ copper_ore: 30 }, { copper_ore: 20, normal_plank: 20 }))) fails.push('QW-UNIT a deed without its materials reads ' + JSON.stringify([farm({}, {}), farm({ copper_ore: 30 }, { copper_ore: 20, normal_plank: 20 })]));
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
     if (fig.join(' | ') !== '250,000 gp, need 61,000 more | 250,000 gp | 250,000 gp') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
@@ -226,6 +230,7 @@ async function pure(base) {
 
 const MUTANTS = [
   ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Deepest'", "stance_line_bold: 'Can die · High pay'"],
+  ['QW-UNIT a deed is named without its materials', 'src/data/hunt-tutorial.js', '  if (deed && deed.items.some((x) => held(x.id) < x.qty)) return null;\n', ''],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],

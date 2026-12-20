@@ -1525,6 +1525,9 @@ function deedLine(f, offer) {
   const purse = Number.isSafeInteger(f.gold) ? f.gold : null;
   if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;
   const deed = f.home && f.home.next && Array.isArray(f.home.next.items) && !f.home.next.items.some((x) => !name(x.id)) ? f.home.next : null;
+  /* ...and only once its materials are held, in the bags or Storage (playtest loop 16: "Buy the Farmstead" with no Copper Ore or Planks) */
+  const held = (id) => ((f.bag && f.bag[id]) || 0) + ((f.bank && f.bank[id]) || 0);
+  if (deed && deed.items.some((x) => held(x.id) < x.qty)) return null;
   /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
   return deed && purse >= deed.gold ? t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
 }

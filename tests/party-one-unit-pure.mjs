@@ -97,6 +97,13 @@ async function pure(base) {
     if (JSON.stringify(got) !== JSON.stringify(['Ferrin has 439 Cooked Shrimp in the bag but none on the action bar, so Ferrin won\'t eat any.'])) fails.push('PU-7 the Tower\'s Before entering reads ' + JSON.stringify(got));
   }
 
+  { // PU-8 a second climb starts from a floor the party can beat (playtest loop 16: Floor 41 by default, knocked out in 11 seconds at Level 16)
+    const { landingPicked } = await import(u('src/shell/windows/tower.js'));
+    const tw = { checkpoints: [10, 20, 30, 40] };
+    const got = [landingPicked({ landing: null }, tw, 16), landingPicked({ landing: null }, tw, 5), landingPicked({ landing: 40 }, tw, 16), landingPicked({ landing: null }, tw, null)];
+    if (got.join() !== '20,10,40,40') fails.push('PU-8 the climb starts after ' + JSON.stringify(got) + ', want 20 at Level 16, 10 at Level 5, a pick kept, the best with no Level');
+  }
+
   { // PU-3 one party, one end line
     const four = [0, 1, 2, 3].map((s) => partyHero(s, [0, 1, 2, 3], [], { hunt: ended(s, 'stamina') }));
     const solo = hero(5, { now: NOW, name: 'Solo', hunt: ended(5, 'stamina') });
@@ -183,6 +190,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a second climb starts at the wall', 'src/shell/windows/tower.js', '  if (!Number.isInteger(level)) return', '  if (true) return'],
   ['the Tower names only the leader\'s food', 'src/shell/windows/tower.js', "const best = idleSupplies(h, carriedOf(h) || [])", "const best = idleSupplies(h, [])"],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['the last stand never goes back to the first hero', 'src/shell/last-stand.js', 'if (watch && ctx.peers()', 'if (false && ctx.peers()'],

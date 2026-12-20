@@ -92,7 +92,9 @@ export const GEAR_STEPS = Object.freeze({
   /* baseFit 'seat' (the designer, lane loot-choices 2026-12-12): every account hunts as a four, so a Rare's base is the kind of the hero at the
      kill who plays the seat its Trait is sized for (traits.js best), else the finder's: a healer's Trait the tank finds comes as the
      healer's cloth, a piece the four can wear. 'worn' (the finder's always) and 'uniform' stay the Lab's what-ifs */
-  traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, seatsMin: 2, baseFit: 'seat' }),
+  /* soloCellMax (the designer, lane/hunt-drops 2026-12-20): a ground that drops ONE Trait slot (the Mill Cellar's helmets) holds its whole
+     pool, up to one Trait a seat, in that cell. Slot first then changes nothing: one cell of five dilutes as five cells of one do */
+  traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),
   conditionalStepsMax: 20,
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,

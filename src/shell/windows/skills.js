@@ -160,13 +160,13 @@ export function workToLevel(level, xp) {
   return hoursWords(ms >= 2 * H ? Math.round(ms / H) * H : Math.max(M5, Math.round(ms / M5) * M5));
 }
 
-/** A trade's next line, the Level `R` that opens `names` (the first named): { one, more, all }, with the work to it when the server's
-    `xp` is known ("Lv 11 in 3 h: Mine Iron Ore", and in full "Mine Iron Ore opens at Level 11, about 3 h of work away."). Pure. */
+/** A trade's next line, the Level `R` that opens `names` (the first named): { one, more, all }; the full line (the entry's tooltip and its
+    focused text) says the work to it when the server's `xp` is known: "Mine Iron Ore opens at Level 11, about 3 h of work away.". Pure. */
 export function tradeLevelLine(R, names, xp) {
   const time = xp === undefined || xp === null ? '' : workToLevel(R, xp);
   const more = names.length > 1 ? t('work.skill_more', { count: names.length - 1 }) : '';
-  if (!time) return { one: t('work.skill_next', { level: R, name: names[0] }), more, all: t('work.skill_next', { level: R, name: names.join(', ') }) };
-  return { one: t('work.skill_next_in', { level: R, time, name: names[0] }), more, all: t('work.skill_next_work', { level: R, time, name: names.join(', ') }) };
+  return { one: t('work.skill_next', { level: R, name: names[0] }), more,
+    all: time ? t('work.skill_next_work', { level: R, time, name: names.join(', ') }) : t('work.skill_next', { level: R, name: names.join(', ') }) };
 }
 
 /** A trade's unlock line at the server's Level (and XP, for the work to it): { one, more, all } (the first job the next Level that opens

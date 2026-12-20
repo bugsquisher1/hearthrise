@@ -48,8 +48,7 @@ export const WORK_TEXT = Object.freeze({
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv {level}: {name}',
   skill_more: '+{count} more',
-  /* the same with the work it takes, for a trade (Tyler 2026-12-20, the fast start: say how far the next recipe is, in hours of work) */
-  skill_next_in: 'Lv {level} in {time}: {name}',
+  /* a trade's next job in full, with the work it takes (Tyler 2026-12-20, the fast start: say how far the next recipe is, in hours of work) */
   skill_next_work: '{name} opens at Level {level}, about {time} of work away.',
   /* a trade's next job that waits on a ground, not a Level: its name and the Jobs row's own words (skills.js tradeNextLine, QA pass 14) */
   skill_next_gate: '{name} · {gate}',

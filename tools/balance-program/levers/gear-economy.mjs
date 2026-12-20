@@ -263,11 +263,11 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)'),
     ev: 'MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*)' }),
   L('carry.price', 'economy', 'global', 'Carry-over: parts and a fee a Trait step', {
-    at: [at('src/data/gear-steps.js', 'export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });')],
-    def: 'every Trait of a piece onto a plain base of the same slot, same or higher tier: 2 + rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours',
+    at: [at('src/data/gear-steps.js', 'export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });'), at('src/data/carry-ranks.js', 'export const CARRY_RAISE = Object.freeze({ hoursPm: 1500, parts: 2 });')],
+    def: 'every Trait of a piece onto a plain base of the same slot, same or higher tier, at the highest rank the base holds (rank 2 from item Level 40, rank 3 from 80, never lower than it had): 2 + that rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours, and CARRY_RAISE more for each rank gained',
     range: 'hoursPerStep 0.3 to 1.0, parts 1 + rank to 4 + rank, work 0.5 to 2 (21 section 2.3)',
     touches: 'how long a good Rare lives against buying new at the next tier', out: GOLD, f: [],
-    tests: [['tests/temper-steps.mjs', 'TS-5 carry-over']], testReads: ['CARRY'],
+    tests: [['tests/temper-steps.mjs', 'TS-5 carry-over'], ['tests/carry-over-db.mjs', 'CO-7, CO-8']], testReads: ['CARRY', 'CARRY_RANK_FROM'],
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
   L('reroll.price', 'economy', 'global', 'Trait reroll: the price of another Trait', {

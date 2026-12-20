@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "92f3dd03a3e2670c",
+ "authored": "423ab4fbf0a0cbbc",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 865,
-  "typed": 36559,
-  "files": 354,
-  "lever": 320,
+  "bindings": 866,
+  "typed": 36560,
+  "files": 355,
+  "lever": 321,
   "notLever": 545,
   "unclaimed": 0
  },
@@ -13662,9 +13662,15 @@
      "line": 132,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
+    },
+    {
+     "file": "src/data/carry-ranks.js",
+     "line": 21,
+     "text": "export const CARRY_RAISE = Object.freeze({ hoursPm: 1500, parts: 2 });",
+     "binding": "CARRY_RAISE"
     }
    ],
-   "definition": "every Trait of a piece onto a plain base of the same slot, same or higher tier: 2 + rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours",
+   "definition": "every Trait of a piece onto a plain base of the same slot, same or higher tier, at the highest rank the base holds (rank 2 from item Level 40, rank 3 from 80, never lower than it had): 2 + that rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours, and CARRY_RAISE more for each rank gained",
    "range": "hoursPerStep 0.3 to 1.0, parts 1 + rank to 4 + rank, work 0.5 to 2 (21 section 2.3)",
    "touches": "how long a good Rare lives against buying new at the next tier",
    "outcomes": [
@@ -13685,6 +13691,14 @@
       "what": "TS-5 carry-over",
       "reads": [
        "CARRY"
+      ]
+     },
+     {
+      "file": "tests/carry-over-db.mjs",
+      "what": "CO-7, CO-8",
+      "reads": [
+       "CARRY",
+       "CARRY_RANK_FROM"
       ]
      }
     ],
@@ -21201,6 +21215,14 @@
    "pin": "count",
    "keys": [
     "hoursPerStepPm"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
+  "src/data/carry-ranks.js#CARRY_RAISE": {
+   "pin": "count",
+   "keys": [
+    "hoursPm"
    ],
    "typed": 1,
    "bindings": 1

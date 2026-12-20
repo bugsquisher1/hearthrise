@@ -32,8 +32,8 @@
 //        moves (before the fix the press carried and took 1 of 5 nails for 4 parts and the base).
 //   CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 R-1, probe PR-7): every piece Level a Trait ground drops, onto
 //        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
-//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 400 and at 500,
-//        a Level 240 base, a Very Rare's value hours doubled.
+//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 340, at 450 with
+//        the raise all but free, a Level 600 base, a Very Rare's value hours doubled.
 //   CO-8 A CARRIED TRAIT GROWS (1371-carry-ranks.sql, lane/carry-rank): onto every rank's first base Level and the last one under it, each rank is
 //        quoted at the rank that gear holds, never lower than it has, at the core's own parts and gold (src/core/carry-over.js); the press
 //        writes the quoted ranks and the read hands the wearer them; a rank gained costs more than carrying that rank; the journal
@@ -443,7 +443,8 @@ async function partBase(boot) {
    the bid a carry adds ever passes its fee, carrying a Very Rare up and selling it mints gold. The sweep: every piece Level a Trait ground
    drops (hr_piece_bases), onto every base Level of a carry slot at or over its tier, every rank of a Rare and every rank pair of a Very Rare,
    at the chain's own dials: bid(new) - bid(old) - fee must stay under 0 (gold only: the base and the parts it also burns only make it worse).
-   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (650 since lane loot-choices 2026-12-12, when every ground
+   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (353 since a rank gained burns its own gold,
+   lane/carry-rank 2026-12-20; the dial is 650 since lane loot-choices 2026-12-12, when every ground
    from the Mill Cellar became a Trait home and a Level 0 piece could ride to Level 160: 500 let a Very Rare 1+1 gain 17,060), a base at a
    higher Level, or the piece-value dials raised. The evidence names the margin and the fee dial's edge (the lowest hours_per_step_pm that
    still holds, found on the chain in a rolled-back transaction). */
@@ -568,14 +569,13 @@ const MUTANTS = [
   { name: 'a carry lowers a rank', fn: RAISED, find: "greatest((t->>'rank')::int, v_top)", repl: 'v_top', want: /^CO-8 rank 3 onto/, test: grows },
   { name: 'a rank gained is free', fn: FEE_AT, find: 't.raise_hours_pm', repl: '0', want: /^CO-8 rank 1 onto/, test: grows },
   /* CO-7: each trigger Security named, as a catalogue row the replay is given (no body moves) */
-  { name: 'the carry fee falls to 400 permille an hour a step (at or under 475)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 400 where id = 1',
+  /* (lane/carry-rank, 2026-12-20) a rank gained burns its own gold, so the edge the sweep finds fell from 588 to 353: the triggers are the dial
+     under that edge, 450 with the raise all but free, and a base far past the ladder */
+  { name: 'the carry fee falls to 340 permille an hour a step (under the edge, 353)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 340 where id = 1',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  /* (Security 2026-12-12, loot choices) the Level 20 ground is real now (1223 makes every ground a Trait home: piece Levels 0/20/40/60/80),
-     so that trigger moved no row and the base at 180 held (the edge is 639 there): the triggers are the fee dial back at 500, where a
-     Level 0 Very Rare carried to 160 gained 17,060, and a base at Level 240 */
-  { name: 'the carry fee back at 500 permille (under the edge, 588)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 500 where id = 1',
+  { name: 'the carry fee at 450 permille and a rank gained all but free', sql: 'with r as (update public.hr_carry_terms set raise_hours_pm = 1 where id returning 1) update public.hr_carry_rules set hours_per_step_pm = 450 where id = 1 and exists (select 1 from r)',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'a base stands at item Level 240', sql: "update public.hr_item_levels set item_level = 240 where item_id = 'cerecloth_body'",
+  { name: 'a base stands at item Level 600', sql: "update public.hr_item_levels set item_level = 600 where item_id = 'cerecloth_body'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
   { name: 'the store\'s piece value rises (a Very Rare\'s hours doubled)', sql: "update public.hr_piece_value_hours set hours_pm = hours_pm * 2 where rarity = 'very_rare'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },

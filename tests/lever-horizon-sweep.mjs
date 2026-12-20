@@ -44,7 +44,8 @@
 //              hr_hunt_open_refusal / hr_reject('hunt_open'), the shapes the chain uses;
 //     HOLDS    the write is horizon-held: the table carries a BEFORE trigger whose body counts from the horizon (hr_hunt_setup_hold), or the
 //              function that writes the column counts from it itself or one call down (hr_hunt_seed_horizon, hr_hunt_lever_at:
-//              hr_party_leave_together_put, hr_party_hold_put, hr_hunt_restock; a Leave, a kick and a change are ACCEPTED, S-90);
+//              hr_party_leave_together_put, hr_party_hold_put, hr_hunt_restock), or every caller of it in the verb counts from it first
+//              (the talent walks under hr_hunt_talents_hold, 1366; a Leave, a kick and a change are ACCEPTED, S-90);
 //     ACCEPTED a column named in ACCEPTED below, with the reason the Security review rules on (13-security-list.md S-58);
 //   anything else is RED, named with the verb, the column and the function that writes it. An ACCEPTED row no verb still writes is RED
 //   too (stale), so the list cannot outlive its reason.
@@ -251,6 +252,14 @@ export async function sweep(db, root) {
   const refuses = (verb) => [...near(verb, 2)].some((f) => REFUSAL.test(M.src.get(f) || ''));
   const heldTable = (t) => (M.trg.get(t) || []).some((g) => g.before && HORIZON.test(M.src.get(g.fn) || ''));
   const heldWriter = (f) => [...near(f, 1)].some((x) => HORIZON.test(M.src.get(x) || ''));
+  /* A HELPER HELD BY ITS CALLERS (1366-talents-in-hunt.sql: the walks, the hold's own row): every caller of `f` inside the verb's closure counts from
+     the horizon, itself or through a call that does, BEFORE its first call of `f`. One caller that does not, or does it after, is no hold. */
+  const heldBefore = (g, f) => {
+    const s = M.src.get(g) || '', at = s.search(new RegExp('\\b' + f + '\\s*\\('));
+    return at >= 0 && (HORIZON.test(s.slice(0, at)) || new RegExp(HORIZON.source).test(s.slice(at, at + 200).split(';')[0])
+      || [...s.slice(0, at).matchAll(/\b(hr_[a-z0-9_]+)\s*\(/g)].some((m) => HORIZON.test(M.src.get(m[1]) || '')));
+  };
+  const heldByCallers = (f, fns) => { const by = [...fns].filter((g) => g !== f && (M.calls.get(g) || new Set()).has(f)); return by.length > 0 && by.every((g) => heldBefore(g, f)); };
   const rows = [], red = [], used = new Set();
   for (const verb of verbs) {
     const fns = M.closure([verb], true, VALUE_DOORS);
@@ -262,7 +271,7 @@ export async function sweep(db, root) {
         if (!side) continue;
         let how = null;
         if (refuses(verb)) how = 'REFUSES';
-        else if (heldTable(w.t) || heldWriter(f)) how = 'HOLDS';
+        else if (heldTable(w.t) || heldWriter(f) || heldByCallers(f, fns)) how = 'HOLDS';
         else { const a = acceptedFor(verb, w.t, c, side); if (a) { how = 'ACCEPTED'; used.add(a.col + (a.side ? '@' + a.side : '')); } }
         rows.push({ verb, col: w.t + '.' + c, by: f, how, side });
         if (!how) red.push(`${verb} writes ${w.t}.${c} (in ${f}), which a settle reads (${side === 'read' ? 'the read' : 'the commit'}), with no hunt refusal, no horizon hold and no ACCEPTED reason`);
@@ -298,13 +307,8 @@ export async function play(db) {
     const ASK = [
       ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],
-      ['hr_talent_spend', 'select public.hr_talent_spend(0, $1, null, $2::uuid)', () => ['no_such_node', key()]],
-      ['hr_talent_spend_plan', 'select public.hr_talent_spend_plan(0, $1, $2::uuid)', () => [ground, key()]],
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
-      ['hr_talent_auto_set', `select public.hr_talent_auto_set(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
-      /* 1141-talents-armed.sql: the saved plan the standing rule walks while the hero hunts (1360: one a hero) is saved in town only */
-      ['hr_talent_build_save', `select public.hr_talent_build_save(0, $1, '{"mend.r1": true}'::jsonb, $2::uuid)`, () => ['hero', key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -338,10 +342,26 @@ export async function play(db) {
         (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
-    /* 1360: a hero's FIRST answer to how its points are spent counts mid-hunt, once (its setting starts null, so the swings before it had no rule
-       to walk); asked again it is a lever like the rest */
-    const first = await ask(`select public.hr_talent_auto_set(0, 'party', $1::uuid)`, [key()]);
-    if (!first || first.ok !== true) problems.push(`hr_talent_auto_set: the first answer in a hunt answered ${JSON.stringify(first).slice(0, 200)}`);
+    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql): the four talent presses answer in a hunt, and what the engine reads stays as the hunt was shown
+       until the horizon (hr_talents_engine_of answers the hold) */
+    await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0", [U]);
+    const reads = () => one('select public.hr_talents_engine_of($1::uuid, 0)::text', [U]);
+    const PLAN = `select public.hr_talent_build_save(0, 'hero', '{"mend.r1": true, "mend.r2": true}'::jsonb, $1::uuid)`, ROUTE = "select public.hr_talent_auto_set(0, 'route', $1::uuid)";
+    for (const [verb, sql, first] of [
+      ['hr_talent_spend', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)", null],
+      ['hr_talent_spend_plan', "select public.hr_talent_spend_plan(0, 'hero', $1::uuid)", PLAN],
+      ['hr_talent_build_save', PLAN, ROUTE],
+      ['hr_talent_auto_set', "select public.hr_talent_auto_set(0, 'party', $1::uuid)", null]]) {
+      await db.query('savepoint held');
+      if (first) { const f = await ask(first, [key()]); if (!f || f.ok !== true) problems.push(`${verb}: HARNESS: the press before it answered ${JSON.stringify(f).slice(0, 200)}`); }
+      await db.query('delete from public.hunt_setup_holds');
+      const shown = await reads();
+      const r = await ask(sql, [key()]);
+      if (!r || r.ok !== true) problems.push(`${verb}: with the hero's hunt open it answered ${JSON.stringify(r).slice(0, 200)}, not ok`);
+      if (await reads() !== shown) problems.push(`${verb}: pressed in a hunt it moved the build the engine plays before the horizon`);
+      if (await one('select public.hr_talents_live_of($1::uuid, 0)::text', [U]) === shown) problems.push(`${verb}: CONTROL: the press changed nothing`);
+      await db.query('rollback to savepoint held');
+    }
     const before = await image();
     for (const [verb, sql, args] of ASK) {
       const r = await ask(sql, args());
@@ -355,12 +375,13 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 14;
+const PLAY_VERBS = 10;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
-  { name: 'hr_talent_build_save saves the walked ground\'s build mid-hunt again (1141: the standing rule\'s plan, held for the hunt)',
-    fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
-    find: "    v_r := public.hr_hunt_open_refusal('talent_build', v_uid, p_slot);\n    if v_r is not null then return v_r; end if;\n", replace: '' },
+  { name: 'hr_talent_build_save holds nothing (1366: a plan saved in a hunt is walked before the horizon)',
+    fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'hr_talent_auto_set holds nothing (1366)',
+    fn: 'public.hr_talent_auto_set(integer,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
   { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
@@ -369,7 +390,7 @@ const PLAY_PLANTS = [
 /* --selftest: each plant is one body restated (or one verb added) in a rolled-back transaction; each must turn the sweep red */
 const PLANTS = [
   { name: 'the bar\'s hold trigger loses its horizon (hr_hunt_setup_hold: the setup held to now, so a bar change plays at once)',
-    fn: 'public.hr_hunt_setup_hold()', find: 'v_until := greatest(public.hr_hunt_seed_horizon(v_s.id),', replace: 'v_until := greatest(now(),' },
+    fn: 'public.hr_hunt_setup_hold()', find: 'hr_hunt_setup_hold_put(v_s, public.hr_hunt_seed_horizon(v_s.id))', replace: 'hr_hunt_setup_hold_put(v_s, now())' },
   { name: 'hr_imbue_apply loses its hunt_open refusal', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)',
     find: "'error', 'hunt_open'", replace: "'error', 'busy'" },
   { name: 'hr_item_lock loses its hunt_open refusal (E-2)', fn: 'public.hr_item_lock(integer,text,boolean,uuid)',

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4343acf1947441ad",
+ "authored": "4ff52ea7e0d77338",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 862,
-  "typed": 36549,
-  "files": 353,
+  "bindings": 864,
+  "typed": 36552,
+  "files": 354,
   "lever": 317,
-  "notLever": 545,
+  "notLever": 547,
   "unclaimed": 0
  },
  "problems": [],
@@ -15228,7 +15228,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15283,7 +15283,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18262,6 +18262,14 @@
   {
    "at": "src/core/talents.js#standingBuild",
    "why": "a memo bound (512 Levels of the standing rule's build kept a standing): a cache size, no outcome reads it (lane/arm-talents-temper)"
+  },
+  {
+   "at": "src/core/talent-picks.js#FAR",
+   "why": "a bound: the Level a route's order is asked at, past every Level there is, so the whole route is listed; no hero plays at it"
+  },
+  {
+   "at": "src/core/talent-picks.js#SPARE",
+   "why": "a bound: how long a saved route goes on in its first skill, past every point a hero can earn; the server judges each point (1360)"
   },
   {
    "at": "src/data/talents.js#road",

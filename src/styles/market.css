@@ -110,6 +110,32 @@
 .hw-mk-rmore { flex: none; align-self: center; margin-top: 8px; }
 .hw-mk-rrow.is-asking .hw-mk-rprice { display: none; }
 
+/* WANTED (wanted.js, market release 1). An item nobody sells leads with one plain headline and its next step; the bids are one ledger
+   line under the price; the form is Buy's foot in Buy's place, the same fields and the same pinned press. */
+.hw-mk-bids { margin: 4px 0 0; font-size: var(--t-small); color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-mk-bids:empty, .hw-mk-sbid:empty { display: none; }
+.hw-mk-lead { display: none; margin: 14px 0 4px; }
+.hw-mk-lead.is-on { display: block; }
+.hw-mk-lead-h { margin: 0; font-size: var(--t-lead); line-height: 1.3; color: var(--ink); }
+.hw-mk-lead-p { margin: 6px 0 0; max-width: 52ch; font-size: var(--t-small); line-height: 1.45; color: var(--ink-2); }
+.hw-mk-sbid { margin: 2px 0 8px; font-size: var(--t-small); line-height: 1.4; color: var(--gold-2); }
+.hw-mk-wantfoot .hw-mk-field > label { min-width: 150px; }
+.hw-mk-wantfoot .hw-mk-terms { margin-top: 2px; }
+.hw-mk-wback[hidden], .hw-mk-wopen[hidden], .hw-mk-wsec[hidden], .hw-mk-sale-h[hidden], .hw-mk-pwant[hidden], .hw-mk-pwform[hidden], .hw-mk-pwopen[hidden], .hw-mk-pwtr[hidden] { display: none; }
+/* the piece Wanted under Rares: its press beside the list, and its form in the list's place */
+.hw-mk-pwant { flex: none; display: flex; flex-direction: column; }
+.hw-mk-pwopen { align-self: flex-start; margin-top: 8px; }
+.hw-mk-browse.is-pwanting .hw-mk-rares { display: none; }
+.hw-mk-browse.is-pwanting .hw-mk-pwant { flex: 1; min-height: 0; }
+.hw-mk-pwform { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--fill-1); border: 2px solid var(--steel-edge); }
+.hw-mk-pwform .hw-hd-page { flex: 1; min-height: 0; overflow: auto; }
+.hw-mk-pwform .hw-mk-lead-p { margin: 0 0 10px; }
+.hw-mk-pwform .hw-mk-field > label { min-width: 150px; }
+.hw-mk-pwtraits { max-width: 520px; }
+/* My listings: the Wanted over the listings, a ruled line each */
+.hw-mk-wsec .hw-hd-h small { margin-left: 6px; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-mk-wanted { margin: 0 0 10px; }
+
 /* THE SHEET ON A PHONE: the list first; a pick opens its page in the list's place, with the way back on top. */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hw-mk-greet > span { display: none; }
@@ -175,4 +201,11 @@
   .hw-mk-rrow.is-asking .hw-mk-racts { flex: 1 0 100%; padding-bottom: 4px; }
   .hw-mk-racts { min-width: 0; }
   .hw-mk-facts { margin-bottom: 6px; }
+  /* Wanted on a phone: the labels shrink to the sheet's, the lead stays one short headline */
+  .hw-mk-wantfoot .hw-mk-field > label, .hw-mk-pwform .hw-mk-field > label { min-width: 0; width: 96px; }
+  .hw-mk-lead { margin: 6px 12px 2px; }
+  .hw-mk-lead-h { font-size: var(--t-body); }
+  .hw-mk-pwtraits { flex-wrap: wrap; overflow-x: visible; }
+  .hw-mk-pwform .hw-hd-page { padding: 6px 10px; }
+  .hw-mk-pwopen { margin-top: 4px; }
 }

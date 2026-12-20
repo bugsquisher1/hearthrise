@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 5406,
+ "replay_ms": 4129,
  "counts": {
   "tracked_names": 1394,
   "entries": 1191
@@ -7177,8 +7177,8 @@
     "1377-tend-new-plots.sql"
    ],
    "live": {
-    "md5": "3c6542365432a2699269f06fc8f2b09c",
-    "norm_len": 7309,
+    "md5": "a6a185ddcadc373f2546c930beafc84f",
+    "norm_len": 7631,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -7187,8 +7187,7 @@
     "norm_len": 7631,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1377-tend-new-plots.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_farm_tend_view(p_user uuid, p_slot integer)",
@@ -7330,8 +7329,8 @@
     "1376-first-rare-sooner.sql"
    ],
    "live": {
-    "md5": "5431bbd46facbb90d8d667f185d99e3a",
-    "norm_len": 612,
+    "md5": "67f473ef6486e1c598305c709109d005",
+    "norm_len": 615,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -7340,8 +7339,7 @@
     "norm_len": 615,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1376-first-rare-sooner.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_flag_on(p_key text)",
@@ -24826,14 +24824,18 @@
    "touched_by": [
     "1375-tower-first-gold.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "a4d8b44786a2d690941519ee80a6f600",
+    "norm_len": 1427,
+    "measured": "2026-12-20",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "a4d8b44786a2d690941519ee80a6f600",
     "norm_len": 1427,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "New in 1375-tower-first-gold.sql, staged for v0.3.33 and not on production yet. Present and equal once it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_tower_floor_of(p_instance uuid)",
@@ -24945,8 +24947,8 @@
     "2027-05-29-tower-party-floor.sql"
    ],
    "live": {
-    "md5": "f45f1abab32a433bf479d1f70bbfbc25",
-    "norm_len": 5998,
+    "md5": "3bc9f5522e62bebd5ede49e461083d02",
+    "norm_len": 6338,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -24955,8 +24957,7 @@
     "norm_len": 6338,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1375-tower-first-gold.sql, staged for v0.3.33, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_tower_start(p_slot integer, p_landing integer, p_idem uuid)",

@@ -19,6 +19,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
+import { skillName } from '../widgets/bits.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { CHAT_LIMITS } from '../../data/chat-channels.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
@@ -41,9 +42,12 @@ const tagged = (c) => (c.tag ? '[' + c.tag + '] ' : '') + c.name;
 /** What a member is doing, in words, from the server's answer. Pure. */
 export function memberLine(m) {
   const parts = [m.level ? t('clan.level', { level: m.level }) : '', t(RANK_WORDS[m.role])];
-  const where = m.doing && m.doing.kind === 'hunting' && m.doing.hunt && HUNT_INDEX[m.doing.hunt]
-    ? t('clan.hunting', { ground: HUNT_INDEX[m.doing.hunt].name }) : m.doing ? t('clan.in_town') : '';
-  parts.push(m.online ? t('clan.online') + (where ? ', ' + where.charAt(0).toLowerCase() + where.slice(1) : '') : t('clan.offline'));
+  const d = m.doing;
+  const busy = d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
+    : d && d.kind === 'working' && d.trade ? skillName(d.trade) : '';
+  const where = busy || (d ? t('clan.in_town') : '');
+  /* WORKING-HEROES (1425-working-heroes.sql): a member whose hero hunts or works with its player away says what it does, never "Offline" */
+  parts.push(m.online ? t('clan.online') + (where ? ', ' + where.charAt(0).toLowerCase() + where.slice(1) : '') : busy || t('clan.offline'));
   return parts.filter(Boolean).join(' · ');
 }
 

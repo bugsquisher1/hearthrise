@@ -29,6 +29,7 @@ import { levelOf } from '../../session/character-sections.js';
 import { equipmentOf } from '../../session/item-sections.js';
 import { linkHtml, targetOf, gotoAttr } from '../goto.js';
 import { factsTarget } from './monster.js';
+import { traitsHtml, patchTraits, actTraits } from './wiki-traits.js';
 import { LINEUP_SPRITE } from './hunt-detail.js';
 import { creatureArt, drawCreature } from '../../render/creature-sprite.js';
 import { dec, fold } from '../../data/lang.js';
@@ -39,11 +40,11 @@ let ART = null;
 const asked = new Set();
 
 /* THE BOOK (the top bar's groups, 2026-11-16): the Chronicle first, the story so far (Tyler: "Yeah build the chronicle"), then the wiki. */
-const WIKI_SECTIONS = Object.freeze(['chronicle', 'words', 'skills', 'grounds', 'formulas']);
-const SECTION_WORD = Object.freeze({ chronicle: 'chronicle.tab', words: 'wiki.tab_words', skills: 'wiki.tab_skills', grounds: 'wiki.tab_grounds', formulas: 'wiki.tab_formulas' });
+const WIKI_SECTIONS = Object.freeze(['chronicle', 'words', 'skills', 'grounds', 'traits', 'formulas']);
+const SECTION_WORD = Object.freeze({ chronicle: 'chronicle.tab', words: 'wiki.tab_words', skills: 'wiki.tab_skills', grounds: 'wiki.tab_grounds', traits: 'wiki.tab_traits', formulas: 'wiki.tab_formulas' });
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs || SCRATCH); if (!s) { s = { tab: 'chronicle', query: '' }; SCRATCH.set(cs || SCRATCH, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs || SCRATCH); if (!s) { s = { tab: 'chronicle', query: '', slot: 'all', rank: 1 }; SCRATCH.set(cs || SCRATCH, s); } return s; };
 
 /* ── THE CHRONICLE (src/shell/chronicle-model.js): every page in the story's order. An open page is its title and the story; a shut one
    is its title under a lock, a line about itself and what opens it (the ground a link to its page in Hunts). Read as a book, top to
@@ -186,7 +187,7 @@ export function renderWiki(ctx) {
   const level = heroLevelOf(ctx);
   /* the Chronicle's pages are drawn by the patch (they follow the server) */
   const secs = { chronicle: [], words: wordPages().map(wordHtml), skills: skillPages().map((s) => skillHtml(ctx, s)), grounds: groundPages(equipmentOf(ctx.character) || null).map((p) => groundHtml(g, p)),
-    formulas: formulaPages(level).map((f) => formulaHtml(f, level)) };
+    traits: [traitsHtml()], formulas: formulaPages(level).map((f) => formulaHtml(f, level)) };
   return '<div class="wk">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="wk-search" placeholder="'
     + esc(t('wiki.search')) + '" aria-label="' + esc(t('wiki.search')) + '" autocomplete="off"></span></div>'
@@ -229,6 +230,10 @@ renderWiki.patch = function patchWiki(body, ctx) {
   if (!root) return;
   patchChronicle(root.querySelector('section.wk-sec[data-wk-sec="chronicle"]'), ctx);
   patchLevelTable(root, ctx);
+  /* a link's section (goto.js `book`: Carry over's How it works) */
+  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('wiki') : null;
+  if (want && WIKI_SECTIONS.includes(want)) { sc.tab = want; sc.query = ''; prop(root.querySelector('.hw-q'), 'value', ''); }
+  const traits = root.querySelector('section.wk-sec[data-wk-sec="traits"]');
   const q = fold(sc.query).trim();
   /* the count of pages found and their list read beside the pages, not over a search's matches */
   prop(root.querySelector('.ck-found'), 'hidden', !!q);
@@ -247,6 +252,7 @@ renderWiki.patch = function patchWiki(body, ctx) {
     prop(sec.querySelector('.wk-sec-h'), 'hidden', !q);
     shown += here;
   }
+  patchTraits(traits, sc, q, ctx.wm && typeof ctx.wm.wantsFind === 'function' ? ctx.wm.wantsFind('wiki') : null);
   const none = root.querySelector('.wk-none');
   prop(none, 'hidden', shown > 0);
   text(none, shown > 0 ? '' : t('wiki.none', { query: sc.query.trim() }));
@@ -262,9 +268,10 @@ renderWiki.act = function actWiki(ctx, body, action, ev, el) {
     if (at) at.scrollIntoView({ block: 'start' });
     return true;
   }
+  if (actTraits(sc, action, ev, el)) { renderWiki.patch(body, ctx); return true; }
   if (action === 'wk-search' && ev.type === 'input') { sc.query = String(el.value || '').slice(0, 40); }
   else if (action === 'wk-tab' && ev.type === 'click') {
-    sc.tab = el.getAttribute('data-tab'); sc.query = '';
+    sc.tab = el.getAttribute('data-tab'); sc.query = ''; sc.slot = 'all'; sc.rank = 1;
     const box = body.querySelector('.hw-q');
     if (box) box.value = '';
     body.scrollTop = 0;

@@ -1,147 +1,244 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/inventory/carry.js — CARRY OVER, UNDER A FREE PIECE IN THE INVENTORY'S SLOT LINE (lane/carry-over, 2026-12-05;
-//   supabase/migrations/1144-carry-over.sql, docs/design/redesign/21-flame-temper-imbue-loot.md sections 2.3 and 2.6).
+// src/shell/windows/inventory/carry.js — CARRY OVER, A PAGE OF THE INVENTORY (lane/carry-over, 2026-12-05; a page since lane/carry-rank,
+//   2026-12-20, docs/design/redesign/carry-and-traits-ui.md; 1144-carry-over.sql, 1371-carry-ranks.sql).
 //
-// A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press opens this panel under the line:
-//     Carry over · <the piece's Traits and ranks>                      every one of them moves
-//     Moves its Traits onto a plain piece from bag or Storage · Destroys: Steel Sword · Costs 1 h of Work · 8 h 40 m left today
-//                                                                       what moves to what, the server's work-hour and the hero's town day
-//     [icon] To: Rune Sword · Item Level 80                             one row a base in the bag or Storage that fits the slot
-//            Needs: 3 parts from The Muster Barrows (have 7) · 35,452 gp   [Carry over]
-// EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece); nothing here prices, counts
-// or checks a rule. A row's Carry over is OFF until that answer says it may go: while the ask is out, after a refusal or a lost ask, for
-// the piece's own word (worn, listed, a Signature), the base's (a lower tier, already a Trait), the parts short, the hero's town day or the
-// day's carries spent, the purse the server last stated short of the fee, a hunt running, another press out. An off row says why on its
-// own line. The first press asks (the piece's base is destroyed: armed-ask.js, its words on the slot line), the second sends ONE
-// hr_carry_over at the fee the row shows; the piece moves only with the answer's envelope.
-//   carryLineHtml()                         the panel's skeleton, inside the slot line
-//   patchCarry(line, st, ctx, o)            draws it from the held answer (o: the slot line's lock, its words and its pieces)
-//   carryOffWhy(st, c, q, o)                why a row's Carry over is off, or '' (the rule the panel draws, proven in Node)
-//   actCarry(st, action, el, repaint, send) the toggle ('carry-piece') and the press ('carry-to'); false for any other action
+// A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press turns the whole window to this page,
+// and the head's Back (index.js renderInventory.inner) turns it back. Top to bottom, one thing each:
+//     Move Soft Scale onto another piece.                                         How it works (the Book)
+//     the stage    old piece, Destroyed -> new piece; each Trait as it WILL be: its rank, what it does, what it was
+//     Carry onto   one row a plain piece from the bag or Storage, a radio group: the pick repaints the stage and the foot
+//     the foot     the one sentence in the way · Parts · Work · [Carry over · 35,452 gp]
+// Once carried the page stays: the new piece with its Traits, and Equip.
+// EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece), the Traits' new ranks with it;
+// nothing here prices, ranks or checks a rule. The press is OFF until that answer says it may go, and the line over it says why. The first
+// press asks (the piece's base is destroyed: armed-ask.js), the second sends ONE hr_carry_over at the fee the button shows.
+//   carryPageHtml()                         the page's skeleton
+//   patchCarry(page, st, ctx, o)            draws it from the held answer (o: the slot line's lock and its words, the need of a base)
+//   carryRows(st, c)                        the targets as { go: [{ base, quote, state }], cant: [...] }, in the order drawn · Pure
+//   carryOffWhy(st, c, q, o)                why the press is off for the picked target, or '' · Pure
+//   actCarry(st, action, el, repaint, send) the page's presses; false for any other action
+//   keyCarry(st, ev, el, repaint)           the page's keys: the arrows move the pick, Enter takes it, Escape goes back
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
+import '../../../data/text/late/carry.js';
+import { text, cls, attr, prop, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { gold, hoursWords, whole } from '../../../render/format.js';
+import { gold, hoursWords, whole, listWords } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
-import { itemIconHtml, itemName } from '../../widgets/bits.js';
-import { refusalWords, purseShort, needGoldWords } from '../../intent-words.js';
+import { traitName, traitRule, traitGain } from '../../../render/source-names.js';
+import { glyphSvg, itemIconHtml, itemName } from '../../widgets/bits.js';
+import { pipsHtml, rankWord, RANKS } from '../../widgets/rank-pips.js';
+import { refusalWords, purseShort } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
+import { CARRY_RANK_FROM } from '../../../data/carry-ranks.js';
 import { huntName } from '../../../session/party-sections.js';
+import { goldOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
-import { pieceName, traitWords } from '../../piece-words.js';
-import { withNeed } from '../../gear-gate.js';
+import { pieceName } from '../../piece-words.js';
+import { rowNeed } from '../../gear-gate.js';
+import { linkHtml, targetOf } from '../../goto.js';
 
-/** The panel's skeleton (under the slot line's pieces). */
-export function carryLineHtml() {
-  return '<div class="hw-carry" hidden><h4 class="hw-carry-head"></h4><p class="hw-carry-sub"></p>'
-    + '<p class="hw-why hw-carry-why" role="status" aria-live="polite"></p><ul class="hw-fits hw-carry-to"></ul></div>';
+/** The page's skeleton, built once into the Inventory's place for it. */
+export function carryPageHtml() {
+  return '<div class="hw-co-scroll"><p class="hw-co-lead"><span role="status"></span>' + linkHtml(t('carry.book'), targetOf({ kind: 'book', tab: 'traits', find: 'carry_over' })) + '</p>'
+    + '<div class="hw-co-stage"></div>'
+    + '<h3 class="hw-hd-h hw-co-h" id="hw-co-onto">' + esc(t('carry.onto')) + '</h3><ul class="hw-fits hw-co-list" role="radiogroup" aria-labelledby="hw-co-onto"></ul>'
+    + '<details class="hw-co-cant"><summary></summary><ul class="hw-fits"></ul></details></div>'
+    + '<div class="hw-co-foot"><p class="hw-why" role="status" aria-live="polite"></p><dl class="mf-facts hw-co-costs"></dl>'
+    + '<button type="button" class="hh-tool is-primary" data-hs-act="carry-to"></button></div>';
 }
 
 const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || null;
 const askKey = (piece, base) => 'carry:' + piece + ':' + base;
-const partsWords = (parts) => parts.map((p) => t('bag.carry_parts', { need: whole(p.need), ground: huntName(p.ground), have: whole(p.have) })).join(', ');
+const and = (list) => listWords(list, Infinity);
+const names = (traits) => and(traits.map((x) => traitName(x.id) || x.id));
+const named = (traits) => and(traits.map((x) => ((traitName(x.id) || x.id) + ' ' + rankWord(x.rank)).trim()));
+const topOf = (traits) => traits.reduce((m, x) => Math.max(m, x.rank), 0);
+const levelWords = (il) => (Number.isInteger(il) ? t('item.piece_item_level', { level: whole(il) }) : '');
 
-/** THE PANEL'S LINE UNDER ITS HEAD: what moves to what, what it destroys and the Work it costs against the hero's town day left (blind
-    playthrough 2026-12-13, C1-F22, C2-F17: "Work: 1 h of 10 h left today" read as one hour left, and nothing said what moved where).
-    `c` the held answer (carryOf). Pure. */
-export function carrySubWords(p, c) {
-  const work = c.work.needMs !== null && c.work.leftMs !== null ? t('bag.carry_work', { need: hoursWords(c.work.needMs), left: hoursWords(c.work.leftMs) }) : '';
-  return [t('bag.carry_moves'), t('bag.carry_destroys', { name: pieceName(p) }), work].filter(Boolean).join(' · ');
+/* A target the player can do something about: it may go, or is short of parts. Anything else the server refused is a piece that can't take it. */
+const canTake = (q) => q.ok || q.error === 'short_parts';
+
+/** THE ROWS, IN THE ORDER DRAWN: those that may go, then those short of parts or gold, each by the item Level (a higher one never
+    holds a lower rank) and the lower fee; apart, the pieces that can never take it. `c` the held answer (carryOf). Pure. */
+export function carryRows(st, c) {
+  const go = c.targets.filter((x) => canTake(x.quote)).map((x) => ({ base: x.base, quote: x.quote, state: !x.quote.ok ? 'parts' : purseShort(st.cs, x.quote.fee) ? 'gold' : '' }));
+  go.sort((a, b) => Number(!!a.state) - Number(!!b.state) || b.quote.il - a.quote.il || a.quote.fee - b.quote.fee);
+  return { go, cant: c.targets.filter((x) => !canTake(x.quote)) };
 }
 
-/** WHY A TARGET'S CARRY OVER IS OFF, in words, or '' when it may go (the server judges the press): `c` the held answer (carryOf), `q` the
-    target's quote, `o` the slot line's lock. Every input is the server's: the answer, the purse it last stated. */
+/** WHY THE PRESS IS OFF for the picked target, in one sentence, or '' when it may go (the server judges the press): `c` the held answer
+    (carryOf), `q` the target's quote, `o` the slot line's lock. Every input is the server's: the answer, the purse it last stated. */
 export function carryOffWhy(st, c, q, o) {
   if (o.locked) return o.lockWhy;
-  if (c.loading) return t('bag.carry_asking');
+  if (c.loading) return t('carry.asking');
   if (c.off) return refusalWords(c.why);
   if (c.pieceWhy) return refusalWords(c.pieceWhy);
-  if (!q.ok) return q.error === 'short_parts' && q.short ? t('bag.carry_short', { ground: huntName(q.short.ground), have: whole(q.short.have), need: whole(q.short.need) }) : refusalWords(q.error);
+  if (!q.ok) return q.error === 'short_parts' && q.short ? t('carry.short_parts', { count: q.short.need - q.short.have }) : refusalWords(q.error);
   if (c.day.max !== null && c.day.done >= c.day.max) return refusalWords('carry_day_cap');
-  if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return refusalWords('work_cap');
-  if (purseShort(st.cs, q.fee)) return needGoldWords(q.fee);
+  if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return t('carry.no_work');
+  if (purseShort(st.cs, q.fee)) return t('carry.short_gold', { gold: gold(q.fee - (goldOf(st.cs) || 0)) });
   return '';
 }
 
-/** Draw the panel for the piece the line's Carry over opened (st.sc.carry), asking the server when an answer is owed. `o.pieces` are the
-    pieces the line shows (doll.js patchPieceFits). */
-export function patchCarry(line, st, ctx, o) {
-  const sc = st.sc, box = line.querySelector('.hw-carry');
-  const p = sc.carry ? o.pieces.find((x) => x.id === sc.carry) || null : null;
-  /* the piece left the line (worn, sold, carried by another hero, another slot opened): the panel goes with it */
-  if (sc.carry && !p) sc.carry = null;
-  prop(box, 'hidden', !p);
-  if (!p) return;
-  askCarry(st.account, st.cs, p.id, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
-  const c = carryOf(st.cs, p.id);
-  text(box.querySelector('.hw-carry-head'), t('bag.carry_head', { traits: traitWords(p) }));
-  text(box.querySelector('.hw-carry-sub'), carrySubWords(p, c));
-  const said = sc.msgAt === 'carry' && !!sc.msg;
-  const why = said ? sc.msg : c.loading ? t('bag.carry_asking') : c.off ? refusalWords(c.why) : c.pieceWhy ? refusalWords(c.pieceWhy)
-    : !c.targets.length ? t('bag.carry_none') : '';
-  text(box.querySelector('.hw-carry-why'), why);
-  /* THE PANEL COMES INTO VIEW when it opens and when the server's answer fills it (why-line.js's rule for a press's answer): once each,
-     the player's own scrolling is never fought */
-  const shown = p.id + ':' + c.targets.length;
-  if (box.getAttribute('data-shown') !== shown) {
-    attr(box, 'data-shown', shown);
-    /* after the window's own layout this frame (index.js fits the bag and the doll after the line is patched); a panel taller than its
-       column shows its head and first rows (nearest would leave a tall one where it stands) */
-    const view = box.ownerDocument && box.ownerDocument.defaultView;
-    const show = () => {
-      const col = box.closest('.hw-inv-side');
-      if (box.isConnected && !box.hidden && typeof box.scrollIntoView === 'function') box.scrollIntoView({ block: col && box.offsetHeight > col.clientHeight ? 'start' : 'nearest' });
-    };
-    if (view && typeof view.requestAnimationFrame === 'function') view.requestAnimationFrame(show); else show();
-  }
-  rows(box.querySelector('.hw-carry-to'), c.targets, {
-    key: (x) => x.base,
-    build: (x) => element(ctx.doc, '<li class="hw-fit" data-base="' + esc(x.base) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span>'
-      + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
-      + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="carry-to" data-base="' + esc(x.base) + '"></button></span></li>'),
-    patch: (li, x) => {
-      const q = x.quote;
-      /* the base's own wear for this hero, while it is short (gear-gate.js): a carry onto a piece the hero grows into is allowed, and said */
-      text(li.querySelector('b'), withNeed(st.cs, x.base, Number.isInteger(q.il) ? t('bag.carry_to', { name: itemName(x.base), level: whole(q.il) }) : itemName(x.base)));
-      text(li.querySelector('.hw-fit-delta'), q.parts.length && q.fee !== null ? t('bag.carry_needs', { parts: partsWords(q.parts), gold: gold(q.fee) }) : '');
-      const off = carryOffWhy(st, c, q, o);
-      text(li.querySelector('.hw-fit-need'), off);
-      const b = li.querySelector('button');
-      const asking = !off && askStands(sc, askKey(p.id, x.base));
-      text(b, asking ? t('bag.carry_sure') : t('bag.carry'));
-      cls(b, 'is-primary', asking);
-      prop(b, 'disabled', sc.pending || !!off);
-      attr(b, 'data-off-why', off || null);
-    },
-  });
+/* ── The stage ── */
+const cardHtml = (kind, icon, name, small, tag, need = '') => '<div class="hw-co-card ' + kind + '"><span class="hw-ico">' + icon + '</span>'
+  + (name ? '<b>' + esc(name) + '</b>' : '') + (small ? '<small>' + esc(small) + '</small>' : '') + (need ? '<small>' + esc(need) + '</small>' : '') + (tag ? '<small class="hw-co-tag">' + esc(tag) + '</small>' : '') + '</div>';
+
+/** One Trait as it will be: its pips and name, the rank it was and will be, what it does there, then what it was, or what the next rank asks. Pure. */
+export function traitHtml(now, was) {
+  const up = now.rank > was, gain = up ? traitGain(now.id, was) : null, next = now.rank + 1;
+  const under = up ? (gain ? '<p class="hw-co-up">' + esc(t('carry.up', { was: gain })) + '</p>' : '')
+    : next <= RANKS ? '<p class="hw-co-up is-hint">' + esc(t('carry.next', { rank: rankWord(next), level: whole(CARRY_RANK_FROM[next - 1]) })) + '</p>' : '';
+  return '<div class="hw-co-trait"><p class="hw-co-trait-head">'
+    + pipsHtml(now.rank, { from: was, label: up ? t('carry.rank_up_aria', { rank: whole(now.rank), from: whole(was) }) : t('carry.rank_aria', { rank: whole(now.rank) }) })
+    + '<span>' + esc(traitName(now.id) || now.id) + '</span><span class="hw-co-ranks" aria-hidden="true">'
+    + (up ? '<s>' + rankWord(was) + '</s><i>→</i><b>' + rankWord(now.rank) + '</b>' : '<b class="is-same">' + rankWord(now.rank) + '</b>') + '</span></p>'
+    + '<p class="hw-co-rule">' + esc(traitRule(now.id, now.rank) || '') + '</p>' + under + '</div>';
+}
+const rankWas = (was, id) => { const x = was.find((y) => y.id === id); return x ? x.rank : 0; };
+const traitsHtml = (now, was) => now.map((x) => traitHtml(x, rankWas(was, x.id) || x.rank)).join('');
+
+function stageHtml(ctx, st, p, row, done, empty) {
+  if (done) return cardHtml('is-new', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(p.il), '') + traitsHtml(p.traits, done.was);
+  const old = cardHtml('is-old', itemIconHtml(ctx.glyphs, p), pieceName(p), levelWords(p.il), empty ? '' : t('carry.old')) + '<span class="hw-co-arrow" aria-hidden="true"></span>';
+  if (!row) return old + cardHtml('is-none', glyphSvg(ctx.glyphs, 'uiChest'), '', '', '') + (empty ? '<p class="hw-co-rule hw-co-help">' + esc(t('carry.none_help')) + '</p>' : traitsHtml(p.traits, p.traits));
+  const q = row.quote;
+  return old + cardHtml('is-new', itemIconHtml(ctx.glyphs, Object.assign({}, p, { base: row.base })), itemName(row.base), levelWords(q.il), t(q.bag > 0 ? 'carry.from_bag' : 'carry.from_storage'), rowNeed(st.cs, row.base))
+    + traitsHtml(q.traits.length ? q.traits : p.traits, p.traits);
 }
 
-/** The panel's presses. `send` is the Inventory's one door for an intent (actions.js send). */
+/* ── The list and the foot ── */
+function rowHtml(ctx, p, x, on) {
+  const now = x.quote.traits, short = x.state === 'parts' ? t('carry.row_parts') : x.state === 'gold' ? t('carry.row_gold') : '';
+  const level = levelWords(x.quote.il), up = now.some((y) => y.rank > rankWas(p.traits, y.id)), from = Math.max(0, ...p.traits.map((y) => y.rank));
+  return '<li class="hw-fit" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-hs-act="carry-pick" data-base="' + esc(x.base) + '" aria-label="'
+    + esc([itemName(x.base), level, named(now), short].filter(Boolean).join(', ')) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span>'
+    + '<span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">' + esc(level) + '</small><small class="hw-fit-need">' + esc(short) + '</small></span>'
+    + (now.length ? '<span class="hw-co-rank' + (up ? ' is-up' : '') + '">' + pipsHtml(topOf(now), { from }) + '<b>' + now.map((y) => rankWord(y.rank)).join(', ') + '</b></span>' : '') + '</li>';
+}
+const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">'
+  + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
+const factHtml = (label, value, short) => '<div class="mf-fact' + (short ? ' is-short' : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
+const costsHtml = (c, q) => q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground), have: whole(x.have) }), x.have < x.need)).join('')
+  + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), t('carry.work_of', { need: hoursWords(c.work.needMs), left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
+
+/* where a press or the server's answer leaves the hand: the picked row, the button, or the slot line's own press once the page is shut */
+function handTo(page, sc, o) {
+  const want = sc.carryHand;
+  if (!want) return;
+  const el = want === 'row' ? page.querySelector('.hw-co-list [aria-checked="true"]') : page.querySelector('.hw-co-foot > button');
+  if (!el || el.disabled || !el.getClientRects().length) { if (!o.waits) sc.carryHand = null; return; }
+  sc.carryHand = null;
+  el.focus({ preventScroll: want === 'press' });
+  if (want === 'row') el.scrollIntoView({ block: 'nearest' });
+}
+
+/** Draw the page for the piece it is open on (st.sc.carry), asking the server when an answer is owed. */
+export function patchCarry(page, st, ctx, o) {
+  const sc = st.sc, p = freePiece(st, sc.carry), done = sc.carryDone && sc.carryDone.id === sc.carry ? sc.carryDone : null;
+  if (!done) askCarry(st.account, st.cs, p.id, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  const c = carryOf(st.cs, p.id), { go, cant } = done ? { go: [], cant: [] } : carryRows(st, c);
+  const row = go.find((x) => x.base === sc.carryTo) || go[0] || null;
+  sc.carryTo = row ? row.base : null;
+  const waits = !done && (c.loading || !!c.off), empty = !done && !waits && !row;
+  text(page.querySelector('.hw-co-lead > span'), done ? t('carry.lead_done', { base: pieceName(p), traits: named(p.traits) }) : t(empty ? 'carry.lead_none' : 'carry.lead', { traits: names(p.traits) }));
+  prop(page.querySelector('.hw-co-lead > .hs-goto'), 'hidden', !!done);
+  const stage = page.querySelector('.hw-co-stage');
+  cls(stage, 'is-done', !!done);
+  markup(stage, stageHtml(ctx, st, p, row, done, empty));
+  /* one piece to carry onto: the stage alone shows it */
+  const list = page.querySelector('.hw-co-list');
+  prop(list, 'hidden', go.length < 2);
+  prop(page.querySelector('.hw-co-h'), 'hidden', go.length < 2);
+  const held = list.contains(page.ownerDocument.activeElement);
+  markup(list, go.length < 2 ? '' : go.map((x) => rowHtml(ctx, p, x, x === row)).join(''));
+  if (held && !sc.carryHand) sc.carryHand = 'row';
+  const no = page.querySelector('.hw-co-cant');
+  prop(no, 'hidden', !cant.length);
+  text(no.querySelector('summary'), cant.length ? t('carry.cant', { count: cant.length }) : '');
+  markup(no.querySelector('ul'), cant.map((x) => cantHtml(ctx, p, x)).join(''));
+  /* the foot: the one sentence in the way (or the ask, or the server's answer), the price, the press */
+  const need = done && o.needOf ? o.needOf(p.base) : null;
+  const off = done ? (o.locked ? o.lockWhy : need && need.short ? need.text : '') : row ? carryOffWhy(st, c, row.quote, o) : waits ? (c.off ? refusalWords(c.why) : t('carry.asking')) : '';
+  const asking = !done && !!row && !off && askStands(sc, askKey(p.id, row.base));
+  const said = (sc.msgAt === 'carry' || (done && sc.msgAt === 'slot' && sc.msg !== done.said)) && sc.msg ? sc.msg : '';
+  const why = page.querySelector('.hw-co-foot > .hw-why'), short = !said && !!row && row.state === 'parts' && off === t('carry.short_parts', { count: row.quote.short ? row.quote.short.need - row.quote.short.have : 0 });
+  cls(why, 'is-ask', asking);
+  markup(why, esc(said || off) + (short ? ' ' + linkHtml(t('carry.short_go', { ground: huntName(row.quote.short.ground) }), targetOf({ kind: 'hunt', hunt: row.quote.short.ground })) : ''));
+  prop(page.querySelector('.hw-co-foot'), 'hidden', empty);
+  markup(page.querySelector('.hw-co-costs'), row ? costsHtml(c, row.quote) : '');
+  const b = page.querySelector('.hw-co-foot > button');
+  attr(b, 'data-hs-act', done ? 'wear-piece' : 'carry-to');
+  attr(b, 'data-piece', done ? p.id : null);
+  text(b, done ? t('controls.equip') : asking ? t('controls.sure') : row && row.quote.fee !== null ? t('carry.pay', { gold: gold(row.quote.fee) }) : t('bag.carry'));
+  prop(b, 'disabled', sc.pending || !!off || (!done && !row));
+  attr(b, 'data-off-why', off || null);
+  handTo(page, sc, { waits: c.loading || sc.pending });
+}
+
+/* The page shut: the slot line it was opened from takes over, its Carry over press with the hand. */
+function shut(sc) {
+  dropAsk(sc);
+  Object.assign(sc, { carry: null, carryTo: null, carryDone: null, carryHand: null });
+}
+
+/* the page opens or shuts: the shell's refresh paints the body AND the head (its Back and name follow at once, not on the next tick) */
+const repage = (st, repaint) => (st.refresh ? st.refresh('inventory') : repaint());
+
+/** The page's presses. `send` is the Inventory's one door for an intent (actions.js send). */
 export function actCarry(st, action, el, repaint, send) {
   const sc = st.sc;
   if (action === 'carry-piece') {
     const id = el.getAttribute('data-piece');
     if (sc.pending || !freePiece(st, id)) return true;
     dropAsk(sc);
-    sc.carry = sc.carry === id ? null : id;
-    sc.msg = ''; sc.msgAt = null;
-    if (sc.carry) askCarry(st.account, st.cs, id, true, repaint);
+    Object.assign(sc, { carry: id, carryTo: null, carryDone: null, carryHand: 'row', msg: '', msgAt: null });
+    askCarry(st.account, st.cs, id, true, repaint);
+    repage(st, repaint);
+    return true;
+  }
+  if (action === 'carry-back') { shut(sc); repage(st, repaint); return true; }
+  const p = sc.carry ? freePiece(st, sc.carry) : null;
+  if (action === 'carry-pick') {
+    if (!p || sc.pending) return true;
+    dropAsk(sc);
+    sc.carryTo = el.getAttribute('data-base');
+    if (sc.msgAt === 'carry') sc.msg = '';
     repaint();
     return true;
   }
   if (action !== 'carry-to') return false;
-  const p = sc.carry ? freePiece(st, sc.carry) : null, base = el.getAttribute('data-base');
-  const target = p ? carryOf(st.cs, p.id).targets.find((x) => x.base === base) : null;
+  const target = p ? carryOf(st.cs, p.id).targets.find((x) => x.base === sc.carryTo) : null;
   if (sc.pending || !p || !target || !target.quote.ok || el.disabled) return true;
   /* the old base is destroyed: the first press says so and asks, the second carries */
-  if (!askStands(sc, askKey(p.id, base))) {
-    armAsk(sc, askKey(p.id, base), t('bag.carry_ask', { name: pieceName(p), base: itemName(base) }), 'carry');
+  if (!askStands(sc, askKey(p.id, target.base))) {
+    armAsk(sc, askKey(p.id, target.base), t('carry.ask', { name: pieceName(p) }), 'carry');
     repaint();
     return true;
   }
   dropAsk(sc);
-  /* carried: the panel closes and the slot line says so (the piece stands in it on its new base, from the answer's envelope) */
-  send(() => carryOver(st.account, st.cs, p.id, target), t('bag.carrying'), () => { sc.carry = null; sc.msgAt = 'slot'; return t('bag.carried', { name: itemName(base) }); }, 'carry');
+  const was = p.traits, said = t('bag.carried', { name: itemName(target.base) });
+  /* carried: the page shows the new piece from the answer's envelope, its gained pips, and Equip; the slot line says so too, for Back */
+  send(() => carryOver(st.account, st.cs, p.id, target), t('bag.carrying'), () => { Object.assign(sc, { carryDone: { id: p.id, was, said }, carryHand: 'press', msgAt: 'slot' }); return said; }, 'carry');
+  return true;
+}
+
+/* what a key does to the pick: an arrow moves it, Home and End go to its ends, Enter and Space take it and go to the press */
+const STEP = Object.freeze({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: -Infinity, End: Infinity, Enter: 0, ' ': 0 });
+/** The page's keys (the list is one Tab stop: a radio group). True when the key was the page's. */
+export function keyCarry(st, ev, el, repaint) {
+  const sc = st.sc;
+  if (ev.key === 'Escape') { shut(sc); ev.preventDefault(); repage(st, repaint); return true; }
+  const li = el.closest('.hw-co-list [data-base]');
+  if (!li || !Object.hasOwn(STEP, ev.key)) return false;
+  const all = Array.from(li.parentElement.children), step = STEP[ev.key];
+  ev.preventDefault();
+  if (sc.pending) return true;
+  const next = all[Math.max(0, Math.min(all.length - 1, all.indexOf(li) + step))];
+  if (next.getAttribute('data-base') !== sc.carryTo) dropAsk(sc);
+  sc.carryTo = next.getAttribute('data-base');
+  sc.carryHand = step ? 'row' : 'press';
+  repaint();
   return true;
 }

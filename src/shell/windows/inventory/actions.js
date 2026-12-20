@@ -70,7 +70,7 @@ import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
-import { actImbue, actCarry, actReroll, actGive } from './slot-doors.js';
+import { actImbue, actCarry, keyCarry, actReroll, actGive } from './slot-doors.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -479,7 +479,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;
@@ -523,6 +523,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   const st = stateOf(ctx);
   const sc = st.sc;
   const type = ev.type;
+  if (type === 'keydown' && sc.carry) return keyCarry(st, ev, ev.target.closest ? ev.target : el, repaint);
   if (type === 'keydown') return onKey(ctx, body, st, ev, el, repaint);
   if ((type === 'dragover' || type === 'drop') && (action === 'pocket' || action === 'grid')) return onGridDrag(st, ev, repaint);
   if (DOLL_ACTS.has(action)) return onDoll(ctx, st, action, ev, el, repaint);

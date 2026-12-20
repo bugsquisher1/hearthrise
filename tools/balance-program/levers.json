@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "64e409ffa63c6a57",
+ "authored": "4343acf1947441ad",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 861,
-  "typed": 36548,
+  "bindings": 862,
+  "typed": 36549,
   "files": 353,
   "lever": 317,
-  "notLever": 544,
+  "notLever": 545,
   "unclaimed": 0
  },
  "problems": [],
@@ -6259,7 +6259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6645,7 +6645,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10547,7 +10547,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10617,7 +10617,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10731,7 +10731,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10850,7 +10850,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13235,7 +13235,7 @@
     {
      "file": "src/data/talents.js",
      "line": 637,
-     "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Cut: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
+     "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Blow: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
      "binding": "MORE_BORDERS"
     },
     {
@@ -17778,6 +17778,10 @@
   {
    "at": "src/data/gear-cuts.js#cutOfDrop",
    "why": "the clamp 0.999999 keeps the drop's own die inside [0, 1) before it is cut into permille slices: arithmetic hygiene, never a tuning number"
+  },
+  {
+   "at": "src/data/sounds.js#ASK_LATE_MS",
+   "why": "how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number"
   },
   {
    "at": "src/data/sounds.js#SOUNDS",

@@ -18,6 +18,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/sound-switches.js#SOUND_VOLUME', why: 'the sound volume slider (0-100 in steps of 10, starts at 60): a client display preference, never read by the server or any gate' },
   { at: 'src/data/sounds.js#row', why: 'a sound row\'s default spacing (60 ms) between repeats of one sound: audio pacing only, display, never a gameplay number' },
   { at: 'src/data/gear-cuts.js#cutOfDrop', why: 'the clamp 0.999999 keeps the drop\'s own die inside [0, 1) before it is cut into permille slices: arithmetic hygiene, never a tuning number' },
+  { at: 'src/data/sounds.js#ASK_LATE_MS', why: 'how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number' },
   { at: 'src/data/sounds.js#SOUNDS', why: 'each sound\'s repeat spacing in ms and gain: audio mix only, display, never a gameplay number' },
   { at: 'src/data/loot-bands.js#BAND_TARGETS', why: 'drop band TARGETS (hours a piece); the rows\' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)' },
   { at: 'src/data/loot-bands.js#hours', why: 'the band target table\'s row builder (oddsMax 0.05)' },

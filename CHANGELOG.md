@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.29 — 2026-12-19 (Off to Work)
+
+**Heroes walk to work again.** Start a job and your hero walks to the forge, the kitchen, the mine or wherever that work is done, and stays there until it ends. Everyone in town can see them. Jobs pay and take the same as before.
+
+**Leaderboards for gathering and crafting.** There's one for each of the nine trades, and one for your total trade level. Trades belong to your whole account, so each account is shown by its highest hero.
+
+**Names that fit every weapon.** Turning Cut is now Turning Blow, because hammers and clubs use it too. Three talents with blade names were renamed for the same reason. Turning Blow and Power Strike have new icons that fit every weapon.
+
+**Every chime says what it was.** When you hear one, the System chat tells you what happened. Heavy hits and town jobs no longer ring like a bell.
+
+**Hunt details is now Hunt analyzer.** It's the same window with a clearer name.
+
+**Enter opens Chat again.** It could stop working right after you clicked a hero's tab or a menu.
+
 ## v0.3.28 — 2026-12-19 (Who's Ahead)
 
 The first piece of open beta feedback was that the talent map is too hard to follow. This is the first step at fixing it.

@@ -34,6 +34,7 @@ const POPUP = '[role="dialog"]:not(.hs-win), [role="alertdialog"], [role="menu"]
 /* THE CONTROL A MOUSE OR A FINGER LEFT THE FOCUS ON (Tyler 2026-12-19: Enter right after a press on a hero's tab pressed the tab again, never opened
    Chat): by document, since that press builds a new shell. Focus moved by a key or by the game itself lets it go; a control redrawn under it keeps it. */
 const HAND = new WeakMap();
+const PRESSED = ['button', 'a', 'summary', 'input', '[role]'].join();
 /* `el` is `was` drawn again: the same tag, first class and data-* words, one at least (a menu's line that closed is no picked hunt, WF-8) */
 const words = (el) => JSON.stringify(Object.entries(el.dataset).sort());
 const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === el.classList[0] && words(was) !== '[]' && words(was) === words(el);
@@ -41,7 +42,7 @@ const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === 
 export function watchHand(doc) {
   if (HAND.has(doc)) return;
   HAND.set(doc, null);
-  doc.addEventListener('pointerdown', (e) => { HAND.set(doc, e.target && e.target.closest ? e.target.closest('button, a, summary, input, [role]') : null); }, true);
+  doc.addEventListener('pointerdown', (e) => { HAND.set(doc, e.target && e.target.closest ? e.target.closest(PRESSED) : null); }, true);
   doc.addEventListener('keydown', (e) => { if (e.key === 'Tab') HAND.set(doc, null); }, true);
   doc.addEventListener('focusin', (e) => { const h = HAND.get(doc); if (h && h !== e.target && !h.contains(e.target)) HAND.set(doc, !h.isConnected && redrawn(h, e.target) ? e.target : null); }, true);
 }

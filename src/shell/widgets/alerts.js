@@ -71,7 +71,7 @@ const SHARE_WORDS = Object.freeze({
 const ASKS = new WeakMap();
 const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = holdAsks('alerts', { msg: '', msgAt: null, asked: null }); ASKS.set(el, s); } return s; };
 const askOf = (ctx, a) => {
-  if (a.action === 'rejoin') { const o = ctx.peers().find((p) => p.slot === a.slot), ask = o ? rejoinAsk(o, wayBackOf(ctx.account, o)) : null; return ask && { key: ask.key + a.key, words: ask.words }; }
+  if (a.action === 'rejoin') { const o = ctx.peers().find((p) => p.slot === a.slot), ask = o ? rejoinAsk(ctx.account, o, wayBackOf(ctx.account, o)) : null; return ask && { key: ask.key + a.key, words: ask.words }; }
   const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
   return ask && { key: ask.key + a.key, words: ask.words };

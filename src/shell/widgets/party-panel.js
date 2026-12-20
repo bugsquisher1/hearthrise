@@ -301,7 +301,7 @@ function patchFallen(el, list, sc, doc) {
   rows(ul, list, {
     key: (x) => x.slot,
     build: () => element(doc, '<li class="hp-fell"><p class="hp-fell-who"></p><p class="hp-fell-how"></p><p class="hp-fell-why"></p><p class="hp-fell-now"></p><p class="hp-fell-full"></p>'
-      + '<button type="button" class="hh-tool" data-hs-act="fallen-back"></button></li>'),
+      + '<button type="button" class="hh-tool" data-hs-act="fallen-back"></button><p class="hh-intent-msg hp-fell-msg" role="status"></p></li>'),
     patch: (li, x) => {
       text(li.querySelector('.hp-fell-who'), t('death.title', { name: x.name }));
       text(li.querySelector('.hp-fell-how'), x.how);
@@ -312,6 +312,9 @@ function patchFallen(el, list, sc, doc) {
       attr(b, 'data-slot', String(x.slot));
       prop(b, 'disabled', sc.pending || !x.back);
       text(b, t(askStands(sc, BACK_ASK + x.slot) ? 'controls.enter_anyway' : 'death.rejoin'));
+      const said = li.querySelector('.hp-fell-msg'), words = sc.fellAt === x.slot ? sc.msg : '', fresh = words && said.textContent !== words;
+      text(said, words);
+      if (fresh) said.scrollIntoView({ block: 'nearest' });
     },
   });
 }
@@ -320,7 +323,8 @@ const BACK_ASK = 'back:';
 function backAct(ctx, sc, repaint, btn) {
   const x = fallenOf(ctx.account, ctx.character).find((f) => String(f.slot) === btn.getAttribute('data-slot'));
   if (!x || sc.pending) return;
-  const ask = rejoinAsk(x.cs, wayBackOf(ctx.account, x.cs));
+  sc.fellAt = x.slot;   // its words stand under the press: the foot scrolls out of sight
+  const ask = rejoinAsk(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
   if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
@@ -345,7 +349,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
   for (const m of r.members) m.killer = m.ended ? seatKiller(ctx.account, ctx.character, m) : null;
-  patchFallen(el, fallenOf(ctx.account, ctx.character), sc, ctx.doc);
+  const fallen = fallenOf(ctx.account, ctx.character);
+  patchFallen(el, fallen, sc, ctx.doc);
   rows(el.querySelector('.hp-members'), r.members, {
     key: (m) => m.seat,
     build: () => element(ctx.doc, memberHtml(ctx.glyphs)),
@@ -367,7 +372,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   patchOff(disband, disbandOff(r), sc.pending);
   text(disband, disbandWord(sc));
   cls(el.querySelector('.hp-acts'), 'is-off', !r.inParty);
-  text(el.querySelector('.hp-msg'), sc.msg);
+  text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   patchRule(el, ruleView(r), sc.pending);
   patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);
@@ -394,6 +399,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (!cs) return;
   const sc = scOf(el);
   const repaint = () => renderPartyPanel.patch(el, ctx);
+  if (action !== 'fallen-back') sc.fellAt = null;
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
   if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
   if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;

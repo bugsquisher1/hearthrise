@@ -13,7 +13,7 @@
 // anywhere draws the same numbers. Rarest first, only the rarities DROP_HOURS.rolls lists (Rares alone in v0.3.0: a rarity not listed draws
 // no die and moves no pity; the Lab's what-if `drops.rolls` may list others, the server's never does, hunt-settle.js traitDropsOf):
 //   p(rarity) = chanceOf(its hours, the ground's reference kills a head an hour) / heroes at the kill
-//               x depthRarePm (x1 at depth 1 to x3 at depth 20, read against the reference's depth)
+//               x depthRarePm (x1 at depth 1 to x2 at depth 20)
 //               x (1000 + luckPm) / 1000 (the hero's company flame, 21 section 1.2: after depth, before pity)
 //               x the small company's share of a whole monster (danger.js wholePullPay, S-125: 1 for a four)
 //   then pity, one draw: a hit ends the kill's roll for that hero, a miss counts toward the next. THE ONE PITY (designer, lane/designer-pity,

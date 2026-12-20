@@ -90,7 +90,7 @@ const roundStat = (k, x) => {
 };
 
 /**
- * THE FORMULA. `base` = { slot, iL, profile (a GEAR_PROFILES key), rarity, twoHanded, cut? (a GEAR_CUTS key) }. Answers the base stats, in
+ * THE FORMULA. `base` = { slot, iL, profile (a GEAR_PROFILES key), rarity, twoHanded, cut? (a GEAR_CUTS key), levelsUp? (a Fine piece's) }. Answers the base stats, in
  * GEAR_STAT_FIELDS order, each non-zero; throws on a profile or slot the tables don't know (a row the generator must not guess at).
  */
 export function gearStats(base) {
@@ -116,13 +116,27 @@ export function gearStats(base) {
     if (ck) v += Math.sign(ck) * Math.max(1, Math.abs(roundStat(k, (ck * share * budget * rarityPm) / 1e9)));
     if (v !== 0) out[k] = v;
   }
+  return Number.isInteger(base.levelsUp) && base.levelsUp > 0 ? finer(base, p, out) : out;
+}
+
+/* A FINE PIECE (src/data/gear-profiles.js FINE) is better and never a trade: what its item Levels raise it keeps, a penalty stays its base's,
+   and where the rounding moves nothing its profile's largest stat gains one point (as a cut never moves under one) */
+function finer(base, p, up) {
+  const under = gearStats({ ...base, iL: Math.max(0, base.iL - base.levelsUp), levelsUp: 0 });
+  const out = {};
+  const lead = GEAR_STAT_FIELDS.filter((k) => p[k] > 0).sort((a, b) => p[b] - p[a])[0];
+  const rose = GEAR_STAT_FIELDS.some((k) => (up[k] || 0) > (under[k] || 0));
+  for (const k of GEAR_STAT_FIELDS) {
+    const v = Math.max(up[k] || 0, under[k] || 0) + (!rose && k === lead ? 1 : 0);
+    if (v !== 0) out[k] = v;
+  }
   return out;
 }
 
 /**
  * A catalogue row's formula input at item Level `iL` (its own when omitted), or null for a row with no profile. A row that says
  * `statsAs: <id>` (a second supply chain of a tier, a special piece on its standard piece) is that row of `items`: its profile, slot,
- * hands and item Level. A row that still says `statPlus` (an offset from the formula, retired by 28-named-pieces.md) is refused.
+ * hands and item Level (a Fine piece's `levelsUp` on top: src/data/gear-cuts.js). A row that still says `statPlus` (an offset from the formula, retired by 28-named-pieces.md) is refused.
  */
 export function baseOf(row, iL, items) {
   const as = row && typeof row.statsAs === 'string' ? (items && own(items, row.statsAs) ? items[row.statsAs] : undefined) : null;
@@ -131,8 +145,8 @@ export function baseOf(row, iL, items) {
   const src = as || row;
   const profile = profileKeyOf(src);
   if (!profile) return null;
-  return { slot: src.slot, iL: iL === undefined ? itemLevelOfRow(src) : iL, profile, rarity: row.rarity, twoHanded: src.twoHanded === true,
-    ...(typeof row.cut === 'string' ? { cut: row.cut } : {}) };
+  return { slot: src.slot, iL: iL === undefined ? itemLevelOfRow(src) + (as && Number.isInteger(row.levelsUp) ? row.levelsUp : 0) : iL, profile, rarity: row.rarity, twoHanded: src.twoHanded === true,
+    ...(typeof row.cut === 'string' ? { cut: row.cut } : {}), ...(Number.isInteger(row.levelsUp) ? { levelsUp: row.levelsUp } : {}) };
 }
 
 /** A row's stats by the formula (at item Level `iL`, its own when omitted; `items` resolves a statsAs), or null for a row with no profile. */

@@ -53,6 +53,8 @@ export const SUMMARY_TEXT = Object.freeze({
   for_side: 'Sidegrade for {name}',
   for_side_trade: 'Sidegrade for {name}: {trade}',
   for_later: '{name} grows into it',
+  for_weight: 'For another weight',
+  for_spare: 'Spare',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',

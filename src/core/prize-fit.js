@@ -26,6 +26,9 @@
 //   THE LEVEL  never filters an everyday row: every piece a ground drops is worn inside that ground's band (tests/hunt-core/drop-tables.mjs
 //              loot-structure), so one above the hero's Level is the next piece it grows into there. The sure prize asks the Level because it
 //              is one piece, once
+//   ANOTHER WEIGHT'S PLAIN ARMOR  lands too, at OFF_WEIGHT_PM of its pace (src/data/loot-bands.js; lane/hunt-drops, 2026-12-20, the approved
+//              drops redesign: a bag that holds only your own weight holds nothing for anyone else). lootShareOf answers it: the same one die
+//              decides, the landing part of the chance cut to the share, so no draw is added and the own weight's pace never moves
 //   NO WAY     (no weapon worn) narrows nothing, as the prize
 //   NOT GEAR   a material, a cape, a ring, a row the catalogue does not hold: every hero's
 //
@@ -36,6 +39,8 @@ import { ITEMS } from '../data/items.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { isShield } from '../data/shields.js';
+import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
+import { OFF_WEIGHT_PM } from '../data/loot-bands.js';
 import { roleKeyOf, disciplineOf, ROLE_KEYS, WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
 
 const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
@@ -103,4 +108,21 @@ export function lootFitOf(equipment, items = ITEMS) {
   const way = wayOf(equipment, items);
   if (!way) return null;
   return (d) => !(d && own(items, d.id)) || fitsWay(items[d.id], way);
+}
+
+/** Is `it` plain ladder armor of a weight `way` does not wear (gear-cuts.js CUT_IDS: never a named piece, a weapon or an off-hand)? Pure. */
+export const isOffWeight = (id, it, way) => !!it && !!way && it.type === 'armor' && own(CUT_IDS, id) && !fitsWay(it, way);
+
+/** Is the held piece `id` (a plain piece, or one of its cuts) armor of a weight the hero wearing `equipment` does not wear? Pure. */
+export const offWeightFor = (equipment, id, items = ITEMS) => isOffWeight(baseOfCut(id), own(items, id) ? items[id] : null, wayOf(equipment, items));
+
+/**
+ * THE SHARE OF EACH ROW'S CHANCE ONE HERO LANDS (what hunt-rewards.js payPersonal hands the roller, drops.js rollDropTable `fits`): (row) => 1 for
+ * a row its way wears (lootFitOf), OFF_WEIGHT_PM / 1000 for another weight's plain armor, 0 for any other row of another way; null when the
+ * hero wears no weapon (every row whole). `equipment` is the server's worn set. Pure.
+ */
+export function lootShareOf(equipment, items = ITEMS) {
+  const way = wayOf(equipment, items), fits = lootFitOf(equipment, items);
+  if (!way || !fits) return null;
+  return (d) => (fits(d) ? 1 : isOffWeight(d.id, items[d.id], way) ? OFF_WEIGHT_PM / 1000 : 0);
 }

@@ -8,7 +8,8 @@
 //         dropPm, each cut its own dropPm; a row with no cut (a junk drop, the practice kit, a Rare base) lands itself
 //   GC-2  NO DRAW ADDED: a seeded table rolled with cuts draws exactly the numbers it drew before (the same rows land on the same kills, and
 //         the stream after a roll is the same), each landed piece is its row's base or one of its cuts
-//   GC-3  ONE PRICE: the vendor pays for a cut what it pays for its base (hr-accrue catalogue.js vendorPriceOf), for every cut
+//   GC-3  ONE PRICE: the vendor pays for a cut what it pays for its base (hr-accrue catalogue.js vendorPriceOf), for every cut, and for a Fine
+//         piece FINE.salePm of it, rounded down
 //   GC-4  THE READ (judgePiece, a Level 15 plate and sword hero): a same-tier cut is a SIDEGRADE naming the numbers it trades (Reinforced up
 //         Defense down accuracy, Fitted the other way; True up accuracy down damage, Heavy the other way), a tier the hero does not meet yet
 //         is LATER, the piece worn and a lower tier have no use
@@ -16,8 +17,13 @@
 //         company folds it into ONE row with each hero's count; the bag's sidegrades are a row of their own (opens the bag, never the gold
 //         press, a locked stack is no row); a find's words say whose it is: "Upgrade for X", "Sidegrade for X · +n ...",
 //         "X grows into it"
+//   GC-8  THE LEVERS STAY IN THEIR BANDS (the approved drops redesign, 2026-12-20): Fine 1 in 8 to 1 in 3 at +2 to +4 item Levels, a cut 200 to
+//         400 permille, another weight's armor 150 to 500 permille of its pace
+//   GC-9  ANOTHER WEIGHT'S ARMOR (lootShareOf, rollDropTable): a plate hero lands leather and cloth at OFF_WEIGHT_PM of the plate's pace, in the same
+//         shares of shapes, with no draw added; another way's weapon, off-hand or named piece never; a hero with no weapon lands every row whole
 //   GC-7  SPARE FOR THE WHOLE ACCOUNT (playtest 2026-12-18: a tank's Sell spare gear took the hood the mage would wear): a piece any open
-//         hero has a use for is never in the sale (loot-for.js spareOf), and one no hero wants still is
+//         hero has a use for is never in the sale (loot-for.js spareOf), nor is armor of a weight its holder does not wear (lane/hunt-drops), and one no
+//         hero wants still is
 //   GC-6  TOP LOOT NEVER HEADS WITH JUNK (blind playthrough 2026-12-13, C1-F17, C2-F22; loot-for.js topLoot): a find a hero can use first,
 //         with whose it is, then the card's order, Junk last; and the bag files a sell-only Rare drop under Valuables, never "Rare", the
 //         word a Trait piece stands as
@@ -28,12 +34,14 @@
 // ci-run: node tests/gear-cuts.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
-import { GEAR_CUTS } from '../src/data/gear-profiles.js';
+import { GEAR_CUTS, FINE } from '../src/data/gear-profiles.js';
 import { CUT_IDS, CUT_OF, cutOfDrop, baseOfCut } from '../src/data/gear-cuts.js';
 import { ITEMS } from '../src/data/items.js';
 import { rollDropTable } from '../src/core/drops.js';
 import { rngFrom, mulberry32 } from '../src/core/rng.js';
 import { judgePiece } from '../src/core/upgrade-pick.js';
+import { lootShareOf } from '../src/core/prize-fit.js';
+import { OFF_WEIGHT_PM } from '../src/data/loot-bands.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
@@ -55,12 +63,13 @@ export function check(o) {
   const out = [];
   /* GC-1 */
   const base = 'iron_helm';
+  const pmOf = (c) => (c === 'fine' ? FINE.dropPm : GEAR_CUTS[c].dropPm);
   if (!CUT_IDS[base]) out.push('GC-1 iron_helm has no cuts');
   else {
     const n = 100000, seen = {};
     for (let i = 0; i < n; i++) { const id = o.cutOfDrop(base, (i + 0.5) / n); seen[id] = (seen[id] || 0) + 1; }
-    const cutsPm = Object.keys(CUT_IDS[base]).reduce((s, c) => s + GEAR_CUTS[c].dropPm, 0);
-    const want = { [base]: 1000 - cutsPm, ...Object.fromEntries(Object.entries(CUT_IDS[base]).map(([c, id]) => [id, GEAR_CUTS[c].dropPm])) };
+    const cutsPm = Object.keys(CUT_IDS[base]).reduce((s, c) => s + pmOf(c), 0);
+    const want = { [base]: 1000 - cutsPm, ...Object.fromEntries(Object.entries(CUT_IDS[base]).map(([c, id]) => [id, pmOf(c)])) };
     for (const [id, pm] of Object.entries(want)) if (Math.abs(((seen[id] || 0) * 1000) / n - pm) > 1) out.push('GC-1 ' + id + ' lands ' + (((seen[id] || 0) * 1000) / n) + ' pm, its share ' + pm);
     for (const id of Object.keys(seen)) if (!(id in want)) out.push('GC-1 ' + base + ' landed as ' + id);
   }
@@ -84,11 +93,35 @@ export function check(o) {
   for (const [id, c] of Object.entries(CUT_OF)) {
     if (!ITEMS[id]) continue;
     const a = o.price(ITEMS, id), b = o.price(ITEMS, c.base);
-    if (a !== b) { out.push('GC-3 ' + id + ' sells for ' + a + ', its base ' + c.base + ' for ' + b); if (++priced > 5) break; }
+    const want = c.cut === 'fine' ? Math.floor((b * FINE.salePm) / 1000) : b;
+    if (a !== want) { out.push('GC-3 ' + id + ' sells for ' + a + ', its base ' + c.base + ' for ' + b + ', so it should sell for ' + want); if (++priced > 5) break; }
+  }
+  /* GC-8 */
+  const L = o.levers;
+  if (!(L.fine.dropPm >= 125 && L.fine.dropPm <= 333)) out.push('GC-8 Fine lands ' + L.fine.dropPm + ' pm of plain drops, outside 125 to 333');
+  if (!(L.fine.levels >= 2 && L.fine.levels <= 4)) out.push('GC-8 Fine adds ' + L.fine.levels + ' item Levels, outside 2 to 4');
+  for (const [c, r] of Object.entries(L.cuts)) if (!(r.pm >= 200 && r.pm <= 400)) out.push('GC-8 cut ' + c + ' moves ' + r.pm + ' pm, outside 200 to 400');
+  if (!(L.off >= 150 && L.off <= 500)) out.push('GC-8 another weight lands at ' + L.off + ' pm, outside 150 to 500');
+  /* GC-9: a sword and plate hero over one table, seeded, beside the same table with no fit: the draws match, the plate line whole, the rest a share */
+  {
+    const worn = { weapon: 'iron_sword', helmet: 'iron_helm', body: 'iron_platebody' };
+    const rows = ['iron_helm', 'studded_helmet', 'apprentice_helmet', 'longbow', 'kingsgrate', 'iron_sword'].filter((id) => ITEMS[id]).map((id) => ({ id, ch: 0.5 }));
+    const fit = o.share(worn), a = counted(11), b = counted(11), n = {}, whole = {}, shapes = {};
+    for (let k = 0; k < 20000; k++) {
+      for (const [id, q] of Object.entries(o.roll(rows, null, a, fit).dropped)) { const x = baseOfCut(id); n[x] = (n[x] || 0) + q; if (x === 'studded_helmet') shapes[id] = (shapes[id] || 0) + q; }
+      for (const id of Object.keys(o.roll(rows, null, b).dropped)) whole[baseOfCut(id)] = (whole[baseOfCut(id)] || 0) + 1;
+    }
+    if (a.drawn !== b.drawn) out.push('GC-9 the fit moved the stream: ' + a.drawn + ' draws, ' + b.drawn + ' without it');
+    const wantShare = { iron_helm: 1, iron_sword: 1, studded_helmet: OFF_WEIGHT_PM / 1000, apprentice_helmet: OFF_WEIGHT_PM / 1000, longbow: 0, kingsgrate: 0 };
+    for (const { id } of rows) { const r = (n[id] || 0) / (whole[id] || 1); if (Math.abs(r - wantShare[id]) > 0.02) out.push('GC-9 ' + id + ' lands at ' + r.toFixed(3) + ' of its pace for a plate hero, want ' + wantShare[id]); }
+    const all = Object.values(shapes).reduce((x, y) => x + y, 0) || 1, fineShare = (1000 * (shapes[(CUT_IDS.studded_helmet || {}).fine] || 0)) / all;
+    if (Math.abs(fineShare - FINE.dropPm) > 30) out.push('GC-9 another weight lands Fine ' + fineShare.toFixed(0) + ' pm of its finds, want ' + FINE.dropPm);
+    if (o.share({}) !== null) out.push('GC-9 a hero with no weapon narrows its drops');
   }
   /* GC-4 */
   const read = (id) => { const j = o.judge(HERO, id); return j ? [j.verdict, (j.up || []).join(), (j.down || []).join()].join(' ') : 'none'; };
   const reads = { iron_helm_reinforced: 'sidegrade def acc', iron_helm_fitted: 'sidegrade acc def', iron_sword_true: 'sidegrade acc dmg', iron_sword_heavy: 'sidegrade dmg acc',
+    iron_helm_fine: 'upgrade  ', iron_sword_fine: 'upgrade  ',
     steel_helm: 'later  ', iron_helm: 'none', bronze_helm: 'none', bronze_helm_reinforced: 'none' };
   for (const [id, want] of Object.entries(reads)) if (read(id) !== want) out.push('GC-4 ' + id + ' reads "' + read(id) + '", wants "' + want + '"');
   /* GC-5 */
@@ -126,7 +159,7 @@ export function check(o) {
   const sbag = [{ id: 'iron_helm_reinforced', qty: 1 }, { id: 'rat_tail', qty: 9 }];
   const sided = o.town({ plan: null, bag: sbag, rules, bids, blessings: null, purse: 0, did: new Map(), spare: { lines: [] }, side: o.sides(hollis, sbag, rules, new Set()) });
   const sr = sided.steps.find((s) => s.id === 'side');
-  if (!sr || sr.count !== 1 || sr.title !== 'Compare 1 sidegrade' || sr.words !== 'Reinforced Iron Helm: +1 Absorb armor, -1 Melee accuracy' || (sr.place || {}).kind !== 'bag' || sr.done || sided.primary === 'side') {
+  if (!sr || sr.count !== 1 || sr.title !== 'Compare 1 sidegrade' || sr.words !== 'Reinforced Iron Helm: +2 Absorb armor, -2 Melee accuracy' || (sr.place || {}).kind !== 'bag' || sr.done || sided.primary === 'side') {
     out.push('GC-5 the bag\'s sidegrade reads ' + JSON.stringify(sr && [sr.count, sr.title, sr.words, sr.place, sr.done, sided.primary]));
   }
   if (o.sides(hollis, sbag, { locked: new Set(['iron_helm_reinforced']), loot: {} }, new Set()).length) out.push('GC-5 a locked (kept) sidegrade still asks to be compared');
@@ -134,33 +167,41 @@ export function check(o) {
   if (!sfold || sfold.count !== 1 || !/^Mirela: Reinforced Iron Helm/.test(sfold.words)) out.push('GC-5 another hero\'s sidegrade is not on the company card: ' + JSON.stringify(sfold && [sfold.count, sfold.words]));
   const words = [o.words({ verdict: 'upgrade', name: 'Mirela' }), o.words({ verdict: 'later', name: 'Hollis' }),
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
-  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren: +1 Absorb armor, -1 Melee accuracy'];
+  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren: +2 Absorb armor, -2 Melee accuracy'];
   if (words.join('|') !== wantWords.join('|')) out.push('GC-5 the find words read ' + JSON.stringify(words) + ', want ' + JSON.stringify(wantWords));
   /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
   const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };
   const orla = { slot: 0, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
-  const top = o.top([orla], [['rooks_moss_charm', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['iron_platebody', 1]]);
+  const top = o.top([orla], [['rooks_moss_charm', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['leather_body', 1], ['iron_platebody', 1]]);
   const order = top.map((x) => x.it + (x.use ? ' (' + x.use + ')' : ''));
-  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'bronze_platebody', 'crown_shard', 'rooks_moss_charm'];
+  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (For another weight)', 'bronze_platebody (Spare)', 'crown_shard', 'rooks_moss_charm'];
   if (order.join('|') !== wantOrder.join('|')) out.push('GC-6 Top loot reads ' + JSON.stringify(order) + ', want ' + JSON.stringify(wantOrder));
   const older = o.top([], [['rooks_moss_charm', 3], ['crown_shard', 1]]).map((x) => x.it);
   if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
   const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
   if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
-  /* GC-7: Hollis in plate, Ysolde the mage with a bare head; the bag holds a light hood, outgrown by Hollis's Iron Helm, and a Bronze Helm */
+  /* GC-7: Hollis in plate and Bram, new to it, with a bare head; the bag holds a light hood, another weight's for both, and a Bronze Helm */
   const hero = (slot, name, equipment, level) => { const s = { name, equipment, level: { xp: 1, level, into: 0, need: 100 }, skills: HERO.skills }; return { slot, status: 'ready', read: (k) => s[k], record: { residue: {} } }; };
-  const tank = hero(0, 'Hollis', { weapon: 'iron_sword', helmet: 'iron_helm' }, 15), mage = hero(1, 'Ysolde', { weapon: 'practice_wand', body: 'apprentice_robe' }, 15);
+  const tank = hero(0, 'Hollis', { weapon: 'iron_sword', helmet: 'iron_helm' }, 15), bram = hero(1, 'Bram', { weapon: 'bronze_sword', body: 'bronze_platebody' }, 1);
   const bag7 = [{ id: HOOD, qty: 1 }, { id: 'bronze_helm', qty: 1 }], shop7 = { bids: new Map([[HOOD, 9], ['bronze_helm', 10]]), store: null };
   const sale = (heroes) => o.spare(tank, bag7, { locked: new Set(), loot: {} }, shop7, heroes).lines.map((l) => l.item).join();
-  if (sale([tank]) !== HOOD + ',bronze_helm') out.push('GC-7 (CONTROL) Hollis alone sells ' + sale([tank]));
-  if (sale([tank, mage]) !== 'bronze_helm') out.push('GC-7 with the mage on the account the tank sells ' + sale([tank, mage]) + ', want bronze_helm alone');
+  if (sale([tank]) !== 'bronze_helm') out.push('GC-7 Hollis alone sells ' + sale([tank]) + ', want the Bronze Helm and never the hood, another weight\'s');
+  if (sale([tank, bram]) !== '') out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want nothing');
   return out;
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords, sides: sidegradesOf,
-  top: topLoot, cats: BAG_CATS, spare: spareOf });
+  top: topLoot, cats: BAG_CATS, spare: spareOf, share: lootShareOf, levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
+  ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
+  ['GC-8', 'every other piece Fine', (o) => { o.levers = { ...o.levers, fine: { ...FINE, dropPm: 500 } }; }],
+  ['GC-8', 'Fine a whole tier up', (o) => { o.levers = { ...o.levers, fine: { ...FINE, levels: 20 } }; }],
+  ['GC-8', 'the cuts too small to feel again', (o) => { o.levers = { ...o.levers, cuts: { ...GEAR_CUTS, heavy: { ...GEAR_CUTS.heavy, pm: 150 } } }; }],
+  ['GC-8', 'another weight as often as your own', (o) => { o.levers = { ...o.levers, off: 1000 }; }],
+  ['GC-9', 'only its own weight again', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => f(d) === 1); }; }],
+  ['GC-9', 'every weight whole', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => (f(d) > 0 ? 1 : 0)); }; }],
+  ['GC-9', 'another weight on its own die', (o) => { o.roll = (t, m, rng, fit) => rollDropTable(t, m, rng, fit && ((d) => { const s = fit(d); return s > 0 && s < 1 ? rng.next() < s : s; })); }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
   ['GC-1', 'the die bent toward the standard piece', (o) => { o.cutOfDrop = (id, u) => cutOfDrop(id, u * u); }],

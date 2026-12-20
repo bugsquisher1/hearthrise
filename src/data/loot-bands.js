@@ -53,6 +53,11 @@ export const BAND_TARGETS = Object.freeze({
   trophy: Object.freeze({ ...hours(100, 150), boostMax: 1.25 }),
 });
 
+/* ANOTHER WEIGHT'S ARMOR (lane/hunt-drops 2026-12-20, the approved drops redesign): under personal loot a hero lands its own weight's plain armor
+   at the row's whole pace and each other weight's at this share of it, permille (250; band 150 to 500), so a bag holds pieces for another seat
+   or another player. Weapons and off-hands of another way, and every named piece, still land for their own way alone (src/core/prize-fit.js) */
+export const OFF_WEIGHT_PM = 250;
+
 /* A SLOT'S HOME (designer 2026-10-23): each Scarce slot on a ground has ONE home a player can learn: one monster, or
    the ground's few slow monsters as one named group (LOOT_GROUPS), each carrying the slot's full set. A monster carries
    at most two armour slots and one Scarce weapon. The 5% row ceiling (the Uncommon / Scarce line) still holds. */

@@ -90,6 +90,7 @@ export const TOWN_TEXT = Object.freeze({
     off_no_key: 'You don\'t have this key',
     /* ...and right after the press that used it, under its loot */
     off_last_key: 'That was your last key',
+    off_others: 'This hero has no more keys. Your other heroes hold {count}.',
     off_week: 'Weekly limit reached ({max})',
     /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
     family_sword: 'Sword',

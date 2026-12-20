@@ -65,6 +65,7 @@ export const SATCHEL = {
   also_found: 'Também encontrado',
   in_storage_shared: 'No Depósito, compartilhado',
   nowhere_else: 'Em nenhum outro lugar',
+  piece_free: 'não equipado',
   this_hunt: 'Caçada',
   nothing_picked_up_yet: 'Nada coletado ainda',
   more_for_this_item: 'Mais sobre este item',

@@ -158,14 +158,14 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
      on screen gets the death POPUP instead (death-popup.js, Tyler 2026-10-19), and a death whose popup was
      already dismissed never comes back as a side line. */
   /* A RUN GROUND, no death (no popup either: death-popup.js): the Burning Tower's Hearth spat the hero out, or Keeper Dunn carried it up
-     out of the Catacombs; an ended line in the run's own words */
+     out of the Catacombs; an ended line in the run's own words, folded into "Party ended" only once no hero climbs on (playtest loop 14) */
   /* ONE EVENT, ONE LINE: a hero that came home while its party hunts on says it itself (its own line, its end card or its death), so the
      party's line about its seat is told too, for every own hero (QA pass 10: two lines for one leave) */
   const seatEnd = h.ended ? ownSeatEnd(cs, home) : null;
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log, ...partyEndFold(cs, h),
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log, ...(partyStillHunts(cs) ? null : partyEndFold(cs, h)),
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone

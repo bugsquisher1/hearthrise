@@ -418,7 +418,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const bill = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent));
         const goSel = W + '[data-hs-act="tend"]';
-        const want = ['Harvest 1 ready plot', 'Replant 1 plot (same crop)', 'Buys 1 Turnip Seed for 5 gp', 'Water 2 plots', 'Plot 3 is empty. Pick a crop to plant it.'];
+        const want = ['Harvests 1 ready plot', 'Replants 1 plot (same crop)', 'Buys 1 Turnip Seed for 5 gp', 'Waters 2 plots', 'Plot 3 is empty. Pick a crop to plant it.'];
         if (!(await shown(page, W + '.hw-tend')) || JSON.stringify(await bill()) !== JSON.stringify(want)) fails.push('FW-11 the bill reads ' + JSON.stringify(await bill()));
         if ((await txt(page, goSel)) !== 'Tend the field for 5 gp') fails.push('FW-11 the press reads ' + JSON.stringify(await txt(page, goSel)));
         if (await press(page, goSel, 'FW-11')) {
@@ -435,7 +435,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         }
         /* Plant with: Turnip in every plot it plants, the server's compact bill for it, then one press carrying that crop and that gold */
         await page.selectOption(W + '[data-hs-act="tendcrop"]', 'turnip');
-        const picked = await wait(page, () => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].some((li) => li.textContent === 'Plant Turnip in 2 plots'), null, 2000);
+        const picked = await wait(page, () => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].some((li) => li.textContent === 'Plants Turnip in 2 plots'), null, 2000);
         if (!picked || !(await bill()).includes('Buys 2 Turnip Seeds for 10 gp') || (await txt(page, goSel)) !== 'Tend the field for 10 gp')
           fails.push('FW-11 the bill for Turnip reads ' + JSON.stringify(await bill()) + ' / ' + JSON.stringify(await txt(page, goSel)));
         else if (await press(page, goSel, 'FW-11')) {

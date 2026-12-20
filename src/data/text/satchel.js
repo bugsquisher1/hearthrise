@@ -55,6 +55,7 @@ export const SATCHEL_TEXT = Object.freeze({
   this_character: 'This hero',
   character: 'Hero {slot}',
   nowhere_else: 'Nowhere else',
+  piece_free: 'not worn',
   bag: 'Bag',
   this_hunt: 'This hunt',
   search_items: 'Search items',

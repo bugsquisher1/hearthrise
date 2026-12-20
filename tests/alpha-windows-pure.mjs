@@ -207,6 +207,9 @@ async function planRules(base) {
     /* (the fuel run's own block, the sixth, left with the fuel runs, 2026-12-05) */
     const spent = [false, true].map((o) => useBlock({ read: () => null }, { chest: {} }, { heldAll: 0 }, o)).join('|');
     if (spent !== 'You don\'t have this key|That was your last key') fails.push('AW-PURE the chest with no key left says ' + spent);
+    /* keys on the other heroes are said (playtest loop 14: "That was your last key" with 3 held) */
+    const others = useBlock({ read: () => null }, { chest: { families: [{ family: 'tower', held: 3 }] } }, { heldAll: 0, family: 'tower' }, true);
+    if (others !== 'This hero has no more keys. Your other heroes hold 3.') fails.push('AW-PURE the other heroes\' keys read ' + others);
     const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
     const yard = said(at('training_yard_melee')), hunt = said(at('wickstead'));
     const busy = 'Not available while training';

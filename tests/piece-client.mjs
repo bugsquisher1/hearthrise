@@ -90,6 +90,14 @@ async function pure(base) {
   const out = [];
   const u = async (p) => import(pathToFileURL(join(base, p)).href);
   const PS = await u('src/session/piece-sections.js'), PW = await u('src/shell/piece-words.js'), PI = await u('src/session/piece-intents.js');
+  /* PC-TS A TRAIT'S NAME FINDS ITS PIECES (a hunt-drops blind playtest: "Search misses worn Traits"): worn and free, never the escrowed */
+  {
+    const { traitHits } = await u('src/shell/windows/inventory/elsewhere.js');
+    const hits = traitHits(csOf({ pieces: SECTION }), [], 'first r');
+    const want = [A, B, D, E].join();
+    if (hits.map((h) => h.id).join() !== want || !/This hero, worn$/.test(hits[0].where) || !/^First Rank III, not worn$/.test(hits[1].where)) out.push('PC-TS a Trait search finds ' + JSON.stringify(hits));
+    if (traitHits(csOf({ pieces: SECTION }), [], 'worrier').length) out.push('PC-TS a Trait no piece has finds a piece');
+  }
   const AW = await u('src/shell/windows/away.js'), SC = await u('src/shell/share-card.js');
   const lit = csOf({ pieces: SECTION, equipment: { body: 'steel_platebody' }, hunt: { session_id: 's1', ended: false } });
 
@@ -461,6 +469,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a Trait search misses worn pieces', 'src/shell/windows/inventory/elsewhere.js', "  return sec.pieces.filter((p) => !p.escrow && ", "  return sec.pieces.filter((p) => !p.escrow && !p.worn && "],
   ['a slot with a gear choice waiting is not marked (PC-11b)', 'src/shell/windows/inventory/doll.js', "    cls(b, 'is-choice', choose.has(s));\n", ''],
   ['a piece reads worn with its base gone', 'src/session/piece-sections.js', ' && eq[k] === p.base) || null;', ') || null;'],
   ['the free pieces keep the worn', 'src/session/piece-sections.js', "return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow) : [];", "return sec ? sec.pieces.filter((p) => !p.escrow) : [];"],

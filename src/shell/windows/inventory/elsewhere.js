@@ -19,6 +19,19 @@ import { withNeed } from '../../gear-gate.js';
 import { ITEMS } from '../../../data/items.js';
 import { LANG, fold } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
+import { piecesOf } from '../../../session/piece-sections.js';
+import { nameOf } from '../../../session/item-sections.js';
+import { pieceName, traitWords } from '../../piece-words.js';
+
+/* A TRAIT'S NAME FINDS ITS PIECES (a hunt-drops blind playtest at Level 16: "Search misses worn Traits"): the account's pieces as the
+   server's own section lists them, worn by any hero or free, whose Traits read like the search. `heroes`: the open heroes, for names. Pure. */
+export function traitHits(cs, heroes, q) {
+  const sec = piecesOf(cs), want = fold(q);
+  if (!sec || !want) return [];
+  const who = (slot) => (slot === cs.slot ? t('satchel.this_character') : nameOf((heroes || []).find((h) => h && h.slot === slot)) || t('satchel.character', { slot: slot + 1 }));
+  return sec.pieces.filter((p) => !p.escrow && traitWords(p) && fold(traitWords(p)).includes(want))
+    .map((p) => ({ id: p.id, base: p.base, name: pieceName(p), where: traitWords(p) + ', ' + (p.worn ? who(p.worn.slot) + ', ' + t('satchel.worn').toLowerCase() : t('satchel.piece_free')) }));
+}
 
 const WHERE = Object.freeze({ bag: t('satchel.in_the_bag'), worn: 'worn' });
 /* THE SERVER KNOWS THE ENGLISH NAMES: in another language the items whose name reads like the search are found here, and it is asked for the
@@ -58,7 +71,7 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { rows: null,
 /** The list's skeleton, inside the bag pane under the grid. */
 export function elsewhereHtml() {
   return '<div class="hw-elsewhere"><h3 class="hw-ledger-head is-on">' + t('satchel.also_found') + '</h3><p class="hw-cap"><span class="hw-find-from"></span></p>'
-    + '<ul class="hw-ledger hw-found"></ul><p class="hh-empty hw-found-none"></p></div>';
+    + '<ul class="hw-ledger hw-found-traits"></ul><ul class="hw-ledger hw-found"></ul><p class="hh-empty hw-found-none"></p></div>';
 }
 
 /** Draw where else `query` is; nothing at all under two letters. The open bag's own stacks are the grid's. */
@@ -72,6 +85,12 @@ export function patchElsewhere(pane, ctx, query) {
   const answered = sc.asked === q;
   const list = answered && sc.rows ? sc.rows.filter((r) => !(r.slot === cs.slot && r.where === 'bag')) : [];
   text(box.querySelector('.hw-find-from'), !answered ? SEARCHING : sc.rows ? FROM_SERVER : NO_ANSWER);
+  const traits = traitHits(cs, [cs, ...(ctx.peers ? ctx.peers() : [])], q);
+  rows(box.querySelector('.hw-found-traits'), traits, {
+    key: (p) => 'piece:' + p.id,
+    build: (p) => element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p.base) + '</span><span class="hw-line-name"><b></b><small></small></span></li>'),
+    patch: (li, p) => { text(li.querySelector('b'), p.name); text(li.querySelector('small'), p.where); },
+  });
   rows(box.querySelector('.hw-found'), list, {
     key: (r) => (r.slot === null ? 'account' : r.slot) + ':' + r.where + ':' + r.item,
     build: (r) => element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.item) + '</span><span class="hw-line-name"><b>' + esc(itemName(r.item)) + '</b><small></small></span></li>'),
@@ -80,7 +99,7 @@ export function patchElsewhere(pane, ctx, query) {
   });
   /* "Nowhere else." comes only from the server's answer: never while it searches, never after a read that failed. */
   const none = box.querySelector('.hw-found-none');
-  cls(none, 'is-on', answered && !!sc.rows && !list.length);
+  cls(none, 'is-on', answered && !!sc.rows && !list.length && !traits.length);
   text(none, t('satchel.nowhere_else'));
 }
 

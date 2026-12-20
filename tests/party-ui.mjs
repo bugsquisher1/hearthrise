@@ -2009,7 +2009,7 @@ async function pureRules(M, base) {
      heroes in town, is the Hunt summary while that hero's hunt is over and "See the hunt" while one is open. */
   await t('AL-QA11', async () => {
     const AT = '2026-12-02T19:28:00.5+00:00', OLD = '2026-12-02T18:00:00+00:00';
-    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false, folded = false }) => {
+    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false, folded = false, climbs = false }) => {
       const srv = fakeServer();
       srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
       srv.env[1].party.self_seat = 1;
@@ -2020,11 +2020,11 @@ async function pureRules(M, base) {
       await acc.open(2);
       acc.view(2);
       if (off) M.AL.setAlertShown(cs[0], off, false);
-      for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+      if (!climbs) for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
       const live = [clone(srv.env[0].hunt), clone(srv.env[1].hunt)];
       const end = (env, sid, o) => { env.hunt = Object.assign({}, env.hunt, { session_id: sid, hunt_id: ground, ended: true, session: Object.assign({}, env.hunt.session, { phase: 'ended' }, o) }); };
       end(srv.env[1], '5d1c0f2e-0000-4000-8000-0000000000c1', { end_reason: mine, ended_at: AT });
-      end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
+      if (!climbs) end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
       await cs[first].load(); await cs[1 - first].load(); await cs[first].load();
       if (next) for (const i of [0, 1]) { srv.env[i].hunt = Object.assign({}, live[i], { session_id: '5d1c0f2e-0000-4000-8000-0000000000d' + i, ended: false }); await cs[i].load(); }
       return (folded ? M.WA.shownAlerts({ character: cs[0], peers: () => cs, wm: {}, alerts: { list: () => centre.list() } }) : centre.list()).filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
@@ -2045,6 +2045,9 @@ async function pureRules(M, base) {
       const all = await run({ ground: RUN, mine: 'died', theirs: 'died', first, folded: true });
       if (!/^Your party|^The party|^Party/.test(all) || all.includes(' / ')) return 'a party that fell together reads ' + JSON.stringify(all);
       if (shut !== 'Mira was knocked out in the Burning Tower and lost no XP.') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
+      /* one fell while the other climbs on (playtest loop 14: "Party ended: knocked out" with two still climbing): its own line, no party's */
+      const one = await run({ ground: RUN, mine: 'died', first, folded: true, climbs: true });
+      if (!/Mira was knocked out/.test(one) || /Party ended|party came home/i.test(one)) return 'a fall while the party climbs reads ' + JSON.stringify(one);
     }
     /* the door */
     const door = async (hunt) => {
@@ -3078,6 +3081,7 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['a fall while the party climbs says the party ended', 'src/shell/alerts.js', '...(partyStillHunts(cs) ? null : partyEndFold(cs, h)),', '...partyEndFold(cs, h),'],
   ['a climb\'s end stands over the next hunt', 'src/shell/alerts.js', ' || (open && a.run && a.run !== open)) {', ') {'],
   /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
   ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],

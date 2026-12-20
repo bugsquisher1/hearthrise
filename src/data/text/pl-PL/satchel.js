@@ -66,6 +66,7 @@ export const SATCHEL = {
   in_storage_shared: 'W magazynie, wspólne',
   this_character: 'Ten bohater',
   nowhere_else: 'Nigdzie indziej',
+  piece_free: 'niezałożone',
   this_hunt: 'To polowanie',
   nothing_picked_up_yet: 'Nic jeszcze nie zebrano',
   more_for_this_item: 'Więcej o tym przedmiocie',

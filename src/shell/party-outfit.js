@@ -81,6 +81,9 @@ async function putOnEach(account, heroes) {
   return { ok: true };
 }
 
+/** THE RECEIPT (playtest loop 14: "Buy 14 for 45,900 gp" never said what I got): the count and total, then each hero's pieces. Pure. */
+export const doneWords = (plan) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }) + '.', ...plan.title.split('\n').map((l) => l + '.')].join(' ');
+
 /** THE PRESS: `plan` bought as shown, then each hero that got something puts it on, what was bought before a refusal too. */
 export function outfitPress(ctx, cs, sc, repaint, plan) {
   const heroAt = (slot) => (slot === cs.slot ? cs : ctx.peers().find((o) => o.slot === slot) || null);
@@ -88,5 +91,5 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
   return runIntent(sc, repaint, async () => {
     const got = new Set(), bought = await buyEach(plan, heroAt, got, tick), worn = await putOnEach(ctx.account, got);
     return bought.ok ? worn : bought;
-  }, t('town.buying'), () => t('shop.outfit_done', { count, total: gold(plan.total) }), cs);
+  }, t('town.buying'), () => doneWords(plan), cs);
 }

@@ -5,6 +5,10 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.33 — 2026-12-20 (Back Together)
+
+**Rejoin party tells you the risk first.** If the party's hunt is dangerous for that hero, the warning now sits right under the button.
+
 ## v0.3.32 — 2026-12-20 (Change of Plan)
 
 **Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.

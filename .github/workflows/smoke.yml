@@ -496,6 +496,123 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tests/leaderboard-server-source.mjs --mutate
 
+  # db-replay-14: the last steps of db-replay-6, from "Frame self-echo" on, split out 2026-11-18 (lane/ci-speed). db-replay-6 took up to 39.2 min
+  # (the sum of each step's slowest run on the full sweeps 44139839256, 44144849725 and 43931474595). Here about 19.2 min with setup and
+  # one chain build; x2 = 39.
+  #
+  # FROM THIS JOB'S STEPS (moved here 2026-12-03, lane/workflow-room: a step's note is one line, tests/ci-shape.mjs CI-SHAPE-16).
+  #
+  # RETIRED 2026-10-22 (world-actions cut, Tyler): tests/absence-claim-wallet.mjs proved world_event_absence_claim's gold/gem payout; 2026-12-04-world-actions-cut.sql drops it. tests/old-rewards-gone.mjs keeps it cut (OR-4).
+  db-replay-14:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    # 21 + frame-push-revive and chat-broadcast (2026-10-23: ~3 min measured locally, x2 = 6, rounded to 25 with slack)
+    # + server-perf (2026-10-24: ~1.5 min measured locally, x2 = 3) = 28
+    # market-v2 --selftest grew 57 -> ~100 s locally (lane c-market-account, 2026-10-24; 22-37 s
+    # on GitHub before): worst 18.0 min of 28 (64%) on run 40069060383, ~18.3 projected (65%). Kept.
+    # 52 (2026-11-03): cancelled at 28 on 41497147816 and 41318382608 before its last step ended. 2x the
+    # worst completed night (25.9, 41076244190).
+    # 2026-11-28 (lane/ci-midnight-shard): 34.0 of 39 on 46128466494, 26.3 of it the UTC midnight shard, which left
+    # for its own jobs; Live-hash drift and Apply-order honesty came from db-replay-2 (13.5 there): ~21 min (54%). Kept.
+    # 78 (2026-12-20): cancelled at 39 in its last step on 50594901280, 37.6 green on 50587953954 (slow runners), x2
+    timeout-minutes: 78
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      - name: Frame self-echo — own writes not echoed, tick + others + forged still sent (base + mutate)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/frame-self-echo.mjs
+          node tools/mutant-gate.mjs node tests/frame-self-echo.mjs --mutate
+
+      - name: Frame push revive — settles and writes push the whole character once, to an open client (base + mutate)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/frame-push-revive.mjs
+          node tools/mutant-gate.mjs node tests/frame-push-revive.mjs --mutate
+
+      - name: Watched settle cost — own off-screen frames at a dial, the slim floor answer, identical rows (base + mutate)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/watched-settle-cost.mjs
+          node tools/mutant-gate.mjs node tests/watched-settle-cost.mjs --mutate
+
+      - name: Chat broadcast — every line and whisper to exactly who may hear it (base + mutate)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/chat-broadcast.mjs
+          node tools/mutant-gate.mjs node tests/chat-broadcast.mjs --mutate
+
+      - name: Server perf — per-hero accrue budget, rosters on live presence, cron history kept a week (base + mutate)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/server-perf.mjs
+          node tools/mutant-gate.mjs node tests/server-perf.mjs --mutate
+
+      - name: Live-hash drift — the repo's belief about deployed bodies
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/live-hash-drift.mjs
+          node tools/mutant-gate.mjs node tests/live-hash-drift.mjs --selftest
+          node tools/mutant-gate.mjs node tests/live-hash-drift.mjs --mutate
+
+      - name: Apply-order honesty — the deployment record vs the measurement
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/apply-order-honesty.mjs
+          node tools/mutant-gate.mjs node tests/apply-order-honesty.mjs --selftest
+          node tests/migration-names.mjs
+          node tools/mutant-gate.mjs node tests/migration-names.mjs --selftest
+          node tools/mutant-gate.mjs node tools/apply-order-convert.mjs --selftest
+          node tools/mutant-gate.mjs node tools/new-migration.mjs --selftest
+          node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest
+          node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/engine-db-bounds.mjs
+      - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/engine-db-bounds.mjs
+          node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
+      # tests/hunt-engine-fault.mjs
+      - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-engine-fault.mjs
+          node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
+      # tests/keep-going.mjs
+      - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/keep-going.mjs
+          node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
+          node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
+      # tests/market-pieces-db.mjs
+      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1271)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-db.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
+      # tests/market-pieces-edge.mjs
+      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1271)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-edge.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
   # db-replay-12 (its leaderboard half is db-replay-18 since 2026-12-17): the two proofs that PLANT INTO THE WORKING TREE (tests/mutation-safety.mjs restores and hash-verifies),
   # so they share a job with nothing else that reads those files (2026-11-13, lane/a-audit-guards). Measured locally:
   # leaderboard-server-source --mutate 852 s (14 mutants, each a cold full-chain replay) + live-settlement --mutate 263 s
@@ -5152,121 +5269,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
 
-  # db-replay-14: the last steps of db-replay-6, from "Frame self-echo" on, split out 2026-11-18 (lane/ci-speed). db-replay-6 took up to 39.2 min
-  # (the sum of each step's slowest run on the full sweeps 44139839256, 44144849725 and 43931474595). Here about 19.2 min with setup and
-  # one chain build; x2 = 39.
-  #
-  # FROM THIS JOB'S STEPS (moved here 2026-12-03, lane/workflow-room: a step's note is one line, tests/ci-shape.mjs CI-SHAPE-16).
-  #
-  # RETIRED 2026-10-22 (world-actions cut, Tyler): tests/absence-claim-wallet.mjs proved world_event_absence_claim's gold/gem payout; 2026-12-04-world-actions-cut.sql drops it. tests/old-rewards-gone.mjs keeps it cut (OR-4).
-  db-replay-14:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    # 21 + frame-push-revive and chat-broadcast (2026-10-23: ~3 min measured locally, x2 = 6, rounded to 25 with slack)
-    # + server-perf (2026-10-24: ~1.5 min measured locally, x2 = 3) = 28
-    # market-v2 --selftest grew 57 -> ~100 s locally (lane c-market-account, 2026-10-24; 22-37 s
-    # on GitHub before): worst 18.0 min of 28 (64%) on run 40069060383, ~18.3 projected (65%). Kept.
-    # 52 (2026-11-03): cancelled at 28 on 41497147816 and 41318382608 before its last step ended. 2x the
-    # worst completed night (25.9, 41076244190).
-    # 2026-11-28 (lane/ci-midnight-shard): 34.0 of 39 on 46128466494, 26.3 of it the UTC midnight shard, which left
-    # for its own jobs; Live-hash drift and Apply-order honesty came from db-replay-2 (13.5 there): ~21 min (54%). Kept.
-    timeout-minutes: 39
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      - name: Frame self-echo — own writes not echoed, tick + others + forged still sent (base + mutate)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/frame-self-echo.mjs
-          node tools/mutant-gate.mjs node tests/frame-self-echo.mjs --mutate
-
-      - name: Frame push revive — settles and writes push the whole character once, to an open client (base + mutate)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/frame-push-revive.mjs
-          node tools/mutant-gate.mjs node tests/frame-push-revive.mjs --mutate
-
-      - name: Watched settle cost — own off-screen frames at a dial, the slim floor answer, identical rows (base + mutate)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/watched-settle-cost.mjs
-          node tools/mutant-gate.mjs node tests/watched-settle-cost.mjs --mutate
-
-      - name: Chat broadcast — every line and whisper to exactly who may hear it (base + mutate)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/chat-broadcast.mjs
-          node tools/mutant-gate.mjs node tests/chat-broadcast.mjs --mutate
-
-      - name: Server perf — per-hero accrue budget, rosters on live presence, cron history kept a week (base + mutate)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/server-perf.mjs
-          node tools/mutant-gate.mjs node tests/server-perf.mjs --mutate
-
-      - name: Live-hash drift — the repo's belief about deployed bodies
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/live-hash-drift.mjs
-          node tools/mutant-gate.mjs node tests/live-hash-drift.mjs --selftest
-          node tools/mutant-gate.mjs node tests/live-hash-drift.mjs --mutate
-
-      - name: Apply-order honesty — the deployment record vs the measurement
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/apply-order-honesty.mjs
-          node tools/mutant-gate.mjs node tests/apply-order-honesty.mjs --selftest
-          node tests/migration-names.mjs
-          node tools/mutant-gate.mjs node tests/migration-names.mjs --selftest
-          node tools/mutant-gate.mjs node tools/apply-order-convert.mjs --selftest
-          node tools/mutant-gate.mjs node tools/new-migration.mjs --selftest
-          node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest
-          node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/engine-db-bounds.mjs
-      - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/engine-db-bounds.mjs
-          node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
-      # tests/hunt-engine-fault.mjs
-      - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-engine-fault.mjs
-          node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
-      # tests/keep-going.mjs
-      - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/keep-going.mjs
-          node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
-          node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
-      # tests/market-pieces-db.mjs
-      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1271)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/market-pieces-db.mjs
-          node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
-      # tests/market-pieces-edge.mjs
-      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1271)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/market-pieces-edge.mjs
-          node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-3 ── SPLIT OUT OF db-replay-2 2026-09-26 (CI-SPLIT-2, see the
   # note above db-replay-2 for the two cancelled runs that forced it). Same

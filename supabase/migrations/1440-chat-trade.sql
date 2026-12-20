@@ -1,6 +1,6 @@
--- supabase/migrations/1378-chat-trade.sql: A TRADE CHAT CHANNEL (lane/chat-redesign, 2026-12-20; Tyler: "no trade channel is crazy")
+-- supabase/migrations/1440-chat-trade.sql: A TRADE CHAT CHANNEL (lane/chat-redesign, 2026-12-20; Tyler: "no trade channel is crazy")
 --
--- STATUS: supabase/migration-notes/1378-chat-trade.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1440-chat-trade.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 1041-social-clans.sql (the hr_chat_send, hr_chat_recent, hr_chat_topic and hr_realtime_policies bodies this patches). One
 --   transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -27,7 +27,7 @@ declare
   c_clan_old constant text := $o$  elsif p_kind = 'clan' then
     select m.clan_id into v_clan$o$;
   c_clan_new constant text := $n$  elsif p_kind = 'trade' then
-    -- CHAT-TRADE (1378-chat-trade.sql): one account's Trade lines stand 30 s apart (src/data/chat-channels.js TRADE_RULE.gapS)
+    -- CHAT-TRADE (1440-chat-trade.sql): one account's Trade lines stand 30 s apart (src/data/chat-channels.js TRADE_RULE.gapS)
     v_channel := 'trade';
     select max(m.created_at) into v_last from public.chat_messages m
      where m.channel = 'trade' and m.created_at > now() - make_interval(secs => 30) and m.from_id = v_uid;
@@ -37,7 +37,7 @@ declare
   elsif p_kind = 'clan' then
     select m.clan_id into v_clan$n$;
   c_recent_old constant text := $o$      union all (select * from public.chat_messages m where v_party is not null and m.channel = v_party$o$;
-  c_recent_new constant text := $n$      -- CHAT-TRADE (1378-chat-trade.sql): the Trade channel's last 50, as Global's
+  c_recent_new constant text := $n$      -- CHAT-TRADE (1440-chat-trade.sql): the Trade channel's last 50, as Global's
       union all (select * from public.chat_messages m where m.channel = 'trade' and m.created_at >= v_floor
         order by m.created_at desc limit 50)
       union all (select * from public.chat_messages m where v_party is not null and m.channel = v_party$n$;
@@ -45,7 +45,7 @@ declare
   c_pol_new constant text := $n$(select realtime.topic()) in ('chat:global', 'chat:system', 'chat:trade')$n$;
   c_pol_note_old constant text := $o$  -- SOCIAL-CLANS (1041-social-clans.sql): 2026-12-26's two policies, the chat:local clause gone (GR-69).$o$;
   c_pol_note_new constant text := $n$  -- SOCIAL-CLANS (1041-social-clans.sql): 2026-12-26's two policies, the chat:local clause gone (GR-69).
-  -- CHAT-TRADE (1378-chat-trade.sql): chat:trade joins Global and System.$n$;
+  -- CHAT-TRADE (1440-chat-trade.sql): chat:trade joins Global and System.$n$;
   n int;
 begin
   if to_regprocedure('public.hr_chat_send(integer,text,text,uuid)') is null or to_regprocedure('public.hr_chat_recent(integer)') is null
@@ -84,7 +84,7 @@ end $mig$;
 create or replace function public.hr_chat_topic(p_channel text)
 returns text language sql immutable set search_path = public as $fn$
   -- SOCIAL-CLANS (1041-social-clans.sql): the public topics are Global and System; party and clan lines go to the members' inboxes.
-  -- CHAT-TRADE (1378-chat-trade.sql): and Trade.
+  -- CHAT-TRADE (1440-chat-trade.sql): and Trade.
   select case when p_channel in ('global', 'system', 'trade') then 'chat:' || p_channel end
 $fn$;
 
@@ -117,7 +117,7 @@ begin
     r := public.hr_chat_recent(0);
     if not exists (select 1 from jsonb_array_elements(r -> 'lines') l where l ->> 'channel' = 'trade' and l ->> 'body' = 'Selling rat tails') then
       raise exception 'chat-trade §4: hr_chat_recent did not answer the Trade line: %', r; end if;
-    raise exception using errcode = 'HR9A9', message = '1378-chat-trade §4 complete - rolling back';
+    raise exception using errcode = 'HR9A9', message = '1440-chat-trade §4 complete - rolling back';
   exception when sqlstate 'HR9A9' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
@@ -133,5 +133,5 @@ begin
   if not has_function_privilege('authenticated', 'public.hr_chat_send(integer,text,text,uuid)', 'execute') then
     raise exception 'chat-trade §4: hr_chat_send lost its client grant'; end if;
   perform public.hr_assert_grant_hygiene(true);
-  raise notice '1378-chat-trade: all green';
+  raise notice '1440-chat-trade: all green';
 end $chk$;

@@ -130,7 +130,7 @@ export const MORE_WORDS = {
   'Small chat': 'Chat pequeno',
   'Leave party': 'Sair do grupo',
   'Remove {name} from the party?': 'Remover {name} do grupo?',
-  'Trade': 'Trocar',
+  'Trade': 'Comércio',
   'Message': 'Mensagem',
   'Add friend': 'Adicionar amigo',
   'Invite to party': 'Convidar para o grupo',

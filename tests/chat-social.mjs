@@ -122,7 +122,7 @@
 //   CW-ALL [pure] All gathers every talk channel and the open whispers in time order, each line marked with its channel; its field's
 //         button walks the channels the hero can speak in; a channel's own tab and its unread count are read while All is on screen
 //   TR-2  a Trade line pushed on chat:trade stands on All under its mark and on the Trade tab, whose field speaks to Trade
-//   TR-1  TRADE: TRADE_RULE.gapS is 1378-chat-trade.sql's gap; the verb takes kind 'trade', the read answers it, its topic is chat:trade
+//   TR-1  TRADE: TRADE_RULE.gapS is 1440-chat-trade.sql's gap; the verb takes kind 'trade', the read answers it, its topic is chat:trade
 //   CC-1  /g /t /p /c send to that channel, alone they point the field; /w still whispers
 //   CW-8d [pure] [page] ONLY A CHAT THE PLAYER OPENED STANDS IN A HUNT (QA pass 10: over monsters in a solo hunt at 1440, 1280 and 1024): a screen
 //         that comes up hunting has none, one open in town steps aside as a hunt starts, the pick that keeps it in town untouched; Enter opens
@@ -164,7 +164,7 @@ import { bootAnswer } from './_boot-answer.mjs';
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
 const NOTICE_SQL = await readFile(join(ROOT, 'supabase/migrations/2026-11-24-rare-broadcast.sql'), 'utf8');
-const TRADE_SQL = await readFile(join(ROOT, 'supabase/migrations/1378-chat-trade.sql'), 'utf8');
+const TRADE_SQL = await readFile(join(ROOT, 'supabase/migrations/1440-chat-trade.sql'), 'utf8');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const OTHER = 'aaaaaaaa-0000-4000-8000-0000000000b1';
 const PARTY = 'party:dddddddd-0000-4000-8000-0000000000c1';
@@ -254,9 +254,9 @@ async function pureRules(M) {
   {
     const gap = M.chans.TRADE_RULE && M.chans.TRADE_RULE.gapS;
     const secs = Array.from(TRADE_SQL.matchAll(/m\.channel = 'trade'[\s\S]{0,120}?make_interval\(secs => (\d+)\)|v_last \+ make_interval\(secs => (\d+)\)/g)).map((m) => Number(m[1] || m[2]));
-    if (!(gap > 0) || secs.length !== 2 || secs.some((x) => x !== gap)) fail('TR-1 TRADE_RULE.gapS ' + gap + ' is not 1378-chat-trade.sql\'s gap ' + JSON.stringify(secs));
+    if (!(gap > 0) || secs.length !== 2 || secs.some((x) => x !== gap)) fail('TR-1 TRADE_RULE.gapS ' + gap + ' is not 1440-chat-trade.sql\'s gap ' + JSON.stringify(secs));
     for (const must of ["p_kind not in ('global', 'trade', 'party', 'clan')", "m.channel = 'trade' and m.created_at >= v_floor", "('chat:global', 'chat:system', 'chat:trade')", "p_channel in ('global', 'system', 'trade')"])
-      if (!TRADE_SQL.includes(must)) fail('TR-1 1378-chat-trade.sql lost ' + must);
+      if (!TRADE_SQL.includes(must)) fail('TR-1 1440-chat-trade.sql lost ' + must);
     if (M.lines.tabOfChannel('trade', null, null) !== 'trade') fail('TR-1 a Trade line has no tab');
     const trade = M.chans.CHAT_TABS.find((x) => x.id === 'trade');
     if (!trade || trade.send !== 'trade' || trade.needs) fail('TR-1 the Trade tab does not send to trade for everyone: ' + JSON.stringify(trade));
@@ -1705,7 +1705,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (seen < 44) fails.push('CW-CRIER [' + tag + '] with the bar open the log is ' + seen + ' px tall');
         await crierBtn.click();
       }
-      // TR-2: a Trade line pushed on chat:trade (1378-chat-trade.sql hr_chat_topic) lands on All under the Trade mark, and on the Trade tab
+      // TR-2: a Trade line pushed on chat:trade (1440-chat-trade.sql hr_chat_topic) lands on All under the Trade mark, and on the Trade tab
       const nt = await page.evaluate(() => window.__hub.send('chat:trade', { t: 'line', line: { id: '00000000-0000-4000-8000-00000000f0a1', channel: 'trade',
         from_id: 'aaaaaaaa-0000-4000-8000-0000000000b1', from_name: 'Bramble', from_slot: 0, from_level: 34, from_weapon: 'shield', from_role: 'healer',
         body: 'Selling [[item:bronze_sword]], 40 gp or best offer', created_at: new Date().toISOString() } }, 'line'));

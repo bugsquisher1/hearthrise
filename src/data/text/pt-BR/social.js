@@ -30,7 +30,7 @@ export const SOCIAL = {
   close_this_conversation: 'Fechar esta conversa',
   chat: 'Chat',
   close_chat: 'Fechar chat',
-  talking_in_press_to_change: 'Você está falando no canal {channel}. Clique para mudar de canal ou digite /g (Geral), /t (Trocar), /p (Grupo) ou /c (Clã).',
+  talking_in_press_to_change: 'Você está no canal {channel}. Clique para trocar, ou digite /g para falar no Geral, /t no Comércio, /p no Grupo e /c no Clã.',
   unread: ', {unread} não lidas',
   loading_chat: 'Carregando o chat…',
   no_messages_yet: 'Nenhuma mensagem ainda',

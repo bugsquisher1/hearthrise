@@ -6,7 +6,7 @@
 // the topics allowed to hear it (supabase/migrations/2026-12-26-chat-broadcast.sql
 // hr_chat_broadcast / hr_whisper_broadcast), and realtime.messages RLS lets a
 // player join only the public chat topics and its own inbox:
-//   chat:global · chat:system · chat:trade          one join per public channel shown (Trade: 1378-chat-trade.sql)
+//   chat:global · chat:system · chat:trade          one join per public channel shown (Trade: 1440-chat-trade.sql)
 //   chat:inbox:<uid>                                ONE join per account: the whispers
 //                                                   TO it (event 'whisper'), the lines of
 //                                                   its party and of its clan (event 'line'),

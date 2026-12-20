@@ -71,7 +71,7 @@ export const CHANNEL_MARK = Object.freeze({
   whisper: Object.freeze({ mark: 'Whisper', tone: 'whisper' }),
 });
 
-/* THE TRADE CHANNEL'S PACE (1378-chat-trade.sql hr_chat_send reads this number; tests/chat-social.mjs TR-1 holds the two equal): one
+/* THE TRADE CHANNEL'S PACE (1440-chat-trade.sql hr_chat_send reads this number; tests/chat-social.mjs TR-1 holds the two equal): one
    account's Trade lines stand at least this many seconds apart, so an offer is said, not shouted. Global's crowd-based slow mode is
    for talk; a sell line repeated every few seconds is the spam every MMO's trade channel fights. JUDGMENT. */
 export const TRADE_RULE = Object.freeze({ gapS: 30 });

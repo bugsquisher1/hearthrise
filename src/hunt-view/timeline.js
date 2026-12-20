@@ -403,7 +403,10 @@ export function createTimeline(o) {
     if (next) {
       let explained = base[1];
       for (const [at, d] of r.deltas) if (at >= base[0] && at < next[0]) explained += d;
-      hp += Math.round(((next[1] - explained) * (t - base[0])) / (next[0] - base[0]));
+      /* A NEW MAX IS NO WOUND (playtest loop 2026-12-20: an untouched Rat King read 97% in an empty room): the next base's HP is read on this base's
+         max, so a unit resized between them (a monster at another depth step keeps its share of a full bar) moves by its share alone */
+      const ends = next[2] > 0 && base[2] > 0 && next[2] !== base[2] ? (next[1] * base[2]) / next[2] : next[1];
+      hp += Math.round(((ends - explained) * (t - base[0])) / (next[0] - base[0]));
     }
     /* The max of the batch the instant falls in (its base), so a raise shows from the batch that made it. */
     const max = base[2] || r.maxHp;

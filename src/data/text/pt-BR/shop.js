@@ -107,6 +107,7 @@ export const SHOP = {
   block_used: 'Todos os {max} blocos comprados hoje · Reinicia às 00:00 UTC',
   goal_head: 'Para o seu ouro',
   goal_block: 'Bloco de caça ({price})',
+  goal_next: 'Próxima arma: {item} (Nível {level})',
   goal_save: 'Guardando para: {what}',
   goal_hall: 'O ouro já paga: {what}',
   goal_ready: 'Já dá para comprar: {what}',

@@ -105,6 +105,7 @@ export const SHOP = {
   block_used: 'Dziś kupiono wszystkie bloki ({max}) · Odnawia się o 00:00 UTC',
   goal_head: 'Na co wydać złoto',
   goal_block: 'Blok polowania ({price})',
+  goal_next: 'Następna broń: {item} (Poziom {level})',
   goal_save: 'Zbierasz na: {what}',
   goal_hall: 'Złota starczy na: {what}',
   goal_ready: 'Możesz kupić: {what}',

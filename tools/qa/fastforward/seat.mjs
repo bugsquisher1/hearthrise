@@ -13,6 +13,7 @@
 //             for the page alike: its Date, its performance.now(), its frames and its timers (pageTime below), so notices come and go, polls
 //             fire and the fight plays on as they do live. It stops early when a window opens or closes (a hunt's end opens one).
 //             Loop 1 used world.wait(), which moves the rows back under a page whose clock stays: its hunt clock crawled for minutes after.
+//   eval JS   the builder's own look inside the page (never in the player's brief).
 //   away N    the page is closed, N minutes pass, the page opens again, as a player who left and came back.
 // PLAY CLOCK = the wall time since the first look plus every minute fast-forwarded, which is what the world itself lived.
 // NOT COVERED: other players (the world is empty but for this account), sound, a real phone.
@@ -28,7 +29,9 @@ const PORT = Number(opt('--port', 8811));
 const SHOTS = opt('--shots', null);
 const [VW, VH] = String(opt('--viewport', '1440x900')).split('x').map(Number);
 const [verb, ...rest] = argv;
-const STEP_S = 15, STEP_WALL_MS = 500;
+/* a fight with a boss is watched in small steps and the watch stops as he falls: his fall is on screen for 3 s, and loop 2's player jumped over
+   it three times ("it died without me seeing it"). SETTLE_MS: the units the last step moved far have faded back in before the picture is taken. */
+const STEP_S = 15, STEP_WALL_MS = 500, BOSS_STEP_S = 2, SETTLE_MS = 900;
 
 if (verb !== 'serve') {
   const r = await fetch('http://127.0.0.1:' + PORT + '/', { method: 'POST', body: JSON.stringify({ verb, args: rest }) }).catch((e) => { console.error('no seat on port ' + PORT + ': ' + e.message); process.exit(2); });
@@ -103,6 +106,7 @@ const windowsOpen = () => page.evaluate(() => {
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 80 && r.height > 60 && getComputedStyle(e).visibility !== 'hidden'; };
   return [...document.querySelectorAll('[role="dialog"], dialog[open]')].filter(vis).map((e) => e.getAttribute('aria-label') || (e.innerText || '').split('\n')[0]).sort().join(', ');
 }).catch(() => '');
+const bossUp = () => page.evaluate(() => { const b = document.querySelector('.hs-boss'), r = b && b.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? b.querySelector('.hs-boss-name').textContent : ''; }).catch(() => '');
 async function shot() {
   const file = join(resolve(SHOTS), String(++shots).padStart(3, '0') + '-m' + Math.round(minutes()) + '.png');
   await page.screenshot({ path: file, animations: 'allow', timeout: 30000 });
@@ -140,15 +144,20 @@ const VERBS = {
     const before = await windowsOpen();
     const news = [];
     let done = 0, why = '';
+    let boss = await bossUp();
     while (want - done > 1e-6 && !why) {
-      const part = Math.min(STEP_S / 60, want - done);
+      const part = Math.min((boss ? BOSS_STEP_S : STEP_S) / 60, want - done);
       await pass(part);
       done += part; skippedMin += part;
       await sleep(STEP_WALL_MS);
       news.push(...await fresh());
       const now = await windowsOpen();
       if (now !== before) why = now.length > before.length ? 'a window opened: ' + now : 'a window closed';
+      const was = boss;
+      boss = await bossUp();
+      if (was && !boss && !why) return answer('Watched ' + Number(done.toFixed(2)) + ' min, stopped early: the fight with ' + was + ' is over.', news);
     }
+    await sleep(SETTLE_MS);
     return answer('Watched ' + Number(done.toFixed(2)) + ' min' + (why && want - done > 1e-6 ? ', stopped early: ' + why : '') + '.', news);
   },
   async away([m]) {
@@ -161,6 +170,8 @@ const VERBS = {
     seen = new Set();
     return answer('Closed the game, came back ' + n + ' min later.');
   },
+  /* for the builder, not the player: the answer of a script run in the page */
+  async eval([code]) { return JSON.stringify(await page.evaluate(code), null, 1); },
   async reload() { await page.reload({ waitUntil: 'load' }); await sleep(5000); return answer('Reloaded the page.'); },
   async stop() { setTimeout(async () => { await world.close().catch(() => {}); process.exit(0); }, 100); return 'The seat is closed.'; },
 };

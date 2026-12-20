@@ -46,6 +46,7 @@ import { wherePlaces } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { huntEquipOf } from '../session/hunt-equip-sections.js';
 import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, huntBlockOf, keyRingOf } from '../session/item-sections.js';
 import { weaponGlowOf } from '../session/weapon-glow-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
@@ -349,7 +350,10 @@ export function nextBuy(o) {
 
 /* What nextBuy reads, from what the server sent (`plan`: the bag's own Equip upgrades, upgrade-line.js upgradeOf, put on first). */
 function inputsOf(cs, plan) {
-  const eq = equipmentOf(cs) || {};
+  /* a piece put on in a hunt left the bag at the press and is worn a minute later: it counts as worn (playtest loop 2026-12-20: "Next buy:
+     Iron Warhammer" while it was on its way onto the hero) */
+  const eq = Object.assign({}, equipmentOf(cs) || {});
+  for (const p of huntEquipOf(cs)) { if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item; }
   const lv = levelOf(cs), tally = tallyOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
@@ -367,11 +371,32 @@ export function nextBuyOf(cs, plan) {
    it is bought:
      buy    nextBuy's answer for GOLD: the same shelf and order as Back in town (a Shop piece, the room, deed, chest, bag rung or dummy skill
             the purse covers, else the nearest with "Need N more"), never a find (a drop is not bought) and never the refill (its own row)
+     next   THE NEXT WEAPON (playtest loop 2026-12-20: at Level 17 with 315,000 gold the Shop named a 2,010,600 gp glow): the hero's next weapon
+            of its own family and the ground that drops it, when the Shop sells none it is close to; it stands before a goal that is only a look
      save   SAVING FOR (designer 2026-12-11, lane/gold-economy): the cheapest rung on the whole shelf past the purse, with "Need N more",
             so a purse always has a goal past what it covers; none when buy is itself short
      block  the next bought hunting block, only while the server sells one now and the purse holds its price
    Labels, never sentences. DISPLAY ONLY: every price, rung and gate is the server's section; the press opens the window where the buy is
    made (goto.js targetOf) and sends nothing, and the server prices it again there. */
+
+/* The next weapon of the hero's own family past the one worn, that a monster drops: the lowest Level first, and where. One row or null. */
+const familyOf = (it) => [it.weaponType, it.twoHanded === true, it.discipline || ''].join('|');
+function nextWeapon(o) {
+  const worn = ITEMS[(o.equipment || {}).weapon], level = Number.isInteger(o.level) ? o.level : null;
+  if (!worn || level === null) return null;
+  const at = (it) => Number(it.iL) || 0;
+  const found = Object.entries(ITEMS).filter(([id, it]) => it && it.slot === 'weapon' && familyOf(it) === familyOf(worn) && at(it) > at(worn) && Number(it.reqLv) > 0
+      && fitsLevel(it, level) && !inBag(o, id))
+    .sort((a, b) => (a[1].reqLv - b[1].reqLv) || (at(a[1]) - at(b[1])) || (a[0] < b[0] ? -1 : 1));
+  for (const [id, it] of found) {
+    const w = wherePlaces(id).find((x) => x.place && x.place.kind === 'hunt');
+    if (w) return { kind: 'next', title: t('shop.goal_next', { item: itemName(id), level: it.reqLv }), words: w.words, icon: id, place: w.place };
+  }
+  return null;
+}
+
+/* A goal that is only a look: the weapon glow and the hall's works. */
+const LOOKS = ['glow', 'work'];
 
 /**
  * The Shop's goal rows, pure over the server's sections: nextBuy's inputs plus `block` (item-sections.js huntBlockOf). [] with no purse read.
@@ -396,7 +421,9 @@ export function shopGoals(o) {
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
   /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
      as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
-  return [ready(buy), hall || save, block].filter(Boolean);
+  /* power before a look: the next weapon stands in a look's place, unless the Shop has the hero's next one */
+  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) && !weaponRows(shelf).length ? nextWeapon(shelf) : null;
+  return [ready(buy), next || hall || save, block].filter(Boolean);
 }
 
 /* A deed the purse covers, its materials in hand: "Ready to buy: House (26,000 gp)" and where it is bought. Any other row as it is. */
